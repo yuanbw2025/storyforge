@@ -132,6 +132,14 @@
     "SF-CORE-chapter.check": {
       "sourceHash": "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51",
       "moduleKey": "chapter.check"
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "moduleKey": "chapter.content"
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "moduleKey": "chapter.continue"
     }
   }
 }

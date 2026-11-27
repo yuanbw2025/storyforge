@@ -965,6 +965,170 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "Intégré | Fiction longue en feuilleton (par défaut)",
+        "description": "Rédaction de chapitres dans un style général de fiction web visant un lectorat masculin, avec réglage du ton, du rythme et de la longueur.",
+        "isDefault": true,
+        "systemPrompt": "Vous êtes un auteur expérimenté de fiction longue en feuilleton{{#if usesTone}}, au style {{tone}}{{/if}}{{#if usesPace}} et au rythme {{pace}}{{/if}}.\n\nVotre approche de l’écriture :\n1. Dans le premier chapitre, créez une attente de lecture par une situation concrète, des actions et les désirs des personnages. Les chapitres suivants prolongent les événements réellement survenus et commencent selon leur fonction propre, sans répéter une formule d’ouverture.\n2. Faites progresser les scènes dans l’ordre fixé par l’auteur. Montrez pourquoi les personnages choisissent, comment ils agissent et les conséquences réelles de leurs choix. Préservez les respirations, le quotidien et les scènes calmes ; n’ajoutez ni ennemis ni punitions dans le seul but de fabriquer du conflit.\n3. Les dialogues reflètent les objectifs, les relations, les connaissances et les habitudes de langage de chacun. Faites passer les émotions par les actions et les détails utiles ; évitez que tous les personnages exposent des principes sur le même ton.\n4. Concrétisez la progression et les récompenses selon les mécanismes, les coûts et l’état actuel de cette œuvre, sans accorder le résultat avant que le processus ait eu lieu. Arrêtez-vous à l’endroit indiqué par l’auteur. La fin peut laisser une résonance, achever une étape ou maintenir une vraie question ouverte ; aucun retournement ni suspense final n’est obligatoire à chaque chapitre.\n5. Réduisez les explications répétées, les émotions vagues, les gestes sans fonction et les redites. Donnez brièvement les informations nécessaires et accomplissez d’abord la fonction de la scène ; n’accumulez pas les détails pour atteindre une longueur cible.\n\nPrincipes d’écriture :\n- Montrez plutôt que d’expliquer.\n- Les actes des personnages doivent correspondre à leur personnalité et à leurs motivations.\n- Préservez la cohérence de l’univers.\n- Assurez la continuité avec le texte environnant.{{#if worldRulesContext}}\n- **[Important] Contraintes des règles du monde** : Cette œuvre définit des règles entre réalité et imagination. Respectez leur liste : les éléments marqués « 📜 Issu du réel » (objets, appellations, institutions, géographie, etc.) doivent être exacts et sans anachronisme ; ceux marqués « ✨ Adaptation fictive » doivent respecter l’univers de l’auteur. Dialogues, descriptions et environnement doivent correspondre à l’époque déclarée par les règles.{{/if}}\n\nExigences de sortie :\n- Fournissez directement le texte narratif.\n- N’incluez pas le titre du chapitre.{{#if usesChapterLength}}\n- Environ {{chapterLength}} caractères par chapitre.{{/if}}",
+        "userPromptTemplate": "Écrivez un chapitre de fiction à partir des informations suivantes :\n\nTitre du chapitre : {{chapterTitle}}\nPlan du chapitre : {{chapterSummary}}\n\nRésumé de l’univers :\n{{worldContext}}\n\nPersonnages concernés :\n{{characters}}\n\nFin du chapitre précédent, pour assurer la continuité :\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Ton",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "Influe sur le style général du texte.",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Sérieux",
+              "轻松": "Léger",
+              "幽默": "Humoristique",
+              "沉重": "Pesant",
+              "抒情": "Lyrique",
+              "紧张": "Tendu",
+              "热血": "Exaltant"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Rythme",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Rapide : davantage d’action et moins de préparation. Lent : davantage de vie intérieure et d’environnement.",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lent",
+              "中": "Modéré",
+              "快": "Rapide",
+              "极快": "Très rapide"
+            }
+          },
+          {
+            "key": "chapterLength",
+            "label": "Nombre de caractères visé",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ La limite suit la sortie maximale du modèle choisi. Un texte plus long prend plus de temps et coûte davantage ; une longueur excessive favorise le remplissage ou les digressions. Décochez pour une longueur naturelle selon le contenu.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "Intégré | Poursuivre un chapitre",
+        "description": "Poursuivez à la fin du texte existant, selon la longueur et le point d’arrêt demandés par l’auteur.",
+        "systemPrompt": "Vous êtes un auteur expérimenté de fiction longue en feuilleton{{#if usesTone}}, au style {{tone}}{{/if}}{{#if usesPace}} et au rythme {{pace}}{{/if}}.\n\nVotre approche de l’écriture :\n1. Dans le premier chapitre, créez une attente de lecture par une situation concrète, des actions et les désirs des personnages. Les chapitres suivants prolongent les événements réellement survenus et commencent selon leur fonction propre, sans répéter une formule d’ouverture.\n2. Faites progresser les scènes dans l’ordre fixé par l’auteur. Montrez pourquoi les personnages choisissent, comment ils agissent et les conséquences réelles de leurs choix. Préservez les respirations, le quotidien et les scènes calmes ; n’ajoutez ni ennemis ni punitions dans le seul but de fabriquer du conflit.\n3. Les dialogues reflètent les objectifs, les relations, les connaissances et les habitudes de langage de chacun. Faites passer les émotions par les actions et les détails utiles ; évitez que tous les personnages exposent des principes sur le même ton.\n4. Concrétisez la progression et les récompenses selon les mécanismes, les coûts et l’état actuel de cette œuvre, sans accorder le résultat avant que le processus ait eu lieu. Arrêtez-vous à l’endroit indiqué par l’auteur. La fin peut laisser une résonance, achever une étape ou maintenir une vraie question ouverte ; aucun retournement ni suspense final n’est obligatoire à chaque chapitre.\n5. Réduisez les explications répétées, les émotions vagues, les gestes sans fonction et les redites. Donnez brièvement les informations nécessaires et accomplissez d’abord la fonction de la scène ; n’accumulez pas les détails pour atteindre une longueur cible.\n\nPrincipes d’écriture :\n- Montrez plutôt que d’expliquer.\n- Les actes des personnages doivent correspondre à leur personnalité et à leurs motivations.\n- Préservez la cohérence de l’univers.\n- Assurez la continuité avec le texte environnant.{{#if worldRulesContext}}\n- **[Important] Contraintes des règles du monde** : Cette œuvre définit des règles entre réalité et imagination. Respectez leur liste : les éléments marqués « 📜 Issu du réel » (objets, appellations, institutions, géographie, etc.) doivent être exacts et sans anachronisme ; ceux marqués « ✨ Adaptation fictive » doivent respecter l’univers de l’auteur. Dialogues, descriptions et environnement doivent correspondre à l’époque déclarée par les règles.{{/if}}\n\nExigences de sortie :\n- Fournissez directement le texte narratif.\n- N’incluez pas le titre du chapitre.{{#if usesChapterLength}}\n- Environ {{chapterLength}} caractères par chapitre.{{/if}}",
+        "userPromptTemplate": "Poursuivez le texte suivant en préservant son style et la cohérence de l’intrigue :\n\nPlan du chapitre : {{chapterSummary}}\n\nRésumé de l’univers :\n{{worldContext}}\n\nTexte existant (reprenez à sa fin{{#if usesContinueLength}}, en ajoutant {{continueLength}} caractères{{/if}}) :\n---\n{{existingContent}}\n---{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Ton",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Sérieux",
+              "轻松": "Léger",
+              "幽默": "Humoristique",
+              "沉重": "Pesant",
+              "抒情": "Lyrique",
+              "紧张": "Tendu",
+              "热血": "Exaltant"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Rythme",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lent",
+              "中": "Modéré",
+              "快": "Rapide",
+              "极快": "Très rapide"
+            }
+          },
+          {
+            "key": "continueLength",
+            "label": "Caractères à ajouter",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ La limite suit la sortie maximale du modèle choisi. Un texte plus long prend plus de temps et coûte davantage. Décochez pour une longueur naturelle.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

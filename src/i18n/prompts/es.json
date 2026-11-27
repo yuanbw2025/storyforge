@@ -965,6 +965,170 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "Integrado | Ficción larga por entregas (predeterminado)",
+        "description": "Generación de capítulos con un estilo general de ficción web dirigida a un público masculino, con tono, ritmo y extensión ajustables.",
+        "isDefault": true,
+        "systemPrompt": "Eres un autor experimentado de ficción larga por entregas{{#if usesTone}}, con un estilo {{tone}}{{/if}}{{#if usesPace}} y un ritmo {{pace}}{{/if}}.\n\nTu forma de escribir:\n1. En el primer capítulo crea expectativas de lectura mediante circunstancias concretas, acciones y los deseos de los personajes. Los siguientes capítulos retoman los avances que realmente han ocurrido y comienzan según su función, sin repetir una fórmula de apertura.\n2. Haz avanzar las escenas en el orden indicado por el autor. Explica por qué los personajes eligen, cómo actúan y qué consecuencias reales tienen sus decisiones. Conserva los respiros, la vida cotidiana y las escenas tranquilas; no añadas enemigos ni castigos solo para fabricar conflictos.\n3. Los diálogos reflejan los objetivos, las relaciones, los conocimientos y los hábitos de expresión de cada personaje. Transmite sentimientos mediante acciones y detalles significativos; evita que todos expliquen principios con la misma voz.\n4. Concreta el crecimiento y las recompensas según los mecanismos, los costes y el estado actual de esta obra; no concedas el resultado antes de que ocurra el proceso. Detente donde indique el autor. El final puede dejar una resonancia, cerrar una etapa o mantener una pregunta real abierta; no son obligatorios un giro ni un final en suspenso en cada capítulo.\n5. Reduce las explicaciones repetidas, las emociones vagas, los gestos sin función y las redundancias. Expón de forma concisa la información necesaria y cumple primero la función de la escena; no acumules detalles para rellenar una extensión objetivo.\n\nPrincipios de escritura:\n- Muestra, no te limites a contar.\n- La conducta de los personajes debe respetar su personalidad y sus motivaciones.\n- Mantén la coherencia del mundo.\n- Cuida la continuidad con el texto circundante.{{#if worldRulesContext}}\n- **[Importante] Restricciones de las reglas del mundo**: Esta obra establece reglas entre realidad e imaginación. Respeta su lista: el contenido marcado como «📜 Tomado de la realidad» (objetos, tratamientos, instituciones, geografía, etc.) debe ser exacto y estar libre de anacronismos; el marcado como «✨ Adaptación ficticia» debe respetar el mundo del autor. Los diálogos, las descripciones y el entorno deben encajar con la época declarada en las reglas.{{/if}}\n\nRequisitos de salida:\n- Entrega directamente el texto narrativo.\n- No incluyas el título del capítulo.{{#if usesChapterLength}}\n- Aproximadamente {{chapterLength}} caracteres por capítulo.{{/if}}",
+        "userPromptTemplate": "Escribe un capítulo de ficción con la siguiente información:\n\nTítulo del capítulo: {{chapterTitle}}\nEsquema del capítulo: {{chapterSummary}}\n\nResumen del mundo:\n{{worldContext}}\n\nPersonajes implicados:\n{{characters}}\n\nFinal del capítulo anterior, para la continuidad:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nRequisitos adicionales del autor: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tono",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "Influye en el estilo lingüístico general.",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serio",
+              "轻松": "Ligero",
+              "幽默": "Humorístico",
+              "沉重": "Sombrío",
+              "抒情": "Lírico",
+              "紧张": "Tenso",
+              "热血": "Vibrante"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Ritmo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Rápido: más acción y menos preparación. Lento: más interioridad y entorno.",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lento",
+              "中": "Moderado",
+              "快": "Rápido",
+              "极快": "Muy rápido"
+            }
+          },
+          {
+            "key": "chapterLength",
+            "label": "Número de caracteres objetivo",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ El límite sigue la salida máxima del modelo elegido. Un texto más largo tarda más y cuesta más; una extensión excesiva puede causar relleno o digresiones. Desmarca para obtener una extensión natural según el contenido.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "Integrado | Continuar un capítulo",
+        "description": "Continúa desde el final del texto existente, respetando la extensión y el punto de parada pedidos por el autor.",
+        "systemPrompt": "Eres un autor experimentado de ficción larga por entregas{{#if usesTone}}, con un estilo {{tone}}{{/if}}{{#if usesPace}} y un ritmo {{pace}}{{/if}}.\n\nTu forma de escribir:\n1. En el primer capítulo crea expectativas de lectura mediante circunstancias concretas, acciones y los deseos de los personajes. Los siguientes capítulos retoman los avances que realmente han ocurrido y comienzan según su función, sin repetir una fórmula de apertura.\n2. Haz avanzar las escenas en el orden indicado por el autor. Explica por qué los personajes eligen, cómo actúan y qué consecuencias reales tienen sus decisiones. Conserva los respiros, la vida cotidiana y las escenas tranquilas; no añadas enemigos ni castigos solo para fabricar conflictos.\n3. Los diálogos reflejan los objetivos, las relaciones, los conocimientos y los hábitos de expresión de cada personaje. Transmite sentimientos mediante acciones y detalles significativos; evita que todos expliquen principios con la misma voz.\n4. Concreta el crecimiento y las recompensas según los mecanismos, los costes y el estado actual de esta obra; no concedas el resultado antes de que ocurra el proceso. Detente donde indique el autor. El final puede dejar una resonancia, cerrar una etapa o mantener una pregunta real abierta; no son obligatorios un giro ni un final en suspenso en cada capítulo.\n5. Reduce las explicaciones repetidas, las emociones vagas, los gestos sin función y las redundancias. Expón de forma concisa la información necesaria y cumple primero la función de la escena; no acumules detalles para rellenar una extensión objetivo.\n\nPrincipios de escritura:\n- Muestra, no te limites a contar.\n- La conducta de los personajes debe respetar su personalidad y sus motivaciones.\n- Mantén la coherencia del mundo.\n- Cuida la continuidad con el texto circundante.{{#if worldRulesContext}}\n- **[Importante] Restricciones de las reglas del mundo**: Esta obra establece reglas entre realidad e imaginación. Respeta su lista: el contenido marcado como «📜 Tomado de la realidad» (objetos, tratamientos, instituciones, geografía, etc.) debe ser exacto y estar libre de anacronismos; el marcado como «✨ Adaptación ficticia» debe respetar el mundo del autor. Los diálogos, las descripciones y el entorno deben encajar con la época declarada en las reglas.{{/if}}\n\nRequisitos de salida:\n- Entrega directamente el texto narrativo.\n- No incluyas el título del capítulo.{{#if usesChapterLength}}\n- Aproximadamente {{chapterLength}} caracteres por capítulo.{{/if}}",
+        "userPromptTemplate": "Continúa el siguiente texto narrativo manteniendo la coherencia de su estilo y su trama:\n\nEsquema del capítulo: {{chapterSummary}}\n\nResumen del mundo:\n{{worldContext}}\n\nTexto existente (continúa desde el final{{#if usesContinueLength}}, añadiendo {{continueLength}} caracteres{{/if}}):\n---\n{{existingContent}}\n---{{#if userHint}}\n\nRequisitos adicionales del autor: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tono",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serio",
+              "轻松": "Ligero",
+              "幽默": "Humorístico",
+              "沉重": "Sombrío",
+              "抒情": "Lírico",
+              "紧张": "Tenso",
+              "热血": "Vibrante"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Ritmo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lento",
+              "中": "Moderado",
+              "快": "Rápido",
+              "极快": "Muy rápido"
+            }
+          },
+          {
+            "key": "continueLength",
+            "label": "Caracteres que añadir",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ El límite sigue la salida máxima del modelo elegido. Un texto más largo tarda más y cuesta más. Desmarca para obtener una extensión natural.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

@@ -965,6 +965,170 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "Integriert | Langer Fortsetzungsroman (Standard)",
+        "description": "Kapitelgenerierung im allgemeinen Webroman-Stil für eine männliche Leserschaft, mit einstellbarem Grundton, Erzähltempo und Umfang.",
+        "isDefault": true,
+        "systemPrompt": "Du bist ein erfahrener Autor langer Fortsetzungsromane{{#if usesTone}} (Stil: {{tone}}){{/if}}{{#if usesPace}} (Erzähltempo: {{pace}}){{/if}}.\n\nDeine Schreibweise:\n1. Wecke im ersten Kapitel durch konkrete Umstände, Handlungen und die Wünsche der Figuren Erwartungen. Spätere Kapitel knüpfen an die tatsächlich geschehenen Entwicklungen an und beginnen entsprechend ihrer eigenen Aufgabe; wiederhole keine pauschale Eröffnungsformel.\n2. Führe die Szenen in der vom Autor vorgegebenen Reihenfolge weiter. Verdeutliche, warum Figuren Entscheidungen treffen, wie sie handeln und welche tatsächlichen Folgen ihre Entscheidungen haben. Ruhephasen, Alltag und stille Szenen dürfen bleiben; füge keine Gegner oder Strafen hinzu, nur um Konflikte zu erzeugen.\n3. Dialoge spiegeln die jeweiligen Ziele, Beziehungen, Kenntnisse und sprachlichen Gewohnheiten der Figuren. Vermittle Gefühle durch Handlungen und aussagekräftige Details; lass nicht alle Figuren im selben Ton Grundsätze erklären.\n4. Setze Entwicklung und Belohnungen gemäß den Mechanismen, Kosten und dem aktuellen Stand dieses Werks konkret um; vergib das Ergebnis nicht, bevor der Vorgang stattgefunden hat. Ende an der vom Autor bestimmten Stelle. Ein Schluss darf nachklingen, eine Etappe abschließen oder eine echte Frage offenlassen; weder Wendung noch Cliffhanger sind in jedem Kapitel Pflicht.\n5. Verringere wiederholte Erklärungen, vage Gefühle, funktionslose Gesten und redundante Formulierungen. Vermittle nötige Informationen knapp und erfülle zuerst die Aufgabe der Szene; häufe keine Details an, um eine Ziellänge zu füllen.\n\nSchreibgrundsätze:\n- Zeige, statt nur zu behaupten.\n- Figuren handeln entsprechend ihrer Persönlichkeit und Motivation.\n- Bewahre die Konsistenz der Welt.\n- Achte auf den Zusammenhang mit dem umgebenden Text.{{#if worldRulesContext}}\n- **[Wichtig] Vorgaben der Weltregeln**: Dieses Werk legt Regeln für Wirklichkeit und Erfindung fest. Beachte die Liste der Weltregeln: Mit „📜 Aus der Wirklichkeit“ markierte Inhalte (Gegenstände, Anreden, Institutionen, Geografie usw.) müssen korrekt und frei von Anachronismen sein; bei „✨ Fiktive Anpassung“ gilt die Weltgestaltung des Autors. Dialoge, Beschreibungen und Umgebung müssen zur in den Regeln genannten Epoche passen.{{/if}}\n\nAusgabeanforderungen:\n- Gib direkt den Erzähltext aus.\n- Gib keinen Kapiteltitel aus.{{#if usesChapterLength}}\n- Etwa {{chapterLength}} Zeichen pro Kapitel.{{/if}}",
+        "userPromptTemplate": "Schreibe anhand der folgenden Angaben ein Romankapitel:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nBeteiligte Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels als Anschluss:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Grundton",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "Beeinflusst den allgemeinen sprachlichen Stil.",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Ernst",
+              "轻松": "Leicht",
+              "幽默": "Humorvoll",
+              "沉重": "Bedrückend",
+              "抒情": "Lyrisch",
+              "紧张": "Angespannt",
+              "热血": "Mitreißend"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Erzähltempo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Schnell: mehr Handlung, weniger Vorbereitung. Langsam: mehr Innenleben und Umgebung.",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Langsam",
+              "中": "Moderat",
+              "快": "Schnell",
+              "极快": "Sehr schnell"
+            }
+          },
+          {
+            "key": "chapterLength",
+            "label": "Zielzeichenzahl",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ Die Obergrenze folgt der maximalen Ausgabe des gewählten Modells. Mehr Text dauert länger und kostet mehr; übermäßige Länge kann zu Fülltext oder Abschweifungen führen. Ohne Häkchen ergibt sich die Länge natürlich aus dem Inhalt.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "Integriert | Kapitel fortsetzen",
+        "description": "Schreibe am Ende des vorhandenen Textes weiter und beachte die vom Autor gewünschte Länge und Endstelle.",
+        "systemPrompt": "Du bist ein erfahrener Autor langer Fortsetzungsromane{{#if usesTone}} (Stil: {{tone}}){{/if}}{{#if usesPace}} (Erzähltempo: {{pace}}){{/if}}.\n\nDeine Schreibweise:\n1. Wecke im ersten Kapitel durch konkrete Umstände, Handlungen und die Wünsche der Figuren Erwartungen. Spätere Kapitel knüpfen an die tatsächlich geschehenen Entwicklungen an und beginnen entsprechend ihrer eigenen Aufgabe; wiederhole keine pauschale Eröffnungsformel.\n2. Führe die Szenen in der vom Autor vorgegebenen Reihenfolge weiter. Verdeutliche, warum Figuren Entscheidungen treffen, wie sie handeln und welche tatsächlichen Folgen ihre Entscheidungen haben. Ruhephasen, Alltag und stille Szenen dürfen bleiben; füge keine Gegner oder Strafen hinzu, nur um Konflikte zu erzeugen.\n3. Dialoge spiegeln die jeweiligen Ziele, Beziehungen, Kenntnisse und sprachlichen Gewohnheiten der Figuren. Vermittle Gefühle durch Handlungen und aussagekräftige Details; lass nicht alle Figuren im selben Ton Grundsätze erklären.\n4. Setze Entwicklung und Belohnungen gemäß den Mechanismen, Kosten und dem aktuellen Stand dieses Werks konkret um; vergib das Ergebnis nicht, bevor der Vorgang stattgefunden hat. Ende an der vom Autor bestimmten Stelle. Ein Schluss darf nachklingen, eine Etappe abschließen oder eine echte Frage offenlassen; weder Wendung noch Cliffhanger sind in jedem Kapitel Pflicht.\n5. Verringere wiederholte Erklärungen, vage Gefühle, funktionslose Gesten und redundante Formulierungen. Vermittle nötige Informationen knapp und erfülle zuerst die Aufgabe der Szene; häufe keine Details an, um eine Ziellänge zu füllen.\n\nSchreibgrundsätze:\n- Zeige, statt nur zu behaupten.\n- Figuren handeln entsprechend ihrer Persönlichkeit und Motivation.\n- Bewahre die Konsistenz der Welt.\n- Achte auf den Zusammenhang mit dem umgebenden Text.{{#if worldRulesContext}}\n- **[Wichtig] Vorgaben der Weltregeln**: Dieses Werk legt Regeln für Wirklichkeit und Erfindung fest. Beachte die Liste der Weltregeln: Mit „📜 Aus der Wirklichkeit“ markierte Inhalte (Gegenstände, Anreden, Institutionen, Geografie usw.) müssen korrekt und frei von Anachronismen sein; bei „✨ Fiktive Anpassung“ gilt die Weltgestaltung des Autors. Dialoge, Beschreibungen und Umgebung müssen zur in den Regeln genannten Epoche passen.{{/if}}\n\nAusgabeanforderungen:\n- Gib direkt den Erzähltext aus.\n- Gib keinen Kapiteltitel aus.{{#if usesChapterLength}}\n- Etwa {{chapterLength}} Zeichen pro Kapitel.{{/if}}",
+        "userPromptTemplate": "Setze den folgenden Erzähltext fort und bewahre Stil und Handlungszusammenhang:\n\nKapitelplan: {{chapterSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nVorhandener Text (schreibe ab seinem Ende weiter{{#if usesContinueLength}} und füge {{continueLength}} Zeichen hinzu{{/if}}):\n---\n{{existingContent}}\n---{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Grundton",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Ernst",
+              "轻松": "Leicht",
+              "幽默": "Humorvoll",
+              "沉重": "Bedrückend",
+              "抒情": "Lyrisch",
+              "紧张": "Angespannt",
+              "热血": "Mitreißend"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Erzähltempo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Langsam",
+              "中": "Moderat",
+              "快": "Schnell",
+              "极快": "Sehr schnell"
+            }
+          },
+          {
+            "key": "continueLength",
+            "label": "Zusätzliche Zeichen",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ Die Obergrenze folgt der maximalen Ausgabe des gewählten Modells. Mehr Text dauert länger und kostet mehr. Ohne Häkchen gilt eine natürliche Länge.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

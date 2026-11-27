@@ -965,6 +965,170 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "Integrato | Narrativa lunga a puntate (predefinito)",
+        "description": "Generazione di capitoli nello stile generale della narrativa web rivolta a un pubblico maschile, con tono, ritmo e lunghezza regolabili.",
+        "isDefault": true,
+        "systemPrompt": "Sei un autore esperto di narrativa lunga a puntate{{#if usesTone}}, con uno stile {{tone}}{{/if}}{{#if usesPace}} e un ritmo {{pace}}{{/if}}.\n\nIl tuo approccio alla scrittura:\n1. Nel primo capitolo crea aspettative di lettura attraverso circostanze concrete, azioni e desideri dei personaggi. I capitoli successivi riprendono gli sviluppi realmente avvenuti e iniziano secondo la propria funzione, senza ripetere una formula d’apertura.\n2. Fai avanzare le scene nell’ordine stabilito dall’autore. Chiarisci perché i personaggi scelgono, come agiscono e quali conseguenze concrete derivano dalle scelte. Conserva le pause, la quotidianità e le scene tranquille; non aggiungere nemici o punizioni solo per fabbricare conflitto.\n3. I dialoghi riflettono obiettivi, rapporti, conoscenze e abitudini linguistiche di ciascun personaggio. Trasmetti le emozioni con azioni e dettagli significativi; evita che tutti spieghino principi con la stessa voce.\n4. Realizza crescita e ricompense in modo concreto secondo i meccanismi, i costi e lo stato attuale dell’opera; non assegnare il risultato prima che il processo si sia svolto. Fermati nel punto indicato dall’autore. Il finale può lasciare un’eco, concludere una fase o mantenere una domanda reale aperta; non sono obbligatori colpi di scena o suspense alla fine di ogni capitolo.\n5. Riduci spiegazioni ripetute, emozioni vaghe, gesti privi di funzione e ridondanze. Esponi con concisione le informazioni necessarie e completa prima il compito della scena; non accumulare dettagli per raggiungere una lunghezza prestabilita.\n\nPrincipi di scrittura:\n- Mostra, non limitarti a raccontare.\n- Le azioni dei personaggi devono rispettarne personalità e motivazioni.\n- Mantieni coerente l’ambientazione.\n- Cura la continuità con il testo circostante.{{#if worldRulesContext}}\n- **[Importante] Vincoli delle regole del mondo**: L’opera stabilisce regole tra realtà e immaginazione. Rispetta il loro elenco: i contenuti segnati «📜 Tratto dalla realtà» (oggetti, appellativi, istituzioni, geografia ecc.) devono essere accurati e senza anacronismi; quelli segnati «✨ Adattamento immaginario» devono rispettare l’ambientazione dell’autore. Dialoghi, descrizioni e ambiente devono corrispondere all’epoca dichiarata nelle regole.{{/if}}\n\nRequisiti di uscita:\n- Fornisci direttamente il testo narrativo.\n- Non includere il titolo del capitolo.{{#if usesChapterLength}}\n- Circa {{chapterLength}} caratteri per capitolo.{{/if}}",
+        "userPromptTemplate": "Scrivi un capitolo di narrativa sulla base delle seguenti informazioni:\n\nTitolo del capitolo: {{chapterTitle}}\nScaletta del capitolo: {{chapterSummary}}\n\nSintesi dell’ambientazione:\n{{worldContext}}\n\nPersonaggi coinvolti:\n{{characters}}\n\nFinale del capitolo precedente, per la continuità:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nRichieste aggiuntive dell’autore: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tono",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "Influisce sullo stile linguistico complessivo.",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serio",
+              "轻松": "Leggero",
+              "幽默": "Umoristico",
+              "沉重": "Cupo",
+              "抒情": "Lirico",
+              "紧张": "Teso",
+              "热血": "Trascinante"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Ritmo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Rapido: più azione e meno preparazione. Lento: più interiorità e ambiente.",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lento",
+              "中": "Moderato",
+              "快": "Rapido",
+              "极快": "Molto rapido"
+            }
+          },
+          {
+            "key": "chapterLength",
+            "label": "Numero di caratteri desiderato",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ Il limite segue l’uscita massima del modello scelto. Un testo più lungo richiede più tempo e costa di più; una lunghezza eccessiva può causare riempitivi o digressioni. Deseleziona per una lunghezza naturale secondo il contenuto.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "Integrato | Prosegui un capitolo",
+        "description": "Prosegui dalla fine del testo esistente, rispettando la lunghezza e il punto d’arresto richiesti dall’autore.",
+        "systemPrompt": "Sei un autore esperto di narrativa lunga a puntate{{#if usesTone}}, con uno stile {{tone}}{{/if}}{{#if usesPace}} e un ritmo {{pace}}{{/if}}.\n\nIl tuo approccio alla scrittura:\n1. Nel primo capitolo crea aspettative di lettura attraverso circostanze concrete, azioni e desideri dei personaggi. I capitoli successivi riprendono gli sviluppi realmente avvenuti e iniziano secondo la propria funzione, senza ripetere una formula d’apertura.\n2. Fai avanzare le scene nell’ordine stabilito dall’autore. Chiarisci perché i personaggi scelgono, come agiscono e quali conseguenze concrete derivano dalle scelte. Conserva le pause, la quotidianità e le scene tranquille; non aggiungere nemici o punizioni solo per fabbricare conflitto.\n3. I dialoghi riflettono obiettivi, rapporti, conoscenze e abitudini linguistiche di ciascun personaggio. Trasmetti le emozioni con azioni e dettagli significativi; evita che tutti spieghino principi con la stessa voce.\n4. Realizza crescita e ricompense in modo concreto secondo i meccanismi, i costi e lo stato attuale dell’opera; non assegnare il risultato prima che il processo si sia svolto. Fermati nel punto indicato dall’autore. Il finale può lasciare un’eco, concludere una fase o mantenere una domanda reale aperta; non sono obbligatori colpi di scena o suspense alla fine di ogni capitolo.\n5. Riduci spiegazioni ripetute, emozioni vaghe, gesti privi di funzione e ridondanze. Esponi con concisione le informazioni necessarie e completa prima il compito della scena; non accumulare dettagli per raggiungere una lunghezza prestabilita.\n\nPrincipi di scrittura:\n- Mostra, non limitarti a raccontare.\n- Le azioni dei personaggi devono rispettarne personalità e motivazioni.\n- Mantieni coerente l’ambientazione.\n- Cura la continuità con il testo circostante.{{#if worldRulesContext}}\n- **[Importante] Vincoli delle regole del mondo**: L’opera stabilisce regole tra realtà e immaginazione. Rispetta il loro elenco: i contenuti segnati «📜 Tratto dalla realtà» (oggetti, appellativi, istituzioni, geografia ecc.) devono essere accurati e senza anacronismi; quelli segnati «✨ Adattamento immaginario» devono rispettare l’ambientazione dell’autore. Dialoghi, descrizioni e ambiente devono corrispondere all’epoca dichiarata nelle regole.{{/if}}\n\nRequisiti di uscita:\n- Fornisci direttamente il testo narrativo.\n- Non includere il titolo del capitolo.{{#if usesChapterLength}}\n- Circa {{chapterLength}} caratteri per capitolo.{{/if}}",
+        "userPromptTemplate": "Prosegui il seguente testo narrativo mantenendo coerenti stile e trama:\n\nScaletta del capitolo: {{chapterSummary}}\n\nSintesi dell’ambientazione:\n{{worldContext}}\n\nTesto esistente (riprendi dalla fine{{#if usesContinueLength}}, aggiungendo {{continueLength}} caratteri{{/if}}):\n---\n{{existingContent}}\n---{{#if userHint}}\n\nRichieste aggiuntive dell’autore: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tono",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serio",
+              "轻松": "Leggero",
+              "幽默": "Umoristico",
+              "沉重": "Cupo",
+              "抒情": "Lirico",
+              "紧张": "Teso",
+              "热血": "Trascinante"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Ritmo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lento",
+              "中": "Moderato",
+              "快": "Rapido",
+              "极快": "Molto rapido"
+            }
+          },
+          {
+            "key": "continueLength",
+            "label": "Caratteri da aggiungere",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ Il limite segue l’uscita massima del modello scelto. Un testo più lungo richiede più tempo e costa di più. Deseleziona per una lunghezza naturale.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

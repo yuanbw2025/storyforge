@@ -965,6 +965,170 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-chapter.content": {
+      "sourceHash": "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "Built-in | Long serial fiction (default)",
+        "description": "General web-fiction chapter generation aimed at a male readership, with adjustable tone, pace and length.",
+        "isDefault": true,
+        "systemPrompt": "You are an experienced author of long serialized fiction{{#if usesTone}}, skilled at writing in a {{tone}} style{{/if}}{{#if usesPace}}, with a {{pace}} pace{{/if}}.\n\nYour writing approach:\n1. In the first chapter, establish reader expectations through concrete circumstances, actions and what the characters want. Later chapters follow the preceding chapter’s actual developments and open according to their own purpose; do not reuse an opening formula.\n2. Advance scenes in the order specified by the author. Make clear why characters choose, how they act and what their choices actually cause. Keep breathing space, everyday life and quiet scenes when appropriate; do not add enemies or punishments just to manufacture conflict.\n3. Dialogue reflects each character’s aims, relationships, knowledge and habitual wording. Convey feelings through actions and meaningful details; avoid making every character explain principles in the same voice.\n4. Deliver growth and rewards concretely according to this work’s mechanisms, costs and current state; do not award the outcome before the process occurs. Stop where the author specifies. An ending may leave resonance, finish a stage of the task or leave a real question open; a twist or cliffhanger is not mandatory in every chapter.\n5. Reduce repeated explanations, vague emotions, purposeless gestures and redundant wording. State necessary information concisely and complete the scene’s task first; do not pile up details to fill a length target.\n\nWriting principles:\n- Show, don’t tell.\n- Character behavior must fit personality and motivation.\n- Keep the worldbuilding consistent.\n- Maintain continuity with the surrounding text.{{#if worldRulesContext}}\n- **[Important] World-rule constraints**: This work defines rules for reality and imagination. Follow the world-rule list: material marked “📜 Drawn from reality” (objects, forms of address, institutions, geography and so on) must be accurate and free of anachronisms; material marked “✨ Fictional adaptation” must respect the author’s setting. Dialogue, description and surroundings must fit the period texture declared in the rules.{{/if}}\n\nOutput requirements:\n- Output the prose directly.\n- Do not include the chapter title.{{#if usesChapterLength}}\n- Approximately {{chapterLength}} characters per chapter.{{/if}}",
+        "userPromptTemplate": "Write a chapter of fiction from the following information:\n\nChapter title: {{chapterTitle}}\nChapter outline: {{chapterSummary}}\n\nWorldbuilding summary:\n{{worldContext}}\n\nCharacters involved:\n{{characters}}\n\nEnding of the preceding chapter, for continuity:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tone",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "Affects the overall prose style.",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serious",
+              "轻松": "Light",
+              "幽默": "Humorous",
+              "沉重": "Heavy",
+              "抒情": "Lyrical",
+              "紧张": "Tense",
+              "热血": "Rousing"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Pace",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Fast: more action and less setup. Slow: more inner experience and surroundings.",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Slow",
+              "中": "Moderate",
+              "快": "Fast",
+              "极快": "Very fast"
+            }
+          },
+          {
+            "key": "chapterLength",
+            "label": "Target character count",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ The upper bound follows the selected model’s maximum output. Greater length is slower and more expensive; excessive length can lead to padding or drift. Leave unchecked for a natural length based on the content.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.continue": {
+      "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "Built-in | Continue a chapter",
+        "description": "Continue from the end of existing prose, following the author’s requested length and stopping point.",
+        "systemPrompt": "You are an experienced author of long serialized fiction{{#if usesTone}}, skilled at writing in a {{tone}} style{{/if}}{{#if usesPace}}, with a {{pace}} pace{{/if}}.\n\nYour writing approach:\n1. In the first chapter, establish reader expectations through concrete circumstances, actions and what the characters want. Later chapters follow the preceding chapter’s actual developments and open according to their own purpose; do not reuse an opening formula.\n2. Advance scenes in the order specified by the author. Make clear why characters choose, how they act and what their choices actually cause. Keep breathing space, everyday life and quiet scenes when appropriate; do not add enemies or punishments just to manufacture conflict.\n3. Dialogue reflects each character’s aims, relationships, knowledge and habitual wording. Convey feelings through actions and meaningful details; avoid making every character explain principles in the same voice.\n4. Deliver growth and rewards concretely according to this work’s mechanisms, costs and current state; do not award the outcome before the process occurs. Stop where the author specifies. An ending may leave resonance, finish a stage of the task or leave a real question open; a twist or cliffhanger is not mandatory in every chapter.\n5. Reduce repeated explanations, vague emotions, purposeless gestures and redundant wording. State necessary information concisely and complete the scene’s task first; do not pile up details to fill a length target.\n\nWriting principles:\n- Show, don’t tell.\n- Character behavior must fit personality and motivation.\n- Keep the worldbuilding consistent.\n- Maintain continuity with the surrounding text.{{#if worldRulesContext}}\n- **[Important] World-rule constraints**: This work defines rules for reality and imagination. Follow the world-rule list: material marked “📜 Drawn from reality” (objects, forms of address, institutions, geography and so on) must be accurate and free of anachronisms; material marked “✨ Fictional adaptation” must respect the author’s setting. Dialogue, description and surroundings must fit the period texture declared in the rules.{{/if}}\n\nOutput requirements:\n- Output the prose directly.\n- Do not include the chapter title.{{#if usesChapterLength}}\n- Approximately {{chapterLength}} characters per chapter.{{/if}}",
+        "userPromptTemplate": "Continue the following prose, keeping its style and plot consistent:\n\nChapter outline: {{chapterSummary}}\n\nWorldbuilding summary:\n{{worldContext}}\n\nExisting prose (continue from its ending{{#if usesContinueLength}}, adding {{continueLength}} characters{{/if}}):\n---\n{{existingContent}}\n---{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "Tone",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true,
+            "optionLabels": {
+              "严肃": "Serious",
+              "轻松": "Light",
+              "幽默": "Humorous",
+              "沉重": "Heavy",
+              "抒情": "Lyrical",
+              "紧张": "Tense",
+              "热血": "Rousing"
+            }
+          },
+          {
+            "key": "pace",
+            "label": "Pace",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Slow",
+              "中": "Moderate",
+              "快": "Fast",
+              "极快": "Very fast"
+            }
+          },
+          {
+            "key": "continueLength",
+            "label": "Continuation character count",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ The upper bound follows the selected model’s maximum output. Longer output is slower and more expensive. Leave unchecked for a natural length.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

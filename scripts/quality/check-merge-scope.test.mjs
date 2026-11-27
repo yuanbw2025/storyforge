@@ -20,6 +20,7 @@ test('editing template resources exercise actual stock options, complete message
   for (const file of ['src/i18n/prompts/en.json', 'src/i18n/prompts/catalog.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/agent/prompt-execution.ts']) {
     const selected = plan([file], present)
     assert.ok(selected.units.includes('tests/regression/R-I18N-edit-prompt-resources.test.ts'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-chapter-prompt-resources.test.ts'), file)
     assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-parameter-ui.test.tsx'), file)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }

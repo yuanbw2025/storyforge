@@ -97,6 +97,7 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-content-methods)?|engine|parameter-labels|template-exchange)\.ts$/.test(path)
     || path === 'src/lib/types/prompt.ts' || path === 'src/lib/agent/prompt-execution.ts')) {
     units.push('tests/regression/R-I18N-edit-prompt-resources.test.ts')
+    units.push('tests/regression/R-I18N-chapter-prompt-resources.test.ts')
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
