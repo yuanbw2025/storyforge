@@ -147,7 +147,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+          "batch": "core-chapter-resources-14",
+          "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -178,6 +184,11 @@
           "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
           "batch": "durable-selection-edit-13",
           "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        },
+        {
+          "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+          "batch": "core-chapter-resources-14",
+          "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -210,6 +221,11 @@
           "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
           "batch": "prose-edit-resources-12",
           "result": "five full template resources and three real stock select maps have six-locale engine/persistence evidence; whole request/product/unit acceptance remains pending"
+        },
+        {
+          "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+          "batch": "core-chapter-resources-14",
+          "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
         }
       ],
       "openIssues": [
@@ -267,6 +283,11 @@
           "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
           "batch": "durable-selection-edit-13",
           "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        },
+        {
+          "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+          "batch": "core-chapter-resources-14",
+          "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -706,6 +727,11 @@
           "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
           "batch": "durable-selection-edit-13",
           "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        },
+        {
+          "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+          "batch": "core-chapter-resources-14",
+          "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -4500,17 +4526,56 @@
         "210 other generic templates and 50 other stock select definitions remain untranslated. Character/word/length semantics, full project/Skill/context/repair resources and historical error presentation require further work.",
         "All full-product/client/player/document/media/archive, real-model/native/human and release acceptance remain pending. No product, whole task or locale is verified; foreign public locales stay unready."
       ]
+    },
+    {
+      "id": "core-chapter-resources-14",
+      "date": "2026-11-28",
+      "baseCommit": "2a2c6d827",
+      "sourceCommit": "a733c84e48d3d2cf63ab0b760c90ffbc6ca290ae",
+      "followupCommit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "Two complete core chapter.content/continue template resources in all five foreign languages: names/descriptions, full system/user instructions and all four stock tone/pace select definitions, including 22 displayed choice identities.",
+        "Actual compiled source hashes and all variables/macros/control values/numeric ranges/activation/continuity remain unchanged. Ledger records 77 string leaves / 44 Han leaves. Existing non-whitespace UTF16 counting remains: templates say characters, not words.",
+        "Six-language binding/optional branches, every actual choice and numeric length, clone/exchange/source preservation and later-language snapshot cases added. Missing-resource UI test now injects a real absent entry and restores it in finally instead of relying on a permanently untranslated stock template.",
+        "Generic resource coverage now 35/243 (28 craft, five editing, two core chapter); 208 remain. Stock select definition coverage seven/53; 46 remain. Resource-only changes select actual request, parameter and selection lifecycle regressions."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 2a2c6d827",
+          "result": "passed on followup: eight suites / 227 cases, app types, global resources and selected routing checks. An initial source run exposed the old fixture assuming chapter.content was untranslated; final actual-diff rerun passes after real missing-entry injection, with rejection/no-Chinese assertions retained."
+        },
+        {
+          "command": "Strict new/affected-test TypeScript; changed test/tooling ESLint; resource/routing Node tests",
+          "result": "passed: 19 new resource cases and 36 parameter UI cases independently pass; strict affected-test types, changed test/tooling lint and 25 direct Node checks. Final 227-case actual-diff aggregation passes."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on source: app/ui-preview/standalone adventure/PWA and original budgets. Followup changes only the test fixture. Entry 12.7 KiB / 5.3 gzip; largest ordinary async 592.4 KiB / 165.0 gzip; PDF worker exception 2157.9 KiB / 475.2 gzip."
+        },
+        {
+          "command": "Full inventory and exact indexed Git path set",
+          "result": "18,836 files / 12,424 Han files / 314,530 Han lines / 598 manual-review files / 0 read errors. Source review is bounded; global semantic/media review remains pending."
+        }
+      ],
+      "artifactId": "core-chapter-resources-aaf7063b2",
+      "openIssues": [
+        "Core chapter generation/continuation adapters still append Chinese hard constraints, source/context/author/length/scene instructions. No complete foreign longform request/product path is accepted by template resource tests.",
+        "208 other generic templates, 46 other select definitions, all product/Skill/Context/repair resources and complete language-aware word/length semantics remain pending.",
+        "No real-model, full application, native/human, document/media/archive or release acceptance. Foreign public locales remain unready and no complete product/task/locale is verified."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "98fc1c7be3166af81dc7d308b69fb89c4175279a",
-    "files": 18835,
-    "hanFiles": 12423,
-    "hanLines": 314283,
+    "commit": "a733c84e48d3d2cf63ab0b760c90ffbc6ca290ae",
+    "files": 18836,
+    "hanFiles": 12424,
+    "hanLines": 314530,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "d62ca825ec2176b56c95c861867d8a43bd8c56d9f06e7059da0f215054fb8c8f",
-    "artifactId": "selection-edit-ef408aaa4"
+    "compressedSHA256": "95ae8c1eada9ce59822a0b568e507f5cd9ed9a68b2a65c4b278a5e8d7058a816",
+    "artifactId": "core-chapter-resources-aaf7063b2"
   }
 }
