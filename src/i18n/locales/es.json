@@ -123,6 +123,8 @@
     "upstreamTitle": "[Resultados de los nodos anteriores del flujo]",
     "authorInputTitle": "[Aportaciones o correcciones del autor]",
     "projectContextIntro": "StoryForge ha reunido el siguiente material del proyecto actual. Cada elemento aparece una sola vez; el texto de las variables de la plantilla solo indica en qué información centrarse.",
-    "supplementTitle": "[Instrucciones adicionales para esta tarea]"
+    "supplementTitle": "[Instrucciones adicionales para esta tarea]",
+    "sourceNodeTitle": "[Del nodo: {label}]",
+    "routedNodeTitle": "[Del nodo: {label} → {variable}]"
   }
 }

@@ -123,6 +123,8 @@
     "upstreamTitle": "[Ausgabe vorheriger Workflow-Knoten]",
     "authorInputTitle": "[Ergänzungen oder Korrekturen des Autors]",
     "projectContextIntro": "StoryForge hat die folgenden Inhalte aus dem aktuellen Projekt zusammengestellt. Jeder Eintrag erscheint einmal; der Text in Vorlagenvariablen gibt lediglich an, welche Informationen relevant sind.",
-    "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]"
+    "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]",
+    "sourceNodeTitle": "[Aus Knoten: {label}]",
+    "routedNodeTitle": "[Aus Knoten: {label} → {variable}]"
   }
 }

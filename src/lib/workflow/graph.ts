@@ -4,6 +4,8 @@ import type {
   PromptWorkflowGraphEdge,
   PromptWorkflowStep,
 } from '../types/workflow'
+import { translate } from '../../i18n/core'
+import type { LangCode } from '../../i18n/catalog'
 
 export const WORKFLOW_GRAPH_VERSION = 1 as const
 export const WORKFLOW_NODE_WIDTH = 240
@@ -316,18 +318,19 @@ export function collectWorkflowUpstreamInputs(
 
 export function groupWorkflowInputsByVariable(
   inputs: WorkflowUpstreamInput[],
+  locale: LangCode = 'zh-CN',
 ): Record<string, string> {
   const grouped = new Map<string, string[]>()
   for (const input of inputs) {
     const rows = grouped.get(input.targetVariable) ?? []
-    rows.push(`【来自节点：${input.sourceLabel}】\n${input.output}`)
+    rows.push(`${translate(locale, 'promptBinding.sourceNodeTitle', { label: input.sourceLabel })}\n${input.output}`)
     grouped.set(input.targetVariable, rows)
   }
   return Object.fromEntries([...grouped].map(([key, values]) => [key, values.join('\n\n')]))
 }
 
-export function formatWorkflowUpstreamContext(inputs: WorkflowUpstreamInput[]): string {
+export function formatWorkflowUpstreamContext(inputs: WorkflowUpstreamInput[], locale: LangCode = 'zh-CN'): string {
   return inputs
-    .map(input => `【来自节点：${input.sourceLabel} → ${input.targetVariable}】\n${input.output}`)
+    .map(input => `${translate(locale, 'promptBinding.routedNodeTitle', { label: input.sourceLabel, variable: input.targetVariable })}\n${input.output}`)
     .join('\n\n')
 }

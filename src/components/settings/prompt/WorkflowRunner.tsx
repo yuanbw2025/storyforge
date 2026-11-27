@@ -145,6 +145,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
    */
   const buildStepContext = async (
     step: PromptWorkflowStep,
+    locale: LangCode,
   ): Promise<Record<string, string | number | undefined>> => {
     // ① 所有工作流都只读取显式图中指向自己的入边。
     const upstreamInputs = graphCompilation.compiled
@@ -174,6 +175,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
     // ③ 纯逻辑整形(可单测,见 tests/regression/R-WF-*)
     const ctx = assembleWorkflowStepVars({
+      locale,
       step,
       projectName: activeWork?.title,
       genres: activeWork?.genres.join('、'),
@@ -203,7 +205,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         const upstreamInputs = graphCompilation.compiled
           ? collectWorkflowUpstreamInputs(graphCompilation.compiled, step.stepId, stepOutputsRef.current)
           : []
-        const workflowContext = formatWorkflowUpstreamContext(upstreamInputs)
+        const workflowContext = formatWorkflowUpstreamContext(upstreamInputs, locale)
         const bound = await assembleBoundPrompt({
           template: tpl,
           locale,
@@ -211,7 +213,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
           work: activeWork,
           worldGroupId: wg,
           previousOutput: workflowContext,
-          workflowValues: groupWorkflowInputsByVariable(upstreamInputs),
+          workflowValues: groupWorkflowInputsByVariable(upstreamInputs, locale),
           userHint: [step.userHint?.trim(), userInputsRef.current.get(step.stepId)?.trim()].filter(Boolean).join('\n'),
           manualValues: step.inputValues,
           parameterValues: step.parameterValues,
@@ -224,7 +226,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         }
         messages = bound.messages
       } else {
-        const ctx = await buildStepContext(step)
+        const ctx = await buildStepContext(step, locale)
         messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues }).messages
       }
       const generationNode = createWorkflowGenerationNode({

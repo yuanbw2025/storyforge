@@ -123,6 +123,8 @@
     "upstreamTitle": "[Résultats des nœuds précédents du flux]",
     "authorInputTitle": "[Ajouts ou corrections de l’auteur]",
     "projectContextIntro": "StoryForge a assemblé les éléments suivants à partir du projet actuel. Chaque élément apparaît une seule fois ; le texte des variables du modèle indique uniquement les informations à privilégier.",
-    "supplementTitle": "[Consignes supplémentaires pour cette tâche]"
+    "supplementTitle": "[Consignes supplémentaires pour cette tâche]",
+    "sourceNodeTitle": "[Résultat du nœud : {label}]",
+    "routedNodeTitle": "[Résultat du nœud : {label} → {variable}]"
   }
 }

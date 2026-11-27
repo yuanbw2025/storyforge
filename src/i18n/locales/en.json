@@ -123,6 +123,8 @@
     "upstreamTitle": "[Output from upstream workflow nodes]",
     "authorInputTitle": "[Author additions or corrections]",
     "projectContextIntro": "StoryForge assembled the following material from the current project. Each item appears once; template variable text only indicates which information to focus on.",
-    "supplementTitle": "[Additional instructions for this task]"
+    "supplementTitle": "[Additional instructions for this task]",
+    "sourceNodeTitle": "[From node: {label}]",
+    "routedNodeTitle": "[From node: {label} → {variable}]"
   }
 }

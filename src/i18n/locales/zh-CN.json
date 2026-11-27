@@ -120,6 +120,8 @@
     "upstreamTitle": "【工作流上游节点输出】",
     "authorInputTitle": "【作者补充或修正】",
     "projectContextIntro": "以下资料由 StoryForge 当前项目统一装配。每项只出现一次；模板变量中的文字只负责标明应关注的语义。",
-    "supplementTitle": "【本次补充】"
+    "supplementTitle": "【本次补充】",
+    "sourceNodeTitle": "【来自节点：{label}】",
+    "routedNodeTitle": "【来自节点：{label} → {variable}】"
   }
 }

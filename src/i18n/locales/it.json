@@ -123,6 +123,8 @@
     "upstreamTitle": "[Risultati dei nodi precedenti del flusso]",
     "authorInputTitle": "[Aggiunte o correzioni dell’autore]",
     "projectContextIntro": "StoryForge ha assemblato il materiale seguente dal progetto attuale. Ogni elemento compare una sola volta; il testo delle variabili del modello indica soltanto le informazioni su cui concentrarsi.",
-    "supplementTitle": "[Istruzioni aggiuntive per questa attività]"
+    "supplementTitle": "[Istruzioni aggiuntive per questa attività]",
+    "sourceNodeTitle": "[Dal nodo: {label}]",
+    "routedNodeTitle": "[Dal nodo: {label} → {variable}]"
   }
 }

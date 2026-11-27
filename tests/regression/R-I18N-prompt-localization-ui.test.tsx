@@ -11,7 +11,7 @@ import { db } from '../../src/lib/db/schema'
 import { createLinearWorkflowGraph } from '../../src/lib/workflow/graph'
 import { renderAuthoringPromptControl } from '../../src/lib/node-authoring/prompt-control'
 import type { AuthoringNodeInstance } from '../../src/lib/node-authoring/contracts'
-import type { ChatMessage, PromptWorkflow, PromptTemplate } from '../../src/lib/types'
+import type { ChatMessage, PromptWorkflow, PromptWorkflowStep, PromptTemplate } from '../../src/lib/types'
 import { changeLanguage, setLang, translate, useTranslation } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
@@ -72,6 +72,31 @@ it('shows a localized missing-resource failure and sends no model request', asyn
   await start()
   await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: 'CRAFT-RULE' })))
   expect(transport.start).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('keeps %s through upstream handoff, pause, UI switch and continuation', async locale => {
+  await changeLanguage(locale)
+  const first = find(), second = find('CRAFT-PROMISE')
+  const steps: PromptWorkflowStep[] = [
+    { stepId: 'opening', label: 'Opening', promptModuleKey: first.moduleKey, templateId: first.id,
+      inputValues: { text: 'A librarian repairs a promise.' }, userConfirmRequired: true },
+    { stepId: 'payoff', label: 'Payoff', promptModuleKey: second.moduleKey, templateId: second.id },
+  ]
+  const graph = createLinearWorkflowGraph(steps)
+  graph.edges[0]!.targetVariable = 'text'
+  await mount(<WorkflowRunner workflow={{ scope: 'user', name: 'Handoff', description: '', steps, graph, createdAt: 1, updatedAt: 1 }} onClose={() => {}} />)
+  await start()
+  await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(1))
+  await act(async () => { await changeLanguage(locale === 'fr' ? 'en' : 'fr') })
+  const resume = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '继续')!
+  expect(resume).toBeTruthy()
+  await act(async () => resume.click())
+  await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(2))
+  const messages = transport.start.mock.calls[1]![0]
+  expect(messages[0]!.content).toBe(resolveBuiltinPrompt(second, locale).systemPrompt)
+  const sent = messages.map(message => message.content).join('\n')
+  expect(sent).toContain(translate(locale, 'promptBinding.sourceNodeTitle', { label: 'Opening' }))
+  if (locale !== 'zh-CN') expect(sent).not.toMatch(/\p{Script=Han}/u)
 })
 
 it('does not bypass initialization failure with an explicitly selected workflow template', async () => {
