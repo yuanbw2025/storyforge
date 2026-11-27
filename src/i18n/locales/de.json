@@ -104,5 +104,11 @@
     "release": "Veröffentlichte Version",
     "source": "Quelle",
     "memory": "Gedächtnis"
+  },
+  "promptLibrary": {
+    "identityConflict": "Eine integrierte Vorlage konnte nicht sicher zugeordnet werden. Die ursprünglichen Daten wurden beibehalten. Laden Sie die Seite neu und prüfen Sie die Vorlagen.",
+    "concurrentChange": "Die Vorlage wurde in einem anderen Editor geändert. Es wurde nichts überschrieben. Bitte laden Sie die Seite neu.",
+    "upgradeHistory": "{name} (vor der Aktualisierung)",
+    "authorVersion": "{name} (gesicherte Autorenfassung)"
   }
 }

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 
 function seedDigest(): string {
-  return createHash('sha256').update(JSON.stringify(SYSTEM_PROMPT_SEEDS)).digest('hex')
+  // Identity metadata is tested separately; prompt content and order retain the approved digest.
+  return createHash('sha256').update(JSON.stringify(SYSTEM_PROMPT_SEEDS.map(({ assetId: _assetId, ...content }) => content))).digest('hex')
 }
 
 describe('AUDIT-6 · 提示词领域拆分完整性', () => {

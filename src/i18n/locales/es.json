@@ -104,5 +104,11 @@
     "release": "Versión publicada",
     "source": "Fuente",
     "memory": "Memoria"
+  },
+  "promptLibrary": {
+    "identityConflict": "No se ha podido identificar con certeza una plantilla integrada. Se han conservado los datos originales. Recarga la página y revisa las plantillas.",
+    "concurrentChange": "La plantilla se ha modificado en otro editor. No se ha sobrescrito ningún dato. Recarga la página.",
+    "upgradeHistory": "{name} (antes de la actualización)",
+    "authorVersion": "{name} (versión del autor conservada)"
   }
 }

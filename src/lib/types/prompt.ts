@@ -215,7 +215,7 @@ export interface PromptTemplate {
   lengthMode?: 'short' | 'medium' | 'long'
   /** NS-1: 连续性保护块策略。 */
   continuityMode?: 'inherit' | 'required' | 'off'
-  /** 外部内容资产的稳定编号，只用于普通模板识别，不建立独立运行入口。 */
+  /** Built-in/content asset identity, independent of translated names. On user rows this is provenance only. */
   assetId?: string
   /** 模板变量的声明式字段绑定，由当前 WorkflowRunner 统一装配。 */
   variableBindings?: PromptVariableBinding[]

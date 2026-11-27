@@ -34,6 +34,9 @@ export function parseResourceJSON(text, file) {
 export function checkResources(root) {
   /** @param {string} file */
   const read = file => parseResourceJSON(fs.readFileSync(path.join(root, file), 'utf8'), file)
+  // Reviewed legacy identities are source evidence, not display messages. Their
+  // JSON must not silently overwrite keys; semantic/hash checks run in the identity suite.
+  read('src/lib/ai/builtin-prompt-identities.json')
   const directory = read('src/i18n/catalog.json')
   if (!record(directory) || !Object.keys(directory).length) throw new Error('Missing locale directory')
   const locales = Object.keys(directory)

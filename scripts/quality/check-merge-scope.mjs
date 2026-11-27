@@ -72,6 +72,11 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/ai\/(?:prompt-seed[^/]*\.ts|builtin-prompt-[^/]+\.(?:ts|json))$/.test(path)
+    || path === 'src/lib/types/prompt.ts')) {
+    units.push('tests/regression/R-I18N-prompt-identities.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.includes(databaseSchema)) {
     typeConfigs.push('tsconfig.json')
     units.push('tests/registry/project-tables.test.ts')

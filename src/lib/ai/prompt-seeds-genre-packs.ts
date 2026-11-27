@@ -17,7 +17,7 @@ import { VOLUME_OUTLINE_PARAMETERS } from './prompt-seed-params'
 
 const XIANXIA: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '仙侠包-章节正文',
@@ -62,7 +62,7 @@ const XIANXIA: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '仙侠包-卷级大纲',
@@ -98,7 +98,7 @@ const XIANXIA: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '仙侠包-角色设计',
@@ -136,7 +136,7 @@ const XIANXIA: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '仙侠包-故事核心',
@@ -166,7 +166,7 @@ const XIANXIA: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '仙侠包-世界观维度',
@@ -198,7 +198,7 @@ const XIANXIA: PromptSeed[] = [
 
 const YANQING: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '言情包-章节正文',
@@ -245,7 +245,7 @@ const YANQING: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '言情包-卷级大纲',
@@ -280,7 +280,7 @@ const YANQING: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '言情包-角色设计',
@@ -317,7 +317,7 @@ const YANQING: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '言情包-故事核心',
@@ -346,7 +346,7 @@ const YANQING: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '言情包-世界观维度',
@@ -377,7 +377,7 @@ const YANQING: PromptSeed[] = [
 
 const REALISM: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '现实主义包-章节正文',
@@ -421,7 +421,7 @@ const REALISM: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '现实主义包-卷级大纲',
@@ -456,7 +456,7 @@ const REALISM: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '现实主义包-角色设计',
@@ -493,7 +493,7 @@ const REALISM: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '现实主义包-故事核心',
@@ -524,7 +524,7 @@ const REALISM: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '现实主义包-世界观维度',
@@ -556,7 +556,7 @@ const REALISM: PromptSeed[] = [
 
 const SUSPENSE: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '悬疑推理包-章节正文',
@@ -602,7 +602,7 @@ const SUSPENSE: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '悬疑推理包-卷级大纲',
@@ -637,7 +637,7 @@ const SUSPENSE: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '悬疑推理包-角色设计',
@@ -673,7 +673,7 @@ const SUSPENSE: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '悬疑推理包-故事核心',
@@ -703,7 +703,7 @@ const SUSPENSE: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '悬疑推理包-世界观维度',
@@ -729,7 +729,7 @@ const SUSPENSE: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-foreshadow.generate',
     moduleKey: 'foreshadow.generate',
     promptType: 'generate',
     name: '悬疑推理包-伏笔建议',
@@ -772,7 +772,7 @@ const SUSPENSE: PromptSeed[] = [
 
 const HISTORICAL: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '历史包-章节正文',
@@ -816,7 +816,7 @@ const HISTORICAL: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '历史包-卷级大纲',
@@ -851,7 +851,7 @@ const HISTORICAL: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '历史包-角色设计',
@@ -888,7 +888,7 @@ const HISTORICAL: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '历史包-故事核心',
@@ -916,7 +916,7 @@ const HISTORICAL: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '历史包-世界观维度',
@@ -949,7 +949,7 @@ const HISTORICAL: PromptSeed[] = [
 
 const CONTINUE_TEMPLATES: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-lishi-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '历史包-章节续写',
@@ -981,7 +981,7 @@ const CONTINUE_TEMPLATES: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-xianxia-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '仙侠包-章节续写',
@@ -1013,7 +1013,7 @@ const CONTINUE_TEMPLATES: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-yanqing-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '言情包-章节续写',
@@ -1045,7 +1045,7 @@ const CONTINUE_TEMPLATES: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-realism-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '现实主义包-章节续写',
@@ -1077,7 +1077,7 @@ const CONTINUE_TEMPLATES: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-GENRE-suspense-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '悬疑推理包-章节续写',

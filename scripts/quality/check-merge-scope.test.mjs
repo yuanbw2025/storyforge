@@ -101,6 +101,16 @@ test('resource-only changes typecheck consumers rather than accepting six equall
   assert.equal(checks.npm, true)
 })
 
+test('built-in identity JSON and indirect seed/binding changes always verify source hashes and legacy migration', () => {
+  for (const file of ['src/lib/ai/builtin-prompt-identities.json', 'src/lib/ai/prompt-seeds-core.ts',
+    'src/lib/ai/prompt-seed-bindings-novel.ts', 'src/lib/types/prompt.ts']) {
+    const checks = plan([file], present)
+    assert.ok(checks.units.includes('tests/regression/R-I18N-prompt-identities.test.ts'), file)
+    assert.ok(checks.typeConfigs.includes('tsconfig.json'), file)
+    assert.equal(checks.npm, true)
+  }
+})
+
 test('changed tests, deleted modules and schema changes have scoped checks', () => {
   const deleted = 'src/lib/old.ts'
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)

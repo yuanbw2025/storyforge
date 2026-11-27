@@ -170,7 +170,7 @@ const DEAI_SYSTEM = `你是一位文字风格化专家。你的任务是将 AI �
 const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
   // 1. 世界观-单维度生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '内置-世界观维度生成',
@@ -202,7 +202,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 2. 角色-完整生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '内置-角色完整设计',
@@ -243,7 +243,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 3. 角色-单维度补全
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-character.dimension',
     moduleKey: 'character.dimension',
     promptType: 'dimension',
     name: '内置-角色维度补全',
@@ -265,7 +265,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 4. 大纲-卷级
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '内置-卷级大纲生成',
@@ -309,7 +309,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 5. 大纲-章节
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-outline.chapter',
     moduleKey: 'outline.chapter',
     promptType: 'generate',
     name: '内置-章节大纲展开',
@@ -361,7 +361,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 6. 章节-正文生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '内置-长篇连载（默认）',
@@ -424,7 +424,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 7. 章节-续写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '内置-章节续写',
@@ -460,7 +460,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // NS-1: 章节摘要 + continuity handoff 单次结构化抽取
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.memory',
     moduleKey: 'chapter.memory',
     promptType: 'extract',
     name: '内置-章节连续性记忆',
@@ -527,7 +527,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 8. 章节-润色
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.polish',
     moduleKey: 'chapter.polish',
     promptType: 'edit',
     name: '内置-文本润色',
@@ -548,7 +548,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 9. 章节-扩写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.expand',
     moduleKey: 'chapter.expand',
     promptType: 'edit',
     name: '内置-文本扩写',
@@ -572,7 +572,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.1 章节-缩写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.condense',
     moduleKey: 'chapter.condense',
     promptType: 'edit',
     name: '内置-文本缩写',
@@ -587,7 +587,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.2 章节-改写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.rewrite',
     moduleKey: 'chapter.rewrite',
     promptType: 'edit',
     name: '内置-保真改写',
@@ -602,7 +602,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.3 章节-局部查漏（只读）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.check',
     moduleKey: 'chapter.check',
     promptType: 'diagnose',
     name: '内置-局部正文查漏',
@@ -617,7 +617,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 10. 章节-去 AI 味
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.de-ai',
     moduleKey: 'chapter.de-ai',
     promptType: 'edit',
     name: '内置-去 AI 味改写',
@@ -635,7 +635,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 11. 伏笔-生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-foreshadow.generate',
     moduleKey: 'foreshadow.generate',
     promptType: 'generate',
     name: '内置-伏笔建议',
@@ -671,7 +671,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 11.5 角色关系自动提取（Phase 30.2）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-relation.extract',
     moduleKey: 'relation.extract',
     promptType: 'generate',
     name: '内置-角色关系提取',
@@ -728,7 +728,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 12. 概念地图-SVG
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-geography.concept-map',
     moduleKey: 'geography.concept-map',
     promptType: 'generate',
     name: '内置-概念地图 SVG',
@@ -746,7 +746,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 13. 概念地图-外部图像 prompt（无 system，输出纯字符串）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-geography.image-map-prompt',
     moduleKey: 'geography.image-map-prompt',
     promptType: 'image-prompt',
     name: '内置-地图图像 Prompt',
@@ -759,7 +759,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 14. 故事设计-整体生成（Phase 8）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '内置-故事核心生成',
@@ -795,7 +795,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 15. 创作规则-生成（Phase 8）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-rules.generate',
     moduleKey: 'rules.generate',
     promptType: 'generate',
     name: '内置-创作规则生成',

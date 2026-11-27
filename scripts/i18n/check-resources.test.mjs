@@ -32,6 +32,9 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
     const matrix = 'docs/roadmap/internationalization-work-matrix.json'
     fs.mkdirSync(path.dirname(path.join(fixtureRoot, matrix)), { recursive: true })
     fs.copyFileSync(path.join(root, matrix), path.join(fixtureRoot, matrix))
+    const identities = 'src/lib/ai/builtin-prompt-identities.json'
+    fs.mkdirSync(path.dirname(path.join(fixtureRoot, identities)), { recursive: true })
+    fs.copyFileSync(path.join(root, identities), path.join(fixtureRoot, identities))
     const target = path.join(fixtureRoot, 'src/i18n/locales/fr.json')
     const original = fs.readFileSync(target, 'utf8')
     const cases = {

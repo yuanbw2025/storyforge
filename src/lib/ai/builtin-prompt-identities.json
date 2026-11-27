@@ -1,0 +1,2435 @@
+{
+  "version": 1,
+  "identities": [
+    {
+      "assetId": "SF-CORE-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "内置-世界观维度生成"
+      ],
+      "knownSourceHashes": [
+        "2c551268ed177319551cdf1757731889285149826b29c3e8d005fab7cca3a171"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "内置-角色完整设计"
+      ],
+      "knownSourceHashes": [
+        "3c49df6b5d320c0f79d2ffbd75a5d5e1bfdcfa7d06ee6e15eeae962f484dfea9"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-character.dimension",
+      "moduleKey": "character.dimension",
+      "legacyNames": [
+        "内置-角色维度补全"
+      ],
+      "knownSourceHashes": [
+        "35bdc8c909897d205e2a77e01ccab7df943d38caed0ee1bcf52cfa3ae73ac019"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "内置-卷级大纲生成"
+      ],
+      "knownSourceHashes": [
+        "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "moduleKey": "outline.chapter",
+      "legacyNames": [
+        "内置-章节大纲展开"
+      ],
+      "knownSourceHashes": [
+        "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "内置-长篇连载（默认）"
+      ],
+      "knownSourceHashes": [
+        "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "内置-章节续写"
+      ],
+      "knownSourceHashes": [
+        "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.memory",
+      "moduleKey": "chapter.memory",
+      "legacyNames": [
+        "内置-章节连续性记忆"
+      ],
+      "knownSourceHashes": [
+        "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.polish",
+      "moduleKey": "chapter.polish",
+      "legacyNames": [
+        "内置-文本润色"
+      ],
+      "knownSourceHashes": [
+        "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.expand",
+      "moduleKey": "chapter.expand",
+      "legacyNames": [
+        "内置-文本扩写"
+      ],
+      "knownSourceHashes": [
+        "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.condense",
+      "moduleKey": "chapter.condense",
+      "legacyNames": [
+        "内置-文本缩写"
+      ],
+      "knownSourceHashes": [
+        "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.rewrite",
+      "moduleKey": "chapter.rewrite",
+      "legacyNames": [
+        "内置-保真改写"
+      ],
+      "knownSourceHashes": [
+        "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.check",
+      "moduleKey": "chapter.check",
+      "legacyNames": [
+        "内置-局部正文查漏"
+      ],
+      "knownSourceHashes": [
+        "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-chapter.de-ai",
+      "moduleKey": "chapter.de-ai",
+      "legacyNames": [
+        "内置-去 AI 味改写"
+      ],
+      "knownSourceHashes": [
+        "be33e65e0f2c564d21f342fa4811be7613e86c5bff57b50cbf488c1ac47b02a8"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "moduleKey": "foreshadow.generate",
+      "legacyNames": [
+        "内置-伏笔建议"
+      ],
+      "knownSourceHashes": [
+        "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-relation.extract",
+      "moduleKey": "relation.extract",
+      "legacyNames": [
+        "内置-角色关系提取"
+      ],
+      "knownSourceHashes": [
+        "f9ebbf1089c9777b1a0f17b39fdbff6ea39b13f6558dc54c3931912ae11dbdf2"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-geography.concept-map",
+      "moduleKey": "geography.concept-map",
+      "legacyNames": [
+        "内置-概念地图 SVG"
+      ],
+      "knownSourceHashes": [
+        "b3ba0447008c264cfc1642e178a6b8651de62de91011cfbe7113f95175f6548b"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-geography.image-map-prompt",
+      "moduleKey": "geography.image-map-prompt",
+      "legacyNames": [
+        "内置-地图图像 Prompt"
+      ],
+      "knownSourceHashes": [
+        "eddf0ee2bcad2c17258391dcb4869711b1103a5d1771dd19c7f06dc35fa9b2f7"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "内置-故事核心生成"
+      ],
+      "knownSourceHashes": [
+        "f4d061a162a33ed498efcc427dc3c62117323062c5977d103544d3d416c66e36"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-rules.generate",
+      "moduleKey": "rules.generate",
+      "legacyNames": [
+        "内置-创作规则生成"
+      ],
+      "knownSourceHashes": [
+        "ef7ed84fd8448d0cf540f3b71a69ad90a50e95d9d0ee73c88fb6e6569f2192fd"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.parse-character",
+      "moduleKey": "import.parse-character",
+      "legacyNames": [
+        "内置-角色文档解析"
+      ],
+      "knownSourceHashes": [
+        "54c2de2077b1dec74941f0755edb0d31e83b7d3ca54ee8611c2ae7d340100da7"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.parse-worldview",
+      "moduleKey": "import.parse-worldview",
+      "legacyNames": [
+        "内置-世界观文档解析"
+      ],
+      "knownSourceHashes": [
+        "85b167800b21b744b445e9abd0b58368d84cead92de5ee3fc820b5535f6d8389"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.parse-outline",
+      "moduleKey": "import.parse-outline",
+      "legacyNames": [
+        "内置-大纲文档解析"
+      ],
+      "knownSourceHashes": [
+        "7b2f9c66a0e13508649304afba051c792b3f18493e5f5b899bea30e059822f89"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.parse-all",
+      "moduleKey": "import.parse-all",
+      "legacyNames": [
+        "内置-智能统一解析"
+      ],
+      "knownSourceHashes": [
+        "98aeb4f1643a92e5fc52d77b739d57aaa7125a7121daeddaf4951e21dcc10256"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.parse-chunk",
+      "moduleKey": "import.parse-chunk",
+      "legacyNames": [
+        "内置-分块解析（大文档流水线）"
+      ],
+      "knownSourceHashes": [
+        "0cf6b99b55416950c96b43f90b3e478581b9e5748062c5583155bad04bf4aca6"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-import.merge-characters",
+      "moduleKey": "import.merge-characters",
+      "legacyNames": [
+        "内置-角色跨块合并"
+      ],
+      "knownSourceHashes": [
+        "50564cf357f4451c4bdc148ebbb48dadc4de5ef4ae5ed9aae40eb9cf4e67fb4b"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "moduleKey": "detail.scene",
+      "legacyNames": [
+        "内置-细纲场景生成"
+      ],
+      "knownSourceHashes": [
+        "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-plot.character-driven",
+      "moduleKey": "plot.character-driven",
+      "legacyNames": [
+        "内置-角色驱动剧情"
+      ],
+      "knownSourceHashes": [
+        "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-plot.character-revision",
+      "moduleKey": "plot.character-revision",
+      "legacyNames": [
+        "内置-角色变更影响分析"
+      ],
+      "knownSourceHashes": [
+        "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-inspiration.reverse",
+      "moduleKey": "inspiration.reverse",
+      "legacyNames": [
+        "内置-灵感反推"
+      ],
+      "knownSourceHashes": [
+        "b94c9e6092fda39731fbac72f41d3aabd117a797c90f412fc9bce9e4c068c2cc"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-inspiration.reverse.multiworld",
+      "moduleKey": "inspiration.reverse.multiworld",
+      "legacyNames": [
+        "内置-多世界灵感反推"
+      ],
+      "knownSourceHashes": [
+        "3eb4e5799dd291b54503c59b334edca8f498650431074bda20093a3b9053f430"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-world-group.suggest",
+      "moduleKey": "world-group.suggest",
+      "legacyNames": [
+        "内置-AI建议世界"
+      ],
+      "knownSourceHashes": [
+        "8ee75f7c98901b9817504c009375ca7b9928ad4adb167c2a541b78f724152aec"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-world-group.expand",
+      "moduleKey": "world-group.expand",
+      "legacyNames": [
+        "内置-AI扩写世界"
+      ],
+      "knownSourceHashes": [
+        "92f331b5bab4774ffd9f8638828af784375367895f6c0df993c9d474fe8426ce"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-codex.extract",
+      "moduleKey": "codex.extract",
+      "legacyNames": [
+        "内置-词条拆分提取"
+      ],
+      "knownSourceHashes": [
+        "1057ce89bf176fee534805762fb0baab584c56d8922629433335c8f8c1ff1d46"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-codex.enrich",
+      "moduleKey": "codex.enrich",
+      "legacyNames": [
+        "内置-词条创意补全"
+      ],
+      "knownSourceHashes": [
+        "fc16109c316f285913b47b8a5bd67aa62043926af18f5ccb701373ae4cd31f1b"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-location.extract",
+      "moduleKey": "location.extract",
+      "legacyNames": [
+        "内置-重要地点提取"
+      ],
+      "knownSourceHashes": [
+        "eb1cc004cd97437fcbe26a66452bcb92f75dc49e45f17b14a48e263cad9d0fc3"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-inventory.extract",
+      "moduleKey": "inventory.extract",
+      "legacyNames": [
+        "内置-物品栏提取"
+      ],
+      "knownSourceHashes": [
+        "d6e81c499dc8ccd335140d15e7879e35bccaf073dc070949634b2d87c9d657f9"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-story-timeline.extract",
+      "moduleKey": "story-timeline.extract",
+      "legacyNames": [
+        "内置-故事年表提取"
+      ],
+      "knownSourceHashes": [
+        "f47998df82ab1b2b68f51a1fc468865324461df734b05b7405fafc47090f3ebf"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-scene.verify",
+      "moduleKey": "scene.verify",
+      "legacyNames": [
+        "内置-场景考证"
+      ],
+      "knownSourceHashes": [
+        "ed84173e05714ae43d3dab209edb3dee06daaad4e2605b182c214b4bee71b5d5"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-style.learn",
+      "moduleKey": "style.learn",
+      "legacyNames": [
+        "内置-文风学习"
+      ],
+      "knownSourceHashes": [
+        "a95339ce6fe5e19b537a68d47245dd5fa1426652d0140b7019dcf42566c92bef"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-style.calibrate",
+      "moduleKey": "style.calibrate",
+      "legacyNames": [
+        "内置-文风互动校准"
+      ],
+      "knownSourceHashes": [
+        "876fc745c7df85faabf73deb016dba8dd70f3635feb14c6fbe927548c9c7c89f"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-history.consult",
+      "moduleKey": "history.consult",
+      "legacyNames": [
+        "内置-历史考据 agent"
+      ],
+      "knownSourceHashes": [
+        "1d9c76773c9f04a0c2a9193e97d633d029e27f109735837032ebd6c8c7cfffee"
+      ]
+    },
+    {
+      "assetId": "SF-TOOLS-history.storm",
+      "moduleKey": "history.storm",
+      "legacyNames": [
+        "内置-头脑风暴 agent"
+      ],
+      "knownSourceHashes": [
+        "6fca7e15c5d2126db11338f68a87f5ce215a27103cd9837f47714d1bb7f75876"
+      ]
+    },
+    {
+      "assetId": "SF-PREP-inspiration.prepare.organize",
+      "moduleKey": "inspiration.prepare.organize",
+      "legacyNames": [
+        "内置-灵感准备-轻量整理"
+      ],
+      "knownSourceHashes": [
+        "0181f9ab3c053f54b2a7239d40fa60c88417773c2c7979bc3f9c856209eff851"
+      ]
+    },
+    {
+      "assetId": "SF-PREP-inspiration.prepare.compare",
+      "moduleKey": "inspiration.prepare.compare",
+      "legacyNames": [
+        "内置-灵感准备-方向比较"
+      ],
+      "knownSourceHashes": [
+        "ca8c49ea32a369486c6dea23f06ac4f16696fee7c43e67897ef2e3ad5a2dd0a8"
+      ]
+    },
+    {
+      "assetId": "SF-PREP-inspiration.prepare.deepen",
+      "moduleKey": "inspiration.prepare.deepen",
+      "legacyNames": [
+        "内置-灵感准备-局部深化"
+      ],
+      "knownSourceHashes": [
+        "56455bb30d15248b9f41bc8ab1a29dac5a196780e205f8636c4245527f365e31"
+      ]
+    },
+    {
+      "assetId": "SF-PREP-inspiration.prepare.position-open",
+      "moduleKey": "inspiration.prepare.position-open",
+      "legacyNames": [
+        "内置-灵感准备-创作定位·方向未定"
+      ],
+      "knownSourceHashes": [
+        "e9bef93f4a3ff337341d4eb3497f6f06fd7e3d961d91b3d9402caec7481f2074"
+      ]
+    },
+    {
+      "assetId": "SF-PREP-inspiration.prepare.position-defined",
+      "moduleKey": "inspiration.prepare.position-defined",
+      "legacyNames": [
+        "内置-灵感准备-创作定位·方向明确"
+      ],
+      "knownSourceHashes": [
+        "05825ddab9154a40905f6353a323588084cb9e7565b1152f226b1f5ec3a97809"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "历史包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "a27db57429b0d37e8538c3fe131cc30518f7cda63b14cc90e3d795ddbfbfe017"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "历史包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "24ae4c94bd7b8863807c31049bee0a824f6b04bd6a4c4c50dfb73642d595a88d"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "历史包-角色设计"
+      ],
+      "knownSourceHashes": [
+        "d537a462e6f10851113921c7b5c77e35a16b9e680cf5b4f80ced92ff5f0e8f50"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "历史包-故事核心"
+      ],
+      "knownSourceHashes": [
+        "c74496422132d809ae5cea46564cacb4b06754edfbeedb3045c1946430106100"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "历史包-世界观维度"
+      ],
+      "knownSourceHashes": [
+        "9f9b493a183443644928ddf11e81aed9aefc388a72092561692d7cdd9ada54eb"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "仙侠包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "b53234f2fd4b28ff9c1e858e3a984cb64c3cf1b3b5d5f4f6692536d790dccd56"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "仙侠包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "1d77d280cdf8f9f4175876a656291351f44fca6e6c575d52794678bdcc9004c1"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "仙侠包-角色设计"
+      ],
+      "knownSourceHashes": [
+        "94ca9e71e1c117ecc8c52f63122294dae35d2f2eab8a30fc7187a01f62d87856"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "仙侠包-故事核心"
+      ],
+      "knownSourceHashes": [
+        "76be19c65dce6366360955253497e74074452ea75b7fa77f942cb6b4974c3b25"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "仙侠包-世界观维度"
+      ],
+      "knownSourceHashes": [
+        "e2d8c71500df8df10d6a80a2d091f084de6c95894cd3a678d6484e71b8ec2c3b"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "言情包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "d4e5fe660f8c57e6d39003a5346416f535bb21816074b5eb91cf124bffca8c94"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "言情包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "eb2687b942d8121c2d73ca0d4ef70f7557a1aa3e696743ca3787e20221a06c11"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "言情包-角色设计"
+      ],
+      "knownSourceHashes": [
+        "7315b39fefc6626e246ae3af0a5fa4dda707867a54024eb5541e887e11f245b3"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "言情包-故事核心"
+      ],
+      "knownSourceHashes": [
+        "d0953e38563a471d4037e27c7bd215a479c7a095ba04e59626bad78017123e7f"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "言情包-世界观维度"
+      ],
+      "knownSourceHashes": [
+        "f051eb03cfcf5a5e42b614772af635ce681876b207b77a5df6a8c830c6422c5f"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "现实主义包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "166ab33b6aa1feede56df27c4cfa25cbde1e31c810eb217f2df4169260a5e974"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "现实主义包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "303328f83b0511b1a69d37e53a2a99b4763fa4c1898faa6c9df75b806dd6c0d6"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "现实主义包-角色设计"
+      ],
+      "knownSourceHashes": [
+        "10418b3c7bace5f3eb051e803db178524456eeb529c68fb352931364b1648c82"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "现实主义包-故事核心"
+      ],
+      "knownSourceHashes": [
+        "aa2d02e7c2e1e060b22269f185b856cae616006113b7ee52c90906c46158e32e"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "现实主义包-世界观维度"
+      ],
+      "knownSourceHashes": [
+        "8ef40e44a3c4b6f91d2071a3f0561747ad41032e5c0e7d5d2de9b0950e30b7fd"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "悬疑推理包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "5bf2e4e8e9baa2ccfab94a6359b5502543535ac657184a2f2fe92b41572a1697"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "悬疑推理包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "e7bfa7a5da71d0b9d6b87919a7a8ae59456de9a57a09c76092ba52fe975b5d1e"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-character.generate",
+      "moduleKey": "character.generate",
+      "legacyNames": [
+        "悬疑推理包-角色设计"
+      ],
+      "knownSourceHashes": [
+        "6b5d343636f67ccd73ed360d60fb024742809d56f40878780cae7281bf9a86ff"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-story.generate",
+      "moduleKey": "story.generate",
+      "legacyNames": [
+        "悬疑推理包-故事核心"
+      ],
+      "knownSourceHashes": [
+        "02f487ec15beaccea822349fc281c21d4f1c3d33627d068d5aff7b1a742815c1"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-worldview.dimension",
+      "moduleKey": "worldview.dimension",
+      "legacyNames": [
+        "悬疑推理包-世界观维度"
+      ],
+      "knownSourceHashes": [
+        "9d1abd057181b48e6de6a4b55fb00ea906eb5a38186396920f59952a5a902e94"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-foreshadow.generate",
+      "moduleKey": "foreshadow.generate",
+      "legacyNames": [
+        "悬疑推理包-伏笔建议"
+      ],
+      "knownSourceHashes": [
+        "2114e2bafba60a569424b7ead7a309256ea1508cdbf9532c83b359cb3d6578a8"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-lishi-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "历史包-章节续写"
+      ],
+      "knownSourceHashes": [
+        "216d55e6f8c411a932a3e49ac7122dcaa15eac47161b96abe9d9a46d21724159"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-xianxia-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "仙侠包-章节续写"
+      ],
+      "knownSourceHashes": [
+        "9fb8368bc8ae7e059d3945d06e132849ec1732f39322357beed1ee0e491d96aa"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-yanqing-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "言情包-章节续写"
+      ],
+      "knownSourceHashes": [
+        "abea8a6db026f28a6afa7800909c08f83503db9ef221ae8d0d8739b786468ac9"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-realism-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "现实主义包-章节续写"
+      ],
+      "knownSourceHashes": [
+        "953abc381413dc05e680127bfdb20e1b90af0a282253697dbef24090caaf4f70"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-suspense-chapter.continue",
+      "moduleKey": "chapter.continue",
+      "legacyNames": [
+        "悬疑推理包-章节续写"
+      ],
+      "knownSourceHashes": [
+        "8c14dcfc0d9d6739c11ab5b4009ef63dd6c3bef82c896d1fa99624d974c2bf53"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-xuanhuan-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "玄幻包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "36d7265d9633f51450e13159041e26bf56be61b035145a59864341880d164e50"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-xuanhuan-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "玄幻包-卷级大纲"
+      ],
+      "knownSourceHashes": [
+        "4856e2908525161c1faf76d89be46334dff9f9c308126c91bc1844dafe461780"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-wuxia-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "武侠包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "7f795195762642f592fbb5b4fe7fd1b2d5ffe07594db9fab955f0b2fd205206c"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-dushi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "都市包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "31b458ff3a2ca7e4e68f9c4b295e7f2339fff37d885e974bcea73681625b9eaf"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-lishi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "历史包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "d4d10feed7d48adebec389ceb88cc9fc108e3693e992f0ead6caa70f1cc60007"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-lishi-outline.volume",
+      "moduleKey": "outline.volume",
+      "legacyNames": [
+        "历史包-卷大纲"
+      ],
+      "knownSourceHashes": [
+        "e5cda37a33b36fc2d6064a84d556d2ee9172727b6643a574eb17299e5aa542e3"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-scifi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "科幻包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "26a385d92197a12139a433f94dab520e5fdceb52096e9dfb6ede3bcb68186498"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-moshi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "末世包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "bd82fc51c15b365486183ab5c244edbe293c355806b3288220d6df8ea09d2956"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-chuanyue-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "穿越包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "4a4b5a8f9965caa4824475e75d2da280562320bee117c795d5ec5e47169bb886"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-chongsheng-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "重生包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "542c3f40196c4818620619336679ed75349d74c71b0877169730e4adbb3814d5"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "系统流包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "c06ee67a5c7c0f13ba456e9d48979ba030d146aab12733aba609db32b9e1c816"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-wuxian-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "无限流包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "7e0f47c3ebed2ed2d0738c32ebb3235c0b9df3737e26a8bd706b36965baa6941"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-cyberpunk-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "赛博朋克包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "9340541ce2efe057e94d95e72a4a0002a818220614e6c078c08ba581e00e7160"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-cthulhu-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "克苏鲁包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "3aa5c73597db39dbb3d2e4f97dce8aa665c78a838d3e5bc4bc20447ac53bc8f5"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-zhongtian-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "种田包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "58e22c81f567f49eae6ded3ca1b5df3d73494c6e50bb4d116446742b2ecfcf50"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-zhengba-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "争霸包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "7edc5e217ca0659c5cc2491ec554f4d0c6060bcdefa7468975d71faf1862a4a3"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-xifan-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "西幻包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "59e56d6df3ba32a0a07a6a1675a90812fbc70dedef9d9c0ced3ba156092091f0"
+      ]
+    },
+    {
+      "assetId": "SF-GENRE-EXTENDED-youxi-chapter.content",
+      "moduleKey": "chapter.content",
+      "legacyNames": [
+        "游戏包-章节正文"
+      ],
+      "knownSourceHashes": [
+        "e217dc67d977a8c91c1bdc2d82c3c9e054a577df01e910734224a61f3b56fdb0"
+      ]
+    },
+    {
+      "assetId": "P00-A",
+      "moduleKey": "story.brief",
+      "legacyNames": [
+        "小说内容-P00-A-小说立项：创作任务简报与缺口诊断"
+      ],
+      "knownSourceHashes": [
+        "b653464de028e720b894e3cc5b803efd7af3be2751e0bd3a1c3207d25f3bd0ff"
+      ]
+    },
+    {
+      "assetId": "P01-A",
+      "moduleKey": "story.ideation",
+      "legacyNames": [
+        "小说内容-P01-A-灵感阶段：混杂素材净化与原创灵感卡"
+      ],
+      "knownSourceHashes": [
+        "535d3ccb275810b7a2f63591913ce36caedb9dc6cc7f5828ddbbdebc16105c9d"
+      ]
+    },
+    {
+      "assetId": "P02-A",
+      "moduleKey": "story.positioning",
+      "legacyNames": [
+        "小说内容-P02-A-定位阶段：题材、读者承诺与差异化"
+      ],
+      "knownSourceHashes": [
+        "d38705a0adc3a3b60544367f31cd1832b6691fcda423b2f4780dae69a856d3ed"
+      ]
+    },
+    {
+      "assetId": "P03-A",
+      "moduleKey": "story.core",
+      "legacyNames": [
+        "小说内容-P03-A-故事核心：概念筛选与前提压力测试"
+      ],
+      "knownSourceHashes": [
+        "11e7538ac5b6e7b6c0c9438abbc85e704597ea6f46d4393ab782638e8d039ba4"
+      ]
+    },
+    {
+      "assetId": "P04-A",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-P04-A-研究问题树与最小考证计划"
+      ],
+      "knownSourceHashes": [
+        "50672ade11ede0e435048730157aab7be974affb80dda24886cca0eb3b775de3"
+      ]
+    },
+    {
+      "assetId": "P04-B",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-P04-B-来源冲突与事实边界裁决"
+      ],
+      "knownSourceHashes": [
+        "61f9fd5d287b40fccb97d12eb50a093c0e9d7952c5177c1bce6e8e23f3010835"
+      ]
+    },
+    {
+      "assetId": "P04-C",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-P04-C-事实转化为剧情条件"
+      ],
+      "knownSourceHashes": [
+        "38a67008ea8415343dd83da198d25d2872b9bcfecec003757674b6cfee6e5306"
+      ]
+    },
+    {
+      "assetId": "P05-A",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-P05-A-叙事最小世界规格"
+      ],
+      "knownSourceHashes": [
+        "b931753c0db68372034e67dd7346200f27e2287a2408d62be0446545489da49b"
+      ]
+    },
+    {
+      "assetId": "P05-B",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-P05-B-地理—资源—社会—冲突因果链"
+      ],
+      "knownSourceHashes": [
+        "041089313ec926bdbbde75b40b70efcbb3cf69344a13c467eb5e6cb12cb5b4bf"
+      ]
+    },
+    {
+      "assetId": "P05-C",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-P05-C-文化与日常生活纹理"
+      ],
+      "knownSourceHashes": [
+        "330fbd3b6df854eaab9988d2f5d88123ac93585e7e03eb217e46147a98259e20"
+      ]
+    },
+    {
+      "assetId": "P05-D",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-P05-D-世界观矛盾与漏洞审计"
+      ],
+      "knownSourceHashes": [
+        "15396fecfeea92cd7d92e0754a1376562a9a8534afc0216c3f32897df8e9f4cb"
+      ]
+    },
+    {
+      "assetId": "P06-A",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-P06-A-核心人物压力模型"
+      ],
+      "knownSourceHashes": [
+        "0e3e75f113c49b6aa6c890e54d2c796ab76c7b21025f26e60a651c350ce15529"
+      ]
+    },
+    {
+      "assetId": "P06-B",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-P06-B-对抗力量与反派正当性"
+      ],
+      "knownSourceHashes": [
+        "af3e3a7683ba8ffec66caa46ca815a3805da02b1bd3be729cd39a4456d10d1d1"
+      ]
+    },
+    {
+      "assetId": "P06-C",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-P06-C-配角网络与关系动力"
+      ],
+      "knownSourceHashes": [
+        "7bd8636496ee49916d54978d03a1a332aa5b689243a8a30621b35c8580e42113"
+      ]
+    },
+    {
+      "assetId": "P06-D",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-P06-D-人物弧与阶段状态"
+      ],
+      "knownSourceHashes": [
+        "1818a7ce30f5f72b9e9451a34c462ae02485fa0d9cbd7c2ee730ec40d7b7cefd"
+      ]
+    },
+    {
+      "assetId": "P07-A",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-P07-A-目标—动机—冲突发动机"
+      ],
+      "knownSourceHashes": [
+        "fceb05ca91cd783894309b96276522f07d5396cf9a1e324393769f34129e842f"
+      ]
+    },
+    {
+      "assetId": "P07-B",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-P07-B-升级阶梯与尝试—失败循环"
+      ],
+      "knownSourceHashes": [
+        "8a40b744f1663e9ac2b3c1371dd51573a7d8c0a17764bd19e074ea53451ba0ab"
+      ]
+    },
+    {
+      "assetId": "P07-C",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-P07-C-信息释放与悬念管理"
+      ],
+      "knownSourceHashes": [
+        "c2b233efb1bdcd617b3d547780b85d09084bd31755adffcf730a537bd58fe6de"
+      ]
+    },
+    {
+      "assetId": "P07-D",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-P07-D-复线编织与碰撞"
+      ],
+      "knownSourceHashes": [
+        "5aab04d6af2e405892ace94213d814857181f73fada1d694b38d561db3104313"
+      ]
+    },
+    {
+      "assetId": "P08-A",
+      "moduleKey": "outline.structure",
+      "legacyNames": [
+        "小说内容-P08-A-结构阶段：结构模型选择与全书转折"
+      ],
+      "knownSourceHashes": [
+        "de82b7b7557475f498230bf149b7fa0556cafd671741710594b2f31fab0cc77c"
+      ]
+    },
+    {
+      "assetId": "P09L-A",
+      "moduleKey": "outline.long-form",
+      "legacyNames": [
+        "小说内容-P09L-A-全书阶段与卷级架构"
+      ],
+      "knownSourceHashes": [
+        "1cd4c6de0bcd883c62d863e2530d360df3d2faa70cdee36ff8a58b92a62c6175"
+      ]
+    },
+    {
+      "assetId": "P09L-B",
+      "moduleKey": "outline.long-form",
+      "legacyNames": [
+        "小说内容-P09L-B-卷级承诺—兑现账本"
+      ],
+      "knownSourceHashes": [
+        "e8369db7e7597ec591c7d118a432413e02b1c92394ee741d3034f83cc26c8567"
+      ]
+    },
+    {
+      "assetId": "P09L-C",
+      "moduleKey": "outline.long-form",
+      "legacyNames": [
+        "小说内容-P09L-C-长篇中段疲软诊断与重构"
+      ],
+      "knownSourceHashes": [
+        "2709f4ea74ac85ed65381dfaacff30a66ebb6fc12e0dd553efbb49ca5405be60"
+      ]
+    },
+    {
+      "assetId": "P09L-D",
+      "moduleKey": "outline.long-form",
+      "legacyNames": [
+        "小说内容-P09L-D-高潮阶梯与结局汇流"
+      ],
+      "knownSourceHashes": [
+        "33b58018b137052db8755e27f545901a531e2951b639f62da1f9370ea066788a"
+      ]
+    },
+    {
+      "assetId": "P09S-A",
+      "moduleKey": "outline.short-story",
+      "legacyNames": [
+        "小说内容-P09S-A-短篇核心变化设计"
+      ],
+      "knownSourceHashes": [
+        "6ad44e49e5cbd1614d5a6d2febc7148211fb936163ca20e6b14db615c5bc7fb4"
+      ]
+    },
+    {
+      "assetId": "P09S-B",
+      "moduleKey": "outline.short-story",
+      "legacyNames": [
+        "小说内容-P09S-B-短篇压缩与人物合并"
+      ],
+      "knownSourceHashes": [
+        "dd139f7988678502ea56f84ee93d46a2d80f07af6c7d81ac14b69fbeaa5c4f9f"
+      ]
+    },
+    {
+      "assetId": "P09S-C",
+      "moduleKey": "outline.short-story",
+      "legacyNames": [
+        "小说内容-P09S-C-开场进入点与叙事范围"
+      ],
+      "knownSourceHashes": [
+        "5a1f56f38d43b09110c6cbe819e1cac9e385b792b06c58e4a60f5955de416291"
+      ]
+    },
+    {
+      "assetId": "P09S-D",
+      "moduleKey": "outline.short-story",
+      "legacyNames": [
+        "小说内容-P09S-D-短篇结尾与余震"
+      ],
+      "knownSourceHashes": [
+        "68f138c00e117b255550694094b39bac8b8b7ba6baeef19816dfa27f7491dcd3"
+      ]
+    },
+    {
+      "assetId": "P09R-A",
+      "moduleKey": "outline.serialization",
+      "legacyNames": [
+        "小说内容-P09R-A-阶段阅读回报规划"
+      ],
+      "knownSourceHashes": [
+        "c44a57fefe9352bfb1e73a5b8267c850faebb64ee10ad66aa85dd9457ba7f884"
+      ]
+    },
+    {
+      "assetId": "P09R-B",
+      "moduleKey": "outline.serialization",
+      "legacyNames": [
+        "小说内容-P09R-B-章节断点设计"
+      ],
+      "knownSourceHashes": [
+        "5edc6aa2e0ea34372df4f48c8bb4886623d96409a71b98e6d0cc3b60116ec5b1"
+      ]
+    },
+    {
+      "assetId": "P09R-C",
+      "moduleKey": "outline.serialization",
+      "legacyNames": [
+        "小说内容-P09R-C-连载生产缓冲与卷级排期"
+      ],
+      "knownSourceHashes": [
+        "628227e3bf1a1dc06930bf9c68ab3d01df37ba3a148dc1f0218a000438309efb"
+      ]
+    },
+    {
+      "assetId": "P09R-D",
+      "moduleKey": "outline.serialization",
+      "legacyNames": [
+        "小说内容-P09R-D-读者反馈去噪"
+      ],
+      "knownSourceHashes": [
+        "9ece4dfe02ecc0edaf39e6743a9bb023634bd46438d361f15af0510976be1757"
+      ]
+    },
+    {
+      "assetId": "P10-A",
+      "moduleKey": "detail.chapter-planning",
+      "legacyNames": [
+        "小说内容-P10-A-章节任务单"
+      ],
+      "knownSourceHashes": [
+        "161d26c904fcc99381728bdd9b9dea33659fed87b76d9006874b2c1d516878d2"
+      ]
+    },
+    {
+      "assetId": "P10-B",
+      "moduleKey": "detail.chapter-planning",
+      "legacyNames": [
+        "小说内容-P10-B-场景卡与变化证明"
+      ],
+      "knownSourceHashes": [
+        "52f0a5c51ef46a62dd71e997207fc474dea2541cd4e7ca7433add191aefd8198"
+      ]
+    },
+    {
+      "assetId": "P10-C",
+      "moduleKey": "detail.chapter-planning",
+      "legacyNames": [
+        "小说内容-P10-C-场景—反应—决定节奏选择"
+      ],
+      "knownSourceHashes": [
+        "3d4f40c3ffad6ca6d49495abd5e54c4653894fc608eaceaa1b2736ca6e7bc5c6"
+      ]
+    },
+    {
+      "assetId": "P10-D",
+      "moduleKey": "detail.chapter-planning",
+      "legacyNames": [
+        "小说内容-P10-D-章节情绪节拍"
+      ],
+      "knownSourceHashes": [
+        "861d5ea48d694463e81fac45e1661b6eb9411c837f21a110ce07435e306e0120"
+      ]
+    },
+    {
+      "assetId": "P10-E",
+      "moduleKey": "detail.chapter-planning",
+      "legacyNames": [
+        "小说内容-P10-E-章节标题生成与筛选"
+      ],
+      "knownSourceHashes": [
+        "75cbffa09843f7ec2d08d9a6ca32b8e8c8060e138ded0d2e82923fb3465ea925"
+      ]
+    },
+    {
+      "assetId": "P11-A",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-A-首章草稿"
+      ],
+      "knownSourceHashes": [
+        "6dad16419d27a3d0d5ccecd9589cf827ce96ff21650d084cfbbaa05e41c2e0fc"
+      ]
+    },
+    {
+      "assetId": "P11-B",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-B-按章场任务写正文"
+      ],
+      "knownSourceHashes": [
+        "fdf50e25ba0c447a88f096fd609b6c17cac5916d944783ee14feb2c87c60e731"
+      ]
+    },
+    {
+      "assetId": "P11-C",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-C-连续续写"
+      ],
+      "knownSourceHashes": [
+        "880b7897f0ee292efb4b77652a517c1f8c91919ecda9fb2ad08c07d9fd4b9ec0"
+      ]
+    },
+    {
+      "assetId": "P11-D",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-D-对白与潜台词"
+      ],
+      "knownSourceHashes": [
+        "e9e3b49821c8f5eb149e9eda8d80db07519ff3dc639198cafb7923f44091f017"
+      ]
+    },
+    {
+      "assetId": "P11-E",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-E-动作与空间连续性"
+      ],
+      "knownSourceHashes": [
+        "273fc038539487523ae4c7f157d10901e44a6867d930add3198ce19e7be4c18f"
+      ]
+    },
+    {
+      "assetId": "P11-F",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "小说内容-P11-F-描述、内心与转场配比"
+      ],
+      "knownSourceHashes": [
+        "dfd33441893f57dcd13c6b95622dafa85fcb3c73e74fbe6d7befd0051a4efa87"
+      ]
+    },
+    {
+      "assetId": "P12-A",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-A-章节记忆与结尾交接"
+      ],
+      "knownSourceHashes": [
+        "ddf0959ed864996d7fd4b117133ecbb94a2f5f8ab1dce4837ce00a699425b370"
+      ]
+    },
+    {
+      "assetId": "P12-B",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-B-人物与关系状态差分"
+      ],
+      "knownSourceHashes": [
+        "fd4eef2d770b2df64422a5606499879d8df2be359dd25a9a21c7e2ac7c74eb97"
+      ]
+    },
+    {
+      "assetId": "P12-C",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-C-时间线、地点与物品账本"
+      ],
+      "knownSourceHashes": [
+        "dcba646737676b7510354ab29d1451186b88d072eb7fcf6a1489eb11099ad91b"
+      ]
+    },
+    {
+      "assetId": "P12-D",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-D-伏笔生命周期更新"
+      ],
+      "knownSourceHashes": [
+        "f14849efb6b8c3bc5c040450abec100e4dd5d62a7abfb27d40590680519ab500"
+      ]
+    },
+    {
+      "assetId": "P12-E",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-E-计划—正文对账"
+      ],
+      "knownSourceHashes": [
+        "ab383bdebc0ff67e92ce52b8e361abd4ce3455f12370d512a071fcbc9354a75a"
+      ]
+    },
+    {
+      "assetId": "P12-F",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "小说内容-P12-F-跨章连续性审计"
+      ],
+      "knownSourceHashes": [
+        "3cfb5f12d3e62ad5eb016a77582d329a888033d948b997a8402a4970f2d6e5b7"
+      ]
+    },
+    {
+      "assetId": "P13-A",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "小说内容-P13-A-全稿发展性诊断"
+      ],
+      "knownSourceHashes": [
+        "36441fb158a4c09920fbd3f1180d73adb99b48cc463fe43424ad8b7e7ff193d0"
+      ]
+    },
+    {
+      "assetId": "P13-B",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "小说内容-P13-B-因果链与情节漏洞审计"
+      ],
+      "knownSourceHashes": [
+        "0c0c64c36cca67bf5a7be6d14403759515dc950ec045ca6d3dee3adc65515269"
+      ]
+    },
+    {
+      "assetId": "P13-C",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "小说内容-P13-C-人物弧漂移与角色功能重构"
+      ],
+      "knownSourceHashes": [
+        "d9d3cdbcd50eed21b0aa1f25594882edc3199ac838aae1feb6c136ded5991e17"
+      ]
+    },
+    {
+      "assetId": "P13-D",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "小说内容-P13-D-删改移补修订路线图"
+      ],
+      "knownSourceHashes": [
+        "20f92e25dfceb6671a544c48bdc4402460bd4f382856237983cee52ca0c4e642"
+      ]
+    },
+    {
+      "assetId": "P13-E",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "小说内容-P13-E-高潮与结局兑现审计"
+      ],
+      "knownSourceHashes": [
+        "4f85ebca10a292392d2835023ebd4e3ce328db2178e8daa8468018c6163a854f"
+      ]
+    },
+    {
+      "assetId": "P14-A",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-A-场景级诊断与定向修订"
+      ],
+      "knownSourceHashes": [
+        "eb8b95cdedd3165363d80f8c027c16641bc11521659b650d25599cbf55d46adb"
+      ]
+    },
+    {
+      "assetId": "P14-B",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-B-对白去说明化与潜台词修订"
+      ],
+      "knownSourceHashes": [
+        "418e17c730321060554470670fb0c593d905c00f1a2232a192e1b85eb559773d"
+      ]
+    },
+    {
+      "assetId": "P14-C",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-C-视角、叙事距离与知识边界"
+      ],
+      "knownSourceHashes": [
+        "d2f4b0d0986ef94ddced30b44a78615ce6e5dd7234b51a7d8e3b5476a9856ab9"
+      ]
+    },
+    {
+      "assetId": "P14-D",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-D-节奏、句群与信息密度"
+      ],
+      "knownSourceHashes": [
+        "fb3d6d3ae039eaa4eabc7ffffd8f0fc54ef4878a8a68bb2bb09add591b69c84e"
+      ]
+    },
+    {
+      "assetId": "P14-E",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-E-展示、概述、解释与省略平衡"
+      ],
+      "knownSourceHashes": [
+        "db3de36f30a196579836bbff732821c032101c6bdb65a7e9fa9eb72dd6e20495"
+      ]
+    },
+    {
+      "assetId": "P14-F",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "小说内容-P14-F-保真润色、扩写与压缩"
+      ],
+      "knownSourceHashes": [
+        "d63e1e62e9f118d6d682a61de200b4852de21c5b20177ae077ca9ae816553483"
+      ]
+    },
+    {
+      "assetId": "P15-A",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "小说内容-P15-A-首章盲读轨迹"
+      ],
+      "knownSourceHashes": [
+        "eacdf992f8851834dcd293c8bbb49f7dd0b0af929972c850ece84545f18ede56"
+      ]
+    },
+    {
+      "assetId": "P15-B",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "小说内容-P15-B-体裁期待—兑现测试"
+      ],
+      "knownSourceHashes": [
+        "c8f1ae865ee89dc2c477994e4c1f5e2c0282a1b608e821c2a3cc42e8a0582df8"
+      ]
+    },
+    {
+      "assetId": "P15-C",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "小说内容-P15-C-多视角贝塔读者模拟"
+      ],
+      "knownSourceHashes": [
+        "cb6484746fc584d09007969d3a77f152f7c1eb143b6d64e93242c6e928e3b9da"
+      ]
+    },
+    {
+      "assetId": "P15-D",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "小说内容-P15-D-悬念与问题链体验"
+      ],
+      "knownSourceHashes": [
+        "6771468d623c18790e758daefb5ce021e7435b369ba438eb71a614680fa50e07"
+      ]
+    },
+    {
+      "assetId": "P15-E",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "小说内容-P15-E-修改后 A/B 体验对比"
+      ],
+      "knownSourceHashes": [
+        "156fd39ddfe786cd5b5dc48373391685cd48214a3f049c5647acfc362575a797"
+      ]
+    },
+    {
+      "assetId": "P16-A",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "小说内容-P16-A-书名发散与筛选"
+      ],
+      "knownSourceHashes": [
+        "4c789624c1f926d49c7718be09406b3066e5627220df1460a1b883cfa79da692"
+      ]
+    },
+    {
+      "assetId": "P16-B",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "小说内容-P16-B-无剧透作品简介"
+      ],
+      "knownSourceHashes": [
+        "e202603b5e4c18a0ae608e16550cfeb18457cd529a288559885a6cfa2e190337"
+      ]
+    },
+    {
+      "assetId": "P16-C",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "小说内容-P16-C-完整剧情梗概"
+      ],
+      "knownSourceHashes": [
+        "e6cb63f671269684831e0807ff34c6aa90d316341bc6cd3b4ae67637f447663f"
+      ]
+    },
+    {
+      "assetId": "P16-D",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "小说内容-P16-D-标签、关键词与内容提示"
+      ],
+      "knownSourceHashes": [
+        "2263679ceb0a5a027f7a2a57c6cfa2ef3b706e695dedaec3ff05569c082109c6"
+      ]
+    },
+    {
+      "assetId": "P16-E",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "小说内容-P16-E-投稿说明/查询信素材"
+      ],
+      "knownSourceHashes": [
+        "d2fbab525e2bba7e9ede207412a1c974a31a5d6fab3fc4efef3e4ba1e55a1a76"
+      ]
+    },
+    {
+      "assetId": "P17-A",
+      "moduleKey": "prompt.operations",
+      "legacyNames": [
+        "小说内容-P17-A-Prompt 运行复盘与差异归因"
+      ],
+      "knownSourceHashes": [
+        "6542a195dc83afd444258aecb3f801b5401ef82f5127c760814273658c536e8c"
+      ]
+    },
+    {
+      "assetId": "P17-B",
+      "moduleKey": "prompt.operations",
+      "legacyNames": [
+        "小说内容-P17-B-Prompt 版本 A/B 评测设计"
+      ],
+      "knownSourceHashes": [
+        "7ffd55a0ad25d7264c033e9507b5d91930aed3350ed934c5c1c88e4803763858"
+      ]
+    },
+    {
+      "assetId": "P17-C",
+      "moduleKey": "prompt.operations",
+      "legacyNames": [
+        "小说内容-P17-C-小说阶段 Prompt 生成器"
+      ],
+      "knownSourceHashes": [
+        "ea6a5922970c2fa5d6762ffdebccee43fd6c062f369da7774b07441d449a43c7"
+      ]
+    },
+    {
+      "assetId": "P17-D",
+      "moduleKey": "prompt.operations",
+      "legacyNames": [
+        "小说内容-P17-D-全库语义查重与合并决策"
+      ],
+      "knownSourceHashes": [
+        "f7c1f8778cb08ecbca0a032a4d615bb3a563662fed513dfc1443b880abb68481"
+      ]
+    },
+    {
+      "assetId": "P17-E",
+      "moduleKey": "prompt.operations",
+      "legacyNames": [
+        "小说内容-P17-E-发布前资产验收"
+      ],
+      "knownSourceHashes": [
+        "c5649493ee9c4a25cce54212a237e7bf52a29a631cc4c0149c93ce802cd17f8c"
+      ]
+    },
+    {
+      "assetId": "G-MYSTERY-A",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-MYSTERY-A-从谜底反推完整事实"
+      ],
+      "knownSourceHashes": [
+        "d477bd306154964adaca5721ca07107c085728f8e498542f87cb1121d58bd324"
+      ]
+    },
+    {
+      "assetId": "G-MYSTERY-B",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-MYSTERY-B-公平线索矩阵"
+      ],
+      "knownSourceHashes": [
+        "b17ec6942eb98bfa663f50369eea73bde91a0e335a9c7b3cb20e1d997b697505"
+      ]
+    },
+    {
+      "assetId": "G-MYSTERY-C",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-MYSTERY-C-嫌疑人与红鲱鱼"
+      ],
+      "knownSourceHashes": [
+        "c3d6ddb483f20dba5fe6812c8f16a9dc0d96ad9d62062df43fdae60ec8ef1ee7"
+      ]
+    },
+    {
+      "assetId": "G-MYSTERY-D",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-MYSTERY-D-调查节拍与揭示顺序"
+      ],
+      "knownSourceHashes": [
+        "325c2ca1769746767c245e61b12ad5942f887d80c1698ca892de60357b74d64b"
+      ]
+    },
+    {
+      "assetId": "G-MYSTERY-E",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-MYSTERY-E-推理公平性审计"
+      ],
+      "knownSourceHashes": [
+        "3313902b373f081c39087b8100fc2424df4af847b4bc4a35adc3dc8dfa947a55"
+      ]
+    },
+    {
+      "assetId": "G-HISTORY-A",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-G-HISTORY-A-史实锚点与虚构空间"
+      ],
+      "knownSourceHashes": [
+        "b53132c8df425964fe0759aa168a1207b8773503a99cbef3884f22597db8878f"
+      ]
+    },
+    {
+      "assetId": "G-HISTORY-B",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-G-HISTORY-B-时代生活与身份知识边界"
+      ],
+      "knownSourceHashes": [
+        "88d1d6365052e9135c99dd865d049cd6109aa420da5fffe33c2f426f98db2844"
+      ]
+    },
+    {
+      "assetId": "G-HISTORY-C",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-G-HISTORY-C-历史人物与虚构人物共场"
+      ],
+      "knownSourceHashes": [
+        "a95bdd80875107f48797d6fa55020600d628cef6742e2a7d4acfad2095f02b51"
+      ]
+    },
+    {
+      "assetId": "G-HISTORY-D",
+      "moduleKey": "research.method",
+      "legacyNames": [
+        "小说内容-G-HISTORY-D-时代错置与现代价值投射审计"
+      ],
+      "knownSourceHashes": [
+        "df8379d6b58e343eadc461a6b4bedb30ec5b1661b394c9536de5115523ae14f8"
+      ]
+    },
+    {
+      "assetId": "G-COMEDY-A",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-COMEDY-A-喜剧发动机"
+      ],
+      "knownSourceHashes": [
+        "e94d413e482be26bb6448d11d9f22ecd8f8c892bf04c6c789a8e8534547bf899"
+      ]
+    },
+    {
+      "assetId": "G-COMEDY-B",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-COMEDY-B-误会喜剧的公平信息"
+      ],
+      "knownSourceHashes": [
+        "8e6db113e54c7046288e43efbb6d880be099eadf19597ef98051e322dbc521d3"
+      ]
+    },
+    {
+      "assetId": "G-COMEDY-C",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-COMEDY-C-喜剧节奏与回调"
+      ],
+      "knownSourceHashes": [
+        "79f411c14e40dc77b7a4b6cb53fb72a1ad1e8ac0e3407c64c417d67b30052572"
+      ]
+    },
+    {
+      "assetId": "G-COMEDY-D",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-COMEDY-D-喜剧边界与人物尊严审计"
+      ],
+      "knownSourceHashes": [
+        "333daf2af794d160f5724a1c678876594ba9a8d416de91ae71e5b043feca859b"
+      ]
+    },
+    {
+      "assetId": "G-FANTASY-A",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-FANTASY-A-魔法/超自然规则与叙事边界"
+      ],
+      "knownSourceHashes": [
+        "082535a7ddd65a7b9006ed78c4d4b14c5e4d3eab481e817184891081ece8ec56"
+      ]
+    },
+    {
+      "assetId": "G-FANTASY-B",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-FANTASY-B-神话、宗教与仪式的社会功能"
+      ],
+      "knownSourceHashes": [
+        "98f2a38d1f65526b81dc00d8226fc14f0fc893b9637e572fd674e7cb9ac49205"
+      ]
+    },
+    {
+      "assetId": "G-FANTASY-C",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-FANTASY-C-奇观场景与因果功能"
+      ],
+      "knownSourceHashes": [
+        "914d6dcb9c8e2da4f371e6a931ef57d22c2051a1d1e57edd2ca49b1e6f0e5054"
+      ]
+    },
+    {
+      "assetId": "G-FANTASY-D",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-FANTASY-D-魔法漏洞与万能解法审计"
+      ],
+      "knownSourceHashes": [
+        "d20d9a304eaef88e804e466eb0c8ab1fcdd8e4951033cde474cfd0d703e72c5e"
+      ]
+    },
+    {
+      "assetId": "G-HORROR-A",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-HORROR-A-恐怖来源与边界"
+      ],
+      "knownSourceHashes": [
+        "0475459c5850927a1215bac7af2a98da58d425796ea05911068c2c07995fd8f9"
+      ]
+    },
+    {
+      "assetId": "G-HORROR-B",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-HORROR-B-威胁显露与升级"
+      ],
+      "knownSourceHashes": [
+        "8f821ad0f934fbfcf7bbc9b09f5de128094277d6fe733400a4085d143a92b5a4"
+      ]
+    },
+    {
+      "assetId": "G-HORROR-C",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-HORROR-C-恐怖场景的主观感知"
+      ],
+      "knownSourceHashes": [
+        "f8bd897073ab8208b8b559a4cf422c714b4f1038a032c638d602ead2180edbc4"
+      ]
+    },
+    {
+      "assetId": "G-HORROR-D",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-HORROR-D-揭示程度与结尾余悸"
+      ],
+      "knownSourceHashes": [
+        "b2fa4ee07c4831a01abefcc21d371ce5a78ffdb660718f59717eef008107dd1d"
+      ]
+    },
+    {
+      "assetId": "G-PROGRESSION-A",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-PROGRESSION-A-成长系统与边界"
+      ],
+      "knownSourceHashes": [
+        "4e679c12fd67a511a080d5453a766d496c805093c71565713bbeeb4ad79e967f"
+      ]
+    },
+    {
+      "assetId": "G-PROGRESSION-B",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-PROGRESSION-B-资源经济与稀缺性"
+      ],
+      "knownSourceHashes": [
+        "728674d7f5e213fe171c5be027eb8011a9576349dd7e52a02c10bed96a58f3ce"
+      ]
+    },
+    {
+      "assetId": "G-PROGRESSION-C",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-PROGRESSION-C-挑战阶梯与能力证明"
+      ],
+      "knownSourceHashes": [
+        "890bb0379180f258236a38a9b8192a95c9c3020fe7becf5724ffea65986e30af"
+      ]
+    },
+    {
+      "assetId": "G-PROGRESSION-D",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-PROGRESSION-D-训练、突破与奖励节拍"
+      ],
+      "knownSourceHashes": [
+        "1f171b5b24e5c6d19fa344baa0bb75d53c9fec68c87b1d68c488d71557a23633"
+      ]
+    },
+    {
+      "assetId": "G-PROGRESSION-E",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "小说内容-G-PROGRESSION-E-升级通胀与后期失控审计"
+      ],
+      "knownSourceHashes": [
+        "0de382af73717460ff999d4265df0ced02e340d873fea94c9f4dc5df6e6994a7"
+      ]
+    },
+    {
+      "assetId": "G-ROMANCE-A",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ROMANCE-A-双主角关系发动机"
+      ],
+      "knownSourceHashes": [
+        "39bdf7ee2b9dc6e534a275773a2d0dd09b0136b8ab32c993b8afb7f189773591"
+      ]
+    },
+    {
+      "assetId": "G-ROMANCE-B",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ROMANCE-B-关系节拍与新平衡"
+      ],
+      "knownSourceHashes": [
+        "f48104172f1aec7614013aeaa1bfce31161c53a6a2d471ca70c990d366825612"
+      ]
+    },
+    {
+      "assetId": "G-ROMANCE-C",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ROMANCE-C-可信阻力与冲突修复"
+      ],
+      "knownSourceHashes": [
+        "c5fc0953c364c3f5f6e06fac5c6b830d05efa8c8e54e7a1a89cbf6817b392fc2"
+      ]
+    },
+    {
+      "assetId": "G-ROMANCE-D",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ROMANCE-D-亲密场景的同意、脆弱与后果"
+      ],
+      "knownSourceHashes": [
+        "11090381edb024a6cb6254c9710255b32fbe0a08d1d43b2401aad1245bf9596f"
+      ]
+    },
+    {
+      "assetId": "G-ROMANCE-E",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ROMANCE-E-关系高潮与乐观结局兑现"
+      ],
+      "knownSourceHashes": [
+        "2f1d29dbf2b2beb08b61062ea424ced0a6c6e0e9dc37ed041ffddcb4e7fe3b8e"
+      ]
+    },
+    {
+      "assetId": "G-LITERARY-A",
+      "moduleKey": "story.core",
+      "legacyNames": [
+        "小说内容-G-LITERARY-A-日常处境中的结构压力"
+      ],
+      "knownSourceHashes": [
+        "78c171aedc04707a5089deccac47642e6adb4cc6670a33e577b7c96ab47143a5"
+      ]
+    },
+    {
+      "assetId": "G-LITERARY-B",
+      "moduleKey": "story.core",
+      "legacyNames": [
+        "小说内容-G-LITERARY-B-弱情节/内在变化结构"
+      ],
+      "knownSourceHashes": [
+        "6652bfe7b63b797340593e443eaaf0acd64e0b3a108b3faf2b9ff20983156399"
+      ]
+    },
+    {
+      "assetId": "G-LITERARY-C",
+      "moduleKey": "story.core",
+      "legacyNames": [
+        "小说内容-G-LITERARY-C-细节选择与避免苦难消费"
+      ],
+      "knownSourceHashes": [
+        "4d57544a295e0f430fba6522924ed713db28565e57a78e52e5ed846981043a25"
+      ]
+    },
+    {
+      "assetId": "G-LITERARY-D",
+      "moduleKey": "story.core",
+      "legacyNames": [
+        "小说内容-G-LITERARY-D-开放结局与主题余义"
+      ],
+      "knownSourceHashes": [
+        "941ed573d504afcfb1c4a8ab33bf8d42db21b6a3b2b2e8ad21baffeb1858e67e"
+      ]
+    },
+    {
+      "assetId": "G-SCIFI-A",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-SCIFI-A-核心新设定与最小改变"
+      ],
+      "knownSourceHashes": [
+        "fb921138bf43bd39d6b3b8d902506d0a19ebfeb0ae06b6b18991be4a468bfeb6"
+      ]
+    },
+    {
+      "assetId": "G-SCIFI-B",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-SCIFI-B-技术—制度—日常连锁推演"
+      ],
+      "knownSourceHashes": [
+        "2f98a223e7b3456a93de30c378cb4abd2ca3c3e8d090f7a1e1d0d06fcdea1f57"
+      ]
+    },
+    {
+      "assetId": "G-SCIFI-C",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-SCIFI-C-科学可信度与不确定性审计"
+      ],
+      "knownSourceHashes": [
+        "f8a8599ecda506205f2c6fc299732af7be79df8655e7ea264aaf1943dfb3ec1a"
+      ]
+    },
+    {
+      "assetId": "G-SCIFI-D",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "小说内容-G-SCIFI-D-技术问题转化为人物冲突"
+      ],
+      "knownSourceHashes": [
+        "2eaaa13429f3057bbe07b6fe96a17bdcb9035280ce17dc0b81f6fff6bec3bdd0"
+      ]
+    },
+    {
+      "assetId": "G-ENSEMBLE-A",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ENSEMBLE-A-群像中心与角色权重"
+      ],
+      "knownSourceHashes": [
+        "fe8315bba683396965d88000976b650d305e3106fa0928a5c38ba32b8233e446"
+      ]
+    },
+    {
+      "assetId": "G-ENSEMBLE-B",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ENSEMBLE-B-多视角分配与切换"
+      ],
+      "knownSourceHashes": [
+        "e1e58389be5393843a49bd030cadd290de0eb8579542c730420e8e320d78324b"
+      ]
+    },
+    {
+      "assetId": "G-ENSEMBLE-C",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ENSEMBLE-C-信息拼图与视角偏差"
+      ],
+      "knownSourceHashes": [
+        "644307e10ee09187e0ca264bddc929474e842854aa9342a4a4c9825fad105fe3"
+      ]
+    },
+    {
+      "assetId": "G-ENSEMBLE-D",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "小说内容-G-ENSEMBLE-D-群像汇流与离场审计"
+      ],
+      "knownSourceHashes": [
+        "e7c301415c0a6148915edac03620efdfc93cffc3aedbf94cc4937dcb86b2bcad"
+      ]
+    },
+    {
+      "assetId": "CRAFT-IDEA",
+      "moduleKey": "story.ideation",
+      "legacyNames": [
+        "熔炉工坊｜一句话起步，不必填完设定"
+      ],
+      "knownSourceHashes": [
+        "29e3c0c10ee4037b2d63d41646d9ef52ae616a060c25f018f862db8115bd6965"
+      ]
+    },
+    {
+      "assetId": "CRAFT-PROMISE",
+      "moduleKey": "story.positioning",
+      "legacyNames": [
+        "熔炉工坊｜把读者期待变成可写情节"
+      ],
+      "knownSourceHashes": [
+        "9747d0bbb989565e593f943111518069ac7002ef522c302d348b86799ef0a359"
+      ]
+    },
+    {
+      "assetId": "CRAFT-RULE",
+      "moduleKey": "worldview.worldbuilding",
+      "legacyNames": [
+        "熔炉工坊｜让世界规则进入一场麻烦"
+      ],
+      "knownSourceHashes": [
+        "14f3d3549b21b32ff72ca95cc20e4d38682d1a4aee9b2d42a8952fa8d95c741a"
+      ]
+    },
+    {
+      "assetId": "CRAFT-CHOICE",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "熔炉工坊｜人物试镜：同一困境，不同选择"
+      ],
+      "knownSourceHashes": [
+        "69cfbe0216bb4fac459e7258caf4f70737b1c28a37f56c4370e61059eb5810a8"
+      ]
+    },
+    {
+      "assetId": "CRAFT-VOICE",
+      "moduleKey": "character.design",
+      "legacyNames": [
+        "熔炉工坊｜对白辨声：拿掉姓名也能分清"
+      ],
+      "knownSourceHashes": [
+        "9f4575ee386a4c35e5dd2c8625568c265518283067c7437bdbdb1d8412b465c0"
+      ]
+    },
+    {
+      "assetId": "CRAFT-BRIDGE",
+      "moduleKey": "outline.plot",
+      "legacyNames": [
+        "熔炉工坊｜补上大纲中间那一步"
+      ],
+      "knownSourceHashes": [
+        "07bfe9e6b74b7aa4d25708e59ca7e8cd7098af0bcda08ba8ad144ff3911d6585"
+      ]
+    },
+    {
+      "assetId": "CRAFT-SCENE-CARD",
+      "moduleKey": "detail.scene",
+      "legacyNames": [
+        "熔炉工坊｜一张可直接交给正文的场景卡"
+      ],
+      "knownSourceHashes": [
+        "4ee6d387496f808aa9122005adc7bf2b4088b0777ada1d327075d5642d250748"
+      ]
+    },
+    {
+      "assetId": "CRAFT-OPENING",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜同一故事，三个开场入口"
+      ],
+      "knownSourceHashes": [
+        "42d870ff4bb6bfdf875f09f9007a5b006367ac71cf02c66f37113202e6de6341"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DRAFT",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜按场景写正文，写到指定处就停"
+      ],
+      "knownSourceHashes": [
+        "8c2044b07daf4f7849fcdd0486d53e77f3b77a90e1982c739a93c5085f54be0a"
+      ]
+    },
+    {
+      "assetId": "CRAFT-CONTINUE",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜贴着原文续写，不复述不抢跑"
+      ],
+      "knownSourceHashes": [
+        "0fe6201fb8d6bcd92d2666344e892b6509fe28f1e86b32d9fb0131758b583114"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DIALOGUE",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜把说明性对白写成一场交锋"
+      ],
+      "knownSourceHashes": [
+        "3a2e9ff6ece05bfbacd419b17d10308228fff0397c65733008fc9ecebcac5242"
+      ]
+    },
+    {
+      "assetId": "CRAFT-ACTION",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜动作戏：看得清位置，感得到代价"
+      ],
+      "knownSourceHashes": [
+        "65045019589c3bfb34c608197595c9427292d6008a8a7a2aa69bdbe077163f99"
+      ]
+    },
+    {
+      "assetId": "CRAFT-RELATION",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜关系升温半步，不突然告白"
+      ],
+      "knownSourceHashes": [
+        "7f8fff6d8d4e493645e55f4ef7ca197475dd6a6b6e1187514ac74be8c404441e"
+      ]
+    },
+    {
+      "assetId": "CRAFT-SUSPENSE",
+      "moduleKey": "chapter.drafting",
+      "legacyNames": [
+        "熔炉工坊｜悬疑场景：给线索，不替读者揭底"
+      ],
+      "knownSourceHashes": [
+        "50f7cf965bcdafde5166ef1f4af064575866ced517f6495d72fb2a1dcb25deb0"
+      ]
+    },
+    {
+      "assetId": "CRAFT-HOOK",
+      "moduleKey": "outline.serialization",
+      "legacyNames": [
+        "熔炉工坊｜章末钩子：自然想看下一章"
+      ],
+      "knownSourceHashes": [
+        "ca695cbb23e3e325866581d38dd0571187b2f646eeff4608f48546eab34e22be"
+      ]
+    },
+    {
+      "assetId": "CRAFT-STYLE",
+      "moduleKey": "chapter.line-editing",
+      "legacyNames": [
+        "熔炉工坊｜从自己的样稿提取可执行文风"
+      ],
+      "knownSourceHashes": [
+        "3bff765a3115f7f93fc33ab23b00871217a93e7449c615cc9515a1883c9e81de"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DEAI-DIAGNOSE",
+      "moduleKey": "review.line-editing",
+      "legacyNames": [
+        "熔炉工坊｜去 AI 味体检：先定位，再决定改哪儿"
+      ],
+      "knownSourceHashes": [
+        "ef15d4a033d2c7ee795931adee0de3d59159ba6731b2286a8ef90361dc874260"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DEAI-FAITHFUL",
+      "moduleKey": "chapter.de-ai",
+      "legacyNames": [
+        "熔炉工坊｜去 AI 味·保真轻修"
+      ],
+      "knownSourceHashes": [
+        "af4631d0b596097fdec6e4f2daa9f07fc32e66d4ea344fcb6d1dec9b88ddfeab"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DEAI-RHYTHM",
+      "moduleKey": "chapter.de-ai",
+      "legacyNames": [
+        "熔炉工坊｜去 AI 味·句群与呼吸"
+      ],
+      "knownSourceHashes": [
+        "0ad2e4a3a2db1afdb0502445a4cd09c6e4a8e487eae3f41355ad7de79073399e"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DEAI-DETAIL",
+      "moduleKey": "chapter.de-ai",
+      "legacyNames": [
+        "熔炉工坊｜去 AI 味·细节有用才留下"
+      ],
+      "knownSourceHashes": [
+        "0e8f7710547f984a5f935050241562232eda0125626f79a49472997cbf751a36"
+      ]
+    },
+    {
+      "assetId": "CRAFT-DEAI-VOICE",
+      "moduleKey": "chapter.de-ai",
+      "legacyNames": [
+        "熔炉工坊｜去 AI 味·对白保留人情与分寸"
+      ],
+      "knownSourceHashes": [
+        "71ed4c5cb42ca6d327f1200ccda0aee664fe163a0ae6979a33102ca8d2759356"
+      ]
+    },
+    {
+      "assetId": "CRAFT-SUBTEXT",
+      "moduleKey": "chapter.line-editing",
+      "legacyNames": [
+        "熔炉工坊｜情绪留白：少解释一句，意思仍在"
+      ],
+      "knownSourceHashes": [
+        "fffe122478f111d41f2fa69de16a17749bba405fc92ec6b368e49eaf886e859d"
+      ]
+    },
+    {
+      "assetId": "CRAFT-PATCH",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "熔炉工坊｜连续性冲突：只补最小一刀"
+      ],
+      "knownSourceHashes": [
+        "d8b035b834c87a9112ff2ada3b8f78170f5adfce4180b9f5c7d5d03a2566ec1d"
+      ]
+    },
+    {
+      "assetId": "CRAFT-PACE",
+      "moduleKey": "review.developmental",
+      "legacyNames": [
+        "熔炉工坊｜中段发闷：救回一个有效场景"
+      ],
+      "knownSourceHashes": [
+        "44d800871c558801e9476fcbff9ab42595af2ded6d04dbba8f05af6867612953"
+      ]
+    },
+    {
+      "assetId": "CRAFT-PAYOFF",
+      "moduleKey": "outline.structure",
+      "legacyNames": [
+        "熔炉工坊｜结局兑现：让旧选择产生最后结果"
+      ],
+      "knownSourceHashes": [
+        "4e0ec1d2675ce8ebedd21f18901ed3372e7ed95c47fb344b017b7feb6ba88f82"
+      ]
+    },
+    {
+      "assetId": "CRAFT-BLURB",
+      "moduleKey": "story.packaging",
+      "legacyNames": [
+        "熔炉工坊｜书名与简介：有吸引力，也不虚假承诺"
+      ],
+      "knownSourceHashes": [
+        "c596e7336cad245a5785c05558774920938fada27c2aa00de0e3526a8cac8e39"
+      ]
+    },
+    {
+      "assetId": "CRAFT-BLIND-READ",
+      "moduleKey": "review.reader-validation",
+      "legacyNames": [
+        "熔炉工坊｜盲读一遍：哪里看不懂，哪里想接着看"
+      ],
+      "knownSourceHashes": [
+        "f7c83b2ed45a80622bfcf3cf67bcc0b9bbdab4c89bed711a512b1d21e7074c70"
+      ]
+    },
+    {
+      "assetId": "CRAFT-HANDOFF",
+      "moduleKey": "chapter.continuity",
+      "legacyNames": [
+        "熔炉工坊｜写完这一章，给下一章留准确交接"
+      ],
+      "knownSourceHashes": [
+        "54ff0102d9594dca49271edb0066ba957092ec7a74b25bfd48b1f6d348cfe501"
+      ]
+    }
+  ]
+}

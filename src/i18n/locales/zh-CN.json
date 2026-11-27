@@ -101,5 +101,11 @@
     "release": "发布版本",
     "source": "来源",
     "memory": "记忆"
+  },
+  "promptLibrary": {
+    "identityConflict": "内置模板身份无法安全确认，原始数据已保留。请重新载入后检查模板。",
+    "concurrentChange": "模板被其他编辑修改；未覆盖，请重新载入。",
+    "upgradeHistory": "{name}（升级前历史）",
+    "authorVersion": "{name}（保留的作者版本）"
   }
 }

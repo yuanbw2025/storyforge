@@ -104,5 +104,11 @@
     "release": "Versione pubblicata",
     "source": "Fonte",
     "memory": "Memoria"
+  },
+  "promptLibrary": {
+    "identityConflict": "Non è stato possibile identificare con certezza un modello integrato. I dati originali sono stati conservati. Ricarica la pagina e verifica i modelli.",
+    "concurrentChange": "Il modello è stato modificato in un altro editor. Nessun dato è stato sovrascritto. Ricarica la pagina.",
+    "upgradeHistory": "{name} (prima dell’aggiornamento)",
+    "authorVersion": "{name} (versione dell’autore conservata)"
   }
 }
