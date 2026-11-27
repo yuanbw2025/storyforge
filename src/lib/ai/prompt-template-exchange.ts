@@ -1,3 +1,4 @@
+import { assertPromptParameterLabels } from '../../i18n/prompt-contract.mjs'
 import { PROMPT_MODULE_KEYS } from '../types/prompt'
 import type {
   PromptApplicability, PromptExample, PromptParameter, PromptTemplate, PromptVariableBinding,
@@ -104,7 +105,7 @@ function optional<T>(value: unknown, read: (value: unknown) => T): T | undefined
 
 function parameter(value: unknown, path: string): PromptParameter {
   const fields: Record<keyof PromptParameter, true> = {
-    key: true, label: true, type: true, options: true, min: true, max: true,
+    key: true, label: true, type: true, options: true, optionLabels: true, min: true, max: true,
     step: true, maxFromModelOutput: true, default: true, description: true, optional: true,
   }
   const row = object(value, path, Object.keys(fields))
@@ -121,15 +122,19 @@ function parameter(value: unknown, path: string): PromptParameter {
   const step = optional(row.step, item => number(item, `${path}.step`))
   if (min !== undefined && max !== undefined && min > max) fail(path, 'range')
   if (step !== undefined && step <= 0) fail(`${path}.step`, 'positive')
-  return {
+  const result: PromptParameter = {
     key, label: text(row.label, `${path}.label`), type, default: defaultValue,
     ...(row.options === undefined ? {} : { options: list(row.options, `${path}.options`, text) }),
+    ...(row.optionLabels === undefined ? {} : { optionLabels: row.optionLabels as Record<string, string> }),
     ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }),
     ...(step === undefined ? {} : { step }),
     ...(row.maxFromModelOutput === undefined ? {} : { maxFromModelOutput: boolean(row.maxFromModelOutput, `${path}.maxFromModelOutput`) }),
     ...(row.description === undefined ? {} : { description: text(row.description, `${path}.description`) }),
     ...(row.optional === undefined ? {} : { optional: boolean(row.optional, `${path}.optional`) }),
   }
+  try { assertPromptParameterLabels(result) } catch { fail(`${path}.optionLabels`, 'unsupportedValue') }
+  if (result.optionLabels) result.optionLabels = Object.fromEntries(Object.entries(result.optionLabels))
+  return result
 }
 
 function example(value: unknown, path: string): PromptExample {

@@ -1,3 +1,4 @@
+import { promptParameterValue, validatePromptParameterLabels } from './prompt-parameter-labels'
 import type { ChatMessage } from '../types'
 import type { PromptTemplate, PromptVariableContext } from '../types'
 import { translate } from '../../i18n/core'
@@ -37,6 +38,7 @@ export function renderPrompt(
   const enriched: PromptVariableContext = { ...ctx }
   if (template.parameters && template.parameters.length > 0) {
     for (const p of template.parameters) {
+      validatePromptParameterLabels(p, locale)
       const userVal = options?.parameterValues?.[p.key]
       const cap = p.key.charAt(0).toUpperCase() + p.key.slice(1)
       const usesKey = `uses${cap}`
@@ -53,7 +55,7 @@ export function renderPrompt(
       // 注入参数值（用户值优先，否则默认值）
       const v = userVal !== undefined ? userVal : p.default
       const truthy = !(v === '' || v === false || v === null || v === undefined)
-      enriched[p.key] = v as string | number
+      enriched[p.key] = promptParameterValue(p, v, locale) as string | number
       enriched[usesKey] = truthy ? '1' : ''
       enriched[notUsesKey] = truthy ? '' : '1'
     }

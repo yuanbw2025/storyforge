@@ -121,7 +121,8 @@
     "moduleChangedSave": "Le module du modèle a changé ailleurs. Les modifications sont conservées ; sélectionnez de nouveau le modèle pour vérifier.",
     "moduleChangedActivate": "Le module a changé ailleurs. L’activation n’a pas été effectuée ; vérifiez d’abord le module actuel.",
     "notFound": "Modèle {id} introuvable.",
-    "missingModule": "Aucun modèle trouvé pour le module : {module}."
+    "missingModule": "Aucun modèle trouvé pour le module : {module}.",
+    "parameterLabelsInvalid": "Les libellés des options du paramètre « {key} » sont incomplets ou ne correspondent pas à ses valeurs. Corrigez-les avant de générer."
   },
   "promptBinding": {
     "selectKnown": "Sélectionnez les informations confirmées pertinentes pour « {label} » dans le contexte partagé du projet ci-dessous.",

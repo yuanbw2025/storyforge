@@ -89,6 +89,11 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-HARNESS75-prompt-examples-authoring-draft.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/lib\/ai\/prompt-(?:engine|parameter-labels|template-exchange)\.ts$/.test(path)
+    || path === 'src/lib/types/prompt.ts' || path === 'src/lib/agent/prompt-execution.ts' || /^src\/i18n\/prompt-contract\./.test(path))) {
+    units.push('tests/regression/R-I18N-prompt-parameter-labels.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:workflows\/|domains\/workflow-ui\/|(?:use-)?workflow-ui\.|builtin-workflows\.|workflow-contract\.|content-signature\.)/.test(path)
     || /^src\/lib\/ai\/(?:workflow-seeds\.|builtin-workflow-)/.test(path)
     || /^src\/components\/settings\/prompt\/(?:PromptWorkflowsPanel|Workflow(?:Editor|Canvas|ExecutionGraph|Runner|StepCard|Failure))\.tsx$/.test(path)

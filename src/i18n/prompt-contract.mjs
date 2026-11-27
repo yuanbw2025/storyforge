@@ -11,22 +11,58 @@ function textPath(path) {
     || /^examples\.(good|bad)\.\d+\.(text|note)$/.test(path)
 }
 
+/** Explicit labels keep stored choice values stable. Legacy parameters have no map. */
+export function assertPromptParameterLabels(parameter) {
+  if (!record(parameter)) fail('I18N_PROMPT_PARAMETER_INVALID')
+  if (parameter.optionLabels === undefined) return
+  const labels = parameter.optionLabels
+  if (parameter.type !== 'select' || !Array.isArray(parameter.options)
+    || !parameter.options.every(option => typeof option === 'string') || !record(labels)) fail('I18N_PROMPT_PARAMETER_LABELS_INVALID')
+  const options = new Set(parameter.options)
+  if (Object.keys(labels).length !== options.size
+    || Object.keys(labels).some(key => !options.has(key))
+    || [...options].some(option => !Object.prototype.hasOwnProperty.call(labels, option)
+      || typeof labels[option] !== 'string' || !labels[option].trim())) fail('I18N_PROMPT_PARAMETER_LABELS_INVALID')
+}
+
 export function promptControlShape(value, path = '') {
   if (textPath(path)) {
     if (typeof value !== 'string') fail('I18N_PROMPT_TEXT_INVALID')
     return '#text'
   }
   if (Array.isArray(value)) return value.map((item, i) => promptControlShape(item, `${path}.${i}`))
-  if (record(value)) return Object.fromEntries(Object.keys(value).filter(key => value[key] !== undefined).sort().map(key =>
-    [key, promptControlShape(value[key], path ? `${path}.${key}` : key)]))
+  if (record(value)) {
+    const parameter = /^parameters\.\d+$/.test(path)
+    if (parameter) assertPromptParameterLabels(value)
+    return Object.fromEntries(Object.keys(value).filter(key => value[key] !== undefined && !(parameter && key === 'optionLabels')).sort().map(key =>
+      [key, promptControlShape(value[key], path ? `${path}.${key}` : key)]))
+  }
   return value
 }
 
-function inspect(value, locale) {
+function inspect(value, locale, path = '', canonicalPaths = new Set()) {
   if (typeof value === 'string') {
-    if (locale !== 'zh-CN' && /\p{Script=Han}|\b(?:TODO|FIXME|TRANSLATE_ME)\b/u.test(value)) fail('I18N_PROMPT_UNTRANSLATED_TEXT')
-  } else if (Array.isArray(value)) value.forEach(item => inspect(item, locale))
-  else if (record(value)) Object.values(value).forEach(item => inspect(item, locale))
+    if (!canonicalPaths.has(path) && locale !== 'zh-CN' && /\p{Script=Han}|\b(?:TODO|FIXME|TRANSLATE_ME)\b/u.test(value)) fail('I18N_PROMPT_UNTRANSLATED_TEXT')
+  } else if (Array.isArray(value)) value.forEach((item, index) => inspect(item, locale, `${path}.${index}`, canonicalPaths))
+  else if (record(value)) Object.entries(value).forEach(([key, item]) => inspect(item, locale, path ? `${path}.${key}` : key, canonicalPaths))
+}
+
+/** Exempt only explicit stable option values, never their labels or other text. */
+function canonicalParameterPaths(template) {
+  const result = new Set()
+  if (template.parameters === undefined) return result
+  if (!Array.isArray(template.parameters)) fail('I18N_PROMPT_PARAMETER_INVALID')
+  template.parameters.forEach((parameter, index) => {
+    assertPromptParameterLabels(parameter)
+    if (parameter.optionLabels === undefined) return
+    parameter.options.forEach((option, optionIndex) => {
+      const label = parameter.optionLabels[option]
+      if (JSON.stringify(option.match(/{{[\s\S]*?}}/g) ?? []) !== JSON.stringify(label.match(/{{[\s\S]*?}}/g) ?? [])) fail('I18N_PROMPT_SLOTS_CHANGED')
+      result.add(`parameters.${index}.options.${optionIndex}`)
+    })
+    if (typeof parameter.default === 'string' && parameter.options.includes(parameter.default)) result.add(`parameters.${index}.default`)
+  })
+  return result
 }
 
 export function parsePromptResource(value, catalog, locale) {
@@ -43,7 +79,7 @@ export function parsePromptResource(value, catalog, locale) {
     for (const key of ['name', 'description', 'systemPrompt', 'userPromptTemplate']) {
       if (typeof entry.template[key] !== 'string' || !entry.template[key].trim()) fail('I18N_PROMPT_TEXT_INVALID')
     }
-    inspect(entry.template, locale)
+    inspect(entry.template, locale, '', canonicalParameterPaths(entry.template))
     promptControlShape(entry.template)
   }
   return value

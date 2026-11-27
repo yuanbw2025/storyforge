@@ -153,8 +153,10 @@ export interface PromptParameter {
   label: string
   /** 类型：select 下拉 / slider 滑块 / number 数字 / text 文本 / boolean 开关 */
   type: 'select' | 'slider' | 'number' | 'text' | 'boolean'
-  /** select 类型的可选项（label 与 value 同） */
+  /** select 的持久化选项值；未提供 optionLabels 时沿用原值显示。 */
   options?: string[]
+  /** 选项值 → 显示/模型语义文字；随实际模板快照保存，不改已有选项值。 */
+  optionLabels?: Record<string, string>
   /** slider/number 范围 */
   min?: number
   max?: number

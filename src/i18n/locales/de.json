@@ -121,7 +121,8 @@
     "moduleChangedSave": "Das Modul der Vorlage wurde andernorts geändert. Ungespeicherte Änderungen bleiben erhalten; Vorlage erneut wählen und prüfen.",
     "moduleChangedActivate": "Das Modul wurde andernorts geändert. Keine Aktivierung erfolgt; zuerst das aktuelle Modul prüfen.",
     "notFound": "Vorlage {id} nicht gefunden.",
-    "missingModule": "Keine Vorlage für das Modul gefunden: {module}."
+    "missingModule": "Keine Vorlage für das Modul gefunden: {module}.",
+    "parameterLabelsInvalid": "Optionsbezeichnungen für Parameter „{key}“ sind unvollständig oder passen nicht zu den Werten. Vor dem Generieren korrigieren."
   },
   "promptBinding": {
     "selectKnown": "Wähle bestätigte Informationen zu „{label}“ aus dem gemeinsamen Projektkontext unten aus.",

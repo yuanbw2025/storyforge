@@ -121,7 +121,8 @@
     "moduleChangedSave": "The template’s module changed elsewhere. Unsaved edits remain; reselect the template and review it.",
     "moduleChangedActivate": "The template’s module changed elsewhere. Activation was not performed; check the current module first.",
     "notFound": "Template {id} was not found.",
-    "missingModule": "No template was found for module: {module}."
+    "missingModule": "No template was found for module: {module}.",
+    "parameterLabelsInvalid": "Option labels for parameter “{key}” are incomplete or do not match its values. Fix them before generating."
   },
   "promptBinding": {
     "selectKnown": "Select confirmed information relevant to “{label}” from the shared project context below.",

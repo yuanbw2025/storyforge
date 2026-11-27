@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('parameter text maps retain canonical values, strict exchange and frozen request coverage', () => {
+  for (const file of ['src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/types/prompt.ts', 'src/lib/agent/prompt-execution.ts', 'src/i18n/prompt-contract.mjs', 'src/i18n/prompt-contract.d.mts']) {
+    const selected = plan([file], () => true)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-parameter-labels.test.ts'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('workflow text-only resources verify identities, graph persistence and actual task instructions', () => {
   for (const file of ['src/i18n/domains/workflow-ui/fr.json', 'src/i18n/workflow-ui.ts', 'src/i18n/use-workflow-ui.ts', 'src/components/settings/prompt/WorkflowEditor.tsx', 'src/components/settings/prompt/workflow-helpers.ts', 'src/lib/node-authoring/legacy-workflow-migration.ts', 'src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
     const selected = plan([file], present)

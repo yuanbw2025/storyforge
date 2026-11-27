@@ -9,3 +9,5 @@ export interface PromptTranslationResource {
 export function promptControlShape(value: unknown, path?: string): unknown
 export function parsePromptResource(value: unknown, catalog: unknown, locale: string): PromptTranslationResource
 export function assertPromptTranslation(source: PromptSeed, entry: PromptTranslationEntry, sourceHash: string): void
+
+export function assertPromptParameterLabels(parameter: unknown): void

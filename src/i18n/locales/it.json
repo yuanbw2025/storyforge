@@ -121,7 +121,8 @@
     "moduleChangedSave": "Il modulo del modello è cambiato altrove. Le modifiche restano conservate; riseleziona il modello e controlla.",
     "moduleChangedActivate": "Il modulo è cambiato altrove. L’attivazione non è stata eseguita; controlla prima il modulo attuale.",
     "notFound": "Modello {id} non trovato.",
-    "missingModule": "Nessun modello trovato per il modulo: {module}."
+    "missingModule": "Nessun modello trovato per il modulo: {module}.",
+    "parameterLabelsInvalid": "Le etichette delle opzioni del parametro «{key}» sono incomplete o non corrispondono ai valori. Correggile prima di generare."
   },
   "promptBinding": {
     "selectKnown": "Seleziona le informazioni confermate relative a «{label}» dal contesto condiviso del progetto qui sotto.",

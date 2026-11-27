@@ -121,7 +121,8 @@
     "moduleChangedSave": "El módulo cambió en otro lugar. Se conservan las ediciones; vuelve a seleccionar la plantilla y revísala.",
     "moduleChangedActivate": "El módulo cambió en otro lugar. No se realizó la activación; revisa primero el módulo actual.",
     "notFound": "No se encontró la plantilla {id}.",
-    "missingModule": "No se encontró una plantilla para el módulo: {module}."
+    "missingModule": "No se encontró una plantilla para el módulo: {module}.",
+    "parameterLabelsInvalid": "Las etiquetas de las opciones del parámetro «{key}» están incompletas o no coinciden con sus valores. Corrígelas antes de generar."
   },
   "promptBinding": {
     "selectKnown": "Selecciona la información confirmada relacionada con «{label}» del contexto compartido del proyecto que aparece a continuación.",

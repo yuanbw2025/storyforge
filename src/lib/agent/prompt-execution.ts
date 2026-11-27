@@ -1,3 +1,4 @@
+import { assertPromptParameterLabels } from '../../i18n/prompt-contract.mjs'
 import { INSPIRATION_PREPARATION_MODULES, type InspirationPreparationPromptModuleKey } from '../inspiration/preparation-contract'
 import { renderPrompt } from '../ai/prompt-engine'
 import type { ChatMessage } from '../types'
@@ -166,7 +167,7 @@ function normalizeTemplateParameters(value: unknown): PromptParameter[] | undefi
   return value.map((item, index) => {
     if (!isRecord(item)) fail(`template.parameters[${index}] 无效`)
     const allowed = new Set([
-      'key', 'label', 'type', 'options', 'min', 'max', 'step', 'maxFromModelOutput',
+      'key', 'label', 'type', 'options', 'optionLabels', 'min', 'max', 'step', 'maxFromModelOutput',
       'default', 'description', 'optional',
     ])
     if (Object.keys(item).some(field => !allowed.has(field))) fail(`template.parameters[${index}] 包含未知字段`)
@@ -200,11 +201,12 @@ function normalizeTemplateParameters(value: unknown): PromptParameter[] | undefi
     const max = assertFiniteNumber(item.max, `template.parameters[${index}].max`, -1_000_000_000, 1_000_000_000)
     const step = assertFiniteNumber(item.step, `template.parameters[${index}].step`, 0.000001, 1_000_000_000)
     if (min !== undefined && max !== undefined && min > max) fail(`template.parameters[${index}] min 大于 max`)
-    return {
+    const parameter: PromptParameter = {
       key,
       label: assertString(item.label, `template.parameters[${index}].label`, 500),
       type: item.type as PromptParameter['type'],
       ...(options ? { options } : {}),
+      ...(item.optionLabels === undefined ? {} : { optionLabels: item.optionLabels as Record<string, string> }),
       ...(min === undefined ? {} : { min }),
       ...(max === undefined ? {} : { max }),
       ...(step === undefined ? {} : { step }),
@@ -215,6 +217,9 @@ function normalizeTemplateParameters(value: unknown): PromptParameter[] | undefi
         : { description: assertString(item.description, `template.parameters[${index}].description`, 4_000, true) }),
       ...(item.optional === true ? { optional: true } : {}),
     }
+    try { assertPromptParameterLabels(parameter) } catch { fail(`I18N_PROMPT_PARAMETER_LABELS_INVALID: template.parameters[${index}].optionLabels`) }
+    if (parameter.optionLabels) parameter.optionLabels = Object.fromEntries(Object.entries(parameter.optionLabels))
+    return parameter
   })
 }
 
