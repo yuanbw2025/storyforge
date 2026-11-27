@@ -3836,6 +3836,14 @@
         {
           "command": "npm run build",
           "result": "passed; TypeScript, independent player template and Vite/PWA build; no browser/platform acceptance claim"
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 62e5059b1b297f964bd616658ad95e641efe3fd7",
+          "result": "passed on integration commit a0ae05762: 66 application/direct-consumer tests, 23 Node checks, TypeScript and core resource contract"
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on integration commit a0ae05762; no full-browser, packaged-platform or real-model acceptance claim"
         }
       ],
       "openIssues": [
@@ -3843,7 +3851,20 @@
         "Built-in prompt identity, all actual generation instructions and recovery manifests are not yet localized.",
         "All product/page/native/player/document/media coverage remains pending; no foreign locale is publicly enabled.",
         "No real-model, browser or packaged-platform internationalization acceptance has been performed."
-      ]
+      ],
+      "sourceCommit": "a0ae05762d38753f20f917740e0e884c44e6a2fc",
+      "integratedMain": "62e5059b1b297f964bd616658ad95e641efe3fd7"
     }
-  ]
+  ],
+  "latestDiscovery": {
+    "commit": "a0ae05762d38753f20f917740e0e884c44e6a2fc",
+    "files": 18748,
+    "hanFiles": 12413,
+    "hanLines": 313603,
+    "manualReviewFiles": 598,
+    "readErrors": 0,
+    "semanticReview": "pending",
+    "artifactId": "integration-a0ae05762",
+    "compressedSHA256": "0cbaca5c21d296f41a038bb32fcadc480022db1b4e4ca51df16f83964cb4cf54"
+  }
 }
