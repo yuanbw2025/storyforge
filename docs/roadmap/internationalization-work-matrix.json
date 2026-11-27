@@ -3948,17 +3948,53 @@
         "Ambiguous/corrupt legacy identity recovery UI and complete six-language flows remain pending.",
         "No whole-product, browser/native/player, real-model or media acceptance; all foreign locales remain unavailable in ordinary selection."
       ]
+    },
+    {
+      "id": "prompt-init-guard-04",
+      "baseCommit": "7f4939077",
+      "sourceCommit": "e346a8011aee3dd17c718cb5e9e53e5248f22eb2",
+      "integratedMain": "7401206be",
+      "status": "branch-tested",
+      "scope": [
+        "Preserve readable original templates after initialization failures and show selected-language retry notice",
+        "Block pending/failed initialization from silently selecting default generation instructions",
+        "Two additional messages synchronized across six locales; core count is 85"
+      ],
+      "evidence": [
+        {
+          "command": "Focused identity, initialization UI, import failure pipeline and direct consumers",
+          "result": "6 suites, 96 tests passed; failed initialization sends zero transport requests"
+        },
+        {
+          "command": "check-merge-scope.mjs 7f4939077",
+          "result": "37 suites, 499 tests passed; TypeScript, six-locale resource check and governance passed"
+        },
+        {
+          "command": "Isolated test TypeScript, affected ESLint, full build and unchanged bundle-size gates",
+          "result": "passed; no real-model, browser or packaged-platform acceptance claim"
+        },
+        {
+          "command": "inventory.mjs and Git path-set comparison",
+          "result": "complete path-set match; no read errors; semantic review pending"
+        }
+      ],
+      "artifactId": "prompt-init-guard-e346a8011",
+      "openIssues": [
+        "This resolves initialization visibility/default fallback identified in batch 03; full self-service recovery for ambiguous legacy identities remains pending.",
+        "Full localized prompt resources, unified preview/clone/export, complete messages, frozen task locale and recovery remain pending.",
+        "All product/page/native/player/document/media and real-model acceptance remain pending; no foreign locale is publicly enabled."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "5125c068356931cc7669b88d85d4180b791b3a53",
-    "files": 18757,
-    "hanFiles": 12416,
-    "hanLines": 313941,
+    "commit": "e346a8011aee3dd17c718cb5e9e53e5248f22eb2",
+    "files": 18759,
+    "hanFiles": 12417,
+    "hanLines": 313946,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "prompt-identities-5125c0683",
-    "compressedSHA256": "bb4938b11434515934c3ebf092fb7565bff596530f0df4647cb287c01560d87d"
+    "artifactId": "prompt-init-guard-e346a8011",
+    "compressedSHA256": "1d203669b4d26b789c96e7b8b21844e905e09a7e36c228027aeabdb35e2e56cb"
   }
 }
