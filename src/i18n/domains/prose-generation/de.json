@@ -17,7 +17,11 @@
   "unitFinal": "Endgültiger Inhalt",
   "unitAdditional": "Netto hinzugefügter Inhalt",
   "componentNatural": "Nach dem tatsächlichen Inhalt dieses Teils bemessen",
-  "componentReference": "Etwa {count} Zeichen als Richtwert",
+  "componentReference": {
+    "$plural": {
+      "other": "Etwa {countText} Zeichen als Richtwert"
+    }
+  },
   "componentLine": "{key}: {description}",
   "componentJoin": "; ",
   "components": "; jeder Teil wird gesondert bemessen: {components}",

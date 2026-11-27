@@ -17,7 +17,12 @@
   "unitFinal": "Contenido final",
   "unitAdditional": "Contenido neto añadido",
   "componentNatural": "Según el contenido real de esta parte",
-  "componentReference": "Aproximadamente {count} caracteres como referencia",
+  "componentReference": {
+    "$plural": {
+      "one": "Aproximadamente {countText} carácter como referencia",
+      "other": "Aproximadamente {countText} caracteres como referencia"
+    }
+  },
   "componentLine": "{key}: {description}",
   "componentJoin": "; ",
   "components": "; cada parte se organiza por separado: {components}",

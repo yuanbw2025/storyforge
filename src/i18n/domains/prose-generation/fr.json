@@ -17,7 +17,12 @@
   "unitFinal": "Contenu final",
   "unitAdditional": "Contenu net ajouté",
   "componentNatural": "Selon le contenu réel de cette partie",
-  "componentReference": "Environ {count} caractères à titre indicatif",
+  "componentReference": {
+    "$plural": {
+      "one": "Environ {countText} caractère à titre indicatif",
+      "other": "Environ {countText} caractères à titre indicatif"
+    }
+  },
   "componentLine": "{key} : {description}",
   "componentJoin": " ; ",
   "components": " ; chaque partie est organisée séparément : {components}",

@@ -3205,8 +3205,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
       {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
         <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
-          basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} />
-        <p className="mt-1 text-xs text-text-muted">生成统计本次完整正文；续写只统计新增片段，不计已有正文。</p>
+          basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
       </div>}
       {/* AI 工具栏 */}
       {compareSourceHtml == null && (

@@ -70,9 +70,9 @@ export class ProseGenerationError extends Error {
 
 /** Render the existing verified counting contract; never create a new plan,
  * alter the UTF16 counter, reinterpret its numbers as words or rewrite history. */
-export function describeProseLengthPlan(locale: LangCode, value: TaskLengthPlanV1): string {
+export function describeProseLengthPlan(locale: LangCode, value: TaskLengthPlanV1, options: { includeComponents?: boolean } = {}): string {
   let plan: TaskLengthPlanV1
   try { plan = parseTaskLengthPlanV1(value) }
   catch (cause) { throw new ProseGenerationError(locale, 'planInvalid', cause) }
-  return renderParsedLengthDescriptionV1(plan, (key, params) => translateProseGeneration(locale, key, params))
+  return renderParsedLengthDescriptionV1(plan, (key, params) => translateProseGeneration(locale, key, params), options)
 }

@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('length resources and callers keep current controls, typed failures and original intent/revision contracts in scope', () => {
+  for (const file of ['src/i18n/domains/author-length/it.json', 'src/i18n/author-length-error.ts', 'src/i18n/author-length.ts', 'src/i18n/domains/prose-generation/fr.json', 'src/i18n/prose-generation.ts', 'src/i18n/prose-generation-catalogs.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/shared/AuthorLengthControl.tsx', 'src/components/editor/ChapterEditor.tsx', 'src/components/worldview/WorldviewAgentControls.tsx', 'src/lib/ai/author-length-intent.ts', 'src/lib/ai/author-length-description.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-author-length-ui.test.tsx', 'R-AUTHOR-LENGTH-INTENT.test.ts', 'R-AUTHOR-LENGTH-REVISION.test.ts', 'R-I18N-chapter-request-v2.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('chapter fixed instructions and resources exercise captured locale, original requests and frozen length lifecycle', () => {
   for (const file of ['src/i18n/domains/prose-generation/fr.json', 'src/i18n/prose-generation.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/prompts/en.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/prose/scene-craft.ts', 'src/lib/ai/author-length-intent.ts', 'src/lib/ai/author-length-description.ts', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/chapter-request-legacy-v2.json']) {
     const selected = plan([file], present)

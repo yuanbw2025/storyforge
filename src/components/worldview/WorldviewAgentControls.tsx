@@ -1,5 +1,5 @@
-import AuthorLengthControl from '../shared/AuthorLengthControl'
-import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveAuthorLengthIntentV1, authorLengthInstructionNoticeV1,
+import AuthorLengthControl, { AuthorLengthProgress } from '../shared/AuthorLengthControl'
+import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveAuthorLengthIntentV1, authorLengthInstructionNoticeKeyV1,
   type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { WorldviewReceivedContentV2 } from '../../lib/agent/run/master-worldview-v2'
@@ -240,11 +240,9 @@ export default function WorldviewAgentControls({
 
       <AuthorLengthControl value={effectiveLength} onChange={setLength} disabled={copilot.busy}
         basis={basis} allowBasisChoice={mode === 'expand'} plan={copilot.activeTaskLengthPlan}
-        notice={authorLengthInstructionNoticeV1(hint,basis)} />
-      {copilot.activeLengthProgress && <p role="status" className="text-xs text-text-secondary">
-        已保存 {copilot.activeLengthProgress.rounds} 轮完整稿，当前计入 {copilot.activeLengthProgress.words} 字。
-        {copilot.activeLengthProgress.status === 'revise-length' ? '正在按原要求调整字数…' : ''}
-      </p>}
+        noticeKey={authorLengthInstructionNoticeKeyV1(hint,basis)} />
+      {copilot.activeLengthProgress && <AuthorLengthProgress rounds={copilot.activeLengthProgress.rounds}
+        count={copilot.activeLengthProgress.words} status={copilot.activeLengthProgress.status} />}
 
       {lengthError && (
         <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning">

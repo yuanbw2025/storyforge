@@ -77,6 +77,12 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/author-length\/|author-length(?:-error)?\.|domains\/prose-generation\/|prose-generation(?:-catalogs)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/components/shared/AuthorLengthControl.tsx', 'src/components/editor/ChapterEditor.tsx', 'src/components/worldview/WorldviewAgentControls.tsx', 'src/lib/ai/author-length-intent.ts', 'src/lib/ai/author-length-description.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-author-length-ui.test.tsx', 'tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts',
+      'tests/regression/R-AUTHOR-LENGTH-REVISION.test.ts', 'tests/regression/R-I18N-chapter-request-v2.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prose-generation\/|prose-generation\.|catalog-source-hashes\.json$|prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
     || ['src/lib/ai/adapters/chapter-adapter.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/prose/scene-craft.ts', 'src/lib/ai/author-length-intent.ts', 'src/lib/ai/author-length-description.ts', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/chapter-request-legacy-v2.json'].includes(path))) {
     units.push('tests/regression/R-I18N-chapter-request-v2.test.ts', 'tests/regression/R-PROSE-LENGTH-V2-request.test.ts',

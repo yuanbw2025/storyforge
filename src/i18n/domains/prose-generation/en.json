@@ -17,7 +17,12 @@
   "unitFinal": "Final content",
   "unitAdditional": "Net additional content",
   "componentNatural": "Arrange according to this component’s actual content",
-  "componentReference": "Approximately {count} characters as a reference",
+  "componentReference": {
+    "$plural": {
+      "one": "Approximately {countText} character as a reference",
+      "other": "Approximately {countText} characters as a reference"
+    }
+  },
   "componentLine": "{key}: {description}",
   "componentJoin": "; ",
   "components": "; each component is arranged independently: {components}",

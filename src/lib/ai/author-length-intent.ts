@@ -1,3 +1,5 @@
+import { AuthorLengthError, type AuthorLengthErrorKey } from '../../i18n/author-length-error'
+import zhAuthorLength from '../../i18n/domains/author-length/zh-CN.json'
 import type {
   AuthorLengthIntentV1, AuthorLengthQuantifierV1, LengthBasisV1, LengthOperationV1,
   LengthTaskKindV1, TaskLengthArrangementV1, TaskLengthComponentV1, TaskLengthPlanV1,
@@ -21,18 +23,18 @@ const operations: readonly LengthOperationV1[] = ['create', 'expand', 'rewrite',
 const bases: readonly LengthBasisV1[] = ['final-text', 'additional-text']
 const quantifiers: readonly AuthorLengthQuantifierV1[] = ['approximate', 'exact', 'range', 'at-least', 'at-most']
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('篇幅记录必须是对象。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new AuthorLengthError('errorRecord')
   return value as Record<string, unknown>
 }
 function exact(row: Record<string, unknown>, keys: readonly string[]): void {
-  if (Object.keys(row).sort().join('|') !== [...keys].sort().join('|')) throw new Error('篇幅记录字段不匹配。')
+  if (Object.keys(row).sort().join('|') !== [...keys].sort().join('|')) throw new AuthorLengthError('errorFields')
 }
 function words(value: unknown): number {
-  if (!Number.isSafeInteger(value) || (value as number) <= 0) throw new Error('字数必须是可可靠计数的正整数。')
+  if (!Number.isSafeInteger(value) || (value as number) <= 0) throw new AuthorLengthError('errorCount')
   return value as number
 }
 function sourceKeys(value: unknown): string[] {
-  if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new Error('篇幅安排来源无效。')
+  if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new AuthorLengthError('errorSources')
   return [...value] as string[]
 }
 export function createAuthorLengthIntentV1(input: {
@@ -40,7 +42,7 @@ export function createAuthorLengthIntentV1(input: {
   targetWords?: number | null; minWords?: number | null; maxWords?: number | null
 }): AuthorLengthIntentV1 {
   if (!quantifiers.includes(input.quantifier) || !bases.includes(input.basis)
-    || !['control', 'instruction', 'parameter'].includes(input.source)) throw new Error('篇幅要求身份无效。')
+    || !['control', 'instruction', 'parameter'].includes(input.source)) throw new AuthorLengthError('errorIntentIdentity')
   let targetWords: number | null = null
   let minWords: number | null = null
   let maxWords: number | null = null
@@ -52,14 +54,14 @@ export function createAuthorLengthIntentV1(input: {
     else {
       const target = BigInt(targetWords)
       const ceiling = (target * 6n + 4n) / 5n
-      if (ceiling > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('篇幅要求的提示范围超出安全整数范围。')
+      if (ceiling > BigInt(Number.MAX_SAFE_INTEGER)) throw new AuthorLengthError('errorUnsafeRange')
       acceptedMin = Math.max(1, Number(target * 4n / 5n))
       acceptedMax = Number(ceiling)
     }
   } else {
     if (input.quantifier !== 'at-most') minWords = acceptedMin = words(input.minWords)
     if (input.quantifier !== 'at-least') maxWords = acceptedMax = words(input.maxWords)
-    if (minWords !== null && maxWords !== null && minWords > maxWords) throw new Error('最少字数不能大于最多字数。')
+    if (minWords !== null && maxWords !== null && minWords > maxWords) throw new AuthorLengthError('errorBounds')
   }
   return { version: 1, targetWords, minWords, maxWords, basis: input.basis, source: input.source,
     quantifier: input.quantifier, acceptance: { minWords: acceptedMin, maxWords: acceptedMax } }
@@ -67,12 +69,12 @@ export function createAuthorLengthIntentV1(input: {
 export function parseAuthorLengthIntentV1(value: unknown): AuthorLengthIntentV1 {
   const row = record(value)
   exact(row, ['version', 'targetWords', 'minWords', 'maxWords', 'basis', 'source', 'quantifier', 'acceptance'])
-  if (row.version !== 1) throw new Error('篇幅要求版本无效。')
+  if (row.version !== 1) throw new AuthorLengthError('errorIntentVersion')
   const parsed = createAuthorLengthIntentV1(row as unknown as Parameters<typeof createAuthorLengthIntentV1>[0])
   const acceptance = record(row.acceptance)
   exact(acceptance, ['minWords', 'maxWords'])
   if (row.targetWords !== parsed.targetWords || row.minWords !== parsed.minWords || row.maxWords !== parsed.maxWords
-    || acceptance.minWords !== parsed.acceptance.minWords || acceptance.maxWords !== parsed.acceptance.maxWords) throw new Error('篇幅要求的界限不一致。')
+    || acceptance.minWords !== parsed.acceptance.minWords || acceptance.maxWords !== parsed.acceptance.maxWords) throw new AuthorLengthError('errorIntentBounds')
   return parsed
 }
 function maskQuotedMaterial(text: string): string {
@@ -114,9 +116,20 @@ export function authorLengthFromInstructionV1(text: string, fallbackBasis: Lengt
   }
   return result
 }
-export function authorLengthInstructionNoticeV1(text: string, basis: LengthBasisV1): string | null {
+function unparsedInstructionNoticeKeyV1(text: string, basis: LengthBasisV1): 'instructionNotice' | null {
   return authorLengthFromInstructionV1(text, basis) === null && /(?:\d|[一二两三四五六七八九十百千万亿]).{0,12}字/.test(maskQuotedMaterial(text))
-    ? '这段篇幅说明尚未转换为可计数范围；原要求仍完整发送，可用篇幅控件明确目标。' : null
+    ? 'instructionNotice' : null
+}
+export type AuthorLengthNoticeKeyV1 = 'instructionNotice' | AuthorLengthErrorKey
+/** UI identity without a raw translated string. Known invalid instructions
+ * remain visible without preventing the author from editing the controls. */
+export function authorLengthInstructionNoticeKeyV1(text: string, basis: LengthBasisV1): AuthorLengthNoticeKeyV1 | null {
+  try { return unparsedInstructionNoticeKeyV1(text, basis) }
+  catch (cause) { if (cause instanceof AuthorLengthError) return cause.key; throw cause }
+}
+export function authorLengthInstructionNoticeV1(text: string, basis: LengthBasisV1): string | null {
+  const key = unparsedInstructionNoticeKeyV1(text, basis)
+  return key === null ? null : zhAuthorLength[key]
 }
 export function authorLengthFromControlV1(value: AuthorLengthControlValueV1 | null | undefined, basis: LengthBasisV1): AuthorLengthIntentV1 | null {
   if (!value || value.mode === 'automatic') return null
@@ -128,27 +141,27 @@ export function parseTaskLengthPlanV1(value: unknown): TaskLengthPlanV1 {
     ? ['version', 'taskKind', 'operation', 'basis', 'countingVersion', 'arrangement', 'mode', 'referenceWords', 'components']
     : ['version', 'taskKind', 'operation', 'basis', 'countingVersion', 'arrangement', 'mode', 'intent'])
   if (row.version !== 1 || row.countingVersion !== 'non-whitespace-utf16-v1' || !kinds.includes(row.taskKind as LengthTaskKindV1)
-    || !operations.includes(row.operation as LengthOperationV1) || !bases.includes(row.basis as LengthBasisV1)) throw new Error('篇幅计划身份无效。')
+    || !operations.includes(row.operation as LengthOperationV1) || !bases.includes(row.basis as LengthBasisV1)) throw new AuthorLengthError('errorPlanIdentity')
   const arrangement = record(row.arrangement)
   exact(arrangement, ['version', 'basis', 'sourceKeys'])
-  if (arrangement.version !== 1 || !['confirmed-outline', 'confirmed-work-target', 'task-semantics', 'preserve-original'].includes(String(arrangement.basis))) throw new Error('篇幅安排无效。')
+  if (arrangement.version !== 1 || !['confirmed-outline', 'confirmed-work-target', 'task-semantics', 'preserve-original'].includes(String(arrangement.basis))) throw new AuthorLengthError('errorArrangement')
   sourceKeys(arrangement.sourceKeys)
   if (row.mode === 'explicit') {
     const intent = parseAuthorLengthIntentV1(row.intent)
-    if (intent.basis !== row.basis) throw new Error('篇幅计划与作者计数范围不一致。')
+    if (intent.basis !== row.basis) throw new AuthorLengthError('errorBasis')
   } else if (row.mode === 'automatic') {
     if (row.referenceWords !== null) words(row.referenceWords)
-    if (!Array.isArray(row.components)) throw new Error('分项篇幅安排无效。')
+    if (!Array.isArray(row.components)) throw new AuthorLengthError('errorComponents')
     const keys: string[] = []
     for (const value of row.components) {
       const component = record(value)
       exact(component, ['componentKey', 'taskKind', 'referenceWords'])
-      if (typeof component.componentKey !== 'string' || !component.componentKey.trim() || !kinds.includes(component.taskKind as LengthTaskKindV1)) throw new Error('分项篇幅安排身份无效。')
+      if (typeof component.componentKey !== 'string' || !component.componentKey.trim() || !kinds.includes(component.taskKind as LengthTaskKindV1)) throw new AuthorLengthError('errorComponentIdentity')
       if (component.referenceWords !== null) words(component.referenceWords)
       keys.push(component.componentKey)
     }
-    if (new Set(keys).size !== keys.length) throw new Error('分项篇幅安排不能重复。')
-  } else throw new Error('篇幅计划模式无效。')
+    if (new Set(keys).size !== keys.length) throw new AuthorLengthError('errorDuplicateComponents')
+  } else throw new AuthorLengthError('errorPlanMode')
   return structuredClone(row) as unknown as TaskLengthPlanV1
 }
 export function resolveAuthorLengthIntentV1(input: {

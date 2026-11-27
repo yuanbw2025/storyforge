@@ -17,7 +17,11 @@
   "unitFinal": "最终内容",
   "unitAdditional": "净新增内容",
   "componentNatural": "按该分项的实际内容安排",
-  "componentReference": "约{count}字作为参考",
+  "componentReference": {
+    "$plural": {
+      "other": "约{countText}字作为参考"
+    }
+  },
   "componentLine": "{key}：{description}",
   "componentJoin": "；",
   "components": "；各分项独立安排：{components}",
