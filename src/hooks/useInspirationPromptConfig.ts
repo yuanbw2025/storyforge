@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { getLang, useTranslation } from '../i18n'
+import { resolveBuiltinPrompt } from '../i18n/builtin-prompts'
+import { displayPromptFailure, PromptUiError } from '../i18n/prompt-failure'
 import { createPromptExecutionRequestV1, freezePromptExecutionOptionsV1, type PromptTemplateSelectionV1 } from '../lib/agent/prompt-execution'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../lib/authoring/pending-edit-coordinator'
 import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1, type InspirationPromptChoiceV1, type InspirationPromptConfigModuleV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
@@ -16,23 +19,22 @@ type View = {
   key: string; selection: PromptTemplateSelectionV1; choice: InspirationPromptChoiceV1
   parameters: Record<string, unknown>; draft: TextDraft | null
 }
-const message = (cause: unknown) => cause instanceof Error ? cause.message : String(cause)
 const asTemplate = (selection: PromptTemplateSelectionV1): PromptTemplate => ({
   ...selection.template, id: selection.template.id ?? undefined, isActive: false,
 })
 async function selectTemplate(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
-  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new Error('请选择当前灵感模块的模板')
-  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template })
+  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new PromptUiError('selectCurrentModule')
+  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template: resolveBuiltinPrompt(template, getLang()) })
   return { template: frozen.template, templateHash: frozen.templateHash }
 }
 function readDraftEnvelope(key: string): Record<string, unknown> {
   const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感草稿无法完整读取，原数据保留')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PromptUiError('draftEnvelopeInvalid')
   return value as Record<string, unknown>
 }
 function draftMap(envelope: Record<string, unknown>): Record<string, unknown> {
   const value = envelope.promptDrafts ?? {}
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感模板草稿无法完整读取，原数据保留')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PromptUiError('promptDraftInvalid')
   return value as Record<string, unknown>
 }
 function readTextDraft(key: string, module: InspirationPromptConfigModuleV1): TextDraft | null {
@@ -41,7 +43,7 @@ function readTextDraft(key: string, module: InspirationPromptConfigModuleV1): Te
   const draft = value as TextDraft
   if (!draft || typeof draft.baseTemplateHash !== 'string'
     || (draft.system !== null && typeof draft.system !== 'string')
-    || (draft.user !== null && typeof draft.user !== 'string')) throw new Error('灵感模板草稿无法完整读取，原数据保留')
+    || (draft.user !== null && typeof draft.user !== 'string')) throw new PromptUiError('promptDraftInvalid')
   return draft
 }
 function writeTextDraft(key: string, module: InspirationPromptConfigModuleV1, draft: TextDraft | null) {
@@ -53,6 +55,7 @@ function writeTextDraft(key: string, module: InspirationPromptConfigModuleV1, dr
 
 /** Work-owned selection uses the existing CAS writer; only temporary text lives in the existing UI draft. */
 export function useInspirationPromptConfig(project: Project, module: InspirationPromptConfigModuleV1 | null) {
+  const { lang } = useTranslation()
   const scope = useMemo<WorkspaceScope | null>(() => project.id != null && project.activeWorldId != null && project.activeWorkId != null
     ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId } : null,
   [project.id, project.activeWorldId, project.activeWorkId])
@@ -70,13 +73,14 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const live = () => mounted.current && current.current === key
   const [view, setView] = useState<View | null>(null)
   const viewRef = useRef(view); viewRef.current = view
-  const [error, setError] = useState('')
+  const [failure, setFailure] = useState<unknown>()
+  const error = failure === undefined ? '' : displayPromptFailure(lang, 'configurationFailed', failure)
   const [saving, setSaving] = useState(false)
   const [retry, setRetry] = useState(0)
   session.notify = () => {
     if (!live()) return
     setSaving(session.writes > 0)
-    if (session.failure) setError(message(session.failure))
+    if (session.failure) setFailure(session.failure)
     else if (!session.writes) setRetry(n => n + 1)
   }
   const owned = !!scope && workspace.scope?.projectId === scope.projectId
@@ -87,7 +91,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     setSaving(session.writes > 0)
     if (!module || !scope || !owned || workspace.loading || !templatesLoaded || session.writes || session.failure) return
     let active = true
-    setError('')
+    setFailure(undefined)
     void (async () => {
       const config = parseInspirationPromptConfigV1(row?.promptConfig)
       if (config) await verifyInspirationPromptConfigV1(config)
@@ -98,14 +102,14 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
       const template = activeUser || defaultTemplate
       const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
         : template ? await selectTemplate(template) : null
-      if (!selection) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+      if (!selection) throw new PromptUiError('defaultTemplateUnavailable')
       const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
       const draft = readTextDraft(draftKey, module)
       if (!active || !live() || session.writes) return
       session.cursor = row ? { id: row.id, promptConfig: row.promptConfig } : null
       session.config = config
       setView({ key, selection, choice, parameters: choice.kind === 'bound' ? choice.parameterValues ?? {} : {}, draft })
-    })().catch(cause => { if (active && live()) { setView(null); setError(message(cause)) } })
+    })().catch(cause => { if (active && live()) { setView(null); setFailure(cause) } })
     return () => { active = false }
   // Owner/module and the exact stored configuration fence asynchronous reads.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,18 +118,18 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const currentView = () => {
     const value = viewRef.current
     if (!live() || !module || !scope || !owned || workspace.loading || !templatesLoaded || value?.key !== key || session.cursor === undefined) {
-      throw new Error('灵感模板配置仍在读取，请稍后重试')
+      throw new PromptUiError('configReading')
     }
     const observed = useInspirationWorkspaceStore.getState()
     if (observed.scope?.projectId !== scope.projectId || observed.scope.worldId !== scope.worldId || observed.scope.workId !== scope.workId
-      || (!session.writes && observed.workspace?.promptConfig !== session.cursor?.promptConfig)) throw new Error('当前作品的模板配置已变化，请重新读取')
+      || (!session.writes && observed.workspace?.promptConfig !== session.cursor?.promptConfig)) throw new PromptUiError('configChanged')
     return value
   }
   const publish = (value: View) => { if (live()) { viewRef.current = value; setView(value) } }
   const saveChoice = (choice: InspirationPromptChoiceV1 | (() => Promise<InspirationPromptChoiceV1>)) => {
-    if (!scope || !module || session.cursor === undefined) return Promise.reject(new Error('尚未读取当前作品的模板配置'))
+    if (!scope || !module || session.cursor === undefined) return Promise.reject(new PromptUiError('configNotRead'))
     session.writes++
-    if (live()) { setSaving(true); setError('') }
+    if (live()) { setSaving(true); setFailure(undefined) }
     const operation = coordinatePendingEditV1({ key: `inspiration-prompt:${owner}`, persist: async () => {
       const resolvedChoice = typeof choice === 'function' ? await choice() : choice
       if (session.cursor === null) {
@@ -138,13 +142,13 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         expected: session.cursor!, modes: { ...session.config?.modes, [module]: resolvedChoice },
       })
       const rows = await readOwnedRows<InspirationWorkspace>(scope, 'inspirationWorkspaces', { owner: 'work' })
-      if (rows.length !== 1 || rows[0].promptConfig !== JSON.stringify(config)) throw new Error('模板配置已在其他位置改变，请重新读取；未覆盖新配置')
+      if (rows.length !== 1 || rows[0].promptConfig !== JSON.stringify(config)) throw new PromptUiError('configChangedAfterSave')
       session.cursor = { id: rows[0].id, promptConfig: rows[0].promptConfig }
       session.config = config
       session.failure = undefined
     } })
     session.pending = operation
-    void operation.catch(cause => { session.failure = cause; if (live()) setError(message(cause)) }).finally(() => {
+    void operation.catch(cause => { session.failure = cause; if (live()) setFailure(cause) }).finally(() => {
       session.writes--; session.notify()
     })
     return operation
@@ -162,27 +166,27 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const editText = (field: 'system' | 'user', text: string | null) => {
     try {
       const value = currentView()
-      if (value.draft && value.draft.baseTemplateHash !== value.selection.templateHash) throw new Error('请先处理未应用的模板文字草稿')
+      if (value.draft && value.draft.baseTemplateHash !== value.selection.templateHash) throw new PromptUiError('unappliedDraft')
       const draft = { baseTemplateHash: value.selection.templateHash, system: null, user: null, ...value.draft, [field]: text }
       writeTextDraft(draftKey, module!, draft)
       publish({ ...value, draft })
       if (value.choice.kind !== 'bound') void bind({ ...value, draft }).catch(() => undefined)
-    } catch (cause) { setError(message(cause)) }
+    } catch (cause) { setFailure(cause) }
   }
   const setDraft = (reuse: boolean) => {
     try {
       const value = currentView()
       const draft = reuse && value.draft ? { ...value.draft, baseTemplateHash: value.selection.templateHash } : null
-      writeTextDraft(draftKey, module!, draft); publish({ ...value, draft }); setError('')
+      writeTextDraft(draftKey, module!, draft); publish({ ...value, draft }); setFailure(undefined)
       if (reuse && value.choice.kind !== 'bound') void bind({ ...value, draft }).catch(() => undefined)
-    } catch (cause) { setError(message(cause)) }
+    } catch (cause) { setFailure(cause) }
   }
   const followDefault = async () => {
     const value = currentView()
     const templates = usePromptStore.getState().templates
     const template = templates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
       ?? templates.find(t => t.moduleKey === module && t.scope === 'system')
-    if (!template) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+    if (!template) throw new PromptUiError('defaultTemplateUnavailable')
     const captured = structuredClone(template)
     let selection!: PromptTemplateSelectionV1
     await saveChoice(async () => { selection = await selectTemplate(captured); return { kind: 'follow-default' } })
@@ -195,13 +199,13 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     // This render's callback is captured before PromptRunPanel opens the name dialog.
     const value = view!
     const draft = value.draft
-    if (draft && draft.baseTemplateHash !== value.selection.templateHash) throw new Error('请先处理未应用的模板文字草稿')
+    if (draft && draft.baseTemplateHash !== value.selection.templateHash) throw new PromptUiError('unappliedDraft')
     const source = asTemplate(value.selection)
     const now = Date.now()
     let created = false, selection!: PromptTemplateSelectionV1
     try {
       await saveChoice(async () => {
-        if (!live()) throw new Error('当前作品或模式已切换，本次未另存模板')
+        if (!live()) throw new PromptUiError('ownerChangedSave')
         const id = await usePromptStore.getState().saveTemplate({
           ...source, id: undefined, scope: 'user', name, isActive: false, createdAt: now, updatedAt: now,
           systemPrompt: draft?.system ?? source.systemPrompt, userPromptTemplate: draft?.user ?? source.userPromptTemplate,
@@ -210,7 +214,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         })
         created = true
         const saved = usePromptStore.getState().templates.find(t => t.id === id)
-        if (!saved) throw new Error('新模板尚未重新读取')
+        if (!saved) throw new PromptUiError('savedTemplateUnavailable')
         selection = await selectTemplate(saved)
         return { kind: 'bound', ...selection }
       })
@@ -218,7 +222,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
       writeTextDraft(draftKey, module!, null)
       publish({ key, selection, choice: { kind: 'bound', ...selection }, parameters: {}, draft: null })
     } catch (cause) {
-      throw created ? new Error(`「${name}」已保存到模板库，尚未绑定当前作品，请从列表选择；${message(cause)}`) : cause
+      throw created ? new PromptUiError('savedUnbound', { name }, cause) : cause
     }
   }
   const retryRead = async () => {
@@ -226,7 +230,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     const token = capturePendingEditFailureV1(session.failure)
     if (token) acknowledgePendingEditFailureV1({ token, decision: 'abandon-command' })
     session.pending = Promise.resolve(); session.failure = undefined
-    setView(null); setError('')
+    setView(null); setFailure(undefined)
     await useInspirationWorkspaceStore.getState().load(scope)
     if (live()) setRetry(n => n + 1)
   }
@@ -240,11 +244,11 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     system: unapplied ? null : resolved?.draft?.system ?? null,
     user: unapplied ? null : resolved?.draft?.user ?? null,
     editText, reuseDraft: () => setDraft(true), clearDraft: () => setDraft(false),
-    onParamChange: (parameters: Record<string, unknown>) => { try { void bind(currentView(), parameters).catch(() => undefined) } catch (cause) { setError(message(cause)) } },
+    onParamChange: (parameters: Record<string, unknown>) => { try { void bind(currentView(), parameters).catch(() => undefined) } catch (cause) { setFailure(cause) } },
     configuration: {
       template: resolved ? asTemplate(resolved.selection) : null,
       mode: resolved?.choice.kind ?? 'follow-default',
-      choices: templates.filter(t => t.moduleKey === module), loading: !resolved, saving, error,
+      choices: templates.filter(t => t.moduleKey === module), loading: !resolved, saving, error, failure,
       onSelect: async (template: PromptTemplate) => {
         const value = currentView(), captured = structuredClone(template)
         await saveChoice(async () => {
@@ -274,10 +278,10 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     prepareRequest: async () => {
       currentView()
       await flushPendingEditsV1()
-      if (!live()) throw new Error('当前作品或模式已切换，本次未发起生成')
+      if (!live()) throw new PromptUiError('ownerChangedGenerate')
       if (session.failure) throw session.failure
       const value = currentView()
-      if (value.draft && value.draft.baseTemplateHash !== value.selection.templateHash) throw new Error('请先处理未应用的模板文字草稿')
+      if (value.draft && value.draft.baseTemplateHash !== value.selection.templateHash) throw new PromptUiError('unappliedDraft')
       if (value.draft && value.choice.kind !== 'bound') {
         await bind(value)
       } else if (!session.config?.modes[module!]) await saveChoice(value.choice)
@@ -286,10 +290,10 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         const currentTemplates = usePromptStore.getState().templates
         const latest = currentTemplates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
           ?? currentTemplates.find(t => t.moduleKey === module && t.scope === 'system')
-        if (!latest) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+        if (!latest) throw new PromptUiError('defaultTemplateUnavailable')
         selection = await selectTemplate(structuredClone(latest))
       }
-      if (!live()) throw new Error('当前作品或模式已切换，本次未发起生成')
+      if (!live()) throw new PromptUiError('ownerChangedGenerate')
       return createPromptExecutionRequestV1({ moduleKey: module!, selection,
         parameterValues: value.parameters, systemOverride: value.draft?.system, userOverride: value.draft?.user })
     },

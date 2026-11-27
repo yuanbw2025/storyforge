@@ -34,7 +34,7 @@ function Harness({ project, module }: { project: Project; module: InspirationPro
     systemOverride={controller.system} onSystemOverrideChange={value => controller.editText('system', value)}
     userOverride={controller.user} onUserOverrideChange={value => controller.editText('user', value)} />
 }
-function template(moduleKey: InspirationPromptConfigModuleV1, name = moduleKey): PromptTemplate {
+function template(moduleKey: InspirationPromptConfigModuleV1, name: string = moduleKey): PromptTemplate {
   return { moduleKey, name, scope: 'system', promptType: 'inspiration', description: '',
     systemPrompt: 'SOURCE {{tone}}', userPromptTemplate: 'IDEA {{inspiration}}', variables: ['inspiration'],
     parameters: [{ key: 'tone', label: '语气', type: 'text', default: 'plain' }],
@@ -196,7 +196,7 @@ describe('059 Work-owned template controls and actual inspiration submission', (
     const previousProject = renderProject, next = await createProject()
     const templates = await db.promptTemplates.toArray(), previous = await row(previousProject)
     await render(next)
-    await expect(saveForPreviousOwner('MUST_NOT_SAVE')).rejects.toThrow(/读取/)
+    await expect(saveForPreviousOwner('MUST_NOT_SAVE')).rejects.toMatchObject({ key: 'configReading' })
     expect(await db.promptTemplates.toArray()).toEqual(templates)
     expect(await row(previousProject)).toEqual(previous)
     expect(await row(next)).toBeUndefined()
@@ -222,7 +222,7 @@ describe('059 Work-owned template controls and actual inspiration submission', (
   it('uses the visible compact panel to select, edit, save a version and restore follow-default', async () => {
     const customId = await usePromptStore.getState().saveTemplate({ ...template('inspiration.reverse', 'UI_CUSTOM'), scope: 'user', isActive: false })
     await act(async () => { [...host.querySelectorAll('button')].find(b => b.textContent?.includes('当前模板：'))!.click() })
-    const picker = host.querySelector<HTMLSelectElement>('[aria-label="灵感模板版本"]')!
+    const picker = host.querySelector<HTMLSelectElement>('[aria-label="当前作品的模板版本"]')!
     await act(async () => { picker.value = String(customId); picker.dispatchEvent(new Event('change', { bubbles: true })); await flushPendingEditsV1() })
     expect(await choice()).toMatchObject({ kind: 'bound', template: { name: 'UI_CUSTOM' } })
     const field = host.querySelector<HTMLTextAreaElement>('textarea')!

@@ -94,6 +94,21 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-labels.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library\.|prompt-failure\.)/.test(path)
+    || /^src\/components\/shared\/Prompt(?:RunPanel|Failure)\.tsx$/.test(path)
+    || path === 'src/components/settings/prompt/PromptParametersEditor.tsx'
+    || path === 'src/components/node-authoring/PromptControlEditor.tsx'
+    || path === 'src/hooks/useInspirationPromptConfig.ts' || path === 'src/lib/inspiration/prompt-config.ts'
+    || path === 'src/lib/ai/prompt-parameter-labels.ts')) {
+    units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
+    units.push('tests/regression/R-I18N-prompt-parameter-labels.test.ts')
+    units.push('tests/regression/R-I18N-prompt-library-ui.test.tsx')
+    units.push('tests/regression/R-I18N-prompt-localization-ui.test.tsx')
+    units.push('tests/regression/R-SFQA059-inspiration-prompt-config-ui.test.tsx')
+    units.push('tests/regression/R-SFQA106108-prompt-library.test.tsx')
+    units.push('tests/regression/R-CM1-inspiration-workspace.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:workflows\/|domains\/workflow-ui\/|(?:use-)?workflow-ui\.|builtin-workflows\.|workflow-contract\.|content-signature\.)/.test(path)
     || /^src\/lib\/ai\/(?:workflow-seeds\.|builtin-workflow-)/.test(path)
     || /^src\/components\/settings\/prompt\/(?:PromptWorkflowsPanel|Workflow(?:Editor|Canvas|ExecutionGraph|Runner|StepCard|Failure))\.tsx$/.test(path)

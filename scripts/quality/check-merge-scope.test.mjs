@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('parameter UI and resource-only edits exercise canonical selections, saved drafts and Work owner fences', () => {
+  for (const file of ['src/i18n/domains/prompt-library/fr.json', 'src/i18n/use-prompt-library.ts', 'src/i18n/prompt-failure.ts', 'src/components/shared/PromptRunPanel.tsx', 'src/components/shared/PromptFailure.tsx', 'src/components/settings/prompt/PromptParametersEditor.tsx', 'src/components/node-authoring/PromptControlEditor.tsx', 'src/hooks/useInspirationPromptConfig.ts', 'src/lib/inspiration/prompt-config.ts', 'src/lib/ai/prompt-parameter-labels.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-prompt-parameter-ui.test.tsx', 'R-I18N-prompt-parameter-labels.test.ts', 'R-I18N-prompt-localization-ui.test.tsx', 'R-SFQA059-inspiration-prompt-config-ui.test.tsx', 'R-SFQA106108-prompt-library.test.tsx', 'R-CM1-inspiration-workspace.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('parameter text maps retain canonical values, strict exchange and frozen request coverage', () => {
   for (const file of ['src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/types/prompt.ts', 'src/lib/agent/prompt-execution.ts', 'src/i18n/prompt-contract.mjs', 'src/i18n/prompt-contract.d.mts']) {
     const selected = plan([file], () => true)

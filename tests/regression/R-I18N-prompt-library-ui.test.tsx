@@ -12,6 +12,7 @@ import { translate } from '../../src/i18n/core'
 import { translatePromptUi, PROMPT_UI_CATALOGS } from '../../src/i18n/prompt-library'
 import { promptUiFailure } from '../../src/i18n/use-prompt-library'
 import { LocalizedMessageError } from '../../src/i18n/message-error'
+import emergency from '../../src/i18n/emergency.json'
 import { PromptTemplateExchangeError } from '../../src/lib/ai/prompt-template-exchange'
 import { GENRE_PACKS } from '../../src/lib/ai/prompt-seeds-genre-packs'
 import { usePromptStore } from '../../src/stores/prompt'
@@ -163,13 +164,14 @@ it('captures request language once while a later switch updates the completion n
 
 it('blocks a missing generation resource before transport and allows retry after repair', async () => {
   await changeLanguage('en')
+  vi.stubEnv('DEV', false)
   await mount(<PromptExamplesEditor template={template} onChange={() => {}} />)
   const original = PROMPT_UI_CATALOGS.en.examplesSystem
   try {
     PROMPT_UI_CATALOGS.en.examplesSystem = ''
     await act(async () => button(translatePromptUi('en', 'generate')).click())
     expect(ai.start).not.toHaveBeenCalled()
-    expect(host.textContent).toContain(translatePromptUi('en', 'generationFailed', { detail: translatePromptUi('en', 'unknownFailure') }))
+    expect(host.textContent).toContain(emergency.en.unavailable)
     expect(await db.promptTemplates.get(template.id!)).toEqual(template)
   } finally { PROMPT_UI_CATALOGS.en.examplesSystem = original }
   await act(async () => button(translatePromptUi('en', 'generate')).click())
@@ -178,6 +180,7 @@ it('blocks a missing generation resource before transport and allows retry after
 
 it('blocks a missing generation instruction before transport, then permits an explicit retry after repair', async () => {
   await changeLanguage('fr')
+  vi.stubEnv('DEV', false)
   await mount(<PromptExamplesEditor template={template} onChange={() => {}} />)
   const original = PROMPT_UI_CATALOGS.fr.examplesPositive
   try {
@@ -185,7 +188,7 @@ it('blocks a missing generation instruction before transport, then permits an ex
     await act(async () => button(translatePromptUi('fr', 'generate')).click())
     expect(ai.start).not.toHaveBeenCalled()
     expect(ai.reset).toHaveBeenCalledOnce()
-    expect(host.textContent).toContain(translatePromptUi('fr', 'generationFailed', { detail: translatePromptUi('fr', 'unknownFailure') }))
+    expect(host.textContent).toContain(emergency.fr.unavailable)
   } finally { PROMPT_UI_CATALOGS.fr.examplesPositive = original }
   await act(async () => button(translatePromptUi('fr', 'generate')).click())
   expect(ai.start).toHaveBeenCalledOnce()
@@ -205,13 +208,13 @@ it('retranslates typed failures and keeps unknown original diagnostics collapsed
   expect(host.textContent).toContain(translate('es', 'promptLibrary.moduleChangedSave'))
   expect(host.textContent).toContain(translatePromptUi('es', 'importFailed', { detail: translatePromptUi('es', 'unknownFailure') }))
   const diagnostics = [...host.querySelectorAll('pre[data-i18n-original-diagnostic="toast"]')]
-  expect(diagnostics.map(element => element.textContent)).toEqual([sourceError.message, unknown])
+  expect(diagnostics.map(element => element.textContent)).toEqual([unknown])
   expect([...host.querySelectorAll('details')].every(element => !element.open)).toBe(true)
   diagnostics.forEach(element => element.remove())
   expect(host.textContent).not.toMatch(/\p{Script=Han}/u)
 })
 
-it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code, retaining exact raw evidence', locale => {
+it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code without repeating generated source-language diagnostics', locale => {
   const error = new PromptTemplateExchangeError('模板文件.templates[0].parameters[0].default', 'primitive')
   setLang(locale)
   const notice = promptUiFailure('importFailed', error)
@@ -220,5 +223,14 @@ it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code, retaining exa
   expect(notice.render()).toContain(PROMPT_UI_CATALOGS[locale].exchange_primitive)
   expect(notice.render()).toContain('file.templates[0].parameters[0].default')
   if (locale !== 'zh-CN') expect(notice.render()).not.toMatch(/\p{Script=Han}/u)
-  expect(notice.diagnostic).toBe(error.message)
+  expect(notice.diagnostic).toBeUndefined()
+})
+
+it('retains an invalid authored field name in a diagnostic leaf without duplicating the generated error sentence', () => {
+  const notice = promptUiFailure('importFailed', new PromptTemplateExchangeError('模板文件.templates[0].作者字段', 'unknownField'))
+  if (typeof notice === 'string') throw new Error('expected structured notice')
+  setLang('es')
+  expect(notice.render()).toContain(translatePromptUi('es', 'exchange_unknownField'))
+  expect(notice.render()).not.toMatch(/\p{Script=Han}/u)
+  expect(notice.diagnostic).toBe('.templates[0].作者字段')
 })

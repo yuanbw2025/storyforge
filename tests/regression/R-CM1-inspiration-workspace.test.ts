@@ -331,7 +331,7 @@ describe('R-CM1 · 增量灵感工作区', () => {
     await store.addFragment(scope, { text: 'Still authorable content' })
     const current = (await db.inspirationWorkspaces.get(original.id!))!
     expect(current.promptConfig).toBe(raw)
-    await expect(store.savePromptConfig(scope, { expected: current, modes: {} })).rejects.toThrow('JSON')
+    await expect(store.savePromptConfig(scope, { expected: current, modes: {} })).rejects.toMatchObject({ key: 'configJson' })
     expect(await db.inspirationWorkspaces.get(original.id!)).toEqual(current)
   })
 
