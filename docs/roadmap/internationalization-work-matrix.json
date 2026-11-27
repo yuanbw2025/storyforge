@@ -143,6 +143,11 @@
           "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
           "batch": "catalog-source-version-gate-15",
           "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
+        },
+        {
+          "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+          "batch": "author-length-control-17",
+          "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -254,6 +259,11 @@
           "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
           "batch": "chapter-v2-fixed-instructions-16",
           "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
+        },
+        {
+          "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+          "batch": "author-length-control-17",
+          "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
         }
       ],
       "openIssues": [
@@ -283,6 +293,11 @@
           "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
           "batch": "durable-selection-edit-13",
           "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        },
+        {
+          "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+          "batch": "author-length-control-17",
+          "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -321,6 +336,11 @@
           "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
           "batch": "chapter-v2-fixed-instructions-16",
           "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
+        },
+        {
+          "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+          "batch": "author-length-control-17",
+          "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -775,6 +795,11 @@
           "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
           "batch": "chapter-v2-fixed-instructions-16",
           "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
+        },
+        {
+          "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+          "batch": "author-length-control-17",
+          "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
         }
       ],
       "openIssues": []
@@ -4687,17 +4712,61 @@
         "Other V1 chapter requests, the three remaining scene review/revision/recheck guides, durable downstream repair/correction/review/adoption and current editor failure/UI language behavior remain pending. Whole startup/storage-event/native/offline failure paths still require full acceptance.",
         "Generic resources35/243 and select definitions7/53 unchanged;208templates/46selects plus remaining products, clients, documents, media/archive and global character/word semantics remain pending. No real-model/browser/native/human/deploy/release acceptance is added; foreign public locales stay unready."
       ]
+    },
+    {
+      "id": "author-length-control-17",
+      "date": "2026-11-28",
+      "baseCommit": "80c372831",
+      "sourceCommit": "959eab72edcc03d3b3d238e1a765b59e5303b0aa",
+      "followupCommit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "38 six-language messages cover shared length controls, numeric/mode/basis labels, hints/progress and16 owned parser failures. Lightweight error identity retains original Chinese message bytes for old consumers; current control errors retranslate without fabricated diagnostics.",
+        "Original notice string API/throw boundaries remain; UI notice identity surfaces known unsafe instructions without blocking editing. Unknown native failures say validation could not finish and retain original diagnostics folded. Adjacent ChapterEditor counting note and Worldview progress/notice caller migrate; other parent UI/errors remain pending.",
+        "Source ledger39 display/error occurrences, plus six retained Chinese grammar tokens and eight exact original regexes. No wholesale regex/file exemption. Numeric fields, enum values, hidden basis normalization, disabled/focus, plan hashes/counters/budgets and author state remain. No table/schema/owner/authority changes.",
+        "UI plan component IDs use exact original code leaves; display may omit the combined component paragraph and render all parts individually, never changing the plan. Component references have correct foreign singular/plural forms with raw numeric text preserving original Chinese request/description fixtures.",
+        "74new DOM/failure cases plus affected paths; resource-only and parser/description/caller edits force control/intent/revision/frozen-request regressions. Initial and followup browser fixtures use actual controls/parser/theme/CSS with synthetic data and a controlled native read failure."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 80c372831",
+          "result": "passed on source and wording followup:27 suites/507cases, application types, resources and35Node checks. Includes74new UI cases,42 original-request/instruction cases and direct longform/worldview/caller/failure contracts."
+        },
+        {
+          "command": "Strict affected-test types, changed application/tooling/test lint and AI manual",
+          "result": "passed; no new global tooling/zero-debt claim. Language switches preserve original data, enumerations, focus and controls. Source Chinese grammar and original failure messages retain compatibility."
+        },
+        {
+          "command": "Actual isolated browser fixture and final screenshot inspection",
+          "result": "passed on followup:120views (six locales × five states × four widths),30narrow screenshots. No overflow, foreign system Han outside exact original identifier/diagnostic leaves, external calls or page errors. Source values/focus unchanged on live language toggles; native diagnostics folded. French failure, German notice and Spanish original-parts final screenshots inspected."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on final followup:app/ui-preview/standalone adventure/PWA and original budgets. Entry12.7KiB/5.3gzip; ordinary592.4KiB/165.0gzip; PDFworker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full discovery, exact indexed Git path set and source ledger",
+          "result": "18,862 files/12,428 Han files/314,612 Han lines/598manual-review files/0read errors.39 UI/error nodes plus14explicit retained grammar entries; full semantic/media review pending."
+        }
+      ],
+      "artifactId": "author-length-dd5ce02bf",
+      "openIssues": [
+        "Whole ChapterEditor/WorldviewAgentControls and their surrounding error/operation paths, field-name mappings, actual Gateway/information-boundary system labels and all durable repair/review/recheck steps remain pending. This is shared control evidence only.",
+        "Existing counter remains non-whitespace UTF16; non-Chinese author-instruction recognition and proper language-aware word/length behavior are not accepted. Original component IDs retain exact bytes at marked code leaves.",
+        "No full product/client/player/document/media/archive, real-model/native/human or release acceptance. Generic resources35/243 and stock selects7/53 unchanged;208templates/46selects remain. All foreign public locales stay unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
-    "files": 18853,
-    "hanFiles": 12427,
-    "hanLines": 314594,
+    "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
+    "files": 18862,
+    "hanFiles": 12428,
+    "hanLines": 314612,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "cdc649763567418e87230c0a323be0a3199f3b131da2bf2e13218c75ea764e8b",
-    "artifactId": "chapter-v2-instructions-a37db31c5"
+    "compressedSHA256": "30f4152be7b864a0fcf4c94e6a81d60d5c927f88abb9f23e2e058f903ae8ede9",
+    "artifactId": "author-length-dd5ce02bf"
   }
 }
