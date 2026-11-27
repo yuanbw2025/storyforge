@@ -1,11 +1,9 @@
+import zhProseGeneration from '../../../i18n/domains/prose-generation/zh-CN.json'
+import { translateProseGeneration } from '../../../i18n/prose-generation'
+import type { LangCode } from '../../../i18n/catalog'
 import type { ChatMessage } from '../../types'
 
-export const SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT = [
-  '【语言输出硬约束】',
-  '除用户原文明确要求保留的专名、术语、代码、JSON key 外，所有面向读者的标题、summary、目标、说明和正文内容必须使用自然流畅的简体中文。',
-  '禁止中英夹杂，禁止输出整句英文，禁止把英文变量名、英文示例或 prompt key 写进创作结果。',
-  '如果输入资料中混有英文，请先在内部理解并转写为中文表达；不要原样扩散到大纲或正文。',
-].join('\n')
+export const SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT = zhProseGeneration.languageOutputConstraint
 
 export function appendUserConstraint(messages: ChatMessage[], constraint: string): ChatMessage[] {
   const next = messages.map(message => ({ ...message }))
@@ -16,4 +14,10 @@ export function appendUserConstraint(messages: ChatMessage[], constraint: string
 
 export function appendSimplifiedChineseOutputConstraint(messages: ChatMessage[]): ChatMessage[] {
   return appendUserConstraint(messages, SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)
+}
+
+/** Explicit captured language; the legacy Chinese function keeps its original contract. */
+export function appendLanguageOutputConstraint(messages: ChatMessage[], locale: LangCode): ChatMessage[] {
+  if (!messages.some(message => message.role === 'user')) return messages.map(message => ({ ...message }))
+  return appendUserConstraint(messages, translateProseGeneration(locale, 'languageOutputConstraint'))
 }

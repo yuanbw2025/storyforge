@@ -1,16 +1,17 @@
 import type { ChatMessage, PromptTemplate } from '../../types'
 import type { TaskLengthPlanV1 } from '../../types/agent-run'
-import { describeTaskLengthPlanV1, parseTaskLengthPlanV1 } from '../author-length-intent'
+import { parseTaskLengthPlanV1 } from '../author-length-intent'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import {
   CONTINUITY_CORE_END,
   CONTINUITY_CORE_START,
 } from '../chapter-memory/continuity-envelope'
-import { appendSimplifiedChineseOutputConstraint } from './prompt-guards'
+import { appendLanguageOutputConstraint, appendSimplifiedChineseOutputConstraint } from './prompt-guards'
 import { proseLengthExpectationV1 } from '../../prose/length-observation'
 import { SCENE_EXECUTION_GUIDANCE_V1 } from '../../prose/scene-craft'
 import { getLang, type LangCode } from '../../../i18n'
+import { describeProseLengthPlan, ProseGenerationError, translateProseGeneration } from '../../../i18n/prose-generation'
 
 export interface RunOptions {
   locale?: LangCode
@@ -51,46 +52,50 @@ export function buildChapterTaskRequestV2(input: {
   userHint?: string
   parameterValues?: Record<string, unknown>
   overrides?: RunOptions['overrides']
+  locale?: LangCode
 }): ChapterPromptRequestV2 {
-  const plan = parseTaskLengthPlanV1(input.lengthPlan)
+  const locale = input.locale ?? getLang()
+  let plan: TaskLengthPlanV1
+  try { plan = parseTaskLengthPlanV1(input.lengthPlan) }
+  catch (cause) { throw new ProseGenerationError(locale, 'planInvalid', cause) }
   if (plan.taskKind !== 'chapter' || plan.operation !== (input.operation === 'continue' ? 'continue' : 'create')
     || plan.basis !== (input.operation === 'continue' ? 'additional-text' : 'final-text')) {
-    throw new Error('正文任务与冻结篇幅计划不匹配。')
+    throw new ProseGenerationError(locale, 'planMismatch')
   }
-  const template = usePromptStore.getState().getActive(input.operation === 'continue' ? 'chapter.continue' : 'chapter.content')
+  const template = usePromptStore.getState().getActive(input.operation === 'continue' ? 'chapter.continue' : 'chapter.content', locale)
   const key = input.operation === 'continue' ? 'continueLength' : 'chapterLength'
   const parameterValues = input.parameterValues ? { ...input.parameterValues }
     : Object.fromEntries((template.parameters ?? []).map(item => [item.key, item.default]))
-  const described = describeTaskLengthPlanV1(plan)
+  const described = describeProseLengthPlan(locale, plan)
   if (template.parameters?.some(item => item.key === key)) {
     // The managed template variable cannot reintroduce its 2500/1500 default.
     // This is text guidance, never a transport max-output value.
-    parameterValues[key] = plan.mode === 'automatic' ? `按任务安排${plan.referenceWords === null ? '' : `（约${plan.referenceWords}仅作参考，无上限）`}`
+    parameterValues[key] = plan.mode === 'automatic' ? translateProseGeneration(locale, 'managedAutomatic') + (plan.referenceWords === null ? '' : translateProseGeneration(locale, 'managedReference', { count: String(plan.referenceWords) }))
       : plan.intent.acceptance.minWords === null ? `≤${plan.intent.acceptance.maxWords}`
         : plan.intent.acceptance.maxWords === null ? `≥${plan.intent.acceptance.minWords}`
           : plan.intent.acceptance.minWords === plan.intent.acceptance.maxWords ? String(plan.intent.acceptance.minWords)
-            : `${plan.intent.acceptance.minWords}～${plan.intent.acceptance.maxWords}`
+            : translateProseGeneration(locale, 'lengthRange', { min: String(plan.intent.acceptance.minWords), max: String(plan.intent.acceptance.maxWords) })
   }
   const rendered = renderPrompt(template, {
     chapterTitle: input.chapterTitle, chapterSummary: input.chapterSummary,
-    worldContext: '（见本轮必读资料）', characters: '', worldRulesContext: '', previousChapterEnding: '',
+    worldContext: translateProseGeneration(locale, 'requiredMaterialsPlaceholder'), characters: '', worldRulesContext: '', previousChapterEnding: '',
     existingContent: input.existingContent ?? '', userHint: input.userHint ?? '',
-  }, { parameterValues, overrides: input.overrides, contentPolicy: 'task-content-unbounded-v2' })
-  let messages = appendSimplifiedChineseOutputConstraint(rendered.messages)
-  messages = deliverAuthorHint(messages, input.userHint)
-  messages = deliverRequiredGatewayContext(messages, input.gatewayContext)
+  }, { locale, parameterValues, overrides: input.overrides, contentPolicy: 'task-content-unbounded-v2' })
+  let messages = appendLanguageOutputConstraint(rendered.messages, locale)
+  messages = deliverAuthorHint(messages, input.userHint, locale)
+  messages = deliverRequiredGatewayContext(messages, input.gatewayContext, locale)
   // A custom template may omit existingContent; continuation still receives the
   // entire current draft, not a fixed 3000-character prefix/tail approximation.
   if (input.operation === 'continue' && input.existingContent
     && !messages.some(message => message.content.includes(input.existingContent!))) {
-    messages.push({ role: 'user', content: `【当前正文全文 · 仅续写其后新增片段】\n${input.existingContent}` })
+    messages.push({ role: 'user', content: translateProseGeneration(locale, 'currentDraft', { text: input.existingContent }) })
   }
   messages.push({ role: 'system', content: [
-    `【本次生效篇幅计划】${described}`,
-    '本计划优先于系统模板的默认字数建议；自动参考不是下限或上限，不为凑数注水或截稿。',
-    input.operation === 'continue' ? '本次只统计新增片段，不重复或改写当前正文。' : '只统计本次完整正文，不统计解释、计数说明或元数据。',
-    SCENE_EXECUTION_GUIDANCE_V1,
-    '输出前核对本章任务终点、场景职责、禁止项和角色认知；未完成的内容应继续补全，不凭达到参考字数省略必要场景。',
+    translateProseGeneration(locale, 'effectivePlan', { plan: described }),
+    translateProseGeneration(locale, 'planPriority'),
+    translateProseGeneration(locale, input.operation === 'continue' ? 'countContinuation' : 'countChapter'),
+    translateProseGeneration(locale, 'sceneExecution'),
+    translateProseGeneration(locale, 'sceneEndCheck'),
   ].join('\n') })
   // Preserve sampling, but a template default is not author consumption consent.
   const temperature = rendered.modelOverride?.temperature
@@ -168,17 +173,17 @@ function buildContinuityEnvelope(args: {
 }
 
 /** 保留作者模板；模板缺少 worldContext 时，仍交付同一份已冻结的必读 packet。 */
-function deliverRequiredGatewayContext(messages: ChatMessage[], content: string | undefined): ChatMessage[] {
+function deliverRequiredGatewayContext(messages: ChatMessage[], content: string | undefined, locale: LangCode = 'zh-CN'): ChatMessage[] {
   if (content === undefined || messages.some(message => message.content.includes(content))) return messages
-  const required = `【本轮必读资料 · 已冻结 Context Gateway】\n${content}`
+  const required = translateProseGeneration(locale, 'requiredGateway', { text: content })
   return [...messages, { role: 'user', content: required }]
 }
 
 /** A custom template may omit userHint; explicit author requirements must still reach this request. */
-function deliverAuthorHint(messages: ChatMessage[], hint: string | undefined): ChatMessage[] {
+function deliverAuthorHint(messages: ChatMessage[], hint: string | undefined, locale: LangCode = 'zh-CN'): ChatMessage[] {
   const content = hint?.trim()
   if (!content || messages.some(message => message.content.includes(content))) return messages
-  return [...messages, { role: 'user', content: `【本轮作者补充要求】\n${content}` }]
+  return [...messages, { role: 'user', content: translateProseGeneration(locale, 'authorHint', { text: content }) }]
 }
 
 function injectContinuityEnvelope(

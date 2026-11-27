@@ -43,10 +43,10 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
   const issues = validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)
   const issue = issues.find(item => item.locale === locale || item.locale === 'zh-CN')
   if (issue) throw new MessageContractError(issue.code, issue.locale, issue.key)
-  const [{ prepareBuiltinPromptLocale }, { prepareBuiltinWorkflowLocale }] = await Promise.all([
-    import('./builtin-prompts'), import('./builtin-workflows'),
+  const [{ prepareBuiltinPromptLocale }, { prepareBuiltinWorkflowLocale }, { prepareProseGenerationLocale }] = await Promise.all([
+    import('./builtin-prompts'), import('./builtin-workflows'), import('./prose-generation'),
   ])
-  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale)])
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale)])
 }
 
 const controller = createLanguageController({

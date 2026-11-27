@@ -36,6 +36,14 @@ test('same-key source edits invalidate original source evidence', () => {
   assert.throws(() => validateCatalogSourceHashes(evidence, catalogs, codes), /I18N_CATALOG_SOURCE_STALE/)
 })
 
+test('declared version tags cannot make an absent or malformed target dictionary ready', () => {
+  for (const invalid of [undefined, null, 'not-a-catalog', []]) {
+    const catalogs = resources(), evidence = manifest(catalogs)
+    const malformed = { ...catalogs, core: { ...catalogs.core, en: invalid } }
+    assert.throws(() => validateCatalogSourceHashes(evidence, malformed, codes), /I18N_CATALOG_SOURCE_MANIFEST_INVALID/)
+  }
+})
+
 test('updating only source or English cannot silently carry four stale target versions', () => {
   const catalogs = resources(), evidence = manifest(catalogs)
   catalogs.core['zh-CN'].title = '新的源文 {name}'

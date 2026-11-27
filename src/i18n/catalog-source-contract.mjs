@@ -31,6 +31,7 @@ export function validateCatalogSourceHashes(manifest, catalogs, localeCodes, sou
   for (const [id, resources] of Object.entries(catalogs)) {
     const entry = manifest.catalogs[id]
     if (!record(resources) || keys(resources) !== [...localeCodes].sort().join('|')
+      || Object.values(resources).some(value => !record(value))
       || !record(entry) || keys(entry) !== 'sourceHash|translationSourceHashes'
       || !hash(entry.sourceHash) || !record(entry.translationSourceHashes)
       || keys(entry.translationSourceHashes) !== targets

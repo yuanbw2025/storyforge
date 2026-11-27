@@ -1778,6 +1778,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleGenerate = async () => {
+    const locale = getLang()
     if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
     if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
     if (!outlineNode) return
@@ -1814,7 +1815,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         perspectiveCharacterId,
       })
       const promptRequest = buildChapterTaskRequestV2({
-        operation: 'generate', lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
+        operation: 'generate', locale, lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
         gatewayContext: fullCtx,
         userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
       })
@@ -1835,6 +1836,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleContinue = async () => {
+    const locale = getLang()
     if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
     if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
     if (!plainText || !outlineNode) return
@@ -1871,7 +1873,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         perspectiveCharacterId,
       })
       const promptRequest = buildChapterTaskRequestV2({
-        operation: 'continue', lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
+        operation: 'continue', locale, lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
         gatewayContext: fullCtx, existingContent: plainText,
         userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
       })

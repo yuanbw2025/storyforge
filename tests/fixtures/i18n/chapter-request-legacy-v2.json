@@ -1,0 +1,572 @@
+{
+  "provenance": "Synthetic original Chinese chapter V2 requests, captured from actual unmodified committed implementation; no database or model calls",
+  "sourceCommit": "cf96132159aeb5259eaa46a5c75b8448b44ed6ca",
+  "sourceSHA256": {
+    "src/lib/ai/adapters/chapter-adapter.ts": "de46a29b539af9352880e95a84533b7f350b305dc7ce07f9755bdd0eac43e7a8",
+    "src/lib/ai/adapters/prompt-guards.ts": "43e970a9c22ce2ec0e6dcba9cf6da4cf55cd0629fd741a41a9b0cb38f309d187",
+    "src/lib/ai/author-length-intent.ts": "f59e02bee2e341d023b715ae4bc2fe3ad87f007ad169f60ad4bce9fbcb0cef3d",
+    "src/lib/prose/scene-craft.ts": "d9404f91fa9e163a63ba7f2631604c0639d926da0d5ff24e601a9bcdbebff9e5"
+  },
+  "cases": [
+    {
+      "caseId": "generate-automatic",
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "automatic",
+          "referenceWords": 4000,
+          "components": []
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "600c6b4c3e04addf7bdae1fc0cd46515f88567b0fd4e29304e39a580382c7312"
+    },
+    {
+      "caseId": "generate-exact",
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": 1234,
+            "minWords": 1234,
+            "maxWords": 1234,
+            "basis": "final-text",
+            "source": "control",
+            "quantifier": "exact",
+            "acceptance": {
+              "minWords": 1234,
+              "maxWords": 1234
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "b279f70c0b7034e663b46ced13800c19bbd3240df3351e431c2231221123aa61"
+    },
+    {
+      "caseId": "generate-range",
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": 800,
+            "maxWords": 1600,
+            "basis": "final-text",
+            "source": "control",
+            "quantifier": "range",
+            "acceptance": {
+              "minWords": 800,
+              "maxWords": 1600
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "f77465aaeb4f1333f9d75d32e2db22dfccf5d52e98e0e56fe05be4ee00ab737a"
+    },
+    {
+      "caseId": "generate-at-least",
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": 800,
+            "maxWords": null,
+            "basis": "final-text",
+            "source": "control",
+            "quantifier": "at-least",
+            "acceptance": {
+              "minWords": 800,
+              "maxWords": null
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "d2cb4b36ce8bdc48252d81857f25deabcce498d2b2731a9b688b25b98ecb159f"
+    },
+    {
+      "caseId": "generate-at-most",
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": null,
+            "maxWords": 1600,
+            "basis": "final-text",
+            "source": "control",
+            "quantifier": "at-most",
+            "acceptance": {
+              "minWords": null,
+              "maxWords": 1600
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "4d9a252400229f85f6bc000635f5990afe61585bb742eff1f2c0340cd8f6c1d9"
+    },
+    {
+      "caseId": "generate-custom-no-reference",
+      "template": {
+        "scope": "user",
+        "assetId": "SF-CORE-chapter.content",
+        "moduleKey": "chapter.content",
+        "promptType": "generate",
+        "name": "AUTHOR_TEMPLATE",
+        "description": "通用男频网文风格的章节正文生成，支持基调/节奏/字数三个可调参数。",
+        "isDefault": true,
+        "systemPrompt": "AUTHOR_SYSTEM",
+        "userPromptTemplate": "AUTHOR_CUSTOM_PROMPT",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "基调",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "description": "影响整体语言风格",
+            "optional": true
+          },
+          {
+            "key": "pace",
+            "label": "节奏",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "快=多动作少铺垫；慢=多心理多环境",
+            "optional": true
+          },
+          {
+            "key": "chapterLength",
+            "label": "目标字数",
+            "type": "slider",
+            "min": 800,
+            "max": 6000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 2500,
+            "description": "⚠ 上限=所选模型最大输出。字数越大越慢越贵、过长易注水/偏题；不勾选=AI按内容自然长度。",
+            "optional": true
+          }
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "input": {
+        "operation": "generate",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "create",
+          "basis": "final-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "confirmed-outline",
+            "sourceKeys": [
+              "ragSelection"
+            ]
+          },
+          "mode": "automatic",
+          "referenceWords": null,
+          "components": [
+            {
+              "componentKey": "AUTHOR_COMPONENT",
+              "taskKind": "chapter",
+              "referenceWords": null
+            }
+          ]
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "e3f1784bdb0c3bcbf566cc3d4fb343c902b512c90d08d3f7c6444fc485c177bf"
+    },
+    {
+      "caseId": "continue-automatic",
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "automatic",
+          "referenceWords": 4000,
+          "components": []
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "0587ba1974b70ef8134591266e38592ce6c76f8682f9a52f20dc94c57d9f4df6"
+    },
+    {
+      "caseId": "continue-exact",
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": 1234,
+            "minWords": 1234,
+            "maxWords": 1234,
+            "basis": "additional-text",
+            "source": "control",
+            "quantifier": "exact",
+            "acceptance": {
+              "minWords": 1234,
+              "maxWords": 1234
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "b3e2df4df9d1364e6ee38f5feb160ba9c04c769f167352637a285b0342b2cb8f"
+    },
+    {
+      "caseId": "continue-range",
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": 800,
+            "maxWords": 1600,
+            "basis": "additional-text",
+            "source": "control",
+            "quantifier": "range",
+            "acceptance": {
+              "minWords": 800,
+              "maxWords": 1600
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "42f7d361d074c674eaf3e0aff6efb8454b469434418b7e30277086d35f02bcc4"
+    },
+    {
+      "caseId": "continue-at-least",
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": 800,
+            "maxWords": null,
+            "basis": "additional-text",
+            "source": "control",
+            "quantifier": "at-least",
+            "acceptance": {
+              "minWords": 800,
+              "maxWords": null
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "0e4db4bc296c2154a2c036a08274a29db1f8096ae9b9c39a7a82d52d7e7b4e05"
+    },
+    {
+      "caseId": "continue-at-most",
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "task-semantics",
+            "sourceKeys": []
+          },
+          "mode": "explicit",
+          "intent": {
+            "version": 1,
+            "targetWords": null,
+            "minWords": null,
+            "maxWords": 1600,
+            "basis": "additional-text",
+            "source": "control",
+            "quantifier": "at-most",
+            "acceptance": {
+              "minWords": null,
+              "maxWords": 1600
+            }
+          }
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "d60d920950a198d4d42db8a196cf69f27ab2a5368c05e0d07515f844754bf173"
+    },
+    {
+      "caseId": "continue-custom-no-reference",
+      "template": {
+        "scope": "user",
+        "assetId": "SF-CORE-chapter.continue",
+        "moduleKey": "chapter.continue",
+        "promptType": "continue",
+        "name": "AUTHOR_TEMPLATE",
+        "description": "从已有正文末尾继续写，按作者指定篇幅与停笔点收尾。",
+        "systemPrompt": "AUTHOR_SYSTEM",
+        "userPromptTemplate": "AUTHOR_CUSTOM_PROMPT",
+        "variables": [
+          "chapterSummary",
+          "worldContext",
+          "existingContent",
+          "userHint"
+        ],
+        "continuityMode": "required",
+        "parameters": [
+          {
+            "key": "tone",
+            "label": "基调",
+            "type": "select",
+            "options": [
+              "严肃",
+              "轻松",
+              "幽默",
+              "沉重",
+              "抒情",
+              "紧张",
+              "热血"
+            ],
+            "default": "严肃",
+            "optional": true
+          },
+          {
+            "key": "pace",
+            "label": "节奏",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true
+          },
+          {
+            "key": "continueLength",
+            "label": "续写字数",
+            "type": "slider",
+            "min": 300,
+            "max": 3000,
+            "maxFromModelOutput": true,
+            "step": 100,
+            "default": 1500,
+            "description": "⚠ 上限=所选模型最大输出。越长越慢越贵；不勾选=自然长度。",
+            "optional": true
+          }
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "input": {
+        "operation": "continue",
+        "lengthPlan": {
+          "version": 1,
+          "taskKind": "chapter",
+          "operation": "continue",
+          "basis": "additional-text",
+          "countingVersion": "non-whitespace-utf16-v1",
+          "arrangement": {
+            "version": 1,
+            "basis": "confirmed-outline",
+            "sourceKeys": [
+              "ragSelection"
+            ]
+          },
+          "mode": "automatic",
+          "referenceWords": null,
+          "components": [
+            {
+              "componentKey": "AUTHOR_COMPONENT",
+              "taskKind": "chapter",
+              "referenceWords": null
+            }
+          ]
+        },
+        "chapterTitle": "AUTHOR_TITLE",
+        "chapterSummary": "AUTHOR_OUTLINE",
+        "gatewayContext": "AUTHOR_REGISTERED_CONTEXT",
+        "existingContent": "AUTHOR_EXISTING_DRAFT",
+        "userHint": "AUTHOR_REQUIREMENTS"
+      },
+      "sha256": "9a76f0ba3f72e9508ea4bcf47fd3d2f5f3385ff0895a54a56b06c285e7350dae"
+    }
+  ]
+}
