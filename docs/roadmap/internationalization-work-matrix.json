@@ -189,8 +189,16 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        {
+          "commit": "9f7c051fe",
+          "batch": "prompt-parameter-interface-11",
+          "result": "bounded parameter-control/canonical-value and retained snapshot evidence; isolated browser fixtures cover six locales, while whole-product semantics and acceptance remain pending"
+        }
+      ],
+      "openIssues": [
+        "Actual stock parameter translations, production word/character/time semantics, search/sort/speech and language-dependent validation remain pending."
+      ]
     },
     {
       "id": "I18N-07",
@@ -257,6 +265,11 @@
           "commit": "edadc066428f5ff58d5ce1188af902c96f3c686a",
           "batch": "workflow-interface-and-validation-09",
           "result": "bounded workflow UI/validation closure has six-locale regression evidence; full formal-node and downstream product acceptance is pending"
+        },
+        {
+          "commit": "9f7c051fe",
+          "batch": "prompt-parameter-interface-11",
+          "result": "bounded parameter-control/canonical-value and retained snapshot evidence; isolated browser fixtures cover six locales, while whole-product semantics and acceptance remain pending"
         }
       ],
       "openIssues": [
@@ -4312,17 +4325,69 @@
         "215 generic templates and further Skill/Context/hard-system/repair instructions remain untranslated. Full durable request locale/resource wrappers are pending; freezing option label text does not establish complete foreign requests.",
         "Known error policy, all remaining product/client/player/document/media/archive paths and actual browser/native/real-model/human/release acceptance remain pending. No whole task, product or locale is verified."
       ]
+    },
+    {
+      "id": "prompt-parameter-interface-11",
+      "date": "2026-11-28",
+      "baseCommit": "54c7c021a",
+      "sourceCommit": "ad74b5c8b",
+      "followupCommit": "9f7c051fe",
+      "additionalCommits": [
+        "20e81eae1"
+      ],
+      "guideCommit": "8360d8a2c494dccd8d4646f28190c01d1fa16f16",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "All three Prompt parameter controls display mapped labels and keep canonical option/default/override values. Editors can change text or add/remove explicit identities; unknown authored choices remain visible and language switches do not write parameters or drafts. Narrow controls stack before the desktop breakpoint.",
+        "The prompt-library domain now has 338 semantic keys in all six locales. Run-panel UI, version/temperature/advanced controls, accessible labels, name dialogs, node-prompt controls and known Work-settings conditions share the one language selection. Original graph/Work versions remain actual frozen content.",
+        "Global save-as captures the actual localized template, overrides and caller before awaiting a dialog. One strict save creates an inactive user template with parent lineage; no intermediate clone row on failure and no clearing of later author drafts or another owner. Work CAS, pending-edit coordination and malformed raw data remain guarded.",
+        "Transient failure identities retranslate in display; generated source-language application sentences are not duplicated as raw diagnostics. Native/unknown causes and invalid authored field paths remain in attributed collapsed leaves. Missing resources block strict actions and use independent same-language production recovery.",
+        "Configuration validation imports only a lightweight identity class; UI dictionaries load in the display layer. A real intermediate bundle oversize failure was fixed at the dependency boundary without raising budgets. The previous 81 runtime Han nodes have individual resource mappings and seven related files have an AST literal gate."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 54c7c021a",
+          "result": "passed on final code: 8 suites / 203 cases, application types, global resources and selected Node checks. Includes saved-map labels, source values, unknown choices, dialogs/drafts/snapshots, native save rejection, missing resources, malformed configuration, strict/production recovery and Work owner/CAS paths."
+        },
+        {
+          "command": "Strict modified-test types; changed application/test/tooling ESLint; direct Node resource/routing tests",
+          "result": "passed: strict ES2020 types and lint; 23 direct Node checks, including resource-only routing to the parameter, template, graph snapshot and Work-owner closure."
+        },
+        {
+          "command": "Isolated actual-component Playwright fixture on 20e81eae1",
+          "result": "72 views: six locales / three real controls / 1440, 1024, 390 and 320 widths; actual theme/CSS and synthetic author-owned data; 18 narrow screenshots, no overflow, foreign visible Han, page errors or external requests. Three final narrow screenshots visually inspected. Component/CSS/message blobs match final code; browser source stays explicitly attributed. Not full app/native/model/human acceptance."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed after lightweight identity follow-up: app/ui-preview/standalone adventure/PWA; entry 12.7 KiB / 5.3 gzip, largest ordinary async 592.4 KiB / 165.0 gzip, PDF worker exception 2157.9 KiB / 475.2 gzip. Budgets unchanged; intermediate ai-context 688.1 KiB / 201.3 gzip failure was corrected and rerun."
+        },
+        {
+          "command": "Full inventory and exact Git path-set verification",
+          "result": "Guide/discovery commit 8360d8a2c494dccd8d4646f28190c01d1fa16f16: 18,821 files / 12,415 Han files / 314,155 Han lines / 598 manual-review files / 0 read errors. Discovery only, not semantic completion."
+        },
+        {
+          "command": "Root document/roadmap/context/metrics checks",
+          "result": "passed for guide and plan; final matrix checks recorded alongside the artifact. Public website files unchanged; no deployment claim."
+        }
+      ],
+      "artifactId": "parameter-ui-9f7c051fe",
+      "openIssues": [
+        "All 53 stock select definitions still need their actual translated text with the remaining 215 generic template bodies. Synthetic parameter fixtures and a translated parameterless craft save-as do not establish those stock requests.",
+        "Formal-node catalog controls, full product/context/Skill/hard-system/repair requests, durable locale/resource/owner contracts, historical error recovery and length/unit semantics remain pending.",
+        "All whole-product/client/player/public-document/media/archive coverage and actual application/native/model/human/release acceptance remain pending. All whole-locale/task statuses remain pending/in-progress and foreign public locales remain unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "4069f77e205edf3183aac33c5f9cb9c400747ea9",
-    "files": 18817,
-    "hanFiles": 12418,
-    "hanLines": 314132,
+    "commit": "8360d8a2c494dccd8d4646f28190c01d1fa16f16",
+    "files": 18821,
+    "hanFiles": 12415,
+    "hanLines": 314155,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "ccec9bf85d0436ffbbb63da1878765753091903386c57852463dd2d64fa61ad5",
-    "artifactId": "parameter-labels-4069f77e2"
+    "compressedSHA256": "048aaa31fd6e4d4f9c9372a91ce42e71197dbc3d6f94383df64a3728647f55b9",
+    "artifactId": "parameter-ui-9f7c051fe"
   }
 }
