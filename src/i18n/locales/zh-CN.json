@@ -164,5 +164,18 @@
     "translationUnavailableName": "工作流译文未就绪（{id}）",
     "translationLoadFailed": "工作流语言资源加载或校验失败，请重试。",
     "notFound": "workflow {id} not found"
+  },
+  "selectionEdit": {
+    "polishInstruction": "优化文笔，使表达更准确、生动，同时保持事实与原意不变",
+    "previewPolishInstruction": "优化文笔，使表达更生动",
+    "objectiveEdit": "对当前章节冻结选区执行{action}，等待作者确认后精确替换",
+    "objectiveCheck": "检查当前章节冻结选区并生成只读报告",
+    "actions": {
+      "polish": "润色",
+      "expand": "扩写",
+      "condense": "缩写",
+      "rewrite": "改写",
+      "check": "查漏"
+    }
   }
 }

@@ -77,6 +77,7 @@ import RichEditor, { type RichEditorHandle } from './RichEditor'
 import EmotionBeatCard from './EmotionBeatCard'
 import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
+import { getLang, translate } from '../../i18n'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
 import ChapterContextPreview, { type ContextPreviewOperation } from './ChapterContextPreview'
@@ -1891,7 +1892,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handlePolish = () => {
     const selected = editorRef.current?.getSelectedText() || plainText.slice(-1000)
     if (!selected) return
-    const messages = buildPolishPrompt(selected, customInstruction || '优化文笔，使表达更生动')
+    const locale = getLang()
+    const messages = buildPolishPrompt(selected, customInstruction || translate(locale, 'selectionEdit.previewPolishInstruction'), { locale })
     ai.setOperation('polish')
     ai.start(messages, undefined, {
       formalEntryId: 'prose.selection.polish', category: 'chapter.polish', projectId: project.id!,
@@ -1901,7 +1903,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handleExpand = () => {
     const selected = editorRef.current?.getSelectedText() || plainText.slice(-500)
     if (!selected) return
-    const messages = buildExpandPrompt(selected, customInstruction.trim() || undefined)
+    const locale = getLang()
+    const messages = buildExpandPrompt(selected, customInstruction.trim() || undefined, { locale })
     ai.setOperation('expand')
     ai.start(messages, undefined, {
       formalEntryId: 'prose.selection.expand', category: 'chapter.expand', projectId: project.id!,

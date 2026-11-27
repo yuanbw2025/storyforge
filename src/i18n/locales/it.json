@@ -167,5 +167,18 @@
     "translationUnavailableName": "Traduzione del flusso non disponibile ({id})",
     "translationLoadFailed": "Impossibile caricare o verificare le traduzioni dei flussi. Riprova.",
     "notFound": "Flusso {id} non trovato."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Migliora lo stile per rendere l’espressione più precisa e vivida, conservando i fatti e il significato originale.",
+    "previewPolishInstruction": "Migliora lo stile per rendere l’espressione più vivida.",
+    "objectiveEdit": "Applica {action} alla selezione congelata del capitolo attuale; sostituisci l’intervallo esatto dopo la conferma dell’autore.",
+    "objectiveCheck": "Controlla la selezione congelata del capitolo attuale e produci un rapporto di sola lettura.",
+    "actions": {
+      "polish": "Rifinire",
+      "expand": "Ampliare",
+      "condense": "Accorciare",
+      "rewrite": "Riscrivere",
+      "check": "Controllare"
+    }
   }
 }

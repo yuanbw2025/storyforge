@@ -6,6 +6,7 @@ import type { WorkspaceScope } from '../../src/lib/types'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import { usePromptStore } from '../../src/stores/prompt'
+import { SelectionEditError } from '../../src/i18n/selection-edit-error'
 import {
   abandonSelectionEditRunV1,
   acknowledgeSelectionCheckReportV1,
@@ -30,7 +31,7 @@ async function seed(suffix = '') {
   const created = await seedCurrentWorkspace(`局部编辑${suffix}`)
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   const outlineNodeId = await db.outlineNodes.add({
     projectId, workId, worldGroupId, parentId: null, type: 'chapter', title: '钟楼夜雨', summary: '',
@@ -46,6 +47,13 @@ async function seed(suffix = '') {
     scope: { projectId, worldId, workId } satisfies WorkspaceScope,
     projectId, worldId, workId, worldGroupId, outlineNodeId, chapterId,
   }
+}
+
+function assertOutputFailure(operation: () => unknown, key: string) {
+  let failure: unknown
+  try { operation() } catch (cause) { failure = cause }
+  expect(failure).toBeInstanceOf(SelectionEditError)
+  expect(failure).toMatchObject({ key })
 }
 
 function selection(sourceHtml = SOURCE_HTML) {
@@ -139,7 +147,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
     expect((await db.chapters.get(fixture.chapterId))?.content).toBe(SOURCE_HTML)
     await expect(adoptSelectionEditCandidateV1({
       scope: fixture.scope, runId: checked.snapshot.run.id,
-    })).rejects.toThrow('不能采纳')
+    })).rejects.toMatchObject({ key: 'checkCannotWrite' })
     const acknowledged = await acknowledgeSelectionCheckReportV1({
       scope: fixture.scope, runId: checked.snapshot.run.id,
     })
@@ -151,12 +159,12 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
   })
 
   it('严格输出门拒绝空、同值、围栏与动作级长度越界', () => {
-    expect(() => parseSelectionModelOutputV1('rewrite', SELECTED, '')).toThrow('为空')
-    expect(() => parseSelectionModelOutputV1('rewrite', SELECTED, SELECTED)).toThrow('完全相同')
-    expect(() => parseSelectionModelOutputV1('rewrite', SELECTED, '```\n改写\n```')).toThrow('代码围栏')
-    expect(() => parseSelectionModelOutputV1('condense', SELECTED, `${SELECTED}补充`)).toThrow('更短')
-    expect(() => parseSelectionModelOutputV1('expand', SELECTED, '更短')).toThrow('更长')
-    expect(() => parseSelectionModelOutputV1('polish', SELECTED, '字')).toThrow('保真边界')
+    assertOutputFailure(() => parseSelectionModelOutputV1('rewrite', SELECTED, ''), 'outputEmpty')
+    assertOutputFailure(() => parseSelectionModelOutputV1('rewrite', SELECTED, SELECTED), 'outputUnchanged')
+    assertOutputFailure(() => parseSelectionModelOutputV1('rewrite', SELECTED, '```\n改写\n```'), 'outputFenced')
+    assertOutputFailure(() => parseSelectionModelOutputV1('condense', SELECTED, `${SELECTED}补充`), 'condenseBounds')
+    assertOutputFailure(() => parseSelectionModelOutputV1('expand', SELECTED, '更短'), 'expandBounds')
+    assertOutputFailure(() => parseSelectionModelOutputV1('polish', SELECTED, '字'), 'rewriteBounds')
   })
 
   it('预演器若改变选区外正文，模型调用后协议失败且正式正文零写', async () => {
@@ -165,7 +173,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
       scope: fixture.scope, worldGroupId: fixture.worldGroupId, chapterId: fixture.chapterId,
       action: 'rewrite', selection: selection(), runAI: async () => OUTPUT,
       previewReplacement: () => `<p>越界修改。${OUTPUT}</p>`,
-    })).rejects.toThrow('选区之外')
+    })).rejects.toMatchObject({ key: 'previewOutsideSelection' })
     expect((await db.chapters.get(fixture.chapterId))?.content).toBe(SOURCE_HTML)
   })
 
@@ -218,7 +226,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
     await db.chapters.update(textFixture.chapterId, { content: '<p>作者已改正文。</p>' })
     await expect(adoptSelectionEditCandidateV1({
       scope: textFixture.scope, runId: textCandidate.snapshot.run.id,
-    })).rejects.toThrow('正文或格式已变化')
+    })).rejects.toMatchObject({ key: 'sourceStale' })
     expect((await db.chapters.get(textFixture.chapterId))?.content).toBe('<p>作者已改正文。</p>')
 
     const formatFixture = await seed('format')
@@ -227,7 +235,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
     await db.chapters.update(formatFixture.chapterId, { content: formatOnly })
     await expect(adoptSelectionEditCandidateV1({
       scope: formatFixture.scope, runId: formatCandidate.snapshot.run.id,
-    })).rejects.toThrow('正文或格式已变化')
+    })).rejects.toMatchObject({ key: 'sourceStale' })
     expect((await db.chapters.get(formatFixture.chapterId))?.content).toBe(formatOnly)
   })
 
@@ -249,7 +257,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
     await usePromptStore.getState().reload()
     await expect(adoptSelectionEditCandidateV1({
       scope: fixture.scope, runId: generated.snapshot.run.id,
-    })).rejects.toThrow('Prompt 已变化')
+    })).rejects.toMatchObject({ key: 'promptStale' })
     expect((await db.chapters.get(fixture.chapterId))?.content).toBe(SOURCE_HTML)
   })
 
@@ -288,7 +296,7 @@ describe.sequential('R-HARNESS65 · 正文局部编辑 durable 候选与精确�
     await db.chapters.update(fixture.chapterId, { content: '<p>作者终验后继续修改。</p>', updatedAt: Date.now() + 1 })
     await expect(adoptSelectionEditCandidateV1({
       scope: fixture.scope, runId: generated.snapshot.run.id,
-    })).rejects.toThrow('完成回执已过期')
+    })).rejects.toMatchObject({ key: 'receiptStale' })
     const run = await db.agentRuns.get(generated.snapshot.run.id)
     expect(run?.status).toBe('paused')
     expect(run?.terminalReceiptHash).toBeNull()

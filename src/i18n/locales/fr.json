@@ -167,5 +167,18 @@
     "translationUnavailableName": "Traduction du flux indisponible ({id})",
     "translationLoadFailed": "Impossible de charger ou vérifier les traductions des flux. Réessayez.",
     "notFound": "Flux {id} introuvable."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Améliorez le style pour rendre l’expression plus précise et vivante, tout en préservant les faits et le sens initial.",
+    "previewPolishInstruction": "Améliorez le style pour rendre l’expression plus vivante.",
+    "objectiveEdit": "Appliquer {action} à la sélection figée du chapitre actuel ; remplacer cette plage exacte après confirmation de l’auteur.",
+    "objectiveCheck": "Vérifier la sélection figée du chapitre actuel et produire un rapport en lecture seule.",
+    "actions": {
+      "polish": "Polir",
+      "expand": "Développer",
+      "condense": "Condenser",
+      "rewrite": "Réécrire",
+      "check": "Vérifier"
+    }
   }
 }

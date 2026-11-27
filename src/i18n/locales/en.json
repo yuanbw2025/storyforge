@@ -167,5 +167,18 @@
     "translationUnavailableName": "Workflow translation unavailable ({id})",
     "translationLoadFailed": "Workflow language resources could not be loaded or verified. Retry.",
     "notFound": "Workflow {id} was not found."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Improve the prose to make the expression more precise and vivid, while preserving the facts and original meaning.",
+    "previewPolishInstruction": "Improve the prose to make the expression more vivid.",
+    "objectiveEdit": "Apply {action} to the frozen selection in the current chapter; replace that exact range after the author confirms.",
+    "objectiveCheck": "Check the frozen selection in the current chapter and produce a read-only report.",
+    "actions": {
+      "polish": "Polish",
+      "expand": "Expand",
+      "condense": "Condense",
+      "rewrite": "Rewrite",
+      "check": "Check"
+    }
   }
 }

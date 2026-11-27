@@ -72,6 +72,16 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:locales\/|domains\/selection-edit\/|selection-edit(?:-error)?\.|prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-content-methods)?|engine)\.ts$/.test(path)
+    || /^tests\/fixtures\/i18n\/selection-edit-(?:foreign-)?legacy-v1\.json$/.test(path)
+    || ['src/lib/agent/run/selection-edit-durable.ts', 'src/lib/ai/adapters/selection-edit-adapter.ts', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/components/editor/FloatingToolbar.tsx', 'src/components/editor/SelectionEditFailure.tsx', 'src/components/editor/ChapterEditor.tsx'].includes(path))) {
+    units.push('tests/regression/R-I18N-selection-edit-durable.test.ts')
+    units.push('tests/regression/R-I18N-selection-edit-ui.test.tsx')
+    units.push('tests/regression/R-HARNESS65-selection-edit-durable.test.ts')
+    units.push('tests/regression/R-I18N-edit-prompt-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/lib\/ai\/(?:prompt-seed[^/]*\.ts|builtin-prompt-[^/]+\.(?:ts|json))$/.test(path)
     || path === 'src/lib/types/prompt.ts')) {
     units.push('tests/regression/R-I18N-prompt-identities.test.ts')

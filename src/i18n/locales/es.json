@@ -167,5 +167,18 @@
     "translationUnavailableName": "Traducción del flujo no disponible ({id})",
     "translationLoadFailed": "No se pudieron cargar o verificar las traducciones de los flujos. Reinténtalo.",
     "notFound": "No se encontró el flujo {id}."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Mejora el estilo para que la expresión sea más precisa y vívida, conservando los hechos y el significado original.",
+    "previewPolishInstruction": "Mejora el estilo para que la expresión sea más vívida.",
+    "objectiveEdit": "Aplicar {action} a la selección congelada del capítulo actual; sustituir ese intervalo exacto tras la confirmación del autor.",
+    "objectiveCheck": "Revisar la selección congelada del capítulo actual y producir un informe de solo lectura.",
+    "actions": {
+      "polish": "Pulir",
+      "expand": "Ampliar",
+      "condense": "Acortar",
+      "rewrite": "Reescribir",
+      "check": "Revisar"
+    }
   }
 }

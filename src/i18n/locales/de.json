@@ -167,5 +167,18 @@
     "translationUnavailableName": "Workflow-Übersetzung nicht verfügbar ({id})",
     "translationLoadFailed": "Workflow-Sprachressourcen konnten nicht geladen oder geprüft werden. Erneut versuchen.",
     "notFound": "Workflow {id} nicht gefunden."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Verbessere den Stil für einen präziseren und lebendigeren Ausdruck und bewahre dabei die Fakten und die ursprüngliche Bedeutung.",
+    "previewPolishInstruction": "Verbessere den Stil für einen lebendigeren Ausdruck.",
+    "objectiveEdit": "{action} auf die eingefrorene Auswahl im aktuellen Kapitel anwenden; den exakten Bereich nach Bestätigung durch den Autor ersetzen.",
+    "objectiveCheck": "Die eingefrorene Auswahl im aktuellen Kapitel prüfen und einen schreibgeschützten Bericht erstellen.",
+    "actions": {
+      "polish": "Überarbeiten",
+      "expand": "Erweitern",
+      "condense": "Kürzen",
+      "rewrite": "Umformulieren",
+      "check": "Prüfen"
+    }
   }
 }

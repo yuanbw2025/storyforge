@@ -288,14 +288,16 @@ export function buildContinuePrompt(...args: Parameters<typeof buildContinueRequ
 }
 
 export function buildPolishPrompt(text: string, instruction: string, options?: RunOptions): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('chapter.polish')
-  const { messages } = renderPrompt(tpl, { text, instruction }, options)
+  const locale = options?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('chapter.polish', locale)
+  const { messages } = renderPrompt(tpl, { text, instruction }, { ...options, locale })
   return messages
 }
 
 export function buildExpandPrompt(text: string, hint?: string, options?: RunOptions): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('chapter.expand')
-  const { messages } = renderPrompt(tpl, { text, userHint: hint }, options)
+  const locale = options?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('chapter.expand', locale)
+  const { messages } = renderPrompt(tpl, { text, userHint: hint }, { ...options, locale })
   return messages
 }
 
