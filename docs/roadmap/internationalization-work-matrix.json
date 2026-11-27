@@ -243,7 +243,7 @@
       ],
       "prerequisiteRule": "08",
       "acceptance": "节点与分步骤同一能力；节点全部菜单、错误、中间产物与图往返覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -4145,17 +4145,78 @@
         "All whole-product UI, native/player, document/media/archive, global occurrence/comment ledger and browser/device/human/release acceptance remain pending; no umbrella locale is verified or publicly enabled."
       ],
       "testFixtureCommit": "4c03f2d5af150615f3ab4ab19fb35ad94f7d4e14"
+    },
+    {
+      "id": "workflow-defaults-and-identity-08",
+      "baseCommit": "588977b80",
+      "sourceCommit": "59be70d21d5ec38117b3c94d0fd5963d203e3e5a",
+      "followupCommit": "f8b061e38cdce257e7139d6dc48b2b3022f91997",
+      "additionalCommits": [
+        "5cbba34374bd1623b2a1f05dc0a06a5943d41399"
+      ],
+      "integratedMain": "7401206be",
+      "status": "branch-tested",
+      "scope": [
+        "Three explicit built-in workflow identities and 11 stable new-step IDs; the existing global promptWorkflows table gains optional assetId provenance without a schema/index/table/owner change. Imports/clones remain user content.",
+        "One native initialization transaction resolves all latest identities before writes, adds missing system definitions and backfills identity only. Existing IDs, edges, layout, author bodies and timestamps remain intact; duplicate identities/native failures roll back completely and show localized retry plus attributed raw diagnostics.",
+        "An exact stock pre-graph definition may gain a proven explicit linear graph using its own old step IDs; unknown or edited definitions are preserved without guessing.",
+        "Three default definitions have five foreign text-only resources, bound to actual semantic hashes and immutable source-step identities/order. Names, descriptions, 11 labels and all hints translate without copying execution fields. Shared binary canonicalization preserves all existing Prompt signatures.",
+        "Language preparation includes prompt and workflow resources before atomic commit. Start captures the raw workflow, localized instructions and topology; pause/continue/retry and generation-node identity keep that snapshot, while display labels may switch. Deleted explicit template IDs block rather than falling back to another template.",
+        "Machine edge tie ordering uses binary IDs rather than environment collation. Resource-only, identity, graph and exchange changes route to actual language/persistence regressions; all foreign umbrella locales remain pending and hidden."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 588977b80",
+          "result": "passed on sourceCommit: 17 suites / 271 cases, application types, resource/selected Node checks and full build"
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 59be70d21",
+          "result": "passed on followupCommit: 8 suites / 150 cases, application types, resources and selected Node checks; includes both machine ordering and frozen generation identity follow-ups"
+        },
+        {
+          "command": "Six-language default-workflow instruction loops",
+          "result": "all 11 steps across all three defaults passed through actual WorkflowRunner with authored English synthetic templates; labels/hints and upstream wrappers follow captured task locale, original DB rows remain unchanged. This is not complete stock Prompt/project Context or real-model acceptance."
+        },
+        {
+          "command": "Native identity, rollback, pre-graph compatibility, clone/exchange and stale-prop cases",
+          "result": "passed: concurrent initialization shares work; original random IDs/layout/time and edited/unknown/user content retained; ambiguity/failure rollback and retry; only exact stock missing graphs repaired; source provenance stays user-only after exchange; paused prop changes cannot replace instructions/topology or adapter identity"
+        },
+        {
+          "command": "Original Chinese source comparison and shared Prompt hash regressions",
+          "result": "all three original definitions / 11 steps have identical normalized Chinese text and business controls versus baseCommit. Existing 243 Prompt source hashes/identity behavior remain verified. Workflow hashing does not need WebCrypto; translated objects do not alias resources or original graphs."
+        },
+        {
+          "command": "Node resource/routing tests, isolated new-test TypeScript and changed application/test/tooling ESLint",
+          "result": "27 Node checks passed; strict ES2020 new-test types and lint passed. Missing/extra resources, hint deletion, injected controls, wrong source IDs/order/hash, empty instructions and hidden Han fail the gate."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on primary sourceCommit: app/ui-preview/independent adventure player/PWA; entry 12.7 KiB / 5.3 KiB gzip, largest ordinary async 592.4 KiB / 165.0 KiB gzip, PDF worker exception 2157.9 KiB / 475.2 KiB gzip; budgets unchanged. Follow-ups have actual-diff type/unit checks, not a separately claimed build."
+        },
+        {
+          "command": "inventory.mjs plus exact Git path-set comparison",
+          "result": "followupCommit: 18,805 files, 12,424 Han files, 314,033 Han lines, 598 manual-review files and zero read errors; source path set exactly matches Git. A bounded next-action inventory retains 212 runtime Han nodes in ten workflow/UI/validation/migration files, plus known dynamic-label/error work."
+        }
+      ],
+      "artifactId": "workflow-defaults-f8b061e38",
+      "openIssues": [
+        "Workflow editor/canvas/runner/step-card fixed UI, save-target labels, graph/exchange errors, migration previews/generated notes and dynamically resolved prompt labels remain pending; no workflow page or formal-node product is complete.",
+        "215 generic templates and further product/Skill/Context/hard-system/repair prompts remain untranslated. Default workflow instruction tests use authored synthetic templates; complete stock/project-bound generation is still pending.",
+        "Unknown/edited pre-graph data and ambiguous workflow/prompt records require a user-facing recovery flow. Preserved original content must stay distinguishable from interface fallback.",
+        "Language updates for stored error strings, durable locale/resource-version and scope contracts, parameter value/display codecs, text-length semantics and real-model quality remain pending.",
+        "All whole-product/client/player/document/media/archive/global semantic ledger and browser/native/human/release acceptance remain pending. No umbrella task or locale is verified by this batch."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "84e5c5737d6604af404351c70035064287705e7a",
-    "files": 18788,
-    "hanFiles": 12421,
-    "hanLines": 314004,
+    "commit": "f8b061e38cdce257e7139d6dc48b2b3022f91997",
+    "files": 18805,
+    "hanFiles": 12424,
+    "hanLines": 314033,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "prompt-library-84e5c5737",
-    "compressedSHA256": "43f3668a24c8d5c2f779efdf51528f2cd666d8b8043ebae3177d4c444df7bef6"
+    "artifactId": "workflow-defaults-f8b061e38",
+    "compressedSHA256": "b8393b64ffe293817ca8662b1d44e86c8fd0cd66af260dea42ec5b106ee7cb23"
   }
 }
