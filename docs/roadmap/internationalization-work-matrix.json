@@ -65,7 +65,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
+          "batch": "catalog-source-version-gate-15",
+          "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -126,7 +132,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
+          "batch": "catalog-source-version-gate-15",
+          "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -732,6 +744,11 @@
           "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
           "batch": "core-chapter-resources-14",
           "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
+        },
+        {
+          "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
+          "batch": "catalog-source-version-gate-15",
+          "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
         }
       ],
       "openIssues": []
@@ -4565,17 +4582,56 @@
         "208 other generic templates, 46 other select definitions, all product/Skill/Context/repair resources and complete language-aware word/length semantics remain pending.",
         "No real-model, full application, native/human, document/media/archive or release acceptance. Foreign public locales remain unready and no complete product/task/locale is verified."
       ]
+    },
+    {
+      "id": "catalog-source-version-gate-15",
+      "date": "2026-11-28",
+      "baseCommit": "cf9613215",
+      "sourceCommit": "3a996931d7bec73e85693e0c71a9c96322ef6270",
+      "followupCommit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "Source-version manifest covers six discovered groups: core, independent emergency, preview and all three current product domains. Actual Chinese canonical-content hash and every foreign translation source version must agree. Same-key text changes invalidate previous evidence; English-only confirmation cannot carry four stale versions.",
+        "New/deleted/renamed dictionaries, missing/extra locales, unknown metadata versions/fields and malformed hashes fail closed. Source dictionaries are discovered, not permanently exempted. Version alignment never proves translation semantic quality; target texts must be reviewed and synchronized before updating tags.",
+        "Canonical content serialization is shared between Node checks and browser TypeScript through the same implementation. Existing object-key order, array order, omitted undefined, exact text and template/workflow hashes remain unchanged. No DB/schema/owner/authority or historical snapshot/receipt changes.",
+        "Contract/source/hash changes select six-locale resource/hash Node tests and actual template/workflow identity/language consumers. Checks are part of the existing every-PR resource gate. This is ongoing-rule enforcement, not whole-source/runtime language coverage."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs cf9613215",
+          "result": "passed on source and followup: eight suites / 177 cases, app types, resource checks and 32 selected Node cases. Followup adds JSDoc types only; original canonical bytes and actual template/workflow identities remain compatible."
+        },
+        {
+          "command": "Changed tooling strict TypeScript; Node/source-version/routing tests; changed lint",
+          "result": "passed: direct changed validation files strict types, all changed lint and 32 Node checks. Original broad tsconfig.tooling command failed with 1,959 diagnostic lines, including six newly introduced test diagnostics subsequently fixed. Full global tooling type-check is not reported as passing; no baseline was changed."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on source: app/ui-preview/standalone adventure/PWA, original entry/ordinary/PDF worker limits. Followup changes annotations only. Entry12.7KiB/5.3gzip; ordinary592.4KiB/165.0gzip; PDF worker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full discovery and exact Git path-set verification",
+          "result": "18,842 files / 12,425 Han files / 314,537 Han lines / 598 manual-review files / 0 read errors. Source alignment ledger has six groups; global semantic/media review remains pending."
+        }
+      ],
+      "artifactId": "catalog-source-11adecca8",
+      "openIssues": [
+        "Full actual chapter/continuation context, hard-system/scene/author/length instructions remain pending. Twelve genuine original Chinese V2 request hashes captured externally from cf9613215 prepare exact-byte compatibility checks for the next slice.",
+        "Version tags certify source alignment only, not actual translation semantic quality, full source coverage, runtime languages or full global engineering cleanliness. All undiscovered/migrating dynamic surfaces and binary/media/archive reviews remain pending.",
+        "All whole-product/locale, native/real-model/human/document/media and release acceptance remains pending. Public foreign locales stay unready; generic resources35/243 and selects7/53 unchanged."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "a733c84e48d3d2cf63ab0b760c90ffbc6ca290ae",
-    "files": 18836,
-    "hanFiles": 12424,
-    "hanLines": 314530,
+    "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
+    "files": 18842,
+    "hanFiles": 12425,
+    "hanLines": 314537,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "95ae8c1eada9ce59822a0b568e507f5cd9ed9a68b2a65c4b278a5e8d7058a816",
-    "artifactId": "core-chapter-resources-aaf7063b2"
+    "compressedSHA256": "84c1240875db671e2537b115efdd596814df24c5aa38e4b4b8858fb0e14eebab",
+    "artifactId": "catalog-source-11adecca8"
   }
 }
