@@ -22,7 +22,7 @@ test('six current core dictionaries pass the runtime-shared contract', () => {
 
 test('missing translation, hidden Chinese, mismatched slots and premature release fail', () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
-  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', 'workflows/catalog.json', ...['en','fr','de','it','es'].flatMap(code => [`prompts/${code}.json`, `workflows/${code}.json`]), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
+  const files = ['catalog.json', 'catalog-source-hashes.json', 'emergency.json', 'prompts/catalog.json', 'workflows/catalog.json', ...['en','fr','de','it','es'].flatMap(code => [`prompts/${code}.json`, `workflows/${code}.json`]), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
   try {
     fs.cpSync(path.join(root, 'src/i18n/domains'), path.join(fixtureRoot, 'src/i18n/domains'), { recursive: true })
     for (const file of files) {
@@ -68,6 +68,13 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
       assert.throws(() => checkResources(fixtureRoot), /I18N_|Untranslated core text/, kind)
     }
     fs.writeFileSync(domain, domainOriginal)
+    const sourceFile = path.join(fixtureRoot, 'src/i18n/domains/prompt-library/zh-CN.json')
+    const sourceOriginal = fs.readFileSync(sourceFile, 'utf8')
+    const changedSource = JSON.parse(sourceOriginal)
+    changedSource.templates += '源文含义发生变化'
+    fs.writeFileSync(sourceFile, JSON.stringify(changedSource))
+    assert.throws(() => checkResources(fixtureRoot), /I18N_CATALOG_SOURCE_STALE/)
+    fs.writeFileSync(sourceFile, sourceOriginal)
     fs.renameSync(domain, domain.replace('fr.json', 'xx.json'))
     assert.throws(() => checkResources(fixtureRoot), /Domain locale files differ/)
     fs.renameSync(domain.replace('fr.json', 'xx.json'), domain)

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
 import { parsePromptResource, promptControlShape } from '../../src/i18n/prompt-contract.mjs'
 import { parseWorkflowResource } from '../../src/i18n/workflow-contract.mjs'
+import { validateCatalogSourceHashes } from '../../src/i18n/catalog-source-contract.mjs'
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -89,6 +90,8 @@ export function checkResources(root) {
   const domainsRoot = path.join(root, 'src/i18n/domains')
   const domains = fs.readdirSync(domainsRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name)
   if (!domains.length) throw new Error('Missing product dictionaries')
+  /** @type {Record<string, unknown>} */
+  const sourceCatalogs = { core: catalogs, emergency }
   for (const domain of domains) {
     const files = fs.readdirSync(path.join(domainsRoot, domain)).filter(file => file.endsWith('.json')).sort()
     if (files.join('|') !== locales.map(locale => `${locale}.json`).sort().join('|')) throw new Error(`Domain locale files differ: ${domain}`)
@@ -101,12 +104,16 @@ export function checkResources(root) {
     }
     const failures = validateMessageCatalogs(resources, locales)
     if (failures.length) throw new Error(failures.map(issue => `${issue.code} ${domain}:${issue.locale}:${issue.key}`).join('\n'))
+    sourceCatalogs[`domain:${domain}`] = resources
   }
 
   const sourcePreview = read('src/i18n/preview/zh-CN.json')
   if (!record(sourcePreview)) throw new Error('Missing source preview material')
+  /** @type {Record<string, unknown>} */
+  const previewCatalogs = {}
   for (const locale of locales) {
     const preview = read(`src/i18n/preview/${locale}.json`)
+    previewCatalogs[locale] = preview
     if (!record(preview) || Object.keys(preview).sort().join('|') !== Object.keys(sourcePreview).sort().join('|')) throw new Error(`Preview fields differ: ${locale}`)
     for (const [key, source] of Object.entries(sourcePreview)) {
       const value = preview[key]
@@ -125,6 +132,9 @@ export function checkResources(root) {
     if (promptShape !== undefined && promptShape !== shape) throw new Error(`Prompt execution controls differ: ${locale}`)
     promptShape = shape
   }
+
+  sourceCatalogs.preview = previewCatalogs
+  validateCatalogSourceHashes(read('src/i18n/catalog-source-hashes.json'), sourceCatalogs, locales)
 
   const workflowCatalog = read('src/i18n/workflows/catalog.json')
   if (!record(workflowCatalog) || !record(workflowCatalog.entries)

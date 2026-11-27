@@ -8,6 +8,18 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('source version contracts and canonical bytes retain hash, resource and template/workflow consumers', () => {
+  for (const file of ['src/i18n/catalog-source-hashes.json', 'src/i18n/catalog-source-contract.mjs', 'src/i18n/catalog-source-contract.d.mts', 'src/i18n/content-signature.ts', 'src/i18n/content-signature.mjs', 'src/i18n/content-signature.d.mts', 'scripts/i18n/check-resources.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/catalog-source-contract.test.mjs'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/check-resources.test.mjs'), file)
+    if (file.includes('content-signature.')) {
+      for (const suite of ['R-I18N-prompt-identities.test.ts', 'R-I18N-prompt-localization.test.ts', 'R-I18N-workflow-identities.test.ts', 'R-I18N-workflow-localization-ui.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+      assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+    }
+  }
+})
+
 test('selection language, errors and original checkpoints keep complete requests, current controls and exact adoption in scope', () => {
   for (const file of ['src/i18n/locales/fr.json', 'src/i18n/domains/selection-edit/de.json', 'src/i18n/selection-edit.ts', 'src/i18n/selection-edit-error.ts', 'src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds.ts', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/agent/run/selection-edit-durable.ts', 'src/lib/ai/adapters/selection-edit-adapter.ts', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/components/editor/FloatingToolbar.tsx', 'src/components/editor/SelectionEditFailure.tsx', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/selection-edit-legacy-v1.json', 'tests/fixtures/i18n/selection-edit-foreign-legacy-v1.json']) {
     const selected = plan([file], present)

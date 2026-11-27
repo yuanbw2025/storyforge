@@ -62,6 +62,11 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => /^src\/i18n\/(?:catalog-source-(?:hashes\.json|contract\.)|content-signature\.)/.test(path)
+    || /^scripts\/i18n\/(?:check-resources|catalog-source-contract)/.test(path))) {
+    nodeTests.add('scripts/i18n/catalog-source-contract.test.mjs')
+    nodeTests.add('scripts/i18n/check-resources.test.mjs')
+  }
   for (const path of nodeSources) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')
     if (exists(sibling)) nodeTests.add(sibling)
@@ -72,6 +77,11 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/content-signature\./.test(path))) {
+    units.push('tests/regression/R-I18N-prompt-identities.test.ts', 'tests/regression/R-I18N-prompt-localization.test.ts',
+      'tests/regression/R-I18N-workflow-identities.test.ts', 'tests/regression/R-I18N-workflow-localization-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:locales\/|domains\/selection-edit\/|selection-edit(?:-error)?\.|prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
     || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-content-methods)?|engine)\.ts$/.test(path)
     || /^tests\/fixtures\/i18n\/selection-edit-(?:foreign-)?legacy-v1\.json$/.test(path)
