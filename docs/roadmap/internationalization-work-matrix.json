@@ -138,7 +138,7 @@
       ],
       "prerequisiteRule": "00、01",
       "acceptance": "第 6 节全部正反例；不重复、不丢编辑、不改变原激活语义",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -3906,17 +3906,59 @@
         "Full semantic occurrence ledger, media/archive review and all-language browser/platform/model acceptance remain pending.",
         "All five foreign locales remain hidden in ordinary production selection."
       ]
+    },
+    {
+      "id": "builtin-prompt-identities-03",
+      "baseCommit": "41af6cafc",
+      "sourceCommit": "5125c068356931cc7669b88d85d4180b791b3a53",
+      "integratedMain": "7401206be",
+      "scope": [
+        "243 explicit built-in IDs; existing 146 novel/craft IDs and all source prompt content retained",
+        "Reviewed exact legacy-name/module/source-hash mappings; duplicate historical names require exact evidence",
+        "Atomic idempotent install, identity-only backfill and existing codex/story history and activation protection",
+        "Lazy identity/hash loading and independently cached pure core language resources",
+        "Four new core messages synchronized across all six locales; core count is 83"
+      ],
+      "evidence": [
+        {
+          "command": "vitest: identity, library/craft/editor, examples, preview and durable prompt consumers",
+          "result": "9 suites / 114 passed"
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 7401206be",
+          "result": "54 suites / 770 passed (119 isolated admission + 651 ordinary), 24 Node checks, TypeScript, governance and full build passed on sourceCommit"
+        },
+        {
+          "command": "npm run check:bundle-size",
+          "result": "passed; entry 12.6 KiB / 5.3 KiB gzip; largest normal async 592.2 KiB / 164.9 KiB gzip; budgets unchanged"
+        },
+        {
+          "command": "isolated new-test TypeScript; app/tooling ESLint; discovery path-set check",
+          "result": "passed; no read errors and exact Git file-set match"
+        },
+        {
+          "command": "Original main prompt store plus frozen Feedback56 fixture",
+          "result": "reproduced six retired fixed-output-limit assertions on main; fixture now follows actual service capacity while retaining failure/no-resend/data checks"
+        }
+      ],
+      "artifactId": "prompt-identities-5125c0683",
+      "openIssues": [
+        "Full prompt localization, localized preview/clone/export, full request wrappers and frozen locale/recovery are pending.",
+        "Prompt init failure visibility and prevention of legacy default-template fallback require follow-up before I18N-04 acceptance.",
+        "Ambiguous/corrupt legacy identity recovery UI and complete six-language flows remain pending.",
+        "No whole-product, browser/native/player, real-model or media acceptance; all foreign locales remain unavailable in ordinary selection."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "36352e872e87acd17dc2a4374d53adec83d081d2",
-    "files": 18749,
-    "hanFiles": 12412,
-    "hanLines": 313590,
+    "commit": "5125c068356931cc7669b88d85d4180b791b3a53",
+    "files": 18757,
+    "hanFiles": 12416,
+    "hanLines": 313941,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "navigation-36352e872",
-    "compressedSHA256": "cfe8c9cc5efc83d1be047545b882e78732f950079a2c2f846cab7b4c31f7eedf"
+    "artifactId": "prompt-identities-5125c0683",
+    "compressedSHA256": "bb4938b11434515934c3ebf092fb7565bff596530f0df4647cb287c01560d87d"
   }
 }
