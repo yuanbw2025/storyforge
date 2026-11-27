@@ -5,7 +5,11 @@ import { canonicalContentSignature } from '../../src/i18n/content-signature.mjs'
 import { messageCatalogSourceHash, validateCatalogSourceHashes } from '../../src/i18n/catalog-source-contract.mjs'
 
 const codes = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+/** @typedef {Record<string, Record<string, {title:string}>>} Catalogs */
+/** @returns {Catalogs} */
 const resources = () => ({ core: Object.fromEntries(codes.map(locale => [locale, { title: locale === 'zh-CN' ? '源文 {name}' : 'Source {name}' }])) })
+/** @param {Catalogs} catalogs
+ * @returns {{version:number,catalogs:Record<string,{sourceHash:string,translationSourceHashes:Record<string,string>,extra?:boolean}>,extra?:boolean}} */
 const manifest = catalogs => ({ version: 1, catalogs: Object.fromEntries(Object.entries(catalogs).map(([id, translations]) => {
   const sourceHash = messageCatalogSourceHash(translations['zh-CN'])
   return [id, { sourceHash, translationSourceHashes: Object.fromEntries(codes.filter(code => code !== 'zh-CN').map(code => [code, sourceHash])) }]

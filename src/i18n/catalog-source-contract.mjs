@@ -1,11 +1,16 @@
 import { sha256 } from '@noble/hashes/sha2.js'
 import { canonicalContentSignature } from './content-signature.mjs'
 
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+/** @param {unknown} value @returns {value is string} */
 const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+/** @param {Record<string, unknown>} value */
 const keys = value => Object.keys(value).sort().join('|')
+/** @param {string} code @returns {never} */
 const fail = code => { throw new Error(code) }
 
+/** @param {unknown} source */
 export function messageCatalogSourceHash(source) {
   const bytes = new TextEncoder().encode(canonicalContentSignature(source))
   return Array.from(sha256(bytes), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -13,7 +18,9 @@ export function messageCatalogSourceHash(source) {
 
 /** Version alignment, not proof of semantic translation or human acceptance.
  * Every discovered catalog must be declared; source edits invalidate each
- * target's explicit source-version tag even when message keys stay unchanged. */
+ * target's explicit source-version tag even when message keys stay unchanged.
+ * @param {unknown} manifest @param {unknown} catalogs
+ * @param {readonly string[]} localeCodes @param {string} sourceLocale */
 export function validateCatalogSourceHashes(manifest, catalogs, localeCodes, sourceLocale = 'zh-CN') {
   if (!record(manifest) || manifest.version !== 1 || keys(manifest) !== 'catalogs|version'
     || !record(manifest.catalogs) || !record(catalogs) || !Object.keys(catalogs).length
