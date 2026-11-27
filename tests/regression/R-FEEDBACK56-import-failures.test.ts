@@ -6,6 +6,7 @@ import { confirmDocumentImportChunkV1 } from '../../src/lib/import/document-pars
 import { hashImportChunkTextV1, useImportSessionStore } from '../../src/stores/import-session'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { usePromptStore } from '../../src/stores/prompt'
+import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 
 const completion = (content: string | null, finish = 'stop') => new Response(JSON.stringify({
@@ -64,7 +65,13 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     expect(await db.characters.where('projectId').equals(projectId).count()).toBe(0)
     expect(await db.outlineNodes.where('projectId').equals(projectId).count()).toBe(0)
     const body = JSON.parse(fetch.mock.calls[0][1].body)
-    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' }, max_tokens: 16384 })
+    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' } })
+    // Failure recovery does not restore the retired fixed application output
+    // quota. Known service capacity controls the wire; saved author preferences stay unchanged.
+    const capacity = getModelCapacityV1(useAIConfigStore.getState().config)
+    if (capacity.outputLimitSource !== 'policy') expect(body.max_tokens).toBe(capacity.outputLimit)
+    else expect(body).not.toHaveProperty('max_tokens')
+    expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
   })
 
   it('keeps custom import JSON mode without DeepSeek thinking options', async () => {
