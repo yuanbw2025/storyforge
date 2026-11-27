@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-11-27",
+  "date": "2026-11-28",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -4032,17 +4032,69 @@
         "Self-service ambiguous identity recovery and complete library/creation-page text localization remain pending.",
         "All whole-product UI, native/player, documents/media and human acceptance remain pending; this batch does not complete I18N-04/05 or any umbrella locale row."
       ]
+    },
+    {
+      "id": "craft-prompts-and-previews-06",
+      "baseCommit": "261001d43",
+      "sourceCommit": "76c17e861c175d2691950eb36d380010e9ebc870",
+      "integratedMain": "7401206be",
+      "status": "branch-tested",
+      "scope": [
+        "All 28 CRAFT templates have five foreign resource versions, including names/descriptions, complete system/task instructions, binding labels/placeholders and original examples; all Chinese seed bodies and execution identities remain unchanged",
+        "Six-language renderer example wrappers use explicit task locale in bound prompts, workflow runner, previews and craft prose editing; omission retains legacy Chinese wrapper behavior",
+        "All 37 preview fields have matching six-language resources; 32 textual fields localized while two numbers, two empty flags and map-type protocol values stay unchanged",
+        "Required-input/scope and invalid-node-template messages use the selected display language; missing inputs block generation without changing source templates",
+        "113 matching core messages; preview resources and controls join the ordinary resource/scope checks"
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 261001d43",
+          "result": "passed on sourceCommit: 21 suites / 293 tests, selected Node checks, TypeScript and six-locale resource contracts"
+        },
+        {
+          "command": "Six-locale craft request and preview loops",
+          "result": "all 28 templates exercised per language through actual WorkflowRunner plus synthetic transport and actual editor previews; four craft prose-editing adapters exercised per language; source DB rows preserved"
+        },
+        {
+          "command": "Missing-input, missing-scope, invalid-template and compatibility cases",
+          "result": "all six languages passed; missing material causes zero transport calls; original rows and old snapshots remain readable"
+        },
+        {
+          "command": "Isolated new-test TypeScript; complete changed app/test/tooling ESLint",
+          "result": "passed on sourceCommit"
+        },
+        {
+          "command": "node --test scripts/i18n/*.test.mjs scripts/quality/check-merge-scope.test.mjs",
+          "result": "25 passed, including missing preview fields, control numbers/flags/protocol values and hidden Chinese failures"
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed: app/ui-preview/independent-player/PWA build; entry 12.6 KiB / 5.3 KiB gzip, largest normal async 592.4 KiB / 165.0 KiB gzip; budgets unchanged"
+        },
+        {
+          "command": "Chinese preview baseline comparison; inventory.mjs and exact Git path-set comparison",
+          "result": "all 37 original Chinese preview values identical; 18,777 files, no read errors and exact path-set match; global semantic review remains pending"
+        }
+      ],
+      "artifactId": "craft-prompts-76c17e861",
+      "openIssues": [
+        "215 generic templates plus additional product/Skill/Context/hard-system/repair instructions and system workflow defaults remain untranslated; no foreign locale is publicly enabled.",
+        "Durable task locale/resource-version contracts and remaining renderer callers are not migrated; legacy wrappers intentionally retain their original behavior.",
+        "Parameter option/value codecs, all length-unit semantics and real-model language/literary quality remain pending.",
+        "Self-service ambiguous prompt identity recovery, complete prompt-library UI and language changes after stored failure messages remain pending.",
+        "The bounded semantic review does not complete the whole occurrence ledger; engineering comments, native/player, all product UI, documents/media and human/browser/platform acceptance remain pending."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "4826125fc4e55eeee27fe4de0a3a80803325744c",
-    "files": 18771,
-    "hanFiles": 12419,
-    "hanLines": 313961,
+    "commit": "76c17e861c175d2691950eb36d380010e9ebc870",
+    "files": 18777,
+    "hanFiles": 12418,
+    "hanLines": 313955,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "prompt-locales-4826125fc",
-    "compressedSHA256": "05d7532d9b1c64c1a9ab4f1398cb2c52eee57a49ae20d001efb184c53d167eac"
+    "artifactId": "craft-prompts-76c17e861",
+    "compressedSHA256": "34330111ea83cd34ac3de7cf7636bede2c4729a0f47c7311d903547b09eac1af"
   }
 }
