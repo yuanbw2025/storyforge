@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('quality view resources keep selections, exact protection gates and recovery owner callers in scope', () => {
+  for (const file of ['src/i18n/domains/quality-review/fr.json', 'src/i18n/quality-review.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/editor/QualityReviewViews.tsx', 'src/lib/prose/quality-protection.ts', 'src/lib/prose/quality-revision.ts', 'tests/fixtures/i18n/quality-view-fixture.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-quality-views.test.tsx', 'R-LFQ8-quality-revision-durable.test.ts', 'R-LFQ8-selected-revision-contract.test.ts', 'R-BUG-review-recovery-owner.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('quality request resources retain original contracts, one revision/recheck and both product callers', () => {
   for (const file of ['src/i18n/domains/prose-generation/es.json', 'src/i18n/prose-generation.ts', 'src/i18n/prose-generation-catalogs.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/prose/scene-craft.ts', 'src/lib/prose/quality-review.ts', 'src/lib/prose/quality-revision.ts', 'src/lib/prose/quality-recheck.ts', 'src/lib/agent/run/quality-review-durable.ts', 'src/lib/agent/run/quality-revision-durable.ts', 'src/lib/node-authoring/quality-execution.ts', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/quality-request-legacy-v1.json']) {
     const selected = plan([file], present)

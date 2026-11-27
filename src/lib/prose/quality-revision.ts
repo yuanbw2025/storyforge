@@ -1,3 +1,5 @@
+import zhQualityReview from '../../i18n/domains/quality-review/zh-CN.json'
+import { qualityRevisionProtectionIssueV1 } from './quality-protection'
 import type { LangCode } from '../../i18n/catalog'
 import { translateProseGeneration, ProseGenerationError } from '../../i18n/prose-generation'
 import type { ChatMessage, WorkspaceScope } from '../types'
@@ -135,12 +137,8 @@ export async function freezeQualityRevisionPlanV1(input: {
 /** Exact protection gate, separate from reconstruction so old unsafe previews
  * remain inspectable. A frozen protected quote was unique in the source. */
 export function qualityRevisionProtectionErrorV1(plan: Pick<QualityRevisionPlanV1, 'protectedQuotes'>, outputText: string): string | null {
-  for (const quote of plan.protectedQuotes) {
-    const first = outputText.indexOf(quote)
-    if (first < 0) return '修订稿缺少受保护原句，不能采纳。'
-    if (outputText.indexOf(quote, first + 1) >= 0) return '修订稿重复附加受保护原句，不能采纳。'
-  }
-  return null
+  const issue = qualityRevisionProtectionIssueV1(plan, outputText)
+  return issue ? zhQualityReview[issue] : null
 }
 
 /** Deterministic reconstruction preserves every unselected/protected code unit.

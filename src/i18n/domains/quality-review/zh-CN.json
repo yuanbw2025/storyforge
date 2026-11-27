@@ -1,0 +1,52 @@
+{
+  "reportCurrent": "当前正文报告",
+  "reportHistorical": "正文或作品资料已变化，以下为历史报告。",
+  "reportVerified": "全文已送审 · 引文已校验",
+  "paragraphCount": {
+    "$plural": {
+      "other": "{count} 段"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "other": "{count} 字符"
+    }
+  },
+  "reviewerCorrelated": "与生成模型可能相关",
+  "reviewerDifferent": "使用不同的已记录模型",
+  "adviceCaveat": "模型建议不代表文学达标或平台准入。",
+  "reviewAuthorRequest": "这份报告使用的作者要求",
+  "preservePrefix": "保留：",
+  "chooseIssueAria": "处理第{paragraph}段问题",
+  "chooseIssue": "本轮处理这个问题",
+  "issuePosition": "第 {paragraph} 段 · {start}～{end}",
+  "uncertain": "待作者判断",
+  "advice": "阅读建议",
+  "noIssues": "本次没有返回可定位的问题；这不等于整章无错。",
+  "extraParagraphs": "选择其它可改段落",
+  "paragraphPrefix": "第 {paragraph} 段：",
+  "protectionHelp": "保护原句（可选，每行一句，须与原稿完全相同且只出现一次；修订后原样保留一次）",
+  "protectionAria": "保护原句",
+  "comparison": "修订前后对照",
+  "adopted": "已采纳，记录只读。",
+  "rejected": "已放弃，原稿保留。",
+  "protectionMissing": "修订稿缺少受保护原句，不能采纳。",
+  "protectionDuplicate": "修订稿重复附加受保护原句，不能采纳。",
+  "previewOnly": "预演结果只供查看。",
+  "unknownProtection": "无法核验受保护原句，预演结果只供查看。",
+  "staleRevision": "原稿、资料或证据已变化，修订不能采纳。",
+  "recheckIncomplete": "复核未完成，预演结果只供查看；刷新不会重发。",
+  "recheckReady": "复核已返回，最终是否采用由你判断。",
+  "revisionAuthorRequest": "这次修订使用的作者要求",
+  "original": "原稿",
+  "revised": "修订稿",
+  "improved": "模型认为已有改善",
+  "unchanged": "模型认为仍未解决",
+  "outcomeUncertain": "模型无法确定",
+  "evidencePrefix": "依据：",
+  "recheckAdvice": "复核建议：",
+  "sentenceJoin": "。",
+  "outcomeJoin": "：",
+  "quoteOpen": "“",
+  "quoteClose": "”"
+}

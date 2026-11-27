@@ -77,6 +77,12 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/quality-review\/|quality-review\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/components/editor/QualityReviewViews.tsx', 'src/lib/prose/quality-protection.ts', 'src/lib/prose/quality-revision.ts', 'tests/fixtures/i18n/quality-view-fixture.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-quality-views.test.tsx', 'tests/regression/R-LFQ8-quality-revision-durable.test.ts',
+      'tests/regression/R-LFQ8-selected-revision-contract.test.ts', 'tests/regression/R-BUG-review-recovery-owner.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prose-generation\/|prose-generation(?:-catalogs)?\.|catalog-source-hashes\.json$)/.test(path)
     || /^src\/lib\/prose\/(?:scene-craft|quality-review|quality-revision|quality-recheck)\.ts$/.test(path)
     || ['src/lib/agent/run/quality-review-durable.ts', 'src/lib/agent/run/quality-revision-durable.ts', 'src/lib/node-authoring/quality-execution.ts', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/quality-request-legacy-v1.json'].includes(path))) {

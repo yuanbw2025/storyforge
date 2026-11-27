@@ -1,0 +1,54 @@
+{
+  "reportCurrent": "Informe del texto actual",
+  "reportHistorical": "El texto o las fuentes de la obra han cambiado. Este informe es histórico.",
+  "reportVerified": "Texto completo enviado · citas verificadas",
+  "paragraphCount": {
+    "$plural": {
+      "one": "{count} párrafo",
+      "other": "{count} párrafos"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "one": "{count} carácter",
+      "other": "{count} caracteres"
+    }
+  },
+  "reviewerCorrelated": "Puede estar correlacionado con el modelo de generación",
+  "reviewerDifferent": "Usa otro modelo registrado",
+  "adviceCaveat": "Los consejos del modelo no certifican calidad literaria ni admisión a plataformas.",
+  "reviewAuthorRequest": "Requisitos del autor usados en este informe",
+  "preservePrefix": "Conservar: ",
+  "chooseIssueAria": "Tratar el problema del párrafo {paragraph}",
+  "chooseIssue": "Tratar este problema en esta revisión",
+  "issuePosition": "Párrafo {paragraph} · {start}–{end}",
+  "uncertain": "Requiere el juicio del autor",
+  "advice": "Sugerencia de lectura",
+  "noIssues": "No se devolvieron problemas localizables. Esto no significa que el capítulo no tenga errores.",
+  "extraParagraphs": "Elegir otros párrafos editables",
+  "paragraphPrefix": "Párrafo {paragraph}: ",
+  "protectionHelp": "Proteger frases originales (opcional; una por línea, idéntica al borrador y presente una sola vez; conservada intacta exactamente una vez tras la revisión)",
+  "protectionAria": "Frases originales protegidas",
+  "comparison": "Antes y después de la revisión",
+  "adopted": "Adoptada. Este registro es de solo lectura.",
+  "rejected": "Descartada. Se conserva el borrador original.",
+  "protectionMissing": "Falta una frase original protegida en la revisión; no puede adoptarse.",
+  "protectionDuplicate": "La revisión repite una frase original protegida; no puede adoptarse.",
+  "previewOnly": "La vista previa es solo para consultar.",
+  "unknownProtection": "No se pudieron verificar las frases protegidas. La vista previa es solo para consultar.",
+  "staleRevision": "El borrador original, las fuentes o las pruebas han cambiado. Esta revisión no puede adoptarse.",
+  "recheckIncomplete": "La recomprobación está incompleta. La vista previa es solo para consultar; actualizar no envía nuevas solicitudes.",
+  "recheckReady": "La recomprobación está disponible. Tú decides si adoptar el resultado.",
+  "revisionAuthorRequest": "Requisitos del autor usados en esta revisión",
+  "original": "Borrador original",
+  "revised": "Borrador revisado",
+  "improved": "El modelo sugiere una mejora",
+  "unchanged": "El modelo considera el problema sin resolver",
+  "outcomeUncertain": "El modelo no puede determinarlo",
+  "evidencePrefix": "Prueba: ",
+  "recheckAdvice": "Sugerencia de recomprobación: ",
+  "sentenceJoin": ". ",
+  "outcomeJoin": ": ",
+  "quoteOpen": "«",
+  "quoteClose": "»"
+}

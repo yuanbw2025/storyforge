@@ -1,0 +1,54 @@
+{
+  "reportCurrent": "Current prose report",
+  "reportHistorical": "The prose or work sources have changed. This is a historical report.",
+  "reportVerified": "Complete prose submitted · quotations verified",
+  "paragraphCount": {
+    "$plural": {
+      "one": "{count} paragraph",
+      "other": "{count} paragraphs"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "one": "{count} character",
+      "other": "{count} characters"
+    }
+  },
+  "reviewerCorrelated": "May be correlated with the generation model",
+  "reviewerDifferent": "Uses a different recorded model",
+  "adviceCaveat": "Model advice does not certify literary quality or platform eligibility.",
+  "reviewAuthorRequest": "Author requirements used for this report",
+  "preservePrefix": "Preserve: ",
+  "chooseIssueAria": "Address the issue in paragraph {paragraph}",
+  "chooseIssue": "Address this issue in this round",
+  "issuePosition": "Paragraph {paragraph} · {start}–{end}",
+  "uncertain": "Author judgment required",
+  "advice": "Reading suggestion",
+  "noIssues": "No locatable issues were returned. This does not mean the chapter is error-free.",
+  "extraParagraphs": "Select additional editable paragraphs",
+  "paragraphPrefix": "Paragraph {paragraph}: ",
+  "protectionHelp": "Protect original sentences (optional; one per line, exactly as in the draft and occurring only once; retained unchanged exactly once after revision)",
+  "protectionAria": "Protected original sentences",
+  "comparison": "Before and after revision",
+  "adopted": "Adopted. This record is read-only.",
+  "rejected": "Discarded. The original draft is preserved.",
+  "protectionMissing": "The revision is missing a protected original sentence and cannot be adopted.",
+  "protectionDuplicate": "The revision duplicates a protected original sentence and cannot be adopted.",
+  "previewOnly": "The preview is for inspection only.",
+  "unknownProtection": "Protected original sentences could not be verified. The preview is for inspection only.",
+  "staleRevision": "The original draft, sources or evidence have changed. This revision cannot be adopted.",
+  "recheckIncomplete": "Recheck is incomplete. The preview is for inspection only; refreshing sends no new request.",
+  "recheckReady": "Recheck has returned. You decide whether to adopt the result.",
+  "revisionAuthorRequest": "Author requirements used for this revision",
+  "original": "Original draft",
+  "revised": "Revised draft",
+  "improved": "The model suggests improvement",
+  "unchanged": "The model considers it unresolved",
+  "outcomeUncertain": "The model is uncertain",
+  "evidencePrefix": "Evidence: ",
+  "recheckAdvice": "Recheck suggestion: ",
+  "sentenceJoin": ". ",
+  "outcomeJoin": ": ",
+  "quoteOpen": "“",
+  "quoteClose": "”"
+}

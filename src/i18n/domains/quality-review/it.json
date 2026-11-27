@@ -1,0 +1,54 @@
+{
+  "reportCurrent": "Rapporto sul testo attuale",
+  "reportHistorical": "Il testo o le fonti dell'opera sono cambiati. Questo rapporto è storico.",
+  "reportVerified": "Testo completo inviato · citazioni verificate",
+  "paragraphCount": {
+    "$plural": {
+      "one": "{count} paragrafo",
+      "other": "{count} paragrafi"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "one": "{count} carattere",
+      "other": "{count} caratteri"
+    }
+  },
+  "reviewerCorrelated": "Possibile correlazione con il modello di generazione",
+  "reviewerDifferent": "Usa un altro modello registrato",
+  "adviceCaveat": "I consigli del modello non certificano qualità letteraria o idoneità a piattaforme.",
+  "reviewAuthorRequest": "Requisiti dell'autore usati per questo rapporto",
+  "preservePrefix": "Da conservare: ",
+  "chooseIssueAria": "Tratta il problema del paragrafo {paragraph}",
+  "chooseIssue": "Tratta questo problema in questa revisione",
+  "issuePosition": "Paragrafo {paragraph} · {start}–{end}",
+  "uncertain": "Serve il giudizio dell'autore",
+  "advice": "Consiglio di lettura",
+  "noIssues": "Non sono stati restituiti problemi localizzabili. Questo non significa che il capitolo sia privo di errori.",
+  "extraParagraphs": "Scegli altri paragrafi modificabili",
+  "paragraphPrefix": "Paragrafo {paragraph}: ",
+  "protectionHelp": "Proteggi frasi originali (facoltativo; una per riga, identica alla bozza e presente una sola volta; conservata invariata una sola volta dopo la revisione)",
+  "protectionAria": "Frasi originali protette",
+  "comparison": "Prima e dopo la revisione",
+  "adopted": "Adottata. Il record è di sola lettura.",
+  "rejected": "Scartata. La bozza originale è conservata.",
+  "protectionMissing": "Nella revisione manca una frase originale protetta; non è possibile adottarla.",
+  "protectionDuplicate": "La revisione ripete una frase originale protetta; non è possibile adottarla.",
+  "previewOnly": "L'anteprima è solo consultabile.",
+  "unknownProtection": "Non è stato possibile verificare le frasi protette. L'anteprima è solo consultabile.",
+  "staleRevision": "Bozza originale, fonti o prove sono cambiate. Questa revisione non può essere adottata.",
+  "recheckIncomplete": "Il ricontrollo è incompleto. L'anteprima è solo consultabile; aggiornare non invia nuove richieste.",
+  "recheckReady": "Il ricontrollo è disponibile. Decidi tu se adottare il risultato.",
+  "revisionAuthorRequest": "Requisiti dell'autore usati per questa revisione",
+  "original": "Bozza originale",
+  "revised": "Bozza rivista",
+  "improved": "Il modello suggerisce un miglioramento",
+  "unchanged": "Il modello considera il problema irrisolto",
+  "outcomeUncertain": "Il modello è incerto",
+  "evidencePrefix": "Prova: ",
+  "recheckAdvice": "Consiglio del ricontrollo: ",
+  "sentenceJoin": ". ",
+  "outcomeJoin": ": ",
+  "quoteOpen": "«",
+  "quoteClose": "»"
+}

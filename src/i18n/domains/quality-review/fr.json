@@ -1,0 +1,54 @@
+{
+  "reportCurrent": "Rapport sur le texte actuel",
+  "reportHistorical": "Le texte ou les sources de l'œuvre ont changé. Ce rapport est historique.",
+  "reportVerified": "Texte complet soumis · citations vérifiées",
+  "paragraphCount": {
+    "$plural": {
+      "one": "{count} paragraphe",
+      "other": "{count} paragraphes"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "one": "{count} caractère",
+      "other": "{count} caractères"
+    }
+  },
+  "reviewerCorrelated": "Corrélation possible avec le modèle de génération",
+  "reviewerDifferent": "Utilise un autre modèle enregistré",
+  "adviceCaveat": "Les conseils du modèle ne certifient ni la qualité littéraire ni l'admissibilité à une plateforme.",
+  "reviewAuthorRequest": "Exigences de l'auteur utilisées pour ce rapport",
+  "preservePrefix": "À préserver : ",
+  "chooseIssueAria": "Traiter le problème du paragraphe {paragraph}",
+  "chooseIssue": "Traiter ce problème dans cette révision",
+  "issuePosition": "Paragraphe {paragraph} · {start}–{end}",
+  "uncertain": "Jugement de l'auteur requis",
+  "advice": "Conseil de lecture",
+  "noIssues": "Aucun problème localisable n'a été retourné. Cela ne signifie pas que le chapitre est sans erreur.",
+  "extraParagraphs": "Choisir des paragraphes modifiables supplémentaires",
+  "paragraphPrefix": "Paragraphe {paragraph} : ",
+  "protectionHelp": "Protéger des phrases originales (facultatif ; une par ligne, identique au brouillon et présente une seule fois ; conservée intacte une seule fois après révision)",
+  "protectionAria": "Phrases originales protégées",
+  "comparison": "Avant et après révision",
+  "adopted": "Adoptée. Cet enregistrement est en lecture seule.",
+  "rejected": "Abandonnée. Le brouillon original est conservé.",
+  "protectionMissing": "Une phrase originale protégée manque dans la révision ; l'adoption est impossible.",
+  "protectionDuplicate": "Une phrase originale protégée est répétée dans la révision ; l'adoption est impossible.",
+  "previewOnly": "L'aperçu est consultable uniquement.",
+  "unknownProtection": "Les phrases protégées n'ont pas pu être vérifiées. L'aperçu est consultable uniquement.",
+  "staleRevision": "Le brouillon, les sources ou les preuves ont changé. Cette révision ne peut pas être adoptée.",
+  "recheckIncomplete": "La revérification est incomplète. L'aperçu est consultable uniquement ; actualiser ne renvoie aucune requête.",
+  "recheckReady": "La revérification est revenue. Vous décidez de l'adoption.",
+  "revisionAuthorRequest": "Exigences de l'auteur utilisées pour cette révision",
+  "original": "Brouillon original",
+  "revised": "Brouillon révisé",
+  "improved": "Le modèle suggère une amélioration",
+  "unchanged": "Le modèle considère le problème non résolu",
+  "outcomeUncertain": "Le modèle reste incertain",
+  "evidencePrefix": "Preuve : ",
+  "recheckAdvice": "Conseil de revérification : ",
+  "sentenceJoin": ". ",
+  "outcomeJoin": " : ",
+  "quoteOpen": "« ",
+  "quoteClose": " »"
+}

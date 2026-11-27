@@ -1,0 +1,54 @@
+{
+  "reportCurrent": "Bericht zum aktuellen Text",
+  "reportHistorical": "Text oder Werkquellen wurden geändert. Dies ist ein historischer Bericht.",
+  "reportVerified": "Vollständiger Text eingereicht · Zitate geprüft",
+  "paragraphCount": {
+    "$plural": {
+      "one": "{count} Absatz",
+      "other": "{count} Absätze"
+    }
+  },
+  "characterCount": {
+    "$plural": {
+      "one": "{count} Zeichen",
+      "other": "{count} Zeichen"
+    }
+  },
+  "reviewerCorrelated": "Möglicherweise mit dem Generierungsmodell korreliert",
+  "reviewerDifferent": "Verwendet ein anderes aufgezeichnetes Modell",
+  "adviceCaveat": "Modellratschläge bescheinigen weder literarische Qualität noch Plattformzulassung.",
+  "reviewAuthorRequest": "Für diesen Bericht verwendete Autorenanforderungen",
+  "preservePrefix": "Bewahren: ",
+  "chooseIssueAria": "Problem in Absatz {paragraph} bearbeiten",
+  "chooseIssue": "Dieses Problem in dieser Runde bearbeiten",
+  "issuePosition": "Absatz {paragraph} · {start}–{end}",
+  "uncertain": "Autorenurteil erforderlich",
+  "advice": "Leseempfehlung",
+  "noIssues": "Es wurden keine lokalisierbaren Probleme gemeldet. Das Kapitel ist deshalb nicht nachweislich fehlerfrei.",
+  "extraParagraphs": "Weitere bearbeitbare Absätze wählen",
+  "paragraphPrefix": "Absatz {paragraph}: ",
+  "protectionHelp": "Originalsätze schützen (optional; einer je Zeile, exakt wie im Entwurf und dort nur einmal; nach der Überarbeitung unverändert genau einmal erhalten)",
+  "protectionAria": "Geschützte Originalsätze",
+  "comparison": "Vor und nach der Überarbeitung",
+  "adopted": "Übernommen. Der Eintrag ist schreibgeschützt.",
+  "rejected": "Verworfen. Der Originalentwurf bleibt erhalten.",
+  "protectionMissing": "In der Überarbeitung fehlt ein geschützter Originalsatz. Eine Übernahme ist nicht möglich.",
+  "protectionDuplicate": "Die Überarbeitung wiederholt einen geschützten Originalsatz. Eine Übernahme ist nicht möglich.",
+  "previewOnly": "Die Vorschau dient nur zur Einsicht.",
+  "unknownProtection": "Geschützte Originalsätze konnten nicht geprüft werden. Die Vorschau dient nur zur Einsicht.",
+  "staleRevision": "Originalentwurf, Quellen oder Belege wurden geändert. Diese Überarbeitung kann nicht übernommen werden.",
+  "recheckIncomplete": "Die Nachprüfung ist unvollständig. Die Vorschau dient nur zur Einsicht; Neuladen sendet keine neue Anfrage.",
+  "recheckReady": "Die Nachprüfung liegt vor. Du entscheidest über die Übernahme.",
+  "revisionAuthorRequest": "Für diese Überarbeitung verwendete Autorenanforderungen",
+  "original": "Originalentwurf",
+  "revised": "Überarbeiteter Entwurf",
+  "improved": "Das Modell sieht eine Verbesserung",
+  "unchanged": "Das Modell hält das Problem für ungelöst",
+  "outcomeUncertain": "Das Modell ist unsicher",
+  "evidencePrefix": "Beleg: ",
+  "recheckAdvice": "Nachprüfungshinweis: ",
+  "sentenceJoin": ". ",
+  "outcomeJoin": ": ",
+  "quoteOpen": "„",
+  "quoteClose": "“"
+}
