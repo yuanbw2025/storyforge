@@ -1,4 +1,4 @@
-import { act, useState, type ReactElement } from 'react'
+import { act, useState, type Dispatch, type ReactElement, type SetStateAction } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -19,6 +19,7 @@ import { LocalizedMessageError } from '../../src/i18n/message-error'
 import { resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
 import { CRAFT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-craft'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
+import esPromptResource from '../../src/i18n/prompts/es.json'
 import { renderPrompt } from '../../src/lib/ai/prompt-engine'
 import { parseInspirationPromptConfigV1 } from '../../src/lib/inspiration/prompt-config'
 import { usePromptStore } from '../../src/stores/prompt'
@@ -52,7 +53,7 @@ async function seed(source: PromptTemplate) {
   usePromptStore.setState({ templates: [source], loaded: true, initializationIssue: null })
   return source
 }
-let runtime: { values: Record<string, unknown>; system: string | null; user: string | null; setSystem: (next: string) => void }
+let runtime: { values: Record<string, unknown>; system: string | null; user: string | null; setSystem: Dispatch<SetStateAction<string | null>> }
 function Runner() {
   const [values, setValues] = useState<Record<string, unknown>>({})
   const [system, setSystem] = useState<string | null>(null)
@@ -228,9 +229,17 @@ it('blocks missing built-in resources without showing source Chinese or replacin
   await changeLanguage('es')
   const stock=SYSTEM_PROMPT_SEEDS.find(seed=>seed.moduleKey==='chapter.content')!
   await seed({...stock,createdAt:1,updatedAt:1})
-  await mount(<Runner />)
-  expect(visibleText()).not.toMatch(/\p{Script=Han}/u)
-  expect(host.querySelector('textarea')).toBeNull()
+  // Inject a real missing entry instead of relying on permanent migration debt.
+  // The prepared resolver holds this validated resource object; restore it even
+  // if an assertion fails, so other tests never inherit the injected failure.
+  const entries=esPromptResource.entries as Record<string,unknown>,original=entries[stock.assetId]
+  delete entries[stock.assetId]
+  try {
+    expect(()=>resolveBuiltinPrompt({...stock,createdAt:1,updatedAt:1},'es')).toThrow()
+    await mount(<Runner />)
+    expect(visibleText()).not.toMatch(/\p{Script=Han}/u)
+    expect(host.querySelector('textarea')).toBeNull()
+  } finally { entries[stock.assetId]=original }
   const retry=vi.fn(async()=>{})
   await mount(<PromptRunPanel moduleKey="chapter.content" parameterValues={{}} onParamChange={()=>{}} systemOverride={null} onSystemOverrideChange={()=>{}} userOverride={null} onUserOverrideChange={()=>{}} configuration={{template:null,mode:'bound',choices:[],loading:false,saving:false,error:'',failure:new PromptUiError('defaultTemplateUnavailable'),onSelect:async()=>{},onFollowDefault:async()=>{},onSaveAs:async()=>{},onRetry:retry,onTemperatureChange:async()=>{}}} />)
   expect(host.textContent).toContain(translatePromptUi('es','defaultTemplateUnavailable')); expect(host.querySelector('textarea')).toBeNull()
