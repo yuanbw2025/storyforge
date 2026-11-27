@@ -67,7 +67,10 @@
     "nodes": "Creazione a nodi",
     "productNavigation": "Navigazione dei prodotti",
     "pageMenu": "Menu delle pagine",
-    "pageNavigation": "Navigazione di {title}"
+    "pageNavigation": "Navigazione di {title}",
+    "returnHome": "Torna alla pagina iniziale",
+    "closePageMenu": "Chiudi il menu della pagina",
+    "brandTagline": "La fucina delle storie"
   },
   "language": {
     "heading": "Lingua",

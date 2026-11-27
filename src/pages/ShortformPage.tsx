@@ -16,7 +16,7 @@ import { requireBackupBefore } from '../lib/safety/require-backup-before'
 import { switchActiveWork, switchNovelProfile } from '../lib/workspace/works'
 import { useProjectStore } from '../stores/project'
 import { useDialog } from '../components/shared/Dialog'
-import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
+import { useProductNavigation } from '../components/navigation/product-navigation'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import type { Stage } from '../components/short-novel/ShortNovelStudio'
@@ -40,6 +40,7 @@ const descriptions: Record<string,string> = {
   community:'管理这部作品派生的世界与本地分享包。',
 }
 export default function ShortformPage() {
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const { pageId = 'library' } = useParams()
   const current = pages.some(([id])=>id===pageId) ? pageId : 'library'
   const [params] = useSearchParams()
@@ -130,7 +131,7 @@ export default function ShortformPage() {
     }catch(cause){setError(String(cause))}finally{setBusy(false)}
   }
   return <div className={`longform-app shortform-app ${menu?'lf-navigation-open':''}`}>
-    <header className="lf-top"><button className="lf-brand" aria-label="返回首页" onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>故事熔炉</small></span></button><nav aria-label="产品导航">{PRODUCT_NAVIGATION.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='short'?'page':undefined} onClick={event=>{event.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
+    <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='short'?'page':undefined} onClick={event=>{event.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
     <aside className="lf-sidebar"><small>SHORT FICTION</small><h1>短篇创作</h1><p>短短一篇，也能容纳完整的余韵。</p>{row&&<button className="lf-current" onClick={()=>setChoosing(true)}><BookOpen/><span>{row.work.title}</span></button>}<nav aria-label="短篇页面导航">{pages.map(([id,label])=><button key={id} aria-current={id===current?'page':undefined} onClick={()=>void go(pagePath(id))}>{label}</button>)}</nav></aside>
     <section className="lf-main"><header className="lf-heading"><h2>{pages.find(([id])=>id===current)?.[1]}</h2>{row&&<div className="short-work-tools" aria-label="当前短篇作品"><span title={row.work.description||row.work.title}>{row.work.title}</span><button className="lf-action" onClick={()=>void rename(row.project,row.work)}>修改作品名称</button><button className="lf-action" onClick={()=>void describe(row.project,row.work)}>编辑作品简介</button></div>}<div className="lf-mobile-controls"><button onClick={()=>setMenu(!menu)}>短篇导航</button></div></header><div className="lf-body"><div className="lf-content">
       {error&&<p className="short-error" role="alert">{error}</p>}

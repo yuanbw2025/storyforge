@@ -67,7 +67,10 @@
     "nodes": "Node authoring",
     "productNavigation": "Product navigation",
     "pageMenu": "Page menu",
-    "pageNavigation": "{title} navigation"
+    "pageNavigation": "{title} navigation",
+    "returnHome": "Return home",
+    "closePageMenu": "Close page menu",
+    "brandTagline": "The story forge"
   },
   "language": {
     "heading": "Language",

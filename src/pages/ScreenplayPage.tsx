@@ -13,7 +13,7 @@ import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
-import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
+import { useProductNavigation } from '../components/navigation/product-navigation'
 import { useDialog } from '../components/shared/Dialog'
 import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
@@ -28,6 +28,7 @@ const pages=[['library','我的剧本'],['source','原作与来源'],['brief','�
 const descriptions:Record<string,string>={source:'选择原文范围，查看证据，确认事实与因果关系。',brief:'确定类型、时长、观众与改编取舍。',structure:'安排幕、集与节拍，让每次转折都有原因。',scenes:'确认场次卡，再进入逐场写作。',editor:'编排动作、角色、对白与转场，逐场保存和审定。',grounding:'对照原作，检查事实、来源与连续性。',review:'检查冲突、行动、对白与节奏，修订后重新审查。',versions:'完成作者审定，固定版本，导出 Fountain、FDX 或打印。'}
 export function defaultScreenplayTargetSpec():ScreenplayTargetSpecV1{return {format:'film',language:'zh-CN',episodeCount:null,targetMinutesPerEpisode:100,rating:'PG-13',dialogueDensity:'balanced',productionScale:'standard',preserveVoiceOver:false,titlePage:{creditLine:'小说改编',authorDisplayName:'作者',contactText:'',copyrightNotice:'',draftLabel:'第一稿'},exportDefaults:['fountain','fdx','pdf']}}
 export default function ScreenplayPage(){
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
  const main=useRef<HTMLElement>(null)
  const {pageId='library'}=useParams();const current=pages.some(([id])=>id===pageId)?pageId:'library'
  useEffect(()=>{main.current?.scrollTo(0,0);window.scrollTo(0,0)},[current])
@@ -58,7 +59,7 @@ export default function ScreenplayPage(){
  const rename=async(w:Work)=>{const title=await dialog.prompt({title:'剧本名称',defaultValue:w.title});if(!title?.trim())return;try{await switchActiveWork(w.projectId,w.id!);await updateActiveWork(w.projectId,{title:title.trim()})}catch(c){setError(String(c))}}
  const remove=async(w:Work)=>{if(!await dialog.confirm({title:'删除这部剧本？',message:'只删除这部剧本及其改编数据、版本，不删除源小说。建议先下载备份。',confirmText:'删除剧本'}))return;try{await flushPendingEditsV1();await deleteWork(w.id!);if(workId===w.id)await go('/script/library')}catch(c){setError(String(c))}}
  return <div className={`longform-app screenplay-app ${menu?'lf-navigation-open':''}`}>
- <header className="lf-top"><button className="lf-brand" aria-label="返回首页" onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>故事熔炉</small></span></button><nav aria-label="产品导航">{PRODUCT_NAVIGATION.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='script'?'page':undefined} onClick={e=>{e.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
+ <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='script'?'page':undefined} onClick={e=>{e.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
  <aside className="lf-sidebar"><h1>小说转剧本</h1><button className="lf-current" onClick={()=>setCreating(!creating)}><BookOpen/><span>{work?.title??'选择或创建剧本'}</span></button><nav aria-label="剧本页面导航">{pages.map(([id,label])=><button key={id} aria-current={id===current?'page':undefined} onClick={()=>void go(path(id))}>{label}</button>)}</nav></aside>
  <section ref={main} className="lf-main"><header className="lf-heading"><h2>{pages.find(([id])=>id===current)?.[1]}</h2><div className="lf-mobile-controls"><button onClick={()=>setMenu(!menu)}>剧本导航</button></div></header><div className="lf-body"><div className="lf-content">
  {error&&<p role="alert" className="sp-error">{error}</p>}

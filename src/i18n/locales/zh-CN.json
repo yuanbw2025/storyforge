@@ -57,14 +57,17 @@
     "characterChat": "角色聊天",
     "aiTown": "AI 小镇",
     "textAdventure": "文字冒险",
-    "avg": "视觉小说",
+    "avg": "AVG",
     "openWorld": "文字开放世界",
     "community": "社区",
     "workshop": "创意工坊",
     "nodes": "节点创作",
     "productNavigation": "产品导航",
     "pageMenu": "页面目录",
-    "pageNavigation": "{title}导航"
+    "pageNavigation": "{title}导航",
+    "returnHome": "返回首页",
+    "closePageMenu": "关闭页面目录",
+    "brandTagline": "故事熔炉"
   },
   "language": {
     "heading": "语言",

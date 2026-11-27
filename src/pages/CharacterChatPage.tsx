@@ -15,7 +15,7 @@ import { listLocalWorldReferenceChoicesV1 } from '../lib/world-engine/reference-
 import { loadProductProductionConsultationSourceV2 } from '../lib/product-production/world-source';
 import { updateWorkspace } from '../lib/workspace/works';
 import { exportProjectJSON, downloadJSON } from '../lib/export/json-export';
-import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation';
+import { useProductNavigation } from '../components/navigation/product-navigation';
 import { CHAT_PAGES, CHAT_PRIMARY, chatPrimary } from '../components/character-interaction/navigation';
 import { useAutoBackup } from '../hooks/useAutoBackup';
 import '../components/longform/longform.css';
@@ -42,6 +42,7 @@ interface Row {
     hasRelease: boolean;
 }
 export default function CharacterChatPage() {
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.character-interaction')
   const canAuthor = catalogEntry.enterable
     const { pageId = 'library' } = useParams();
@@ -148,7 +149,7 @@ export default function CharacterChatPage() {
     const privateCharacters = settings.version === 3 ? settings.privateCharacters ?? [] : [];
     const castCount = settings.characters.length + privateCharacters.length;
     const pageLinks = CHAT_PAGES.filter(p => chatPrimary(p[0]) === primary);
-    return <div className={`longform-app avg-app chat-app ${page[0] === 'play' ? 'chat-play-page' : ''} ${menu ? 'lf-navigation-open' : ''}`} data-testid="character-chat-page"><header className="lf-top"><Link className="lf-brand" to="/"><BrandIcon/><span><strong>StoryForge</strong><small>故事熔炉</small></span></Link><nav aria-label="产品导航">{PRODUCT_NAVIGATION.map(p => <Link key={p.id} to={p.path} aria-current={p.id === 'chat' ? 'page' : undefined}>{p.label}</Link>)}</nav></header>
+    return <div className={`longform-app avg-app chat-app ${page[0] === 'play' ? 'chat-play-page' : ''} ${menu ? 'lf-navigation-open' : ''}`} data-testid="character-chat-page"><header className="lf-top"><Link className="lf-brand" to="/"><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></Link><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(p => <Link key={p.id} to={p.path} aria-current={p.id === 'chat' ? 'page' : undefined}>{p.label}</Link>)}</nav></header>
  <aside className="lf-sidebar"><small>CHARACTER CONVERSATIONS</small><h1>角色聊天</h1><p>每一次对话，都让彼此更近一些。</p><button className="lf-current" onClick={() => go('library')}><BookOpen />{row?.work.title ?? '选择或新建作品'}</button><nav aria-label="角色聊天主导航">{CHAT_PRIMARY.map(([key, label, entry]) => <button key={key} aria-current={primary === key ? 'page' : undefined} onClick={() => go(entry)}>{label}</button>)}<Link to="/community/releases">社区与发行</Link><Link to="/home/settings">通用设置</Link></nav></aside>
  <main className="lf-main">
       {!canAuthor && <p role="status" className="lf-paper">当前产品尚未开放创作；已保存作品、原始内容和发行版本仍可查看。</p>}<header className="lf-heading"><h2>{CHAT_PRIMARY.find(p => p[0] === primary)?.[1]}</h2>{primary === 'workbench' && <div className="avg-phases"><button onClick={() => go('source')}>S1 世界来源</button><button onClick={() => go('vision')}>S2 产品定向</button><button onClick={() => go('production')}>S3 制作与运行</button></div>}<div className="lf-mobile-controls"><button onClick={() => setMenu(!menu)} aria-label="打开页面目录" aria-expanded={menu}>目录</button></div></header><div ref={contentRef} className="lf-content">{error && <p role="alert">{error}</p>}{dirty && <p>有尚未保存的方案修改</p>}{notice && <p role="status">{notice}</p>}

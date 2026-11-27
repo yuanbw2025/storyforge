@@ -31,7 +31,7 @@ import { updateWorkspace } from "../lib/workspace/works";
 import { scopeTransactionTables } from "../lib/workspace/scope";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { saveFile } from "../lib/platform/save-file";
-import { PRODUCT_NAVIGATION } from "../components/navigation/product-navigation";
+import { useProductNavigation } from "../components/navigation/product-navigation";
 import {
   TOWN_PAGES,
   TOWN_PRIMARY,
@@ -117,6 +117,7 @@ function comparisonCopy(local: EditingFrame, committed: EditingFrame | null) {
     committed: committed ? copy(committed) : null };
 }
 export default function AiTownPage() {
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ai-town')
   const canAuthor = catalogEntry.enterable
   const { pageId = "library" } = useParams(),
@@ -585,11 +586,11 @@ export default function AiTownPage() {
           <BrandIcon/>
           <span>
             <strong>StoryForge</strong>
-            <small>故事熔炉</small>
+            <small>{navigationText('nav.brandTagline')}</small>
           </span>
         </Link>
-        <nav aria-label="产品导航">
-          {PRODUCT_NAVIGATION.map((p) => (
+        <nav aria-label={navigationText('nav.productNavigation')}>
+          {productNavigation.map((p) => (
             <Link
               key={p.id}
               to={p.path}

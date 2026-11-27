@@ -67,7 +67,10 @@
     "nodes": "Création par nœuds",
     "productNavigation": "Navigation des produits",
     "pageMenu": "Menu des pages",
-    "pageNavigation": "Navigation : {title}"
+    "pageNavigation": "Navigation : {title}",
+    "returnHome": "Retour à l’accueil",
+    "closePageMenu": "Fermer le menu de la page",
+    "brandTagline": "La forge des histoires"
   },
   "language": {
     "heading": "Langue",

@@ -36,7 +36,7 @@ import { updateWorkspace } from "../lib/workspace/works";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { downloadTextFile } from '../lib/export/text-export';
 import { canonicalProductProductionJsonV2 } from '../lib/product-production/hash';
-import { PRODUCT_NAVIGATION } from "../components/navigation/product-navigation";
+import { useProductNavigation } from "../components/navigation/product-navigation";
 import {
   TTRPG_PAGES,
   TTRPG_PRIMARY,
@@ -77,6 +77,7 @@ type Row = {
 const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope | null) => Boolean(a && b &&
   a.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId);
 export default function TtrpgPage() {
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ttrpg')
   const canAuthor = catalogEntry.enterable
   const dialog = useDialog();
@@ -462,11 +463,11 @@ export default function TtrpgPage() {
           <BrandIcon/>
           <span>
             <strong>StoryForge</strong>
-            <small>故事熔炉</small>
+            <small>{navigationText('nav.brandTagline')}</small>
           </span>
         </Link>
-        <nav aria-label="产品导航">
-          {PRODUCT_NAVIGATION.map((p) => (
+        <nav aria-label={navigationText('nav.productNavigation')}>
+          {productNavigation.map((p) => (
             <Link
               key={p.id}
               to={p.path}

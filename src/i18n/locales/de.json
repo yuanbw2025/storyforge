@@ -67,7 +67,10 @@
     "nodes": "Knotenbasierte Erstellung",
     "productNavigation": "Produktnavigation",
     "pageMenu": "Seitenmenü",
-    "pageNavigation": "Navigation für {title}"
+    "pageNavigation": "Navigation für {title}",
+    "returnHome": "Zur Startseite",
+    "closePageMenu": "Seitenmenü schließen",
+    "brandTagline": "Die Geschichtenschmiede"
   },
   "language": {
     "heading": "Sprache",

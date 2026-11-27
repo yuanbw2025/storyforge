@@ -67,7 +67,10 @@
     "nodes": "Creación por nodos",
     "productNavigation": "Navegación de productos",
     "pageMenu": "Menú de páginas",
-    "pageNavigation": "Navegación de {title}"
+    "pageNavigation": "Navegación de {title}",
+    "returnHome": "Volver al inicio",
+    "closePageMenu": "Cerrar el menú de la página",
+    "brandTagline": "La forja de historias"
   },
   "language": {
     "heading": "Idioma",

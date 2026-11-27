@@ -32,7 +32,7 @@ import { updateWorkspace } from "../lib/workspace/works";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { useAutoBackup } from "../hooks/useAutoBackup";
 import { useGistAutoBackup } from "../hooks/useGistAutoBackup";
-import { PRODUCT_NAVIGATION } from "../components/navigation/product-navigation";
+import { useProductNavigation } from "../components/navigation/product-navigation";
 import { AVG_PAGES, AVG_PRIMARY_NAV, AVG_WORKBENCH_GROUPS, AVG_PLAYER_PAGES, avgPrimaryForPage } from "../components/avg/navigation";
 import "../components/longform/longform.css";
 import "../components/avg/avg.css";
@@ -55,6 +55,7 @@ type Row = {
 };
 const PRODUCTS = ["avg"] as const;
 export default function AvgPage() {
+  const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.avg')
   const canAuthor = catalogEntry.enterable
   const { pageId = "library" } = useParams();
@@ -313,15 +314,15 @@ export default function AvgPage() {
       }}
     >
       <header className="lf-top">
-        <Link className="lf-brand" to="/" aria-label="返回首页">
+        <Link className="lf-brand" to="/" aria-label={navigationText('nav.returnHome')}>
           <BrandIcon/>
           <span>
             <strong>StoryForge</strong>
-            <small>故事熔炉</small>
+            <small>{navigationText('nav.brandTagline')}</small>
           </span>
         </Link>
-        <nav aria-label="产品导航">
-          {PRODUCT_NAVIGATION.map((item) => (
+        <nav aria-label={navigationText('nav.productNavigation')}>
+          {productNavigation.map((item) => (
             <Link
               key={item.id}
               to={item.path}
