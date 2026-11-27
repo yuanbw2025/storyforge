@@ -106,7 +106,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                   className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2 mb-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
                 <select
                   aria-label={pt('parameterTypeAria', { index: (idx + 1).toLocaleString(lang) })}
                   value={p.type}
@@ -168,7 +168,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                 />
               )}
               {(p.type === 'slider' || p.type === 'number') && (
-                <div className="grid grid-cols-3 gap-2 mb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
                   <input
                     type="number"
                     value={p.min ?? ''}
