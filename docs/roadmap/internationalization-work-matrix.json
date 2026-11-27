@@ -4084,17 +4084,78 @@
         "Self-service ambiguous prompt identity recovery, complete prompt-library UI and language changes after stored failure messages remain pending.",
         "The bounded semantic review does not complete the whole occurrence ledger; engineering comments, native/player, all product UI, documents/media and human/browser/platform acceptance remain pending."
       ]
+    },
+    {
+      "id": "prompt-library-ui-07",
+      "baseCommit": "61e0108a6",
+      "sourceCommit": "84e5c5737d6604af404351c70035064287705e7a",
+      "integratedMain": "7401206be",
+      "status": "branch-tested",
+      "scope": [
+        "267 six-language prompt-library domain messages; the same strict formatter is shared with 120 core messages. Domain dictionaries load with their product entry and switch without remounting.",
+        "Template manager/list/editor/parameter/example surfaces, 55 module options, 15 group labels, 49 subtypes and 21 genre-pack labels/descriptions; existing module/genre identities, order, activation and persisted author content remain unchanged.",
+        "Complete positive/negative example-generation system/user instructions capture one explicit task locale. Original Chinese instructions and parser separator remain unchanged; synthetic transport verifies actual messages.",
+        "Open template dialogs and transient notices retranslate without replacing input/draft state; typed store/exchange failures use stable message identity. Unknown raw diagnostics remain separately marked and collapsed; diagnostic notices require explicit dismissal.",
+        "Automatic domain discovery checks exact six locale files, duplicate keys, resource shape, named parameters, empty/TODO/Han messages. Dictionary-only and migrated-component edits select the actual library/draft regressions; five migrated surfaces have a runtime-Han AST guard."
+      ],
+      "evidence": [
+        {
+          "command": "R-I18N-prompt-library-ui.test.tsx",
+          "result": "24 tests passed on sourceCommit: six-language complete rendered surfaces and actual messages, pending-language change, preserved inputs/DB/source, translated typed failures, missing-resource zero-dispatch/retry, and runtime literal guard"
+        },
+        {
+          "command": "R-HARNESS75-prompt-examples-authoring-draft and R-SFQA100-backup-dialog-consent",
+          "result": "3 draft cases plus 24 actual safety dialog cases passed. Cold lazy-export reader timing failures reproduced with original Dialog; harness preloads those existing readers before timing user authorization. Safety behavior/assertions unchanged."
+        },
+        {
+          "command": "node --test scripts/i18n/*.test.mjs scripts/quality/check-merge-scope.test.mjs",
+          "result": "26 passed, including domain-only dictionary changes and missing/extra resources/slots/Han/empty-message failures"
+        },
+        {
+          "command": "Application TypeScript; isolated new-test TypeScript; changed application/test/tooling ESLint",
+          "result": "passed; sourceCommit app type check also runs in actual diff verification"
+        },
+        {
+          "command": "Bounded semantic review and Chinese compatibility",
+          "result": "223 previous runtime Han nodes mapped (145 exact resource matches, 78 contextual/composed mappings); current five migrated source surfaces have zero runtime Han literals. All 55 original module identities/order/Chinese labels and both original Chinese meta instructions match. Genre seed source unchanged."
+        },
+        {
+          "command": "inventory.mjs plus exact Git path-set comparison",
+          "result": "18,788 files; 12,421 Han files; 314,004 Han lines; 598 manual-review files; zero read errors. Discovery source is sourceCommit; full semantic ledger remains pending."
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 61e0108a6; follow-up node scripts/quality/check-merge-scope.mjs 84e5c5737",
+          "result": "Initial source diff ran 92 suites / 1,279 cases: admission 119 passed and ordinary group 1,157 passed, with only three preexisting Codex UI selector failures. These reproduce with original Dialog/Toast before deletion authorization; testFixtureCommit enters/reopens the existing Markdown source editor while retaining every full-text, DB and failure assertion. Follow-up actual-diff scope passed all 38 Codex cases and resource checks. The first scope log remains a recorded failure, not rewritten as a green command."
+        },
+        {
+          "command": "Final new-test TypeScript and ESLint",
+          "result": "passed, including the source AST guard and unchanged-author-content cases; no product code changed in testFixtureCommit"
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on unchanged application sources from sourceCommit with testFixtureCommit: app/ui-preview/independent adventure player/PWA. Entry 12.6 KiB / 5.3 KiB gzip, largest ordinary async 592.4 KiB / 165.0 KiB gzip, PDF worker exception 2,157.9 KiB / 475.2 KiB gzip; existing budgets unchanged."
+        }
+      ],
+      "artifactId": "prompt-library-84e5c5737",
+      "openIssues": [
+        "The other 215 generic templates, product/Skill/Context/hard-system/repair requests, default workflows and durable locale/resource-version contracts remain pending.",
+        "Prompt experiment/workflow/canvas/runner UI, other dialog callers and backup adapter bodies/operation labels remain pending; this batch covers template dialogs/default controls only.",
+        "Parameter value/display codecs, language-specific length semantics and real-model generation/literary quality remain pending. Authored original text and old snapshots are intentionally not translated automatically.",
+        "Self-service ambiguous prompt identity recovery and language updates for historical persisted error strings remain pending.",
+        "All whole-product UI, native/player, document/media/archive, global occurrence/comment ledger and browser/device/human/release acceptance remain pending; no umbrella locale is verified or publicly enabled."
+      ],
+      "testFixtureCommit": "4c03f2d5af150615f3ab4ab19fb35ad94f7d4e14"
     }
   ],
   "latestDiscovery": {
-    "commit": "76c17e861c175d2691950eb36d380010e9ebc870",
-    "files": 18777,
-    "hanFiles": 12418,
-    "hanLines": 313955,
+    "commit": "84e5c5737d6604af404351c70035064287705e7a",
+    "files": 18788,
+    "hanFiles": 12421,
+    "hanLines": 314004,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "craft-prompts-76c17e861",
-    "compressedSHA256": "34330111ea83cd34ac3de7cf7636bede2c4729a0f47c7311d903547b09eac1af"
+    "artifactId": "prompt-library-84e5c5737",
+    "compressedSHA256": "43f3668a24c8d5c2f779efdf51528f2cd666d8b8043ebae3177d4c444df7bef6"
   }
 }
