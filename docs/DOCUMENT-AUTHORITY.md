@@ -131,7 +131,7 @@
 
 - `docs/MEMORY-WORKSPACE-GUIDE.md`：本地记忆工作区操作与隐私边界。
 - `docs/assets/support/afdian-aloneone.jpeg`：根目录 README 使用的爱发电赞助二维码展示资产。
-- `docs/guides/I18N.md`：界面多语言维护规则。
+- `docs/guides/I18N.md`：全项目国际化范围、盘点、实施顺序与多语言维护/验收规则；区分发现清单与完成证据。
 - `docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md`：规则引用许可说明。
 
 以上图片为 L4 展示资产，只说明截图时的界面；不承诺模型效果或产品完成度。更新 README 应保留或替换仍有效的用户入口、操作说明、教程、交流与支持信息；清理历史设计文档不能用工程规范摘要取代用户首页。
