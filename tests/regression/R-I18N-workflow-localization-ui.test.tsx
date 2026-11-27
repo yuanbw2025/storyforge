@@ -13,6 +13,8 @@ import { useWorkflowStore } from '../../src/stores/workflow'
 import { SYSTEM_WORKFLOW_SEEDS } from '../../src/lib/ai/workflow-seeds'
 import { db } from '../../src/lib/db/schema'
 import type { ChatMessage, PromptTemplate, PromptWorkflow } from '../../src/lib/types'
+import { createLinearWorkflowGraph } from '../../src/lib/workflow/graph'
+import * as generationAdapter from '../../src/lib/generation/workflow-generation-node'
 import en from '../../src/i18n/workflows/en.json'
 import fr from '../../src/i18n/workflows/fr.json'
 
@@ -109,6 +111,32 @@ it('blocks a deleted explicit template before any active-template fallback or di
   expect(host.textContent).toContain(translate('fr', 'promptLibrary.notFound', { id: 999999 }))
   expect(active).not.toHaveBeenCalled()
   expect(transport.start).not.toHaveBeenCalled()
+})
+
+it('retains the original generation-node identity when a paused caller changes its workflow prop', async () => {
+  await changeLanguage('en')
+  const steps: PromptWorkflow['steps'] = [
+    { stepId: 'first', label: 'First', promptModuleKey: 'story.generate', userConfirmRequired: true },
+    { stepId: 'second', label: 'Second', promptModuleKey: 'worldview.dimension' },
+  ]
+  const source: PromptWorkflow = { scope: 'user', name: 'Original flow lineage', description: '', steps, graph: createLinearWorkflowGraph(steps), createdAt: 1, updatedAt: 1 }
+  const adapter = vi.spyOn(generationAdapter, 'createWorkflowGenerationNode')
+  await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
+  await click('开始')
+  await mount(<WorkflowRunner workflow={{ ...source, id: 12345, name: 'Changed caller identity' }} onClose={() => {}} />)
+  await click('继续')
+  expect(adapter.mock.calls.map(([input]) => input.workflowId)).toEqual(['Original flow lineage', 'Original flow lineage'])
+  expect(transport.start).toHaveBeenCalledTimes(2)
+})
+
+it('uses an unsaved built-in asset identity rather than its display name', async () => {
+  await changeLanguage('en')
+  const source = structuredClone(useWorkflowStore.getState().workflows[0]!)
+  Reflect.deleteProperty(source, 'id')
+  const adapter = vi.spyOn(generationAdapter, 'createWorkflowGenerationNode')
+  await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
+  await click('开始')
+  expect(adapter.mock.calls.map(([input]) => input.workflowId)).toEqual(['WF-QUICKSTART', 'WF-QUICKSTART'])
 })
 
 it.each(SUPPORTED_LOCALES)('shows a %s initialization conflict without replacing originals and retries visibly', async locale => {

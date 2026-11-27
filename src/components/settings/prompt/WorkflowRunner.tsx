@@ -250,7 +250,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues, locale }).messages
       }
       const generationNode = createWorkflowGenerationNode({
-        workflowId: workflow.id ?? workflow.name,
+        workflowId: rawWorkflow.id ?? (rawWorkflow.scope === 'system' && rawWorkflow.assetId ? rawWorkflow.assetId : rawWorkflow.name),
         stepId: step.stepId,
         category: step.promptModuleKey,
         projectId: project?.id,
