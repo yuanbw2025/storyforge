@@ -4756,17 +4756,57 @@
         "Existing counter remains non-whitespace UTF16; non-Chinese author-instruction recognition and proper language-aware word/length behavior are not accepted. Original component IDs retain exact bytes at marked code leaves.",
         "No full product/client/player/document/media/archive, real-model/native/human or release acceptance. Generic resources35/243 and stock selects7/53 unchanged;208templates/46selects remain. All foreign public locales stay unready."
       ]
+    },
+    {
+      "id": "quality-request-instructions-18",
+      "date": "2026-11-28",
+      "baseCommit": "7b1d2b4c0821928efecd4e7a53d57933276db9ce",
+      "sourceCommit": "5617466ecbe588b521782eb9dc4102e6312849d7",
+      "followupCommit": "cfe5a601665c3680e274d98c9631598e29fe2b83",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "30new six-language messages,59total prose-generation keys: complete review/revision/recheck guidance and system/user wrappers, mode/shape/no-context/default tasks and node author-prompt wrapper. Protocol names/enum values/anchors/span IDs remain exact.",
+        "58old Han instruction/label/request-rejection leaves mapped. Three original Chinese guidance exports and10 actual compiled old complete request hashes stay byte-compatible. Two retained Chinese version-header patterns identify historical requests only; no whole-file exemption.",
+        "UI clicks, node adapters and shared services capture one locale before asynchronous reads; revision captures before the lock and its single recheck uses the same locale after display changes. Existing immutable messages/checkpoints suffice for read-only restoration; no guessed historical locale, new schema/table/authority or hidden requests.",
+        "50new request/parser/resource cases plus six-language durable callback switch, candidate/source retention, restoration and backup/import/delete cases. Resource-only changes route to complete request and both product caller contracts. Strict fields, anchors, report/plan identity, budget and author adoption remain."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 7b1d2b4c0",
+          "result": "passed on source and final fixture followup:22suites/365cases, app types, resources and36Node cases. New requests50 and six durable language cases included."
+        },
+        {
+          "command": "Strict new-test types; changed app/test and standalone Node lint; check:ai-manual",
+          "result": "passed. No global tooling or zero-debt claim. Original counter/plan/schema/three registries unchanged."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on source; fixture followup changes only tests. App/ui-preview/standalone adventure/PWA; unchanged original budgets. Entry12.7KiB/5.3gzip; ordinary592.4KiB/165.0gzip; PDFworker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full inventory; exact indexed path set; source ledger",
+          "result": "18,864files/12,428Hanfiles/314,602Hanlines/598manual-reviewfiles/0readerrors; full semantic and media review pending.58old scoped leaves and30new keys; not a completion rate."
+        }
+      ],
+      "artifactId": "quality-requests-cfe5a6016",
+      "openIssues": [
+        "Actual registered Gateway/information-boundary system labels still Chinese. Isolated complete builders with synthetic English sources and foreign system messages in durable tests do not establish a fully foreign actual product request.",
+        "Full ReviewPanel/QualityReviewViews, parser/transport/durable failures and run/budget metadata remain pending. Existing V1 generation and other longform repair/length-correction steps remain pending; no historical text/receipt rewriting.",
+        "No new browser/full product/real-model/native/human/deploy/release acceptance. Prior exploratory/first scoped tests emitted unauthorized default-service capacity GET metadata probes; final followup mocks those probes and final scoped logs are checked. No real model call.",
+        "Generic templates35/243 and selects7/53 unchanged;208templates/46selects, other products/clients/documents/media/archive and true language-aware length semantics remain pending. All public foreign locales remain unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
-    "files": 18862,
+    "commit": "cfe5a601665c3680e274d98c9631598e29fe2b83",
+    "files": 18864,
     "hanFiles": 12428,
-    "hanLines": 314612,
+    "hanLines": 314602,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "30f4152be7b864a0fcf4c94e6a81d60d5c927f88abb9f23e2e058f903ae8ede9",
-    "artifactId": "author-length-dd5ce02bf"
+    "compressedSHA256": "401c26ad355470e46d9726087c1a9a2ca2986fa3b5b206b1ef1be55fd517851f",
+    "artifactId": "quality-requests-cfe5a6016"
   }
 }
