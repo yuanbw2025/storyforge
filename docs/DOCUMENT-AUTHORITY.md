@@ -35,6 +35,7 @@
 - `docs/roadmap/CODEX-PROVIDER.md`：Codex 本机登录复用、隔离、传输恢复与提供商验收契约。
 
 - `tools/plugin-sdk/authoring/`：社区插件开发 Skill、通用指令与验收模板；从现行接口约定派生，不创造另一套接口权威。
+- `tools/world-atlas-skill/CONTRACT.md`：独立世界设定与地图 Skill 工具包的文件归属、共享制图核心、安装、候选和导出边界；不新增 StoryForge 产品入口或世界正式写入权限。
 - `docs/guides/PLUGIN-DEVELOPMENT.md`：插件 SDK、包格式、数据生命周期与静态工坊目录。
 - `docs/roadmap/PLUGIN-WORKSHOP-V1.md`：插件体系与创意工坊一期施工契约。
 

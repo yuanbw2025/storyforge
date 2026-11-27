@@ -1,0 +1,313 @@
+{
+  "format": "storyforge.world-atlas",
+  "version": 1,
+  "worldId": "copper",
+  "revision": 1,
+  "name": "铜雾原野",
+  "brief": "原创近代幻想地区：白棱山位于北方，河流向南注入内海。铜桥城在河畔，东部有赤砾荒原，西部有森林。铁路连接铜桥城、赤砾站与南面的镜湾港；地图仍以道路符号表示线路，不伪造真实铁路制式。",
+  "sources": [
+    {
+      "id": "author",
+      "label": "原创作者简报",
+      "text": "原创近代幻想地区：白棱山位于北方，河流向南注入内海。铜桥城在河畔，东部有赤砾荒原，西部有森林。铁路连接铜桥城、赤砾站与南面的镜湾港；地图仍以道路符号表示线路，不伪造真实铁路制式。"
+    }
+  ],
+  "sections": [
+    {
+      "key": "worldOrigin",
+      "title": "时代背景",
+      "content": "蒸汽工坊扩展了既有手工业，但旧式水车和驮运仍在工作；地区历史保留地方档案之间的分歧。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "continentLayout",
+      "title": "地区布局",
+      "content": "北方山地、西部森林、东部旱地和南方内海构成主要空间关系。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "mountainsRivers",
+      "title": "地形与水系",
+      "content": "河流起于白棱山，穿过铜桥城后进入镜湾。山地决定矿道和桥梁的位置。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "naturalResourceOverview",
+      "title": "资源与产业",
+      "content": "山地矿料经工坊加工，东部干燥地带提供耐火土，西部木材的采伐需要地方协商。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "economyOverview",
+      "title": "贸易与交通",
+      "content": "铜桥城的工坊通过线路和河运交换货物，镜湾港面向内海贸易；运费和维修时间影响订单。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "politicsOverview",
+      "title": "社会组织",
+      "content": "城务会、工坊联合会和河岸居民团体各自提出预算，基础设施由谈判与长期维护支撑。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "cultureOverview",
+      "title": "生活与文化",
+      "content": "汽笛决定工坊换班节奏，居民仍在桥头茶铺交换消息；节日里临时停工与赶单的安排常有争论。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    },
+    {
+      "key": "powerHierarchy",
+      "title": "技术与边界",
+      "content": "可控热源和蒸汽传动属于常见技术，没有万能能源，架空机械的具体工程参数由作者后续设计，不冒充实际安全规范。",
+      "status": "proposal",
+      "sourceIds": ["author"]
+    }
+  ],
+  "map": {
+    "width": 1200,
+    "height": 700,
+    "seed": "storyforge-copper-v1",
+    "features": [
+      {
+        "id": "land",
+        "kind": "land",
+        "name": "铜雾地区",
+        "points": [
+          [1154, 340],
+          [1149, 369],
+          [1117, 394],
+          [1103, 420],
+          [1095, 448],
+          [1109, 482],
+          [1042, 493],
+          [999, 509],
+          [1027, 558],
+          [964, 564],
+          [900, 563],
+          [889, 602],
+          [844, 615],
+          [793, 620],
+          [742, 619],
+          [697, 630],
+          [653, 661],
+          [600, 630],
+          [554, 619],
+          [494, 658],
+          [452, 631],
+          [418, 604],
+          [358, 612],
+          [313, 600],
+          [272, 584],
+          [255, 552],
+          [213, 538],
+          [138, 536],
+          [161, 492],
+          [152, 465],
+          [66, 456],
+          [81, 423],
+          [97, 393],
+          [67, 368],
+          [56, 340],
+          [49, 311],
+          [101, 288],
+          [98, 260],
+          [57, 222],
+          [138, 211],
+          [172, 191],
+          [147, 148],
+          [201, 136],
+          [250, 125],
+          [283, 104],
+          [314, 81],
+          [350, 59],
+          [418, 77],
+          [457, 59],
+          [493, 19],
+          [552, 52],
+          [600, 56],
+          [652, 27],
+          [699, 42],
+          [744, 56],
+          [787, 69],
+          [842, 67],
+          [898, 70],
+          [901, 117],
+          [951, 124],
+          [1030, 120],
+          [1013, 165],
+          [1035, 189],
+          [1095, 202],
+          [1107, 230],
+          [1114, 258],
+          [1102, 287],
+          [1141, 312]
+        ],
+        "rank": 0
+      },
+      {
+        "id": "bay",
+        "kind": "water",
+        "name": "镜湾",
+        "points": [
+          [410, 650],
+          [420, 575],
+          [470, 530],
+          [550, 540],
+          [610, 590],
+          [620, 680],
+          [410, 680]
+        ],
+        "rank": 1
+      },
+      {
+        "id": "ridge",
+        "kind": "ridge",
+        "name": "白棱山",
+        "points": [
+          [240, 150],
+          [360, 120],
+          [500, 140],
+          [630, 115],
+          [750, 150],
+          [860, 170]
+        ],
+        "rank": 0
+      },
+      {
+        "id": "forest",
+        "kind": "wood",
+        "name": "深叶林",
+        "points": [
+          [180, 220],
+          [340, 200],
+          [380, 300],
+          [300, 390],
+          [175, 350],
+          [180, 220]
+        ],
+        "rank": 1
+      },
+      {
+        "id": "desert",
+        "kind": "desert",
+        "name": "赤砾荒原",
+        "points": [
+          [780, 300],
+          [1010, 285],
+          [1080, 410],
+          [960, 500],
+          [800, 440],
+          [780, 300]
+        ],
+        "rank": 1
+      },
+      {
+        "id": "river",
+        "kind": "river",
+        "name": "铸川",
+        "points": [
+          [500, 150],
+          [530, 220],
+          [570, 330],
+          [560, 440],
+          [520, 545]
+        ],
+        "rank": 0
+      },
+      {
+        "id": "road",
+        "kind": "road",
+        "name": "铜镜干线",
+        "points": [
+          [570, 330],
+          [720, 355],
+          [860, 390],
+          [750, 470],
+          [590, 555]
+        ],
+        "rank": 0
+      },
+      {
+        "id": "city",
+        "kind": "city",
+        "name": "铜桥城",
+        "points": [[570, 330]],
+        "rank": 0
+      },
+      {
+        "id": "station",
+        "kind": "city",
+        "name": "赤砾站",
+        "points": [[860, 390]],
+        "rank": 1
+      },
+      {
+        "id": "port",
+        "kind": "city",
+        "name": "镜湾港",
+        "points": [[590, 555]],
+        "rank": 0
+      },
+      {
+        "id": "north-town",
+        "kind": "fortress",
+        "name": "白棱驿",
+        "points": [[640, 190]],
+        "rank": 1
+      },
+      {
+        "id": "bay-label",
+        "kind": "sea",
+        "name": "镜湾",
+        "points": [[500, 610]],
+        "rank": 0
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "relation-1",
+      "kind": "north-of",
+      "from": "north-town",
+      "to": "city",
+      "status": "confirmed",
+      "sourceIds": ["author"]
+    },
+    {
+      "id": "relation-2",
+      "kind": "east-of",
+      "from": "station",
+      "to": "city",
+      "status": "confirmed",
+      "sourceIds": ["author"]
+    },
+    {
+      "id": "relation-3",
+      "kind": "south-of",
+      "from": "port",
+      "to": "city",
+      "status": "confirmed",
+      "sourceIds": ["author"]
+    },
+    {
+      "id": "relation-4",
+      "kind": "connected",
+      "from": "city",
+      "to": "port",
+      "via": "road",
+      "status": "confirmed",
+      "sourceIds": ["author"]
+    }
+  ],
+  "assumptions": [
+    "几何轮廓、制图坐标与距离为本次布局提议，不代表实测。",
+    "除作者简报外的社会与生活细节均为原创候选，等待作者确认。"
+  ]
+}

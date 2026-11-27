@@ -1,0 +1,4 @@
+interface:
+  display_name: "StoryForge 世界设定与地图"
+  short_description: "从创意或已有设定制作可修改的小说世界与三种画风地图，并导出文件"
+  default_prompt: "使用 $storyforge-world-atlas，帮我整理世界设定，生成地图并导出三种画风供我比较。"
