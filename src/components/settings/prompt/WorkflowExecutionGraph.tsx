@@ -1,4 +1,4 @@
-import { workflowFailureText } from '../../../i18n/workflow-ui'
+import { displayWorkflowFailure } from '../../../i18n/workflow-ui'
 import { useWorkflowTranslation } from '../../../i18n/use-workflow-ui'
 import type { PromptWorkflow } from '../../../lib/types/workflow'
 import {
@@ -90,7 +90,7 @@ export default function WorkflowExecutionGraph({ workflow, results }: Props) {
                   {step.promptModuleKey}
                 </div>
                 <p className="mt-2 line-clamp-3 text-[10px] text-text-muted">
-                  {result.failure || result.error ? workflowFailureText(lang, result.failure ?? result.error) : result.output || wt('noOutput')}
+                  {result.failure || result.error ? displayWorkflowFailure(lang, result.failure ?? result.error) : result.output || wt('noOutput')}
                 </p>
               </div>
             )

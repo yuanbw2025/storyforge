@@ -1,4 +1,4 @@
-import { workflowFailureText } from '../../../i18n/workflow-ui'
+import { displayWorkflowFailure } from '../../../i18n/workflow-ui'
 import { builtinPromptView } from '../../../i18n/builtin-prompts'
 import { PROMPT_MODULE_LABELS } from '../../../i18n/prompt-library-labels'
 import { usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
@@ -301,7 +301,7 @@ export default function WorkflowEditor({
       {graphIssues.length > 0 && (
         <div role="alert" className="flex items-start gap-2 border-b border-error/30 bg-error/10 px-4 py-2 text-xs text-error">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
-          <span>{graphIssues.map(issue => workflowFailureText(lang, issue.failure)).join('\n')}</span>
+          <span>{graphIssues.map(issue => displayWorkflowFailure(lang, issue.failure)).join('\n')}</span>
         </div>
       )}
 

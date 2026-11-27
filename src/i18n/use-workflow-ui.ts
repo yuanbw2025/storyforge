@@ -1,5 +1,5 @@
 import { getLang, useTranslation } from './index'
-import { displayWorkflowUi, workflowFailureText, workflowOriginalDiagnostic, type WorkflowUiKey } from './workflow-ui'
+import { displayWorkflowUi, displayWorkflowFailure, workflowOriginalDiagnostic, type WorkflowUiKey } from './workflow-ui'
 import type { MessageParams } from './types'
 import type { ToastContent } from '../components/shared/Toast'
 
@@ -15,5 +15,5 @@ export function workflowUiNotice(key: WorkflowUiKey, params?: MessageParams): To
 }
 export function workflowUiFailure(cause: unknown): ToastContent {
   const diagnostic = workflowOriginalDiagnostic(cause)
-  return { render: () => workflowFailureText(getLang(), cause), ...(diagnostic === undefined ? {} : { diagnostic: diagnostic instanceof Error ? diagnostic.message : String(diagnostic) }) }
+  return { render: () => displayWorkflowFailure(getLang(), cause), ...(diagnostic === undefined ? {} : { diagnostic: diagnostic instanceof Error ? diagnostic.message : String(diagnostic) }) }
 }

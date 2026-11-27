@@ -1,3 +1,4 @@
+import WorkflowFailure from './WorkflowFailure'
 import { useWorkflowTranslation, workflowUiText, workflowUiNotice, workflowUiFailure } from '../../../i18n/use-workflow-ui'
 import { useTranslation } from '../../../i18n'
 import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
@@ -38,7 +39,11 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
   const [migration, setMigration] = useState<PromptWorkflow | null>(null)
   const [converting, setConverting] = useState(false)
   const migrationView = migration ? builtinWorkflowView(migration, lang).workflow : null
-  const migrationPreview = migrationView ? previewLegacyWorkflowMigrationV1(migrationView, lang) : null
+  const migrationState = (() => {
+    try { return { preview: migrationView ? previewLegacyWorkflowMigrationV1(migrationView, lang) : null, failure: null as unknown } }
+    catch (failure) { return { preview: null, failure } }
+  })()
+  const migrationPreview = migrationState.preview
   const convert = async () => {
     if (!migration || !project?.id || converting) return
     setConverting(true)
@@ -186,6 +191,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
       </div>
 
       <label className="flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={experimental} onChange={event => setExperimental(event.target.checked)} />{wt('experimental')}</label>
+      {migrationState.failure != null && <section className="space-y-2 rounded border border-border p-3"><WorkflowFailure cause={migrationState.failure} /><button disabled={converting} onClick={() => setMigration(null)}>{wt('closePreview')}</button></section>}
       {migration && migrationView && migrationPreview && <section className="space-y-2 rounded border border-border p-3" aria-label={wt('conversionPreview')}><h3>{wt('previewTitle', { name: migrationView.name })}</h3><p className="text-xs">{wt('conversionHelp')}</p>{migrationPreview.mappings.map(item => <p key={item} className="text-xs">{item}</p>)}{migrationPreview.issues.map(item => <p key={item} role="alert" className="text-xs text-warning">{item}</p>)}<div className="flex gap-3"><button disabled={converting || !!migrationPreview.issues.length || !project?.id} onClick={() => void convert()} className="text-accent disabled:opacity-40">{wt('confirmConvert')}</button><button disabled={converting} onClick={() => setMigration(null)}>{wt('closePreview')}</button></div>{!project?.id && <p>{wt('enterWork')}</p>}</section>}
       {workflows.length === 0 ? (
         <div className="text-center py-12 text-text-muted text-sm">{wt(loaded ? 'empty' : 'loading')}</div>

@@ -1,6 +1,6 @@
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
-import { displayTranslation, resolveCatalogMessage, translate } from './core'
+import { displayTranslation, resolveCatalogMessage, translate, MessageContractError } from './core'
 import { LocalizedMessageError } from './message-error'
 import type { PromptTemplate } from '../lib/types/prompt'
 import { resolveBuiltinPrompt, PromptTranslationError } from './builtin-prompts'
@@ -30,6 +30,7 @@ export class WorkflowInputError extends Error {
   constructor(readonly kind: 'scopes' | 'variables', readonly items: string[], readonly template?: PromptTemplate) { super(`WORKFLOW_REQUIRED_${kind.toUpperCase()}: ${items.join(', ')}`) }
 }
 export function workflowFailureText(locale: LangCode, cause: unknown): string {
+  if (cause instanceof MessageContractError) throw cause
   if (cause instanceof WorkflowUiError) return translateWorkflowUi(locale, cause.key, cause.details.length
     ? { ...cause.params, detail: cause.details.map(error => workflowFailureText(locale, error)).join('\n') } : cause.params)
   if (cause instanceof WorkflowInputError) {
@@ -60,4 +61,9 @@ export function workflowOriginalDiagnostic(cause: unknown): unknown | undefined 
   if (cause instanceof LocalizedMessageError) return cause.cause === undefined ? undefined : workflowOriginalDiagnostic(cause.cause)
   if (cause instanceof WorkflowUiError || cause instanceof WorkflowInputError || cause instanceof PromptTranslationError) return undefined
   return cause
+}
+
+/** Display recovery stays in the selected language; strict operations still stop. */
+export function displayWorkflowFailure(locale: LangCode, cause: unknown): string {
+  return displayTranslation(locale, () => workflowFailureText(locale, cause), { strict: import.meta.env.DEV })
 }

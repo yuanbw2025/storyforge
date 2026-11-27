@@ -13,6 +13,9 @@ import WorkflowFailure from '../../src/components/settings/prompt/WorkflowFailur
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import { ToastProvider } from '../../src/components/shared/Toast'
 import { changeLanguage, setLang, getLang } from '../../src/i18n'
+import emergency from '../../src/i18n/emergency.json'
+import { WORKFLOW_UI_CATALOGS, displayWorkflowFailure } from '../../src/i18n/workflow-ui'
+import { MessageContractError } from '../../src/i18n/core'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { translateWorkflowUi as wt, workflowFailureText, WorkflowUiError, WorkflowInputError } from '../../src/i18n/workflow-ui'
 import { useWorkflowStore } from '../../src/stores/workflow'
@@ -270,4 +273,20 @@ it.each(SUPPORTED_LOCALES)('reports %s unsupported migration data and missing fo
   expect(preview.failures.map(failure => failure.key)).toContain('formalGraph_required')
   expect(preview.issues.join('\n')).toContain(wt(locale, 'port_volume'))
   if (locale !== 'zh-CN') expect(preview.issues.join('\n')).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('shows same-language emergency text for a missing workflow error translation and keeps strict operations blocked', async () => {
+  await changeLanguage('en')
+  const failure = new WorkflowUiError('graph_cycle')
+  const original = WORKFLOW_UI_CATALOGS.en.graph_cycle
+  Reflect.deleteProperty(WORKFLOW_UI_CATALOGS.en, 'graph_cycle')
+  try {
+    expect(() => workflowFailureText('en', failure)).toThrow(MessageContractError)
+    expect(() => displayWorkflowFailure('en', failure)).toThrow(MessageContractError)
+    vi.stubEnv('DEV', false)
+    await mount(<WorkflowFailure cause={failure} />)
+    expect(host.querySelector('p')?.textContent).toBe(emergency.en.unavailable)
+    expect(host.textContent).not.toMatch(/\p{Script=Han}/u)
+    expect(host.textContent).not.toContain('graph_cycle')
+  } finally { Reflect.set(WORKFLOW_UI_CATALOGS.en, 'graph_cycle', original) }
 })
