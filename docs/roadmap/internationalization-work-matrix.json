@@ -4796,17 +4796,59 @@
         "No new browser/full product/real-model/native/human/deploy/release acceptance. Prior exploratory/first scoped tests emitted unauthorized default-service capacity GET metadata probes; final followup mocks those probes and final scoped logs are checked. No real model call.",
         "Generic templates35/243 and selects7/53 unchanged;208templates/46selects, other products/clients/documents/media/archive and true language-aware length semantics remain pending. All public foreign locales remain unready."
       ]
+    },
+    {
+      "id": "quality-result-views-19",
+      "date": "2026-11-28",
+      "baseCommit": "085d0b36f",
+      "sourceCommit": "5c1513baafc73aab9ba51410a0f087676c7900e8",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "42six-language messages cover all owned UI in WholeQualityReportView, QualityRevisionScopeControls and QualityRevisionComparisonView: statuses, model caveats, numbers/plurals, selections/aria, protected text and comparison/recheck labels and punctuation. Ninth source-version group registered.",
+        "40old UI/protection text fragments mapped. Original report/author leaves and recorded reviewer identifiers retained exactly; unknown diagnostics only in a closed marked details leaf. No whole-report exemption. Parent action children and the entire ReviewPanel remain pending.",
+        "The exact original deterministic protection predicate is shared as a lightweight issue identity; original Chinese string API and missing/duplicate adoption protection remain. UI recognizes a known original reason only when the actual predicate and stored message both agree; unknown reasons use same-language inspection-only feedback.",
+        "80new DOM/strict-resource/protection cases preserve selection, original fields, controlled input, focus, disabled and open details during live language changes. Synthetic browser records are display-only, not valid adoption receipts. No schema/table/owner/three-registry/candidate authority changes."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 085d0b36f",
+          "result": "passed on source:17suites/381cases, app types, resources and37Node cases. Includes80new DOM/contract cases plus original request, durable protection/adoption and recovery owner callers."
+        },
+        {
+          "command": "Strict new-test types; changed app/test and standalone Node lint; check:ai-manual",
+          "result": "passed; no global tooling or zero-debt claim."
+        },
+        {
+          "command": "Actual isolated browser and screenshot inspection",
+          "result": "passed on clean source commit:96views (six locales × four surfaces × four widths),24narrow screenshots. No overflow, foreign owned Han outside exact original leaves, page errors or external calls. Live320px language changes preserve values/focus. Unknown diagnostics folded. French report, German scope and Spanish blocked comparison inspected."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed:app/ui-preview/standalone adventure/PWA and original budgets. Entry12.7KiB/5.3gzip; ordinary592.4KiB/165.0gzip; PDFworker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full inventory and source ledger",
+          "result": "18,874files/12,430Hanfiles/314,644Hanlines/598manual-reviewfiles/0readerrors; exact indexed paths verified.40scoped old nodes and42keys. Full semantic/media review pending; not a completion rate."
+        }
+      ],
+      "artifactId": "quality-views-5c1513baa",
+      "openIssues": [
+        "Full ReviewPanel and its author action children, parser/transport/durable errors and run/budget metadata remain pending. Three owned result components do not establish a complete product path.",
+        "Actual Gateway/information-boundary labels and other V1/repair/length-correction requests remain pending. Original report content is preserved without rewriting history; current model-language behavior is not accepted by display fixtures.",
+        "No new full product/real-model/native/human/deploy/release acceptance. Generic templates35/243 and stock selects7/53 unchanged;208templates/46selects, remaining products/clients/documents/media/archive and language-aware length behavior remain pending. All public foreign locales remain unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "cfe5a601665c3680e274d98c9631598e29fe2b83",
-    "files": 18864,
-    "hanFiles": 12428,
-    "hanLines": 314602,
+    "commit": "5c1513baafc73aab9ba51410a0f087676c7900e8",
+    "files": 18874,
+    "hanFiles": 12430,
+    "hanLines": 314644,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "401c26ad355470e46d9726087c1a9a2ca2986fa3b5b206b1ef1be55fd517851f",
-    "artifactId": "quality-requests-cfe5a6016"
+    "compressedSHA256": "556f6e8bdc37e9a973bb42ec49e23095dfc974f558698ea7f08d7a1278066867",
+    "artifactId": "quality-views-5c1513baa"
   }
 }
