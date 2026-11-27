@@ -30,7 +30,7 @@ export function authorLengthFailureText(locale: LangCode, cause: unknown): strin
   if (cause instanceof ProseGenerationError) return cause.cause instanceof AuthorLengthError
     ? translateAuthorLength(locale, cause.cause.key) : translateProseGeneration(locale, cause.key)
   if (cause instanceof LocalizedMessageError) return translate(locale, cause.key, cause.params)
-  return translateAuthorLength(locale, 'invalidLength')
+  return translateAuthorLength(locale, 'validationFailed')
 }
 export function displayAuthorLengthFailure(locale: LangCode, cause: unknown): string {
   return displayTranslation(locale, () => authorLengthFailureText(locale, cause), { strict: import.meta.env.DEV })

@@ -32,9 +32,9 @@
   "helpAutomatic": "La lunghezza automatica segue il compito. Un obiettivo approssimativo mostra l’intervallo effettivo prima della generazione.",
   "helpCounter": "La lunghezza conserva il conteggio dei caratteri dopo la rimozione degli spazi.",
   "instructionNotice": "Questa indicazione di lunghezza non è stata convertita in un intervallo conteggiabile. Il requisito originale viene comunque inviato per intero; usa i controlli per definire un obiettivo.",
-  "invalidLength": "Il requisito di lunghezza non è valido.",
   "chapterCounting": "La generazione conta tutta la prosa della richiesta. La continuazione conta soltanto il passaggio aggiunto, escludendo la prosa esistente.",
   "progressDrafts": "Bozze complete salvate: {rounds}; numero attuale di caratteri: {count}.",
   "progressAdjust": "Adeguamento della lunghezza al requisito originale…",
-  "componentIdentifier": "Identificatore originale della parte"
+  "componentIdentifier": "Identificatore originale della parte",
+  "validationFailed": "Non è stato possibile verificare le impostazioni di lunghezza. Consulta la diagnostica originale prima di riprovare."
 }

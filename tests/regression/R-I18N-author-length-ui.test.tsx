@@ -93,8 +93,8 @@ it('keeps an unknown native diagnostic exact and folded while its primary failur
  vi.spyOn(lengthIntent,'authorLengthFromControlV1').mockImplementation(()=>{throw native})
  await mount(<AuthorLengthControl value={makeValue('automatic')} onChange={()=>{}}/>)
  expect(host.querySelector('details')!.open).toBe(false);expect(host.querySelector('[data-i18n-original-diagnostic="author-length"]')!.textContent).toBe(native.message)
- expect(host.querySelector('[role="alert"] p')!.textContent).toBe(translateAuthorLength('en','invalidLength'));expect(visibleText()).not.toMatch(/\p{Script=Han}/u)
- await act(async()=>{await changeLanguage('fr')});expect(host.querySelector('[role="alert"] p')!.textContent).toBe(translateAuthorLength('fr','invalidLength'))
+ expect(host.querySelector('[role="alert"] p')!.textContent).toBe(translateAuthorLength('en','validationFailed'));expect(visibleText()).not.toMatch(/\p{Script=Han}/u)
+ await act(async()=>{await changeLanguage('fr')});expect(host.querySelector('[role="alert"] p')!.textContent).toBe(translateAuthorLength('fr','validationFailed'))
  expect(authorLengthDiagnostic(new AuthorLengthError('errorCount',native))).toBe(native.message)
 })
 

@@ -32,9 +32,9 @@
   "helpAutomatic": "Automatic length follows the task. An approximate target shows its actual range before generation.",
   "helpCounter": "Length uses the existing character counter after removing whitespace.",
   "instructionNotice": "This length instruction has not been converted into a countable range. The original requirement is still sent in full; use the length controls to set a target.",
-  "invalidLength": "The length requirement is invalid.",
   "chapterCounting": "Generation counts this request’s complete prose. Continuation counts only the added passage, excluding existing prose.",
   "progressDrafts": "Complete drafts saved: {rounds}; current character count: {count}.",
   "progressAdjust": "Adjusting length to the original requirement…",
-  "componentIdentifier": "Original component identifier"
+  "componentIdentifier": "Original component identifier",
+  "validationFailed": "The length settings could not be verified. Check the original diagnostic before trying again."
 }

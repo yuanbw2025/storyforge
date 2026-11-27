@@ -32,9 +32,9 @@
   "helpAutomatic": "自动篇幅按任务安排；填写“约多少字”时，生成前显示实际范围。",
   "helpCounter": "字数沿现有统计口径计为去空白后的字符数。",
   "instructionNotice": "这段篇幅说明尚未转换为可计数范围；原要求仍完整发送，可用篇幅控件明确目标。",
-  "invalidLength": "篇幅要求无效。",
   "chapterCounting": "生成统计本次完整正文；续写只统计新增片段，不计已有正文。",
   "progressDrafts": "已保存 {rounds} 轮完整稿，当前计入 {count} 字。",
   "progressAdjust": "正在按原要求调整字数…",
-  "componentIdentifier": "原始分项标识"
+  "componentIdentifier": "原始分项标识",
+  "validationFailed": "暂时无法校验篇幅要求。请核对原始诊断后重试。"
 }

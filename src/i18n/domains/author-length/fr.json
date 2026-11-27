@@ -32,9 +32,9 @@
   "helpAutomatic": "La longueur automatique suit la tâche. Une cible approximative affiche sa plage réelle avant la génération.",
   "helpCounter": "La longueur conserve le comptage des caractères après suppression des espaces.",
   "instructionNotice": "Cette consigne de longueur n’a pas été convertie en plage dénombrable. L’exigence originale reste envoyée intégralement ; utilisez les contrôles pour fixer une cible.",
-  "invalidLength": "L’exigence de longueur est invalide.",
   "chapterCounting": "La génération compte tout le texte de cette demande. La continuation compte uniquement le passage ajouté, sans le texte existant.",
   "progressDrafts": "Versions complètes enregistrées : {rounds} ; nombre actuel de caractères : {count}.",
   "progressAdjust": "Ajustement de la longueur selon l’exigence originale…",
-  "componentIdentifier": "Identifiant original de la partie"
+  "componentIdentifier": "Identifiant original de la partie",
+  "validationFailed": "Impossible de vérifier les paramètres de longueur. Consultez le diagnostic d’origine avant de réessayer."
 }

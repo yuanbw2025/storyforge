@@ -32,9 +32,9 @@
   "helpAutomatic": "La extensión automática sigue la tarea. Un objetivo aproximado muestra su intervalo real antes de generar.",
   "helpCounter": "La extensión conserva el recuento de caracteres tras eliminar los espacios.",
   "instructionNotice": "Esta indicación de extensión no se ha convertido en un intervalo contable. El requisito original se envía íntegramente; usa los controles para fijar un objetivo.",
-  "invalidLength": "El requisito de extensión no es válido.",
   "chapterCounting": "La generación cuenta toda la prosa de esta solicitud. La continuación cuenta solo el pasaje añadido, sin la prosa existente.",
   "progressDrafts": "Borradores completos guardados: {rounds}; recuento actual de caracteres: {count}.",
   "progressAdjust": "Ajustando la extensión al requisito original…",
-  "componentIdentifier": "Identificador original de la parte"
+  "componentIdentifier": "Identificador original de la parte",
+  "validationFailed": "No se ha podido verificar la configuración de extensión. Consulta el diagnóstico original antes de volver a intentarlo."
 }
