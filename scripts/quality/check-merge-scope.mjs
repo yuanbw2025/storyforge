@@ -77,8 +77,8 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-identities.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
-    || /^src\/lib\/ai\/(?:prompt-seed|builtin-prompt-)/.test(path))) {
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|preview\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/(?:prompt-seed|prompt-preview-vars\.|builtin-prompt-)/.test(path))) {
     units.push('tests/regression/R-I18N-prompt-localization.test.ts')
     units.push('tests/regression/R-I18N-prompt-localization-ui.test.tsx')
     typeConfigs.push('tsconfig.json')

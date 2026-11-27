@@ -8,6 +8,110 @@
     "CRAFT-PROMISE": {
       "sourceHash": "9747d0bbb989565e593f943111518069ac7002ef522c302d348b86799ef0a359",
       "moduleKey": "story.positioning"
+    },
+    "CRAFT-RULE": {
+      "sourceHash": "14f3d3549b21b32ff72ca95cc20e4d38682d1a4aee9b2d42a8952fa8d95c741a",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "CRAFT-CHOICE": {
+      "sourceHash": "69cfbe0216bb4fac459e7258caf4f70737b1c28a37f56c4370e61059eb5810a8",
+      "moduleKey": "character.design"
+    },
+    "CRAFT-VOICE": {
+      "sourceHash": "9f4575ee386a4c35e5dd2c8625568c265518283067c7437bdbdb1d8412b465c0",
+      "moduleKey": "character.design"
+    },
+    "CRAFT-BRIDGE": {
+      "sourceHash": "07bfe9e6b74b7aa4d25708e59ca7e8cd7098af0bcda08ba8ad144ff3911d6585",
+      "moduleKey": "outline.plot"
+    },
+    "CRAFT-SCENE-CARD": {
+      "sourceHash": "4ee6d387496f808aa9122005adc7bf2b4088b0777ada1d327075d5642d250748",
+      "moduleKey": "detail.scene"
+    },
+    "CRAFT-OPENING": {
+      "sourceHash": "42d870ff4bb6bfdf875f09f9007a5b006367ac71cf02c66f37113202e6de6341",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-DRAFT": {
+      "sourceHash": "8c2044b07daf4f7849fcdd0486d53e77f3b77a90e1982c739a93c5085f54be0a",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-CONTINUE": {
+      "sourceHash": "0fe6201fb8d6bcd92d2666344e892b6509fe28f1e86b32d9fb0131758b583114",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-DIALOGUE": {
+      "sourceHash": "3a2e9ff6ece05bfbacd419b17d10308228fff0397c65733008fc9ecebcac5242",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-ACTION": {
+      "sourceHash": "65045019589c3bfb34c608197595c9427292d6008a8a7a2aa69bdbe077163f99",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-RELATION": {
+      "sourceHash": "7f8fff6d8d4e493645e55f4ef7ca197475dd6a6b6e1187514ac74be8c404441e",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-SUSPENSE": {
+      "sourceHash": "50f7cf965bcdafde5166ef1f4af064575866ced517f6495d72fb2a1dcb25deb0",
+      "moduleKey": "chapter.drafting"
+    },
+    "CRAFT-HOOK": {
+      "sourceHash": "ca695cbb23e3e325866581d38dd0571187b2f646eeff4608f48546eab34e22be",
+      "moduleKey": "outline.serialization"
+    },
+    "CRAFT-STYLE": {
+      "sourceHash": "3bff765a3115f7f93fc33ab23b00871217a93e7449c615cc9515a1883c9e81de",
+      "moduleKey": "chapter.line-editing"
+    },
+    "CRAFT-DEAI-DIAGNOSE": {
+      "sourceHash": "ef15d4a033d2c7ee795931adee0de3d59159ba6731b2286a8ef90361dc874260",
+      "moduleKey": "review.line-editing"
+    },
+    "CRAFT-DEAI-FAITHFUL": {
+      "sourceHash": "af4631d0b596097fdec6e4f2daa9f07fc32e66d4ea344fcb6d1dec9b88ddfeab",
+      "moduleKey": "chapter.de-ai"
+    },
+    "CRAFT-DEAI-RHYTHM": {
+      "sourceHash": "0ad2e4a3a2db1afdb0502445a4cd09c6e4a8e487eae3f41355ad7de79073399e",
+      "moduleKey": "chapter.de-ai"
+    },
+    "CRAFT-DEAI-DETAIL": {
+      "sourceHash": "0e8f7710547f984a5f935050241562232eda0125626f79a49472997cbf751a36",
+      "moduleKey": "chapter.de-ai"
+    },
+    "CRAFT-DEAI-VOICE": {
+      "sourceHash": "71ed4c5cb42ca6d327f1200ccda0aee664fe163a0ae6979a33102ca8d2759356",
+      "moduleKey": "chapter.de-ai"
+    },
+    "CRAFT-SUBTEXT": {
+      "sourceHash": "fffe122478f111d41f2fa69de16a17749bba405fc92ec6b368e49eaf886e859d",
+      "moduleKey": "chapter.line-editing"
+    },
+    "CRAFT-PATCH": {
+      "sourceHash": "d8b035b834c87a9112ff2ada3b8f78170f5adfce4180b9f5c7d5d03a2566ec1d",
+      "moduleKey": "chapter.continuity"
+    },
+    "CRAFT-PACE": {
+      "sourceHash": "44d800871c558801e9476fcbff9ab42595af2ded6d04dbba8f05af6867612953",
+      "moduleKey": "review.developmental"
+    },
+    "CRAFT-PAYOFF": {
+      "sourceHash": "4e0ec1d2675ce8ebedd21f18901ed3372e7ed95c47fb344b017b7feb6ba88f82",
+      "moduleKey": "outline.structure"
+    },
+    "CRAFT-BLURB": {
+      "sourceHash": "c596e7336cad245a5785c05558774920938fada27c2aa00de0e3526a8cac8e39",
+      "moduleKey": "story.packaging"
+    },
+    "CRAFT-BLIND-READ": {
+      "sourceHash": "f7c83b2ed45a80622bfcf3cf67bcc0b9bbdab4c89bed711a512b1d21e7074c70",
+      "moduleKey": "review.reader-validation"
+    },
+    "CRAFT-HANDOFF": {
+      "sourceHash": "54ff0102d9594dca49271edb0066ba957092ec7a74b25bfd48b1f6d348cfe501",
+      "moduleKey": "chapter.continuity"
     }
   }
 }

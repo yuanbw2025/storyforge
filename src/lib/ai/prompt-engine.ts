@@ -1,5 +1,7 @@
 import type { ChatMessage } from '../types'
 import type { PromptTemplate, PromptVariableContext } from '../types'
+import { translate } from '../../i18n/core'
+import type { LangCode } from '../../i18n/catalog'
 
 /**
  * 渲染提示词模板。
@@ -21,6 +23,8 @@ export function renderPrompt(
   template: PromptTemplate,
   ctx: PromptVariableContext,
   options?: {
+    /** New tasks pass their captured language; omission preserves legacy snapshots. */
+    locale?: LangCode
     /** 运行时覆盖参数值（user 在创作区临时调整时用） */
     parameterValues?: Record<string, unknown>
     contentPolicy?: 'task-content-unbounded-v2'
@@ -28,6 +32,7 @@ export function renderPrompt(
     overrides?: { systemPrompt?: string; userPromptTemplate?: string }
   },
 ): { messages: ChatMessage[]; modelOverride?: { temperature?: number; maxTokens?: number } } {
+  const locale = options?.locale ?? 'zh-CN'
   // 1. 把模板参数注入到 ctx（运行时值覆盖默认值）
   const enriched: PromptVariableContext = { ...ctx }
   if (template.parameters && template.parameters.length > 0) {
@@ -68,18 +73,18 @@ export function renderPrompt(
   const goodExamples = allGoodExamples
   const badExamples = allBadExamples
   if (goodExamples.length > 0 || badExamples.length > 0) {
-    const parts: string[] = ['', '---', '【参考示例】']
+    const parts: string[] = ['', '---', translate(locale, 'promptExamples.heading')]
     if (goodExamples.length > 0) {
-      parts.push('请参考以下风格（这些是作者认可的输出）：')
+      parts.push(translate(locale, 'promptExamples.positiveIntro'))
       goodExamples.forEach((e, i) => {
-        parts.push(`\n[好示例 ${i + 1}]`)
+        parts.push(`\n${translate(locale, 'promptExamples.positiveTitle', { number: i + 1 })}`)
         parts.push(e.text.trim())
       })
     }
     if (badExamples.length > 0) {
-      parts.push('\n请避免以下风格（这些是作者认为不好的输出）：')
+      parts.push(`\n${translate(locale, 'promptExamples.negativeIntro')}`)
       badExamples.forEach((e, i) => {
-        parts.push(`\n[反例 ${i + 1}]`)
+        parts.push(`\n${translate(locale, 'promptExamples.negativeTitle', { number: i + 1 })}`)
         parts.push(e.text.trim())
       })
     }

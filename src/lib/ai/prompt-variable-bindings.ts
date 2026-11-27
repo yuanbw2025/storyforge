@@ -157,7 +157,7 @@ export async function assembleBoundPrompt(input: AssembleBoundPromptInput): Prom
       return true
     })
     .map(binding => binding.label)
-  const rendered = renderPrompt(input.template, variables, { parameterValues: input.parameterValues })
+  const rendered = renderPrompt(input.template, variables, { parameterValues: input.parameterValues, locale })
   const messages = appendPromptProjectContext(rendered.messages, assembled?.segments.map(segment => ({
     label: segment.label,
     content: segment.content,

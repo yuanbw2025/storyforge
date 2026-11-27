@@ -9,7 +9,7 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 const present = () => true
 
 test('prompt resources and lazy loader changes verify actual source-bound language contracts', () => {
-  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'src/i18n/prompt-contract.mjs', 'src/i18n/builtin-prompts.ts']) {
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'src/i18n/preview/fr.json', 'src/lib/ai/prompt-preview-vars.ts', 'src/i18n/prompt-contract.mjs', 'src/i18n/builtin-prompts.ts']) {
     const selected = plan([file], present)
     assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-localization.test.ts'), file)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)

@@ -126,5 +126,16 @@
     "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]",
     "sourceNodeTitle": "[Aus Knoten: {label}]",
     "routedNodeTitle": "[Aus Knoten: {label} → {variable}]"
+  },
+  "promptExamples": {
+    "heading": "[Referenzbeispiele]",
+    "positiveIntro": "Orientiere dich an folgendem Stil (diese Ausgaben wurden vom Autor gebilligt):",
+    "positiveTitle": "[Positivbeispiel {number}]",
+    "negativeIntro": "Vermeide folgenden Stil (der Autor hält diese Ausgaben für ungeeignet):",
+    "negativeTitle": "[Negativbeispiel {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Beispiel des Originaltexts im aktuellen Feld)",
+    "bindingExample": "(Beispiel: {label})"
   }
 }

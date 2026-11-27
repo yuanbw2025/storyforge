@@ -5,6 +5,9 @@ import { CRAFT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-craft'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import { NOVEL_CONTENT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-novel'
 import { builtinPromptContentHash } from '../../src/lib/ai/builtin-prompt-content'
+import { buildDeAIPrompt } from '../../src/lib/ai/adapters/chapter-adapter'
+import { renderPrompt } from '../../src/lib/ai/prompt-engine'
+import { getPromptPreviewVars, PREVIEW_VARS } from '../../src/lib/ai/prompt-preview-vars'
 import { assembleBoundPrompt } from '../../src/lib/ai/prompt-variable-bindings'
 import { decodePromptTemplateExchange, encodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
 import { usePromptStore } from '../../src/stores/prompt'
@@ -22,6 +25,14 @@ const resource = (locale = 'en') => JSON.parse(readFileSync(`src/i18n/prompts/${
 const sourceRows = async () => Promise.all(seeds.map(async seed => ({ seed, hash: await builtinPromptContentHash(seed) })))
 
 describe('actual source-bound prompt language resources', () => {
+  it.each(SUPPORTED_LOCALES)('preserves numeric, flag and protocol preview fields in %s', locale => {
+    const preview = getPromptPreviewVars(locale)
+    expect(Object.keys(preview).sort()).toEqual(Object.keys(PREVIEW_VARS).sort())
+    for (const key of ['targetWordCount', 'estimatedVolumes', 'hasNoForeshadows', 'isSummary', 'locationTypes']) expect(preview[key]).toBe(PREVIEW_VARS[key])
+    if (locale !== 'zh-CN') expect(JSON.stringify(preview)).not.toMatch(/\p{Script=Han}/u)
+    preview.text = 'MUTATION'
+    expect(getPromptPreviewVars(locale).text).not.toBe('MUTATION')
+  })
   it.each(SUPPORTED_LOCALES)('resolves %s bodies without changing identity, activation or source bytes', async locale => {
     await prepareBuiltinPromptLocale(locale)
     const original = row({ parentId: 9 })
@@ -42,10 +53,9 @@ describe('actual source-bound prompt language resources', () => {
     }
   })
 
-  it.each(SUPPORTED_LOCALES)('assembles %s complete two-template requests including binding wrappers', async locale => {
+  it.each(SUPPORTED_LOCALES)('assembles all 28 %s craft requests including bindings and examples', async locale => {
     await prepareBuiltinPromptLocale(locale)
-    for (const id of Object.keys(catalog.entries)) {
-      const seed = CRAFT_PROMPT_SEEDS.find(item => item.assetId === id)!
+    for (const seed of CRAFT_PROMPT_SEEDS) {
       const template = resolveBuiltinPrompt({ ...seed, createdAt: 1, updatedAt: 1 }, locale)
       const result = await assembleBoundPrompt({ template, locale, manualValues: { text: 'A clockmaker protects three letters.' }, userHint: 'Keep the three letters.', workflowValues: { text: 'The river crossing is closed.' } })
       expect(result.missingScopes).toEqual([])
@@ -72,8 +82,41 @@ describe('actual source-bound prompt language resources', () => {
 
   it('blocks a missing translation instead of using a Chinese/default template', async () => {
     await prepareBuiltinPromptLocale('fr')
-    const missing = { ...CRAFT_PROMPT_SEEDS.find(seed => seed.assetId === 'CRAFT-RULE')!, createdAt: 1, updatedAt: 1 }
-    expect(() => resolveBuiltinPrompt(missing, 'fr')).toThrow(translate('fr', 'promptLibrary.translationUnavailable', { id: 'CRAFT-RULE' }))
+    const missing = { ...SYSTEM_PROMPT_SEEDS[0]!, createdAt: 1, updatedAt: 1 }
+    expect(() => resolveBuiltinPrompt(missing, 'fr')).toThrow(translate('fr', 'promptLibrary.translationUnavailable', { id: missing.assetId }))
+  })
+
+  it.each(SUPPORTED_LOCALES)('preserves example text and localizes both example wrappers in %s', locale => {
+    const example = { id: 'example', source: 'user-marked' as const, createdAt: 1, text: 'AUTHOR_EXAMPLE_TEXT' }
+    const template = row({ systemPrompt: 'SYSTEM', userPromptTemplate: '{{text}}', examples: { good: [example], bad: [{ ...example, id: 'bad', text: 'AUTHOR_COUNTEREXAMPLE' }] } })
+    const rendered = renderPrompt(template, { text: 'AUTHOR_INPUT' }, { locale }).messages.map(x => x.content).join('\n')
+    expect(rendered).toContain(translate(locale, 'promptExamples.heading'))
+    expect(rendered).toContain(translate(locale, 'promptExamples.positiveTitle', { number: 1 }))
+    expect(rendered).toContain(translate(locale, 'promptExamples.negativeTitle', { number: 1 }))
+    expect(rendered).toContain(example.text)
+    expect(rendered).toContain('AUTHOR_COUNTEREXAMPLE')
+    expect(template.examples?.good?.[0]).toBe(example)
+    if (locale !== 'zh-CN') expect(rendered).not.toMatch(/\p{Script=Han}/u)
+    const legacy = renderPrompt(template, { text: 'X' }).messages
+    expect(legacy[legacy.length - 1]?.content).toContain(translate('zh-CN', 'promptExamples.heading'))
+  })
+
+  it.each(SUPPORTED_LOCALES)('uses %s examples through every actual craft prose-editing adapter', async locale => {
+    await prepareBuiltinPromptLocale(locale)
+    const previous = usePromptStore.getState()
+    try {
+      for (const seed of CRAFT_PROMPT_SEEDS.filter(seed => seed.moduleKey === 'chapter.de-ai')) {
+        const original = { ...structuredClone(seed), id: 31, isActive: true, createdAt: 1, updatedAt: 1 }
+        usePromptStore.setState({ templates: [original], loaded: true, initializationIssue: null })
+        const messages = buildDeAIPrompt('AUTHOR_ORIGINAL_TEXT', { locale })
+        expect(messages[0]?.content).toBe(resolveBuiltinPrompt(original, locale).systemPrompt)
+        const sent = messages.map(x => x.content).join('\n')
+        expect(sent).toContain('AUTHOR_ORIGINAL_TEXT')
+        expect(sent).toContain(translate(locale, 'promptExamples.heading'))
+        if (locale !== 'zh-CN') expect(sent).not.toMatch(/\p{Script=Han}/u)
+        expect(original.systemPrompt).toBe(seed.systemPrompt)
+      }
+    } finally { usePromptStore.setState(previous, true) }
   })
 
   it('validates actual source hashes and every control/placeholder, not translated names', async () => {

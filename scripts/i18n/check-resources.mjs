@@ -74,6 +74,20 @@ export function checkResources(root) {
   }
   for (const locale of locales) { inspect(catalogs[locale], locale, ''); inspect(emergency[locale], locale, 'emergency') }
 
+  const sourcePreview = read('src/i18n/preview/zh-CN.json')
+  if (!record(sourcePreview)) throw new Error('Missing source preview material')
+  for (const locale of locales) {
+    const preview = read(`src/i18n/preview/${locale}.json`)
+    if (!record(preview) || Object.keys(preview).sort().join('|') !== Object.keys(sourcePreview).sort().join('|')) throw new Error(`Preview fields differ: ${locale}`)
+    for (const [key, source] of Object.entries(sourcePreview)) {
+      const value = preview[key]
+      if (typeof value !== typeof source || (typeof source === 'number' && value !== source)
+        || (key === 'locationTypes' && value !== source)
+        || (source === '' && value !== '') || (typeof source === 'string' && source !== '' && (typeof value !== 'string' || !value.trim()))) throw new Error(`Preview field contract differs: ${locale}:${key}`)
+    }
+    inspect(preview, locale, 'preview')
+  }
+
   const promptCatalog = read('src/i18n/prompts/catalog.json')
   let promptShape
   for (const locale of locales.filter(code => code !== 'zh-CN')) {

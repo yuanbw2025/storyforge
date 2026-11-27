@@ -126,5 +126,16 @@
     "supplementTitle": "[Instrucciones adicionales para esta tarea]",
     "sourceNodeTitle": "[Del nodo: {label}]",
     "routedNodeTitle": "[Del nodo: {label} → {variable}]"
+  },
+  "promptExamples": {
+    "heading": "[Ejemplos de referencia]",
+    "positiveIntro": "Toma como referencia el siguiente estilo (estos resultados fueron aprobados por el autor):",
+    "positiveTitle": "[Ejemplo positivo {number}]",
+    "negativeIntro": "Evita el siguiente estilo (el autor considera inadecuados estos resultados):",
+    "negativeTitle": "[Ejemplo negativo {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Texto original de ejemplo del campo actual)",
+    "bindingExample": "(Ejemplo: {label})"
   }
 }

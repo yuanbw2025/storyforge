@@ -8,6 +8,9 @@ import { DialogProvider } from '../../src/components/shared/Dialog'
 import { ToastProvider } from '../../src/components/shared/Toast'
 import { usePromptStore } from '../../src/stores/prompt'
 import { db } from '../../src/lib/db/schema'
+import { CRAFT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-craft'
+import { getPromptPreviewVars } from '../../src/lib/ai/prompt-preview-vars'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import { createLinearWorkflowGraph } from '../../src/lib/workflow/graph'
 import { renderAuthoringPromptControl } from '../../src/lib/node-authoring/prompt-control'
 import type { AuthoringNodeInstance } from '../../src/lib/node-authoring/contracts'
@@ -52,25 +55,28 @@ afterEach(async () => {
 
 it.each(SUPPORTED_LOCALES)('sends the actual %s workflow template and binding wrappers to synthetic transport', async locale => {
   await changeLanguage(locale)
-  const original = structuredClone(find())
-  await mount(<WorkflowRunner workflow={workflow(original)} onClose={() => {}} />)
-  await start()
-  await vi.waitFor(() => expect(transport.start).toHaveBeenCalledOnce())
-  const messages = transport.start.mock.calls[0]![0]
-  expect(messages[0]?.content).toBe(resolveBuiltinPrompt(original, locale).systemPrompt)
-  const text = messages.map(message => message.content).join('\n')
-  expect(text).toContain('A clockmaker keeps other people’s secrets.')
-  expect(text).toContain('Keep the same protagonist.')
-  expect(text).not.toContain('{{')
-  if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
-  expect(await db.promptTemplates.get(original.id!)).toEqual(original)
+  for (const [index, seed] of CRAFT_PROMPT_SEEDS.entries()) {
+    const original = structuredClone(find(seed.assetId))
+    await mount(<WorkflowRunner key={original.id} workflow={workflow(original)} onClose={() => {}} />)
+    await start()
+    await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(index + 1))
+    const messages = transport.start.mock.calls[index]![0]
+    expect(messages[0]?.content).toBe(resolveBuiltinPrompt(original, locale).systemPrompt)
+    const text = messages.map(message => message.content).join('\n')
+    expect(text).toContain('A clockmaker keeps other people’s secrets.')
+    expect(text).toContain('Keep the same protagonist.')
+    expect(text).not.toContain('{{')
+    if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
+    expect(await db.promptTemplates.get(original.id!)).toEqual(original)
+  }
 })
 
 it('shows a localized missing-resource failure and sends no model request', async () => {
   await changeLanguage('fr')
-  await mount(<WorkflowRunner workflow={workflow(find('CRAFT-RULE'))} onClose={() => {}} />)
+  const missingId = SYSTEM_PROMPT_SEEDS[0]!.assetId
+  await mount(<WorkflowRunner workflow={workflow(find(missingId))} onClose={() => {}} />)
   await start()
-  await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: 'CRAFT-RULE' })))
+  await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: missingId })))
   expect(transport.start).not.toHaveBeenCalled()
 })
 
@@ -112,6 +118,19 @@ function Editor({ template }: { template: PromptTemplate }) {
   const { lang } = useTranslation()
   return <PromptTemplateEditor template={resolveBuiltinPrompt(template, lang)} onChanged={() => {}} onDeleted={() => {}} />
 }
+
+it.each(SUPPORTED_LOCALES)('renders all 28 %s previews with localized system sample material', async locale => {
+  await changeLanguage(locale)
+  for (const seed of CRAFT_PROMPT_SEEDS) {
+    const original = find(seed.assetId)
+    await mount(<Editor key={original.id} template={original} />)
+    const preview = [...host.querySelectorAll('pre')].map(element => element.textContent).join('\n')
+    expect(preview, seed.assetId).toContain(String(getPromptPreviewVars(locale).text))
+    expect(preview, seed.assetId).not.toContain('{{')
+    if (locale !== 'zh-CN') expect(preview, seed.assetId).not.toMatch(/\p{Script=Han}/u)
+    if (seed.examples?.good?.length) expect(preview).toContain(translate(locale, 'promptExamples.heading'))
+  }
+})
 
 it('updates a clean preview on language change without replacing its DOM', async () => {
   await changeLanguage('en')

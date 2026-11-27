@@ -123,5 +123,16 @@
     "supplementTitle": "【本次补充】",
     "sourceNodeTitle": "【来自节点：{label}】",
     "routedNodeTitle": "【来自节点：{label} → {variable}】"
+  },
+  "promptExamples": {
+    "heading": "【参考示例】",
+    "positiveIntro": "请参考以下风格（这些是作者认可的输出）：",
+    "positiveTitle": "[好示例 {number}]",
+    "negativeIntro": "请避免以下风格（这些是作者认为不好的输出）：",
+    "negativeTitle": "[反例 {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "（此处为当前字段原文样例）",
+    "bindingExample": "（示例：{label}）"
   }
 }

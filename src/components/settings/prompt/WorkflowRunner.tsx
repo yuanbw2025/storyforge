@@ -227,7 +227,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         messages = bound.messages
       } else {
         const ctx = await buildStepContext(step, locale)
-        messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues }).messages
+        messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues, locale }).messages
       }
       const generationNode = createWorkflowGenerationNode({
         workflowId: workflow.id ?? workflow.name,

@@ -6,14 +6,14 @@ import {
 } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../../../lib/ai/prompt-engine'
-import { PREVIEW_VARS } from '../../../lib/ai/prompt-preview-vars'
+import { getPromptPreviewVars } from '../../../lib/ai/prompt-preview-vars'
 import { encodePromptTemplateExchange } from '../../../lib/ai/prompt-template-exchange'
 import type { PromptTemplate, PromptModuleKey, PromptParameter } from '../../../lib/types/prompt'
 import PromptParametersEditor from './PromptParametersEditor'
 import PromptExamplesEditor from './PromptExamplesEditor'
 import { useDialog } from '../../shared/Dialog'
 import { useToast } from '../../shared/Toast'
-import { useTranslation } from '../../../i18n'
+import { useTranslation, translate } from '../../../i18n'
 
 const ALL_MODULE_KEYS: { value: PromptModuleKey; label: string }[] = [
   { value: 'inspiration.reverse', label: '灵感 · 单世界完整反推' },
@@ -104,17 +104,17 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
   const preview = useMemo(() => {
     if (!draft) return null
     try {
-      const previewVars: Record<string, string | number> = { ...PREVIEW_VARS, ...(draft.moduleKey === 'story.generate' ? { ...storyCoreMethodFlags(storyField, storyMode), dimension: storyField, generationMode: storyMode, currentValue: '（此处为当前字段原文样例）' } : {}) }
+      const previewVars: Record<string, string | number> = { ...getPromptPreviewVars(lang), ...(draft.moduleKey === 'story.generate' ? { ...storyCoreMethodFlags(storyField, storyMode), dimension: storyField, generationMode: storyMode, currentValue: translate(lang, 'promptPreview.fieldOriginal') } : {}) }
       for (const binding of draft.variableBindings ?? []) {
         if (previewVars[binding.variable] == null || previewVars[binding.variable] === '') {
-          previewVars[binding.variable] = `（示例：${binding.label}）`
+          previewVars[binding.variable] = translate(lang, 'promptPreview.bindingExample', { label: binding.label })
         }
       }
-      return renderPrompt(draft, previewVars, { parameterValues: draft.moduleKey === 'story.generate' ? {} : undefined })
+      return renderPrompt(draft, previewVars, { parameterValues: draft.moduleKey === 'story.generate' ? {} : undefined, locale: lang })
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
-  }, [draft, storyField, storyMode])
+  }, [draft, storyField, storyMode, lang])
 
   if (!template || !draft || template.id !== draft.id) {
     return (

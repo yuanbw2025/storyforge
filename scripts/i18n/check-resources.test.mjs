@@ -22,7 +22,7 @@ test('six current core dictionaries pass the runtime-shared contract', () => {
 
 test('missing translation, hidden Chinese, mismatched slots and premature release fail', () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
-  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', ...['en','fr','de','it','es'].map(code => `prompts/${code}.json`), ...['zh-CN','en','fr','de','it','es'].map(code => `locales/${code}.json`)]
+  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', ...['en','fr','de','it','es'].map(code => `prompts/${code}.json`), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
   try {
     for (const file of files) {
       const target = path.join(fixtureRoot, 'src/i18n', file)
@@ -53,6 +53,19 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
       assert.throws(() => checkResources(fixtureRoot), expected, kind)
     }
     fs.writeFileSync(target, original)
+    const previewFile = path.join(fixtureRoot, 'src/i18n/preview/fr.json')
+    const previewOriginal = fs.readFileSync(previewFile, 'utf8')
+    for (const kind of ['missing', 'number', 'flag', 'protocol', 'chinese']) {
+      const preview = JSON.parse(previewOriginal)
+      if (kind === 'missing') delete preview.text
+      if (kind === 'number') preview.targetWordCount = 1
+      if (kind === 'flag') preview.isSummary = 'true'
+      if (kind === 'protocol') preview.locationTypes = 'montagne'
+      if (kind === 'chinese') preview.text = '\u4e2d\u6587'
+      fs.writeFileSync(previewFile, JSON.stringify(preview))
+      assert.throws(() => checkResources(fixtureRoot), /Preview|Untranslated core text/, kind)
+    }
+    fs.writeFileSync(previewFile, previewOriginal)
     const catalogFile = path.join(fixtureRoot, 'src/i18n/catalog.json')
     const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'))
     catalog.fr.ready = true

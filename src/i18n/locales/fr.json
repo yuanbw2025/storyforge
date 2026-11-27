@@ -126,5 +126,16 @@
     "supplementTitle": "[Consignes supplémentaires pour cette tâche]",
     "sourceNodeTitle": "[Résultat du nœud : {label}]",
     "routedNodeTitle": "[Résultat du nœud : {label} → {variable}]"
+  },
+  "promptExamples": {
+    "heading": "[Exemples de référence]",
+    "positiveIntro": "Prenez ce style comme référence (ces résultats ont été approuvés par l’auteur) :",
+    "positiveTitle": "[Exemple positif {number}]",
+    "negativeIntro": "Évitez le style suivant (l’auteur juge ces résultats inadaptés) :",
+    "negativeTitle": "[Contre-exemple {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Exemple du texte original du champ actuel)",
+    "bindingExample": "(Exemple : {label})"
   }
 }

@@ -10,8 +10,10 @@ import {
 import { appendSimplifiedChineseOutputConstraint } from './prompt-guards'
 import { proseLengthExpectationV1 } from '../../prose/length-observation'
 import { SCENE_EXECUTION_GUIDANCE_V1 } from '../../prose/scene-craft'
+import { getLang, type LangCode } from '../../../i18n'
 
 export interface RunOptions {
+  locale?: LangCode
   parameterValues?: Record<string, unknown>
   overrides?: { systemPrompt?: string; userPromptTemplate?: string }
   continuity?: {
@@ -298,7 +300,8 @@ export function buildExpandPrompt(text: string, hint?: string, options?: RunOpti
 }
 
 export function buildDeAIPrompt(text: string, options?: RunOptions): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('chapter.de-ai')
-  const { messages } = renderPrompt(tpl, { text }, options)
+  const locale = options?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('chapter.de-ai', locale)
+  const { messages } = renderPrompt(tpl, { text }, { ...options, locale })
   return messages
 }
