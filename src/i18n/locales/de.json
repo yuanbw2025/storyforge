@@ -125,7 +125,18 @@
     "projectContextIntro": "StoryForge hat die folgenden Inhalte aus dem aktuellen Projekt zusammengestellt. Jeder Eintrag erscheint einmal; der Text in Vorlagenvariablen gibt lediglich an, welche Informationen relevant sind.",
     "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]",
     "sourceNodeTitle": "[Aus Knoten: {label}]",
-    "routedNodeTitle": "[Aus Knoten: {label} → {variable}]"
+    "routedNodeTitle": "[Aus Knoten: {label} → {variable}]",
+    "requiredVariables": "Bitte die Pflichtfelder ausfüllen: {fields}",
+    "requiredScopes": "Wähle vor der Verwendung dieser Vorlage: {scopes}.",
+    "nodeMissing": "Für diese Vorlage fehlen noch Eingaben oder Bindungen: {fields}",
+    "invalidTemplate": "Wähle eine gültige Vorlage. Dieser Knoten enthält keine wiederherstellbare gespeicherte Vorlagenversion.",
+    "scopes": {
+      "project": "Arbeitsbereich",
+      "work": "Werk",
+      "world": "Welt",
+      "outline": "Gliederung",
+      "chapter": "Kapitel"
+    }
   },
   "promptExamples": {
     "heading": "[Referenzbeispiele]",

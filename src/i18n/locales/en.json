@@ -125,7 +125,18 @@
     "projectContextIntro": "StoryForge assembled the following material from the current project. Each item appears once; template variable text only indicates which information to focus on.",
     "supplementTitle": "[Additional instructions for this task]",
     "sourceNodeTitle": "[From node: {label}]",
-    "routedNodeTitle": "[From node: {label} → {variable}]"
+    "routedNodeTitle": "[From node: {label} → {variable}]",
+    "requiredVariables": "Please fill in the required fields: {fields}",
+    "requiredScopes": "Before using this template, select: {scopes}.",
+    "nodeMissing": "This prompt still needs input or bindings: {fields}",
+    "invalidTemplate": "Select a valid prompt template. This node has no saved template version that can be restored.",
+    "scopes": {
+      "project": "workspace",
+      "work": "work",
+      "world": "world",
+      "outline": "outline",
+      "chapter": "chapter"
+    }
   },
   "promptExamples": {
     "heading": "[Reference examples]",

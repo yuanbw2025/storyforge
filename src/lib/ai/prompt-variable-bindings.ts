@@ -71,6 +71,13 @@ export interface AssembleBoundPromptResult {
   modelOverride?: { temperature?: number; maxTokens?: number }
 }
 
+/** Scope identifiers remain canonical; only their explanatory labels change. */
+export function promptMissingInputLabels(result: Pick<AssembleBoundPromptResult, 'missingVariables' | 'missingScopes'>, locale: LangCode) {
+  const scopes = result.missingScopes.map(scope => translate(locale, `promptBinding.scopes.${scope}`))
+  const separator = locale === 'zh-CN' ? '、' : ', '
+  return { scopes: scopes.join(separator), fields: [...result.missingVariables, ...scopes].join(separator), variables: result.missingVariables.join(separator) }
+}
+
 /**
  * 普通 PromptTemplate 的声明式变量装配。只经 CONTEXT_SOURCES 读取项目事实，
  * 同一 source 只进入最终请求一次；变量槽位只保留语义指引和作者补充。

@@ -122,7 +122,18 @@
     "projectContextIntro": "以下资料由 StoryForge 当前项目统一装配。每项只出现一次；模板变量中的文字只负责标明应关注的语义。",
     "supplementTitle": "【本次补充】",
     "sourceNodeTitle": "【来自节点：{label}】",
-    "routedNodeTitle": "【来自节点：{label} → {variable}】"
+    "routedNodeTitle": "【来自节点：{label} → {variable}】",
+    "requiredVariables": "请填写必填字段：{fields}",
+    "requiredScopes": "使用此模板前，请先选择：{scopes}。",
+    "nodeMissing": "提示词还需填写或绑定：{fields}",
+    "invalidTemplate": "请选择有效的提示词模板；该节点未保存可恢复的模板版本。",
+    "scopes": {
+      "project": "项目",
+      "work": "作品",
+      "world": "世界",
+      "outline": "大纲",
+      "chapter": "章节"
+    }
   },
   "promptExamples": {
     "heading": "【参考示例】",

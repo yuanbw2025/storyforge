@@ -80,6 +80,44 @@ it('shows a localized missing-resource failure and sends no model request', asyn
   expect(transport.start).not.toHaveBeenCalled()
 })
 
+it.each(SUPPORTED_LOCALES)('blocks missing required material with a %s message and no model request', async locale => {
+  await changeLanguage(locale)
+  const original = find('CRAFT-PROMISE')
+  const flow = workflow(original)
+  flow.steps[0]!.inputValues = {}
+  await mount(<WorkflowRunner workflow={flow} onClose={() => {}} />)
+  await start()
+  const field = resolveBuiltinPrompt(original, locale).variableBindings![0]!.label
+  await vi.waitFor(() => expect(host.textContent).toContain(translate(locale, 'promptBinding.requiredVariables', { fields: field })))
+  expect(transport.start).not.toHaveBeenCalled()
+  expect(await db.promptTemplates.get(original.id!)).toEqual(original)
+})
+
+it.each(SUPPORTED_LOCALES)('reports invalid and incomplete node templates in %s without changing saved data', async locale => {
+  const workspace = await seedCurrentWorkspace()
+  await changeLanguage(locale)
+  const original = find('CRAFT-PROMISE')
+  const before = await db.promptTemplates.toArray()
+  await expect(renderAuthoringPromptControl({ node: node({}), projectId: workspace.project.id!, worldGroupId: null }))
+    .rejects.toThrow(translate(locale, 'promptBinding.invalidTemplate'))
+  const template = resolveBuiltinPrompt(original, locale)
+  await expect(renderAuthoringPromptControl({ node: node({ promptSnapshot: template, promptLocale: locale }), projectId: workspace.project.id!, worldGroupId: null }))
+    .rejects.toThrow(translate(locale, 'promptBinding.nodeMissing', { fields: template.variableBindings![0]!.label }))
+  expect(await db.promptTemplates.toArray()).toEqual(before)
+})
+
+it.each(SUPPORTED_LOCALES)('localizes missing scope selection in %s before sending a workflow request', async locale => {
+  await changeLanguage(locale)
+  const source = resolveBuiltinPrompt(find('CRAFT-PROMISE'), locale)
+  const customId = await usePromptStore.getState().saveTemplate({ ...source, id: undefined, scope: 'user',
+    variableBindings: source.variableBindings!.map(binding => ({ ...binding, workField: 'title' as const, manual: false })) })
+  const custom = usePromptStore.getState().templates.find(row => row.id === customId)!
+  await mount(<WorkflowRunner workflow={workflow(custom)} onClose={() => {}} />)
+  await start()
+  await vi.waitFor(() => expect(host.textContent).toContain(translate(locale, 'promptBinding.requiredScopes', { scopes: translate(locale, 'promptBinding.scopes.work') })))
+  expect(transport.start).not.toHaveBeenCalled()
+})
+
 it.each(SUPPORTED_LOCALES)('keeps %s through upstream handoff, pause, UI switch and continuation', async locale => {
   await changeLanguage(locale)
   const first = find(), second = find('CRAFT-PROMISE')

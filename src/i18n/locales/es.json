@@ -125,7 +125,18 @@
     "projectContextIntro": "StoryForge ha reunido el siguiente material del proyecto actual. Cada elemento aparece una sola vez; el texto de las variables de la plantilla solo indica en qué información centrarse.",
     "supplementTitle": "[Instrucciones adicionales para esta tarea]",
     "sourceNodeTitle": "[Del nodo: {label}]",
-    "routedNodeTitle": "[Del nodo: {label} → {variable}]"
+    "routedNodeTitle": "[Del nodo: {label} → {variable}]",
+    "requiredVariables": "Rellena los campos obligatorios: {fields}",
+    "requiredScopes": "Antes de usar esta plantilla, selecciona: {scopes}.",
+    "nodeMissing": "Esta plantilla aún necesita datos o enlaces: {fields}",
+    "invalidTemplate": "Selecciona una plantilla válida. Este nodo no tiene una versión guardada que pueda restaurarse.",
+    "scopes": {
+      "project": "espacio de trabajo",
+      "work": "obra",
+      "world": "mundo",
+      "outline": "esquema",
+      "chapter": "capítulo"
+    }
   },
   "promptExamples": {
     "heading": "[Ejemplos de referencia]",

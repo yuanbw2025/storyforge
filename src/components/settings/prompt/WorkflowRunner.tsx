@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
-import { getLang, type LangCode } from '../../../i18n'
+import { getLang, translate, type LangCode } from '../../../i18n'
 import { useWorldviewStore } from '../../../stores/worldview'
 import { useCreativeRulesStore } from '../../../stores/project-singletons'
 import { useCharacterStore } from '../../../stores/character'
@@ -10,7 +10,7 @@ import { useForeshadowStore } from '../../../stores/foreshadow'
 import { useWorldGroupStore } from '../../../stores/world-group'
 import { useAIStream } from '../../../hooks/useAIStream'
 import { renderPrompt } from '../../../lib/ai/prompt-engine'
-import { assembleBoundPrompt } from '../../../lib/ai/prompt-variable-bindings'
+import { assembleBoundPrompt, promptMissingInputLabels } from '../../../lib/ai/prompt-variable-bindings'
 import { assembleContext } from '../../../lib/registry/assemble-context'
 import CodexPanel from '../../codex/CodexPanel'
 import type { PromptWorkflow, PromptWorkflowStep } from '../../../lib/types/workflow'
@@ -219,10 +219,12 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
           parameterValues: step.parameterValues,
         })
         if (bound.missingScopes.length) {
-          throw new Error(`当前模板需要${bound.missingScopes.join('、')}范围，请先补齐对应项目/章节选择`)
+          const displayLocale = getLang()
+          throw new Error(translate(displayLocale, 'promptBinding.requiredScopes', { scopes: promptMissingInputLabels(bound, displayLocale).scopes }))
         }
         if (bound.missingVariables.length) {
-          throw new Error(`请填写必填字段：${bound.missingVariables.join('、')}`)
+          const displayLocale = getLang()
+          throw new Error(translate(displayLocale, 'promptBinding.requiredVariables', { fields: promptMissingInputLabels(bound, displayLocale).variables }))
         }
         messages = bound.messages
       } else {

@@ -125,7 +125,18 @@
     "projectContextIntro": "StoryForge a assemblé les éléments suivants à partir du projet actuel. Chaque élément apparaît une seule fois ; le texte des variables du modèle indique uniquement les informations à privilégier.",
     "supplementTitle": "[Consignes supplémentaires pour cette tâche]",
     "sourceNodeTitle": "[Résultat du nœud : {label}]",
-    "routedNodeTitle": "[Résultat du nœud : {label} → {variable}]"
+    "routedNodeTitle": "[Résultat du nœud : {label} → {variable}]",
+    "requiredVariables": "Renseignez les champs obligatoires : {fields}",
+    "requiredScopes": "Sélectionnez d’abord le contexte requis pour ce modèle : {scopes}.",
+    "nodeMissing": "Ce modèle nécessite encore des données ou des liaisons : {fields}",
+    "invalidTemplate": "Sélectionnez un modèle valide. Ce nœud ne possède aucune version enregistrée pouvant être restaurée.",
+    "scopes": {
+      "project": "espace de travail",
+      "work": "œuvre",
+      "world": "monde",
+      "outline": "plan",
+      "chapter": "chapitre"
+    }
   },
   "promptExamples": {
     "heading": "[Exemples de référence]",
