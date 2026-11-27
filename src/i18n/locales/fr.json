@@ -109,6 +109,8 @@
     "identityConflict": "Un modèle intégré n’a pas pu être identifié avec certitude. Les données d’origine ont été conservées. Rechargez la page et vérifiez les modèles.",
     "concurrentChange": "Le modèle a été modifié dans un autre éditeur. Aucune donnée n’a été écrasée. Veuillez recharger la page.",
     "upgradeHistory": "{name} (avant la mise à jour)",
-    "authorVersion": "{name} (version de l’auteur conservée)"
+    "authorVersion": "{name} (version de l’auteur conservée)",
+    "loading": "Chargement de la bibliothèque de prompts…",
+    "initializationFailed": "La bibliothèque de prompts n’a pas pu être chargée. Les modèles existants ont été conservés. Réessayez avant de lancer une génération."
   }
 }

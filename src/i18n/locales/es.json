@@ -109,6 +109,8 @@
     "identityConflict": "No se ha podido identificar con certeza una plantilla integrada. Se han conservado los datos originales. Recarga la página y revisa las plantillas.",
     "concurrentChange": "La plantilla se ha modificado en otro editor. No se ha sobrescrito ningún dato. Recarga la página.",
     "upgradeHistory": "{name} (antes de la actualización)",
-    "authorVersion": "{name} (versión del autor conservada)"
+    "authorVersion": "{name} (versión del autor conservada)",
+    "loading": "Cargando la biblioteca de prompts…",
+    "initializationFailed": "No se ha podido cargar la biblioteca de prompts. Se han conservado las plantillas existentes. Vuelve a intentarlo antes de iniciar la generación."
   }
 }

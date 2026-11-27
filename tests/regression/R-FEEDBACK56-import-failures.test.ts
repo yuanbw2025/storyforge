@@ -40,6 +40,22 @@ beforeEach(async () => {
 afterEach(() => { clearChunkTexts(sessionId); vi.unstubAllGlobals(); db.close() })
 
 describe('Feedback #56: bounded, diagnosable import failures', () => {
+  it('does not dispatch a default prompt when library initialization failed and retains the unsent source', async () => {
+    const original = usePromptStore.getState().getActive('import.parse-chunk')
+    const { id: _id, ...duplicate } = original
+    await db.promptTemplates.add(duplicate)
+    usePromptStore.setState({ loaded: false, templates: [] })
+    await expect(usePromptStore.getState().init()).rejects.toThrow()
+    const before = await useImportSessionStore.getState().load(sessionId)
+    const fetch = vi.fn(async () => completion('{"worldview":{}}'))
+    vi.stubGlobal('fetch', fetch)
+    await runSession({ projectId, sessionId })
+    expect(fetch).not.toHaveBeenCalled()
+    const after = await useImportSessionStore.getState().load(sessionId)
+    expect(after?.chunks.map(chunk => chunk.sourceTextHash)).toEqual(before?.chunks.map(chunk => chunk.sourceTextHash))
+    expect(after?.chunks.every(chunk => !chunk.durableParse)).toBe(true)
+    expect(after?.merged).toEqual(before?.merged)
+  })
   it.each(['non-json', 'empty', 'truncated', '401', '429', 'network'])('stops %s after one request and leaves remaining chunks untouched', async problem => {
     const fetch = vi.fn().mockImplementation(async () => {
       if (problem === 'network') throw new TypeError('Failed to fetch')

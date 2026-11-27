@@ -109,6 +109,8 @@
     "identityConflict": "A built-in template could not be identified safely. The original data has been kept. Reload and review the templates.",
     "concurrentChange": "The template was changed by another editor. Nothing was overwritten. Please reload.",
     "upgradeHistory": "{name} (before upgrade)",
-    "authorVersion": "{name} (preserved author version)"
+    "authorVersion": "{name} (preserved author version)",
+    "loading": "Loading the prompt library…",
+    "initializationFailed": "The prompt library could not be loaded. Existing templates have been kept. Retry before starting generation."
   }
 }

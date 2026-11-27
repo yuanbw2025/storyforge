@@ -109,6 +109,8 @@
     "identityConflict": "Non è stato possibile identificare con certezza un modello integrato. I dati originali sono stati conservati. Ricarica la pagina e verifica i modelli.",
     "concurrentChange": "Il modello è stato modificato in un altro editor. Nessun dato è stato sovrascritto. Ricarica la pagina.",
     "upgradeHistory": "{name} (prima dell’aggiornamento)",
-    "authorVersion": "{name} (versione dell’autore conservata)"
+    "authorVersion": "{name} (versione dell’autore conservata)",
+    "loading": "Caricamento della libreria di prompt…",
+    "initializationFailed": "Non è stato possibile caricare la libreria di prompt. I modelli esistenti sono stati conservati. Riprova prima di avviare la generazione."
   }
 }

@@ -10,6 +10,7 @@ import { decodePromptTemplateExchange, readPromptTemplateContent } from '../lib/
 interface PromptStore {
   templates: PromptTemplate[]
   loaded: boolean
+  initializationIssue: 'identityConflict' | 'initializationFailed' | null
 
   /** 启动时调用一次：从 IndexedDB 加载，若空则注入系统 seed。 */
   init(): Promise<void>
@@ -43,6 +44,7 @@ let initializing: Promise<void> | null = null
 export const usePromptStore = create<PromptStore>((set, get) => ({
   templates: [],
   loaded: false,
+  initializationIssue: null,
 
   init: () => {
     if (get().loaded) return Promise.resolve()
@@ -137,8 +139,12 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
           }
         }
       })
-      set({ templates: await db.promptTemplates.toArray(), loaded: true })
-    })().catch((error: unknown) => {
+      set({ templates: await db.promptTemplates.toArray(), loaded: true, initializationIssue: null })
+    })().catch(async (error: unknown) => {
+      const issue = error instanceof BuiltinPromptIdentityError ? 'identityConflict' : 'initializationFailed'
+      let retained = get().templates
+      try { retained = await db.promptTemplates.toArray() } catch { /* Keep the last readable originals. */ }
+      set({ templates: retained, loaded: false, initializationIssue: issue })
       if (error instanceof BuiltinPromptIdentityError) error.message = i18nText('promptLibrary.identityConflict')
       throw error
     })
@@ -148,6 +154,9 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   getActive: (key: PromptModuleKey): PromptTemplate => {
+    if (initializing && !get().loaded) throw new Error(i18nText('promptLibrary.loading'))
+    const issue = get().initializationIssue
+    if (issue) throw new Error(i18nText(`promptLibrary.${issue}`))
     const list = get().templates
     // 优先用户激活的
     const userActive = list.find(t => t.moduleKey === key && t.scope === 'user' && t.isActive)

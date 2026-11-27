@@ -6,6 +6,7 @@ import { isRetiredPromptModuleKey } from '../../../lib/types/prompt'
 import type { Project } from '../../../lib/types'
 import { GENRE_PACKS } from '../../../lib/ai/prompt-seeds-genre-packs'
 import { encodePromptTemplateExchange } from '../../../lib/ai/prompt-template-exchange'
+import PromptInitializationNotice from './PromptInitializationNotice'
 import PromptTemplateList from './PromptTemplateList'
 import PromptTemplateEditor from './PromptTemplateEditor'
 import PromptWorkflowsPanel from './PromptWorkflowsPanel'
@@ -126,6 +127,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
 
   return (
     <div className="h-full flex flex-col">
+      <PromptInitializationNotice />
       {/* 二级 Tab：模板 / 工作流 */}
       <div className="flex items-center gap-1 border-b border-border px-3 pt-2 flex-shrink-0">
         <button

@@ -171,6 +171,24 @@ describe('atomic prompt identity installation without rewriting author data', ()
     await expect(usePromptStore.getState().init()).rejects.toThrow(translate('de', 'promptLibrary.identityConflict'))
     expect(await db.promptTemplates.toArray()).toEqual(before)
     expect(usePromptStore.getState().loaded).toBe(false)
+    expect(usePromptStore.getState().templates).toEqual(before)
+    expect(() => usePromptStore.getState().getActive('chapter.continue')).toThrow(translate('de', 'promptLibrary.identityConflict'))
+  })
+
+  it('blocks fallback while loading and clears the retained fault only after a successful retry', async () => {
+    const first = usePromptStore.getState().init()
+    expect(() => usePromptStore.getState().getActive('chapter.continue')).toThrow(translate('zh-CN', 'promptLibrary.loading'))
+    await first
+    const original = usePromptStore.getState().getActive(seeds[0]!.moduleKey)
+    const { id: _id, ...duplicate } = original
+    const duplicateId = await db.promptTemplates.add(duplicate)
+    usePromptStore.setState({ loaded: false })
+    await expect(usePromptStore.getState().init()).rejects.toThrow(translate('zh-CN', 'promptLibrary.identityConflict'))
+    expect(usePromptStore.getState().initializationIssue).toBe('identityConflict')
+    await db.promptTemplates.delete(duplicateId) // Explicit fixture repair; production never deletes originals automatically.
+    await usePromptStore.getState().init()
+    expect(usePromptStore.getState().initializationIssue).toBeNull()
+    expect(usePromptStore.getState().getActive(seeds[0]!.moduleKey).id).toBe(original.id)
   })
 
   it('detects an author change after the initial read and retains the latest draft', async () => {
