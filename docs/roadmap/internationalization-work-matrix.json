@@ -3854,17 +3854,69 @@
       ],
       "sourceCommit": "a0ae05762d38753f20f917740e0e884c44e6a2fc",
       "integratedMain": "62e5059b1b297f964bd616658ad95e641efe3fd7"
+    },
+    {
+      "id": "shared-navigation-02",
+      "baseCommit": "1a85a93f6",
+      "sourceCommit": "36352e872e87acd17dc2a4374d53adec83d081d2",
+      "integratedMain": "62e5059b1b297f964bd616658ad95e641efe3fd7",
+      "scope": [
+        "14 stable product-navigation label mappings with existing catalog order, paths and admission gates",
+        "12 shell callers subscribe to language changes; shared frame, brand description and selected navigation accessibility labels use all six locales",
+        "79 matching core messages; Chinese AVG label retains the approved navigation catalog spelling"
+      ],
+      "sourceFiles": [
+        "src/components/navigation/product-navigation.ts",
+        "src/components/navigation/ProductFrame.tsx",
+        "src/components/longform/LongformLayout.tsx",
+        "src/pages/HomePage.tsx",
+        "src/pages/ShortformPage.tsx",
+        "src/pages/MotionMaterialsPage.tsx",
+        "src/pages/ComicPage.tsx",
+        "src/pages/CharacterChatPage.tsx",
+        "src/pages/TtrpgPage.tsx",
+        "src/pages/AvgPage.tsx",
+        "src/pages/ScreenplayPage.tsx",
+        "src/pages/WorldEnginePage.tsx",
+        "src/pages/AiTownPage.tsx"
+      ],
+      "i18nImpact": "All added messages are synchronized across zh-CN/en/fr/de/it/es. No database, author content, product identity, generation request or frozen artifact is rewritten.",
+      "evidence": [
+        {
+          "command": "vitest: i18n navigation/UI, product admission, retired routes and adventure layout",
+          "result": "5 suites and 142 tests passed"
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 62e5059b1b297f964bd616658ad95e641efe3fd7",
+          "result": "15 suites and 263 application/direct-consumer tests, 23 Node checks, TypeScript, governance and six-locale core resource contract passed on sourceCommit"
+        },
+        {
+          "command": "TypeScript: application and isolated new navigation test roots; ESLint: navigation and all changed shells/test",
+          "result": "passed; isolated type and lint exit statuses are zero"
+        },
+        {
+          "command": "scripts/i18n/inventory.mjs discovery and Git file-set comparison",
+          "result": "18,749 files, no read errors, complete path-set match; semantic review remains pending"
+        }
+      ],
+      "artifactId": "navigation-36352e872",
+      "openIssues": [
+        "Shared home/settings bodies, child navigation and product-specific surfaces remain pending; this batch does not complete any umbrella product or locale row.",
+        "Built-in prompt identity and full model requests require I18N-04/05 before generation localization.",
+        "Full semantic occurrence ledger, media/archive review and all-language browser/platform/model acceptance remain pending.",
+        "All five foreign locales remain hidden in ordinary production selection."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "a0ae05762d38753f20f917740e0e884c44e6a2fc",
-    "files": 18748,
-    "hanFiles": 12413,
-    "hanLines": 313603,
+    "commit": "36352e872e87acd17dc2a4374d53adec83d081d2",
+    "files": 18749,
+    "hanFiles": 12412,
+    "hanLines": 313590,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "integration-a0ae05762",
-    "compressedSHA256": "0cbaca5c21d296f41a038bb32fcadc480022db1b4e4ca51df16f83964cb4cf54"
+    "artifactId": "navigation-36352e872",
+    "compressedSHA256": "cfe8c9cc5efc83d1be047545b882e78732f950079a2c2f846cab7b4c31f7eedf"
   }
 }
