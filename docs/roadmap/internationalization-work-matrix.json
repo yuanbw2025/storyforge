@@ -111,7 +111,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+          "batch": "chapter-v2-fixed-instructions-16",
+          "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -201,6 +207,11 @@
           "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
           "batch": "core-chapter-resources-14",
           "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
+        },
+        {
+          "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+          "batch": "chapter-v2-fixed-instructions-16",
+          "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
         }
       ],
       "openIssues": []
@@ -238,6 +249,11 @@
           "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
           "batch": "core-chapter-resources-14",
           "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
+        },
+        {
+          "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+          "batch": "chapter-v2-fixed-instructions-16",
+          "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
         }
       ],
       "openIssues": [
@@ -300,6 +316,11 @@
           "commit": "aaf7063b29eb5be2cfd2d80bdfa0aa9c6862c4ea",
           "batch": "core-chapter-resources-14",
           "result": "two complete core chapter resources and four canonical select maps integrated; template closure only, full product/length/model acceptance pending"
+        },
+        {
+          "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+          "batch": "chapter-v2-fixed-instructions-16",
+          "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
         }
       ],
       "openIssues": []
@@ -749,6 +770,11 @@
           "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
           "batch": "catalog-source-version-gate-15",
           "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
+        },
+        {
+          "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+          "batch": "chapter-v2-fixed-instructions-16",
+          "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
         }
       ],
       "openIssues": []
@@ -4621,17 +4647,57 @@
         "Version tags certify source alignment only, not actual translation semantic quality, full source coverage, runtime languages or full global engineering cleanliness. All undiscovered/migrating dynamic surfaces and binary/media/archive reviews remain pending.",
         "All whole-product/locale, native/real-model/human/document/media and release acceptance remains pending. Public foreign locales stay unready; generic resources35/243 and selects7/53 unchanged."
       ]
+    },
+    {
+      "id": "chapter-v2-fixed-instructions-16",
+      "date": "2026-11-28",
+      "baseCommit": "9df51ea38",
+      "sourceCommit": "aa853a69f4c4cd26cff171e3e0dbcb40a37f757f",
+      "followupCommit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "29 six-language messages cover complete V2 scene-execution and output-language requirements, frozen Gateway/author/current-draft wrappers, effective length plan/priority/counting/end checks and owned plan mismatch/invalid failures. Two ChapterEditor actions capture the application locale before any save awaits.",
+        "Actual template selection, renderPrompt and fixed wrappers receive the captured locale. Source materials, full draft, author requirements and authored templates retain original bytes and original once-only delivery. Managed length values/counter/plans/budgets and temperature-without-template-output-cap semantics remain unchanged.",
+        "Chinese scene/output constants now read their exact source resource. Chinese legacy and foreign descriptions share one display-only renderer with the original strict plan parser. Twelve genuine original V2 requests plus ten original component/reference/approximate descriptions retain exact bytes. No DB/schema/owner/authority or historical receipt/snapshot migration.",
+        "Source ledger closes 32 original runtime Han fragments in six declarations. New domain uses lazy shared preparation through existing atomic language change; validate all messages/placeholders, source versions and untranslated text before one install. Failure leaves Chinese usable, prevents partial foreign use and permits retry. Version tags alone cannot make absent dictionaries ready.",
+        "42 new cases cover six-locale complete fixed requests with synthetic ASCII source, captured locale after later display changes, source originals/authored templates/sampling, original byte compatibility, shared descriptions, parallel loading/failure/retry and invalid/stale/untranslated resources. Resource-only and description changes force actual frozen request/durable/caller regressions."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 9df51ea38",
+          "result": "passed on source:39 suites/669cases; passed on shared-renderer followup:46 suites/807cases, app types, resource contracts and34 selected Node cases. Added shared-description callers include author intent/revision, request wire and worldview synchronization/UI contracts."
+        },
+        {
+          "command": "Strict affected-test types; changed application/test/tooling lint; direct Node checks; AI manual/entry checks",
+          "result": "passed. Scope includes six-language language state/UI and exact original request/description compatibility. No full global tooling type-check/zero-debt claim; previous batch retains that failure evidence."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on final followup: app/ui-preview/standalone adventure/PWA and original budgets. Entry12.7KiB/5.3gzip; ordinary592.4KiB/165.0gzip; PDFworker exception2157.9KiB/475.2gzip. Foreign instructions remain outside the shared AI chunk through lazy preparation."
+        },
+        {
+          "command": "Full source discovery, exact Git paths and scoped source ledger",
+          "result": "18,853 files / 12,427 Han files / 314,594 Han lines / 598 manual-review files / 0 read errors.32 old Han fragments/29 keys; all six migrated declarations have zero runtime Han. Other declarations/files/media remain pending."
+        }
+      ],
+      "artifactId": "chapter-v2-instructions-a37db31c5",
+      "openIssues": [
+        "Actual Context Gateway/information-boundary system labels and current caller-composed author guidance remain Chinese; synthetic fixed-request tests are not complete foreign longform production acceptance.",
+        "Other V1 chapter requests, the three remaining scene review/revision/recheck guides, durable downstream repair/correction/review/adoption and current editor failure/UI language behavior remain pending. Whole startup/storage-event/native/offline failure paths still require full acceptance.",
+        "Generic resources35/243 and select definitions7/53 unchanged;208templates/46selects plus remaining products, clients, documents, media/archive and global character/word semantics remain pending. No real-model/browser/native/human/deploy/release acceptance is added; foreign public locales stay unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
-    "files": 18842,
-    "hanFiles": 12425,
-    "hanLines": 314537,
+    "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
+    "files": 18853,
+    "hanFiles": 12427,
+    "hanLines": 314594,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "84c1240875db671e2537b115efdd596814df24c5aa38e4b4b8858fb0e14eebab",
-    "artifactId": "catalog-source-11adecca8"
+    "compressedSHA256": "cdc649763567418e87230c0a323be0a3199f3b131da2bf2e13218c75ea764e8b",
+    "artifactId": "chapter-v2-instructions-a37db31c5"
   }
 }
