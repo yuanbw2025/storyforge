@@ -5,6 +5,7 @@ import type { MessageParams } from './types'
 import { LocalizedMessageError } from './message-error'
 import { validateCatalogSourceHashes } from './catalog-source-contract.mjs'
 import { parseTaskLengthPlanV1 } from '../lib/ai/author-length-intent'
+import { renderParsedLengthDescriptionV1 } from '../lib/ai/author-length-description'
 import type { TaskLengthPlanV1 } from '../lib/types/agent-run'
 import manifest from './catalog-source-hashes.json'
 import zhCN from './domains/prose-generation/zh-CN.json'
@@ -73,20 +74,5 @@ export function describeProseLengthPlan(locale: LangCode, value: TaskLengthPlanV
   let plan: TaskLengthPlanV1
   try { plan = parseTaskLengthPlanV1(value) }
   catch (cause) { throw new ProseGenerationError(locale, 'planInvalid', cause) }
-  const text = (key: ProseGenerationKey, params?: MessageParams) => translateProseGeneration(locale, key, params)
-  const unit = text(plan.basis === 'additional-text' ? 'unitAdditional' : 'unitFinal')
-  if (plan.mode === 'automatic') {
-    const parts = plan.components.map(part => text('componentLine', { key: part.componentKey,
-      description: part.referenceWords === null ? text('componentNatural') : text('componentReference', { count: String(part.referenceWords) }) }))
-    return text('automaticDescription', {
-      reference: plan.referenceWords === null ? '' : text('automaticReference', { unit, count: String(plan.referenceWords) }),
-      components: parts.length ? text('components', { components: parts.join(text('componentJoin')) }) : '',
-    })
-  }
-  const bounds = plan.intent.acceptance
-  const range = plan.intent.quantifier === 'exact' ? text('lengthExact', { count: String(plan.intent.targetWords) })
-    : bounds.minWords === null ? text('lengthMax', { count: String(bounds.maxWords) })
-      : bounds.maxWords === null ? text('lengthMin', { count: String(bounds.minWords) })
-        : text('lengthRange', { min: String(bounds.minWords), max: String(bounds.maxWords) })
-  return text('explicitDescription', { unit, range })
+  return renderParsedLengthDescriptionV1(plan, (key, params) => translateProseGeneration(locale, key, params))
 }

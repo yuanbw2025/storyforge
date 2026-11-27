@@ -9,7 +9,7 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 const present = () => true
 
 test('chapter fixed instructions and resources exercise captured locale, original requests and frozen length lifecycle', () => {
-  for (const file of ['src/i18n/domains/prose-generation/fr.json', 'src/i18n/prose-generation.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/prompts/en.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/prose/scene-craft.ts', 'src/lib/ai/author-length-intent.ts', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/chapter-request-legacy-v2.json']) {
+  for (const file of ['src/i18n/domains/prose-generation/fr.json', 'src/i18n/prose-generation.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/prompts/en.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/prose/scene-craft.ts', 'src/lib/ai/author-length-intent.ts', 'src/lib/ai/author-length-description.ts', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/chapter-request-legacy-v2.json']) {
     const selected = plan([file], present)
     for (const suite of ['R-I18N-chapter-request-v2.test.ts', 'R-PROSE-LENGTH-V2-request.test.ts', 'R-PROSE-LENGTH-V2-durable.test.ts', 'R-I18N-chapter-prompt-resources.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)

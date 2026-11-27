@@ -6,7 +6,7 @@ import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { LocalizedMessageError } from '../../src/i18n/message-error'
 import { MessageContractError } from '../../src/i18n/core'
-import { createProseGenerationLocaleService, createProseGenerationTranslator, describeProseLengthPlan, ProseGenerationError, translateProseGeneration } from '../../src/i18n/prose-generation'
+import { createProseGenerationLocaleService, createProseGenerationTranslator, describeProseLengthPlan, prepareProseGenerationLocale, ProseGenerationError, translateProseGeneration } from '../../src/i18n/prose-generation'
 import { PROSE_GENERATION_CATALOGS } from '../../src/i18n/prose-generation-catalogs'
 import { buildChapterTaskRequestV2 } from '../../src/lib/ai/adapters/chapter-adapter'
 import { appendLanguageOutputConstraint, appendSimplifiedChineseOutputConstraint, SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT } from '../../src/lib/ai/adapters/prompt-guards'
@@ -41,6 +41,17 @@ afterEach(()=>{expect(fetch).not.toHaveBeenCalled();usePromptStore.setState(orig
 it('preserves all twelve genuine original Chinese V2 requests byte for byte, including legacy wrappers, counts and custom omissions',()=>{
  expect(baseline.cases).toHaveLength(12)
  for(const sample of baseline.cases){const {input}=prepareCase(sample,true);expect(digest(buildChapterTaskRequestV2({...input,locale:'zh-CN'})),sample.caseId).toBe(sample.sha256)}
+})
+
+it.each(SUPPORTED_LOCALES)('keeps %s shared descriptions compatible with ten genuine original component/reference/approximate cases',async locale=>{
+ await prepareProseGenerationLocale(locale)
+ expect(baseline.descriptions).toHaveLength(10)
+ for(const original of baseline.descriptions){const plan=parseTaskLengthPlanV1(original.plan),before=structuredClone(plan)
+  expect(describeTaskLengthPlanV1(plan),original.caseId).toBe(original.description)
+  const description=describeProseLengthPlan(locale,plan)
+  if(locale==='zh-CN')expect(description).toBe(original.description);else expect(description).not.toMatch(/\p{Script=Han}/u)
+  expect(plan).toEqual(before)
+ }
 })
 
 it.each(SUPPORTED_LOCALES)('assembles complete fixed %s V2 requests for every recorded operation and frozen length mode',async locale=>{
@@ -80,7 +91,8 @@ it.each(SUPPORTED_LOCALES)('keeps captured %s instructions and original source m
  expect(withRaw.lengthPlan).toEqual(input.lengthPlan)
 })
 
-it.each(SUPPORTED_LOCALES)('renders %s length descriptions without changing counter versions, control values or source-owned component identifiers',locale=>{
+it.each(SUPPORTED_LOCALES)('renders %s length descriptions without changing counter versions, control values or source-owned component identifiers',async locale=>{
+ await prepareProseGenerationLocale(locale)
  for(const sample of baseline.cases){const plan=parseTaskLengthPlanV1(sample.input.lengthPlan),before=structuredClone(plan),description=describeProseLengthPlan(locale,plan)
   expect(plan).toEqual(before);expect(plan.countingVersion).toBe('non-whitespace-utf16-v1')
   if(locale==='zh-CN')expect(description).toBe(describeTaskLengthPlanV1(plan));else expect(description).not.toMatch(/\p{Script=Han}/u)
@@ -137,7 +149,8 @@ it('blocks stale foreign instruction versions without coupling original Chinese 
  expect(()=>createProseGenerationTranslator(missing,sourceManifest())('en','planPriority')).toThrow(MessageContractError)
 })
 
-it.each(SUPPORTED_LOCALES)('blocks invalid %s length contracts with a stable failure identity and no request mutation',locale=>{
+it.each(SUPPORTED_LOCALES)('blocks invalid %s length contracts with a stable failure identity and no request mutation',async locale=>{
+ await prepareProseGenerationLocale(locale)
  const {input}=prepareCase(baseline.cases[0]),before=structuredClone(input)
  expect(()=>buildChapterTaskRequestV2({...input,operation:'continue',locale})).toThrow(ProseGenerationError)
  try{buildChapterTaskRequestV2({...input,operation:'continue',locale})}catch(cause){expect(cause).toMatchObject({key:'planMismatch',message:translateProseGeneration(locale,'planMismatch')})}

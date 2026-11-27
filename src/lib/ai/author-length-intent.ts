@@ -2,6 +2,9 @@ import type {
   AuthorLengthIntentV1, AuthorLengthQuantifierV1, LengthBasisV1, LengthOperationV1,
   LengthTaskKindV1, TaskLengthArrangementV1, TaskLengthComponentV1, TaskLengthPlanV1,
 } from '../types/agent-run'
+import { formatMessage } from '../../i18n/message-contract.mjs'
+import zhProseGeneration from '../../i18n/domains/prose-generation/zh-CN.json'
+import { renderParsedLengthDescriptionV1 } from './author-length-description'
 
 export interface AuthorLengthControlValueV1 {
   mode: 'automatic' | AuthorLengthQuantifierV1
@@ -180,12 +183,5 @@ export function resolveTaskLengthPlanV1(input: {
 }
 export function describeTaskLengthPlanV1(plan: TaskLengthPlanV1): string {
   const parsed = parseTaskLengthPlanV1(plan)
-  const unit = parsed.basis === 'additional-text' ? '净新增内容' : '最终内容'
-  if (parsed.mode === 'automatic') {
-    const components = parsed.components.map(item => `${item.componentKey}：${item.referenceWords === null ? '按该分项的实际内容安排' : `约${item.referenceWords}字作为参考`}`)
-    return `自动，按任务安排${parsed.referenceWords === null ? '' : `，${unit}约${parsed.referenceWords}字作为参考`}${components.length ? `；各分项独立安排：${components.join('；')}` : ''}；参考值不是上限。`
-  }
-  const intent = parsed.intent
-  const range = intent.acceptance
-  return `${unit}：${intent.quantifier === 'exact' ? `恰好${intent.targetWords}` : range.minWords === null ? `最多${range.maxWords}` : range.maxWords === null ? `至少${range.minWords}` : `${range.minWords}～${range.maxWords}`}字。`
+  return renderParsedLengthDescriptionV1(parsed, (key, params) => formatMessage('zh-CN', key, zhProseGeneration[key], params))
 }

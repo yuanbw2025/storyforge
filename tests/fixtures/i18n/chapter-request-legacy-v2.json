@@ -568,5 +568,287 @@
       },
       "sha256": "9a76f0ba3f72e9508ea4bcf47fd3d2f5f3385ff0895a54a56b06c285e7350dae"
     }
+  ],
+  "descriptions": [
+    {
+      "caseId": "final-text-null-false",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "create",
+        "basis": "final-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": null,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": null
+          },
+          {
+            "componentKey": "AUTHOR_B",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排；各分项独立安排：AUTHOR_A：按该分项的实际内容安排；AUTHOR_B：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "final-text-null-true",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "create",
+        "basis": "final-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": null,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排；各分项独立安排：AUTHOR_A：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "final-text-1234-false",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "create",
+        "basis": "final-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": 1234,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": null
+          },
+          {
+            "componentKey": "AUTHOR_B",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排，最终内容约1234字作为参考；各分项独立安排：AUTHOR_A：按该分项的实际内容安排；AUTHOR_B：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "final-text-1234-true",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "create",
+        "basis": "final-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": 1234,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排，最终内容约1234字作为参考；各分项独立安排：AUTHOR_A：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "final-text-approximate",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "create",
+        "basis": "final-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "explicit",
+        "intent": {
+          "version": 1,
+          "targetWords": 1234,
+          "minWords": null,
+          "maxWords": null,
+          "basis": "final-text",
+          "source": "control",
+          "quantifier": "approximate",
+          "acceptance": {
+            "minWords": 987,
+            "maxWords": 1481
+          }
+        }
+      },
+      "description": "最终内容：987～1481字。"
+    },
+    {
+      "caseId": "additional-text-null-false",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "continue",
+        "basis": "additional-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": null,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": null
+          },
+          {
+            "componentKey": "AUTHOR_B",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排；各分项独立安排：AUTHOR_A：按该分项的实际内容安排；AUTHOR_B：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "additional-text-null-true",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "continue",
+        "basis": "additional-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": null,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排；各分项独立安排：AUTHOR_A：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "additional-text-1234-false",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "continue",
+        "basis": "additional-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": 1234,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": null
+          },
+          {
+            "componentKey": "AUTHOR_B",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排，净新增内容约1234字作为参考；各分项独立安排：AUTHOR_A：按该分项的实际内容安排；AUTHOR_B：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "additional-text-1234-true",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "continue",
+        "basis": "additional-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "automatic",
+        "referenceWords": 1234,
+        "components": [
+          {
+            "componentKey": "AUTHOR_A",
+            "taskKind": "chapter",
+            "referenceWords": 345
+          }
+        ]
+      },
+      "description": "自动，按任务安排，净新增内容约1234字作为参考；各分项独立安排：AUTHOR_A：约345字作为参考；参考值不是上限。"
+    },
+    {
+      "caseId": "additional-text-approximate",
+      "plan": {
+        "version": 1,
+        "taskKind": "chapter",
+        "operation": "continue",
+        "basis": "additional-text",
+        "countingVersion": "non-whitespace-utf16-v1",
+        "arrangement": {
+          "version": 1,
+          "basis": "task-semantics",
+          "sourceKeys": []
+        },
+        "mode": "explicit",
+        "intent": {
+          "version": 1,
+          "targetWords": 1234,
+          "minWords": null,
+          "maxWords": null,
+          "basis": "additional-text",
+          "source": "control",
+          "quantifier": "approximate",
+          "acceptance": {
+            "minWords": 987,
+            "maxWords": 1481
+          }
+        }
+      },
+      "description": "净新增内容：987～1481字。"
+    }
   ]
 }
