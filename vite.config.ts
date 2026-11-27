@@ -90,6 +90,13 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
     || /\/src\/i18n\/(?:catalog|core|resources|format|state)\.ts$/.test(id)
     || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
+  // Prompt language resolution is passive: no React, stores or database work
+  // runs during module evaluation. Keep it out of the shared store/context
+  // cycle, while each foreign dictionary remains its own lazy language chunk.
+  if (id.endsWith('/src/i18n/builtin-prompts.ts')
+    || id.endsWith('/src/i18n/prompt-contract.mjs')
+    || id.endsWith('/src/i18n/prompts/catalog.json')
+    || id.endsWith('/src/lib/ai/builtin-prompt-signature.ts')) return 'i18n-prompts'
   if (id.endsWith('/src/lib/context-gateway/selector.ts')) return 'context-selector'
   // Passive codecs and policy data have no dependency back into the shared
   // store/adoption or runtime/backup cycles. Keep those leaves cacheable when
