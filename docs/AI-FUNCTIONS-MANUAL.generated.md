@@ -456,7 +456,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `outline.workshop.motivation` | `src/lib/outline/workshop.ts:447` |
 | `outline.workshop.scan` | `src/lib/outline/workshop.ts:442` |
 | `outline.workshop.scenes` | `src/lib/outline/workshop.ts:461` |
-| `prompt.examples` | `src/components/settings/prompt/PromptExamplesEditor.tsx:128` |
+| `prompt.examples` | `src/components/settings/prompt/PromptExamplesEditor.tsx:103` |
 | `relation.extract` | `src/lib/agent/run/character-relationship-durable.ts:299` |
 | `review.outline-workshop` | `src/lib/outline/workshop.ts:457` |
 | `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:131` |
@@ -602,4 +602,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `ebfd4fb60`
+生成时间基准:commit `277adff3c`
