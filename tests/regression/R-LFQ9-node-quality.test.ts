@@ -32,7 +32,10 @@ function control(semantic: AuthoringInputEnvelope['semantic'], content: string):
 
 describe('LFQ9 · 节点复用正式全文评审', () => {
   beforeEach(async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })))
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method !== 'GET') throw new Error('Unexpected transport in synthetic quality lifecycle test')
+      return new Response('{}', { status: 200 })
+    }))
     await db.delete(); await db.open(); useAIConfigStore.setState({ config: cfg, taskRoutes: {} })
     vi.mocked(executeRegisteredAIEntryV1).mockReset().mockImplementation(async (_id, _messages, _config, _metadata, _signal, result) => {
       if (result) result.finishReason = 'stop'

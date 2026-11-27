@@ -40,7 +40,10 @@ function input(f: Awaited<ReturnType<typeof seed>>) {
 
 describe('LFQ8 · 同一正文候选的范围修订与采纳', () => {
   beforeEach(async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })))
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method !== 'GET') throw new Error('Unexpected transport in synthetic quality lifecycle test')
+      return new Response('{}', { status: 200 })
+    }))
     const held = new Set<string>()
     Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: async (name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => {
       if (held.has(name)) return fn(null)
