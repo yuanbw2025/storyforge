@@ -1,4 +1,4 @@
-import { PromptUiError } from '../../i18n/prompt-failure'
+import { PromptUiError } from '../../i18n/prompt-ui-error'
 import {
   createPromptExecutionRequestV1,
   verifyPromptTemplateSelectionV1,

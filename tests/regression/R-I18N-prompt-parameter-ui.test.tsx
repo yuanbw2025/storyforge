@@ -77,7 +77,7 @@ afterEach(async () => {
 })
 
 it('guards all migrated parameter controls, failure rendering and Work settings against direct/encoded Han literals', () => {
-  for (const file of ['src/components/shared/PromptRunPanel.tsx', 'src/components/shared/PromptFailure.tsx', 'src/components/node-authoring/PromptControlEditor.tsx', 'src/components/settings/prompt/PromptParametersEditor.tsx', 'src/hooks/useInspirationPromptConfig.ts', 'src/lib/inspiration/prompt-config.ts']) {
+  for (const file of ['src/components/shared/PromptRunPanel.tsx', 'src/components/shared/PromptFailure.tsx', 'src/components/node-authoring/PromptControlEditor.tsx', 'src/components/settings/prompt/PromptParametersEditor.tsx', 'src/hooks/useInspirationPromptConfig.ts', 'src/lib/inspiration/prompt-config.ts', 'src/i18n/prompt-ui-error.ts']) {
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
     const hits: string[] = []
     const visit = (node: ts.Node) => {

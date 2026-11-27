@@ -1,18 +1,12 @@
 import type { LangCode } from './catalog'
-import type { MessageParams } from './types'
 import { displayTranslation, translate } from './core'
 import { MessageContractError } from './message-contract.mjs'
 import { LocalizedMessageError } from './message-error'
 import { PromptTranslationError } from './builtin-prompts'
 import { PromptTemplateExchangeError } from '../lib/ai/prompt-template-exchange'
-import { translatePromptUi, type PromptUiKey } from './prompt-library'
-
-/** Transient identity only; never serialized into author templates or run snapshots. */
-export class PromptUiError extends Error {
-  constructor(readonly key: PromptUiKey, readonly params?: MessageParams, readonly cause?: unknown) {
-    super(`I18N_PROMPT_UI: ${key}`)
-  }
-}
+import { translatePromptUi } from './prompt-library'
+import { PromptUiError } from './prompt-ui-error'
+export { PromptUiError } from './prompt-ui-error'
 
 export type PromptFailureKey = 'exportFailed' | 'importFailed' | 'generationFailed' | 'saveFailed' | 'activateFailed' | 'cloneFailed' | 'deleteFailed' | 'createFailed' | 'genreFailed' | 'configurationFailed' | 'loadFailed'
 

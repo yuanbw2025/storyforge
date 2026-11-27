@@ -94,7 +94,7 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-labels.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library\.|prompt-failure\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library\.|prompt-(?:failure|ui-error)\.)/.test(path)
     || /^src\/components\/shared\/Prompt(?:RunPanel|Failure)\.tsx$/.test(path)
     || path === 'src/components/settings/prompt/PromptParametersEditor.tsx'
     || path === 'src/components/node-authoring/PromptControlEditor.tsx'
