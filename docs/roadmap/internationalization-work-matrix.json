@@ -168,7 +168,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
+          "batch": "prose-edit-resources-12",
+          "result": "five full template resources and three real stock select maps have six-locale engine/persistence evidence; whole request/product/unit acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -194,10 +200,15 @@
           "commit": "9f7c051fe",
           "batch": "prompt-parameter-interface-11",
           "result": "bounded parameter-control/canonical-value and retained snapshot evidence; isolated browser fixtures cover six locales, while whole-product semantics and acceptance remain pending"
+        },
+        {
+          "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
+          "batch": "prose-edit-resources-12",
+          "result": "five full template resources and three real stock select maps have six-locale engine/persistence evidence; whole request/product/unit acceptance remains pending"
         }
       ],
       "openIssues": [
-        "Actual stock parameter translations, production word/character/time semantics, search/sort/speech and language-dependent validation remain pending."
+        "Remaining 50 stock select definitions, production word/character/time semantics, search/sort/speech and language-dependent validation remain pending."
       ]
     },
     {
@@ -4377,17 +4388,57 @@
         "Formal-node catalog controls, full product/context/Skill/hard-system/repair requests, durable locale/resource/owner contracts, historical error recovery and length/unit semantics remain pending.",
         "All whole-product/client/player/public-document/media/archive coverage and actual application/native/model/human/release acceptance remain pending. All whole-locale/task statuses remain pending/in-progress and foreign public locales remain unready."
       ]
+    },
+    {
+      "id": "prose-edit-resources-12",
+      "date": "2026-11-28",
+      "baseCommit": "104ed845e",
+      "sourceCommit": "8a97bdc9d",
+      "followupCommit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "Five complete generic editing templates: chapter.polish, chapter.expand, chapter.condense, chapter.rewrite and chapter.check. All five foreign resources include names/descriptions/system/user instructions; source Chinese and canonical controls remain unchanged.",
+        "The three stock style/addition/ratio selects have all 14 visible options plus labels/descriptions. Canonical options/defaults remain original; complete text maps are validated, cloned, exchanged and retained in saved copies. Explicit mappings cover only precise protocol paths.",
+        "Actual compiled seed ledger: 74 string leaves / 37 Han leaves, each classified as translated text, explicit choice mapping or stable protocol and bound to actual source hashes/contributor files. Semantic follow-up preserves character stances and the broader meaning of inner experience.",
+        "Generic resource coverage is now 33 of 243: 28 craft and five editing templates; 210 remain. Stock select definition coverage is three of 53; 50 remain. No completion rate for the whole project is inferred.",
+        "Resources and engine changes force actual stock-choice/message, saved-version/exchange and parameter UI checks. These modules remain excluded by the separate governed PromptExecution admission contract; no capability expansion to satisfy test fixtures."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 104ed845e",
+          "result": "passed on followupCommit: four suites / 133 cases, application types, global resources and selected Node checks. Twenty new cases cover all five templates and every real stock option across six locales, raw DB preservation, inactive user clones, strict exchange, saved copies after switches, source hashes, untranslated bodies/control changes and retained formal admission rejection."
+        },
+        {
+          "command": "Strict new-test TypeScript; changed test/tooling ESLint; direct Node resource/routing tests",
+          "result": "passed: strict ES2020 types and lint; 24 direct Node checks. Resource-only changes select actual editing-template and parameter-control regressions."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed: app/ui-preview/standalone adventure/PWA; entry 12.7 KiB / 5.3 gzip, largest ordinary async 592.4 KiB / 165.0 gzip, PDF worker exception 2157.9 KiB / 475.2 gzip. Original budgets retained."
+        },
+        {
+          "command": "Full inventory and exact Git path-set verification",
+          "result": "18,822 files / 12,421 Han files / 314,276 Han lines / 598 manual-review files / 0 read errors. Added foreign Han is limited to exact source parameter codes/defaults in this slice; global semantic review remains pending."
+        }
+      ],
+      "artifactId": "prose-edit-resources-3dca28ec8",
+      "openIssues": [
+        "selection-edit-adapter and the old ChapterEditor still contain Chinese default instructions. Whole-product outgoing requests, source/context/hard-system/author wrappers and durable language/recovery remain pending; engine assembly is not full editor-path acceptance.",
+        "210 other generic templates and 50 other stock select definitions remain untranslated, along with further product/Skill/context/repair prompts. Numeric length/unit semantics are not established by relative expansion labels.",
+        "All complete product/client/player/public-document/media/archive coverage and real application/native/model/human/release acceptance remain pending. No whole task, product or locale is verified; all foreign public locales remain unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "8360d8a2c494dccd8d4646f28190c01d1fa16f16",
-    "files": 18821,
-    "hanFiles": 12415,
-    "hanLines": 314155,
+    "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
+    "files": 18822,
+    "hanFiles": 12421,
+    "hanLines": 314276,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "048aaa31fd6e4d4f9c9372a91ce42e71197dbc3d6f94383df64a3728647f55b9",
-    "artifactId": "parameter-ui-9f7c051fe"
+    "compressedSHA256": "9d783ea730cb64198907d50482db5648dd98251c5de4aeda496dc3dddfc9c7e6",
+    "artifactId": "prose-edit-resources-3dca28ec8"
   }
 }
