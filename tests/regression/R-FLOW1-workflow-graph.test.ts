@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { PromptWorkflow, PromptWorkflowGraphEdge, PromptWorkflowStep } from '../../src/lib/types/workflow'
 import {
   collectWorkflowUpstreamInputs,
@@ -31,6 +31,17 @@ function workflow(steps: PromptWorkflowStep[], edges?: PromptWorkflowGraphEdge[]
 }
 
 describe('FLOW-1 · 可视化工作流图', () => {
+  it('orders machine edge IDs independently of display or operating-system collation', () => {
+    const source = workflow([step('source'), step('target')], [
+      { edgeId: 'a', sourceStepId: 'source', targetStepId: 'target', targetVariable: 'first' },
+      { edgeId: 'Z', sourceStepId: 'source', targetStepId: 'target', targetVariable: 'second' },
+    ])
+    const displaySort = vi.spyOn(String.prototype, 'localeCompare').mockImplementation(() => { throw new Error('Display collation cannot order execution identities') })
+    try {
+      expect(compileWorkflowGraph(source).incomingByStep.get('target')!.map(edge => edge.edgeId)).toEqual(['Z', 'a'])
+      expect(source.graph.edges.map(edge => edge.edgeId)).toEqual(['a', 'Z'])
+    } finally { displaySort.mockRestore() }
+  })
   it('显式线性图保持相邻步骤顺序与变量语义', () => {
     const rows = [
       step('a', '故事核心'),

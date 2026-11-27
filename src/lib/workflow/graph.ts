@@ -271,7 +271,7 @@ export function compileWorkflowGraph(workflow: PromptWorkflow): CompiledWorkflow
   for (const edges of incomingByStep.values()) {
     edges.sort((a, b) => {
       const bySource = (authorOrder.get(a.sourceStepId) ?? 0) - (authorOrder.get(b.sourceStepId) ?? 0)
-      return bySource || a.edgeId.localeCompare(b.edgeId)
+      return bySource || (a.edgeId < b.edgeId ? -1 : a.edgeId > b.edgeId ? 1 : 0)
     })
   }
 
