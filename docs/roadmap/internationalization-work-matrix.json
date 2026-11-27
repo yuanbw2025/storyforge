@@ -173,6 +173,11 @@
           "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
           "batch": "prose-edit-resources-12",
           "result": "five full template resources and three real stock select maps have six-locale engine/persistence evidence; whole request/product/unit acceptance remains pending"
+        },
+        {
+          "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
+          "batch": "durable-selection-edit-13",
+          "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
         }
       ],
       "openIssues": []
@@ -229,7 +234,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
+          "batch": "durable-selection-edit-13",
+          "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -242,7 +253,7 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "第 9 节长篇全链及隐藏操作、下游、导出六语言通过",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -251,7 +262,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
+          "batch": "durable-selection-edit-13",
+          "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -684,7 +701,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
+          "batch": "durable-selection-edit-13",
+          "result": "bounded selection-only request/UI/frozen-language/legacy-recovery lifecycle integrated; whole product/language acceptance remains pending"
+        }
+      ],
       "openIssues": []
     },
     {
@@ -4428,17 +4451,66 @@
         "210 other generic templates and 50 other stock select definitions remain untranslated, along with further product/Skill/context/repair prompts. Numeric length/unit semantics are not established by relative expansion labels.",
         "All complete product/client/player/public-document/media/archive coverage and real application/native/model/human/release acceptance remain pending. No whole task, product or locale is verified; all foreign public locales remain unready."
       ]
+    },
+    {
+      "id": "durable-selection-edit-13",
+      "date": "2026-11-28",
+      "baseCommit": "f5076315f",
+      "sourceCommit": "98fc1c7be3166af81dc7d308b69fb89c4175279a",
+      "followupCommit": "ef408aaa49f5896c8f39fefc38cc4f7722cf8f25",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "Five complete selection-only editing/checking requests and current-language toolbar/actions/failure/recovery. Original Chinese requests retain exact bytes; the two legacy ChapterEditor polish/expand functions capture the same locale. Other editor content remains pending.",
+        "Capture the single application language, caller scope/selection/action and actual template before asynchronous dispatch. New promptLocale is hashed and strictly parsed; changing display language does not change frozen requests, resend, or falsely stale candidates. Actual prompt/source changes still reject.",
+        "Same registered manualText context, Work owner, author-confirmed adopt, read-only report, budgets and no-hidden-retry boundaries. No new table, schema/index, source, field authority or separate Work-language control.",
+        "Exact pre-locale synthetic checkpoints generated from actual f507 implementation cover Chinese bodies and an English body with original Chinese fixed instructions. Read-only two-hash compatibility verification leaves old fields/checkpoint hashes unchanged. Backup payload bytes remain exact; imported nonportable runs stay cancelled.",
+        "71 domain keys plus nine core keys (137 core total); 77 original runtime Han/default-instruction occurrences mapped. Owner changes suppress stale dispatch/refresh, known failures retranslate by stable identity, native diagnostics remain collapsed original leaves, unknown model outcomes never auto-retry.",
+        "Actual CSS/geometry inspection found avoidable half-width wrapping; followup uses intrinsic width capped to available viewport. Resource-only changes also force complete selection request, frozen/legacy/lifecycle and current-control regressions."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs f5076315f",
+          "result": "passed on source and responsive followup: 13 suites / 181 cases, application types, six-language resources and 22 routing Node checks. Includes 54 new backend/UI cases and original 21 durable boundary cases."
+        },
+        {
+          "command": "Strict new/affected-test TypeScript; changed application/tooling ESLint; direct resource Node tests",
+          "result": "passed; three direct resource Node tests plus 22 routing checks. 54 new backend/UI cases plus original 21 durable cases include all six locales, owned failures, missing translation, unknown outcome, owner fences, exact legacy recovery and backup/import."
+        },
+        {
+          "command": "Actual React/durable/theme/CSS isolated browser fixture; final screenshot inspection",
+          "result": "passed on followup: 96 views (six locales × four states × four widths), 24 narrow screenshots, no overflow/foreign system Han/page error/external request. Three final 320px screenshots visually inspected. Only exact original candidate/report/diagnostic leaves are excluded. Dirty flag refers to construction documents only; runtime bytes match followup."
+        },
+        {
+          "command": "Actual toolbar/durable/theme/CSS browser fixture",
+          "result": "passed on followup: app/ui-preview/standalone adventure/PWA build and original budgets. Entry 12.7 KiB / 5.3 gzip, largest ordinary async 592.4 KiB / 165.0 gzip; PDF worker exception 2157.9 KiB / 475.2 gzip."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "Source build and original budgets passed. Followup rerun in progress."
+        },
+        {
+          "command": "Full source inventory and exact Git path set",
+          "result": "Source commit: 18,835 files / 12,423 Han files / 314,283 Han lines / 598 manual-review files / 0 read errors. Exact indexed path set; global semantic/media review remains pending. Followup changes one CSS class only."
+        }
+      ],
+      "artifactId": "selection-edit-ef408aaa4",
+      "openIssues": [
+        "Other ChapterEditor operations/UI, chapter generation/continuation Chinese hard-system/context/author guidance and shared low-level error identities remain pending. This does not complete the longform product or all durable runs.",
+        "210 other generic templates and 50 other stock select definitions remain untranslated. Character/word/length semantics, full project/Skill/context/repair resources and historical error presentation require further work.",
+        "All full-product/client/player/document/media/archive, real-model/native/human and release acceptance remain pending. No product, whole task or locale is verified; foreign public locales stay unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "3dca28ec8476dc70e46f697336fee4456b3c633f",
-    "files": 18822,
-    "hanFiles": 12421,
-    "hanLines": 314276,
+    "commit": "98fc1c7be3166af81dc7d308b69fb89c4175279a",
+    "files": 18835,
+    "hanFiles": 12423,
+    "hanLines": 314283,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "9d783ea730cb64198907d50482db5648dd98251c5de4aeda496dc3dddfc9c7e6",
-    "artifactId": "prose-edit-resources-3dca28ec8"
+    "compressedSHA256": "d62ca825ec2176b56c95c861867d8a43bd8c56d9f06e7059da0f215054fb8c8f",
+    "artifactId": "selection-edit-ef408aaa4"
   }
 }
