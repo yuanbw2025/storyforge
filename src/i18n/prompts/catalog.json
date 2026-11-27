@@ -112,6 +112,26 @@
     "CRAFT-HANDOFF": {
       "sourceHash": "54ff0102d9594dca49271edb0066ba957092ec7a74b25bfd48b1f6d348cfe501",
       "moduleKey": "chapter.continuity"
+    },
+    "SF-CORE-chapter.polish": {
+      "sourceHash": "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f",
+      "moduleKey": "chapter.polish"
+    },
+    "SF-CORE-chapter.expand": {
+      "sourceHash": "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f",
+      "moduleKey": "chapter.expand"
+    },
+    "SF-CORE-chapter.condense": {
+      "sourceHash": "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528",
+      "moduleKey": "chapter.condense"
+    },
+    "SF-CORE-chapter.rewrite": {
+      "sourceHash": "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c",
+      "moduleKey": "chapter.rewrite"
+    },
+    "SF-CORE-chapter.check": {
+      "sourceHash": "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51",
+      "moduleKey": "chapter.check"
     }
   }
 }

@@ -812,6 +812,159 @@
         ],
         "isActive": false
       }
+    },
+    "SF-CORE-chapter.polish": {
+      "sourceHash": "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.polish",
+        "moduleKey": "chapter.polish",
+        "promptType": "edit",
+        "name": "Integriert · Text stilistisch überarbeiten",
+        "description": "Überarbeite den Text nach den Vorgaben des Autors und bewahre seine ursprüngliche Bedeutung.",
+        "systemPrompt": "Du bist auf die stilistische Überarbeitung von Prosa spezialisiert. Bearbeite den Text nach den Vorgaben des Nutzers, bewahre die ursprüngliche Bedeutung und verbessere ausschließlich den Ausdruck. Gib direkt den überarbeiteten Text ohne Erklärungen aus.{{#if usesStyle}}\nBevorzugter Stil dieser Überarbeitung: {{style}}{{/if}}",
+        "userPromptTemplate": "Anweisung: {{instruction}}\n\nOriginaltext:\n{{text}}",
+        "variables": [
+          "instruction",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "style",
+            "label": "Stil",
+            "type": "select",
+            "options": [
+              "口语化",
+              "文艺",
+              "精炼",
+              "华丽",
+              "冷峻",
+              "温润"
+            ],
+            "default": "精炼",
+            "optional": true,
+            "optionLabels": {
+              "口语化": "Umgangssprachlich",
+              "文艺": "Literarisch",
+              "精炼": "Prägnant",
+              "华丽": "Ausschmückend",
+              "冷峻": "Kühl und streng",
+              "温润": "Warm und sanft"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.expand": {
+      "sourceHash": "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.expand",
+        "moduleKey": "chapter.expand",
+        "promptType": "edit",
+        "name": "Integriert · Text erweitern",
+        "description": "Reichere den Text mit Details, innerem Erleben und Umgebung an, ohne die Richtung der Handlung zu ändern.",
+        "systemPrompt": "Du bist auf die Erweiterung von Romantexten spezialisiert. Reichere den vom Nutzer bereitgestellten Text mit beschreibenden Details, inneren Gedanken und Atmosphäre an, ohne die Richtung der Handlung zu ändern. Gib direkt den erweiterten Text aus.{{#if usesAddType}}\nSchwerpunkt der Ergänzungen: {{addType}}{{/if}}{{#if usesExpandRatio}}\nErweiterungsfaktor: ungefähr {{expandRatio}}{{/if}}",
+        "userPromptTemplate": "{{#if userHint}}Anforderungen: {{userHint}}\n\n{{/if}}Erweitere den folgenden Text:\n{{text}}",
+        "variables": [
+          "userHint",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "expandRatio",
+            "label": "Erweiterungsfaktor",
+            "type": "select",
+            "options": [
+              "1.5x",
+              "2x",
+              "3x"
+            ],
+            "default": "2x",
+            "description": "Längenfaktor im Verhältnis zum Originaltext",
+            "optional": true,
+            "optionLabels": {
+              "1.5x": "1,5×",
+              "2x": "2×",
+              "3x": "3×"
+            }
+          },
+          {
+            "key": "addType",
+            "label": "Schwerpunkt der Ergänzungen",
+            "type": "select",
+            "options": [
+              "心理描写",
+              "环境氛围",
+              "对话铺陈",
+              "动作细节",
+              "感官描写"
+            ],
+            "default": "环境氛围",
+            "optional": true,
+            "optionLabels": {
+              "心理描写": "Innere Gedanken",
+              "环境氛围": "Umgebung und Atmosphäre",
+              "对话铺陈": "Ausgearbeitete Dialoge",
+              "动作细节": "Handlungsdetails",
+              "感官描写": "Sinneseindrücke"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.condense": {
+      "sourceHash": "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.condense",
+        "moduleKey": "chapter.condense",
+        "promptType": "edit",
+        "name": "Integriert · Text kürzen",
+        "description": "Kürze einen Abschnitt unter Wahrung der Fakten, der Kausalität und der Positionen der Figuren.",
+        "systemPrompt": "Du bist ein sorgfältiger Lektor für erzählende Literatur. Kürze ausschließlich den vom Autor bereitgestellten Originaltext. Entferne zuerst wiederholte Erklärungen, wenig zweckdienliche Handlungen und überflüssige Ausschmückungen. Bewahre sämtliche Fakten, die Kausalität, die Reihenfolge der Ereignisse, die Positionen der Figuren, die Perspektive und die Informationsgrenzen. Gib direkt den vollständig gekürzten Text aus, ohne Erklärungen, Titel, Längenstatistik oder Markdown-Codeblöcke.",
+        "userPromptTemplate": "Kürze den folgenden Text auf ungefähr 60%–70% seiner ursprünglichen Länge:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.rewrite": {
+      "sourceHash": "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.rewrite",
+        "moduleKey": "chapter.rewrite",
+        "promptType": "edit",
+        "name": "Integriert · Inhaltstreu umformulieren",
+        "description": "Formuliere einen Abschnitt anders und bewahre dabei die Fakten der Geschichte und die Informationsgrenzen.",
+        "systemPrompt": "Du bist Lektor für erzählende Literatur. Formuliere den vom Autor bereitgestellten Originaltext mit deutlich anderem Satzbau, anderen Worten und anderem Rhythmus um. Ändere weder Fakten noch Kausalität, Ereignisreihenfolge, Figurenpositionen, Perspektive, beabsichtigte Tonwirkung oder Informationsgrenzen. Gib direkt den vollständig umformulierten Text aus, ohne Erklärungen, Titel, Änderungshinweise oder Markdown-Codeblöcke.",
+        "userPromptTemplate": "Formuliere den folgenden Text inhaltstreu um:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.check": {
+      "sourceHash": "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.check",
+        "moduleKey": "chapter.check",
+        "promptType": "diagnose",
+        "name": "Integriert · Abschnitt prüfen",
+        "description": "Prüfe einen Abschnitt auf belegbare Probleme. Gib ausschließlich einen Bericht und keinen Ersatztext aus.",
+        "systemPrompt": "Du bist ein sorgfältiger prüfender Lektor. Prüfe ausschließlich den vom Autor bereitgestellten Text. Benenne nach Schweregrad logische Widersprüche, falsch verwendete Wörter, Grammatikfehler, unklare Bezüge oder lokale Unstimmigkeiten, die sich am genauen Wortlaut belegen lassen. Erfinde keinen fehlenden Kontext und gib keine Neufassung aus. Antworte mit einer kurzen Liste; wenn es keine belegbaren Probleme gibt, gib ausschließlich „Keine Probleme gefunden“ aus.",
+        "userPromptTemplate": "Prüfe den folgenden Text:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
     }
   }
 }

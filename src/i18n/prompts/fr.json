@@ -812,6 +812,159 @@
         ],
         "isActive": false
       }
+    },
+    "SF-CORE-chapter.polish": {
+      "sourceHash": "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.polish",
+        "moduleKey": "chapter.polish",
+        "promptType": "edit",
+        "name": "Intégré · Polir le texte",
+        "description": "Améliorez le texte selon les consignes de l’auteur en préservant son sens initial.",
+        "systemPrompt": "Vous êtes spécialiste de la révision stylistique. Modifiez le texte selon les consignes de l’utilisateur, préservez le sens initial et améliorez uniquement l’expression. Fournissez directement le texte révisé, sans explication.{{#if usesStyle}}\nStyle privilégié pour cette révision : {{style}}{{/if}}",
+        "userPromptTemplate": "Consigne : {{instruction}}\n\nTexte original :\n{{text}}",
+        "variables": [
+          "instruction",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "style",
+            "label": "Style",
+            "type": "select",
+            "options": [
+              "口语化",
+              "文艺",
+              "精炼",
+              "华丽",
+              "冷峻",
+              "温润"
+            ],
+            "default": "精炼",
+            "optional": true,
+            "optionLabels": {
+              "口语化": "Conversationnel",
+              "文艺": "Littéraire",
+              "精炼": "Concis",
+              "华丽": "Orné",
+              "冷峻": "Froid et austère",
+              "温润": "Chaleureux et doux"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.expand": {
+      "sourceHash": "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.expand",
+        "moduleKey": "chapter.expand",
+        "promptType": "edit",
+        "name": "Intégré · Développer le texte",
+        "description": "Enrichissez le texte de détails, de vie intérieure et de décor sans changer la direction de l’intrigue.",
+        "systemPrompt": "Vous êtes spécialiste du développement de textes de fiction. Enrichissez le texte fourni par l’utilisateur avec des détails descriptifs, des pensées intérieures et une atmosphère, sans changer la direction de l’intrigue. Fournissez directement le texte développé.{{#if usesAddType}}\nAjouts principalement consacrés à : {{addType}}{{/if}}{{#if usesExpandRatio}}\nFacteur de développement : environ {{expandRatio}}{{/if}}",
+        "userPromptTemplate": "{{#if userHint}}Exigences : {{userHint}}\n\n{{/if}}Développez le texte suivant :\n{{text}}",
+        "variables": [
+          "userHint",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "expandRatio",
+            "label": "Facteur de développement",
+            "type": "select",
+            "options": [
+              "1.5x",
+              "2x",
+              "3x"
+            ],
+            "default": "2x",
+            "description": "Multiplicateur de longueur par rapport au texte original",
+            "optional": true,
+            "optionLabels": {
+              "1.5x": "1,5×",
+              "2x": "2×",
+              "3x": "3×"
+            }
+          },
+          {
+            "key": "addType",
+            "label": "Ajouts principaux",
+            "type": "select",
+            "options": [
+              "心理描写",
+              "环境氛围",
+              "对话铺陈",
+              "动作细节",
+              "感官描写"
+            ],
+            "default": "环境氛围",
+            "optional": true,
+            "optionLabels": {
+              "心理描写": "Vie intérieure",
+              "环境氛围": "Décor et atmosphère",
+              "对话铺陈": "Développement des dialogues",
+              "动作细节": "Détails des actions",
+              "感官描写": "Descriptions sensorielles"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.condense": {
+      "sourceHash": "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.condense",
+        "moduleKey": "chapter.condense",
+        "promptType": "edit",
+        "name": "Intégré · Condenser le texte",
+        "description": "Condensez un passage en préservant les faits, la causalité et les positions des personnages.",
+        "systemPrompt": "Vous êtes spécialiste de la révision rigoureuse de fiction. Condensez uniquement le texte original fourni par l’auteur : supprimez en priorité les explications répétées, les actions peu utiles et les qualificatifs redondants. Préservez tous les faits, la causalité, l’ordre des événements, les positions des personnages, le point de vue et les limites de l’information. Fournissez directement le texte condensé complet, sans explication, titre, décompte de longueur ni bloc de code Markdown.",
+        "userPromptTemplate": "Condensez le texte suivant à environ 60%–70% de sa longueur initiale :\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.rewrite": {
+      "sourceHash": "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.rewrite",
+        "moduleKey": "chapter.rewrite",
+        "promptType": "edit",
+        "name": "Intégré · Réécriture fidèle",
+        "description": "Réécrivez un passage autrement tout en préservant les faits du récit et les limites de l’information.",
+        "systemPrompt": "Vous êtes spécialiste de la révision de fiction. Réécrivez le texte original fourni par l’auteur avec des constructions de phrases, un vocabulaire et un rythme nettement différents. Ne changez ni les faits, ni la causalité, ni l’ordre des événements, ni les positions des personnages, ni le point de vue, ni l’intention du ton, ni les limites de l’information. Fournissez directement la réécriture complète, sans explication, titre, note de modification ni bloc de code Markdown.",
+        "userPromptTemplate": "Réécrivez fidèlement le texte suivant :\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.check": {
+      "sourceHash": "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.check",
+        "moduleKey": "chapter.check",
+        "promptType": "diagnose",
+        "name": "Intégré · Vérifier un passage",
+        "description": "Relevez les problèmes vérifiables d’un passage. Fournissez uniquement un rapport, sans texte de remplacement.",
+        "systemPrompt": "Vous êtes spécialiste de la relecture rigoureuse. Vérifiez uniquement le texte fourni par l’auteur. Relevez par gravité les contradictions logiques, les mots mal employés, les erreurs grammaticales, les références ambiguës et les incohérences locales étayées par les formulations exactes. N’inventez pas de contexte manquant et ne fournissez pas de réécriture. Répondez par une courte liste ; en l’absence de problème vérifiable, écrivez uniquement « Aucun problème détecté ».",
+        "userPromptTemplate": "Vérifiez le texte suivant :\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
     }
   }
 }

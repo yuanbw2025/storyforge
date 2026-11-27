@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('editing template resources exercise actual stock options, complete messages and saved-version exchange', () => {
+  for (const file of ['src/i18n/prompts/en.json', 'src/i18n/prompts/catalog.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/agent/prompt-execution.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-edit-prompt-resources.test.ts'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-parameter-ui.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('parameter UI and resource-only edits exercise canonical selections, saved drafts and Work owner fences', () => {
   for (const file of ['src/i18n/domains/prompt-library/fr.json', 'src/i18n/use-prompt-library.ts', 'src/i18n/prompt-failure.ts', 'src/i18n/prompt-ui-error.ts', 'src/components/shared/PromptRunPanel.tsx', 'src/components/shared/PromptFailure.tsx', 'src/components/settings/prompt/PromptParametersEditor.tsx', 'src/components/node-authoring/PromptControlEditor.tsx', 'src/hooks/useInspirationPromptConfig.ts', 'src/lib/inspiration/prompt-config.ts', 'src/lib/ai/prompt-parameter-labels.ts']) {
     const selected = plan([file], present)

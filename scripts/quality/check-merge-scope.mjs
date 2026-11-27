@@ -83,6 +83,13 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-localization-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-content-methods)?|engine|parameter-labels|template-exchange)\.ts$/.test(path)
+    || path === 'src/lib/types/prompt.ts' || path === 'src/lib/agent/prompt-execution.ts')) {
+    units.push('tests/regression/R-I18N-edit-prompt-resources.test.ts')
+    units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library(?:-labels)?\.|message-error\.)/.test(path)
     || /^src\/components\/settings\/prompt\/(?:PromptManagerPanel|PromptTemplateEditor|PromptTemplateList|PromptParametersEditor|PromptExamplesEditor)\.tsx$/.test(path))) {
     units.push('tests/regression/R-I18N-prompt-library-ui.test.tsx')

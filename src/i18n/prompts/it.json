@@ -812,6 +812,159 @@
         ],
         "isActive": false
       }
+    },
+    "SF-CORE-chapter.polish": {
+      "sourceHash": "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.polish",
+        "moduleKey": "chapter.polish",
+        "promptType": "edit",
+        "name": "Integrato · Rifinire il testo",
+        "description": "Rifinisci il testo secondo le istruzioni dell’autore, conservandone il significato originale.",
+        "systemPrompt": "Sei specializzato nella revisione stilistica della prosa. Modifica il testo secondo le istruzioni dell’utente, conserva il significato originale e migliora soltanto l’espressione. Restituisci direttamente il testo rivisto, senza spiegazioni.{{#if usesStyle}}\nStile preferito per questa revisione: {{style}}{{/if}}",
+        "userPromptTemplate": "Istruzione: {{instruction}}\n\nTesto originale:\n{{text}}",
+        "variables": [
+          "instruction",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "style",
+            "label": "Stile",
+            "type": "select",
+            "options": [
+              "口语化",
+              "文艺",
+              "精炼",
+              "华丽",
+              "冷峻",
+              "温润"
+            ],
+            "default": "精炼",
+            "optional": true,
+            "optionLabels": {
+              "口语化": "Colloquiale",
+              "文艺": "Letterario",
+              "精炼": "Conciso",
+              "华丽": "Ricercato",
+              "冷峻": "Distaccato e sobrio",
+              "温润": "Caldo e delicato"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.expand": {
+      "sourceHash": "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.expand",
+        "moduleKey": "chapter.expand",
+        "promptType": "edit",
+        "name": "Integrato · Ampliare il testo",
+        "description": "Arricchisci il testo con dettagli, interiorità e ambientazione senza cambiare la direzione della trama.",
+        "systemPrompt": "Sei specializzato nell’ampliamento di testi narrativi. Arricchisci il testo fornito dall’utente con dettagli descrittivi, pensieri interiori e atmosfera, senza cambiare la direzione della trama. Restituisci direttamente il testo ampliato.{{#if usesAddType}}\nConcentra le aggiunte su: {{addType}}{{/if}}{{#if usesExpandRatio}}\nFattore di ampliamento: circa {{expandRatio}}{{/if}}",
+        "userPromptTemplate": "{{#if userHint}}Requisiti: {{userHint}}\n\n{{/if}}Amplia il testo seguente:\n{{text}}",
+        "variables": [
+          "userHint",
+          "text"
+        ],
+        "parameters": [
+          {
+            "key": "expandRatio",
+            "label": "Fattore di ampliamento",
+            "type": "select",
+            "options": [
+              "1.5x",
+              "2x",
+              "3x"
+            ],
+            "default": "2x",
+            "description": "Moltiplicatore della lunghezza rispetto al testo originale",
+            "optional": true,
+            "optionLabels": {
+              "1.5x": "1,5×",
+              "2x": "2×",
+              "3x": "3×"
+            }
+          },
+          {
+            "key": "addType",
+            "label": "Aggiunte principali",
+            "type": "select",
+            "options": [
+              "心理描写",
+              "环境氛围",
+              "对话铺陈",
+              "动作细节",
+              "感官描写"
+            ],
+            "default": "环境氛围",
+            "optional": true,
+            "optionLabels": {
+              "心理描写": "Pensieri interiori",
+              "环境氛围": "Ambientazione e atmosfera",
+              "对话铺陈": "Sviluppo dei dialoghi",
+              "动作细节": "Dettagli delle azioni",
+              "感官描写": "Descrizioni sensoriali"
+            }
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.condense": {
+      "sourceHash": "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.condense",
+        "moduleKey": "chapter.condense",
+        "promptType": "edit",
+        "name": "Integrato · Accorciare il testo",
+        "description": "Accorcia un passaggio conservando fatti, causalità e posizioni dei personaggi.",
+        "systemPrompt": "Sei un revisore scrupoloso di narrativa. Accorcia soltanto il testo originale fornito dall’autore: elimina prima le spiegazioni ripetute, le azioni poco funzionali e i modificatori ridondanti. Conserva tutti i fatti, i nessi causali, l’ordine degli eventi, le posizioni dei personaggi, il punto di vista e i limiti informativi. Restituisci direttamente il testo accorciato completo, senza spiegazioni, titoli, statistiche sulla lunghezza o blocchi di codice Markdown.",
+        "userPromptTemplate": "Accorcia il testo seguente fino a circa il 60%–70% della lunghezza originale:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.rewrite": {
+      "sourceHash": "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.rewrite",
+        "moduleKey": "chapter.rewrite",
+        "promptType": "edit",
+        "name": "Integrato · Riscrittura fedele",
+        "description": "Riscrivi un passaggio con espressioni diverse, conservando i fatti della storia e i limiti informativi.",
+        "systemPrompt": "Sei un revisore di narrativa. Riscrivi il testo originale fornito dall’autore con strutture delle frasi, parole e ritmo chiaramente diversi. Non cambiare fatti, causalità, ordine degli eventi, posizioni dei personaggi, punto di vista, intenzione del tono o limiti informativi. Restituisci direttamente la riscrittura completa, senza spiegazioni, titoli, note sulle modifiche o blocchi di codice Markdown.",
+        "userPromptTemplate": "Riscrivi fedelmente il testo seguente:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.check": {
+      "sourceHash": "9190d271556a4faf4c4f1820eaba165fa5add73d6700fcb7dbc6b64019835b51",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.check",
+        "moduleKey": "chapter.check",
+        "promptType": "diagnose",
+        "name": "Integrato · Controllare un passaggio",
+        "description": "Controlla un passaggio alla ricerca di problemi verificabili. Fornisci solo un rapporto, senza un testo sostitutivo.",
+        "systemPrompt": "Sei un revisore scrupoloso. Controlla soltanto il testo fornito dall’autore. Indica in ordine di gravità contraddizioni logiche, parole usate impropriamente, errori grammaticali, riferimenti ambigui o incoerenze locali dimostrabili con le parole esatte del testo. Non inventare il contesto mancante e non fornire una riscrittura. Rispondi con un breve elenco; se non ci sono problemi verificabili, scrivi soltanto «Nessun problema rilevato».",
+        "userPromptTemplate": "Controlla il testo seguente:\n\n{{text}}",
+        "variables": [
+          "text"
+        ],
+        "isActive": true
+      }
     }
   }
 }
