@@ -48,6 +48,9 @@ const entryRequirements = [
   ['同一个已验证治理提交', 'parallel product branch baseline'],
   ['共享热点', 'shared-core serialization rule'],
   ['npm run ci', 'delivery verification'],
+  ['国际化影响检查', 'internationalization review for every change'],
+  ['全部目标语言', 'all target locales must stay synchronized'],
+  ['docs/guides/I18N.md', 'internationalization maintenance rules'],
 ]
 for (const [needle, label] of entryRequirements) {
   if (!entry.includes(needle)) failures.push(`AGENTS.md missing ${label}: ${needle}`)
@@ -85,6 +88,7 @@ const routingRequirements = [
   ['并行产品开发', 'parallel product route'],
   ['历史追溯', 'history route'],
   ['rg', 'targeted search guidance'],
+  ['国际化影响', 'internationalization impact in the task kickoff'],
 ]
 for (const [needle, label] of routingRequirements) {
   if (!routing.includes(needle)) failures.push(`CONTEXT-ROUTING.md missing ${label}: ${needle}`)
@@ -92,6 +96,10 @@ for (const [needle, label] of routingRequirements) {
 
 if (!constitution.includes('docs/CONTEXT-ROUTING.md')) {
   failures.push('CLAUDE.md must delegate task-specific reading to docs/CONTEXT-ROUTING.md')
+}
+
+if (!constitution.includes('国际化影响检查') || !constitution.includes('docs/guides/I18N.md')) {
+  failures.push('CLAUDE.md must require internationalization impact review for every change')
 }
 
 if (failures.length) {

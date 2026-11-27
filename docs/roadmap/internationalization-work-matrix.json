@@ -36,7 +36,8 @@
     "A source hash change invalidates affected prior reviews; preserve unaffected evidence and review the actual merged difference.",
     "Preserve source-owned raw content only at exact provenance-checked leaves; system defaults are not user content.",
     "prerequisiteRule includes product/platform-specific gates beyond explicit numeric dependsOn.",
-    "The initial generated candidate lists require semantic expansion. Future updates must retain reviewed dispositions and evidence rather than regenerate them away."
+    "The initial generated candidate lists require semantic expansion. Future updates must retain reviewed dispositions and evidence rather than regenerate them away.",
+    "Every addition or modification requires an i18n impact review, synchronized target-locale resources and affected-path verification; a no-impact result requires specific evidence. Missing translations or required checks block completion and merge, including after the migration is finished."
   ],
   "discoveryBaseline": {
     "commit": "2d3cd1940ef887680560c16c2096568c8b9549f0",
@@ -640,7 +641,7 @@
         "I18N-00"
       ],
       "prerequisiteRule": "从 00 起持续建设",
-      "acceptance": "第 5/13/14 节的自动门接入；新增遗漏必失败，来源豁免精确到叶子",
+      "acceptance": "第 5/13/14/18 节的自动门接入；每次新增或修改均检查六语言影响，新增遗漏必失败，来源豁免精确到叶子",
       "status": "planned",
       "localeStatus": {
         "zh-CN": "pending",
