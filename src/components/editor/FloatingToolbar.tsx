@@ -220,7 +220,7 @@ export default function FloatingToolbar({
     finally { if (live()) setBusy(false) }
   }
   if (viewOwner !== owner || (!visible && !busy)) return null
-  return <div ref={toolbarRef} className="fixed z-50 -translate-x-1/2 transform max-w-[calc(100vw-16px)] overflow-y-auto"
+  return <div ref={toolbarRef} className="fixed z-50 w-max -translate-x-1/2 transform max-w-[calc(100vw-16px)] overflow-y-auto"
     style={{ top: layout.top, left: layout.left, maxHeight: 'calc(100vh - 16px)' }} data-project-id={projectId}>
     {!candidate && !busy && !restoring && !restorationFailed && !unsafeRunId && <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-bg-elevated px-1 py-0.5 shadow-lg">
       {ACTIONS.map(({ type, icon: Icon }) => <button key={type} type="button" onClick={() => { void handleAction(type) }} className="flex items-center gap-1 rounded px-2 py-1.5 text-xs text-text-secondary transition-colors hover:bg-accent/10 hover:text-accent" title={t(`selectionEdit.actions.${type}`)}><Icon className="h-3 w-3 shrink-0" />{t(`selectionEdit.actions.${type}`)}</button>)}
