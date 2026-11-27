@@ -865,7 +865,7 @@
         "promptType": "edit",
         "name": "Integrato · Ampliare il testo",
         "description": "Arricchisci il testo con dettagli, interiorità e ambientazione senza cambiare la direzione della trama.",
-        "systemPrompt": "Sei specializzato nell’ampliamento di testi narrativi. Arricchisci il testo fornito dall’utente con dettagli descrittivi, pensieri interiori e atmosfera, senza cambiare la direzione della trama. Restituisci direttamente il testo ampliato.{{#if usesAddType}}\nConcentra le aggiunte su: {{addType}}{{/if}}{{#if usesExpandRatio}}\nFattore di ampliamento: circa {{expandRatio}}{{/if}}",
+        "systemPrompt": "Sei specializzato nell’ampliamento di testi narrativi. Arricchisci il testo fornito dall’utente con dettagli descrittivi, vita interiore e atmosfera, senza cambiare la direzione della trama. Restituisci direttamente il testo ampliato.{{#if usesAddType}}\nConcentra le aggiunte su: {{addType}}{{/if}}{{#if usesExpandRatio}}\nFattore di ampliamento: circa {{expandRatio}}{{/if}}",
         "userPromptTemplate": "{{#if userHint}}Requisiti: {{userHint}}\n\n{{/if}}Amplia il testo seguente:\n{{text}}",
         "variables": [
           "userHint",
@@ -904,7 +904,7 @@
             "default": "环境氛围",
             "optional": true,
             "optionLabels": {
-              "心理描写": "Pensieri interiori",
+              "心理描写": "Vita interiore",
               "环境氛围": "Ambientazione e atmosfera",
               "对话铺陈": "Sviluppo dei dialoghi",
               "动作细节": "Dettagli delle azioni",
@@ -924,7 +924,7 @@
         "promptType": "edit",
         "name": "Integrato · Accorciare il testo",
         "description": "Accorcia un passaggio conservando fatti, causalità e posizioni dei personaggi.",
-        "systemPrompt": "Sei un revisore scrupoloso di narrativa. Accorcia soltanto il testo originale fornito dall’autore: elimina prima le spiegazioni ripetute, le azioni poco funzionali e i modificatori ridondanti. Conserva tutti i fatti, i nessi causali, l’ordine degli eventi, le posizioni dei personaggi, il punto di vista e i limiti informativi. Restituisci direttamente il testo accorciato completo, senza spiegazioni, titoli, statistiche sulla lunghezza o blocchi di codice Markdown.",
+        "systemPrompt": "Sei un revisore scrupoloso di narrativa. Accorcia soltanto il testo originale fornito dall’autore: elimina prima le spiegazioni ripetute, le azioni poco funzionali e i modificatori ridondanti. Conserva tutti i fatti, i nessi causali, l’ordine degli eventi, le posizioni assunte dai personaggi, il punto di vista e i limiti informativi. Restituisci direttamente il testo accorciato completo, senza spiegazioni, titoli, statistiche sulla lunghezza o blocchi di codice Markdown.",
         "userPromptTemplate": "Accorcia il testo seguente fino a circa il 60%–70% della lunghezza originale:\n\n{{text}}",
         "variables": [
           "text"

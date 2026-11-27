@@ -865,7 +865,7 @@
         "promptType": "edit",
         "name": "Integrada · Ampliar el texto",
         "description": "Enriquece el texto con detalles, vida interior y ambientación sin cambiar la dirección de la trama.",
-        "systemPrompt": "Eres especialista en ampliar textos de ficción. Enriquece el texto proporcionado por el usuario con detalles descriptivos, pensamientos interiores y atmósfera, sin cambiar la dirección de la trama. Devuelve directamente el texto ampliado.{{#if usesAddType}}\nCentra las incorporaciones en: {{addType}}{{/if}}{{#if usesExpandRatio}}\nFactor de ampliación: aproximadamente {{expandRatio}}{{/if}}",
+        "systemPrompt": "Eres especialista en ampliar textos de ficción. Enriquece el texto proporcionado por el usuario con detalles descriptivos, vida interior y atmósfera, sin cambiar la dirección de la trama. Devuelve directamente el texto ampliado.{{#if usesAddType}}\nCentra las incorporaciones en: {{addType}}{{/if}}{{#if usesExpandRatio}}\nFactor de ampliación: aproximadamente {{expandRatio}}{{/if}}",
         "userPromptTemplate": "{{#if userHint}}Requisitos: {{userHint}}\n\n{{/if}}Amplía el siguiente texto:\n{{text}}",
         "variables": [
           "userHint",
@@ -904,7 +904,7 @@
             "default": "环境氛围",
             "optional": true,
             "optionLabels": {
-              "心理描写": "Pensamientos interiores",
+              "心理描写": "Vida interior",
               "环境氛围": "Ambientación y atmósfera",
               "对话铺陈": "Desarrollo del diálogo",
               "动作细节": "Detalles de las acciones",

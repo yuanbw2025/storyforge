@@ -865,7 +865,7 @@
         "promptType": "edit",
         "name": "Integriert · Text erweitern",
         "description": "Reichere den Text mit Details, innerem Erleben und Umgebung an, ohne die Richtung der Handlung zu ändern.",
-        "systemPrompt": "Du bist auf die Erweiterung von Romantexten spezialisiert. Reichere den vom Nutzer bereitgestellten Text mit beschreibenden Details, inneren Gedanken und Atmosphäre an, ohne die Richtung der Handlung zu ändern. Gib direkt den erweiterten Text aus.{{#if usesAddType}}\nSchwerpunkt der Ergänzungen: {{addType}}{{/if}}{{#if usesExpandRatio}}\nErweiterungsfaktor: ungefähr {{expandRatio}}{{/if}}",
+        "systemPrompt": "Du bist auf die Erweiterung von Romantexten spezialisiert. Reichere den vom Nutzer bereitgestellten Text mit beschreibenden Details, innerem Erleben und Atmosphäre an, ohne die Richtung der Handlung zu ändern. Gib direkt den erweiterten Text aus.{{#if usesAddType}}\nSchwerpunkt der Ergänzungen: {{addType}}{{/if}}{{#if usesExpandRatio}}\nErweiterungsfaktor: ungefähr {{expandRatio}}{{/if}}",
         "userPromptTemplate": "{{#if userHint}}Anforderungen: {{userHint}}\n\n{{/if}}Erweitere den folgenden Text:\n{{text}}",
         "variables": [
           "userHint",
@@ -904,7 +904,7 @@
             "default": "环境氛围",
             "optional": true,
             "optionLabels": {
-              "心理描写": "Innere Gedanken",
+              "心理描写": "Inneres Erleben",
               "环境氛围": "Umgebung und Atmosphäre",
               "对话铺陈": "Ausgearbeitete Dialoge",
               "动作细节": "Handlungsdetails",
@@ -924,7 +924,7 @@
         "promptType": "edit",
         "name": "Integriert · Text kürzen",
         "description": "Kürze einen Abschnitt unter Wahrung der Fakten, der Kausalität und der Positionen der Figuren.",
-        "systemPrompt": "Du bist ein sorgfältiger Lektor für erzählende Literatur. Kürze ausschließlich den vom Autor bereitgestellten Originaltext. Entferne zuerst wiederholte Erklärungen, wenig zweckdienliche Handlungen und überflüssige Ausschmückungen. Bewahre sämtliche Fakten, die Kausalität, die Reihenfolge der Ereignisse, die Positionen der Figuren, die Perspektive und die Informationsgrenzen. Gib direkt den vollständig gekürzten Text aus, ohne Erklärungen, Titel, Längenstatistik oder Markdown-Codeblöcke.",
+        "systemPrompt": "Du bist ein sorgfältiger Lektor für erzählende Literatur. Kürze ausschließlich den vom Autor bereitgestellten Originaltext. Entferne zuerst wiederholte Erklärungen, wenig zweckdienliche Handlungen und überflüssige Ausschmückungen. Bewahre sämtliche Fakten, die Kausalität, die Reihenfolge der Ereignisse, die Standpunkte der Figuren, die Perspektive und die Informationsgrenzen. Gib direkt den vollständig gekürzten Text aus, ohne Erklärungen, Titel, Längenstatistik oder Markdown-Codeblöcke.",
         "userPromptTemplate": "Kürze den folgenden Text auf ungefähr 60%–70% seiner ursprünglichen Länge:\n\n{{text}}",
         "variables": [
           "text"
@@ -941,7 +941,7 @@
         "promptType": "edit",
         "name": "Integriert · Inhaltstreu umformulieren",
         "description": "Formuliere einen Abschnitt anders und bewahre dabei die Fakten der Geschichte und die Informationsgrenzen.",
-        "systemPrompt": "Du bist Lektor für erzählende Literatur. Formuliere den vom Autor bereitgestellten Originaltext mit deutlich anderem Satzbau, anderen Worten und anderem Rhythmus um. Ändere weder Fakten noch Kausalität, Ereignisreihenfolge, Figurenpositionen, Perspektive, beabsichtigte Tonwirkung oder Informationsgrenzen. Gib direkt den vollständig umformulierten Text aus, ohne Erklärungen, Titel, Änderungshinweise oder Markdown-Codeblöcke.",
+        "systemPrompt": "Du bist Lektor für erzählende Literatur. Formuliere den vom Autor bereitgestellten Originaltext mit deutlich anderem Satzbau, anderen Worten und anderem Rhythmus um. Ändere weder Fakten noch Kausalität, Ereignisreihenfolge, Standpunkte der Figuren, Perspektive, beabsichtigte Tonwirkung oder Informationsgrenzen. Gib direkt den vollständig umformulierten Text aus, ohne Erklärungen, Titel, Änderungshinweise oder Markdown-Codeblöcke.",
         "userPromptTemplate": "Formuliere den folgenden Text inhaltstreu um:\n\n{{text}}",
         "variables": [
           "text"

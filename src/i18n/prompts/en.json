@@ -865,7 +865,7 @@
         "promptType": "edit",
         "name": "Built-in · Expand prose",
         "description": "Enrich the text with details, inner experience and setting while keeping the plot’s direction unchanged.",
-        "systemPrompt": "You are an expert in expanding fiction. Enrich the text supplied by the user with descriptive details, inner thoughts and atmosphere while keeping the plot’s direction unchanged. Output the expanded text directly.{{#if usesAddType}}\nFocus the additions on: {{addType}}{{/if}}{{#if usesExpandRatio}}\nExpansion factor: approximately {{expandRatio}}{{/if}}",
+        "systemPrompt": "You are an expert in expanding fiction. Enrich the text supplied by the user with descriptive details, inner experience and atmosphere while keeping the plot’s direction unchanged. Output the expanded text directly.{{#if usesAddType}}\nFocus the additions on: {{addType}}{{/if}}{{#if usesExpandRatio}}\nExpansion factor: approximately {{expandRatio}}{{/if}}",
         "userPromptTemplate": "{{#if userHint}}Requirements: {{userHint}}\n\n{{/if}}Expand the following text:\n{{text}}",
         "variables": [
           "userHint",
@@ -904,7 +904,7 @@
             "default": "环境氛围",
             "optional": true,
             "optionLabels": {
-              "心理描写": "Inner thoughts",
+              "心理描写": "Inner experience",
               "环境氛围": "Setting and atmosphere",
               "对话铺陈": "Dialogue development",
               "动作细节": "Action details",
@@ -923,8 +923,8 @@
         "moduleKey": "chapter.condense",
         "promptType": "edit",
         "name": "Built-in · Condense prose",
-        "description": "Condense a passage while preserving facts, causality and character positions.",
-        "systemPrompt": "You are a meticulous fiction editor. Condense only the original text supplied by the author: first remove repeated explanations, actions that serve little purpose and redundant modifiers. Preserve all facts, causality, event order, character positions, viewpoint and information boundaries. Output the complete condensed text directly, without explanations, titles, length statistics or Markdown code fences.",
+        "description": "Condense a passage while preserving facts, causality and characters’ stances.",
+        "systemPrompt": "You are a meticulous fiction editor. Condense only the original text supplied by the author: first remove repeated explanations, actions that serve little purpose and redundant modifiers. Preserve all facts, causality, event order, characters’ stances, viewpoint and information boundaries. Output the complete condensed text directly, without explanations, titles, length statistics or Markdown code fences.",
         "userPromptTemplate": "Condense the following text to approximately 60%–70% of its original length:\n\n{{text}}",
         "variables": [
           "text"
@@ -941,7 +941,7 @@
         "promptType": "edit",
         "name": "Built-in · Faithful rewrite",
         "description": "Rewrite a passage using different expression while preserving story facts and information boundaries.",
-        "systemPrompt": "You are a fiction editor. Rewrite the original text supplied by the author with clearly different sentence structures, wording and rhythm. Do not change facts, causality, event order, character positions, viewpoint, intended tone or information boundaries. Output the complete rewritten text directly, without explanations, titles, change notes or Markdown code fences.",
+        "systemPrompt": "You are a fiction editor. Rewrite the original text supplied by the author with clearly different sentence structures, wording and rhythm. Do not change facts, causality, event order, characters’ stances, viewpoint, intended tone or information boundaries. Output the complete rewritten text directly, without explanations, titles, change notes or Markdown code fences.",
         "userPromptTemplate": "Rewrite the following text faithfully:\n\n{{text}}",
         "variables": [
           "text"

@@ -865,7 +865,7 @@
         "promptType": "edit",
         "name": "Intégré · Développer le texte",
         "description": "Enrichissez le texte de détails, de vie intérieure et de décor sans changer la direction de l’intrigue.",
-        "systemPrompt": "Vous êtes spécialiste du développement de textes de fiction. Enrichissez le texte fourni par l’utilisateur avec des détails descriptifs, des pensées intérieures et une atmosphère, sans changer la direction de l’intrigue. Fournissez directement le texte développé.{{#if usesAddType}}\nAjouts principalement consacrés à : {{addType}}{{/if}}{{#if usesExpandRatio}}\nFacteur de développement : environ {{expandRatio}}{{/if}}",
+        "systemPrompt": "Vous êtes spécialiste du développement de textes de fiction. Enrichissez le texte fourni par l’utilisateur avec des détails descriptifs, de la vie intérieure et une atmosphère, sans changer la direction de l’intrigue. Fournissez directement le texte développé.{{#if usesAddType}}\nAjouts principalement consacrés à : {{addType}}{{/if}}{{#if usesExpandRatio}}\nFacteur de développement : environ {{expandRatio}}{{/if}}",
         "userPromptTemplate": "{{#if userHint}}Exigences : {{userHint}}\n\n{{/if}}Développez le texte suivant :\n{{text}}",
         "variables": [
           "userHint",
@@ -923,8 +923,8 @@
         "moduleKey": "chapter.condense",
         "promptType": "edit",
         "name": "Intégré · Condenser le texte",
-        "description": "Condensez un passage en préservant les faits, la causalité et les positions des personnages.",
-        "systemPrompt": "Vous êtes spécialiste de la révision rigoureuse de fiction. Condensez uniquement le texte original fourni par l’auteur : supprimez en priorité les explications répétées, les actions peu utiles et les qualificatifs redondants. Préservez tous les faits, la causalité, l’ordre des événements, les positions des personnages, le point de vue et les limites de l’information. Fournissez directement le texte condensé complet, sans explication, titre, décompte de longueur ni bloc de code Markdown.",
+        "description": "Condensez un passage en préservant les faits, la causalité et les prises de position des personnages.",
+        "systemPrompt": "Vous êtes spécialiste de la révision rigoureuse de fiction. Condensez uniquement le texte original fourni par l’auteur : supprimez en priorité les explications répétées, les actions peu utiles et les qualificatifs redondants. Préservez tous les faits, la causalité, l’ordre des événements, les prises de position des personnages, le point de vue et les limites de l’information. Fournissez directement le texte condensé complet, sans explication, titre, décompte de longueur ni bloc de code Markdown.",
         "userPromptTemplate": "Condensez le texte suivant à environ 60%–70% de sa longueur initiale :\n\n{{text}}",
         "variables": [
           "text"
@@ -941,7 +941,7 @@
         "promptType": "edit",
         "name": "Intégré · Réécriture fidèle",
         "description": "Réécrivez un passage autrement tout en préservant les faits du récit et les limites de l’information.",
-        "systemPrompt": "Vous êtes spécialiste de la révision de fiction. Réécrivez le texte original fourni par l’auteur avec des constructions de phrases, un vocabulaire et un rythme nettement différents. Ne changez ni les faits, ni la causalité, ni l’ordre des événements, ni les positions des personnages, ni le point de vue, ni l’intention du ton, ni les limites de l’information. Fournissez directement la réécriture complète, sans explication, titre, note de modification ni bloc de code Markdown.",
+        "systemPrompt": "Vous êtes spécialiste de la révision de fiction. Réécrivez le texte original fourni par l’auteur avec des constructions de phrases, un vocabulaire et un rythme nettement différents. Ne changez ni les faits, ni la causalité, ni l’ordre des événements, ni les prises de position des personnages, ni le point de vue, ni l’intention du ton, ni les limites de l’information. Fournissez directement la réécriture complète, sans explication, titre, note de modification ni bloc de code Markdown.",
         "userPromptTemplate": "Réécrivez fidèlement le texte suivant :\n\n{{text}}",
         "variables": [
           "text"
