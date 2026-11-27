@@ -159,7 +159,7 @@
       ],
       "prerequisiteRule": "03、04",
       "acceptance": "注册入口全覆盖且实际 messages 可核验；旧快照和恢复不漂移",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -3984,17 +3984,65 @@
         "Full localized prompt resources, unified preview/clone/export, complete messages, frozen task locale and recovery remain pending.",
         "All product/page/native/player/document/media and real-model acceptance remain pending; no foreign locale is publicly enabled."
       ]
+    },
+    {
+      "id": "prompt-language-resolution-05",
+      "baseCommit": "dbdc442e9",
+      "sourceCommit": "4826125fc4e55eeee27fe4de0a3a80803325744c",
+      "integratedMain": "7401206be",
+      "status": "branch-tested",
+      "scope": [
+        "Lazy source-hash-bound foreign resources for CRAFT-IDEA and CRAFT-PROMISE; Chinese source remains the original seeds",
+        "One resolver for active/system templates, library view, current-language clones/export, workflow selections and node controls; authored content and old snapshots retained",
+        "Atomic locale preparation, immutable source/translation checks, missing-resource generation/export prevention, clean-preview refresh and dirty-draft preservation",
+        "Frozen node promptLocale and in-memory workflow run language across upstream handoff, pause and continuation",
+        "97 matching core messages; localized binding/project/upstream wrapper messages; passive prompt resolution split without relaxing bundle limits"
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs dbdc442e9",
+          "result": "passed on sourceCommit: 50 suites / 643 tests, Node scope/resource checks, TypeScript and full app/independent-player/PWA build"
+        },
+        {
+          "command": "Six-locale actual WorkflowRunner and node-control tests",
+          "result": "single-step and two-step upstream handoff, pause/UI language switch/continue, missing-resource zero-send, failed-init zero-send, draft preservation and historical snapshot compatibility passed with synthetic transport"
+        },
+        {
+          "command": "Isolated new-test TypeScript; affected app/test/tooling/config ESLint",
+          "result": "passed; no real-model or platform acceptance claim"
+        },
+        {
+          "command": "node --test scripts/i18n/*.test.mjs scripts/quality/check-merge-scope.test.mjs",
+          "result": "25 passed; scripts are unchanged from their verified resource/routing implementation"
+        },
+        {
+          "command": "npm run check:bundle-size",
+          "result": "passed on sourceCommit; entry 12.6 KiB / 5.3 KiB gzip, largest normal async 592.4 KiB / 165.0 KiB gzip; limits unchanged"
+        },
+        {
+          "command": "inventory.mjs and exact Git source path-set comparison",
+          "result": "18,771 files, no read errors, complete path-set match; semantic review and 598 manual files remain pending"
+        }
+      ],
+      "artifactId": "prompt-locales-4826125fc",
+      "openIssues": [
+        "241 built-in templates still lack foreign resources; no foreign locale is publicly enabled.",
+        "Parameter option/value codecs, examples and remaining Prompt/Skill/Context/hard-system/repair wrappers and all durable task locale/resource-version contracts remain pending.",
+        "Length-unit adaptation and multilingual literary quality have not been accepted with real models.",
+        "Self-service ambiguous identity recovery and complete library/creation-page text localization remain pending.",
+        "All whole-product UI, native/player, documents/media and human acceptance remain pending; this batch does not complete I18N-04/05 or any umbrella locale row."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "e346a8011aee3dd17c718cb5e9e53e5248f22eb2",
-    "files": 18759,
-    "hanFiles": 12417,
-    "hanLines": 313946,
+    "commit": "4826125fc4e55eeee27fe4de0a3a80803325744c",
+    "files": 18771,
+    "hanFiles": 12419,
+    "hanLines": 313961,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "prompt-init-guard-e346a8011",
-    "compressedSHA256": "1d203669b4d26b789c96e7b8b21844e905e09a7e36c228027aeabdb35e2e56cb"
+    "artifactId": "prompt-locales-4826125fc",
+    "compressedSHA256": "05d7532d9b1c64c1a9ab4f1398cb2c52eee57a49ae20d001efb184c53d167eac"
   }
 }
