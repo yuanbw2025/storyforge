@@ -28,6 +28,7 @@ export function promptUiNotice(key: PromptUiKey, params?: MessageParams, cause?:
 
 /** Known failures are translated by identity; unknown diagnostics remain explicitly raw. */
 export function promptUiFailure(key: FailureKey, cause: unknown): ToastContent {
+  const diagnostic = cause instanceof LocalizedMessageError && cause.cause !== undefined ? cause.cause : cause
   return {
     render: () => {
       const locale = getLang()
@@ -47,6 +48,6 @@ export function promptUiFailure(key: FailureKey, cause: unknown): ToastContent {
       }
       return detail ?? displayPromptUi(locale, key)
     },
-    diagnostic: cause instanceof Error ? cause.message : String(cause),
+    diagnostic: diagnostic instanceof Error ? diagnostic.message : String(diagnostic),
   }
 }

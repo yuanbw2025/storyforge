@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "locale": "es",
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "name": "Inicio rápido de novela · General",
+      "description": "De cero al primer capítulo: núcleo narrativo → mundo → personajes principales → esquema de volúmenes → prosa del primer capítulo. Puedes pausar cada etapa para revisarla.",
+      "steps": [
+        {
+          "sourceStepId": "wf-quickstart-logline",
+          "label": "Historia en una frase",
+          "userHint": "Explica en una frase de qué trata esta novela."
+        },
+        {
+          "sourceStepId": "wf-quickstart-origin",
+          "label": "Origen del mundo",
+          "userHint": "A partir del núcleo narrativo anterior, desarrolla los orígenes del mundo y su sistema de poderes."
+        },
+        {
+          "sourceStepId": "wf-quickstart-character",
+          "label": "Protagonista",
+          "userHint": "Diseña un protagonista que encaje en este mundo."
+        },
+        {
+          "sourceStepId": "wf-quickstart-volume",
+          "label": "Esquema de volúmenes",
+          "userHint": "A partir de los elementos anteriores, genera un esquema para 3–5 volúmenes."
+        },
+        {
+          "sourceStepId": "wf-quickstart-prose",
+          "label": "Prosa del primer capítulo",
+          "userHint": "Escribe la prosa del primer capítulo del primer volumen, de unas 2.500 palabras."
+        }
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "name": "Desarrollar un capítulo a fondo",
+      "description": "Amplía el esquema de un capítulo en escenas → redacta la prosa → pule → revisa la prosa estereotipada. Para perfeccionar un capítulo con cuidado.",
+      "steps": [
+        {
+          "sourceStepId": "wf-chapter-scenes",
+          "label": "Dividir el esquema en escenas",
+          "userHint": "Divide el esquema del capítulo en 4–5 momentos de escena."
+        },
+        {
+          "sourceStepId": "wf-chapter-prose",
+          "label": "Redactar prosa"
+        },
+        {
+          "sourceStepId": "wf-chapter-polish",
+          "label": "Pulir",
+          "userHint": "Agiliza el ritmo y elimina las descripciones redundantes."
+        },
+        {
+          "sourceStepId": "wf-chapter-revise",
+          "label": "Revisar prosa estereotipada"
+        }
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "name": "Construir un sistema de anticipación",
+      "description": "Sugiere un conjunto de anticipaciones narrativas cuidadosamente diseñado a partir del mundo y los personajes existentes.",
+      "steps": [
+        {
+          "sourceStepId": "wf-foreshadow-summary",
+          "label": "Resumen del mundo",
+          "userHint": "Genera un resumen de los elementos esenciales del mundo de 200–400 palabras para usarlo como contexto en posteriores generaciones de IA."
+        },
+        {
+          "sourceStepId": "wf-foreshadow-suggestions",
+          "label": "Sugerencias de anticipación",
+          "userHint": "A partir del mundo y los personajes, sugiere 5–8 anticipaciones narrativas con niveles claramente diferenciados."
+        }
+      ]
+    }
+  }
+}

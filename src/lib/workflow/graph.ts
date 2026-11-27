@@ -79,7 +79,7 @@ export function createLinearWorkflowGraph(steps: PromptWorkflowStep[]): PromptWo
   }
 }
 
-export function workflowGraphFor(workflow: PromptWorkflow): PromptWorkflowGraph {
+export function workflowGraphFor(workflow: Pick<PromptWorkflow, 'graph'>): PromptWorkflowGraph {
   return {
     version: workflow.graph.version,
     nodes: workflow.graph.nodes.map(node => ({ ...node })),
@@ -88,7 +88,7 @@ export function workflowGraphFor(workflow: PromptWorkflow): PromptWorkflowGraph 
   }
 }
 
-export function validateWorkflowGraph(workflow: PromptWorkflow): WorkflowGraphIssue[] {
+export function validateWorkflowGraph(workflow: Pick<PromptWorkflow, 'steps' | 'graph'>): WorkflowGraphIssue[] {
   const graph = workflowGraphFor(workflow)
   const issues: WorkflowGraphIssue[] = []
   const stepIds = new Set<string>()

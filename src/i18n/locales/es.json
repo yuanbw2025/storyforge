@@ -157,5 +157,14 @@
   "dialog": {
     "confirm": "Confirmar",
     "acknowledge": "Entendido"
+  },
+  "workflowLibrary": {
+    "loading": "Inicializando la biblioteca de flujos…",
+    "identityConflict": "No se pueden identificar de forma única algunos flujos integrados. Se conservan los originales. Revisa las identidades duplicadas y reinténtalo.",
+    "initializationFailed": "No terminó la inicialización de los flujos. Se conservan los originales. Reinténtalo.",
+    "translationUnavailable": "El flujo integrado {id} no está disponible en este idioma. La operación se detuvo.",
+    "translationUnavailableName": "Traducción del flujo no disponible ({id})",
+    "translationLoadFailed": "No se pudieron cargar o verificar las traducciones de los flujos. Reinténtalo.",
+    "notFound": "No se encontró el flujo {id}."
   }
 }

@@ -154,5 +154,14 @@
   "dialog": {
     "confirm": "确认",
     "acknowledge": "知道了"
+  },
+  "workflowLibrary": {
+    "loading": "正在初始化工作流库…",
+    "identityConflict": "工作流库中有无法唯一识别的内置记录。原始内容已保留，请检查重复身份后重试。",
+    "initializationFailed": "工作流库初始化未完成，原始内容已保留。请重试。",
+    "translationUnavailable": "内置工作流 {id} 暂无当前语言版本，操作已停止。",
+    "translationUnavailableName": "工作流译文未就绪（{id}）",
+    "translationLoadFailed": "工作流语言资源加载或校验失败，请重试。",
+    "notFound": "workflow {id} not found"
   }
 }

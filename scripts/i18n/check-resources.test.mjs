@@ -22,7 +22,7 @@ test('six current core dictionaries pass the runtime-shared contract', () => {
 
 test('missing translation, hidden Chinese, mismatched slots and premature release fail', () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
-  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', ...['en','fr','de','it','es'].map(code => `prompts/${code}.json`), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
+  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', 'workflows/catalog.json', ...['en','fr','de','it','es'].flatMap(code => [`prompts/${code}.json`, `workflows/${code}.json`]), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
   try {
     fs.cpSync(path.join(root, 'src/i18n/domains'), path.join(fixtureRoot, 'src/i18n/domains'), { recursive: true })
     for (const file of files) {
@@ -36,6 +36,8 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
     const identities = 'src/lib/ai/builtin-prompt-identities.json'
     fs.mkdirSync(path.dirname(path.join(fixtureRoot, identities)), { recursive: true })
     fs.copyFileSync(path.join(root, identities), path.join(fixtureRoot, identities))
+    const workflowIdentities = 'src/lib/ai/builtin-workflow-identities.json'
+    fs.copyFileSync(path.join(root, workflowIdentities), path.join(fixtureRoot, workflowIdentities))
     const target = path.join(fixtureRoot, 'src/i18n/locales/fr.json')
     const original = fs.readFileSync(target, 'utf8')
     const cases = {
@@ -69,6 +71,23 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
     fs.renameSync(domain, domain.replace('fr.json', 'xx.json'))
     assert.throws(() => checkResources(fixtureRoot), /Domain locale files differ/)
     fs.renameSync(domain.replace('fr.json', 'xx.json'), domain)
+    const workflowFile = path.join(fixtureRoot, 'src/i18n/workflows/fr.json')
+    const workflowOriginal = fs.readFileSync(workflowFile, 'utf8')
+    for (const kind of ['missing', 'chinese', 'hint', 'control', 'hash', 'empty', 'reorder', 'source-id']) {
+      const data = JSON.parse(workflowOriginal)
+      const entry = data.entries['WF-QUICKSTART']
+      if (kind === 'missing') delete data.entries['WF-CHAPTER']
+      if (kind === 'chinese') entry.name = '\u5de5\u4f5c\u6d41'
+      if (kind === 'hint') delete entry.steps[0].userHint
+      if (kind === 'control') entry.steps[0].promptModuleKey = 'chapter.content'
+      if (kind === 'hash') entry.sourceHash = '0'.repeat(64)
+      if (kind === 'empty') entry.steps[0].userHint = ''
+      if (kind === 'reorder') [entry.steps[0], entry.steps[1]] = [entry.steps[1], entry.steps[0]]
+      if (kind === 'source-id') entry.steps[0].sourceStepId = 'translated-identity'
+      fs.writeFileSync(workflowFile, JSON.stringify(data))
+      assert.throws(() => checkResources(fixtureRoot), /I18N_WORKFLOW/, kind)
+    }
+    fs.writeFileSync(workflowFile, workflowOriginal)
     const previewFile = path.join(fixtureRoot, 'src/i18n/preview/fr.json')
     const previewOriginal = fs.readFileSync(previewFile, 'utf8')
     for (const kind of ['missing', 'number', 'flag', 'protocol', 'chinese']) {

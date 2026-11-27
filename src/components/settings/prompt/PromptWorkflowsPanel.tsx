@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useTranslation } from '../../../i18n'
+import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
+import WorkflowInitializationNotice from './WorkflowInitializationNotice'
+import { promptUiFailure } from '../../../i18n/use-prompt-library'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useWorldGroupStore } from '../../../stores/world-group'
 import { previewLegacyWorkflowMigrationV1, migrateLegacyWorkflowV1 } from '../../../lib/node-authoring/legacy-workflow-migration'
@@ -25,6 +29,7 @@ interface Props {
 
 /** 工作流面板：列表 + Runner / Editor（同一面板切换视图） */
 export default function PromptWorkflowsPanel({ project }: Props = {}) {
+  const { lang, t } = useTranslation()
   const dialog = useDialog()
   const navigate = useNavigate()
   const [experimental, setExperimental] = useState(false)
@@ -41,7 +46,12 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
     } catch (error) { toast.error(String(error)) } finally { setConverting(false) }
   }
   const toast = useToast()
-  const workflows = useWorkflowStore(s => s.workflows)
+  const originals = useWorkflowStore(s => s.workflows)
+  const loaded = useWorkflowStore(s => s.loaded)
+  const views = useMemo(() => new Map(originals.map(row => [row.id, builtinWorkflowView(row, lang)])), [originals, lang])
+  const workflows = originals.map(row => views.get(row.id)?.workflow ?? { ...row,
+    name: t('workflowLibrary.translationUnavailableName', { id: row.assetId ?? String(row.id) }),
+    description: views.get(row.id)!.issue!, steps: [] })
   const cloneWorkflow = useWorkflowStore(s => s.clone)
   const removeWorkflow = useWorkflowStore(s => s.remove)
   const saveWorkflow = useWorkflowStore(s => s.save)
@@ -52,16 +62,18 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
   const [editingId, setEditingId] = useState<number | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { initWorkflows() }, [initWorkflows])
+  useEffect(() => { void initWorkflows().catch(() => { /* The initialization notice retains the failure. */ }) }, [initWorkflows])
 
   const handleExportAll = () => {
-    const blob = new Blob([serializeWorkflows(workflows)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `storyforge-workflows-${new Date().toISOString().slice(0, 10)}.json`
-    document.body.appendChild(a); a.click(); document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    try {
+      const blob = new Blob([serializeWorkflows(originals.map(row => resolveBuiltinWorkflow(row, lang)))], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `storyforge-workflows-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.appendChild(a); a.click(); document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (cause) { toast.error(promptUiFailure('exportFailed', cause)) }
   }
 
   const handleImportClick = () => fileInputRef.current?.click()
@@ -114,7 +126,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
   }
 
   if (runningId !== null) {
-    const wf = workflows.find(w => w.id === runningId)
+    const wf = originals.find(w => w.id === runningId)
     if (!wf) {
       setRunningId(null)
       return null
@@ -123,7 +135,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
   }
 
   if (editingId !== null) {
-    const wf = workflows.find(w => w.id === editingId)
+    const wf = originals.find(w => w.id === editingId)
     if (!wf) {
       setEditingId(null)
       return null
@@ -133,6 +145,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
 
   return (
     <div className="p-5 space-y-3">
+      <WorkflowInitializationNotice />
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-text-primary mb-1">提示词实验与历史工作流</h2>
@@ -191,9 +204,9 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
                   <p className="mt-0.5 text-xs text-text-secondary">{w.description}</p>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button type="button" onClick={() => setMigration(w)} className="px-2 py-1 text-xs text-accent">转换为正式节点</button>
+                  <button type="button" onClick={() => setMigration(originals.find(row => row.id === w.id)!)} className="px-2 py-1 text-xs text-accent">转换为正式节点</button>
                   <button
-                    disabled={!experimental}
+                    disabled={!loaded || !experimental || !views.get(w.id)?.workflow}
                     type="button"
                     aria-label={`运行工作流 ${w.name}`}
                     onClick={() => setRunningId(w.id!)}
@@ -215,7 +228,8 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
                   <button
                     type="button"
                     aria-label={`克隆工作流 ${w.name}`}
-                    onClick={() => cloneWorkflow(w.id!)}
+                    disabled={!loaded || !views.get(w.id)?.workflow}
+                    onClick={() => { void cloneWorkflow(w.id!).catch(cause => toast.error(promptUiFailure('cloneFailed', cause))) }}
                     className="p-1.5 text-text-muted hover:text-text-primary"
                     title="克隆"
                   >

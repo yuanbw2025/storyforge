@@ -71,6 +71,7 @@ function parseGraph(value: unknown): PromptWorkflowGraph {
 
 export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptWorkflow | null {
   if (!isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.steps)) return null
+  if (value.assetId !== undefined && (typeof value.assetId !== 'string' || !value.assetId.trim())) throw new Error('I18N_WORKFLOW_ASSET_ID_INVALID')
   const steps = value.steps.filter(isRecord)
   if (
     steps.length !== value.steps.length ||
@@ -84,6 +85,7 @@ export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptW
   }
   const workflow: PromptWorkflow = {
     scope: 'user',
+    ...(typeof value.assetId === 'string' ? { assetId: value.assetId } : {}),
     name: value.name,
     description: typeof value.description === 'string' ? value.description : '',
     genres: Array.isArray(value.genres)

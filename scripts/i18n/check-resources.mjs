@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
 import { parsePromptResource, promptControlShape } from '../../src/i18n/prompt-contract.mjs'
+import { parseWorkflowResource } from '../../src/i18n/workflow-contract.mjs'
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -38,6 +39,16 @@ export function checkResources(root) {
   // Reviewed legacy identities are source evidence, not display messages. Their
   // JSON must not silently overwrite keys; semantic/hash checks run in the identity suite.
   read('src/lib/ai/builtin-prompt-identities.json')
+  const workflowIdentities = read('src/lib/ai/builtin-workflow-identities.json')
+  if (!record(workflowIdentities) || !Object.keys(workflowIdentities).length) throw new Error('Missing workflow identities')
+  const workflowNames = new Set()
+  for (const entry of Object.values(workflowIdentities)) {
+    if (!record(entry) || !Array.isArray(entry.legacyNames) || !entry.legacyNames.length) throw new Error('Invalid workflow identity')
+    for (const name of entry.legacyNames) {
+      if (typeof name !== 'string' || !name.trim() || workflowNames.has(name)) throw new Error('Ambiguous workflow identity')
+      workflowNames.add(name)
+    }
+  }
   const directory = read('src/i18n/catalog.json')
   if (!record(directory) || !Object.keys(directory).length) throw new Error('Missing locale directory')
   const locales = Object.keys(directory)
@@ -114,6 +125,14 @@ export function checkResources(root) {
     if (promptShape !== undefined && promptShape !== shape) throw new Error(`Prompt execution controls differ: ${locale}`)
     promptShape = shape
   }
+
+  const workflowCatalog = read('src/i18n/workflows/catalog.json')
+  if (!record(workflowCatalog) || !record(workflowCatalog.entries)
+    || Object.keys(workflowCatalog.entries).sort().join('|') !== Object.keys(workflowIdentities).sort().join('|')) throw new Error('Workflow source identities differ')
+  const workflowLocales = locales.filter(code => code !== 'zh-CN')
+  const workflowFiles = fs.readdirSync(path.join(root, 'src/i18n/workflows')).filter(file => file.endsWith('.json')).sort()
+  if (workflowFiles.join('|') !== ['catalog.json', ...workflowLocales.map(locale => `${locale}.json`)].sort().join('|')) throw new Error('Workflow locale files differ')
+  for (const locale of workflowLocales) parseWorkflowResource(read(`src/i18n/workflows/${locale}.json`), workflowCatalog, locale)
 
   const matrix = read('docs/roadmap/internationalization-work-matrix.json')
   if (!record(matrix) || !Array.isArray(matrix.locales) || JSON.stringify(matrix.locales) !== JSON.stringify(locales)) {

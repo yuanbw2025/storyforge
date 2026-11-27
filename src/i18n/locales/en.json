@@ -157,5 +157,14 @@
   "dialog": {
     "confirm": "Confirm",
     "acknowledge": "Got it"
+  },
+  "workflowLibrary": {
+    "loading": "Initializing the workflow library…",
+    "identityConflict": "Built-in workflow identities cannot be resolved uniquely. Originals are preserved. Review duplicate identities and retry.",
+    "initializationFailed": "Workflow initialization did not finish. Originals are preserved. Retry.",
+    "translationUnavailable": "Built-in workflow {id} is unavailable in this language. The action was stopped.",
+    "translationUnavailableName": "Workflow translation unavailable ({id})",
+    "translationLoadFailed": "Workflow language resources could not be loaded or verified. Retry.",
+    "notFound": "Workflow {id} was not found."
   }
 }

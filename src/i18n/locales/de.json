@@ -157,5 +157,14 @@
   "dialog": {
     "confirm": "Bestätigen",
     "acknowledge": "Verstanden"
+  },
+  "workflowLibrary": {
+    "loading": "Workflow-Bibliothek wird initialisiert…",
+    "identityConflict": "Integrierte Workflows sind nicht eindeutig zuzuordnen. Originale bleiben erhalten. Doppelte Identitäten prüfen und erneut versuchen.",
+    "initializationFailed": "Die Workflow-Initialisierung wurde nicht abgeschlossen. Originale bleiben erhalten. Erneut versuchen.",
+    "translationUnavailable": "Der integrierte Workflow {id} ist in dieser Sprache nicht verfügbar. Der Vorgang wurde gestoppt.",
+    "translationUnavailableName": "Workflow-Übersetzung nicht verfügbar ({id})",
+    "translationLoadFailed": "Workflow-Sprachressourcen konnten nicht geladen oder geprüft werden. Erneut versuchen.",
+    "notFound": "Workflow {id} nicht gefunden."
   }
 }

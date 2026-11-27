@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "locale": "de",
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "name": "Schneller Romanstart · Allgemein",
+      "description": "Von null bis Kapitel eins: Handlungskern → Weltenbau → Hauptfiguren → Bandplan → erster Kapiteltext. Jede Phase kann zur Prüfung pausiert werden.",
+      "steps": [
+        {
+          "sourceStepId": "wf-quickstart-logline",
+          "label": "Geschichte in einem Satz",
+          "userHint": "Erkläre in einem Satz, worum es in diesem Roman geht."
+        },
+        {
+          "sourceStepId": "wf-quickstart-origin",
+          "label": "Ursprung der Welt",
+          "userHint": "Entwickle anhand des vorherigen Handlungskerns die Ursprünge der Welt und ihr Machtsystem."
+        },
+        {
+          "sourceStepId": "wf-quickstart-character",
+          "label": "Hauptfigur",
+          "userHint": "Entwirf eine Hauptfigur, die zu dieser Welt passt."
+        },
+        {
+          "sourceStepId": "wf-quickstart-volume",
+          "label": "Bandplan",
+          "userHint": "Erstelle anhand der bisherigen Festlegungen einen Plan für 3–5 Bände."
+        },
+        {
+          "sourceStepId": "wf-quickstart-prose",
+          "label": "Erster Kapiteltext",
+          "userHint": "Schreibe den Erzähltext für das erste Kapitel des ersten Bandes mit etwa 2.500 Wörtern."
+        }
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "name": "Ein Kapitel gründlich ausarbeiten",
+      "description": "Einen Kapitelplan in Szenen aufteilen → Erzähltext schreiben → verfeinern → formelhafte Prosa überarbeiten. Für die sorgfältige Ausarbeitung eines Kapitels.",
+      "steps": [
+        {
+          "sourceStepId": "wf-chapter-scenes",
+          "label": "Plan in Szenen aufteilen",
+          "userHint": "Teile den Kapitelplan in 4–5 Szenenabschnitte auf."
+        },
+        {
+          "sourceStepId": "wf-chapter-prose",
+          "label": "Erzähltext schreiben"
+        },
+        {
+          "sourceStepId": "wf-chapter-polish",
+          "label": "Verfeinern",
+          "userHint": "Straffe das Tempo und entferne überflüssige Beschreibungen."
+        },
+        {
+          "sourceStepId": "wf-chapter-revise",
+          "label": "Formelhafte Prosa überarbeiten"
+        }
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "name": "Vorausdeutungen aufbauen",
+      "description": "Schlage anhand der vorhandenen Welt und Figuren sorgfältig aufeinander abgestimmte Vorausdeutungen vor.",
+      "steps": [
+        {
+          "sourceStepId": "wf-foreshadow-summary",
+          "label": "Weltenbau-Zusammenfassung",
+          "userHint": "Erstelle eine Zusammenfassung der wesentlichen Weltelemente mit 200–400 Wörtern als Kontext für spätere KI-Generierungen."
+        },
+        {
+          "sourceStepId": "wf-foreshadow-suggestions",
+          "label": "Vorausdeutungen vorschlagen",
+          "userHint": "Schlage anhand der Welt und Figuren 5–8 klar abgestufte Vorausdeutungen vor."
+        }
+      ]
+    }
+  }
+}

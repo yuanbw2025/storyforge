@@ -77,7 +77,7 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-identities.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:prompts\/|preview\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|preview\/|builtin-prompts\.|prompt-contract\.|content-signature\.)/.test(path)
     || /^src\/lib\/ai\/(?:prompt-seed|prompt-preview-vars\.|builtin-prompt-)/.test(path))) {
     units.push('tests/regression/R-I18N-prompt-localization.test.ts')
     units.push('tests/regression/R-I18N-prompt-localization-ui.test.tsx')
@@ -87,6 +87,15 @@ export function plan(paths, exists = existsSync) {
     || /^src\/components\/settings\/prompt\/(?:PromptManagerPanel|PromptTemplateEditor|PromptTemplateList|PromptParametersEditor|PromptExamplesEditor)\.tsx$/.test(path))) {
     units.push('tests/regression/R-I18N-prompt-library-ui.test.tsx')
     units.push('tests/regression/R-HARNESS75-prompt-examples-authoring-draft.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:workflows\/|builtin-workflows\.|workflow-contract\.|content-signature\.)/.test(path)
+    || /^src\/lib\/ai\/(?:workflow-seeds\.|builtin-workflow-)/.test(path)
+    || ['src/stores/workflow.ts', 'src/lib/types/workflow.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-workflow-identities.test.ts')
+    units.push('tests/regression/R-I18N-workflow-localization-ui.test.tsx')
+    units.push('tests/regression/R-FLOW1-workflow-persistence.test.ts')
+    units.push('tests/regression/R-FLOW-legacy-consolidation.test.ts')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.includes(databaseSchema)) {

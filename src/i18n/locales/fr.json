@@ -157,5 +157,14 @@
   "dialog": {
     "confirm": "Confirmer",
     "acknowledge": "Compris"
+  },
+  "workflowLibrary": {
+    "loading": "Initialisation de la bibliothèque de flux…",
+    "identityConflict": "Des flux intégrés ne peuvent pas être identifiés de façon unique. Les originaux sont conservés. Vérifiez les identités en double puis réessayez.",
+    "initializationFailed": "L’initialisation des flux n’a pas abouti. Les originaux sont conservés. Réessayez.",
+    "translationUnavailable": "Le flux intégré {id} n’est pas disponible dans cette langue. L’opération a été arrêtée.",
+    "translationUnavailableName": "Traduction du flux indisponible ({id})",
+    "translationLoadFailed": "Impossible de charger ou vérifier les traductions des flux. Réessayez.",
+    "notFound": "Flux {id} introuvable."
   }
 }

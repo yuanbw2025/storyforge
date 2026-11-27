@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "locale": "en",
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "name": "Quick novel setup · General",
+      "description": "From zero to chapter one: story core → worldbuilding → main characters → volume outline → first-chapter prose. Pause at each stage for review.",
+      "steps": [
+        {
+          "sourceStepId": "wf-quickstart-logline",
+          "label": "One-sentence story",
+          "userHint": "Explain in one sentence what this novel is about."
+        },
+        {
+          "sourceStepId": "wf-quickstart-origin",
+          "label": "World origin",
+          "userHint": "Using the previous story core, develop the world’s origins and power system."
+        },
+        {
+          "sourceStepId": "wf-quickstart-character",
+          "label": "Main character",
+          "userHint": "Design a protagonist who fits this world."
+        },
+        {
+          "sourceStepId": "wf-quickstart-volume",
+          "label": "Volume outline",
+          "userHint": "Using the settings above, generate an outline for 3–5 volumes."
+        },
+        {
+          "sourceStepId": "wf-quickstart-prose",
+          "label": "First-chapter prose",
+          "userHint": "Write the prose for chapter one of volume one, approximately 2,500 words."
+        }
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "name": "Develop one chapter in depth",
+      "description": "Expand a chapter outline into scene beats → draft the prose → polish → revise formulaic prose. For carefully refining one chapter.",
+      "steps": [
+        {
+          "sourceStepId": "wf-chapter-scenes",
+          "label": "Break the outline into scenes",
+          "userHint": "Break the chapter outline into 4–5 scene beats."
+        },
+        {
+          "sourceStepId": "wf-chapter-prose",
+          "label": "Draft prose"
+        },
+        {
+          "sourceStepId": "wf-chapter-polish",
+          "label": "Polish",
+          "userHint": "Tighten the pacing and remove redundant description."
+        },
+        {
+          "sourceStepId": "wf-chapter-revise",
+          "label": "Revise formulaic prose"
+        }
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "name": "Build a foreshadowing system",
+      "description": "Suggest a carefully designed set of foreshadowing based on the existing world and characters.",
+      "steps": [
+        {
+          "sourceStepId": "wf-foreshadow-summary",
+          "label": "Worldbuilding summary",
+          "userHint": "Generate a concise 200–400-word summary of the world’s essentials for use as subsequent AI context."
+        },
+        {
+          "sourceStepId": "wf-foreshadow-suggestions",
+          "label": "Foreshadowing suggestions",
+          "userHint": "Using the world and characters, suggest 5–8 clearly layered foreshadowing elements."
+        }
+      ]
+    }
+  }
+}

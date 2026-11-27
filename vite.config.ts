@@ -88,7 +88,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Pure core messages/format/state have no dependency on product stores.
   // Cache the first-screen language contract independently of their large cycle.
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
-    || /\/src\/i18n\/(?:catalog|core|resources|format|state)\.ts$/.test(id)
+    || /\/src\/i18n\/(?:catalog|core|resources|format|state|message-error|content-signature)\.ts$/.test(id)
     || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
   // Prompt language resolution is passive: no React, stores or database work
   // runs during module evaluation. Keep it out of the shared store/context
@@ -97,6 +97,15 @@ function manualChunkFor(moduleId: string): string | undefined {
     || id.endsWith('/src/i18n/prompt-contract.mjs')
     || id.endsWith('/src/i18n/prompts/catalog.json')
     || id.endsWith('/src/lib/ai/builtin-prompt-signature.ts')) return 'i18n-prompts'
+  // Workflow text resolution has the same passive boundary. Neither cache may
+  // depend on a module that instantiates application stores during evaluation.
+  if (id.endsWith('/src/i18n/builtin-workflows.ts')
+    || id.endsWith('/src/i18n/workflow-contract.mjs')
+    || id.endsWith('/src/i18n/workflows/catalog.json')
+    || id.endsWith('/src/lib/ai/builtin-workflow-signature.ts')
+    || id.endsWith('/src/lib/ai/builtin-workflow-identity.ts')
+    || id.endsWith('/src/lib/ai/builtin-workflow-identities.json')
+    || id.endsWith('/src/lib/workflow/graph.ts')) return 'i18n-workflows'
   if (id.endsWith('/src/lib/context-gateway/selector.ts')) return 'context-selector'
   // Passive codecs and policy data have no dependency back into the shared
   // store/adoption or runtime/backup cycles. Keep those leaves cacheable when

@@ -2,12 +2,18 @@ import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { PromptWorkflow } from '../lib/types/workflow'
 import { SYSTEM_WORKFLOW_SEEDS } from '../lib/ai/workflow-seeds'
-import { validateWorkflowGraph } from '../lib/workflow/graph'
+import { BuiltinWorkflowIdentityError, indexBuiltinWorkflows } from '../lib/ai/builtin-workflow-identity'
+import { createLinearWorkflowGraph, validateWorkflowGraph } from '../lib/workflow/graph'
+import { builtinWorkflowContentSignature } from '../lib/ai/builtin-workflow-signature'
+import { getLang, translate } from '../i18n'
+import { LocalizedMessageError } from '../i18n/message-error'
+import { prepareBuiltinWorkflowLocale, resolveBuiltinWorkflow } from '../i18n/builtin-workflows'
 
 interface WorkflowStore {
   workflows: PromptWorkflow[]
   loaded: boolean
-
+  initializationIssue: 'identityConflict' | 'initializationFailed' | null
+  initializationDiagnostic: string | null
   init(): Promise<void>
   reload(): Promise<void>
   save(w: PromptWorkflow): Promise<number>
@@ -15,56 +21,63 @@ interface WorkflowStore {
   clone(id: number, newName?: string): Promise<number>
 }
 
+let initializing: Promise<void> | null = null
+
 export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   workflows: [],
   loaded: false,
+  initializationIssue: null,
+  initializationDiagnostic: null,
 
-  init: async () => {
-    if (get().loaded) return
-    const existing = await db.promptWorkflows.toArray()
-    const now = Date.now()
-
-    if (existing.length === 0) {
-      const rows: PromptWorkflow[] = SYSTEM_WORKFLOW_SEEDS.map(s => ({
-        ...s, createdAt: now, updatedAt: now,
-      }))
-      await db.promptWorkflows.bulkAdd(rows)
-    } else {
-      // 用 name 作 unique key 刷新 system 工作流
-      const existingMap = new Map(
-        existing.filter(w => w.scope === 'system').map(w => [w.name, w]),
-      )
-      for (const seed of SYSTEM_WORKFLOW_SEEDS) {
-        const old = existingMap.get(seed.name)
-        if (!old) {
-          await db.promptWorkflows.add({ ...seed, createdAt: now, updatedAt: now })
-        } else {
-          await db.promptWorkflows.update(old.id!, {
-            description: seed.description,
-            steps: seed.steps,
-            graph: seed.graph,
-            isDefault: seed.isDefault,
-            genres: seed.genres,
-            updatedAt: now,
-          })
+  init: () => {
+    if (initializing) return initializing
+    if (get().loaded) return Promise.resolve()
+    const work = (async () => {
+      await db.transaction('rw', db.promptWorkflows, async () => {
+        // Latest native transaction state is authoritative across tabs.
+        // Resolve every identity before the first write; conflicts leave all rows intact.
+        const current = await db.promptWorkflows.toArray()
+        const byIdentity = indexBuiltinWorkflows(current)
+        const now = Date.now()
+        for (const seed of SYSTEM_WORKFLOW_SEEDS) {
+          const original = byIdentity.get(seed.assetId)
+          if (!original) {
+            await db.promptWorkflows.add({ ...structuredClone(seed), createdAt: now, updatedAt: now })
+          } else {
+            const patch: Partial<PromptWorkflow> = original.assetId === seed.assetId ? {} : { assetId: seed.assetId }
+            if (original.graph == null) {
+              // A proven pre-graph stock definition can gain its explicit linear graph
+              // once, using its own old step IDs. Never infer or replace an authored graph.
+              try {
+                const graph = createLinearWorkflowGraph(original.steps)
+                if (builtinWorkflowContentSignature({ ...original, graph }) === builtinWorkflowContentSignature(seed)) patch.graph = graph
+              } catch { /* Unproven legacy content stays intact for explicit recovery. */ }
+            }
+            // Never refresh random step IDs, existing edges/layout, timestamps or author edits.
+            if (Object.keys(patch).length) await db.promptWorkflows.update(original.id!, patch)
+          }
         }
-      }
-    }
-
-    const all = await db.promptWorkflows.toArray()
-    set({ workflows: all, loaded: true })
+      })
+      set({ workflows: await db.promptWorkflows.toArray(), loaded: true, initializationIssue: null, initializationDiagnostic: null })
+    })().catch(async (cause: unknown) => {
+      const initializationIssue = cause instanceof BuiltinWorkflowIdentityError ? 'identityConflict' : 'initializationFailed'
+      let workflows = get().workflows
+      try { workflows = await db.promptWorkflows.toArray() } catch { /* Retain the last readable originals. */ }
+      set({ workflows, loaded: false, initializationIssue, initializationDiagnostic: cause instanceof Error ? cause.message : String(cause) })
+      throw new LocalizedMessageError(getLang(), `workflowLibrary.${initializationIssue}`, undefined, cause)
+    })
+    const pending = work.finally(() => { if (initializing === pending) initializing = null })
+    initializing = pending
+    return pending
   },
 
   reload: async () => {
-    const all = await db.promptWorkflows.toArray()
-    set({ workflows: all })
+    set({ workflows: await db.promptWorkflows.toArray() })
   },
 
-  save: async (w) => {
+  save: async w => {
     const graphIssues = validateWorkflowGraph(w)
-    if (graphIssues.length) {
-      throw new Error(`工作流图无效：${graphIssues.map(issue => issue.message).join('；')}`)
-    }
+    if (graphIssues.length) throw new Error(`工作流图无效：${graphIssues.map(issue => issue.message).join('；')}`)
     const now = Date.now()
     const row: PromptWorkflow = { ...w, updatedAt: now, createdAt: w.createdAt || now }
     const id = await db.promptWorkflows.put(row)
@@ -72,24 +85,23 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
     return id as number
   },
 
-  remove: async (id) => {
+  remove: async id => {
     await db.promptWorkflows.delete(id)
     await get().reload()
   },
 
   clone: async (id, newName) => {
-    const src = await db.promptWorkflows.get(id)
-    if (!src) throw new Error(`workflow ${id} not found`)
-    const now = Date.now()
-    const { id: _drop, ...rest } = src
+    const locale = getLang()
+    const original = await db.promptWorkflows.get(id)
+    if (!original) throw new LocalizedMessageError(locale, 'workflowLibrary.notFound', { id })
+    await prepareBuiltinWorkflowLocale(locale)
+    const source = resolveBuiltinWorkflow(original, locale)
+    const { id: _drop, ...rest } = source
     void _drop
+    const now = Date.now()
     const cloneRow: PromptWorkflow = {
-      ...rest,
-      scope: 'user',
-      name: newName || `${src.name} (副本)`,
-      isDefault: false,
-      createdAt: now,
-      updatedAt: now,
+      ...rest, scope: 'user', name: newName || translate(locale, 'promptLibrary.copyName', { name: source.name }),
+      isDefault: false, createdAt: now, updatedAt: now,
     }
     const newId = await db.promptWorkflows.add(cloneRow)
     await get().reload()

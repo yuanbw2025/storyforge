@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
-import { getLang, translate, type LangCode } from '../../../i18n'
+import { getLang, translate, useTranslation, type LangCode } from '../../../i18n'
+import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
+import { LocalizedMessageError } from '../../../i18n/message-error'
 import { useWorldviewStore } from '../../../stores/worldview'
 import { useCreativeRulesStore } from '../../../stores/project-singletons'
 import { useCharacterStore } from '../../../stores/character'
@@ -30,6 +32,7 @@ import {
   compileWorkflowGraph,
   formatWorkflowUpstreamContext,
   groupWorkflowInputsByVariable,
+  type CompiledWorkflowGraph,
 } from '../../../lib/workflow/graph'
 
 export { WorkflowStepCard as StepCard } from './WorkflowStepCard'
@@ -47,6 +50,15 @@ interface RunnerProps {
  * 从 PromptWorkflowsPanel.tsx 抽出。
  */
 export default function WorkflowRunner({ workflow, project, onClose }: RunnerProps) {
+  const { lang } = useTranslation()
+  const [runSource, setRunSource] = useState<PromptWorkflow | null>(null)
+  const [startFailure, setStartFailure] = useState<unknown>(null)
+  const rawWorkflow = runSource ?? workflow
+  const display = builtinWorkflowView(rawWorkflow, lang)
+  const displayedWorkflow = display.workflow ?? { ...rawWorkflow,
+    name: translate(lang, 'workflowLibrary.translationUnavailableName', { id: rawWorkflow.assetId ?? String(rawWorkflow.id) }),
+    description: display.issue!, steps: rawWorkflow.steps.map(step => ({ ...step,
+      label: translate(lang, 'workflowLibrary.translationUnavailableName', { id: step.stepId }), userHint: undefined })) }
   const activeWork = useActiveWork(project)
   const ai = useAIStream()
   const { loadAll: loadWorldview } = useWorldviewStore()
@@ -58,14 +70,14 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
   const [extractSource, setExtractSource] = useState<string | null>(null)
   const graphCompilation = useMemo(() => {
     try {
-      return { compiled: compileWorkflowGraph(workflow), error: null as string | null }
+      return { compiled: compileWorkflowGraph(rawWorkflow), error: null as string | null }
     } catch (error) {
       return {
         compiled: null,
         error: error instanceof Error ? error.message : String(error),
       }
     }
-  }, [workflow])
+  }, [rawWorkflow])
   const executionSteps = graphCompilation.compiled?.orderedSteps ?? []
 
   /**
@@ -76,6 +88,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
    */
   const stepOutputsRef = useRef<Map<string, string>>(new Map())
   const runLocaleRef = useRef<LangCode | null>(null)
+  const runCompilationRef = useRef<CompiledWorkflowGraph | null>(null)
 
   /**
    * FB-7(BUG-INPUT-WITH-GEN):每个步骤的「用户输入」。
@@ -146,10 +159,12 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
   const buildStepContext = async (
     step: PromptWorkflowStep,
     locale: LangCode,
+    authorInput: string | undefined,
   ): Promise<Record<string, string | number | undefined>> => {
     // ① 所有工作流都只读取显式图中指向自己的入边。
-    const upstreamInputs = graphCompilation.compiled
-      ? collectWorkflowUpstreamInputs(graphCompilation.compiled, step.stepId, stepOutputsRef.current)
+    const compiled = runCompilationRef.current ?? graphCompilation.compiled
+    const upstreamInputs = compiled
+      ? collectWorkflowUpstreamInputs(compiled, step.stepId, stepOutputsRef.current)
       : []
 
     // ② 走注册表拉取已存项目设定 + 真实与幻想规则(单一事实源,不在此手挑 buildXxxContext · 缺陷 B)
@@ -181,7 +196,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       genres: activeWork?.genres.join('、'),
       assembledContext: assembledText,
       worldRulesContext: worldRulesText,
-      userInput: userInputsRef.current.get(step.stepId),
+      userInput: authorInput,
       upstreamInputs,
     })
     return ctx
@@ -189,8 +204,10 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
   /** 执行第 idx 步 */
   const runStep = async (idx: number) => {
-    const step = executionSteps[idx]
-    if (!step) return
+    const compiled = runCompilationRef.current
+    const step = compiled?.orderedSteps[idx]
+    if (!compiled || !step) return
+    const authorInput = userInputsRef.current.get(step.stepId)
     updateResult(step.stepId, { status: 'running', output: '', error: undefined })
 
     try {
@@ -198,12 +215,13 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       const locale = runLocaleRef.current ?? getLang()
       const promptState = usePromptStore.getState()
       const selected = step.templateId != null ? promptState.templates.find(template => template.id === step.templateId) : undefined
+      if (step.templateId != null && !selected) throw new LocalizedMessageError(getLang(), 'promptLibrary.notFound', { id: step.templateId })
       const tpl = selected ? promptState.resolveTemplate(selected, locale) : promptState.getActive(step.promptModuleKey, locale)
       let messages
       if (tpl.variableBindings?.length) {
         const wg = project?.enableMultiWorld ? activeGroupId : null
-        const upstreamInputs = graphCompilation.compiled
-          ? collectWorkflowUpstreamInputs(graphCompilation.compiled, step.stepId, stepOutputsRef.current)
+        const upstreamInputs = compiled
+          ? collectWorkflowUpstreamInputs(compiled, step.stepId, stepOutputsRef.current)
           : []
         const workflowContext = formatWorkflowUpstreamContext(upstreamInputs, locale)
         const bound = await assembleBoundPrompt({
@@ -214,7 +232,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
           worldGroupId: wg,
           previousOutput: workflowContext,
           workflowValues: groupWorkflowInputsByVariable(upstreamInputs, locale),
-          userHint: [step.userHint?.trim(), userInputsRef.current.get(step.stepId)?.trim()].filter(Boolean).join('\n'),
+          userHint: [step.userHint?.trim(), authorInput?.trim()].filter(Boolean).join('\n'),
           manualValues: step.inputValues,
           parameterValues: step.parameterValues,
         })
@@ -228,7 +246,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         }
         messages = bound.messages
       } else {
-        const ctx = await buildStepContext(step, locale)
+        const ctx = await buildStepContext(step, locale, authorInput)
         messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues, locale }).messages
       }
       const generationNode = createWorkflowGenerationNode({
@@ -250,9 +268,9 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       setCurrentIndex(idx + 1)
 
       // 是否暂停等用户确认
-      if (step.userConfirmRequired && idx < executionSteps.length - 1) {
+      if (step.userConfirmRequired && idx < compiled.orderedSteps.length - 1) {
         setGlobalStatus('paused')
-      } else if (idx === executionSteps.length - 1) {
+      } else if (idx === compiled.orderedSteps.length - 1) {
         setGlobalStatus('completed')
       } else {
         // 继续下一步
@@ -269,7 +287,17 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
   const handleStart = () => {
     if (!graphCompilation.compiled) return
-    runLocaleRef.current = getLang()
+    const locale = getLang()
+    try {
+      const source = structuredClone(workflow)
+      const task = resolveBuiltinWorkflow(source, locale)
+      const compiled = compileWorkflowGraph(task)
+      runCompilationRef.current = compiled
+      runLocaleRef.current = locale
+      setRunSource(source)
+      setStartFailure(null)
+      setResults(new Map(compiled.orderedSteps.map(step => [step.stepId, { stepId: step.stepId, output: '', status: 'pending' as const }])))
+    } catch (cause) { setStartFailure(cause); return }
     stepOutputsRef.current.clear() // 全新运行:清空上一轮的步骤输出累加器
     setGlobalStatus('running')
     runStep(currentIndex)
@@ -303,14 +331,14 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       {extractSource !== null && project && <section className="rounded border border-border p-3"><button onClick={() => setExtractSource(null)}>关闭设定提取</button><CodexPanel project={project} embedded compact extractionSourceText={extractSource} /></section>}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">▶ 运行：{workflow.name}</h2>
-          <p className="mt-0.5 text-xs text-text-muted">{workflow.description}</p>
+          <h2 className="text-base font-semibold text-text-primary">▶ 运行：{displayedWorkflow.name}</h2>
+          <p className="mt-0.5 text-xs text-text-muted">{displayedWorkflow.description}</p>
         </div>
         <div className="flex items-center gap-2">
           {globalStatus === 'idle' && (
             <button
               onClick={handleStart}
-              disabled={!graphCompilation.compiled || executionSteps.length === 0}
+              disabled={!display.workflow || !graphCompilation.compiled || executionSteps.length === 0}
               className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover"
             >
               <Play className="w-4 h-4" /> 开始
@@ -341,6 +369,11 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         </div>
       </div>
 
+      {startFailure != null && <div role="alert" className="text-error text-sm">
+        <p>{startFailure instanceof LocalizedMessageError ? translate(lang, startFailure.key, startFailure.params) : translate(lang, 'common.unavailable')}</p>
+        <details><summary>{translate(lang, 'startup.diagnostics')}</summary><pre data-i18n-original-diagnostic="workflow-start">{startFailure instanceof Error ? startFailure.message : String(startFailure)}</pre></details>
+      </div>}
+
       {graphCompilation.error && (
         <div role="alert" className="px-3 py-2 rounded bg-error/10 text-error text-xs whitespace-pre-wrap">
           工作流图无法执行：{graphCompilation.error}
@@ -362,14 +395,14 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         </div>
       )}
 
-      <WorkflowExecutionGraph workflow={workflow} results={results} />
+      <WorkflowExecutionGraph workflow={displayedWorkflow} results={results} />
 
       {/* 步骤列表 */}
       <div className="space-y-2">
         {executionSteps.map((step, idx) => (
           <WorkflowStepCard
             key={step.stepId}
-            step={step}
+            step={displayedWorkflow.steps.find(displayed => displayed.stepId === step.stepId) ?? step}
             index={idx}
             result={results.get(step.stepId)!}
             isCurrent={idx === currentIndex && globalStatus === 'running'}

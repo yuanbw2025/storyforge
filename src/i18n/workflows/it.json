@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "locale": "it",
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "name": "Avvio rapido del romanzo · Generale",
+      "description": "Da zero al primo capitolo: nucleo narrativo → mondo → personaggi principali → scaletta dei volumi → testo del primo capitolo. Puoi fermarti a ogni fase per la revisione.",
+      "steps": [
+        {
+          "sourceStepId": "wf-quickstart-logline",
+          "label": "Storia in una frase",
+          "userHint": "Spiega in una frase di cosa parla questo romanzo."
+        },
+        {
+          "sourceStepId": "wf-quickstart-origin",
+          "label": "Origine del mondo",
+          "userHint": "Partendo dal nucleo narrativo precedente, sviluppa le origini del mondo e il suo sistema di poteri."
+        },
+        {
+          "sourceStepId": "wf-quickstart-character",
+          "label": "Protagonista",
+          "userHint": "Progetta un protagonista adatto a questo mondo."
+        },
+        {
+          "sourceStepId": "wf-quickstart-volume",
+          "label": "Scaletta dei volumi",
+          "userHint": "Partendo dalle impostazioni precedenti, genera una scaletta per 3–5 volumi."
+        },
+        {
+          "sourceStepId": "wf-quickstart-prose",
+          "label": "Testo del primo capitolo",
+          "userHint": "Scrivi il testo del primo capitolo del primo volume, di circa 2.500 parole."
+        }
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "name": "Sviluppare a fondo un capitolo",
+      "description": "Espandi la scaletta di un capitolo in scene → scrivi il testo → rifinisci → rivedi la prosa stereotipata. Per perfezionare con cura un capitolo.",
+      "steps": [
+        {
+          "sourceStepId": "wf-chapter-scenes",
+          "label": "Dividere la scaletta in scene",
+          "userHint": "Dividi la scaletta del capitolo in 4–5 momenti di scena."
+        },
+        {
+          "sourceStepId": "wf-chapter-prose",
+          "label": "Scrivere il testo narrativo"
+        },
+        {
+          "sourceStepId": "wf-chapter-polish",
+          "label": "Rifinire",
+          "userHint": "Rendi il ritmo più serrato ed elimina le descrizioni ridondanti."
+        },
+        {
+          "sourceStepId": "wf-chapter-revise",
+          "label": "Rivedere la prosa stereotipata"
+        }
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "name": "Costruire un sistema di anticipazioni",
+      "description": "Suggerisci un insieme di anticipazioni narrative progettato con cura a partire dal mondo e dai personaggi esistenti.",
+      "steps": [
+        {
+          "sourceStepId": "wf-foreshadow-summary",
+          "label": "Sintesi del mondo",
+          "userHint": "Genera una sintesi degli elementi essenziali del mondo in 200–400 parole, da usare come contesto per le successive generazioni IA."
+        },
+        {
+          "sourceStepId": "wf-foreshadow-suggestions",
+          "label": "Suggerimenti di anticipazioni",
+          "userHint": "Partendo dal mondo e dai personaggi, suggerisci 5–8 anticipazioni narrative su livelli ben distinti."
+        }
+      ]
+    }
+  }
+}
