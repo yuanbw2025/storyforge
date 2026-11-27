@@ -252,8 +252,17 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        {
+          "commit": "edadc066428f5ff58d5ce1188af902c96f3c686a",
+          "batch": "workflow-interface-and-validation-09",
+          "result": "bounded workflow UI/validation closure has six-locale regression evidence; full formal-node and downstream product acceptance is pending"
+        }
+      ],
+      "openIssues": [
+        "Formal-node product UI/defaults and Codex extraction are not covered by the bounded workflow UI closure.",
+        "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending."
+      ]
     },
     {
       "id": "I18N-10",
@@ -4206,17 +4215,73 @@
         "Language updates for stored error strings, durable locale/resource-version and scope contracts, parameter value/display codecs, text-length semantics and real-model quality remain pending.",
         "All whole-product/client/player/document/media/archive/global semantic ledger and browser/native/human/release acceptance remain pending. No umbrella task or locale is verified by this batch."
       ]
+    },
+    {
+      "id": "workflow-interface-and-validation-09",
+      "date": "2026-11-28",
+      "baseCommit": "acd4f8e77",
+      "sourceCommit": "1943ad153c250fdc4be68a6680ca7f24c4b482e6",
+      "followupCommit": "edadc066428f5ff58d5ce1188af902c96f3c686a",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "248 workflow-ui semantic message keys across all six locales. Lists, editor, canvas, execution graph, step cards, status, accessible labels, configured targets, graph/import failures, conversion previews and newly copied system metadata.",
+        "The prior 212 runtime Han nodes in ten workflow files are individually mapped to resources; a 14-file AST guard rejects future direct and encoded Han literals in this migrated closure.",
+        "Language switches retain unsaved input, bindings, node positions/connections/viewport, pending connection source, open dialogs, edited output and original DB rows. Dynamic built-in template labels resolve without a Chinese fallback or replacing missing fixed IDs.",
+        "Graph checks retain all 16 issue codes, topology and machine-ID ordering. Transient failure identities and captured original template snapshots allow error and required-field labels to follow display language without using later templates.",
+        "Known application errors are translated without fabricated raw Chinese diagnostics. Native/unknown diagnostics remain exact in an attributed collapsed leaf. Missing message resources stop strict operations and use independent same-language display recovery in production.",
+        "Import parses the full file before writes and rejects malformed entries instead of silently dropping them. Valid rows remain user-owned, lose original row IDs and retain canonical step/edge IDs and provenance.",
+        "Conversion compares the raw original/scope for CAS; only an explicit new Work-owned node-flow copy receives localized names/descriptions/notes/port labels. Unsupported templates, custom values/mappings and invalid or incomplete formal graphs continue to block copying.",
+        "Output length is labeled and counted as Unicode code points, with locale-aware token/zoom display; production word/character semantics remain pending."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs acd4f8e77",
+          "result": "passed on sourceCommit: 11 suites / 196 cases, application types, global resource gate and selected Node checks"
+        },
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 1943ad153",
+          "result": "passed on followupCommit: 11 suites / 197 cases, application types, resources and selected Node checks"
+        },
+        {
+          "command": "node --test scripts/quality/check-merge-scope.test.mjs scripts/i18n/check-resources.test.mjs",
+          "result": "21 checks passed, including resource-only dependency selection of the workflow closure"
+        },
+        {
+          "command": "Six-locale editor/canvas/card/import/conversion and retained-failure regression paths",
+          "result": "passed with synthetic transport/fake IndexedDB. Original author text/rows and canonical IDs retained; no model request for missing material; no partial writes for malformed parsed entries or rejected conversion. Real-model/native/browser and full downstream products are not accepted."
+        },
+        {
+          "command": "Source inventory and exact Git path-set comparison",
+          "result": "followupCommit: 18,815 files, 12,417 Han files, 314,092 Han lines, 598 manual-review files, zero read errors; exact Git path set. This is discovery, not a completion percentage."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size; isolated new-test TypeScript; application/test/tooling ESLint",
+          "result": "passed on followupCommit: app/ui-preview/standalone adventure/PWA, strict ES2020 new-test types and lint; entry 12.7 KiB / 5.3 gzip, largest ordinary async 592.4 KiB / 165.0 gzip, PDF worker exception 2157.9 KiB / 475.2 gzip. Budgets unchanged."
+        },
+        {
+          "command": "Root docs/roadmap/context/metrics and website content/i18n/build/link/preview checks",
+          "result": "passed: 98 governed docs, 254 content pages / 127 bilingual pairs, 255 built HTML pages and 40,413 links/assets/anchors. Local preview validates 254 routes, 42 pages at four widths plus eight views of the changed development sections. No deployment or full application/native/browser acceptance."
+        }
+      ],
+      "artifactId": "workflow-ui-edadc0664",
+      "openIssues": [
+        "Codex extraction and the formal-node product still have untranslated UI/defaults/validation; this batch does not mark a whole workflow page or I18N-09 verified.",
+        "215 generic prompts and remaining product Skill/Context/hard-system/repair instructions, canonical value/display codecs, production text-length semantics, durable locale/resource/scope contracts and historical persisted errors remain pending.",
+        "Unknown/edited pre-graph rows and ambiguous identities need explicit recovery. Whole-import native-write-failure transaction/recovery still needs separate verification.",
+        "Global occurrence/comment/archive/media review, six-locale browser layout, real-model and human quality, Web/PWA/native/client/player/docs delivery and final release gates remain pending. All non-source public locale readiness remains false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "f8b061e38cdce257e7139d6dc48b2b3022f91997",
-    "files": 18805,
-    "hanFiles": 12424,
-    "hanLines": 314033,
+    "commit": "edadc066428f5ff58d5ce1188af902c96f3c686a",
+    "files": 18815,
+    "hanFiles": 12417,
+    "hanLines": 314092,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "artifactId": "workflow-defaults-f8b061e38",
-    "compressedSHA256": "b8393b64ffe293817ca8662b1d44e86c8fd0cd66af260dea42ec5b106ee7cb23"
+    "artifactId": "workflow-ui-edadc0664",
+    "compressedSHA256": "b7dd313f08d14f3ac5487ab4e8a51f920b26469ae5df451e30b17f80431db574"
   }
 }

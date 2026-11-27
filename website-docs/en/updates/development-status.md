@@ -1,5 +1,15 @@
 # Pending development and branch audit
 
+## November 28, 2026 · Internationalization work continues on its branch
+
+The independent `feat/i18n-implementation-20261127` worktree now contains the six-language foundation, some navigation, the prompt library, and experimental workflow defaults, editing/running UI and error handling. This entry is checked through `edadc0664` (main workflow implementation `1943ad153`). It remains local, unpushed and unmerged development, not a released multilingual version.
+
+- **Workflows:** lists, the editor, canvas, step status, configured destinations, import validation and conversion previews follow one language selection. Switching preserves unsaved input, layout, a pending connection, open confirmation dialogs and edited output. Conversion still checks the original and creates only an explicit copy; an invalid workflow cannot be partly converted and reported as successful.
+- **Prompts and errors:** complete instructions for 28 craft templates and the steps of three default workflows have resources. Workflow errors and required-field names can update in the current language; native diagnostics keep their original text in a collapsed display. Missing translations block operations. The remaining 215 generic templates, full project context, Skills and repair instructions still need coverage.
+- **Acceptance scope:** this workflow batch passed the actual-difference selection of 11 suites and 197 simulated-transport/database/UI cases plus resource checks. Real-model behavior, browser layout, formal nodes, downstream setting extraction, every product, clients/players, documentation and media still require per-language acceptance.
+
+Only Chinese remains publicly selectable. English, French, German, Italian and Spanish have not reached whole-product readiness. The knowledge base currently enables Chinese and English; this work does not enable its other target languages. Existing [node](/en/features/nodes) and [prompt](/en/guides/using-prompts) product boundaries remain unchanged. This is a development record, not a release or live-deployment receipt.
+
 ## November 27, 2026 follow-up · covers/capacity merged; new local work needs review
 
 Reviewed successful baseline `0a447f38` through `27d3dffc`. The initial inventory contains **218 local branches, 47 worktrees (including detached), 36 heads outside main ancestry and 10 worktrees with uncommitted status**. Stable patches, net file differences, PRs and actual consumers are deduplicated rather than counting commits as features. Original branch/worktree states are preserved.
