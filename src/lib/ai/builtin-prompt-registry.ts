@@ -1,16 +1,14 @@
 import manifest from './builtin-prompt-identities.json'
 import { PROMPT_MODULE_KEYS, type PromptModuleKey, type PromptTemplate } from '../types/prompt'
 import type { PromptSeed } from './prompt-seed-type'
+import { BuiltinPromptIdentityError } from './builtin-prompt-identity-error'
+export { BuiltinPromptIdentityError } from './builtin-prompt-identity-error'
 
 export interface BuiltinPromptIdentity {
   assetId: string
   moduleKey: PromptModuleKey
   legacyNames: readonly string[]
   knownSourceHashes: readonly string[]
-}
-
-export class BuiltinPromptIdentityError extends Error {
-  constructor(readonly code: string) { super(code); this.name = 'BuiltinPromptIdentityError' }
 }
 
 const own = (row: object, key: string) => Object.prototype.hasOwnProperty.call(row, key)

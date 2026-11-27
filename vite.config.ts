@@ -85,6 +85,11 @@ function manualChunkFor(moduleId: string): string | undefined {
   }
 
   if (id.endsWith('/src/lib/ai/context-builder.ts')) return 'ai-context'
+  // Pure core messages/format/state have no dependency on product stores.
+  // Cache the first-screen language contract independently of their large cycle.
+  if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
+    || /\/src\/i18n\/(?:catalog|core|resources|format|state)\.ts$/.test(id)
+    || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
   if (id.endsWith('/src/lib/context-gateway/selector.ts')) return 'context-selector'
   // Passive codecs and policy data have no dependency back into the shared
   // store/adoption or runtime/backup cycles. Keep those leaves cacheable when

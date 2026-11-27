@@ -1,8 +1,7 @@
 import { STORY_CORE_PREVIOUS_SEEDS } from '../lib/ai/story-core-seed-history'
 import { create } from 'zustand'
 import { getLang, t as i18nText, translate } from '../i18n'
-import { BUILTIN_PROMPT_REGISTRY, BuiltinPromptIdentityError } from '../lib/ai/builtin-prompt-registry'
-import { builtinPromptContentHash, builtinPromptContentSignature } from '../lib/ai/builtin-prompt-content'
+import { BuiltinPromptIdentityError } from '../lib/ai/builtin-prompt-identity-error'
 import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
 import { SYSTEM_PROMPT_SEEDS } from '../lib/ai/prompt-seeds'
@@ -52,8 +51,11 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
       // Snapshot and hashes precede the native transaction. Concurrent author
       // edits are compared with this snapshot before any replacement is made.
       const existing = await db.promptTemplates.toArray()
-      const { NOVEL_CONTENT_PROMPT_SEEDS } = await import('../lib/ai/prompt-seeds-novel')
-      const { CRAFT_PROMPT_SEEDS } = await import('../lib/ai/prompt-seeds-craft')
+      const [{ BUILTIN_PROMPT_REGISTRY }, { builtinPromptContentHash, builtinPromptContentSignature },
+        { NOVEL_CONTENT_PROMPT_SEEDS }, { CRAFT_PROMPT_SEEDS }] = await Promise.all([
+        import('../lib/ai/builtin-prompt-registry'), import('../lib/ai/builtin-prompt-content'),
+        import('../lib/ai/prompt-seeds-novel'), import('../lib/ai/prompt-seeds-craft'),
+      ])
       const seeds = [...SYSTEM_PROMPT_SEEDS, ...NOVEL_CONTENT_PROMPT_SEEDS, ...CRAFT_PROMPT_SEEDS]
       BUILTIN_PROMPT_REGISTRY.assertSeeds(seeds)
       const sourceRows = new Map([...existing.filter(row => row.scope === 'system'), ...seeds]
@@ -168,6 +170,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   saveTemplate: async (t: PromptTemplate, options): Promise<number> => {
     const input = structuredClone(t)
     const content = readPromptTemplateContent(input)
+    const { BUILTIN_PROMPT_REGISTRY } = await import('../lib/ai/builtin-prompt-registry')
     const expectedModuleKey = options?.expectedModuleKey ?? input.moduleKey
     const now = Date.now()
     const id = await db.transaction('rw', db.promptTemplates, async () => {
