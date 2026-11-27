@@ -1,3 +1,6 @@
+import { formatNumber } from '../../../i18n/format'
+import WorkflowFailure from './WorkflowFailure'
+import { useWorkflowTranslation } from '../../../i18n/use-workflow-ui'
 import { useEffect, useState } from 'react'
 import {
   Check,
@@ -15,6 +18,7 @@ export interface StepResult {
   output: string
   status: 'pending' | 'running' | 'done' | 'skipped' | 'failed'
   error?: string
+  failure?: unknown
   tokenUsage?: TokenUsage | null
 }
 
@@ -45,6 +49,7 @@ export function WorkflowStepCard({
   hasProject,
   actionsDisabled = false,
 }: Props) {
+  const { lang, wt } = useWorkflowTranslation()
   const [expanded, setExpanded] = useState(true)
   const [copied, setCopied] = useState(false)
   const [userInput, setUserInput] = useState('')
@@ -87,12 +92,12 @@ export function WorkflowStepCard({
         <span className="text-sm font-medium text-text-primary">{step.label}</span>
         <span className="text-xs text-text-muted">→ {step.promptModuleKey}</span>
         {step.userConfirmRequired && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">⏸ 需确认</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">⏸ {wt('needsReview')}</span>
         )}
         <span className="ml-auto text-xs text-text-muted">
-          {result.status === 'done' && `${result.output.length} 字`}
-          {result.status === 'failed' && '失败'}
-          {result.status === 'skipped' && '已跳过'}
+          {result.status === 'done' && wt('characters', { count: [...editedOutput].length })}
+          {result.status === 'failed' && wt('status_failed')}
+          {result.status === 'skipped' && wt('status_skipped')}
         </span>
       </button>
 
@@ -106,24 +111,24 @@ export function WorkflowStepCard({
               onUserInputChange(event.target.value)
             }}
             rows={2}
-            placeholder="你的输入(可选)：在此写本步内容,AI 会在你写的基础上生成/扩展"
+            aria-label={wt('userInput')} placeholder={wt('userInput')}
             className="w-full px-2 py-1.5 bg-bg-surface border border-border rounded text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
           />
-          {result.status === 'pending' && <p className="text-xs text-text-muted">待执行</p>}
+          {result.status === 'pending' && <p className="text-xs text-text-muted">{wt('awaitingExecution')}</p>}
           {result.status === 'running' && (
             <p className="text-xs text-accent flex items-center gap-1">
-              <Sparkles className="w-3 h-3 animate-pulse" /> AI 生成中...
+              <Sparkles className="w-3 h-3 animate-pulse" /> {wt('generating')}
             </p>
           )}
           {result.status === 'done' && result.tokenUsage && (
             <div className="text-[10px] text-text-muted">
-              Token: ↑{result.tokenUsage.inputTokens.toLocaleString()} ↓{result.tokenUsage.outputTokens.toLocaleString()}
+              {wt('tokenUsage', { input: formatNumber(lang, result.tokenUsage.inputTokens), output: formatNumber(lang, result.tokenUsage.outputTokens) })}
             </div>
           )}
           {result.status === 'done' && (
             <>
               <textarea
-                value={editedOutput}
+                aria-label={wt('draftOutput')} value={editedOutput}
                 disabled={actionsDisabled}
                 onChange={event => {
                   setEditedOutput(event.target.value)
@@ -132,10 +137,10 @@ export function WorkflowStepCard({
                 rows={8}
                 className="w-full max-h-72 resize-y rounded border border-border bg-bg-surface p-2 font-sans text-xs text-text-primary focus:border-accent focus:outline-none disabled:opacity-60"
               />
-              <p className="text-[10px] text-text-muted">AI 草稿可直接编辑；复制、导出和提取候选均使用编辑后的内容。</p>
+              <p className="text-[10px] text-text-muted">{wt('editOutputHelp')}</p>
             </>
           )}
-          {result.error && <p className="text-xs text-error">⚠ {result.error}</p>}
+          {(result.failure !== undefined || result.error) && <WorkflowFailure cause={result.failure ?? result.error} />}
           {(result.status === 'done' || result.status === 'failed') && (
             <div className="flex items-center gap-2 pt-1 flex-wrap">
               <button
@@ -144,24 +149,24 @@ export function WorkflowStepCard({
                 disabled={actionsDisabled}
                 className="text-xs text-accent hover:underline disabled:opacity-40"
               >
-                重新生成
+                {wt('regenerate')}
               </button>
               {result.status === 'done' && (
                 <>
                   <span className="text-text-muted">·</span>
                   <button onClick={handleCopy} className="flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary">
                     {copied ? <Check className="w-3 h-3 text-success" /> : <ClipboardCopy className="w-3 h-3" />}
-                    {copied ? '已复制' : '复制'}
+                    {wt(copied ? 'copied' : 'copy')}
                   </button>
-                  <button onClick={download} className="text-xs text-text-secondary">导出草稿</button>
+                  <button onClick={download} className="text-xs text-text-secondary">{wt('exportDraft')}</button>
                   <span className="text-text-muted">·</span>
                   <button
                     onClick={() => onExtract(editedOutput)}
                     disabled={!hasProject || actionsDisabled || !editedOutput.trim()}
-                    title={!hasProject ? '需先进入项目' : '通过词条库提取候选，确认后才能写入'}
+                    title={wt(!hasProject ? 'enterProject' : 'extractHelp')}
                     className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-accent/10 text-accent hover:bg-accent/20 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Sparkles className="w-3 h-3" /> 提取为设定候选
+                    <Sparkles className="w-3 h-3" /> {wt('extract')}
                   </button>
                 </>
               )}
@@ -174,7 +179,7 @@ export function WorkflowStepCard({
                     disabled={actionsDisabled}
                     className="text-xs text-text-secondary hover:underline disabled:opacity-40"
                   >
-                    跳过此步
+                    {wt('skip')}
                   </button>
                 </>
               )}
@@ -187,7 +192,7 @@ export function WorkflowStepCard({
               disabled={actionsDisabled}
               className="text-xs text-text-secondary hover:underline disabled:opacity-40"
             >
-              跳过此步
+              {wt('skip')}
             </button>
           )}
         </div>

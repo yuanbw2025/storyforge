@@ -1,7 +1,10 @@
+import { WorkflowInputError } from '../../../i18n/workflow-ui'
+import WorkflowFailure from './WorkflowFailure'
+import { useWorkflowTranslation } from '../../../i18n/use-workflow-ui'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
-import { getLang, translate, useTranslation, type LangCode } from '../../../i18n'
+import { getLang, translate, type LangCode } from '../../../i18n'
 import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
 import { LocalizedMessageError } from '../../../i18n/message-error'
 import { useWorldviewStore } from '../../../stores/worldview'
@@ -12,7 +15,7 @@ import { useForeshadowStore } from '../../../stores/foreshadow'
 import { useWorldGroupStore } from '../../../stores/world-group'
 import { useAIStream } from '../../../hooks/useAIStream'
 import { renderPrompt } from '../../../lib/ai/prompt-engine'
-import { assembleBoundPrompt, promptMissingInputLabels } from '../../../lib/ai/prompt-variable-bindings'
+import { assembleBoundPrompt } from '../../../lib/ai/prompt-variable-bindings'
 import { assembleContext } from '../../../lib/registry/assemble-context'
 import CodexPanel from '../../codex/CodexPanel'
 import type { PromptWorkflow, PromptWorkflowStep } from '../../../lib/types/workflow'
@@ -50,7 +53,7 @@ interface RunnerProps {
  * 从 PromptWorkflowsPanel.tsx 抽出。
  */
 export default function WorkflowRunner({ workflow, project, onClose }: RunnerProps) {
-  const { lang } = useTranslation()
+  const { lang, wt } = useWorkflowTranslation()
   const [runSource, setRunSource] = useState<PromptWorkflow | null>(null)
   const [startFailure, setStartFailure] = useState<unknown>(null)
   const rawWorkflow = runSource ?? workflow
@@ -70,11 +73,11 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
   const [extractSource, setExtractSource] = useState<string | null>(null)
   const graphCompilation = useMemo(() => {
     try {
-      return { compiled: compileWorkflowGraph(rawWorkflow), error: null as string | null }
+      return { compiled: compileWorkflowGraph(rawWorkflow), error: null as unknown }
     } catch (error) {
       return {
         compiled: null,
-        error: error instanceof Error ? error.message : String(error),
+        error,
       }
     }
   }, [rawWorkflow])
@@ -208,7 +211,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
     const step = compiled?.orderedSteps[idx]
     if (!compiled || !step) return
     const authorInput = userInputsRef.current.get(step.stepId)
-    updateResult(step.stepId, { status: 'running', output: '', error: undefined })
+    updateResult(step.stepId, { status: 'running', output: '', error: undefined, failure: undefined })
 
     try {
       // Freeze this step's template before the first asynchronous context read.
@@ -217,6 +220,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       const selected = step.templateId != null ? promptState.templates.find(template => template.id === step.templateId) : undefined
       if (step.templateId != null && !selected) throw new LocalizedMessageError(getLang(), 'promptLibrary.notFound', { id: step.templateId })
       const tpl = selected ? promptState.resolveTemplate(selected, locale) : promptState.getActive(step.promptModuleKey, locale)
+      const templateSource = structuredClone(selected ?? promptState.templates.find(template => template.id === tpl.id) ?? tpl)
       let messages
       if (tpl.variableBindings?.length) {
         const wg = project?.enableMultiWorld ? activeGroupId : null
@@ -237,12 +241,10 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
           parameterValues: step.parameterValues,
         })
         if (bound.missingScopes.length) {
-          const displayLocale = getLang()
-          throw new Error(translate(displayLocale, 'promptBinding.requiredScopes', { scopes: promptMissingInputLabels(bound, displayLocale).scopes }))
+          throw new WorkflowInputError('scopes', bound.missingScopes)
         }
         if (bound.missingVariables.length) {
-          const displayLocale = getLang()
-          throw new Error(translate(displayLocale, 'promptBinding.requiredVariables', { fields: promptMissingInputLabels(bound, displayLocale).variables }))
+          throw new WorkflowInputError('variables', tpl.variableBindings.filter(binding => bound.missingVariables.includes(binding.label)).map(binding => binding.variable), templateSource)
         }
         messages = bound.messages
       } else {
@@ -279,7 +281,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
     } catch (e) {
       updateResult(step.stepId, {
         status: 'failed',
-        error: e instanceof Error ? e.message : String(e),
+        failure: e,
       })
       setGlobalStatus('paused')
     }
@@ -327,11 +329,11 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
   return (
     <div className="p-5 space-y-3">
-      <p className="text-xs text-warning">提示词实验：输出仅保留为可编辑草稿，请及时复制或导出。正式保存请转换流程到长篇节点，或通过设定提取生成可确认候选。</p>
-      {extractSource !== null && project && <section className="rounded border border-border p-3"><button onClick={() => setExtractSource(null)}>关闭设定提取</button><CodexPanel project={project} embedded compact extractionSourceText={extractSource} /></section>}
+      <p className="text-xs text-warning">{wt('draftWarning')}</p>
+      {extractSource !== null && project && <section className="rounded border border-border p-3"><button onClick={() => setExtractSource(null)}>{wt('closeExtraction')}</button><CodexPanel project={project} embedded compact extractionSourceText={extractSource} /></section>}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">▶ 运行：{displayedWorkflow.name}</h2>
+          <h2 className="text-base font-semibold text-text-primary">▶ {wt('runningTitle', { name: displayedWorkflow.name })}</h2>
           <p className="mt-0.5 text-xs text-text-muted">{displayedWorkflow.description}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -341,7 +343,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
               disabled={!display.workflow || !graphCompilation.compiled || executionSteps.length === 0}
               className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover"
             >
-              <Play className="w-4 h-4" /> 开始
+              <Play className="w-4 h-4" /> {wt('start')}
             </button>
           )}
           {globalStatus === 'running' && (
@@ -349,7 +351,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
               onClick={handleAbort}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-error/10 text-error text-sm rounded hover:bg-error/20"
             >
-              <Square className="w-4 h-4" /> 中止
+              <Square className="w-4 h-4" /> {wt('abort')}
             </button>
           )}
           {globalStatus === 'paused' && (
@@ -357,28 +359,21 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
               onClick={handleContinue}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover"
             >
-              <Play className="w-4 h-4" /> 继续
+              <Play className="w-4 h-4" /> {wt('continue')}
             </button>
           )}
           <button
             onClick={onClose}
             className="px-3 py-1.5 text-text-secondary text-sm rounded hover:bg-bg-hover"
           >
-            返回列表
+            {wt('backToList')}
           </button>
         </div>
       </div>
 
-      {startFailure != null && <div role="alert" className="text-error text-sm">
-        <p>{startFailure instanceof LocalizedMessageError ? translate(lang, startFailure.key, startFailure.params) : translate(lang, 'common.unavailable')}</p>
-        <details><summary>{translate(lang, 'startup.diagnostics')}</summary><pre data-i18n-original-diagnostic="workflow-start">{startFailure instanceof Error ? startFailure.message : String(startFailure)}</pre></details>
-      </div>}
+      {startFailure != null && <WorkflowFailure cause={startFailure} />}
 
-      {graphCompilation.error && (
-        <div role="alert" className="px-3 py-2 rounded bg-error/10 text-error text-xs whitespace-pre-wrap">
-          工作流图无法执行：{graphCompilation.error}
-        </div>
-      )}
+      {graphCompilation.error != null && <WorkflowFailure cause={graphCompilation.error} />}
 
       {/* 全局状态 */}
       {globalStatus !== 'idle' && (
@@ -388,10 +383,10 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
           globalStatus === 'paused' ? 'bg-warning/10 text-warning' :
           'bg-info/10 text-info'
         }`}>
-          {globalStatus === 'running' && `▶ 正在运行第 ${currentIndex + 1} / ${executionSteps.length} 步...`}
-          {globalStatus === 'paused' && `⏸ 已暂停（第 ${currentIndex + 1} 步等待你审核）`}
-          {globalStatus === 'completed' && `✓ 工作流完成`}
-          {globalStatus === 'aborted' && `✗ 已中止`}
+          {globalStatus === 'running' && `▶ ${wt('runningStep', { current: currentIndex + 1, total: executionSteps.length })}`}
+          {globalStatus === 'paused' && `⏸ ${wt('pausedStep', { current: currentIndex + 1 })}`}
+          {globalStatus === 'completed' && `✓ ${wt('completed')}`}
+          {globalStatus === 'aborted' && `✗ ${wt('aborted')}`}
         </div>
       )}
 
@@ -426,10 +421,9 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
       {globalStatus === 'completed' && (
         <div className="bg-bg-surface border border-success/30 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-success mb-2">✓ 全部完成</h3>
+          <h3 className="text-sm font-semibold text-success mb-2">✓ {wt('allDone')}</h3>
           <p className="text-xs text-text-secondary mb-3">
-            每步输出都是可编辑草稿，可以复制、导出，或提取为设定候选。
-            候选需由你确认采纳后才会写入作品。
+            {wt('completionHelp')}
           </p>
         </div>
       )}

@@ -6,6 +6,8 @@ import type {
 } from '../types/workflow'
 import { translate } from '../../i18n/core'
 import type { LangCode } from '../../i18n/catalog'
+import { WorkflowUiError, type WorkflowUiKey } from '../../i18n/workflow-ui'
+import type { MessageParams } from '../../i18n/types'
 
 export const WORKFLOW_GRAPH_VERSION = 1 as const
 export const WORKFLOW_NODE_WIDTH = 240
@@ -31,6 +33,7 @@ export interface WorkflowGraphIssue {
     | 'duplicate-edge'
     | 'cycle'
   message: string
+  failure: WorkflowUiError
   stepId?: string
   edgeId?: string
 }
@@ -91,62 +94,54 @@ export function workflowGraphFor(workflow: Pick<PromptWorkflow, 'graph'>): Promp
 export function validateWorkflowGraph(workflow: Pick<PromptWorkflow, 'steps' | 'graph'>): WorkflowGraphIssue[] {
   const graph = workflowGraphFor(workflow)
   const issues: WorkflowGraphIssue[] = []
+  const add = (issue: Omit<WorkflowGraphIssue, 'message' | 'failure'>, key: WorkflowUiKey, params?: MessageParams) => {
+    const failure = new WorkflowUiError(key, params)
+    issues.push({ ...issue, failure, message: failure.message })
+  }
   const stepIds = new Set<string>()
 
   for (const step of workflow.steps) {
     if (!step.stepId.trim()) {
-      issues.push({ code: 'empty-step-id', message: '工作流包含空 stepId。' })
+      add({ code: 'empty-step-id' }, 'graph_empty_step_id')
       continue
     }
     if (stepIds.has(step.stepId)) {
-      issues.push({
+      add({
         code: 'duplicate-step-id',
-        stepId: step.stepId,
-        message: `步骤 ID 重复：${step.stepId}`,
-      })
+        stepId: step.stepId }, 'graph_duplicate_step_id', { id: step.stepId })
     }
     stepIds.add(step.stepId)
   }
 
   if (graph.version !== WORKFLOW_GRAPH_VERSION) {
-    issues.push({
-      code: 'unsupported-version',
-      message: `不支持工作流图版本：${String(graph.version)}`,
-    })
+    add({
+      code: 'unsupported-version' }, 'graph_unsupported_version', { version: String(graph.version) })
   }
 
   const graphNodeIds = new Set<string>()
   for (const node of graph.nodes) {
     if (!stepIds.has(node.stepId)) {
-      issues.push({
+      add({
         code: 'unknown-node',
-        stepId: node.stepId,
-        message: `画布节点引用了不存在的步骤：${node.stepId}`,
-      })
+        stepId: node.stepId }, 'graph_unknown_node', { id: node.stepId })
     }
     if (graphNodeIds.has(node.stepId)) {
-      issues.push({
+      add({
         code: 'duplicate-node',
-        stepId: node.stepId,
-        message: `画布节点重复：${node.stepId}`,
-      })
+        stepId: node.stepId }, 'graph_duplicate_node', { id: node.stepId })
     }
     graphNodeIds.add(node.stepId)
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) {
-      issues.push({
+      add({
         code: 'invalid-position',
-        stepId: node.stepId,
-        message: `节点坐标无效：${node.stepId}`,
-      })
+        stepId: node.stepId }, 'graph_invalid_position', { id: node.stepId })
     }
   }
   for (const stepId of stepIds) {
     if (!graphNodeIds.has(stepId)) {
-      issues.push({
+      add({
         code: 'missing-node',
-        stepId,
-        message: `步骤缺少画布节点：${stepId}`,
-      })
+        stepId }, 'graph_missing_node', { id: stepId })
     }
   }
 
@@ -157,62 +152,48 @@ export function validateWorkflowGraph(workflow: Pick<PromptWorkflow, 'steps' | '
 
   for (const edge of graph.edges) {
     if (!edge.edgeId.trim()) {
-      issues.push({ code: 'empty-edge-id', edgeId: edge.edgeId, message: '工作流包含空 edgeId。' })
+      add({ code: 'empty-edge-id', edgeId: edge.edgeId }, 'graph_empty_edge_id')
     } else if (edgeIds.has(edge.edgeId)) {
-      issues.push({
+      add({
         code: 'duplicate-edge-id',
-        edgeId: edge.edgeId,
-        message: `连线 ID 重复：${edge.edgeId}`,
-      })
+        edgeId: edge.edgeId }, 'graph_duplicate_edge_id', { id: edge.edgeId })
     }
     edgeIds.add(edge.edgeId)
 
     const hasSource = stepIds.has(edge.sourceStepId)
     const hasTarget = stepIds.has(edge.targetStepId)
     if (!hasSource) {
-      issues.push({
+      add({
         code: 'unknown-edge-source',
-        edgeId: edge.edgeId,
-        message: `连线来源不存在：${edge.sourceStepId}`,
-      })
+        edgeId: edge.edgeId }, 'graph_unknown_edge_source', { id: edge.sourceStepId })
     }
     if (!hasTarget) {
-      issues.push({
+      add({
         code: 'unknown-edge-target',
-        edgeId: edge.edgeId,
-        message: `连线目标不存在：${edge.targetStepId}`,
-      })
+        edgeId: edge.edgeId }, 'graph_unknown_edge_target', { id: edge.targetStepId })
     }
     if (edge.sourceStepId === edge.targetStepId) {
-      issues.push({
+      add({
         code: 'self-edge',
-        edgeId: edge.edgeId,
-        message: `节点不能连接自己：${edge.sourceStepId}`,
-      })
+        edgeId: edge.edgeId }, 'graph_self_edge', { id: edge.sourceStepId })
     }
 
     const targetVariable = edge.targetVariable.trim()
     if (!targetVariable) {
-      issues.push({
+      add({
         code: 'empty-target-variable',
-        edgeId: edge.edgeId,
-        message: '连线必须声明目标变量。',
-      })
+        edgeId: edge.edgeId }, 'graph_empty_target_variable')
     } else if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(targetVariable)) {
-      issues.push({
+      add({
         code: 'invalid-target-variable',
-        edgeId: edge.edgeId,
-        message: `目标变量格式无效：${edge.targetVariable}`,
-      })
+        edgeId: edge.edgeId }, 'graph_invalid_target_variable', { variable: edge.targetVariable })
     }
 
     const edgeKey = `${edge.sourceStepId}\u0000${edge.targetStepId}\u0000${targetVariable}`
     if (edgeKeys.has(edgeKey)) {
-      issues.push({
+      add({
         code: 'duplicate-edge',
-        edgeId: edge.edgeId,
-        message: `重复连线：${edge.sourceStepId} → ${edge.targetStepId}.${targetVariable}`,
-      })
+        edgeId: edge.edgeId }, 'graph_duplicate_edge', { source: edge.sourceStepId, target: edge.targetStepId, variable: targetVariable })
     }
     edgeKeys.add(edgeKey)
 
@@ -237,7 +218,7 @@ export function validateWorkflowGraph(workflow: Pick<PromptWorkflow, 'steps' | '
   }
   for (const stepId of stepIds) visit(stepId)
   if (cycleFound) {
-    issues.push({ code: 'cycle', message: '工作流图包含环路，已阻止执行。' })
+    add({ code: 'cycle' }, 'graph_cycle')
   }
 
   return issues
@@ -254,7 +235,7 @@ export function compileWorkflowGraph(workflow: PromptWorkflow): CompiledWorkflow
   const graph = workflowGraphFor(workflow)
   const issues = validateWorkflowGraph({ ...workflow, graph })
   if (issues.length) {
-    throw new Error(issues.map(issue => issue.message).join('\n'))
+    throw new WorkflowUiError('graphInvalid', undefined, issues.map(issue => issue.failure))
   }
 
   const authorOrder = new Map(workflow.steps.map((step, index) => [step.stepId, index]))
@@ -290,7 +271,7 @@ export function compileWorkflowGraph(workflow: PromptWorkflow): CompiledWorkflow
     }
   }
   if (orderedIds.length !== workflow.steps.length) {
-    throw new Error('工作流图无法完成拓扑排序。')
+    throw new WorkflowUiError('graph_sort')
   }
 
   return {

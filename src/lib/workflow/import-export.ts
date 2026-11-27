@@ -6,6 +6,7 @@ import type {
   PromptWorkflowStep,
 } from '../types/workflow'
 import { validateWorkflowGraph } from './graph'
+import { WorkflowUiError } from '../../i18n/workflow-ui'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -36,14 +37,14 @@ function parseEdge(value: unknown): PromptWorkflowGraphEdge | null {
 }
 
 function parseGraph(value: unknown): PromptWorkflowGraph {
-  if (value == null) throw new Error('工作流必须包含显式 graph。')
+  if (value == null) throw new WorkflowUiError('exchange_missingGraph')
   if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.nodes) || !Array.isArray(value.edges)) {
-    throw new Error('工作流 graph 必须是 version=1 的节点图。')
+    throw new WorkflowUiError('exchange_graphVersion')
   }
   const nodes = value.nodes.map(parseNode)
   const edges = value.edges.map(parseEdge)
   if (nodes.some(node => node == null) || edges.some(edge => edge == null)) {
-    throw new Error('工作流 graph 包含非法节点或连线。')
+    throw new WorkflowUiError('exchange_graphItems')
   }
   const viewport = value.viewport
   let parsedViewport: PromptWorkflowGraph['viewport']
@@ -57,7 +58,7 @@ function parseGraph(value: unknown): PromptWorkflowGraph {
       !Number.isFinite(viewport.y) ||
       !Number.isFinite(viewport.zoom)
     ) {
-      throw new Error('工作流 graph.viewport 无效。')
+      throw new WorkflowUiError('exchange_viewport')
     }
     parsedViewport = { x: viewport.x, y: viewport.y, zoom: viewport.zoom }
   }
@@ -69,9 +70,9 @@ function parseGraph(value: unknown): PromptWorkflowGraph {
   }
 }
 
-export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptWorkflow | null {
-  if (!isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.steps)) return null
-  if (value.assetId !== undefined && (typeof value.assetId !== 'string' || !value.assetId.trim())) throw new Error('I18N_WORKFLOW_ASSET_ID_INVALID')
+export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptWorkflow {
+  if (!isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.steps)) throw new WorkflowUiError('exchange_format')
+  if (value.assetId !== undefined && (typeof value.assetId !== 'string' || !value.assetId.trim())) throw new WorkflowUiError('exchange_assetId')
   const steps = value.steps.filter(isRecord)
   if (
     steps.length !== value.steps.length ||
@@ -81,7 +82,7 @@ export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptW
       typeof step.promptModuleKey !== 'string'
     )
   ) {
-    throw new Error(`工作流「${value.name}」包含非法步骤。`)
+    throw new WorkflowUiError('exchange_steps', { name: value.name })
   }
   const workflow: PromptWorkflow = {
     scope: 'user',
@@ -99,16 +100,14 @@ export function parseImportedWorkflow(value: unknown, now = Date.now()): PromptW
   }
   const issues = validateWorkflowGraph(workflow)
   if (issues.length) {
-    throw new Error(`工作流「${workflow.name}」图无效：${issues.map(issue => issue.message).join('；')}`)
+    throw new WorkflowUiError('graphInvalid', undefined, issues.map(issue => issue.failure))
   }
   return workflow
 }
 
 export function parseImportedWorkflows(value: unknown, now = Date.now()): PromptWorkflow[] {
   const items = Array.isArray(value) ? value : [value]
-  return items
-    .map(item => parseImportedWorkflow(item, now))
-    .filter((item): item is PromptWorkflow => item != null)
+  return items.map(item => parseImportedWorkflow(item, now))
 }
 
 export function serializeWorkflows(workflows: PromptWorkflow[]): string {

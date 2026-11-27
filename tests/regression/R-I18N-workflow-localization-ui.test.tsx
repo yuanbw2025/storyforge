@@ -1,3 +1,5 @@
+import { getLang as workflowDisplayLocale } from '../../src/i18n'
+import { translateWorkflowUi } from '../../src/i18n/workflow-ui'
 import { act, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -61,8 +63,8 @@ it.each(SUPPORTED_LOCALES)('sends all 11 built-in %s step labels and task hints 
     const localized = resolveBuiltinWorkflow(source, locale)
     await mount(<WorkflowRunner key={source.id} workflow={source} onClose={() => {}} />)
     expect(host.textContent).toContain(localized.name)
-    await click('开始')
-    for (let guard = 0; guard < source.steps.length && button('继续'); guard++) await click('继续')
+    await click(translateWorkflowUi(workflowDisplayLocale(), 'start'))
+    for (let guard = 0; guard < source.steps.length && button(translateWorkflowUi(workflowDisplayLocale(), 'continue')); guard++) await click(translateWorkflowUi(workflowDisplayLocale(), 'continue'))
     expect(transport.start).toHaveBeenCalledTimes(count + source.steps.length)
     localized.steps.forEach((step, index) => {
       const messages = transport.start.mock.calls[count + index]![0]
@@ -82,7 +84,7 @@ it('switches displayed built-in labels while pause/continue retains the captured
   await changeLanguage('en')
   const source = useWorkflowStore.getState().workflows[0]!
   await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
-  await click('开始')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'start'))
   expect(transport.start).toHaveBeenCalledTimes(2)
   await act(async () => { await changeLanguage('fr') })
   expect(host.textContent).toContain(fr.entries['WF-QUICKSTART'].name)
@@ -91,7 +93,7 @@ it('switches displayed built-in labels while pause/continue retains the captured
   changed.steps[2]!.userHint = 'LATE_PROP_EDIT_MUST_NOT_REPLACE_CAPTURED_TASK'
   changed.graph.edges = []
   await mount(<WorkflowRunner workflow={changed} onClose={() => {}} />)
-  await click('继续')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'continue'))
   expect(transport.start).toHaveBeenCalledTimes(3)
   const sent = transport.start.mock.calls[2]![0].map(message => message.content).join('\n')
   expect(sent).toContain(en.entries['WF-QUICKSTART'].steps[2]!.userHint)
@@ -107,7 +109,7 @@ it('blocks a deleted explicit template before any active-template fallback or di
   source.steps[0]!.templateId = 999999
   const active = vi.spyOn(usePromptStore.getState(), 'getActive')
   await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
-  await click('开始')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'start'))
   expect(host.textContent).toContain(translate('fr', 'promptLibrary.notFound', { id: 999999 }))
   expect(active).not.toHaveBeenCalled()
   expect(transport.start).not.toHaveBeenCalled()
@@ -122,9 +124,9 @@ it('retains the original generation-node identity when a paused caller changes i
   const source: PromptWorkflow = { scope: 'user', name: 'Original flow lineage', description: '', steps, graph: createLinearWorkflowGraph(steps), createdAt: 1, updatedAt: 1 }
   const adapter = vi.spyOn(generationAdapter, 'createWorkflowGenerationNode')
   await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
-  await click('开始')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'start'))
   await mount(<WorkflowRunner workflow={{ ...source, id: 12345, name: 'Changed caller identity' }} onClose={() => {}} />)
-  await click('继续')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'continue'))
   expect(adapter.mock.calls.map(([input]) => input.workflowId)).toEqual(['Original flow lineage', 'Original flow lineage'])
   expect(transport.start).toHaveBeenCalledTimes(2)
 })
@@ -135,7 +137,7 @@ it('uses an unsaved built-in asset identity rather than its display name', async
   Reflect.deleteProperty(source, 'id')
   const adapter = vi.spyOn(generationAdapter, 'createWorkflowGenerationNode')
   await mount(<WorkflowRunner workflow={source} onClose={() => {}} />)
-  await click('开始')
+  await click(translateWorkflowUi(workflowDisplayLocale(), 'start'))
   expect(adapter.mock.calls.map(([input]) => input.workflowId)).toEqual(['WF-QUICKSTART', 'WF-QUICKSTART'])
 })
 

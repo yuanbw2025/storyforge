@@ -1,3 +1,5 @@
+import { getLang as workflowDisplayLocale } from '../../src/i18n'
+import { translateWorkflowUi } from '../../src/i18n/workflow-ui'
 import { act, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -33,7 +35,7 @@ const workflow = (template: PromptTemplate): PromptWorkflow => {
 }
 const mount = (element: ReactElement) => act(async () => root.render(<DialogProvider><ToastProvider>{element}</ToastProvider></DialogProvider>))
 const start = async () => {
-  const button = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '开始')!
+  const button = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === translateWorkflowUi(workflowDisplayLocale(), 'start'))!
   expect(button).toBeTruthy()
   await act(async () => button.click())
 }
@@ -132,7 +134,7 @@ it.each(SUPPORTED_LOCALES)('keeps %s through upstream handoff, pause, UI switch 
   await start()
   await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(1))
   await act(async () => { await changeLanguage(locale === 'fr' ? 'en' : 'fr') })
-  const resume = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '继续')!
+  const resume = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === translateWorkflowUi(workflowDisplayLocale(), 'continue'))!
   expect(resume).toBeTruthy()
   await act(async () => resume.click())
   await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(2))
@@ -215,4 +217,21 @@ it('freezes the selected node body and language, then preserves old snapshots an
   expect(old.output).toContain(translate('zh-CN', 'promptBinding.authorInputTitle'))
   await expect(renderAuthoringPromptControl({ node: node({ ...config, promptLocale: 'invalid' }), projectId: workspace.project.id!, worldGroupId: null }))
     .rejects.toThrow(translate('fr', 'promptLibrary.frozenLocaleInvalid'))
+})
+
+it('retranslates a retained required-material failure using its captured original template, even after live templates change', async () => {
+  await changeLanguage('en')
+  const original = find('CRAFT-PROMISE')
+  const snapshot = structuredClone(original)
+  const flow = workflow(original); flow.steps[0].inputValues = {}
+  await mount(<WorkflowRunner workflow={flow} onClose={() => {}} />); await start()
+  expect(transport.start).not.toHaveBeenCalled()
+  usePromptStore.setState({ templates: [] })
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    const label = resolveBuiltinPrompt(snapshot, locale).variableBindings![0].label
+    expect(host.textContent).toContain(translate(locale, 'promptBinding.requiredVariables', { fields: label }))
+  }
+  expect(await db.promptTemplates.get(original.id!)).toEqual(snapshot)
+  expect(transport.start).not.toHaveBeenCalled()
 })

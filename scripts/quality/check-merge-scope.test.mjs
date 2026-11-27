@@ -9,8 +9,9 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 const present = () => true
 
 test('workflow text-only resources verify identities, graph persistence and actual task instructions', () => {
-  for (const file of ['src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
+  for (const file of ['src/i18n/domains/workflow-ui/fr.json', 'src/i18n/workflow-ui.ts', 'src/i18n/use-workflow-ui.ts', 'src/components/settings/prompt/WorkflowEditor.tsx', 'src/components/settings/prompt/workflow-helpers.ts', 'src/lib/node-authoring/legacy-workflow-migration.ts', 'src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
     const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-workflow-ui.test.tsx'), file)
     assert.ok(selected.units.includes('tests/regression/R-I18N-workflow-identities.test.ts'), file)
     assert.ok(selected.units.includes('tests/regression/R-I18N-workflow-localization-ui.test.tsx'), file)
     assert.ok(selected.units.includes('tests/regression/R-FLOW1-workflow-persistence.test.ts'), file)

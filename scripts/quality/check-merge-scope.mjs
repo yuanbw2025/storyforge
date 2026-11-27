@@ -89,9 +89,13 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-HARNESS75-prompt-examples-authoring-draft.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:workflows\/|builtin-workflows\.|workflow-contract\.|content-signature\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:workflows\/|domains\/workflow-ui\/|(?:use-)?workflow-ui\.|builtin-workflows\.|workflow-contract\.|content-signature\.)/.test(path)
     || /^src\/lib\/ai\/(?:workflow-seeds\.|builtin-workflow-)/.test(path)
+    || /^src\/components\/settings\/prompt\/(?:PromptWorkflowsPanel|Workflow(?:Editor|Canvas|ExecutionGraph|Runner|StepCard|Failure))\.tsx$/.test(path)
+    || path === 'src/components/settings/prompt/workflow-helpers.ts'
+    || path === 'src/lib/node-authoring/legacy-workflow-migration.ts'
     || ['src/stores/workflow.ts', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-workflow-ui.test.tsx')
     units.push('tests/regression/R-I18N-workflow-identities.test.ts')
     units.push('tests/regression/R-I18N-workflow-localization-ui.test.tsx')
     units.push('tests/regression/R-FLOW1-workflow-persistence.test.ts')

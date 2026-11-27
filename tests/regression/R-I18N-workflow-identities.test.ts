@@ -161,7 +161,7 @@ it('captures clone language once and retains source identity only as user proven
   expect(imported).toMatchObject({ scope: 'user', assetId: original.assetId, createdAt: 123, isDefault: false })
   expect(imported!.id).toBeUndefined(); expect(imported!.graph).toEqual(copy.graph)
   expect(resolveBuiltinWorkflow(imported!, 'fr')).toBe(imported)
-  expect(() => parseImportedWorkflows({ ...copy, assetId: 1 })).toThrow('I18N_WORKFLOW_ASSET_ID_INVALID')
+  expect(() => parseImportedWorkflows({ ...copy, assetId: 1 })).toThrow(expect.objectContaining({ key: 'exchange_assetId' }))
 })
 
 it('binds all workflow resources to actual source controls and hashes without WebCrypto', () => {
@@ -215,7 +215,7 @@ it.each(SUPPORTED_LOCALES)('clones and exchanges %s text while preserving source
 })
 
 it('rejects malformed provenance and never aliases translated resources or the original graph', async () => {
-  expect(() => parseImportedWorkflows({ ...legacy(), assetId: 42 })).toThrow('ASSET_ID_INVALID')
+  expect(() => parseImportedWorkflows({ ...legacy(), assetId: 42 })).toThrow(expect.objectContaining({ key: 'exchange_assetId' }))
   const raw = legacy()
   await prepareBuiltinWorkflowLocale('en')
   const view = resolveBuiltinWorkflow(raw, 'en')
