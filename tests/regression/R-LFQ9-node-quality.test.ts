@@ -32,13 +32,14 @@ function control(semantic: AuthoringInputEnvelope['semantic'], content: string):
 
 describe('LFQ9 · 节点复用正式全文评审', () => {
   beforeEach(async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })))
     await db.delete(); await db.open(); useAIConfigStore.setState({ config: cfg, taskRoutes: {} })
     vi.mocked(executeRegisteredAIEntryV1).mockReset().mockImplementation(async (_id, _messages, _config, _metadata, _signal, result) => {
       if (result) result.finishReason = 'stop'
       return JSON.stringify({ summary: '结尾混入任务说明', strengths: ['金额保留'], issues: [{ dimension: 'voice', confidence: 'suggestion', quote: '正文到此结束。', start: null, end: null, reason: '任务语言进入正文', suggestion: '保留签字，移除任务说明' }] })
     })
   })
-  afterEach(() => { useAIConfigStore.setState(old, true); db.close() })
+  afterEach(() => { vi.unstubAllGlobals(); useAIConfigStore.setState(old, true); db.close() })
 
   it('正文端口只接受Canon，报告只读且不是正文；合同复用正式Skill', () => {
     expect(authoringDomainActionBindingV1(template)).toMatchObject({ skillId: 'prose.quality-review', adoptionBoundary: 'read-only-report' })

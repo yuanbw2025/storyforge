@@ -1,3 +1,6 @@
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProseGenerationLocale, translateProseGeneration } from '../../i18n/prose-generation'
 import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 import { readOwnedRows, resolveScopeLike } from '../workspace/scope'
 import { readLatestWholeChapterQualityReviewV1, runWholeChapterQualityReviewV1 } from '../agent/run/quality-review-durable'
@@ -34,10 +37,10 @@ export async function resolveQualityAuthoringChapterV1(input: { projectId: numbe
 }
 
 /** A visual adapter only: all model/context/evidence belongs to the shared service. */
-export function qualityAuthoringRequestV1(node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+export function qualityAuthoringRequestV1(node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], locale: LangCode = 'zh-CN') {
   const request = typeof node.config.request === 'string' ? node.config.request : ''
   const prompt = inputs.find(row => row.semantic === 'control.prompt')?.content.trim()
-  return prompt ? `${request}\n\n【作者选择的提示词】\n${prompt}` : request
+  return prompt ? translateProseGeneration(locale, 'qualityAuthoringPrompt', { request, prompt }) : request
 }
 
 export function qualityAuthoringGenerationOverridesV1(node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
@@ -51,19 +54,21 @@ export function qualityAuthoringGenerationOverridesV1(node: AuthoringNodeInstanc
 }
 
 export async function executeQualityAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const locale = getLang()
+  await prepareProseGenerationLocale(locale)
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const mode = qualityAuthoringModeV1(input.node.config.mode)
   const prose = input.inputs.filter(row => row.semantic === 'chapter.prose')
   if (prose.some(row => row.state !== 'canon' || ![htmlToPlainText(chapter.content).trim(), chapter.content.trim()].some(text => text && row.content.includes(text)))) throw new Error('评审只读取当前已保存的本章正文；请先确认上游候选。')
   const cached = input.node.config.newReport === true ? null : await readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode })
   const generationOverrides = qualityAuthoringGenerationOverridesV1(input.node, input.inputs)
-  const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs)
+  const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs, locale)
   const categories = { quality: 'review.quality', style: 'review.anti-ai', readability: 'review.readability' } as const
   const resolution = await prepareQualityResolutionV1(resolveRequestConfig(input.aiConfig, { category: categories[mode], projectId: input.projectId, configOverrides: generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, wholeChapterQualityRequestOptionsV1(resolution.config))
   const identity = (value: typeof settings) => ({ provider: value.provider, model: value.model, parameters: value.parameters })
   const reusable = cached?.current && (cached.authorRequest ?? '') === authorRequest.trim() && await hashCanonicalValue(identity(cached.report.reviewer.settings)) === await hashCanonicalValue(identity(settings))
-  const result = reusable ? cached : await runWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, call: createWholeChapterQualityCallV1(input.projectId, mode, input.signal, input.assertResumeSourcesCurrent) })
+  const result = reusable ? cached : await runWholeChapterQualityReviewV1({ locale, scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, call: createWholeChapterQualityCallV1(input.projectId, mode, input.signal, input.assertResumeSourcesCurrent) })
   const binding = await readAuthoringCanonBinding({ ...input, scope })
   return { output: JSON.stringify(result.report), semantic: 'chapter.quality-review', domain: { kind: 'quality-review', chapterTitle: chapter.title, mode, reportHash: result.report.artifactHash }, sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }
@@ -75,6 +80,8 @@ export async function isQualityAuthoringReportCurrentV1(input: { projectId: numb
 }
 
 export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const locale = getLang()
+  await prepareProseGenerationLocale(locale)
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const mode = qualityAuthoringModeV1(input.node.config.mode)
   const report = await readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode })
@@ -87,7 +94,7 @@ export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecuti
   const binding = await readAuthoringCanonBinding({ ...input, scope })
   const protectedQuotes = typeof input.node.config.protectedText === 'string' ? input.node.config.protectedText.split('\n').filter(line => line.trim()) : []
   const generationOverrides = qualityAuthoringGenerationOverridesV1(input.node, input.inputs)
-  const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs)
+  const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs, locale)
   const plan = await freezeQualityRevisionPlanV1({ scope, chapterId: chapter.id!, reportRunId: report.runId, report: report.report, reviewMessages: report.messages, reviewCurrent: true, originalText: htmlToPlainText(chapter.content), selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, previousCalls: 2, authorRequest })
   const saved = await readLatestQualityRevisionV1({ scope, chapterId: chapter.id! })
   let result = saved?.current && saved.state === 'awaiting_confirmation' && saved.candidate && saved.draft.plan.planHash === plan.planHash ? saved : null
@@ -103,7 +110,7 @@ export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecuti
       if (await hashCanonicalValue(identity(expected)) !== await hashCanonicalValue(identity(actual))) throw new Error('已保存修订的模型参数与当前选择不同，请先处理原候选，再明确开启新一轮。')
     }
   }
-  result ??= await runQualityRevisionV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, reportRunId: report.runId, reportHash: report.report.artifactHash, selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, revise: createQualityRevisionCallV1(input.projectId, 'revision', input.signal, input.assertResumeSourcesCurrent), recheck: createQualityRevisionCallV1(input.projectId, 'recheck', input.signal, input.assertResumeSourcesCurrent) })
+  result ??= await runQualityRevisionV1({ locale, scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, reportRunId: report.runId, reportHash: report.report.artifactHash, selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, revise: createQualityRevisionCallV1(input.projectId, 'revision', input.signal, input.assertResumeSourcesCurrent), recheck: createQualityRevisionCallV1(input.projectId, 'recheck', input.signal, input.assertResumeSourcesCurrent) })
   if (!result.candidate) throw new Error('修订复核未完成，已收到预演只供查看。')
   return { output: result.candidate.outputText, semantic: 'chapter.prose', domain: { kind: 'quality-revision', chapterTitle: chapter.title, reportHash: report.report.artifactHash, candidateHash: result.candidate.durable.candidateHash }, sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }

@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 /**
  * 质量审校面板 — Phase F
  *
@@ -162,6 +163,7 @@ export default function ReviewPanel(props: Props) {
   }, [projectId, chapterId, chapterContent, qualityRunning, revisionHash])
 
   const handleRunQuality = async () => {
+    const locale = getLang()
     if (qualityAbort.current) return
     const controller = new AbortController()
     qualityAbort.current = controller
@@ -173,7 +175,7 @@ export default function ReviewPanel(props: Props) {
       await props.onBeforeConsistencyRun?.()
       if (qualityTarget.current !== target || controller.signal.aborted) return
       const scope = await resolveScopeLike(projectId)
-      const result = await runWholeChapterQualityReviewV1({ scope, chapterId, outlineNodeId, worldGroupId: worldGroupId ?? null, mode,
+      const result = await runWholeChapterQualityReviewV1({ locale, scope, chapterId, outlineNodeId, worldGroupId: worldGroupId ?? null, mode,
         configOverride: props.qualityConfigOverride, generationOverrides: props.qualityGenerationOverrides, authorRequest: reviewAuthorRequest, signal: controller.signal,
         call: createWholeChapterQualityCallV1(projectId, mode, controller.signal),
       })
@@ -252,6 +254,7 @@ export default function ReviewPanel(props: Props) {
   const consistencyMeta = localConsistencyRun?.candidate
 
   const handleRevision = async () => {
+    const locale = getLang()
     if (qualityAbort.current || !qualityResult?.current || outlineNodeId == null) return
     const controller = new AbortController(); qualityAbort.current = controller
     const target = qualityTarget.current
@@ -260,7 +263,7 @@ export default function ReviewPanel(props: Props) {
       await props.onBeforeConsistencyRun?.()
       if (qualityTarget.current !== target || controller.signal.aborted) return
       const scope = await resolveScopeLike(projectId)
-      const view = await runQualityRevisionV1({ scope, chapterId, outlineNodeId, worldGroupId: worldGroupId ?? null, mode, reportRunId: qualityResult.runId, reportHash: qualityResult.report.artifactHash, selectedIssueIds: selectedIssues, additionalParagraphs: extraParagraphs, protectedQuotes: protectedText.split('\n').filter(line => line.trim()), authorRequest: revisionAuthorRequest, signal: controller.signal, configOverride: props.qualityConfigOverride, generationOverrides: props.qualityGenerationOverrides,
+      const view = await runQualityRevisionV1({ locale, scope, chapterId, outlineNodeId, worldGroupId: worldGroupId ?? null, mode, reportRunId: qualityResult.runId, reportHash: qualityResult.report.artifactHash, selectedIssueIds: selectedIssues, additionalParagraphs: extraParagraphs, protectedQuotes: protectedText.split('\n').filter(line => line.trim()), authorRequest: revisionAuthorRequest, signal: controller.signal, configOverride: props.qualityConfigOverride, generationOverrides: props.qualityGenerationOverrides,
         revise: createQualityRevisionCallV1(projectId, 'revision', controller.signal),
         recheck: createQualityRevisionCallV1(projectId, 'recheck', controller.signal),
       })

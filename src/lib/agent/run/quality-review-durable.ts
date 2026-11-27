@@ -1,3 +1,6 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareProseGenerationLocale, translateProseGeneration } from '../../../i18n/prose-generation'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunContractV3, AgentRunRecord, ChatMessage, WorkspaceScope } from '../../types'
@@ -39,6 +42,7 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
 /** Read-only report: exact request/response and validation persist in the same
  * governed Run/Artifact lifecycle. No Canon writes and no automatic retry. */
 export async function runWholeChapterQualityReviewV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope; chapterId: number; outlineNodeId: number; worldGroupId: number | null; mode: QualityReviewModeV1
   call: (messages: ChatMessage[], resolution: AIRequestConfigResolution, result: StreamResult) => Promise<string>
   generatorIdentity?: { provider: string; model: string }
@@ -47,6 +51,8 @@ export async function runWholeChapterQualityReviewV1(input: {
   authorRequest?: string
   signal?: AbortSignal
 }): Promise<DurableQualityReviewV1> {
+  const locale = input.locale ?? getLang()
+  await prepareProseGenerationLocale(locale)
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('评审章节不存在或越过当前作品。')
   const chapterText = htmlToPlainText(chapter.content ?? '')
@@ -55,8 +61,8 @@ export async function runWholeChapterQualityReviewV1(input: {
   const config = input.configOverride ?? useAIConfigStore.getState().config
   const resolution = await prepareQualityResolutionV1(resolveRequestConfig(config, { category: categories[input.mode], projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, wholeChapterQualityRequestOptionsV1(resolution.config))
-  const assembled = await prepareProseGatewayAssemblyV1({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, operation: 'review', qualityReview: true, authorRequest: input.authorRequest?.trim() || '评审当前完整章节，保留作者场景任务和停笔要求。', config: resolution.config, allowOutlineOnlyAgentDraft: true })
-  const request = await buildWholeChapterQualityReviewRequestV1({ mode: input.mode, chapterTitle: chapter.title, chapterText, registeredContext: assembled.text, authorRequest: input.authorRequest })
+  const assembled = await prepareProseGatewayAssemblyV1({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, operation: 'review', qualityReview: true, authorRequest: input.authorRequest?.trim() || translateProseGeneration(locale, 'qualityReviewTask'), config: resolution.config, allowOutlineOnlyAgentDraft: true })
+  const request = await buildWholeChapterQualityReviewRequestV1({ locale, mode: input.mode, chapterTitle: chapter.title, chapterText, registeredContext: assembled.text, authorRequest: input.authorRequest })
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
   const skill = getAgentSkillV1('prose.quality-review', 'prose')
   if (skill.promptVersion !== QUALITY_REVIEW_PROMPT_VERSION_V1) throw new Error('全文评审 Skill 与请求版本不一致。')

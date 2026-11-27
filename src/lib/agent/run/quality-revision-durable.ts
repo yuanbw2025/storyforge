@@ -1,3 +1,6 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareProseGenerationLocale, translateProseGeneration } from '../../../i18n/prose-generation'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunContractV3, AgentRunRecord, ChatMessage, WorkspaceScope } from '../../types'
@@ -62,6 +65,7 @@ function completion(result: StreamResult): 'complete' | 'length' | 'unknown' {
 /** Author opt-in, exactly one revision and one recheck, then the same governed
  * prose candidate/adoption path. This service never directly writes Canon. */
 interface QualityRevisionInputV1 {
+  locale?: LangCode
   scope: WorkspaceScope; chapterId: number; outlineNodeId: number; worldGroupId: number | null
   mode: QualityReviewModeV1; reportRunId: number; reportHash: string; selectedIssueIds: string[]
   additionalParagraphs?: number[]; protectedQuotes?: string[]
@@ -88,14 +92,17 @@ export function qualityRevisionCheckpointPayloadV1(input: { resumePayload: unkno
 }
 
 export async function runQualityRevisionV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
+  const locale = input.locale ?? getLang()
+  await prepareProseGenerationLocale(locale)
   if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new Error('当前浏览器无法确认跨页面执行占用，请使用支持安全执行的浏览器。')
   return navigator.locks.request(`storyforge:quality-revision:${input.scope.projectId}:${input.scope.workId}:${input.chapterId}`, { ifAvailable: true }, lock => {
     if (!lock) throw new Error('另一页面正在修订本章，请等待该次运行结束。')
-    return runQualityRevisionLockedV1(input)
+    return runQualityRevisionLockedV1({ ...input, locale })
   })
 }
 
-async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
+async function runQualityRevisionLockedV1(input: QualityRevisionInputV1 & { locale: LangCode }): Promise<QualityRevisionViewV1> {
+  const locale = input.locale
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('修订章节不存在或越过当前作品。')
   const review = await readLatestWholeChapterQualityReviewV1({ scope: input.scope, chapterId: input.chapterId, mode: input.mode })
@@ -115,8 +122,8 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
   const checkerBinding = await createAgentSkillExecutionBindingV2(checker, { optionalContextActivations: [], writeTargets: [] })
   const resolution = await prepareQualityResolutionV1(resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'review.revise', projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, { responseFormat: 'json_object' })
-  const assembly = await prepareProseGatewayAssemblyV1({ ...input, projectId: input.scope.projectId, operation: 'revise', qualityRevision: true, authorRequest: `只处理作者选中的问题，保留保护文字、其它段落和停笔位置。${plan.authorRequest ? `\n${plan.authorRequest}` : ''}`, config: resolution.config, allowOutlineOnlyAgentDraft: true })
-  const messages = buildQualityRevisionRequestV1({ plan, report: review.report, originalText, registeredContext: assembly.text })
+  const assembly = await prepareProseGatewayAssemblyV1({ ...input, projectId: input.scope.projectId, operation: 'revise', qualityRevision: true, authorRequest: `${translateProseGeneration(locale, 'qualityRevisionTask')}${plan.authorRequest ? `\n${plan.authorRequest}` : ''}`, config: resolution.config, allowOutlineOnlyAgentDraft: true })
+  const messages = buildQualityRevisionRequestV1({ locale, plan, report: review.report, originalText, registeredContext: assembly.text })
   const base = await buildProseGenerationRunContractV3({ projectId: input.scope.projectId, worldGroupId: input.worldGroupId, chapterId: input.chapterId, operation: 'quality-revise', generationBinding: writerBinding, formalEntry: await freezeFormalAIEntryBindingV1('prose.chapter.quality-revise') })
   const contract: AgentRunContractV3 = { ...base, objective: `定向修订章节 #${input.chapterId}，报告 ${input.reportHash}，一次修订与一次复核后等待作者`, runtimeBindingHash: plan.planHash,
     executionBindings: [...base.executionBindings, { stepId: QUALITY_RECHECK_STEP_V1, ...checkerBinding, formalEntry: await freezeFormalAIEntryBindingV1('prose.review.recheck') }],
@@ -154,8 +161,8 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
     if (input.signal?.aborted) throw new Error('修订已停止，预演结果已保留，未继续复核。')
     const recheckResolution = await prepareQualityResolutionV1(resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'review.quality', projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
     const recheckSettings = describeResolvedAIRequestSettingsV1(recheckResolution, false, { responseFormat: 'json_object' })
-    const recheckAssembly = await prepareProseGatewayAssemblyV1({ ...input, projectId: input.scope.projectId, operation: 'review', qualityRecheck: true, authorRequest: '只复核一次修订候选，检查所选问题与新问题。', config: recheckResolution.config, allowOutlineOnlyAgentDraft: true })
-    const recheckMessages = await buildQualityRecheckRequestV1({ plan, originalReport: review.report, chapterTitle: chapter.title, candidateText: preview.outputText, registeredContext: recheckAssembly.text })
+    const recheckAssembly = await prepareProseGatewayAssemblyV1({ ...input, projectId: input.scope.projectId, operation: 'review', qualityRecheck: true, authorRequest: translateProseGeneration(locale, 'qualityRecheckTask'), config: recheckResolution.config, allowOutlineOnlyAgentDraft: true })
+    const recheckMessages = await buildQualityRecheckRequestV1({ locale, plan, originalReport: review.report, chapterTitle: chapter.title, candidateText: preview.outputText, registeredContext: recheckAssembly.text })
     const second = budget.reserveCall({ label: '范围修订一次复核', messages: recheckMessages, maxOutputTokens: qualityRevisionCallForecastTokensV1(recheckResolution.config.maxTokens, contract.budget.maxOutputTokens ?? 0) })
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: QUALITY_RECHECK_STEP_V1 })
     snapshot = await append(input.scope, snapshot, 'step.started', { stepId: QUALITY_RECHECK_STEP_V1, attempt: 1 })

@@ -63,7 +63,7 @@ export const prepareProseGenerationLocale = service.prepare
 export const translateProseGeneration = service.translate
 
 export class ProseGenerationError extends Error {
-  constructor(locale: LangCode, readonly key: 'planMismatch' | 'planInvalid', readonly cause?: unknown) {
+  constructor(locale: LangCode, readonly key: 'planMismatch' | 'planInvalid' | 'qualityInvalidMode' | 'qualityEmptyReview' | 'qualityRevisionMismatch' | 'qualityRecheckMismatch' | 'qualityEmptyRecheck', readonly cause?: unknown) {
     super(translateProseGeneration(locale, key))
   }
 }
