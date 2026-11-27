@@ -1,55 +1,110 @@
-/**
- * Phase 3.7 · i18n 框架测试
- *
- * 验证:① 翻译可用 ② 缺失 key 回退 ③ zh/en key 结构对齐(防漏译)
- */
-import { describe, it, expect } from 'vitest'
-import { t, setLang, getLang } from '../../src/i18n'
-import { zhCN } from '../../src/i18n/locales/zh-CN'
-import { en } from '../../src/i18n/locales/en'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, getLang, initializeLanguage, setLang, t } from '../../src/i18n'
+import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { createTranslator, translate, translateForDisplay, validateMessageCatalogs } from '../../src/i18n/core'
+import { CORE_CATALOGS } from '../../src/i18n/resources'
+import type { MessageCatalog, MessageKey } from '../../src/i18n/types'
+import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 
-describe('Phase 3.7 · i18n', () => {
-  it('默认中文翻译可用', () => {
-    setLang('zh-CN')
-    expect(t('common.save')).toBe('保存')
-    expect(t('common.generating')).toBe('AI 生成中…')
-  })
+beforeEach(() => window.history.replaceState(null, '', '/?i18nPreview=1'))
+afterEach(() => { setLang('zh-CN'); window.history.replaceState(null, '', '/') })
 
-  it('切换英文后翻译生效', () => {
-    setLang('en')
-    expect(t('common.save')).toBe('Save')
-    setLang('zh-CN') // 复位
-  })
-
-  it('缺失 key 原样返回(不崩溃)', () => {
-    expect(t('nonexistent.key')).toBe('nonexistent.key')
-  })
-
-  it('英文缺某 key 时回退中文', () => {
-    // resolve 内部:en 缺失 → 回退 zh-CN
-    setLang('en')
-    // 用一个 en 里假设存在的 key 验证正常路径已在上面覆盖;这里验证回退不抛错
-    expect(typeof t('common.save')).toBe('string')
-    setLang('zh-CN')
-  })
-
-  it('zh-CN 与 en 的 key 结构完全对齐(防漏译)', () => {
-    const flatten = (obj: Record<string, unknown>, prefix = ''): string[] => {
-      const keys: string[] = []
-      for (const [k, v] of Object.entries(obj)) {
-        const full = prefix ? `${prefix}.${k}` : k
-        if (v && typeof v === 'object') keys.push(...flatten(v as Record<string, unknown>, full))
-        else keys.push(full)
-      }
-      return keys.sort()
-    }
-    const zhKeys = flatten(zhCN as unknown as Record<string, unknown>)
-    const enKeys = flatten(en as unknown as Record<string, unknown>)
-    expect(enKeys, 'en 与 zh-CN 的 key 必须一一对齐').toEqual(zhKeys)
-  })
-
-  it('getLang 返回当前语言', () => {
-    setLang('zh-CN')
+describe('six-language message contract', () => {
+  it('rejects programmatic switching to an unfinished public language', async () => {
+    window.history.replaceState(null, '', '/')
+    expect(() => setLang('fr')).toThrow('[I18N_LOCALE_NOT_AVAILABLE]')
+    await expect(changeLanguage('en')).rejects.toThrow('[I18N_LOCALE_NOT_AVAILABLE]')
     expect(getLang()).toBe('zh-CN')
+  })
+  it('has matching message shapes, named parameters and explicit plural leaves', () => {
+    expect(validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)).toEqual([])
+  })
+
+  it('synchronizes another tab without writing the preference back or admitting an unfinished public locale', async () => {
+    initializeLanguage()
+    const persist = vi.spyOn(Storage.prototype, 'setItem')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'fr', storageArea: localStorage }))
+    await Promise.resolve()
+    expect(getLang()).toBe('fr')
+    expect(persist).not.toHaveBeenCalled()
+    window.history.replaceState(null, '', '/')
+    setLang('zh-CN')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'en', storageArea: localStorage }))
+    await Promise.resolve()
+    expect(getLang()).toBe('zh-CN')
+    persist.mockRestore()
+  })
+
+  it.each([
+    ['zh-CN', '保存'], ['en', 'Save'], ['fr', 'Enregistrer'],
+    ['de', 'Speichern'], ['it', 'Salva'], ['es', 'Guardar'],
+  ] as const)('selects %s without a second language setting', (locale, expected) => {
+    setLang(locale)
+    expect(getLang()).toBe(locale)
+    expect(t('common.save')).toBe(expected)
+    expect(document.documentElement.lang).toBe(locale)
+    expect(localStorage.getItem('sf_lang')).toBe(locale)
+  })
+
+  it('keeps regular nodes named other distinct from plural message leaves', () => {
+    expect(translate('en', 'settings.other')).toBe('Other')
+    expect(translate('de', 'common.itemCount', { count: 1 })).toBe('1 Eintrag')
+    expect(translate('de', 'common.itemCount', { count: 2 })).toBe('2 Einträge')
+    expect(translate('fr', 'common.wordCount', { count: 0 })).toBe('0 mot')
+    expect(translate('fr', 'common.wordCount', { count: 2 })).toBe('2 mots')
+    expect(translate('zh-CN', 'common.characterCount', { count: 2 })).toBe('2 字符')
+  })
+
+  it('interpolates the full sentence and keeps author values intact', () => {
+    const params = Object.freeze({ title: '<author text>' })
+    expect(translate('fr', 'nav.pageNavigation', params)).toBe('Navigation : <author text>')
+    expect(params.title).toBe('<author text>')
+  })
+
+  it('supports literal JSON braces without reinterpreting author text as another template', () => {
+    const text = 'JSON: {{"title": "{title}"}}'
+    expect(messageParameters(text)).toEqual(['title'])
+    expect(formatMessage('en', 'example', text, { title: '{author text}' })).toBe('JSON: {"title": "{author text}"}')
+    expect(formatMessage('en', 'example', '{{{{name}}}}')).toBe('{{name}}')
+    expect(() => formatMessage('en', 'example', '{unclosed')).toThrow('[I18N_INVALID_MESSAGE]')
+  })
+
+  it('blocks missing keys and resources instead of falling back to Chinese or a naked key', () => {
+    const missing = 'common.nonexistent' as MessageKey
+    expect(() => translate('en', missing)).toThrow('[I18N_MISSING_MESSAGE]')
+    const resolve = createTranslator({ 'zh-CN': CORE_CATALOGS['zh-CN'] })
+    expect(() => resolve('fr', 'common.save')).toThrow('[I18N_MISSING_RESOURCE]')
+    const inherited = createTranslator(Object.create({ en: CORE_CATALOGS.en }) as Partial<Record<LangCode, MessageCatalog>>)
+    expect(() => inherited('en', 'common.save')).toThrow('[I18N_MISSING_RESOURCE]')
+    expect(() => translate('xx' as LangCode, 'common.save')).toThrow('[I18N_UNSUPPORTED_LOCALE]')
+  })
+
+  it.each(['en', 'fr', 'de', 'it', 'es'] as const)('shows a %s emergency message and reports the fault', locale => {
+    const resolve = createTranslator({ 'zh-CN': CORE_CATALOGS['zh-CN'] })
+    const onIssue = vi.fn()
+    const text = translateForDisplay(locale, 'common.save', undefined, { resolve, onIssue })
+    expect(text).toBe(CORE_CATALOGS[locale].common.unavailable)
+    expect(text).not.toMatch(/\p{Script=Han}/u)
+    expect(text).not.toContain('common.save')
+    expect(onIssue).toHaveBeenCalledWith(expect.objectContaining({ code: 'I18N_MISSING_RESOURCE', locale }))
+    expect(() => translateForDisplay(locale, 'common.save', undefined, { strict: true, resolve })).toThrow()
+  })
+
+  it('does not use a Chinese string when one foreign key disappears', () => {
+    const french = structuredClone(CORE_CATALOGS.fr) as unknown as Record<string, Record<string, unknown>>
+    delete french.common.cancel
+    const resolve = createTranslator({ ...CORE_CATALOGS, fr: french as unknown as MessageCatalog })
+    expect(() => resolve('fr', 'common.cancel')).toThrow('[I18N_MISSING_MESSAGE]')
+    expect(translateForDisplay('fr', 'common.cancel', undefined, { resolve })).toBe(CORE_CATALOGS.fr.common.unavailable)
+  })
+
+  it('rejects missing, extra, invalid and non-finite parameters without exposing their values', () => {
+    expect(() => translate('en', 'nav.pageNavigation')).toThrow('[I18N_MISSING_PARAMETER]')
+    expect(() => translate('en', 'common.save', { secret: 'private' })).toThrow('[I18N_UNEXPECTED_PARAMETER]')
+    for (const count of [NaN, Infinity]) expect(() => translate('en', 'common.itemCount', { count })).toThrow('[I18N_INVALID_COUNT]')
+    expect(() => translate('en', 'common.itemCount', { count: '2' })).toThrow('[I18N_INVALID_COUNT]')
+    try { translate('en', 'common.save', { secret: 'private' }) } catch (error) {
+      expect(String(error)).not.toContain('private')
+    }
   })
 })

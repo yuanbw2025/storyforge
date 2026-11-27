@@ -1,83 +1,115 @@
-/**
- * 极简零依赖 i18n(Phase 3.7 · 框架预留)
- *
- * 为什么不用 react-i18next:项目当前无真实多语言需求,装重库会增包体积(刚做完性能优化)。
- * 这套零依赖方案提供 t() + useTranslation + 语言切换 + 类型安全的 key,
- * 维护与渐进迁移规则见 docs/guides/I18N.md。
- *
- * 用法:
- *   const { t } = useTranslation()
- *   <button>{t('common.save')}</button>
- */
+/** Browser/React adapter. Pure consumers use core.ts and an explicit locale. */
 import { useSyncExternalStore } from 'react'
-import { zhCN } from './locales/zh-CN'
-import { en } from './locales/en'
+import {
+  LANGUAGE_STORAGE_KEY, LOCALE_CATALOG, SUPPORTED_LOCALES,
+  isLangCode, matchLocale, resolveInitialLocale, selectableLocales, type LangCode,
+} from './catalog'
+import { MessageContractError, translateForDisplay, validateMessageCatalogs } from './core'
+import { CORE_CATALOGS } from './resources'
+import { createLanguageController } from './state'
+import type { MessageKey, MessageParams } from './types'
 
-export type LangCode = 'zh-CN' | 'en'
+export type { LangCode } from './catalog'
+export type { MessageKey, MessageParams } from './types'
+export { translate } from './core'
 
-const LOCALES = { 'zh-CN': zhCN, en } as const
-const STORAGE_KEY = 'sf_lang'
-
-function detectInitialLang(): LangCode {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === 'zh-CN' || saved === 'en') return saved
-    // 浏览器语言:非中文环境默认英文,否则中文
-    if (typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('zh')) {
-      return 'en'
-    }
-  } catch { /* ignore */ }
-  return 'zh-CN'
+export function isLanguagePreviewEnabled(): boolean {
+  return import.meta.env.DEV && typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('i18nPreview') === '1'
 }
 
-let currentLang: LangCode = detectInitialLang()
-const listeners = new Set<() => void>()
-
-function notify() {
-  for (const l of listeners) l()
+function availableLocales(): LangCode[] {
+  return selectableLocales(isLanguagePreviewEnabled()).map(locale => locale.code)
 }
 
-/** 切换语言(持久化 + 通知所有订阅组件重渲染) */
-export function setLang(lang: LangCode) {
-  if (lang === currentLang) return
-  currentLang = lang
-  try { localStorage.setItem(STORAGE_KEY, lang) } catch { /* ignore */ }
-  notify()
+function initialLocale(): LangCode {
+  let saved: string | null = null
+  try { saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) } catch { /* Unavailable browser storage. */ }
+  return resolveInitialLocale({
+    saved,
+    browserLanguages: typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language],
+    available: availableLocales(),
+  })
 }
 
-export function getLang(): LangCode {
-  return currentLang
+function updateDocument(locale: LangCode) {
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = LOCALE_CATALOG.find(item => item.code === locale)!.htmlLang
 }
 
-/** 按点路径取嵌套 key,如 'common.save'。缺失时回退中文,再缺失则原样返回 key。 */
-function resolve(lang: LangCode, key: string): string {
-  const get = (obj: unknown): string | undefined => {
-    let cur: unknown = obj
-    for (const part of key.split('.')) {
-      if (cur && typeof cur === 'object' && part in (cur as Record<string, unknown>)) {
-        cur = (cur as Record<string, unknown>)[part]
-      } else return undefined
-    }
-    return typeof cur === 'string' ? cur : undefined
+/** All currently implemented core dictionaries are bundled; domain loading follows this boundary. */
+export async function prepareLocale(locale: LangCode): Promise<void> {
+  if (!isLangCode(locale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(locale), '')
+  const issues = validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)
+  const issue = issues.find(item => item.locale === locale || item.locale === 'zh-CN')
+  if (issue) throw new MessageContractError(issue.code, issue.locale, issue.key)
+}
+
+const controller = createLanguageController({
+  initialLocale: initialLocale(),
+  preparedLocales: SUPPORTED_LOCALES,
+  prepare: prepareLocale,
+  persist: locale => localStorage.setItem(LANGUAGE_STORAGE_KEY, locale),
+  onCommit: updateDocument,
+})
+
+export const getLang = controller.getLang
+export const subscribeLanguage = controller.subscribe
+
+function assertAvailable(locale: LangCode) {
+  if (!isLangCode(locale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(locale), '')
+  if (!availableLocales().includes(locale)) throw new MessageContractError('I18N_LOCALE_NOT_AVAILABLE', locale, '')
+}
+
+export function setLang(locale: LangCode) {
+  assertAvailable(locale)
+  controller.setLang(locale)
+}
+
+export async function changeLanguage(locale: LangCode): Promise<boolean> {
+  assertAvailable(locale)
+  return controller.changeLanguage(locale)
+}
+
+let initialized = false
+export function initializeLanguage() {
+  updateDocument(getLang())
+  if (typeof document !== 'undefined') document.title = 'StoryForge'
+  if (initialized || typeof window === 'undefined') return
+  initialized = true
+  window.addEventListener('storage', event => {
+    if (event.key !== LANGUAGE_STORAGE_KEY) return
+    let storage: Storage
+    try { storage = window.localStorage } catch { return }
+    if (event.storageArea !== storage) return
+    const locale = matchLocale(event.newValue, availableLocales())
+    if (locale) void controller.changeLanguage(locale, false).catch(reportIssue)
+  })
+}
+
+const issueListeners = new Set<(error: MessageContractError) => void>()
+function reportIssue(error: unknown) {
+  if (!(error instanceof MessageContractError)) return
+  for (const listener of issueListeners) {
+    try { listener(error) } catch { /* An observer cannot prevent the localized recovery message. */ }
   }
-  return get(LOCALES[lang]) ?? get(LOCALES['zh-CN']) ?? key
 }
 
-/** 非组件环境直接翻译(如 store/util) */
-export function t(key: string): string {
-  return resolve(currentLang, key)
+export function subscribeTranslationIssues(listener: (error: MessageContractError) => void) {
+  issueListeners.add(listener)
+  return () => { issueListeners.delete(listener) }
 }
 
-/** React hook:语言变化时自动重渲染 */
+export function t(key: MessageKey, params?: MessageParams): string {
+  return translateForDisplay(getLang(), key, params, { strict: import.meta.env.DEV, onIssue: reportIssue })
+}
+
 export function useTranslation() {
-  const lang = useSyncExternalStore(
-    (cb) => { listeners.add(cb); return () => listeners.delete(cb) },
-    () => currentLang,
-    () => currentLang,
-  )
+  const lang = useSyncExternalStore(subscribeLanguage, getLang, getLang)
   return {
-    lang,
-    setLang,
-    t: (key: string) => resolve(lang, key),
+    lang, setLang, changeLanguage,
+    t: (key: MessageKey, params?: MessageParams) => translateForDisplay(lang, key, params, {
+      strict: import.meta.env.DEV, onIssue: reportIssue,
+    }),
   }
 }

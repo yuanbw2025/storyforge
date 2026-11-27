@@ -1,7 +1,7 @@
 # StoryForge 全项目国际化施工方案
 
 > 版本：1.1.0 · 日期：2026-11-27 · 权威层级：L2 · 总任务：BASE-I18N-01
-> 状态：施工文档与发现基线已建立；全语言产品实现、逐处审查和验收待执行。
+> 状态：共享语言基础已开始实施，核心资源/切换/检查有分支测试；完整产品、逐处审查与全语言验收未完成。
 > 目标语言：`zh-CN`、`en`、`fr`、`de`、`it`、`es`。
 
 ## 1. 交付目标与执行入口
@@ -61,6 +61,8 @@ node --test scripts/i18n/inventory.test.mjs
 
 ## 3. 全量台账与防遗漏方法
 
+实施分支从当时最新主干 `22764e67c` 建立，文档提交已迁入。首批在 `src/i18n` 建立六语言目录、76 个核心消息、类型化 resolver、明确 `$plural` 与转义、同语言故障、原子切换/持久化和显示格式化；启动/加载、部分设置及开发语言选择器已接入。新增 `check:i18n` 每个普通 PR 检查核心资源，纯资源变更同时检查类型。已有中文库/未迁移产品、完整 AI 请求和平台/文档/媒资尚未完成；未就绪语言正式入口保持隐藏，矩阵仅更新 in-progress，不标整项 verified。
+
 ### 3.1 每处来源的最小记录
 
 逐处台账记录以下字段，不能只统计文件数：
@@ -111,7 +113,7 @@ node --test scripts/i18n/inventory.test.mjs
 保留现有 `t(key)` / `useTranslation()` 的兼容调用，补充类型化 key、命名参数、复数与指定 locale 的纯函数接口。基础提交采用以下职责分离，并同步调用方和测试，不建立第二套词典：
 
 ```ts
-// 目标接口示意；类型由资源和单一语言目录派生，当前尚未实现。
+// 接口约定；基础接口已实施，产品/Prompt 领域加载仍在施工。
 translate(locale, key, params?) // 纯函数；服务、构建、导出和冻结任务明确传 locale
 t(key, params?)                // 当前界面语言的便捷包装
 useTranslation()               // 订阅语言变化，返回 t、lang 和切换入口
@@ -135,15 +137,20 @@ key 按领域和语义命名；公共词复用、产品专业词保留上下文�
 
 ### 4.3 资源目录与错误显示
 
-基础提交按以下逻辑组织，现有文件通过兼容 re-export 迁移；这些是计划路径，不代表已创建：
+基础提交按以下逻辑组织；core 相关文件已经建立，产品/Prompt 领域包继续按计划拆分：
 
 ```text
-src/i18n/catalog.ts                  单一语言目录、启用状态、匹配与版本
+src/i18n/catalog.json                六语言元数据和公开就绪状态的唯一源
+src/i18n/catalog.ts                  派生类型、目录与语言匹配
 src/i18n/core.ts                     纯 resolver、参数、复数及诊断
+src/i18n/message-contract.mjs        runtime/Node CI 共用消息合同
+src/i18n/state.ts                    准备后原子提交、订阅与过期请求防护
 src/i18n/index.ts                    兼容导出与 React 订阅/语言切换
 src/i18n/format.ts                   统一日期、数字、长度和显示单位
-src/i18n/locales/<locale>/<domain>   界面、默认值、术语、错误和操作提示
-src/i18n/prompts/<locale>/<domain>   完整 Prompt、示例、角色/工具及包装
+src/i18n/emergency.json              独立的同语言故障词典
+src/i18n/locales/<locale>.json        当前小型核心消息
+src/i18n/locales/<locale>/<domain>    后续按产品/领域拆分的界面资源
+src/i18n/prompts/<locale>/<domain>    后续完整 Prompt、示例、角色/工具及包装
 ```
 
 六语言最小启动/故障词典随首屏可用；领域包按需要加载。客户端/播放器/服务从上述可共享纯资源构建所需子集，生成物记录源版本并复验，不在目标目录手改副本。文档和图片使用各自页面/资产映射，不把大段文档塞进 UI 的 `t()`。
@@ -452,6 +459,8 @@ Context 中的**系统标签与包装**按任务语言生成；原始资料、�
 ```bash
 node scripts/i18n/inventory.mjs --out "/tmp/storyforge-i18n/discovery-$(git rev-parse --short HEAD)-$(date +%s).json"
 node --test scripts/i18n/inventory.test.mjs
+npm run check:i18n
+node --test scripts/i18n/check-resources.test.mjs
 npm exec vitest -- run tests/registry/i18n.test.ts
 node scripts/check-document-authority.mjs
 node scripts/check-agent-context.mjs
@@ -465,7 +474,7 @@ git diff --check
 
 网站预览、反馈检查和平台发行按各自现行文档执行。模型脚本用 `~/.local/bin/storyforge-env <命令> [参数…]`，配置及原答留仓库外，不打印密钥。普通 PR 遵循 `COLLAB-WORKFLOW.md` §6；正式完整发行执行 `npm run ci` 及对应平台验收。
 
-以下能力为 **I18N-27 待实现检查器**，目前不能当作已有命令或通过证据：
+I18N-27 的核心资源对齐、重复 key、参数/复数和就绪门已由 `check:i18n` 实施。下表的完整源码、Prompt、动态/原生运行和最终聚合能力尚未完成，不能把核心资源检查当作全项目通过证据：
 
 | 检查能力 | 输入 | 必须拒绝的反例 |
 |---|---|---|
@@ -475,7 +484,7 @@ git diff --check
 | 运行文字与来源边界 | 全语言状态遍历、真实 DOM/消息/导出/平台证据 | 中文系统叶子、外语裸 key、后拼接中文、把样例伪装为原文 |
 | 最终就绪门 | 各工作包/语言/表面证据及开放缺陷 | 任一 pending/unreviewed、缺平台/真实模型/媒体结果、证据对应旧提交 |
 
-既有 i18n 单测里的“回退中文”规则必须随第 5 节修改，新增测试需真正制造缺译/断资源，不能只验证正常 key 返回 string。既有知识库检查器目前主要处理中英，未扩展前不能当作六语言文档验证。
+既有 i18n 单测里的“回退中文/裸 key”规则已移除；核心测试实际制造缺译、缺资源、变量错误、格式错误与切换失败。产品/动态/原生范围继续补全，不能只验证正常 key 返回 string。既有知识库检查器目前主要处理中英，未扩展前不能当作六语言文档验证。
 
 ## 15. 数据兼容与回退方案
 

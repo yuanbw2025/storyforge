@@ -4,7 +4,7 @@ import { join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const unit = /^(?:src|tests)\/.*\.test\.tsx?$/
-const app = /^src\/.*\.(?:tsx?|jsx?)$/
+const app = /^src\/.*\.(?:tsx?|jsx?|mjs|cjs)$/
 const nodeTest = /^(?:scripts|tools)\/.*\.test\.[cm]?js$/
 const tooling = /^(?:scripts|tools)\/.*\.[cm]?js$/
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/
@@ -69,6 +69,8 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => workflow.test(path) || path === scopeChecker || path === mediaList)) nodeTests.add(routingTest)
   const typeConfigs = present.filter(path => tsConfig.test(path))
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
+  // Resource key changes can invalidate typed callers even when no TS file changed.
+  if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.includes(databaseSchema)) {
     typeConfigs.push('tsconfig.json')
@@ -177,6 +179,8 @@ async function main() {
   const paths = names(['diff', '--no-renames', '--name-only', '-z', sha, 'HEAD'])
   const checks = plan(paths)
   console.log('Changed paths:', JSON.stringify(paths))
+  // Pure Node: every PR, including docs-only changes, checks all locale resources.
+  run('node', ['scripts/i18n/check-resources.mjs'])
   if (checks.npm && (option === '--install' || option === '--ci')) run('npm', ['ci', '--no-audit', '--no-fund'])
   if (checks.workflowFiles.length) run('ruby', ['-rpsych', '-e', 'ARGV.each { |f| Psych.parse_file(f) }', ...checks.workflowFiles])
   for (const file of checks.js) run('node', ['--check', file])

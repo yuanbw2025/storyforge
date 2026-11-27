@@ -88,6 +88,19 @@ test('documentation and workflow-only changes avoid dependency installation', ()
   assert.equal(plan(['website-docs/en/index.md'], present).docs, true)
 })
 
+test('shared message contracts in src ESM remain application dependencies for scoped consumer tests', () => {
+  const file = 'src/i18n/message-contract.mjs'
+  const checks = plan([file], present)
+  assert.deepEqual(checks.related, [file])
+  assert.equal(checks.npm, true)
+})
+
+test('resource-only changes typecheck consumers rather than accepting six equally removed keys', () => {
+  const checks = plan(['src/i18n/locales/en.json'], present)
+  assert.deepEqual(checks.typeConfigs, ['tsconfig.json'])
+  assert.equal(checks.npm, true)
+})
+
 test('changed tests, deleted modules and schema changes have scoped checks', () => {
   const deleted = 'src/lib/old.ts'
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)

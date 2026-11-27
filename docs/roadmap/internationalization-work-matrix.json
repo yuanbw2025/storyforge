@@ -76,7 +76,7 @@
       ],
       "prerequisiteRule": "00",
       "acceptance": "Work/World/候选/采纳/发布等术语统一；规则强度、专名、标点和保留原文标准可执行",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -96,7 +96,7 @@
       ],
       "prerequisiteRule": "01",
       "acceptance": "六语言开发验证可用，首屏不闪中文，切换/刷新/资源失败行为稳定",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -117,7 +117,7 @@
       ],
       "prerequisiteRule": "01、02",
       "acceptance": "资源和参数严格对齐；缺译故障测试通过，禁止中文/裸 key 兜底",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -180,7 +180,7 @@
       ],
       "prerequisiteRule": "03、05",
       "acceptance": "第 8 节逐项完成；中文兼容及各外语无误报，机器格式不受 UI 语言影响",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -201,7 +201,7 @@
       ],
       "prerequisiteRule": "02、03",
       "acceptance": "第 9.1 节全部公共表面/状态覆盖，后台及懒加载弹窗无漏译",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -642,7 +642,7 @@
       ],
       "prerequisiteRule": "从 00 起持续建设",
       "acceptance": "第 5/13/14/18 节的自动门接入；每次新增或修改均检查六语言影响，新增遗漏必失败，来源豁免精确到叶子",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -3808,5 +3808,42 @@
         "evidence": []
       }
     ]
-  }
+  },
+  "implementationBatches": [
+    {
+      "id": "core-foundation-01",
+      "baseCommit": "22764e67c",
+      "status": "branch-tested",
+      "scope": [
+        "src/i18n core locale directory and 76 matching messages",
+        "atomic locale state and explicit development-only preview",
+        "selected settings/loading/startup recovery text",
+        "all-PR core resource contract check and resource-only typecheck routing"
+      ],
+      "evidence": [
+        {
+          "command": "vitest: i18n registry, language state and language UI suites",
+          "result": "41 passed"
+        },
+        {
+          "command": "vitest: existing settings/storage/backup direct consumers",
+          "result": "25 passed"
+        },
+        {
+          "command": "node --test scripts/i18n/*.test.mjs scripts/quality/check-merge-scope.test.mjs",
+          "result": "23 passed"
+        },
+        {
+          "command": "npm run build",
+          "result": "passed; TypeScript, independent player template and Vite/PWA build; no browser/platform acceptance claim"
+        }
+      ],
+      "openIssues": [
+        "Full source semantic ledger and terminology review remain in progress.",
+        "Built-in prompt identity, all actual generation instructions and recovery manifests are not yet localized.",
+        "All product/page/native/player/document/media coverage remains pending; no foreign locale is publicly enabled.",
+        "No real-model, browser or packaged-platform internationalization acceptance has been performed."
+      ]
+    }
+  ]
 }

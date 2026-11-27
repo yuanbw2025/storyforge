@@ -1,0 +1,102 @@
+{
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "confirm": "确定",
+    "edit": "编辑",
+    "add": "新增",
+    "close": "关闭",
+    "loading": "加载中…",
+    "generating": "AI 生成中…",
+    "generate": "AI 生成",
+    "export": "导出",
+    "import": "导入",
+    "search": "搜索",
+    "retry": "重试",
+    "copy": "复制",
+    "copied": "已复制",
+    "deleteConfirm": "此操作不可恢复，确定删除吗？",
+    "panelLoading": "面板加载中…",
+    "back": "返回",
+    "next": "下一步",
+    "showDetails": "查看详情",
+    "hideDetails": "收起详情",
+    "unavailable": "内容暂不可用，请重试。",
+    "itemCount": {
+      "$plural": {
+        "other": "{count} 项"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "other": "{count} 词"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "other": "{count} 字符"
+      }
+    }
+  },
+  "nav": {
+    "info": "著作信息",
+    "worldview": "世界观",
+    "characters": "角色",
+    "outline": "大纲",
+    "chapters": "章节",
+    "settings": "设置",
+    "home": "首页",
+    "worldEngine": "世界引擎",
+    "longform": "长篇",
+    "shortform": "短篇",
+    "screenplay": "剧本",
+    "comic": "漫画",
+    "motionDrama": "漫剧素材",
+    "ttrpg": "跑团",
+    "characterChat": "角色聊天",
+    "aiTown": "AI 小镇",
+    "textAdventure": "文字冒险",
+    "avg": "视觉小说",
+    "openWorld": "文字开放世界",
+    "community": "社区",
+    "workshop": "创意工坊",
+    "nodes": "节点创作",
+    "productNavigation": "产品导航",
+    "pageMenu": "页面目录",
+    "pageNavigation": "{title}导航"
+  },
+  "language": {
+    "heading": "语言",
+    "description": "界面、内置说明和新任务使用所选语言。",
+    "select": "应用语言",
+    "preview": "语言预览",
+    "previewNotice": "这是开发预览，尚未覆盖全部界面和生成指令。",
+    "changing": "正在切换语言…",
+    "changeFailed": "无法切换语言，当前选择已保留。"
+  },
+  "startup": {
+    "title": "StoryForge 无法启动",
+    "blocked": "应用启动未完成。请查看诊断信息后重试。",
+    "diagnostics": "原始诊断信息",
+    "reload": "重新加载"
+  },
+  "settings": {
+    "other": "其他",
+    "examples": "示例作品库",
+    "examplesDescription": "阅读内置作品与前期制作包，或创建独立的体验副本与游戏存档",
+    "browseExamples": "浏览作品示例",
+    "returnOpenWorld": "返回开放世界制作"
+  },
+  "terms": {
+    "workspace": "工作区",
+    "work": "作品",
+    "world": "世界",
+    "candidate": "候选",
+    "adopt": "采纳",
+    "seal": "封存",
+    "release": "发布版本",
+    "source": "来源",
+    "memory": "记忆"
+  }
+}

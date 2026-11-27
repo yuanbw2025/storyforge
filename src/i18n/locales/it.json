@@ -1,0 +1,105 @@
+{
+  "common": {
+    "save": "Salva",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "confirm": "Conferma",
+    "edit": "Modifica",
+    "add": "Aggiungi",
+    "close": "Chiudi",
+    "loading": "Caricamento…",
+    "generating": "Generazione in corso…",
+    "generate": "Genera",
+    "export": "Esporta",
+    "import": "Importa",
+    "search": "Cerca",
+    "retry": "Riprova",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "deleteConfirm": "Questa azione è irreversibile. Eliminare comunque?",
+    "panelLoading": "Caricamento del pannello…",
+    "back": "Indietro",
+    "next": "Avanti",
+    "showDetails": "Mostra dettagli",
+    "hideDetails": "Nascondi dettagli",
+    "unavailable": "Questo contenuto è temporaneamente non disponibile. Riprova.",
+    "itemCount": {
+      "$plural": {
+        "one": "{count} elemento",
+        "other": "{count} elementi"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "one": "{count} parola",
+        "other": "{count} parole"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "one": "{count} carattere",
+        "other": "{count} caratteri"
+      }
+    }
+  },
+  "nav": {
+    "info": "Informazioni sull’opera",
+    "worldview": "Ambientazione",
+    "characters": "Personaggi",
+    "outline": "Struttura",
+    "chapters": "Capitoli",
+    "settings": "Impostazioni",
+    "home": "Home",
+    "worldEngine": "Motore dei mondi",
+    "longform": "Narrativa lunga",
+    "shortform": "Narrativa breve",
+    "screenplay": "Sceneggiatura",
+    "comic": "Fumetto",
+    "motionDrama": "Materiali per fumetti animati",
+    "ttrpg": "Gioco di ruolo da tavolo",
+    "characterChat": "Chat con i personaggi",
+    "aiTown": "Città IA",
+    "textAdventure": "Avventura testuale",
+    "avg": "Romanzo visivo",
+    "openWorld": "Mondo aperto testuale",
+    "community": "Community",
+    "workshop": "Laboratorio",
+    "nodes": "Creazione a nodi",
+    "productNavigation": "Navigazione dei prodotti",
+    "pageMenu": "Menu delle pagine",
+    "pageNavigation": "Navigazione di {title}"
+  },
+  "language": {
+    "heading": "Lingua",
+    "description": "L’interfaccia, le istruzioni integrate e le nuove attività usano la lingua selezionata.",
+    "select": "Lingua dell’applicazione",
+    "preview": "Anteprima linguistica",
+    "previewNotice": "Questa anteprima di sviluppo non comprende ancora tutte le schermate e le istruzioni di generazione.",
+    "changing": "Cambio della lingua…",
+    "changeFailed": "Impossibile cambiare lingua. La selezione attuale è stata mantenuta."
+  },
+  "startup": {
+    "title": "Impossibile avviare StoryForge",
+    "blocked": "L’avvio dell’applicazione non è stato completato. Consulta le informazioni diagnostiche e riprova.",
+    "diagnostics": "Informazioni diagnostiche originali",
+    "reload": "Ricarica"
+  },
+  "settings": {
+    "other": "Altro",
+    "examples": "Biblioteca di esempi",
+    "examplesDescription": "Leggi le opere e i pacchetti di preproduzione integrati oppure crea una copia di prova indipendente e un salvataggio di gioco.",
+    "browseExamples": "Sfoglia gli esempi",
+    "returnOpenWorld": "Torna alla creazione del mondo aperto"
+  },
+  "terms": {
+    "workspace": "Spazio di lavoro",
+    "work": "Opera",
+    "world": "Mondo",
+    "candidate": "Proposta",
+    "adopt": "Adotta",
+    "seal": "Sigilla",
+    "release": "Versione pubblicata",
+    "source": "Fonte",
+    "memory": "Memoria"
+  }
+}

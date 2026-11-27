@@ -1,0 +1,26 @@
+{
+  "zh-CN": {
+    "unavailable": "内容暂不可用，请重试。",
+    "changeFailed": "无法切换语言，当前选择已保留。"
+  },
+  "en": {
+    "unavailable": "This content is temporarily unavailable. Please try again.",
+    "changeFailed": "The language could not be changed. Your current selection has been kept."
+  },
+  "fr": {
+    "unavailable": "Ce contenu est temporairement indisponible. Veuillez réessayer.",
+    "changeFailed": "Impossible de changer de langue. Votre sélection actuelle a été conservée."
+  },
+  "de": {
+    "unavailable": "Dieser Inhalt ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "changeFailed": "Die Sprache konnte nicht geändert werden. Ihre aktuelle Auswahl wurde beibehalten."
+  },
+  "it": {
+    "unavailable": "Questo contenuto è temporaneamente non disponibile. Riprova.",
+    "changeFailed": "Impossibile cambiare lingua. La selezione attuale è stata mantenuta."
+  },
+  "es": {
+    "unavailable": "Este contenido no está disponible temporalmente. Vuelve a intentarlo.",
+    "changeFailed": "No se pudo cambiar el idioma. Se ha conservado la selección actual."
+  }
+}

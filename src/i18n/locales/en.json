@@ -1,0 +1,105 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "loading": "Loading…",
+    "generating": "Generating…",
+    "generate": "Generate",
+    "export": "Export",
+    "import": "Import",
+    "search": "Search",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied",
+    "deleteConfirm": "This action cannot be undone. Delete anyway?",
+    "panelLoading": "Loading panel…",
+    "back": "Back",
+    "next": "Next",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "unavailable": "This content is temporarily unavailable. Please try again.",
+    "itemCount": {
+      "$plural": {
+        "one": "{count} item",
+        "other": "{count} items"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "one": "{count} word",
+        "other": "{count} words"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "one": "{count} character",
+        "other": "{count} characters"
+      }
+    }
+  },
+  "nav": {
+    "info": "Work details",
+    "worldview": "Worldbuilding",
+    "characters": "Characters",
+    "outline": "Outline",
+    "chapters": "Chapters",
+    "settings": "Settings",
+    "home": "Home",
+    "worldEngine": "World Engine",
+    "longform": "Long fiction",
+    "shortform": "Short fiction",
+    "screenplay": "Screenplay",
+    "comic": "Comics",
+    "motionDrama": "Motion comic assets",
+    "ttrpg": "Tabletop RPG",
+    "characterChat": "Character chat",
+    "aiTown": "AI town",
+    "textAdventure": "Text adventure",
+    "avg": "Visual novel",
+    "openWorld": "Text open world",
+    "community": "Community",
+    "workshop": "Workshop",
+    "nodes": "Node authoring",
+    "productNavigation": "Product navigation",
+    "pageMenu": "Page menu",
+    "pageNavigation": "{title} navigation"
+  },
+  "language": {
+    "heading": "Language",
+    "description": "The interface, built-in instructions and new tasks use the selected language.",
+    "select": "Application language",
+    "preview": "Language preview",
+    "previewNotice": "This development preview does not yet cover every screen or generation instruction.",
+    "changing": "Changing language…",
+    "changeFailed": "The language could not be changed. Your current selection has been kept."
+  },
+  "startup": {
+    "title": "StoryForge could not start",
+    "blocked": "The application did not finish starting. Review the diagnostic information and try again.",
+    "diagnostics": "Original diagnostic information",
+    "reload": "Reload"
+  },
+  "settings": {
+    "other": "Other",
+    "examples": "Example library",
+    "examplesDescription": "Read built-in works and preproduction packages, or create a separate trial copy and game save.",
+    "browseExamples": "Browse examples",
+    "returnOpenWorld": "Return to open-world creation"
+  },
+  "terms": {
+    "workspace": "Workspace",
+    "work": "Work",
+    "world": "World",
+    "candidate": "Candidate",
+    "adopt": "Adopt",
+    "seal": "Seal",
+    "release": "Release",
+    "source": "Source",
+    "memory": "Memory"
+  }
+}

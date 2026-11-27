@@ -6,6 +6,8 @@ import ClientUpdatePanel from './ClientUpdatePanel'
 import { ClientLegalDocuments } from './ClientAgreement'
 import ProjectStorageWorkspacePanel from './ProjectStorageWorkspacePanel'
 import FailureFeedbackPanel from '../shared/FailureFeedbackPanel'
+import LanguageSelector from './LanguageSelector'
+import { useTranslation } from '../../i18n'
 import type { Project } from '../../lib/types'
 import {
   parseTextOpenWorldSettingsReturnV1,
@@ -37,14 +39,16 @@ export default function SettingsPage({
   textOpenWorldCreatorReturn,
   onReturnToTextOpenWorldCreator,
 }: Props) {
+  const { t } = useTranslation()
   return (
     <div className="h-full overflow-auto p-6">
+      <LanguageSelector />
       {textOpenWorldCreatorReturn && onReturnToTextOpenWorldCreator && <button
         type="button"
         className="lf-action mb-4"
-        aria-label="返回开放世界制作"
+        aria-label={t('settings.returnOpenWorld')}
         onClick={() => onReturnToTextOpenWorldCreator(textOpenWorldCreatorReturn)}
-      >返回开放世界制作</button>}
+      >{t('settings.returnOpenWorld')}</button>}
       <ClientUpdatePanel />
       <AIConfigPanel showDeveloperTools={import.meta.env.DEV && showDeveloperTools} />
       <div className="mt-6">
@@ -59,18 +63,18 @@ export default function SettingsPage({
 
       {/* 其他设置 */}
       <div className="w-full min-w-0 mt-6 p-4 bg-bg-surface border border-border rounded-xl">
-        <h3 className="text-sm font-semibold text-text-primary mb-3">其他</h3>
+        <h3 className="text-sm font-semibold text-text-primary mb-3">{t('settings.other')}</h3>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-text-secondary">示例作品库</p>
-            <p className="text-xs text-text-muted">阅读内置作品与前期制作包，或创建独立的体验副本与游戏存档</p>
+            <p className="text-sm text-text-secondary">{t('settings.examples')}</p>
+            <p className="text-xs text-text-muted">{t('settings.examplesDescription')}</p>
           </div>
           <a
             href={`${import.meta.env.BASE_URL}home/examples`}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-bg-elevated text-text-secondary rounded-lg hover:bg-bg-hover disabled:opacity-50 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            浏览作品示例
+            {t('settings.browseExamples')}
           </a>
         </div>
       </div>

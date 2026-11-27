@@ -1,0 +1,90 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
+
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+
+/** JSON.parse validates syntax; tokenization additionally detects overwritten keys.
+ * @param {string} text @param {string} file @returns {unknown} */
+export function parseResourceJSON(text, file) {
+  let result
+  try { result = JSON.parse(text) } catch { throw new Error(`Invalid resource JSON: ${file}`) }
+  const tokens = text.match(/"(?:\\.|[^"\\])*"|[{}[\],:]/g) ?? []
+  /** @type {(Set<string> | null)[]} */
+  const stack = []
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (token === '{') stack.push(new Set())
+    else if (token === '[') stack.push(null)
+    else if (token === '}' || token === ']') stack.pop()
+    else if (token.startsWith('"') && tokens[i + 1] === ':') {
+      const keys = stack[stack.length - 1]
+      const key = JSON.parse(token)
+      if (keys?.has(key)) throw new Error(`Duplicate resource key: ${file}:${key}`)
+      keys?.add(key)
+    }
+  }
+  return result
+}
+
+/** @param {string} root */
+export function checkResources(root) {
+  /** @param {string} file */
+  const read = file => parseResourceJSON(fs.readFileSync(path.join(root, file), 'utf8'), file)
+  const directory = read('src/i18n/catalog.json')
+  if (!record(directory) || !Object.keys(directory).length) throw new Error('Missing locale directory')
+  const locales = Object.keys(directory)
+  /** @type {Record<string, unknown>} */
+  const catalogs = {}
+  for (const locale of locales) {
+    const entry = directory[locale]
+    if (!record(entry) || entry.htmlLang !== locale || typeof entry.name !== 'string'
+      || !entry.name.trim() || typeof entry.speechLocale !== 'string' || typeof entry.ready !== 'boolean') {
+      throw new Error(`Invalid locale metadata: ${locale}`)
+    }
+    if (Intl.getCanonicalLocales(locale)[0] !== locale) throw new Error(`Noncanonical locale: ${locale}`)
+    catalogs[locale] = read(`src/i18n/locales/${locale}.json`)
+    if (!record(catalogs[locale])) throw new Error(`Invalid core catalog root: ${locale}`)
+  }
+  const extra = fs.readdirSync(path.join(root, 'src/i18n/locales')).filter(file => file.endsWith('.json') && !locales.includes(file.slice(0, -5)))
+  if (extra.length) throw new Error(`Undeclared locale resources: ${extra.join(', ')}`)
+  const emergency = read('src/i18n/emergency.json')
+  if (!record(emergency)) throw new Error('Missing independent emergency messages')
+  for (const locale of locales) {
+    const entry = emergency[locale]
+    if (!record(entry) || typeof entry.unavailable !== 'string' || !entry.unavailable.trim()
+      || typeof entry.changeFailed !== 'string' || !entry.changeFailed.trim()) throw new Error(`Invalid emergency messages: ${locale}`)
+  }
+  const issues = [...validateMessageCatalogs(catalogs, locales), ...validateMessageCatalogs(emergency, locales)]
+  if (issues.length) throw new Error(issues.map(issue => `${issue.code} ${issue.locale}:${issue.key}`).join('\n'))
+
+  /** @param {unknown} value @param {string} locale @param {string} key */
+  const inspect = (value, locale, key) => {
+    if (typeof value === 'string') {
+      if (locale !== 'zh-CN' && /\p{Script=Han}/u.test(value)) throw new Error(`Untranslated core text: ${locale}:${key}`)
+      if (/\b(?:TODO|TBD|TRANSLATE_ME)\b/.test(value)) throw new Error(`Unfinished core text: ${locale}:${key}`)
+    } else if (record(value)) for (const [name, child] of Object.entries(value)) inspect(child, locale, key ? `${key}.${name}` : name)
+  }
+  for (const locale of locales) { inspect(catalogs[locale], locale, ''); inspect(emergency[locale], locale, 'emergency') }
+
+  const matrix = read('docs/roadmap/internationalization-work-matrix.json')
+  if (!record(matrix) || !Array.isArray(matrix.locales) || JSON.stringify(matrix.locales) !== JSON.stringify(locales)) {
+    throw new Error('Locale directory and implementation matrix differ')
+  }
+  for (const [locale, entry] of Object.entries(directory)) {
+    if (locale === 'zh-CN' || !record(entry) || !entry.ready) continue
+    const allRows = [matrix.products, matrix.surfaces]
+    if (allRows.some(rows => !Array.isArray(rows) || !rows.length || rows.some(row => (
+      !record(row) || !record(row.localeStatus) || row.localeStatus[locale] !== 'verified'
+    )))) throw new Error(`Locale is public before product/surface acceptance: ${locale}`)
+  }
+  return { locales: locales.length, result: 'Core resources, placeholders, plural forms and readiness agree.' }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const result = checkResources(defaultRoot)
+  console.log(`i18n resources passed: ${result.locales} locales. ${result.result}`)
+}
