@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('prompt resources and lazy loader changes verify actual source-bound language contracts', () => {
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'src/i18n/prompt-contract.mjs', 'src/i18n/builtin-prompts.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-localization.test.ts'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('runs governed edit admission without a competing file and preserves every selected suite', () => {
   const admission = 'tests/regression/R-SFQA004-product-entry-admission.test.tsx'
   const first = 'tests/regression/R-04-import-atomic-fk.test.ts'

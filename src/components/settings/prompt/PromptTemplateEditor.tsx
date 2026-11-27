@@ -13,6 +13,7 @@ import PromptParametersEditor from './PromptParametersEditor'
 import PromptExamplesEditor from './PromptExamplesEditor'
 import { useDialog } from '../../shared/Dialog'
 import { useToast } from '../../shared/Toast'
+import { useTranslation } from '../../../i18n'
 
 const ALL_MODULE_KEYS: { value: PromptModuleKey; label: string }[] = [
   { value: 'inspiration.reverse', label: '灵感 · 单世界完整反推' },
@@ -77,6 +78,7 @@ interface Props {
 export default function PromptTemplateEditor({ template, onChanged, onDeleted }: Props) {
   const dialog = useDialog()
   const toast = useToast()
+  const { lang } = useTranslation()
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const cloneTemplate = usePromptStore(s => s.cloneTemplate)
   const setActive = usePromptStore(s => s.setActive)
@@ -92,10 +94,11 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
   draftRef.current = draft
 
   useEffect(() => {
+    if (draftRef.current?.id === template?.id && dirty) return
     setDraft(template)
     setDirty(false)
     setBaseModuleKey(template?.moduleKey)
-  }, [template?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- 只在切换模板时重建草稿，外部同模板刷新不能覆盖未保存编辑
+  }, [template?.id, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- Refresh clean language views; never overwrite an unsaved author draft.
 
   // 实时预览（draft 即使没保存也能看效果）
   const preview = useMemo(() => {

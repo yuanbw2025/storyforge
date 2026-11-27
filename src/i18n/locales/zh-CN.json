@@ -108,6 +108,18 @@
     "upgradeHistory": "{name}（升级前历史）",
     "authorVersion": "{name}（保留的作者版本）",
     "loading": "正在载入提示词库…",
-    "initializationFailed": "提示词库未能载入，原有模板已保留。请重试后再开始生成。"
+    "initializationFailed": "提示词库未能载入，原有模板已保留。请重试后再开始生成。",
+    "translationUnavailable": "此内置模板尚未提供完整的当前语言版本（{id}）。未发送生成请求；原始模板已保留。",
+    "translationUnavailableName": "语言版本未就绪 · {id}",
+    "translationLoadFailed": "无法载入或验证当前语言的内置模板。请重试；原始模板已保留。",
+    "copyName": "{name} (副本)",
+    "frozenLocaleInvalid": "此节点保存的提示词语言无效。原始版本已保留，请重新选择模板后再运行。"
+  },
+  "promptBinding": {
+    "selectKnown": "从下方统一项目上下文中选取与“{label}”相关的已确认资料。",
+    "upstreamTitle": "【工作流上游节点输出】",
+    "authorInputTitle": "【作者补充或修正】",
+    "projectContextIntro": "以下资料由 StoryForge 当前项目统一装配。每项只出现一次；模板变量中的文字只负责标明应关注的语义。",
+    "supplementTitle": "【本次补充】"
   }
 }

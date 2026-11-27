@@ -111,6 +111,18 @@
     "upgradeHistory": "{name} (prima dell’aggiornamento)",
     "authorVersion": "{name} (versione dell’autore conservata)",
     "loading": "Caricamento della libreria di prompt…",
-    "initializationFailed": "Non è stato possibile caricare la libreria di prompt. I modelli esistenti sono stati conservati. Riprova prima di avviare la generazione."
+    "initializationFailed": "Non è stato possibile caricare la libreria di prompt. I modelli esistenti sono stati conservati. Riprova prima di avviare la generazione.",
+    "translationUnavailable": "Questo modello integrato non ha ancora una versione completa nella lingua selezionata ({id}). Non è stata inviata alcuna richiesta di generazione; il modello originale è conservato.",
+    "translationUnavailableName": "Versione linguistica non disponibile · {id}",
+    "translationLoadFailed": "Impossibile caricare o verificare i modelli integrati per questa lingua. Riprova; gli originali sono conservati.",
+    "copyName": "{name} (copia)",
+    "frozenLocaleInvalid": "La lingua del modello salvata in questo nodo non è valida. La versione originale è conservata; seleziona di nuovo il modello prima di avviare l’attività."
+  },
+  "promptBinding": {
+    "selectKnown": "Seleziona le informazioni confermate relative a «{label}» dal contesto condiviso del progetto qui sotto.",
+    "upstreamTitle": "[Risultati dei nodi precedenti del flusso]",
+    "authorInputTitle": "[Aggiunte o correzioni dell’autore]",
+    "projectContextIntro": "StoryForge ha assemblato il materiale seguente dal progetto attuale. Ogni elemento compare una sola volta; il testo delle variabili del modello indica soltanto le informazioni su cui concentrarsi.",
+    "supplementTitle": "[Istruzioni aggiuntive per questa attività]"
   }
 }

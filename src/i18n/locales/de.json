@@ -111,6 +111,18 @@
     "upgradeHistory": "{name} (vor der Aktualisierung)",
     "authorVersion": "{name} (gesicherte Autorenfassung)",
     "loading": "Vorlagenbibliothek wird geladen…",
-    "initializationFailed": "Die Vorlagenbibliothek konnte nicht geladen werden. Vorhandene Vorlagen wurden beibehalten. Versuchen Sie es erneut, bevor Sie eine Generierung starten."
+    "initializationFailed": "Die Vorlagenbibliothek konnte nicht geladen werden. Vorhandene Vorlagen wurden beibehalten. Versuchen Sie es erneut, bevor Sie eine Generierung starten.",
+    "translationUnavailable": "Für diese integrierte Vorlage ist noch keine vollständige Version in der gewählten Sprache verfügbar ({id}). Es wurde keine Generierungsanfrage gesendet; die Originalvorlage bleibt erhalten.",
+    "translationUnavailableName": "Sprachversion nicht verfügbar · {id}",
+    "translationLoadFailed": "Die integrierten Vorlagen für diese Sprache konnten nicht geladen oder geprüft werden. Bitte erneut versuchen; die Originale bleiben erhalten.",
+    "copyName": "{name} (Kopie)",
+    "frozenLocaleInvalid": "Die gespeicherte Vorlagensprache dieses Knotens ist ungültig. Die Originalversion bleibt erhalten; wähle die Vorlage vor dem Start erneut aus."
+  },
+  "promptBinding": {
+    "selectKnown": "Wähle bestätigte Informationen zu „{label}“ aus dem gemeinsamen Projektkontext unten aus.",
+    "upstreamTitle": "[Ausgabe vorheriger Workflow-Knoten]",
+    "authorInputTitle": "[Ergänzungen oder Korrekturen des Autors]",
+    "projectContextIntro": "StoryForge hat die folgenden Inhalte aus dem aktuellen Projekt zusammengestellt. Jeder Eintrag erscheint einmal; der Text in Vorlagenvariablen gibt lediglich an, welche Informationen relevant sind.",
+    "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]"
   }
 }

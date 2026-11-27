@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
+import { useTranslation } from '../../i18n'
+import { builtinPromptView } from '../../i18n/builtin-prompts'
 import type { PromptTemplate } from '../../lib/types'
 import { isRetiredPromptModuleKey } from '../../lib/types/prompt'
 import type { AuthoringNodeInstance } from '../../lib/node-authoring/contracts'
@@ -6,24 +8,26 @@ import { usePromptStore } from '../../stores/prompt'
 
 export default function PromptControlEditor(props: { node: AuthoringNodeInstance; onChange: (config: Record<string, unknown>) => void }) {
   const templates = usePromptStore(state => state.templates)
+  const { lang, t } = useTranslation()
+  const views = useMemo(() => templates.map(original => ({ original, ...builtinPromptView(original, lang) })), [templates, lang])
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   useEffect(() => { void usePromptStore.getState().init().catch(cause => setError(String(cause))) }, [])
   const snapshot = props.node.config.promptSnapshot as PromptTemplate | undefined
   const selectedId = String(props.node.config.templateId ?? '')
-  const selected = templates.find(template => String(template.id) === selectedId && (!snapshot || template.name === snapshot.name))
+  const selected = views.find(view => String(view.original.id) === selectedId && view.template && (!snapshot || view.template.name === snapshot.name))?.template
   const value = selected ? selectedId : snapshot ? 'snapshot' : ''
   const update = (patch: Record<string, unknown>) => props.onChange({ ...props.node.config, ...patch })
   const parameterValues = (props.node.config.parameterValues ?? {}) as Record<string, unknown>
   return <section className="space-y-3 text-xs">
     <label className="block">查找提示词<input aria-label="查找提示词" value={query} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
     <label className="block">提示词模板<select aria-label="提示词模板" value={value} onChange={event => {
-      const template = templates.find(item => String(item.id) === event.target.value)
-      if (template) update({ templateId: String(template.id), promptSnapshot: structuredClone(template), parameterValues: {}, manualValues: {} })
+      const template = views.find(item => String(item.original.id) === event.target.value)?.template
+      if (template) update({ templateId: String(template.id), promptSnapshot: structuredClone(template), promptLocale: lang, parameterValues: {}, manualValues: {} })
     }} className="mt-1 w-full rounded border border-border bg-bg-base p-2">
       <option value="">请选择提示词</option>
       {snapshot && !selected && <option value="snapshot">{snapshot.name} · 图内保存版本</option>}
-      {templates.filter(item => !isRetiredPromptModuleKey(item.moduleKey) && (item === selected || `${item.name} ${item.description} ${item.moduleKey}`.toLowerCase().includes(query.toLowerCase()))).map(item => <option key={item.id} value={String(item.id)}>{item.name} · {item.scope === 'user' ? '我的模板' : '内置'}</option>)}
+      {views.filter(({ original, template }) => !isRetiredPromptModuleKey(original.moduleKey) && (template === selected || `${template?.name ?? original.assetId} ${template?.description ?? ''} ${original.moduleKey}`.toLowerCase().includes(query.toLowerCase()))).map(({ original, template }) => <option key={original.id} value={String(original.id)} disabled={!template}>{template?.name ?? t('promptLibrary.translationUnavailableName', { id: original.assetId ?? String(original.id) })} · {original.scope === 'user' ? '我的模板' : '内置'}</option>)}
     </select></label>
     {error && <p role="alert" className="text-error">提示词加载失败：{error}</p>}
     {snapshot && <>

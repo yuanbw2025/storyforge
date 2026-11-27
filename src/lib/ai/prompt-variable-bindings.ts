@@ -5,6 +5,7 @@ import { resolveReadScope } from '../workspace/scope'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import { renderPrompt } from './prompt-engine'
 import { effectiveWorkKind } from '../workspace/work-kind'
+import { getLang, translate, type LangCode } from '../../i18n'
 
 export function derivePromptLengthMode(targetWordCount: number): 'short' | 'medium' | 'long' {
   if (targetWordCount <= 50_000) return 'short'
@@ -45,6 +46,7 @@ export function promptTemplateMatchesWork(template: PromptTemplate, work: Work):
 }
 
 export interface AssembleBoundPromptInput {
+  locale?: LangCode
   template: PromptTemplate
   project?: Project
   work?: Work | null
@@ -74,6 +76,7 @@ export interface AssembleBoundPromptResult {
  * 同一 source 只进入最终请求一次；变量槽位只保留语义指引和作者补充。
  */
 export async function assembleBoundPrompt(input: AssembleBoundPromptInput): Promise<AssembleBoundPromptResult> {
+  const locale = input.locale ?? getLang()
   const scope = input.scope ? await resolveReadScope({ projectId: input.project?.id, scope: input.scope }) : undefined
   if (scope && input.work && (input.work.id !== scope.workId || input.work.projectId !== scope.projectId
     || input.work.worldId !== scope.worldId)) throw new Error('Prompt Work 与显式 WorkspaceScope 不一致')
@@ -119,12 +122,12 @@ export async function assembleBoundPrompt(input: AssembleBoundPromptInput): Prom
       : ''
     if (workValue) parts.push(workValue)
     if (binding.sourceKeys?.length) {
-      parts.push(`从下方统一项目上下文中选取与“${binding.label}”相关的已确认资料。`)
+      parts.push(translate(locale, 'promptBinding.selectKnown', { label: binding.label }))
     }
     const workflowValue = input.workflowValues?.[binding.variable]?.trim() || ''
-    if (workflowValue) parts.push(`【工作流上游节点输出】\n${workflowValue}`)
+    if (workflowValue) parts.push(`${translate(locale, 'promptBinding.upstreamTitle')}\n${workflowValue}`)
     const manual = input.manualValues?.[binding.variable]?.trim() || ''
-    if (manual) parts.push(`【作者补充或修正】\n${manual}`)
+    if (manual) parts.push(`${translate(locale, 'promptBinding.authorInputTitle')}\n${manual}`)
     variables[binding.variable] = parts.join('\n\n')
   }
   for (const [variable, value] of Object.entries(input.workflowValues ?? {})) {
@@ -158,7 +161,7 @@ export async function assembleBoundPrompt(input: AssembleBoundPromptInput): Prom
   const messages = appendPromptProjectContext(rendered.messages, assembled?.segments.map(segment => ({
     label: segment.label,
     content: segment.content,
-  })) ?? [])
+  })) ?? [], locale)
 
   return {
     variables,
@@ -186,11 +189,12 @@ function readPromptWorkField(
 function appendPromptProjectContext(
   messages: ChatMessage[],
   segments: { label: string; content: string }[],
+  locale: LangCode,
 ): ChatMessage[] {
   if (!segments.length) return messages
   const context = [
     '<storyforge_project_context>',
-    '以下资料由 StoryForge 当前项目统一装配。每项只出现一次；模板变量中的文字只负责标明应关注的语义。',
+    translate(locale, 'promptBinding.projectContextIntro'),
     ...segments.map(segment => `【${segment.label}】\n${segment.content}`),
     '</storyforge_project_context>',
   ].join('\n\n')

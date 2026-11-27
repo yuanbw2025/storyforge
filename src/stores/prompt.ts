@@ -6,6 +6,8 @@ import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
 import { SYSTEM_PROMPT_SEEDS } from '../lib/ai/prompt-seeds'
 import { decodePromptTemplateExchange, readPromptTemplateContent } from '../lib/ai/prompt-template-exchange'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../i18n/builtin-prompts'
+import type { LangCode } from '../i18n/catalog'
 
 interface PromptStore {
   templates: PromptTemplate[]
@@ -18,7 +20,8 @@ interface PromptStore {
   /** 同步获取某 moduleKey 当前激活的模板。
    *  正常情况从内存里取；若 store 未初始化或没找到，fallback 到 seed 数组兜底。
    */
-  getActive(key: PromptModuleKey): PromptTemplate
+  getActive(key: PromptModuleKey, locale?: LangCode): PromptTemplate
+  resolveTemplate(template: PromptTemplate, locale?: LangCode): PromptTemplate
 
   /** 保存（新增或更新）一个模板，并刷新 in-memory 列表。 */
   saveTemplate(t: PromptTemplate, options?: { expectedModuleKey: PromptModuleKey }): Promise<number>
@@ -27,7 +30,7 @@ interface PromptStore {
   importTemplates(json: string): Promise<number>
 
   /** 从已有模板克隆一份给用户编辑（scope='user'，isActive=false）。 */
-  cloneTemplate(id: number, newName?: string): Promise<number>
+  cloneTemplate(id: number, newName?: string, locale?: LangCode): Promise<number>
 
   /** 把某模板设为对应 moduleKey 的激活模板（其他同 key 的取消激活）。 */
   setActive(id: number, options?: { expectedModuleKey: PromptModuleKey }): Promise<void>
@@ -67,6 +70,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
       const hashOf = (row: PromptTemplate) => sourceHashes.get(builtinPromptContentSignature(row))
       const prior = BUILTIN_PROMPT_REGISTRY.index(existing, hashOf)
       const locale = getLang()
+      await prepareBuiltinPromptLocale(locale)
       const now = Date.now()
       await db.transaction('rw', db.promptTemplates, async () => {
         const current = await db.promptTemplates.toArray()
@@ -153,25 +157,32 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     return pending
   },
 
-  getActive: (key: PromptModuleKey): PromptTemplate => {
+  resolveTemplate: (template, locale = getLang()) => {
+    if (initializing && !get().loaded) throw new Error(translate(locale, 'promptLibrary.loading'))
+    const issue = get().initializationIssue
+    if (issue) throw new Error(translate(locale, `promptLibrary.${issue}`))
+    return resolveBuiltinPrompt(template, locale)
+  },
+
+  getActive: (key: PromptModuleKey, locale = getLang()): PromptTemplate => {
     if (initializing && !get().loaded) throw new Error(i18nText('promptLibrary.loading'))
     const issue = get().initializationIssue
     if (issue) throw new Error(i18nText(`promptLibrary.${issue}`))
     const list = get().templates
     // 优先用户激活的
     const userActive = list.find(t => t.moduleKey === key && t.scope === 'user' && t.isActive)
-    if (userActive) return userActive
+    if (userActive) return get().resolveTemplate(userActive, locale)
     // 其次系统激活的
     const sysActive = list.find(t => t.moduleKey === key && t.scope === 'system' && t.isActive)
-    if (sysActive) return sysActive
+    if (sysActive) return get().resolveTemplate(sysActive, locale)
     // 再次任意同 key 模板
     const any = list.find(t => t.moduleKey === key)
-    if (any) return any
+    if (any) return get().resolveTemplate(any, locale)
     // 最后兜底：seed 数组（store 未初始化时保命用）
     const seed = SYSTEM_PROMPT_SEEDS.find(s => s.moduleKey === key)
     if (seed) {
       const now = Date.now()
-      return { ...seed, createdAt: now, updatedAt: now }
+      return get().resolveTemplate({ ...seed, createdAt: now, updatedAt: now }, locale)
     }
     throw new Error(`[prompt-store] no template found for moduleKey: ${key}`)
   },
@@ -225,16 +236,18 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     return rows.length
   },
 
-  cloneTemplate: async (id: number, newName?: string): Promise<number> => {
-    const src = await db.promptTemplates.get(id)
-    if (!src) throw new Error(`template ${id} not found`)
+  cloneTemplate: async (id: number, newName?: string, locale = getLang()): Promise<number> => {
+    const original = await db.promptTemplates.get(id)
+    if (!original) throw new Error(`template ${id} not found`)
+    await prepareBuiltinPromptLocale(locale)
+    const src = resolveBuiltinPrompt(original, locale)
     const now = Date.now()
     const { id: _drop, ...rest } = src
     void _drop
     const cloneRow: PromptTemplate = {
       ...rest,
       scope: 'user',
-      name: newName || `${src.name} (副本)`,
+      name: newName || translate(locale, 'promptLibrary.copyName', { name: src.name }),
       parentId: src.id,
       isActive: false,
       createdAt: now,

@@ -22,7 +22,7 @@ test('six current core dictionaries pass the runtime-shared contract', () => {
 
 test('missing translation, hidden Chinese, mismatched slots and premature release fail', () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
-  const files = ['catalog.json', 'emergency.json', ...['zh-CN','en','fr','de','it','es'].map(code => `locales/${code}.json`)]
+  const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', ...['en','fr','de','it','es'].map(code => `prompts/${code}.json`), ...['zh-CN','en','fr','de','it','es'].map(code => `locales/${code}.json`)]
   try {
     for (const file of files) {
       const target = path.join(fixtureRoot, 'src/i18n', file)

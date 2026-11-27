@@ -111,6 +111,18 @@
     "upgradeHistory": "{name} (antes de la actualización)",
     "authorVersion": "{name} (versión del autor conservada)",
     "loading": "Cargando la biblioteca de prompts…",
-    "initializationFailed": "No se ha podido cargar la biblioteca de prompts. Se han conservado las plantillas existentes. Vuelve a intentarlo antes de iniciar la generación."
+    "initializationFailed": "No se ha podido cargar la biblioteca de prompts. Se han conservado las plantillas existentes. Vuelve a intentarlo antes de iniciar la generación.",
+    "translationUnavailable": "Esta plantilla integrada aún no tiene una versión completa en el idioma seleccionado ({id}). No se ha enviado ninguna solicitud de generación; se conserva la plantilla original.",
+    "translationUnavailableName": "Versión de idioma no disponible · {id}",
+    "translationLoadFailed": "No se han podido cargar o verificar las plantillas integradas de este idioma. Vuelve a intentarlo; se conservan los originales.",
+    "copyName": "{name} (copia)",
+    "frozenLocaleInvalid": "El idioma de la plantilla guardado en este nodo no es válido. Se conserva la versión original; vuelve a seleccionar la plantilla antes de ejecutar la tarea."
+  },
+  "promptBinding": {
+    "selectKnown": "Selecciona la información confirmada relacionada con «{label}» del contexto compartido del proyecto que aparece a continuación.",
+    "upstreamTitle": "[Resultados de los nodos anteriores del flujo]",
+    "authorInputTitle": "[Aportaciones o correcciones del autor]",
+    "projectContextIntro": "StoryForge ha reunido el siguiente material del proyecto actual. Cada elemento aparece una sola vez; el texto de las variables de la plantilla solo indica en qué información centrarse.",
+    "supplementTitle": "[Instrucciones adicionales para esta tarea]"
   }
 }

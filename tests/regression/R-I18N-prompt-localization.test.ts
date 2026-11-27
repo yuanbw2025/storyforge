@@ -1,0 +1,153 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { db } from '../../src/lib/db/schema'
+import { CRAFT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-craft'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
+import { NOVEL_CONTENT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-novel'
+import { builtinPromptContentHash } from '../../src/lib/ai/builtin-prompt-content'
+import { assembleBoundPrompt } from '../../src/lib/ai/prompt-variable-bindings'
+import { decodePromptTemplateExchange, encodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
+import { usePromptStore } from '../../src/stores/prompt'
+import { prepareLocale, getLang, setLang, translate, changeLanguage } from '../../src/i18n'
+import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { assertPromptTranslation, parsePromptResource } from '../../src/i18n/prompt-contract.mjs'
+import { createBuiltinPromptLocalizer, prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
+import catalog from '../../src/i18n/prompts/catalog.json'
+import type { PromptTemplate } from '../../src/lib/types/prompt'
+
+const seeds = [...SYSTEM_PROMPT_SEEDS, ...NOVEL_CONTENT_PROMPT_SEEDS, ...CRAFT_PROMPT_SEEDS]
+const source = CRAFT_PROMPT_SEEDS.find(seed => seed.assetId === 'CRAFT-IDEA')!
+const row = (patch: Partial<PromptTemplate> = {}): PromptTemplate => ({ ...structuredClone(source), id: 17, createdAt: 4, updatedAt: 7, isActive: true, ...patch })
+const resource = (locale = 'en') => JSON.parse(readFileSync(`src/i18n/prompts/${locale}.json`, 'utf8'))
+const sourceRows = async () => Promise.all(seeds.map(async seed => ({ seed, hash: await builtinPromptContentHash(seed) })))
+
+describe('actual source-bound prompt language resources', () => {
+  it.each(SUPPORTED_LOCALES)('resolves %s bodies without changing identity, activation or source bytes', async locale => {
+    await prepareBuiltinPromptLocale(locale)
+    const original = row({ parentId: 9 })
+    const before = structuredClone(original)
+    const result = resolveBuiltinPrompt(original, locale)
+    expect(original).toEqual(before)
+    expect([result.id, result.moduleKey, result.assetId, result.parentId, result.isActive, result.createdAt, result.updatedAt])
+      .toEqual([17, source.moduleKey, source.assetId, 9, true, 4, 7])
+    expect(result.variables).toEqual(source.variables)
+    expect(result.variableBindings?.map(({ variable, manual, required }) => ({ variable, manual, required })))
+      .toEqual(source.variableBindings?.map(({ variable, manual, required }) => ({ variable, manual, required })))
+    if (locale === 'zh-CN') expect(result).toBe(original)
+    else {
+      expect(result.name).toBe(resource(locale).entries[source.assetId].template.name)
+      expect(JSON.stringify(result)).not.toMatch(/\p{Script=Han}/u)
+      result.variableBindings![0]!.label = 'MUTATION MUST NOT CORRUPT THE RESOURCE'
+      expect(resolveBuiltinPrompt(original, locale).variableBindings?.[0]?.label).not.toContain('MUTATION')
+    }
+  })
+
+  it.each(SUPPORTED_LOCALES)('assembles %s complete two-template requests including binding wrappers', async locale => {
+    await prepareBuiltinPromptLocale(locale)
+    for (const id of Object.keys(catalog.entries)) {
+      const seed = CRAFT_PROMPT_SEEDS.find(item => item.assetId === id)!
+      const template = resolveBuiltinPrompt({ ...seed, createdAt: 1, updatedAt: 1 }, locale)
+      const result = await assembleBoundPrompt({ template, locale, manualValues: { text: 'A clockmaker protects three letters.' }, userHint: 'Keep the three letters.', workflowValues: { text: 'The river crossing is closed.' } })
+      expect(result.missingScopes).toEqual([])
+      expect(result.missingVariables).toEqual([])
+      const messages = result.messages.map(message => message.content).join('\n')
+      expect(messages).toContain('A clockmaker protects three letters.')
+      expect(messages).toContain('The river crossing is closed.')
+      expect(messages).toContain('Keep the three letters.')
+      expect(messages).toContain(translate(locale, 'promptBinding.authorInputTitle'))
+      expect(messages).toContain(translate(locale, 'promptBinding.upstreamTitle'))
+      expect(messages).not.toContain('{{')
+      if (locale !== 'zh-CN') expect(messages).not.toMatch(/\p{Script=Han}/u)
+    }
+  })
+
+  it('preserves custom/provenance templates and modified built-ins exactly in every language', async () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareBuiltinPromptLocale(locale)
+      for (const original of [row({ scope: 'user', systemPrompt: '作者原文，不得自动翻译' }), row({ systemPrompt: source.systemPrompt + '\n作者改动' }), row({ name: '作者重新命名' })]) {
+        expect(resolveBuiltinPrompt(original, locale)).toBe(original)
+      }
+    }
+  })
+
+  it('blocks a missing translation instead of using a Chinese/default template', async () => {
+    await prepareBuiltinPromptLocale('fr')
+    const missing = { ...CRAFT_PROMPT_SEEDS.find(seed => seed.assetId === 'CRAFT-RULE')!, createdAt: 1, updatedAt: 1 }
+    expect(() => resolveBuiltinPrompt(missing, 'fr')).toThrow(translate('fr', 'promptLibrary.translationUnavailable', { id: 'CRAFT-RULE' }))
+  })
+
+  it('validates actual source hashes and every control/placeholder, not translated names', async () => {
+    const data = resource()
+    const entry = data.entries[source.assetId]
+    const hash = await builtinPromptContentHash(source)
+    expect(() => assertPromptTranslation(source, entry, hash)).not.toThrow()
+    for (const change of [
+      (x: typeof entry) => { x.template.variableBindings[0].required = true },
+      (x: typeof entry) => { x.template.variables.push('secret') },
+      (x: typeof entry) => { x.template.isActive = true },
+      (x: typeof entry) => { x.template.modelOverride = { temperature: 1 } },
+      (x: typeof entry) => { x.template.userPromptTemplate = x.template.userPromptTemplate.replace('{{text}}', '{{authorText}}') },
+    ]) {
+      const invalid = structuredClone(entry)
+      change(invalid)
+      expect(() => assertPromptTranslation(source, invalid, hash)).toThrow(/I18N_PROMPT_(CONTROL|SLOTS)_CHANGED/)
+    }
+    expect(() => assertPromptTranslation(source, entry, '0'.repeat(64))).toThrow('I18N_PROMPT_SOURCE_STALE')
+    data.entries[source.assetId].template.systemPrompt += '\u4e2d\u6587'
+    expect(() => parsePromptResource(data, catalog, 'en')).toThrow('I18N_PROMPT_UNTRANSLATED_TEXT')
+  })
+
+  it('prepares atomically, shares pending loads and can retry without poisoning earlier resources', async () => {
+    let fail = true
+    const loader = vi.fn(async (locale: Exclude<LangCode, 'zh-CN'>) => {
+      if (locale === 'fr' && fail) throw Error('PRIVATE ORIGINAL DIAGNOSTIC')
+      return resource(locale)
+    })
+    const localizer = createBuiltinPromptLocalizer({ loadSources: sourceRows, loadLocale: loader })
+    expect(() => localizer.resolve(row(), 'en')).toThrow(translate('en', 'promptLibrary.translationLoadFailed'))
+    await Promise.all([localizer.prepare('en'), localizer.prepare('en')])
+    expect(loader).toHaveBeenCalledTimes(1)
+    const english = localizer.resolve(row(), 'en')
+    await expect(localizer.prepare('fr')).rejects.toThrow(translate('fr', 'promptLibrary.translationLoadFailed'))
+    expect(localizer.resolve(row(), 'en')).toEqual(english)
+    expect(() => localizer.resolve(row(), 'fr')).toThrow(translate('fr', 'promptLibrary.translationLoadFailed'))
+    fail = false
+    await localizer.prepare('fr')
+    expect(localizer.resolve(row(), 'fr').name).not.toBe(english.name)
+  })
+})
+
+describe('the active library, clones and exports use the same language view', () => {
+  beforeEach(async () => {
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    setLang('zh-CN')
+    await db.delete(); await db.open()
+    usePromptStore.setState({ templates: [], loaded: false, initializationIssue: null })
+    await usePromptStore.getState().init()
+  })
+  afterEach(() => { db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.unstubAllEnvs() })
+
+  it('switches without rewriting rows, then clones and exports the current text as author-owned content', async () => {
+    const original = usePromptStore.getState().templates.find(item => item.assetId === source.assetId)!
+    await usePromptStore.getState().setActive(original.id!)
+    const before = await db.promptTemplates.toArray()
+    await changeLanguage('it')
+    const active = usePromptStore.getState().getActive(source.moduleKey)
+    expect(active.name).toBe(resource('it').entries[source.assetId].template.name)
+    expect(active.id).toBe(original.id)
+    expect(await db.promptTemplates.toArray()).toEqual(before)
+    const id = await usePromptStore.getState().cloneTemplate(active.id!)
+    const clone = (await db.promptTemplates.get(id))!
+    expect(clone.scope).toBe('user')
+    expect(clone.parentId).toBe(original.id)
+    expect(clone.systemPrompt).toBe(active.systemPrompt)
+    expect(clone.name).toBe(translate('it', 'promptLibrary.copyName', { name: active.name }))
+    const [exported] = decodePromptTemplateExchange(encodePromptTemplateExchange([active]))
+    expect(exported!.systemPrompt).toBe(clone.systemPrompt)
+    expect((await db.promptTemplates.get(original.id!))!.systemPrompt).toBe(source.systemPrompt)
+    await prepareLocale('es')
+    setLang('es')
+    expect(resolveBuiltinPrompt(clone, getLang())).toBe(clone)
+  })
+})

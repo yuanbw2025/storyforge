@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import LanguageSelector from '../../src/components/settings/LanguageSelector'
 import StartupFailure from '../../src/components/system/StartupFailure'
-import { setLang, useTranslation } from '../../src/i18n'
+import { getLang, setLang, useTranslation } from '../../src/i18n'
 import { CORE_CATALOGS } from '../../src/i18n/resources'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 
@@ -49,6 +49,7 @@ it('changes an explicit development preview atomically without remounting an aut
   await act(async () => {
     selector.value = 'de'
     selector.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(getLang()).toBe('de'))
   })
   expect(host.textContent).toContain('Speichern')
   expect(host.textContent).toContain(CORE_CATALOGS.de.language.previewNotice)

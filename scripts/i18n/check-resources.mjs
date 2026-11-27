@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
+import { parsePromptResource, promptControlShape } from '../../src/i18n/prompt-contract.mjs'
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -73,6 +74,15 @@ export function checkResources(root) {
   }
   for (const locale of locales) { inspect(catalogs[locale], locale, ''); inspect(emergency[locale], locale, 'emergency') }
 
+  const promptCatalog = read('src/i18n/prompts/catalog.json')
+  let promptShape
+  for (const locale of locales.filter(code => code !== 'zh-CN')) {
+    const prompts = parsePromptResource(read(`src/i18n/prompts/${locale}.json`), promptCatalog, locale)
+    const shape = JSON.stringify(Object.fromEntries(Object.entries(prompts.entries).map(([id, entry]) => [id, promptControlShape(entry.template)])))
+    if (promptShape !== undefined && promptShape !== shape) throw new Error(`Prompt execution controls differ: ${locale}`)
+    promptShape = shape
+  }
+
   const matrix = read('docs/roadmap/internationalization-work-matrix.json')
   if (!record(matrix) || !Array.isArray(matrix.locales) || JSON.stringify(matrix.locales) !== JSON.stringify(locales)) {
     throw new Error('Locale directory and implementation matrix differ')
@@ -84,7 +94,7 @@ export function checkResources(root) {
       !record(row) || !record(row.localeStatus) || row.localeStatus[locale] !== 'verified'
     )))) throw new Error(`Locale is public before product/surface acceptance: ${locale}`)
   }
-  return { locales: locales.length, result: 'Core resources, placeholders, plural forms and readiness agree.' }
+  return { locales: locales.length, result: 'Core and registered prompt resources, placeholders, controls and readiness agree; full source coverage remains pending.' }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

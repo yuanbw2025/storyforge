@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "entries": {
+    "CRAFT-IDEA": {
+      "sourceHash": "29e3c0c10ee4037b2d63d41646d9ef52ae616a060c25f018f862db8115bd6965",
+      "moduleKey": "story.ideation"
+    },
+    "CRAFT-PROMISE": {
+      "sourceHash": "9747d0bbb989565e593f943111518069ac7002ef522c302d348b86799ef0a359",
+      "moduleKey": "story.positioning"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
+import { getLang, type LangCode } from '../../../i18n'
 import { useWorldviewStore } from '../../../stores/worldview'
 import { useCreativeRulesStore } from '../../../stores/project-singletons'
 import { useCharacterStore } from '../../../stores/character'
@@ -74,6 +75,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
    * ref.current 始终是最新值,且能跨「暂停/继续/重试」存活。
    */
   const stepOutputsRef = useRef<Map<string, string>>(new Map())
+  const runLocaleRef = useRef<LangCode | null>(null)
 
   /**
    * FB-7(BUG-INPUT-WITH-GEN):每个步骤的「用户输入」。
@@ -187,15 +189,14 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
   const runStep = async (idx: number) => {
     const step = executionSteps[idx]
     if (!step) return
-    const promptState = usePromptStore.getState()
-    const tpl = step.templateId != null
-      ? promptState.templates.find(template => template.id === step.templateId)
-        ?? promptState.getActive(step.promptModuleKey)
-      : promptState.getActive(step.promptModuleKey)
-
     updateResult(step.stepId, { status: 'running', output: '', error: undefined })
 
     try {
+      // Freeze this step's template before the first asynchronous context read.
+      const locale = runLocaleRef.current ?? getLang()
+      const promptState = usePromptStore.getState()
+      const selected = step.templateId != null ? promptState.templates.find(template => template.id === step.templateId) : undefined
+      const tpl = selected ? promptState.resolveTemplate(selected, locale) : promptState.getActive(step.promptModuleKey, locale)
       let messages
       if (tpl.variableBindings?.length) {
         const wg = project?.enableMultiWorld ? activeGroupId : null
@@ -205,6 +206,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
         const workflowContext = formatWorkflowUpstreamContext(upstreamInputs)
         const bound = await assembleBoundPrompt({
           template: tpl,
+          locale,
           project,
           work: activeWork,
           worldGroupId: wg,
@@ -263,6 +265,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
 
   const handleStart = () => {
     if (!graphCompilation.compiled) return
+    runLocaleRef.current = getLang()
     stepOutputsRef.current.clear() // 全新运行:清空上一轮的步骤输出累加器
     setGlobalStatus('running')
     runStep(currentIndex)

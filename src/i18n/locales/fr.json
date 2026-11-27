@@ -111,6 +111,18 @@
     "upgradeHistory": "{name} (avant la mise à jour)",
     "authorVersion": "{name} (version de l’auteur conservée)",
     "loading": "Chargement de la bibliothèque de prompts…",
-    "initializationFailed": "La bibliothèque de prompts n’a pas pu être chargée. Les modèles existants ont été conservés. Réessayez avant de lancer une génération."
+    "initializationFailed": "La bibliothèque de prompts n’a pas pu être chargée. Les modèles existants ont été conservés. Réessayez avant de lancer une génération.",
+    "translationUnavailable": "Ce modèle intégré ne dispose pas encore d’une version complète dans la langue sélectionnée ({id}). Aucune requête de génération n’a été envoyée ; le modèle original est conservé.",
+    "translationUnavailableName": "Version linguistique indisponible · {id}",
+    "translationLoadFailed": "Les modèles intégrés de cette langue n’ont pas pu être chargés ou vérifiés. Réessayez ; les originaux sont conservés.",
+    "copyName": "{name} (copie)",
+    "frozenLocaleInvalid": "La langue du modèle enregistré dans ce nœud est invalide. La version originale est conservée ; sélectionnez de nouveau le modèle avant de lancer la tâche."
+  },
+  "promptBinding": {
+    "selectKnown": "Sélectionnez les informations confirmées pertinentes pour « {label} » dans le contexte partagé du projet ci-dessous.",
+    "upstreamTitle": "[Résultats des nœuds précédents du flux]",
+    "authorInputTitle": "[Ajouts ou corrections de l’auteur]",
+    "projectContextIntro": "StoryForge a assemblé les éléments suivants à partir du projet actuel. Chaque élément apparaît une seule fois ; le texte des variables du modèle indique uniquement les informations à privilégier.",
+    "supplementTitle": "[Consignes supplémentaires pour cette tâche]"
   }
 }

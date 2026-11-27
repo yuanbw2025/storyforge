@@ -1,0 +1,136 @@
+import { act, type ReactElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import WorkflowRunner from '../../src/components/settings/prompt/WorkflowRunner'
+import PromptTemplateEditor from '../../src/components/settings/prompt/PromptTemplateEditor'
+import PromptControlEditor from '../../src/components/node-authoring/PromptControlEditor'
+import { DialogProvider } from '../../src/components/shared/Dialog'
+import { ToastProvider } from '../../src/components/shared/Toast'
+import { usePromptStore } from '../../src/stores/prompt'
+import { db } from '../../src/lib/db/schema'
+import { createLinearWorkflowGraph } from '../../src/lib/workflow/graph'
+import { renderAuthoringPromptControl } from '../../src/lib/node-authoring/prompt-control'
+import type { AuthoringNodeInstance } from '../../src/lib/node-authoring/contracts'
+import type { ChatMessage, PromptWorkflow, PromptTemplate } from '../../src/lib/types'
+import { changeLanguage, setLang, translate, useTranslation } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
+import { seedCurrentWorkspace } from '../helpers/current-workspace'
+
+const transport = vi.hoisted(() => ({ start: vi.fn(async (_messages: ChatMessage[]) => 'SYNTHETIC_DRAFT') }))
+vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ start: transport.start, output: '', isStreaming: false, error: null, tokenUsage: null }) }))
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+let root: Root
+let host: HTMLDivElement
+const node = (config: Record<string, unknown>): AuthoringNodeInstance => ({ id: 'prompt', templateId: 'control.prompt', templateVersion: 1, title: 'Prompt', x: 0, y: 0, config, inputs: [], outputs: [] })
+const find = (id = 'CRAFT-IDEA') => usePromptStore.getState().templates.find(row => row.assetId === id)!
+const workflow = (template: PromptTemplate): PromptWorkflow => {
+  const steps = [{ stepId: 'one', label: 'Candidate', promptModuleKey: template.moduleKey, templateId: template.id, inputValues: { text: 'A clockmaker keeps other people’s secrets.' }, userHint: 'Keep the same protagonist.' }]
+  return { scope: 'user', name: 'Language path', description: '', steps, graph: createLinearWorkflowGraph(steps), createdAt: 1, updatedAt: 1 }
+}
+const mount = (element: ReactElement) => act(async () => root.render(<DialogProvider><ToastProvider>{element}</ToastProvider></DialogProvider>))
+const start = async () => {
+  const button = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '开始')!
+  expect(button).toBeTruthy()
+  await act(async () => button.click())
+}
+beforeEach(async () => {
+  vi.stubEnv('DEV', true)
+  window.history.replaceState(null, '', '/?i18nPreview=1')
+  setLang('zh-CN')
+  await db.delete(); await db.open()
+  usePromptStore.setState({ templates: [], loaded: false, initializationIssue: null })
+  await usePromptStore.getState().init()
+  transport.start.mockClear()
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+})
+afterEach(async () => {
+  await act(async () => root.unmount())
+  host.remove(); db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/')
+  vi.restoreAllMocks(); vi.unstubAllEnvs()
+})
+
+it.each(SUPPORTED_LOCALES)('sends the actual %s workflow template and binding wrappers to synthetic transport', async locale => {
+  await changeLanguage(locale)
+  const original = structuredClone(find())
+  await mount(<WorkflowRunner workflow={workflow(original)} onClose={() => {}} />)
+  await start()
+  await vi.waitFor(() => expect(transport.start).toHaveBeenCalledOnce())
+  const messages = transport.start.mock.calls[0]![0]
+  expect(messages[0]?.content).toBe(resolveBuiltinPrompt(original, locale).systemPrompt)
+  const text = messages.map(message => message.content).join('\n')
+  expect(text).toContain('A clockmaker keeps other people’s secrets.')
+  expect(text).toContain('Keep the same protagonist.')
+  expect(text).not.toContain('{{')
+  if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
+  expect(await db.promptTemplates.get(original.id!)).toEqual(original)
+})
+
+it('shows a localized missing-resource failure and sends no model request', async () => {
+  await changeLanguage('fr')
+  await mount(<WorkflowRunner workflow={workflow(find('CRAFT-RULE'))} onClose={() => {}} />)
+  await start()
+  await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: 'CRAFT-RULE' })))
+  expect(transport.start).not.toHaveBeenCalled()
+})
+
+it('does not bypass initialization failure with an explicitly selected workflow template', async () => {
+  await changeLanguage('de')
+  usePromptStore.setState({ initializationIssue: 'identityConflict' })
+  await mount(<WorkflowRunner workflow={workflow(find())} onClose={() => {}} />)
+  await start()
+  await vi.waitFor(() => expect(host.textContent).toContain(translate('de', 'promptLibrary.identityConflict')))
+  expect(transport.start).not.toHaveBeenCalled()
+})
+
+function Editor({ template }: { template: PromptTemplate }) {
+  const { lang } = useTranslation()
+  return <PromptTemplateEditor template={resolveBuiltinPrompt(template, lang)} onChanged={() => {}} onDeleted={() => {}} />
+}
+
+it('updates a clean preview on language change without replacing its DOM', async () => {
+  await changeLanguage('en')
+  const original = find()
+  await mount(<Editor template={original} />)
+  const system = host.querySelector('textarea')!
+  expect(system.value).toBe(resolveBuiltinPrompt(original, 'en').systemPrompt)
+  await act(async () => { await changeLanguage('it') })
+  expect(host.querySelector('textarea')).toBe(system)
+  expect(system.value).toBe(resolveBuiltinPrompt(original, 'it').systemPrompt)
+})
+
+it('keeps a dirty author draft during language changes and leaves the saved row unchanged', async () => {
+  const original: PromptTemplate = { ...find(), id: 500, scope: 'user', systemPrompt: 'SAVED_AUTHOR_TEXT' }
+  await mount(<Editor template={original} />)
+  const system = host.querySelector('textarea')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(system, 'UNSAVED_AUTHOR_TEXT')
+    system.dispatchEvent(new Event('input', { bubbles: true }))
+    system.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await act(async () => { await changeLanguage('es') })
+  expect(host.querySelector('textarea')).toBe(system)
+  expect(system.value).toBe('UNSAVED_AUTHOR_TEXT')
+  expect(original.systemPrompt).toBe('SAVED_AUTHOR_TEXT')
+})
+
+it('freezes the selected node body and language, then preserves old snapshots and rejects invalid metadata', async () => {
+  const workspace = await seedCurrentWorkspace()
+  await changeLanguage('en')
+  let config: Record<string, unknown> = {}
+  await mount(<PromptControlEditor node={node(config)} onChange={value => { config = value }} />)
+  const select = host.querySelector('select')!
+  await act(async () => { select.value = String(find().id); select.dispatchEvent(new Event('change', { bubbles: true })) })
+  expect(config.promptLocale).toBe('en')
+  expect((config.promptSnapshot as PromptTemplate).systemPrompt).toBe(resolveBuiltinPrompt(find(), 'en').systemPrompt)
+  config = { ...config, manualValues: { text: 'AUTHOR_INPUT' }, supplement: 'AUTHOR_HINT' }
+  await act(async () => { await changeLanguage('fr') })
+  const result = await renderAuthoringPromptControl({ node: node(config), projectId: workspace.project.id!, worldGroupId: null })
+  expect(result.output).toContain(translate('en', 'promptBinding.authorInputTitle'))
+  expect(result.output).toContain(translate('en', 'promptBinding.supplementTitle'))
+  expect(result.output).not.toMatch(/\p{Script=Han}/u)
+  const old = await renderAuthoringPromptControl({ node: node({ ...config, promptLocale: undefined, promptSnapshot: find() }), projectId: workspace.project.id!, worldGroupId: null })
+  expect(old.output).toContain(translate('zh-CN', 'promptBinding.authorInputTitle'))
+  await expect(renderAuthoringPromptControl({ node: node({ ...config, promptLocale: 'invalid' }), projectId: workspace.project.id!, worldGroupId: null }))
+    .rejects.toThrow(translate('fr', 'promptLibrary.frozenLocaleInvalid'))
+})

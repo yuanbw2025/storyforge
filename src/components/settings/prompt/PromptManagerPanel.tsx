@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { useTranslation } from '../../../i18n'
+import { builtinPromptView, resolveBuiltinPrompt } from '../../../i18n/builtin-prompts'
 import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
 import type { PromptTemplate } from '../../../lib/types/prompt'
@@ -21,13 +23,20 @@ interface Props {
 
 export default function PromptManagerPanel({ project }: Props = {}) {
   const toast = useToast()
+  const { lang, t } = useTranslation()
   const templates = usePromptStore(s => s.templates)
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const importTemplates = usePromptStore(s => s.importTemplates)
   const setActive = usePromptStore(s => s.setActive)
   const reload = usePromptStore(s => s.reload)
   // 退役模板保留在原库和导出文件中，配置入口不再展示或批量激活。
-  const configurableTemplates = templates.filter(t => !isRetiredPromptModuleKey(t.moduleKey))
+  const views = useMemo(() => new Map(templates.map(row => [row.id, builtinPromptView(row, lang)])), [templates, lang])
+  const configurableTemplates = templates.filter(row => !isRetiredPromptModuleKey(row.moduleKey)).map(row => {
+    const view = views.get(row.id)!
+    return view.template ?? { ...row,
+      name: t('promptLibrary.translationUnavailableName', { id: row.assetId ?? String(row.id) }),
+      description: view.issue!, systemPrompt: '', userPromptTemplate: '' }
+  })
 
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
@@ -76,7 +85,8 @@ export default function PromptManagerPanel({ project }: Props = {}) {
     return matchesScope && keywords.every(keyword => searchable.includes(keyword))
   })
 
-  const selected = selectedId ? configurableTemplates.find(t => t.id === selectedId) : null
+  const selectedView = selectedId ? views.get(selectedId) : undefined
+  const selected = selectedView?.template ?? null
 
   /** 新建一个空模板（user scope） */
   const handleNew = async () => {
@@ -101,7 +111,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
   /** 导出全部模板为 JSON */
   const handleExportAll = () => {
     try {
-      const blob = new Blob([encodePromptTemplateExchange(templates)], { type: 'application/json' })
+      const blob = new Blob([encodePromptTemplateExchange(templates.map(row => resolveBuiltinPrompt(row, lang)))], { type: 'application/json' })
       triggerDownload(blob, `storyforge-prompts-${new Date().toISOString().slice(0, 10)}.json`)
     } catch (cause) {
       toast.error(`导出失败：${cause instanceof Error ? cause.message : String(cause)}`)
@@ -161,6 +171,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
           templates={configurableTemplates}
           filtered={filtered}
           selected={selected}
+          selectedIssue={selectedView?.issue}
           selectedId={selectedId}
           setSelectedId={setSelectedId}
           search={search}
@@ -185,6 +196,7 @@ interface TemplatesViewProps {
   templates: PromptTemplate[]
   filtered: PromptTemplate[]
   selected: PromptTemplate | null | undefined
+  selectedIssue?: string | null
   selectedId: number | null
   setSelectedId: (id: number | null) => void
   search: string
@@ -202,7 +214,7 @@ interface TemplatesViewProps {
 }
 
 function PromptTemplatesView({
-  filtered, selected, selectedId, setSelectedId, search, setSearch, scopeFilter, setScopeFilter,
+  filtered, selected, selectedIssue, selectedId, setSelectedId, search, setSearch, scopeFilter, setScopeFilter,
   genrePack, handleGenrePackChange, handleNew, handleImportClick,
   handleExportAll, handleImportFile, fileInputRef, reload,
 }: TemplatesViewProps) {
@@ -302,6 +314,7 @@ function PromptTemplatesView({
           />
         </div>
         <div className="flex-1 overflow-y-auto">
+          {selectedIssue && <p role="alert" className="p-4 text-sm text-error">{selectedIssue}</p>}
           <PromptTemplateEditor
             template={selected ?? null}
             onChanged={() => reload()}

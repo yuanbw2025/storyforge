@@ -596,7 +596,12 @@ describe('SFQA-108 content and current activation', () => {
     const confirm = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find(item => item.textContent?.trim() === '确认')!
     await act(async () => confirm.click())
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
-    await vi.waitFor(async () => expect(await db.promptTemplates.count()).toBe(2))
+    // Wait for the dialog's whole clone-and-save operation, not its intermediate row.
+    await vi.waitFor(async () => {
+      const copy = (await db.promptTemplates.toArray()).find(item => item.id !== original)
+      expect(copy?.systemPrompt).toBe('OVERRIDE')
+      expect(copy?.parameters?.find(item => item.key === 'tone')?.default).toBe('warm')
+    })
     const copy = (await db.promptTemplates.toArray()).find(item => item.id !== original)!
     expect(copy).toMatchObject({ scope: 'user', isActive: false, parentId: original, systemPrompt: 'OVERRIDE' })
     expect(copy.parameters?.find(item => item.key === 'tone')?.default).toBe('warm')

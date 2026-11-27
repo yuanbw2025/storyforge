@@ -111,6 +111,18 @@
     "upgradeHistory": "{name} (before upgrade)",
     "authorVersion": "{name} (preserved author version)",
     "loading": "Loading the prompt library…",
-    "initializationFailed": "The prompt library could not be loaded. Existing templates have been kept. Retry before starting generation."
+    "initializationFailed": "The prompt library could not be loaded. Existing templates have been kept. Retry before starting generation.",
+    "translationUnavailable": "A complete version of this built-in template is not available in the selected language ({id}). No generation request was sent; the original template is preserved.",
+    "translationUnavailableName": "Language version unavailable · {id}",
+    "translationLoadFailed": "The built-in templates for this language could not be loaded or verified. Please retry; the originals are preserved.",
+    "copyName": "{name} (copy)",
+    "frozenLocaleInvalid": "This node has an invalid saved prompt language. The original version is preserved; select the template again before running."
+  },
+  "promptBinding": {
+    "selectKnown": "Select confirmed information relevant to “{label}” from the shared project context below.",
+    "upstreamTitle": "[Output from upstream workflow nodes]",
+    "authorInputTitle": "[Author additions or corrections]",
+    "projectContextIntro": "StoryForge assembled the following material from the current project. Each item appears once; template variable text only indicates which information to focus on.",
+    "supplementTitle": "[Additional instructions for this task]"
   }
 }
