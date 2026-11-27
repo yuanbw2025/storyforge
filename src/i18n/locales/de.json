@@ -116,7 +116,12 @@
     "translationUnavailableName": "Sprachversion nicht verfügbar · {id}",
     "translationLoadFailed": "Die integrierten Vorlagen für diese Sprache konnten nicht geladen oder geprüft werden. Bitte erneut versuchen; die Originale bleiben erhalten.",
     "copyName": "{name} (Kopie)",
-    "frozenLocaleInvalid": "Die gespeicherte Vorlagensprache dieses Knotens ist ungültig. Die Originalversion bleibt erhalten; wähle die Vorlage vor dem Start erneut aus."
+    "frozenLocaleInvalid": "Die gespeicherte Vorlagensprache dieses Knotens ist ungültig. Die Originalversion bleibt erhalten; wähle die Vorlage vor dem Start erneut aus.",
+    "deleted": "Die Vorlage wurde gelöscht. Ungespeicherte Änderungen bleiben erhalten; als neue Vorlage speichern.",
+    "moduleChangedSave": "Das Modul der Vorlage wurde andernorts geändert. Ungespeicherte Änderungen bleiben erhalten; Vorlage erneut wählen und prüfen.",
+    "moduleChangedActivate": "Das Modul wurde andernorts geändert. Keine Aktivierung erfolgt; zuerst das aktuelle Modul prüfen.",
+    "notFound": "Vorlage {id} nicht gefunden.",
+    "missingModule": "Keine Vorlage für das Modul gefunden: {module}."
   },
   "promptBinding": {
     "selectKnown": "Wähle bestätigte Informationen zu „{label}“ aus dem gemeinsamen Projektkontext unten aus.",
@@ -148,5 +153,9 @@
   "promptPreview": {
     "fieldOriginal": "(Beispiel des Originaltexts im aktuellen Feld)",
     "bindingExample": "(Beispiel: {label})"
+  },
+  "dialog": {
+    "confirm": "Bestätigen",
+    "acknowledge": "Verstanden"
   }
 }

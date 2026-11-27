@@ -116,7 +116,12 @@
     "translationUnavailableName": "Versión de idioma no disponible · {id}",
     "translationLoadFailed": "No se han podido cargar o verificar las plantillas integradas de este idioma. Vuelve a intentarlo; se conservan los originales.",
     "copyName": "{name} (copia)",
-    "frozenLocaleInvalid": "El idioma de la plantilla guardado en este nodo no es válido. Se conserva la versión original; vuelve a seleccionar la plantilla antes de ejecutar la tarea."
+    "frozenLocaleInvalid": "El idioma de la plantilla guardado en este nodo no es válido. Se conserva la versión original; vuelve a seleccionar la plantilla antes de ejecutar la tarea.",
+    "deleted": "La plantilla se eliminó. Se conservan las ediciones; guárdalas como una plantilla nueva.",
+    "moduleChangedSave": "El módulo cambió en otro lugar. Se conservan las ediciones; vuelve a seleccionar la plantilla y revísala.",
+    "moduleChangedActivate": "El módulo cambió en otro lugar. No se realizó la activación; revisa primero el módulo actual.",
+    "notFound": "No se encontró la plantilla {id}.",
+    "missingModule": "No se encontró una plantilla para el módulo: {module}."
   },
   "promptBinding": {
     "selectKnown": "Selecciona la información confirmada relacionada con «{label}» del contexto compartido del proyecto que aparece a continuación.",
@@ -148,5 +153,9 @@
   "promptPreview": {
     "fieldOriginal": "(Texto original de ejemplo del campo actual)",
     "bindingExample": "(Ejemplo: {label})"
+  },
+  "dialog": {
+    "confirm": "Confirmar",
+    "acknowledge": "Entendido"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Info, X } from 'lucide-react'
 import {
@@ -7,15 +8,17 @@ import {
 } from '../../lib/safety/require-backup-before'
 
 type DialogTone = 'info' | 'danger'
+type DialogText = string | (() => string)
+const resolveText = (text?: DialogText) => typeof text === 'function' ? text() : text
 
 interface DialogOptions {
-  title: string
-  message?: string
-  confirmText?: string
-  cancelText?: string
+  title: DialogText
+  message?: DialogText
+  confirmText?: DialogText
+  cancelText?: DialogText
   tone?: DialogTone
   defaultValue?: string
-  placeholder?: string
+  placeholder?: DialogText
 }
 
 interface DialogContextValue {
@@ -44,6 +47,7 @@ function normalizeOptions(options: DialogOptions | string): DialogOptions {
 }
 
 export function DialogProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation()
   const [dialog, setDialog] = useState<DialogState | null>(null)
   const [inputValue, setInputValue] = useState('')
   const currentDialog = useRef<DialogState | null>(null)
@@ -150,16 +154,16 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
             <div className="flex items-start gap-3 border-b border-border px-6 py-5">
               <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${isDanger ? 'text-error' : 'text-accent'}`} />
               <div className="min-w-0 flex-1">
-                <h2 id="storyforge-dialog-title" className="font-serif text-xl text-text-primary">{dialog.title}</h2>
+                <h2 id="storyforge-dialog-title" className="font-serif text-xl text-text-primary">{resolveText(dialog.title)}</h2>
                 {dialog.message && (
-                  <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-text-muted">{dialog.message}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-text-muted">{resolveText(dialog.message)}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => close(dialog, dialog.mode === 'alert' ? true : null)}
                 className="rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
-                aria-label="关闭"
+                aria-label={t('common.close')}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -175,7 +179,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                     if (e.key === 'Enter') close(dialog, inputValue)
                     if (e.key === 'Escape') close(dialog, null)
                   }}
-                  placeholder={dialog.placeholder}
+                  placeholder={resolveText(dialog.placeholder)}
                   className="w-full rounded-xl border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
                 />
               </div>
@@ -188,7 +192,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                   onClick={() => close(dialog, dialog.mode === 'confirm' ? false : null)}
                   className="rounded-full border border-border px-5 py-2.5 text-sm text-text-secondary hover:bg-bg-elevated hover:text-text-primary"
                 >
-                  {dialog.cancelText ?? '取消'}
+                  {resolveText(dialog.cancelText) ?? t('common.cancel')}
                 </button>
               )}
               <button
@@ -198,7 +202,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                   isDanger ? 'bg-error hover:bg-error/90' : 'bg-accent hover:bg-accent-hover'
                 }`}
               >
-                {dialog.confirmText ?? (dialog.mode === 'alert' ? '知道了' : '确认')}
+                {resolveText(dialog.confirmText) ?? t(dialog.mode === 'alert' ? 'dialog.acknowledge' : 'dialog.confirm')}
               </button>
             </div>
           </div>

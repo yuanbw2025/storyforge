@@ -1,19 +1,23 @@
 import { useState, useEffect, useCallback, createContext, useContext } from 'react'
 import { CheckCircle, AlertCircle, Info, X } from 'lucide-react'
+import { useTranslation } from '../../i18n'
+
+/** Transient UI content only; callbacks and raw diagnostics never enter saved product data. */
+export type ToastContent = string | { render: () => string; diagnostic?: string }
 
 type ToastType = 'success' | 'error' | 'info'
 
 interface ToastItem {
   id: number
   type: ToastType
-  message: string
+  message: ToastContent
 }
 
 interface ToastContextValue {
-  toast: (type: ToastType, message: string) => void
-  success: (message: string) => void
-  error: (message: string) => void
-  info: (message: string) => void
+  toast: (type: ToastType, message: ToastContent) => void
+  success: (message: ToastContent) => void
+  error: (message: ToastContent) => void
+  info: (message: ToastContent) => void
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null)
@@ -27,10 +31,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
 
-  const toast = useCallback((type: ToastType, message: string) => {
+  const toast = useCallback((type: ToastType, message: ToastContent) => {
     const id = ++nextId
     setToasts(prev => [...prev, { id, type, message }])
-    setTimeout(() => removeToast(id), 3500)
+    // Keep raw failure evidence readable until the author explicitly dismisses it.
+    if (typeof message === 'string' || !message.diagnostic) setTimeout(() => removeToast(id), 3500)
   }, [removeToast])
 
   const value: ToastContextValue = {
@@ -74,6 +79,7 @@ const COLORS: Record<ToastType, string> = {
 }
 
 function ToastMessage({ item, onClose }: { item: ToastItem; onClose: () => void }) {
+  const { t } = useTranslation()
   const [show, setShow] = useState(false)
   const Icon = ICONS[item.type]
 
@@ -92,8 +98,14 @@ function ToastMessage({ item, onClose }: { item: ToastItem; onClose: () => void 
       `}
     >
       <Icon className="w-4 h-4 shrink-0" />
-      <span className="flex-1">{item.message}</span>
-      <button onClick={onClose} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+      <div className="flex-1 min-w-0">
+        <span>{typeof item.message === 'string' ? item.message : item.message.render()}</span>
+        {typeof item.message !== 'string' && item.message.diagnostic && <details className="mt-1 text-xs">
+          <summary>{t('startup.diagnostics')}</summary>
+          <pre data-i18n-original-diagnostic="toast" className="whitespace-pre-wrap break-words">{item.message.diagnostic}</pre>
+        </details>}
+      </div>
+      <button onClick={onClose} aria-label={t('common.close')} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity">
         <X className="w-3.5 h-3.5" />
       </button>
     </div>

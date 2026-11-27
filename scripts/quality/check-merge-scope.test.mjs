@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('product dictionary-only edits verify the consuming UI and draft boundaries', () => {
+  for (const file of ['src/i18n/domains/prompt-library/fr.json', 'src/i18n/prompt-library.ts', 'src/i18n/use-prompt-library.ts', 'src/i18n/prompt-library-labels.ts', 'src/i18n/message-error.ts', 'src/components/settings/prompt/PromptTemplateList.tsx', 'src/components/settings/prompt/PromptParametersEditor.tsx']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-library-ui.test.tsx'), file)
+    assert.ok(selected.units.includes('tests/regression/R-HARNESS75-prompt-examples-authoring-draft.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('prompt resources and lazy loader changes verify actual source-bound language contracts', () => {
   for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'src/i18n/preview/fr.json', 'src/lib/ai/prompt-preview-vars.ts', 'src/i18n/prompt-contract.mjs', 'src/i18n/builtin-prompts.ts']) {
     const selected = plan([file], present)

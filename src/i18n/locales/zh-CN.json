@@ -113,7 +113,12 @@
     "translationUnavailableName": "语言版本未就绪 · {id}",
     "translationLoadFailed": "无法载入或验证当前语言的内置模板。请重试；原始模板已保留。",
     "copyName": "{name} (副本)",
-    "frozenLocaleInvalid": "此节点保存的提示词语言无效。原始版本已保留，请重新选择模板后再运行。"
+    "frozenLocaleInvalid": "此节点保存的提示词语言无效。原始版本已保留，请重新选择模板后再运行。",
+    "deleted": "模板已删除，未保存的编辑仍保留；请另存为新模板。",
+    "moduleChangedSave": "模板所属模块已在其他位置改变，未保存的编辑仍保留；请重新选择模板后核对。",
+    "moduleChangedActivate": "模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。",
+    "notFound": "template {id} not found",
+    "missingModule": "[prompt-store] no template found for moduleKey: {module}"
   },
   "promptBinding": {
     "selectKnown": "从下方统一项目上下文中选取与“{label}”相关的已确认资料。",
@@ -145,5 +150,9 @@
   "promptPreview": {
     "fieldOriginal": "（此处为当前字段原文样例）",
     "bindingExample": "（示例：{label}）"
+  },
+  "dialog": {
+    "confirm": "确认",
+    "acknowledge": "知道了"
   }
 }

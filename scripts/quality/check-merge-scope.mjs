@@ -83,6 +83,12 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-localization-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library(?:-labels)?\.|message-error\.)/.test(path)
+    || /^src\/components\/settings\/prompt\/(?:PromptManagerPanel|PromptTemplateEditor|PromptTemplateList|PromptParametersEditor|PromptExamplesEditor)\.tsx$/.test(path))) {
+    units.push('tests/regression/R-I18N-prompt-library-ui.test.tsx')
+    units.push('tests/regression/R-HARNESS75-prompt-examples-authoring-draft.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.includes(databaseSchema)) {
     typeConfigs.push('tsconfig.json')
     units.push('tests/registry/project-tables.test.ts')

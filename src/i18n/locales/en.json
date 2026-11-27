@@ -116,7 +116,12 @@
     "translationUnavailableName": "Language version unavailable · {id}",
     "translationLoadFailed": "The built-in templates for this language could not be loaded or verified. Please retry; the originals are preserved.",
     "copyName": "{name} (copy)",
-    "frozenLocaleInvalid": "This node has an invalid saved prompt language. The original version is preserved; select the template again before running."
+    "frozenLocaleInvalid": "This node has an invalid saved prompt language. The original version is preserved; select the template again before running.",
+    "deleted": "The template was deleted. Unsaved edits remain; save them as a new template.",
+    "moduleChangedSave": "The template’s module changed elsewhere. Unsaved edits remain; reselect the template and review it.",
+    "moduleChangedActivate": "The template’s module changed elsewhere. Activation was not performed; check the current module first.",
+    "notFound": "Template {id} was not found.",
+    "missingModule": "No template was found for module: {module}."
   },
   "promptBinding": {
     "selectKnown": "Select confirmed information relevant to “{label}” from the shared project context below.",
@@ -148,5 +153,9 @@
   "promptPreview": {
     "fieldOriginal": "(Sample original text for the current field)",
     "bindingExample": "(Example: {label})"
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "acknowledge": "Got it"
   }
 }

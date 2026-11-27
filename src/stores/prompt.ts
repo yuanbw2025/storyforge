@@ -1,6 +1,7 @@
 import { STORY_CORE_PREVIOUS_SEEDS } from '../lib/ai/story-core-seed-history'
 import { create } from 'zustand'
 import { getLang, t as i18nText, translate } from '../i18n'
+import { LocalizedMessageError } from '../i18n/message-error'
 import { BuiltinPromptIdentityError } from '../lib/ai/builtin-prompt-identity-error'
 import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
@@ -82,7 +83,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
           if (!latest || latest.scope !== 'system' || latest.moduleKey !== source.moduleKey
             || (JSON.stringify(latest) !== JSON.stringify(old)
               && builtinPromptContentSignature(latest) !== builtinPromptContentSignature(source))) {
-            throw new Error(i18nText('promptLibrary.concurrentChange'))
+            throw new LocalizedMessageError(getLang(), 'promptLibrary.concurrentChange')
           }
         }
         // Validate the complete current set before the first write. A second
@@ -102,7 +103,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
             continue
           }
           const snapshot = existing.find(row => row.id === old.id)
-          if (!snapshot) throw new Error(i18nText('promptLibrary.concurrentChange'))
+          if (!snapshot) throw new LocalizedMessageError(getLang(), 'promptLibrary.concurrentChange')
           const refreshed: Partial<PromptTemplate> = {
             name: seed.name, moduleKey: seed.moduleKey, description: seed.description,
             systemPrompt: seed.systemPrompt, userPromptTemplate: seed.userPromptTemplate,
@@ -158,16 +159,16 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   resolveTemplate: (template, locale = getLang()) => {
-    if (initializing && !get().loaded) throw new Error(translate(locale, 'promptLibrary.loading'))
+    if (initializing && !get().loaded) throw new LocalizedMessageError(locale, 'promptLibrary.loading')
     const issue = get().initializationIssue
-    if (issue) throw new Error(translate(locale, `promptLibrary.${issue}`))
+    if (issue) throw new LocalizedMessageError(locale, `promptLibrary.${issue}`)
     return resolveBuiltinPrompt(template, locale)
   },
 
   getActive: (key: PromptModuleKey, locale = getLang()): PromptTemplate => {
-    if (initializing && !get().loaded) throw new Error(i18nText('promptLibrary.loading'))
+    if (initializing && !get().loaded) throw new LocalizedMessageError(getLang(), 'promptLibrary.loading')
     const issue = get().initializationIssue
-    if (issue) throw new Error(i18nText(`promptLibrary.${issue}`))
+    if (issue) throw new LocalizedMessageError(getLang(), `promptLibrary.${issue}`)
     const list = get().templates
     // 优先用户激活的
     const userActive = list.find(t => t.moduleKey === key && t.scope === 'user' && t.isActive)
@@ -184,7 +185,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
       const now = Date.now()
       return get().resolveTemplate({ ...seed, createdAt: now, updatedAt: now }, locale)
     }
-    throw new Error(`[prompt-store] no template found for moduleKey: ${key}`)
+    throw new LocalizedMessageError(getLang(), 'promptLibrary.missingModule', { module: key })
   },
 
   saveTemplate: async (t: PromptTemplate, options): Promise<number> => {
@@ -196,19 +197,19 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     const id = await db.transaction('rw', db.promptTemplates, async () => {
       if (input.id === undefined) {
         if (input.scope === 'system' && content.assetId && BUILTIN_PROMPT_REGISTRY.get(content.assetId)) {
-          throw new Error(i18nText('promptLibrary.identityConflict'))
+          throw new LocalizedMessageError(getLang(), 'promptLibrary.identityConflict')
         }
         return db.promptTemplates.add({ ...input, ...content, updatedAt: now, createdAt: input.createdAt || now })
       }
       const current = await db.promptTemplates.get(input.id)
-      if (!current) throw new Error('模板已删除，未保存的编辑仍保留；请另存为新模板。')
+      if (!current) throw new LocalizedMessageError(getLang(), 'promptLibrary.deleted')
       if (current.moduleKey !== expectedModuleKey) {
-        throw new Error('模板所属模块已在其他位置改变，未保存的编辑仍保留；请重新选择模板后核对。')
+        throw new LocalizedMessageError(getLang(), 'promptLibrary.moduleChangedSave')
       }
       const moved = current.moduleKey !== content.moduleKey
       if (current.scope === 'system' && current.assetId && BUILTIN_PROMPT_REGISTRY.get(current.assetId)
         && (content.assetId !== current.assetId || moved)) {
-        throw new Error(i18nText('promptLibrary.identityConflict'))
+        throw new LocalizedMessageError(getLang(), 'promptLibrary.identityConflict')
       }
       await db.promptTemplates.put({
         ...current, ...content,
@@ -238,7 +239,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
 
   cloneTemplate: async (id: number, newName?: string, locale = getLang()): Promise<number> => {
     const original = await db.promptTemplates.get(id)
-    if (!original) throw new Error(`template ${id} not found`)
+    if (!original) throw new LocalizedMessageError(getLang(), 'promptLibrary.notFound', { id })
     await prepareBuiltinPromptLocale(locale)
     const src = resolveBuiltinPrompt(original, locale)
     const now = Date.now()
@@ -263,9 +264,9 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     const now = Date.now()
     await db.transaction('rw', db.promptTemplates, async () => {
       const target = await db.promptTemplates.get(id)
-      if (!target) throw new Error(`template ${id} not found`)
+      if (!target) throw new LocalizedMessageError(getLang(), 'promptLibrary.notFound', { id })
       if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
-        throw new Error('模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
+        throw new LocalizedMessageError(getLang(), 'promptLibrary.moduleChangedActivate')
       }
       // Resolve the actual route and siblings in the same native transaction
       // that changes activation, including concurrent tabs and content saves.

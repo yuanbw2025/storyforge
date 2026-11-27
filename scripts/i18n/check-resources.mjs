@@ -74,6 +74,24 @@ export function checkResources(root) {
   }
   for (const locale of locales) { inspect(catalogs[locale], locale, ''); inspect(emergency[locale], locale, 'emergency') }
 
+  // Discover product dictionaries rather than maintaining a second domain allowlist.
+  const domainsRoot = path.join(root, 'src/i18n/domains')
+  const domains = fs.readdirSync(domainsRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name)
+  if (!domains.length) throw new Error('Missing product dictionaries')
+  for (const domain of domains) {
+    const files = fs.readdirSync(path.join(domainsRoot, domain)).filter(file => file.endsWith('.json')).sort()
+    if (files.join('|') !== locales.map(locale => `${locale}.json`).sort().join('|')) throw new Error(`Domain locale files differ: ${domain}`)
+    /** @type {Record<string, unknown>} */
+    const resources = {}
+    for (const locale of locales) {
+      resources[locale] = read(`src/i18n/domains/${domain}/${locale}.json`)
+      if (!record(resources[locale])) throw new Error(`Invalid domain catalog: ${domain}:${locale}`)
+      inspect(resources[locale], locale, domain)
+    }
+    const failures = validateMessageCatalogs(resources, locales)
+    if (failures.length) throw new Error(failures.map(issue => `${issue.code} ${domain}:${issue.locale}:${issue.key}`).join('\n'))
+  }
+
   const sourcePreview = read('src/i18n/preview/zh-CN.json')
   if (!record(sourcePreview)) throw new Error('Missing source preview material')
   for (const locale of locales) {
@@ -108,7 +126,7 @@ export function checkResources(root) {
       !record(row) || !record(row.localeStatus) || row.localeStatus[locale] !== 'verified'
     )))) throw new Error(`Locale is public before product/surface acceptance: ${locale}`)
   }
-  return { locales: locales.length, result: 'Core and registered prompt resources, placeholders, controls and readiness agree; full source coverage remains pending.' }
+  return { locales: locales.length, domains: domains.length, result: 'Core, product dictionaries and registered prompt resources, placeholders, controls and readiness agree; full source coverage remains pending.' }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

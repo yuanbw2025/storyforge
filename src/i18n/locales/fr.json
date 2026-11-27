@@ -116,7 +116,12 @@
     "translationUnavailableName": "Version linguistique indisponible · {id}",
     "translationLoadFailed": "Les modèles intégrés de cette langue n’ont pas pu être chargés ou vérifiés. Réessayez ; les originaux sont conservés.",
     "copyName": "{name} (copie)",
-    "frozenLocaleInvalid": "La langue du modèle enregistré dans ce nœud est invalide. La version originale est conservée ; sélectionnez de nouveau le modèle avant de lancer la tâche."
+    "frozenLocaleInvalid": "La langue du modèle enregistré dans ce nœud est invalide. La version originale est conservée ; sélectionnez de nouveau le modèle avant de lancer la tâche.",
+    "deleted": "Le modèle a été supprimé. Les modifications restent disponibles ; enregistrez-les dans un nouveau modèle.",
+    "moduleChangedSave": "Le module du modèle a changé ailleurs. Les modifications sont conservées ; sélectionnez de nouveau le modèle pour vérifier.",
+    "moduleChangedActivate": "Le module a changé ailleurs. L’activation n’a pas été effectuée ; vérifiez d’abord le module actuel.",
+    "notFound": "Modèle {id} introuvable.",
+    "missingModule": "Aucun modèle trouvé pour le module : {module}."
   },
   "promptBinding": {
     "selectKnown": "Sélectionnez les informations confirmées pertinentes pour « {label} » dans le contexte partagé du projet ci-dessous.",
@@ -148,5 +153,9 @@
   "promptPreview": {
     "fieldOriginal": "(Exemple du texte original du champ actuel)",
     "bindingExample": "(Exemple : {label})"
+  },
+  "dialog": {
+    "confirm": "Confirmer",
+    "acknowledge": "Compris"
   }
 }

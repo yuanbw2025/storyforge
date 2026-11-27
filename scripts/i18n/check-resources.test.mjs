@@ -24,6 +24,7 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
   const files = ['catalog.json', 'emergency.json', 'prompts/catalog.json', ...['en','fr','de','it','es'].map(code => `prompts/${code}.json`), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
   try {
+    fs.cpSync(path.join(root, 'src/i18n/domains'), path.join(fixtureRoot, 'src/i18n/domains'), { recursive: true })
     for (const file of files) {
       const target = path.join(fixtureRoot, 'src/i18n', file)
       fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -53,6 +54,21 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
       assert.throws(() => checkResources(fixtureRoot), expected, kind)
     }
     fs.writeFileSync(target, original)
+    const domain = path.join(fixtureRoot, 'src/i18n/domains/prompt-library/fr.json')
+    const domainOriginal = fs.readFileSync(domain, 'utf8')
+    for (const kind of ['missing', 'chinese', 'slot', 'empty']) {
+      const data = JSON.parse(domainOriginal)
+      if (kind === 'missing') delete data.templates
+      if (kind === 'chinese') data.templates = '\u6a21\u677f'
+      if (kind === 'slot') data.deleteTitle = '{wrong}'
+      if (kind === 'empty') data.examplesSystem = ''
+      fs.writeFileSync(domain, JSON.stringify(data))
+      assert.throws(() => checkResources(fixtureRoot), /I18N_|Untranslated core text/, kind)
+    }
+    fs.writeFileSync(domain, domainOriginal)
+    fs.renameSync(domain, domain.replace('fr.json', 'xx.json'))
+    assert.throws(() => checkResources(fixtureRoot), /Domain locale files differ/)
+    fs.renameSync(domain.replace('fr.json', 'xx.json'), domain)
     const previewFile = path.join(fixtureRoot, 'src/i18n/preview/fr.json')
     const previewOriginal = fs.readFileSync(previewFile, 'utf8')
     for (const kind of ['missing', 'number', 'flag', 'protocol', 'chinese']) {
