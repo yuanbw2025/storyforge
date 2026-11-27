@@ -32,6 +32,9 @@
 
 ### 2.2 产品与计划
 
+- `docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md`：L2 全项目六语言施工方案；覆盖全部产品、完整 AI 请求、原生/独立运行表面、文档媒资、数据兼容与零系统中文残留验收。
+- `docs/roadmap/internationalization-work-matrix.json`：国际化工作包、产品/表面、基线路由/导航与 AI 入口的执行台账；pending 不代表实现或验收完成。
+
 - `docs/roadmap/CODEX-PROVIDER.md`：Codex 本机登录复用、隔离、传输恢复与提供商验收契约。
 
 - `tools/plugin-sdk/authoring/`：社区插件开发 Skill、通用指令与验收模板；从现行接口约定派生，不创造另一套接口权威。

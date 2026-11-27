@@ -82,6 +82,8 @@ const activeDocs = [
   'docs/products/TEXT-OPEN-WORLD-NARRATIVE-BASE-ARCHITECTURE.md',
   'docs/products/TEXT-OPEN-WORLD-SALT-RIDGE-BRIEF.md',
   'docs/roadmap/README.md',
+  'docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md',
+  'docs/roadmap/internationalization-work-matrix.json',
   'docs/roadmap/CHARACTER-CHAT-DEVELOPMENT-PLAN.md',
   'docs/roadmap/COMMUNITY-WORKS-LIBRARY-PLAN.md',
   'docs/roadmap/CODEX-PROVIDER.md',

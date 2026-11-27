@@ -20,6 +20,7 @@
 
 | 任务类型 | 先定位 | 按需读取 | 默认不读 |
 |---|---|---|---|
+| 全项目国际化、翻译与语言残留 | `src/i18n`、全来源盘点、路由/子导航、AI 入口及完整请求、客户端/播放器/文档媒资 | `roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md`、`roadmap/internationalization-work-matrix.json`、`guides/I18N.md`；受影响数据/产品契约及实际调用方 | 用单产品英文样例或仅语言包 key 对齐代替全部表面验收 |
 | 局部 UI、交互、样式、明确 Bug | 组件、store/service、调用方、回归 | 命中源码/测试；触及产品边界时读对应 `docs/products/` | 全部产品文档、历史归档 |
 | AI 读取、Prompt、上下文预算 | `moduleKey`、Skill `reads`、source key、Context Manifest | `DATA-GOVERNANCE.md` 相关节；`context-sources.ts`、Context Gateway、Prompt 与测试 | 其它领域 Prompt、完整 AI Manual |
 | AI 写回、解析、采纳 | Skill `writes`、field/schema/extension、候选和 stale | Field Registry、Adoption、durable run、目标领域仓储与测试 | 无关表与面板 |

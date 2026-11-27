@@ -1,0 +1,3811 @@
+{
+  "schema": "storyforge-internationalization-work-matrix.v1",
+  "taskId": "BASE-I18N-01",
+  "date": "2026-11-27",
+  "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
+  "implementationStatus": "not-complete",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "statusVocabulary": {
+    "task": [
+      "planned",
+      "in-progress",
+      "verified"
+    ],
+    "locale": [
+      "pending",
+      "translated",
+      "integrated",
+      "verified"
+    ],
+    "scope": [
+      "pending",
+      "expanded",
+      "verified"
+    ]
+  },
+  "rules": [
+    "Never mark an umbrella product row verified before all source occurrences, subpages, actions, states and language evidence are closed.",
+    "Do not infer other language results from English; do not infer failure, native, media or export results from a page screenshot.",
+    "A source hash change invalidates affected prior reviews; preserve unaffected evidence and review the actual merged difference.",
+    "Preserve source-owned raw content only at exact provenance-checked leaves; system defaults are not user content.",
+    "prerequisiteRule includes product/platform-specific gates beyond explicit numeric dependsOn.",
+    "The initial generated candidate lists require semantic expansion. Future updates must retain reviewed dispositions and evidence rather than regenerate them away."
+  ],
+  "discoveryBaseline": {
+    "commit": "2d3cd1940ef887680560c16c2096568c8b9549f0",
+    "files": 18679,
+    "hanFiles": 12371,
+    "hanLines": 312307,
+    "manualReviewFiles": 598,
+    "readErrors": 0,
+    "semanticReview": "pending",
+    "evidenceLocation": "Repository-external discovery report with per-file hashes and positions; reconstruct with scripts/i18n/inventory.mjs. Never treat the old counts as current completion."
+  },
+  "tasks": [
+    {
+      "id": "I18N-00",
+      "work": "全来源与逐处语义台账、媒体/归档队列、入口闭包",
+      "dependsOn": [],
+      "prerequisiteRule": "本方案",
+      "acceptance": "每处命中及未解析项可追踪；源文件全集与 Git 对齐，动态入口和二进制不丢项",
+      "status": "in-progress",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-01",
+      "work": "六语言术语、文案/Prompt 翻译规范与审校规则",
+      "dependsOn": [
+        "I18N-00"
+      ],
+      "prerequisiteRule": "00",
+      "acceptance": "Work/World/候选/采纳/发布等术语统一；规则强度、专名、标点和保留原文标准可执行",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-02",
+      "work": "单一语言目录、匹配/偏好、按需加载、启动/跨窗口",
+      "dependsOn": [
+        "I18N-01"
+      ],
+      "prerequisiteRule": "01",
+      "acceptance": "六语言开发验证可用，首屏不闪中文，切换/刷新/资源失败行为稳定",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-03",
+      "work": "typed key、插值/复数、格式化与同语言故障文案",
+      "dependsOn": [
+        "I18N-01",
+        "I18N-02"
+      ],
+      "prerequisiteRule": "01、02",
+      "acceptance": "资源和参数严格对齐；缺译故障测试通过，禁止中文/裸 key 兜底",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-04",
+      "work": "内置模板稳定身份、旧库映射、选择/历史/自定义保护",
+      "dependsOn": [
+        "I18N-00",
+        "I18N-01"
+      ],
+      "prerequisiteRule": "00、01",
+      "acceptance": "第 6 节全部正反例；不重复、不丢编辑、不改变原激活语义",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-05",
+      "work": "全入口 Prompt/Skill/Context/修复包装、冻结与恢复",
+      "dependsOn": [
+        "I18N-03",
+        "I18N-04"
+      ],
+      "prerequisiteRule": "03、04",
+      "acceptance": "注册入口全覆盖且实际 messages 可核验；旧快照和恢复不漂移",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-06",
+      "work": "单位/篇幅、格式、检索/排序/语音、语言相关校验",
+      "dependsOn": [
+        "I18N-03",
+        "I18N-05"
+      ],
+      "prerequisiteRule": "03、05",
+      "acceptance": "第 8 节逐项完成；中文兼容及各外语无误报，机器格式不受 UI 语言影响",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-07",
+      "work": "公共壳/首页/设置/备份/错误恢复/编辑器",
+      "dependsOn": [
+        "I18N-02",
+        "I18N-03"
+      ],
+      "prerequisiteRule": "02、03",
+      "acceptance": "第 9.1 节全部公共表面/状态覆盖，后台及懒加载弹窗无漏译",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-08",
+      "work": "分步骤长篇全模块",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "第 9 节长篇全链及隐藏操作、下游、导出六语言通过",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-09",
+      "work": "同源节点/工作流",
+      "dependsOn": [
+        "I18N-08"
+      ],
+      "prerequisiteRule": "08",
+      "acceptance": "节点与分步骤同一能力；节点全部菜单、错误、中间产物与图往返覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-10",
+      "work": "短篇",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "意图到导出/派生及审校重写全链覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-11",
+      "work": "剧本",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "来源到发布/三类出口覆盖，target/标题页/场景校验不固定中文",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-12",
+      "work": "漫画",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "全部专业步骤、排字/字体/媒资和图像/包导出覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-13",
+      "work": "漫剧",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "全部步骤、参考帧/Prompt IR 和各 provider 包覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-14",
+      "work": "世界引擎与引用显示",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "05、06、07",
+      "acceptance": "所有模块、封存/出口/导入全覆盖；版本/hash/权限原样可核对",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-15",
+      "work": "跑团作者端、玩家端、多人和语音",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "全制作/运行、房间/会话、失败与恢复覆盖；原预算与授权有效",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-16",
+      "work": "角色聊天作者/运行/记忆审查",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "全链和群聊覆盖，人物知识边界及来源证据不变",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-17",
+      "work": "小镇作者/运行/私域",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "制作、日程/事件、关系、存档和失败恢复覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-18",
+      "work": "文字冒险专业生产与运行",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "英文误报消除，专业步骤/行动/结局/存档和出口六语言通过",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-19",
+      "work": "AVG 制作/演出/玩家端",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "视听/变量/字幕/选项/存档/回看及缺资源反馈覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-20",
+      "work": "开放世界 Creator/玩法/运行 AI",
+      "dependsOn": [
+        "I18N-05",
+        "I18N-06",
+        "I18N-07",
+        "I18N-14"
+      ],
+      "prerequisiteRule": "05、06、07、14",
+      "acceptance": "全部玩法、运行反馈与设置返回覆盖，保持世界来源闸门",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-21",
+      "work": "内置实例、独立播放器、可下载运行包",
+      "dependsOn": [
+        "I18N-15",
+        "I18N-16",
+        "I18N-17",
+        "I18N-18",
+        "I18N-19",
+        "I18N-20"
+      ],
+      "prerequisiteRule": "15～20 的对应产品",
+      "acceptance": "第 9.2/10 节全部实例与包内实际运行通过，脱离作者端也有正确语言",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-22",
+      "work": "Web/PWA、桌面、Android 与安装更新",
+      "dependsOn": [
+        "I18N-02",
+        "I18N-03",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "02、03、07",
+      "acceptance": "各平台原生和应用表面、首启/升级/文件/权限失败均有验收记录",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-23",
+      "work": "服务/桥接、工坊/社区/插件/开发包",
+      "dependsOn": [
+        "I18N-03",
+        "I18N-05",
+        "I18N-07"
+      ],
+      "prerequisiteRule": "03、05、07",
+      "acceptance": "稳定错误语义到终端显示闭环；内置包/开发指令与离线错误覆盖",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-24",
+      "work": "展示站/UI 预览/目录与静态页面",
+      "dependsOn": [
+        "I18N-01",
+        "I18N-03"
+      ],
+      "prerequisiteRule": "01、03",
+      "acceptance": "全部页面/交互/链接/资源覆盖，预览不冒充正式产品能力",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-25",
+      "work": "六语言知识库、README、法律与反馈",
+      "dependsOn": [
+        "I18N-01"
+      ],
+      "prerequisiteRule": "01、对应产品",
+      "acceptance": "页面/导航/搜索/反馈/下载/截图及语义审校通过，中文权威源保持",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-26",
+      "work": "媒资/压缩包、工程文档/注释/夹具处置",
+      "dependsOn": [
+        "I18N-00",
+        "I18N-01"
+      ],
+      "prerequisiteRule": "00、01、对应产品",
+      "acceptance": "全部文件逐个有结论和语言对应；工程材料和原始内容归属完整",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-27",
+      "work": "持续检查、入口/台账覆盖与运行语言检测",
+      "dependsOn": [
+        "I18N-00"
+      ],
+      "prerequisiteRule": "从 00 起持续建设",
+      "acceptance": "第 5/13/14 节的自动门接入；新增遗漏必失败，来源豁免精确到叶子",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-28",
+      "work": "六语言全产品状态/布局/E2E 验收",
+      "dependsOn": [
+        "I18N-08",
+        "I18N-09",
+        "I18N-10",
+        "I18N-11",
+        "I18N-12",
+        "I18N-13",
+        "I18N-14",
+        "I18N-15",
+        "I18N-16",
+        "I18N-17",
+        "I18N-18",
+        "I18N-19",
+        "I18N-20",
+        "I18N-21",
+        "I18N-22",
+        "I18N-23",
+        "I18N-24",
+        "I18N-25",
+        "I18N-26",
+        "I18N-27"
+      ],
+      "prerequisiteRule": "08～27",
+      "acceptance": "所有适用单元逐语言有实际结果；失败、空态、深链和恢复不遗漏",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-29",
+      "work": "六语言真实模型/媒体/运行结果验收",
+      "dependsOn": [
+        "I18N-05"
+      ],
+      "prerequisiteRule": "05、各产品工程验证",
+      "acceptance": "完整请求、结果及修复链逐语言留证；无授权则标待验，不能假定通过",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-30",
+      "work": "兼容性/生命周期总复验与最终残留审查",
+      "dependsOn": [
+        "I18N-04"
+      ],
+      "prerequisiteRule": "04、各产品及平台",
+      "acceptance": "第 15 节正反例、媒体/文档/所有剩余项闭环；旧数据及证据不损坏",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "I18N-31",
+      "work": "合并差异、全量发行和平台封板",
+      "dependsOn": [
+        "I18N-28",
+        "I18N-29",
+        "I18N-30"
+      ],
+      "prerequisiteRule": "28～30",
+      "acceptance": "实际合并提交检查、完整发行 CI/平台验收、六语言发布清单和回滚证据完整",
+      "status": "planned",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    }
+  ],
+  "products": [
+    {
+      "productId": "world-engine",
+      "taskId": "I18N-14",
+      "entryRoute": "/world/:pageId?",
+      "sources": [
+        "src/pages/WorldEnginePage.tsx",
+        "src/components/world-engine/navigation.ts",
+        "src/lib/world-engine"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "independent.longform",
+      "taskId": "I18N-08",
+      "entryRoute": "/workspace/:projectId",
+      "sources": [
+        "src/pages/WorkspacePage.tsx",
+        "src/pages/LongformLibraryPage.tsx",
+        "src/components/longform/navigation.ts"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "independent.shortform",
+      "taskId": "I18N-10",
+      "entryRoute": "/short/:pageId?",
+      "sources": [
+        "src/pages/ShortformPage.tsx",
+        "src/lib/short-novel"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "independent.screenplay",
+      "taskId": "I18N-11",
+      "entryRoute": "/script/:pageId?",
+      "sources": [
+        "src/pages/ScreenplayPage.tsx",
+        "src/lib/adaptation"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "independent.comic",
+      "taskId": "I18N-12",
+      "entryRoute": "/comic/:pageId?",
+      "sources": [
+        "src/pages/ComicPage.tsx",
+        "src/components/comic/navigation.ts",
+        "src/lib/comic"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "independent.motion-drama",
+      "taskId": "I18N-13",
+      "entryRoute": "/motion/:pageId?",
+      "sources": [
+        "src/pages/MotionMaterialsPage.tsx",
+        "src/components/motion-drama/navigation.ts",
+        "src/lib/motion-drama"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "authoring.nodes",
+      "taskId": "I18N-09",
+      "entryRoute": "/workspace/:projectId",
+      "sources": [
+        "src/lib/node-authoring",
+        "src/lib/workflow"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.ttrpg",
+      "taskId": "I18N-15",
+      "entryRoute": "/ttrpg/:pageId?",
+      "sources": [
+        "src/pages/TtrpgPage.tsx",
+        "src/pages/TtrpgSessionPage.tsx",
+        "src/pages/TtrpgCommunityPage.tsx",
+        "src/components/ttrpg/author-navigation.ts",
+        "src/lib/ttrpg"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.character-interaction",
+      "taskId": "I18N-16",
+      "entryRoute": "/chat/:pageId?",
+      "sources": [
+        "src/pages/CharacterChatPage.tsx",
+        "src/components/character-interaction/navigation.ts",
+        "src/lib/character-interaction"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.ai-town",
+      "taskId": "I18N-17",
+      "entryRoute": "/town/:pageId?",
+      "sources": [
+        "src/pages/AiTownPage.tsx",
+        "src/components/ai-town/author-navigation.ts",
+        "src/lib/ai-town"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.text-adventure",
+      "taskId": "I18N-18",
+      "entryRoute": "/adventure/:pageId?",
+      "sources": [
+        "src/pages/TextGameDevelopmentPage.tsx",
+        "src/lib/adventure",
+        "src/lib/product-production"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.avg",
+      "taskId": "I18N-19",
+      "entryRoute": "/avg/:pageId?",
+      "sources": [
+        "src/pages/AvgPage.tsx",
+        "src/components/avg/navigation.ts",
+        "src/lib/avg"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "upper.text-open-world",
+      "taskId": "I18N-20",
+      "entryRoute": "/openworld/:pageId?",
+      "sources": [
+        "src/pages/TextGameDevelopmentPage.tsx",
+        "src/lib/open-world"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "productId": "platform.marketplace",
+      "taskId": "I18N-23",
+      "entryRoute": "/community/:pageId?",
+      "sources": [
+        "src/pages/CommunityPage.tsx",
+        "src/pages/WorkshopPage.tsx",
+        "tools/plugin-sdk",
+        "examples/plugins"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "scenarioIds": [
+        "LANG-01",
+        "LANG-02",
+        "LANG-03",
+        "LANG-04",
+        "LANG-05",
+        "LANG-06",
+        "LANG-07",
+        "LANG-08",
+        "LANG-09",
+        "LANG-10",
+        "LANG-11",
+        "LANG-12",
+        "LANG-13",
+        "LANG-14",
+        "LANG-15",
+        "LANG-16"
+      ],
+      "evidence": [],
+      "openIssues": []
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "shared",
+      "taskId": "I18N-07",
+      "sources": [
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/components/shared",
+        "src/components/settings",
+        "src/components/navigation",
+        "src/lib/home"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "players-and-builtins",
+      "taskId": "I18N-21",
+      "sources": [
+        "scripts/build-adventure-player.mjs",
+        "adventure-web.html",
+        "src/lib/builtin-adventure",
+        "src/pages/MistHarborPage.tsx",
+        "src/pages/SaltRidgePage.tsx",
+        "src/pages/TidemarkPage.tsx",
+        "src/pages/TidemarkEchoPage.tsx",
+        "src/pages/AphelionPage.tsx"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "native-and-web",
+      "taskId": "I18N-22",
+      "sources": [
+        "index.html",
+        "vite.config.ts",
+        "scripts/desktop",
+        "scripts/distribution",
+        "android",
+        "electron-builder.config.cjs",
+        "capacitor.config.json"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "services-tools-plugins",
+      "taskId": "I18N-23",
+      "sources": [
+        "services/feedback",
+        "scripts/local-codex",
+        "tools/mcp-bridge",
+        "tools/plugin-sdk",
+        "public/workshop",
+        "examples/plugins"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "website-preview",
+      "taskId": "I18N-24",
+      "sources": [
+        "showcase",
+        "ui-preview",
+        "ui-preview/src/catalog.ts"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "public-docs-legal",
+      "taskId": "I18N-25",
+      "sources": [
+        "website-docs",
+        "src/components/settings/ClientAgreement.tsx",
+        "README.md",
+        "README.en.md",
+        "README.fr.md",
+        "README.de.md",
+        "README.it.md",
+        "README.es.md"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "media-archives-engineering",
+      "taskId": "I18N-26",
+      "sources": [
+        "public",
+        "examples",
+        "docs",
+        "tests",
+        "scripts",
+        ".github"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    },
+    {
+      "id": "data-and-outputs",
+      "taskId": "I18N-30",
+      "sources": [
+        "src/lib/export",
+        "src/lib/import",
+        "src/lib/registry/project-tables.ts",
+        "src/lib/db/schema.ts"
+      ],
+      "scopeExpansion": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "evidence": [],
+      "openIssues": []
+    }
+  ],
+  "appRouteSource": "src/App.tsx",
+  "appRoutes": [
+    {
+      "path": "/workshop/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/community/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/adventure/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/openworld/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/motion/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/town/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/ttrpg/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/chat/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/avg/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/home/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/world/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/comic/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/script/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/session/:sessionId",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/mist-harbor",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/salt-ridge",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/tidemark",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/tidemark-echo",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/aphelion",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/play/:gameKey",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/settings",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/short/:pageId?",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/long",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
+      "path": "/workspace/:projectId",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    }
+  ],
+  "navigationCandidates": [
+    {
+      "source": "src/components/world-engine/navigation.ts",
+      "sha256": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f",
+      "candidateIds": [
+        "worlds",
+        "worldbuilding",
+        "basics",
+        "world-rules",
+        "worldview-origin",
+        "cultivation-progress",
+        "nature",
+        "worldview-natural",
+        "geography",
+        "locations",
+        "society",
+        "worldview-humanity",
+        "inventory",
+        "state-table",
+        "characters",
+        "characters-main",
+        "characters-minor",
+        "characters-npc",
+        "characters-extra",
+        "relations",
+        "history",
+        "story-timeline",
+        "fact-library",
+        "story",
+        "info",
+        "story-design",
+        "rules",
+        "story-arc",
+        "foreshadow",
+        "outline",
+        "detailed-outline",
+        "chapters-list",
+        "editor",
+        "character-driven-plot",
+        "references",
+        "import-doc",
+        "inspiration",
+        "rag-library",
+        "style-learning",
+        "scene-verify",
+        "global-replace",
+        "visual-workflows",
+        "multiverse",
+        "world-overview",
+        "map",
+        "world-map",
+        "versions",
+        "outlet",
+        "sharing",
+        "community",
+        "settings",
+        "usage-stats",
+        "data-management",
+        "prompts"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/longform/navigation.ts",
+      "sha256": "81eb0eabd521e7b24bf5f35aaed3808969c5f6e450178570048feb2214426098",
+      "candidateIds": [
+        "library",
+        "workbench",
+        "versions",
+        "derive",
+        "import",
+        "community",
+        "settings",
+        "info",
+        "world-overview",
+        "inspiration",
+        "references",
+        "world-rules",
+        "worldview-origin",
+        "worldview-natural",
+        "worldview-humanity",
+        "history",
+        "story-design",
+        "rules",
+        "characters",
+        "characters-main",
+        "characters-minor",
+        "characters-npc",
+        "characters-extra",
+        "relations",
+        "outline",
+        "detailed-outline",
+        "chapters-list",
+        "editor",
+        "story-arc",
+        "character-driven-plot",
+        "foreshadow",
+        "fact-library",
+        "state-table",
+        "inventory",
+        "story-timeline",
+        "locations",
+        "cultivation-progress",
+        "scene-verify",
+        "style-learning",
+        "rag-library",
+        "prompts",
+        "global-replace",
+        "version-history"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/comic/navigation.ts",
+      "sha256": "e97feceab75630b831b7bc21f6ccfb76da99949f3b66f71d302ed617ccb49a70",
+      "candidateIds": [
+        "library",
+        "source",
+        "facts",
+        "causal",
+        "brief",
+        "decisions",
+        "script",
+        "rhythm",
+        "layout",
+        "lettering",
+        "visual",
+        "references",
+        "media",
+        "review",
+        "preview",
+        "versions",
+        "settings"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/motion-drama/navigation.ts",
+      "sha256": "35e91962b845814d20934b60eb0b79bc193961b4d65b89d37e82476540b76b8d",
+      "candidateIds": [
+        "library",
+        "source",
+        "series",
+        "episodes",
+        "assets",
+        "beats",
+        "script",
+        "shots",
+        "frames",
+        "image",
+        "video",
+        "pack",
+        "review",
+        "versions",
+        "prompts",
+        "settings"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/ttrpg/author-navigation.ts",
+      "sha256": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "candidateIds": [
+        "instruction",
+        "vision",
+        "rules",
+        "seats",
+        "cards",
+        "structure",
+        "boundaries",
+        "media-plan",
+        "confirm",
+        "production",
+        "scenes",
+        "characters",
+        "media",
+        "media-all",
+        "review",
+        "play",
+        "inventory",
+        "tabletop",
+        "room",
+        "history",
+        "library",
+        "source",
+        "workbench",
+        "release",
+        "player",
+        "community",
+        "agent"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/character-interaction/navigation.ts",
+      "sha256": "c1fff48231c139379da892d58335aeaf95182cccbedb88ff8d1b2c8330a9334a",
+      "candidateIds": [
+        "library",
+        "source",
+        "vision",
+        "cast",
+        "memory",
+        "agent",
+        "confirm",
+        "production",
+        "characters",
+        "scenes",
+        "media",
+        "review",
+        "release",
+        "play",
+        "memory-review",
+        "history",
+        "workbench",
+        "player"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/ai-town/author-navigation.ts",
+      "sha256": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "candidateIds": [
+        "vision",
+        "residents",
+        "rhythm",
+        "media-plan",
+        "confirm",
+        "production",
+        "characters",
+        "schedule",
+        "media",
+        "media-all",
+        "review",
+        "play",
+        "relationships",
+        "history",
+        "library",
+        "source",
+        "workbench",
+        "release",
+        "player",
+        "community",
+        "agent"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/components/avg/navigation.ts",
+      "sha256": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "candidateIds": [
+        "library",
+        "source",
+        "vision",
+        "routes",
+        "agent",
+        "confirm",
+        "production",
+        "narrative",
+        "variables",
+        "visual",
+        "audio",
+        "media-all",
+        "review",
+        "release",
+        "play",
+        "history",
+        "workbench",
+        "player"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/ShortformPage.tsx",
+      "sha256": "8a4e97f5876d3d4159c5b282b2c065bbd23b644deee3375ee08cd538f1b43c64",
+      "candidateIds": [
+        "library",
+        "intent",
+        "story",
+        "chapters",
+        "editor",
+        "review",
+        "versions",
+        "derive",
+        "community",
+        "settings"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/ScreenplayPage.tsx",
+      "sha256": "bb0664ffdd6234cf965ad96ee7f4841f40666f3490d0d90e976fa05af68d1ab5",
+      "candidateIds": [
+        "library",
+        "source",
+        "brief",
+        "structure",
+        "scenes",
+        "editor",
+        "grounding",
+        "review",
+        "versions",
+        "settings",
+        "fountain"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/TextGameDevelopmentPage.tsx",
+      "sha256": "ae54c12562c5c274abea0c4addfd848e428a50ed8d247189ab91ad9e38d116cd",
+      "candidateIds": [
+        "library",
+        "vision",
+        "systems",
+        "production",
+        "map",
+        "actions",
+        "quests",
+        "review",
+        "media-all",
+        "release",
+        "play",
+        "playmap",
+        "history",
+        "runtime"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/HomePage.tsx",
+      "sha256": "ffbda53ea6da9cc23975ee9ec7337a0d7510746c241023331ce2399da5e59685",
+      "candidateIds": [
+        "today",
+        "library",
+        "results",
+        "examples",
+        "tasks",
+        "worlds",
+        "search",
+        "data",
+        "settings",
+        "long"
+      ],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/WorkshopPage.tsx",
+      "sha256": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "candidateIds": [],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    },
+    {
+      "source": "src/pages/CommunityPage.tsx",
+      "sha256": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "candidateIds": [],
+      "reviewStatus": "pending",
+      "note": "Candidates include navigation groups, workspace modules and compatibility aliases. Resolve actual rendering/deep-link behavior before counting pages.",
+      "evidence": []
+    }
+  ],
+  "aiEntrySource": "src/lib/agent/ai-entry-registry.json",
+  "aiCollections": {
+    "entries": [
+      {
+        "entryId": "world.worldview-field.v2",
+        "callers": [
+          "src/lib/agent/run/worldview-field-v2-durable.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "world.codex.extract.v2",
+        "callers": [
+          "src/lib/agent/run/codex-extraction-v2-runtime.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "world.map.paint-preview",
+        "callers": [
+          "src/lib/world-map/atlas/paint-preview.ts"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "node.worldview.field",
+        "callers": [
+          "src/lib/node-authoring/field-producer.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "node.story-core.field",
+        "callers": [
+          "src/lib/node-authoring/field-producer.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.source-unit-confirmation",
+        "callers": [
+          "src/lib/character-interaction/source-unit-confirmation-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.source-units",
+        "callers": [
+          "src/lib/character-interaction/source-units-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.source-units-review",
+        "callers": [
+          "src/lib/character-interaction/source-units-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.consultation",
+        "callers": [
+          "src/lib/character-interaction/consultation-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.role-profile",
+        "callers": [
+          "src/lib/character-interaction/role-profile-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.source-review",
+        "callers": [
+          "src/lib/character-interaction/source-review-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.authoring-design",
+        "callers": [
+          "src/lib/ttrpg/open-authoring-design-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.authoring-design.full",
+        "callers": [
+          "src/lib/ttrpg/open-authoring-design-harness.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.common-oracle-interpret",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.oracle-interpret",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.fact-normalize",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.intent",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.companion",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.kp",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.local-voice",
+        "callers": [
+          "src/lib/ttrpg/open-voice-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.situation-propose",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.entity-propose",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.public-situation-propose",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.open.brief",
+        "callers": [
+          "src/lib/ttrpg/open-intent-harness.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "extensions.generate",
+        "callers": [
+          "src/lib/extensions/ai-run.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ai-town.authoring.consult",
+        "callers": [
+          "src/lib/ai-town/consultation.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.generate.v2",
+        "callers": [
+          "src/lib/generation/chapter-generation-node.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.continue.v2",
+        "callers": [
+          "src/lib/generation/chapter-generation-node.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.generate",
+        "callers": [
+          "src/lib/generation/chapter-generation-node.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.continue",
+        "callers": [
+          "src/lib/generation/chapter-generation-node.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "reference.analysis.private-chunk",
+        "callers": [
+          "src/lib/reference-analysis/pipeline.ts"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.selection.polish",
+        "callers": [
+          "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.selection.expand",
+        "callers": [
+          "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.selection.deai",
+        "callers": [
+          "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.memory.v2",
+        "callers": [
+          "src/lib/prose/post-adoption-runner.ts",
+          "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.organize.v2",
+        "callers": [
+          "src/lib/prose/post-adoption-runner.ts",
+          "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.review.quality",
+        "callers": [
+          "src/lib/prose/quality-transport.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.review.anti-ai",
+        "callers": [
+          "src/lib/prose/quality-transport.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.review.readability",
+        "callers": [
+          "src/lib/prose/quality-transport.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.quality-revise",
+        "callers": [
+          "src/lib/prose/quality-transport.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.review.recheck",
+        "callers": [
+          "src/lib/prose/quality-transport.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.review.consistency",
+        "callers": [
+          "src/components/editor/ReviewPanel.tsx"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "world.map.concept",
+        "callers": [
+          "src/components/geography/GeographyPanel.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.workshop.scan",
+        "callers": [
+          "src/lib/outline/workshop.ts"
+        ],
+        "boundary": "generation-node",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.workshop.motivation",
+        "callers": [
+          "src/lib/outline/workshop.ts"
+        ],
+        "boundary": "generation-node",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.workshop.collision",
+        "callers": [
+          "src/lib/outline/workshop.ts"
+        ],
+        "boundary": "generation-node",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.workshop.quality",
+        "callers": [
+          "src/lib/outline/workshop.ts"
+        ],
+        "boundary": "read-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.workshop.scenes",
+        "callers": [
+          "src/lib/outline/workshop.ts"
+        ],
+        "boundary": "generation-node",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.volume.generate",
+        "callers": [
+          "src/lib/outline/generation-node.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.chapter.generate",
+        "callers": [
+          "src/lib/outline/generation-node.ts",
+          "src/lib/outline/chunked-session.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.chapter.review",
+        "callers": [
+          "src/lib/outline/chapter-reviewer.ts"
+        ],
+        "boundary": "read-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.chapter.rewrite",
+        "callers": [
+          "src/lib/outline/chapter-reviewer.ts"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.chunked.generate",
+        "callers": [
+          "src/lib/outline/chunked-generator.ts"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.detail.scene",
+        "callers": [
+          "src/components/outline/useDetailedOutlineGenerationController.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.detail.enhance",
+        "callers": [
+          "src/components/outline/useDetailedOutlineGenerationController.ts",
+          "src/lib/agent/detailed-outline-authoring.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "outline.detail.batch",
+        "callers": [
+          "src/lib/ai/batch-detail-runner.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "world.scene.verify",
+        "callers": [
+          "src/components/scene/SceneVerifyPanel.tsx"
+        ],
+        "boundary": "read-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.context-compression",
+        "callers": [
+          "src/components/settings/HarnessEvalPanel.tsx"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.long-consistency.verifier",
+        "callers": [
+          "src/components/settings/HarnessEvalPanel.tsx"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.long-consistency.adjudicator",
+        "callers": [
+          "src/components/settings/HarnessEvalPanel.tsx"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.races-gateway.grader",
+        "callers": [
+          "src/components/settings/RacesGatewayEvalPanel.tsx"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.text-open-world.runtime-ai-grader",
+        "callers": [
+          "src/lib/evals/open-world-runtime/judge.ts"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.text-open-world.release-calibration-grader",
+        "callers": [
+          "src/lib/open-world/creator-quality-calibration.ts"
+        ],
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prompt.examples.generate",
+        "callers": [
+          "src/components/settings/prompt/PromptExamplesEditor.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prompt.workflow.step",
+        "callers": [
+          "src/lib/generation/workflow-generation-node.ts"
+        ],
+        "boundary": "experimental",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "style.calibration.preview",
+        "callers": [
+          "src/components/style/StyleCalibrationPanel.tsx"
+        ],
+        "boundary": "authoring-draft",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.creator-brief.consult",
+        "callers": [
+          "src/lib/open-world/creator-brief.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.creator-artifact.modify",
+        "callers": [
+          "src/lib/open-world/creator-artifact-edit.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.intent",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.dialogue",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.expression",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.quest-packaging",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.direction",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "text-open-world.runtime.memory",
+        "callers": [
+          "src/lib/open-world/runtime-ai-execution.ts"
+        ],
+        "boundary": "product-runtime",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "import.document-chunk.parse",
+        "callers": [
+          "src/lib/import/document-parse-durable.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "import.reference-chunk.parse.private",
+        "callers": [
+          "src/lib/import/document-parse-durable.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      }
+    ],
+    "limitedTransports": [
+      {
+        "entryId": "ttrpg.local-voice.native-fixture-eval",
+        "callers": [
+          "scripts/ttrpg-local-tts/native-voice-evaluate.mjs"
+        ],
+        "boundary": "offline-fixture-audio-eval",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.local-voice.timbre-eval",
+        "callers": [
+          "scripts/ttrpg-local-tts/timbre-evaluate.mjs"
+        ],
+        "boundary": "offline-fixture-audio-eval",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "ttrpg.local-voice.eval",
+        "callers": [
+          "scripts/ttrpg-local-tts/evaluate.mjs"
+        ],
+        "boundary": "offline-fixture-audio-eval",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "longform.voice.input",
+        "callers": [
+          "src/lib/longform-voice/session.ts"
+        ],
+        "boundary": "ephemeral-author-input",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "longform.voice.output",
+        "callers": [
+          "src/lib/longform-voice/session.ts"
+        ],
+        "boundary": "read-only-audio",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.voice.input",
+        "callers": [
+          "src/lib/longform-voice/session.ts"
+        ],
+        "boundary": "ephemeral-player-input",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "chat.voice.output",
+        "callers": [
+          "src/lib/longform-voice/session.ts"
+        ],
+        "boundary": "read-only-audio",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      }
+    ],
+    "offlineEvaluations": [
+      {
+        "entryId": "eval.reference.service-capacity",
+        "callers": [
+          "scripts/evaluate-reference-capacity.mjs"
+        ],
+        "contract": "scripts/reference-capacity-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.longform.preparation-worldview",
+        "callers": [
+          "scripts/evaluate-preparation-worldview.mjs"
+        ],
+        "contract": "scripts/preparation-worldview-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.reference.content-quality",
+        "callers": [
+          "scripts/evaluate-reference-quality.mjs"
+        ],
+        "contract": "scripts/reference-quality-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.avg.audio-input-calibration",
+        "callers": [
+          "scripts/evaluate-avg-audio-input.mjs"
+        ],
+        "contract": "scripts/avg-audio-input-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.narrative-world.fixed-reader",
+        "callers": [
+          "scripts/evaluate-narrative-reader-local-codex.mjs"
+        ],
+        "contract": "scripts/narrative-reader-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.narrative-world.reader-semantic-review",
+        "callers": [
+          "scripts/evaluate-narrative-reader-judge-local-codex.mjs"
+        ],
+        "contract": "scripts/narrative-reader-judge-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.narrative-world.edit-impact",
+        "callers": [
+          "scripts/evaluate-narrative-impact-local-codex.mjs"
+        ],
+        "contract": "scripts/narrative-impact-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "eval.narrative-world.author-quality",
+        "callers": [
+          "scripts/evaluate-narrative-author-quality-local-codex.mjs"
+        ],
+        "contract": "scripts/narrative-author-quality-contract.mjs",
+        "boundary": "eval-only",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      }
+    ]
+  }
+}
