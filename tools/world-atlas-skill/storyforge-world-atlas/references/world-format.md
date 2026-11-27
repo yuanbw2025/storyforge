@@ -22,6 +22,8 @@ map.width/height 是 100～4096 整数，建议 1200×700。北向上，左上�
 
 类型：land/realm/water 为至少三点的多边形，分别代表陆地、独立空间分区和真实水域孔洞；ridge 山脉、wood 森林、desert 荒漠、marsh 湿地使用线带或闭合区域；river/road/seaRoute/wall/border/province/passage/rift 为至少两点的线；city/fortress/region/sea/landmark 是单点。river 从源头到入海或入湖口；道路和河道通过共用端点表达关联。城镇、关隘必须在陆地或空间分区内。不要把多个位面排版当实际大陆相邻，不为资料未明确的地区编精确距离。
 
+land/realm 的多边形名称只作数据标识；需要在图上显示大陆、岛屿或位面名称时，另加同名的 region 单点标签，放在合适的留白处。
+
 每个地理布局仍是提议。重要关系写入 constraints：
 
 ```json
