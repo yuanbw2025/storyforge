@@ -77,6 +77,16 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/consistency-findings\/|consistency-findings\.|message-contract\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/consistency/finding-messages.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/components/editor/ConsistencyFindingText.tsx', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-finding-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-consistency-findings.test.tsx', 'tests/registry/i18n.test.ts',
+      'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts',
+      'tests/regression/R-CONSISTENCY4-lifecycle-boundary.test.ts', 'tests/regression/R-EDITOR3-compare-polish.test.ts',
+      'tests/regression/R-PIPELINE2-workshop.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts',
+      'tests/regression/R-I18N-review-panel.test.tsx')
+    nodeTests.add('scripts/i18n/message-parts.test.mjs')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prose-generation\/|prose-generation(?:-catalogs)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-request-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-consistency-requests.test.ts', 'tests/regression/R-NS3-consistency-audit.test.ts',

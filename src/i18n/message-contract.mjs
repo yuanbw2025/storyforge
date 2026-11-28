@@ -47,7 +47,7 @@ export function messageParameters(text) {
   return [...new Set(parseMessage(text).filter(token => typeof token !== 'string').map(token => token.name))].sort()
 }
 
-export function formatMessage(locale, key, value, params = {}) {
+function preparedMessage(locale, key, value, params) {
   const fail = code => { throw new MessageContractError(code, locale, key) }
   if (!record(params)) fail('I18N_INVALID_PARAMETER')
   let message = value
@@ -65,9 +65,22 @@ export function formatMessage(locale, key, value, params = {}) {
     const v = params[name]
     if (typeof v !== 'string' && (typeof v !== 'number' || !Number.isFinite(v))) fail('I18N_INVALID_PARAMETER')
   }
-  return parseMessage(message).map(token => typeof token === 'string' ? token
+  return parseMessage(message)
+}
+
+export function formatMessage(locale, key, value, params = {}) {
+  return preparedMessage(locale, key, value, params).map(token => typeof token === 'string' ? token
     : typeof params[token.name] === 'number' ? new Intl.NumberFormat(locale).format(params[token.name])
       : params[token.name]).join('')
+}
+
+/** Preserve parameter boundaries so views can mark exact original leaves without
+ * exempting the translated sentence or parsing author text a second time. */
+export function formatMessageParts(locale, key, value, params = {}) {
+  return preparedMessage(locale, key, value, params).map(token => typeof token === 'string'
+    ? { kind: 'literal', text: token }
+    : { kind: 'parameter', name: token.name, text: typeof params[token.name] === 'number'
+      ? new Intl.NumberFormat(locale).format(params[token.name]) : params[token.name] })
 }
 
 /** Emits every issue, rather than accepting equal key counts as coverage. */

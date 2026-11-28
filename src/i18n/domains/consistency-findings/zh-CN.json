@@ -1,0 +1,20 @@
+{
+  "categoryHeld": "物品持有连续性",
+  "categoryCognition": "角色认知边界",
+  "categoryLifecycle": "角色存亡时序",
+  "reasonHeld": "“{itemName}”在当前章之前已处于持有状态（持有人：{holderName}），正文又把它写成获得/拿到/捡到，可能造成重复获得。",
+  "reasonUnknown": "“{characterName}”在本章开始前没有获知“{knowledgeKey}”，正文出现了提前知情。",
+  "reasonMistaken": "“{characterName}”此时对“{statement}”仍持错误认知，正文却按真实命题行动或陈述。",
+  "reasonDead": "“{characterName}”在本章开始前已由 Canon 标记为死亡，正文却让其作为存活角色正常行动。",
+  "suggestionHeld": "改为使用、确认、取出或提及该物品来源，避免再次写成首次获得。",
+  "suggestionCognition": "补充此前的获知证据，或把正文改为符合该角色当前认知的信息。",
+  "suggestionDead": "改为尸体、回忆、梦境或转述语境；若角色确已复活，请先提取并确认新的 aliveStatus=alive 事实。",
+  "evidenceHeld": "{itemName} ×{quantityText}",
+  "evidenceMistaken": "{characterName}误以为：{belief}",
+  "evidenceDead": "{characterName}｜存亡状态：dead",
+  "fallbackHolder": "该角色",
+  "fallbackBelief": "内容未记录",
+  "originalText": "原始报告文本",
+  "invalidSystemText": "此系统检查的消息身份或原始字段无法核验。请查看记录原文。",
+  "recordedText": "记录的原始文字"
+}

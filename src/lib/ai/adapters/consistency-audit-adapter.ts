@@ -1,6 +1,7 @@
 import type { LangCode } from '../../../i18n/catalog'
 import { translateProseGeneration } from '../../../i18n/prose-generation'
 import type { ChatMessage } from '../../types'
+import type { ConsistencySystemTextV1 } from '../../consistency/finding-messages'
 import { formatQualityReviewAnchorsV1, qualityReviewAnchorsV1 } from '../../prose/quality-review'
 
 export type ConsistencyAuditMode = 'fast' | 'deep'
@@ -24,6 +25,8 @@ export interface ConsistencyAuditCitationSourceV1 extends ConsistencyCitationPos
 }
 
 export interface ConsistencyFinding {
+  /** Deterministic system text only; the model parser never copies this field. */
+  systemText?: ConsistencySystemTextV1
   category: string
   severity: ConsistencySeverity
   quote: string

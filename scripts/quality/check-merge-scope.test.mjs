@@ -103,6 +103,16 @@ test('consistency resources include full instructions, actual citation positions
   }
 })
 
+test('system finding resources preserve message leaves, original verdicts and registered backup/import authority', () => {
+  for (const file of ['src/i18n/domains/consistency-findings/fr.json', 'src/i18n/consistency-findings.ts', 'src/i18n/message-contract.mjs', 'src/i18n/message-contract.d.mts', 'src/i18n/catalog-source-hashes.json', 'src/lib/consistency/finding-messages.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/components/editor/ConsistencyFindingText.tsx', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-finding-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const test of ['R-I18N-consistency-findings', 'R-MEMORY-CLOSE1-consistency-audit-durable', 'R-EDITOR3-compare-polish', 'R-PIPELINE2-workshop']) assert.ok(selected.units.includes(`tests/regression/${test}.test.${test === 'R-I18N-consistency-findings' ? 'tsx' : 'ts'}`), `${file}: ${test}`)
+    assert.ok(selected.units.includes('tests/registry/i18n.test.ts'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/message-parts.test.mjs'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('workflow text-only resources verify identities, graph persistence and actual task instructions', () => {
   for (const file of ['src/i18n/domains/workflow-ui/fr.json', 'src/i18n/workflow-ui.ts', 'src/i18n/use-workflow-ui.ts', 'src/components/settings/prompt/WorkflowEditor.tsx', 'src/components/settings/prompt/workflow-helpers.ts', 'src/lib/node-authoring/legacy-workflow-migration.ts', 'src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
     const selected = plan([file], present)

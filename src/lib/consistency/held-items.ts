@@ -1,3 +1,4 @@
+import { createConsistencySystemFindingV1 } from './finding-messages'
 import type { Chapter, ItemLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
 import { readOwnedRows, resolveScope } from '../workspace/scope'
@@ -206,19 +207,15 @@ export function checkHeldItemAcquisition(
         if (held && quote && generatedText.includes(quote) && !seenQuotes.has(`${rawName}:${quote}`)) {
           seenQuotes.add(`${rawName}:${quote}`)
           const evidenceEntry = held.evidence[held.evidence.length - 1]
-          const evidenceQuote = `${held.itemName} ×${held.quantity}`
-          findings.push({
-            category: '物品持有连续性',
+          findings.push(createConsistencySystemFindingV1({
             severity: 'risk',
             quote,
             evidence: [{
               sourceType: 'canon',
               sourceId: evidenceEntry?.id ?? 0,
-              quote: evidenceQuote,
+              quote: '',
             }],
-            reason: `“${held.itemName}”在当前章之前已处于持有状态（持有人：${held.heldByName || '该角色'}），正文又把它写成获得/拿到/捡到，可能造成重复获得。`,
-            suggestion: '改为使用、确认、取出或提及该物品来源，避免再次写成首次获得。',
-          })
+          }, { kind: 'held-item', params: { itemName: held.itemName, holderName: held.heldByName || null, quantityText: String(held.quantity) } }))
         }
       }
       index = generatedText.indexOf(rawName, index + rawName.length)

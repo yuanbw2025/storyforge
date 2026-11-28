@@ -1,3 +1,4 @@
+import ConsistencyFindingText, { ConsistencyFindingNotice } from './ConsistencyFindingText'
 import { getLang, useTranslation } from '../../i18n'
 import { displayQualityReview, type QualityReviewKey, type QualityReviewFailureNotice } from '../../i18n/quality-review'
 import { QualityReviewError } from '../../i18n/quality-review-error'
@@ -490,22 +491,23 @@ function ConsistencyResultView({ result }: { result: ConsistencyAuditResult }) {
   const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   if (!result.findings.length) return <p className="text-sm text-text-muted">{q('consistencyEmpty')}</p>
   return <div className="min-w-0 space-y-3">
-    {result.findings.map((finding, index) => <div key={index} className="min-w-0 rounded-lg border border-border bg-bg-base p-3">
+    {result.findings.map((finding, index) => <div key={index} data-testid="consistency-finding" className="min-w-0 rounded-lg border border-border bg-bg-base p-3">
+      <ConsistencyFindingNotice finding={finding} />
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className={finding.severity === 'hard' ? 'text-error' : finding.severity === 'risk' ? 'text-warning' : 'text-text-muted'}>{q(finding.severity === 'hard' ? 'severityHard' : finding.severity === 'risk' ? 'severityRisk' : 'severityUnknown')}</span>
-        <span className="text-text-muted"><ConsistencyOriginal>{finding.category}</ConsistencyOriginal></span>
+        <div className="text-text-muted"><ConsistencyFindingText finding={finding} field="category" /></div>
       </div>
-      <p className="mt-1 text-xs text-text-primary"><ConsistencyOriginal>{finding.reason}</ConsistencyOriginal></p>
+      <div className="mt-1 text-xs text-text-primary"><ConsistencyFindingText finding={finding} field="reason" /></div>
       {finding.citationWarning && <p className="mt-1 text-[11px] text-warning">{q('citationWarning')}</p>}
       <p className="mt-1 border-l-2 border-border pl-2 text-[11px] text-text-muted">{q('prosePrefix')}{q('quoteOpen')}<ConsistencyOriginal>{finding.quote}</ConsistencyOriginal>{q('quoteClose')}</p>
-      {finding.evidence.map((evidence, evidenceIndex) => <p key={evidenceIndex} className="mt-1 text-[11px] text-accent/80">
+      {finding.evidence.map((evidence, evidenceIndex) => <div key={evidenceIndex} className="mt-1 text-[11px] text-accent/80">
         {evidence.position ? <>
           {q('evidencePrefix')}{q(CONSISTENCY_SOURCE_LABELS[evidence.sourceType] ?? 'sourceUnknown')}<code data-i18n-original-identifier="consistency-source">#{evidence.sourceId}</code>
           {' · '}{evidence.anchorId ? <code data-i18n-original-identifier="consistency-anchor">{evidence.anchorId}</code> : q('characterRange', { start: evidence.position.start + 1, end: evidence.position.end })}
           {' · '}<span title={evidence.position.versionHash}>{q('versionLabel')} <code data-i18n-original-identifier="consistency-version">{evidence.position.versionHash.slice(0, 12)}</code></span>
-        </> : q('unverifiedQuote')}{q('outcomeJoin')}{q('quoteOpen')}<ConsistencyOriginal>{evidence.quote}</ConsistencyOriginal>{q('quoteClose')}
-      </p>)}
-      {finding.suggestion && <p className="mt-1 text-xs text-accent">{q('suggestionPrefix')}<ConsistencyOriginal>{finding.suggestion}</ConsistencyOriginal></p>}
+        </> : q('unverifiedQuote')}{q('outcomeJoin')}{q('quoteOpen')}<ConsistencyFindingText finding={finding} field={evidenceIndex} />{q('quoteClose')}
+      </div>)}
+      {finding.suggestion && <div className="mt-1 text-xs text-accent">{q('suggestionPrefix')}<ConsistencyFindingText finding={finding} field="suggestion" /></div>}
     </div>)}
   </div>
 }

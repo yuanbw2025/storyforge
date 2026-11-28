@@ -1,0 +1,20 @@
+{
+  "categoryHeld": "Kontinuität des Gegenstandsbesitzes",
+  "categoryCognition": "Wissensgrenze der Figur",
+  "categoryLifecycle": "Zeitliche Abfolge des Lebensstatus",
+  "reasonHeld": "„{itemName}“ war bereits vor diesem Kapitel im Besitz (besitzende Figur: {holderName}), doch der Text beschreibt erneut das Erhalten, Nehmen oder Finden. Dadurch könnte derselbe Erwerb doppelt vorkommen.",
+  "reasonUnknown": "„{characterName}“ hatte „{knowledgeKey}“ vor Beginn dieses Kapitels noch nicht erfahren, kennt es im Text jedoch bereits vorzeitig.",
+  "reasonMistaken": "„{characterName}“ hatte zu diesem Zeitpunkt noch eine falsche Vorstellung von „{statement}“, handelt oder spricht im Text jedoch gemäß der wahren Aussage.",
+  "reasonDead": "Canon hatte „{characterName}“ vor Beginn dieses Kapitels als tot gekennzeichnet, doch die Figur handelt im Text normal wie eine lebende Person.",
+  "suggestionHeld": "Beschreibe die Nutzung, Prüfung oder Entnahme des Gegenstands oder erwähne seine Herkunft, statt ihn erneut erstmals erwerben zu lassen.",
+  "suggestionCognition": "Ergänze frühere Belege für den Wissenserwerb oder passe den Text an den aktuellen Wissensstand der Figur an.",
+  "suggestionDead": "Verwende den Kontext einer Leiche, Erinnerung, eines Traums oder eines Berichts. Ist die Figur tatsächlich wieder lebendig, extrahiere und bestätige zuerst einen neuen Fakt aliveStatus=alive.",
+  "evidenceHeld": "{itemName} ×{quantityText}",
+  "evidenceMistaken": "{characterName} glaubt fälschlich: {belief}",
+  "evidenceDead": "{characterName} · Lebensstatus: dead",
+  "fallbackHolder": "diese Figur",
+  "fallbackBelief": "Inhalt nicht aufgezeichnet",
+  "originalText": "Originaltext des Berichts",
+  "invalidSystemText": "Die Nachrichtenidentität oder die ursprünglichen Felder dieser Systemprüfung konnten nicht verifiziert werden. Prüfe den aufgezeichneten Originaltext.",
+  "recordedText": "Aufgezeichneter Originaltext"
+}

@@ -1,3 +1,4 @@
+import { createConsistencySystemFindingV1 } from '../consistency/finding-messages'
 import type { Chapter, KnowledgeLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
 import { db } from '../db/schema'
@@ -322,22 +323,13 @@ export function checkCognitionBoundary(
     const state = known.get(`${reference.characterId}:${reference.knowledgeKey}`)
     if (state?.state === 'known') continue
     const evidenceEntry = state?.evidence[state.evidence.length - 1]
-    findings.push({
-      category: '角色认知边界',
-      severity: 'hard',
-      quote,
-      evidence: evidenceEntry ? [{
-        sourceType: 'canon',
-        sourceId: evidenceEntry.id ?? 0,
-        quote: state.state === 'mistaken'
-          ? `${state.characterName}误以为：${state.belief || '内容未记录'}`
-          : state.statement,
-      }] : [],
-      reason: state?.state === 'mistaken'
-        ? `“${reference.characterName}”此时对“${state.statement}”仍持错误认知，正文却按真实命题行动或陈述。`
-        : `“${reference.characterName}”在本章开始前没有获知“${reference.knowledgeKey}”，正文出现了提前知情。`,
-      suggestion: '补充此前的获知证据，或把正文改为符合该角色当前认知的信息。',
-    })
+    findings.push(createConsistencySystemFindingV1({
+      severity: 'hard', quote,
+      evidence: evidenceEntry ? [{ sourceType: 'canon', sourceId: evidenceEntry.id ?? 0, quote: '' }] : [],
+    }, state?.state === 'mistaken' ? { kind: 'knowledge-mistaken', params: {
+      characterName: reference.characterName, statement: state.statement, evidenceCharacterName: state.characterName,
+      belief: state.belief || null, hasEvidence: !!evidenceEntry,
+    } } : { kind: 'knowledge-missing', params: { characterName: reference.characterName, knowledgeKey: reference.knowledgeKey } }))
   }
   return findings
 }

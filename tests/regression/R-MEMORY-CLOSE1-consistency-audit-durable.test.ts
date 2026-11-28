@@ -4,6 +4,9 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { PROSE_GENERATION_SOURCE_HASH, translateProseGeneration } from '../../src/i18n/prose-generation'
 import { CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } from '../../src/lib/ai/adapters/consistency-audit-adapter'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { inspectConsistencyFindingMessagesV1 } from '../../src/lib/consistency/finding-messages'
+import { consistencyFindingMessageParts } from '../../src/i18n/consistency-findings'
 import { db } from '../../src/lib/db/schema'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { readLatestConsistencyAgentRun } from '../../src/lib/agent/consistency-agent'
@@ -362,6 +365,40 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     }, { chapterContent: '<p>尚未保存的新正文</p>' }))).rejects.toThrow('尚未稳定保存')
     expect(calls).toBe(0)
     expect(await db.agentRuns.count()).toBe(0)
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s finding identities survive registered backup/import without carrying audit authority', async locale => {
+    const fixture = await seedConsistencyProject()
+    const call = vi.fn(async () => '{"findings":[]}')
+    const result = await runDurableConsistencyAuditV1(runInput(fixture, call, { locale }))
+    const original = result.candidate.findings.find(finding => finding.systemText)!
+    expect(original).toBeDefined()
+    const inspected = inspectConsistencyFindingMessagesV1(original)
+    expect(inspected.state).toBe('system')
+    if (inspected.state !== 'system') throw new Error('Expected a deterministic system identity')
+    const displayed = consistencyFindingMessageParts(locale, inspected.messages.reason)
+    const sourceEvent = await db.agentEvents.get(result.run.event.id!)
+    const backup = await exportProjectJSON(fixture.project.id!)
+    expect(backup.agentEvents.map(event => event.payload)).toContain(sourceEvent!.payload)
+    const importedId = await importProjectJSON(backup)
+    const imported = (await db.agentEvents.where('projectId').equals(importedId).toArray()).find(event => event.kind === 'candidate' && event.payload.includes('consistency-agent'))!
+    const restored = JSON.parse(imported.payload).findings.find((finding: { systemText?: unknown }) => finding.systemText)
+    expect(restored).toEqual(original)
+    const restoredIdentity = inspectConsistencyFindingMessagesV1(restored)
+    expect(restoredIdentity.state).toBe('system')
+    if (restoredIdentity.state !== 'system') throw new Error('Expected the same display identity')
+    expect(consistencyFindingMessageParts(locale, restoredIdentity.messages.reason)).toEqual(displayed)
+    const importedRun = (await db.agentRuns.where('projectId').equals(importedId).toArray())[0]
+    expect(importedRun.status).not.toBe('completed')
+    expect(importedRun.terminalReceiptHash).toBeNull()
+    const importedScope = await resolveScopeLike(importedId)
+    const rebound = await readAgentRunV1(importedScope, importedRun.id!)
+    expect(rebound.events.some(event => event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')).toBe(true)
+    const importedChapter = (await db.chapters.where('projectId').equals(importedId).toArray()).find(chapter => chapter.title === '第二章 重逢')!
+    expect(await readLatestConsistencyAgentRun({ projectId: importedId, chapterId: importedChapter.id! })).toBeNull()
+    expect(await db.agentEvents.get(sourceEvent!.id!)).toEqual(sourceEvent)
+    expect(await db.chapters.get(fixture.targetChapterId)).toMatchObject({ content: targetHtml })
+    expect(call).toHaveBeenCalledOnce()
   })
 
   it.each(SUPPORTED_LOCALES)('%s checkpoint recovery preserves original report and instruction binding after language changes', async locale => {

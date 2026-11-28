@@ -1,0 +1,20 @@
+{
+  "categoryHeld": "Continuità del possesso degli oggetti",
+  "categoryCognition": "Limite delle conoscenze del personaggio",
+  "categoryLifecycle": "Cronologia dello stato vitale",
+  "reasonHeld": "«{itemName}» era già posseduto prima di questo capitolo (detentore: {holderName}), ma il testo descrive di nuovo l’ottenimento, la presa o il ritrovamento. Potrebbe essere un’acquisizione duplicata.",
+  "reasonUnknown": "«{characterName}» non aveva appreso «{knowledgeKey}» prima dell’inizio del capitolo, ma il testo gli attribuisce questa conoscenza in anticipo.",
+  "reasonMistaken": "«{characterName}» aveva ancora una convinzione errata su «{statement}», ma nel testo agisce o parla secondo la proposizione vera.",
+  "reasonDead": "Canon aveva indicato «{characterName}» come morto prima dell’inizio del capitolo, ma il testo lo fa agire normalmente come una persona viva.",
+  "suggestionHeld": "Descrivi l’uso, la verifica o l’estrazione dell’oggetto, oppure citane la provenienza, senza presentarlo di nuovo come una prima acquisizione.",
+  "suggestionCognition": "Aggiungi prove di un apprendimento precedente oppure adegua il testo alle conoscenze attuali del personaggio.",
+  "suggestionDead": "Usa il contesto di un cadavere, un ricordo, un sogno o un racconto riportato. Se il personaggio è davvero tornato in vita, estrai e conferma prima un nuovo fatto aliveStatus=alive.",
+  "evidenceHeld": "{itemName} ×{quantityText}",
+  "evidenceMistaken": "{characterName} crede erroneamente: {belief}",
+  "evidenceDead": "{characterName} · stato vitale: dead",
+  "fallbackHolder": "questo personaggio",
+  "fallbackBelief": "contenuto non registrato",
+  "originalText": "Testo originale del rapporto",
+  "invalidSystemText": "Non è stato possibile verificare l’identità del messaggio o i campi originali di questo controllo di sistema. Consulta il testo originale registrato.",
+  "recordedText": "Testo originale registrato"
+}
