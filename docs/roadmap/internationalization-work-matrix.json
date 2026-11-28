@@ -5178,17 +5178,58 @@
         "Other Context/Gateway/node/agent sources/callers and full generation prompts;scene UI and canonical plan extraction/repair/display chain pending. This batch does not prove full product UI or real-model quality.",
         "Generic35/243/select7/53 unchanged;208/46remain. All other products/clients/players/docs/media/archive/counting and actual real-model/native/human/release acceptance pending. Public foreignready=false."
       ]
+    },
+    {
+      "id": "facts-dossier-wrappers-28",
+      "date": "2026-11-28",
+      "baseCommit": "ab413610d",
+      "implementationCommit": "03f55a401",
+      "sourceCommit": "daa834bd626f000262ddb4a3999a9e6c6c7b1208",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "62new six-language resources;registered-context218total;62source-ledger rows/64exact references.3existing registered sources:currentFacts,characterFacts,consistencyDossier.16predicate display labels;dossier sections/rows/levels/severities/actions/categories/budget and known guards. Raw protocol/author values and admission unchanged.",
+        "Canonical dossier DTO/messages/hash/source refs/policy calls/token selection stay unchanged;ephemeral structured display uses exact original selected indexes and no reread/storage/hash inclusion. Hash/portable origin/boundary/count/finding identity guards;opaque foreign requires raw material,old Chinese remains exact. Explicit locale+translator required;own-property lookup preserves prototype-name protocol values.",
+        "Earlier3random-identity gold retained. Exact original builder module SHA256 e8ea307f0e35313780800c592e7e0c8423795a09eb660956f78f210ab78d4ff1 independently captured3deterministic fixtures/9source outputs. Existing retrieval-cache rebuilds separated from unchanged author sources."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs ab413610d",
+          "result": "134suites/1941cases pass plus1existing skip;58Node checks;complete app/ui-preview/adventure-player/PWA build,resources/app types/AI manual pass. Final source revalidated after explicit-language guard."
+        },
+        {
+          "command": "Focused old dossier/current-fact+new regression, strict affected test types and targeted lint",
+          "result": "3suites75cases pass;68new cases+7old. Source/test/Node lint and final strict test/app types pass.6missing-language red tests preserved. No global tooling zero-debt claim."
+        },
+        {
+          "command": "Actual browser registered sources/assembly and formal readonly audit",
+          "result": "6locales×3fixtures=18scenarios/54source outputs;original canonical DTO/hash/Chinese bytes,actual assembly/sourceEvidence and switches verified.6synthetic formal callbacks check native fragments and readonly permissions/unchanged author refs;existing derived cache changes recorded separately.0controlled foreign block Han/pageerrors/blockedrequests;6local metadata GETs,no real model/externalPOST. Other user-context Chinese remains;not productUI/real-model judgment."
+        },
+        {
+          "command": "Full build/original budget/compiled native presentation",
+          "result": "Entry12.9/5.4gzip;ordinary maxraw592.9/maxgzip177.6(different chunks);facts3.9/1.5;PDFexception2157.9/475.2;original thresholds.18compiled scenarios/54source+18canonical displays,old Chinese bytes/input unchanged,explicit language/opaque foreign guards;0pageerrors/blocked/badresponses. Not public foreign/PWA/native/release acceptance."
+        },
+        {
+          "command": "Full indexed discovery",
+          "result": "18924files/12445Hanfiles/315300Hanlines/598manual-review/0readerrors;exact indexed path set;actual218keys,not completion percentage."
+        }
+      ],
+      "artifactId": "facts-daa834bd6",
+      "remaining": [
+        "Gateway canonical resource presentation/locale propagation;other context/agent/node/whole generation callers and lower-level state-field errors remain pending. Complete actual user requests still contain other owned Chinese.",
+        "Generic35/243/select7/53 unchanged,208/46remain. All other product UI/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "2f01364b5a9fa3038cbdc42986bd4694dca18217",
-    "files": 18918,
-    "hanFiles": 12442,
-    "hanLines": 315197,
+    "commit": "daa834bd626f000262ddb4a3999a9e6c6c7b1208",
+    "files": 18924,
+    "hanFiles": 12445,
+    "hanLines": 315300,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "80fe652ac9acd34e053298d039eecc7902b9a5d15f484e79244095ca7d60836a",
-    "artifactId": "progress-2f01364b5"
+    "compressedSHA256": "1f6ee0e15b0eeadb2a18343ee4ecf9f04995ef5f3fa82dc75d1bfb34b9b26b6b",
+    "artifactId": "facts-daa834bd6"
   }
 }
