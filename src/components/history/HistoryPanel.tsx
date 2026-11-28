@@ -1,3 +1,4 @@
+import HistoryKeywordRefineAuthoring from './HistoryKeywordRefineAuthoring'
 import HistoryKeywordDrafts from './HistoryKeywordDrafts'
 import HistoryTextAuthoring from './HistoryTextAuthoring'
 import HistoryEventAuthoringV1, { HistoryEventAIButtonV1 } from './HistoryEventAuthoring'
@@ -244,6 +245,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
   }, [scopedKeywords, filterCategory, filterEra])
 
   return (
+    <HistoryKeywordRefineEntry project={project} worldGroupId={scopeGroupId} canEdit={canEdit} onAdopted={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })}>
     <div className={compact ? 'lf-world-panel' : 'max-w-5xl mx-auto'}>
       {/* Header */}
       {!compact && <header className="mb-6">
@@ -596,6 +598,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
         </div>
       )}
     </div>
+    </HistoryKeywordRefineEntry>
   )
 }
 
@@ -607,4 +610,9 @@ function HistoryTextEntry({ project, worldGroupId, onAdopted, children }: { proj
 function HistoryEventEntry({ project, worldGroupId, canEdit, hasEvents, events, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; hasEvents: boolean; events: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
   return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
     ? <HistoryEventAuthoringV1 project={project} worldGroupId={worldGroupId} hasEvents={hasEvents} events={events} onAdopted={onAdopted}>{children}</HistoryEventAuthoringV1> : children
+}
+
+function HistoryKeywordRefineEntry({ project, worldGroupId, canEdit, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
+  return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+    ? <HistoryKeywordRefineAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryKeywordRefineAuthoring> : children
 }

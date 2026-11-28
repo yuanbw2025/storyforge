@@ -36,6 +36,25 @@
     {"entryId":"world.history-event-refine","skillId":"world-origin.history-event-refine","categories":["agent.world-foundation.history-event-refine"],"runContractBuilderId":"master-agent-durable","executionBoundary":"durable-run","entryKind":"formal","candidateKind":"history-event-refine-v1","adoptAllowed":true,"adoptionTargets":["historicalTimelineEvents"],"allowedCallers":["src/lib/agent/history-events-copilot.ts"],"reason":"原主Agent仅完善固定原事件及所选字段；作者确认后原生CAS和Run回执保存，禁止新建、改其他字段、身份、归属、年份与历史分类。"},
     {"entryId":"world.history-keyword-suggestions","skillId":"world-origin.history-keyword-suggestions","categories":["agent.world-foundation.history-keyword-suggestions"],"runContractBuilderId":"master-agent-durable","executionBoundary":"durable-run","entryKind":"formal","candidateKind":"history-keyword-suggestions-v1","adoptAllowed":true,"adoptionTargets":["agentEvents"],"allowedCallers":["src/lib/agent/history-keyword-suggestions-copilot.ts"],"reason":"原长篇主Agent推荐关键词，完整登记来源及原答，作者多选后只追加独立作者草稿；不写正式词条、作者个人意见或修改既有对话。"},
     {"entryId":"world.history-keyword-content","skillId":"world-origin.history-keyword-content","categories":["agent.world-foundation.history-keyword-content"],"runContractBuilderId":"master-agent-durable","executionBoundary":"durable-run","entryKind":"formal","candidateKind":"history-keyword-content-v1","adoptAllowed":true,"adoptionTargets":["agentEvents"],"allowedCallers":["src/lib/agent/history-keyword-content-copilot.ts"],"reason":"原长篇主Agent按作者选择的草稿及字段生成内容候选，逐字段确认后仅更新独立草稿；不写正式词条、自动关联章节或修改未选字段。"},
+    {
+      "entryId": "world.history-keyword-refine",
+      "skillId": "world-origin.history-keyword-refine",
+      "categories": [
+        "agent.world-foundation.history-keyword-refine"
+      ],
+      "runContractBuilderId": "master-agent-durable",
+      "executionBoundary": "durable-run",
+      "entryKind": "formal",
+      "candidateKind": "history-keyword-refine-v1",
+      "adoptAllowed": true,
+      "adoptionTargets": [
+        "historicalKeywords"
+      ],
+      "allowedCallers": [
+        "src/lib/agent/history-keyword-refine-copilot.ts"
+      ],
+      "reason": "原长篇主Agent绑定已有历史关键词和字段，生成候选，经作者逐字段选择后在原Run事务内CAS更新；不改身份、分类、时期或章节关联。"
+    },
     { "entryId": "world.worldview-field.v2", "skillId": "world-origin.worldview-field.v2", "categories": ["agent.world-origin.worldview-field.v2"], "runContractBuilderId": "worldview-field-durable-v2", "executionBoundary": "durable-run", "entryKind": "formal", "candidateKind": "worldview-field-candidate-v2", "adoptAllowed": true, "adoptionTargets": ["worldviews"], "allowedCallers": ["src/lib/agent/run/worldview-field-v2-durable.ts"], "reason": "单字段真实来源完整捕获、实际篇幅计划与逐轮原答留存；作者确认沿原注册表采用，不扩大权限或迁移旧Run。" },
     { "entryId": "world.codex.extract.v2", "skillId": "world-origin.codex-extract.v2", "categories": ["codex.extract"], "runContractBuilderId": "codex-extraction-durable-v2", "executionBoundary": "durable-run", "entryKind": "formal", "candidateKind": "codex-extraction-candidate-v2", "adoptAllowed": true, "adoptionTargets": ["codexEntries"], "allowedCallers": ["src/lib/agent/run/codex-extraction-v2-runtime.ts"], "reason": "真实Work原文经登记完整捕获、精确请求与原答留存形成候选；作者独立稿件及明确选择沿原adopt写入既有World词条，失败与未知不重发。" },
     {"entryId": "world.map.paint-preview", "skillId": "world-origin.map-config", "categories": ["geography.world-map-paint"], "runContractBuilderId": "ephemeral-map-image-preview-v1", "executionBoundary": "authoring-draft", "entryKind": "auxiliary", "candidateKind": "map-paint-image-preview", "adoptAllowed": false, "allowedCallers": ["src/lib/world-map/atlas/paint-preview.ts"], "reason": "只读取作者显式选择的当前地图画布；图片先进入内存候选，确认后用于作者视图、本机可清除查看缓存与显式底图包，不写世界或作品表及产品媒资，不自动重试。", "outputModality": "image"},

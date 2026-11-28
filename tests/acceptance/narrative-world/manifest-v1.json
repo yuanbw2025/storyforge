@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-current-work-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-refine-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-event-refine-v1.json",
+        "sha256": "b54ba6361acf7b3c4427f710efdad7400c677dbe937e0b2fbb6e63606f7e01f5",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-event-refine-v1.json",
+        "sha256": "7611054f8e9b387bc3e50ee689fe66150b1241754ef640dd11fc6c6574093357",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-current-work-v1.json",
+        "sha256": "739260be466978cf2be611506b4a22100a9fb1069ec8c0086e7c8e05c3740ed8",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-original-entry-v1.json",
         "sha256": "aea5161ec7df5c4b6ab5c1f73ae7685e46b18ef6496d6404de94c80195919b28",
@@ -2103,7 +2118,9 @@
     "tests/regression/R-STORY1-story-intent-projection.test.ts",
     "tests/regression/R-WORLD-D-phase-d-closure.test.ts",
     "tests/setup.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "src/lib/history/keyword-refine.ts",
+    "src/lib/agent/history-keyword-refine-copilot.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",
