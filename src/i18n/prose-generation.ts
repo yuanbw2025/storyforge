@@ -12,6 +12,7 @@ import zhCN from './domains/prose-generation/zh-CN.json'
 
 export type ProseGenerationKey = keyof typeof zhCN
 const DOMAIN = 'domain:prose-generation'
+export const PROSE_GENERATION_SOURCE_HASH = manifest.catalogs[DOMAIN].sourceHash
 
 /** Source-language compatibility never depends on unfinished foreign resources.
  * Foreign instructions must match the current actual source before use. */

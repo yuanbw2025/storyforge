@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "sourceCommit": "be49077d5",
+  "cases": [
+    {
+      "input": {
+        "mode": "fast",
+        "chapterTitle": "测试章",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。"
+      },
+      "messagesHash": "2b1efc76685ff93e720778f3cea6a506bf733a5dfa24d486b1288e3475c4ab7f",
+      "evidenceOffset": 38
+    },
+    {
+      "input": {
+        "mode": "fast",
+        "chapterTitle": "章😀 {focus}",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。"
+      },
+      "messagesHash": "b9fba600f5f1b9cb0a3f3f4282b865a77661d0df7579765e6b4f439c73cb89f8",
+      "evidenceOffset": 46
+    },
+    {
+      "input": {
+        "mode": "fast",
+        "chapterTitle": "测试章",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。",
+        "citationSources": [
+          {
+            "sourceType": "observation",
+            "sourceId": 17,
+            "sourceKey": "itemLedger",
+            "versionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "start": 7,
+            "end": 11,
+            "text": "只有两枚。"
+          }
+        ],
+        "cognitionCatalog": "【角色认知审计闭集】\n- characterId=9 | knowledgeKey=door | 名字 | 门锁着。",
+        "lifecycleCatalog": "【角色存亡审计闭集（目标章开始前）】\n- characterId=12 | 角色 | status=dead | canonFactId=2"
+      },
+      "messagesHash": "3e261f57c4e7c18286d0193551ef05d445db98b31df337d14d1d08ef84eb77a4",
+      "evidenceOffset": 38
+    },
+    {
+      "input": {
+        "mode": "fast",
+        "chapterTitle": "章😀 {focus}",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。",
+        "citationSources": [
+          {
+            "sourceType": "observation",
+            "sourceId": 17,
+            "sourceKey": "itemLedger",
+            "versionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "start": 7,
+            "end": 11,
+            "text": "只有两枚。"
+          }
+        ],
+        "cognitionCatalog": "【角色认知审计闭集】\n- characterId=9 | knowledgeKey=door | 名字 | 门锁着。",
+        "lifecycleCatalog": "【角色存亡审计闭集（目标章开始前）】\n- characterId=12 | 角色 | status=dead | canonFactId=2"
+      },
+      "messagesHash": "703aead6bcbd03f721fe364b25b476bd572228733351b06a69d65aac0408cce4",
+      "evidenceOffset": 46
+    },
+    {
+      "input": {
+        "mode": "deep",
+        "chapterTitle": "测试章",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。"
+      },
+      "messagesHash": "728f9e51a96fdbe13d1db0ae6994c1a29a7bf3e6a5c60320dd44dbfd7513d355",
+      "evidenceOffset": 38
+    },
+    {
+      "input": {
+        "mode": "deep",
+        "chapterTitle": "章😀 {focus}",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。"
+      },
+      "messagesHash": "4faf0c1d43d41c4b30e06c47905d408b78c60153f3b990f99fce7420a42c1cb5",
+      "evidenceOffset": 46
+    },
+    {
+      "input": {
+        "mode": "deep",
+        "chapterTitle": "测试章",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。",
+        "citationSources": [
+          {
+            "sourceType": "observation",
+            "sourceId": 17,
+            "sourceKey": "itemLedger",
+            "versionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "start": 7,
+            "end": 11,
+            "text": "只有两枚。"
+          }
+        ],
+        "cognitionCatalog": "【角色认知审计闭集】\n- characterId=9 | knowledgeKey=door | 名字 | 门锁着。",
+        "lifecycleCatalog": "【角色存亡审计闭集（目标章开始前）】\n- characterId=12 | 角色 | status=dead | canonFactId=2"
+      },
+      "messagesHash": "16ef570518a503ac9fc7e4f0287f7df221cc82feebfd75482697d1ccdd094c45",
+      "evidenceOffset": 38
+    },
+    {
+      "input": {
+        "mode": "deep",
+        "chapterTitle": "章😀 {focus}",
+        "chapterContent": "甲还剩两枚。\n用完两枚后仍剩两枚。😀",
+        "evidenceContext": "【物品流水证据】\n[observation#17] 只有两枚。",
+        "citationSources": [
+          {
+            "sourceType": "observation",
+            "sourceId": 17,
+            "sourceKey": "itemLedger",
+            "versionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "start": 7,
+            "end": 11,
+            "text": "只有两枚。"
+          }
+        ],
+        "cognitionCatalog": "【角色认知审计闭集】\n- characterId=9 | knowledgeKey=door | 名字 | 门锁着。",
+        "lifecycleCatalog": "【角色存亡审计闭集（目标章开始前）】\n- characterId=12 | 角色 | status=dead | canonFactId=2"
+      },
+      "messagesHash": "7add3bc844b33ebf4ccc1d8b7feaf392cccfc9f00a0ea58e16b1de76067a9477",
+      "evidenceOffset": 46
+    }
+  ]
+}

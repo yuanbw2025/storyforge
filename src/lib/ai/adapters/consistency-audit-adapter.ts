@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { translateProseGeneration } from '../../../i18n/prose-generation'
 import type { ChatMessage } from '../../types'
 import { formatQualityReviewAnchorsV1, qualityReviewAnchorsV1 } from '../../prose/quality-review'
 
@@ -44,15 +46,17 @@ export interface ConsistencyAuditResult {
   findings: ConsistencyFinding[]
 }
 
-function evidenceHeading(chapterTitle: string): string {
-  return `【章节】${chapterTitle}\n\n【只读资料：规则与已确认条件用于核对，章纲/细纲是计划】\n`
+function evidenceHeading(chapterTitle: string, locale: LangCode): string {
+  return translateProseGeneration(locale, 'consistencyEvidenceHeading', { title: chapterTitle })
 }
 
-export function consistencyAuditEvidenceOffsetV1(chapterTitle: string): number {
-  return evidenceHeading(chapterTitle).length
+/** Offsets are measured in the actual delivered request language, in UTF16. */
+export function consistencyAuditEvidenceOffsetV1(chapterTitle: string, locale: LangCode = 'zh-CN'): number {
+  return evidenceHeading(chapterTitle, locale).length
 }
 
 export function buildConsistencyAuditPrompt(args: {
+  locale?: LangCode
   mode: ConsistencyAuditMode
   chapterTitle: string
   chapterContent: string
@@ -61,37 +65,23 @@ export function buildConsistencyAuditPrompt(args: {
   cognitionCatalog?: string
   lifecycleCatalog?: string
 }): ChatMessage[] {
-  const focus = args.mode === 'fast'
-    ? '检查正文内部及其与已确认资料之间的直接矛盾：资源收支、明确时限、实际动作与结算、人物知情来源、证据能否支持结论，以及地点/世界归属、存亡、力量阶段和直接规则冲突。目标是低误报；证据不足就不要报 hard。'
-    : '检查因果链、角色动机与长期弧光、伏笔遗漏或错误回收、故事线推进、复杂时间关系、社会规范、世界规则和叙事软风险。'
+  const locale = args.locale ?? 'zh-CN'
+  const t = (key: Parameters<typeof translateProseGeneration>[1], params?: Parameters<typeof translateProseGeneration>[2]) => translateProseGeneration(locale, key, params)
+  const focus = t(args.mode === 'fast' ? 'consistencyFocusFast' : 'consistencyFocusDeep')
   const allowedCitations = ['canon', 'observation'].map(type => {
     const ids = args.citationSources?.filter(source => source.sourceType === type).map(source => source.sourceId)
-    return ids?.length ? `${type}：${ids.join(',')}` : ''
-  }).filter(Boolean).join('；')
+    return ids?.length ? t('consistencyCitationType', { type, ids: ids.join(',') }) : ''
+  }).filter(Boolean).join(t('consistencyCitationJoin'))
   return [
-    {
-      role: 'system',
-      content: `你是小说一致性证据审计器。契约：${CONSISTENCY_AUDIT_PROMPT_VERSION_V1}。${focus}
-
-输出严格 JSON：
-{"findings":[{"category":"分类","severity":"hard|risk|unknown","anchorId":"逐字复制正文目录编号","evidence":[{"sourceType":"chapter|observation|canon","sourceId":0,"quote":"证据上下文逐字引文"}],"reason":"为何冲突或有风险","suggestion":"可选建议"}],"cognitionReferences":[{"characterId":1,"knowledgeKey":"闭集中的key","quote":"该角色运用或陈述该知识的正文逐字引文"}],"lifecycleReferences":[{"characterId":1,"activityType":"normal-activity","quote":"已死亡角色作为活人正常行动的正文逐字引文"}]}
-
-规则：
-1. findings.anchorId 必须逐字复制正文定位目录的编号，不能自行缩写或生成编号；代码从该位置取原文，不要另抄 findings.quote。若额外附带不同引文，该意见会降为信息不足并提示核对，不以附注改变原文；
-2. 外部证据只能选可引用目录中列出的 [canon#编号] 或 [observation#编号]，quote 必须逐字来自该编号的条目；没有编号的资料只能用于理解，不能成为可认证引文。正文内部的另一处依据使用 {"sourceType":"chapter","sourceId":0,"anchorId":"正文目录中的对应编号"}，不要另抄 quote。0 仅代表本次待审章，不能用于伪造外部证据；
-3. hard 必须有至少一条正确证据，且只能用于直接矛盾；
-4. 创作选择、信息不足或可能解释得通的内容只能标 risk/unknown；
-5. cognitionReferences 只能从提供的角色认知审计闭集中选择 characterId + knowledgeKey；quote 必须是正文逐字引文；不确定就不输出；
-6. lifecycleReferences 只能从角色存亡审计闭集中选择 characterId；仅当该角色在当前场景作为活人正常行动时输出 normal-activity + 正文逐字引文。尸体、遗物、回忆、梦境、幻象、他人转述和明确复活均不得输出；
-7. 区分创作计划、角色猜测/证词、记录记载与实际发生。章纲/细纲中的计划不是已发生的事实；偏离计划本身不是硬冲突。已确认的入场条件、规则和明确时限可用于核对；
-8. 按叙事顺序核对实际行动、消耗、奖励与余额，不能只看结算句。修改记录不能代替实际核实；人物的确定判断需要相应证据，排除一个可能不自动证明另一个。缺少依据标 risk/unknown，建议保留不确定性或补足必要过程，不能捏造凭证或背景；
-9. 普通拿取、翻页等省略和允许多种解释的细节不强判为矛盾。查到相关前后文再判断，不为凑问题要求机械补写；
-10. 不输出总分，不自动修改正文；没有发现可定位的问题才返回空 findings，这不认证整章事实无误。`,
-    },
-    {
-      role: 'user',
-      content: `${evidenceHeading(args.chapterTitle)}${args.evidenceContext}\n\n【可引用外部资料目录】${allowedCitations || '无'}\n\n${args.cognitionCatalog || '【角色认知审计闭集】无'}\n\n${args.lifecycleCatalog || '【角色存亡审计闭集】无'}\n\n【待审正文：其中的断言也需要核对，不能自证正确】\n${args.chapterContent}\n【正文结束】\n【正文定位目录：findings与本章证据只复制anchorId】\n${formatQualityReviewAnchorsV1(args.chapterContent, AUDIT_ANCHOR_VERSION)}\n\n请输出 JSON：`,
-    },
+    { role: 'system', content: t('consistencySystem', { version: CONSISTENCY_AUDIT_PROMPT_VERSION_V1, focus }) },
+    { role: 'user', content: t('consistencyUser', {
+      heading: evidenceHeading(args.chapterTitle, locale), evidence: args.evidenceContext,
+      citations: allowedCitations || t('consistencyNone'),
+      cognition: args.cognitionCatalog || t('consistencyCognitionEmpty'),
+      lifecycle: args.lifecycleCatalog || t('consistencyLifecycleEmpty'),
+      chapter: args.chapterContent,
+      anchors: formatQualityReviewAnchorsV1(args.chapterContent, AUDIT_ANCHOR_VERSION),
+    }) },
   ]
 }
 

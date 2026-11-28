@@ -77,6 +77,13 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/prose-generation\/|prose-generation(?:-catalogs)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-request-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-consistency-requests.test.ts', 'tests/regression/R-NS3-consistency-audit.test.ts',
+      'tests/regression/R-AGENT6-consistency-agent.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts',
+      'tests/regression/R-HARNESS41-consistency-post-adoption.test.ts', 'tests/regression/R-I18N-review-panel.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/quality-review\/|quality-review(?:-error)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/components/editor/ReviewPanel.tsx', 'src/components/editor/QualityReviewFailure.tsx', 'src/components/editor/QualityReviewViews.tsx', 'tests/fixtures/i18n/review-panel-fixture.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-review-panel.test.tsx', 'tests/regression/R-BUG-review-recovery-owner.test.tsx',

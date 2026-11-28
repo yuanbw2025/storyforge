@@ -94,6 +94,15 @@ test('parameter text maps retain canonical values, strict exchange and frozen re
   }
 })
 
+test('consistency resources include full instructions, actual citation positions and durable caller language capture', () => {
+  for (const file of ['src/i18n/domains/prose-generation/fr.json', 'src/i18n/prose-generation-catalogs.ts', 'src/i18n/prose-generation.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-request-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const test of ['R-I18N-consistency-requests', 'R-NS3-consistency-audit', 'R-AGENT6-consistency-agent', 'R-MEMORY-CLOSE1-consistency-audit-durable', 'R-HARNESS41-consistency-post-adoption']) assert.ok(selected.units.includes(`tests/regression/${test}.test.ts`), `${file}: ${test}`)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-review-panel.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('workflow text-only resources verify identities, graph persistence and actual task instructions', () => {
   for (const file of ['src/i18n/domains/workflow-ui/fr.json', 'src/i18n/workflow-ui.ts', 'src/i18n/use-workflow-ui.ts', 'src/components/settings/prompt/WorkflowEditor.tsx', 'src/components/settings/prompt/workflow-helpers.ts', 'src/lib/node-authoring/legacy-workflow-migration.ts', 'src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
     const selected = plan([file], present)

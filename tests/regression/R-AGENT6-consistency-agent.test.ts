@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { translateProseGeneration } from '../../src/i18n/prose-generation'
 import { db } from '../../src/lib/db/schema'
 import {
   isConsistencyAgentCurrent,
@@ -155,6 +157,37 @@ describe('AGENT-1 27.2c · 一致性 Agent', () => {
     resetModelCapacityForTestsV1()
   })
 
+  it.each(SUPPORTED_LOCALES)('%s indexes the actual translated request without moving source-relative citation spans', async locale => {
+    const { project, scope, targetChapterId, targetOutlineId } = await seedConsistencyProject()
+    await addConfirmedCanon(scope)
+    let traced = false
+    const call = vi.fn(async () => '{"findings":[]}')
+    const candidate = await runConsistencyAgent({
+      locale, scope, projectId: project.id!, chapterId: targetChapterId, outlineNodeId: targetOutlineId,
+      chapterTitle: 'Second chapter 😀 {heading}', worldGroupId: null, chapterContent: targetHtml,
+      mode: 'deep', budget: new AgentTeamBudgetTracker('economy'), call,
+      trace: { contextAssembled: async ({ assembled, messages, citationIndex, citationIndexHash }) => {
+        traced = true
+        expect(messages[0].content).toContain(translateProseGeneration(locale, 'consistencyFocusDeep'))
+        expect(citationIndexHash).toMatch(/^[a-f0-9]{64}$/u)
+        expect(citationIndex.segments.length).toBeGreaterThan(0)
+        for (const segment of citationIndex.segments) {
+          const delivered = assembled.segments[assembled.included.indexOf(segment.key)].content
+          expect(messages[1].content.slice(segment.start, segment.end)).toBe(delivered)
+          expect(segment.versionHash).toMatch(/^[a-f0-9]{64}$/u)
+          for (const source of citationIndex.sources.filter(source => source.sourceKey === segment.key)) {
+            expect(source.start).toBeGreaterThanOrEqual(0)
+            expect(source.end).toBeLessThanOrEqual(delivered.length)
+            expect(delivered.slice(source.start, source.end)).toContain(source.sourceType === 'canon' ? '潮汐钥匙' : '')
+          }
+        }
+      } },
+    })
+    expect(traced).toBe(true)
+    expect(call).toHaveBeenCalledOnce()
+    expect(candidate.context.citationIndexHash).toMatch(/^[a-f0-9]{64}$/u)
+  })
+
   it('后台 Fast Guard 只跑确定性检查，模型调用与上下文 token 均为零', async () => {
     const { project, targetChapterId } = await seedConsistencyProject()
     const candidate = await runBackgroundConsistencyAgent({
@@ -247,7 +280,9 @@ describe('AGENT-1 27.2c · 一致性 Agent', () => {
       call: async () => { calls++; return JSON.stringify({ findings: [], cognitionReferences: [], lifecycleReferences: [] }) },
     })
     expect(candidate.context.inputBudget).toBeGreaterThan(16_000)
-    expect(candidate.context.inputBudget).toBe(128_000 - config.maxTokens)
+    // Assembly uses the full verified service input window. The shared client
+    // checks the complete request/output reservation, as on the unchanged base.
+    expect(candidate.context.inputBudget).toBe(128_000)
     expect(calls).toBe(1)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })

@@ -96,6 +96,20 @@ it.each(SUPPORTED_LOCALES)('%s retains selections and both author drafts, captur
   expect(service.revise.mock.calls[0][0]).toMatchObject({ locale: next, selectedIssueIds: ['issue.1'], authorRequest: 'Original revision draft {request}', protectedQuotes: ['A trusted note.'] })
 })
 
+it.each(SUPPORTED_LOCALES)('%s captures consistency instruction locale before saving the author draft', async locale => {
+  await changeLanguage(locale); await render(); await click(tab('consistency'))
+  const saved = deferred<void>()
+  await render({ onBeforeConsistencyRun: () => saved.promise })
+  vi.spyOn(db.chapters, 'get').mockResolvedValue({ id: 1, content: f.props.chapterContent } as never)
+  service.consistency.mockImplementation(async () => ({ run: makeConsistencyDisplayRun() }))
+  await click(button('startCheck'))
+  await act(async () => { await changeLanguage(locale === 'de' ? 'fr' : 'de') })
+  expect(service.consistency).not.toHaveBeenCalled()
+  await act(async () => saved.resolve())
+  expect(service.consistency).toHaveBeenCalledOnce()
+  expect(service.consistency.mock.calls[0][0]).toMatchObject({ locale, chapterId: 1, mode: 'fast' })
+})
+
 it.each(SUPPORTED_LOCALES.flatMap(locale => (['version', 'report', 'revision'] as const).map(phase => ({ locale, phase }))))('$locale/$phase exposes a current-language readonly retry without model calls, data loss or duplicate diagnostics', async ({ locale, phase }) => {
   await changeLanguage(locale); report = f.result; await render()
   const issue = host.querySelector<HTMLInputElement>('[data-testid="whole-chapter-quality-report"] input')!; await click(issue)

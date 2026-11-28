@@ -218,6 +218,7 @@ export default function ReviewPanel(props: Props) {
   }
 
   const handleRunConsistency = async () => {
+    const locale = getLang()
     if (consistencyAbort.current || readBlocked) return
     const target = qualityTarget.current
     setConsistencyError(null)
@@ -242,6 +243,7 @@ export default function ReviewPanel(props: Props) {
         useAIConfigStore.getState().agentTeamBudgetProfile,
       )
       const result = await runDurableConsistencyAuditV1({
+        locale,
         scope: await resolveScopeLike(projectId),
         chapterId,
         outlineNodeId,

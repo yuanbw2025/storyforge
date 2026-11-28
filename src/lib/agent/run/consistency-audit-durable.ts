@@ -1,3 +1,7 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareProseGenerationLocale, PROSE_GENERATION_SOURCE_HASH } from '../../../i18n/prose-generation'
+import { CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } from '../../ai/adapters/consistency-audit-adapter'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
 import type { AIRequestSettingsV1 } from '../../ai/client'
@@ -69,6 +73,7 @@ export interface DurableConsistencyAuditResultV1 {
 }
 
 export interface RunDurableConsistencyAuditInputV1 {
+  locale?: LangCode
   scope: WorkspaceScope
   chapterId: number
   chapterTitle: string
@@ -361,6 +366,7 @@ async function executeDurableConsistencyAuditV1(
     provider: input.provider?.trim() || 'unknown-provider',
     model: input.model?.trim() || 'unknown-model',
     mode: input.mode,
+    ...(input.locale === 'zh-CN' ? {} : { instructionBinding: { locale: input.locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
   })
   const contract = buildConsistencyAuditRunContractV1({
     projectId: input.scope.projectId,
@@ -415,6 +421,7 @@ async function executeDurableConsistencyAuditV1(
   let candidate: ConsistencyAgentCandidate
   try {
     candidate = await runConsistencyAgent({
+      locale: input.locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       chapterId: input.chapterId,
@@ -554,7 +561,9 @@ async function executeDurableConsistencyAuditV1(
 export async function runDurableConsistencyAuditV1(
   input: RunDurableConsistencyAuditInputV1,
 ): Promise<DurableConsistencyAuditResultV1> {
-  input = { ...input, scope: { ...input.scope } }
+  const locale = input.locale ?? getLang()
+  input = { ...input, locale, scope: { ...input.scope } }
+  await prepareProseGenerationLocale(locale)
   const sourceTextHash = await hashChapterText(input.chapterContent)
   const key = [
     input.scope.projectId,

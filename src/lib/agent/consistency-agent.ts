@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProseGenerationLocale } from '../../i18n/prose-generation'
 import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { normalizeChapterText, hashChapterText, sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -280,6 +282,7 @@ export async function runBackgroundConsistencyAgent(input: {
  * 作者明确触发的单调用审计。模型只提取封闭引用；认知、存亡和物品判决继续由代码完成。
  */
 export async function runConsistencyAgent(input: {
+  locale?: LangCode
   projectId: number
   scope: WorkspaceScope
   chapterId: number
@@ -295,6 +298,8 @@ export async function runConsistencyAgent(input: {
   call: (messages: ChatMessage[]) => Promise<ConsistencyAgentModelResponseV1>
   trace?: ConsistencyAgentExecutionTraceV1
 }): Promise<ConsistencyAgentCandidate> {
+  const locale = input.locale ?? 'zh-CN'
+  await prepareProseGenerationLocale(locale)
   const scope = input.scope
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || scope.projectId !== input.projectId || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
@@ -349,7 +354,7 @@ export async function runConsistencyAgent(input: {
       || delivered?.content !== capture.content || await sha256Text(capture.content) !== source.sourceHash) continue
     const startInRequest = evidence.segments.slice(0, index).reduce(
       (offset, segment) => offset + segment.content.length + 2,
-      consistencyAuditEvidenceOffsetV1(input.chapterTitle),
+      consistencyAuditEvidenceOffsetV1(input.chapterTitle, locale),
     )
     segments.push({ key: capture.key, start: startInRequest, end: startInRequest + capture.content.length, versionHash: source.sourceHash })
     for (const { id, start, end } of capture.rows) {
@@ -364,13 +369,14 @@ export async function runConsistencyAgent(input: {
   }
   const citationIndexHash = await hashCanonicalValue(citationIndex)
   const messages = buildConsistencyAuditPrompt({
+    locale,
     mode: input.mode,
     chapterTitle: input.chapterTitle,
     chapterContent: chapterText,
     evidenceContext: evidence.text,
     citationSources: sources,
-    cognitionCatalog: formatCognitionCatalog(cognition.catalog),
-    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog),
+    cognitionCatalog: formatCognitionCatalog(cognition.catalog, locale),
+    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog, locale),
   })
   // The shared client checks the complete request against the selected service;
   // the historical Fast/Deep forecast is not an additional text ceiling.
