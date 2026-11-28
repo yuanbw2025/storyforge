@@ -5970,17 +5970,57 @@
         "OuterWorkspace/WorldEngine/worldview/power/geography/history pages andL3help are not accepted byisolatedfivecomponent proof;continue these andcommonclient errors/completeprovider wrappers.",
         "Allotherproducts/Agents/sources,206templates46selects/WebPWA/native/players/docs/media/counting/realmodel/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-administration-ui-48",
+      "date": "2026-11-29",
+      "baseCommit": "36dc90b04b15337b4f01b8038e660a81e1206e4d",
+      "implementationCommit": "b44ffd80cba96c50881dd8842f5843d43255477f",
+      "sourceCommit": "431910eb6965e4b1995309f5791c61273c103b35",
+      "sourceBrowserCommit": "431910eb6965e4b1995309f5791c61273c103b35",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "observedTrackingMain": "3e9bc92879efba738ceaac3e01c5c8389f1c843f",
+      "mainIntegrationStatus": "pending-next-work-package",
+      "status": "implemented-world-administration-shell-summary-work-manager-badge-and10finiteerrors;child-panels-and-whole-project-pending",
+      "scope": [
+        "FullWorldEnginePage outer/Summary/Manager/shared5classBadge,15pages42modules10domain labels,creation/list/search/status/date/menu/dialog/finitefailure/aria/tooltip/currentUI language. Shared productR&D/S1,noS2/S3/release/runtime/owner/media/schema/registry/permission/budget/retry expansion.",
+        "176newkeys×6,199runtime refs188migrated oldASTunits212captured/218protocols20oldDOMstates,0unused.24associatedunconverted canonical/descriptive/otherWorkservice units remain explicit.10finite identities12sites keepoldChineseAPI;onlyUIprojection changes,author/history/IDs/URL/hash untouched.",
+        "Dynamic sharedDialog text+cause identity,worktype/core-name coupling,existing status labels/plural/Intl dates,focusedform/currentselection/openmenu/confirmation/busy invariants preserved. Future newownedEnglish/Han in migratedUI/presenters/services requires resources;no widening originalgold."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 36dc90b04b15337b4f01b8038e660a81e1206e4d",
+          "result": "130files2548cases+22Node pass;71new74focused. Strictapp/newtests/lint/resources/manual/context. Initial fixturehostname/flusher mistakes,keynormalization andES2020replace compatibility corrected withoutvalidation/schema/owner relaxation."
+        },
+        {
+          "command": "Actual source fullshell/Manager/Summary andopen navigation,currentDB/Router/Dialog,6languages2actualthemes4widths",
+          "result": "78main+12openmenu states=90,810views192screenshots90live switches30actual actions. Native-ownedtext/attrs/bounds andauthor/form/focus/selection/confirm/DB/callback invariants pass;metadataCAS/projectionrefusal/savefailure&retry.0errors/blocks/badresponses/external/realmodel. Intermediate cold-navigation/optional-focus waits not product failures;finalhead replayed."
+        },
+        {
+          "command": "Scope-owned fullbuild/budgets andactualproductionentry/completepassivecatalog/nativeerror probe",
+          "result": "1074complete materials/1074emittedpublic-function executions/66finiteidentity-native-original checks. Entry13.2/5.5gzip,ordinary593.8/165.3,PDF2157.9/475.2KiB withinoldbudgets. SeparateUI/Safety/Kindchunks;SafetyimportsnoUI/generation. Privateunusedexports andoverlappingdiagnostichelpers identifiedbyactualbehavior,notassumed exportcounts. NotcompiledfullReact/native/realmodel/human/release acceptance."
+        },
+        {
+          "command": "Original20states/212AST/218protocols,176key/199refs/188migrated+24remaining ledger/fullinventory",
+          "result": "19094files12474Hanfiles318971Hanlines598manual0readerrors,exactGitpaths. Originalsourcehashes matchedcleanbase beforeedits,no gold regenerated;source/build/probe/failure evidence sealed."
+        }
+      ],
+      "artifactId": "world-shell-431910eb6",
+      "remaining": [
+        "Nextsyncnewmain tracking3e9bc9287(329commits beyond7401206);keepnewauthor-save/ownership/navigation/clientfixes andrefreshsource/count baselines. Current48proofonly4319,no main integrationclaim.",
+        "Release/freezing/sharing/resource/narrativecompiler/embedded children/L3and24associated units remain. Allotherproducts/Agents/sources/commonclienterrors/206templates46selects/WebPWA/native/players/docs/media/counting/realmodel/human/release.37/243and7/53unchanged,foreignreadyfalse,wholegoal incomplete;no push/merge-main/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "146a5cd30e8faa6796e5e5da9700e7120390afdd",
-    "files": 19069,
+    "commit": "431910eb6965e4b1995309f5791c61273c103b35",
+    "files": 19094,
     "hanFiles": 12474,
-    "hanLines": 318243,
+    "hanLines": 318971,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "4835c2396edcb2a32383fac209e24d71dce958af4afe55427c14646ac171c367",
-    "artifactId": "world-ui-146a5cd30"
+    "compressedSHA256": "03e2e7d37125c22478b7384a27c4d1442d28de0042d21d02e1949cdb4ffa3829",
+    "artifactId": "world-shell-431910eb6"
   }
 }
