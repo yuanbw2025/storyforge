@@ -1,3 +1,4 @@
+import { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 import { selectReferenceMethods } from '../reference-analysis/context-selection'
 import type { Worldview, StoryCore, PowerSystem, Character, CreativeRules } from '../types'
 import { formatSystemFictionElementsV1 } from '../prose/system-fiction-contract'
@@ -60,67 +61,8 @@ export function buildCreativeRulesContext(rules: CreativeRules | null): string {
 
 // ── 单一事实源：世界观/故事核心/力量体系的字段格式化（单世界与多世界共用，杜绝漂移） ──
 
-/** 格式化当前世界观中由作者维护的自然物产明细。 */
-function formatNaturalResources(nr: Worldview['naturalResources']): string {
-  if (!nr) return ''
-  const parts = [
-    nr.rareCreatures && `珍禽异兽：${nr.rareCreatures.slice(0, 80)}`,
-    nr.herbs && `灵药草药：${nr.herbs.slice(0, 80)}`,
-    nr.minerals && `矿石矿料：${nr.minerals.slice(0, 80)}`,
-    nr.others && `其他物产：${nr.others.slice(0, 60)}`,
-  ].filter(Boolean)
-  return parts.length ? `自然物产（${parts.join('；')}）` : ''
-}
-
-/**
- * 格式化世界观全部字段为【世界观】块。
- * 覆盖所有当前面板可填字段；上下文装配只读取当前规范字段。
- */
-export function formatWorldviewBlock(wv: Worldview | null): string {
-  if (!wv) return ''
-  // 放开字段级硬截断:核心设定完整注入,不再每字段砍成 150-300 字。
-  // 每个上下文源仍有 token 软上限(assembleContext 的 capBySourceBudget),真超模型窗口才软裁。
-  const d = wv.divineDesign
-  const divine = d?.hasDivinity
-    ? `神明设定：${[d.divineRank, d.divineNames, d.divineRules].filter(Boolean).join('；')}`
-    : ''
-  const fields = [
-    wv.worldOrigin && `世界来源：${wv.worldOrigin}`,
-    wv.powerHierarchy && `力量体系概述：${wv.powerHierarchy}`,
-    divine,
-    wv.worldStructure && `世界结构：${wv.worldStructure}`,
-    wv.worldDimensions && `世界尺寸：${wv.worldDimensions}`,
-    wv.continentLayout && `地貌分布：${wv.continentLayout}`,
-    wv.regionDimensions && `重镇/区域分布：${wv.regionDimensions}`,
-    wv.mountainsRivers && `山川河流：${wv.mountainsRivers}`,
-    wv.climateByRegion && `气候环境：${wv.climateByRegion}`,
-    wv.naturalResourceOverview && `自然资源：${wv.naturalResourceOverview}`,
-    formatNaturalResources(wv.naturalResources),
-    wv.races && `种族民族：${wv.races}`,
-    wv.factionLayout && `势力分布：${wv.factionLayout}`,
-    wv.politicsOverview && `政治制度：${wv.politicsOverview}`,
-    wv.economyOverview && `经济制度：${wv.economyOverview}`,
-    wv.cultureOverview && `文化制度：${wv.cultureOverview}`,
-    wv.internalConflicts && `矛盾冲突：${wv.internalConflicts}`,
-    wv.itemDesign && `道具设计：${wv.itemDesign}`,
-  ].filter(Boolean)
-  return fields.length ? `【世界观】\n${fields.join('\n')}` : ''
-}
-
-/** 格式化故事核心为【故事核心】块（全字段）。 */
-export function formatStoryCoreBlock(sc: StoryCore | null): string {
-  if (!sc) return ''
-  const parts = [
-    sc.logline && `一句话故事：${sc.logline}`,
-    sc.concept && `故事概念：${sc.concept}`,
-    sc.theme && `主题：${sc.theme}`,
-    sc.centralConflict && `核心冲突：${sc.centralConflict}`,
-    sc.plotPattern && `情节模式：${sc.plotPattern}`,
-    sc.mainPlot && `主线：${sc.mainPlot}`,
-    sc.subPlots && `复线：${sc.subPlots}`,
-  ].filter(Boolean)
-  return parts.length ? `【故事核心】\n${parts.join('\n')}` : ''
-}
+/** Shared pure projections retain their original public import location. */
+export { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 
 /** The origin editor owns both the overview and these structured details.
  * Preserve free-form legacy levels and JSON attributes; never drop rules-only data. */

@@ -22,6 +22,8 @@ export const registeredContextTranslator: (locale: LangCode) => RegisteredContex
 export function registeredContextSourceLabel(key: string, locale: LangCode, fallback: string): string {
   const t = registeredContextTranslator(locale)
   switch (key) {
+    case 'worldview': return t('labelWorldview')
+    case 'storyCore': return t('labelStoryCore')
     case 'currentFacts': return t('labelCurrentFacts')
     case 'characterFacts': return t('labelCharacterFacts')
     case 'consistencyDossier': return t('labelDossier')

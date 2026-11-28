@@ -3690,7 +3690,10 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 8000, // 放宽:容下完整世界观设定,超大才软截断(并配合总窗口软裁)
     requiresWorldGroupId: true,
     ownerFrom: 'world',
-    read: async input => formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.scope)),
+    read: async input => {
+      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
+      return formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.scope), t)
+    },
   },
   {
     key: 'geography',
@@ -3709,7 +3712,10 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 4000, // 放宽:容下完整故事核心(主线/复线)
     ownerFrom: 'work',
-    read: async input => formatStoryCoreBlock((await readOwnedRows<any>(input.scope!, 'storyCores', { owner: 'work' }))[0] ?? null),
+    read: async input => {
+      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
+      return formatStoryCoreBlock((await readOwnedRows<any>(input.scope!, 'storyCores', { owner: 'work' }))[0] ?? null, t)
+    },
   },
   {
     key: 'activeNarrativeBlueprint',
