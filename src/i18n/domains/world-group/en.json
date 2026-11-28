@@ -142,5 +142,6 @@
   "linkType": "Connection type",
   "linkNameSummary": "({name})",
   "color": "World color",
-  "order": "World sequence"
+  "order": "World sequence",
+  "graphScrollHint": "Scroll sideways to explore the full connection graph."
 }

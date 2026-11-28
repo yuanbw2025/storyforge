@@ -138,5 +138,6 @@
   "linkType": "关系类型",
   "linkNameSummary": "（{name}）",
   "color": "世界颜色",
-  "order": "世界顺序"
+  "order": "世界顺序",
+  "graphScrollHint": "左右滚动查看完整世界关系图。"
 }

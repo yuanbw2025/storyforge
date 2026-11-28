@@ -141,5 +141,6 @@
   "linkType": "Verbindungstyp",
   "linkNameSummary": "({name})",
   "color": "Weltfarbe",
-  "order": "Weltenreihenfolge"
+  "order": "Weltenreihenfolge",
+  "graphScrollHint": "Scrolle seitwärts, um das vollständige Verbindungsdiagramm zu sehen."
 }

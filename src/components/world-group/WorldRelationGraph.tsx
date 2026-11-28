@@ -119,6 +119,7 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
         ))}
       </div>
 
+      <p className="text-xs text-text-muted sm:hidden">{t('graphScrollHint')}</p>
       {/* 画布 */}
       <div className="border border-border rounded-lg bg-bg-surface overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('graphTitle')} className="w-full min-w-[600px]" style={{ maxHeight: 380 }}>

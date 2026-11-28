@@ -454,7 +454,7 @@ export default function WorldGroupOverview({ project }: Props) {
                   key={g.id}
                   className="flex items-center gap-3 px-3 py-2.5 bg-bg-surface border border-border rounded-lg hover:border-accent/30 transition-colors group"
                 >
-                  <GripVertical className="w-4 h-4 text-text-muted/30 shrink-0 cursor-grab" />
+                  <GripVertical className="hidden sm:block w-4 h-4 text-text-muted/30 shrink-0 cursor-grab" />
 
                   {/* 图标 + 颜色指示 */}
                   <span className="text-xl shrink-0">{g.icon || '🌐'}</span>
@@ -470,11 +470,12 @@ export default function WorldGroupOverview({ project }: Props) {
                     {g.description && (
                       <p className="text-xs text-text-muted truncate mt-0.5">{g.description}</p>
                     )}
+                    {g.plannedChapterCount ? <div className="mt-1 text-xs text-text-muted sm:hidden">{t('chapterCount', { count: g.plannedChapterCount })}</div> : null}
                   </div>
 
                   {/* 预计章节 */}
                   {g.plannedChapterCount ? (
-                    <span className="text-xs text-text-muted shrink-0">{t('chapterCount', { count: g.plannedChapterCount })}</span>
+                    <span className="hidden sm:inline text-xs text-text-muted shrink-0">{t('chapterCount', { count: g.plannedChapterCount })}</span>
                   ) : null}
 
                   {/* 操作按钮 */}

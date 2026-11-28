@@ -142,5 +142,6 @@
   "linkType": "Tipo de conexión",
   "linkNameSummary": "({name})",
   "color": "Color del mundo",
-  "order": "Orden de los mundos"
+  "order": "Orden de los mundos",
+  "graphScrollHint": "Desplázate horizontalmente para ver el gráfico completo de conexiones."
 }

@@ -142,5 +142,6 @@
   "linkType": "Type de relation",
   "linkNameSummary": "({name})",
   "color": "Couleur du monde",
-  "order": "Ordre des mondes"
+  "order": "Ordre des mondes",
+  "graphScrollHint": "Faites défiler horizontalement pour voir tout le graphe des relations."
 }

@@ -142,5 +142,6 @@
   "linkType": "Tipo di collegamento",
   "linkNameSummary": "({name})",
   "color": "Colore del mondo",
-  "order": "Ordine dei mondi"
+  "order": "Ordine dei mondi",
+  "graphScrollHint": "Scorri in orizzontale per esplorare tutti i collegamenti."
 }
