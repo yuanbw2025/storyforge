@@ -5456,17 +5456,54 @@
         "Chapter context preview page/error identity/live language refresh and original diagnostics. Other outline Gateway five failures;Scope/metadata/policy/Provider/state-card/parser/Agent/durable/adoption callers and full prompt flows still pending.",
         "Built-in Codex/default provenance and all remaining products/native/client/player/public docs/media/counting/real-model/human/release. Public foreignready=false;whole-project not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "context-preview-state-errors-35",
+      "date": "2026-11-28",
+      "baseCommit": "91ca0cf2ada2e4a1a9fd0072ddda731c0182a4ce",
+      "implementationCommit": "43ead3b2c",
+      "sourceCommit": "be1be8d633b951cf2e809d2674d02efb22b4658a",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-preview-controls-and-finite-state-errors; owned packet bodies and product completion pending",
+      "scope": [
+        "context-preview36 and state-card12 new messages x6;48 messages/49 runtime source refs. Preview controls/aria/errors/loading/repair and five strict state parser reasons plus named/unnamed recursive wrappers. Captured locale, guarded late results, manual focus/editor/manuscript/export preserved.",
+        "Default76 prior error messages/class/inspect values exact. Legacy string props retain native generic primary and exact collapsed diagnostics. Unknown errors not guessed from Chinese. Existing ordinary/prose/Canon refuse corrupt state;no new grants/tables/writes/retry/model calls.",
+        "Known foreign Work-intent body Han is explicitly pending in all10 foreign full scenarios;whole packet never exempted as author content. Remaining ChapterEditor and state UI not claimed complete. Pure parser/class/dictionaries chunk preserves original limits."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 91ca0cf2ada2e4a1a9fd0072ddda731c0182a4ce",
+          "result": "193 suites/3021 cases pass at be1be8d63;1 existing manual-media case skipped;22 Node checks pass;45 new cases,focused compatibility3suites48cases;strict changed-test/app types/lint/resources/AI manual pass."
+        },
+        {
+          "command": "Actual isolated ChapterEditor/preview with real DB/Gateway and actual theme/CSS; final clean source",
+          "result": "36 scenarios:6locales x2widths x3states;native controls/aria/finite errors,late response language isolation and manually added focus retained;export/manuscript unchanged;0external/model/metadata HTTP/errors/blocks/bad responses.10foreign full packet owned Work-intent Han explicitly pending."
+        },
+        {
+          "command": "Full build,original bundle budgets,actual production entry and emitted passive state module",
+          "result": "Passed;entry13.1/5.5gzip,ordinary595.6/177.8,PDFexception2157.9/475.2KiB. Original600raw/180gzip limits retained;initial600.1 failure corrected by passive chunk. Emitted class identity/native6messages/categories/raw constructor/extensions/frozen identity pass;not compiled Gateway/full product/native/model/release acceptance."
+        },
+        {
+          "command": "Exact prior module capture,source ledger,full inventory and artifact byte hashes",
+          "result": "76old Chinese outputs exact.48messages49semantic refs;initial literal match accidentally included same-spelled status codes/type exclusions,corrected by AST.18978Git paths exact/12457Hanfiles315912Hanlines/598manual-review/0readerrors;not completion percentage. Resource-stale regression red/green and all harness failures retained."
+        }
+      ],
+      "artifactId": "context-preview-be1be8d63",
+      "remaining": [
+        "Work-intent full wrapper,genre constraints/style presets and other packet bodies;all remaining Provider/Agent/prompts/durable/repair and default provenance. No broad author exemption.",
+        "Remaining ChapterEditor/state/product UI,all clients/players/docs/media/counting/real-model/human/release gates pending. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "ddd1659db151ee2ee7e178bba2a3e72b175a4aa3",
-    "files": 18959,
-    "hanFiles": 12452,
-    "hanLines": 315770,
+    "commit": "be1be8d633b951cf2e809d2674d02efb22b4658a",
+    "files": 18978,
+    "hanFiles": 12457,
+    "hanLines": 315912,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "9e7c378d898e5ed169c24a022760a297c98b048439353cc2538dedf21c4a4173",
-    "artifactId": "preparation-errors-ddd1659db"
+    "compressedSHA256": "5061b49b8451663f3c0165d6285d97510caa628801404fbc0ffdaeb3fe1b3c8b",
+    "artifactId": "context-preview-be1be8d63"
   }
 }
