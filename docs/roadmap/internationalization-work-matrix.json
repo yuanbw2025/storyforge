@@ -5138,17 +5138,57 @@
         "writtenChapterProgress and other existing consumers not passing the translator; canonical plan extraction/repair/display chain and scene UI remain pending. Other context/Gateway/agent/node callers still contain system Chinese.",
         "Generic35/243 and selects7/53 unchanged,208/46remain. All other products/pages/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
       ]
+    },
+    {
+      "id": "written-progress-analysis-27",
+      "date": "2026-11-28",
+      "baseCommit": "5a3f1a47a",
+      "sourceCommit": "2f01364b5a9fa3038cbdc42986bd4694dca18217",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "22new six-language resources;registered-context156total;22exact source references.3existing registered readers: outlineSummaries,writtenChapters,writtenChapterProgress. Four type display labels and all owned wrappers localized; raw enums/IDs/counts/text unchanged.",
+        "Same original selection,Work/world/volume rules,analysis Chapter.order vs canonical progress sequence,3k/24k/360excerpt semantics,40chapters/6deltas/8handoff cap. Original memory verification/fallback and raw stored reconciliation handling unchanged; no schema/source/adoption authority added.",
+        "Pure captured-material presentation without DB/app preference/loader.27new regressions and2actual pre-migration normal/cap fixtures:6whole source outputs plus2previous-volume progress outputs, original rawUTF8SHA256/Chinese bytes unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 5a3f1a47a",
+          "result": "128suites/1839cases pass plus1existing skip;57Node checks;resources/app types/AI manual pass."
+        },
+        {
+          "command": "Focused old outline flow+new progress, strict affected test types and targeted lint",
+          "result": "2suites35cases pass,27new cases. Source/test/Node lint and final strict test/app types pass. No global tooling zero-debt claim."
+        },
+        {
+          "command": "Actual isolated browser registered readers and captured assembly",
+          "result": "6locales×2fixtures=12scenarios/36source outputs;normal actual assembleContext/evidence hashes across global language changes. Chinese bytes equal old gold. Export hashes ignore only exportedAt and stay stable;0owned Han in controlled Latin-only foreign blocks/pageerrors/blockedrequests. No model/metadata/external POST. Not productUI/full formal generation acceptance."
+        },
+        {
+          "command": "Complete build, original budget and compiled production execution",
+          "result": "Full app/ui-preview/adventure-player/PWA build pass;entry12.9/5.4gzip;ordinary maxraw592.8/maxgzip177.6(different chunks);planning7.3/2.6;PDFexception2157.9/475.2. Original thresholds unchanged. Compiled12scenarios/36outputs, old Chinese bytes/input unchanged,0pageerrors/blocked/badresponses. Not full foreign app/native/release acceptance."
+        },
+        {
+          "command": "Full indexed discovery",
+          "result": "18918files/12442Hanfiles/315197Hanlines/598manual-review/0readerrors; exact indexed path set;actual156resourcekeys, not completion percentage."
+        }
+      ],
+      "artifactId": "progress-2f01364b5",
+      "remaining": [
+        "Other Context/Gateway/node/agent sources/callers and full generation prompts;scene UI and canonical plan extraction/repair/display chain pending. This batch does not prove full product UI or real-model quality.",
+        "Generic35/243/select7/53 unchanged;208/46remain. All other products/clients/players/docs/media/archive/counting and actual real-model/native/human/release acceptance pending. Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "620f24031b838a6687b7aee6fc8b736b0e3c6466",
-    "files": 18915,
-    "hanFiles": 12440,
-    "hanLines": 315169,
+    "commit": "2f01364b5a9fa3038cbdc42986bd4694dca18217",
+    "files": 18918,
+    "hanFiles": 12442,
+    "hanLines": 315197,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "a74204b7b67b0b906175dacec2e389c736b3113ded528988ded6b66b1a1c73aa",
-    "artifactId": "planning-620f24031"
+    "compressedSHA256": "80fe652ac9acd34e053298d039eecc7902b9a5d15f484e79244095ca7d60836a",
+    "artifactId": "progress-2f01364b5"
   }
 }
