@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main54-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1873,6 +1873,21 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history52-v1.json",
         "sha256": "6b9c4b9c284cc5ea67eb71188d7eba93a5429a57a8ce024e0642cf696a39876d",
         "note": "Preserve branch history52 i18n receipt before World history owner/master/consultation mainline integration. Re-measure current mainline semantics with all original observations, known gaps and acceptance flags retained."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
+        "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",
+        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-world061-analysis-v1.json",
+        "sha256": "5101ad08adebb762594c46b4f8cdfdc74d80e460efb701844f8feee1e8d86f30",
+        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
+        "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
+        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."
