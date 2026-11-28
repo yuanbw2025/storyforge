@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-original-entry-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-current-work-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-original-entry-v1.json",
+        "sha256": "aea5161ec7df5c4b6ab5c1f73ae7685e46b18ef6496d6404de94c80195919b28",
+        "note": "Preserve original-entry receipt before sharing the same manual chapter writer with current-Work append. Source inputs change; original outcomes and gaps remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-refine-v1.json",
         "sha256": "979f8680cfedd3e973e6ce9398e5e0ef07cc63fad23ae2ba985f43f3bc8b20f0",
@@ -1912,6 +1917,7 @@
     "src/lib/workspace/scope.ts",
     "src/lib/workspace/works.ts",
     "src/lib/workspace/novel-original-contract.ts",
+    "src/stores/original-novel-import.ts",
     "src/lib/workspace/workspace-allocation.ts",
     "src/lib/world-engine/aphelion-preset.ts",
     "src/lib/world-engine/authored-preset.ts",
