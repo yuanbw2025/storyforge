@@ -4927,17 +4927,65 @@
         "No real model, entire longform/native/human/release acceptance. All public foreign locales remain unready.",
         "Generic templates35/243 and selects7/53 unchanged;208/46pending plus other products/clients/documents/media/archive and actual language-aware counting."
       ]
+    },
+    {
+      "id": "deterministic-consistency-finding-messages-22",
+      "date": "2026-11-28",
+      "baseCommit": "e1eb137b9",
+      "sourceCommit": "71e3181e91aa893e85b999fa3ba7cc1cc07722c9",
+      "followupCommits": [
+        "44fe5d9eac5a794cf00aeaf00e1018109ea5c5c9",
+        "65fc5719e994cfa4ae1b90e9c27bed0f229d53d1"
+      ],
+      "runtimeEvidenceCommit": "44fe5d9eac5a794cf00aeaf00e1018109ea5c5c9",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "18six-language keys in consistency-findings;17old owned Han fragments. Held items, missing/mistaken knowledge and dead-character category/reason/suggestion and code-synthesized evidence.",
+        "Optional display-only identities in existing report JSON. Stored original fields/severity/IDs/quotes unchanged; no new schema/table/registry authority. Strict source/hash/shape/owned-field verification; models cannot supply identity. No inference for legacy text.",
+        "Exact original leaf parameters through shared message parts; nested system defaults remain owned. Unknown/tampered identities show local notices and closed exact raw fields. First V1 identity snapshots and11actual old-output hashes are permanent compatibility fixtures.",
+        "110new message/DOM/contract cases,6registered durable backup/import cases,12Node message-part cases. Import keeps text identity but stales old audit authority. Callback-signaled tests replace a flaky2s timing assumption; stale notice uses theme-aware readable foreground."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs e1eb137b9",
+          "result": "passed on final test snapshot:36suites/716cases,52Node checks, resources and app types. Includes original Canon, workshop, compare-polish, projection and owner contracts."
+        },
+        {
+          "command": "Strict affected-test/app types, targeted app/test/Node lint, check:ai-manual and document checks",
+          "result": "passed. No global tooling or zero-debt claim. Original timeout trace retained; final full associated regression passes without production concurrency changes."
+        },
+        {
+          "command": "Real full panel/theme/CSS and isolated IndexedDB with synthetic display records",
+          "result": "passed:72views,36narrow/bottom images,0page errors/overflow/owned foreign Han or external/model/metadata calls. Full project export and candidate hashes, controls/focus and callback counts remain unchanged across language switches. Display fixtures are not valid receipts; six formal durable tests cover persistence/import separately."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on runtime evidence commit; later changes only tests/routing/fixture. App/ui-preview/standalone adventure/PWA and original budgets. Entry12.7KiB/5.3gzip; ordinary593.6KiB/179.5gzip; PDFworker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full discovery and scoped source ledger",
+          "result": "18893files/12437Hanfiles/314892Hanlines/598manual-review/0readerrors, exact indexed paths. Not a completion rate."
+        }
+      ],
+      "artifactId": "findings-65fc5719e",
+      "openIssues": [
+        "Held-item lexical triggers/sentence boundaries remain Chinese-specific; new display identities do not establish foreign detection behavior.",
+        "Canon-validator/outline workshop flatten reason into GenerationGateIssue.message; ComparePolishPanel directly renders reason. These consumers, Context/Gateway labels, backend/run text and other products remain pending.",
+        "No real model, complete product, native/human or release acceptance. Foreign public locales remain unready.",
+        "Generic templates35/243/selects7/53 unchanged;208/46plus other clients/docs/media/archive and real language-aware counting remain pending."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "6c6ba183509d80dbdc1a807f33b6e6eb51fe6343",
-    "files": 18880,
-    "hanFiles": 12432,
-    "hanLines": 314724,
+    "commit": "65fc5719e994cfa4ae1b90e9c27bed0f229d53d1",
+    "files": 18893,
+    "hanFiles": 12437,
+    "hanLines": 314892,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "bdab717977086f27e67159dd04d3c579101b0591c1b4e17b440dbe81657eb22c",
-    "artifactId": "consistency-6c6ba1835"
+    "compressedSHA256": "96ad613874f265f586d6f96025db2d30a1e6d709700d8dc3a746dd14e872084d",
+    "artifactId": "findings-65fc5719e"
   }
 }
