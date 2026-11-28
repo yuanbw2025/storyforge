@@ -543,6 +543,7 @@ export default function WorldGroupOverview({ project }: Props) {
                     {editingLinkId == null ? t('newPassage') : t('editPassage')}
                   </div>
                   <select
+                    aria-label={t('fromWorld')}
                     value={linkForm.from}
                     onChange={e => setLinkForm(f => ({ ...f, from: e.target.value ? Number(e.target.value) : '' }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
@@ -551,6 +552,7 @@ export default function WorldGroupOverview({ project }: Props) {
                     {groups.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
                   </select>
                   <select
+                    aria-label={t('toWorld')}
                     value={linkForm.to}
                     onChange={e => setLinkForm(f => ({ ...f, to: e.target.value ? Number(e.target.value) : '' }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
@@ -559,6 +561,7 @@ export default function WorldGroupOverview({ project }: Props) {
                     {groups.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
                   </select>
                   <select
+                    aria-label={t('linkType')}
                     value={linkForm.type}
                     onChange={e => setLinkForm(f => ({ ...f, type: e.target.value as WorldGroupLinkType }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"

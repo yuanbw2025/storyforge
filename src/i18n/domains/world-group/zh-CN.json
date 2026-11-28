@@ -11,7 +11,7 @@
   "addWorld": "添加世界",
   "newWorld": "新世界",
   "errorNewWorldReadback": "新世界未能回读，请重新读取世界列表。",
-  "conceptPlaceholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+  "conceptPlaceholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用作品简介）",
   "recordingRun": "记录可恢复运行...",
   "generateSuggestions": "生成建议",
   "abandonUnknown": "放弃未知运行",
