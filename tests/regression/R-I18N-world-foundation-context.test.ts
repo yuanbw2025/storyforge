@@ -81,7 +81,7 @@ it.each(SUPPORTED_LOCALES)('%s: actual registered assembly renders both full sel
   expect(assembled.text).toContain(formatWorldviewBlock(selected, t)); expect(assembled.text).toContain(formatStoryCoreBlock(currentStory, t))
   expect(assembled.trimmed).toEqual([]); expect(assembled.sourceEvidence?.map(item => item.key)).toEqual(['worldview', 'storyCore'])
   expect(assembled.text).not.toContain('Unselected default origin'); expect(assembled.text).not.toContain('FOREIGN_WORLD_ORIGIN'); expect(assembled.text).not.toContain('FOREIGN_WORK_STORY')
-  expect(assembled.text).toContain(t('labelWorldview')); expect(assembled.text).toContain(t('labelStoryCore')); expect(await exportHash(f.scope.projectId)).toBe(before)
+  expect(assembled.segments.map(segment => segment.label).sort()).toEqual([t('labelWorldview'), t('labelStoryCore')].sort()); expect(await exportHash(f.scope.projectId)).toBe(before)
   const defaultRead = await source('worldview').read({ locale, projectId: f.scope.projectId, scope: f.scope, worldGroupId: null })
   expect(defaultRead).toBe(formatWorldviewBlock({ worldOrigin: 'Unselected default origin' } as Worldview, t))
   expect(await source('worldview').read({ locale, projectId: f.scope.projectId, scope: f.scope })).toBe('')

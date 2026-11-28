@@ -3807,7 +3807,10 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1200,
     requiresWorldGroupId: true,
-    read: input => buildWorldRulesContext(input.projectId, input.worldGroupId, input.scope),
+    read: input => {
+      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
+      return buildWorldRulesContext(input.projectId, input.worldGroupId, input.scope, t)
+    },
   },
   {
     key: 'historical',

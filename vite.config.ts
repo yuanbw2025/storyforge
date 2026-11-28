@@ -95,6 +95,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (id.endsWith('/src/lib/context-gateway/context-text.ts')) return 'context-gateway-text'
   // These author-record projections have no DB, model or application state.
   if (id.endsWith('/src/lib/ai/world-foundation-context-text.ts')) return 'world-foundation-context-text'
+  if (/\/src\/lib\/ai\/world-(?:rules|group)-context-text\.ts$/.test(id)) return 'world-rules-context-text'
   // Canon aggregate renderers are passive: no DB, model or application state.
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'

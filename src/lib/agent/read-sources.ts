@@ -1,3 +1,5 @@
+import { formatWorldGroupDirectory } from '../ai/world-group-context-text'
+import { registeredContextTranslator } from '../../i18n/registered-context'
 import { readLongformProgressV1 } from './longform-progress'
 import { db } from '../db/schema'
 import type { AssembleContextInput } from '../registry/types'
@@ -105,24 +107,12 @@ export async function readAgentWorkStatus(input: AssembleContextInput): Promise<
 
 export async function readAgentWorldGroups(input: AssembleContextInput): Promise<string> {
   if (!input.scope) return ''
+  const t = registeredContextTranslator(input.locale ?? 'zh-CN')
   const [groups, links] = await Promise.all([
     readOwnedRows<any>(input.scope, 'worldGroups', { owner: 'world' }).then(rows => rows.sort((a, b) => a.order - b.order)),
     readOwnedRows<any>(input.scope, 'worldGroupLinks', { owner: 'world' }),
   ])
-  if (!groups.length) return '【世界组】\n单世界项目：默认主世界（worldGroupId=null）'
-  const names = new Map(groups.flatMap(group => group.id == null ? [] : [[group.id, group.name] as const]))
-  const lines = groups.map(group => (
-    `- #${group.id ?? '?'} ${group.name}｜${group.type}${group.description ? `：${group.description.slice(0, 180)}` : ''}`
-  ))
-  if (links.length) {
-    lines.push(
-      '【世界连接】',
-      ...links.slice(0, 80).map(link => (
-        `- ${names.get(link.fromGroupId) ?? `#${link.fromGroupId}`} → ${names.get(link.toGroupId) ?? `#${link.toGroupId}`}｜${link.linkType}${link.name ? `：${link.name}` : ''}`
-      )),
-    )
-  }
-  return ['【世界组】', ...lines].join('\n')
+  return formatWorldGroupDirectory(groups, links, t)
 }
 
 export async function readAgentOutlineTree(input: AssembleContextInput): Promise<string> {
