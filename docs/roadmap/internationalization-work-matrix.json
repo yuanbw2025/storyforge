@@ -5219,17 +5219,57 @@
         "Gateway canonical resource presentation/locale propagation;other context/agent/node/whole generation callers and lower-level state-field errors remain pending. Complete actual user requests still contain other owned Chinese.",
         "Generic35/243/select7/53 unchanged,208/46remain. All other product UI/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
       ]
+    },
+    {
+      "id": "narrative-source-wrappers-29",
+      "date": "2026-11-28",
+      "baseCommit": "9be0917f6",
+      "sourceCommit": "6e60b1c14ded511018d8f8a3771816886661022e",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "114new six-language resources;registered-context332total;114source-ledger rows/129exact references.Eight existing narrative sources plus hierarchy/stage/index known errors.No new source/table/schema/write authority.",
+        "Canonical cached Chinese titles/summary/keywords/source hashes unchanged;exact verified system fallback reconstructed only for display,author summaries untouched,opaque cache preserved with provenance.Foreign rollup clipping uses same1800/1200limits after rendering;recent8 and original selection/caps retained. Empty selected stage title remains distinct from no stage.",
+        "Three old fixtures/24source outputs plus global foreshadows/unfiltered relations/hierarchy/cache gold;15old parser cases independently captured with original module SHA25669d0f5d5f6c880291800af2d768f9d9a4ae99cdecfd73d6f272398f1ac038baa. No old gold regenerated."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 9be0917f6",
+          "result": "151suites/2194cases pass;59Node checks;resources/app types/AI manual/full app/ui-preview/adventure-player/PWA build pass. See retained log for existing skips."
+        },
+        {
+          "command": "Focused narrative/NS5/foreshadow/stage regressions and strict affected types/lint",
+          "result": "4suites111cases pass;79new cases. Strict affected test/app types and targeted source/Node lint pass."
+        },
+        {
+          "command": "Actual browser sources,assembly,language switch and readonly durable audit",
+          "result": "18scenarios/144source outputs;old Chinese bytes,source hashes/captured locale,export/canonical cache invariance.6synthetic readonly callbacks/native fragments;only6existing run/conversation/event tables change.0pageerrors/blocked requests;6local metadata GETs/no real model or externalPOST.Other context-owned Han remains pending;not UI/native/release acceptance."
+        },
+        {
+          "command": "Production entry/compiled passive narrative renderer/original bundle budget",
+          "result": "18scenarios/144source+18hierarchy outputs;old bytes/input invariance,0pageerrors/blocked/badresponses.entry12.9KiB/5.4gzip;普通raw最大593.0KiB、最高gzip175.6KiB（不同分块）；叙事展示分块15.5KiB/5.6gzip，未调阈值。"
+        },
+        {
+          "command": "Full indexed discovery and exact path-set/source ledger",
+          "result": "18931files/12446Hanfiles/315441Hanlines/598manual-review/0readerrors;332actualkeys;counts are not completion percentages."
+        }
+      ],
+      "artifactId": "narrative-6e60b1c14",
+      "remaining": [
+        "Gateway canonical resource view/locale propagation,remaining registered context/full prompts and lower-level errors;all product UI/node/client/player/docs/media/archive/counting and real-model/native/human/release acceptance remain pending.",
+        "Generic35/243/select7/53 unchanged;208/46remain.Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "daa834bd626f000262ddb4a3999a9e6c6c7b1208",
-    "files": 18924,
-    "hanFiles": 12445,
-    "hanLines": 315300,
+    "commit": "6e60b1c14ded511018d8f8a3771816886661022e",
+    "files": 18931,
+    "hanFiles": 12446,
+    "hanLines": 315441,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "1f6ee0e15b0eeadb2a18343ee4ecf9f04995ef5f3fa82dc75d1bfb34b9b26b6b",
-    "artifactId": "facts-daa834bd6"
+    "compressedSHA256": "71ae0f05df371db4655927a9239a18dcfbc0ff0a70c11eb85203af6f437632c7",
+    "artifactId": "narrative-6e60b1c14"
   }
 }
