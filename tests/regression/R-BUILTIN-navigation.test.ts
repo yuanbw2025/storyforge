@@ -36,6 +36,40 @@ describe('内置 3D 导航在慢帧中的位移与碰撞', () => {
     }
   })
 
+  it('合法桥口的最后一个碰撞子步精确落在原路点，不因舍入停走', () => {
+    // Reached by the real boat-to-quay route with seeded uneven render frames.
+    const from = { x: 8.049579254424206, z: 1.3761007451375476e-18 }
+    const waypoint = { x: 8, z: 0 }, path = [waypoint]
+    expect(echoWalkable(from, true)).toBe(true)
+    expect(echoWalkable(waypoint, true)).toBe(true)
+    expect(advanceWalkingPath(from, path, 1, point => echoWalkable(point, true))).toEqual(waypoint)
+    expect(path).toHaveLength(0)
+  })
+
+  it('不均匀慢帧能完成真实桥口返岸路线，不重复卡在同一合法路点', () => {
+    const boat = ECHO_PLACES.find(place => place.key === 'boat')!
+    const quay = ECHO_PLACES.find(place => place.key === 'quay')!
+    let position = { x: boat.x, z: boat.z }, seed = 738
+    const path = echoWalkingPath(position, quay, true)
+    for (let elapsed = 0; path.length && elapsed < 10;) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      const milliseconds = 10 + seed / 2 ** 32 * 990
+      elapsed += milliseconds / 1000
+      position = advanceWalkingPath(position, path, 5.6 * walkingFrameSeconds(milliseconds), point => echoWalkable(point, true))
+      expect(echoWalkable(position, true)).toBe(true)
+    }
+    expect(path).toHaveLength(0)
+    expect(Math.hypot(position.x - quay.x, position.z - quay.z)).toBeLessThan(0.001)
+  })
+
+  it('精确落点仍拒绝不可行走目标，不放宽碰撞边界', () => {
+    const from = { x: 8, z: 0.05 }, blocked = { x: 8, z: -0.05 }, path = [blocked]
+    expect(echoWalkable(from, true)).toBe(true)
+    expect(echoWalkable(blocked, true)).toBe(false)
+    expect(advanceWalkingPath(from, path, 1, point => echoWalkable(point, true))).toEqual(from)
+    expect(path).toEqual([blocked])
+  })
+
   it('恢复长时间停顿时位移有界，不接受倒流或无效时钟', () => {
     expect(walkingFrameSeconds(10_000)).toBe(1)
     expect(walkingFrameSeconds(-100)).toBe(0)
