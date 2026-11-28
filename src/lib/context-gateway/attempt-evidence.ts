@@ -1,3 +1,4 @@
+import { verifyResourcePresentationEvidenceV1, type ResourcePresentationEvidenceV1 } from './resource-presentation'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { lookupContextResourceMetadataV1 } from './resource-metadata'
 import { estimateTokens } from '../ai/context-budget'
@@ -40,6 +41,7 @@ import { contextAccessPolicyHashV1 } from './contracts'
 const HASH = /^[a-f0-9]{64}$/
 
 export interface ContextGatewaySourceSnapshotInputV1 {
+  presentation?: ResourcePresentationEvidenceV1
   sourceKey?: string
   resourceKey?: string
   sourceRefs?: readonly ContextSourceRefV1[]
@@ -200,6 +202,9 @@ export async function recordContextGatewayPreflightEvidenceV1(input: {
   if (!step || step.status !== 'running' || step.attempt !== input.attempt) {
     fail('step-attempt', 'preflight 必须属于当前 running step/attempt')
   }
+  for (const source of input.sourceSnapshots ?? []) {
+    if (source.presentation) await verifyResourcePresentationEvidenceV1(source.presentation, source.content)
+  }
   const artifacts: ContextManifestArtifactRefV3[] = []
   const selectorContent = canonicalStringify(input.selector)
   const selectorRecord = await recordExact({
@@ -234,6 +239,7 @@ export async function recordContextGatewayPreflightEvidenceV1(input: {
       sourceContentHash,
       sourceRefsHash,
       content: source.content,
+      ...(source.presentation ? { presentation: source.presentation } : {}),
     })
     const recorded = await recordExact({ ...input, snapshot, artifactKind: 'source-snapshot', content })
     snapshot = recorded.snapshot
@@ -350,6 +356,7 @@ async function readAndVerifyArtifactBodyV1(
     } catch {
       fail('source-snapshot-artifact', 'source snapshot artifact JSON 损坏')
     }
+    if (parsed.presentation) await keepIntegrityReadAlive(verifyResourcePresentationEvidenceV1(parsed.presentation as ResourcePresentationEvidenceV1, parsed.content))
     const sourceHash = await keepIntegrityReadAlive(sha256Text(exactPayload(parsed.content)))
     if (parsed.version !== 1 || parsed.sourceKey !== (ref.sourceKey ?? null)
       || parsed.resourceKey !== (ref.resourceKey ?? null)

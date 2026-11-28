@@ -1,4 +1,5 @@
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
+import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1, verifyResourcePresentationEvidenceV1, type ResourcePresentationEvidenceV1 } from './resource-presentation'
 import { formatGatewayResourceBlock, formatGatewayAdditionalBlock, formatGatewayOriginalBlock, formatGatewayPlanningGoal } from './context-text'
 import type { ContextMaterialAllocationV2 } from '../types/agent-run'
 import { createContextAccessPolicyForExecutionV2 } from './skill-policy'
@@ -409,6 +410,13 @@ async function validatedAgentRead(
   const parsed = parseAgentRead(result, descriptors)
   if (!parsed.content || result.meta.gateway?.operation !== 'read') return parsed
   const wire = JSON.parse(result.content) as Record<string, unknown>
+  const descriptor = parsed.decision && descriptors.get(parsed.decision.resourceKey)
+  if (Boolean(descriptor?.presentation) !== Boolean(wire.presentation)) fail('tool-result-presentation', 'I18N_RESOURCE_PRESENTATION_INTEGRITY')
+  if (wire.presentation) {
+    const evidence = wire.presentation as ResourcePresentationEvidenceV1
+    if (evidence.metadata.metadataHash !== descriptor?.presentation?.metadataHash) fail('tool-result-presentation', 'I18N_RESOURCE_PRESENTATION_INTEGRITY')
+    await verifyResourcePresentationEvidenceV1(evidence, parsed.content)
+  }
   if (wire.contentHash !== await sha256Text(parsed.content)) fail('tool-result-hash', '追加读取正文 hash 不匹配')
   return parsed
 }
@@ -452,6 +460,10 @@ export async function executeContextGatewayV1(
     excludedRecordResourceKeys: input.excludedRecordResourceKeys,
   })
   const catalog = await collectCatalog(session)
+  const selectionDescriptors = await Promise.all(catalog.descriptors.map(async descriptor => {
+    const presentation = await verifiedResourcePresentationMetadataV1(descriptor, locale)
+    return presentation ? { ...descriptor, tokenEstimate: presentation.tokenEstimate } : descriptor
+  }))
   if (proseTask || prepared && !input.accessPolicyOverride) {
     // Quantities come from this frozen catalog, including its actual reference
     // and framing metadata. This is a local collection forecast, not a model
@@ -476,7 +488,7 @@ export async function executeContextGatewayV1(
     taskKind: input.skill.contextTaskKind,
     accessPolicy: session.policy,
     scope: session.scope,
-    descriptors: catalog.descriptors,
+    descriptors: selectionDescriptors,
     budgetTokens: Math.min(input.budgetTokens ?? session.policy.maxRetrievedTokens, session.policy.maxRetrievedTokens),
     mandatoryResourceKeys: input.mandatoryResourceKeys,
     mandatoryFullResourceKeys: input.mandatoryFullResourceKeys,
@@ -568,7 +580,7 @@ export async function executeContextGatewayV1(
       settleContextGatewayTokensV1(session, Math.max(0, tokenCount - settledTokens))
       deterministicReads.push({ ...retrievalDecision({ decision, descriptor, tokenCount }), depth: 'original', sourceRefs: [...refs] })
       sourceSnapshots.push({ sourceKey: decision.sourceKey, resourceKey: decision.resourceKey, sourceRefs: [...refs], content })
-      packetBlocks.push(formatGatewayResourceBlock({ kind: descriptor.kind, title: descriptor.title, depth: 'original', content }, t))
+      packetBlocks.push(formatGatewayResourceBlock({ kind: descriptor.kind, title: (await verifiedResourcePresentationMetadataV1(descriptor, locale))?.title ?? descriptor.title, depth: 'original', content }, t))
       packetBlockSources.push(decision.sourceKey)
       continue
     }
@@ -582,9 +594,6 @@ export async function executeContextGatewayV1(
       depth: decision.depth,
       maxTokens: proseTask ? remaining : Math.max(1, Math.min(remaining, decision.estimatedTokens || remaining)),
     })
-    if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && read.contentHash !== descriptor.contentHash) {
-      fail('mandatory-full-incomplete', `${decision.resourceKey} 完整资料超出检索或模型预算，拒绝静默截断`)
-    }
     if (descriptor.contentHash !== decision.contentHash
       || descriptor.policyHash !== decision.policyHash
       || read.descriptor.contentHash !== decision.contentHash
@@ -593,15 +602,21 @@ export async function executeContextGatewayV1(
       || read.tokenCount !== estimateTokens(read.content)) {
       fail('deterministic-read-integrity', `${decision.resourceKey} 在选择后发生漂移或正文验签失败`)
     }
-    settleContextGatewayTokensV1(session, read.tokenCount)
-    deterministicReads.push(retrievalDecision({ decision, descriptor: read.descriptor, tokenCount: read.tokenCount }))
+    const display = await verifiedResourceReadPresentationV1(read, locale, descriptor)
+    if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && !display.complete) {
+      fail('mandatory-full-incomplete', `${decision.resourceKey} 完整资料超出检索或模型预算，拒绝静默截断`)
+    }
+    if (display.tokenCount > remaining) fail('deterministic-read-budget', decision.resourceKey)
+    settleContextGatewayTokensV1(session, display.tokenCount)
+    deterministicReads.push(retrievalDecision({ decision, descriptor: read.descriptor, tokenCount: display.tokenCount }))
     sourceSnapshots.push({
       sourceKey: decision.sourceKey,
       resourceKey: decision.resourceKey,
       sourceRefs: read.descriptor.sourceRefs,
-      content: read.content,
+      content: display.content,
+      ...(display.evidence ? { presentation: display.evidence } : {}),
     })
-    packetBlocks.push(formatGatewayResourceBlock({ kind: read.descriptor.kind, title: read.descriptor.title, depth: decision.depth, content: read.content }, t))
+    packetBlocks.push(formatGatewayResourceBlock({ kind: read.descriptor.kind, title: display.title, depth: decision.depth, content: display.content }, t))
     packetBlockSources.push(decision.sourceKey)
   }
 

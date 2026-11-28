@@ -77,12 +77,17 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/canon-context\/|canon-context(?:-catalogs)?\.|message-domain\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/context-gateway/canon-provider.ts', 'src/lib/context-gateway/resource-presentation.ts', 'src/lib/context-gateway/execution.ts', 'src/lib/context-gateway/attempt-evidence.ts', 'src/lib/context-gateway/tool-session.ts', 'src/lib/agent/context-gateway-tools.ts', 'src/lib/registry/types.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/canon-presentation-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-canon-presentation.test.ts', 'tests/regression/R-I18N-gateway-language.test.ts', 'tests/regression/R-CTXG3-canon-resource-provider.test.ts', 'tests/regression/R-CTXG4-context-gateway-tools.test.ts', 'tests/regression/R-CTXG5-context-selector.test.ts', 'tests/regression/R-CTXG6-context-evidence.test.ts', 'tests/regression/R-CTXG6-manifest-base-reader.test.ts', 'tests/regression/R-CTXG7-gateway-execution.test.ts', 'tests/regression/R-CTXG8-owner-read-session.test.ts', 'tests/regression/R-CTXG8-provider-cache-large-retrieval.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/context-gateway/execution.ts', 'src/lib/context-gateway/tool-session.ts', 'src/lib/context-gateway/context-text.ts', 'src/lib/agent/run/read-only-durable.ts', 'src/lib/agent/protocol.ts', 'src/lib/agent/runner.ts', 'src/lib/agent/context-gateway-tools.ts', 'src/lib/agent/world-query-tool-schema.ts', 'src/lib/agent/context-gateway-input.ts', 'src/lib/registry/types.ts', 'src/lib/prose/gateway-context.ts', 'src/lib/outline/gateway-context.ts', 'src/lib/outline/detail-gateway-context.ts', 'src/lib/agent/run/quality-review-durable.ts', 'src/lib/agent/run/quality-revision-durable.ts', 'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/gateway-language-fixture.ts', 'tests/fixtures/i18n/gateway-language-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-gateway-language.test.ts', 'tests/regression/R-CTXG7-gateway-execution.test.ts', 'tests/regression/R-CTXG4-context-gateway-tools.test.ts', 'tests/regression/R-CTXG6-context-evidence.test.ts', 'tests/regression/R-CTXG8-owner-read-session.test.ts', 'tests/regression/R-AGENT1-readonly-runner.test.ts', 'tests/regression/R-HARNESS29-native-tool-transport.test.ts', 'tests/regression/R-HARNESS1-readonly-durable-runner.test.ts', 'tests/regression/R-PROSE1-gateway-prose.test.ts', 'tests/regression/R-OUTLINE1-gateway-governance.test.ts', 'tests/regression/R-DETAIL1-gateway-scene-merge.test.ts', 'tests/regression/R-I18N-quality-requests.test.ts', 'tests/regression/R-LFQ8-quality-revision-durable.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/retrieval/retrieval.ts', 'src/lib/retrieval/summary-context-text.ts', 'src/lib/retrieval/index-errors.ts', 'src/lib/narrative/context-text.ts', 'src/lib/foreshadow/context.ts', 'src/lib/storyline/storyline-progress.ts', 'src/lib/storyline/progress-context-text.ts', 'src/lib/types/story-arc.ts', 'tests/fixtures/i18n/narrative-sources-fixture.ts', 'tests/fixtures/i18n/narrative-sources-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-narrative-sources.test.ts', 'tests/regression/R-NS5-retrieval.test.ts',
       'tests/regression/R-NS5-embedding.test.ts', 'tests/regression/R-C2-character-evidence.test.ts',
@@ -91,7 +96,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-STAB-storyline-progress-model-contract.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/fact-ledger/facts-context-text.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/memory/consistency-dossier-text.ts', 'tests/fixtures/i18n/facts-dossier-fixture.ts', 'tests/fixtures/i18n/facts-dossier-legacy-v1.json', 'tests/fixtures/i18n/facts-dossier-deterministic-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-facts-dossier.test.ts', 'tests/regression/R-MEMORY-9-consistency-dossier.test.ts',
       'tests/regression/R-NS4-current-facts.test.ts', 'tests/regression/R-NS4-fact-predicate-registry.test.ts',
@@ -99,13 +104,13 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-PROSE1-gateway-prose.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/outline/planning-context-text.ts', 'tests/fixtures/i18n/written-progress-fixture.ts', 'tests/fixtures/i18n/written-progress-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-written-progress.test.ts', 'tests/regression/R-JUN17-B-outline-flow.test.ts',
       'tests/regression/R-HARNESS60-character-relationship-durable.test.ts', 'tests/regression/R-PIPELINE2-workshop.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/types/detailed-outline.ts', 'src/lib/outline/planning-context-text.ts', 'src/lib/ai/chapter-memory/continuity-context.ts', 'src/lib/ai/chapter-memory/continuity-text.ts', 'src/lib/ai/chapter-memory/handoff-format.ts', 'tests/fixtures/i18n/planning-context-legacy-v1.json', 'tests/fixtures/i18n/planning-continuity-fixture.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-planning-context.test.ts', 'tests/regression/R-NS1-T4-canonical-continuity.test.ts',
       'tests/regression/R-NS1-T6-T7-continuity-envelope.test.ts', 'tests/regression/R-CREL11-long-form-bounded-context.test.ts',
@@ -114,7 +119,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/fact-ledger/setting-assertions.ts', 'src/lib/world-engine/narrative-context-text.ts', 'src/lib/world-engine/narrative-domain-context.ts', 'tests/fixtures/i18n/canon-context-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-canon-context.test.ts', 'tests/regression/R-CONSISTENCY3-world-constitution.test.ts',
       'tests/regression/R-NW-1C-context.test.ts', 'tests/regression/R-NW-1C-adoption.test.ts',
@@ -122,7 +127,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-SFQA077-consistency-evidence-identity.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|message-domain\.|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/types.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'tests/fixtures/i18n/registered-context-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-registered-context.test.ts', 'tests/registry/assemble-context.test.ts',
       'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts',

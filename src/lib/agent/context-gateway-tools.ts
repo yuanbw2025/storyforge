@@ -1,3 +1,4 @@
+import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
 import { estimateTokens } from '../ai/context-budget'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import {
@@ -189,7 +190,7 @@ function decodeCursor(value: string | undefined): GatewayCursorV1 | null {
   }
 }
 
-function publicDescriptor(
+async function publicDescriptor(
   descriptor: ContextResourceDescriptorV1,
   session: ContextGatewayToolSessionV1,
 ) {
@@ -197,14 +198,15 @@ function publicDescriptor(
     session.policy.allowedDepths.includes(depth)
       && (depth !== 'original' || session.policy.allowOriginalRead)
   ))
+  const presentation = await verifiedResourcePresentationMetadataV1(descriptor, session.locale ?? 'zh-CN')
   return {
     version: descriptor.version,
     resourceKey: descriptor.resourceKey,
     sourceKey: descriptor.sourceKey,
     kind: descriptor.kind,
-    title: descriptor.title,
+    title: presentation?.title ?? descriptor.title,
     ...(descriptor.worldSemantic?.authorSource ? { authorSource: descriptor.worldSemantic.authorSource } : {}),
-    shortSummary: descriptor.shortSummary,
+    shortSummary: presentation?.shortSummary ?? descriptor.shortSummary,
     authority: descriptor.authority,
     contentRevision: descriptor.contentRevision,
     contentHash: descriptor.contentHash,
@@ -213,7 +215,7 @@ function publicDescriptor(
     scope: descriptor.scope,
     relations: descriptor.relations,
     ...(descriptor.timeRange ? { timeRange: descriptor.timeRange } : {}),
-    tokenEstimate: descriptor.tokenEstimate,
+    tokenEstimate: presentation?.tokenEstimate ?? descriptor.tokenEstimate,
     availableDepths,
     priority: descriptor.priority,
     sourceRefCount: descriptor.sourceRefs.length,
@@ -437,7 +439,7 @@ async function executeCatalog(
       version: 1,
       scopeFingerprint: result.page.scopeFingerprint,
       pageKindCounts,
-      items: result.page.items.map(descriptor => publicDescriptor(descriptor, session)),
+      items: await Promise.all(result.page.items.map(descriptor => publicDescriptor(descriptor, session))),
       nextCursor: result.page.nextCursor,
     })
     return success({
@@ -474,7 +476,7 @@ async function executeSearch(
       version: 1,
       scopeFingerprint: result.page.scopeFingerprint,
       query,
-      items: result.page.items.map(descriptor => publicDescriptor(descriptor, session)),
+      items: await Promise.all(result.page.items.map(descriptor => publicDescriptor(descriptor, session))),
       nextCursor: result.page.nextCursor,
     })
     return success({
@@ -523,7 +525,7 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
         throw new Error('叙事查询返回了 Gateway 未授权的资源')
       }
     }
-    const content = JSON.stringify({ version: 1, result, descriptors: descriptors.map(item => publicDescriptor(item, session)) })
+    const content = JSON.stringify({ version: 1, result, descriptors: await Promise.all(descriptors.map(item => publicDescriptor(item, session))) })
     if (estimateTokens(content) > maxTokens) throw new Error('叙事查询目录超过完整输出预算；请减少本页条数')
     return success({ toolName: 'query_world_release', session, operation: 'search', bindings: [binding], descriptors,
       content, nextCursor: result.nextCursor })
@@ -558,6 +560,8 @@ async function executeReadResource(
       || read.tokenCount !== estimateTokens(read.content)) {
       throw new Error('Provider resource read 完整性校验失败')
     }
+    const display = await verifiedResourceReadPresentationV1(read, session.locale ?? 'zh-CN', located.descriptor)
+    if (display.tokenCount > maxTokens) throw new Error('I18N_RESOURCE_PRESENTATION_BUDGET')
     previouslyIssued = new Set(session.capabilities.keys())
     issued = issueContextSourceRefCapabilitiesV1(session, read.descriptor)
     const sourceRefEvidence = issued.map(capability => {
@@ -572,16 +576,17 @@ async function executeReadResource(
     })
     const content = JSON.stringify({
       version: 1,
-      descriptor: publicDescriptor(read.descriptor, session),
+      descriptor: await publicDescriptor(read.descriptor, session),
       depth: read.depth,
-      content: read.content,
-      contentHash: read.contentHash,
-      tokenCount: read.tokenCount,
+      content: display.content,
+      contentHash: display.contentHash,
+      tokenCount: display.tokenCount,
+      ...(display.evidence ? { presentation: display.evidence } : {}),
       sourceRefCapabilities: issued,
     })
     return success({
       toolName: 'read_context_resource', session, operation: 'read', bindings: [located.binding],
-      descriptors: [read.descriptor], content, contentHashes: [read.contentHash], capabilities: issued,
+      descriptors: [read.descriptor], content, contentHashes: [display.contentHash], capabilities: issued,
       sourceRefEvidence,
     })
   } catch (error) {

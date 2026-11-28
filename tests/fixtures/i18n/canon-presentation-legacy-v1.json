@@ -1,0 +1,1566 @@
+{
+  "source": "ab06567507cd1b0cfe14b625f2f67dec43b228ce",
+  "descriptorsHash": "d007f6ebfe21d27fa7b021e2a1ed939f267f0dcf56a23ce00fca4ae99464b603",
+  "reads": [
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001",
+      "depth": "index",
+      "hash": "666bef425d4e0cc2447925665b8da47075302501d1df306bba960951c11a30bb"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001",
+      "depth": "summary",
+      "hash": "23ad1b57ee475a0b7ca38a6ff82d1e4ec4aef89f7fd77d2d43f90a7e15b48f22"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001",
+      "depth": "focused",
+      "hash": "e355267012a95affacb6539ccc592329664097dffebea6cb7514eca7444bbd7a"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001",
+      "depth": "full",
+      "hash": "7bc76244c0fce73730a2bb5c6453611765758d4156c25211cd837100fa1328b3"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:cultureOverview",
+      "depth": "index",
+      "hash": "49ccb1864addbbac16c05f4e9678eb662b1eb4648ce6b719191143431783f560"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:cultureOverview",
+      "depth": "summary",
+      "hash": "abb77d9da2582f2c9b2b564c68df3a54f6f422bfad1b9bca8dd1453d99cd0745"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:cultureOverview",
+      "depth": "focused",
+      "hash": "2c29458a81c854b73254dd91d3afbfca9d3052058bdb79a07f5c0c1b32242075"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:cultureOverview",
+      "depth": "full",
+      "hash": "320427f1e359a6cc167b65ec0a59dbc1d633d51b89fd0ae0a9896b9642ad23b2"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:races",
+      "depth": "index",
+      "hash": "09b6064d51fa0fe4e348002a03544555b053eafda3ee8d4ebae6bc030a494bde"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:races",
+      "depth": "summary",
+      "hash": "4695d6ed26db6ddc7b89bf8e47e0e2791f2e2b780c8f7c1bd281b02e060ddd0b"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:races",
+      "depth": "focused",
+      "hash": "5d3c7e69ddf68655be7e064cec45a09129e38d747af54c45dab603bb9ee038a4"
+    },
+    {
+      "resourceKey": "worldview-field:res:v1:worldview:00000030-0000-4000-8000-000000000001:field:races",
+      "depth": "full",
+      "hash": "775c2bdf6de4f1820eee677c47e202855c4a3e409c193923c840282065c12337"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001",
+      "depth": "index",
+      "hash": "296c07379a4316a18c71b7b798d648d2a4cc7ffb4a7db0151cdaf93032dec108"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001",
+      "depth": "summary",
+      "hash": "83d97d7cbd08f7594b7252286e6919ed0afa925a7c7d84c99e96da07d2e7f509"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001",
+      "depth": "focused",
+      "hash": "3ec02f7861cf68fce0fb95e4c4003276112cabef161e548f0eebbf9244014b2d"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001",
+      "depth": "full",
+      "hash": "1b842bc353a070cabac691cfae5eff83a444ddf47f14aa79a51d969e6166502b"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:logline",
+      "depth": "index",
+      "hash": "290b8f2d3d0b6befcb3f3e7f49e6cc9165781c7a4e831f8ef4fb13788b535ace"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:logline",
+      "depth": "summary",
+      "hash": "c5f63dd45a29e49dbdf84763fd45a7a4fe0724ece3e750b2e60cf8e355467ca2"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:logline",
+      "depth": "focused",
+      "hash": "0fced1eb3362d4c9ba79eff02ffc86a1305ae2feb2b35f9ed314b089c2db620d"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:logline",
+      "depth": "full",
+      "hash": "d7d243aa8946cac289524d60cab1f314cd988acbe1de12102fd445cc8915d22a"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:theme",
+      "depth": "index",
+      "hash": "1bcfe1d504f940f7b9858e29f66898c4d3fe43da2cb44db8acc6d3eb09b842c3"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:theme",
+      "depth": "summary",
+      "hash": "d5e2650789cf540523cc17ec6591b141a71065e113209bc3b21cea5ae16321f0"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:theme",
+      "depth": "focused",
+      "hash": "88139cfec154073219b33ab6667e86a6d9d27dabf65f2d1d626119722b9b1ec0"
+    },
+    {
+      "resourceKey": "story-core-field:res:v1:story-core:00000030-0000-4000-8000-000000000001:field:theme",
+      "depth": "full",
+      "hash": "bb3ec489195f1a87136eea021b9c3d13b17d14609b405baad09373f89a6f7466"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001",
+      "depth": "index",
+      "hash": "6a6822ba9ec70cff2e00b65f916012b9f229fa08f989b5df21418a284e803a55"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001",
+      "depth": "summary",
+      "hash": "17033d7e122e0e436da96b06b40d735e34abf701c3863261a3dd32fdc341f420"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001",
+      "depth": "focused",
+      "hash": "fad2b0021af4be0b2fb1ab4290540ef33591647e7efab3c0b9dcb729c76c14eb"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001",
+      "depth": "full",
+      "hash": "da80dd4a07f9d354ef1602f343437f2bb44f8f5f142e3d4aad0d117b85ce2cbc"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:goals",
+      "depth": "index",
+      "hash": "a3e66e5ae7bee2eb21ee8b666e59007a5b141ca6f094614944111b8881fec972"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:goals",
+      "depth": "summary",
+      "hash": "10e4c50619e14bca60666c94a97693fbb5d110f988d40379472bb5c51b7a0a57"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:goals",
+      "depth": "focused",
+      "hash": "1024fad1c909b4ff794631ecd275def8db5775dec142cb710896c82daf05a20e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:goals",
+      "depth": "full",
+      "hash": "2ef1e66a604fd97010bb027575bc8bfb211eff0c4a2716bc739e2617040045b8"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:identity",
+      "depth": "index",
+      "hash": "2fedcf5ce285d7993ac9ff1aa8597027fc7a51d456ce3682787715a94820c19a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:identity",
+      "depth": "summary",
+      "hash": "5a0c9cd2927377702ae36def4daa12f2746cd33a7048f3a7c43af443a2ed471e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:identity",
+      "depth": "focused",
+      "hash": "536b131836b14fc4d6d5bcfd3acd24a448a62728e91a7d6c5cb25719b8df13f4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:identity",
+      "depth": "full",
+      "hash": "52ea31ae3bdbf37a3b862d61c25c6278cd5f8352d91a802f30a0a1a993807503"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:isCrossWorld",
+      "depth": "index",
+      "hash": "b67aa8dc8c21b64041517393773b92b5395611a6baf5ffa0b2c998ecb3033e83"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "8efc1c217cf8a64456183f945cc122116543865365bc0a1f4fd4a042389ac0c9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "db82c3968debef628f995ad46d50f43e08647348c38a2c6e4629c1280cd11da5"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:isCrossWorld",
+      "depth": "full",
+      "hash": "d032e6434bcf4e2fb50894fe3645aa1c61fbc7b314ad043f7157d672f34f6c9c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:moralAxis",
+      "depth": "index",
+      "hash": "cbc5624868d9c790054b7c9b714c5fef099d1909443e67f4c2a30a20885694f9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:moralAxis",
+      "depth": "summary",
+      "hash": "a8746f115fbdc26e96203aa3a9f2c802c0eb76f64a1618cb72e0b6fcf72b5798"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:moralAxis",
+      "depth": "focused",
+      "hash": "8215cb44eb82795dc6b5528c33aa4a72f95a2d747c9fb3af68bf1993a14397de"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:moralAxis",
+      "depth": "full",
+      "hash": "f9a1cf1e3699615775e27a85b0b5046917d328d1c8c18deaeac799fc3e6de61b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:name",
+      "depth": "index",
+      "hash": "615e5a12b83ccbb4a3e24e6bd0898b2de5fa09eca22a1d47e0cec723f7db2068"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:name",
+      "depth": "summary",
+      "hash": "a07dde958b4cd7287d80531b6b5cd42220f8300c8b1e6307b83dfe16aa6d7840"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:name",
+      "depth": "focused",
+      "hash": "6316b063cabcc0bc1cff7aef5fe9f38566132b9dc7e526b5abbf320417be68a1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:name",
+      "depth": "full",
+      "hash": "6dc3b46662ea55b1a2cf3b256624ffff6f20cf61f2d7a2e8bbd7f97e2b0904b3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:orderAxis",
+      "depth": "index",
+      "hash": "c9d12b19e995679274a705bd1d7959fa3f1d5255581311d83607de7dcb873b7e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:orderAxis",
+      "depth": "summary",
+      "hash": "4462afaac43e38eb13665ace766c661447f3b746d83a140ac772a70304ac4352"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:orderAxis",
+      "depth": "focused",
+      "hash": "be06b8c687c5d5b5b4dd1079fce04f5051af42088d006959a6cb2ebe4cd3e690"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:orderAxis",
+      "depth": "full",
+      "hash": "40fc2eea02608e445dc07cf9603f4e597ca178ad90d5e538247b6d799f0e0172"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:roleWeight",
+      "depth": "index",
+      "hash": "f1b6ebe30b8f567e9b9ed82aedc478d0f445d4cfaffaaa7c821a4a7ecc3fd2e3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:roleWeight",
+      "depth": "summary",
+      "hash": "431a2d34899a3e5036dd529265bc6d482c1a95a4d8db9e99d863db89e06ce65b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:roleWeight",
+      "depth": "focused",
+      "hash": "eeedb81f63846be338bb417c44c8428a540fcee69c8c8b777728d5416f446379"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:roleWeight",
+      "depth": "full",
+      "hash": "6738ad285f297e07c362bb81684675123017d9e438be4fb4ff6e151183e168f3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:shortDescription",
+      "depth": "index",
+      "hash": "d1cee30c1498eceeef224e16dcd3db7ee3b84fef0775bc34215c7b076677a42a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:shortDescription",
+      "depth": "summary",
+      "hash": "312d6af33551664482a194365afbc7196d4728da469b8fe87abfe8d11a44b27f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:shortDescription",
+      "depth": "focused",
+      "hash": "33426f4224df14ab3339bcbe51564ae19b5c0614523e96481abd50c630bf4b65"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000001:field:shortDescription",
+      "depth": "full",
+      "hash": "7c86b8759a46552583c956d8c5fb4bd4c89b22d091a2b098e31124cf857063c6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002",
+      "depth": "index",
+      "hash": "1a16ec054cee4fa486cdd7577283952e2da3f18db84564d7e957dcd669517dba"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002",
+      "depth": "summary",
+      "hash": "8eeaf750fb31793aed235d6fd1ba6b69db2b223162549b908d7849586ffcff2d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002",
+      "depth": "focused",
+      "hash": "46f23dc38956728c407bf3ed3246dc97f4727450d89f7d77740461d512a26331"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002",
+      "depth": "full",
+      "hash": "6ccfc8464f8c411edf4ec0a213d9852734f71e7786a235688cae13920de633f0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:goals",
+      "depth": "index",
+      "hash": "1606ea5c2f29e2c0bb7d9277ab9bb602501832f14ecd9999664c8ff5462c94bf"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:goals",
+      "depth": "summary",
+      "hash": "8b128a0e584f4186cc420902bff52906167ca3b046298561c882ce5fb63167f1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:goals",
+      "depth": "focused",
+      "hash": "98f1a5ad6ce866148e674212d1fbdf9667b593550c59ad2ba83534ec85d2ec2d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:goals",
+      "depth": "full",
+      "hash": "4d2aaf130654d15dc20236970a172be0ca653b7488f082ff63d27e20c7e0a1b7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:identity",
+      "depth": "index",
+      "hash": "b4a51accbd73e16f4c5715849ab2eee49f693d61a71882488453ae307d387fdf"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:identity",
+      "depth": "summary",
+      "hash": "c9646aba49ef3f03960bb6049de07bb837b8621cdf3036c5f790aa72bb75c96b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:identity",
+      "depth": "focused",
+      "hash": "39accb83b8444dac658a8f994da06014c72be79978a3bd1d1105e7a76b380ea3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:identity",
+      "depth": "full",
+      "hash": "d65dc5abbba09f46e1041cc550d7a596986b339649b10c66e8cdbe26c5c913c9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:isCrossWorld",
+      "depth": "index",
+      "hash": "2e7b9a5b8aed6c3b55b0daeecd139bae6e7f3404d53fc229964187fc2406158b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "2c232c29a37a92f5136632cc05500750007a47cbf9dde13d3412097eeb858346"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "876bf0494630aa13299cba3d56197a5885fb9d150625facfd1dba7a93ea63f80"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:isCrossWorld",
+      "depth": "full",
+      "hash": "9a4ce84e79ac40ad7023e5aecf40269d49228fb09c156667e1ac6a739d62dd0e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:moralAxis",
+      "depth": "index",
+      "hash": "2ada7b996ccf734f5f5e47489865ea9658a2b0a50f809841edafc0027ba77c01"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:moralAxis",
+      "depth": "summary",
+      "hash": "2749a95ab3eec4387b0e3df7445c82eeb8644edda1e4d54d7c55a32b0afe3565"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:moralAxis",
+      "depth": "focused",
+      "hash": "b6941b4378e78e67088ebe6e6a86be4929614ff64e673eb5df2fadd418acc736"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:moralAxis",
+      "depth": "full",
+      "hash": "602685f94beb532a3782ced3e466919cdee65cd8ffe9a0f4e92ca2143683c17e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:name",
+      "depth": "index",
+      "hash": "cdbc2ed1844ed7ad0d0637f3e10c671794fbd8d21f70457c1091def900851e50"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:name",
+      "depth": "summary",
+      "hash": "58a3ca6c1969aeb628f81b9e2084870d182d88cacc2f878c71ae569e2e0648e6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:name",
+      "depth": "focused",
+      "hash": "beb5a37e095ccd2643c1eb5a94acbf2a9d569c8e51de2478ff1f4a8a4a2cda1a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:name",
+      "depth": "full",
+      "hash": "679b3415d83af16bb8d7cf0eac1298e539dd76629cac91ec5ae3c58dde615a75"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:orderAxis",
+      "depth": "index",
+      "hash": "4ebfbdcfd656784bb332ebb6e09b31405239f85d29a1687d226ccc30d0ae3cfa"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:orderAxis",
+      "depth": "summary",
+      "hash": "4a11ce3f7e2d1d8d6d6f7601500872bdc906ae9f107d20e96c2274629d89dfbe"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:orderAxis",
+      "depth": "focused",
+      "hash": "84c52be8261414b7bc70136bdf1aefbd2f6044c1c5f6aa28b6b83521ec025c63"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:orderAxis",
+      "depth": "full",
+      "hash": "b5458c4f0787cf723f616261eeb241aaf9bcaf55bfd5567743b2f03b2881623d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:roleWeight",
+      "depth": "index",
+      "hash": "359d5f0042738db78687833106432680f55fc1228badda12c6d39fa98bb1b658"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:roleWeight",
+      "depth": "summary",
+      "hash": "c9a1e2811be138a0608d4700797e593df31591183dc20388fdb178f7dba806c8"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:roleWeight",
+      "depth": "focused",
+      "hash": "b965956969a4c910003f4b9188b8246c502e89c76dc8285b528629715a68fc23"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:roleWeight",
+      "depth": "full",
+      "hash": "4e3e801b2effc3c80c5e4c072fcdb812f962824f3911975cdbf5f2716c892dae"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:shortDescription",
+      "depth": "index",
+      "hash": "5aca8163d8341c1c2e4a31e7ad71c4790d7f17e3d39f9f9399a902f6b314bcd8"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:shortDescription",
+      "depth": "summary",
+      "hash": "ebfc7b2eef9ca4f8ecf78de17697903e8b2244b20d0617667b82b6f9a7d04e94"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:shortDescription",
+      "depth": "focused",
+      "hash": "543f9ecc6dda03f33bca4e1a0bf86be30e5140bfdd26d05d9d393608700b99d9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000002:field:shortDescription",
+      "depth": "full",
+      "hash": "0e2dcb4a2048e5a08a3c6f10ac67433aa00d194439e32dc1cc15d9262dc74a44"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003",
+      "depth": "index",
+      "hash": "2dfac2c2f8f27f795819fbbaf108c57672b8150a9b8d9e88ee09946365a245b1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003",
+      "depth": "summary",
+      "hash": "f91da0e3f023079a38f1b68f9cc1286e52dc8218cf4754bcede78c7755ae88d1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003",
+      "depth": "focused",
+      "hash": "1a3a3aedba300652994f5b6c223e4a497abd9c7ef74dabfad0924407c12bd657"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003",
+      "depth": "full",
+      "hash": "a2e1d5468094a421799a77b0d9816bb5414159326b158450c8d0c5c06ef7465c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:goals",
+      "depth": "index",
+      "hash": "5bddb3e34508bbdcf2c6124cbf46e54efd5e49a3db0881b021d36ad06683b326"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:goals",
+      "depth": "summary",
+      "hash": "5e85e1680324486539152fdf665bc58cc774829a24f0df012078b895c33c23e1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:goals",
+      "depth": "focused",
+      "hash": "5a3fcd4d68f7b83fcaa3566d7a44a1221ae4ff20ef13e6d98b6410413b74d9f1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:goals",
+      "depth": "full",
+      "hash": "0e98f33a985e84782a62cdeaecf58952904e376ad9c31f8d798388f726dfaa2e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:identity",
+      "depth": "index",
+      "hash": "59e770f1a3739cb617953c893557d74db305169801ddc5c23e313adb8db6c950"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:identity",
+      "depth": "summary",
+      "hash": "f8ae161307c46a4428331a1ae9eba8c29a7e35641aa2fb444205cdbc41081a37"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:identity",
+      "depth": "focused",
+      "hash": "76d194237706aa7eb7a546e313a32a3fd854736e3bb36a59d0fac1838dff3dc7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:identity",
+      "depth": "full",
+      "hash": "5fbf1c2a8177ca00e494bd5bd9578369fad40c83b88fadf023123e0659b1442f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:isCrossWorld",
+      "depth": "index",
+      "hash": "a329b8079502514637f71f1fc6b9e0518776de8231080c0ab60110b9c0a7b502"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "cdb364f33a4fa6091b1754863d0bb9ba2e94c8d2fdb5a35b1656e03c19df5d23"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "5f3202d3dbaa182139068107eaf087af499a51cc44dbdb28e986cc2d83dd9c04"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:isCrossWorld",
+      "depth": "full",
+      "hash": "80aa57a6b01737c0b0a356bd39f3fba4e4b2adc61b64f14d50f0c5aa8adaacd1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:moralAxis",
+      "depth": "index",
+      "hash": "9b4d94a64741dbab7f769041c8e51213b40befa296740f56ad580d1354277b10"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:moralAxis",
+      "depth": "summary",
+      "hash": "56f922dd4fba69e9357cddc1d3f486755e48a27c04829ab8ce37084afa4e0cfd"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:moralAxis",
+      "depth": "focused",
+      "hash": "f0e9eb461ed738e88a89b7274423979d61157cfdf6aa79c8e67dba3655e7c98c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:moralAxis",
+      "depth": "full",
+      "hash": "10002070d973f54aa72d10bde035307b5b5e0090ea0899ee8ffede558567292e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:name",
+      "depth": "index",
+      "hash": "79858273cf15dac4c7d94b31325aa3b4158298cee3b7ad8ea26305cfba4346b9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:name",
+      "depth": "summary",
+      "hash": "17a35beafbc9e05b82a1489da6694ea7d938625b0df86fdb243b27d687e549ad"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:name",
+      "depth": "focused",
+      "hash": "f1322b37c1c5c90b80038122f7f2f2aa1fec57d49169d768c4689a2048d2590f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:name",
+      "depth": "full",
+      "hash": "cabd884d19f4548b817842e2e38961a7586c361607199b4636fcf8bf302d026c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:orderAxis",
+      "depth": "index",
+      "hash": "a2770af2edd411dd8baecc98a2f72cd3990d58b72b75ad69415f5d11dad237a4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:orderAxis",
+      "depth": "summary",
+      "hash": "b3a9d093da1c1c83c2a15aba080455de9224edf248e34bbe19c1ab9d7c3d86e1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:orderAxis",
+      "depth": "focused",
+      "hash": "f65dfc9311bc6755e91fef90c28c39a6b882c3c68159663294facdef2d9be1fa"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:orderAxis",
+      "depth": "full",
+      "hash": "93093b30017517406e0e037621432555aedc16e6eeb1fc99bda85f65b39b5f67"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:roleWeight",
+      "depth": "index",
+      "hash": "5d99297fb8da67d06f27e668a8c297e5206dab7f657b30ae7c743a1aab593099"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:roleWeight",
+      "depth": "summary",
+      "hash": "5628419537e0bf84b96c4e308806c93925986f88acf1287d9751c5040ffa79b3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:roleWeight",
+      "depth": "focused",
+      "hash": "6e5d13d4a7abed312f654622f37af1a8051a9e9fa59cde4980ec2b0e4cf9c4cc"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:roleWeight",
+      "depth": "full",
+      "hash": "0c121c73953d1e442c58d273db40b02a7a793934cc2737246a6aa937f8422565"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:shortDescription",
+      "depth": "index",
+      "hash": "d6c9161715bc64fad20167406771a88a095c37bbed1e7be44e7429b2ea91c17a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:shortDescription",
+      "depth": "summary",
+      "hash": "f7d8c76c107fca537391b49c55e3043b9d4d9267c62264f37305c4bc22a61cf6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:shortDescription",
+      "depth": "focused",
+      "hash": "f7e2c56620407b7d5bf772af0079ebeac5448f701565383e4c76efdf42bbd002"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000003:field:shortDescription",
+      "depth": "full",
+      "hash": "51f9de8805492d14fb161fb5bdc2cef891ea7b67ef035209fe5090271fb3ba1f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004",
+      "depth": "index",
+      "hash": "ff811b40e28952c120e4626f95719296986eaf6954882f5d4279cffc97160a65"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004",
+      "depth": "summary",
+      "hash": "a7d6056ec519ec99d4ee09e42043cf66e6da2db657ca5bdaf5e9431585741add"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004",
+      "depth": "focused",
+      "hash": "2f46ec627cc0d9abf1acc26cb15ab232872e2b88f634af545a2e563a00ceb631"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004",
+      "depth": "full",
+      "hash": "cfb5f515d213818093840e1987bd638475e5ccc24a18fe9d53b4dbe75458a5d5"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:goals",
+      "depth": "index",
+      "hash": "0a115cc8821e9c66a3ca294258d03440a94455b55be1652790953e8318dadd01"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:goals",
+      "depth": "summary",
+      "hash": "dd4e1280e74072e346b6516cfb9f9aeb3f6c1552f00cb3a27f01c7b1d4979eec"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:goals",
+      "depth": "focused",
+      "hash": "2dbe65b2ecd8f645dedc7f0497e265ee46d46ece3e6683d85325dc6e8b9a6250"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:goals",
+      "depth": "full",
+      "hash": "1845be6e262a8baad30d4dbc845d2f6b55b84268dd686bc6793d86b15ad21018"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:identity",
+      "depth": "index",
+      "hash": "3714094a2a82043ed1e009c9627a086046353f383648b78d6d8ebb324b5e7913"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:identity",
+      "depth": "summary",
+      "hash": "2a55bd78c2cbdfefb537e995583298dd6bdf75e29695654e522b162a4dd5fd42"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:identity",
+      "depth": "focused",
+      "hash": "562f6778c667c6622d24f04c5a92ba1279c4b6d45d65761886ce125f1f9c9d84"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:identity",
+      "depth": "full",
+      "hash": "c821f36a9ed4297c74d6e0b5d5433dff50a820a471e4b3ba21f19e421f338be4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:isCrossWorld",
+      "depth": "index",
+      "hash": "8a19273b7a9303e80d9278787da92620014eec63916d5c7812042ec02cd62f96"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "ccf4cdea39873f9f751ede027a6943298cee08932a812837d7caaa15829ca195"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "bc36064392bb30683656eb755564109983ddf0993de76454af08e8f2fe73e1af"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:isCrossWorld",
+      "depth": "full",
+      "hash": "a97f975280fe58917f64fc33fb4ea4ab048071a728fbf7220797e52eccf7ffcc"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:moralAxis",
+      "depth": "index",
+      "hash": "c399a4500de20d41150a90a4401e5decd678f2bd4cfc6814bd3a8e185ca58a50"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:moralAxis",
+      "depth": "summary",
+      "hash": "89e3aa398ed976f66575615eb04c07de9fd7211999ea4b84834f0ecb54b0a53e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:moralAxis",
+      "depth": "focused",
+      "hash": "50deca6cea2c89daa0af89c881e0cc66fb31274704b3cd57f77123fc4edf72b9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:moralAxis",
+      "depth": "full",
+      "hash": "a95c1ecc1d44d426dc64e462d08c80115236c75051c7f4865a8d9b229164445b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:name",
+      "depth": "index",
+      "hash": "f60614a5c4a2cedebfee851e77452288e0924dc175c0df51b8e68357124ddd2c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:name",
+      "depth": "summary",
+      "hash": "673d9efc728f2be432aa69a78226e9cec63ae33323a137f3f51902a7b5cf6046"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:name",
+      "depth": "focused",
+      "hash": "5f9bcd46cfa02e6c34fade114271620e36b7794987ef0f3b5e7efa65c2ce0b25"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:name",
+      "depth": "full",
+      "hash": "74b6d92a3eaee0f9b6295980be163cf85238cca0cc073a9bb3daa77c4643a992"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:orderAxis",
+      "depth": "index",
+      "hash": "5529b17a70d5f16a63999f8c690f3d9a2d471c09842274d6a3f21f14989be077"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:orderAxis",
+      "depth": "summary",
+      "hash": "a84ada46727d0d9d8357d2ba2c9344c1304ff29ff0822ecc138c5502571c45cf"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:orderAxis",
+      "depth": "focused",
+      "hash": "268c21a2033b8a0d38401212b3ff07fa87a85832923687955445e6ab418e0459"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:orderAxis",
+      "depth": "full",
+      "hash": "a11159546273857da4987a6aa24865e9b213d8a99fde19fcf8fdb1893181f330"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:roleWeight",
+      "depth": "index",
+      "hash": "1574b9ba84acd6ae507683b6f7725bcd386eec6a8873414812a217c99aa17167"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:roleWeight",
+      "depth": "summary",
+      "hash": "b80a2ba3588cbbbbb55cf71a311405ab4ecff8b45560501e0d6bfc0a2011daed"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:roleWeight",
+      "depth": "focused",
+      "hash": "0756e63b38cbc2e412a592287c894fa945e4b5740cd4af0a77c10cfbb7c14131"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:roleWeight",
+      "depth": "full",
+      "hash": "41094bb6dea1928c50536cb90d34b840c924f6f91c3fde7075102812957abb49"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:shortDescription",
+      "depth": "index",
+      "hash": "d000facf77dbd94ab0c6819db3d0a1683a774672b0dafd464cd9026feecd49a2"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:shortDescription",
+      "depth": "summary",
+      "hash": "f49947b10b1bf3072df41ff866d19b73ed84cc8f2a5ccdafb846f633d10212e4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:shortDescription",
+      "depth": "focused",
+      "hash": "98039e52422c738217a25074ce862c8797872ecc80073c96d5fb1cbb9cf5f077"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000004:field:shortDescription",
+      "depth": "full",
+      "hash": "fbf345b57c7b556957b9be27cab355c11a2ef17294b54434ac366936c60df5f4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005",
+      "depth": "index",
+      "hash": "a9b47a9e9a09c38ca62270aa3acfcfe867d98eec85b208ffecaed000e0755e88"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005",
+      "depth": "summary",
+      "hash": "963a33c88c611fe8bad84193cbf4ea8216e496ff3d0f1defddb698097ee5e060"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005",
+      "depth": "focused",
+      "hash": "47fd140d626a3e98856a1df17baaba3d1146c2be88b34f3abfca6fd0ade0948c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005",
+      "depth": "full",
+      "hash": "8437bae3be9e9e9faffb155568d0a22728acba142124ce97ac0b11cc760f2fcf"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:goals",
+      "depth": "index",
+      "hash": "b2925386a62c18105d00dee176ea16042a6dc510f46a339a08e1ad56782babbf"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:goals",
+      "depth": "summary",
+      "hash": "77ef5c714af731b321733283f4b923ffff6a850664550b70c24bd71f908c5926"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:goals",
+      "depth": "focused",
+      "hash": "fcb896d8ab13f57f6220ffdef33c47d58df2823fdf3d584aac7c0a017c2f6d3d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:goals",
+      "depth": "full",
+      "hash": "5064ee16820274c67223ee189bada2130ff70b16d6372a1d7b7e2085bf98525a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:identity",
+      "depth": "index",
+      "hash": "ac20cc4e4e127833755c0fbcff9f2b22a2cdbdf60e2f3b4ab58723636acf55f6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:identity",
+      "depth": "summary",
+      "hash": "e8a5d2e2d97ab3e55a84b8b8595fa7437b35644bb2f638e377b6945d66db3422"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:identity",
+      "depth": "focused",
+      "hash": "7f0829058bcf515b63bba53448fc59a82e5a50fa0d3a588d633df52bbccdce55"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:identity",
+      "depth": "full",
+      "hash": "dda427c62db2b309b9b22d2575d25e4c1396bff794a839d14cf265ac1d19ea35"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:isCrossWorld",
+      "depth": "index",
+      "hash": "c36045b3aa97ffcbbf299d7221c0c01e433e60f44b69d622e25d102ff80a5a0e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "58f58a1e30c99a0b10c6e5b9746b7f09b6914c04abcc425ea1d2f18b13b67bdb"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "b5e63d7b77ce128ced34fc475897c7c2edf54ddfbacdb181f2055c6466e054ef"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:isCrossWorld",
+      "depth": "full",
+      "hash": "5e45b6d3b5a0426b71c70964ca0eb023f82a153b77977df1d8e78411a1d29dad"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:moralAxis",
+      "depth": "index",
+      "hash": "5d822f4edc800c0441f310b87f3c5c8e7bcf30bbc08402fc7a0f21d22d56bf07"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:moralAxis",
+      "depth": "summary",
+      "hash": "36f2cf667ae9f06a6c0bb62f928860f201412bbfa4761fb8f7233cf3be49be9f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:moralAxis",
+      "depth": "focused",
+      "hash": "7797b7e5cfbee41fd0fef0ee1a0c29b0bd1ad58c7c3fa416fdc58bdfeb5877c1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:moralAxis",
+      "depth": "full",
+      "hash": "efb3c8ffd7c59f4cd6d681162eedc111114dda49352065b0f83ca8f3a0e8afb1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:name",
+      "depth": "index",
+      "hash": "4e2fd92ccae5c92e7111391433b498d87b6fb51d94ca428077358ae7df0ef4c7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:name",
+      "depth": "summary",
+      "hash": "974a7e963773008c90c9e8db505a77fab8ea4d516011170afff4f661364619a2"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:name",
+      "depth": "focused",
+      "hash": "bf7673505d1ce4ed5ce6d3a8802d478b1bd4965b87de79811c98550e67b53567"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:name",
+      "depth": "full",
+      "hash": "433e8f668d26bba7ad4278d072f5e5bb980397b11918f70cf164968117487286"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:orderAxis",
+      "depth": "index",
+      "hash": "1d09948965dafbb86124e7dfdaed794a3ce2c92e7b69e996649137dbee24cb76"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:orderAxis",
+      "depth": "summary",
+      "hash": "a149e16e3e4b097b651766a52688faf5890411685a7ecf463ff0b046028bf401"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:orderAxis",
+      "depth": "focused",
+      "hash": "19a944dd9d8256c4d5ad90b675e1c16bcfe4ee420c3230e8f0160acdcbb2da8b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:orderAxis",
+      "depth": "full",
+      "hash": "4f06c15ee285243bf45d9e76f568c90bc693416c6c9a02b283f215b5c89198ca"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:roleWeight",
+      "depth": "index",
+      "hash": "fb24a67fe19db43e18087b88e16c52d9b729019cbfa873d5b5cebbfe9257503d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:roleWeight",
+      "depth": "summary",
+      "hash": "85219d1dbef98e4a64fdf60919885c952cdd2f3b92fead3ee6d1a0fabbd64a0b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:roleWeight",
+      "depth": "focused",
+      "hash": "80c0a8176d055623d6d5f8fb6cb0e5a8d747c6adc8064310897c6a064e990031"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:roleWeight",
+      "depth": "full",
+      "hash": "607e38743517350516f44101a3eb8e5de71919de569834118f3256e426d898aa"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:shortDescription",
+      "depth": "index",
+      "hash": "8c1034bc2473bf35fd6d615270ef224d071d12ac21f0c2fef33b5b69e2de97ea"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:shortDescription",
+      "depth": "summary",
+      "hash": "c0e5aeafd3f87731c032c6ae17512be75a7cda788c3a6f83043c435911965a89"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:shortDescription",
+      "depth": "focused",
+      "hash": "3aaf5d0f35f7a478397c3504486c4831a16a87b24777425dfd3ecf02482199a0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000005:field:shortDescription",
+      "depth": "full",
+      "hash": "056a7991c22d2a72029eb09f0f11836d5fa42d489207bb2c00428e09452b22e4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006",
+      "depth": "index",
+      "hash": "3353f997481a689ba26ffb159fdd7514a1644fcef113a864df19471aafa5950b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006",
+      "depth": "summary",
+      "hash": "6aa10b10801a2ff54d3b94c8b60642cfc6f376d951417b5e6dca56eaec55ad87"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006",
+      "depth": "focused",
+      "hash": "1aecd363eceb843b3903b41e3736aa516424cad3f892067fdfaad1f0386b163b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006",
+      "depth": "full",
+      "hash": "bf072363d171217dee30a035f0950cea1004f3b997020bba8411a2b32997e96e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:goals",
+      "depth": "index",
+      "hash": "4c8bcc196a43d0cb9155268b9a0ed13c1dedf3b71503861b8f7c6bf30801a057"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:goals",
+      "depth": "summary",
+      "hash": "7870a091461cca7d69ba4b5abe07da83a1ab7f88e545a9dd08d5769d94d5aaa7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:goals",
+      "depth": "focused",
+      "hash": "581b4dc47b9b3be8ab8ba0e57238fc7cde9ba8306b23b7338c27f81b64c15d4e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:goals",
+      "depth": "full",
+      "hash": "fc8e81add767d9bbe61b6efa42fa7a222a99bc77634e76d15ae4bab94e2feec2"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:identity",
+      "depth": "index",
+      "hash": "57abaf06b92028c9db5bb3e9d700a6ad946e8f6b5c23f1128a321dec53a3fb98"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:identity",
+      "depth": "summary",
+      "hash": "5cd387f381cd966511e7b3e39824e34d50448b24a2bc5f391bdd301bb820a221"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:identity",
+      "depth": "focused",
+      "hash": "2d274d1d515f6a85df43d0d8db80452ffd1583703c83315ab1e923efa8044f5d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:identity",
+      "depth": "full",
+      "hash": "750b15cc3fdd8026ae1cec8d0c0312eac404e3b1a6d34d35b6f87b66ec4ce2a1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:isCrossWorld",
+      "depth": "index",
+      "hash": "83b31b87be5f3d5b38fbb988d894a7623ffe446a127cc076c086c0eeb871c8e0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "3e9c7bd7ed51664b51542322608bd705e5001f368c923b5459d668f76aabd6de"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "16f2ae12a9f41bc4ee774a1b892e1c57b2706b681b479f72305ab39a52d5d91c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:isCrossWorld",
+      "depth": "full",
+      "hash": "796564fc7071fb6fa71e4c7b5207a5d1b980af701552359e07de8d126349194b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:moralAxis",
+      "depth": "index",
+      "hash": "c48bce2055178f066d6a5d0182b69ec6a6fc46909d8df32eab989552048c8df7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:moralAxis",
+      "depth": "summary",
+      "hash": "69a552df505f725b7d85d2cb5376532ff2563de7af7493d3ee83521dc123aaa9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:moralAxis",
+      "depth": "focused",
+      "hash": "9c769b43ea0c6360d8f1d5dfc72cae493486dbac245171ec3222c315950e2bd1"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:moralAxis",
+      "depth": "full",
+      "hash": "44cdda6fe77d0301069db48c4910444d6314400d36a830683d296c450a483847"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:name",
+      "depth": "index",
+      "hash": "e50b103e172d545b141a29de33b2e5419d7d35cf098912dc0441b3896c5658bb"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:name",
+      "depth": "summary",
+      "hash": "6b58e8e6442489d3b305efd8fc4056dfacdd2bc96065b9caee1d4b6913ecb2e0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:name",
+      "depth": "focused",
+      "hash": "1aacebd78eb51d6c5ac0d6a6f6365d515afbddeb2276ca871cde50a5d8e1bbca"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:name",
+      "depth": "full",
+      "hash": "ff145a123364a5fa868e3dddb4f429392c1b875db54c6c27d441d3c5dab5be1a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:orderAxis",
+      "depth": "index",
+      "hash": "b5a3af6b9a26f0948db33c26b969f340d49e11aa01d9577709e0ff1a9da9e8a9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:orderAxis",
+      "depth": "summary",
+      "hash": "53ed3253800a34d089cd2a6eef956219d08c011c22fa4b6f39437ab08a5c8a57"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:orderAxis",
+      "depth": "focused",
+      "hash": "fe805973af16432ace138d9bd2269df55572d988e2fc021f5d24cc4deba6c88f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:orderAxis",
+      "depth": "full",
+      "hash": "85a3294d837202b8d4dfdfdfb9e85b0811a013bc4d6928403cb63296ed07bcb0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:roleWeight",
+      "depth": "index",
+      "hash": "ad33d36535206f56d33c3c29a39f42a6772ef6a67d7cb977de96a3a06b868bb7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:roleWeight",
+      "depth": "summary",
+      "hash": "e6e638557dc9c34215988268bb3d866e00ea734f3471c51fe68d15ac5fbd3756"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:roleWeight",
+      "depth": "focused",
+      "hash": "54331782e50a46693177ebba8cdcf3ef7dd80c3fc3c7520764325c1314c73ba8"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:roleWeight",
+      "depth": "full",
+      "hash": "6b061b64c68a7452c155f26948a083edba0714b676abce5625441676d535887e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:shortDescription",
+      "depth": "index",
+      "hash": "40afb06ee565447234d5dc3c48fe5f23c822180d0bba93cd7df54da8e464936c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:shortDescription",
+      "depth": "summary",
+      "hash": "5c140aebc122058f80d03920a1ddd9931f4a0b5b1c025c38e81526eb34783970"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:shortDescription",
+      "depth": "focused",
+      "hash": "256f25bf69c356cc7bca69976086d8f166bb03acfac85b0dc1061100a592254a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000006:field:shortDescription",
+      "depth": "full",
+      "hash": "8dadc271a1bb1b8cc810b9732f1944c2b1b4be1cd075dc22c8fa4ea156b7e02a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007",
+      "depth": "index",
+      "hash": "9270e5b80585fbf2ff010d93422eb5aabbd9a123daa42a6e6b8800e8be9f2a0e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007",
+      "depth": "summary",
+      "hash": "47b97e1d11aba7b984d3ca248d87b4003dc7201e1bcedacb900588740610574f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007",
+      "depth": "focused",
+      "hash": "21806298474678128909cb74883c052c2bc0055d1f4c22b150ecefa3b027080e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007",
+      "depth": "full",
+      "hash": "2a48d72cf0bf7b1132c6b18515424bd88031767c2d9e9c7a4bc3d5efeb552864"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:goals",
+      "depth": "index",
+      "hash": "3162a78b7919f83369ec523cbb27b09e48eb13fa4fb542a1e086c1670af6e4c0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:goals",
+      "depth": "summary",
+      "hash": "063d5e24790b6832d9ee89be322c918fad0b012597b2631b08dde420529e23df"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:goals",
+      "depth": "focused",
+      "hash": "1aba0697e50e207565e52962f89f19b9589e644f9b4f759c0c980c30af32791f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:goals",
+      "depth": "full",
+      "hash": "afaf2d812302d8e79b75ed64d00853cf5bdfe8977003e50bc09c41ebc75115d7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:identity",
+      "depth": "index",
+      "hash": "d07ff8ade3fc31d9c4bf9f5a5beb0c6ff1747eb8983d41572984c8dd93902bf6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:identity",
+      "depth": "summary",
+      "hash": "227a72b71c23984a20e9f4c9295ff5a77f3b1b2e703881c13618807b0d1751fa"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:identity",
+      "depth": "focused",
+      "hash": "2ac3aa208d87ca70b8ae4a907a8ae03d587c7e5d4dba8d2296cf44178e5666ee"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:identity",
+      "depth": "full",
+      "hash": "21f4b7ac4000c22af9cbec2e63a8f8dcffff2e42f20a5bb1485169c9d93fad0b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:isCrossWorld",
+      "depth": "index",
+      "hash": "9047a524a87ba78c4e0d26d219aa3bbc6ce26366a1ab1e63cb0b6c181f8f8b74"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "f8061512584c365fd310f4a1fa60de4e4fcc954c7aa4861fe2bbce83a42a13f6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "746f1679295e610ba7ebecc4a16cd790e93e728fbc9d44331408dc308ecab174"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:isCrossWorld",
+      "depth": "full",
+      "hash": "a0c2276bcfb85907db512029fb27c7824bb5efde2aa5f879dfb3e0575f1896f4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:moralAxis",
+      "depth": "index",
+      "hash": "75de13371e72119d78499816eeeba99e83fa6ea02bc07ca66c62707a8c45d70f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:moralAxis",
+      "depth": "summary",
+      "hash": "04ffcfac470f9364e812105519dd71e5b60013d88778891498c2696f090134f6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:moralAxis",
+      "depth": "focused",
+      "hash": "380a82929a846b94ebf9e145b18e87a3e5f440ffd42b7e7568186612d17ebf8e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:moralAxis",
+      "depth": "full",
+      "hash": "5530dfa798058604d8ee26ad6be4a0f6ce65f47e08e9d1e278cb7760a68314b5"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:name",
+      "depth": "index",
+      "hash": "93499534ad048a21cba718374c171e2bb530a19336c695000acd468d6456b91d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:name",
+      "depth": "summary",
+      "hash": "fc16e801e83c9dd53cab5abe37f6412433f313e940cd64eb329f0a9fce015e67"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:name",
+      "depth": "focused",
+      "hash": "93dcb7fd10f5d4d15922285283e158379ffaffc3dd3180bf094fa628cd8d1018"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:name",
+      "depth": "full",
+      "hash": "19a6ca6e073393639aec8628453ef67fb6568867c325d7a56bfe14ac1685eaf0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:orderAxis",
+      "depth": "index",
+      "hash": "7a3c1e746ee3353cd67016d6c0a2159748973d2f1e670c48775bb4c7343c304c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:orderAxis",
+      "depth": "summary",
+      "hash": "475363a430872418b0325fc4c1799346d4e2c31b9da7dccf271807bad9805ca4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:orderAxis",
+      "depth": "focused",
+      "hash": "ab0c3e46103fd159b2c9a5f76c1b3cb0dae49cffdc42d14316681a4031a94471"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:orderAxis",
+      "depth": "full",
+      "hash": "49cc131ba39800f5a2c69c082cc35d45f825b0677e7db3f4a663504a9122a8b2"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:roleWeight",
+      "depth": "index",
+      "hash": "cbc46065f3ca7b5ca4c0b3db5c01a456240525028b490648433434ecc72278ac"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:roleWeight",
+      "depth": "summary",
+      "hash": "dcae317aaa9b58070b1a83ca0f5e4a820385f2d36f2eb1094ff81ea008df4220"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:roleWeight",
+      "depth": "focused",
+      "hash": "3f6a4a84457c0c8eaf10d2abab93b0fd6b450edd8097489f14b24981b77000a0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:roleWeight",
+      "depth": "full",
+      "hash": "59a3e46a59eb48d5b5b742f1ace55dea4d567fc1ba0896846c67f867d6f7d491"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:shortDescription",
+      "depth": "index",
+      "hash": "aa9cc551acd69da6bd56c29e5c06204b4c9a309d8419ae1a17e110af683c352b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:shortDescription",
+      "depth": "summary",
+      "hash": "92e03d715d4a2d78f7db8a821121382eb60998d508eb7fd1ad4be85fdb6e61e3"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:shortDescription",
+      "depth": "focused",
+      "hash": "2e136a42711ec87c0c7b6f7403624c60d170d90f92b4d2e9fe8e1fb86ebb5c8f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000007:field:shortDescription",
+      "depth": "full",
+      "hash": "42abd137fe472f3ead6a967013ee31c78420c6bfd2f6b1c20c9914c2a95240f9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008",
+      "depth": "index",
+      "hash": "8813a8663a359e82de513dafd288c4e0c656519c4e377175e52173a4c76b843d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008",
+      "depth": "summary",
+      "hash": "b84757b44574c77df7db58e0f304e99bf7709ef11d4595f10957dbc917fb0987"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008",
+      "depth": "focused",
+      "hash": "61f89ca575c3aadd918664d6a9771fd24c5cb4af384c2ea082994dcf85451e48"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008",
+      "depth": "full",
+      "hash": "e8f9bf191323381540c97087d1602b7d14602a32f6f3992bd1d943a29fa7b78d"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:goals",
+      "depth": "index",
+      "hash": "8b9d864864bd8733414528c3440943c7c363112b19c98073f771beb3deaa2d6a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:goals",
+      "depth": "summary",
+      "hash": "7161b0cd237ac7b60dea3cd680eaa73d59580177be8d5f6da9d7e542f0645a12"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:goals",
+      "depth": "focused",
+      "hash": "26424e095139322254f554b0dde2bca681a1f84c11b47b36544f9ce5886a1ae9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:goals",
+      "depth": "full",
+      "hash": "210cabbf4ab614d5348429d7be98c7260fa270bb0040737b659408cf4fe22786"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:identity",
+      "depth": "index",
+      "hash": "0d270b6415f5ca97f3f4b109882ab93af87f9f92b4de1af4fa3425c9024c0aab"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:identity",
+      "depth": "summary",
+      "hash": "21f506565145bfad9de65fdedb2c816b3a83091b7052af77d7f092282a730d53"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:identity",
+      "depth": "focused",
+      "hash": "bf01d644152de68dcf968a5079818a1bbf4da5a15d07b3cf67cf423d8a77d21f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:identity",
+      "depth": "full",
+      "hash": "0f1fef4c5643b5cb85ab6ed8cfe048717dbb05f37a3309334983277e93dd8185"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:isCrossWorld",
+      "depth": "index",
+      "hash": "061b98d3f6d19c9c8713d1def75c58cbc8c1f9d1ee539c0ae09c326ce743748a"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:isCrossWorld",
+      "depth": "summary",
+      "hash": "7142c1e9797395ef9e9262178736a12170a3cdd3929009acf71ae2815658c655"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:isCrossWorld",
+      "depth": "focused",
+      "hash": "205c8a11781935d601bcfc665dc1fe5f71b462f717dc46355b3e2d6913c655d4"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:isCrossWorld",
+      "depth": "full",
+      "hash": "59b32c01dcfda5b63ebe0e4317f853694585e39640d6e53935e42b5e91fcc7d2"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:moralAxis",
+      "depth": "index",
+      "hash": "c8b5d6586029a828372e65235193acf380d54346724d0b6ee6e70454c153a22b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:moralAxis",
+      "depth": "summary",
+      "hash": "5ff804ea19725f69fd436f79832da02b0f34559b6728c5f358ccad8b88bb3679"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:moralAxis",
+      "depth": "focused",
+      "hash": "0411e2cc93ffd7984985a1c8e790b215d1581df5c5b30a7524c00317426ae6a9"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:moralAxis",
+      "depth": "full",
+      "hash": "ee802c57904b1abe81bfb0dba8332d073f891f2bbf9a0225fc1a70b81bc6434f"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:name",
+      "depth": "index",
+      "hash": "d665fd0fb326c3f91c523c2330cad1c209d0a3290f03c4b3c3febee1aa78a994"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:name",
+      "depth": "summary",
+      "hash": "926567e53856b61b43059a1bd7cdd80d0a9a0fa8146f30938dbd708ff12b0c56"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:name",
+      "depth": "focused",
+      "hash": "7fc9ee31b0ff2145ef85ebaa21fd4dc48f0f594e85e03dc396d7a3af9301af60"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:name",
+      "depth": "full",
+      "hash": "d1d872a203d2a0b04396943ab10625cdd70a8778229d720a8bb6c9312a31d738"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:orderAxis",
+      "depth": "index",
+      "hash": "3b72bd9895c6093ea3b0018534538330909608de5b2f6bc2eaf6adbec18df062"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:orderAxis",
+      "depth": "summary",
+      "hash": "a2895083801ecd7de209fb422eb0f1a69b551643c28d437400822b437cd1dc0e"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:orderAxis",
+      "depth": "focused",
+      "hash": "aa1ccaa7882ba411deaf67732f7a61b1343e2f94bb061586c6d24fbb5fcc595b"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:orderAxis",
+      "depth": "full",
+      "hash": "302919813373161b315ee5355d08f8ae248dffc793ad3ab2314567bd7168f6b0"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:roleWeight",
+      "depth": "index",
+      "hash": "6f9806acf0d1c7a7135290377aa941e44444b027dc00c24c8bc9bff5ef226a30"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:roleWeight",
+      "depth": "summary",
+      "hash": "2f3d49ac87f499fab44dbb88ae6f5ea237a9bd955039a1098c9bb2ba1cb67c00"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:roleWeight",
+      "depth": "focused",
+      "hash": "79060fb7810b7c1a421eb2defc3b6c192c4b3326757bde0a5e25ab89744d09e7"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:roleWeight",
+      "depth": "full",
+      "hash": "eeaea7d2fbc0e4f129de2279c33d6fab88e997162cad8ab49536829fd66c62a6"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:shortDescription",
+      "depth": "index",
+      "hash": "219b2ab9896dc3816ab43c6dc44f7822b614851f28b0d67519546288a14a1a30"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:shortDescription",
+      "depth": "summary",
+      "hash": "14dbaa8d91e6e6ce99c1dc5d83f95737f7c24b8a5f4eb9ee67acb11b05e94d3c"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:shortDescription",
+      "depth": "focused",
+      "hash": "cbb3695fd62af57388162406e16f544430fa5e847eb5d112929f6bbd4ecd0b27"
+    },
+    {
+      "resourceKey": "character:res:v1:character:00000030-0000-4000-8000-000000000008:field:shortDescription",
+      "depth": "full",
+      "hash": "a60272067159e3179498da5d1b2a085c0c888a268f86d1b21a4bf11a04aa51f9"
+    }
+  ]
+}

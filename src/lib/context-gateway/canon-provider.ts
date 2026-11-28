@@ -1,3 +1,7 @@
+import { CANON_CONTEXT_SOURCE_HASH, canonContextTranslator, canonContextSourceLabel, prepareCanonContextLocale } from '../../i18n/canon-context'
+import type { LangCode } from '../../i18n/catalog'
+import type { MessageDomainTranslator } from '../../i18n/message-domain'
+import { createResourcePresentationMetadataV1, createResourcePresentationReadV1, capResourcePresentationV1, type ResourcePresentationBodiesV1 } from './resource-presentation'
 import { REFERENCE_APPLICATION_SKILL } from '../reference-analysis/content-skill'
 import Dexie, { type Transaction } from 'dexie'
 import { estimateTokens } from '../ai/context-budget'
@@ -96,6 +100,8 @@ interface FieldProjectionV1 {
   label: string
   exact: string
   presented: string
+  displayLabel?: string
+  displayContent?: string
   sourceFields: Array<{ key: string; exact: string }>
 }
 
@@ -103,6 +109,28 @@ interface ProjectedResourceV1 {
   descriptor: ContextResourceDescriptorV1
   fullContent: string
   focusedContent: string
+  display?: { locale: LangCode; bodies: ResourcePresentationBodiesV1; marker: string }
+}
+
+interface NativeCanonPresentationV1 { locale: LangCode; t: MessageDomainTranslator }
+async function nativePresentation(locale: LangCode = 'zh-CN'): Promise<NativeCanonPresentationV1 | undefined> {
+  if (locale === 'zh-CN') return undefined
+  // Imports must finish before a caller opens its authoritative DB snapshot.
+  // A cold foreign renderer rejects here instead of suspending that snapshot.
+  if (!Dexie.currentTransaction) await prepareCanonContextLocale(locale)
+  return { locale, t: canonContextTranslator(locale) }
+}
+function nativeTableLabel(spec: ResourceSpec, native: NativeCanonPresentationV1): string {
+  const key = `table_${spec.name}`
+  canonContextSourceLabel(key, spec.resourceIdentity.label)
+  return native.t(key)
+}
+function nativeFieldLabel(spec: ResourceSpec, field: FieldSpec | undefined, key: string, native: NativeCanonPresentationV1): string {
+  const source = labelForField(field, key)
+  if (!field || source === key) return source
+  const message = `field_${spec.name}_${key}`
+  canonContextSourceLabel(message, source)
+  return native.t(message)
 }
 
 interface CanonPolicyDependencyV1 {
@@ -291,7 +319,7 @@ function semanticFieldAllowed(key: string, value: unknown): boolean {
   return true
 }
 
-async function fieldsForRow(spec: ResourceSpec, row: ResourceRow): Promise<FieldProjectionV1[]> {
+async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: NativeCanonPresentationV1): Promise<FieldProjectionV1[]> {
   if (spec.resourceIdentity.enabledField && row[spec.resourceIdentity.enabledField] !== true) return []
   const registered = spec.resourceIdentity.descriptorMode === 'registered-fields'
     ? (FIELD_BY_TARGET.get(spec.name) ?? [])
@@ -315,6 +343,7 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow): Promise<Field
     projected.push({
       key: definition.key,
       label: labelForField(definition.field, definition.key),
+      ...(native ? { displayLabel: nativeFieldLabel(spec, definition.field, definition.key, native) } : {}),
       exact,
       presented: presentedValue(spec.name, definition.key, exact),
       sourceFields: [{ key: definition.key, exact }],
@@ -353,6 +382,10 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow): Promise<Field
       projected.push({
         key: 'event',
         label: '物品事件',
+        ...(native ? { displayLabel: native.t('itemEvent'), displayContent: native.t(row.action === 'gain' ? 'itemGain' : 'itemConsume', {
+          holder: typeof row.heldByName === 'string' && row.heldByName.trim() ? row.heldByName.trim() : native.t('unknownHolder'),
+          quantity, item: itemName, chapter: chapterTitle ? native.t('chapterSuffix', { title: chapterTitle }) : '',
+        }) } : {}),
         exact: `${holder}${action}${quantity} × ${itemName}${chapterTitle ? `（${chapterTitle}）` : ''}`,
         presented: `${holder}${action}${quantity} × ${itemName}${chapterTitle ? `（${chapterTitle}）` : ''}`,
         sourceFields: ['heldByName', 'action', 'quantity', 'itemName', 'chapterTitle']
@@ -369,13 +402,13 @@ function short(value: string, limit = 240): string {
   return normalized.length <= limit ? normalized : `${normalized.slice(0, limit - 1)}…`
 }
 
-function rowTitle(spec: ResourceSpec, row: ResourceRow): string {
+function rowTitle(spec: ResourceSpec, row: ResourceRow, native?: NativeCanonPresentationV1): string {
   // History rows identify occurrences, not one definition of the named item
   // or event. Their fields share the registered portable occurrence identity.
   if (spec.name === 'itemLedger' || spec.name === 'storyTimelineEvents') {
     const key = spec.name === 'itemLedger' ? 'itemName' : 'title'
     const name = isRagSelectionEnabledV1(row.ragPolicy, [key]) ? exactValue(row[key]).trim() : ''
-    return `${name || spec.resourceIdentity.label} · ${row.ragDocumentId}`
+    return `${name || (native ? nativeTableLabel(spec, native) : spec.resourceIdentity.label)} · ${row.ragDocumentId}`
   }
   for (const key of ['title', 'name', 'entityName', 'subjectName', 'itemName', 'key']) {
     if (!isRagSelectionEnabledV1(row.ragPolicy, [key])) continue
@@ -385,11 +418,11 @@ function rowTitle(spec: ResourceSpec, row: ResourceRow): string {
   // Singleton worldview rows intentionally have no author-facing name. Preserve
   // the established library label instead of rendering the source label twice.
   if (spec.name === 'worldviews') {
-    return row.worldGroupId == null ? '主世界观' : '当前世界观'
+    return native ? native.t(row.worldGroupId == null ? 'primaryWorldview' : 'currentWorldview') : row.worldGroupId == null ? '主世界观' : '当前世界观'
   }
   // A table label is not an author-supplied name. Distinguish unnamed records
   // with their portable identity so ID remapping does not change the projection.
-  return `${spec.resourceIdentity.label} · ${row.ragDocumentId}`
+  return `${native ? nativeTableLabel(spec, native) : spec.resourceIdentity.label} · ${row.ragDocumentId}`
 }
 
 function revisionOf(row: ResourceRow): number {
@@ -722,6 +755,7 @@ async function makeDescriptor(input: {
   shortSummary: string
   fullContent: string
   focusedContent?: string
+  display?: { native: NativeCanonPresentationV1; title: string; shortSummary: string; fullContent: string; focusedContent?: string }
   sourceRefs: ContextSourceRefV1[]
   relations: ContextResourceRelationV1[]
   authority: ContextResourceAuthorityV1
@@ -742,7 +776,7 @@ async function makeDescriptor(input: {
       : String(ref.revision) > String(latest) ? ref.revision : latest
   ), 0)
   const contentHash = await hashCanonText(input.fullContent)
-  return {
+  const result: ProjectedResourceV1 = {
     descriptor: {
       version: 1,
       resourceKey: input.resourceKey,
@@ -775,14 +809,24 @@ async function makeDescriptor(input: {
     fullContent: input.fullContent,
     focusedContent: input.focusedContent ?? input.fullContent,
   }
+  if (input.display) {
+    const d = input.display, summary = short(d.shortSummary)
+    const bodies = { index: `${d.title}\n${summary}`, summary, focused: d.focusedContent ?? d.fullContent, full: d.fullContent }
+    result.descriptor.presentation = await keepCanonDigestAlive(() => createResourcePresentationMetadataV1(result.descriptor, {
+      locale: d.native.locale, catalogVersion: CANON_CONTEXT_SOURCE_HASH, title: d.title, shortSummary: summary, bodies,
+    }))
+    result.display = { locale: d.native.locale, bodies, marker: d.native.t('truncated') }
+  }
+  return result
 }
 
 async function genericResources(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
-  const fields = await fieldsForRow(spec, row)
+  const fields = await fieldsForRow(spec, row, native)
   if (!fields.length) return []
   const baseTitle = spec.name === 'temporalFacts' ? await temporalFactTitle(row) : rowTitle(spec, row)
   const groupId = spec.homeWorldScoped
@@ -805,11 +849,26 @@ async function genericResources(
   const recordFields = fields.filter(current => bodyFields.has(current))
   const body = [`【${spec.resourceIdentity.label} / ${title}】`, ...(spec.name === 'references' ? [REFERENCE_APPLICATION_SKILL] : []), ...recordFields.map(current => `${current.label}：${current.presented}`)].join('\n')
   const preferred = recordFields.find(current => ['summary', 'description', 'overview', 'logline', 'progressNote'].includes(current.key)) ?? recordFields[0]
+  const displayNative = spec.name === 'references' || spec.name === 'temporalFacts' ? undefined : native
+  const displayScope = displayNative ? spec.homeWorldScoped && row.isCrossWorld === true
+    ? displayNative.t('crossWorld')
+    : group?.projectId === row.projectId && isRagSelectionEnabledV1(group.ragPolicy, ['name']) ? displayNative.t('worldName', { name: group.name }) : '' : ''
+  const displayBase = displayNative ? rowTitle(spec, row, displayNative) : ''
+  const displayTitle = displayScope ? `${displayBase} · ${displayScope}` : displayBase
+  const displayValue = (field: FieldProjectionV1) => field.displayContent ?? field.presented
+  const displayRecord = displayNative ? {
+    native: displayNative, title: `${nativeTableLabel(spec, displayNative)} · ${displayTitle}`,
+    shortSummary: displayValue(preferred),
+    fullContent: [displayNative.t('recordHeader', { type: nativeTableLabel(spec, displayNative), title: displayTitle }),
+      ...recordFields.map(field => displayNative.t('fieldLine', { label: field.displayLabel ?? field.label, value: displayValue(field) }))].join('\n'),
+    focusedContent: displayValue(preferred),
+  } : undefined
   const record = await makeDescriptor({
     spec,
     row,
     frozenScope,
     resourceKey: recordKey(spec, row),
+    ...(displayRecord ? { display: displayRecord } : {}),
     title: `${spec.resourceIdentity.label} · ${title}`,
     shortSummary: preferred.presented,
     fullContent: body,
@@ -825,6 +884,7 @@ async function genericResources(
     row,
     frozenScope,
     resourceKey: fieldKey(spec, row, current.key),
+    ...(displayNative ? { display: { native: displayNative, title: `${displayTitle} · ${current.displayLabel ?? current.label}`, shortSummary: displayValue(current), fullContent: displayValue(current) } } : {}),
     title: `${title} · ${current.label}`,
     shortSummary: current.presented,
     fullContent: spec.name === 'references' && ['analysisSummary', 'importedData'].includes(current.key)
@@ -1154,8 +1214,9 @@ async function projectRow(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
-  const generic = await genericResources(spec, row, frozenScope)
+  const generic = await genericResources(spec, row, frozenScope, native)
   const link = await worldLinkAggregate(spec, row, frozenScope)
   const withoutGenericLinkRecord = link
     ? generic.filter(item => item.descriptor.resourceKey !== recordKey(spec, row))
@@ -1308,6 +1369,8 @@ async function primaryKeys(spec: ResourceSpec, projectId: number): Promise<numbe
 }
 
 async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): Promise<ResourcePageV1> {
+  input = structuredClone(input)
+  const native = await nativePresentation(input.locale)
   if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > MAX_PAGE_SIZE) {
     fail('limit', `目录 limit 必须在 1..${MAX_PAGE_SIZE}`)
   }
@@ -1327,6 +1390,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   const catalogEpoch = contextGatewayTableMutationEpochV1(catalogTableNames)
   const requestHash = await hashCanonProjection({
     version: 1, scopeFingerprint, catalogEpoch, requestedKinds, query, entityKeys, storyArcKeys, timeRange: timeRange ?? null,
+    ...(native ? { presentation: { locale: native.locale, catalogVersion: CANON_CONTEXT_SOURCE_HASH } } : {}),
   })
   const cursor = decodeCursor(input.cursor)
   if (cursor && (cursor.requestHash !== requestHash || cursor.scopeFingerprint !== scopeFingerprint)) {
@@ -1344,7 +1408,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
       if (cursor && tableIndex === cursor.tableIndex && recordId < cursor.recordId) continue
       const row = await spec.table.get(recordId) as ResourceRow | undefined
       if (!row || !await visibleInScope(workspace, input.scope, spec, row)) continue
-      const resources = await projectRow(spec, row, input.scope)
+      const resources = await projectRow(spec, row, input.scope, native)
       const start = cursor && tableIndex === cursor.tableIndex && recordId === cursor.recordId
         ? cursor.itemIndex
         : 0
@@ -1356,7 +1420,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
           tableName: spec.name,
           recordId,
         })
-        const searchable = `${projected.descriptor.resourceKey}\n${projected.descriptor.title}\n${projected.descriptor.shortSummary}`
+        const searchable = `${projected.descriptor.resourceKey}\n${projected.descriptor.title}\n${projected.descriptor.shortSummary}${projected.descriptor.presentation ? `\n${projected.descriptor.presentation.title}\n${projected.descriptor.presentation.shortSummary}` : ''}`
           .toLocaleLowerCase('zh-CN')
         const narrativeMatch = narrativePlan
           ? narrativePlanMatchesSourceRefsV1(narrativePlan, projected.descriptor.sourceRefs)
@@ -1395,9 +1459,11 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
 }
 
 async function findProjection(input: {
+  locale?: LangCode
   scope: FrozenResourceScopeV1
   resourceKey: string
 }): Promise<ProjectedResourceV1> {
+  const native = await nativePresentation(input.locale)
   const workspace = await validatedScope(input.scope)
   const scopeFingerprint = await canonScopeFingerprintV1(input.scope)
   const locator = RESOURCE_LOCATORS_V1.get(locatorCacheKeyV1(scopeFingerprint, input.resourceKey))
@@ -1408,7 +1474,7 @@ async function findProjection(input: {
       : undefined
     if (spec?.resourceIdentity && row
       && await visibleInScope(workspace, input.scope, spec as ResourceSpec, row)) {
-      const found = (await projectRow(spec as ResourceSpec, row, input.scope))
+      const found = (await projectRow(spec as ResourceSpec, row, input.scope, native))
         .find(item => item.descriptor.resourceKey === input.resourceKey)
       if (found) return found
     }
@@ -1421,7 +1487,7 @@ async function findProjection(input: {
     for (const recordId of await primaryKeys(spec, input.scope.projectId)) {
       const row = await spec.table.get(recordId) as ResourceRow | undefined
       if (!row || !await visibleInScope(workspace, input.scope, spec, row)) continue
-      const found = (await projectRow(spec, row, input.scope))
+      const found = (await projectRow(spec, row, input.scope, native))
         .find(item => item.descriptor.resourceKey === input.resourceKey)
       if (found) return found
     }
@@ -1430,9 +1496,11 @@ async function findProjection(input: {
 }
 
 async function findProjectionFromDescriptor(input: {
+  locale?: LangCode
   scope: FrozenResourceScopeV1
   descriptor: ContextResourceDescriptorV1
 }): Promise<ProjectedResourceV1> {
+  const native = await nativePresentation(input.locale)
   const primary = input.descriptor.sourceRefs[0]
   const spec = primary && REGISTRY_BY_NAME.get(primary.table)
   if (!primary || typeof primary.recordId !== 'number' || !spec?.resourceIdentity) {
@@ -1446,7 +1514,7 @@ async function findProjectionFromDescriptor(input: {
   if (!row || !await visibleInScope(workspace, input.scope, spec as ResourceSpec, row)) {
     fail('not-found', `资源不存在或不属于当前 scope: ${input.descriptor.resourceKey}`)
   }
-  const current = (await projectRow(spec as ResourceSpec, row, input.scope))
+  const current = (await projectRow(spec as ResourceSpec, row, input.scope, native))
     .find(item => item.descriptor.resourceKey === input.descriptor.resourceKey)
   if (!current) fail('not-found', `资源不存在或不属于当前 scope: ${input.descriptor.resourceKey}`)
   if (current.descriptor.contentHash !== input.descriptor.contentHash
@@ -1488,7 +1556,7 @@ async function buildResourceRead(
         ? projected.focusedContent
         : projected.fullContent
   const content = capContent(source, maxTokens)
-  return {
+  const read: ContextResourceReadV1 = {
     version: 1,
     descriptor: projected.descriptor,
     depth,
@@ -1497,9 +1565,12 @@ async function buildResourceRead(
     tokenCount: estimateTokens(content),
     sourceRefs: projected.descriptor.sourceRefs,
   }
+  if (projected.display) read.presentation = await keepCanonDigestAlive(() => createResourcePresentationReadV1(read, projected.display!.bodies, projected.display!.marker, maxTokens))
+  return read
 }
 
 async function readResource(input: ResourceReadInputV1): Promise<ContextResourceReadV1> {
+  input = structuredClone(input)
   assertReadBudget(input.maxTokens)
   return buildResourceRead(await findProjection(input), input.depth, input.maxTokens)
 }
@@ -1509,11 +1580,13 @@ async function readResource(input: ResourceReadInputV1): Promise<ContextResource
  * 它按 source ref 直接定位一行并重新校验当前 hash，避免为每个字段扫描整个目录。
  */
 export async function readCanonicalDescriptorV1(input: {
+  locale?: LangCode
   scope: FrozenResourceScopeV1
   descriptor: ContextResourceDescriptorV1
   depth: Exclude<ResourceReadInputV1['depth'], 'original'>
   maxTokens: number
 }): Promise<ContextResourceReadV1> {
+  input = structuredClone(input)
   assertReadBudget(input.maxTokens)
   const projected = await findProjectionFromDescriptor(input)
   return buildResourceRead(projected, input.depth, input.maxTokens)
@@ -1540,6 +1613,7 @@ function sameSourceRef(left: ContextSourceRefV1, right: ContextSourceRefV1): boo
 }
 
 async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<OriginalEvidenceReadV1> {
+  input = structuredClone(input)
   assertReadBudget(input.maxTokens)
   const projected = await findProjection(input)
   const canonicalRef = projected.descriptor.sourceRefs.find(ref => sameSourceRef(ref, input.sourceRef))
@@ -1561,7 +1635,7 @@ async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<Origina
     original = exact.slice(canonicalRef.anchor.start, canonicalRef.anchor.end)
     if (await sha256Text(original) !== canonicalRef.anchor.quoteHash) fail('anchor-stale', '原文锚点已失效')
   }
-  const content = capContent(original, input.maxTokens)
+  const content = projected.display ? capResourcePresentationV1(original, input.maxTokens, projected.display.marker) : capContent(original, input.maxTokens)
   return {
     version: 1,
     descriptor: projected.descriptor,

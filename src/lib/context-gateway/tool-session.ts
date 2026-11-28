@@ -1,4 +1,5 @@
 import { prepareRegisteredContextLocale } from '../../i18n/registered-context'
+import { prepareCanonContextLocale } from '../../i18n/canon-context'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { canonicalStringify } from '../agent/run/hash'
@@ -70,8 +71,12 @@ export async function createContextGatewayToolSessionV1(input: {
   worldQueryAccess?: WorldQueryAccessV1
   excludedRecordResourceKeys?: readonly string[]
 }): Promise<ContextGatewayToolSessionV1> {
+  input = { ...input, scope: structuredClone(input.scope), policy: structuredClone(input.policy),
+    allowedResourceKeys: input.allowedResourceKeys ? [...input.allowedResourceKeys] : undefined,
+    excludedRecordResourceKeys: input.excludedRecordResourceKeys ? [...input.excludedRecordResourceKeys] : undefined }
   const locale = input.locale ?? 'zh-CN'
   if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  if (locale !== 'zh-CN') await prepareCanonContextLocale(locale)
   const policy = normalizeContextAccessPolicyV1(input.policy, CONTEXT_SOURCES)
   Object.freeze(policy.mandatorySourceKeys)
   Object.freeze(policy.allowedSourceKeys)

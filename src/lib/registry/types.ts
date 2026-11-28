@@ -852,6 +852,8 @@ export interface ContextTimeRangeV1 {
 }
 
 export interface ContextResourceDescriptorV1 {
+  /** Ephemeral display evidence. Never a Canon/source/policy identity. */
+  presentation?: ContextResourcePresentationMetadataV1
   version: 1
   resourceKey: string
   sourceKey: string
@@ -981,6 +983,7 @@ export interface OriginalEvidenceReadInputV1 {
 }
 
 export interface ContextResourceReadV1 {
+  presentation?: ContextResourcePresentationReadV1
   version: 1
   descriptor: ContextResourceDescriptorV1
   depth: Exclude<ContextResourceDepthV1, 'original'>
@@ -988,6 +991,30 @@ export interface ContextResourceReadV1 {
   contentHash: string
   tokenCount: number
   sourceRefs: ContextSourceRefV1[]
+}
+
+export interface ContextResourcePresentationMetadataV1 {
+  version: 1
+  locale: import('../../i18n/catalog').LangCode
+  catalogVersion: string
+  canonicalDescriptorHash: string
+  title: string
+  shortSummary: string
+  tokenEstimate: ContextResourceDescriptorV1['tokenEstimate']
+  depthHashes: Record<Exclude<ContextResourceDepthV1, 'original'>, string>
+  metadataHash: string
+}
+
+export interface ContextResourcePresentationReadV1 {
+  version: 1
+  locale: import('../../i18n/catalog').LangCode
+  metadataHash: string
+  canonicalReadHash: string
+  depth: Exclude<ContextResourceDepthV1, 'original'>
+  content: string
+  contentHash: string
+  tokenCount: number
+  complete: boolean
 }
 
 export interface OriginalEvidenceReadV1 {

@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('Canon presentation changes retain canonical compatibility, native reads, evidence, scope and cache checks', () => {
+  for (const path of ['src/i18n/domains/canon-context/fr.json', 'src/i18n/canon-context.ts', 'src/i18n/message-domain.ts', 'src/lib/context-gateway/resource-presentation.ts', 'src/lib/context-gateway/canon-provider.ts', 'src/lib/context-gateway/attempt-evidence.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts']) {
+    const selected = plan([path], present)
+    for (const suite of ['R-I18N-canon-presentation', 'R-CTXG3-canon-resource-provider', 'R-CTXG6-context-evidence', 'R-CTXG8-provider-cache-large-retrieval']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${path}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
 test('review panel resources keep captured languages, owned failure display, readonly reload and late-owner guards in scope', () => {
   for (const file of ['src/i18n/domains/quality-review/de.json', 'src/i18n/quality-review.ts', 'src/i18n/quality-review-error.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/editor/ReviewPanel.tsx', 'src/components/editor/QualityReviewFailure.tsx', 'src/components/editor/QualityReviewViews.tsx', 'tests/fixtures/i18n/review-panel-fixture.ts']) {
     const selected = plan([file], present)

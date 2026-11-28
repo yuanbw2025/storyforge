@@ -110,6 +110,16 @@
         "it": "0b42821b78b6d165b3ef0a58dae3fc1b3729ec4dd24b10a6b454ae81e26abc13",
         "es": "0b42821b78b6d165b3ef0a58dae3fc1b3729ec4dd24b10a6b454ae81e26abc13"
       }
+    },
+    "domain:canon-context": {
+      "sourceHash": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc",
+      "translationSourceHashes": {
+        "en": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc",
+        "fr": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc",
+        "de": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc",
+        "it": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc",
+        "es": "a80a0026079f68bb14b0c95bc418ccb2a97c2dcb61fea81095a3f6532f0da3bc"
+      }
     }
   }
 }
