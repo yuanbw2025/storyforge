@@ -5,6 +5,7 @@ import { prepareOriginalNovelImportV1 } from '../../src/lib/import/novel-origina
 import type { ImportBlobTextSourceV1 } from '../../src/lib/import/blob-text-source'
 import { quickHash } from '../../src/lib/import/chunker'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { assertRecordInScope } from '../../src/lib/workspace/scope'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
@@ -34,7 +35,7 @@ it('creates only an independent novel, records original ranges in registered not
   expect(chapters).toHaveLength(3)
   const cuts = [0, text.indexOf('第一章'), text.indexOf('第二章'), text.length]
   expect(chapters.map(row => row.notes)).toEqual(cuts.slice(0, -1).map((start, index) => `原文导入来源：原作.md\n原文字符范围（UTF-16）：[${start}, ${cuts[index + 1]})\n原文快速指纹：${quickHash(text)}`))
-  expect(chapters.every(row => row.workId === made.work.id)).toBe(true)
+  expect(await Promise.all(chapters.map(row => assertRecordInScope(made.scope, 'chapters', row, { owner: 'work' })))).toEqual(chapters.map(() => true))
   expect(await db.histories.where('projectId').equals(made.project.id!).count()).toBe(0)
   expect(await db.chapters.where('projectId').equals(before.project.id!).toArray()).toEqual(oldChapters)
   const restored = await importProjectJSON(await exportProjectJSON(made.project.id!))

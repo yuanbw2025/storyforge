@@ -72,7 +72,10 @@ it('plans direct TXT uploads with bounded reads, exact contiguous Unicode ranges
   expect(plan.sourceReader.chunks[1].endChar).toBe(2 * window - 2)
   for (const [part, args] of read.mock.calls.entries()) {
     void args
-    expect(read.mock.contexts[part].size).toBeLessThanOrEqual(65539)
+    const context = read.mock.contexts[part]
+    expect(context).toBeInstanceOf(NativeBlob)
+    if (!(context instanceof NativeBlob)) throw new Error('Expected native Blob read context')
+    expect(context.size).toBeLessThanOrEqual(65539)
   }
   const f = await fixture()
   for (const depth of ['quick', 'deep'] as const) {
