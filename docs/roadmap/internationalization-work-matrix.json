@@ -6804,17 +6804,151 @@
         "UI/createPlan language capture/tag,stepbinding/resume/replan/historysamefrozenlocale/requestContext/planner/semanticreview/services/errors/UI/help;fullhistoryAgentBaselineformatter remainsuntranslated.",
         "45/251completeassets206remaining,7/53selects46remaining;allproducts/nativeplayers/docs/media/counting/model/human/releasecontinue.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-host-language-55",
+      "date": "2026-11-29",
+      "baseCommit": "a3dcd2cce23898c201e5d9ec4af26ceb51afdd0e",
+      "runtimeCommit": "f71db5bd93c59e55d8ca39fbbf5edd119f476bdd",
+      "sourceCommit": "155c73845bfc023e7a5ae68b543e072c0eb7551c",
+      "status": "history-host-frozen-language-generation-recovery-import-bounded-replan-integrated;whole-product-ui-analysis-errors-repair-and-whole-project-pending",
+      "scope": [
+        "UI captures language/deepcopies options beforependingeditawait;newplan snapshots trustedlocale/scope/pinnedDTO before resourceawait,selects native fulltemplates andtags only migrated historyfrozenoptions.No Work/root persistedselector/schema/table/grant/toolhash/budget/retrychange.",
+        "Fivepreparers resolve explicitcaller/frozenoption/legacyzh;explicitconflict beforecontext,legacy omission/UI independence.Step-onlylocale matchesfrozenplan;strict6keySkillvalidator retained;unknown/tamper/mixedreplanrefusal. Requestcontext originals/nativecaptions/finalactualhash preserved.",
+        "17newfullmessages,92keys×6;complete boundedreplan system/user/JSONexample values inaffectedfrozenlocale.Canonical Skill/task/targets/permissions/templates/hashes remain.67newcases,old36history+4sharedfullpacketfixtures unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs a3dcd2cce23898c201e5d9ec4af26ceb51afdd0e",
+          "result": "157files2360cases+66Nodepass;186focused+12click;strictnewtest/app types/lint/fullbuild/originalbundlebudgetpass."
+        },
+        {
+          "command": "Native isolated DB/durable +Reacthook click tests",
+          "result": "18actual flows:6Worldcatalog+6WorldnoWork+6Work;12eligible fullworkspacebackup/imports,no secondmodelpost.12Reacthook language/caller races mocked atplanner boundary.5Chinese sourcebrowser flows pass.Not foreignproductvisual/native/realmodel/human/release."
+        },
+        {
+          "command": "Actualproduction Webentry/publiccompiledhost+freeze/text/localizer",
+          "result": "96World/Work plans all8modules/6locales/fulltemplatefields andmetadata/hashes;552fullmessages18legacy108Work108Worldpackets,90implicitfrozenlocale;1620/972originalchecks54/54finalhashes;readonlyDB/noWorkleak/0external/model/runtimefailure/badresponse.Other4preparers source-tested."
+        }
+      ],
+      "artifactId": "history-host-155c73845",
+      "inventory": {
+        "sourceCommit": "155c73845bfc023e7a5ae68b543e072c0eb7551c",
+        "exactGitPaths": true,
+        "count": 19362,
+        "pathSetSHA256": "b65674195931be9f0e57dc381cd10280fa62fffa8c2941ae4edaba16d35ae024",
+        "compressedSHA256": "738d1de5a540418067317a70b093b72c136b41edfd5c5fdfb22666de90aa9555",
+        "summary": {
+          "files": 19362,
+          "hanFiles": 12669,
+          "hanLines": 323867,
+          "localeFiles": 503,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26167,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2570,
+              "hanFiles": 2159,
+              "hanLines": 52456,
+              "localeFiles": 120,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 245,
+              "hanFiles": 36,
+              "hanLines": 3131,
+              "localeFiles": 50,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 378,
+              "hanFiles": 309,
+              "hanLines": 15806,
+              "localeFiles": 50,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15096,
+              "hanFiles": 9638,
+              "hanLines": 209626,
+              "localeFiles": 226,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8393,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "Historypages/defaults/help/services/adoptionerrors/fullhistoryAgentBaseline/consult-storm, genericplanner/semanticreview/Canonfeedback/structuredrepair/failurerecovery remain.Wholeworkspacebackup keeps mainline validcatalogue-root guard;noWorkgeneration/recovery is separatelyverified.",
+        "45/251completeassets206remaining;7/53selects46remaining.Otherproducts/nativeplayers/docsmedia/counting/model/human/releasecontinue.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "540b5d50ad45006b18732011f626060a35c6d6fa",
-    "files": 19357,
-    "hanFiles": 12664,
-    "hanLines": 323817,
+    "commit": "155c73845bfc023e7a5ae68b543e072c0eb7551c",
+    "files": 19362,
+    "hanFiles": 12669,
+    "hanLines": 323867,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "4143cd822ba11616e99ab1ceed48df9d776decab4528cf90225ff5fdab1c1755",
-    "artifactId": "main-sync-540b5d50a"
+    "compressedSHA256": "738d1de5a540418067317a70b093b72c136b41edfd5c5fdfb22666de90aa9555",
+    "artifactId": "history-host-155c73845"
   }
 }
