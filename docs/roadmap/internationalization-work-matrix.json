@@ -5530,17 +5530,54 @@
         "Other genre/style metadata and44 GENRE_OPTIONS/10groups,shared Markdown controls and Work info/community child pages;remaining Provider/Agent/prompts/durable recovery/default provenance. No author exemption for owned defaults.",
         "All remaining products/clients/players/docs/media/counting and real-model/human/release gates pending.35/243 prompt registrations and7/53select mappings unchanged;208/46remain. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "shared-markdown-37",
+      "date": "2026-11-28",
+      "baseCommit": "8e32f5a1e03e063460c78f8d7dc1fdfac01382e2",
+      "implementationCommit": "9c0938607",
+      "sourceCommit": "9c0938607d356a8fa7ba7d94a0c12e1bc68d3821",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-shared-reader-and-draft-controls; parent pages and product completion pending",
+      "scope": [
+        "18messages x6,18ledger rows/19AST runtime refs. Reader/source/copy/edit/status,image fallback/task aria,IME/sync/retry/unsaved and known owned label keys. Raw markdown/alt/HTML/link/code/CRLF and callback authority/safety unchanged.",
+        "Stable commit/flusher,editor/IME/inFlight/revision and captured writer/label retained across language-state commits. Unknown causes remain original and appear only in collapsed diagnostics with native primary recovery. Existing blur rules unchanged; no new table/schema/AI/grant/model/automatic retry.",
+        "Only ProjectInfo Markdown label prop converted to explicit owned key;other parent text/aria/share and pending-edit aggregate errors remain pending. Raw label contract retained without Chinese equality inference."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 8e32f5a1e03e063460c78f8d7dc1fdfac01382e2",
+          "result": "85suites1548cases and22Node checks pass at9c0938607;40new tests,strict changed-test/app types,lint/resources/AI manual;direct callers8suites39cases pass."
+        },
+        {
+          "command": "Exact old two-component capture and actual six-language shared UI browser",
+          "result": "Chinese reader/control/image/task/copy/source and3actual composing refusals exact.120scenarios:6locales x4widths x5states;original source/callback bytes,editor,owned captions/aria/errors,folded diagnostics,copy identity,IME/flusher and writer counts plus overflow pass.Clipboard/commit callbacks synthetic,CompositionEvents dispatched;not OS/native IME/DB/product persistence/browser selector acceptance.0model/external/metadata HTTP/errors/blocks/badresponses."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build,original budgets and actual production entry",
+          "result": "Passed:entry13.1/5.5gzip,ordinary593.5/165.3,PDFexception2157.9/475.2KiB;thresholds unchanged.Production entry0errors/blocks/badresponses;not compiled widget/full product/native/model/release acceptance."
+        },
+        {
+          "command": "Full source discovery and AST visible-text/static-aria regression gate",
+          "result": "18997files12460Hanfiles316119Hanlines598manual-review0readerrors;exact Git path set.18messages/19runtime refs with source hashes;future hardcoded visible Chinese or English rejected in these shared controls."
+        }
+      ],
+      "artifactId": "markdown-9c0938607",
+      "remaining": [
+        "Full Work info,44genre options/10groups/4status and other preset metadata,community child flows;pending-edit aggregate errors/other caller-owned content and product pages. No broad author-body exemption.",
+        "Remaining Provider/Agent/prompts/durable recovery/default provenance/clients/players/docs/media/counting and real-model/human/release gates pending.35/243 and7/53unchanged. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "f65d32a5bff357e014880acff98b3f4ce15b4af8",
-    "files": 18988,
-    "hanFiles": 12459,
-    "hanLines": 316068,
+    "commit": "9c0938607d356a8fa7ba7d94a0c12e1bc68d3821",
+    "files": 18997,
+    "hanFiles": 12460,
+    "hanLines": 316119,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "96d95e89b359ae12a805c71bda7a4192d148496c043027e7ecb978a95f3eeff4",
-    "artifactId": "work-intent-f65d32a5b"
+    "compressedSHA256": "8348360615901d54268961c16a5d7da15b58930e99f63f4261f02425d4160582",
+    "artifactId": "markdown-9c0938607"
   }
 }
