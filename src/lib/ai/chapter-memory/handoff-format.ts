@@ -1,24 +1,22 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../../i18n/registered-context-source'
 import type { ChapterContinuityHandoff } from '../../types'
 
-/**
- * 把结构化 handoff 序列化为提示词行。纯函数、无 DB 依赖：
- * 生产上下文装配（continuity-context.ts）与 NS-0/NS-1 评测器（evals/long-consistency）
- * 共用同一份序列化，保证"评测里喂给模型的 handoff"与"线上真正喂的 handoff"逐字一致。
- */
-export function formatHandoff(handoff: ChapterContinuityHandoff): string[] {
+/** Shared passive handoff serialization. Only owned labels, separators and
+ * quotation marks vary; source values and the Chinese legacy output stay exact. */
+export function formatHandoff(handoff: ChapterContinuityHandoff, t: RegisteredContextTranslator = translateRegisteredContextSource): string[] {
   const lines: string[] = []
   const scene = handoff.finalScene
-  if (scene.location) lines.push(`结尾地点：${scene.location}`)
-  if (scene.storyTime) lines.push(`结尾时间：${scene.storyTime}`)
-  if (scene.activeCharacters.length) lines.push(`现场角色：${scene.activeCharacters.join('、')}`)
-  if (scene.lastAction) lines.push(`最后动作：${scene.lastAction}`)
-  if (handoff.stateChanges.length) lines.push(`状态变化：${handoff.stateChanges.join('；')}`)
-  if (handoff.knowledgeChanges.length) lines.push(`认知变化：${handoff.knowledgeChanges.join('；')}`)
-  if (handoff.commitments.length) lines.push(`承诺/硬约束：${handoff.commitments.join('；')}`)
-  if (handoff.openLoops.length) lines.push(`未闭环：${handoff.openLoops.join('；')}`)
-  if (handoff.immediateNextIntent) lines.push(`下一步意图：${handoff.immediateNextIntent}`)
+  if (scene.location) lines.push(t('handoffLocation', { text: scene.location }))
+  if (scene.storyTime) lines.push(t('handoffTime', { text: scene.storyTime }))
+  if (scene.activeCharacters.length) lines.push(t('handoffCharacters', { text: scene.activeCharacters.join(t('characterListSeparator')) }))
+  if (scene.lastAction) lines.push(t('handoffLastAction', { text: scene.lastAction }))
+  if (handoff.stateChanges.length) lines.push(t('handoffState', { text: handoff.stateChanges.join(t('continuityListSeparator')) }))
+  if (handoff.knowledgeChanges.length) lines.push(t('handoffKnowledge', { text: handoff.knowledgeChanges.join(t('continuityListSeparator')) }))
+  if (handoff.commitments.length) lines.push(t('handoffCommitments', { text: handoff.commitments.join(t('continuityListSeparator')) }))
+  if (handoff.openLoops.length) lines.push(t('handoffOpenLoops', { text: handoff.openLoops.join(t('continuityListSeparator')) }))
+  if (handoff.immediateNextIntent) lines.push(t('handoffNextIntent', { text: handoff.immediateNextIntent }))
   if (handoff.evidenceQuotes.length) {
-    lines.push(`证据引文：${handoff.evidenceQuotes.map(item => `“${item.quote}”`).join('；')}`)
+    lines.push(t('handoffEvidence', { text: handoff.evidenceQuotes.map(item => t('handoffQuote', { quote: item.quote })).join(t('continuityListSeparator')) }))
   }
   return lines
 }

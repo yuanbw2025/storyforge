@@ -1,0 +1,527 @@
+{
+  "sourceCommit": "4e306e595",
+  "cases": [
+    {
+      "mode": "cross",
+      "texts": {
+        "previousTailText": "【全局叙事直接前驱原文尾部 · Original B → Original A 跨世界转场】\nOriginal {body} 😀 action accepted.",
+        "handoffText": "【全局叙事直接前驱交接 · Original B → Original A 跨世界转场】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+        "planReconciliationText": "【前章计划—正文对账 · 待作者确认候选】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+        "recentSummariesText": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.",
+        "memoryRebuildCandidateIds": [],
+        "anomalies": []
+      },
+      "textsHash": "8af92ecfe45bc4f763f762dd228b3ba90c0af6d177f608f9c8ef6f08603ae7fb",
+      "segments": [
+        {
+          "key": "chapterOutline",
+          "label": "当前章节大纲",
+          "content": "【当前章节大纲】\nCurrent {title}\nOriginal current chapter plan",
+          "hash": "02f157dcfa0046d86dfb47ea5059b8789ffd7a44eaba62fad2d83e983de7ee3f"
+        },
+        {
+          "key": "adjacentChapterOutlines",
+          "label": "相邻章纲",
+          "content": "【相邻章纲】\n上一章《Earlier original》：（无摘要）\n下一章《Next original》：（无摘要）",
+          "hash": "5f383e6996ca291f8f1982111db4d993254ae8e736a9945d268a60dfa4d00ad1"
+        },
+        {
+          "key": "existingVolumeOutlines",
+          "label": "已有卷大纲",
+          "content": "【已有卷大纲（必须接续，禁止重复）】\n1. Early volume\n   （尚未填写卷纲）\n2. Middle volume\n   Original volume summary\n3. Current volume\n   Original current volume summary",
+          "hash": "89ccc2f7ebb9d2fb010ffc4a11ed683d187da0b73eb8bdeb45cb515374f25899"
+        },
+        {
+          "key": "detailedOutline",
+          "label": "本章细纲(场景拆解)",
+          "content": "【本章细纲(场景拆解)】\n开头衔接:Original opening\n场景1 Original scene 😀: Original {summary} / 冲突:Original conflict / 地点:Original location\n进入状态:Original entry\n本场目标:Original goal\n关键选择:Original choice\n行动后果:Original outcome\n退出状态:Original exit\n场景功能与读者期待:Original expectation\n作者备注:Original author note\n场景2 : Original quiet pause\n不可写清单:Original {rule} A；Original rule B\n结尾悬念:Original ending",
+          "hash": "a9fb085d6a5e94e839eb6c0faa99aa1851006b905743fe5eef7272000746a7ce"
+        },
+        {
+          "key": "previousChapterEnding",
+          "label": "全局直接前驱原文尾部",
+          "content": "【全局叙事直接前驱原文尾部 · Original B → Original A 跨世界转场】\nOriginal {body} 😀 action accepted.",
+          "hash": "01406d2f7a276caae8f29ae9e104af637382e93ad0455a956731bbc3f173db4b"
+        },
+        {
+          "key": "chapterContinuityHandoff",
+          "label": "全局直接前驱连续性交接",
+          "content": "【全局叙事直接前驱交接 · Original B → Original A 跨世界转场】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+          "hash": "a7250bfecca5b0a5e86dc261b2e898fa78d31efe51e14647ce55dc459e68a6be"
+        },
+        {
+          "key": "previousPlanReconciliation",
+          "label": "前章计划正文对账",
+          "content": "【前章计划—正文对账 · 待作者确认候选】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+          "hash": "b50b13f51378556b9ee66cb1e92e71df6ccfcc16678906961b98420efe9532b8"
+        },
+        {
+          "key": "recentChapterSummaries",
+          "label": "当前世界最近已验证摘要",
+          "content": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.",
+          "hash": "4e34f62903b6916904776f02028a820fb457f9684c5836d257d282421a6f538d"
+        }
+      ],
+      "handoff": {
+        "chapterId": 2,
+        "sourceTextHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+        "schemaVersion": 1,
+        "extractorVersion": "synthetic-i18n-v1",
+        "textNormalizationVersion": "chapter-text-v1",
+        "finalScene": {
+          "location": "Original room",
+          "storyTime": "Original evening",
+          "activeCharacters": [
+            "Alice",
+            "Béatrice"
+          ],
+          "lastAction": "Original {action} <tag> 😀"
+        },
+        "stateChanges": [
+          "Original state A",
+          "Original state B"
+        ],
+        "knowledgeChanges": [
+          "Original belief"
+        ],
+        "commitments": [
+          "Original promise"
+        ],
+        "openLoops": [
+          "Original open thread"
+        ],
+        "immediateNextIntent": "Original next intent",
+        "evidenceQuotes": [
+          {
+            "quote": "Original {body} 😀 action accepted.",
+            "startOffset": 0,
+            "endOffset": 35
+          }
+        ],
+        "generatedAt": 1900000000000
+      },
+      "handoffLines": [
+        "结尾地点：Original room",
+        "结尾时间：Original evening",
+        "现场角色：Alice、Béatrice",
+        "最后动作：Original {action} <tag> 😀",
+        "状态变化：Original state A；Original state B",
+        "认知变化：Original belief",
+        "承诺/硬约束：Original promise",
+        "未闭环：Original open thread",
+        "下一步意图：Original next intent",
+        "证据引文：“Original {body} 😀 action accepted.”"
+      ],
+      "planHash": "433687ae9f374664e844eb73f82a3b6b81bd3440a2f285250cfedc0595d6ea86"
+    },
+    {
+      "mode": "same",
+      "texts": {
+        "previousTailText": "【全局叙事直接前驱原文尾部 · Original A】\nOriginal {body} 😀 action accepted.",
+        "handoffText": "【全局叙事直接前驱交接 · Original A】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+        "planReconciliationText": "【前章计划—正文对账 · 作者已处理】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+        "recentSummariesText": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.",
+        "memoryRebuildCandidateIds": [],
+        "anomalies": []
+      },
+      "textsHash": "24b3f2f6baf319458aaca605ffe2eb34e8ff385f3456962dadd4640d879a2e94",
+      "segments": [
+        {
+          "key": "chapterOutline",
+          "label": "当前章节大纲",
+          "content": "【当前章节大纲】\nCurrent {title}\nOriginal current chapter plan",
+          "hash": "02f157dcfa0046d86dfb47ea5059b8789ffd7a44eaba62fad2d83e983de7ee3f"
+        },
+        {
+          "key": "adjacentChapterOutlines",
+          "label": "相邻章纲",
+          "content": "【相邻章纲】\n上一章《Prior original 😀》：Original prior plan\n下一章《Next original》：（无摘要）",
+          "hash": "c579307144fe67f05a02f1bc67c82d073ff221ca5a7871b5a6e486b3108ca9f0"
+        },
+        {
+          "key": "existingVolumeOutlines",
+          "label": "已有卷大纲",
+          "content": "【已有卷大纲（必须接续，禁止重复）】\n1. Early volume\n   （尚未填写卷纲）\n2. Middle volume\n   Original volume summary\n3. Current volume\n   Original current volume summary",
+          "hash": "89ccc2f7ebb9d2fb010ffc4a11ed683d187da0b73eb8bdeb45cb515374f25899"
+        },
+        {
+          "key": "detailedOutline",
+          "label": "本章细纲(场景拆解)",
+          "content": "【本章细纲(场景拆解)】\n开头衔接:Original opening\n场景1 Original scene 😀: Original {summary} / 冲突:Original conflict / 地点:Original location\n进入状态:Original entry\n本场目标:Original goal\n关键选择:Original choice\n行动后果:Original outcome\n退出状态:Original exit\n场景功能与读者期待:Original expectation\n作者备注:Original author note\n场景2 : Original quiet pause\n不可写清单:Original {rule} A；Original rule B\n结尾悬念:Original ending",
+          "hash": "a9fb085d6a5e94e839eb6c0faa99aa1851006b905743fe5eef7272000746a7ce"
+        },
+        {
+          "key": "previousChapterEnding",
+          "label": "全局直接前驱原文尾部",
+          "content": "【全局叙事直接前驱原文尾部 · Original A】\nOriginal {body} 😀 action accepted.",
+          "hash": "c11f2e0b9b450ac438224b667aad4bb2be75e0486f970b265968080a9fc40780"
+        },
+        {
+          "key": "chapterContinuityHandoff",
+          "label": "全局直接前驱连续性交接",
+          "content": "【全局叙事直接前驱交接 · Original A】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+          "hash": "5c8c3e57c4d9c011c704efecba60f4c116a34270aec3ed441672d4ee6b5e16b6"
+        },
+        {
+          "key": "previousPlanReconciliation",
+          "label": "前章计划正文对账",
+          "content": "【前章计划—正文对账 · 作者已处理】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+          "hash": "0fa8c26eac29cab1bcf9e724c7867acdb150a4d91bbc0a5576bd8fc180de7012"
+        },
+        {
+          "key": "recentChapterSummaries",
+          "label": "当前世界最近已验证摘要",
+          "content": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.",
+          "hash": "7ff8a0505f1306ffa2938a485ed28b3c32f9953b4550e7971a02d27d1fbd9b48"
+        }
+      ],
+      "handoff": {
+        "chapterId": 2,
+        "sourceTextHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+        "schemaVersion": 1,
+        "extractorVersion": "synthetic-i18n-v1",
+        "textNormalizationVersion": "chapter-text-v1",
+        "finalScene": {
+          "location": "Original room",
+          "storyTime": "Original evening",
+          "activeCharacters": [
+            "Alice",
+            "Béatrice"
+          ],
+          "lastAction": "Original {action} <tag> 😀"
+        },
+        "stateChanges": [
+          "Original state A",
+          "Original state B"
+        ],
+        "knowledgeChanges": [
+          "Original belief"
+        ],
+        "commitments": [
+          "Original promise"
+        ],
+        "openLoops": [
+          "Original open thread"
+        ],
+        "immediateNextIntent": "Original next intent",
+        "evidenceQuotes": [
+          {
+            "quote": "Original {body} 😀 action accepted.",
+            "startOffset": 0,
+            "endOffset": 35
+          }
+        ],
+        "generatedAt": 1900000000000
+      },
+      "handoffLines": [
+        "结尾地点：Original room",
+        "结尾时间：Original evening",
+        "现场角色：Alice、Béatrice",
+        "最后动作：Original {action} <tag> 😀",
+        "状态变化：Original state A；Original state B",
+        "认知变化：Original belief",
+        "承诺/硬约束：Original promise",
+        "未闭环：Original open thread",
+        "下一步意图：Original next intent",
+        "证据引文：“Original {body} 😀 action accepted.”"
+      ],
+      "planHash": "433687ae9f374664e844eb73f82a3b6b81bd3440a2f285250cfedc0595d6ea86"
+    },
+    {
+      "mode": "default",
+      "texts": {
+        "previousTailText": "【全局叙事直接前驱原文尾部 · 默认世界】\nOriginal {body} 😀 action accepted.",
+        "handoffText": "【全局叙事直接前驱交接 · 默认世界】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+        "planReconciliationText": "【前章计划—正文对账 · 待作者确认候选】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+        "recentSummariesText": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.",
+        "memoryRebuildCandidateIds": [],
+        "anomalies": []
+      },
+      "textsHash": "8c46a974880c17ab5e612ef265c43c9f237c975fbd49ea334a7d01021c6e7aa7",
+      "segments": [
+        {
+          "key": "chapterOutline",
+          "label": "当前章节大纲",
+          "content": "【当前章节大纲】\nCurrent {title}\nOriginal current chapter plan",
+          "hash": "02f157dcfa0046d86dfb47ea5059b8789ffd7a44eaba62fad2d83e983de7ee3f"
+        },
+        {
+          "key": "adjacentChapterOutlines",
+          "label": "相邻章纲",
+          "content": "【相邻章纲】\n上一章《Prior original 😀》：Original prior plan\n下一章《Next original》：（无摘要）",
+          "hash": "c579307144fe67f05a02f1bc67c82d073ff221ca5a7871b5a6e486b3108ca9f0"
+        },
+        {
+          "key": "existingVolumeOutlines",
+          "label": "已有卷大纲",
+          "content": "【已有卷大纲（必须接续，禁止重复）】\n1. Early volume\n   （尚未填写卷纲）\n2. Middle volume\n   Original volume summary\n3. Current volume\n   Original current volume summary",
+          "hash": "89ccc2f7ebb9d2fb010ffc4a11ed683d187da0b73eb8bdeb45cb515374f25899"
+        },
+        {
+          "key": "detailedOutline",
+          "label": "本章细纲(场景拆解)",
+          "content": "【本章细纲(场景拆解)】\n开头衔接:Original opening\n场景1 Original scene 😀: Original {summary} / 冲突:Original conflict / 地点:Original location\n进入状态:Original entry\n本场目标:Original goal\n关键选择:Original choice\n行动后果:Original outcome\n退出状态:Original exit\n场景功能与读者期待:Original expectation\n作者备注:Original author note\n场景2 : Original quiet pause\n不可写清单:Original {rule} A；Original rule B\n结尾悬念:Original ending",
+          "hash": "a9fb085d6a5e94e839eb6c0faa99aa1851006b905743fe5eef7272000746a7ce"
+        },
+        {
+          "key": "previousChapterEnding",
+          "label": "全局直接前驱原文尾部",
+          "content": "【全局叙事直接前驱原文尾部 · 默认世界】\nOriginal {body} 😀 action accepted.",
+          "hash": "937a00f057db7a280333427d6501868eaf38369ed9649418d28885a889f31f7f"
+        },
+        {
+          "key": "chapterContinuityHandoff",
+          "label": "全局直接前驱连续性交接",
+          "content": "【全局叙事直接前驱交接 · 默认世界】\n结尾地点：Original room\n结尾时间：Original evening\n现场角色：Alice、Béatrice\n最后动作：Original {action} <tag> 😀\n状态变化：Original state A；Original state B\n认知变化：Original belief\n承诺/硬约束：Original promise\n未闭环：Original open thread\n下一步意图：Original next intent\n证据引文：“Original {body} 😀 action accepted.”",
+          "hash": "5b316815d755441fb34bc74ccee327a6b7532374a85b4454aedde41e22a47b82"
+        },
+        {
+          "key": "previousPlanReconciliation",
+          "label": "前章计划正文对账",
+          "content": "【前章计划—正文对账 · 待作者确认候选】\n作者已确认实际进展：Original confirmed progress\n已完成：Original completed goal\n未完成：Original unfinished goal\n实际偏移：Original deviation\n新增约束：Original new constraint\n下一章影响：Original next impact",
+          "hash": "b50b13f51378556b9ee66cb1e92e71df6ccfcc16678906961b98420efe9532b8"
+        },
+        {
+          "key": "recentChapterSummaries",
+          "label": "当前世界最近已验证摘要",
+          "content": "【当前世界最近已验证章节摘要 · 旧→新】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.",
+          "hash": "7ff8a0505f1306ffa2938a485ed28b3c32f9953b4550e7971a02d27d1fbd9b48"
+        }
+      ],
+      "handoff": {
+        "chapterId": 2,
+        "sourceTextHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+        "schemaVersion": 1,
+        "extractorVersion": "synthetic-i18n-v1",
+        "textNormalizationVersion": "chapter-text-v1",
+        "finalScene": {
+          "location": "Original room",
+          "storyTime": "Original evening",
+          "activeCharacters": [
+            "Alice",
+            "Béatrice"
+          ],
+          "lastAction": "Original {action} <tag> 😀"
+        },
+        "stateChanges": [
+          "Original state A",
+          "Original state B"
+        ],
+        "knowledgeChanges": [
+          "Original belief"
+        ],
+        "commitments": [
+          "Original promise"
+        ],
+        "openLoops": [
+          "Original open thread"
+        ],
+        "immediateNextIntent": "Original next intent",
+        "evidenceQuotes": [
+          {
+            "quote": "Original {body} 😀 action accepted.",
+            "startOffset": 0,
+            "endOffset": 35
+          }
+        ],
+        "generatedAt": 1900000000000
+      },
+      "handoffLines": [
+        "结尾地点：Original room",
+        "结尾时间：Original evening",
+        "现场角色：Alice、Béatrice",
+        "最后动作：Original {action} <tag> 😀",
+        "状态变化：Original state A；Original state B",
+        "认知变化：Original belief",
+        "承诺/硬约束：Original promise",
+        "未闭环：Original open thread",
+        "下一步意图：Original next intent",
+        "证据引文：“Original {body} 😀 action accepted.”"
+      ],
+      "planHash": "433687ae9f374664e844eb73f82a3b6b81bd3440a2f285250cfedc0595d6ea86"
+    }
+  ],
+  "sceneValidationSourceSHA256": "a7a424fec00428943781aa8f619ecd21e22e782610b87e790d6b4a87f2a89558",
+  "sceneErrors": [
+    {
+      "name": "not-array",
+      "value": "[]",
+      "message": "细纲 scenes 必须是当前结构的数组"
+    },
+    {
+      "name": "invalid-entry",
+      "value": [
+        null
+      ],
+      "message": "细纲 scenes 包含非法场景项"
+    },
+    {
+      "name": "text-field",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": 123,
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景 title 必须是文本"
+    },
+    {
+      "name": "missing-text",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景 summary 必须是文本"
+    },
+    {
+      "name": "empty-id",
+      "value": [
+        {
+          "sceneId": "",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景标识为空或重复"
+    },
+    {
+      "name": "duplicate-id",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1
+        },
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景标识为空或重复"
+    },
+    {
+      "name": "character-ids",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [
+            0
+          ],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景 characterIds 必须是有效角色标识数组"
+    },
+    {
+      "name": "pace",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "invalid",
+          "characterIds": [],
+          "estimatedWords": 1
+        }
+      ],
+      "message": "细纲场景 pace 无效"
+    },
+    {
+      "name": "estimate",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": -1
+        }
+      ],
+      "message": "细纲场景 estimatedWords 必须是非负整数字数"
+    },
+    {
+      "name": "task-text",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1,
+          "goal": 123
+        }
+      ],
+      "message": "场景本场目标必须是文本，允许留白"
+    },
+    {
+      "name": "task-limit",
+      "value": [
+        {
+          "sceneId": "original-scene",
+          "title": "Original scene",
+          "summary": "Original summary",
+          "location": "Original room",
+          "conflict": "Original conflict",
+          "notes": "Original note",
+          "pace": "slow",
+          "characterIds": [],
+          "estimatedWords": 1,
+          "entryState": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "message": "场景进入状态超过 8000 字符"
+    }
+  ],
+  "segmentHashAlgorithm": "sha256-utf8"
+}

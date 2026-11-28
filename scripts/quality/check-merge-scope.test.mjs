@@ -385,3 +385,12 @@ test('canon wrapper resources verify all predicates, immutable narrative views, 
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+
+test('planning resources retain frozen continuity, legacy hashes, scene admission and durable/post-adoption consumers', () => {
+  for (const file of ['src/i18n/domains/registered-context/fr.json', 'src/i18n/registered-context-source.ts', 'src/i18n/registered-context-catalogs.ts', 'src/i18n/registered-context.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/types/detailed-outline.ts', 'src/lib/outline/planning-context-text.ts', 'src/lib/ai/chapter-memory/continuity-context.ts', 'src/lib/ai/chapter-memory/continuity-text.ts', 'src/lib/ai/chapter-memory/handoff-format.ts', 'tests/fixtures/i18n/planning-context-legacy-v1.json', 'tests/fixtures/i18n/planning-continuity-fixture.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-planning-context', 'R-NS1-T4-canonical-continuity', 'R-NS1-T6-T7-continuity-envelope', 'R-CREL11-long-form-bounded-context', 'R-CHAPTER-POST-ADOPTION-LONG-V2', 'R-LFQ4-scene-tasks', 'R-LFQ6-scene-feedback', 'R-PIPELINE2-workshop', 'R-MEMORY-CLOSE1-consistency-audit-durable']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

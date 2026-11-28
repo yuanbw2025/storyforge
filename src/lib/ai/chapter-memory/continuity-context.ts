@@ -1,6 +1,6 @@
 import type { Chapter, OutlineNode, WorkspaceScope } from '../../types'
 import { readOwnedRows, resolveReadScopeLike } from '../../workspace/scope'
-import { formatHandoff } from './handoff-format'
+import { formatContinuityPresentation, type ContinuityPresentationV1 } from './continuity-text'
 import { getChapterDerivedMemoryStatus, normalizeChapterText } from './text-normalization'
 import {
   resolveCanonicalChapterSequence,
@@ -10,6 +10,8 @@ import {
 import { isPlanReconciliationCurrent } from './plan-reconciliation'
 
 export interface PreparedContinuityContext {
+  /** Ephemeral verified material for locale rendering; never persisted or adopted. */
+  presentation?: ContinuityPresentationV1
   current: CanonicalChapterEntry | null
   predecessor: CanonicalChapterEntry | null
   previousTailText: string
@@ -18,10 +20,6 @@ export interface PreparedContinuityContext {
   recentSummariesText: string
   memoryRebuildCandidateIds: number[]
   anomalies: ChapterSequenceAnomaly[]
-}
-
-function worldLabel(worldGroupId: number | null, names: Map<number, string>): string {
-  return worldGroupId == null ? '默认世界' : (names.get(worldGroupId) ?? `世界#${worldGroupId}`)
 }
 
 export async function prepareContinuityContext(args: {
@@ -44,26 +42,17 @@ export async function prepareContinuityContext(args: {
   const names = new Map(worldGroups.filter(group => group.id != null).map(group => [group.id!, group.name]))
   const rebuildIds = new Set<number>()
 
-  let previousTailText = ''
-  let handoffText = ''
-  let planReconciliationText = ''
+  const world = (id: number | null) => ({ id, ...(id != null && names.get(id) != null ? { name: String(names.get(id)) } : {}) })
+  const presentation: ContinuityPresentationV1 = {
+    version: 1, origin: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, chapterId: args.chapterId },
+    predecessorWorld: predecessor ? world(predecessor.worldGroupId) : null,
+    currentWorld: world(current?.worldGroupId ?? null), previousTail: '', handoff: null, reconciliation: null, recentSummaries: [],
+  }
   if (predecessor) {
-    const predecessorWorld = worldLabel(predecessor.worldGroupId, names)
-    const currentWorld = worldLabel(current?.worldGroupId ?? null, names)
-    const crossWorld = predecessor.worldGroupId !== (current?.worldGroupId ?? null)
-    const tail = normalizeChapterText(predecessor.chapter.content || '').slice(-(args.previousTailChars ?? 1200))
-    if (tail) {
-      previousTailText = [
-        `【全局叙事直接前驱原文尾部 · ${predecessorWorld}${crossWorld ? ` → ${currentWorld} 跨世界转场` : ''}】`,
-        tail,
-      ].join('\n')
-    }
+    presentation.previousTail = normalizeChapterText(predecessor.chapter.content || '').slice(-(args.previousTailChars ?? 1200))
     const status = await getChapterDerivedMemoryStatus(predecessor.chapter)
     if (status.handoff === 'verified' && predecessor.chapter.continuityHandoff) {
-      handoffText = [
-        `【全局叙事直接前驱交接 · ${predecessorWorld}${crossWorld ? ` → ${currentWorld} 跨世界转场` : ''}】`,
-        ...formatHandoff(predecessor.chapter.continuityHandoff),
-      ].join('\n')
+      presentation.handoff = predecessor.chapter.continuityHandoff
     } else if (predecessor.chapter.id != null) {
       rebuildIds.add(predecessor.chapter.id)
     }
@@ -72,26 +61,10 @@ export async function prepareContinuityContext(args: {
       reconciliation?.sourceTextHash === status.currentSourceTextHash
       && await isPlanReconciliationCurrent(args.projectId, predecessor.chapter, scope)
     ) {
-      const lines = [
-        ...reconciliation.completedGoals.map(item => `已完成：${item.text}`),
-        ...reconciliation.unfinishedGoals.map(item => `未完成：${item.text}`),
-        ...reconciliation.deviations.map(item => `实际偏移：${item.text}`),
-        ...reconciliation.newConstraints.map(item => `新增约束：${item.text}`),
-        ...reconciliation.nextChapterImpacts.map(item => `下一章影响：${item.text}`),
-      ]
-      if (reconciliation.confirmedActualProgress) {
-        lines.unshift(`作者已确认实际进展：${reconciliation.confirmedActualProgress}`)
-      }
-      if (lines.length) {
-        planReconciliationText = [
-          `【前章计划—正文对账 · ${reconciliation.reviewStatus === 'pending' ? '待作者确认候选' : '作者已处理'}】`,
-          ...lines,
-        ].join('\n')
-      }
+      presentation.reconciliation = reconciliation
     }
   }
 
-  const recent: string[] = []
   if (current) {
     const sameWorldCandidates = resolved.sequence
       .slice(0, Math.max(0, currentIndex))
@@ -100,23 +73,17 @@ export async function prepareContinuityContext(args: {
     for (const entry of sameWorldCandidates) {
       const status = await getChapterDerivedMemoryStatus(entry.chapter)
       if (status.summary === 'verified' && entry.chapter.summary) {
-        recent.push(`- ${entry.outlineNode?.title ?? entry.chapter.title}：${entry.chapter.summary}`)
+        presentation.recentSummaries.push({ title: entry.outlineNode?.title ?? entry.chapter.title, summary: entry.chapter.summary })
       } else if (entry.chapter.id != null) {
         rebuildIds.add(entry.chapter.id)
       }
     }
   }
 
+  const frozenPresentation = structuredClone(presentation)
   return {
-    current,
-    predecessor,
-    previousTailText,
-    handoffText,
-    planReconciliationText,
-    recentSummariesText: recent.length
-      ? `【当前世界最近已验证章节摘要 · 旧→新】\n${recent.join('\n')}`
-      : '',
-    memoryRebuildCandidateIds: [...rebuildIds],
-    anomalies: resolved.anomalies,
+    current, predecessor, presentation: frozenPresentation,
+    ...formatContinuityPresentation(frozenPresentation),
+    memoryRebuildCandidateIds: [...rebuildIds], anomalies: resolved.anomalies,
   }
 }

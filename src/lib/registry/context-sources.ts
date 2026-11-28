@@ -1,3 +1,5 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext } from '../outline/planning-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import type { LangCode } from '../../i18n/catalog'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
@@ -39,7 +41,7 @@ import { getChapterDerivedMemoryStatus, normalizeChapterText } from '../ai/chapt
 import { parseAuthorStoryStagesV1 } from '../types/story-arc'
 import { readStateCardFields } from '../types/state-card'
 import { parseBeats } from '../types/emotion-beat'
-import { DETAILED_SCENE_TASK_FIELDS, normalizeDetailedScenes } from '../types/detailed-outline'
+import { normalizeDetailedScenes } from '../types/detailed-outline'
 import { buildForeshadowTaskContext } from '../foreshadow/context'
 import { formatHeldItemsContext, readProjectHeldItems } from '../consistency/held-items'
 import { formatCharacterKnowledgeContext, readProjectCharacterKnowledge } from '../knowledge-ledger/knowledge-ledger'
@@ -1630,7 +1632,7 @@ async function readStateCards(projectId: number, referenceText?: string, extraId
   return `【当前状态表】\n${lines.join('\n')}`
 }
 
-async function readChapterOutline(projectId: number, outlineNodeId?: number | null, chapterId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readChapterOutline(projectId: number, outlineNodeId?: number | null, chapterId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   let nodeId = outlineNodeId ?? null
   if (nodeId == null && chapterId != null) {
     const chapter = await db.chapters.get(chapterId)
@@ -1641,13 +1643,14 @@ async function readChapterOutline(projectId: number, outlineNodeId?: number | nu
   const node = await db.outlineNodes.get(nodeId)
   if (scope && (!node || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' }))) return ''
   if (!node || node.projectId !== projectId) return ''
-  return `【当前章节大纲】\n${node.title}${node.summary ? `\n${node.summary}` : ''}`
+  return formatChapterOutlineContext(node, t)
 }
 
 async function readAdjacentChapterOutlines(
   projectId: number,
   outlineNodeId?: number | null,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   if (outlineNodeId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
@@ -1659,26 +1662,16 @@ async function readAdjacentChapterOutlines(
   const previous = ordered.slice(0, currentIndex).reverse().find(item => item.worldGroupId === worldGroupId)
   const next = ordered.slice(currentIndex + 1).find(item => item.worldGroupId === worldGroupId)
   if (!previous && !next) return ''
-  return [
-    '【相邻章纲】',
-    previous ? `上一章《${previous.outlineNode.title}》：${previous.outlineNode.summary || '（无摘要）'}` : '',
-    next ? `下一章《${next.outlineNode.title}》：${next.outlineNode.summary || '（无摘要）'}` : '',
-  ].filter(Boolean).join('\n')
+  return formatAdjacentOutlineContext(previous?.outlineNode, next?.outlineNode, t)
 }
 
-async function readExistingVolumeOutlines(projectId: number, scope?: WorkspaceScope): Promise<string> {
+async function readExistingVolumeOutlines(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<OutlineNode>(resolved, 'outlineNodes', { owner: 'work' })
   const volumes = rows
     .filter(node => node.type === 'volume' && node.parentId == null)
     .sort((a, b) => a.order - b.order)
-  if (!volumes.length) return ''
-  return [
-    '【已有卷大纲（必须接续，禁止重复）】',
-    ...volumes.map((volume, index) => (
-      `${index + 1}. ${volume.title}${volume.summary ? `\n   ${volume.summary}` : '\n   （尚未填写卷纲）'}`
-    )),
-  ].join('\n')
+  return formatVolumeOutlinesContext(volumes, t)
 }
 
 async function readOutlineSummariesForAnalysis(
@@ -1830,7 +1823,7 @@ async function readWrittenChapterProgress(
  * 这里按当前章节节点读出场景拆解(开头衔接/逐场景:标题·概要·冲突·地点/结尾悬念),
  * 供正文等下游生成时注入,实现"用细纲指导正文",小上下文也能写出贴合的文字。
  */
-async function readDetailedOutline(projectId: number, outlineNodeId?: number | null, chapterId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readDetailedOutline(projectId: number, outlineNodeId?: number | null, chapterId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   let nodeId = outlineNodeId ?? null
   if (nodeId == null && chapterId != null) {
     const chapter = await db.chapters.get(chapterId)
@@ -1840,27 +1833,11 @@ async function readDetailedOutline(projectId: number, outlineNodeId?: number | n
   if (nodeId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = (await readOwnedRows<any>(resolved, 'detailedOutlines', { owner: 'work' })).filter(d => d.outlineNodeId === nodeId)
-  if (rows.length > 1) throw new Error('同一章纲存在多个细纲记录，请先核对恢复。')
+  if (rows.length > 1) throw new Error(t('detailDuplicate'))
   const detail = rows[0]
   if (!detail) return ''
-  const scenes = normalizeDetailedScenes(detail.scenes)
-  if (scenes.length === 0) return ''
-  const parts: string[] = ['【本章细纲(场景拆解)】']
-  if (detail.openingHook) parts.push(`开头衔接:${detail.openingHook}`)
-  scenes.forEach((s, i) => {
-    const bits = [s.summary, s.conflict ? `冲突:${s.conflict}` : '', s.location ? `地点:${s.location}` : '']
-      .filter(Boolean).join(' / ')
-    parts.push(`场景${i + 1} ${s.title || ''}: ${bits}`)
-    for (const { key, label } of DETAILED_SCENE_TASK_FIELDS) {
-      if (typeof s[key] === 'string' && s[key].trim()) parts.push(`${label}:${s[key]}`)
-    }
-    if (typeof s.notes === 'string' && s.notes.trim()) parts.push(`作者备注:${s.notes}`)
-  })
-  if (detail.prohibitions?.length) {
-    parts.push(`不可写清单:${detail.prohibitions.join('；')}`)
-  }
-  if (detail.endingCliffhanger) parts.push(`结尾悬念:${detail.endingCliffhanger}`)
-  return parts.join('\n')
+  const scenes = normalizeDetailedScenes(detail.scenes, t)
+  return formatDetailedOutlineContext(detail, scenes, t)
 }
 
 function renderConsistencyAuditRows(
@@ -3521,7 +3498,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 800,
     protectedFromTrim: true,
     requiresOutlineNodeId: true,
-    read: input => readChapterOutline(input.projectId, input.outlineNodeId, input.chapterId, input.scope),
+    read: input => readChapterOutline(input.projectId, input.outlineNodeId, input.chapterId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'adjacentChapterOutlines',
@@ -3532,7 +3509,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 1000,
     protectedFromTrim: true,
     requiresOutlineNodeId: true,
-    read: input => readAdjacentChapterOutlines(input.projectId, input.outlineNodeId, input.scope),
+    read: input => readAdjacentChapterOutlines(input.projectId, input.outlineNodeId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'existingVolumeOutlines',
@@ -3541,7 +3518,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L1',
     budgetTokens: 2400,
-    read: input => readExistingVolumeOutlines(input.projectId, input.scope),
+    read: input => readExistingVolumeOutlines(input.projectId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'outlineSummaries',
@@ -3693,7 +3670,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1500,
     requiresOutlineNodeId: true,
-    read: input => readDetailedOutline(input.projectId, input.outlineNodeId, input.chapterId, input.scope),
+    read: input => readDetailedOutline(input.projectId, input.outlineNodeId, input.chapterId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'previousChapterEnding',
@@ -3705,7 +3682,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     acceptsDetachedContinuitySnapshot: true,
     enabled: input => !!(input.continuitySnapshot?.previousTailText || input.previousChapterEnding),
     read: async input => input.continuitySnapshot?.previousTailText
-      || (input.previousChapterEnding ? `【上一章结尾】\n${input.previousChapterEnding}` : ''),
+      || (input.previousChapterEnding ? `${registeredContextTranslator(input.locale ?? 'zh-CN')('previousEndingHeading')}\n${input.previousChapterEnding}` : ''),
   },
   {
     key: 'chapterContinuityHandoff',

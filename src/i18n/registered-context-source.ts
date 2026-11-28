@@ -13,6 +13,11 @@ export const CONSTITUTION_CONTEXT_LABEL_KEYS: Readonly<Record<string, Registered
   characterOrigin: 'predicateCharacterOrigin', trueIdentity: 'predicateTrueIdentity',
 })
 
+export const DETAILED_SCENE_TASK_LABEL_KEYS: Readonly<Record<string, RegisteredContextKey | undefined>> = Object.freeze({
+  entryState: 'detailTaskEntry', goal: 'detailTaskGoal', keyChoice: 'detailTaskChoice',
+  outcome: 'detailTaskOutcome', exitState: 'detailTaskExit', sceneFunction: 'detailTaskFunction',
+})
+
 /** Pure legacy default for shared projections. No preference, loader or app imports. */
 export const translateRegisteredContextSource: RegisteredContextTranslator = (key, params) =>
   formatMessage('zh-CN', key, source[key], params)

@@ -64,6 +64,14 @@ export const registeredContextTranslator = service.translator
 export function registeredContextSourceLabel(key: string, locale: LangCode, fallback: string): string {
   const t = registeredContextTranslator(locale)
   switch (key) {
+    case 'chapterOutline': return t('labelChapterOutline')
+    case 'adjacentChapterOutlines': return t('labelAdjacentOutline')
+    case 'existingVolumeOutlines': return t('labelVolumeOutline')
+    case 'detailedOutline': return t('labelDetailedOutline')
+    case 'previousChapterEnding': return t('labelPreviousEnding')
+    case 'chapterContinuityHandoff': return t('labelContinuityHandoff')
+    case 'previousPlanReconciliation': return t('labelPlanReconciliation')
+    case 'recentChapterSummaries': return t('labelRecentSummaries')
     case 'canonAssertions': return t('labelCanon')
     case 'heldItems': return t('labelHeld')
     case 'itemLedger': return t('labelLedger')

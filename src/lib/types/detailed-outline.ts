@@ -1,3 +1,4 @@
+import { DETAILED_SCENE_TASK_LABEL_KEYS, translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 /**
  * 细纲（DetailedOutline）— v3 §2.1 创作区新模块
  *
@@ -23,12 +24,13 @@ export const DETAILED_SCENE_TASK_FIELDS = [
 export type DetailedSceneTaskV1 = Partial<Record<typeof DETAILED_SCENE_TASK_FIELDS[number]['key'], string>>
 
 /** 缺失仍为缺失；不补旧记录、不裁剪作者原文。 */
-export function parseDetailedSceneTaskFieldsV1(value: Record<string, unknown>): DetailedSceneTaskV1 {
+export function parseDetailedSceneTaskFieldsV1(value: Record<string, unknown>, t: RegisteredContextTranslator = translateRegisteredContextSource): DetailedSceneTaskV1 {
   const result: DetailedSceneTaskV1 = {}
   for (const { key, label } of DETAILED_SCENE_TASK_FIELDS) {
     if (value[key] === undefined) continue
-    if (typeof value[key] !== 'string') throw new Error(`场景${label}必须是文本，允许留白`)
-    if (value[key].length > 8000) throw new Error(`场景${label}超过 8000 字符`)
+    const labelKey = DETAILED_SCENE_TASK_LABEL_KEYS[key], translatedLabel = labelKey ? t(labelKey) : label
+    if (typeof value[key] !== 'string') throw new Error(t('detailTaskMustText', { label: translatedLabel }))
+    if (value[key].length > 8000) throw new Error(t('detailTaskTooLong', { label: translatedLabel, limit: '8000' }))
     result[key] = value[key]
   }
   return result
@@ -49,23 +51,23 @@ export interface DetailedScene extends DetailedSceneTaskV1 {
 }
 
 /** 当前结构读取边界：场景必须已经是数组，不接受旧字符串或损坏项。 */
-export function normalizeDetailedScenes(value: unknown): DetailedScene[] {
+export function normalizeDetailedScenes(value: unknown, t: RegisteredContextTranslator = translateRegisteredContextSource): DetailedScene[] {
   if (!Array.isArray(value)) {
-    throw new Error('细纲 scenes 必须是当前结构的数组')
+    throw new Error(t('detailScenesArray'))
   }
   const ids = new Set<string>()
   for (let index = 0; index < value.length; index++) {
     const scene = value[index]
-    if (!scene || typeof scene !== 'object' || Array.isArray(scene)) throw new Error('细纲 scenes 包含非法场景项')
+    if (!scene || typeof scene !== 'object' || Array.isArray(scene)) throw new Error(t('detailSceneInvalid'))
     for (const key of ['sceneId', 'title', 'summary', 'location', 'conflict', 'notes'] as const) {
-      if (typeof scene[key] !== 'string') throw new Error(`细纲场景 ${key} 必须是文本`)
+      if (typeof scene[key] !== 'string') throw new Error(t('detailSceneTextField', { field: key }))
     }
-    if (!scene.sceneId.trim() || ids.has(scene.sceneId)) throw new Error('细纲场景标识为空或重复')
+    if (!scene.sceneId.trim() || ids.has(scene.sceneId)) throw new Error(t('detailSceneId'))
     ids.add(scene.sceneId)
-    if (!Array.isArray(scene.characterIds) || Array.from(scene.characterIds).some(id => typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1)) throw new Error('细纲场景 characterIds 必须是有效角色标识数组')
-    if (!SCENE_PACES.includes(scene.pace)) throw new Error('细纲场景 pace 无效')
-    if (!Number.isSafeInteger(scene.estimatedWords) || scene.estimatedWords < 0) throw new Error('细纲场景 estimatedWords 必须是非负整数字数')
-    parseDetailedSceneTaskFieldsV1(scene)
+    if (!Array.isArray(scene.characterIds) || Array.from(scene.characterIds).some(id => typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1)) throw new Error(t('detailSceneCharacterIds'))
+    if (!SCENE_PACES.includes(scene.pace)) throw new Error(t('detailScenePace'))
+    if (!Number.isSafeInteger(scene.estimatedWords) || scene.estimatedWords < 0) throw new Error(t('detailSceneEstimate'))
+    parseDetailedSceneTaskFieldsV1(scene, t)
   }
   return value as DetailedScene[]
 }

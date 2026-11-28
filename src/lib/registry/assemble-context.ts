@@ -1,4 +1,5 @@
-import { prepareRegisteredContextLocale, registeredContextSourceLabel } from '../../i18n/registered-context'
+import { localizePreparedContinuityContext } from '../ai/chapter-memory/continuity-text'
+import { prepareRegisteredContextLocale, registeredContextSourceLabel, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { prepareModelCapacityV1, serviceInputBudgetV1, type ModelCapacityV1 } from '../ai/model-capacity'
 /** assembleContext · 当前唯一上下文装配入口。 */
@@ -129,7 +130,7 @@ function deriveInputBudget(capacity?: ModelCapacityV1): number {
 
 export async function assembleContext(input: AssembleContextInput): Promise<AssembleContextResult> {
   maybeInjectHarnessFaultV1('context.before-assemble')
-  input = { ...input, locale: input.locale ?? 'zh-CN', scope: input.scope && { ...input.scope } }
+  input = { ...input, locale: input.locale ?? 'zh-CN', scope: input.scope && { ...input.scope }, ...(input.continuitySnapshot ? { continuitySnapshot: structuredClone(input.continuitySnapshot) } : {}) }
   await prepareRegisteredContextLocale(input.locale!)
   const scope = await resolveReadScope(input)
   const resolvedBase: AssembleContextInput = { ...input, projectId: scope.projectId, scope }
@@ -145,15 +146,13 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
     || source.key === 'previousPlanReconciliation'
     || source.key === 'recentChapterSummaries'
   ))
-  const resolvedInput: AssembleContextInput = needsContinuity && resolvedBase.chapterId != null
-    ? {
-        ...resolvedBase,
-        continuitySnapshot: resolvedBase.continuitySnapshot ?? await prepareContinuityContext({
-          projectId: scope.projectId,
-          chapterId: resolvedBase.chapterId,
-          scope,
-        }),
-      }
+  const continuitySnapshot = needsContinuity
+    ? resolvedBase.continuitySnapshot ?? (resolvedBase.chapterId != null ? await prepareContinuityContext({
+        projectId: scope.projectId, chapterId: resolvedBase.chapterId, scope,
+      }) : undefined)
+    : undefined
+  const resolvedInput: AssembleContextInput = continuitySnapshot
+    ? { ...resolvedBase, continuitySnapshot: localizePreparedContinuityContext(continuitySnapshot, scope, resolvedBase.chapterId, input.locale!, registeredContextTranslator(input.locale!)) }
     : resolvedBase
   const omitted: string[] = []
   const omittedEvidence: AssembleContextSourceEvidence[] = []
