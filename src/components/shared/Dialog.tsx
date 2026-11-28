@@ -149,7 +149,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
       {dialog && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 px-4">
           <div
-            className="w-full max-w-lg rounded-3xl border border-border bg-bg-surface shadow-2xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-bg-surface shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="storyforge-dialog-title"

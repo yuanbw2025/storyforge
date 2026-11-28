@@ -188,10 +188,49 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => [false, true].map(proceed => ({ loca
   expect(confirm).toHaveBeenCalledTimes(3); expect(confirm.mock.calls[2][0]).toBe([t(locale, 'failureTitle', { operation: wt(locale, 'enableOperation') }), t(locale, 'failureHelp')].join('\n\n'))
   expect(confirm.mock.calls[2][0]).not.toContain('原始下载错误'); expect(await hash(f.scope.projectId)).toBe(before); expect(saveFile).toHaveBeenCalledTimes(1)
 })
+it.each(SUPPORTED_LOCALES)('%s: actual project deletion translates the complete warning and keeps the other workspace unchanged', async locale => {
+  const f = await seed(), other = await seedCurrentWorkspace('Other original Work'), otherBefore = await hash(other.scope.projectId), before = await hash(f.scope.projectId)
+  await language(locale); const ui = await mount(); let operation!: Promise<void>
+  await act(async () => { operation = useProjectStore.getState().deleteProject(f.scope.projectId) })
+  await vi.waitFor(() => expect(ui.host.textContent).toContain(t(locale, 'dangerTitle', { operation: t(locale, 'deleteProject') })))
+  expect(ui.host.textContent).toContain(t(locale, 'deleteProjectDetails')); assertOwnedDialog(ui.host, locale)
+  await language(nextLocale(locale)); expect(ui.host.textContent).toContain(t(nextLocale(locale), 'deleteProjectDetails')); await dismiss(ui.host, 'escape'); await operation
+  expect(await hash(f.scope.projectId)).toBe(before); expect(await hash(other.scope.projectId)).toBe(otherBefore)
+  await act(async () => { operation = useProjectStore.getState().deleteProject(f.scope.projectId) })
+  await click(ui.host, t(nextLocale(locale), 'continue')); await click(ui.host, t(nextLocale(locale), 'backedUpContinue')); await act(async () => operation)
+  expect(await db.projects.get(f.scope.projectId)).toBeUndefined(); expect(await db.works.get(f.scope.workId)).toBeUndefined(); expect(await db.worldviews.get(f.worldviewId)).toBeUndefined()
+  expect(await hash(other.scope.projectId)).toBe(otherBefore); expect(saveFile).not.toHaveBeenCalled()
+})
+it.each(SUPPORTED_LOCALES)('%s: actual world deletion retains author names, cancellation and registry-derived cascade scope', async locale => {
+  const f = await seed(), name = '作者的世界 {name} 😀'
+  const id = await useWorldGroupStore.getState().createGroup({ projectId: f.scope.projectId, name, description: 'Original group description', type: 'custom', order: 1 }, f.scope)
+  const childId = await db.worldviews.add(stampNewRecord(f.scope, 'worldviews', { projectId: f.scope.projectId, worldGroupId: id, worldOrigin: 'Original child origin', createdAt: 1, updatedAt: 1 }, { owner: 'world' }))
+  const before = await hash(f.scope.projectId); await language(locale); const ui = await mount(); let operation!: Promise<void>
+  await act(async () => { operation = useWorldGroupStore.getState().deleteGroup(id) })
+  await vi.waitFor(() => expect(ui.host.textContent).toContain(t(locale, 'dangerTitle', { operation: wt(locale, 'deleteOperation', { name }) })))
+  expect(ui.host.textContent).toContain(wt(locale, 'deleteDetails')); expect(ui.host.textContent).toContain(name)
+  await language(nextLocale(locale)); expect(ui.host.textContent).toContain(wt(nextLocale(locale), 'deleteOperation', { name })); await dismiss(ui.host, 'close'); await operation
+  expect(await hash(f.scope.projectId)).toBe(before)
+  await act(async () => { operation = useWorldGroupStore.getState().deleteGroup(id) }); await click(ui.host, t(nextLocale(locale), 'continue')); await click(ui.host, t(nextLocale(locale), 'backedUpContinue')); await act(async () => operation)
+  expect(await db.worldGroups.get(id)).toBeUndefined(); expect(await db.worldviews.get(childId)).toBeUndefined()
+  expect(await db.worldviews.get(f.worldviewId)).toMatchObject({ worldOrigin: '作者的起源 {origin} 😀' }); expect(await db.works.get(f.scope.workId)).toMatchObject({ title: '作者原文 {title} 😀' }); expect(saveFile).not.toHaveBeenCalled()
+})
 it('keeps explicit caller operation/detail/button text raw instead of inferring owned keys from Chinese', async () => {
   await language('de'); const ui = await mount(); let result!: Promise<boolean>
   await act(async () => { result = requireBackupBefore({ operation: '删除项目', details: '主世界', confirmLabel: '继续', cancelLabel: '取消' }) })
   expect(ui.host.textContent).toContain(t('de', 'dangerTitle', { operation: '删除项目' })); expect(ui.host.textContent).toContain('主世界'); await click(ui.host, '取消'); await expect(result).resolves.toBe(false)
+})
+it('requires owned backup operation/detail literals in all current callers to go through native display callbacks', () => {
+  for (const file of ['src/stores/project.ts', 'src/stores/world-group.ts', 'src/pages/LongformLibraryPage.tsx', 'src/pages/ShortformPage.tsx']) {
+    const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && node.expression.getText(ast) === 'requireBackupBefore') {
+        const options = node.arguments[0]; expect(ts.isObjectLiteralExpression(options), file).toBe(true)
+        if (ts.isObjectLiteralExpression(options)) for (const property of options.properties) if (ts.isPropertyAssignment(property) && ['operation', 'details'].includes(property.name.getText(ast))) expect(ts.isArrowFunction(property.initializer), file).toBe(true)
+      }
+      ts.forEachChild(node, visit)
+    }; visit(ast)
+  }
 })
 it('rejects future hardcoded owned UI/aria and Chinese safety/default-unload strings', () => {
   for (const file of ['src/components/shared/Dialog.tsx', 'src/hooks/useBeforeUnload.ts', 'src/lib/safety/require-backup-before.ts']) {
