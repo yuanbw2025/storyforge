@@ -119,7 +119,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     scope,
     worldGroupId: input.worldGroupId,
     request: input.request,
-  })
+  }, t)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? outlineSkillId(input.request))
   if (skill.contextGateway?.rollout !== 'required') {
     throw new Error(`${skill.id} 尚未进入 required Context Gateway。`)

@@ -1,3 +1,4 @@
+import { RegisteredContextError } from '../../i18n/registered-context-error'
 import { getLang } from '../../i18n'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
@@ -80,13 +81,13 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const t = registeredContextTranslator(locale)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const taskRequestV2 = input.taskRequestV2 === true
-  if (taskRequestV2 && !['generate', 'continue'].includes(input.operation)) throw new Error('正文新请求策略不能替换旧审稿或范围修订任务。')
+  if (taskRequestV2 && !['generate', 'continue'].includes(input.operation)) throw new RegisteredContextError(t, 'errorGatewayProseNewPolicy')
   const skill = resolveAgentSkillV1('prose', taskRequestV2 ? input.operation === 'continue' ? 'prose.continue.v2' : 'prose.generate.v2'
     : input.operation === 'revise' && input.qualityRevision ? 'prose.quality-revise'
     : input.operation === 'review' && input.qualityRecheck ? 'prose.quality-recheck'
       : input.operation === 'review' && input.qualityReview ? 'prose.quality-review' : `prose.${input.operation}`)
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error(`prose.${input.operation} 尚未进入 required Context Gateway。`)
+    throw new RegisteredContextError(t, 'errorGatewayProseRequired', { operation: input.operation })
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const budget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens)
@@ -116,7 +117,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   ])
   // A malformed state cannot silently enter a formal prose/review packet.
   states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields }))
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('正文的作品意图缺少当前 Work。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new RegisteredContextError(t, 'errorGatewayProseWork')
   const authorIntentKey = workAuthoringIntentResourceKeyV1(work)
   const enabledStyles = styleProfiles.filter(row => row.enabled === true && typeof row.profile === 'string' && row.profile.trim())
   const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId }, locale)))
@@ -127,14 +128,14 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const targetOutline = outlines.find(row => row.id === input.outlineNodeId)
   if (input.chapterId != null
     && (!targetChapter?.ragDocumentId || targetChapter.outlineNodeId !== input.outlineNodeId)) {
-    throw new Error('正文目标章节缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProseChapter')
   }
   if (!targetOutline?.ragDocumentId || !inWorld(targetOutline, input.worldGroupId)) {
-    throw new Error('正文目标章纲缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProseOutline')
   }
   if (!String(targetOutline.summary ?? '').trim()
     && !(input.allowOutlineOnlyAgentDraft === true && input.authorRequest.trim().length >= 2)) {
-    throw new Error('正文生成前必须先确认目标章纲。')
+    throw new RegisteredContextError(t, 'errorGatewayProseConfirmOutline')
   }
   const perspectiveCharacterId = input.perspectiveCharacterId === undefined
     ? targetChapter?.perspectiveCharacterId ?? null
@@ -143,14 +144,14 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const detailResources = await canonRowResourceKeysV1('detailedOutlines', detail
     ? { ...detail, projectId: scope.projectId } : undefined, locale)
   if (!detailResources.record && input.allowOutlineOnlyAgentDraft !== true) {
-    throw new Error('请先填写或生成目标章细纲，再生成正文。')
+    throw new RegisteredContextError(t, 'errorGatewayProseDetail')
   }
 
   const { sequence } = resolveCanonicalChapterSequence(outlines, chapters)
   const outlineWalk = walkOutlineChaptersInCanonicalOrder(outlines)
   const outlineSequence = outlineWalk.chapters
   const targetIndex = outlineSequence.findIndex(entry => entry.outlineNode.id === input.outlineNodeId)
-  if (targetIndex < 0) throw new Error('正文目标章纲不在当前作品规范章序中。')
+  if (targetIndex < 0) throw new RegisteredContextError(t, 'errorGatewayProseSequence')
   const outlineIndex = new Map(outlineSequence.flatMap((entry, index) => (
     entry.outlineNode.id == null ? [] : [[entry.outlineNode.id, index] as const]
   )))
@@ -185,7 +186,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const worldArcs = arcs.filter(row => inWorld(row, input.worldGroupId) && row.ragDocumentId)
   const arcKeys = worldArcs.map(row => `story-arc:${row.ragDocumentId}`)
   const stageKeys = worldArcs.flatMap(row => typeof row.stages === 'string'
-    ? parseStages(row.stages).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
+    ? parseStages(row.stages, t).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
     : [])
   const visibleProgress = progress
     .filter(row => row.ragDocumentId && worldArcs.some(arc => arc.id === row.arcId))
@@ -209,7 +210,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
     ? undefined
     : characters.find(row => row.id === perspectiveCharacterId)
   if (perspectiveCharacterId != null && !perspective?.ragDocumentId) {
-    throw new Error('视角角色缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProsePerspective')
   }
   const perspectiveKeys = perspective?.ragDocumentId ? [`character:${perspective.ragDocumentId}`] : []
   const visibleKnowledge = perspectiveCharacterId == null ? [] : knowledge.filter(row => {
@@ -240,7 +241,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const activeModuleId = work?.activeNarrativeModuleId ?? null
   const activeModule = activeModuleId == null ? undefined : modules.find(row => row.id === activeModuleId)
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayActiveBlueprint')
   }
   const moduleNodes = activeModuleId == null ? [] : nodes.filter(row => (
     row.moduleId === activeModuleId

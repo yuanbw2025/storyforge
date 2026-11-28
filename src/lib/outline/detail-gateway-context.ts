@@ -1,3 +1,4 @@
+import { RegisteredContextError } from '../../i18n/registered-context-error'
 import { getLang } from '../../i18n'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
@@ -67,10 +68,10 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
     scope,
     worldGroupId: input.worldGroupId,
     outlineNodeId: input.outlineNodeId,
-  })
+  }, t)
   const skill = resolveAgentSkillV1('outline', 'outline.details')
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error('outline.details 尚未进入 required Context Gateway。')
+    throw new RegisteredContextError(t, 'errorGatewayDetailRequired')
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const budget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens)
@@ -89,7 +90,7 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   ])
   const worldOutlines = outlines.filter(row => inWorld(row, input.worldGroupId))
   const target = worldOutlines.find(row => row.id === input.outlineNodeId)
-  if (!target?.ragDocumentId) throw new Error('细纲目标章缺少稳定资源身份。')
+  if (!target?.ragDocumentId) throw new RegisteredContextError(t, 'errorGatewayDetailTarget')
   const siblings = worldOutlines
     .filter(row => row.type === 'chapter' && (row.parentId ?? null) === (target.parentId ?? null))
     .sort((left, right) => left.order - right.order || Number(left.id ?? 0) - Number(right.id ?? 0))
@@ -137,7 +138,7 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   const activeModuleId = work?.activeNarrativeModuleId ?? null
   const activeModule = activeModuleId == null ? undefined : modules.find(row => row.id === activeModuleId)
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayActiveBlueprint')
   }
   const blueprintKeys = activeModule?.ragDocumentId ? [
     `narrative-blueprint:${activeModule.ragDocumentId}`,
