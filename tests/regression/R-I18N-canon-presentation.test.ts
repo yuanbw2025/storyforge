@@ -156,6 +156,14 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
   }
   expect(capResourcePresentationV1('😀'.repeat(100),1,'a long marker')).toBe('')
  })
+ it.each(SUPPORTED_LOCALES)('%s rejects a complete summary returned for a requested full read, in both mandatory Gateway and model tools',async locale=>{
+  const f=await seedGatewayLanguageFixture(),scope={...f.scope,worldGroupId:null},key=f.key.replace(':field:races','')
+  vi.spyOn(provider,'read').mockImplementation(input=>uncached.read({...input,depth:'summary'}))
+  await expect(executeContextGatewayV1({locale,skill:f.skill,scope:f.scope,worldGroupId:null,mandatoryResourceKeys:[key],mandatoryFullResourceKeys:[key],additionalReadsEnabled:false})).rejects.toThrow('deterministic-read-integrity')
+  const session=await createContextGatewayToolSessionV1({locale,scope,policy:createContextAccessPolicyFromSkillV1(f.skill)})
+  const result=await executeAgentTool('read_context_resource',{projectId:f.scope.projectId,scope:f.scope,worldGroupId:null,contextGatewaySession:session},{resourceKey:key,depth:'full',maxTokens:4000})
+  expect(result.ok).toBe(false);expect(session.capabilities.size).toBe(0)
+ })
  it('accepts a complete native mandatory body even when the untranslated canonical framing exceeds that same budget',async()=>{
   const f=await seedGatewayLanguageFixture(),scope={...f.scope,worldGroupId:null},key=f.key.replace(':field:races',''),d=(await catalog(scope,'en')).find(d=>d.resourceKey===key)!
   const budget=d.presentation!.tokenEstimate.full!

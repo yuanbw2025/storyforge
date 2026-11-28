@@ -554,7 +554,8 @@ async function executeReadResource(
     assertContextReadPermissionV1({ descriptor: located.descriptor, depth, policy: session.policy, explicitResourceKey: resourceKey })
     const read = await located.binding.provider.read({ scope: session.scope, locale: session.locale, resourceKey, depth, maxTokens })
     assertContextResourceDescriptorV1({ descriptor: read.descriptor, source: located.binding.source })
-    if (read.descriptor.contentHash !== located.descriptor.contentHash
+    if (read.depth !== depth
+      || read.descriptor.contentHash !== located.descriptor.contentHash
       || read.descriptor.policyHash !== located.descriptor.policyHash
       || read.contentHash !== await sha256Text(read.content)
       || read.tokenCount !== estimateTokens(read.content)) {

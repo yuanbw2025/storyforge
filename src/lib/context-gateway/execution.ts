@@ -594,7 +594,8 @@ export async function executeContextGatewayV1(
       depth: decision.depth,
       maxTokens: proseTask ? remaining : Math.max(1, Math.min(remaining, decision.estimatedTokens || remaining)),
     })
-    if (descriptor.contentHash !== decision.contentHash
+    if (read.depth !== decision.depth
+      || descriptor.contentHash !== decision.contentHash
       || descriptor.policyHash !== decision.policyHash
       || read.descriptor.contentHash !== decision.contentHash
       || read.descriptor.policyHash !== decision.policyHash
@@ -603,7 +604,7 @@ export async function executeContextGatewayV1(
       fail('deterministic-read-integrity', `${decision.resourceKey} 在选择后发生漂移或正文验签失败`)
     }
     const display = await verifiedResourceReadPresentationV1(read, locale, descriptor)
-    if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && !display.complete) {
+    if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && (read.depth !== 'full' || !display.complete)) {
       fail('mandatory-full-incomplete', `${decision.resourceKey} 完整资料超出检索或模型预算，拒绝静默截断`)
     }
     if (display.tokenCount > remaining) fail('deterministic-read-budget', decision.resourceKey)
