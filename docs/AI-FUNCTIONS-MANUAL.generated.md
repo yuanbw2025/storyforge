@@ -466,8 +466,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `scene.verify` | `src/components/scene/SceneVerifyPanel.tsx:99` |
 | `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:690`<br/>`src/lib/agent/run/story-timeline-extraction-durable.ts:761` |
 | `style.learn` | `src/lib/agent/run/style-learning-durable.ts:494` |
-| `world-group.expand` | `src/lib/agent/run/worldview-expand-durable.ts:513` |
-| `world-group.suggest` | `src/lib/agent/run/world-suggest-durable.ts:623` |
+| `world-group.expand` | `src/lib/agent/run/worldview-expand-durable.ts:526` |
+| `world-group.suggest` | `src/lib/agent/run/world-suggest-durable.ts:640` |
 
 ### 动态 category 调用
 
@@ -602,4 +602,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `91ca0cf2a`
+生成时间基准:commit `72aa362eb`
