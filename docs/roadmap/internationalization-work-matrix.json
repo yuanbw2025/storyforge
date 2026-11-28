@@ -4975,17 +4975,58 @@
         "No real model, complete product, native/human or release acceptance. Foreign public locales remain unready.",
         "Generic templates35/243/selects7/53 unchanged;208/46plus other clients/docs/media/archive and real language-aware counting remain pending."
       ]
+    },
+    {
+      "id": "multilingual-acquisition-text-23",
+      "date": "2026-11-28",
+      "baseCommit": "0ddcdd269",
+      "sourceCommit": "d9819c58acb435e2b1aa1475eb2a8997744fd205",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "Same existing held-item checker now recognizes five Latin-language acquisition profiles plus unchanged Chinese13-trigger predicate; no second language setting or content rewriting.",
+        "Word/phrase boundaries, exact protected name slots, NFC/case/apostrophe/whitespace comparison with original UTF16 mapping; common negation/plan/condition/question/actor/unique-holder guards. Native sentence segmentation and tested fallback. All findings remain risk with existing V1 display identity.",
+        "172new lexical/span/ownership/fallback/delegation cases;5registered real background/durable cases. Existing predicate/projection/formatter bytes, old result hashes and frozen first V1 identities preserved. Passive grammar module split without changing budget thresholds."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 0ddcdd269 (serialized final run)",
+          "result": "passed:full app/ui-preview/standalone adventure/PWA build,15suites/478cases,43Node checks, resources and app types. Original Canon, workshop, compare-polish, owner/projection and display histories included."
+        },
+        {
+          "command": "Strict affected tests/app types, targeted app/test/Node lint, AI manual and documents",
+          "result": "passed; Vite config follows existing ignored app-lint policy and is covered by actual full build/production readback. No global tooling/zero-debt claim."
+        },
+        {
+          "command": "Actual six-language original-input browser paths",
+          "result": "passed on clean source:24views/12narrow/bottom screenshots, background0calls/0inputtokens,1synthetic formal callback per language returning empty findings; code creates the report hint. Stable full export hash across language changes,0overflow/owned foreignHan/pageerrors,6local metadata fixture GETs only; no real model/externalPOST."
+        },
+        {
+          "command": "Original bundle budgets and production entry/chunk",
+          "result": "passed after independent passive grammar chunk:entry12.7KiB/5.3gzip, ordinary594.6KiB/179.7gzip, PDFexception2157.9KiB/475.2gzip. First oversize603.6/183.5trace retained. Concurrent duplicate builds were discarded and serial full validation repeated. Correct actual /storyforge/ production base used in final smoke; no errors/blocked/bad responses."
+        },
+        {
+          "command": "Full discovery and legacy grammar ledger",
+          "result": "18896files/12437Hanfiles/314903Hanlines/598manual-review/0readerrors, exact indexed paths;13retained Chinese grammar terms and4unchanged source functions. Not a completion rate."
+        }
+      ],
+      "artifactId": "acquisition-d9819c58a",
+      "openIssues": [
+        "Finite lexical rules and curated examples are not exhaustive NLP, literary, factual or real-model proof. Runtime/fallback sentence spans can differ without rewriting original text.",
+        "Chinese gate.message/compare and other consumer UI, registered Context/Gateway system wrappers, backend/run labels still pending. Unchanged context formatter hash is compatibility evidence only.",
+        "No full product/native/human/release acceptance. Generic templates35/243/selects7/53 remain;208/46and other clients/docs/media/archive/counting pending; all public foreign locales unready."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "65fc5719e994cfa4ae1b90e9c27bed0f229d53d1",
-    "files": 18893,
+    "commit": "d9819c58acb435e2b1aa1475eb2a8997744fd205",
+    "files": 18896,
     "hanFiles": 12437,
-    "hanLines": 314892,
+    "hanLines": 314903,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "96ad613874f265f586d6f96025db2d30a1e6d709700d8dc3a746dd14e872084d",
-    "artifactId": "findings-65fc5719e"
+    "compressedSHA256": "24c51caa36555decd1f8d75feac65b6d0ade136e8d6b227269def74b0cb1d4d9",
+    "artifactId": "acquisition-d9819c58a"
   }
 }
