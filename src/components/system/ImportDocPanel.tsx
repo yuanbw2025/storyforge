@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
+import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
 import { quickHash } from '../../lib/import/chunker'
 import { planNewDocumentImportV1, planNewBlobDocumentImportV1 } from '../../lib/import/document-import-plan'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../../lib/import/frozen-source-recovery'
@@ -42,6 +43,7 @@ import {
 interface Props {
   project: Project
   onOpenWorkspace?: (projectId: number) => void
+  allowCurrentOriginalImport?: boolean
   /** 解析完成后「前往查看」用:跳到导入落点(当前项目=设定库 / 项目参考页)。 */
   onNavigate?: (module: SidebarModule) => void
 }
@@ -56,7 +58,7 @@ interface Props {
  *   · 打开面板发现未完成任务时，自动从 Blob 恢复原文 → 直接续跑，不再需要重传文件
  *   · 调 navigator.storage.persist() 防止浏览器 GC 掉 Blob
  */
-export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }: Props) {
+export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, allowCurrentOriginalImport = false }: Props) {
   const dialog = useDialog()
   const toast = useToast()
   const source = useImportDocumentPreparation()
@@ -150,7 +152,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }:
     toast.error(`${action}：${message}`)
   }
 
-  const importOriginalNovel = async () => {
+  const importOriginalNovel = async (target: 'new' | 'current' = 'new') => {
     if (admittingSession.current || loadingFile) return
     const identity = currentPreviewIdentity.current, controller = new AbortController()
     admittingSession.current = true
@@ -159,10 +161,19 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }:
     try {
       const original = await prepareOriginalNovelImportV1({ filename, rawText, blobTextSource, signal: controller.signal })
       if (currentPreviewIdentity.current !== identity || controller.signal.aborted) return
-      const accepted = await dialog.confirm({ title: '原文导入为新长篇？',
-        message: `将创建「${original.title}」，按原文识别为 ${original.chapterCount} 章，共 ${original.text.length.toLocaleString()} 字符。正文直接落章；设定可在新作品中另行解析。`,
-        confirmText: '创建长篇并导入正文' })
+      const accepted = await dialog.confirm({ title: target === 'new' ? '原文导入为新长篇？' : '原文追加到当前长篇？',
+        message: target === 'new'
+          ? `将创建「${original.title}」，按原文识别为 ${original.chapterCount} 章，共 ${original.text.length.toLocaleString()} 字符。正文直接落章；设定可在新作品中另行解析。`
+          : `将 ${original.chapterCount} 章原文追加为一个新卷，保留已有章节。再次导入相同原文会新增副本；设定仍需另行解析。`,
+        confirmText: target === 'new' ? '创建长篇并导入正文' : '追加新卷和正文' })
       if (!accepted || currentPreviewIdentity.current !== identity || controller.signal.aborted) return
+      if (target === 'current') {
+        if (!allowCurrentOriginalImport || project.activeWorldId == null || project.activeWorkId == null) throw new Error('请选择独立长篇作品。')
+        await appendOriginalNovelToWorkV1({ scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId }, text: original.text, filename: original.filename })
+        toast.success(`已追加 ${original.chapterCount} 章，原章节保留`)
+        onNavigate?.('chapters-list')
+        return
+      }
       const created = await createWorkspace({ name: original.title, description: '作者从原文导入的独立长篇',
         genres: [], status: 'drafting', targetWordCount: Math.max(10000, original.text.length) }, {
         purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
@@ -747,6 +758,10 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }:
             onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
             {creatingOriginal ? '正在导入原文…' : '正文原样导入为新长篇'}
           </button>
+          {allowCurrentOriginalImport && <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
+            onClick={() => { void importOriginalNovel('current') }} className="ml-2 px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
+            原文追加到当前长篇（新卷）
+          </button>}
           <p className="text-xs text-text-muted">TXT / Markdown 或粘贴文本，最多 500 万字符。按原文章序创建正文，不调用 AI；上方“开始解析”用于另行提取设定。</p>
         </div>
       </>)}

@@ -45,5 +45,23 @@ test('033 author confirms original text import from the document page and reads 
   }, f.scope.projectId)
   expect(saved.count).toBe(2); expect(saved.original.id).toBe(f.scope.projectId)
   expect(saved.text).toBe(text); expect(saved.notes.every((note: string) => note.includes('原文导入来源：粘贴内容.txt'))).toBe(true)
+  const createdId = /\/workspace\/(\d+)/.exec(page.url())![1]
+  await page.goto(`./workspace/${createdId}?module=import-doc`)
+  await page.getByPlaceholder(/把文档内容粘贴在这里/).fill('第三章 追加\n新卷原文😀  ')
+  await page.getByRole('button', { name: '原文追加到当前长篇（新卷）', exact: true }).click()
+  await page.getByRole('button', { name: '追加新卷和正文', exact: true }).click()
+  await expect(page).toHaveURL(/module=chapters-list/)
+  await page.reload()
+  const appended = await page.evaluate(async id => {
+    const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
+    return { chapters: await db.chapters.where('projectId').equals(Number(id)).sortBy('order'),
+      nodes: await db.outlineNodes.where('projectId').equals(Number(id)).toArray() }
+  }, createdId)
+  expect(appended.chapters).toHaveLength(3)
+  expect(appended.chapters[2].title).toBe('第三章 追加')
+  expect(appended.nodes.filter((row: { type: string }) => row.type === 'volume')).toHaveLength(1)
+  await expect(page.getByText('第一章 起', { exact: true }).first()).toBeVisible()
+  await page.getByRole('button', { name: '导入原作：粘贴内容.txt 1', exact: true }).click()
+  await expect(page.getByText('第三章 追加', { exact: true }).first()).toBeVisible()
   expect(posts).toBe(0)
 })
