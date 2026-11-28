@@ -1,11 +1,13 @@
+import { useTranslation } from '../../i18n'
+import { displayWorkInfo, formatWorkInfoDate, getWorkGenreOptions, WorkInfoError, workInfoFailureText, workInfoOriginalDiagnostic, type WorkInfoFailure, type WorkInfoKey } from '../../i18n/work-info'
+import { formatNumber } from '../../i18n/format'
 import { CTextarea } from '../shared/CompositionInput'
 import MarkdownDraftField from '../shared/MarkdownDraftField'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Save, X, ChevronDown } from 'lucide-react'
 import { useProjectStore } from '../../stores/project'
 import { useWorldGroupStore } from '../../stores/world-group'
 import type { Project, WorkspaceScope } from '../../lib/types'
-import { GENRE_OPTIONS } from '../../lib/types'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -13,21 +15,20 @@ import { db } from '../../lib/db/schema'
 import { communityClientConfig } from '../../lib/community-works/client'
 import NovelSharePanel from '../community-works/NovelSharePanel'
 
-// 按 group 分组
-const GENRE_GROUPS = Array.from(
-  GENRE_OPTIONS.reduce((map, opt) => {
-    if (!map.has(opt.group)) map.set(opt.group, [])
-    map.get(opt.group)!.push(opt)
-    return map
-  }, new Map<string, typeof GENRE_OPTIONS[number][]>())
-)
-
 interface ProjectInfoPanelProps {
   project: Project
   onUpdate: (project: Project) => void
 }
 
 export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanelProps) {
+  const { lang, t: core } = useTranslation()
+  const text = (key: WorkInfoKey, params?: import('../../i18n/types').MessageParams) => displayWorkInfo(lang, key, params)
+  const genreOptions = useMemo(() => getWorkGenreOptions(lang), [lang])
+  const genreGroups = useMemo(() => Array.from(genreOptions.reduce((map, option) => {
+    if (!map.has(option.group)) map.set(option.group, [])
+    map.get(option.group)!.push(option)
+    return map
+  }, new Map<string, typeof genreOptions>())), [genreOptions])
   const { updateWorkspace, updateActiveWork } = useProjectStore()
   const activeWork = useActiveWork(project)
   const [form, setForm] = useState({
@@ -41,9 +42,9 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
   const lastSavedRef = useRef<{ scope: WorkspaceScope; fields: typeof form; updatedAt: number } | null>(null)
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<WorkInfoFailure | null>(null)
   const [modeSaving, setModeSaving] = useState(false)
-  const [modeError, setModeError] = useState('')
+  const [modeError, setModeError] = useState<WorkInfoFailure | null>(null)
   const [showCommunityShare, setShowCommunityShare] = useState(false)
   const modeBusy = useRef(false)
   const projectIdRef = useRef(project.id)
@@ -85,14 +86,14 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
     if (!dirtyRef.current) return
     const owner = formOwnerRef.current
     if (!owner) {
-      throw new Error('作品仍在加载，请稍后保存。')
+      throw new WorkInfoError('errorWorkLoading')
     }
     const snapshot = formRef.current
     if (saveInFlight.current?.snapshot === snapshot) return saveInFlight.current.promise
     const operation = (async () => {
       pendingCount.current++
       setSaving(true)
-      setError('')
+      setError(null)
       try {
         const savedWork = await coordinatePendingEditV1({
           key: `work-info:${owner.scope.workId}`,
@@ -104,7 +105,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
           setDirty(false)
         }
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : '保存失败，请重试。')
+        setError({ cause, kind: 'save' })
         throw cause
       } finally {
         pendingCount.current--
@@ -136,11 +137,11 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
   }
 
   const getGenreLabels = (genres: string[]) => {
-    if (!genres || genres.length === 0) return '选择流派…'
+    if (!genres || genres.length === 0) return text('chooseGenres')
     return genres
       .slice(0, 3)
-      .map(v => GENRE_OPTIONS.find(o => o.value === v)?.label ?? v)
-      .join(' · ') + (genres.length > 3 ? ` +${genres.length - 3}` : '')
+      .map(v => genreOptions.find(o => o.value === v)?.label ?? v)
+      .join(' · ') + (genres.length > 3 ? ` +${formatNumber(lang, genres.length - 3)}` : '')
   }
 
   const ownerIsActive = formOwner?.scope.projectId === project.id && formOwner?.scope.workId === activeWork?.id
@@ -149,7 +150,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
     const owner = formOwnerRef.current
     if (!owner || modeBusy.current || owner.scope.projectId !== project.id) return
     const next = !project.enableMultiWorld
-    modeBusy.current = true; setModeSaving(true); setModeError('')
+    modeBusy.current = true; setModeSaving(true); setModeError(null)
     try {
       await flushPendingEditsV1()
       if (next) {
@@ -160,35 +161,37 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
         if (latest) onUpdate(latest)
       }
     } catch (cause) {
-      if (projectIdRef.current === owner.scope.projectId) setModeError(cause instanceof Error ? cause.message : String(cause))
+      if (projectIdRef.current === owner.scope.projectId) setModeError({ cause, kind: 'mode' })
     } finally { modeBusy.current = false; setModeSaving(false) }
   }
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-text-primary">基本信息</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <h2 className="text-xl font-bold text-text-primary">{text('heading')}</h2>
         <button
           onClick={() => { void handleSave().catch(() => undefined) }}
           disabled={saving || !formOwner}
           className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-medium"
         >
           <Save className="w-4 h-4" />
-          {saving ? '保存中...' : '保存'}
+          {text(saving ? 'savingButton' : 'save')}
         </button>
       </div>
 
       <p role={error ? 'alert' : 'status'} className={`mb-4 text-xs ${error ? 'text-error' : 'text-text-muted'}`}>
-        {error ? `未保存：${error}。内容仍保留，请点击保存重试。` : saving ? '正在保存…' : dirty ? '有修改，稍后自动保存；切换步骤时会先保存。' : '修改后自动保存'}
+        {error ? text('unsaved', { detail: workInfoFailureText(lang, error) }) : text(saving ? 'savingStatus' : dirty ? 'dirtyStatus' : 'cleanStatus')}
       </p>
 
-      {dirty && formOwner && !ownerIsActive && <p role="status" className="mb-3 text-xs text-warning">已保留《{formOwner.title}》的改动，将先保存到该作品，再显示当前作品的信息。</p>}
+      {error && workInfoOriginalDiagnostic(error.cause) && <details className="mb-3 text-xs"><summary>{core('startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{workInfoOriginalDiagnostic(error.cause)}</pre></details>}
+
+      {dirty && formOwner && !ownerIsActive && <p role="status" className="mb-3 text-xs text-warning">{text('ownerRetained', { title: formOwner.title })}</p>}
 
       <fieldset disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} className="space-y-5">
         <div>
-          <label className="block text-sm text-text-secondary mb-1.5">作品名称</label>
+          <label className="block text-sm text-text-secondary mb-1.5">{text('titleLabel')}</label>
           <input
-            aria-label="作品名称"
+            aria-label={text('titleLabel')}
             type="text"
             value={form.title}
             onChange={(e) => changeForm({ ...formRef.current, title: e.target.value })}
@@ -198,18 +201,18 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">
-            流派
-            {form.genres.length > 0 && <span className="ml-1.5 text-accent text-xs">已选 {form.genres.length}</span>}
+            {text('genresLabel')}
+            {form.genres.length > 0 && <span className="ml-1.5 text-accent text-xs">{text('selectedCount', { count: form.genres.length })}</span>}
           </label>
           {/* 已选标签 */}
           {form.genres.length > 0 && (
             <div className="flex flex-wrap gap-1 mb-2">
               {form.genres.map(g => {
-                const opt = GENRE_OPTIONS.find(o => o.value === g)
+                const opt = genreOptions.find(o => o.value === g)
                 return (
-                  <span key={g} className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
-                    {opt?.label ?? g}
-                    <button onClick={() => toggleGenre(g)} className="hover:text-error"><X className="w-2.5 h-2.5" /></button>
+                  <span key={g} className="flex max-w-full min-w-0 items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
+                    <span className="min-w-0 break-words">{opt?.label ?? g}</span>
+                    <button type="button" aria-label={text('removeGenre', { name: opt?.label ?? g })} onClick={() => toggleGenre(g)} className="shrink-0 hover:text-error"><X className="w-2.5 h-2.5" /></button>
                   </span>
                 )
               })}
@@ -219,6 +222,8 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
           <div className="relative">
             <button
               type="button"
+              aria-label={text('genrePicker')}
+              aria-expanded={showGenreDropdown}
               onClick={() => setShowGenreDropdown(!showGenreDropdown)}
               className="w-full flex items-center justify-between px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-secondary hover:border-accent/50 focus:outline-none transition-colors"
             >
@@ -227,18 +232,19 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
             </button>
             {showGenreDropdown && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-bg-surface border border-border rounded-lg shadow-lg z-30 max-h-64 overflow-y-auto">
-                {GENRE_GROUPS.map(([group, opts]) => (
+                {genreGroups.map(([group, opts]) => (
                   <div key={group}>
                     <div className="px-3 py-1.5 text-[10px] font-semibold text-text-muted uppercase tracking-wider bg-bg-elevated border-b border-border/50">
-                      {group}
+                      {opts[0]!.groupLabel}
                     </div>
                     <div className="flex flex-wrap gap-1 p-2">
                       {opts.map(opt => (
                         <button
                           key={opt.value}
                           type="button"
+                          aria-pressed={form.genres.includes(opt.value)}
                           onClick={() => toggleGenre(opt.value)}
-                          className={`text-xs px-2 py-1 rounded transition-colors ${
+                          className={`max-w-full break-words text-left text-xs px-2 py-1 rounded transition-colors ${
                             form.genres.includes(opt.value)
                               ? 'bg-accent text-white'
                               : 'bg-bg-base text-text-secondary hover:bg-bg-hover'
@@ -256,11 +262,11 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
         </div>
 
         <div>
-          <label className="block text-sm text-text-secondary mb-1.5">简介</label>
+          <label className="block text-sm text-text-secondary mb-1.5">{text('descriptionLabel')}</label>
           <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} labelKey="workDescription" value={form.description}
             disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} onCommit={handleSave}>
           <CTextarea
-            aria-label="作品简介"
+            aria-label={text('workDescriptionLabel')}
             value={form.description}
             onChange={(e) => changeForm({ ...formRef.current, description: e.target.value })}
             rows={4}
@@ -271,10 +277,10 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">
-            目标字数：{(form.targetWordCount / 10000).toFixed(0)} 万字
+            {text('targetCount', { count: form.targetWordCount, value: lang === 'zh-CN' ? (form.targetWordCount / 10000).toFixed(0) : formatNumber(lang, form.targetWordCount) })}
           </label>
           <input
-            aria-label="目标字数"
+            aria-label={text('targetLabel')}
             type="range"
             min={100000}
             max={5000000}
@@ -290,14 +296,14 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-sm font-medium text-text-primary">
-                🌐 多世界模式
+                🌐 {text('multiWorldTitle')}
               </div>
               <p className="text-xs text-text-muted mt-0.5">
-                适用于诸天流/无限流/快穿/修仙多界等题材，开启后可为每个世界创建独立的世界观、力量体系、地理和角色设定
+                {text('multiWorldHelp')}
               </p>
             </div>
             <button
-              aria-label="多世界模式"
+              aria-label={text('multiWorldTitle')}
               aria-pressed={project.enableMultiWorld === true}
               disabled={modeSaving}
               onClick={() => { void toggleMultiWorld() }}
@@ -312,14 +318,15 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
               />
             </button>
           </div>
-          {modeSaving && <p role="status" className="mt-2 text-xs text-text-muted">正在保存多世界设置…</p>}
-          {modeError && <p role="alert" className="mt-2 text-xs text-error">多世界设置未保存：{modeError}。可以重新操作开关。</p>}
+          {modeSaving && <p role="status" className="mt-2 text-xs text-text-muted">{text('modeSaving')}</p>}
+          {modeError && <p role="alert" className="mt-2 text-xs text-error">{text('modeUnsaved', { detail: workInfoFailureText(lang, modeError) })}</p>}
+          {modeError && workInfoOriginalDiagnostic(modeError.cause) && <details className="mt-1 text-xs"><summary>{core('startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{workInfoOriginalDiagnostic(modeError.cause)}</pre></details>}
         </div>
 
         <div className="pt-4 border-t border-border">
           <p className="text-text-muted text-xs">
-            创建于 {new Date(project.createdAt).toLocaleString('zh-CN')} ·
-            更新于 {new Date(project.updatedAt).toLocaleString('zh-CN')}
+            {text('createdAt', { date: formatWorkInfoDate(lang, project.createdAt) })} ·
+            {text('updatedAt', { date: formatWorkInfoDate(lang, project.updatedAt) })}
           </p>
         </div>
       </fieldset>
@@ -327,8 +334,8 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
         <div className="mt-6 pt-5 border-t border-border">
           <button type="button" className="px-4 py-2 bg-accent text-white rounded-lg text-sm" onClick={() => {
             void flushPendingEditsV1().then(() => setShowCommunityShare(true))
-              .catch(cause => setError(cause instanceof Error ? cause.message : '未能保存当前修改'))
-          }}>分享至社区作品集</button>
+              .catch(cause => setError({ cause, kind: 'share' }))
+          }}>{text('share')}</button>
         </div>
         {showCommunityShare && <NovelSharePanel key={`${project.id}:${activeWork.id}`}
           scope={{ projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id }}

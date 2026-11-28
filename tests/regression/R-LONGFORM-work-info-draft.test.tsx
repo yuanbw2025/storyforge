@@ -60,7 +60,10 @@ describe('分步骤基本信息防丢保存', () => {
     await render(); await type('作品简介', '不能丢的草稿')
     mocks.update.mockRejectedValueOnce(new Error('磁盘空间不足'))
     await act(async () => { await vi.advanceTimersByTimeAsync(700) })
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain('磁盘空间不足')
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('保存失败，请重试。')
+    const diagnostics = host.querySelector('details')!
+    expect(diagnostics.open).toBe(false)
+    expect(diagnostics.querySelector('pre')?.textContent).toBe('磁盘空间不足')
     expect(readDescription()).toBe('不能丢的草稿')
     mocks.update.mockRejectedValueOnce(new Error('磁盘空间不足'))
     await act(async () => { await expect(flushPendingEditsV1()).rejects.toThrow('磁盘空间不足') })

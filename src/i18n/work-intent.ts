@@ -1,3 +1,4 @@
+import { GENRE_OPTIONS } from '../lib/types/project'
 import type { LangCode } from './catalog'
 import { createMessageDomainLocaleService } from './message-domain'
 import source from './domains/work-intent/zh-CN.json'
@@ -18,6 +19,9 @@ function assertSource(key: string, expected: string): void {
 /** Only known owned presets are mapped. Author strings and unknown protocol
  * IDs bypass the map; aliases and constraint order use the original resolver. */
 export function assertWorkIntentPresetSources(): void {
+  const workGenreKeys = Object.keys(chinese).filter(key => key.startsWith('workGenre_')).sort()
+  if (JSON.stringify(workGenreKeys) !== JSON.stringify(GENRE_OPTIONS.map(option => `workGenre_${option.value}`).sort())) throw new Error('I18N_WORK_INTENT_SOURCE_STALE:workGenres')
+  for (const option of GENRE_OPTIONS) assertSource(`workGenre_${option.value}`, option.label)
   for (const [prefix, rows] of [['genre', GENRE_METADATA], ['style', WRITING_STYLES]] as const) {
     const ids = rows.map(row => row.id).sort()
     if (new Set(ids).size !== ids.length) throw new Error(`I18N_WORK_INTENT_SOURCE_STALE:${prefix}_registry`)
@@ -45,6 +49,8 @@ export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { c
   assertWorkIntentPresetSources()
   const t = service.translator(locale), native = locale !== 'zh-CN'
   const genres = work.genres.map(id => {
+    const option = native ? GENRE_OPTIONS.find(option => option.value === id) : undefined
+    if (option) return t(`workGenre_${option.value}`)
     const meta = native ? getGenreMetadata(id.trim()) : undefined
     return meta ? t(`genreLabel_${meta.id}`) : id
   }).join(t('listSeparator'))
