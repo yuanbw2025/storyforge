@@ -5928,17 +5928,59 @@
         "Next47world pages/CRUD/type labels/graphs/error and recovery states/L3 hints,including currentUI rendering of finite errors with original diagnostics.",
         "All finalprovider/other products/Agents/sources,206templates46selects/Web/PWA/native/players/docs/media/formatting/real model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-group-ui-47",
+      "date": "2026-11-29",
+      "baseCommit": "780ee556a6aaab4a66ff6dedfac2f9994e793821",
+      "implementationCommit": "dcd6f8854bd6297d92eea512afdfd185375a5947",
+      "sourceCommit": "146a5cd30e8faa6796e5e5da9700e7120390afdd",
+      "sourceBrowserCommit": "146a5cd30e8faa6796e5e5da9700e7120390afdd",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-five-world-group-components-and-finite-store-errors;outer-world-pages-and-whole-project-pending",
+      "scope": [
+        "CompleteOverview/Detail/Switcher/Graph/ScopedBoundary,sharedissue renderer,pure stableIDpresentation andfiniteStoreerrors. ProductR&D/S1Worldadministration;originalWorldgroups/links andWorkdurableruns owners unchanged,noS2/S3/release/runtime/media orregistry/schema/permission/budget/retry expansion.",
+        "125newUIkeys+15storeerrors=140×6,188runtime refs134oldownedunits247oldprotocols,0unused. CurrentUIrendersfinitekeys/causes;unknownoriginaldiagnostics explicitonly.15oldChineseAPIerrors17sites exact;native field labels nevermutate params.",
+        "6worldtypes reuse46,6links4layouts12actualregistryfields guarded;old spec.label wirekey bug fixed,Chineseplaceholder alignedtoWork. Newdefaultname capturedatclick,savednames/authorcontent/unknownvalues unchanged. Locale counts useexistingplural/Intl;responsiveactualthemes/graphlocal scroll andnarrowcard adjustments."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 780ee556a6aaab4a66ff6dedfac2f9994e793821",
+          "result": "102files1909cases+22Node pass;80new6locale cases and48old author/scope/rules/descriptions/links. Strict app/newtests/lint/resources/AI manual pass. Fixturelibrary/codemod/template-fragment/V1type issues fixed without dependency/schema/permission/validation relaxation."
+        },
+        {
+          "command": "Actual fullcomponent source-browser/currentDB/Store/durable state and6locale live switches",
+          "result": "72states672views144screenshots,4widths2actualtheme-bootstrap palettes,72live switches24layouts. Nativeownedtext/attrs/bounds,author/form/focus/options/selection/layout/callback invariants pass. First unthemedcapture notvisualacceptance;actualCSS asserts+finalhead fullreplay.0errors/blocks/badresponses/external/realmodel."
+        },
+        {
+          "command": "ActualUI→durable→realchat/client→localOpenAI-compatibleHTTPfixture→UIconfirmation/receipt",
+          "result": "12six-locale paths,12POSTs oneeach;firstDBawaitUIrace andlaterbusy switch;completefinal messagehash equalsfrozen candidate.promptHash. Syntheticresponse/token,0external/realmodel/metadata;otherprovider/compiledfullUI/native/human/release unaccepted. AsyncwaitForFunction fixture prematurePromise fixed usingexplicit awaited actualterminal+receipt,productionunchanged."
+        },
+        {
+          "command": "Scope-owned fullbuild/original budgets andcompiledpassive domain/error probe",
+          "result": "entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB.822complete6locale/4plural materials1644executions24finite/crosschunk/rawdiagcases. UI47.5/17.2 andSafety12.7/5.2KiB separatelycached,Safetydoesnot importUI/generation. Tree-shakenprivatecatalog/splitclass introspection corrected;alloutputscorpus checked."
+        },
+        {
+          "command": "Original24state corpus,140key/188reference/134oldunit ledger andfullinventory",
+          "result": "OldAST63a5917/currentoriginalbrowser780ee sources exactlyequal,notregenerated.19069files12474Hanfiles318243Hanlines598manual0readerrors,exactGitpaths;allsource/build/probe/failure evidence sealed."
+        }
+      ],
+      "artifactId": "world-ui-146a5cd30",
+      "remaining": [
+        "OuterWorkspace/WorldEngine/worldview/power/geography/history pages andL3help are not accepted byisolatedfivecomponent proof;continue these andcommonclient errors/completeprovider wrappers.",
+        "Allotherproducts/Agents/sources,206templates46selects/WebPWA/native/players/docs/media/counting/realmodel/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "63a5917f7d72453e956239ec7f760e94a8f07680",
-    "files": 19058,
-    "hanFiles": 12472,
-    "hanLines": 317261,
+    "commit": "146a5cd30e8faa6796e5e5da9700e7120390afdd",
+    "files": 19069,
+    "hanFiles": 12474,
+    "hanLines": 318243,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "cc5287a6cf96653469926cdf436810f3a3b80ef08414396c496c92e758fb11c6",
-    "artifactId": "world-durable-63a5917f7"
+    "compressedSHA256": "4835c2396edcb2a32383fac209e24d71dce958af4afe55427c14646ac171c367",
+    "artifactId": "world-ui-146a5cd30"
   }
 }
