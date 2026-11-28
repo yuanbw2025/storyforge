@@ -57,6 +57,7 @@ export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEven
   const result = { version: 1 as const, scope, request, baseline: { histories: copy(baseline.histories), events: copy(baseline.events) }, baselineHash: row.baselineHash }
   const identity = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
   if (result.baseline.events.some(row => request.draftIds.includes(String(row[identity])))) fail('新事件身份不得复用已有原记录。')
+  if (request.mode === 'bridge' && request.anchorIds!.some(id => result.baseline.events.filter(row => row.id === id).length !== 1)) fail('衔接起点和终点须属于当前作品的同一历史分区，未发起生成。')
   if (request.mode === 'from-empty' && result.baseline.events.length) fail('原时间轴已有事件，请改为补充候选。')
   return result
 }

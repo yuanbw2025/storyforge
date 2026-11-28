@@ -1,7 +1,7 @@
 import HistoryCandidateDialog from './HistoryCandidateDialog'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Sparkles, X } from 'lucide-react'
-import type { Project } from '../../lib/types'
+import type { Project, HistoricalTimelineEvent } from '../../lib/types'
 import { allocateHistoryEventDraftIdsV1, assertSelectedHistoryEventsCompleteV1, parseHistoryEventCandidatesV1, type HistoryEventCandidatesV1, type HistoryEventDraftV1 } from '../../lib/history/event-creation-contract'
 import { parseHistoryEventCreationSnapshotV1 } from '../../lib/history/event-creation-adoption'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
@@ -15,14 +15,15 @@ export function HistoryEventAIButtonV1() {
   const open = useContext(Context)
   return open ? <button type="button" onClick={open} className="inline-flex items-center gap-1 text-xs text-accent"><Sparkles className="h-3 w-3"/>AI 生成事件</button> : null
 }
-export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEvents, onAdopted, children }: {
-  project: Project; worldGroupId: number | null; hasEvents: boolean; onAdopted: () => Promise<unknown>; children: ReactNode
+export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEvents, events = [], onAdopted, children }: {
+  project: Project; worldGroupId: number | null; hasEvents: boolean; events?: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: ReactNode
 }) {
   const copilot = useMasterCopilot({ project, worldGroupId })
   const [open, setOpen] = useState(false), [hint, setHint] = useState(''), [count, setCount] = useState(6), [error, setError] = useState('')
-  const [mode, setMode] = useState<'from-empty' | 'supplement'>(hasEvents ? 'supplement' : 'from-empty')
+  const [mode, setMode] = useState<'from-empty' | 'supplement' | 'bridge'>(hasEvents ? 'supplement' : 'from-empty')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({}), [systemOverride, setSystemOverride] = useState<string | null>(null), [userOverride, setUserOverride] = useState<string | null>(null)
-  const effectiveMode = hasEvents ? 'supplement' : mode
+  const [anchorIds, setAnchorIds] = useState<[number, number]>([0, 0])
+  const effectiveMode = hasEvents && mode === 'from-empty' ? 'supplement' : mode
   const candidate = copilot.pendingCandidates.find(item => item.payload.skillId === 'world-origin.history-events')
   let data: HistoryEventCandidatesV1 | null = null, parseError = '', ready = false
   if (candidate) {
@@ -48,7 +49,7 @@ export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEven
   const run = () => copilot.submitTargetedRequest('为当前历史起草新事件，先保留候选，等待作者选择。', {
     id: `history-events-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: 'world-origin.history-events',
     instruction: `${hasEvents ? '补充已有时间轴，不改已有事件。' : '从零构思时间轴或补充新事件。'}${hint || '保持已确认的世界和历史边界；新增设想标为待确认。'}`,
-    historyEventRequest: { mode: effectiveMode, draftIds: allocateHistoryEventDraftIdsV1(count) },
+    historyEventRequest: { mode: effectiveMode, draftIds: allocateHistoryEventDraftIdsV1(count), ...(effectiveMode === 'bridge' ? { anchorIds } : {}) },
     promptExecution: { version: 1, moduleKey: 'history.timeline', parameterValues,
       ...(systemOverride === null ? {} : { systemOverride }), ...(userOverride === null ? {} : { userOverride }) },
   })
@@ -62,13 +63,14 @@ export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEven
       <p className="mb-3 text-xs text-text-muted">先选择并编辑事件，再加入时间轴。已有事件保持原样；具体日期文字保留，不自动推断数字年份，候选也不自动标为已核实史实。</p>
       {(error || copilot.error || parseError) && <p role="alert" className="mb-3 text-xs text-error">{error || copilot.error || parseError}</p>}
       {!candidate ? <div className="space-y-3">
-        <div className="flex flex-wrap gap-3"><label className="text-xs">生成方式 <select aria-label="事件生成方式" value={effectiveMode} onChange={event => setMode(event.target.value as typeof mode)} className="rounded border border-border bg-bg-base p-1"><option value="from-empty" disabled={hasEvents}>从零构思</option><option value="supplement">补充事件</option></select></label>
+        <div className="flex flex-wrap gap-3"><label className="text-xs">生成方式 <select aria-label="事件生成方式" value={effectiveMode} onChange={event => setMode(event.target.value as typeof mode)} className="rounded border border-border bg-bg-base p-1"><option value="from-empty" disabled={hasEvents}>从零构思</option><option value="supplement">补充事件</option><option value="bridge" disabled={events.length < 2}>衔接两事件</option></select></label>
           <label className="text-xs">本批最多事件数 <input aria-label="本批最多事件数" type="number" min={1} max={1000} step={1} value={count} onChange={event => setCount(Number(event.target.value))} className="w-20 rounded border border-border bg-bg-base p-1"/></label></div>
+        {effectiveMode === 'bridge' && <div className="grid gap-2 sm:grid-cols-2">{([0, 1] as const).map(index => <label key={index} className="text-xs">{index === 0 ? '起点事件' : '终点事件'}<select aria-label={index === 0 ? '衔接起点事件' : '衔接终点事件'} value={anchorIds[index]} onChange={event => setAnchorIds(previous => index === 0 ? [Number(event.target.value), previous[1]] : [previous[0], Number(event.target.value)])} className="ml-2 max-w-full rounded border border-border bg-bg-base p-1"><option value={0}>请选择</option>{events.filter(row => row.id != null).map(row => <option key={row.id} value={row.id}>{row.date || '时间待定'} · {row.title}</option>)}</select></label>)}</div>}
         <label className="block text-xs">补充要求（可选）<CTextarea value={hint} onChange={event => setHint(event.target.value)} rows={3} className="mt-1 w-full"/></label>
         <PromptRunPanel moduleKey="history.timeline" parameterValues={parameterValues} onParamChange={setParameterValues} systemOverride={systemOverride} onSystemOverrideChange={setSystemOverride} userOverride={userOverride} onUserOverrideChange={setUserOverride}/>
         {otherPending && <p className="text-xs text-text-muted">还有其他待确认候选，请先处理后再生成。</p>}
         <div className="flex justify-end gap-3">{copilot.busy && <button onClick={copilot.stop} className="text-xs">停止生成</button>}{copilot.recoveryAvailable && <button disabled={copilot.busy} onClick={() => { void guarded(copilot.resume) }} className="text-xs text-accent">恢复原生成</button>}
-          <button disabled={copilot.busy || copilot.loading || otherPending} onClick={() => { void guarded(run) }} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40">{copilot.busy ? '生成中…' : '生成事件候选'}</button></div>
+          <button disabled={copilot.busy || copilot.loading || otherPending || effectiveMode === 'bridge' && (!anchorIds[0] || !anchorIds[1] || anchorIds[0] === anchorIds[1])} onClick={() => { void guarded(run) }} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40">{copilot.busy ? '生成中…' : '生成事件候选'}</button></div>
       </div> : <>
         <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope} draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy} onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
           {data ? <div className="space-y-3">{data.events.map((row, index) => <fieldset key={row.draftId} disabled={copilot.busy} className="rounded border border-border p-3">

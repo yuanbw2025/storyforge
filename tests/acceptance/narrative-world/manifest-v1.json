@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-main835-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-bridge-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-joint-text-v1.json",
+        "sha256": "b515c16041d120f4c3161a54e51e707f4d720f62a23ad11b1ca58b09f5d7d10f",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-joint-text-v1.json",
+        "sha256": "69333222fc67ff8735c4a5526db83536d12495449fe926f306d94de29101ae30",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-main835-v1.json",
+        "sha256": "adf5e5430299adddc620bffc764bd2e4837d980002c4c6d7c7ea77da90ead76d",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-main832-v1.json",
         "sha256": "c681ccb589edd91152d1eca7b46e129e6a13f03b61aa0f39de277184d6b927f2",

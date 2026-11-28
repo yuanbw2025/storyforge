@@ -54,12 +54,14 @@ export async function prepareHistoryEventsCopilotV1(input: {
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope, worldGroupId: input.worldGroupId,
     skill, config, label: '历史事件候选', authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
+  const anchors = request.mode === 'bridge' ? request.anchorIds!.map(id => { const row = snapshot.baseline.events.find(row => row.id === id)!; return { recordId: id, title: row.title, era: row.era, date: row.date } }) : []
   const hardSystem = [
     '你是叙事熔炉的历史时间轴起草 Skill。只提出新事件候选，不覆盖、删除或改名已有事件；已有相似事件要避让并补足前因后果。',
     '允许纯幻想从零起步；新增前提在描述中明确标为待确认设想。真实史实与未核实推断分开，不伪造史料或声称考证通过。候选默认没有被核实为史实。',
     'date完整保留架空日期、相对时间或时间待定；不把未知年份写成0，不强套公元、地球天文或中国朝代。不创建章节、人物、势力的假身份。',
     '每条给出完整的名称、时期、时间表达、发生过程（含前因）和影响。draftId只能用主机分配的身份，各项保持独立。',
     `本批最多${request.draftIds.length}项，可以更少。只输出JSON：${JSON.stringify({ version: 1, events: [{ draftId: request.draftIds[0], title: '事件名', era: 'custom', date: '灰潮之前三旬', description: '待确认设想：前因与发生过程', impact: '后果或待核对影响' }] })}`,
+    ...(request.mode === 'bridge' ? [`只在主机指定的起点与终点之间提出衔接的新事件；按选择顺序理解前后因果，不改两端原事件，不自动重算日期。固定锚点：${JSON.stringify(anchors)}。完整原文以登记的正式上下文为准。`] : []),
     '不得输出selectedIds、数字记录ID、owner、关联章节或其它字段。作者自行选择采纳。', buildAgentSkillInputGuidanceV1(skill, state),
   ].join('\n')
   let messages = appendSimplifiedChineseOutputConstraint([{ role: 'system', content: hardSystem }, { role: 'user', content: `生成方式：${request.mode}\n主机草稿身份：${JSON.stringify(request.draftIds)}\n作者要求：${input.authorRequest}\n\n${assembled.text}` }])

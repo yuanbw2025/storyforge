@@ -4,8 +4,10 @@ import { REGISTRY_BY_NAME } from '../registry/project-tables'
 
 /** Stable host allocations are frozen in the original task, never chosen by a model. */
 export interface HistoryEventCreationRequestV1 {
-  mode: 'from-empty' | 'supplement'
+  mode: 'from-empty' | 'supplement' | 'bridge'
   draftIds: string[]
+  /** Original native IDs, scoped and nonportable with the existing Run. */
+  anchorIds?: [number, number]
 }
 export interface HistoryEventDraftV1 {
   draftId: string
@@ -29,10 +31,11 @@ export function allocateHistoryEventDraftIdsV1(count: number): string[] {
   return Array.from({ length: count }, () => createPortableResourceUidV1(resourceKind()))
 }
 export function parseHistoryEventCreationRequestV1(value: unknown): HistoryEventCreationRequestV1 {
-  const input = historyAuthorRecordV1(value, ['mode', 'draftIds'], '事件生成请求')
-  if ((input.mode !== 'from-empty' && input.mode !== 'supplement') || !Array.isArray(input.draftIds) || !input.draftIds.length || input.draftIds.length > MAX_HISTORY_EVENT_CANDIDATES_V1
+  const input = historyAuthorRecordV1(value, ['mode', 'draftIds', 'anchorIds'], '事件生成请求')
+  if ((input.mode !== 'from-empty' && input.mode !== 'supplement' && input.mode !== 'bridge') || !Array.isArray(input.draftIds) || !input.draftIds.length || input.draftIds.length > MAX_HISTORY_EVENT_CANDIDATES_V1
     || input.draftIds.some(id => !isPortableResourceUidV1(id, resourceKind()) || id !== id.trim()) || new Set(input.draftIds).size !== input.draftIds.length) throw new Error('历史事件请求缺少有效的固定草稿身份。')
-  return { mode: input.mode, draftIds: [...input.draftIds] }
+  if (input.mode === 'bridge' ? !Array.isArray(input.anchorIds) || input.anchorIds.length !== 2 || input.anchorIds.some(id => !Number.isSafeInteger(id) || Number(id) < 1) || input.anchorIds[0] === input.anchorIds[1] : input.anchorIds !== undefined) throw new Error('衔接须明确选择两个不同的当前事件，其他模式不能携带衔接目标。')
+  return { mode: input.mode as HistoryEventCreationRequestV1['mode'], draftIds: [...input.draftIds], ...(input.mode === 'bridge' ? { anchorIds: [...input.anchorIds as [number, number]] as [number, number] } : {}) }
 }
 export function parseHistoryEventCandidatesV1(raw: string, frozenRequest: HistoryEventCreationRequestV1, authorEdit = true): HistoryEventCandidatesV1 {
   const request = parseHistoryEventCreationRequestV1(frozenRequest)
