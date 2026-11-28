@@ -5736,17 +5736,56 @@
         "worldGroups/worldRules,power+training/creative and remaining registered sources;complete two world suggest/expand builtin prompts including preparation-method appendix and frozen-language durable recovery;all world UI/CRUD.",
         "Other products/providers/Agents/prompts/clients/players/docs/media/counting/real-model/human/release.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-rules-context-42",
+      "date": "2026-11-28",
+      "baseCommit": "ef5dad549dab22e87c3fa2f38ba7c0ed413ec3e2",
+      "implementationCommit": "70295bed6ee2f2942b335316d9b373cde6bf5bf4",
+      "sourceCommit": "70295bed6ee2f2942b335316d9b373cde6bf5bf4",
+      "sourceBrowserCommit": "70295bed6ee2f2942b335316d9b373cde6bf5bf4",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-complete-registered-worldRules/worldGroups-presentation;world UI/full prompts/native/human/whole-product pending",
+      "scope": [
+        "120new six-locale messages,545registered-context total;120messages126current refs113original Han fragments. Complete registered worldRules/worldGroups wrapping,82builtin L1/L2 node labels,5keyword categories,3priority labels and full directives.",
+        "Passive projections,canonical default/public import ABI preserve complete old Chinese bytes,truthiness/coercion/order/raw original scalars. Original World owner,read tables/group/default-null/180UTF16/80links/source IDs/1200-1500budgets/grants unchanged;no new Source/Field/Adoption/table/schema/write.",
+        "Keep canonical grouping key;original merged custom/builtin groups remain merged with exact custom labels;native heading collisions do not merge originally distinct groups,disambiguate existing category IDs. Exact stable metadata mapping has source drift/bijection guard.",
+        "Original10manifest+1legacy scalar+4directory cases independently executed from exact ef5Git. Supplemental10controlled browser variants also old-function executed.58new tests;correct two source-label fixture assertions using real segment labels,production unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs ef5dad549dab22e87c3fa2f38ba7c0ed413ec3e2",
+          "result": "164suites2535cases+22Node pass,1original skip;strict changed tests/app,lint/resources/AI manual.91focused and40direct caller cases pass. Full app/UI-preview/adventure-player/PWA build serialized inside checker."
+        },
+        {
+          "command": "Actual registered reader/assembly and compiled passive projection browser checks",
+          "result": "6locales14pure projections each=84outputs,plus actual IDB/registry/assembly/sourceEvidence/export hash/default/null/missing profile/owner/group/language capture. Production entry and compiled84outputs exactly match;original authors/input unchanged.0errors/blocks/badresponses/external/model/capacity,noSDK/HTTP mocks. Not full product UI/request/model/native/human/release."
+        },
+        {
+          "command": "Full build and original bundle budgets",
+          "result": "entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB;passive world rules17.2/6.4KiB. No raised limit or overlapping build writers."
+        },
+        {
+          "command": "Full source inventory and original-gold/source-resource dispositions",
+          "result": "19039files12466Hanfiles317088Hanlines598manual-review0readerrors,exact Git paths.120messages126refs113oldHanfragments,registered-context545;original closure61d6c6ce,directory23208371,not regenerated from replacement."
+        }
+      ],
+      "artifactId": "world-rules-70295bed6",
+      "remaining": [
+        "Complete2world suggest/expand prompts including content-method appendices,actual request wrappers/frozen-language durable recovery;all worldUI/CRUD,L3 hints,power/training/creative and other sources.",
+        "Other products/providers/Agents/prompts/native/player/docs/media/counting/real-model/human/release.35/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "af012c697fdbaaaff4c76067b9a7616f2967712d",
-    "files": 19035,
-    "hanFiles": 12464,
-    "hanLines": 316478,
+    "commit": "70295bed6ee2f2942b335316d9b373cde6bf5bf4",
+    "files": 19039,
+    "hanFiles": 12466,
+    "hanLines": 317088,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "912e9c34e666221b4084b136c593a47ccd2809baf6caee976c164eb41cf9bec1",
-    "artifactId": "world-foundation-af012c697"
+    "compressedSHA256": "3513e8e5e003e1ed40ec51f2bc43f1ceeb4255ebb119cf98463f6855617b3786",
+    "artifactId": "world-rules-70295bed6"
   }
 }
