@@ -220,7 +220,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
   const resolved = await resolveCandidate(input)
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
-  if (resolved.candidate.payload.skillId === 'world-origin.history-events') await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
+  if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.contentRevision) {
@@ -322,7 +322,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
 }
 
 async function staleClosedFieldCandidateAfterSourceChangeV1(input: MasterAgentCandidateAdoptionRefV1, resolved: ResolvedMasterCandidateV1): Promise<void> {
-  if (!['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(resolved.candidate.payload.skillId!)) return
+  if (!['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(resolved.candidate.payload.skillId!)) return
   const current = await readAgentRunV1(input.scope, input.runId), step = current.projection.steps[resolved.stepId]
   if (!step?.candidateHash || !['awaiting_confirmation', 'running'].includes(step.status) || step.candidateHash !== resolved.candidate.payload.candidateHash) return
   await appendAgentRunEventV1({ scope: input.scope, runId: input.runId, type: 'candidate.staled',
@@ -358,7 +358,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
   try {
     if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
     if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
-    if (resolved.candidate.payload.skillId === 'world-origin.history-events') await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
+    if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
     if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
     await assertRequiredContextGatewayFresh(input, resolved)
@@ -391,10 +391,10 @@ export async function commitMasterAgentCandidateAdoptionV1(
   let message: string
   let adoptionHash: string
   let snapshot: AgentRunSnapshotV1
-  if (['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(resolved.candidate.payload.skillId!)) {
+  if (['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(resolved.candidate.payload.skillId!)) {
     const isContent = resolved.candidate.payload.skillId === 'world-origin.history-keyword-content'
     const isSuggestions = resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions'
-    const isEvents = resolved.candidate.payload.skillId === 'world-origin.history-events'
+    const isEvents = ['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')
     const isHistory = isEvents || resolved.candidate.payload.skillId === 'world-origin.history-text'
     const history = resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1
     const power = resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1
@@ -597,7 +597,7 @@ async function businessAlreadyMatches(
   if (agentId === 'world-origin') {
     if (candidate.payload.skillId === 'world-origin.history-keyword-content') return historyKeywordContentCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.history-keyword-suggestions') return historyKeywordSuggestionsCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: candidate.draft })
-    if (candidate.payload.skillId === 'world-origin.history-events') return historyEventsCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: candidate.draft })
+    if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return historyEventsCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.history-text') return historyTextCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.power-authoring') return powerAuthoringCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.worldview-field') {

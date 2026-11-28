@@ -212,6 +212,13 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
     systemPrompt: '使历史时代转折与纪年起点、跨纪元和年/月/日表达相互一致。保留已确认事实与幻想边界，不默认地球历法；新增前提标为待确认设想，不伪造史料。两份文字分别等待作者选择，不自动改事件日期。',
     userPromptTemplate: '生成方式：{{generationMode}}\n原总述与纪年：{{currentValue}}\n当前正式上下文：\n{{worldContext}}\n作者要求：{{userHint}}',
     variables: ['generationMode', 'currentValue', 'worldContext', 'userHint'], isActive: true,
+  },
+  {
+    scope: 'system', moduleKey: 'history.event-refine', promptType: 'generate', name: '内置-完善已有历史事件',
+    description: '只完善固定原事件及作者明确选择的字段，返回候选后再确认。',
+    systemPrompt: '保留已确认事实与幻想边界，只输出本次固定原事件的选定字段候选。保留未选原文；不擅改身份、归属、数字年份、历史分类或关联。新增前提标待确认设想，不将改写当考证通过。',
+    userPromptTemplate: '作者要求：{{userHint}}\n已登记完整历史与世界上下文：\n{{worldContext}}',
+    variables: ['userHint', 'worldContext'], isActive: true,
   },  // 1. 世界观-单维度生成
   {
     scope: 'system',
