@@ -3214,7 +3214,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: async input => readWorkAuthoringIntentV1({
       ...await resolveScope({ projectId: input.projectId, scope: input.scope }),
       worldGroupId: input.worldGroupId ?? null,
-    }),
+    }, input.locale),
   },
   {
     // RAG-1: 作者在可见资料库/节点中精确选择的记录字段。正文仍实时读取 Canon，

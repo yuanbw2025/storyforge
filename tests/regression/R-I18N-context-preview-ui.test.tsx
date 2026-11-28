@@ -65,7 +65,8 @@ it.each(SUPPORTED_LOCALES)('%s localizes preview controls, captions and aria whi
   expect(refresh).toHaveBeenCalledOnce(); expect(toggle).toHaveBeenCalledWith(f.cards[1].id); expect(operation).toHaveBeenCalledWith('review')
   if (locale !== 'zh-CN') {
     // This check is explicitly for controls. The frozen packet is separately
-    // preserved above; untranslated Work-intent/genre/style bodies remain debt.
+    // preserved above; Work intent has separate full native-path regressions,
+    // while the remaining packet bodies still need their own semantic audit.
     const clone = host.cloneNode(true) as HTMLElement
     clone.querySelector('[data-context-packet-content]')!.remove(); clone.querySelectorAll('[data-i18n-origin="author"]').forEach(n => n.remove())
     expect(clone.textContent).not.toMatch(/\p{Script=Han}/u)

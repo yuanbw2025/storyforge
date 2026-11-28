@@ -1,0 +1,4015 @@
+{
+  "sourceCommit": "ec760fbf79e36999a08bce34a4005b52e4231027",
+  "sourceFile": "src/lib/context-gateway/work-intent-provider.ts",
+  "sourceSHA256": "73594a37d9e3e92f95b66ba0fd5a5d188cf8a1a75ac8226f6c94a9b77623f311",
+  "cases": [
+    {
+      "style": "",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 由创作规则与作者要求决定",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 43,
+          "summary": 43,
+          "focused": 469,
+          "full": 469,
+          "original": 469
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "65c5950d494361a5dd5e97dbaf468700fd1f06d572f281724e7b17283db7d08b",
+          "tokenCount": 43,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "65c5950d494361a5dd5e97dbaf468700fd1f06d572f281724e7b17283db7d08b",
+          "tokenCount": 43,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+          "tokenCount": 469,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+          "tokenCount": 469,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "content": "",
+          "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tokenCount": 0
+        }
+      ]
+    },
+    {
+      "style": "jinyong",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 jinyong",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "4193bf24659a97b1c36601c05eee42e7232243a637e1548cd33b16709514a864",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 27,
+          "summary": 27,
+          "focused": 639,
+          "full": 639,
+          "original": 639
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "11ef649da842be8f22a980c0f340f63455d42a46104d40345d4082bdd2c0d0e3",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "11ef649da842be8f22a980c0f340f63455d42a46104d40345d4082bdd2c0d0e3",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "4193bf24659a97b1c36601c05eee42e7232243a637e1548cd33b16709514a864",
+          "tokenCount": 639,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "4193bf24659a97b1c36601c05eee42e7232243a637e1548cd33b16709514a864",
+          "tokenCount": 639,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068"
+          },
+          "content": "jinyong",
+          "contentHash": "f46b62d4a459e3c0eda62decabb062df933d38503d14d6110c9f48e3ab6c2068",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "gulong",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 gulong",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "6043f67a9016e62cf04268d297697df9fe5852982d2efddbf3f2662ac65cad6b",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 27,
+          "summary": 27,
+          "focused": 633,
+          "full": 633,
+          "original": 633
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "fb406008d5b8515990f0f4f8809665cee9121fb87e4293a4132293a1aa3acb85",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "fb406008d5b8515990f0f4f8809665cee9121fb87e4293a4132293a1aa3acb85",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "6043f67a9016e62cf04268d297697df9fe5852982d2efddbf3f2662ac65cad6b",
+          "tokenCount": 633,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "6043f67a9016e62cf04268d297697df9fe5852982d2efddbf3f2662ac65cad6b",
+          "tokenCount": 633,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7"
+          },
+          "content": "gulong",
+          "contentHash": "3325d0360b20a931c15e7881371a06dc487907c2a88f90259d9f091104dd2ee7",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "zhangailing",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 zhangailing",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "6ef87e5994bb7039ddaccea330f007e08bbc50a391699ebfe17a228fbd829893",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 647,
+          "full": 647,
+          "original": 647
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "496f9d0904f89858d50d7dcdd57e896f797c0c8237be169ca15b35b6db4b9c95",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "496f9d0904f89858d50d7dcdd57e896f797c0c8237be169ca15b35b6db4b9c95",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "6ef87e5994bb7039ddaccea330f007e08bbc50a391699ebfe17a228fbd829893",
+          "tokenCount": 647,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "6ef87e5994bb7039ddaccea330f007e08bbc50a391699ebfe17a228fbd829893",
+          "tokenCount": 647,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4"
+          },
+          "content": "zhangailing",
+          "contentHash": "2cd3b6704f5303aeb87d853eee88bde298988ca2eea333ff3bc230707b374bd4",
+          "tokenCount": 3
+        }
+      ]
+    },
+    {
+      "style": "luxun",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 luxun",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "88ce462ef0f6f7c8726b3a07fcb94dd80ad2c0825c5523cc8fb4a30e7a27c404",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 27,
+          "summary": 27,
+          "focused": 619,
+          "full": 619,
+          "original": 619
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "6e700f77280ebc17800c0bb26619dbc7dc60010f240250bb83132b13175ad4af",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "6e700f77280ebc17800c0bb26619dbc7dc60010f240250bb83132b13175ad4af",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "88ce462ef0f6f7c8726b3a07fcb94dd80ad2c0825c5523cc8fb4a30e7a27c404",
+          "tokenCount": 619,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "88ce462ef0f6f7c8726b3a07fcb94dd80ad2c0825c5523cc8fb4a30e7a27c404",
+          "tokenCount": 619,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388"
+          },
+          "content": "luxun",
+          "contentHash": "00738dd006102a0989ab44206426fd51ef570db07016c165b8ec4222982b3388",
+          "tokenCount": 1
+        }
+      ]
+    },
+    {
+      "style": "shuangwen",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 shuangwen",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "b157d0f0a5093767965b2cb56a8134f203480e3c75b0a8c7f254e4ad31c42750",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 629,
+          "full": 629,
+          "original": 629
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "55821a358bae6509114969cb7092e3ab96daea40dcfe031e444cdfa4b621eb01",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "55821a358bae6509114969cb7092e3ab96daea40dcfe031e444cdfa4b621eb01",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "b157d0f0a5093767965b2cb56a8134f203480e3c75b0a8c7f254e4ad31c42750",
+          "tokenCount": 629,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "b157d0f0a5093767965b2cb56a8134f203480e3c75b0a8c7f254e4ad31c42750",
+          "tokenCount": 629,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c"
+          },
+          "content": "shuangwen",
+          "contentHash": "2faaa3e652ed9f4934e55336f3e1313eff2635a0289995ba5b29e253b4bfb02c",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "literary",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 literary",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "b17f1e3062f9a16fb3c555baad8684cdabe49856b8d00e3b3d488cf7f9b3a484",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 27,
+          "summary": 27,
+          "focused": 630,
+          "full": 630,
+          "original": 630
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "9e3fac84e91fd9d18dd4a0b9942677af2242c4e7fe12fb24d63f933ea066bd9f",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "9e3fac84e91fd9d18dd4a0b9942677af2242c4e7fe12fb24d63f933ea066bd9f",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "b17f1e3062f9a16fb3c555baad8684cdabe49856b8d00e3b3d488cf7f9b3a484",
+          "tokenCount": 630,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "b17f1e3062f9a16fb3c555baad8684cdabe49856b8d00e3b3d488cf7f9b3a484",
+          "tokenCount": 630,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e"
+          },
+          "content": "literary",
+          "contentHash": "458defad73e0f299b5f204d9ca9f478f98aee4d083f344b3e851b9cf42f50d6e",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "lightnovel",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 lightnovel",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "0423d1347630a8345351a9e2e764601915c949ada7ba22577106c609c33c1f98",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 615,
+          "full": 615,
+          "original": 615
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "973c404d84d063d3ab2acc71669696d67ea91ded4df6074822f608cc01434de6",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "973c404d84d063d3ab2acc71669696d67ea91ded4df6074822f608cc01434de6",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "0423d1347630a8345351a9e2e764601915c949ada7ba22577106c609c33c1f98",
+          "tokenCount": 615,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "0423d1347630a8345351a9e2e764601915c949ada7ba22577106c609c33c1f98",
+          "tokenCount": 615,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af"
+          },
+          "content": "lightnovel",
+          "contentHash": "7ec78e38d67de6811c68f41f11cd13a16389e3b681050bffb12af89e6733e5af",
+          "tokenCount": 3
+        }
+      ]
+    },
+    {
+      "style": "hardscifi",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 hardscifi",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "37bcf00884cdde6b12981ec59888ef6d92f8a2b69b37b46babf4dab302d64490",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 637,
+          "full": 637,
+          "original": 637
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "3ae8cebb7dffb18754e378d2513ebb1d84eafff8ccd6c7f169dbf0e7302d8f6b",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "3ae8cebb7dffb18754e378d2513ebb1d84eafff8ccd6c7f169dbf0e7302d8f6b",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "37bcf00884cdde6b12981ec59888ef6d92f8a2b69b37b46babf4dab302d64490",
+          "tokenCount": 637,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "37bcf00884cdde6b12981ec59888ef6d92f8a2b69b37b46babf4dab302d64490",
+          "tokenCount": 637,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b"
+          },
+          "content": "hardscifi",
+          "contentHash": "ae214a418afe9a52c624b9c2ae1322faf728abbb00a1610325c3e462e6f3805b",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "darkhumor",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 darkhumor",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "7a9b0066d32c8843797290d437349225860eeacf8ef5e7e3db4d6ad414f82de7",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 640,
+          "full": 640,
+          "original": 640
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "527663081aaec39e91e5e201d62e2f5cfb12c4b73793b396c365687a1aac180e",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "527663081aaec39e91e5e201d62e2f5cfb12c4b73793b396c365687a1aac180e",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "7a9b0066d32c8843797290d437349225860eeacf8ef5e7e3db4d6ad414f82de7",
+          "tokenCount": 640,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "7a9b0066d32c8843797290d437349225860eeacf8ef5e7e3db4d6ad414f82de7",
+          "tokenCount": 640,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b"
+          },
+          "content": "darkhumor",
+          "contentHash": "1fc9a4ce64db29834fba85a2264278a3e209d468c9183d7ab986d0d4f6a2b03b",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "gothic",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 gothic",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "79983855ae5ee0cb1cb4dfb85c01105ab5095256d44b24a78e331d5eb76d7e83",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 27,
+          "summary": 27,
+          "focused": 612,
+          "full": 612,
+          "original": 612
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "dc0b50d53e0c2606148b61321b2c37a3ed09e91d6b122576c49d23bfa29c4e69",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "dc0b50d53e0c2606148b61321b2c37a3ed09e91d6b122576c49d23bfa29c4e69",
+          "tokenCount": 27,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "79983855ae5ee0cb1cb4dfb85c01105ab5095256d44b24a78e331d5eb76d7e83",
+          "tokenCount": 612,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "79983855ae5ee0cb1cb4dfb85c01105ab5095256d44b24a78e331d5eb76d7e83",
+          "tokenCount": 612,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4"
+          },
+          "content": "gothic",
+          "contentHash": "ffb58fa63fe1988242d6642b9b68e32da3a2fa84257ed31d6002ee848cd01ea4",
+          "tokenCount": 2
+        }
+      ]
+    },
+    {
+      "style": "minimalist",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 minimalist",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "336c82a353625c0ba45e216b5639dc9424e4fdde297f9366f30e4c1461935069",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 28,
+          "summary": 28,
+          "focused": 618,
+          "full": 618,
+          "original": 618
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "db51d5a26664800be6b733e692e3d8b0ca888fc80b8c250bf798816cc106b98d",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "db51d5a26664800be6b733e692e3d8b0ca888fc80b8c250bf798816cc106b98d",
+          "tokenCount": 28,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "336c82a353625c0ba45e216b5639dc9424e4fdde297f9366f30e4c1461935069",
+          "tokenCount": 618,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "336c82a353625c0ba45e216b5639dc9424e4fdde297f9366f30e4c1461935069",
+          "tokenCount": 618,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd"
+          },
+          "content": "minimalist",
+          "contentHash": "2595a86ec4867508bfbd3d469865a9a7e2ab9f65f3abe054463ca7c84919eebd",
+          "tokenCount": 3
+        }
+      ]
+    },
+    {
+      "style": "unknown-style",
+      "descriptor": {
+        "version": 1,
+        "sourceKey": "workAuthoringIntent",
+        "resourceKey": "work-intent:WORK-11111111-1111-4111-8111-111111111111",
+        "kind": "reference",
+        "title": "作品意图 · Author {title} 😀",
+        "shortSummary": "作品《Author {title} 😀》；题材 kehuan、scifi、kehuan、 qihuan 、unknown-genre；文风 unknown-style",
+        "authority": "confirmed-evidence",
+        "contentRevision": 50,
+        "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+        "policyRevision": 1,
+        "policyHash": "df432550e09ec71f36cc91f6c776b8d20f0481ddb23efac2df596ef6ed0dba08",
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "relations": [],
+        "sourceRefs": [
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+          }
+        ],
+        "tokenEstimate": {
+          "index": 29,
+          "summary": 29,
+          "focused": 469,
+          "full": 469,
+          "original": 469
+        },
+        "availableDepths": [
+          "index",
+          "summary",
+          "focused",
+          "full",
+          "original"
+        ],
+        "priority": "normal"
+      },
+      "reads": [
+        {
+          "depth": "index",
+          "contentHash": "5a7f958d7161bd25a4344fa3bd0426cf28a4284601767de6221b05a5cda96e56",
+          "tokenCount": 29,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+            }
+          ]
+        },
+        {
+          "depth": "summary",
+          "contentHash": "5a7f958d7161bd25a4344fa3bd0426cf28a4284601767de6221b05a5cda96e56",
+          "tokenCount": 29,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+            }
+          ]
+        },
+        {
+          "depth": "focused",
+          "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+          "tokenCount": 469,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+            }
+          ]
+        },
+        {
+          "depth": "full",
+          "contentHash": "285b887c890abc18578facc5bad5fa1852e10142944479cce5fc907b5f932430",
+          "tokenCount": 469,
+          "sourceRefs": [
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "title",
+              "revision": 50,
+              "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "description",
+              "revision": 50,
+              "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "genres",
+              "revision": 50,
+              "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "customGenre",
+              "revision": 50,
+              "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+            },
+            {
+              "table": "works",
+              "recordId": 1,
+              "field": "writingStyleId",
+              "revision": 50,
+              "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+            }
+          ]
+        }
+      ],
+      "originals": [
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "title",
+            "revision": 50,
+            "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4"
+          },
+          "content": "Author {title} 😀",
+          "contentHash": "7dc46982ac667221c29137426aad8248637b0fe2685b8caac6ab032d033317e4",
+          "tokenCount": 4
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "description",
+            "revision": 50,
+            "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea"
+          },
+          "content": "Authored <b>{summary}</b> 中文",
+          "contentHash": "5121efa17a5e8b1ce2788b8d7228e4f6e8ef42ecfaca64b6d2220ae882e3ffea",
+          "tokenCount": 10
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "genres",
+            "revision": 50,
+            "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6"
+          },
+          "content": "[\"kehuan\",\"scifi\",\"kehuan\",\" qihuan \",\"unknown-genre\"]",
+          "contentHash": "ada01bd1de949dd1270ab7f8c91365764e20e520eac17baea3231996848f81a6",
+          "tokenCount": 14
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "customGenre",
+            "revision": 50,
+            "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd"
+          },
+          "content": "自定 {genre} 😀",
+          "contentHash": "25495e5e0e57bf3e60d7409f0079eab5a5e7ecc6f0f837fae4f53dc340ec7ddd",
+          "tokenCount": 6
+        },
+        {
+          "sourceRef": {
+            "table": "works",
+            "recordId": 1,
+            "field": "writingStyleId",
+            "revision": 50,
+            "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109"
+          },
+          "content": "unknown-style",
+          "contentHash": "fb6d631b15cef0bc686599acab4b8fee2052fe184b14d6a12cbf9a1630bfd109",
+          "tokenCount": 3
+        }
+      ]
+    }
+  ],
+  "failures": {
+    "missing-code": {
+      "name": "Error",
+      "message": "作品意图缺少稳定 Work code。"
+    },
+    "limit": {
+      "name": "Error",
+      "message": "作品意图目录参数无效。"
+    },
+    "cursor": {
+      "name": "Error",
+      "message": "作品意图目录参数无效。"
+    },
+    "resource": {
+      "name": "Error",
+      "message": "作品意图资源越界或已经失效。"
+    },
+    "full-budget": {
+      "name": "Error",
+      "message": "作品意图或文风超出本轮完整读取预算，已拒绝截断。"
+    },
+    "original": {
+      "name": "Error",
+      "message": "作品意图原文来源越界或已经失效。"
+    },
+    "original-budget": {
+      "name": "Error",
+      "message": "作品意图或文风超出本轮完整读取预算，已拒绝截断。"
+    }
+  }
+}

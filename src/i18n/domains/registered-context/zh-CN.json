@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "大纲目标位于已写正文保护区（{title}），只能规划未写未来，已阻止生成或采纳。",
   "errorFutureOutlineWrittenFallback": "大纲目标位于已写正文保护区（章节 #{id}），只能规划未写未来，已阻止生成或采纳。",
   "errorFutureDetailWrittenTitle": "细纲目标位于已写正文保护区（{title}），请进入独立改稿流程。",
-  "errorFutureDetailWrittenFallback": "细纲目标位于已写正文保护区（章节 #{id}），请进入独立改稿流程。"
+  "errorFutureDetailWrittenFallback": "细纲目标位于已写正文保护区（章节 #{id}），请进入独立改稿流程。",
+  "errorWorkIntentMissingCode": "作品意图缺少稳定 Work code。",
+  "errorWorkIntentOwner": "作品意图不属于当前 Work。",
+  "errorWorkIntentCatalog": "作品意图目录参数无效。",
+  "errorWorkIntentBudget": "作品意图或文风超出本轮完整读取预算，已拒绝截断。",
+  "errorWorkIntentResource": "作品意图资源越界或已经失效。",
+  "errorWorkIntentOriginal": "作品意图原文来源越界或已经失效。"
 }

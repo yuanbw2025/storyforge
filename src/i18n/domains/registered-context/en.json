@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "The outline target is in a protected written region ({title}). Only unwritten future content may be planned; generation or adoption has been blocked.",
   "errorFutureOutlineWrittenFallback": "The outline target is in a protected written region (Chapter #{id}). Only unwritten future content may be planned; generation or adoption has been blocked.",
   "errorFutureDetailWrittenTitle": "The detailed-planning target is in a protected written region ({title}). Use the separate revision workflow.",
-  "errorFutureDetailWrittenFallback": "The detailed-planning target is in a protected written region (Chapter #{id}). Use the separate revision workflow."
+  "errorFutureDetailWrittenFallback": "The detailed-planning target is in a protected written region (Chapter #{id}). Use the separate revision workflow.",
+  "errorWorkIntentMissingCode": "The work intent has no stable Work code.",
+  "errorWorkIntentOwner": "The work intent does not belong to the current Work.",
+  "errorWorkIntentCatalog": "Invalid work-intent catalog parameters.",
+  "errorWorkIntentBudget": "The work intent or style exceeds this round’s full-read budget. Truncation was refused.",
+  "errorWorkIntentResource": "The work-intent resource is outside the permitted scope or is stale.",
+  "errorWorkIntentOriginal": "The original work-intent source is outside the permitted scope or is stale."
 }

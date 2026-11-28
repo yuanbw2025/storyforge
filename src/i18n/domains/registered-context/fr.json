@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "La cible du plan se trouve dans une zone rédigée protégée ({title}). Seul le contenu futur non rédigé peut être planifié ; la génération ou l’adoption a été bloquée.",
   "errorFutureOutlineWrittenFallback": "La cible du plan se trouve dans une zone rédigée protégée (chapitre nº {id}). Seul le contenu futur non rédigé peut être planifié ; la génération ou l’adoption a été bloquée.",
   "errorFutureDetailWrittenTitle": "La cible de la planification détaillée se trouve dans une zone rédigée protégée ({title}). Utilisez le processus distinct de révision.",
-  "errorFutureDetailWrittenFallback": "La cible de la planification détaillée se trouve dans une zone rédigée protégée (chapitre nº {id}). Utilisez le processus distinct de révision."
+  "errorFutureDetailWrittenFallback": "La cible de la planification détaillée se trouve dans une zone rédigée protégée (chapitre nº {id}). Utilisez le processus distinct de révision.",
+  "errorWorkIntentMissingCode": "L’intention de l’œuvre n’a pas de code Work stable.",
+  "errorWorkIntentOwner": "L’intention de l’œuvre n’appartient pas au Work actuel.",
+  "errorWorkIntentCatalog": "Les paramètres du catalogue des intentions de l’œuvre sont invalides.",
+  "errorWorkIntentBudget": "L’intention ou le style de l’œuvre dépasse le budget de lecture intégrale de ce tour. La troncature a été refusée.",
+  "errorWorkIntentResource": "La ressource d’intention de l’œuvre est hors du périmètre autorisé ou périmée.",
+  "errorWorkIntentOriginal": "La source originale de l’intention de l’œuvre est hors du périmètre autorisé ou périmée."
 }

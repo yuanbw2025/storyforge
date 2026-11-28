@@ -120,7 +120,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   try { states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields })) }
   catch (cause) { throw localizeStateFieldsError(locale, cause) }
   if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new RegisteredContextError(t, 'errorGatewayProseWork')
-  const authorIntentKey = workAuthoringIntentResourceKeyV1(work)
+  const authorIntentKey = workAuthoringIntentResourceKeyV1(work, t)
   const enabledStyles = styleProfiles.filter(row => row.enabled === true && typeof row.profile === 'string' && row.profile.trim())
   const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId }, locale)))
   const styleOriginals = unique(styleKeys.flatMap(keys => ['profile', 'revisionPairs', 'calibrationFeedback'].map(field => keys.fields[field] ?? '')))

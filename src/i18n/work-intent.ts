@@ -1,0 +1,67 @@
+import type { LangCode } from './catalog'
+import { createMessageDomainLocaleService } from './message-domain'
+import source from './domains/work-intent/zh-CN.json'
+import manifest from './catalog-source-hashes.json'
+import { GENRE_METADATA, getGenreMetadata, buildGenreConstraintContext } from '../lib/ai/genre-metadata'
+import { WRITING_STYLES, getWritingStyle, buildStylePromptInjection } from '../lib/ai/writing-styles'
+import type { Work } from '../lib/types'
+
+const DOMAIN = 'domain:work-intent'
+export const WORK_INTENT_PRESENTATION_VERSION = manifest.catalogs[DOMAIN].sourceHash
+const service = createMessageDomainLocaleService(DOMAIN, source, {
+  version: 1, catalogs: { [DOMAIN]: manifest.catalogs[DOMAIN] },
+}, async () => (await import('./work-intent-catalogs')).WORK_INTENT_CATALOGS)
+const chinese = source as Record<string, string>
+function assertSource(key: string, expected: string): void {
+  if (chinese[key] !== expected) throw new Error(`I18N_WORK_INTENT_SOURCE_STALE:${key}`)
+}
+/** Only known owned presets are mapped. Author strings and unknown protocol
+ * IDs bypass the map; aliases and constraint order use the original resolver. */
+export function assertWorkIntentPresetSources(): void {
+  for (const [prefix, rows] of [['genre', GENRE_METADATA], ['style', WRITING_STYLES]] as const) {
+    const ids = rows.map(row => row.id).sort()
+    if (new Set(ids).size !== ids.length) throw new Error(`I18N_WORK_INTENT_SOURCE_STALE:${prefix}_registry`)
+    for (const stem of [prefix + '_', prefix + 'Label_']) {
+      const keys = Object.keys(chinese).filter(key => key.startsWith(stem)).map(key => key.slice(stem.length)).sort()
+      if (JSON.stringify(keys) !== JSON.stringify(ids)) throw new Error(`I18N_WORK_INTENT_SOURCE_STALE:${stem}`)
+    }
+  }
+  for (const genre of GENRE_METADATA) {
+    assertSource(`genreLabel_${genre.id}`, genre.label)
+    assertSource(`genre_${genre.id}`, buildGenreConstraintContext([genre.id]))
+  }
+  for (const style of WRITING_STYLES) {
+    assertSource(`styleLabel_${style.id}`, style.name)
+    assertSource(`style_${style.id}`, style.promptInjection)
+  }
+}
+export async function prepareWorkIntentLocale(locale: LangCode): Promise<void> {
+  assertWorkIntentPresetSources()
+  await service.prepare(locale)
+}
+export const workIntentTranslator = service.translator
+
+export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { content: string; summary: string; title: string } {
+  assertWorkIntentPresetSources()
+  const t = service.translator(locale), native = locale !== 'zh-CN'
+  const genres = work.genres.map(id => {
+    const meta = native ? getGenreMetadata(id.trim()) : undefined
+    return meta ? t(`genreLabel_${meta.id}`) : id
+  }).join(t('listSeparator'))
+  const metas = new Map<string, string>()
+  if (native) for (const id of work.genres.map(id => id.trim()).filter(Boolean)) {
+    const meta = getGenreMetadata(id)
+    if (meta) metas.set(meta.id, t(`genre_${meta.id}`))
+  }
+  const style = work.writingStyleId && getWritingStyle(work.writingStyleId)
+  const content = [
+    t('heading'), t('work', { title: work.title }),
+    ...(work.description ? [t('description', { value: work.description })] : []),
+    t('genres', { genres, custom: work.customGenre ? t('customGenre', { value: work.customGenre }) : '' }),
+    native ? [...metas.values()].join('\n\n') : buildGenreConstraintContext(work.genres),
+    work.writingStyleId ? native && style ? t(`style_${style.id}`) : buildStylePromptInjection(work.writingStyleId) : '',
+    t('priority'), t('examples'),
+  ].filter(Boolean).join('\n\n')
+  const styleLabel = native && style ? t(`styleLabel_${style.id}`) : work.writingStyleId || t('defaultStyle')
+  return { content, summary: t('summary', { title: work.title, genres, style: styleLabel }), title: t('title', { title: work.title }) }
+}

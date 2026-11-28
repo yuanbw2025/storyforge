@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "La destinazione della scaletta si trova in un’area scritta protetta ({title}). È possibile pianificare solo contenuti futuri non scritti; la generazione o l’adozione è stata bloccata.",
   "errorFutureOutlineWrittenFallback": "La destinazione della scaletta si trova in un’area scritta protetta (capitolo n. {id}). È possibile pianificare solo contenuti futuri non scritti; la generazione o l’adozione è stata bloccata.",
   "errorFutureDetailWrittenTitle": "La destinazione della pianificazione dettagliata si trova in un’area scritta protetta ({title}). Usa il flusso di revisione separato.",
-  "errorFutureDetailWrittenFallback": "La destinazione della pianificazione dettagliata si trova in un’area scritta protetta (capitolo n. {id}). Usa il flusso di revisione separato."
+  "errorFutureDetailWrittenFallback": "La destinazione della pianificazione dettagliata si trova in un’area scritta protetta (capitolo n. {id}). Usa il flusso di revisione separato.",
+  "errorWorkIntentMissingCode": "All’intento dell’opera manca un codice Work stabile.",
+  "errorWorkIntentOwner": "L’intento dell’opera non appartiene al Work attuale.",
+  "errorWorkIntentCatalog": "I parametri del catalogo degli intenti dell’opera non sono validi.",
+  "errorWorkIntentBudget": "L’intento o lo stile dell’opera supera il budget di lettura integrale di questo turno. Il troncamento è stato rifiutato.",
+  "errorWorkIntentResource": "La risorsa dell’intento dell’opera è fuori dall’ambito consentito o non è più attuale.",
+  "errorWorkIntentOriginal": "La fonte originale dell’intento dell’opera è fuori dall’ambito consentito o non è più attuale."
 }

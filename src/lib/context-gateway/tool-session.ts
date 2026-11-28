@@ -1,3 +1,4 @@
+import { prepareWorkIntentLocale } from '../../i18n/work-intent'
 import { prepareRegisteredContextLocale } from '../../i18n/registered-context'
 import { canonContextTranslator, prepareCanonContextLocale } from '../../i18n/canon-context'
 import { localizeCanonContextError } from '../../i18n/canon-context-error'
@@ -86,6 +87,7 @@ export async function createContextGatewayToolSessionV1(input: {
   if (policy.perKindMinimumTokens) Object.freeze(policy.perKindMinimumTokens)
   Object.freeze(policy)
   const allowed = new Set(policy.allowedSourceKeys)
+  if (locale !== 'zh-CN' && allowed.has('workAuthoringIntent')) await prepareWorkIntentLocale(locale)
   const registered = CONTEXT_SOURCES
     .filter((source): source is ContextSource & { resources: ContextResourceProviderV1 } => (
       allowed.has(source.key) && source.resources != null

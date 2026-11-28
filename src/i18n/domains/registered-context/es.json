@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "El destino del esquema está en una zona escrita protegida ({title}). Solo se puede planificar contenido futuro sin escribir; se ha bloqueado la generación o adopción.",
   "errorFutureOutlineWrittenFallback": "El destino del esquema está en una zona escrita protegida (capítulo n.º {id}). Solo se puede planificar contenido futuro sin escribir; se ha bloqueado la generación o adopción.",
   "errorFutureDetailWrittenTitle": "El destino de la planificación detallada está en una zona escrita protegida ({title}). Usa el flujo de revisión independiente.",
-  "errorFutureDetailWrittenFallback": "El destino de la planificación detallada está en una zona escrita protegida (capítulo n.º {id}). Usa el flujo de revisión independiente."
+  "errorFutureDetailWrittenFallback": "El destino de la planificación detallada está en una zona escrita protegida (capítulo n.º {id}). Usa el flujo de revisión independiente.",
+  "errorWorkIntentMissingCode": "La intención de la obra carece de un código Work estable.",
+  "errorWorkIntentOwner": "La intención de la obra no pertenece al Work actual.",
+  "errorWorkIntentCatalog": "Los parámetros del catálogo de intenciones de la obra no son válidos.",
+  "errorWorkIntentBudget": "La intención o el estilo de la obra supera el presupuesto de lectura íntegra de esta ronda. Se ha rechazado el truncamiento.",
+  "errorWorkIntentResource": "El recurso de intención de la obra queda fuera del ámbito permitido o está desactualizado.",
+  "errorWorkIntentOriginal": "La fuente original de intención de la obra queda fuera del ámbito permitido o está desactualizada."
 }

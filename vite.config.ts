@@ -96,6 +96,10 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Canon aggregate renderers are passive: no DB, model or application state.
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'
+  // Owned Work presets and presentation use only pure metadata and dictionaries.
+  if (/\/src\/lib\/ai\/(?:genre-metadata|writing-styles)\.ts$/.test(id)
+    || id.endsWith('/src/i18n/work-intent.ts')
+    || id.endsWith('/src/i18n/domains/work-intent/zh-CN.json')) return 'work-intent-source'
   // Pure state parsing, immutable error identities and small dictionaries have
   // no DB/store/AI imports. Keep the class and its renderers together so their
   // shared instanceof boundary does not create a cross-chunk initialization loop.

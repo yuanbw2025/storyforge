@@ -383,5 +383,11 @@
   "errorFutureOutlineWrittenTitle": "Das Planziel liegt im geschützten, bereits geschriebenen Bereich ({title}). Nur die ungeschriebene Zukunft darf geplant werden; Generierung oder Übernahme wurde blockiert.",
   "errorFutureOutlineWrittenFallback": "Das Planziel liegt im geschützten, bereits geschriebenen Bereich (Kapitel #{id}). Nur die ungeschriebene Zukunft darf geplant werden; Generierung oder Übernahme wurde blockiert.",
   "errorFutureDetailWrittenTitle": "Das Ziel der Detailszenenplanung liegt im geschützten, bereits geschriebenen Bereich ({title}). Verwenden Sie den gesonderten Überarbeitungsablauf.",
-  "errorFutureDetailWrittenFallback": "Das Ziel der Detailszenenplanung liegt im geschützten, bereits geschriebenen Bereich (Kapitel #{id}). Verwenden Sie den gesonderten Überarbeitungsablauf."
+  "errorFutureDetailWrittenFallback": "Das Ziel der Detailszenenplanung liegt im geschützten, bereits geschriebenen Bereich (Kapitel #{id}). Verwenden Sie den gesonderten Überarbeitungsablauf.",
+  "errorWorkIntentMissingCode": "Der Werkabsicht fehlt ein stabiler Work-Code.",
+  "errorWorkIntentOwner": "Die Werkabsicht gehört nicht zum aktuellen Work.",
+  "errorWorkIntentCatalog": "Die Katalogparameter der Werkabsicht sind ungültig.",
+  "errorWorkIntentBudget": "Werkabsicht oder Stil überschreiten das Budget für vollständiges Lesen dieser Runde. Eine Kürzung wurde verweigert.",
+  "errorWorkIntentResource": "Die Ressource zur Werkabsicht liegt außerhalb des erlaubten Bereichs oder ist veraltet.",
+  "errorWorkIntentOriginal": "Die Originalquelle der Werkabsicht liegt außerhalb des erlaubten Bereichs oder ist veraltet."
 }
