@@ -38,6 +38,7 @@ test('061 formal keyword field candidates restore author edits and update only s
   await dialog.getByRole('textbox', { name: '关键词候选：条目内容', exact: true }).fill('作者修改后的条目\n尾空格  ')
   await dialog.getByRole('checkbox', { name: '采用关键词字段：条目内容', exact: true }).check()
   await dialog.getByRole('button', { name: '关闭关键词完善候选', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '继续编辑：完善已有历史关键词', exact: true }).click()
   dialog = page.getByRole('dialog', { name: '完善历史关键词', exact: true })
