@@ -5420,17 +5420,53 @@
         "Other Scope/metadata/policy/Provider and own prose/detail error messages; product error UI retained identities/live language switch; other parsers/recovery; non-Canon reference and built-in Codex/default provenance.",
         "All remaining product/client/player/docs/media/counting, real-model/human/release gates. Public foreignready=false;whole-project not-complete. No push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "preparation-errors-34",
+      "date": "2026-11-28",
+      "baseCommit": "4a2447d15b19a6a014fc7507eac572c9cd006217",
+      "implementationCommit": "ddd1659db",
+      "sourceCommit": "ddd1659db151ee2ee7e178bba2a3e72b175a4aa3",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-owned-preparation-and-written-region-errors; product UI and remaining callers pending",
+      "scope": [
+        "18new error keys x6;registered-context385total;17previous throw sites/19native variants. Prose/detail preparation guards, shared active blueprint and outline/detail written-region refusal. Full title/fallback messages retain author values/IDs, default Chinese exact and original admission rules.",
+        "Typed retained RegisteredContextError immutable params;pure display re-rendering with an explicitly prepared locale. Prose stage parser and actual outline/detail preparation pass captured translator. No new preference/table/grant/retry/model call. Product UI still collapses errors into strings;not claimed integrated."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 4a2447d15b19a6a014fc7507eac572c9cd006217",
+          "result": "101suites1723cases and22Node checks pass;20new tests,focused3suites28cases,strict changed-test types/lint/resources/AI manual pass."
+        },
+        {
+          "command": "Exact prior three-module capture and actual browser preparation/guard boundaries",
+          "result": "18old refusal paths exact Chinese;6locales108actual refusals,retained display switch/captured request locale,blank/author title,append/unwritten permissions and export invariance;0model/external/error/blocked/badresponse. Concurrent missing Work only source/catalog/render coverage."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size;actual production entry and build byte hashes",
+          "result": "app/ui-preview/adventure-player/PWA and original limits pass:entry13.0/5.4gzip,ordinary595.1/177.7,PDFexception2157.9/475.2KiB. Built entry0errors/blocks/badresponses;does not claim compiled failure chain/product UI/native/model/release."
+        },
+        {
+          "command": "AST owned-throw coverage,source ledger and full discovery",
+          "result": "AST gate caught missed prose blueprint;shared key plus real case added. Query keys distinguished using typed error prefix,throw checks retained. Initial browser target domain unprepared failed correctly;harness preparation fixed,product unchanged.18959Git paths exact;12452Hanfiles315770Hanlines598manual-review0readerrors."
+        }
+      ],
+      "artifactId": "preparation-errors-ddd1659db",
+      "remaining": [
+        "Chapter context preview page/error identity/live language refresh and original diagnostics. Other outline Gateway five failures;Scope/metadata/policy/Provider/state-card/parser/Agent/durable/adoption callers and full prompt flows still pending.",
+        "Built-in Codex/default provenance and all remaining products/native/client/player/public docs/media/counting/real-model/human/release. Public foreignready=false;whole-project not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "9a7c32528db483965c6b3a4ebd6733150aa28fca",
-    "files": 18955,
+    "commit": "ddd1659db151ee2ee7e178bba2a3e72b175a4aa3",
+    "files": 18959,
     "hanFiles": 12452,
-    "hanLines": 315731,
+    "hanLines": 315770,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "672decf0b2991c19a7e5ad10912e23db98788bd881df654594cbeacce97db29c",
-    "artifactId": "canon-errors-9a7c32528"
+    "compressedSHA256": "9e7c378d898e5ed169c24a022760a297c98b048439353cc2538dedf21c4a4173",
+    "artifactId": "preparation-errors-ddd1659db"
   }
 }
