@@ -2,6 +2,18 @@ import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narra
 import type { RagDocumentMetadata } from './rag-library'
 import type { WorkspaceScope, WorldOwnerScope } from './world-ownership'
 
+export type HistoryAuthorScopeV1 = WorldOwnerScope & { workId?: number }
+
+/** Keep signed Work snapshots unchanged; World snapshots never borrow a Work. */
+export function copyHistoryAuthorScopeV1(value: unknown): HistoryAuthorScopeV1 {
+  const scope = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId'], '作用域')
+  return copyHistoryAuthorOriginV1({ version: 1, kind: Object.prototype.hasOwnProperty.call(scope, 'workId') ? 'work' : 'world', scope }).scope
+}
+
+export function historyAuthorOriginForScopeV1(scope: HistoryAuthorScopeV1): HistoryAuthorOriginV1 {
+  return copyHistoryAuthorOriginV1({ version: 1, kind: scope.workId === undefined ? 'world' : 'work', scope })
+}
+
 /** Explicit author entry; a World target does not erase a Work author's scope. */
 export type HistoryAuthorOriginV1 =
   | { version: 1; kind: 'world'; scope: WorldOwnerScope }

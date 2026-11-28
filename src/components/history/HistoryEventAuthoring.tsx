@@ -23,7 +23,7 @@ const FIELD_LABELS: Record<HistoryEventEditableFieldV1, string> = { title: 'åç
 export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEvents, events = [], onAdopted, children }: {
   project: Project; worldGroupId: number | null; hasEvents: boolean; events?: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: ReactNode
 }) {
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, historyAuthoring: true })
   const [open, setOpen] = useState(false), [hint, setHint] = useState(''), [count, setCount] = useState(6), [error, setError] = useState('')
   const [mode, setMode] = useState<'from-empty' | 'supplement' | 'bridge' | 'refine'>(hasEvents ? 'supplement' : 'from-empty')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({}), [systemOverride, setSystemOverride] = useState<string | null>(null), [userOverride, setUserOverride] = useState<string | null>(null)

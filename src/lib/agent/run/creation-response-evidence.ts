@@ -1,12 +1,13 @@
+import type { AgentRunOwnerScopeV1 } from './owner-scope'
 import { acknowledgeBoundCodexReceiptV1, type CodexRequestRefV1 } from '../../ai/codex-transport'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
 import type { AIRequestSettingsV1, ChatResult } from '../../ai/client'
-import type { ChatMessage, WorkspaceScope } from '../../types'
+import type { ChatMessage } from '../../types'
 import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import type { AgentRunSnapshotV1 } from './event-store'
 
 interface CreationRequestEvidenceV1 {
-  readonly scope: Readonly<WorkspaceScope>
+  readonly scope: Readonly<AgentRunOwnerScopeV1>
   readonly runId: number
   readonly productRuntimeSessionId?: number
   readonly generation: number
@@ -48,7 +49,7 @@ function record(snapshot: AgentRunSnapshotV1, request: CreationRequestEvidenceV1
 
 /** A prepared request is evidence, not proof that a model was dispatched. */
 export async function recordCreationModelRequestV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   snapshot: AgentRunSnapshotV1
   stepId: string
   attempt: number

@@ -1,3 +1,6 @@
+import { isCurrentWorldCode } from '../../workspace/identity'
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
+import { resolveWorldAuthoringOwnershipV1 } from '../../workspace/ownership'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
 import { CONTEXT_SOURCE_BY_KEY } from '../../registry/context-sources'
 import type { AssembleContextResult, ContextCompressionEvidenceV1 } from '../../registry/types'
@@ -22,7 +25,7 @@ import type {
   RetrievalTraceV1,
 } from '../../registry/types'
 import { assertContextSourceRefV1 } from '../../context-gateway/contracts'
-import type { WorkspaceScope } from '../../types'
+
 import { db } from '../../db/schema'
 import { isWorkspaceUid, isWorkCode } from '../../memory/identity'
 import { hashCanonicalValue } from './hash'
@@ -371,7 +374,7 @@ function provenanceAuthorityV2(key: string): ContextManifestSourceV2['provenance
  */
 export async function createContextManifestV2FromV1(input: {
   manifest: ContextManifestV1
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
 }): Promise<ContextManifestV2> {
   if (!await verifyContextManifestIntegrityV1(input.manifest)) {
     throw new Error('ContextManifestV1 完整性校验失败，不能升级 V2。')
@@ -379,15 +382,16 @@ export async function createContextManifestV2FromV1(input: {
   if (input.manifest.scope.projectId !== input.scope.projectId) {
     throw new Error('ContextManifestV1 与 WorkspaceScope 项目不一致。')
   }
+  if (!isWorkAgentRunScopeV1(input.scope)) await resolveWorldAuthoringOwnershipV1(input.scope)
   const [project, world, work, bindings] = await Promise.all([
     db.projects.get(input.scope.projectId),
     db.worlds.get(input.scope.worldId),
-    db.works.get(input.scope.workId),
-    db.workspaceDocuments.where('projectId').equals(input.scope.projectId).toArray(),
+    isWorkAgentRunScopeV1(input.scope) ? db.works.get(input.scope.workId) : Promise.resolve(undefined),
+    isWorkAgentRunScopeV1(input.scope) ? db.workspaceDocuments.where('projectId').equals(input.scope.projectId).toArray() : Promise.resolve([]),
   ])
   if (!project || !isWorkspaceUid(project.workspaceUid)
     || !world || world.projectId !== input.scope.projectId
-    || !work || work.worldId !== world.id || !isWorkCode(work.code)) {
+    || (isWorkAgentRunScopeV1(input.scope) && (!work || work.worldId !== world.id || !isWorkCode(work.code)))) {
     throw new Error('ContextManifestV2 缺少稳定 Workspace/World/Work 身份。')
   }
   const recovery = bindings.find(binding => binding.documentKind === 'recovery-capsule')
@@ -400,7 +404,7 @@ export async function createContextManifestV2FromV1(input: {
       : source.key === 'creativeRules' ? 'creativeRules' : null
     const semantic = semanticTable == null
       ? undefined
-      : bindings.find(binding => binding.tableName === semanticTable && binding.workCode === work.code)
+      : bindings.find(binding => binding.tableName === semanticTable && binding.workCode === work?.code)
     const mirror = direct ?? semantic ?? recovery
     const freshnessStatus = !mirror
       ? 'unmirrored' as const
@@ -434,7 +438,7 @@ export async function createContextManifestV2FromV1(input: {
       worldGroupId: input.manifest.scope.worldGroupId,
       workspaceUid: project.workspaceUid,
       worldCode: world.code,
-      workCode: work.code,
+      ...(work ? { workCode: work.code } : { owner: 'world' as const }),
     },
     inputBudget: input.manifest.inputBudget,
     totalInputTokens: input.manifest.totalInputTokens,
@@ -448,7 +452,7 @@ export async function verifyContextManifestIntegrityV2(value: unknown): Promise<
   if (!value || typeof value !== 'object') return false
   const manifest = value as ContextManifestV2
   if (manifest.version !== 2 || !isWorkspaceUid(manifest.scope?.workspaceUid)
-    || !isWorkCode(manifest.scope?.workCode) || !/^[a-f0-9]{64}$/.test(manifest.manifestHash)
+    || !(manifest.scope?.owner === 'world' ? manifest.scope.workCode === undefined && isCurrentWorldCode('world-draft', manifest.scope.worldCode) : manifest.scope?.owner === undefined && isWorkCode(manifest.scope?.workCode)) || !/^[a-f0-9]{64}$/.test(manifest.manifestHash)
     || !/^[a-f0-9]{64}$/.test(manifest.v1ManifestHash) || !Array.isArray(manifest.sources)) return false
   const { manifestHash, ...body } = manifest
   return await hashCanonicalValue(body) === manifestHash
@@ -931,9 +935,10 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
   ], 'manifest')
   if (record.version !== 3) failSchema('unsupported_version', 'manifest.version', '仅支持 ContextManifestV3')
   const scope = readRecord(record.scope, 'manifest.scope')
-  assertExactKeys(scope, ['projectId', 'worldGroupId', 'workspaceUid', 'worldCode', 'workCode'], [
-    'projectId', 'worldGroupId', 'workspaceUid', 'worldCode', 'workCode',
+  assertExactKeys(scope, ['projectId', 'worldGroupId', 'workspaceUid', 'worldCode', 'workCode', 'owner'], [
+    'projectId', 'worldGroupId', 'workspaceUid', 'worldCode',
   ], 'manifest.scope')
+  if (scope.owner !== undefined && (scope.owner !== 'world' || scope.workCode !== undefined)) failSchema('invalid_scope_identity', 'manifest.scope', 'World/Work 身份混用')
   const gateway = readRecord(record.gateway, 'manifest.gateway')
   assertExactKeys(gateway, [
     'scopeFingerprint', 'gatewayVersionHash', 'policyHash', 'selectorPolicyId', 'selectorHash',
@@ -965,7 +970,7 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
       worldGroupId: scope.worldGroupId === null ? null : readInteger(scope.worldGroupId, 'manifest.scope.worldGroupId', { min: 1 }),
       workspaceUid: readString(scope.workspaceUid, 'manifest.scope.workspaceUid', { max: 160 }),
       worldCode: readString(scope.worldCode, 'manifest.scope.worldCode', { max: 160 }),
-      workCode: readString(scope.workCode, 'manifest.scope.workCode', { max: 160 }),
+      ...(scope.owner === 'world' && scope.workCode === undefined ? { owner: 'world' as const } : { workCode: readString(scope.workCode, 'manifest.scope.workCode', { max: 160 }) }),
     },
     inputBudget: readInteger(record.inputBudget, 'manifest.inputBudget', { min: 1 }),
     totalInputTokens: readInteger(record.totalInputTokens, 'manifest.totalInputTokens', { min: 0 }),
@@ -1001,7 +1006,7 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
     },
     manifestHash: readHash(record.manifestHash, 'manifest.manifestHash'),
   }
-  if (!isWorkspaceUid(parsed.scope.workspaceUid) || !isWorkCode(parsed.scope.workCode)) {
+  if (!isWorkspaceUid(parsed.scope.workspaceUid) || !(parsed.scope.owner === 'world' ? parsed.scope.workCode === undefined && isCurrentWorldCode('world-draft', parsed.scope.worldCode) : isWorkCode(parsed.scope.workCode))) {
     failSchema('invalid_scope_identity', 'manifest.scope', 'Workspace/Work 稳定身份非法')
   }
   if (parsed.sources.reduce((sum, source) => sum + source.tokens, 0) !== parsed.totalInputTokens) {

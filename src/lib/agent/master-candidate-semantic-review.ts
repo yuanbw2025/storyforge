@@ -4,7 +4,7 @@ import { chat, resolveRequestConfig } from '../ai/client'
 import { assembleContext } from '../registry/assemble-context'
 import type { AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage } from '../types'
-import type { WorkspaceScope } from '../types/world-ownership'
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveAgentContextPolicy, type AgentContextProfile } from './context-policy'
 import {
@@ -468,7 +468,7 @@ function resolvedReviewerConfig(): AIConfig {
 }
 
 export async function runMasterCandidateSemanticReviewV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   runId: number
   runGeneration: number
@@ -507,6 +507,7 @@ export async function runMasterCandidateSemanticReviewV1(input: {
   const profile = input.contextProfile
     ?? useAIConfigStore.getState().agentContextProfiles[skill.contextTaskKind]
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, profile)
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史固定任务不使用作品语义复核。')
   const assembled = await assembleContext({
     projectId: input.scope.projectId,
     scope: input.scope,

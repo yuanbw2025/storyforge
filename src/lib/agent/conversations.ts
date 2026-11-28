@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
 import Dexie from 'dexie'
@@ -29,7 +30,7 @@ export async function updateAgentEventCandidate(
   eventId: number,
   projectId: number,
   content: string,
-  scope?: WorkspaceScope,
+  scope?: AgentRunOwnerScopeV1,
   options?: {
     creativeArtifact?: CreativeArtifactV1
     revalidateCreativeArtifact?: (input: {
@@ -41,7 +42,7 @@ export async function updateAgentEventCandidate(
 ): Promise<string | null> {
   const event = await db.agentEvents.get(eventId)
   const resolved = scope ?? await resolveScope({ projectId })
-  if (!event || !await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'work' }) || event.kind !== 'candidate') {
+  if (!event || !(isWorkAgentRunScopeV1(resolved) ? await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'work' }) : await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'world' })) || event.kind !== 'candidate') {
     throw new Error('待更新的 Agent 候选不存在。')
   }
   let payload: Record<string, unknown> | null = null
@@ -54,7 +55,7 @@ export async function updateAgentEventCandidate(
     payload = null
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
-    if (!scope || scope.projectId !== projectId) throw new Error('新世界基座编辑需要原作品作用域。')
+    if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new Error('新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
   }

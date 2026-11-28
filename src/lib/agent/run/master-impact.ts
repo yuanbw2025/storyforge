@@ -1,7 +1,8 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { appendAgentEvent } from '../conversations'
 import { buildEditImpactGraphV1, type EditImpactGraphV1 } from '../../consistency/impact-analysis'
 import { readOwnedRows } from '../../workspace/scope'
-import type { AgentEvent, WorkspaceScope } from '../../types'
+import type { AgentEvent } from '../../types'
 import type { MasterAgentDurableCandidateV1 } from './master-durable'
 import type { AgentRunSnapshotV1 } from './event-store'
 
@@ -69,7 +70,7 @@ function contentForReport(report: MasterAgentImpactReportV1): string {
 
 async function buildReport(
   input: {
-    scope: WorkspaceScope
+    scope: AgentRunOwnerScopeV1
     snapshot: AgentRunSnapshotV1
     candidate: MasterAgentDurableCandidateV1
   },
@@ -78,7 +79,7 @@ async function buildReport(
   const payload = candidate.payload
   const agentId = payload.agentId
   const draftOnly = ['world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(payload.skillId ?? '')
-  const downstream = draftOnly ? [] : await readOwnedRows<any>(scope, 'chapters', { owner: 'work' })
+  const downstream = draftOnly || !isWorkAgentRunScopeV1(scope) ? [] : await readOwnedRows<any>(scope, 'chapters', { owner: 'work' })
   const report: MasterAgentImpactReportV1 = {
     version: MASTER_AGENT_IMPACT_REPORT_VERSION_V1,
     kind: 'master-agent-impact',
@@ -99,6 +100,7 @@ async function buildReport(
   if (payload.skillId === 'world-origin.history-keyword-refine') report.changed.id = payload.historyKeywordRefineRequest?.keywordId ?? null
   if (payload.skillId === 'world-origin.history-event-refine') report.changed.id = payload.historyEventRequest?.targetId ?? null
   if (payload.skillId === 'world-origin.power-authoring') report.changed.id = payload.powerAuthoringRequest?.target.recordId ?? null
+  if (!isWorkAgentRunScopeV1(scope)) return report
   if (payload.skillId === 'world-origin.story-core') {
     const row = (await readOwnedRows<any>(scope, 'storyCores', { owner: 'work' }))[0]
     report.changed.id = typeof row?.id === 'number' ? row.id : null
@@ -138,7 +140,7 @@ async function buildReport(
 }
 
 export async function appendMasterAgentImpactReportV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   snapshot: AgentRunSnapshotV1
   candidate: MasterAgentDurableCandidateV1
 }): Promise<{ event: AgentEvent; report: MasterAgentImpactReportV1 }> {

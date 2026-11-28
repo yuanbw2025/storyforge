@@ -5,6 +5,7 @@ import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTable
 import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 
 export type AgentAuthorChannelScopeV1 = WorldOwnerScope & { workId?: number }
+export const WORLD_HISTORY_MASTER_PURPOSE_V1 = 'world-history-master-v1'
 export const HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 = 'history-keyword-author-drafts-v1'
 export function isWorkAuthorChannelScopeV1(scope: AgentAuthorChannelScopeV1): scope is WorkspaceScope {
   return scope.workId !== undefined
@@ -25,14 +26,15 @@ function stampChannel<T>(scope: AgentAuthorChannelScopeV1, table: string, row: T
   }
   return stampNewRecord(scope, table, row, { owner: 'world' })
 }
-async function assertWorldChannel(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
-  if (isWorkAuthorChannelScopeV1(scope)) return
-  if (purpose !== HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1) throw new Error('World 对话目前只开放历史关键词作者草稿。')
-  await resolveWorldAuthoringOwnershipV1(scope, Dexie.currentTransaction ?? undefined)
-  if (worldGroupId != null) {
-    const group = await db.worldGroups.get(worldGroupId)
-    if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new Error('World 草稿对话分区越界。')
-  }
+function assertWorldChannel(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
+  if (purpose !== HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 && purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) throw new Error('World 对话只开放历史作者入口。')
+  return resolveWorldAuthoringOwnershipV1({ projectId: scope.projectId, worldId: scope.worldId }, Dexie.currentTransaction ?? undefined).then(({ project }) => {
+    if (project.enableMultiWorld && worldGroupId == null) throw new Error('请选择具体历史分区。')
+    if (worldGroupId == null) return
+    return db.worldGroups.get(worldGroupId).then(group => assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })).then(valid => {
+      if (!valid) throw new Error('World 历史对话分区越界。')
+    })
+  })
 }
 
 // Original conversation owner/append writer, kept free of Master/registry
@@ -107,15 +109,25 @@ export async function appendAgentEvent(input: {
   scope?: AgentAuthorChannelScopeV1
 }): Promise<AgentEvent> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
-  const tables = isWorkAuthorChannelScopeV1(scope) ? [db.agentConversations, db.agentEvents] : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups)
+  const tables = isWorkAuthorChannelScopeV1(scope) ? [db.agentConversations, db.agentEvents] : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups, ...((input.kind === 'candidate' || input.kind === 'confirmation' || input.durableRunId != null) ? [db.agentRuns] : []))
   return db.transaction('rw', tables, async () => {
     const conversation = await db.agentConversations.get(input.conversationId)
     if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
       throw new Error('Agent 对话不存在或不属于当前 scope。')
     }
     if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, conversation.purpose, conversation.worldGroupId ?? null)
-    if (!isWorkAuthorChannelScopeV1(scope) && (input.kind !== 'message' || input.role !== 'user' || input.durableRunId != null)) {
+    if (!isWorkAuthorChannelScopeV1(scope) && conversation.purpose === HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 && (input.kind !== 'message' || input.role !== 'user' || input.durableRunId != null)) {
       throw new Error('World 历史草稿仅保存作者消息，不接受模型候选或借用作品 Run。')
+    }
+    if (!isWorkAuthorChannelScopeV1(scope) && conversation.purpose === WORLD_HISTORY_MASTER_PURPOSE_V1) {
+      const payloadRunId = input.payload && typeof input.payload === 'object' ? Reflect.get(input.payload, 'runId') : undefined
+      const runId = input.durableRunId ?? (input.kind === 'confirmation' ? payloadRunId : undefined)
+      if ((input.kind === 'candidate' || input.kind === 'confirmation') && runId == null) throw new Error('World 历史候选及确认必须绑定原 Run。')
+      if (runId != null) {
+        const run = Number.isSafeInteger(runId) ? await db.agentRuns.get(runId) : undefined
+        if (!run || !await channelMatches(scope, 'agentRuns', run) || run.conversationId !== input.conversationId
+          || (run.worldGroupId ?? null) !== (conversation.worldGroupId ?? null)) throw new Error('World 历史消息与原 Run 身份不一致。')
+      }
     }
     const candidates = await db.agentEvents
       .where('conversationId')

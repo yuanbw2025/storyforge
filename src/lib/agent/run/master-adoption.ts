@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { assertHistoryKeywordRefineReadyV1, adoptRestoredHistoryKeywordRefineCandidateV1, historyKeywordRefineCandidateMatchesDraftsV1 } from '../history-keyword-refine-copilot'
 import { historyKeywordRefineTransactionTablesV1, type HistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { assertHistoryKeywordContentReadyV1, adoptRestoredHistoryKeywordContentCandidateV1, historyKeywordContentCandidateMatchesDraftsV1 } from '../history-keyword-content-copilot'
@@ -14,7 +15,7 @@ import { powerAuthoringTransactionTablesV1 } from '../../cultivation/power-autho
 import Dexie from 'dexie'
 import { detailedOutlineAuthoringPostStateMatchesV1, type DetailedOutlineAuthoringSnapshotV1 } from '../detailed-outline-authoring'
 import { db } from '../../db/schema'
-import type { OutlineNode, WorkspaceScope } from '../../types'
+import type { OutlineNode } from '../../types'
 import {
   assertMasterCandidateDependenciesAdoptedV1,
   assertMasterCreativeArtifactAdoptableV1,
@@ -97,7 +98,7 @@ import { masterCandidateWriteTargetV1 } from './master-candidate-hash'
 import { resolveAgentSkillV1 } from '../skill-registry'
 
 export interface MasterAgentCandidateAdoptionRefV1 {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   candidateEventId: number
   runtime?: ExecutedMasterCandidate
@@ -225,7 +226,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
   if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
-  if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
+  if (isWorkAgentRunScopeV1(input.scope) && resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.contentRevision) {
     try {
       await assertWorkspaceContentRevisionFreshV1(
@@ -282,7 +283,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
   maybeInjectHarnessFaultV1('adoption.before-intent')
   await db.transaction(
     'rw',
-    scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents),
+    scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
       const snapshot = await appendAgentRunEventV1({
         scope: input.scope,
@@ -364,7 +365,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
     if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
     if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
-    if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
+    if (isWorkAgentRunScopeV1(input.scope) && resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
     await assertRequiredContextGatewayFresh(input, resolved)
   } catch (error) {
     await staleClosedFieldCandidateAfterSourceChangeV1(input, resolved)
@@ -419,8 +420,8 @@ export async function commitMasterAgentCandidateAdoptionV1(
         if (current?.lastSequence !== original.projection.lastSequence || current.projectionHash !== original.run.projectionHash
           || event?.content !== resolved.candidate.draft || event.payload !== resolved.candidate.event.payload) throw new Error('原采纳请求或候选已变化。')
         maybeInjectHarnessFaultV1('adoption.before-write')
-        return Dexie.Promise.resolve(isRefine ? adoptRestoredHistoryKeywordRefineCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isContent ? adoptRestoredHistoryKeywordContentCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isSuggestions ? adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isEvents ? adoptRestoredHistoryEventsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isHistory ? adoptRestoredHistoryTextCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: history, draft: resolved.candidate.draft, owner: { transaction } }) : adoptRestoredPowerAuthoringCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
-          snapshot: power, draft: resolved.candidate.draft, owner: { transaction } }))
+        return Dexie.Promise.resolve(isRefine ? adoptRestoredHistoryKeywordRefineCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isContent ? adoptRestoredHistoryKeywordContentCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isSuggestions ? adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isEvents ? adoptRestoredHistoryEventsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isHistory ? adoptRestoredHistoryTextCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: history, draft: resolved.candidate.draft, owner: { transaction } }) : isWorkAgentRunScopeV1(input.scope) ? adoptRestoredPowerAuthoringCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
+          snapshot: power, draft: resolved.candidate.draft, owner: { transaction } }) : Promise.reject(new Error('World 不接受作品力量目标。')))
       }).then(() => dependencies.afterBusinessAdoption ? Dexie.waitFor(dependencies.afterBusinessAdoption()) : undefined).then(() => {
         maybeInjectHarnessFaultV1('adoption.after-write')
         const envelope = { version: 1, runId: input.runId, generation: original.run.generation, projectId: input.scope.projectId,
@@ -537,7 +538,7 @@ export async function rejectMasterAgentCandidateV1(
   let snapshot = resolved.snapshot
   await db.transaction(
     'rw',
-    scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents),
+    scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
     async () => {
       snapshot = stale
         ? await appendAgentRunEventV1({
@@ -605,6 +606,7 @@ async function businessAlreadyMatches(
     if (candidate.payload.skillId === 'world-origin.history-keyword-suggestions') return historyKeywordSuggestionsCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: candidate.draft })
     if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return historyEventsCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.history-text') return historyTextCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: candidate.draft })
+    if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史采纳不能读取作品目标。')
     if (candidate.payload.skillId === 'world-origin.power-authoring') return powerAuthoringCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.worldview-field') {
       const parsed = parseWorldviewFieldCandidateDraft(candidate.draft)
@@ -629,6 +631,7 @@ async function businessAlreadyMatches(
     }
     throw new Error(`世界领域候选使用了未登记的当前 Skill：${candidate.payload.skillId}`)
   }
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史不能读取作品候选。')
   if (agentId === 'character') {
     if (candidate.payload.skillId === 'character.lifecycle') {
       const snapshot = candidate.payload.baseSnapshot as CharacterLifecycleSnapshotV1
@@ -661,6 +664,7 @@ async function businessAlreadyMatches(
       && row.isCrossWorld !== true
     ))
   }
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史不能读取作品候选。')
   if (agentId === 'inspiration') {
     const mode = candidate.payload.mode ?? 'single'
     const expected = parseInspirationCandidateDraft(candidate.draft, mode)
@@ -757,6 +761,7 @@ export async function isMasterAgentCandidateBusinessStateMatchingV1(
 class MasterRecoveryStaleError extends Error {}
 
 async function readOutlineRecoveryPlan(input: MasterAgentCandidateAdoptionRefV1, candidate: MasterAgentDurableCandidateV1) {
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('大纲恢复需要作品作用域。')
   const mode = candidate.payload.outlineMode
   const base = candidate.payload.baseSnapshot as OutlineCopilotSnapshot
   if (!mode || !base || !Number.isInteger(base.startingOrder) || base.startingOrder < 0
@@ -789,6 +794,7 @@ async function repairPartialOutlineAdoption(
   input: MasterAgentCandidateAdoptionRefV1,
   resolved: ResolvedMasterCandidateV1,
 ): Promise<void> {
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('大纲恢复需要作品作用域。')
   const { candidate } = resolved
   if (candidate.payload.agentId !== 'outline') return
   if (candidate.payload.skillId === 'outline.character-revision') {
@@ -852,10 +858,10 @@ export interface MasterAgentAdoptionRecoveryResultV1 {
 
 /** Completes adoption.started runs after a host interruption without re-running generation. */
 export async function recoverPendingMasterAgentAdoptionsV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
 ): Promise<MasterAgentAdoptionRecoveryResultV1> {
   const result: MasterAgentAdoptionRecoveryResultV1 = { recoveredRunIds: [], failed: [] }
-  const runs = (await readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }))
+  const runs = (await (isWorkAgentRunScopeV1(scope) ? readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }) : readOwnedRows<any>(scope, 'agentRuns', { owner: 'world' })))
     .filter(run => run.id != null && run.conversationId != null && ['running', 'paused'].includes(run.status))
   for (const run of runs) {
     try {

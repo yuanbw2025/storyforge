@@ -386,7 +386,8 @@ export interface ContextManifestV2 {
     worldGroupId: number | null
     workspaceUid: string
     worldCode: string
-    workCode: string
+    workCode?: string
+    owner?: 'world'
   }
   inputBudget: number
   totalInputTokens: number

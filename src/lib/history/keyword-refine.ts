@@ -1,17 +1,19 @@
+import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
+import type { HistoryAuthorScopeV1 } from '../types/history'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { historyAuthorRecordV1, copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, type HistoricalKeyword } from '../types/history'
+import { historyAuthorRecordV1, copyHistoryAuthorSelectionV1, type HistoricalKeyword } from '../types/history'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { scopeTransactionTables } from '../workspace/scope'
-import { assertLongformHistoryScopeV1 } from './authoring-scope'
+import { assertHistoryAuthorScopeV1 } from './authoring-scope'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { HISTORY_KEYWORD_CONTENT_FIELDS_V1, type HistoryKeywordContentFieldV1 } from './keyword-content'
-import type { WorkspaceScope } from '../types'
+
 import type { AdoptResult } from '../registry/types'
 
 export interface HistoryKeywordRefineRequestV1 { keywordId: number; fields: HistoryKeywordContentFieldV1[]; mode: 'expand' | 'rewrite' | 'polish' }
 type OwnedHistoricalKeywordV1 = HistoricalKeyword & { worldId: number; workId?: number }
-export interface HistoryKeywordRefineSnapshotV1 { version: 1; scope: WorkspaceScope; worldGroupId: number | null; request: HistoryKeywordRefineRequestV1; baseline: OwnedHistoricalKeywordV1; baselineHash: string }
+export interface HistoryKeywordRefineSnapshotV1 { version: 1; scope: HistoryAuthorScopeV1; worldGroupId: number | null; request: HistoryKeywordRefineRequestV1; baseline: OwnedHistoricalKeywordV1; baselineHash: string }
 export interface HistoryKeywordRefineCandidateV1 { version: 1; values: Partial<Record<HistoryKeywordContentFieldV1, string>>; selectedFields?: HistoryKeywordContentFieldV1[] }
 export interface AdoptHistoryKeywordRefineInputV1 { target: 'historicalKeywords'; mode: 'replace'; historyKeywordRefine: HistoryKeywordRefineSnapshotV1; data: HistoryKeywordRefineCandidateV1 }
 export const historyKeywordRefineTransactionTablesV1 = () => scopeTransactionTables(db.worldGroups, db.historicalKeywords)
@@ -26,9 +28,9 @@ export function parseHistoryKeywordRefineRequestV1(value: unknown): HistoryKeywo
 }
 export function parseHistoryKeywordRefineSnapshotV1(value: unknown): HistoryKeywordRefineSnapshotV1 {
   const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '正式关键词快照')
-  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: row.scope }), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
+  const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope)), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
   const request = parseHistoryKeywordRefineRequestV1(row.request)
-  if (origin.kind !== 'work' || selection.kind !== 'partition' || row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
+  if (selection.kind !== 'partition' || row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || !row.baseline || typeof row.baseline !== 'object' || Array.isArray(row.baseline)) throw new Error('正式关键词快照无效。')
   const baseline = structuredClone(row.baseline) as OwnedHistoricalKeywordV1
   if (baseline.id !== request.keywordId || baseline.projectId !== origin.scope.projectId || baseline.worldId !== origin.scope.worldId || baseline.workId != null
@@ -47,9 +49,9 @@ export function parseHistoryKeywordRefineCandidateV1(raw: string, request: Histo
   if (selected?.some(field => !Object.prototype.hasOwnProperty.call(values, field))) throw new Error('只能采纳当前候选已返回的字段。')
   return { version: 1, values: { ...values } as HistoryKeywordRefineCandidateV1['values'], ...(selected === undefined ? {} : { selectedFields: selected }) }
 }
-async function readCurrent(scope: WorkspaceScope, worldGroupId: number | null, request: HistoryKeywordRefineRequestV1, transaction?: Transaction) {
-  await resolveHistoryWorkAuthorScopeV1(scope, transaction)
-  await assertLongformHistoryScopeV1(scope, worldGroupId, transaction)
+async function readCurrent(scope: HistoryAuthorScopeV1, worldGroupId: number | null, request: HistoryKeywordRefineRequestV1, transaction?: Transaction) {
+  if (scope.workId !== undefined) await resolveHistoryWorkAuthorScopeV1({ ...scope, workId: scope.workId }, transaction)
+  await assertHistoryAuthorScopeV1(scope, worldGroupId, transaction)
   if (worldGroupId !== null) {
     const group = await (transaction?.table(db.worldGroups.name) ?? db.worldGroups).get(worldGroupId)
     if (group?.projectId !== scope.projectId || group.worldId !== scope.worldId) throw new Error('历史分区已变化。')
@@ -58,7 +60,7 @@ async function readCurrent(scope: WorkspaceScope, worldGroupId: number | null, r
   if (!row || row.projectId !== scope.projectId || row.worldId !== scope.worldId || row.workId != null || (row.worldGroupId ?? null) !== worldGroupId) throw new Error('原关键词不存在或不属于当前世界分区。')
   return row
 }
-export async function readHistoryKeywordRefineSnapshotV1(input: { scope: WorkspaceScope; worldGroupId: number | null }, request: HistoryKeywordRefineRequestV1) {
+export async function readHistoryKeywordRefineSnapshotV1(input: { scope: HistoryAuthorScopeV1; worldGroupId: number | null }, request: HistoryKeywordRefineRequestV1) {
   input = { ...input, scope: { ...input.scope } }; request = parseHistoryKeywordRefineRequestV1(request)
   const baseline = await readCurrent(input.scope, input.worldGroupId, request)
   return parseHistoryKeywordRefineSnapshotV1({ version: 1, ...input, request, baseline, baselineHash: await hashCanonicalValue(baseline) })

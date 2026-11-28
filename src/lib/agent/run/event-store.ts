@@ -1,3 +1,4 @@
+import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type {
@@ -334,11 +335,11 @@ async function assertOptionalConversationScope(
   worldGroupId: number | null,
 ): Promise<void> {
   if (conversationId == null) return
-  if (!isWorkAgentRunScopeV1(scope)) fail('world_conversation', 'World Run 尚不接收 Work 对话；历史 Master 接入前保持关闭')
   const conversation = await db.agentConversations.get(conversationId)
-  if (!conversation || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
+  if (!conversation || !(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' }) : await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'world' }))) {
     fail('conversation_scope', '关联对话不存在或越过当前 Work')
   }
+  if (!isWorkAgentRunScopeV1(scope) && conversation.purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) fail('world_conversation', 'World Run 只接受原历史作者对话')
   if (!sameNullableId(conversation.worldGroupId, worldGroupId)) {
     fail('conversation_world_scope', '关联对话与运行的世界组不一致')
   }
@@ -761,7 +762,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
   const conversationId = input.conversationId ?? null
   const productRuntimeSessionId = input.productRuntimeSessionId ?? null
   const productBuildId = input.productBuildId ?? null
-  if (!isWorkAgentRunScopeV1(input.scope) && (nodeProducer || productRuntimeSessionId != null || productBuildId != null || conversationId != null)) {
+  if (!isWorkAgentRunScopeV1(input.scope) && (nodeProducer || productRuntimeSessionId != null || productBuildId != null)) {
     fail('world_owner', 'World 历史 Run 不能借用节点、实例、Build 或 Work 对话')
   }
   if (nodeProducer && (productRuntimeSessionId != null || productBuildId != null)) {

@@ -38,7 +38,7 @@ export function assertWorldHistoryRunContractV1(scope: WorldOwnerScope, contract
     if (!['histories', 'historicalTimelineEvents', 'historicalKeywords', 'agentEvents'].includes(target.table)
       || !skills.some(skill => skill.writeTargets.some(grant => grant.table === target.table && target.fields.every(field => grant.fields.includes(field))))
       || (target.table === 'agentEvents' && (target.adoptionExtension !== 'history-keyword-suggestions-v1' || target.fields.length !== 0))
-      || (target.table !== 'agentEvents' && target.adoptionExtension !== undefined)) {
+      || (target.table !== 'agentEvents' && target.adoptionExtension !== undefined && !(target.table === 'historicalKeywords' && target.adoptionExtension === 'history-keyword-refine-v1' && skills.some(skill => skill.id === 'world-origin.history-keyword-refine')))) {
       throw new Error('[agent-run:world_writes] World 历史 Run 不得扩大历史字段或作者草稿的写授权')
     }
   }

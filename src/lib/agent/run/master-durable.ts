@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { parseHistoryKeywordContentRequestV1, parseHistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
 import { parseHistoryKeywordSuggestionRequestV1, parseHistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
@@ -13,7 +14,6 @@ import type {
   AgentEvent,
   AgentRunEventTypeV1,
   AgentRunProjectionV1,
-  WorkspaceScope,
 } from '../../types'
 import {
   appendAgentEvent,
@@ -197,7 +197,7 @@ export interface MasterAgentDurableBoundaryV1 {
 }
 
 export interface RunDurableMasterAgentInputV1 {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   conversationId?: number
   plan?: MasterAgentPlan
@@ -836,7 +836,7 @@ function requiredContextGatewayWriteTargetForTaskV1(task: MasterAgentTask): stri
 }
 
 export function buildMasterAgentRunContractV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   plan: MasterAgentPlan
   budgetEvidence: AgentTeamBudgetEvidence
@@ -900,6 +900,7 @@ export function buildMasterAgentRunContractV1(input: {
     workflowKind: workflow.runContractWorkflowKind,
     scope: {
       projectId: input.scope.projectId,
+      ...(!isWorkAgentRunScopeV1(input.scope) ? { worldId: input.scope.worldId } : {}),
       worldGroupId: input.worldGroupId,
     },
     permissions: {
@@ -1074,7 +1075,7 @@ function assertBoundedMasterReplan(
 }
 
 export interface ReplanDurableMasterAgentRunInputV1 {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   nextPlan: MasterAgentPlan
   rootTaskIds: string[]
@@ -1751,7 +1752,7 @@ function budgetAtLeast(next: AgentTeamBudgetEvidence, previous: AgentTeamBudgetE
 }
 
 async function readPersistedCandidates(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   snapshot: AgentRunSnapshotV1
   plan: MasterAgentPlan
   checkpointBudget: AgentTeamBudgetEvidence
@@ -1823,7 +1824,7 @@ async function readPersistedCandidates(input: {
         || payload.workspaceScope.worldId !== input.scope.worldId
         || payload.workspaceScope.workId !== input.scope.workId
       ))
-    ) fail(`候选事件 ${event.id} 的 WorkspaceScope 不一致`)
+    ) fail(`候选事件 ${event.id} 的 AgentRunOwnerScopeV1 不一致`)
     const allowedSources = new Set(input.snapshot.contract.permissions.contextSourceKeys)
     if (payload.contextSources.some(source => !allowedSources.has(source))) {
       fail(`候选事件 ${event.id} 使用了契约未授权的上下文源`)
@@ -2001,7 +2002,7 @@ function failureResource(error: unknown): 'model-calls' | 'input-tokens' | null 
 async function assertConversationScope(input: RunDurableMasterAgentInputV1): Promise<void> {
   if (input.conversationId == null) return
   const conversation = await db.agentConversations.get(input.conversationId)
-  if (!conversation || !await assertRecordInScope(input.scope, 'agentConversations', conversation, { owner: 'work' })) {
+  if (!conversation || !(isWorkAgentRunScopeV1(input.scope) ? await assertRecordInScope(input.scope, 'agentConversations', conversation, { owner: 'work' }) : await assertRecordInScope(input.scope, 'agentConversations', conversation, { owner: 'world' }))) {
     fail('主 Agent durable run 的对话不存在或越界')
   }
   if ((conversation.worldGroupId ?? null) !== input.worldGroupId) fail('主 Agent durable run 对话世界组不一致')
@@ -2843,7 +2844,7 @@ export async function runDurableMasterAgentPlanV1(
       maybeInjectHarnessFaultV1('candidate.before-persist')
       const persisted = await db.transaction(
         'rw',
-        scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents),
+        scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, ...(isWorkAgentRunScopeV1(input.scope) ? [] : [db.worldGroups])),
         async () => {
           const event = await appendAgentEvent({
             projectId: input.scope.projectId,
@@ -3219,7 +3220,7 @@ export async function runDurableMasterAgentPlanV1(
 
 /** Reads a master run and its candidates without executing any remaining task. */
 export async function restoreMasterAgentCandidatesV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
 }): Promise<RestoredMasterAgentCandidatesV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -3244,10 +3245,10 @@ export async function restoreMasterAgentCandidatesV1(input: {
 }
 
 export async function findResumableMasterAgentRunV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   conversationId: number
 }): Promise<number | null> {
-  const runs = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
+  const runs = (await (isWorkAgentRunScopeV1(input.scope) ? readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }) : readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'world' })))
     .filter(run => run.id != null && run.conversationId === input.conversationId)
     .sort((left, right) => right.updatedAt - left.updatedAt)
   for (const run of runs) {

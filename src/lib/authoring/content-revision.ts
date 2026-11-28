@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { TableSpec } from '../registry/types'
 import type { AgentEvent, AgentRunRecord, OutlineNode, WorkspaceScope } from '../types'
@@ -104,25 +105,26 @@ function vectorBody(input: Omit<WorkspaceContentRevisionVectorV1, 'vectorHash'>)
 
 async function readRevisionRows(
   spec: TableSpec,
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
 ): Promise<Record<string, unknown>[]> {
   if (spec.owner === 'global' || spec.table.schema.idxByName.projectId) {
-    return readOwnedRows<Record<string, unknown>>(scope, spec.name)
+    return isWorkAgentRunScopeV1(scope) ? readOwnedRows<Record<string, unknown>>(scope, spec.name) : readOwnedRows<Record<string, unknown>>(scope, spec.name, { owner: 'world' })
   }
   const owned: Record<string, unknown>[] = []
   for (const row of await spec.table.toArray() as Record<string, unknown>[]) {
-    if (await assertRecordInScope(scope, spec.name, row)) owned.push(row)
+    if ((isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, spec.name, row) : await assertRecordInScope(scope, spec.name, row, { owner: 'world' }))) owned.push(row)
   }
   return owned
 }
 
 async function captureRevision(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
 }, additions: readonly OutlineBatchAppendEvidenceV1['additions'][number][] = []): Promise<WorkspaceContentRevisionVectorV1> {
   const entries: WorkspaceContentRevisionEntryV1[] = []
   let worldGroupRows: Record<string, unknown>[] | undefined
   for (const spec of contentRevisionTableSpecsV1()) {
+    if (!isWorkAgentRunScopeV1(input.scope) && !spec.domainOwner?.allowed.includes('world')) continue;
     const owned = spec.name === 'worldGroups' && worldGroupRows ? worldGroupRows : await readRevisionRows(spec, input.scope)
     let rows: Record<string, unknown>[]
     const invalidOutlineRows: Record<string, unknown>[] = []
@@ -186,7 +188,7 @@ async function captureRevision(input: {
 }
 
 export async function captureWorkspaceContentRevisionV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
 }): Promise<WorkspaceContentRevisionVectorV1> {
   return captureRevision(input)
@@ -194,7 +196,7 @@ export async function captureWorkspaceContentRevisionV1(input: {
 
 async function verifyRevision(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: WorkspaceScope; worldGroupId: number | null },
+  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
   additions: readonly OutlineBatchAppendEvidenceV1['additions'][number][] = [],
 ): Promise<{ fresh: boolean; current: WorkspaceContentRevisionVectorV1; changedTables: string[] }> {
   const parsed = parseWorkspaceContentRevisionV1(frozen)
@@ -223,7 +225,7 @@ async function verifyRevision(
 
 export async function verifyWorkspaceContentRevisionV1(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: WorkspaceScope; worldGroupId: number | null },
+  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
 ): Promise<{ fresh: boolean; current: WorkspaceContentRevisionVectorV1; changedTables: string[] }> {
   return verifyRevision(frozen, input)
 }
@@ -232,7 +234,7 @@ export async function verifyWorkspaceContentRevisionV1(
  * occupied target slots. Compare the original vector with only those rows removed. */
 export async function assertWorkspaceContentRevisionAfterOutlineAppendV1(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: WorkspaceScope; worldGroupId: number | null; additions: OutlineBatchAppendEvidenceV1['additions'] },
+  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null; additions: OutlineBatchAppendEvidenceV1['additions'] },
 ): Promise<void> {
   const result = await verifyRevision(frozen, input, input.additions)
   if (!result.fresh) {
@@ -409,7 +411,7 @@ export async function proveOutlineBatchAppendV1(input: {
 
 export async function assertWorkspaceContentRevisionFreshV1(
   frozen: WorkspaceContentRevisionVectorV1,
-  input: { scope: WorkspaceScope; worldGroupId: number | null },
+  input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null },
 ): Promise<void> {
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
