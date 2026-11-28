@@ -1,4 +1,8 @@
-import { CANON_CONTEXT_SOURCE_HASH, canonContextTranslator, canonContextSourceLabel, prepareCanonContextLocale } from '../../i18n/canon-context'
+import { registeredContextTranslator } from '../../i18n/registered-context'
+import type { RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import type { DossierPresentationV1 } from '../memory/consistency-dossier-text'
+import { formatCanonWrittenBoundaryV1, formatCanonContinuityV1, formatCanonWorldLinkV1 } from './canon-aggregate-text'
+import { CANON_CONTEXT_PRESENTATION_VERSION, canonContextTranslator, canonContextSourceLabel, prepareCanonContextLocale } from '../../i18n/canon-context'
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageDomainTranslator } from '../../i18n/message-domain'
 import { createResourcePresentationMetadataV1, createResourcePresentationReadV1, capResourcePresentationV1, type ResourcePresentationBodiesV1 } from './resource-presentation'
@@ -112,13 +116,16 @@ interface ProjectedResourceV1 {
   display?: { locale: LangCode; bodies: ResourcePresentationBodiesV1; marker: string }
 }
 
-interface NativeCanonPresentationV1 { locale: LangCode; t: MessageDomainTranslator }
+interface NativeCanonPresentationV1 { locale: LangCode; t: MessageDomainTranslator; registered: RegisteredContextTranslator }
 async function nativePresentation(locale: LangCode = 'zh-CN'): Promise<NativeCanonPresentationV1 | undefined> {
   if (locale === 'zh-CN') return undefined
   // Imports must finish before a caller opens its authoritative DB snapshot.
   // A cold foreign renderer rejects here instead of suspending that snapshot.
-  if (!Dexie.currentTransaction) await prepareCanonContextLocale(locale)
-  return { locale, t: canonContextTranslator(locale) }
+  if (!Dexie.currentTransaction) {
+    await prepareCanonContextLocale(locale)
+  }
+  canonContextSourceLabel('referenceApplication', REFERENCE_APPLICATION_SKILL)
+  return { locale, t: canonContextTranslator(locale), registered: registeredContextTranslator(locale) }
 }
 function nativeTableLabel(spec: ResourceSpec, native: NativeCanonPresentationV1): string {
   const key = `table_${spec.name}`
@@ -570,19 +577,22 @@ export async function canonRowResourceKeysV1(tableName: string, row: ResourceRow
   }
 }
 
-async function temporalFactTitle(row: ResourceRow): Promise<string> {
+async function temporalFactTitle(row: ResourceRow, native?: NativeCanonPresentationV1): Promise<{ canonical: string; display?: string }> {
   const predicate = getFactPredicate(String(row.predicate ?? ''))
   const titleFields = ['subjectName', 'predicate', ...(!predicate || (predicate.cardinality === 'single' && predicate.factKind === 'state') ? [] : ['value'])]
-  if (!isRagSelectionEnabledV1(row.ragPolicy, titleFields)) return `事实 · ${row.ragDocumentId}`
+  if (!isRagSelectionEnabledV1(row.ragPolicy, titleFields)) return { canonical: `事实 · ${row.ragDocumentId}`, ...(native ? { display: native.t('factFallback', { uid: row.ragDocumentId! }) } : {}) }
   const subject = exactValue(row.subjectName).trim() || '未命名主体'
   const title = `${subject} ｜ ${predicate?.label ?? exactValue(row.predicate)}`
-  // Unknown/single-valued predicates remain conservative: differing values
-  // still share a title and must pass the existing conflict gate.
-  if (!predicate || (predicate.cardinality === 'single' && predicate.factKind === 'state')) return title
+  let display: string | undefined
+  if (native) {
+    if (predicate) canonContextSourceLabel(`predicate_${predicate.key}`, predicate.label)
+    display = `${exactValue(row.subjectName).trim() || native.t('factUnnamedSubject')} ｜ ${predicate ? native.t(`predicate_${predicate.key}`) : exactValue(row.predicate)}`
+  }
+  if (!predicate || (predicate.cardinality === 'single' && predicate.factKind === 'state')) return { canonical: title, display }
   const source = typeof row.sourceChapterId === 'number' ? await db.chapters.get(row.sourceChapterId) : undefined
-  const sourceIdentity = source?.projectId === row.projectId && (source as typeof source & { workId?: number | null }).workId === row.workId
-    ? source.ragDocumentId : undefined
-  return `${title} ｜ ${exactValue(row.value)}${sourceIdentity ? ` ｜ 来源章 ${sourceIdentity}` : ''}`
+  const sourceIdentity = source?.projectId === row.projectId && (source as typeof source & { workId?: number | null }).workId === row.workId ? source.ragDocumentId : undefined
+  return { canonical: `${title} ｜ ${exactValue(row.value)}${sourceIdentity ? ` ｜ 来源章 ${sourceIdentity}` : ''}`,
+    ...(display === undefined ? {} : { display: `${display} ｜ ${exactValue(row.value)}${sourceIdentity ? ` ｜ ${native!.t('factSourceChapter', { uid: sourceIdentity })}` : ''}` }) }
 }
 
 function relationKind(field: string): ContextResourceRelationV1['kind'] {
@@ -813,7 +823,7 @@ async function makeDescriptor(input: {
     const d = input.display, summary = short(d.shortSummary)
     const bodies = { index: `${d.title}\n${summary}`, summary, focused: d.focusedContent ?? d.fullContent, full: d.fullContent }
     result.descriptor.presentation = await keepCanonDigestAlive(() => createResourcePresentationMetadataV1(result.descriptor, {
-      locale: d.native.locale, catalogVersion: CANON_CONTEXT_SOURCE_HASH, title: d.title, shortSummary: summary, bodies,
+      locale: d.native.locale, catalogVersion: CANON_CONTEXT_PRESENTATION_VERSION, title: d.title, shortSummary: summary, bodies,
     }))
     result.display = { locale: d.native.locale, bodies, marker: d.native.t('truncated') }
   }
@@ -828,7 +838,8 @@ async function genericResources(
 ): Promise<ProjectedResourceV1[]> {
   const fields = await fieldsForRow(spec, row, native)
   if (!fields.length) return []
-  const baseTitle = spec.name === 'temporalFacts' ? await temporalFactTitle(row) : rowTitle(spec, row)
+  const factTitle = spec.name === 'temporalFacts' ? await temporalFactTitle(row, native) : undefined
+  const baseTitle = factTitle?.canonical ?? rowTitle(spec, row)
   const groupId = spec.homeWorldScoped
     ? (typeof row.homeWorldGroupId === 'number' ? row.homeWorldGroupId : null)
     : (typeof row.worldGroupId === 'number' ? row.worldGroupId : null)
@@ -849,19 +860,20 @@ async function genericResources(
   const recordFields = fields.filter(current => bodyFields.has(current))
   const body = [`【${spec.resourceIdentity.label} / ${title}】`, ...(spec.name === 'references' ? [REFERENCE_APPLICATION_SKILL] : []), ...recordFields.map(current => `${current.label}：${current.presented}`)].join('\n')
   const preferred = recordFields.find(current => ['summary', 'description', 'overview', 'logline', 'progressNote'].includes(current.key)) ?? recordFields[0]
-  const displayNative = spec.name === 'references' || spec.name === 'temporalFacts' ? undefined : native
+  const displayNative = native
   const displayScope = displayNative ? spec.homeWorldScoped && row.isCrossWorld === true
     ? displayNative.t('crossWorld')
     : group?.projectId === row.projectId && isRagSelectionEnabledV1(group.ragPolicy, ['name']) ? displayNative.t('worldName', { name: group.name }) : '' : ''
-  const displayBase = displayNative ? rowTitle(spec, row, displayNative) : ''
+  const displayBase = displayNative ? factTitle?.display ?? rowTitle(spec, row, displayNative) : ''
   const displayTitle = displayScope ? `${displayBase} · ${displayScope}` : displayBase
   const displayValue = (field: FieldProjectionV1) => field.displayContent ?? field.presented
+  const referenceInstruction = native && spec.name === 'references' ? native.t('referenceApplication') : ''
   const displayRecord = displayNative ? {
     native: displayNative, title: `${nativeTableLabel(spec, displayNative)} · ${displayTitle}`,
     shortSummary: displayValue(preferred),
     fullContent: [displayNative.t('recordHeader', { type: nativeTableLabel(spec, displayNative), title: displayTitle }),
-      ...recordFields.map(field => displayNative.t('fieldLine', { label: field.displayLabel ?? field.label, value: displayValue(field) }))].join('\n'),
-    focusedContent: displayValue(preferred),
+      ...(referenceInstruction ? [referenceInstruction] : []), ...recordFields.map(field => displayNative.t('fieldLine', { label: field.displayLabel ?? field.label, value: displayValue(field) }))].join('\n'),
+    focusedContent: referenceInstruction ? `${referenceInstruction}\n${displayValue(preferred)}` : displayValue(preferred),
   } : undefined
   const record = await makeDescriptor({
     spec,
@@ -884,7 +896,7 @@ async function genericResources(
     row,
     frozenScope,
     resourceKey: fieldKey(spec, row, current.key),
-    ...(displayNative ? { display: { native: displayNative, title: `${displayTitle} · ${current.displayLabel ?? current.label}`, shortSummary: displayValue(current), fullContent: displayValue(current) } } : {}),
+    ...(displayNative ? { display: { native: displayNative, title: `${displayTitle} · ${current.displayLabel ?? current.label}`, shortSummary: displayValue(current), fullContent: referenceInstruction && ['analysisSummary', 'importedData'].includes(current.key) ? `${referenceInstruction}\n${displayValue(current)}` : displayValue(current) } } : {}),
     title: `${title} · ${current.label}`,
     shortSummary: current.presented,
     fullContent: spec.name === 'references' && ['analysisSummary', 'importedData'].includes(current.key)
@@ -904,6 +916,7 @@ async function nestedStoryStages(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'storyArcs' || typeof row.stages !== 'string') return []
   const stages = parseStages(row.stages)
@@ -914,13 +927,16 @@ async function nestedStoryStages(
     // A stage title can recur in the same Arc. Its portable parent+stage key
     // identifies the occurrence; a digest also preserves opaque IDs that a
     // normalized-name conflict check would otherwise collapse.
-    const stageTitle = `${rowTitle(spec, row)} · ${stage.title} · ${await hashCanonText(stageKey)}`
+    const stageKeyHash = await hashCanonText(stageKey)
+    const stageTitle = `${rowTitle(spec, row)} · ${stage.title} · ${stageKeyHash}`
+    const displayStageTitle = native ? `${rowTitle(spec, row, native)} · ${stage.title} · ${stageKeyHash}` : undefined
     const body = canonicalStringify(stage)
     const stageResource = await makeDescriptor({
       spec,
       row,
       frozenScope,
       resourceKey: stageKey,
+      ...(native ? { display: { native, title: displayStageTitle!, shortSummary: stage.description || stage.title, fullContent: body } } : {}),
       title: stageTitle,
       shortSummary: stage.description || stage.title,
       fullContent: body,
@@ -938,6 +954,7 @@ async function nestedStoryStages(
       // The stable parent stage plus ordinal keeps an unchanged event addressable
       // without inventing a second identity outside the registered schema.
       resourceKey: `${stageKey}:event:${index + 1}`,
+      ...(native ? { display: { native, title: `${displayStageTitle} · ${native.t('keyEvent', { index: String(index+1) })}`, shortSummary: event, fullContent: event } } : {}),
       title: `${stageTitle} · 关键事件 ${index + 1}`,
       shortSummary: event,
       fullContent: event,
@@ -956,6 +973,7 @@ async function nestedDetailedScenes(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'detailedOutlines') return []
   const scenes = normalizeDetailedScenes(row.scenes)
@@ -968,6 +986,7 @@ async function nestedDetailedScenes(
     row,
     frozenScope,
     resourceKey: `${recordKey(spec, row)}:scene:${encodeURIComponent(scene.sceneId)}`,
+    ...(native ? { display: { native, title: `${rowTitle(spec, row, native)} · ${scene.title}`, shortSummary: scene.summary || scene.title, fullContent: canonicalStringify(scene) } } : {}),
     title: `${rowTitle(spec, row)} · ${scene.title}`,
     shortSummary: scene.summary || scene.title,
     fullContent: canonicalStringify(scene),
@@ -982,6 +1001,7 @@ async function nestedWrittenBoundary(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'chapters' || typeof row.content !== 'string' || !row.content.trim()) return []
   const refs = await Promise.all(['title', 'content', 'wordCount', 'status']
@@ -1005,6 +1025,7 @@ async function nestedWrittenBoundary(
     row,
     frozenScope,
     resourceKey: `${recordKey(spec, row)}:written-boundary`,
+    ...(native ? { display: { native, ...formatCanonWrittenBoundaryV1({ title: rowTitle(spec, row, native), chapterId: String(row.id), outlineId: exactValue(row.outlineNodeId), status: exactValue(row.status) || 'draft', characters: String(wordCount), hash: contentHash }, native.t) } } : {}),
     title: `${rowTitle(spec, row)} · 已写正文保护边界`,
     shortSummary: `已有正文 ${wordCount} 字；outlineNodeId=${exactValue(row.outlineNodeId)}`,
     fullContent: body,
@@ -1019,12 +1040,14 @@ async function nestedChapterContinuity(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'chapters' || typeof row.content !== 'string' || !row.content.trim()) return []
   const plain = normalizeChapterText(row.content)
   const tail = plain.slice(-4_000)
   const fields = ['content']
   const derivedLines: string[] = []
+  const nativeDerived: Array<{ field: string; value: string }> = [], nativeDisabled: string[] = [], nativeOmitted: string[] = []
   const omitted: string[] = []
   const disabled: string[] = []
   for (const [field, label] of [
@@ -1033,14 +1056,17 @@ async function nestedChapterContinuity(
     if (row[field] === undefined || !exactValue(row[field]).trim()) continue
     if (!isRagSelectionEnabledV1(row.ragPolicy, [field])) {
       disabled.push(label)
+      nativeDisabled.push(field)
       continue
     }
     if (await chapterDerivedAuthority(row, field) !== 'derived-summary') {
       omitted.push(label)
+      nativeOmitted.push(field)
       continue
     }
     fields.push(field)
     derivedLines.push(`${label}：${exactValue(row[field])}`)
+    nativeDerived.push({ field, value: exactValue(row[field]) })
   }
   const refs = await Promise.all(fields.map(field => sourceRef(spec, row, field, exactValue(row[field]))))
   const relations = await relationsForRow(spec, row)
@@ -1057,6 +1083,7 @@ async function nestedChapterContinuity(
     row,
     frozenScope,
     resourceKey: `${recordKey(spec, row)}:continuity-tail`,
+    ...(native ? { display: { native, ...formatCanonContinuityV1({ title: rowTitle(spec, row, native), derived: nativeDerived, disabled: nativeDisabled, omitted: nativeOmitted, tail }, native.t) } } : {}),
     title: `${rowTitle(spec, row)} · 直接连续性`,
     shortSummary: tail.slice(-360),
     fullContent: body,
@@ -1080,11 +1107,14 @@ async function nestedConsistencyDossier(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'chapters' || typeof row.id !== 'number'
     || frozenScope.chapterId !== row.id) return []
   const policyDependencies: CanonPolicyDependencyV1[] = []
+  let presentation: DossierPresentationV1 | undefined
   const dossier = await buildLongTermConsistencyDossierV1({
+    ...(native ? { translate: native.registered, capturePresentation: (value: DossierPresentationV1) => { presentation = value } } : {}),
     scope: {
       projectId: frozenScope.projectId,
       worldId: frozenScope.worldId!,
@@ -1138,6 +1168,7 @@ async function nestedConsistencyDossier(
     row,
     frozenScope,
     resourceKey: `${recordKey(spec, row)}:consistency-dossier`,
+    ...(native ? { display: { native, title: `${rowTitle(spec, row, native)} · ${native.t('dossierTitle')}`, shortSummary: native.t('dossierSummary', { id: String(row.id), sources: String(dossier.sourceRefs.length), findings: String(dossier.findings.length) }), fullContent: formatLongTermConsistencyDossierV1(dossier, { locale: native.locale, translate: native.registered, presentation }) } } : {}),
     title: `${rowTitle(spec, row)} · 长期一致性档案`,
     shortSummary: `边界章节 #${row.id}；${dossier.sourceRefs.length} 条权威来源；${dossier.findings.length} 个待核对项`,
     fullContent: body,
@@ -1157,6 +1188,7 @@ async function worldLinkAggregate(
   spec: ResourceSpec,
   row: ResourceRow,
   frozenScope: FrozenResourceScopeV1,
+  native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1 | null> {
   if (spec.name !== 'worldGroupLinks') return null
   const from = await db.worldGroups.get(row.fromGroupId as number) as ResourceRow | undefined
@@ -1198,6 +1230,7 @@ async function worldLinkAggregate(
     row,
     frozenScope,
     resourceKey: recordKey(spec, row),
+    ...(native ? { display: { native, ...formatCanonWorldLinkV1({ name: typeof row.name === 'string' ? row.name : '', fromTitle: rowTitle(groupSpec, from, native), toTitle: rowTitle(groupSpec, to, native), bidirectional: row.bidirectional === true, type: exactValue(row.linkType), description: exactValue(row.description), from: { entry: exactValue(from.entryCondition), exit: exactValue(from.exitCondition), power: exactValue(from.powerRestriction), cargo: exactValue(from.takeawayRules) }, to: { entry: exactValue(to.entryCondition), exit: exactValue(to.exitCondition), power: exactValue(to.powerRestriction), cargo: exactValue(to.takeawayRules) } }, native.t) } } : {}),
     title: `${fromName} → ${toName}`,
     shortSummary: `${row.bidirectional === true ? '双向' : '单向'} · ${exactValue(row.description) || exactValue(row.linkType)}`,
     fullContent: body,
@@ -1217,16 +1250,16 @@ async function projectRow(
   native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   const generic = await genericResources(spec, row, frozenScope, native)
-  const link = await worldLinkAggregate(spec, row, frozenScope)
+  const link = await worldLinkAggregate(spec, row, frozenScope, native)
   const withoutGenericLinkRecord = link
     ? generic.filter(item => item.descriptor.resourceKey !== recordKey(spec, row))
     : generic
   const nested = [
-    ...await nestedStoryStages(spec, row, frozenScope),
-    ...await nestedDetailedScenes(spec, row, frozenScope),
-    ...await nestedWrittenBoundary(spec, row, frozenScope),
-    ...await nestedChapterContinuity(spec, row, frozenScope),
-    ...await nestedConsistencyDossier(spec, row, frozenScope),
+    ...await nestedStoryStages(spec, row, frozenScope, native),
+    ...await nestedDetailedScenes(spec, row, frozenScope, native),
+    ...await nestedWrittenBoundary(spec, row, frozenScope, native),
+    ...await nestedChapterContinuity(spec, row, frozenScope, native),
+    ...await nestedConsistencyDossier(spec, row, frozenScope, native),
   ]
   return [...(link ? [link] : []), ...withoutGenericLinkRecord, ...nested]
     .sort((left, right) => left.descriptor.resourceKey.localeCompare(right.descriptor.resourceKey))
@@ -1390,7 +1423,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   const catalogEpoch = contextGatewayTableMutationEpochV1(catalogTableNames)
   const requestHash = await hashCanonProjection({
     version: 1, scopeFingerprint, catalogEpoch, requestedKinds, query, entityKeys, storyArcKeys, timeRange: timeRange ?? null,
-    ...(native ? { presentation: { locale: native.locale, catalogVersion: CANON_CONTEXT_SOURCE_HASH } } : {}),
+    ...(native ? { presentation: { locale: native.locale, catalogVersion: CANON_CONTEXT_PRESENTATION_VERSION } } : {}),
   })
   const cursor = decodeCursor(input.cursor)
   if (cursor && (cursor.requestHash !== requestHash || cursor.scopeFingerprint !== scopeFingerprint)) {

@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('dedicated Canon resources retain full source projections, world-link grants and dossier evidence consumers', () => {
+  for (const path of ['src/i18n/domains/canon-context/fr.json', 'src/i18n/domains/registered-context/de.json', 'src/i18n/canon-context.ts', 'src/lib/context-gateway/canon-aggregate-text.ts', 'src/lib/agent/world-link-context.ts', 'src/lib/reference-analysis/content-skill.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/db/transaction-integrity.ts']) {
+    const selected = plan([path], present)
+    for (const suite of ['R-I18N-canon-aggregates', 'R-MW1-world-link-governance', 'R-I18N-facts-dossier', 'R-PROSE1-gateway-prose']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${path}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
 test('Canon presentation changes retain canonical compatibility, native reads, evidence, scope and cache checks', () => {
   for (const path of ['src/i18n/domains/canon-context/fr.json', 'src/i18n/canon-context.ts', 'src/i18n/message-domain.ts', 'src/lib/context-gateway/resource-presentation.ts', 'src/lib/context-gateway/canon-provider.ts', 'src/lib/context-gateway/attempt-evidence.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts']) {
     const selected = plan([path], present)

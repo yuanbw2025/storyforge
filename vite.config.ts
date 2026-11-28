@@ -93,6 +93,9 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/lib\/(?:fact-ledger\/facts-context-text|memory\/consistency-dossier-text)\.ts$/.test(id)) return 'facts-context-text'
   if (/\/src\/lib\/(?:narrative\/context-text|retrieval\/(?:summary-context-text|index-errors)|foreshadow\/context|storyline\/progress-context-text|types\/story-arc)\.ts$/.test(id)) return 'narrative-source-text'
   if (id.endsWith('/src/lib/context-gateway/context-text.ts')) return 'context-gateway-text'
+  // Canon aggregate renderers are passive: no DB, model or application state.
+  if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
+  if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'
   // Planning/continuity presenters and their scene validator are passive leaves.
   if (/\/src\/lib\/(?:outline\/planning-context-text|ai\/chapter-memory\/(?:continuity-text|handoff-format)|types\/detailed-outline)\.ts$/.test(id)) return 'planning-context-text'
   // Pure core messages/format/state have no dependency on product stores.
