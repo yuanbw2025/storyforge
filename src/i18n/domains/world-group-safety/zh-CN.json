@@ -1,0 +1,9 @@
+{
+  "primaryName": "主世界",
+  "errorMultiplePrimaries": "当前 World 有多个主世界，请先检查已有世界记录。",
+  "enableOperation": "启用多世界模式",
+  "enableDetails": "此操作将把现有项目数据(世界观、力量体系、大纲、词条等)迁移到「主世界」归属。建议先导出备份。",
+  "errorUnassignedRecords": "有未能确认归属的 {table} 记录；已撤销本次调整，请先备份并检查数据。",
+  "deleteOperation": "删除世界「{name}」",
+  "deleteDetails": "此操作将清除该世界的全部设定数据(世界观、力量体系、地理、历史、词条等),不可恢复。"
+}

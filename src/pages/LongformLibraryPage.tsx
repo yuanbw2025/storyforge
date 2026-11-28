@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { displayBackupSafety } from '../i18n/backup-safety'
 import { canonicalPowerModule } from '../lib/workspace/module-alias'
 import ProjectStorageFolderField from '../components/shared/ProjectStorageFolderField'
 import { bindCreatedProjectStorageWorkspace } from '../lib/storage/project-storage-workspace'
@@ -107,7 +109,7 @@ export default function LongformLibraryPage() {
   const remove = async (project: Project, work: Work) => {
     try {
       if (await db.works.where('projectId').equals(project.id!).count() === 1) await useProjectStore.getState().deleteProject(project.id!)
-      else if (await requireBackupBefore({ operation: '删除长篇作品', projectId: project.id!, details: '删除这部长篇及其正文，保留同一工作区的剧本等其他作品。已有改编会失去原作读取来源。' })) { await deleteWork(work.id!); await useProjectStore.getState().loadProjects() }
+      else if (await requireBackupBefore({ operation: () => displayBackupSafety(getLang(), 'deleteLongform'), projectId: project.id!, details: () => displayBackupSafety(getLang(), 'deleteLongformDetails') })) { await deleteWork(work.id!); await useProjectStore.getState().loadProjects() }
     }
     catch (cause) { setError(String(cause)) }
   }

@@ -1,0 +1,9 @@
+{
+  "primaryName": "Mundo principal",
+  "errorMultiplePrimaries": "El mundo actual tiene varios mundos principales. Comprueba primero los mundos existentes.",
+  "enableOperation": "Activar varios mundos",
+  "enableDetails": "Los datos existentes del proyecto (ambientación, sistemas de poderes, esquemas, entradas y otros) se asignarán al mundo principal. Se recomienda exportar una copia antes.",
+  "errorUnassignedRecords": "No se pudo determinar el propietario de algunos registros de {table}. Se ha revertido este cambio. Haz una copia y comprueba los datos antes de continuar.",
+  "deleteOperation": "Eliminar el mundo «{name}»",
+  "deleteDetails": "Se eliminarán definitivamente todos los datos de ambientación de este mundo (ambientación, sistemas de poderes, geografía, historia, entradas y otros)."
+}

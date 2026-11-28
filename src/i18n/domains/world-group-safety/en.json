@@ -1,0 +1,9 @@
+{
+  "primaryName": "Primary world",
+  "errorMultiplePrimaries": "The current World has more than one primary world. Check the existing world records first.",
+  "enableOperation": "Enable multiple worlds",
+  "enableDetails": "This will assign existing project data (settings, power systems, outlines, entries and more) to the primary world. Exporting a backup first is recommended.",
+  "errorUnassignedRecords": "Some {table} records could not be assigned to an owner. This adjustment has been rolled back. Back up and check your data first.",
+  "deleteOperation": "Delete world “{name}”",
+  "deleteDetails": "This will permanently remove all setting data in this world (settings, power systems, geography, history, entries and more)."
+}

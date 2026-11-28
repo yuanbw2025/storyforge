@@ -7,6 +7,8 @@ import { assignUnscopedRecordsToPrimaryWorld, cascadeDeleteGroup, transactionTab
 import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { updateWorkspace } from '../lib/workspace/works'
 import { WORLD_GROUP_TYPE_LABELS } from '../lib/types/world-group'
+import { getLang, type LangCode } from '../i18n'
+import { displayWorldGroupSafety, WorldGroupSafetyError } from '../i18n/world-group-safety'
 
 const now = () => Date.now()
 let groupReadRequest = 0
@@ -15,12 +17,12 @@ type GroupAuthorPatch = Partial<Pick<WorldGroup, typeof GROUP_AUTHOR_FIELDS[numb
 interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup }
 const sameWorld = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId
 
-async function ensurePrimaryInDatabase(scope: WorkspaceScope): Promise<number> {
+async function ensurePrimaryInDatabase(scope: WorkspaceScope, locale: LangCode): Promise<number> {
   const primary = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).filter(group => group.type === 'primary')
-  if (primary.length > 1) throw new Error('当前 World 有多个主世界，请先检查已有世界记录。')
+  if (primary.length > 1) throw new WorldGroupSafetyError('errorMultiplePrimaries')
   if (primary[0]?.id) return primary[0].id
   return db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
-    projectId: scope.projectId, name: '主世界', description: '', type: 'primary', icon: '🏠', order: 0,
+    projectId: scope.projectId, name: displayWorldGroupSafety(locale, 'primaryName'), description: '', type: 'primary', icon: '🏠', order: 0,
     createdAt: now(), updatedAt: now(),
   } as WorldGroup, { owner: 'world' })) as Promise<number>
 }
@@ -129,9 +131,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
 
     // 删除世界组会级联清除当前世界的数据，执行前必须显式备份确认。
     const proceed = await requireBackupBefore({
-      operation: `删除世界「${group.name}」`,
+      operation: () => displayWorldGroupSafety(getLang(), 'deleteOperation', { name: group.name }),
       projectId: group.projectId,
-      details: '此操作将清除该世界的全部设定数据(世界观、力量体系、地理、历史、词条等),不可恢复。',
+      details: () => displayWorldGroupSafety(getLang(), 'deleteDetails'),
     })
     if (!proceed) return  // 用户取消
 
@@ -214,8 +216,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   },
 
   ensurePrimaryGroup: async (scopeInput: WorkspaceScopeLike) => {
+    const locale = getLang()
     const scope = await resolveScopeLike(scopeInput)
-    const id = await db.transaction('rw', db.worldGroups, () => ensurePrimaryInDatabase(scope))
+    const id = await db.transaction('rw', db.worldGroups, () => ensurePrimaryInDatabase(scope, locale))
 
     // 刷新
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
@@ -224,14 +227,15 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   },
 
   enableMultiWorld: async (scopeInput: WorkspaceScopeLike) => {
+    const locale = getLang()
     const scope = await resolveScopeLike(scopeInput)
     const projectId = scope.projectId
     // 从单世界创作切换到多世界创作会批量重分配语义记录的 worldGroupId，
     // 因此即使不删除数据，也必须先经过显式备份确认。
     const proceed = await requireBackupBefore({
-      operation: '启用多世界模式',
+      operation: () => displayWorldGroupSafety(getLang(), 'enableOperation'),
       projectId,
-      details: '此操作将把现有项目数据(世界观、力量体系、大纲、词条等)迁移到「主世界」归属。建议先导出备份。',
+      details: () => displayWorldGroupSafety(getLang(), 'enableDetails'),
     })
     if (!proceed) return false  // 用户取消
 
@@ -244,13 +248,13 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
       const worlds = new Map(works.map(work => [work.worldId, work]))
       for (const work of worlds.values()) {
         const ownedScope = await resolveScopeLike({ projectId, worldId: work.worldId, workId: work.id! })
-        const id = await ensurePrimaryInDatabase(ownedScope)
+        const id = await ensurePrimaryInDatabase(ownedScope, locale)
         await assignUnscopedRecordsToPrimaryWorld(projectId, id)
         if (ownedScope.worldId === scope.worldId) primaryId = id
       }
       for (const spec of worldScopedTables()) {
         const field = spec.worldGroupField ?? 'worldGroupId'
-        if ((await spec.table.where('projectId').equals(projectId).toArray()).some(row => row[field] == null)) throw new Error(`有未能确认归属的 ${spec.name} 记录；已撤销本次调整，请先备份并检查数据。`)
+        if ((await spec.table.where('projectId').equals(projectId).toArray()).some(row => row[field] == null)) throw new WorldGroupSafetyError('errorUnassignedRecords', { table: spec.name })
       }
       await updateWorkspace(projectId, { enableMultiWorld: true })
     })

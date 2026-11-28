@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { displayBackupSafety } from '../i18n/backup-safety'
 import BrandIcon from '../components/shared/BrandIcon'
 import ExampleLibrary from '../components/examples/ExampleLibrary'
 import { ensureShortNovelProductionV1, reopenShortNovelProductionV1 } from '../lib/short-novel/service'
@@ -115,7 +117,7 @@ export default function ShortformPage() {
   }
   const remove = async(project:Project,work:Work)=>{try{
     if(await db.works.where('projectId').equals(project.id!).count()===1)await useProjectStore.getState().deleteProject(project.id!)
-    else if(await requireBackupBefore({operation:'删除短篇作品',projectId:project.id!,details:'删除这部短篇及其正文，保留同一工作区的剧本等其他作品。已有改编会失去原作读取来源。'})){await deleteWork(work.id!);await useProjectStore.getState().loadProjects()}
+    else if(await requireBackupBefore({operation:() => displayBackupSafety(getLang(), 'deleteShortform'),projectId:project.id!,details:() => displayBackupSafety(getLang(), 'deleteShortformDetails')})){await deleteWork(work.id!);await useProjectStore.getState().loadProjects()}
   }catch(cause){setError(String(cause))}}
   const expand = async()=>{
     if(!row||busy)return

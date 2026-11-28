@@ -1,10 +1,12 @@
-import { useTranslation } from '../../i18n'
+import { getLang, useTranslation } from '../../i18n'
+import { displayBackupSafety } from '../../i18n/backup-safety'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Info, X } from 'lucide-react'
 import {
   setBackupDialogAdapter,
   type BackupChoice,
   type RequireBackupOptions,
+  resolveBackupText,
 } from '../../lib/safety/require-backup-before'
 
 type DialogTone = 'info' | 'danger'
@@ -19,6 +21,7 @@ interface DialogOptions {
   tone?: DialogTone
   defaultValue?: string
   placeholder?: DialogText
+  originalDiagnostic?: string
 }
 
 interface DialogContextValue {
@@ -110,13 +113,13 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
     return setBackupDialogAdapter({
       chooseBackup: async (options: RequireBackupOptions): Promise<BackupChoice> => {
         const proceed = await api.confirm({
-          title: `危险操作:${options.operation}`,
-          message: [
-            options.details,
-            '此操作不可恢复。是否继续？下一步会询问是否立即备份。',
+          title: () => displayBackupSafety(getLang(), 'dangerTitle', { operation: resolveBackupText(options.operation)! }),
+          message: () => [
+            resolveBackupText(options.details),
+            displayBackupSafety(getLang(), 'irreversibleNext'),
           ].filter(Boolean).join('\n\n'),
-          confirmText: options.confirmLabel ?? '继续',
-          cancelText: options.cancelLabel ?? '取消',
+          confirmText: options.confirmLabel ?? (() => displayBackupSafety(getLang(), 'continue')),
+          cancelText: options.cancelLabel,
           tone: 'danger',
         })
         if (!proceed) return 'cancel'
@@ -125,10 +128,10 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
         // Keep the explicit negative button distinct from X/Escape/unmount.
         // The public Boolean confirm API intentionally does not expose this.
         const wantBackup = await open('confirm', {
-          title: '是否立即下载备份(JSON 文件到本地)?',
-          message: '立即备份成功后继续；如果已经自行备份，可选择「已备份，继续」。关闭此窗口将取消当前操作。',
-          confirmText: '立即备份',
-          cancelText: '已备份，继续',
+          title: () => displayBackupSafety(getLang(), 'backupQuestion'),
+          message: () => displayBackupSafety(getLang(), 'backupDialogHelp'),
+          confirmText: () => displayBackupSafety(getLang(), 'backupNow'),
+          cancelText: () => displayBackupSafety(getLang(), 'backedUpContinue'),
         })
         if (wantBackup === true) return 'proceed-backup-now'
         return wantBackup === false ? 'proceed-already-backed-up' : 'cancel'
@@ -158,6 +161,10 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                 {dialog.message && (
                   <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-text-muted">{resolveText(dialog.message)}</p>
                 )}
+                {dialog.originalDiagnostic !== undefined && <details className="mt-2 text-xs text-text-muted">
+                  <summary>{t('startup.diagnostics')}</summary>
+                  <pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{dialog.originalDiagnostic}</pre>
+                </details>}
               </div>
               <button
                 type="button"
@@ -185,7 +192,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
               </div>
             )}
 
-            <div className="flex justify-end gap-2 px-6 py-5">
+            <div className="flex flex-wrap justify-end gap-2 px-6 py-5">
               {dialog.mode !== 'alert' && (
                 <button
                   type="button"

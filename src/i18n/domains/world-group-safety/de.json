@@ -1,0 +1,9 @@
+{
+  "primaryName": "Hauptwelt",
+  "errorMultiplePrimaries": "Die aktuelle Welt enthält mehrere Hauptwelten. Prüfen Sie zuerst die vorhandenen Welten.",
+  "enableOperation": "Mehrere Welten aktivieren",
+  "enableDetails": "Vorhandene Projektdaten (Hintergründe, Kraftsysteme, Gliederungen, Einträge und weitere Daten) werden der Hauptwelt zugeordnet. Es wird empfohlen, vorher eine Sicherung zu exportieren.",
+  "errorUnassignedRecords": "Einige Datensätze in {table} konnten keinem Eigentümer zugeordnet werden. Diese Änderung wurde zurückgenommen. Sichern und prüfen Sie zuerst Ihre Daten.",
+  "deleteOperation": "Welt „{name}“ löschen",
+  "deleteDetails": "Alle Daten zur Ausgestaltung dieser Welt (Hintergründe, Kraftsysteme, Geografie, Geschichte, Einträge und weitere Daten) werden unwiderruflich gelöscht."
+}

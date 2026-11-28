@@ -1,0 +1,9 @@
+{
+  "primaryName": "Monde principal",
+  "errorMultiplePrimaries": "Le monde actuel possède plusieurs mondes principaux. Vérifiez d’abord les mondes existants.",
+  "enableOperation": "Activer les mondes multiples",
+  "enableDetails": "Les données existantes du projet (cadre, systèmes de pouvoirs, plans, entrées, etc.) seront rattachées au monde principal. Il est conseillé d’exporter une sauvegarde au préalable.",
+  "errorUnassignedRecords": "Impossible de déterminer le propriétaire de certains enregistrements {table}. Cette modification a été annulée. Sauvegardez et vérifiez vos données au préalable.",
+  "deleteOperation": "Supprimer le monde « {name} »",
+  "deleteDetails": "Toutes les données de ce monde (cadre, systèmes de pouvoirs, géographie, histoire, entrées, etc.) seront définitivement supprimées."
+}

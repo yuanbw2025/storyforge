@@ -2,6 +2,7 @@ import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { displayTranslation, resolveCatalogMessage, translate } from './core'
 import { LocalizedMessageError } from './message-error'
+import { translateWorldGroupSafety, WorldGroupSafetyError } from './world-group-safety'
 import { GENRE_OPTIONS, WORK_STATUS_LABELS, type WorkStatus } from '../lib/types/project'
 import zh from './domains/work-info/zh-CN.json'
 import en from './domains/work-info/en.json'
@@ -64,12 +65,13 @@ export interface WorkInfoFailure { cause: unknown; kind: 'save' | 'mode' | 'shar
 export function workInfoFailureText(locale: LangCode, failure: WorkInfoFailure): string {
   return displayTranslation(locale, () => {
     if (failure.cause instanceof WorkInfoError) return translateWorkInfo(locale, failure.cause.key)
+    if (failure.cause instanceof WorldGroupSafetyError) return translateWorldGroupSafety(locale, failure.cause.key, failure.cause.params)
     if (failure.cause instanceof LocalizedMessageError) return translate(locale, failure.cause.key, failure.cause.params)
     return translateWorkInfo(locale, failure.kind === 'mode' ? 'modeFailed' : failure.kind === 'share' ? 'shareFailed' : 'saveFailed')
   }, { strict: import.meta.env.DEV })
 }
 export function workInfoOriginalDiagnostic(cause: unknown): string | undefined {
-  if (cause === undefined || cause === null || cause instanceof WorkInfoError) return undefined
+  if (cause === undefined || cause === null || cause instanceof WorkInfoError || cause instanceof WorldGroupSafetyError) return undefined
   if (cause instanceof LocalizedMessageError) return workInfoOriginalDiagnostic(cause.cause)
   return cause instanceof Error ? cause.message : String(cause)
 }
