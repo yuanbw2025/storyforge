@@ -211,7 +211,9 @@ it.each(SUPPORTED_LOCALES)('%s: actual world deletion retains author names, canc
   expect(ui.host.textContent).toContain(wt(locale, 'deleteDetails')); expect(ui.host.textContent).toContain(name)
   await language(nextLocale(locale)); expect(ui.host.textContent).toContain(wt(nextLocale(locale), 'deleteOperation', { name })); await dismiss(ui.host, 'close'); await operation
   expect(await hash(f.scope.projectId)).toBe(before)
-  await act(async () => { operation = useWorldGroupStore.getState().deleteGroup(id) }); await click(ui.host, t(nextLocale(locale), 'continue')); await click(ui.host, t(nextLocale(locale), 'backedUpContinue')); await act(async () => operation)
+  await act(async () => { operation = useWorldGroupStore.getState().deleteGroup(id) })
+  await vi.waitFor(() => expect(ui.host.querySelector('[role=dialog] h2')?.textContent).toBe(t(nextLocale(locale), 'dangerTitle', { operation: wt(nextLocale(locale), 'deleteOperation', { name }) })))
+  await click(ui.host, t(nextLocale(locale), 'continue')); await click(ui.host, t(nextLocale(locale), 'backedUpContinue')); await act(async () => operation)
   expect(await db.worldGroups.get(id)).toBeUndefined(); expect(await db.worldviews.get(childId)).toBeUndefined()
   expect(await db.worldviews.get(f.worldviewId)).toMatchObject({ worldOrigin: '作者的起源 {origin} 😀' }); expect(await db.works.get(f.scope.workId)).toMatchObject({ title: '作者原文 {title} 😀' }); expect(saveFile).not.toHaveBeenCalled()
 })
