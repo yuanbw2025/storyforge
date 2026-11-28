@@ -1,0 +1,10 @@
+{
+  "errorMetadataLength": "Weltnamen müssen 1–200 Zeichen umfassen; Beschreibungen dürfen höchstens 20.000 Zeichen lang sein.",
+  "errorEditableWorld": "Wählen Sie einen bearbeitbaren Weltentwurf aus.",
+  "errorMetadataStale": "Die Weltdaten wurden geändert. Öffnen Sie sie erneut, bevor Sie sie bearbeiten.",
+  "errorEmptyWorkTitle": "Der Werktitel darf nicht leer sein.",
+  "errorBlankShortCompleted": "Ein leerer Kurzroman darf bei der Erstellung nicht als abgeschlossen markiert werden.",
+  "errorWorldWorkspace": "Die Welt gehört nicht zu diesem Arbeitsbereich.",
+  "errorWorkWorkspace": "Das Werk gehört nicht zu diesem Arbeitsbereich.",
+  "errorWorkWorldRoot": "Die Weltwurzel des Werks ist ungültig."
+}

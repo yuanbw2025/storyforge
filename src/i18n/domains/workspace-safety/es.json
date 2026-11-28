@@ -1,0 +1,10 @@
+{
+  "errorMetadataLength": "El nombre del mundo debe tener entre 1 y 200 caracteres; la descripción no debe superar los 20.000 caracteres.",
+  "errorEditableWorld": "Selecciona un borrador de mundo editable.",
+  "errorMetadataStale": "La información del mundo ha cambiado. Vuelve a abrirla antes de editarla.",
+  "errorEmptyWorkTitle": "El título de la obra no puede estar vacío.",
+  "errorBlankShortCompleted": "Una novela corta vacía no puede marcarse como completada al crearla.",
+  "errorWorldWorkspace": "El mundo no pertenece a este espacio de trabajo.",
+  "errorWorkWorkspace": "La obra no pertenece a este espacio de trabajo.",
+  "errorWorkWorldRoot": "La raíz del mundo de la obra no es válida."
+}

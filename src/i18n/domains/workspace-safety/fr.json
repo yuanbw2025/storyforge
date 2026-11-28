@@ -1,0 +1,10 @@
+{
+  "errorMetadataLength": "Le nom du monde doit comporter de 1 à 200 caractères ; la description ne doit pas dépasser 20 000 caractères.",
+  "errorEditableWorld": "Sélectionnez un brouillon de monde modifiable.",
+  "errorMetadataStale": "Les informations du monde ont changé. Rouvrez-les avant de les modifier.",
+  "errorEmptyWorkTitle": "Le titre de l’œuvre ne doit pas être vide.",
+  "errorBlankShortCompleted": "Un court roman vide ne peut pas être marqué comme terminé à sa création.",
+  "errorWorldWorkspace": "Le monde n’appartient pas à cet espace de travail.",
+  "errorWorkWorkspace": "L’œuvre n’appartient pas à cet espace de travail.",
+  "errorWorkWorldRoot": "La racine du monde de l’œuvre n’est pas valide."
+}

@@ -1,3 +1,4 @@
+import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
 /** Work creation and switching inside one workspace semantic scope. */
 import { db } from '../db/schema'
 import type {
@@ -46,7 +47,7 @@ export function buildWorkRecord(input: {
   now: number
 }): Work {
   const title = input.create.title.trim()
-  if (!title) throw new Error('[works] 作品名称不能为空')
+  if (!title) throw new WorkspaceSafetyError('errorEmptyWorkTitle')
   const targetWordCount = input.create.targetWordCount ?? input.fallback.targetWordCount
   const classification = normalizeNewWorkClassification({
     kind: input.create.kind,
@@ -55,7 +56,7 @@ export function buildWorkRecord(input: {
   })
   const status = input.create.status ?? 'drafting'
   if (classification.novelProfile === 'short' && status === 'completed') {
-    throw new Error('[works] 空白短篇不能在创建时标记为已完成')
+    throw new WorkspaceSafetyError('errorBlankShortCompleted')
   }
   return {
     projectId: input.projectId,
@@ -93,7 +94,7 @@ export async function listWorldWorks(projectId: number, worldId?: number): Promi
   const ownership = await resolveWorkspaceOwnership(projectId)
   const targetWorldId = worldId ?? ownership.scope.worldId
   const world = await db.worlds.get(targetWorldId)
-  if (!world || world.projectId !== projectId) throw new Error('[works] World 不属于当前工作区')
+  if (!world || world.projectId !== projectId) throw new WorkspaceSafetyError('errorWorldWorkspace')
   return db.works.where('worldId').equals(targetWorldId).sortBy('createdAt')
 }
 
@@ -116,9 +117,9 @@ export async function createWorldWork(projectId: number, input: CreateWorkInput)
 export async function switchActiveWork(projectId: number, workId: number): Promise<WorkspaceScope> {
   return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
     const [project, work] = await Promise.all([db.projects.get(projectId), db.works.get(workId)])
-    if (!project || !work || work.projectId !== projectId) throw new Error('[works] Work 不属于当前工作区')
+    if (!project || !work || work.projectId !== projectId) throw new WorkspaceSafetyError('errorWorkWorkspace')
     const world = await db.worlds.get(work.worldId)
-    if (!world || world.projectId !== projectId) throw new Error('[works] Work 的 World 根无效')
+    if (!world || world.projectId !== projectId) throw new WorkspaceSafetyError('errorWorkWorldRoot')
     await db.projects.update(projectId, { activeWorldId: world.id!, activeWorkId: work.id!, updatedAt: Date.now() })
     return { projectId, worldId: world.id!, workId: work.id! }
   })
@@ -150,11 +151,11 @@ export async function switchNovelProfile(input: {
   return db.transaction('rw', scopeTransactionTables(db.chapters, db.shortNovelProductions, db.agentRuns), async () => {
     const work = await db.works.get(input.workId)
     if (!work || work.projectId !== input.projectId) {
-      throw new Error('[works] Work 不属于当前工作区')
+      throw new WorkspaceSafetyError('errorWorkWorkspace')
     }
     if (effectiveWorkKind(work) !== 'novel') throw new Error('[works] 只有小说 Work 可以切换短篇/长篇 Profile')
     const world = await db.worlds.get(work.worldId)
-    if (!world || world.projectId !== input.projectId) throw new Error('[works] Work 的 World 根无效')
+    if (!world || world.projectId !== input.projectId) throw new WorkspaceSafetyError('errorWorkWorldRoot')
 
     const targetWordCount = input.targetWordCount ?? work.targetWordCount
     let currentWordCount = work.currentWordCount ?? 0

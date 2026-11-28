@@ -1,0 +1,10 @@
+{
+  "errorMetadataLength": "World names must contain 1–200 characters; descriptions must not exceed 20,000 characters.",
+  "errorEditableWorld": "Select an editable world draft.",
+  "errorMetadataStale": "The world details have changed. Reopen them before editing.",
+  "errorEmptyWorkTitle": "The work title must not be empty.",
+  "errorBlankShortCompleted": "A blank short novel cannot be marked completed when created.",
+  "errorWorldWorkspace": "The world does not belong to this workspace.",
+  "errorWorkWorkspace": "The work does not belong to this workspace.",
+  "errorWorkWorldRoot": "The work’s world root is invalid."
+}

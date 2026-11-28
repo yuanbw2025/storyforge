@@ -1,0 +1,10 @@
+{
+  "errorMetadataLength": "世界名称需为 1～200 字，简介不得超过 20,000 字",
+  "errorEditableWorld": "请选择可编辑的世界草稿",
+  "errorMetadataStale": "世界信息已变化，请重新打开后修改",
+  "errorEmptyWorkTitle": "[works] 作品名称不能为空",
+  "errorBlankShortCompleted": "[works] 空白短篇不能在创建时标记为已完成",
+  "errorWorldWorkspace": "[works] World 不属于当前工作区",
+  "errorWorkWorkspace": "[works] Work 不属于当前工作区",
+  "errorWorkWorldRoot": "[works] Work 的 World 根无效"
+}
