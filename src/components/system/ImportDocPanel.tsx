@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
 import { quickHash } from '../../lib/import/chunker'
@@ -42,6 +41,7 @@ import {
 
 interface Props {
   project: Project
+  onOpenWorkspace?: (projectId: number) => void
   /** 解析完成后「前往查看」用:跳到导入落点(当前项目=设定库 / 项目参考页)。 */
   onNavigate?: (module: SidebarModule) => void
 }
@@ -56,8 +56,7 @@ interface Props {
  *   · 打开面板发现未完成任务时，自动从 Blob 恢复原文 → 直接续跑，不再需要重传文件
  *   · 调 navigator.storage.persist() 防止浏览器 GC 掉 Blob
  */
-export default function ImportDocPanel({ project, onNavigate }: Props) {
-  const navigate = useNavigate()
+export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }: Props) {
   const dialog = useDialog()
   const toast = useToast()
   const source = useImportDocumentPreparation()
@@ -170,7 +169,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
         importedNovelText: original.text, importedNovelFilename: original.filename,
       })
       toast.success(`已导入 ${original.chapterCount} 章完整正文`)
-      navigate(`/workspace/${created.project.id}?module=chapters-list`)
+      onOpenWorkspace?.(created.project.id!)
     } catch (error) {
       if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
     } finally {
