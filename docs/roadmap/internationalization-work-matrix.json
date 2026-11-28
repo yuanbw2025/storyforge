@@ -5604,17 +5604,60 @@
         "Backup confirmations/real multiworld migration/default primary provenance/store failures/unload and community children;other preset metadata/pages remain pending. No broad author-body exemption.",
         "Remaining Provider/Agent/prompts/durable recovery/clients/players/docs/media/counting/real-model/human/release.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "backup-consent-and-multiworld-39",
+      "date": "2026-11-28",
+      "baseCommit": "c7ba8720741cfa7a20b3fd0ca3484fafa09c01a0",
+      "implementationCommit": "a3542d3f4",
+      "sourceCommit": "806743bc0ac2430693d79afc563f24ae5684b73a",
+      "followupCommits": [
+        "9c1fc2f37ad897f44c43305c72efc9c4ac36c0cf",
+        "24ec22614",
+        "806743bc0"
+      ],
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-shared-backup-consent-and-existing-activation/delete-callers; other World-group CRUD/community and whole-product acceptance pending",
+      "scope": [
+        "backup-safety25+world-group-safety7messages x6,32ledger rows/39runtime+finite error refs. Shared/native backup decision tree,failed-download explicit decision/default unload plus all5current backup caller operation/detail arguments. Project warning includes local map-cache/base-map package meaning.",
+        "Transient callbacks/current-language prompts preserve question identity,cancel/close/Escape/replacement/unmount/StrictMode/download barrier/explicit failure override. Unknown cause only folded raw diagnostic/native primary;native confirm logs original cause and shows native primary. Unicode-letter/number filename sanitizer retains accents.",
+        "Primary name language captured at ensure/enable service entry before await;existing records/author names never inferred or renamed.2finite activation errors retain canonical Chinese message/name+immutable params,current UI re-render. Original schema/tables/owner/scope/registry-derived migration/cascade/rollback/grants unchanged.",
+        "Dialog long-copy area scrolls with fixed action footer within viewport. Existing beforeunload raw/empty message API preserved;language state does not dispatch unload or save."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs c7ba8720741cfa7a20b3fd0ca3484fafa09c01a0",
+          "result": "Final154suites2593cases and22Node pass at806743bc0;111new cases;changed-test strict types,lint/resources/AI manual pass. Intermediate6 supplemental world-delete failures were missing async question entrance await;corrected without production/timer/timeout changes."
+        },
+        {
+          "command": "Actual six-language Work-info/backup/multiworld current IndexedDB browser and mobile layout red-green",
+          "result": "168scenarios:6locales x4widths x7states at568px height. Actual export Blob+hash/DB migration/rollback,question identity/author data/flusher/no repeated download/cancel/explicit completion;fixed action footer/body scroll and viewport bounds. Initial German320x568 top-2.5/bottom570.5 corrected. Only platform saveFile fixture callback replaced;no OS/native file save/unload/IME/full selector/model/native/whole-product acceptance.0external/model/capacity HTTP/errors/blocks/badresponses."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build,original budgets and actual production entry",
+          "result": "Passed:entry13.1/5.5gzip,ordinary593.5/165.3,PDFexception2157.9/475.2KiB;thresholds unchanged. Actual entry0errors/blocks/badresponses;not native/full product/model/release acceptance."
+        },
+        {
+          "command": "Full source inventory and future owned backup/default-unload UI/caller gate",
+          "result": "19020files12465Hanfiles316281Hanlines598manual-review0readerrors,exact Git paths.32messages/39runtime+finite refs,version hashes. Shared Dialog/staticaria/default unload/confirmation copy and all current owned operation/detail callbacks guarded;raw caller text not guessed."
+        }
+      ],
+      "artifactId": "backup-safety-806743bc0",
+      "remaining": [
+        "Other World-group CRUD labels/errors/types and all community sharing/account/status/public preview/service failures;other product pages/defaults/providers/Agents/prompts/clients/players/docs/media/counting.",
+        "Native file save/unload/IME/complete language picker,real-model/human/release gates pending.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "8308a2980d683bc8cdf3a10b03de72a8f73baea5",
-    "files": 19005,
-    "hanFiles": 12463,
-    "hanLines": 316258,
+    "commit": "806743bc0ac2430693d79afc563f24ae5684b73a",
+    "files": 19020,
+    "hanFiles": 12465,
+    "hanLines": 316281,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "98f969ebe916769f760a2933b6af5e4d0b5a6619422d6c496f3eba4b3c70f9df",
-    "artifactId": "work-info-8308a2980"
+    "compressedSHA256": "ca01a7d5bfbd1968ebb01e7f1a9c4efeb29c4ecb4f4d196b97d85cf1998e3afc",
+    "artifactId": "backup-safety-806743bc0"
   }
 }
