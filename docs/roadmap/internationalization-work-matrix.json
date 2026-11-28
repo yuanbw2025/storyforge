@@ -6148,17 +6148,153 @@
         "37/251completeforeigntemplates,214remaining;7/53selects;8newhistoryfullforeignrequests/Gateway/durable/UIpending.",
         "Worldrelease/freezing/sharing/outlet/embeddededitors/remainingproducts/Agents/sources/commonerrors/WebPWA/native/players/help/docs/media/counting/realmodel/human/release continue. Foreignreadyfalse. No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-template-assets-50",
+      "date": "2026-11-29",
+      "baseCommit": "f079921a68ee232b602ec4050f8982dfd829f8e5",
+      "implementationCommit": "cf2f60e609ee89b21d5182f7110b0ea71ef5a34f",
+      "sourceCommit": "2b6dec6204e025b478f8f6bb39b7436dc948f756",
+      "sourceBrowserCommit": "2b6dec6204e025b478f8f6bb39b7436dc948f756",
+      "integratedMain": "3e9bc92879efba738ceaac3e01c5c8389f1c843f",
+      "status": "8complete-history-assets-and-native-editor-display-implemented;formal-history-flow-and-whole-project-pending",
+      "scope": [
+        "8fullassets×5foreignlanguages/160textfields. Old37assetarrays/catalogentries and251canonicalsourceidentities/hashes/control/variables/defaults preserved.45/251complete,206remaining;select7/53.",
+        "SharedproductR&D/globalpromptowner,existingDB/lifecycle/scope. Nativeexistingkeyword-refinementmodulechoice×6;fulltitles,mobilehelperstack/aria;clone/activation/authororiginal/export/currentlanguage/focus preserved. No new module/schema/grant/adoption/modelcap/retry.",
+        "Independentbefore-edit8compiledsource/old37arraydigest fixture. Source cf2passedbeforevisualreview;32Germanmatrix titleclips/0geometricoverlaps;2b6correctedreadability andknownmissingpresentation.419narrativeinputhashbindings unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs f079921a68ee232b602ec4050f8982dfd829f8e5",
+          "result": "96files1838cases+22Node pass;27new100focused.Strictnewtests/lint/resources/app/fullbuild pass. Priorcf2scope12files304cases retainedasintermediate."
+        },
+        {
+          "command": "Actualcompleteeditor/sourceview/currentDB/Toast/Dialog/realthemes andall8assets×6languages",
+          "result": "48states432views96screenshots,4widths2themes,48primarylivechecks;fullcontents/readonly/aria/preview/DB/callback/focus andsmall-screenhelperseparation/titlevisibility pass.0ownedforeignHan/overflow/clip/overlap/runtime/networkfailures. NotfullPromptManager/formalhistory/native/model/human/release."
+        },
+        {
+          "command": "Actualproductionentry/emittedbuiltinlocalizer/actual251compiledsources/5locale45assetresources",
+          "result": "270completeassets476successfulresolves1030native-missingrefusals96authororiginalguards225copyisolationchecks.0external/realmodel. Originalentry/ordinary/PDFbudget13.3/5.5,594.2/165.5,2157.9/475.2KiB pass."
+        }
+      ],
+      "artifactId": "history-templates-2b6dec620",
+      "inventory": {
+        "sourceCommit": "2b6dec6204e025b478f8f6bb39b7436dc948f756",
+        "exactGitPaths": true,
+        "count": 19315,
+        "pathSetSHA256": "db39944a40bea7fbaf5660d83606a55ea722aeffea7075b51856b8895bdc6e9b",
+        "compressedSHA256": "5bf611019480eb09f5db581ce2b4f369b5787abe66745fc27de34becab779e1a",
+        "summary": {
+          "files": 19315,
+          "hanFiles": 12644,
+          "hanLines": 322935,
+          "localeFiles": 490,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26115,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2570,
+              "hanFiles": 2159,
+              "hanLines": 52451,
+              "localeFiles": 120,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 230,
+              "hanFiles": 34,
+              "hanLines": 3036,
+              "localeFiles": 47,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 376,
+              "hanFiles": 308,
+              "hanLines": 15826,
+              "localeFiles": 47,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15066,
+              "hanFiles": 9616,
+              "hanLines": 208826,
+              "localeFiles": 219,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8393,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "Formal5historycopilots/Gateway/Chinesehardwrappers/additionalmessages/constraints/errors/parser/repair/capturedlanguage/masterdurablebindings/restore/adopt andhistoryUI/help/2consult-stormtemplates remain;resourceassets do notproveformalflow.",
+        "206othercompleteassets46selects/otherproducts/worldrelease-sharing-outlet/Agents/sources/errors/WebPWA/native/players/docs/media/counting/realmodel/human/release continue. Foreignreadyfalse;wholegoalnotcomplete. No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "7158b9ccede6b42e5e06700ab708473cd376c46f",
-    "files": 19313,
-    "hanFiles": 12642,
-    "hanLines": 322881,
+    "commit": "2b6dec6204e025b478f8f6bb39b7436dc948f756",
+    "files": 19315,
+    "hanFiles": 12644,
+    "hanLines": 322935,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "1b0a39f4468ac4a4194cacc10949b8096b107766c34a774c2baec6728baa0242",
-    "artifactId": "main-sync-7158b9cce"
+    "compressedSHA256": "5bf611019480eb09f5db581ce2b4f369b5787abe66745fc27de34becab779e1a",
+    "artifactId": "history-templates-2b6dec620"
   }
 }
