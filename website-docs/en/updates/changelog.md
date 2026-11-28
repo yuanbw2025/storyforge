@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 · v4.0.9 stable release
+
+- **Feedback follow-up:** separately opt in when submitting, then open My feedback to see acknowledgment, investigation and verified repair versions. Offline catch-up, notice/read deduplication and stop-following are available. Old reports without consent are not automatically claimed. See [Bug reports](/en/feedback/bug).
+- **Editing and recovery:** fixes include input-event capture, source-editor button access, candidate action preservation and repeated Worldview saves. AI output remains a candidate until explicit adoption.
+- **Import and connections:** bounded large TXT/Markdown reads and recoverable chunk planning preserve the decoded input during processing; actual device resources and model budgets still apply. Official retired Ark models are identified without replacing existing author configuration.
+- **Upgrade:** Windows, both Macs, Android, Arch x86_64 and portable targets are available. Save edits and export a backup before replacing the app; see [installation](/en/getting-started/install) and [compatibility](/en/updates/compatibility) for fixed source and format versions. Unconfirmed physical crash/interruption causes remain open.
+
 ## November 27, 2026 follow-up · AI covers, complete long content and Markdown persistence
 
 - **Work covers:** generate one image from a prompt on a longform card, preview, then Use as cover. Recover returned images/saved responses locally; unknown outcomes are not automatically resent. See [planning](/en/features/longform/planning) for connection, sent materials and charges (#685).

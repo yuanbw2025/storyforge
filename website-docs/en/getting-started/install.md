@@ -1,5 +1,12 @@
 # Install and launch
 
+## Current stable version: v4.0.9
+
+Download [v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.9-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
+
+<details>
+<summary>Earlier installation notes (historical)</summary>
+
 ## November 21: released v4.0.8 and Arch desktop package
 
 [v4.0.8](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.8) adds the Arch Linux x86_64 desktop package `StoryForge-4.0.8-arch-x64.pkg.tar.zst`. Download and verify `SHA256SUMS.txt`, then run `sudo pacman -U StoryForge-4.0.8-arch-x64.pkg.tar.zst` on Arch and confirm installation. Other Linux systems retain portable ZIPs. Launcher/icons/in-app update downloads use existing entries. The first Arch release has no older Arch upgrade conclusion and does not establish support for every Wayland/GPU setup.
@@ -12,18 +19,21 @@ Mainline places the offline-readable agreement in a collapsed settings footer in
 
 Arch Linux x86_64 `.pkg.tar.zst` desktop packages and pacman installation/update validation are in v4.0.8 preparation, not a formal release. Linux users of v4.0.7 still choose the portable ZIP. Do not infer a downloadable package from a draft version; see [compatibility](/en/updates/compatibility). Based on #476.
 
-Choose an installer or portable ZIP from the [latest release page](https://github.com/yuanbw2025/storyforge/releases/latest). Windows and Mac have desktop installers; Android uses an APK, and Linux uses a portable ZIP. Portable packages include the runtime and built-in media without requiring a development environment.
+
+</details>
+
+Choose an installer or portable ZIP from the [latest release page](https://github.com/yuanbw2025/storyforge/releases/latest). Windows and Mac have desktop installers, Android uses an APK, and Arch x86_64 has a desktop package. Other Linux systems use the portable ZIP. Portable packages include the runtime and built-in media without requiring a development environment.
 
 ## Windows / macOS / Android clients {#windows-android-clients-in-development}
 
-[v4.0.8](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.8) provides desktop installers, an Arch desktop package, an Android APK, and four portable ZIP targets. iOS is deferred. Before upgrading from v4.0.5, save edits and export a complete backup; see [version compatibility](/en/updates/compatibility).
+[v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9) provides desktop installers, an Arch desktop package, an Android APK, and four portable ZIP targets. iOS is deferred. Before upgrading from v4.0.5, save edits and export a complete backup; see [version compatibility](/en/updates/compatibility).
 
 | Device | File | Installation |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.8-windows-x64-setup.exe` | Run the installer |
-| Apple Silicon Mac | `StoryForge-4.0.8-macos-arm64.dmg` | Drag StoryForge into Applications |
-| Intel Mac | `StoryForge-4.0.8-macos-x64.dmg` | Drag StoryForge into Applications |
-| Android | `StoryForge-4.0.8-android.apk` | Allow installation from the download source and confirm |
+| Windows x64 | `StoryForge-4.0.9-windows-x64-setup.exe` | Run the installer |
+| Apple Silicon Mac | `StoryForge-4.0.9-macos-arm64.dmg` | Drag StoryForge into Applications |
+| Intel Mac | `StoryForge-4.0.9-macos-x64.dmg` | Drag StoryForge into Applications |
+| Android | `StoryForge-4.0.9-android.apk` | Allow installation from the download source and confirm |
 
 The Windows installer has no publisher certificate; macOS uses an ad-hoc signature without Apple notarization. The operating system may ask you to explicitly allow opening. Obtain the package from the official release and verify its checksum first; do not disable system-wide protections.
 
@@ -72,7 +82,7 @@ The default address is also `http://localhost:1111/storyforge/`. Source ZIPs req
 
 ## Online use and work data
 
-The [online app](https://yuanbw.vercel.app/storyforge/) opens directly, but deployment may lag behind main or a fixed release. The [official website experience](https://storyforge-lab.com/storyforge/) disables AI and external services. It previews the interface and does not replace the full local app.
+The [online app](https://yuanbw.vercel.app/storyforge/) currently retains a legacy copy. See [compatibility](/en/updates/compatibility) for its checked build and unresolved data-transfer boundary before upgrading it. The [official website experience](https://storyforge-lab.com/storyforge/) disables AI and external services. It previews the interface and does not replace the full local app.
 
 Before upgrading, export a [full JSON backup](/en/guides/backup-restore) from the old version. Works remain in the current browser. Existing data at the same `http://localhost:1111` address in the same browser remains available; online deployments, different addresses, ports and browsers do not transfer data automatically. Do not clear site data to upgrade. Plain-text exports do not replace full backups.
 

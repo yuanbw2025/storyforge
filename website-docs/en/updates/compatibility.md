@@ -1,5 +1,25 @@
 # Versions, upgrades, and data compatibility
 
+## 2026-11-29 · Released v4.0.9
+
+The current stable release is [v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9), published at **2026-11-28T22:42:55Z**, fixed at source `717e6a0be2fb6759cb1a504486c192d4c23f3748`, **database v16 / complete backup v20**. The release includes the feedback inbox and progress notices across source, portable, and installed clients. Windows, both Macs, Android, Arch x86_64, four portable ZIPs and checksum/update metadata are on the release page.
+
+Before replacing v4.0.8 (database v14 / backup v18), save edits and export a complete backup from the original app. Keep its user directory; do not uninstall or clear storage. Old-format backups pass through the registered import converter; keep the original backup. An older program must not directly open the upgraded database. Arch v4.0.8 → v4.0.9 was tested with the actual public old package and the exact current release package, preserving synthetic production exports, OPFS and restored work across restarts. This is not acceptance of every device, GPU or author manuscript.
+
+For feedback follow-up, opt in separately when submitting and open [My feedback](/en/feedback/bug). Existing reports without follow-up consent are not automatically claimed; unknown local builds do not imply that a fix is present. Unresolved crash/interruption causes remain separate open investigations.
+
+**Online mirror, checked November 28:** `yuanbw.vercel.app/storyforge/` still serves `v3.9.1+87d3807` from the separate host repository. It does not track this fixed release automatically. Its `storyforge` database and the current `storyforge-core` database have no verified transfer path yet; keep the old data and backups. Follow [#829](https://github.com/yuanbw2025/storyforge/issues/829) before replacing that old online app. Source, portable and installed delivery above remains separate.
+
+**Package signing:** the Mac packages use the existing ad-hoc signature and are not notarized by Apple. Android uses the existing permanent certificate.
+
+**Original import files:** the import report provides Download original file. Closing a completed report or restarting releases decoded working text while retaining the local original-file copy. Project JSON backups exclude that original copy, so keep the disk source separately. Explicit cleanup, workspace deletion or clearing client storage remain separate lifecycle actions.
+
+**Included import/history improvements:** append original text to the current work (PR848), refine only selected historical-keyword fields (PR853), retain/download import originals (PR854), readable bounded reference uploads after reload (PR857), and the confirmed builtin 3D bridge-boundary walking stall (#864). The 256 MiB system-Chrome check is synthetic engineering evidence, not acceptance of every device or model.
+
+**Later main:** retired-history data cleanup (PR860 / #859) and the World-only history catalog, drafts and AI editing extensions (PR865/866/869/870/871) remain outside this fixed release. These features will be verified and released separately.
+
+**The dated entries below are historical snapshots, not the current release status.**
+
 ## November 27, 2026 follow-up · cover and capacity closeout merged
 
 This review reaches mainline `27d3dffc`: #681 capacity closeout, #685 full cover generation/recovery and #688/#693/#694 reading/persistence, #695 output/review closeout and #696 candidate persistence are merged. Database v16 and full-backup v20 remain, without another migration. Historical tasks read their frozen contracts; cover recovery retains Work identity, images and provenance.
