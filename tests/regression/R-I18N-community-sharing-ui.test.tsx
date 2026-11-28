@@ -216,16 +216,46 @@ it('rejects dimension source drift without rewriting canonical source labels', (
   const original = FICTION_DIMENSION_LABELS.openingTechnique
   try { Reflect.set(FICTION_DIMENSION_LABELS, 'openingTechnique', 'Changed owned label'); expect(assertCommunityDimensionSources).toThrow('I18N_COMMUNITY_DIMENSION_SOURCE_STALE') } finally { Reflect.set(FICTION_DIMENSION_LABELS, 'openingTechnique', original) }
 })
-it('requires all sharing-owned JSX text/aria and retained failure displays to use language resources', () => {
+function ownedUIResourceViolations(ast: ts.SourceFile): string[] {
+  const violations: string[] = []
+  const rendered = (node: ts.Node): boolean => {
+    let current = node
+    for (;;) {
+      const parent = current.parent
+      if (!parent) return false
+      if (ts.isJsxExpression(parent)) return !ts.isJsxAttribute(parent.parent) || ['aria-label', 'title', 'placeholder'].includes(parent.parent.name.getText(ast))
+      if (ts.isConditionalExpression(parent)) {
+        if (parent.condition === current) return false
+        current = parent; continue
+      }
+      if (ts.isBinaryExpression(parent) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(parent.operatorToken.kind)) { current = parent; continue }
+      if (ts.isTemplateSpan(parent) || ts.isTemplateExpression(parent)) { current = parent; continue }
+      return false
+    }
+  }
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) && node.text.trim() && !/^[\p{Symbol}\p{Punctuation}\s]+$/u.test(node.text)) violations.push('owned-jsx-text')
+    if (ts.isJsxAttribute(node) && ['aria-label', 'title', 'placeholder'].includes(node.name.getText(ast)) && node.initializer && ts.isStringLiteral(node.initializer)) violations.push('owned-static-attribute')
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+      if (/\p{Script=Han}/u.test(node.text)) violations.push('owned-han-literal')
+      if (rendered(node) && /\p{Letter}/u.test(node.text)) violations.push('owned-rendered-literal')
+    }
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'message') violations.push('raw-error-message')
+    ts.forEachChild(node, visit)
+  }
+  visit(ast); return violations
+}
+it('requires sharing-owned JSX, conditional/template text, aria and retained failure displays to use language resources', () => {
   for (const file of ['src/components/community-works/NovelSharePanel.tsx', 'src/components/community-works/AnalysisSharePanel.tsx', 'src/components/community-works/CommunityShareFlow.tsx', 'src/components/community-works/CommunitySharingNotice.tsx']) {
     const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-    const visit = (node: ts.Node) => {
-      if (ts.isJsxText(node) && node.text.trim()) expect(node.text, file).toMatch(/^[\p{Symbol}\p{Punctuation}\s]+$/u)
-      if (ts.isJsxAttribute(node) && ['aria-label', 'title', 'placeholder'].includes(node.name.getText(ast))) expect(node.initializer && ts.isStringLiteral(node.initializer), file).toBe(false)
-      if (ts.isPropertyAccessExpression(node)) expect(node.name.text, file).not.toBe('message')
-      ts.forEachChild(node, visit)
-    }; visit(ast)
+    expect(ownedUIResourceViolations(ast), file).toEqual([])
   }
+})
+it('the future UI boundary rejects quoted, conditional and template copy while preserving protocol tests and exact author leaves', () => {
+  const invalid = ts.createSourceFile('invalid.tsx', 'const View=()=> <section aria-label={ready ? "Close" : "关闭"}>{ready ? "Ready" : `加载${number}`}<span>{"Unexpected"}</span>{cause.message}</section>', ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  expect(ownedUIResourceViolations(invalid)).toEqual(expect.arrayContaining(['owned-rendered-literal', 'owned-han-literal', 'raw-error-message']))
+  const valid = ts.createSourceFile('valid.tsx', 'const View=()=> <section aria-label={t("heading")} className={ready ? "flex" : "hidden"}>{cause.kind === "novel" ? t("kindNovel") : t("kindAnalysis")}<span data-i18n-origin="author-original">{author.title}</span></section>', ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  expect(ownedUIResourceViolations(valid)).toEqual([])
 })
 it.each(SUPPORTED_LOCALES)('%s: session and sign-out failures retain native recovery without refetching on language changes', async locale => {
   const sessionCause = new Error('原始会话读取 {cause}'); fake.auth.getSession.mockRejectedValueOnce(sessionCause)
