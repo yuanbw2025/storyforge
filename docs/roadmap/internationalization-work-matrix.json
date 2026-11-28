@@ -5300,17 +5300,59 @@
         "Canon canonical/native presentation and completeness/token/evidence contract;registered field/resource titles and aggregate text. Other Gateway/Agent/product callers,actual Native factory/tool-schema descriptions and error/recovery flows remain pending. Canon-owned Chinese explicitly recorded,not exempted.",
         "Generic35/243/select7/53 unchanged;208/46remain. All remaining product UI/clients/players/docs/media/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
       ]
+    },
+    {
+      "id": "canon-generic-presentation-31",
+      "date": "2026-11-28",
+      "baseCommit": "ab06567507cd1b0cfe14b625f2f67dec43b228ce",
+      "implementationCommit": "beefeca6a",
+      "sourceCommit": "d498bef5221ddac938f7841876f69d1b032da7ec",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-generic-native-presentation; dedicated aggregates and product completion pending",
+      "scope": [
+        "107 new messages in all six canon-context catalogs: 41 registered resource table captions,54 readable registered Chinese field captions,12 generic framing/item/truncation messages.107 ledger rows/202 source refs. Controlled registry labels checked; author values/custom labels/keys and policies remain canonical.",
+        "Optional ephemeral metadata/read presentation evidence binds captured locale/catalog version/canonical descriptor/native depth hashes/actual token counts/completeness. Same already-read projection, no new author data/schema/table/preference or widened grant. Gateway and model tools send verified native content; source-snapshot artifacts retain exact presentation evidence.",
+        "Native budget/full-read gates and cursor/cache separation; exact original bytes and canonical freshness retained. Full metadata/312 read hashes independently captured before migration. Restored original typed registered-context keys after sharing loader. Depth mismatch counterexample fixed in Gateway and tools before signing capabilities; six-language negative regressions and real browser paths pass."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs ab06567507cd1b0cfe14b625f2f67dec43b228ce",
+          "result": "124 suites,2002 cases passed,1 existing manual-media case excluded;61 Node checks pass. Final source d498bef52. App types and generated AI manual pass;no media/human acceptance inferred."
+        },
+        {
+          "command": "Focused native Canon/Gateway/tool regressions and strict changed-test types/lint/resources",
+          "result": "31 new cases;final4 suites106 cases pass. All78 old canonical descriptors and312 depth reads retain pre-migration hashes. Tiny native budgets,source/selection/catalog/locale/content tamper,exact author/custom Han,original stale capabilities and five isolated current preflight/Manifest API paths with synthetic request/response events verified, including artifact readback and freshness. Original/source authority unchanged."
+        },
+        {
+          "command": "Actual isolated browser consumers with source binding and real IndexedDB",
+          "result": "24 scenarios;6 actual additional planners+6 independent Runner synthetic callbacks.6 full-read depth downgrade guards pass with no new capabilities.0 foreign controlled generic packets with Han,export/source identity unchanged.0 external/model/metadata requests,errors,blocks or bad responses. Not all resource kinds/product UI/native acceptance."
+        },
+        {
+          "command": "Full app/ui-preview/adventure-player/PWA build,production entry/passive framing and original bundle budgets",
+          "result": "Passed at d498bef52. Production6 locales/24 framing outputs,author Han unchanged,0 errors/blocked/bad responses. entry12.9KiB/5.4gzip;ordinary597.4/179.3;PDFexception2157.9/475.2. No threshold changes;not complete production Gateway/model/native verification."
+        },
+        {
+          "command": "Full source inventory,exact Git paths and registry/source ledger",
+          "result": "18947files/12449Hanfiles/315591Hanlines/598manual-review/0readerrors;all indexed paths match.107 messages/202 one-based source refs with source hashes. Not completion percentage."
+        }
+      ],
+      "artifactId": "canon-d498bef52",
+      "remaining": [
+        "References and full application instruction,temporal predicates/titles,world-link/stage/event/scene/written-boundary/continuity/dossier dedicated projections;built-in Codex/default provenance,other providers and callers. No author-text exemption for system defaults.",
+        "Library/product UI,owned errors/loading failure categorization and recovery,actual native schema/factory/transport,all remaining products/platforms/docs/media/counting and real-model/human/release gates pending. Public foreignready=false.",
+        "Generic35/243/select7/53 unchanged;208/46remain. Umbrella task remains not-complete."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "24c7400beee609a5526872ead443963de81dbd30",
-    "files": 18935,
-    "hanFiles": 12447,
-    "hanLines": 315468,
+    "commit": "d498bef5221ddac938f7841876f69d1b032da7ec",
+    "files": 18947,
+    "hanFiles": 12449,
+    "hanLines": 315591,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "2360a65dbf320bb87d1ec885ff01544110408055854468bb590da41a741c19d8",
-    "artifactId": "gateway-24c7400be"
+    "compressedSHA256": "d5ece191167503caf01ed79a1eb6656b978e33c5544e950f05db8b535c88a036",
+    "artifactId": "canon-d498bef52"
   }
 }
