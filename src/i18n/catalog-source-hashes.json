@@ -182,13 +182,13 @@
       }
     },
     "domain:world-group-safety": {
-      "sourceHash": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9",
+      "sourceHash": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096",
       "translationSourceHashes": {
-        "en": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9",
-        "fr": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9",
-        "de": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9",
-        "it": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9",
-        "es": "97912ff4b9fead6fb65c199c8fd461e74111dbe1cbd0bf606bb90f72099471e9"
+        "en": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096",
+        "fr": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096",
+        "de": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096",
+        "it": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096",
+        "es": "9bb4df5b16e7e9cacf33df9218ba15ff26ec5cfac3bbd915910582f0c5b0a096"
       }
     },
     "domain:community-sharing": {
@@ -209,6 +209,16 @@
         "de": "0c2f0152bbfc1d3e304d3885fb8fd9732d8eb9a798ef61a0207c6b504d966c69",
         "it": "0c2f0152bbfc1d3e304d3885fb8fd9732d8eb9a798ef61a0207c6b504d966c69",
         "es": "0c2f0152bbfc1d3e304d3885fb8fd9732d8eb9a798ef61a0207c6b504d966c69"
+      }
+    },
+    "domain:world-group": {
+      "sourceHash": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274",
+      "translationSourceHashes": {
+        "en": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274",
+        "fr": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274",
+        "de": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274",
+        "it": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274",
+        "es": "7c5fa38c4c4ce1f42c37f6c49184c4899b73c81d1ca07ead1dde10ea70643274"
       }
     }
   }

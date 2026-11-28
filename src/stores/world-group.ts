@@ -87,7 +87,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
 
   createGroup: async (data, frozenScope) => {
     const scope = await resolveScopeLike(frozenScope ?? data.projectId)
-    if (scope.projectId !== data.projectId) throw new Error('世界创建作用域不匹配。')
+    if (scope.projectId !== data.projectId) throw new WorldGroupSafetyError('errorCreateScope')
     const id = await db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
       ...data,
       createdAt: now(),
@@ -99,25 +99,25 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   },
 
   updateGroup: async (id, patch, options) => {
-    if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new Error('世界更新包含非作者字段。')
+    if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new WorldGroupSafetyError('errorAuthorFields')
     const selected = options?.scope ? Promise.resolve(options.scope) : db.worldGroups.get(id).then(row => {
-      if (!row) throw new Error('该世界已删除，草稿尚未保存。')
+      if (!row) throw new WorldGroupSafetyError('errorDeletedDraft')
       return resolveScopeLike(row.projectId)
     })
     const scope = await selected
     const updated = await db.transaction('rw', scopeTransactionTables(db.worldGroups), async () => {
       await resolveScopeLike(scope)
       const current = await db.worldGroups.get(id)
-      if (!current || !await assertRecordInScope(scope, 'worldGroups', current, { owner: 'world' })) throw new Error('世界已删除或作用域发生变化；草稿尚未保存。')
-      if (options?.expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(options.expected![field]))) throw new Error('世界信息已被其他页面修改；草稿已保留，请核对后再保存。')
-      if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new Error('请填写世界名称。')
-      if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new Error('世界类型无效，或试图改变主世界身份。')
+      if (!current || !await assertRecordInScope(scope, 'worldGroups', current, { owner: 'world' })) throw new WorldGroupSafetyError('errorChangedScopeDraft')
+      if (options?.expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(options.expected![field]))) throw new WorldGroupSafetyError('errorConcurrentDraft')
+      if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new WorldGroupSafetyError('errorNameRequired')
+      if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new WorldGroupSafetyError('errorWorldType')
       for (const field of GROUP_AUTHOR_FIELDS.filter(field => !['type', 'plannedChapterCount', 'order'].includes(field))) {
-        if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new Error(`世界字段 ${field} 必须是文本。`)
+        if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new WorldGroupSafetyError('errorFieldText', { field })
       }
-      for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new Error('章节数和排序必须是非负整数。')
+      for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new WorldGroupSafetyError('errorNonNegativeNumbers')
       const next = { ...current, ...patch, updatedAt: now() }
-      if (await db.worldGroups.update(id, { ...patch, updatedAt: next.updatedAt }) !== 1) throw new Error('该世界已删除，草稿尚未保存。')
+      if (await db.worldGroups.update(id, { ...patch, updatedAt: next.updatedAt }) !== 1) throw new WorldGroupSafetyError('errorDeletedDraft')
       return next
     })
     if (sameWorld(get().loadedScope, scope)) set({ groups: get().groups.map(group => group.id === id ? updated : group) })
@@ -158,7 +158,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     for (const id of orderedIds) {
       const group = await db.worldGroups.get(id)
       if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-        throw new Error('[WorldGroup] 排序包含其它 World 的节点')
+        throw new WorldGroupSafetyError('errorSortScope')
       }
     }
     for (let i = 0; i < orderedIds.length; i++) {
@@ -170,11 +170,11 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
 
   createLink: async (data, frozenScope) => {
     const scope = await resolveScopeLike(frozenScope ?? data.projectId)
-    if (scope.projectId !== data.projectId) throw new Error('世界关系创建作用域不匹配。')
+    if (scope.projectId !== data.projectId) throw new WorldGroupSafetyError('errorLinkCreateScope')
     const [from, to] = await Promise.all([db.worldGroups.get(data.fromGroupId), db.worldGroups.get(data.toGroupId)])
     if (!from || !to || !await assertRecordInScope(scope, 'worldGroups', from, { owner: 'world' })
       || !await assertRecordInScope(scope, 'worldGroups', to, { owner: 'world' })) {
-      throw new Error('[WorldGroup] 世界关系端点不属于当前 World')
+      throw new WorldGroupSafetyError('errorLinkEndpoints')
     }
     const id = await db.worldGroupLinks.add(stampNewRecord(scope, 'worldGroupLinks', {
       ...data,
@@ -188,18 +188,18 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
 
   updateLink: async (id, patch) => {
     const current = get().links.find(link => link.id === id) ?? await db.worldGroupLinks.get(id)
-    if (!current) throw new Error('[WorldGroup] 世界关系不存在')
+    if (!current) throw new WorldGroupSafetyError('errorLinkMissing')
     const scope = await resolveScopeLike(current.projectId)
     if (!await assertRecordInScope(scope, 'worldGroupLinks', current, { owner: 'world' })) {
-      throw new Error('[WorldGroup] 世界关系不属于当前 World')
+      throw new WorldGroupSafetyError('errorLinkScope')
     }
     const fromGroupId = patch.fromGroupId ?? current.fromGroupId
     const toGroupId = patch.toGroupId ?? current.toGroupId
-    if (fromGroupId === toGroupId) throw new Error('[WorldGroup] 世界关系不能连接同一世界')
+    if (fromGroupId === toGroupId) throw new WorldGroupSafetyError('errorLinkSelf')
     const [from, to] = await Promise.all([db.worldGroups.get(fromGroupId), db.worldGroups.get(toGroupId)])
     if (!from || !to || !await assertRecordInScope(scope, 'worldGroups', from, { owner: 'world' })
       || !await assertRecordInScope(scope, 'worldGroups', to, { owner: 'world' })) {
-      throw new Error('[WorldGroup] 世界关系端点不属于当前 World')
+      throw new WorldGroupSafetyError('errorLinkEndpoints')
     }
     const updatedAt = now()
     await db.worldGroupLinks.update(id, { ...patch, updatedAt })

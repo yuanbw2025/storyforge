@@ -99,6 +99,8 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (id.endsWith('/src/lib/ai/world-generation-request-text.ts')) return 'world-generation-request-text'
   if (/\/src\/i18n\/world-generation(?:-source)?\.ts$/.test(id)
     || /\/src\/i18n\/domains\/world-generation\/[^/]+\.json$/.test(id)) return 'world-generation-domain'
+  if (id.endsWith('/src/i18n/world-group.ts')
+    || /\/src\/i18n\/domains\/world-group\/[^/]+\.json$/.test(id)) return 'world-group-ui'
   // Canon aggregate renderers are passive: no DB, model or application state.
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'

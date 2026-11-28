@@ -5,5 +5,20 @@
   "enableDetails": "This will assign existing project data (settings, power systems, outlines, entries and more) to the primary world. Exporting a backup first is recommended.",
   "errorUnassignedRecords": "Some {table} records could not be assigned to an owner. This adjustment has been rolled back. Back up and check your data first.",
   "deleteOperation": "Delete world “{name}”",
-  "deleteDetails": "This will permanently remove all setting data in this world (settings, power systems, geography, history, entries and more)."
+  "deleteDetails": "This will permanently remove all setting data in this world (settings, power systems, geography, history, entries and more).",
+  "errorCreateScope": "The world’s creation scope does not match.",
+  "errorAuthorFields": "The update contains fields that cannot be edited by the author.",
+  "errorDeletedDraft": "This world was deleted. Your draft has not been saved.",
+  "errorChangedScopeDraft": "The world was deleted or its scope changed. Your draft has not been saved.",
+  "errorConcurrentDraft": "Another page changed this world. Your draft is retained. Review the changes before saving again.",
+  "errorNameRequired": "Enter a world name.",
+  "errorWorldType": "The world type is invalid, or the change would alter the primary world’s identity.",
+  "errorFieldText": "The world field {field} must contain text.",
+  "errorNonNegativeNumbers": "Chapter count and order must be nonnegative whole numbers.",
+  "errorSortScope": "The order includes a group belonging to another world.",
+  "errorLinkCreateScope": "The connection’s creation scope does not match.",
+  "errorLinkEndpoints": "The connection’s endpoints do not belong to the current world.",
+  "errorLinkMissing": "This world connection no longer exists.",
+  "errorLinkScope": "This connection does not belong to the current world.",
+  "errorLinkSelf": "A connection cannot link a world to itself."
 }

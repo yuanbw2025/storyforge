@@ -1,0 +1,5236 @@
+{
+  "sourceCommit": "780ee556a6aaab4a66ff6dedfac2f9994e793821",
+  "astSourceCommit": "63a5917f7d72453e956239ec7f760e94a8f07680",
+  "capturedBefore47Edits": true,
+  "sources": {
+    "src/components/world-group/WorldGroupOverview.tsx": "f984cdb14f9aadd94a591abe3979177c732fccf675cf2073d86910af8121fddb",
+    "src/components/world-group/WorldGroupDetail.tsx": "3dee76a3d9fdafa5d383657d9c45398522463a7a05cde1f57b0e8c2720954fee",
+    "src/components/world-group/WorldGroupSwitcher.tsx": "047d14ffb2ce0a21beee56900e22759859137342940582d594da9c8df01dc033",
+    "src/components/world-group/WorldRelationGraph.tsx": "da9710f6999e38785b53feeddaa5e4a93db15e2edc2334ef5e9fb2d12f920b82",
+    "src/components/world-group/ScopedWorldAuthoringBoundary.tsx": "6b4401a82afe5a3a40c33a668c8485ad2da17c072fd3ffbed799622e478d3342",
+    "src/stores/world-group.ts": "89a8c3de9ac968cacf70183f9d95bee39471638ddd1e6338fcd8839b2b3e6266",
+    "src/lib/types/world-group.ts": "f93fd74fc3ff6f0cec1861e4982f3d103fb7396db5fae0435a04390e3b90f5c1",
+    "src/lib/registry/field-registry.ts": "52306e21421e6ad2aec594ec3889d3e9be18f9e680a2f435accc297b922383f9",
+    "src/lib/agent/run/world-suggest-durable.ts": "3ae565bc4c00bcd98efb09c8e9dd70de2bc6ce0f8188ddf430fc22cd28a13a7c",
+    "src/lib/agent/run/worldview-expand-durable.ts": "c5556d044f1aba9ce42df24b2fc9f5ce22bdab2f44fb08f9b6bc643db6f0a93f",
+    "src/lib/ai/world-generation-request-text.ts": "da130eba8a26c9ae36ecfa75021fb135c3c43d670758a3dd0e23876461a25d1d",
+    "src/i18n/world-group-safety.ts": "95723a8eb65bd73e7ee16e32bb3b836e1cd55408cececb1c6e621393b12d25ed"
+  },
+  "sourceOwnedRows": [
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 30,
+      "kind": "StringLiteral",
+      "value": "上次世界选择已确认但尚未完成写入；请继续原运行完成写入与终验，不会重复调用模型。",
+      "source": "'上次世界选择已确认但尚未完成写入；请继续原运行完成写入与终验，不会重复调用模型。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 115,
+      "kind": "StringLiteral",
+      "value": "上次世界建议停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。",
+      "source": "'上次世界建议停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 185,
+      "kind": "StringLiteral",
+      "value": "请至少选择一个世界建议后再确认写入。",
+      "source": "'请至少选择一个世界建议后再确认写入。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 251,
+      "kind": "StringLiteral",
+      "value": "新世界",
+      "source": "'新世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 259,
+      "kind": "StringLiteral",
+      "value": "新世界未能回读，请重新读取世界列表。",
+      "source": "'新世界未能回读，请重新读取世界列表。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 327,
+      "kind": "JsxText",
+      "value": "\n          🌐 世界总览\n        ",
+      "source": "🌐 世界总览\n        "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 330,
+      "kind": "JsxText",
+      "value": "\n          管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n        ",
+      "source": "管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n        "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 334,
+      "kind": "JsxText",
+      "value": "操作未完成：",
+      "source": "操作未完成："
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 334,
+      "kind": "JsxText",
+      "value": "重新读取世界列表",
+      "source": "重新读取世界列表"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 335,
+      "kind": "JsxText",
+      "value": "正在保存世界设置…",
+      "source": "正在保存世界设置…"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 337,
+      "kind": "JsxText",
+      "value": "加载中...",
+      "source": "加载中..."
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 343,
+      "kind": "JsxText",
+      "value": "世界列表 (",
+      "source": "世界列表 ("
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 350,
+      "kind": "JsxText",
+      "value": "\n                  AI 建议世界\n                ",
+      "source": "AI 建议世界\n                "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 358,
+      "kind": "JsxText",
+      "value": "\n                  添加世界\n                ",
+      "source": "添加世界\n                "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 370,
+      "kind": "StringLiteral",
+      "value": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+      "source": "\"描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 381,
+      "kind": "StringLiteral",
+      "value": "记录可恢复运行...",
+      "source": "'记录可恢复运行...'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 381,
+      "kind": "StringLiteral",
+      "value": "生成建议",
+      "source": "'生成建议'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 384,
+      "kind": "JsxText",
+      "value": "放弃未知运行",
+      "source": "放弃未知运行"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 388,
+      "kind": "JsxText",
+      "value": "已写入 ",
+      "source": "已写入 "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 388,
+      "kind": "JsxText",
+      "value": " 个世界",
+      "source": "个世界"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 394,
+      "kind": "StringLiteral",
+      "value": "世界选择已确认，等待恢复终验",
+      "source": "'世界选择已确认，等待恢复终验'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 394,
+      "kind": "StringLiteral",
+      "value": "世界建议候选尚未写入；请选择后统一确认",
+      "source": "'世界建议候选尚未写入；请选择后统一确认'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 398,
+      "kind": "JsxText",
+      "value": "\n                            放弃整批候选\n                          ",
+      "source": "放弃整批候选\n                          "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 406,
+      "kind": "StringLiteral",
+      "value": "继续写入与终验",
+      "source": "'继续写入与终验'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 406,
+      "kind": "TemplateExpression",
+      "value": "确认写入所选 ${selectedIdx.size} 项",
+      "source": "`确认写入所选 ${selectedIdx.size} 项`"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 419,
+      "kind": "JsxText",
+      "value": " 章",
+      "source": "章"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 423,
+      "kind": "JsxText",
+      "value": "进入：",
+      "source": "进入："
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 425,
+      "kind": "JsxText",
+      "value": "查看完整世界建议",
+      "source": "查看完整世界建议"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 429,
+      "kind": "StringLiteral",
+      "value": "未填写",
+      "source": "'未填写'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 443,
+      "kind": "JsxText",
+      "value": " 已选择",
+      "source": "已选择"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 443,
+      "kind": "StringLiteral",
+      "value": "选择",
+      "source": "'选择'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 478,
+      "kind": "JsxText",
+      "value": " 章",
+      "source": "章"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 486,
+      "kind": "StringLiteral",
+      "value": "编辑",
+      "source": "\"编辑\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 497,
+      "kind": "JsxText",
+      "value": "\n                            确认删除\n                          ",
+      "source": "确认删除\n                          "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 503,
+      "kind": "JsxText",
+      "value": "\n                            取消\n                          ",
+      "source": "取消\n                          "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 510,
+      "kind": "StringLiteral",
+      "value": "删除世界",
+      "source": "\"删除世界\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 523,
+      "kind": "JsxText",
+      "value": "\n                暂无世界组，点击上方按钮添加\n              ",
+      "source": "暂无世界组，点击上方按钮添加\n              "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 532,
+      "kind": "JsxText",
+      "value": "世界关系",
+      "source": "世界关系"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 538,
+      "kind": "StringLiteral",
+      "value": "取消",
+      "source": "'取消'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 538,
+      "kind": "StringLiteral",
+      "value": "添加关系",
+      "source": "'添加关系'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 546,
+      "kind": "StringLiteral",
+      "value": "新建世界通道",
+      "source": "'新建世界通道'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 546,
+      "kind": "StringLiteral",
+      "value": "编辑世界通道",
+      "source": "'编辑世界通道'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 553,
+      "kind": "JsxText",
+      "value": "起点世界",
+      "source": "起点世界"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 561,
+      "kind": "JsxText",
+      "value": "目标世界",
+      "source": "目标世界"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 576,
+      "kind": "StringLiteral",
+      "value": "通道名称（可选）",
+      "source": "\"通道名称（可选）\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 585,
+      "kind": "JsxText",
+      "value": "\n                    双向通道\n                  ",
+      "source": "双向通道\n                  "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 590,
+      "kind": "StringLiteral",
+      "value": "描述通道触发方式、方向差异或其它约束（可选）",
+      "source": "\"描述通道触发方式、方向差异或其它约束（可选）\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 599,
+      "kind": "StringLiteral",
+      "value": "创建关系",
+      "source": "'创建关系'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 599,
+      "kind": "StringLiteral",
+      "value": "保存关系",
+      "source": "'保存关系'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 615,
+      "kind": "StringLiteral",
+      "value": "双向",
+      "source": "'双向'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 615,
+      "kind": "StringLiteral",
+      "value": "单向",
+      "source": "'单向'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 627,
+      "kind": "StringLiteral",
+      "value": "编辑关系",
+      "source": "\"编辑关系\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 634,
+      "kind": "StringLiteral",
+      "value": "删除关系",
+      "source": "\"删除关系\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 649,
+      "kind": "JsxText",
+      "value": "穿越总览",
+      "source": "穿越总览"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 654,
+      "kind": "JsxText",
+      "value": "世界",
+      "source": "世界"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 655,
+      "kind": "JsxText",
+      "value": "类型",
+      "source": "类型"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 656,
+      "kind": "JsxText",
+      "value": "预计章节",
+      "source": "预计章节"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 657,
+      "kind": "JsxText",
+      "value": "进入条件",
+      "source": "进入条件"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupOverview.tsx",
+      "line": 658,
+      "kind": "JsxText",
+      "value": "能力限制",
+      "source": "能力限制"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 27,
+      "kind": "StringLiteral",
+      "value": "主世界",
+      "source": "'主世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 28,
+      "kind": "StringLiteral",
+      "value": "穿越目标",
+      "source": "'穿越目标'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 29,
+      "kind": "StringLiteral",
+      "value": "副本世界",
+      "source": "'副本世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 30,
+      "kind": "StringLiteral",
+      "value": "平行世界",
+      "source": "'平行世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 31,
+      "kind": "StringLiteral",
+      "value": "上界/高维",
+      "source": "'上界/高维'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 32,
+      "kind": "StringLiteral",
+      "value": "自定义",
+      "source": "'自定义'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 36,
+      "kind": "StringLiteral",
+      "value": "上次六字段确认写入尚未完成；请继续原运行完成写入与终验，不会重复调用模型。",
+      "source": "'上次六字段确认写入尚未完成；请继续原运行完成写入与终验，不会重复调用模型。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 119,
+      "kind": "StringLiteral",
+      "value": "上次世界扩写停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。",
+      "source": "'上次世界扩写停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 135,
+      "kind": "StringLiteral",
+      "value": "世界仍在加载，请稍后保存。",
+      "source": "'世界仍在加载，请稍后保存。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 168,
+      "kind": "StringLiteral",
+      "value": "世界名称、类型或描述尚未保存；请先保存草稿，再生成可验证候选。",
+      "source": "'世界名称、类型或描述尚未保存；请先保存草稿，再生成可验证候选。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 280,
+      "kind": "JsxText",
+      "value": "\n          返回世界总览\n        ",
+      "source": "返回世界总览\n        "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 286,
+      "kind": "StringLiteral",
+      "value": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+      "source": "\"根据描述 + 其他世界，AI 生成本世界的完整世界观\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 290,
+      "kind": "StringLiteral",
+      "value": "记录可恢复运行...",
+      "source": "'记录可恢复运行...'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 290,
+      "kind": "StringLiteral",
+      "value": "已写入世界观",
+      "source": "'已写入世界观'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 290,
+      "kind": "StringLiteral",
+      "value": "AI 扩写世界观",
+      "source": "'AI 扩写世界观'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 298,
+      "kind": "StringLiteral",
+      "value": "保存中...",
+      "source": "'保存中...'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 298,
+      "kind": "StringLiteral",
+      "value": "保存",
+      "source": "'保存'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 303,
+      "kind": "JsxText",
+      "value": "未保存：",
+      "source": "未保存："
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 303,
+      "kind": "JsxText",
+      "value": "。草稿仍保留，请核对或重试。",
+      "source": "。草稿仍保留，请核对或重试。"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 311,
+      "kind": "JsxText",
+      "value": "\n              放弃未知运行\n            ",
+      "source": "放弃未知运行\n            "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 320,
+      "kind": "StringLiteral",
+      "value": "六字段采纳等待恢复终验",
+      "source": "'六字段采纳等待恢复终验'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 320,
+      "kind": "StringLiteral",
+      "value": "六字段世界观候选尚未写入",
+      "source": "'六字段世界观候选尚未写入'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 327,
+      "kind": "StringLiteral",
+      "value": "继续同一 durable 运行完成正式写入与终验；不会重复调用模型。",
+      "source": "'继续同一 durable 运行完成正式写入与终验；不会重复调用模型。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 328,
+      "kind": "StringLiteral",
+      "value": "世界来源、力量体系、地貌、气候、种族和势力共 6 个字段；历史由独立历史模块维护；确认前正式世界观保持原值。",
+      "source": "'世界来源、力量体系、地貌、气候、种族和势力共 6 个字段；历史由独立历史模块维护；确认前正式世界观保持原值。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 331,
+      "kind": "JsxText",
+      "value": "查看全部 6 项候选",
+      "source": "查看全部 6 项候选"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 342,
+      "kind": "StringLiteral",
+      "value": "继续写入与终验",
+      "source": "'继续写入与终验'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 342,
+      "kind": "StringLiteral",
+      "value": "确认写入六字段",
+      "source": "'确认写入六字段'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 347,
+      "kind": "JsxText",
+      "value": "放弃候选\n              ",
+      "source": "放弃候选\n              "
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 357,
+      "kind": "StringLiteral",
+      "value": "未命名世界",
+      "source": "'未命名世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 361,
+      "kind": "TemplateExpression",
+      "value": " · 预计 ${form.plannedChapterCount} 章",
+      "source": "` · 预计 ${form.plannedChapterCount} 章`"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 367,
+      "kind": "JsxText",
+      "value": "基础信息",
+      "source": "基础信息"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 371,
+      "kind": "JsxText",
+      "value": "世界名称",
+      "source": "世界名称"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 379,
+      "kind": "JsxText",
+      "value": "世界类型",
+      "source": "世界类型"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 394,
+      "kind": "JsxText",
+      "value": "世界描述",
+      "source": "世界描述"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 399,
+      "kind": "StringLiteral",
+      "value": "这个世界的核心特征、氛围、独特之处...",
+      "source": "\"这个世界的核心特征、氛围、独特之处...\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 406,
+      "kind": "JsxText",
+      "value": "图标",
+      "source": "图标"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 422,
+      "kind": "JsxText",
+      "value": "预计章节数",
+      "source": "预计章节数"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 438,
+      "kind": "JsxText",
+      "value": "🚪 穿越规则",
+      "source": "🚪 穿越规则"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 441,
+      "kind": "JsxText",
+      "value": "进入条件",
+      "source": "进入条件"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 446,
+      "kind": "StringLiteral",
+      "value": "例如：主线触发，主角实力达到斗皇...",
+      "source": "\"例如：主线触发，主角实力达到斗皇...\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 452,
+      "kind": "JsxText",
+      "value": "能力限制",
+      "source": "能力限制"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 457,
+      "kind": "StringLiteral",
+      "value": "例如：修为压制至斗者，仅保留精神力...",
+      "source": "\"例如：修为压制至斗者，仅保留精神力...\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 463,
+      "kind": "JsxText",
+      "value": "可带走的能力/物品",
+      "source": "可带走的能力/物品"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 468,
+      "kind": "StringLiteral",
+      "value": "例如：异火（最多一种）、炼药术...",
+      "source": "\"例如：异火（最多一种）、炼药术...\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 474,
+      "kind": "JsxText",
+      "value": "离开条件",
+      "source": "离开条件"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupDetail.tsx",
+      "line": 479,
+      "kind": "StringLiteral",
+      "value": "例如：完成主线任务后自动返回...",
+      "source": "\"例如：完成主线任务后自动返回...\""
+    },
+    {
+      "file": "src/components/world-group/WorldGroupSwitcher.tsx",
+      "line": 44,
+      "kind": "StringLiteral",
+      "value": "当前编辑未能保存，已阻止切换世界。",
+      "source": "'当前编辑未能保存，已阻止切换世界。'"
+    },
+    {
+      "file": "src/components/world-group/WorldGroupSwitcher.tsx",
+      "line": 57,
+      "kind": "StringLiteral",
+      "value": "选择世界",
+      "source": "'选择世界'"
+    },
+    {
+      "file": "src/components/world-group/WorldRelationGraph.tsx",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "横向流程",
+      "source": "'横向流程'"
+    },
+    {
+      "file": "src/components/world-group/WorldRelationGraph.tsx",
+      "line": 20,
+      "kind": "StringLiteral",
+      "value": "中心辐射",
+      "source": "'中心辐射'"
+    },
+    {
+      "file": "src/components/world-group/WorldRelationGraph.tsx",
+      "line": 21,
+      "kind": "StringLiteral",
+      "value": "纵向阶梯",
+      "source": "'纵向阶梯'"
+    },
+    {
+      "file": "src/components/world-group/WorldRelationGraph.tsx",
+      "line": 22,
+      "kind": "StringLiteral",
+      "value": "树状分支",
+      "source": "'树状分支'"
+    },
+    {
+      "file": "src/components/world-group/WorldRelationGraph.tsx",
+      "line": 103,
+      "kind": "JsxText",
+      "value": "布局",
+      "source": "布局"
+    },
+    {
+      "file": "src/components/world-group/ScopedWorldAuthoringBoundary.tsx",
+      "line": 35,
+      "kind": "StringLiteral",
+      "value": "编辑保存失败",
+      "source": "'编辑保存失败'"
+    },
+    {
+      "file": "src/components/world-group/ScopedWorldAuthoringBoundary.tsx",
+      "line": 43,
+      "kind": "TemplateExpression",
+      "value": "尚未切换：原世界的输入已保留，请重试保存。${error}",
+      "source": "`尚未切换：原世界的输入已保留，请重试保存。${error}`"
+    },
+    {
+      "file": "src/components/world-group/ScopedWorldAuthoringBoundary.tsx",
+      "line": 44,
+      "kind": "StringLiteral",
+      "value": "正在保存原世界的编辑，保存成功后切换。",
+      "source": "'正在保存原世界的编辑，保存成功后切换。'"
+    },
+    {
+      "file": "src/components/world-group/ScopedWorldAuthoringBoundary.tsx",
+      "line": 45,
+      "kind": "JsxText",
+      "value": "重试保存并切换",
+      "source": "重试保存并切换"
+    },
+    {
+      "file": "src/components/world-group/ScopedWorldAuthoringBoundary.tsx",
+      "line": 47,
+      "kind": "StringLiteral",
+      "value": "世界编辑作用域保护",
+      "source": "\"世界编辑作用域保护\""
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 90,
+      "kind": "StringLiteral",
+      "value": "世界创建作用域不匹配。",
+      "source": "'世界创建作用域不匹配。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 102,
+      "kind": "StringLiteral",
+      "value": "世界更新包含非作者字段。",
+      "source": "'世界更新包含非作者字段。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 104,
+      "kind": "StringLiteral",
+      "value": "该世界已删除，草稿尚未保存。",
+      "source": "'该世界已删除，草稿尚未保存。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 111,
+      "kind": "StringLiteral",
+      "value": "世界已删除或作用域发生变化；草稿尚未保存。",
+      "source": "'世界已删除或作用域发生变化；草稿尚未保存。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 112,
+      "kind": "StringLiteral",
+      "value": "世界信息已被其他页面修改；草稿已保留，请核对后再保存。",
+      "source": "'世界信息已被其他页面修改；草稿已保留，请核对后再保存。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 113,
+      "kind": "StringLiteral",
+      "value": "请填写世界名称。",
+      "source": "'请填写世界名称。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 114,
+      "kind": "StringLiteral",
+      "value": "世界类型无效，或试图改变主世界身份。",
+      "source": "'世界类型无效，或试图改变主世界身份。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 116,
+      "kind": "TemplateExpression",
+      "value": "世界字段 ${field} 必须是文本。",
+      "source": "`世界字段 ${field} 必须是文本。`"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 118,
+      "kind": "StringLiteral",
+      "value": "章节数和排序必须是非负整数。",
+      "source": "'章节数和排序必须是非负整数。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 120,
+      "kind": "StringLiteral",
+      "value": "该世界已删除，草稿尚未保存。",
+      "source": "'该世界已删除，草稿尚未保存。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 161,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 排序包含其它 World 的节点",
+      "source": "'[WorldGroup] 排序包含其它 World 的节点'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 173,
+      "kind": "StringLiteral",
+      "value": "世界关系创建作用域不匹配。",
+      "source": "'世界关系创建作用域不匹配。'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 177,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 世界关系端点不属于当前 World",
+      "source": "'[WorldGroup] 世界关系端点不属于当前 World'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 191,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 世界关系不存在",
+      "source": "'[WorldGroup] 世界关系不存在'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 194,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 世界关系不属于当前 World",
+      "source": "'[WorldGroup] 世界关系不属于当前 World'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 198,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 世界关系不能连接同一世界",
+      "source": "'[WorldGroup] 世界关系不能连接同一世界'"
+    },
+    {
+      "file": "src/stores/world-group.ts",
+      "line": 202,
+      "kind": "StringLiteral",
+      "value": "[WorldGroup] 世界关系端点不属于当前 World",
+      "source": "'[WorldGroup] 世界关系端点不属于当前 World'"
+    }
+  ],
+  "protocols": [
+    "\n\n      ",
+    "\n\n        ",
+    "\n\n          ",
+    "\n\n            ",
+    "\n\n              ",
+    "\n\n                ",
+    "\n\n                  ",
+    "\n  ",
+    "\n    ",
+    "\n      ",
+    "\n        ",
+    "\n          ",
+    "\n            ",
+    "\n              ",
+    "\n                ",
+    "\n                  ",
+    "\n                    ",
+    "\n                      ",
+    "\n                        ",
+    "\n                          ",
+    "\n                            ",
+    "\n                              ",
+    "\n                                ",
+    " ",
+    "#10b981",
+    "#1f2937",
+    "#3b82f6",
+    "#6B7280",
+    "#6b7280",
+    "#9ca3af",
+    "#a855f7",
+    "#f59e0b",
+    "${project.id}:${project.activeWorldId}:${project.activeWorkId}:${project.enableMultiWorld ? activeGroupId ?? 'global' : 'single'}",
+    ")",
+    "-2",
+    "0",
+    "0 0 ${W} ${H}",
+    "0 0 10 10",
+    "16",
+    "2 3",
+    "5",
+    "5 4",
+    "6 3",
+    "7",
+    "9",
+    "M 0 0 L 10 5 L 0 10 z",
+    "absolute top-full right-0 mt-1 w-56 bg-bg-surface border border-border rounded-lg shadow-lg z-30 overflow-hidden",
+    "alert",
+    "arrow-${type}",
+    "ascension",
+    "assignPrimaryWorld",
+    "auto-start-reverse",
+    "bg-bg-surface border border-border rounded-lg p-4 space-y-4",
+    "block text-xs text-text-muted mb-1",
+    "border border-border rounded-lg bg-bg-surface overflow-hidden",
+    "border-b border-border",
+    "border-b border-border/50 hover:bg-bg-hover/50 transition-colors",
+    "border-t border-border px-3 py-2 text-[11px] text-red-500",
+    "button",
+    "checkbox",
+    "color",
+    "contents",
+    "cursor-pointer text-accent",
+    "custom",
+    "default",
+    "deleteDetails",
+    "deleteOperation",
+    "description",
+    "enableDetails",
+    "enableOperation",
+    "entryCondition",
+    "errorMultiplePrimaries",
+    "errorUnassignedRecords",
+    "exitCondition",
+    "fill-text-muted",
+    "fill-text-primary",
+    "flex flex-wrap gap-1",
+    "flex items-center gap-1",
+    "flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50",
+    "flex items-center gap-1 rounded px-2 py-1 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-50",
+    "flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity",
+    "flex items-center gap-1.5",
+    "flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-border bg-bg-base text-text-secondary hover:border-accent/50 hover:text-text-primary transition-colors",
+    "flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors",
+    "flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors",
+    "flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors",
+    "flex items-center gap-1.5 px-3 py-2 bg-bg-elevated text-text-secondary border border-border rounded-lg hover:text-accent hover:border-accent/50 disabled:opacity-50 transition-colors text-sm",
+    "flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors",
+    "flex items-center gap-2",
+    "flex items-center gap-2 px-2 py-1.5 text-xs text-text-secondary bg-bg-base border border-border rounded",
+    "flex items-center gap-2 px-3 py-2 bg-bg-surface border border-border rounded-lg text-sm group",
+    "flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-medium",
+    "flex items-center gap-3 px-3 py-2.5 bg-bg-surface border border-border rounded-lg hover:border-accent/30 transition-colors group",
+    "flex items-center gap-4",
+    "flex items-center justify-between",
+    "flex items-center justify-between gap-2 text-xs text-amber-300",
+    "flex items-start gap-2 p-2.5 bg-bg-base border border-border rounded-lg",
+    "flex-1 min-w-0",
+    "flow",
+    "grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-bg-surface border border-border rounded-lg",
+    "grid grid-cols-2 gap-4",
+    "h-3 w-3",
+    "icon",
+    "instance",
+    "ladder",
+    "max-h-64 overflow-auto whitespace-pre-wrap break-words text-text-secondary",
+    "max-w-3xl mx-auto",
+    "max-w-3xl mx-auto space-y-6",
+    "max-w-[120px] truncate",
+    "mb-1 font-medium",
+    "mb-1 text-xs text-amber-400",
+    "mb-2 text-sm text-text-primary",
+    "mb-2 text-xs text-text-muted",
+    "mb-3 rounded border border-accent/20 p-2 text-sm",
+    "mb-3 rounded border border-warning/40 p-3 text-sm",
+    "middle",
+    "ml-3 rounded px-2 py-1 text-xs text-red-300 hover:bg-red-400/10 disabled:opacity-50",
+    "ml-3 underline",
+    "ml-auto p-1 rounded text-text-muted hover:text-accent opacity-0 group-hover:opacity-100 transition-all",
+    "mousedown",
+    "mt-2 space-y-2",
+    "mt-2 space-y-3",
+    "mt-2 text-xs text-text-secondary",
+    "name",
+    "number",
+    "order",
+    "overflow-x-auto",
+    "p-1 rounded text-text-muted hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all",
+    "p-1.5 rounded text-text-muted hover:text-accent hover:bg-accent/10 transition-colors",
+    "p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors",
+    "p-3 bg-bg-surface border border-border rounded-lg space-y-2.5",
+    "parallel",
+    "pb-4 border-b border-border/40",
+    "plannedChapterCount",
+    "pointer",
+    "portal",
+    "powerRestriction",
+    "primary",
+    "primaryName",
+    "projectId",
+    "px-2 py-0.5 text-[11px] rounded border transition-colors ${\n              effectiveMode === m\n                ? 'bg-accent text-white border-accent'\n                : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'\n            }",
+    "px-2 py-0.5 text-xs bg-red-500/20 text-red-400 rounded hover:bg-red-500/30 transition-colors",
+    "px-2 py-0.5 text-xs text-text-muted hover:text-text-primary transition-colors",
+    "px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent",
+    "px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent",
+    "px-2.5 py-1 rounded bg-accent text-white disabled:opacity-40",
+    "py-2 px-3",
+    "py-2 px-3 text-text-muted",
+    "py-2 px-3 text-text-muted text-xs",
+    "py-2 px-3 text-text-muted text-xs truncate max-w-[200px]",
+    "radial",
+    "relative",
+    "rounded-lg border border-accent/20 bg-accent/10 p-3",
+    "rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400",
+    "rounded-lg border border-red-500/20 p-3 text-sm text-error",
+    "rw",
+    "shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors ${\n                            selectedIdx.has(i)\n                              ? 'bg-green-600/20 text-green-400'\n                              : 'bg-accent/10 text-accent hover:bg-accent/20'\n                          }",
+    "sm:col-span-2 px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent resize-y",
+    "sm:col-span-2 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-40 transition-colors",
+    "sm:col-span-2 text-xs font-medium text-text-secondary",
+    "space-y-1",
+    "space-y-1.5 pt-1",
+    "space-y-2",
+    "space-y-5",
+    "status",
+    "string",
+    "takeawayRules",
+    "text-2xl",
+    "text-[10px] px-1.5 py-0.5 rounded-full bg-bg-elevated text-text-muted border border-border/50",
+    "text-[10px] text-text-muted",
+    "text-[10px] text-text-muted mt-0.5",
+    "text-base shrink-0",
+    "text-center py-8 text-text-muted text-sm",
+    "text-left py-2 px-3 text-xs font-medium text-text-muted",
+    "text-sm font-medium text-text-primary",
+    "text-sm font-medium text-text-primary truncate",
+    "text-sm font-semibold text-text-primary",
+    "text-sm text-error",
+    "text-text-muted",
+    "text-text-muted hover:text-red-400 disabled:opacity-50",
+    "text-text-muted text-sm py-8 text-center",
+    "text-text-muted text-xs",
+    "text-text-muted text-xs truncate",
+    "text-text-primary",
+    "text-xl font-bold text-text-primary flex items-center gap-2",
+    "text-xl shrink-0",
+    "text-xs text-green-400",
+    "text-xs text-red-400",
+    "text-xs text-red-400 hover:text-red-300",
+    "text-xs text-text-muted",
+    "text-xs text-text-muted mt-0.5",
+    "text-xs text-text-muted shrink-0",
+    "text-xs text-text-muted truncate mt-0.5",
+    "translate(${p.x}, ${p.y})",
+    "traversal",
+    "tree",
+    "truncate font-medium",
+    "type",
+    "url(#arrow-${l.linkType})",
+    "w-1.5 h-1.5 rounded-full bg-accent shrink-0",
+    "w-24 px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors",
+    "w-3 h-3",
+    "w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}",
+    "w-3.5 h-3.5",
+    "w-3.5 h-3.5 animate-spin",
+    "w-4 h-4",
+    "w-4 h-4 animate-spin",
+    "w-4 h-4 text-green-400",
+    "w-4 h-4 text-text-muted/30 shrink-0 cursor-grab",
+    "w-8 h-8 rounded text-lg flex items-center justify-center transition-colors ${\n                    form.icon === e ? 'bg-accent/20 ring-1 ring-accent' : 'hover:bg-bg-hover'\n                  }",
+    "w-full",
+    "w-full flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${\n                g.id === activeGroupId\n                  ? 'bg-accent/10 text-accent'\n                  : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'\n              }",
+    "w-full px-3 py-2 bg-bg-base border border-border rounded text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent resize-none",
+    "w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors",
+    "w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors disabled:opacity-50",
+    "w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none",
+    "w-full text-sm",
+    "whitespace-pre-wrap break-words",
+    "world",
+    "world-group:${baseline.id}",
+    "worldGroupId",
+    "worldGroupLinks",
+    "worldGroups",
+    "worldviews",
+    "—",
+    "…",
+    "→",
+    "↔",
+    "☀️",
+    "⚡",
+    "⭐",
+    "🌊",
+    "🌍",
+    "🌐",
+    "🌑",
+    "🌙",
+    "🌸",
+    "🎭",
+    "🏔️",
+    "🏠",
+    "🏰",
+    "🐉",
+    "💎",
+    "🔥",
+    "🗡️",
+    "（",
+    "）"
+  ],
+  "storeErrors": [
+    {
+      "key": "errorCreateScope",
+      "original": "世界创建作用域不匹配。",
+      "line": 90
+    },
+    {
+      "key": "errorAuthorFields",
+      "original": "世界更新包含非作者字段。",
+      "line": 102
+    },
+    {
+      "key": "errorDeletedDraft",
+      "original": "该世界已删除，草稿尚未保存。",
+      "line": 104
+    },
+    {
+      "key": "errorChangedScopeDraft",
+      "original": "世界已删除或作用域发生变化；草稿尚未保存。",
+      "line": 111
+    },
+    {
+      "key": "errorConcurrentDraft",
+      "original": "世界信息已被其他页面修改；草稿已保留，请核对后再保存。",
+      "line": 112
+    },
+    {
+      "key": "errorNameRequired",
+      "original": "请填写世界名称。",
+      "line": 113
+    },
+    {
+      "key": "errorWorldType",
+      "original": "世界类型无效，或试图改变主世界身份。",
+      "line": 114
+    },
+    {
+      "key": "errorFieldText",
+      "original": "世界字段 ${field} 必须是文本。",
+      "line": 116
+    },
+    {
+      "key": "errorNonNegativeNumbers",
+      "original": "章节数和排序必须是非负整数。",
+      "line": 118
+    },
+    {
+      "key": "errorSortScope",
+      "original": "[WorldGroup] 排序包含其它 World 的节点",
+      "line": 161
+    },
+    {
+      "key": "errorLinkCreateScope",
+      "original": "世界关系创建作用域不匹配。",
+      "line": 173
+    },
+    {
+      "key": "errorLinkEndpoints",
+      "original": "[WorldGroup] 世界关系端点不属于当前 World",
+      "line": 177
+    },
+    {
+      "key": "errorLinkMissing",
+      "original": "[WorldGroup] 世界关系不存在",
+      "line": 191
+    },
+    {
+      "key": "errorLinkScope",
+      "original": "[WorldGroup] 世界关系不属于当前 World",
+      "line": 194
+    },
+    {
+      "key": "errorLinkSelf",
+      "original": "[WorldGroup] 世界关系不能连接同一世界",
+      "line": 198
+    }
+  ],
+  "rows": [
+    {
+      "locale": "zh-CN",
+      "mode": "overview",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n取消\n新建世界通道\n起点世界\n🏠 Original primary\n🌍 Original secondary\n目标世界\n🏠 Original primary\n🌍 Original secondary\n传送门\n飞升通道\n召唤\n分支点\n回归通道\n自定义\n双向通道\n创建关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "起点世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🏠 Original primary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🌍 Original secondary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "目标世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🏠 Original primary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🌍 Original secondary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "传送门"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "飞升通道"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "召唤"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "分支点"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "回归通道"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "通道名称（可选）",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述通道触发方式、方向差异或其它约束（可选）",
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "portal"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "value": "on"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "overview-candidate",
+      "calls": 1,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n世界建议候选尚未写入；请选择后统一确认\n放弃整批候选\n确认写入所选 0 项\nNew world one\n穿越目标\n12 章\n\nOriginal generated first\n\n进入：Original generated entry\n\n查看完整世界建议\nname\nNew world one\ntype\n穿越目标\ndescription\nOriginal generated first\nentryCondition\nOriginal generated entry\npowerRestriction\nOriginal generated restriction\nplannedChapterCount\n12\n选择\nNew world two\n平行世界\n20 章\n\nOriginal generated second\n\n进入：Original generated entry two\n\n查看完整世界建议\nname\nNew world two\ntype\n平行世界\ndescription\nOriginal generated second\nentryCondition\nOriginal generated entry two\npowerRestriction\nOriginal generated restriction two\nplannedChapterCount\n20\n选择\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original author concept"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "overview-recovery",
+      "calls": 1,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n上次世界选择已确认但尚未完成写入；请继续原运行完成写入与终验，不会重复调用模型。\n世界选择已确认，等待恢复终验\n继续写入与终验\nNew world one\n穿越目标\n12 章\n\nOriginal generated first\n\n进入：Original generated entry\n\n查看完整世界建议\n已选择\nNew world two\n平行世界\n20 章\n\nOriginal generated second\n\n进入：Original generated entry two\n\n查看完整世界建议\n选择\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original author concept"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "overview-unknown",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n放弃未知运行\n上次世界建议停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "detail",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "detail-candidate",
+      "calls": 1,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n六字段世界观候选尚未写入\nOriginal generated origin\n世界来源、力量体系、地貌、气候、种族和势力共 6 个字段；历史由独立历史模块维护；确认前正式世界观保持原值。\n查看全部 6 项候选\n世界来源\nOriginal generated origin\n力量体系\nOriginal generated abilities\n地貌分布\nOriginal generated terrain\n气候\nOriginal generated climate\n种族\nOriginal generated people\n势力分布\nOriginal generated factions\n确认写入六字段\n放弃候选\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看全部 6 项候选"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "detail-recovery",
+      "calls": 1,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n上次六字段确认写入尚未完成；请继续原运行完成写入与终验，不会重复调用模型。\n六字段采纳等待恢复终验\nOriginal generated origin\n继续同一 durable 运行完成正式写入与终验；不会重复调用模型。\n查看全部 6 项候选\n继续写入与终验\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看全部 6 项候选"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "detail-unknown",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n上次世界扩写停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。放弃未知运行\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "detail-save-error",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n\n未保存：世界信息已被其他页面修改；草稿已保留，请核对后再保存。。草稿仍保留，请核对或重试。\n\n🌍\nLater retained draft\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Later retained draft"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "switcher",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🏠\nOriginal primary\n🏠\nOriginal primary\n主世界\n🌍\nOriginal secondary\n穿越目标",
+      "labels": [],
+      "values": [],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "switcher-error",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🏠\nOriginal primary\n🏠\nOriginal primary\n主世界\n🌍\nOriginal secondary\n穿越目标\n作者编辑保存失败，已阻止正式生成：Original raw persistence diagnostic",
+      "labels": [],
+      "values": [],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "boundary-error",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "尚未切换：原世界的输入已保留，请重试保存。作者编辑保存失败，已阻止正式生成：Original raw persistence diagnostic重试保存并切换",
+      "labels": [
+        {
+          "tag": "FIELDSET",
+          "title": null,
+          "aria": "世界编辑作用域保护",
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original retained draft"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "overview",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n取消\n新建世界通道\n起点世界\n🏠 Original primary\n🌍 Original secondary\n目标世界\n🏠 Original primary\n🌍 Original secondary\n传送门\n飞升通道\n召唤\n分支点\n回归通道\n自定义\n双向通道\n创建关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "起点世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🏠 Original primary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🌍 Original secondary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "目标世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🏠 Original primary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "🌍 Original secondary"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "传送门"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "飞升通道"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "召唤"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "分支点"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "回归通道"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "通道名称（可选）",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述通道触发方式、方向差异或其它约束（可选）",
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "portal"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "value": "on"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "overview-candidate",
+      "calls": 1,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n世界建议候选尚未写入；请选择后统一确认\n放弃整批候选\n确认写入所选 0 项\nNew world one\n穿越目标\n12 章\n\nOriginal generated first\n\n进入：Original generated entry\n\n查看完整世界建议\nname\nNew world one\ntype\n穿越目标\ndescription\nOriginal generated first\nentryCondition\nOriginal generated entry\npowerRestriction\nOriginal generated restriction\nplannedChapterCount\n12\n选择\nNew world two\n平行世界\n20 章\n\nOriginal generated second\n\n进入：Original generated entry two\n\n查看完整世界建议\nname\nNew world two\ntype\n平行世界\ndescription\nOriginal generated second\nentryCondition\nOriginal generated entry two\npowerRestriction\nOriginal generated restriction two\nplannedChapterCount\n20\n选择\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original author concept"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "overview-recovery",
+      "calls": 1,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n上次世界选择已确认但尚未完成写入；请继续原运行完成写入与终验，不会重复调用模型。\n世界选择已确认，等待恢复终验\n继续写入与终验\nNew world one\n穿越目标\n12 章\n\nOriginal generated first\n\n进入：Original generated entry\n\n查看完整世界建议\n已选择\nNew world two\n平行世界\n20 章\n\nOriginal generated second\n\n进入：Original generated entry two\n\n查看完整世界建议\n选择\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看完整世界建议"
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original author concept"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "overview-unknown",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🌐 世界总览\n\n管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。\n\n世界列表 (2)\nAI 建议世界\n添加世界\n生成建议\n放弃未知运行\n上次世界建议停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。\n🏠\nOriginal primary\n主世界\n\nOriginal primary description\n\n🌍\nOriginal secondary\n穿越目标\n\nOriginal secondary description\n\n12 章\n世界关系\n添加关系\n布局\n横向流程\n中心辐射\n纵向阶梯\n树状分支\n传送门\n🏠\nOrigin…\n🌍\nOrigin…\n🏠 Original primary\n↔\n🌍 Original secondary\n传送门\nOriginal passage description\n穿越总览\n世界\t类型\t预计章节\t进入条件\t能力限制\n\n🌍\nOriginal secondary\n\t穿越目标\t12\tOriginal entrance\tOriginal restriction",
+      "labels": [
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）",
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除世界",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SPAN",
+          "title": null,
+          "aria": "双向",
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "编辑关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "BUTTON",
+          "title": "删除关系",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "detail",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "detail-candidate",
+      "calls": 1,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n六字段世界观候选尚未写入\nOriginal generated origin\n世界来源、力量体系、地貌、气候、种族和势力共 6 个字段；历史由独立历史模块维护；确认前正式世界观保持原值。\n查看全部 6 项候选\n世界来源\nOriginal generated origin\n力量体系\nOriginal generated abilities\n地貌分布\nOriginal generated terrain\n气候\nOriginal generated climate\n种族\nOriginal generated people\n势力分布\nOriginal generated factions\n确认写入六字段\n放弃候选\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看全部 6 项候选"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "detail-recovery",
+      "calls": 1,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n上次六字段确认写入尚未完成；请继续原运行完成写入与终验，不会重复调用模型。\n六字段采纳等待恢复终验\nOriginal generated origin\n继续同一 durable 运行完成正式写入与终验；不会重复调用模型。\n查看全部 6 项候选\n继续写入与终验\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "SUMMARY",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "查看全部 6 项候选"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "detail-unknown",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n上次世界扩写停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。放弃未知运行\n🌍\nOriginal secondary\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original secondary"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "detail-save-error",
+      "calls": 0,
+      "kind": "expand",
+      "visibleText": "返回世界总览\nAI 扩写世界观\n保存\n\n未保存：世界信息已被其他页面修改；草稿已保留，请核对后再保存。。草稿仍保留，请核对或重试。\n\n🌍\nLater retained draft\n\n穿越目标 · 预计 12 章\n\n基础信息\n世界名称\n世界类型\n穿越目标\n副本世界\n平行世界\n上界/高维\n自定义\n世界描述\n图标\n🏠\n🔥\n⭐\n🗡️\n🌊\n🏔️\n🌙\n⚡\n🎭\n🐉\n🌸\n💎\n🌍\n☀️\n🌑\n🏰\n预计章节数\n🚪 穿越规则\n进入条件\n能力限制\n可带走的能力/物品\n离开条件",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "title": "根据描述 + 其他世界，AI 生成本世界的完整世界观",
+          "aria": null,
+          "placeholder": null,
+          "text": null
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "穿越目标"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "副本世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "平行世界"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "上界/高维"
+        },
+        {
+          "tag": "OPTION",
+          "title": null,
+          "aria": null,
+          "placeholder": null,
+          "text": "自定义"
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "这个世界的核心特征、氛围、独特之处...",
+          "text": null
+        },
+        {
+          "tag": "INPUT",
+          "title": null,
+          "aria": null,
+          "placeholder": "0",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：主线触发，主角实力达到斗皇...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：修为压制至斗者，仅保留精神力...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：异火（最多一种）、炼药术...",
+          "text": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "title": null,
+          "aria": null,
+          "placeholder": "例如：完成主线任务后自动返回...",
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Later retained draft"
+        },
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "value": "traversal"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original secondary description"
+        },
+        {
+          "tag": "INPUT",
+          "type": "number",
+          "value": "12"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original entrance"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": "Original restriction"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "value": ""
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "switcher",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🏠\nOriginal primary\n🏠\nOriginal primary\n主世界\n🌍\nOriginal secondary\n穿越目标",
+      "labels": [],
+      "values": [],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "switcher-error",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "🏠\nOriginal primary\n🏠\nOriginal primary\n主世界\n🌍\nOriginal secondary\n穿越目标\n作者编辑保存失败，已阻止正式生成：Original raw persistence diagnostic",
+      "labels": [],
+      "values": [],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    },
+    {
+      "locale": "en",
+      "mode": "boundary-error",
+      "calls": 0,
+      "kind": "suggest",
+      "visibleText": "尚未切换：原世界的输入已保留，请重试保存。作者编辑保存失败，已阻止正式生成：Original raw persistence diagnostic重试保存并切换",
+      "labels": [
+        {
+          "tag": "FIELDSET",
+          "title": null,
+          "aria": "世界编辑作用域保护",
+          "placeholder": null,
+          "text": null
+        }
+      ],
+      "values": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "value": "Original retained draft"
+        }
+      ],
+      "metadata": {
+        "types": {
+          "primary": "主世界",
+          "traversal": "穿越目标",
+          "instance": "副本世界",
+          "parallel": "平行世界",
+          "ascension": "上界/高维",
+          "custom": "自定义"
+        },
+        "links": {
+          "portal": "传送门",
+          "ascension": "飞升通道",
+          "summon": "召唤",
+          "branch": "分支点",
+          "return": "回归通道",
+          "custom": "自定义"
+        },
+        "suggest": [
+          {
+            "field": "name",
+            "label": "name"
+          },
+          {
+            "field": "type",
+            "label": "type"
+          },
+          {
+            "field": "description",
+            "label": "description"
+          },
+          {
+            "field": "entryCondition",
+            "label": "entryCondition"
+          },
+          {
+            "field": "powerRestriction",
+            "label": "powerRestriction"
+          },
+          {
+            "field": "plannedChapterCount",
+            "label": "plannedChapterCount"
+          }
+        ],
+        "expand": [
+          {
+            "field": "worldOrigin",
+            "label": "世界来源"
+          },
+          {
+            "field": "powerHierarchy",
+            "label": "力量体系"
+          },
+          {
+            "field": "continentLayout",
+            "label": "地貌分布"
+          },
+          {
+            "field": "climateByRegion",
+            "label": "气候"
+          },
+          {
+            "field": "races",
+            "label": "种族"
+          },
+          {
+            "field": "factionLayout",
+            "label": "势力分布"
+          }
+        ]
+      }
+    }
+  ],
+  "policy": "Actual unchanged five full world-group components,current-schema IndexedDB/Store/registered fields,real durable candidate/confirmation-checkpoint/unknown-request recovery seeded through synthetic model callback. Chinese original full DOM/text/labels/options/placeholders+English UI Chinese-leak observations saved before edits. No external/provider/model/capacity network,no private profiles or production data. Save-error deliberate external concurrent edit is fixture input;unsaved form retained. Do not regenerate from replacement. This committed slice retains original complete text/labels/values/metadata. Full original DOM/data/contracts/candidates remain in external baseline-browser.json;not regenerated from replacement."
+}

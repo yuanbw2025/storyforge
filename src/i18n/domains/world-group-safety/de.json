@@ -5,5 +5,20 @@
   "enableDetails": "Vorhandene Projektdaten (Hintergründe, Kraftsysteme, Gliederungen, Einträge und weitere Daten) werden der Hauptwelt zugeordnet. Es wird empfohlen, vorher eine Sicherung zu exportieren.",
   "errorUnassignedRecords": "Einige Datensätze in {table} konnten keinem Eigentümer zugeordnet werden. Diese Änderung wurde zurückgenommen. Sichern und prüfen Sie zuerst Ihre Daten.",
   "deleteOperation": "Welt „{name}“ löschen",
-  "deleteDetails": "Alle Daten zur Ausgestaltung dieser Welt (Hintergründe, Kraftsysteme, Geografie, Geschichte, Einträge und weitere Daten) werden unwiderruflich gelöscht."
+  "deleteDetails": "Alle Daten zur Ausgestaltung dieser Welt (Hintergründe, Kraftsysteme, Geografie, Geschichte, Einträge und weitere Daten) werden unwiderruflich gelöscht.",
+  "errorCreateScope": "Der Erstellungsbereich der Welt stimmt nicht überein.",
+  "errorAuthorFields": "Die Aktualisierung enthält Felder, die der Autor nicht bearbeiten darf.",
+  "errorDeletedDraft": "Diese Welt wurde gelöscht. Dein Entwurf wurde noch nicht gespeichert.",
+  "errorChangedScopeDraft": "Die Welt wurde gelöscht oder ihr Bereich hat sich geändert. Dein Entwurf wurde noch nicht gespeichert.",
+  "errorConcurrentDraft": "Diese Welt wurde auf einer anderen Seite geändert. Dein Entwurf bleibt erhalten. Prüfe die Änderungen vor dem erneuten Speichern.",
+  "errorNameRequired": "Gib einen Weltnamen ein.",
+  "errorWorldType": "Der Welttyp ist ungültig oder die Änderung würde die Identität der Hauptwelt ändern.",
+  "errorFieldText": "Das Weltfeld {field} muss Text enthalten.",
+  "errorNonNegativeNumbers": "Kapitelzahl und Reihenfolge müssen nicht negative ganze Zahlen sein.",
+  "errorSortScope": "Die Reihenfolge enthält eine Gruppe aus einer anderen Welt.",
+  "errorLinkCreateScope": "Der Erstellungsbereich der Verbindung stimmt nicht überein.",
+  "errorLinkEndpoints": "Die Endpunkte der Verbindung gehören nicht zur aktuellen Welt.",
+  "errorLinkMissing": "Diese Verbindung zwischen Welten existiert nicht mehr.",
+  "errorLinkScope": "Diese Verbindung gehört nicht zur aktuellen Welt.",
+  "errorLinkSelf": "Eine Verbindung kann eine Welt nicht mit sich selbst verbinden."
 }

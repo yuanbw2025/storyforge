@@ -1,3 +1,7 @@
+import { getLang, useTranslation } from '../../i18n'
+import { worldGroupTranslator, worldGroupFailure as failure, worldGroupNotice as notice, WorldGroupUiError, translateWorldGroup, type WorldGroupIssue } from '../../i18n/world-group'
+import WorldGroupIssueMessage from './WorldGroupIssueMessage'
+import { worldGroupTypeText, worldLinkTypeText, worldCandidateFieldText } from './world-group-presentation'
 /**
  * 世界总览面板 — 管理多个世界组 + 世界关系
  */
@@ -16,7 +20,7 @@ import {
   type WorldSuggestCandidateV1,
 } from '../../lib/agent/run/world-suggest-durable'
 import { resolveScopeLike } from '../../lib/workspace/scope'
-import { WORLD_GROUP_TYPE_LABELS, WORLD_LINK_TYPE_LABELS } from '../../lib/types/world-group'
+import { WORLD_LINK_TYPE_LABELS } from '../../lib/types/world-group'
 import type { Project, WorkspaceScope, WorldGroup, WorldGroupType, WorldGroupLinkType } from '../../lib/types'
 import WorldGroupDetail from './WorldGroupDetail'
 import { WORLD_SUGGEST_FIELDS_V1 } from '../../lib/ai/world-group-ai'
@@ -27,7 +31,6 @@ interface Props {
   project: Project
 }
 
-const ADOPTION_RECOVERY_MESSAGE = '上次世界选择已确认但尚未完成写入；请继续原运行完成写入与终验，不会重复调用模型。'
 
 interface WorldLinkFormState {
   from: number | ''
@@ -43,6 +46,7 @@ const EMPTY_LINK_FORM: WorldLinkFormState = {
 }
 
 export default function WorldGroupOverview({ project }: Props) {
+  const { lang } = useTranslation(), t = worldGroupTranslator(lang)
   const { groups, links, loading, loadAll, createGroup, deleteGroup, ensurePrimaryGroup, createLink, updateLink, deleteLink } = useWorldGroupStore()
   const aiConfig = useAIConfigStore(state => state.config)
   const [editingGroup, setEditingGroup] = useState<WorldGroup | null>(null)
@@ -62,9 +66,9 @@ export default function WorldGroupOverview({ project }: Props) {
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [resumeAdoption, setResumeAdoption] = useState(false)
   const [suggestBusy, setSuggestBusy] = useState(false)
-  const [suggestError, setSuggestError] = useState<string | null>(null)
+  const [suggestError, setSuggestError] = useState<WorldGroupIssue | null>(null)
   const [adoptedCount, setAdoptedCount] = useState(0)
-  const [operationError, setOperationError] = useState('')
+  const [operationError, setOperationError] = useState<WorldGroupIssue | null>(null)
   const [manualBusy, setManualBusy] = useState(false)
   const manualBusyRef = useRef(false)
   const [reloadAttempt, setReloadAttempt] = useState(0)
@@ -74,7 +78,7 @@ export default function WorldGroupOverview({ project }: Props) {
     let cancelled = false
     setShowSuggest(false)
     setEditingGroup(null)
-    setOperationError('')
+    setOperationError(null)
     setConcept('')
     setScope(null)
     setCandidate(null)
@@ -109,22 +113,22 @@ export default function WorldGroupOverview({ project }: Props) {
         setConcept(recoverable.candidate.authorConcept)
         setSelectedIdx(new Set(recoverable.selectedIndexes || []))
         setResumeAdoption(true)
-        setSuggestError(ADOPTION_RECOVERY_MESSAGE)
+        setSuggestError(notice('suggestRecovery'))
       } else if (!recoverable.safeToResume) {
         setUnsafeRunId(recoverable.snapshot.run.id)
-        setSuggestError('上次世界建议停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。')
+        setSuggestError(notice('suggestUnknown'))
       }
     })().catch(reason => {
-      if (!cancelled) setOperationError(reason instanceof Error ? reason.message : String(reason))
+      if (!cancelled) setOperationError(failure(reason, 'operationFailed'))
     })
     return () => { cancelled = true }
   }, [project.id, project.activeWorldId, project.activeWorkId, loadAll, ensurePrimaryGroup, reloadAttempt])
 
   const runManual = async (action: () => Promise<void>) => {
     if (manualBusyRef.current || !scope) return
-    manualBusyRef.current = true; setManualBusy(true); setOperationError('')
+    manualBusyRef.current = true; setManualBusy(true); setOperationError(null)
     try { await action() }
-    catch (cause) { setOperationError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setOperationError(failure(cause, 'operationFailed')) }
     finally { manualBusyRef.current = false; setManualBusy(false) }
   }
 
@@ -144,7 +148,7 @@ export default function WorldGroupOverview({ project }: Props) {
       setSelectedIdx(new Set())
       setResumeAdoption(false)
     } catch (reason) {
-      setSuggestError(reason instanceof Error ? reason.message : String(reason))
+      setSuggestError(failure(reason, 'suggestFailed'))
       const pending = await readPendingWorldSuggestCandidateV1({ scope }).catch(() => null)
       if (pending) {
         setCandidate(pending.candidate)
@@ -159,7 +163,7 @@ export default function WorldGroupOverview({ project }: Props) {
           setConcept(recoverable.candidate.authorConcept)
           setSelectedIdx(new Set(recoverable.selectedIndexes || []))
           setResumeAdoption(true)
-          setSuggestError(ADOPTION_RECOVERY_MESSAGE)
+          setSuggestError(notice('suggestRecovery'))
         } else if (recoverable && !recoverable.safeToResume) {
           setUnsafeRunId(recoverable.snapshot.run.id)
         }
@@ -182,7 +186,7 @@ export default function WorldGroupOverview({ project }: Props) {
   const handleAdoptSuggested = async () => {
     if (!scope || !candidate || runId == null || suggestBusy) return
     if (!resumeAdoption && selectedIdx.size === 0) {
-      setSuggestError('请至少选择一个世界建议后再确认写入。')
+      setSuggestError(notice('selectionRequired'))
       return
     }
     setSuggestBusy(true)
@@ -201,14 +205,14 @@ export default function WorldGroupOverview({ project }: Props) {
       setSelectedIdx(new Set())
       setResumeAdoption(false)
     } catch (reason) {
-      setSuggestError(reason instanceof Error ? reason.message : String(reason))
+      setSuggestError(failure(reason, 'suggestFailed'))
       const recoverable = await readRecoverableWorldSuggestRunV1({ scope }).catch(() => null)
       if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
         setCandidate(recoverable.candidate)
         setRunId(recoverable.snapshot.run.id)
         setSelectedIdx(new Set(recoverable.selectedIndexes || []))
         setResumeAdoption(true)
-        setSuggestError(ADOPTION_RECOVERY_MESSAGE)
+        setSuggestError(notice('suggestRecovery'))
       }
     } finally {
       setSuggestBusy(false)
@@ -225,7 +229,7 @@ export default function WorldGroupOverview({ project }: Props) {
       setRunId(null)
       setSelectedIdx(new Set())
     } catch (reason) {
-      setSuggestError(reason instanceof Error ? reason.message : String(reason))
+      setSuggestError(failure(reason, 'suggestFailed'))
     } finally {
       setSuggestBusy(false)
     }
@@ -239,7 +243,7 @@ export default function WorldGroupOverview({ project }: Props) {
       setUnsafeRunId(null)
       setSuggestError(null)
     } catch (reason) {
-      setSuggestError(reason instanceof Error ? reason.message : String(reason))
+      setSuggestError(failure(reason, 'suggestFailed'))
     } finally {
       setSuggestBusy(false)
     }
@@ -248,7 +252,7 @@ export default function WorldGroupOverview({ project }: Props) {
   const handleAddWorld = () => runManual(async () => {
     const id = await createGroup({
       projectId: project.id!,
-      name: '新世界',
+      name: translateWorldGroup(getLang(), 'newWorld'),
       description: '',
       type: 'traversal' as WorldGroupType,
       icon: '🌐',
@@ -256,7 +260,7 @@ export default function WorldGroupOverview({ project }: Props) {
     }, scope!)
     // 自动进入编辑
     const created = await db.worldGroups.get(id)
-    if (!created) throw new Error('新世界未能回读，请重新读取世界列表。')
+    if (!created) throw new WorldGroupUiError('errorNewWorldReadback')
     setEditingGroup(created)
   })
 
@@ -324,39 +328,35 @@ export default function WorldGroupOverview({ project }: Props) {
       {/* 顶部标题 */}
       <div className="pb-4 border-b border-border/40">
         <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-          🌐 世界总览
-        </h2>
+          {t('overviewTitle')}</h2>
         <p className="text-xs text-text-muted mt-0.5">
-          管理多个世界的设定，定义世界间的穿越关系。每个世界拥有独立的世界观、力量体系、地理和历史。
-        </p>
+          {t('overviewDescription')}</p>
       </div>
 
-      {operationError && <div role="alert" className="rounded-lg border border-red-500/20 p-3 text-sm text-error">操作未完成：{operationError}<button type="button" className="ml-3 underline" disabled={manualBusy} onClick={() => setReloadAttempt(value => value + 1)}>重新读取世界列表</button></div>}
-      {manualBusy && <p role="status" className="text-xs text-text-muted">正在保存世界设置…</p>}
+      {operationError && <div role="alert" className="rounded-lg border border-error/20 p-3 text-sm text-error"><WorldGroupIssueMessage issue={operationError} prefix="operationPrefix" /><button type="button" className="ml-3 underline" disabled={manualBusy} onClick={() => setReloadAttempt(value => value + 1)}>{t('reloadWorlds')}</button></div>}
+      {manualBusy && <p role="status" className="text-xs text-text-muted">{t('savingSettings')}</p>}
       {loading ? (
-        <div className="text-text-muted text-sm py-8 text-center">加载中...</div>
+        <div className="text-text-muted text-sm py-8 text-center">{t('loading')}</div>
       ) : (
         <>
           {/* 世界列表 */}
           <section className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-text-primary">世界列表 ({groups.length})</h3>
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-text-primary">{t('worldList', { count: groups.length })}</h3>
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => setShowSuggest(v => !v)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  AI 建议世界
-                </button>
+                  {t('suggestWorlds')}</button>
                 <button
                   onClick={handleAddWorld}
                   disabled={manualBusy || !scope}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  添加世界
-                </button>
+                  {t('addWorld')}</button>
               </div>
             </div>
 
@@ -367,66 +367,65 @@ export default function WorldGroupOverview({ project }: Props) {
                   value={concept}
                   onChange={e => setConcept(e.target.value)}
                   disabled={suggestBusy || !!candidate || unsafeRunId != null}
-                  placeholder="描述你的整体故事概念，例如：主角带着诸天系统穿越各个世界，每个世界完成任务后获得奖励...（留空则用项目简介）"
+                  placeholder={t('conceptPlaceholder')}
                   rows={2}
                   className="w-full px-3 py-2 bg-bg-base border border-border rounded text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent resize-none"
                 />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={handleAISuggest}
                     disabled={suggestBusy || !scope || !!candidate || unsafeRunId != null}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors"
                   >
                     {suggestBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                    {suggestBusy ? '记录可恢复运行...' : '生成建议'}
+                    {suggestBusy ? t('recordingRun') : t('generateSuggestions')}
                   </button>
                   {unsafeRunId != null && (
-                    <button onClick={handleAbandonSuggested} className="text-xs text-red-400 hover:text-red-300">放弃未知运行</button>
+                    <button onClick={handleAbandonSuggested} className="text-xs text-error hover:text-error">{t('abandonUnknown')}</button>
                   )}
                 </div>
-                {suggestError && <div className="text-xs text-red-400">{suggestError}</div>}
-                {adoptedCount > 0 && <div className="text-xs text-green-400">已写入 {adoptedCount} 个世界</div>}
+                {suggestError && <div className="text-xs text-error"><WorldGroupIssueMessage issue={suggestError} /></div>}
+                {adoptedCount > 0 && <div className="text-xs text-success">{t('worldsSaved', { count: adoptedCount })}</div>}
 
                 {/* 建议结果 */}
                 {candidate && candidate.worlds.length > 0 && (
                   <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between gap-2 text-xs text-amber-300">
-                      <span>{resumeAdoption ? '世界选择已确认，等待恢复终验' : '世界建议候选尚未写入；请选择后统一确认'}</span>
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 gap-2 text-xs text-warning">
+                      <span>{resumeAdoption ? t('suggestAwaitingFinal') : t('suggestNotSaved')}</span>
+                      <div className="flex flex-wrap items-center gap-2">
                         {!resumeAdoption && (
-                          <button onClick={handleRejectSuggested} disabled={suggestBusy} className="text-text-muted hover:text-red-400 disabled:opacity-50">
-                            放弃整批候选
-                          </button>
+                          <button onClick={handleRejectSuggested} disabled={suggestBusy} className="text-text-muted hover:text-error disabled:opacity-50">
+                            {t('discardBatch')}</button>
                         )}
                         <button
                           onClick={handleAdoptSuggested}
                           disabled={suggestBusy || (!resumeAdoption && selectedIdx.size === 0)}
                           className="px-2.5 py-1 rounded bg-accent text-white disabled:opacity-40"
                         >
-                          {resumeAdoption ? '继续写入与终验' : `确认写入所选 ${selectedIdx.size} 项`}
+                          {resumeAdoption ? t('continueSave') : t('confirmSelected', { count: selectedIdx.size })}
                         </button>
                       </div>
                     </div>
                     {candidate.worlds.map((w, i) => (
                       <div key={i} className="flex items-start gap-2 p-2.5 bg-bg-base border border-border rounded-lg">
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm font-medium text-text-primary">{w.name}</span>
                             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-bg-elevated text-text-muted border border-border/50">
-                              {WORLD_GROUP_TYPE_LABELS[w.type]}
+                              {worldGroupTypeText(lang, w.type)}
                             </span>
                             {w.plannedChapterCount > 0 && (
-                              <span className="text-[10px] text-text-muted">{w.plannedChapterCount} 章</span>
+                              <span className="text-[10px] text-text-muted">{t('chapterCount', { count: w.plannedChapterCount })}</span>
                             )}
                           </div>
                           <p className="text-xs text-text-muted mt-0.5">{w.description}</p>
-                          {w.entryCondition && <p className="text-[10px] text-text-muted mt-0.5">进入：{w.entryCondition}</p>}
+                          {w.entryCondition && <p className="text-[10px] text-text-muted mt-0.5">{t('entrySummary', { text: w.entryCondition })}</p>}
                           <details className="mt-2 text-xs text-text-secondary">
-                            <summary className="cursor-pointer text-accent">查看完整世界建议</summary>
+                            <summary className="cursor-pointer text-accent">{t('viewFullSuggestion')}</summary>
                             <dl className="mt-2 space-y-2">
                               {WORLD_SUGGEST_FIELDS_V1.map(field => <div key={field}>
-                                <dt className="text-text-muted">{FIELD_BY_TARGET.get('worldGroups')?.find(item => item.field === field)?.label ?? field}</dt>
-                                <dd className="whitespace-pre-wrap break-words">{field === 'type' ? WORLD_GROUP_TYPE_LABELS[w.type] : String(w[field] ?? '') || '未填写'}</dd>
+                                <dt className="text-text-muted">{worldCandidateFieldText(lang, 'worldGroups', field, FIELD_BY_TARGET.get('worldGroups')?.find(item => item.field === field))}</dt>
+                                <dd className="whitespace-pre-wrap break-words">{field === 'type' ? worldGroupTypeText(lang, w.type) : (typeof w[field] === 'number' ? new Intl.NumberFormat(lang).format(w[field]) : String(w[field] ?? '')) || t('notFilled')}</dd>
                               </div>)}
                             </dl>
                           </details>
@@ -436,11 +435,11 @@ export default function WorldGroupOverview({ project }: Props) {
                           disabled={resumeAdoption || suggestBusy}
                           className={`shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors ${
                             selectedIdx.has(i)
-                              ? 'bg-green-600/20 text-green-400'
+                              ? 'bg-success/10 text-success'
                               : 'bg-accent/10 text-accent hover:bg-accent/20'
                           }`}
                         >
-                          {selectedIdx.has(i) ? <><Check className="w-3 h-3" /> 已选择</> : '选择'}
+                          {selectedIdx.has(i) ? <><Check className="w-3 h-3" /> {t('selected')}</> : t('select')}
                         </button>
                       </div>
                     ))}
@@ -462,10 +461,10 @@ export default function WorldGroupOverview({ project }: Props) {
 
                   {/* 信息 */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-text-primary truncate">{g.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-bg-elevated text-text-muted border border-border/50">
-                        {WORLD_GROUP_TYPE_LABELS[g.type]}
+                        {worldGroupTypeText(lang, g.type)}
                       </span>
                     </div>
                     {g.description && (
@@ -475,15 +474,15 @@ export default function WorldGroupOverview({ project }: Props) {
 
                   {/* 预计章节 */}
                   {g.plannedChapterCount ? (
-                    <span className="text-xs text-text-muted shrink-0">{g.plannedChapterCount} 章</span>
+                    <span className="text-xs text-text-muted shrink-0">{t('chapterCount', { count: g.plannedChapterCount })}</span>
                   ) : null}
 
                   {/* 操作按钮 */}
-                  <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                     <button
                       onClick={() => setEditingGroup(g)}
                       className="p-1.5 rounded text-text-muted hover:text-accent hover:bg-accent/10 transition-colors"
-                      title="编辑"
+                      title={t('edit')}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -492,22 +491,20 @@ export default function WorldGroupOverview({ project }: Props) {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleDelete(g.id!)}
-                            className="px-2 py-0.5 text-xs bg-red-500/20 text-red-400 rounded hover:bg-red-500/30 transition-colors"
+                            className="px-2 py-0.5 text-xs bg-error/20 text-error rounded hover:bg-error/20 transition-colors"
                           >
-                            确认删除
-                          </button>
+                            {t('confirmDelete')}</button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
                             className="px-2 py-0.5 text-xs text-text-muted hover:text-text-primary transition-colors"
                           >
-                            取消
-                          </button>
+                            {t('cancel')}</button>
                         </div>
                       ) : (
                         <button
                           onClick={() => setConfirmDeleteId(g.id!)}
-                          className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                          title="删除世界"
+                          className="p-1.5 rounded text-text-muted hover:text-error hover:bg-error/10 transition-colors"
+                          title={t('deleteWorld')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -520,22 +517,21 @@ export default function WorldGroupOverview({ project }: Props) {
 
             {groups.length === 0 && (
               <div className="text-center py-8 text-text-muted text-sm">
-                暂无世界组，点击上方按钮添加
-              </div>
+                {t('noWorlds')}</div>
             )}
           </section>
 
           {/* 世界关系 */}
           {groups.length > 1 && (
             <section className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-text-primary">世界关系</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-text-primary">{t('worldRelations')}</h3>
                 <button
                   onClick={() => showLinkForm ? closeLinkForm() : setShowLinkForm(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {showLinkForm ? '取消' : '添加关系'}
+                  {showLinkForm ? t('cancel') : t('addLink')}
                 </button>
               </div>
 
@@ -543,14 +539,14 @@ export default function WorldGroupOverview({ project }: Props) {
               {showLinkForm && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-bg-surface border border-border rounded-lg">
                   <div className="sm:col-span-2 text-xs font-medium text-text-secondary">
-                    {editingLinkId == null ? '新建世界通道' : '编辑世界通道'}
+                    {editingLinkId == null ? t('newPassage') : t('editPassage')}
                   </div>
                   <select
                     value={linkForm.from}
                     onChange={e => setLinkForm(f => ({ ...f, from: e.target.value ? Number(e.target.value) : '' }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   >
-                    <option value="">起点世界</option>
+                    <option value="">{t('fromWorld')}</option>
                     {groups.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
                   </select>
                   <select
@@ -558,7 +554,7 @@ export default function WorldGroupOverview({ project }: Props) {
                     onChange={e => setLinkForm(f => ({ ...f, to: e.target.value ? Number(e.target.value) : '' }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   >
-                    <option value="">目标世界</option>
+                    <option value="">{t('toWorld')}</option>
                     {groups.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
                   </select>
                   <select
@@ -566,14 +562,15 @@ export default function WorldGroupOverview({ project }: Props) {
                     onChange={e => setLinkForm(f => ({ ...f, type: e.target.value as WorldGroupLinkType }))}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   >
-                    {(Object.entries(WORLD_LINK_TYPE_LABELS) as [WorldGroupLinkType, string][]).map(([v, l]) => (
-                      <option key={v} value={v}>{l}</option>
+                    {!Object.prototype.hasOwnProperty.call(WORLD_LINK_TYPE_LABELS, linkForm.type) && <option value={linkForm.type}>{String(linkForm.type)}</option>}
+                    {(Object.keys(WORLD_LINK_TYPE_LABELS) as WorldGroupLinkType[]).map(v => (
+                      <option key={v} value={v}>{worldLinkTypeText(lang, v)}</option>
                     ))}
                   </select>
                   <input
                     value={linkForm.name}
                     onChange={e => setLinkForm(f => ({ ...f, name: e.target.value }))}
-                    placeholder="通道名称（可选）"
+                    placeholder={t('passageNamePlaceholder')}
                     className="px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
                   />
                   <label className="flex items-center gap-2 px-2 py-1.5 text-xs text-text-secondary bg-bg-base border border-border rounded">
@@ -582,12 +579,11 @@ export default function WorldGroupOverview({ project }: Props) {
                       checked={linkForm.bidirectional}
                       onChange={event => setLinkForm(form => ({ ...form, bidirectional: event.target.checked }))}
                     />
-                    双向通道
-                  </label>
+                    {t('bidirectionalPassage')}</label>
                   <textarea
                     value={linkForm.description}
                     onChange={event => setLinkForm(form => ({ ...form, description: event.target.value }))}
-                    placeholder="描述通道触发方式、方向差异或其它约束（可选）"
+                    placeholder={t('passageDescriptionPlaceholder')}
                     rows={2}
                     className="sm:col-span-2 px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent resize-y"
                   />
@@ -596,7 +592,7 @@ export default function WorldGroupOverview({ project }: Props) {
                     disabled={linkForm.from === '' || linkForm.to === '' || linkForm.from === linkForm.to}
                     className="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-40 transition-colors"
                   >
-                    {editingLinkId == null ? '创建关系' : '保存关系'}
+                    {editingLinkId == null ? t('createLink') : t('saveLink')}
                   </button>
                 </div>
               )}
@@ -610,28 +606,28 @@ export default function WorldGroupOverview({ project }: Props) {
                     const from = groups.find(g => g.id === l.fromGroupId)
                     const to = groups.find(g => g.id === l.toGroupId)
                     return (
-                      <div key={l.id} className="flex items-center gap-2 px-3 py-2 bg-bg-surface border border-border rounded-lg text-sm group">
+                      <div key={l.id} className="flex flex-wrap items-center gap-2 px-3 py-2 bg-bg-surface border border-border rounded-lg text-sm group">
                         <span>{from?.icon} {from?.name}</span>
-                        <span className="text-text-muted" aria-label={l.bidirectional ? '双向' : '单向'}>
+                        <span className="text-text-muted" aria-label={l.bidirectional ? t('twoWay') : t('oneWay')}>
                           {l.bidirectional ? '↔' : '→'}
                         </span>
                         <span>{to?.icon} {to?.name}</span>
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-bg-elevated text-text-muted border border-border/50">
-                          {WORLD_LINK_TYPE_LABELS[l.linkType]}
+                          {worldLinkTypeText(lang, l.linkType)}
                         </span>
-                        {l.name && <span className="text-text-muted text-xs">（{l.name}）</span>}
+                        {l.name && <span className="text-text-muted text-xs">{t('linkNameSummary', { name: l.name })}</span>}
                         {l.description && <span className="text-text-muted text-xs truncate">{l.description}</span>}
                         <button
                           onClick={() => handleEditLink(l.id!)}
-                          className="ml-auto p-1 rounded text-text-muted hover:text-accent opacity-0 group-hover:opacity-100 transition-all"
-                          title="编辑关系"
+                          className="ml-auto p-1 rounded text-text-muted hover:text-accent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-all"
+                          title={t('editLink')}
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => { void runManual(() => deleteLink(l.id!)) }}
-                          className="p-1 rounded text-text-muted hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
-                          title="删除关系"
+                          className="p-1 rounded text-text-muted hover:text-error opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-all"
+                          title={t('deleteLink')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -646,29 +642,29 @@ export default function WorldGroupOverview({ project }: Props) {
           {/* 穿越总览 */}
           {groups.filter(g => g.type !== 'primary').length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold text-text-primary">穿越总览</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('travelOverview')}</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">
-                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">世界</th>
-                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">类型</th>
-                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">预计章节</th>
-                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">进入条件</th>
-                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">能力限制</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">{t('world')}</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">{t('type')}</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">{t('plannedChapters')}</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">{t('entryCondition')}</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-text-muted">{t('powerRestriction')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {groups.filter(g => g.type !== 'primary').map(g => (
                       <tr key={g.id} className="border-b border-border/50 hover:bg-bg-hover/50 transition-colors">
                         <td className="py-2 px-3">
-                          <span className="flex items-center gap-1.5">
+                          <span className="flex flex-wrap items-center gap-1.5">
                             <span>{g.icon}</span>
                             <span className="text-text-primary">{g.name}</span>
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-text-muted text-xs">{WORLD_GROUP_TYPE_LABELS[g.type]}</td>
-                        <td className="py-2 px-3 text-text-muted">{g.plannedChapterCount || '—'}</td>
+                        <td className="py-2 px-3 text-text-muted text-xs">{worldGroupTypeText(lang, g.type)}</td>
+                        <td className="py-2 px-3 text-text-muted">{g.plannedChapterCount ? new Intl.NumberFormat(lang).format(g.plannedChapterCount) : '—'}</td>
                         <td className="py-2 px-3 text-text-muted text-xs truncate max-w-[200px]">{g.entryCondition || '—'}</td>
                         <td className="py-2 px-3 text-text-muted text-xs truncate max-w-[200px]">{g.powerRestriction || '—'}</td>
                       </tr>

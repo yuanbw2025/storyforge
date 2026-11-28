@@ -5,5 +5,20 @@
   "enableDetails": "I dati esistenti del progetto (ambientazione, sistemi di poteri, scalette, voci e altro) saranno assegnati al mondo principale. È consigliabile esportare prima un backup.",
   "errorUnassignedRecords": "Non è stato possibile determinare il proprietario di alcuni record {table}. La modifica è stata annullata. Esegui prima un backup e controlla i dati.",
   "deleteOperation": "Elimina il mondo «{name}»",
-  "deleteDetails": "Tutti i dati di ambientazione di questo mondo (ambientazione, sistemi di poteri, geografia, storia, voci e altro) saranno eliminati definitivamente."
+  "deleteDetails": "Tutti i dati di ambientazione di questo mondo (ambientazione, sistemi di poteri, geografia, storia, voci e altro) saranno eliminati definitivamente.",
+  "errorCreateScope": "L’ambito di creazione del mondo non corrisponde.",
+  "errorAuthorFields": "L’aggiornamento contiene campi che l’autore non può modificare.",
+  "errorDeletedDraft": "Questo mondo è stato eliminato. La bozza non è stata salvata.",
+  "errorChangedScopeDraft": "Il mondo è stato eliminato o il suo ambito è cambiato. La bozza non è stata salvata.",
+  "errorConcurrentDraft": "Un’altra pagina ha modificato questo mondo. La bozza è conservata. Controlla le modifiche prima di salvare di nuovo.",
+  "errorNameRequired": "Inserisci un nome per il mondo.",
+  "errorWorldType": "Il tipo di mondo non è valido oppure la modifica altererebbe l’identità del mondo principale.",
+  "errorFieldText": "Il campo del mondo {field} deve contenere testo.",
+  "errorNonNegativeNumbers": "Il numero di capitoli e l’ordine devono essere numeri interi non negativi.",
+  "errorSortScope": "L’ordine include un gruppo appartenente a un altro mondo.",
+  "errorLinkCreateScope": "L’ambito di creazione del collegamento non corrisponde.",
+  "errorLinkEndpoints": "Le estremità del collegamento non appartengono al mondo attuale.",
+  "errorLinkMissing": "Questo collegamento tra mondi non esiste più.",
+  "errorLinkScope": "Questo collegamento non appartiene al mondo attuale.",
+  "errorLinkSelf": "Un collegamento non può connettere un mondo a sé stesso."
 }

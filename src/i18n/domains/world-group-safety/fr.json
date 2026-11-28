@@ -5,5 +5,20 @@
   "enableDetails": "Les données existantes du projet (cadre, systèmes de pouvoirs, plans, entrées, etc.) seront rattachées au monde principal. Il est conseillé d’exporter une sauvegarde au préalable.",
   "errorUnassignedRecords": "Impossible de déterminer le propriétaire de certains enregistrements {table}. Cette modification a été annulée. Sauvegardez et vérifiez vos données au préalable.",
   "deleteOperation": "Supprimer le monde « {name} »",
-  "deleteDetails": "Toutes les données de ce monde (cadre, systèmes de pouvoirs, géographie, histoire, entrées, etc.) seront définitivement supprimées."
+  "deleteDetails": "Toutes les données de ce monde (cadre, systèmes de pouvoirs, géographie, histoire, entrées, etc.) seront définitivement supprimées.",
+  "errorCreateScope": "Le périmètre de création du monde ne correspond pas.",
+  "errorAuthorFields": "La mise à jour contient des champs que l’auteur ne peut pas modifier.",
+  "errorDeletedDraft": "Ce monde a été supprimé. Votre brouillon n’a pas été enregistré.",
+  "errorChangedScopeDraft": "Le monde a été supprimé ou son périmètre a changé. Votre brouillon n’a pas été enregistré.",
+  "errorConcurrentDraft": "Une autre page a modifié ce monde. Votre brouillon est conservé. Vérifiez les changements avant de réenregistrer.",
+  "errorNameRequired": "Saisissez un nom de monde.",
+  "errorWorldType": "Le type de monde est invalide ou la modification changerait l’identité du monde principal.",
+  "errorFieldText": "Le champ de monde {field} doit contenir du texte.",
+  "errorNonNegativeNumbers": "Le nombre de chapitres et l’ordre doivent être des entiers positifs ou nuls.",
+  "errorSortScope": "L’ordre inclut un groupe appartenant à un autre monde.",
+  "errorLinkCreateScope": "Le périmètre de création de la relation ne correspond pas.",
+  "errorLinkEndpoints": "Les extrémités de la relation n’appartiennent pas au monde actuel.",
+  "errorLinkMissing": "Cette relation entre mondes n’existe plus.",
+  "errorLinkScope": "Cette relation n’appartient pas au monde actuel.",
+  "errorLinkSelf": "Une relation ne peut pas relier un monde à lui-même."
 }
