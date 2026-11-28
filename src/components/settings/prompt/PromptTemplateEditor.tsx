@@ -178,16 +178,20 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
             {isSystem ? (
-              <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-text-muted" />
-                <h3 className="text-base font-semibold text-text-primary truncate">{draft.name}</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">{pt('system')}</span>
-                {draft.isDefault && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/15 text-accent">★ {pt('default')}</span>
-                )}
-                {isActive && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/15 text-success">{pt('active')}</span>
-                )}
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-start gap-2">
+                  <Lock className="w-4 h-4 mt-0.5 shrink-0 text-text-muted" />
+                  <h3 className="min-w-0 break-words text-base font-semibold text-text-primary">{draft.name}</h3>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">{pt('system')}</span>
+                  {draft.isDefault && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/15 text-accent">★ {pt('default')}</span>
+                  )}
+                  {isActive && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/15 text-success">{pt('active')}</span>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex items-center gap-2">
@@ -224,6 +228,7 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
             <span className="text-text-primary">{moduleLabels.find(o => o.value === draft.moduleKey)?.label || draft.moduleKey}</span>
           ) : (
             <select
+              aria-label={pt('module')}
               value={draft.moduleKey}
               onChange={e => update({ moduleKey: e.target.value as PromptModuleKey })}
               className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-text-primary focus:outline-none focus:border-accent"
@@ -299,6 +304,7 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
       <div className="bg-bg-surface border border-border rounded-xl p-4">
         <label className="block text-sm font-medium text-text-primary mb-2">{pt('systemPrompt')}</label>
         <textarea
+          aria-label={pt('systemPrompt')}
           value={draft.systemPrompt}
           onChange={e => update({ systemPrompt: e.target.value })}
           readOnly={isSystem}
@@ -311,13 +317,14 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
 
       {/* User Prompt Template */}
       <div className="bg-bg-surface border border-border rounded-xl p-4">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-col gap-1 mb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <label className="text-sm font-medium text-text-primary">{pt('userPrompt')}</label>
           <span className="text-xs text-text-muted">
              {pt('supports')} <code className="px-1 bg-bg-base rounded">{'{{var}}'}</code>  {pt('and')} <code className="px-1 bg-bg-base rounded">{'{{#if var}}...{{/if}}'}</code>
           </span>
         </div>
         <textarea
+          aria-label={pt('userPrompt')}
           value={draft.userPromptTemplate}
           onChange={e => update({ userPromptTemplate: e.target.value })}
           readOnly={isSystem}

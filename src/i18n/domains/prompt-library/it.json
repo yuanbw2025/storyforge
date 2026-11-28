@@ -344,5 +344,6 @@
   "moduleHistoryKeywordContent": "Crea voci di parole chiave storiche",
   "moduleHistoryKeywordSuggestions": "Suggerisci parole chiave storiche",
   "moduleHistoryOverview": "Storia · Bozza della panoramica",
-  "moduleHistoryCalendar": "Storia · Sistema di calendario"
+  "moduleHistoryCalendar": "Storia · Sistema di calendario",
+  "moduleHistoryKeywordRefine": "Perfezionare una parola chiave storica adottata"
 }

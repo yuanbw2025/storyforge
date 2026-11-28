@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/history-template-resources-v1.json'
 import { changeLanguage, setLang } from '../../src/i18n'
@@ -11,6 +13,11 @@ import { renderPrompt } from '../../src/lib/ai/prompt-engine'
 import { encodePromptTemplateExchange, decodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
 import { usePromptStore } from '../../src/stores/prompt'
 import { db } from '../../src/lib/db/schema'
+import PromptTemplateEditor from '../../src/components/settings/prompt/PromptTemplateEditor'
+import { ToastProvider } from '../../src/components/shared/Toast'
+import { DialogProvider } from '../../src/components/shared/Dialog'
+import { PROMPT_MODULE_LABELS } from '../../src/i18n/prompt-library-labels'
+import { displayPromptUi } from '../../src/i18n/prompt-library'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
 import catalog from '../../src/i18n/prompts/catalog.json'
 import en from '../../src/i18n/prompts/en.json'
@@ -26,6 +33,8 @@ const ids = gold.templates.map(row => row.template.assetId)
 const sources = SYSTEM_PROMPT_SEEDS.filter(seed => ids.includes(seed.assetId))
 const ctx = { generationMode: 'AUTHOR_MODE', userHint: 'Author requirements 原文 {hint} 😀', worldContext: 'Original world context 世界 {context}', dimension: 'AUTHOR_FIELD', currentValue: 'Original field 原文 {current}' }
 let originals: PromptTemplate[]
+let ui: { host: HTMLDivElement; root: ReturnType<typeof createRoot> } | undefined
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL_IN_TEMPLATE_RESOURCE_TEST') }))
@@ -34,7 +43,10 @@ beforeEach(async () => {
   await db.promptTemplates.bulkAdd(originals)
   usePromptStore.setState({ templates: originals, loaded: true, initializationIssue: null })
 })
-afterEach(() => { expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
+afterEach(async () => {
+  if (ui) { await act(async () => ui!.root.unmount()); ui.host.remove(); ui = undefined }
+  expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks()
+})
 it('keeps all eight exact compiled upstream assets, protocol fields and original source versions', async () => {
   expect(sources).toHaveLength(8)
   for (const source of sources) {
@@ -119,4 +131,27 @@ it.each(SUPPORTED_LOCALES)('%s clones and activates each native complete asset w
     // Explicit activation changes only the existing module's active flag.
     expect(actual.isActive).toBe(false)
   }
+})
+it('provides exactly one presentation choice for every already registered history asset module', () => {
+  for (const source of sources) expect(PROMPT_MODULE_LABELS.filter(option => option.value === source.moduleKey)).toHaveLength(1)
+})
+it.each(SUPPORTED_LOCALES)('%s keeps the existing keyword-refinement module selected and named natively when editing a saved clone', async locale => {
+  await act(async () => { await changeLanguage(locale) })
+  const original = originals.find(row => row.moduleKey === 'history.keyword-refine')!, id = await usePromptStore.getState().cloneTemplate(original.id!, 'Original author copy 原文'), copy = (await db.promptTemplates.get(id))!, before = await db.promptTemplates.toArray(), changed = vi.fn()
+  const host = document.createElement('div'); document.body.append(host); ui = { host, root: createRoot(host) }
+  await act(async () => ui!.root.render(createElement(ToastProvider, null, createElement(DialogProvider, null, createElement(PromptTemplateEditor, { template: copy, onChanged: changed, onDeleted: changed })))))
+  const select = host.querySelector('select[aria-label]') as HTMLSelectElement
+  expect(select.value).toBe(original.moduleKey)
+  expect(select.getAttribute('aria-label')).toBe(displayPromptUi(locale, 'module'))
+  expect(select.selectedOptions[0].text).toBe(displayPromptUi(locale, 'moduleHistoryKeywordRefine'))
+  const areas = host.querySelectorAll('textarea')
+  expect(areas[0].getAttribute('aria-label')).toBe(displayPromptUi(locale, 'systemPrompt'))
+  expect(areas[1].getAttribute('aria-label')).toBe(displayPromptUi(locale, 'userPrompt'))
+  select.focus()
+  const next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
+  await act(async () => { await changeLanguage(next) })
+  expect(host.querySelector('select[aria-label]')).toBe(select); expect(document.activeElement).toBe(select)
+  expect(select.value).toBe(original.moduleKey); expect(select.selectedOptions[0].text).toBe(displayPromptUi(next, 'moduleHistoryKeywordRefine'))
+  expect(areas[0].value).toBe(copy.systemPrompt); expect(areas[1].value).toBe(copy.userPromptTemplate)
+  expect(await db.promptTemplates.toArray()).toEqual(before); expect(changed).not.toHaveBeenCalled()
 })

@@ -14,6 +14,7 @@ export const PROMPT_MODULE_LABELS = [
   { value: 'history.event-refine', fullLabel: 'moduleHistoryEventRefine' },
   { value: 'history.overview-calendar', fullLabel: 'moduleHistoryOverviewCalendar' },
   { value: 'history.keyword-content', fullLabel: 'moduleHistoryKeywordContent' },
+  { value: 'history.keyword-refine', fullLabel: 'moduleHistoryKeywordRefine' },
   { value: 'history.keyword-suggestions', fullLabel: 'moduleHistoryKeywordSuggestions' },
   { value: 'history.overview', fullLabel: 'moduleHistoryOverview' },
   { value: 'history.calendar', fullLabel: 'moduleHistoryCalendar' },

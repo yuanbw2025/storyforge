@@ -344,5 +344,6 @@
   "moduleHistoryKeywordContent": "Crear entradas de palabras clave históricas",
   "moduleHistoryKeywordSuggestions": "Sugerir palabras clave históricas",
   "moduleHistoryOverview": "Historia · Redactar resumen",
-  "moduleHistoryCalendar": "Historia · Sistema de calendario"
+  "moduleHistoryCalendar": "Historia · Sistema de calendario",
+  "moduleHistoryKeywordRefine": "Afinar una palabra clave histórica adoptada"
 }

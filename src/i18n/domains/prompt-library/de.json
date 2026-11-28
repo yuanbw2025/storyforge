@@ -344,5 +344,6 @@
   "moduleHistoryKeywordContent": "Historische Stichworteinträge erstellen",
   "moduleHistoryKeywordSuggestions": "Historische Stichwörter vorschlagen",
   "moduleHistoryOverview": "Geschichte · Überblick entwerfen",
-  "moduleHistoryCalendar": "Geschichte · Kalendersystem"
+  "moduleHistoryCalendar": "Geschichte · Kalendersystem",
+  "moduleHistoryKeywordRefine": "Übernommenes historisches Stichwort verfeinern"
 }
