@@ -83,5 +83,6 @@ it('covers all owned assembly and future-boundary throw sites with finite regist
     walk(ast)
   }
   expect(keys.length).toBe(19)
-  expect([...new Set(keys)].sort()).toEqual(Object.keys(source).filter(key => /^error/.test(key)).sort())
+  // Work-intent refusals share this catalog and have their own source boundary.
+  expect([...new Set(keys)].sort()).toEqual(Object.keys(source).filter(key => /^error(?:Gateway|Future)/.test(key)).sort())
 })

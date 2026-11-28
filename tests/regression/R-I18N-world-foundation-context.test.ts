@@ -95,7 +95,7 @@ it.each(SUPPORTED_LOCALES)('%s: both direct registered readers fix their transla
     expect(await pending).toBe(key === 'worldview' ? formatWorldviewBlock(selected, t) : formatStoryCoreBlock(currentStory, t))
   }
 })
-it('keeps the projection module pure and disallows newly hardcoded owned Chinese at its original formatter boundary', () => {
+it('keeps projections pure, covers their declared author fields and rejects new hardcoded owned Chinese', () => {
   const file = 'src/lib/ai/world-foundation-context-text.ts', ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const imports = ast.statements.filter(ts.isImportDeclaration).filter(node => !node.importClause?.isTypeOnly).map(node => (node.moduleSpecifier as ts.StringLiteral).text)
   expect(imports).toEqual(['../../i18n/registered-context-source'])
@@ -104,4 +104,18 @@ it('keeps the projection module pure and disallows newly hardcoded owned Chinese
     if (ts.isIdentifier(node)) expect(['getLang', 'getState', 'db', 'fetch'].includes(node.text)).toBe(false)
     ts.forEachChild(node, visit)
   }; visit(ast)
+  const typesFile = 'src/lib/types/worldview.ts'
+  const definitions = ts.createSourceFile(typesFile, readFileSync(typesFile, 'utf8'), ts.ScriptTarget.Latest, true)
+  const metadata = new Set(['id', 'projectId', 'worldGroupId', 'createdAt', 'updatedAt'])
+  for (const [name, receiver] of [['Worldview', 'wv'], ['StoryCore', 'sc'], ['NaturalResources', 'nr'], ['DivineDesign', 'd']] as const) {
+    const declaration = definitions.statements.filter(ts.isInterfaceDeclaration).find(node => node.name.text === name)
+    if (!declaration) throw Error('Missing author-record declaration: ' + name)
+    const expected = declaration.members.filter(ts.isPropertySignature).map(node => node.name.getText(definitions)).filter(key => !metadata.has(key)).sort()
+    const reads = new Set<string>()
+    const properties = (node: ts.Node) => {
+      if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === receiver) reads.add(node.name.text)
+      ts.forEachChild(node, properties)
+    }; properties(ast)
+    expect([...reads].sort(), name + ' author fields require a presentation disposition').toEqual(expected)
+  }
 })
