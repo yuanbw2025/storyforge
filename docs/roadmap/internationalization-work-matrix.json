@@ -4883,17 +4883,61 @@
         "No real model, full longform product, native, human or release acceptance. Synthetic callback records and display fixtures must not be described as literary/production proof. All public foreign locales stay unready.",
         "Generic resources35/243 and selects7/53 unchanged;208templates/46selects, other products/clients/documents/media/archive and true language-aware word/count behavior remain pending."
       ]
+    },
+    {
+      "id": "consistency-instructions-and-run-locale-21",
+      "date": "2026-11-28",
+      "baseCommit": "be49077d5",
+      "sourceCommit": "7a2eb5528345850f0190411bac6284ad5168756f",
+      "followupCommit": "6c6ba183509d80dbdc1a807f33b6e6eb51fe6343",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "12new six-language complete audit instruction keys;71total prose-generation.17old scoped fragments. Fast/Deep system/focus/ten rules, strict JSON natural text, user evidence/chapter/anchor wrappers and closed-set headings.",
+        "Captured locale before editor save and first durable await. Actual request heading offsets follow the same locale; source-relative positions/IDs/anchor protocol and160/120limits remain unchanged.",
+        "Foreign runtime binding includes captured language, source hash and Prompt version. Original Chinese bindings and8actual old message hashes/offsets remain compatible. Checkpoint recovery preserves report/contract without calling a model; concurrent language choices share the first call.",
+        "Closed catalog formatters accept translated headings from the audit caller and preserve legacy defaults. Initial broad import exceeded bundle budget; followup removes that dependency without changing limits.54new cases across builder, agent, durable/recovery/concurrency and actual panel click."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs be49077d5",
+          "result": "passed on followup:30suites/578cases;39Node cases; resources and app types. Includes actual citation positions, original parser/ownership/post-adoption/Canon/workshop callers and readonly/adoption constraints."
+        },
+        {
+          "command": "Strict affected tests/app types, targeted app/test/Node lint and check:ai-manual",
+          "result": "passed. One stale capacity assertion also failed unchanged source baseline; corrected test expectation to current full service window, no production capacity changes. No global tooling/zero-debt claim."
+        },
+        {
+          "command": "Actual isolated browser with formal consistency durable API and synthetic callbacks",
+          "result": "passed on clean followup:24views,12narrow/bottom images,6local capacity fixture GETs; no external/modelPOST, page errors, overflow or owned foreign UI Han. Same project export hashes and callback counts across language changes. Foreign system noHan; actual user-context system labels stillHan and pending."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on followup after narrowing shared dependency. App/ui-preview/standalone adventure/PWA; original budgets unchanged."
+        },
+        {
+          "command": "Full discovery and scoped source ledger",
+          "result": "18880files/12432Hanfiles/314724Hanlines/598manual-review/0readerrors; exact indexed path set. Not a semantic completion rate."
+        }
+      ],
+      "artifactId": "consistency-6c6ba1835",
+      "openIssues": [
+        "Registered context/Gateway system labels still Chinese in actual user messages; deterministic held-item/cognition/lifecycle findings, backend errors and objective/budget/conversation text remain pending.",
+        "Legacy formatter defaults retained only for compatibility; other formatter consumers such as outline workshop remain pending, not permanently exempt.",
+        "No real model, entire longform/native/human/release acceptance. All public foreign locales remain unready.",
+        "Generic templates35/243 and selects7/53 unchanged;208/46pending plus other products/clients/documents/media/archive and actual language-aware counting."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "a5a5d129e77be9db4692fda70bbb43754d734e91",
-    "files": 18878,
-    "hanFiles": 12431,
-    "hanLines": 314683,
+    "commit": "6c6ba183509d80dbdc1a807f33b6e6eb51fe6343",
+    "files": 18880,
+    "hanFiles": 12432,
+    "hanLines": 314724,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "8e62f813a6f531b5b984682064ed96dff426c9bacf48870b17e4a42845f0cdb6",
-    "artifactId": "review-panel-a5a5d129e"
+    "compressedSHA256": "bdab717977086f27e67159dd04d3c579101b0591c1b4e17b440dbe81657eb22c",
+    "artifactId": "consistency-6c6ba1835"
   }
 }
