@@ -8,7 +8,7 @@
 import { db } from '../db/schema'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { transactionTablesFor, cascadeDeleteProject } from '../registry/lifecycle'
-import { resolveWorkspaceOwnership } from './ownership'
+import { resolveWorkspaceOwnership, resolveWorldAuthoringOwnershipV1 } from './ownership'
 import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-store'
 import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
 import { clearRegisteredArrayReferences, registeredArrayReferencesTo } from '../registry/array-references'
@@ -134,7 +134,12 @@ export async function deleteWorld(worldId: number, options: { confirm: boolean }
   if (works.length && !options.confirm) {
     throw new Error('[workspace-lifecycle] 删除 World 前必须显式确认其 Works 将一并删除')
   }
-  await resolveWorkspaceOwnership(world.projectId)
+  const projectRoot = await db.projects.get(world.projectId)
+  if (projectRoot?.workspacePurpose === 'world-engine') {
+    await resolveWorldAuthoringOwnershipV1({ projectId: world.projectId, worldId })
+  } else {
+    await resolveWorkspaceOwnership(world.projectId)
+  }
   await db.transaction('rw', transactionTablesFor('deleteProject'), async () => {
     for (const work of works) {
       await cascadeRegisteredReferences('works', work.id!)

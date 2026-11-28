@@ -484,7 +484,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
         </HistoryEventEntry>
       )}
 
-      {keywordDraftsOpen && canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null && <HistoryKeywordDrafts key={historyViewKey} project={project} worldGroupId={scopeGroupId} keywords={scopedKeywords} onCreated={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })} onOpen={id => { setActiveTab('keywords'); setFilterCategory('all'); setFilterEra('all'); setExpandedKeywordId(id) }} onClose={() => setKeywordDraftsOpen(false)}/>}
+      {keywordDraftsOpen && canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <HistoryKeywordDrafts key={historyViewKey} project={project} worldGroupId={scopeGroupId} keywords={scopedKeywords} onCreated={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })} onOpen={id => { setActiveTab('keywords'); setFilterCategory('all'); setFilterEra('all'); setExpandedKeywordId(id) }} onClose={() => setKeywordDraftsOpen(false)}/>}
 
       {/* Tab 内容：历史细节风暴 */}
       {activeTab === 'keywords' && (
@@ -520,7 +520,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 </select>
               </div>
 
-              <div className="flex items-center gap-3">{canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null && <button className="text-xs text-accent" onClick={() => afterSaved(() => setKeywordDraftsOpen(true))}>整理关键词草稿</button>}
+              <div className="flex items-center gap-3">{canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <button className="text-xs text-accent" onClick={() => afterSaved(() => setKeywordDraftsOpen(true))}>整理关键词草稿</button>}
               {canEdit && !compact && (
                 <button
                   onClick={handleAddKeyword}

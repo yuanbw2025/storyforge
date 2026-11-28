@@ -1293,7 +1293,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   // ───────────────────── PLATFORM-2 创作过程层 ─────────────────────
   { table: db.agentConversations, name: 'agentConversations', owner: 'project',
-    domainOwner: WORK_DOMAIN_OWNER,
+    domainOwner: WORLD_OR_WORK_DOMAIN_OWNER,
     worldScoped: true, exportable: true, exportIdField: true,
     refs: [
       { kind: 'simple', field: 'id', target: 'agentEvents[conversationId]', onDelete: 'cascade' },
@@ -1306,7 +1306,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     note: 'AGENT-1 单一总对话；领域 Agent 只作为幕后事件，不形成前台标签' },
 
   { table: db.agentEvents, name: 'agentEvents', owner: 'project', exportable: true,
-    domainOwner: WORK_DOMAIN_OWNER,
+    domainOwner: WORLD_OR_WORK_DOMAIN_OWNER,
     exportRemap: [
       { field: 'conversationId', remapVia: 'agentConversations', exportAs: '_conversationExportId', onUnmapped: 'require', requiredOnImport: true },
       { field: 'durableRunId', remapVia: 'agentRuns', exportAs: '_agentRunExportId' },

@@ -1,14 +1,14 @@
 import Dexie from 'dexie'
 import { db } from '../db/schema'
-import type { AgentConversation, AgentEvent, WorkspaceScope } from '../types'
+import type { AgentConversation, AgentEvent } from '../types'
 import { historyAuthorRecordV1, copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, KEYWORD_CATEGORY_LABELS, type HistoricalKeywordCategory } from '../types/history'
 import { createPortableResourceUidV1, isPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import { scopeTransactionTables, readOwnedRows } from '../workspace/scope'
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversation-channel'
-import { assertLongformHistoryScopeV1 } from './authoring-scope'
+import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents, isWorkAuthorChannelScopeV1, HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1, type AgentAuthorChannelScopeV1 } from '../agent/conversation-channel'
+import { assertHistoryDraftScopeV1 } from './authoring-scope'
 
-const PURPOSE = 'history-keyword-author-drafts-v1'
+const PURPOSE = HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1
 const resourceKind = () => REGISTRY_BY_NAME.get('historicalKeywords')!.resourceIdentity!.resourceKind
 export interface HistoryKeywordDraftV1 {
   draftId: string
@@ -24,7 +24,7 @@ export interface HistoryKeywordDraftV1 {
   deleted: boolean
 }
 export interface HistoryKeywordDraftSetV1 { version: 1; drafts: HistoryKeywordDraftV1[] }
-export interface HistoryKeywordDraftScopeV1 { scope: WorkspaceScope; worldGroupId: number | null }
+export interface HistoryKeywordDraftScopeV1 { scope: AgentAuthorChannelScopeV1; worldGroupId: number | null }
 export interface HistoryKeywordDraftReadV1 { revision: number | null; value: HistoryKeywordDraftSetV1 }
 
 export function createHistoryKeywordDraftV1(keyword = ''): HistoryKeywordDraftV1 {
@@ -60,18 +60,20 @@ export function deleteHistoryKeywordDraftV1(value: HistoryKeywordDraftSetV1, dra
   return set
 }
 function copyOrigin(input: HistoryKeywordDraftScopeV1): HistoryKeywordDraftScopeV1 {
-  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input.scope })
+  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: isWorkAuthorChannelScopeV1(input.scope) ? 'work' : 'world', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  if (origin.kind !== 'work' || selection.kind !== 'partition') throw new Error('关键词草稿需要原长篇及明确分区。')
+  if (selection.kind !== 'partition') throw new Error('关键词草稿需要明确的历史分区。')
   return { scope: origin.scope, worldGroupId: selection.worldGroupId }
 }
 async function channel(input: HistoryKeywordDraftScopeV1) {
-  await assertLongformHistoryScopeV1(input.scope, input.worldGroupId, Dexie.currentTransaction!)
+  await assertHistoryDraftScopeV1(input.scope, input.worldGroupId, Dexie.currentTransaction!)
   if (input.worldGroupId !== null) {
     const group = await db.worldGroups.get(input.worldGroupId)
     if (group?.projectId !== input.scope.projectId || group.worldId !== input.scope.worldId) throw new Error('关键词草稿分区不属于当前世界。')
   }
-  const rows = (await readOwnedRows<AgentConversation>(input.scope, 'agentConversations', { owner: 'work' }))
+  const rows = (await (isWorkAuthorChannelScopeV1(input.scope)
+    ? readOwnedRows<AgentConversation>(input.scope, 'agentConversations', { owner: 'work' })
+    : readOwnedRows<AgentConversation>(input.scope, 'agentConversations', { owner: 'world' })))
     .filter(row => row.status === 'active' && row.purpose === PURPOSE && (row.worldGroupId ?? null) === input.worldGroupId)
   if (rows.length > 1) throw new Error('该历史分区有多套草稿记录，请先核对；未覆盖任一份内容。')
   return rows[0]
