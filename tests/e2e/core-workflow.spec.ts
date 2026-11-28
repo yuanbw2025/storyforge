@@ -1588,6 +1588,7 @@ test('创作规则建议通过固定 Skill 刷新恢复，拒绝重生后编辑�
   await enterRuleSourceEditorV1(page, '基调和氛围', atmosphere)
   await atmosphere.fill('冷峻但不绝望，危险之后必须保留可行动的希望。')
   await atmosphere.blur()
+  await expectRuleSourceValueV1(page, '基调和氛围', atmosphere, '冷峻但不绝望，危险之后必须保留可行动的希望。')
   await page.reload()
   await openSidebarLeaf(page, '创作区', '创作规则')
   await expectRuleSourceValueV1(page, '写作风格', writingStyle, edited)

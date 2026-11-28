@@ -20,6 +20,7 @@ test('061 history candidate dialogs keep keyboard focus, ignore IME escape and r
     const dialog = page.getByRole('dialog', { name: label, exact: true })
     const close = dialog.getByRole('button', { name: /关闭/ })
     await expect(close).toBeFocused()
+    await expect(dialog.getByRole('button', { name: generate, exact: true })).toBeEnabled()
     await page.keyboard.press('Shift+Tab')
     await expect(dialog.getByRole('button', { name: generate, exact: true })).toBeFocused()
     await page.keyboard.press('Tab')
