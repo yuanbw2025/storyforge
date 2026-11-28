@@ -577,6 +577,11 @@ export interface AdoptionExtensionSpec {
 }
 
 /** Only the registered World history singleton, never a collection/create grant. */
+export type AdoptWorldHistoryAnalysisInputV1 = Pick<AdoptInput, 'projectId' | 'worldGroupId' | 'target' | 'recordId' | 'mode' | 'data' | 'compareAndSet'> & {
+  scope: WorldOwnerScope
+  worldHistoryAnalysis: true
+}
+
 export interface AdoptWorldHistoryTextInputV1 {
   expectedBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   target: 'histories'
@@ -693,6 +698,8 @@ export interface ConsistencyAuditSourceReadV1 {
 }
 
 export interface AssembleContextInput {
+  /** Explicit World-only admission for the two registered history analysis sources. */
+  worldHistoryScope?: WorldOwnerScope
   workCoverDraftId?: number
   workCoverDraftRevision?: number
   captureConsistencyAuditSource?: (source: ConsistencyAuditSourceReadV1) => void
@@ -1162,6 +1169,7 @@ export interface ContextGatewayContractSnapshotV1 {
 }
 
 export interface ContextSource {
+  worldAuthoring?: 'history-analysis-v1'
   key: string
   label: string
   scope: ContextSourceScope

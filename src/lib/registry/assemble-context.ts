@@ -1,3 +1,6 @@
+import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
+import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
+import type { WorkspaceScope } from '../types/world-ownership'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { prepareModelCapacityV1, serviceInputBudgetV1, type ModelCapacityV1 } from '../ai/model-capacity'
 /** assembleContext · 当前唯一上下文装配入口。 */
@@ -47,6 +50,9 @@ function hashContextSource(content: string): Promise<string> {
   const pending = sha256Text(content)
   return Dexie.currentTransaction ? Dexie.waitFor(pending) : pending
 }
+
+/** Context assembly must not eagerly initialize the Skill/tool registry cycle. */
+function isWorkContextOwnerV1(scope: AgentRunOwnerScopeV1): scope is WorkspaceScope { return scope.workId !== undefined }
 
 const LAYERS_BY_TRIM_PRIORITY: ContextLayer[] = ['L3', 'L2', 'L1']
 
@@ -129,11 +135,13 @@ function deriveInputBudget(capacity?: ModelCapacityV1): number {
 export async function assembleContext(input: AssembleContextInput): Promise<AssembleContextResult> {
   maybeInjectHarnessFaultV1('context.before-assemble')
   input = { ...input, scope: input.scope && { ...input.scope } }
-  const scope = await resolveReadScope(input)
-  const resolvedBase: AssembleContextInput = { ...input, projectId: scope.projectId, scope }
+  if (input.worldHistoryScope && input.scope) throw new Error('World 历史来源不能同时携带作品 scope。')
+  const scope: AgentRunOwnerScopeV1 = input.worldHistoryScope ? (await resolveWorldAuthoringOwnershipV1(input.worldHistoryScope, Dexie.currentTransaction ?? undefined)).scope : await resolveReadScope(input)
+  const resolvedBase: AssembleContextInput = { ...input, projectId: scope.projectId, ...(isWorkContextOwnerV1(scope) ? { scope } : { worldHistoryScope: { projectId: scope.projectId, worldId: scope.worldId } }) }
   // Connection credentials are used only by capability discovery, never by registered readers.
   delete resolvedBase.modelConfig
   const selected = selectSources(resolvedBase)
+  if (input.worldHistoryScope && (!input.sourceKeys?.length || selected.some(source => source.ownerFrom !== 'world' || source.worldAuthoring !== 'history-analysis-v1'))) throw new Error('World 历史仅允许已登记的世界与分析基线来源。')
   await assertContextAnchors(resolvedBase, selected)
   const preparedConfig = input.modelConfig ? await prepareModelCapacityV1(input.modelConfig) : undefined
   let inputBudget = deriveInputBudget(preparedConfig?.modelCapacity)
@@ -143,13 +151,14 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
     || source.key === 'previousPlanReconciliation'
     || source.key === 'recentChapterSummaries'
   ))
+  if (needsContinuity && !isWorkContextOwnerV1(scope)) throw new Error('World 历史不能读取作品连续性。')
   const resolvedInput: AssembleContextInput = needsContinuity && resolvedBase.chapterId != null
     ? {
         ...resolvedBase,
         continuitySnapshot: resolvedBase.continuitySnapshot ?? await prepareContinuityContext({
           projectId: scope.projectId,
           chapterId: resolvedBase.chapterId,
-          scope,
+          scope: isWorkContextOwnerV1(scope) ? scope : undefined,
         }),
       }
     : resolvedBase

@@ -150,6 +150,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
 
   const aiConfig = useAIConfigStore(state => state.config)
   const historyAI = useHistoryAI({
+    worldAuthoring: project.workspacePurpose === 'world-engine',
     projectId: project.id!,
     activeWorldId: project.activeWorldId,
     activeWorkId: project.activeWorkId,
