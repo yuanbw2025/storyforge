@@ -149,12 +149,12 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
       {dialog && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 px-4">
           <div
-            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-bg-surface shadow-2xl"
+            className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border bg-bg-surface shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="storyforge-dialog-title"
           >
-            <div className="flex items-start gap-3 border-b border-border px-6 py-5">
+            <div className="flex min-h-0 items-start gap-3 overflow-y-auto border-b border-border px-6 py-5">
               <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${isDanger ? 'text-error' : 'text-accent'}`} />
               <div className="min-w-0 flex-1">
                 <h2 id="storyforge-dialog-title" className="font-serif text-xl text-text-primary">{resolveText(dialog.title)}</h2>
@@ -177,7 +177,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
             </div>
 
             {dialog.mode === 'prompt' && (
-              <div className="px-6 py-5">
+              <div className="shrink-0 px-6 py-5">
                 <input
                   autoFocus
                   value={inputValue}
@@ -192,7 +192,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2 px-6 py-5">
+            <div className="flex shrink-0 flex-wrap justify-end gap-2 px-6 py-5">
               {dialog.mode !== 'alert' && (
                 <button
                   type="button"
