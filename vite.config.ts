@@ -90,12 +90,16 @@ function manualChunkFor(moduleId: string): string | undefined {
   // existing explicit WASM initialization instead of loading inside a DB write.
   if (/\/src\/lib\/(?:narrative-domain\/(?:json|sha256|codec)|context-gateway\/resource-uid|types\/(?:narrative-domain|narrative-ir))\.ts$/.test(id)) return 'narrative-json-codec'
   // Immutable world input codebooks are leaves with type-only imports. Cache
-  // them separately from the store/adoption context closure, keeping every
+  // History authority parsers are also type-only leaves. Cache all of them
+  // separately from the store/adoption context closure, keeping every
   // synchronous export and the same default script-chunk size budget.
-  if (/\/src\/lib\/types\/(?:codex|world-rules)\.ts$/.test(id)) return 'world-input-contracts'
+  if (/\/src\/lib\/types\/(?:codex|world-rules|history)\.ts$/.test(id)) return 'world-input-contracts'
   // Provider catalogs and error classes are also dependency-free leaves. Keep
   // their synchronous exports separate without moving transport or credentials.
   if (id.endsWith('/src/lib/types/ai.ts')) return 'ai-provider-contracts'
+  // The persisted Prompt module-key catalog and retirement predicate are also
+  // dependency-free; keep their synchronous exports under the original budget.
+  if (id.endsWith('/src/lib/types/prompt.ts')) return 'prompt-module-contracts'
   // Runtime codebooks depend only on the product identity leaf. Keep this
   // closed pair together, without pulling stores or lifecycle writers apart.
   if (/\/src\/lib\/types\/(?:product-runtime|product-identity)\.ts$/.test(id)) return 'product-runtime-contracts'
