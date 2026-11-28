@@ -5026,7 +5026,7 @@
       "integratedMain": "7401206be",
       "status": "implemented-bounded-slice; whole project not complete",
       "scope": [
-        "19six-language registered-context messages; complete heldItems/itemLedger/characterKnowledge wrappers, missing values and labels. Exact author text/protocol numbers preserved; shared pure Chinese default and6actual old output snapshots.",
+        "17six-language registered-context messages; complete heldItems/itemLedger/characterKnowledge wrappers, missing values and labels. Exact author text/protocol numbers preserved; shared pure Chinese default and6actual old output snapshots.",
         "Explicit captured assembly locale, validated atomic/retryable foreign resources before Run allocation. Existing foreign runtime binding includes registeredContextSourceHash; Chinese binding and historical checkpoint recovery unchanged.",
         "Actual registered evidence offsets/hashes and closed citation parser verified in6languages; canonical order, prior-chapter/owner boundary and original projection caps preserved. No schema/table/AI write or adoption authority changes."
       ],
@@ -5057,17 +5057,57 @@
         "All other registered source/Gateway wrappers, full other prompt chains and downstream gates/UI remain pending. Actual foreign user messages still contain owned Chinese from other sources.",
         "Generic35/243 and selects7/53 unchanged;208/46remain. Other products, clients/players, docs/media/archive/counting and real-model/native/human/release acceptance remain pending; public foreignready=false."
       ]
+    },
+    {
+      "id": "canon-narrative-wrappers-25",
+      "date": "2026-11-28",
+      "baseCommit": "2825eaa40",
+      "sourceCommit": "afc13fb21af0973b4d7c4e9cf79d4b34838154a1",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "43new six-language messages, registered-context60total. Corrected prior batch24 count from19to17 actual messages; old source/hash evidence unchanged.",
+        "All8constitution predicate labels;8narrative kinds/4modalities/2review states/8outer display fields; boundaries/version/gaps and known reader guards. Exact raw author/semantic/protocol values and source selection/owner/limits unchanged.",
+        "Passive verified-projection presenter; no app/DB/store/selection/authority creation. Empty/duplicate translated display fields reject; old Chinese outputs frozen.35new regression cases plus6real durable closed-citation/reload cases."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 2825eaa40",
+          "result": "passed:full app/ui-preview/standalone adventure/PWA build,127suites/1811cases plus1existing skip,55Node checks, resources/app types/AI manual."
+        },
+        {
+          "command": "Focused units, strict affected test types, app/test/Node lint",
+          "result": "passed:4suites/84cases; new canon+identity2suites/55cases. No global tooling/zero-debt claim."
+        },
+        {
+          "command": "Actual browser registered Canon/narrative requests and exact evidence",
+          "result": "accepted clean source:24views/12images; real explicit reviewed entity and fingerprinted Canon statement;1synthetic formal callback/language plus0-token background. Current Run event reference resolves exact request via existing artifact API; UTF16 quote/hash verified. Controlled Latin-only foreign Canon block has0Han; actual full user messages still contain other owned Chinese. Stable export hash across switches,0overflow/owned foreign UI Han/pageerrors;6local metadata GETs only, no real model/externalPOST."
+        },
+        {
+          "command": "Original bundle budget and compiled presentation execution",
+          "result": "passed:entry12.8/5.4gzip,ordinary592.8/178.7,PDFexception2157.9/475.2; thresholds unchanged. Actual production entry/compiled presenter+twoimmutable current/stale fixtures×6locales=12calls, Chinese byte equality/input unchanged,0pageerrors/blocked/badresponses."
+        },
+        {
+          "command": "Full indexed discovery",
+          "result": "18910files/12441Hanfiles/315038Hanlines/598manual-review/0readerrors; exact index paths.60registered-context keys derived from source JSON, not completion percentage."
+        }
+      ],
+      "artifactId": "canon-afc13fb21",
+      "remaining": [
+        "Other Context/Gateway wrappers and caller locale propagation including node bindings; constitution scan/extraction/repair/UI and lower-level failures remain pending. Whole foreign user messages still contain owned Chinese.",
+        "Generic35/243 and selects7/53 unchanged;208/46remain. Other products/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "7953cdce8d890bf3b62baff6fa934c4095f40de4",
-    "files": 18907,
-    "hanFiles": 12440,
-    "hanLines": 314932,
+    "commit": "afc13fb21af0973b4d7c4e9cf79d4b34838154a1",
+    "files": 18910,
+    "hanFiles": 12441,
+    "hanLines": 315038,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "21891c134120429470a943e9f3ccf516e54cb6c7d755e8745e1bfcbfd2e6a351",
-    "artifactId": "registered-context-7953cdce8"
+    "compressedSHA256": "5fe89f499915b1983083387d282c3f7bf3efba352ba8c8ee3705922fe0aa5dae",
+    "artifactId": "canon-afc13fb21"
   }
 }
