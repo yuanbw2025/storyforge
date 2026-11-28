@@ -5016,17 +5016,58 @@
         "Chinese gate.message/compare and other consumer UI, registered Context/Gateway system wrappers, backend/run labels still pending. Unchanged context formatter hash is compatibility evidence only.",
         "No full product/native/human/release acceptance. Generic templates35/243/selects7/53 remain;208/46and other clients/docs/media/archive/counting pending; all public foreign locales unready."
       ]
+    },
+    {
+      "id": "registered-source-wrappers-24",
+      "date": "2026-11-28",
+      "baseCommit": "9d7ff3f95",
+      "sourceCommit": "a0e2b01d9e1efe02d54fdd3129301dc9f88204b4",
+      "verificationCommit": "7953cdce8d890bf3b62baff6fa934c4095f40de4",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "19six-language registered-context messages; complete heldItems/itemLedger/characterKnowledge wrappers, missing values and labels. Exact author text/protocol numbers preserved; shared pure Chinese default and6actual old output snapshots.",
+        "Explicit captured assembly locale, validated atomic/retryable foreign resources before Run allocation. Existing foreign runtime binding includes registeredContextSourceHash; Chinese binding and historical checkpoint recovery unchanged.",
+        "Actual registered evidence offsets/hashes and closed citation parser verified in6languages; canonical order, prior-chapter/owner boundary and original projection caps preserved. No schema/table/AI write or adoption authority changes."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 9d7ff3f95",
+          "result": "passed:full app/ui-preview/standalone adventure/PWA build,54Node checks/resources/app types/AI manual at runtime source; final same 190suites/2610cases passed with1existing skip. Legacy capacity GET now locally stubbed; final fixture-only26cases and strict affected types passed. Runtime app bytes unchanged."
+        },
+        {
+          "command": "Strict affected test types and targeted app/test/Node lint",
+          "result": "passed; no global tooling or zero-debt claim."
+        },
+        {
+          "command": "Actual six-language registered context/durable browser paths",
+          "result": "passed on clean source:24views/12images;3source headings and missing belief in captured-locale requests. Background0calls/0inputtokens,1synthetic formal callback/language, stable export hash across switches,0overflow/owned foreign UI Han/pageerrors;6local fixture metadata GETs, no real model/externalPOST."
+        },
+        {
+          "command": "Original bundle budget and production renderer/dictionary execution",
+          "result": "passed:ordinary594.2KiB/179.5gzip,entry12.8/5.3,PDFworker exception2157.9/475.2. Initial oversize fixed by passive renderer cache chunk without threshold changes;5foreign dictionaries lazy. Production entry and all6locale renderers run with0pageerrors/blocked/badresponses."
+        },
+        {
+          "command": "Full indexed discovery",
+          "result": "18907files/12440Hanfiles/314932Hanlines/598manual-review/0readerrors; exact indexed path set. Discovery counts are not completion rates."
+        }
+      ],
+      "artifactId": "registered-context-7953cdce8",
+      "remaining": [
+        "All other registered source/Gateway wrappers, full other prompt chains and downstream gates/UI remain pending. Actual foreign user messages still contain owned Chinese from other sources.",
+        "Generic35/243 and selects7/53 unchanged;208/46remain. Other products, clients/players, docs/media/archive/counting and real-model/native/human/release acceptance remain pending; public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "d9819c58acb435e2b1aa1475eb2a8997744fd205",
-    "files": 18896,
-    "hanFiles": 12437,
-    "hanLines": 314903,
+    "commit": "7953cdce8d890bf3b62baff6fa934c4095f40de4",
+    "files": 18907,
+    "hanFiles": 12440,
+    "hanLines": 314932,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "24c51caa36555decd1f8d75feac65b6d0ade136e8d6b227269def74b0cb1d4d9",
-    "artifactId": "acquisition-d9819c58a"
+    "compressedSHA256": "21891c134120429470a943e9f3ccf516e54cb6c7d755e8745e1bfcbfd2e6a351",
+    "artifactId": "registered-context-7953cdce8"
   }
 }
