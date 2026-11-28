@@ -128,6 +128,22 @@ afterEach(async context => {
 })
 
 describe('SFQA013 actual pipeline interruption', () => {
+  it('keeps the original file when closing a completed report or starting another document', async () => {
+    const id = await makeSession()
+    await store().saveBlob(id, 'fixture.txt', upload.sourceBlob().blob!, quickHash(text))
+    await runSession({ projectId, sessionId: id })
+    const candidate = (await readPendingDocumentImportV1({ projectId, sessionId: id }))!.candidate!
+    await confirmDocumentImportChunkV1({ projectId, sessionId: id, chunkIndex: candidate.chunkIndex, candidateHash: candidate.candidateHash })
+    useImportStatusStore.getState().attachSession({ sessionId: id, filename: 'fixture.txt', totalChunks: 1, phase: 'done' })
+    await mount()
+    await findButton('下载原文件')
+    await click(await findButton('完成'))
+    expect((await store().loadBlob(id))?.fileSize).toBe(upload.sourceBlob().blob!.size)
+    await click(await findButton('重新开始'))
+    expect((await store().loadBlob(id))?.filename).toBe('fixture.txt')
+    expect((await store().load(id))?.status).toBe('done')
+    expect(request).toHaveBeenCalledTimes(1)
+  })
   it('keeps a valid one-chunk pipeline working with a synthetic response and no real provider call', async () => {
     const id = await makeSession()
     await runSession({ projectId, sessionId: id })
@@ -305,21 +321,18 @@ describe('SFQA013 real Panel buttons with real session persistence', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
-  it.each(['normal', 'source-failure'] as const)('retains completed reusable analysis while the real report closes with %s source cleanup', async mode => {
+  it('retains completed reusable analysis and its original without invoking even a failing delete', async () => {
     const id = await makeSession('done')
     await store().patch(id, { merged: { worldview: { summary: '可以复用的解析结果' } } })
     await store().saveBlob(id, 'fixture.txt', upload.sourceBlob().blob!, quickHash(text))
     useImportStatusStore.getState().attachSession({ sessionId: id, filename: 'fixture.txt', totalChunks: 1, phase: 'done' })
-    if (mode === 'source-failure') vi.spyOn(db.importFiles, 'delete').mockRejectedValueOnce(new Error('synthetic completed source delete failure'))
+    const deletion = vi.spyOn(db.importFiles, 'delete').mockRejectedValueOnce(new Error('synthetic completed source delete failure'))
     await mount(); await click(await findButton('完成'))
-    if (mode === 'normal') await eventually(async () => expect(await db.importFiles.get(id)).toBeUndefined())
-    else {
-      await eventually(() => expect(textMatch(/synthetic completed source delete failure/)).toBeTruthy())
-      expect(await db.importFiles.get(id)).toBeDefined()
-    }
+    expect(await db.importFiles.get(id)).toBeDefined()
+    expect(deletion).not.toHaveBeenCalled()
     expect((await store().findReusableCompleted(projectId))?.id).toBe(id)
     expect(request).not.toHaveBeenCalled()
-    await capture(`panel-report-close-${mode}`)
+    await capture('panel-report-close-preserved-original')
   })
 })
 

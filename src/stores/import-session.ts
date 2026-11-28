@@ -42,7 +42,7 @@ interface ImportSessionStore {
   saveBlob: (sessionId: number, filename: string, blob: Blob, fileHash: string) => Promise<void>
   /** 读取 Blob 存档 */
   loadBlob: (sessionId: number) => Promise<ImportFileBlob | null>
-  /** 删除 Blob 存档（session 完成 / 放弃时） */
+  /** 显式删除 Blob 存档；关闭报告或开始另一任务不等于删除原件。 */
   deleteBlob: (sessionId: number) => Promise<void>
 }
 

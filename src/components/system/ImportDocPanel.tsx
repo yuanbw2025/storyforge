@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
 import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
+import { readOwnedImportOriginalV1 } from '../../lib/import/original-file'
+import { saveFile } from '../../lib/platform/save-file'
 import { quickHash } from '../../lib/import/chunker'
 import { planNewDocumentImportV1, planNewBlobDocumentImportV1 } from '../../lib/import/document-import-plan'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../../lib/import/frozen-source-recovery'
@@ -542,19 +544,24 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleCloseReport = () => {
     setReportSession(null)
     setReportEvidence(null)
-    // done 的会话：清内存原文 + Blob 存档释放空间
+    // Closing a view releases decoded strings, not the author's original file.
     if (reportSession?.id && reportSession.status === 'done' && reportSession.analysisDepth !== 'deep') {
       clearChunkTexts(reportSession.id)
-      useImportSessionStore.getState().deleteBlob(reportSession.id).catch(error => {
-        toast.error(`原文存档清理失败：${error instanceof Error ? error.message : String(error)}`)
-      })
     }
+  }
+  const handleDownloadOriginal = async () => {
+    if (!reportSession?.id || project.activeWorldId == null || project.activeWorkId == null) return
+    try {
+      const original = await readOwnedImportOriginalV1({ sessionId: reportSession.id,
+        scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } })
+      await saveFile(original.blob, original.filename)
+    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
   }
   const handleDiscardSession = async () => {
     if (!reportSession?.id) return
     const ok = await dialog.confirm({
       title: '清理本次会话记录？',
-      message: '已入库的解析数据不会被删除。',
+      message: '将删除本次会话、日志和本机原文件；已入库的解析数据保留。请先下载需要保留的原件。',
       confirmText: '清理',
       tone: 'danger',
     })
@@ -662,9 +669,6 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleRestart = () => {
     if (status.sessionId) {
       clearChunkTexts(status.sessionId)
-      useImportSessionStore.getState().deleteBlob(status.sessionId).catch(error => {
-        toast.error(`原文存档清理失败：${error instanceof Error ? error.message : String(error)}`)
-      })
     }
     useImportStatusStore.getState().reset()
     setReportSession(null)
@@ -806,6 +810,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           onRetryFailed={handleRetryFailed}
           onClose={handleCloseReport}
           onDiscard={handleDiscardSession}
+          onDownloadOriginal={() => { void handleDownloadOriginal() }}
           evidence={reportEvidence}
           onStartAnalysis={reportSession.publishedReferenceId && reportSession.referenceAnalysisStartedAt == null
             ? handleStartPublishedAnalysis : undefined}

@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-refine-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261128-import032-original-retention-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-refine-v1.json",
+        "sha256": "fed29a1dfefb1e137cf716ed2b6893e780a88c0e720d6e96482b0770ed7572d1",
+        "note": "Preserve formal-keyword receipt before original import-file retention/download. Re-measure changed import-store source fingerprint; deterministic outcomes and known gaps remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-event-refine-v1.json",
         "sha256": "b54ba6361acf7b3c4427f710efdad7400c677dbe937e0b2fbb6e63606f7e01f5",
@@ -2120,7 +2125,8 @@
     "tests/setup.ts",
     "vitest.config.ts",
     "src/lib/history/keyword-refine.ts",
-    "src/lib/agent/history-keyword-refine-copilot.ts"
+    "src/lib/agent/history-keyword-refine-copilot.ts",
+    "src/lib/import/original-file.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",
