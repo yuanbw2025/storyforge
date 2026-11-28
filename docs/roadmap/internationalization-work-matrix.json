@@ -5384,17 +5384,53 @@
         "Library/product UI,actual Native schemas/factory/transport,all remaining products/platforms/players/docs/media/counting and real-model/human/release gates remain. Public foreignready=false;not whole-project completion.",
         "Generic35/243/select7/53 unchanged;208/46remain."
       ]
+    },
+    {
+      "id": "canon-errors-33",
+      "date": "2026-11-28",
+      "baseCommit": "cd1231f483b04bc600a079b883a425e7cc63249b",
+      "sourceCommit": "9a7c32528db483965c6b3a4ebd6733150aa28fca",
+      "implementationCommit": "9a7c32528",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-known-Canon-failure-localization; product and remaining error surfaces pending",
+      "scope": [
+        "40 new keys x 6; canon-context217total;40 ledger rows/42 owned Canon fail references. Same original codes/Chinese bytes/refusals and canonical source identity. Only finite keyed errors re-render; immutable params/cause retained, unknown/legacy diagnostics remain exact.",
+        "Input/locale capture at Provider and descriptor APIs; optional same-locale helper parameters forwarded by prose/detail assemblers and Gateway fingerprint refusal. Registered parser locale propagation; shared domain load failure uses independent core messages. No new preference/table/grant/model retries or widened transaction waits."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs cd1231f483b04bc600a079b883a425e7cc63249b",
+          "result": "114suites1841cases and22Node checks pass; resources/app types; strict changed-test types/source lint/AI manual pass.32new cases."
+        },
+        {
+          "command": "Previous exact Provider capture and actual browser IndexedDB/Gateway refusals",
+          "result": "32old error path code/message gold;6locales192 actual refusals plus6Gateway/6prepared snapshot/6parser/captured-input tests, cold foreign transaction refusal and5load causes. Author params/exports unchanged;0models,external HTTP,page errors,badresponses,blocks. Rare guards only source/catalog coverage."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size; actual built entry",
+          "result": "app/ui-preview/adventure-player/PWA build and original limits pass:entry13.0/5.4gzip,ordinary595.1/177.7,PDFexception2157.9/475.2KiB. Production entry rendered,0errors/blocks/badresponses;does not claim compiled error path or full UI/native/model acceptance."
+        },
+        {
+          "command": "Full source discovery and old source ledger",
+          "result": "18955indexed paths exactly equal Git;12452Hanfiles315731Hanlines598manual-review0readerrors.40keys/42refs. Bad Skill/kind and missing typed projectId fixtures corrected,old capture repeated;early evidence preserved,production guards unchanged."
+        }
+      ],
+      "artifactId": "canon-errors-9a7c32528",
+      "remaining": [
+        "Other Scope/metadata/policy/Provider and own prose/detail error messages; product error UI retained identities/live language switch; other parsers/recovery; non-Canon reference and built-in Codex/default provenance.",
+        "All remaining product/client/player/docs/media/counting, real-model/human/release gates. Public foreignready=false;whole-project not-complete. No push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "bcce478ee89247756a344a7b55af6e517b191077",
-    "files": 18951,
-    "hanFiles": 12449,
-    "hanLines": 315674,
+    "commit": "9a7c32528db483965c6b3a4ebd6733150aa28fca",
+    "files": 18955,
+    "hanFiles": 12452,
+    "hanLines": 315731,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "e8a3f68f8067aeb046fd10d562228c0d41efdf85a98922b5957373369b1b2c33",
-    "artifactId": "canon-aggregates-bcce478ee"
+    "compressedSHA256": "672decf0b2991c19a7e5ad10912e23db98788bd881df654594cbeacce97db29c",
+    "artifactId": "canon-errors-9a7c32528"
   }
 }
