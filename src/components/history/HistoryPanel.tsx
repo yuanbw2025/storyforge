@@ -388,7 +388,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
 
       {/* Tab 内容：历史时间轴 */}
       {activeTab === 'timeline' && (
-        <HistoryEventEntry key={historyViewKey} project={project} worldGroupId={scopeGroupId} canEdit={canEdit} hasEvents={scopedEvents.length > 0} onAdopted={() => loadEvents({ projectId: project.id!, worldId: project.activeWorldId! })}>
+        <HistoryEventEntry key={historyViewKey} project={project} worldGroupId={scopeGroupId} canEdit={canEdit} hasEvents={scopedEvents.length > 0} events={scopedEvents} onAdopted={() => loadEvents({ projectId: project.id!, worldId: project.activeWorldId! })}>
         <div className={compact ? 'grid min-w-0 grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-6'}>
           {/* 左侧/中侧：时间轴列表 */}
           <div className={compact ? 'min-w-0 space-y-4' : 'lg:col-span-2 space-y-4'}>
@@ -604,7 +604,7 @@ function HistoryTextEntry({ project, worldGroupId, onAdopted, children }: { proj
     ? <HistoryTextAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryTextAuthoring> : children
 }
 
-function HistoryEventEntry({ project, worldGroupId, canEdit, hasEvents, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; hasEvents: boolean; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
+function HistoryEventEntry({ project, worldGroupId, canEdit, hasEvents, events, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; hasEvents: boolean; events: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
   return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
-    ? <HistoryEventAuthoringV1 project={project} worldGroupId={worldGroupId} hasEvents={hasEvents} onAdopted={onAdopted}>{children}</HistoryEventAuthoringV1> : children
+    ? <HistoryEventAuthoringV1 project={project} worldGroupId={worldGroupId} hasEvents={hasEvents} events={events} onAdopted={onAdopted}>{children}</HistoryEventAuthoringV1> : children
 }
