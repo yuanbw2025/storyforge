@@ -210,8 +210,9 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       setRunning(true)
       void runRefAnalysis(reference.id, run.id)
     } catch (error) {
-      if (mountedRef.current) setStatusMessage(error instanceof Error && error.name === 'AbortError'
-        ? '已取消读取；已保存的分析版本可从断点继续。' : error instanceof Error ? error.message : String(error))
+      if (mountedRef.current) setStatusMessage(controller.signal.aborted
+        ? '已取消读取；已保存的分析版本可从断点继续。'
+        : `参考原文读取或保存失败：${error instanceof Error ? error.message : String(error)}。原文件未改动，请保留原文件后重试；未完成的新版本不会替换已有分析。`)
     } finally {
       uploadControllerRef.current = null
       if (mountedRef.current) setPreparing(false)

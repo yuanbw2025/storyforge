@@ -14,12 +14,6 @@ function metadata(chunk: ReferenceSourceChunkPlanV1): ReferenceSourceChunkPlanV1
     charCount: chunk.charCount, label: chunk.label }
 }
 
-function encodeText(text: string) {
-  const buffer = new ArrayBuffer(text.length * 2), view = new DataView(buffer)
-  for (let index = 0; index < text.length; index++) view.setUint16(index * 2, text.charCodeAt(index), true)
-  return new Blob([buffer], { type: 'application/octet-stream' })
-}
-
 function decodeText(buffer: ArrayBuffer) {
   const view = new DataView(buffer), parts: string[] = []
   for (let start = 0; start < buffer.byteLength; start += 16384) {
@@ -47,15 +41,21 @@ export async function encodeReferenceSourceReaderV1(reader: ReferenceSourceReade
     signal?.throwIfAborted()
     if (typeof text !== 'string' || !text.length || text.length !== chunk.charCount)
       throw new Error('参考原文分块不完整，未创建分析版本。')
-    // Existing ranges use UTF-16 offsets and can split a surrogate pair. A
-    // UTF-8 Blob would replace those boundary code units and change the source.
-    const textHashV1 = await sha256Text(JSON.stringify(text))
-    const textBlobV1 = encodeText(text)
+    // JSON escapes unpaired UTF-16 surrogates without changing the original
+    // range. Its UTF-8 bytes avoid doubling ordinary ASCII-heavy source files.
+    const json = JSON.stringify(text)
+    const textHashV1 = await sha256Text(json)
+    const textBlobV1 = new Blob([json], { type: 'application/json' })
+    // Blob construction can return before the browser has transported its
+    // bytes. Await one bounded read before retaining the handle/committing it,
+    // so hundreds of pending Blobs cannot outlive their producing page.
+    await textBlobV1.slice(0, 1).arrayBuffer()
+    signal?.throwIfAborted()
     chunks.push({ ...chunk, text: '', textBlobV1, textHashV1 })
     seen.add(chunk.index)
   }
   signal?.throwIfAborted()
-  return { sourceStorageV1: 'utf16le-blob-chunks' as const, chunks }
+  return { sourceStorageV1: 'json-utf8-blob-chunks' as const, chunks }
 }
 
 /** Metadata never includes a decoded source string or a second Blob copy. */
@@ -71,16 +71,23 @@ export async function readReferenceSourceChunkV1(source: ReferenceAnalysisSource
       throw new Error('参考原文存储格式异常，未使用不完整原文。')
     return { ...metadata(chunk), text: chunk.text }
   }
-  if (source.sourceStorageV1 !== 'utf16le-blob-chunks' || chunk.text !== ''
+  const jsonUTF8 = source.sourceStorageV1 === 'json-utf8-blob-chunks'
+  if ((!jsonUTF8 && source.sourceStorageV1 !== 'utf16le-blob-chunks') || chunk.text !== ''
     || !chunk.textBlobV1 || typeof chunk.textBlobV1.arrayBuffer !== 'function'
-    || chunk.textBlobV1.size !== chunk.charCount * 2
+    || (jsonUTF8 ? chunk.textBlobV1.size < 2 || chunk.textBlobV1.size > chunk.charCount * 6 + 2 : chunk.textBlobV1.size !== chunk.charCount * 2)
     || typeof chunk.textHashV1 !== 'string' || !/^[a-f0-9]{64}$/.test(chunk.textHashV1))
     throw new Error('参考原文存储格式异常，未使用不完整原文。')
   // Authority may run within the original native transaction. Bridge each
   // selected Blob/hash read without opening a second transaction or writer.
   const reading = (async () => {
-    const value = decodeText(await chunk.textBlobV1!.arrayBuffer())
-    if (value.length !== chunk.charCount || await sha256Text(JSON.stringify(value)) !== chunk.textHashV1)
+    const bytes = await chunk.textBlobV1!.arrayBuffer()
+    let json: string | undefined, value: unknown
+    try {
+      json = jsonUTF8 ? new TextDecoder('utf-8', { fatal: true }).decode(bytes) : undefined
+      value = jsonUTF8 ? JSON.parse(json!) : decodeText(bytes)
+    } catch { throw new Error('参考原文存储格式异常，未使用不完整原文。') }
+    if (typeof value !== 'string' || value.length !== chunk.charCount
+      || (jsonUTF8 && JSON.stringify(value) !== json) || await sha256Text(JSON.stringify(value)) !== chunk.textHashV1)
       throw new Error('参考原文分块摘要已变化，未发送模型请求。')
     return value
   })()
