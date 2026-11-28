@@ -18,7 +18,7 @@ const OPERATION_LABELS: Record<ContextPreviewOperation, ContextPreviewKey> = {
 interface Props {
   operation: ContextPreviewOperation
   assembly?: ProseGatewayAssemblyV1
-  error?: ContextPreviewFailureNotice
+  error?: ContextPreviewFailureNotice | string
   onOperationChange: (operation: ContextPreviewOperation) => void
   onRefresh: () => void
   stateCards: StateCard[]
@@ -36,17 +36,18 @@ export default function ChapterContextPreview({
   const { lang, t: core } = useTranslation()
   const t = (key: ContextPreviewKey, params?: import('../../i18n/types').MessageParams) => displayContextPreview(lang, key, params)
   const [, refreshResources] = useState(0)
-  const [resourceFailure, setResourceFailure] = useState<{ locale: typeof lang; cause: unknown } | null>(null)
+  const [resourceFailure, setResourceFailure] = useState<{ locale: typeof lang; request: Props['error']; cause: unknown } | null>(null)
   useEffect(() => {
-    const cause = error?.cause
+    const cause = typeof error === 'string' ? error : error?.cause
     if (!(cause instanceof RegisteredContextError || cause instanceof CanonResourceProviderError)) return
     let active = true
     setResourceFailure(null)
     void prepareCanonContextLocale(lang).then(() => { if (active) refreshResources(value => value + 1) })
-      .catch(cause => { if (active) setResourceFailure({ locale: lang, cause }) })
+      .catch(cause => { if (active) setResourceFailure({ locale: lang, request: error, cause }) })
     return () => { active = false }
   }, [lang, error])
-  const failure = resourceFailure?.locale === lang ? resourceFailure.cause : error?.cause
+  const failure = resourceFailure?.locale === lang && resourceFailure.request === error
+    ? resourceFailure.cause : typeof error === 'string' ? error : error?.cause
   const diagnostic = error ? contextPreviewOriginalDiagnostic(failure) : undefined
   const execution = assembly?.contextGatewayExecution
   const packet = execution?.contextPacket

@@ -8,6 +8,8 @@ import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { translateContextPreview as t, displayContextPreviewFailure, contextPreviewOriginalDiagnostic, ContextPreviewError } from '../../src/i18n/context-preview'
 import { prepareCanonContextLocale } from '../../src/i18n/canon-context'
+import * as canonLocale from '../../src/i18n/canon-context'
+import { translate } from '../../src/i18n/core'
 import { RegisteredContextError } from '../../src/i18n/registered-context-error'
 import { registeredContextTranslator } from '../../src/i18n/registered-context'
 import { canonContextError } from '../../src/i18n/canon-context-error'
@@ -140,4 +142,17 @@ it('keeps preview rendering free of copied Chinese display literals', () => {
   const file = 'src/components/editor/ChapterContextPreview.tsx', source = readFileSync(file, 'utf8'), ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const walk = (node: ts.Node) => { if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) expect(node.text).not.toMatch(/\p{Script=Han}/u); ts.forEachChild(node, walk) }
   walk(ast)
+})
+
+it('replaces a prior lazy-resource failure when a different retained error arrives', async () => {
+  await changeLanguage('en'); await prepareCanonContextLocale('en')
+  const prepare = vi.spyOn(canonLocale, 'prepareCanonContextLocale').mockRejectedValue(new LocalizedMessageError('en', 'common.unavailable', undefined, new Error('OLD_RESOURCE_DIAGNOSTIC')))
+  const { root, host } = mount(), props = { operation: 'review' as const, onOperationChange() {}, onRefresh() {}, stateCards: [], matchedIds: [], extraIds: [], stateListExpanded: false, onToggleStateList() {}, onToggleStateCard() {} }
+  await act(async () => root.render(createElement(ChapterContextPreview, { ...props, error: { cause: new RegisteredContextError(registeredContextTranslator('en'), 'errorFutureDetailTarget') } })))
+  await settle(() => !!host.querySelector('[role="alert"]')?.textContent?.includes(translate('en', 'common.unavailable')))
+  let cause: unknown
+  try { readStateCardFields({ entityName: 'Exact author', fields: '{broken' }) } catch (error) { cause = error }
+  await act(async () => root.render(createElement(ChapterContextPreview, { ...props, error: { cause } })))
+  expect(host.querySelector('[role="alert"]')!.textContent).toBe(t('en', 'failed', { detail: stateFieldsFailureText('en', cause)! }))
+  expect(host.textContent).not.toContain('OLD_RESOURCE_DIAGNOSTIC'); expect(prepare).toHaveBeenCalledOnce()
 })
