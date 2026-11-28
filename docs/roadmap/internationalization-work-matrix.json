@@ -5852,17 +5852,55 @@
         "Both durable services manualRequest/manualDraft/contract/errors and before-await locale capture/immutable binding/checkpoint-recovery/stale/adoption;old candidates retain canonical Chinese,never infer current language.",
         "WorldUI/CRUD/L3hints/other sources/products/Agents,206templates46selects/native/player/docs/media/counting/provider-finalrequests/model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "run-instruction-language-45",
+      "date": "2026-11-29",
+      "baseCommit": "3fb0aa29dc39a23095dd1c0543861922c17f19b9",
+      "implementationCommit": "14f789f3e439d738a2c47e51e919921f529f121f",
+      "sourceCommit": "14f789f3e439d738a2c47e51e919921f529f121f",
+      "sourceBrowserCommit": "14f789f3e439d738a2c47e51e919921f529f121f",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-minimal-V1step-language-metadata-foundation;no producers yet,whole-product pending",
+      "scope": [
+        "One optional instructionLocale on existingV1step contract,7wire occurrences0newuser-facing strings;6canonical codes from existing catalog. Existing canonical contract/hash/events/checkpoint/export/import lifecycle;absence stays absent,old records never inferred or rewritten.",
+        "Concrete world-production gap:language must survive model.requested before candidate checkpoint,so candidate-only recording insufficient. Foundation serially validated before world producer46. No new Source/Field/Adoption/table/DBschema/owner/permissions/budgets/modelcalls or producer changes.",
+        "V2/V3and pure Skill exact-key/integrity unchanged. Metadata is not a new Work language setting/permission. Old2complete canonical contract/hash corpus independently captured before edits,5b2ba92d/96454bfd."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 3fb0aa29dc39a23095dd1c0543861922c17f19b9",
+          "result": "16test files225cases pass;69targeted incl24new and45old schema/event/projection-integrity cases. Strict app/changed tests,lint/resources/AI manual pass. Initial6fixture assertions used raw payloadJson on parsed events;correct actual payload.contractJson,production unchanged."
+        },
+        {
+          "command": "Actual six-locale contract/checkpoint/IDB/export/import browser lifecycle",
+          "result": "6explicit metadata values retained;old2hashes/input-global mutation/permissions/original restore material/source backup unchanged. Invalid import atomic,frozen-value tamper refused.0errors/blocks/badresponses/external/model/capacity,noSDK/HTTP mocks. Production app entry and compiled-field chunk presence/hash only,not compiled parser execution or generation/recovery producer/model/native/human/release."
+        },
+        {
+          "command": "Single full app/UI-preview/adventure-player/PWA build and original budgets",
+          "result": "Scope scripts=[] so one separate build,no concurrent distwriter;entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB,limits unchanged."
+        },
+        {
+          "command": "Original browser contract corpus,protocol-field source classification and full inventory",
+          "result": "Initial SSR import lacked browserlocalStorage;actual isolated browser captures exact unchanged originals/no fake config. 7protocol occurrences0new natural strings.19053files12472Hanfiles317219Hanlines598manual-review0readerrors,exact Git paths."
+        }
+      ],
+      "artifactId": "run-language-14f789f3e",
+      "remaining": [
+        "Next46world durable producers capture before firstawait,freeze instructionLocale before external model calls;manual inputs/source/template/parser/objective/errors/recovery/stale/adoption use bound language;legacy omitted metadata remains canonicalChinese,never infer currentUI.",
+        "All finalprovider requests/worldUI/CRUD/L3hints/other sources/products/Agents,206templates46selects/native/player/docs/media/counting/model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "040633c2830f0a41e462781520b2fbd934e56001",
-    "files": 19051,
-    "hanFiles": 12470,
-    "hanLines": 317201,
+    "commit": "14f789f3e439d738a2c47e51e919921f529f121f",
+    "files": 19053,
+    "hanFiles": 12472,
+    "hanLines": 317219,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "6cffd498d024d21a4e5c23e313b1a7eadfcaa9dd6e0faf4a020290e654484f45",
-    "artifactId": "world-requests-040633c28"
+    "compressedSHA256": "338f380a625d639f0864c474cb26a1977ca208994f2173d8556ff419f656a487",
+    "artifactId": "run-language-14f789f3e"
   }
 }
