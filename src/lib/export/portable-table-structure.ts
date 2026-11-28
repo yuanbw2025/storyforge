@@ -105,6 +105,7 @@ export function readPortableOwnerShadowV1(spec: ReferenceSpec, row: Record<strin
     if (isPortableId(world) && work == null && instance == null) return { kind: 'world', exportId: world, field: locator.worldField }
     if (isPortableId(work) && world == null && instance == null) return { kind: 'work', exportId: work, field: locator.workField }
   } else {
+    if (locator.worldField && isPortableId(world) && work == null && instance == null) return { kind: 'world', exportId: world, field: locator.worldField }
     if (isPortableId(work) && world == null && instance == null) return { kind: 'work', exportId: work, field: locator.workField }
     if (isPortableId(instance) && work == null && world == null) return { kind: 'instance', exportId: instance, field: locator.instanceField }
   }
@@ -177,11 +178,13 @@ export function inspectPortableRequiredReferencesV1(
       if (same && row[same.exportAs] != null && row[same.exportAs] !== shadow.exportId)
         errors.push(`${path}.${same.exportAs} 与便携 owner 不一致。`)
       if (locator?.kind === 'exclusive-fields' || locator?.kind === 'exclusive-work-instance') {
-        const oppositeField = locator.kind === 'exclusive-fields'
-          ? shadow.kind === 'world' ? locator.workField : locator.worldField
-          : shadow.kind === 'work' ? locator.instanceField : locator.workField
-        const opposite = spec.exportRemap?.find(ref => ref.field === oppositeField)
-        if (opposite && row[opposite.exportAs] != null) errors.push(`${path}.${opposite.exportAs} 与互斥 owner 冲突。`)
+        const fields = locator.kind === 'exclusive-fields'
+          ? [locator.workField, locator.worldField]
+          : [locator.workField, locator.instanceField, locator.worldField]
+        for (const field of fields.filter(field => field && field !== shadow.field)) {
+          const opposite = spec.exportRemap?.find(ref => ref.field === field)
+          if (opposite && row[opposite.exportAs] != null) errors.push(`${path}.${opposite.exportAs} 与互斥 owner 冲突。`)
+        }
       }
     }
   }

@@ -22,6 +22,8 @@ export type AgentExecutionBoundaryV1 =
 
 export interface AgentRunScopeV1 {
   projectId: number
+  /** Present only for a genuinely World-owned authoring Run. */
+  worldId?: number
   worldGroupId: number | null
   chapterIds?: number[]
   outlineNodeIds?: number[]
@@ -555,8 +557,9 @@ export interface AgentRunNodeProducerTupleV1 {
 export interface AgentRunRecord {
   id?: number
   projectId: number
+  worldId?: number | null
   workId?: number | null
-  /** Exactly one of workId / productRuntimeSessionId owns every run. */
+  /** Exactly one of worldId / workId / productRuntimeSessionId owns a Run. */
   productRuntimeSessionId?: number | null
   /** PRODUCTPROD-1 build owner; build runs remain Work-owned and never use this as a second owner. */
   productBuildId?: number | null

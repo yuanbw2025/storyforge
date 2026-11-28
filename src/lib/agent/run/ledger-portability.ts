@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
+import { assertWorldHistoryRunContractV1 } from './owner-scope'
 import type {
   AgentRunProjectionV1,
   AgentRunCheckpointRecord,
@@ -203,6 +204,11 @@ async function portableGenerationHashes(input: {
     contractHash: input.run.contractHash,
     idMaps: input.idMaps,
   })
+  if (input.run._worldOwnerExportId != null || latest.contract.scope.worldId !== undefined) {
+    if (latest.contract.scope.worldId !== input.run._worldOwnerExportId + 1
+      || input.run._workOwnerExportId != null || input.run._instanceOwnerExportId != null) fail('World Run 合同与便携 owner 不一致')
+    assertWorldHistoryRunContractV1({ projectId: 1, worldId: latest.contract.scope.worldId! }, latest.contract)
+  }
 
   for (const event of input.events) {
     if (event.type !== 'contract.accepted' && event.type !== 'contract.revised') continue
@@ -217,6 +223,10 @@ async function portableGenerationHashes(input: {
       contractHash: event.contractHash,
       idMaps: input.idMaps,
     })
+    if (input.run._worldOwnerExportId != null || portable.contract.scope.worldId !== undefined) {
+      if (portable.contract.scope.worldId !== input.run._worldOwnerExportId + 1) fail('World Run 历史合同与原 owner 不一致')
+      assertWorldHistoryRunContractV1({ projectId: 1, worldId: portable.contract.scope.worldId! }, portable.contract)
+    }
     hashes.set(event.generation, { sourceHash: event.contractHash, targetHash: portable.contractHash })
     payload.contractJson = portable.contractJson
     event.payloadJson = canonicalStringify(payload)
@@ -495,6 +505,10 @@ async function rebindGenerationHashes(input: {
       projectId: input.projectId,
       idMaps: input.idMaps,
     })
+    if (input.run.worldId != null || rebound.contract.scope.worldId !== undefined) {
+      if (input.run.worldId == null || input.run.workId != null || input.run.productRuntimeSessionId != null) fail('导入 World Run owner 必须恰好一个')
+      assertWorldHistoryRunContractV1({ projectId: input.projectId, worldId: input.run.worldId }, rebound.contract)
+    }
     hashes.set(event.generation, { sourceHash: event.contractHash, targetHash: rebound.contractHash })
     payload.contractJson = rebound.contractJson
     event.payloadJson = canonicalStringify(payload)
