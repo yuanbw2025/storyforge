@@ -8,7 +8,7 @@ import { getOrCreateAgentConversation, updateAgentEventCandidate } from '../../s
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { verifyMasterAgentRunV1 } from '../../src/lib/agent/run/master-verification'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
-import { allocateHistoryEventDraftIdsV1, type HistoryEventCandidatesV1 } from '../../src/lib/history/event-creation-contract'
+import { allocateHistoryEventDraftIdsV1, type HistoryEventCandidatesV1, type HistoryEventCreationRequestV1, parseHistoryEventCreationRequestV1 } from '../../src/lib/history/event-creation-contract'
 import { useHistoricalStore } from '../../src/stores/historical'
 import { useHistoryStore } from '../../src/stores/project-singletons'
 import { usePromptStore } from '../../src/stores/prompt'
@@ -16,11 +16,16 @@ import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-
 
 beforeEach(async () => { await db.delete(); await db.open(); usePromptStore.setState({ templates: [], loaded: false }) })
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); usePromptStore.setState({ templates: [], loaded: false }); db.close() })
-async function fixture(mode: 'from-empty' | 'supplement' = 'from-empty') {
+async function fixture(mode: HistoryEventCreationRequestV1['mode'] = 'from-empty') {
   const f = await seedCurrentWorkspace('061 时间轴从零起草')
-  const request = { mode, draftIds: allocateHistoryEventDraftIdsV1(2) }
+  const request: HistoryEventCreationRequestV1 = { mode, draftIds: allocateHistoryEventDraftIdsV1(2) }
   const events = request.draftIds.map((draftId, index) => ({ draftId, title: `候选灰潮${index}`, era: 'custom', date: `灰潮前${index + 1}旬`, description: `待确认设想：完整事件${index}`, impact: `后果${index}` }))
   if (mode === 'supplement') await useHistoricalStore.getState().addEvent({ projectId: f.scope.projectId, era: 'custom', date: '灰潮元旬', year: null, title: '作者已有事件 α', description: '不可改写的原过程 Ω', isHistorical: false }, f.scope)
+  if (mode === 'bridge') {
+    const a = await useHistoricalStore.getState().addEvent({ projectId: f.scope.projectId, era: 'custom', year: null, date: '灰潮之前', title: '衔接起点', description: '起点完整事实', isHistorical: false }, f.scope)
+    const b = await useHistoricalStore.getState().addEvent({ projectId: f.scope.projectId, era: 'custom', year: null, date: '灰潮之后', title: '衔接终点', description: '终点完整事实', isHistorical: false }, f.scope)
+    request.anchorIds = [a, b]
+  }
   return { ...f, request, events }
 }
 async function run(f: Awaited<ReturnType<typeof fixture>>) {
@@ -29,6 +34,7 @@ async function run(f: Awaited<ReturnType<typeof fixture>>) {
   const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
     const sent = JSON.parse(String(init?.body)).messages.map((m: { content: string }) => m.content).join('\n')
     for (const id of f.request.draftIds) expect(sent).toContain(id)
+    if (f.request.mode === 'bridge') { expect(sent).toContain('固定锚点');expect(sent).toContain('起点完整事实');expect(sent).toContain('终点完整事实') }
     if (f.request.mode === 'supplement') expect(sent).toContain('不可改写的原过程 Ω')
     return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ version: 1, events: f.events }) } }], usage: { prompt_tokens: 1000, completion_tokens: 200, total_tokens: 1200 } }), { status: 200 })
   })
@@ -82,4 +88,27 @@ it('preserves existing events during supplement and blocks stale source without 
   expect((await restoreMasterAgentCandidatesV1({ scope: f.scope, runId: r.runId })).candidates[0].draft).toContain(f.events[0].title)
   await rejectMasterAgentCandidateV1(ref)
   expect(r.fetch).toHaveBeenCalledTimes(1)
+})
+
+it('binds two original same-partition bridge anchors, adds only chosen new events and keeps both anchors byte-for-byte', async () => {
+  const f = await fixture('bridge'), before = await db.historicalTimelineEvents.toArray(), r = await run(f), c = r.candidates[0]
+  expect(r.plan.tasks[0].historyEventRequest?.anchorIds).toEqual(f.request.anchorIds)
+  await updateAgentEventCandidate(c.event.id!, f.scope.projectId, JSON.stringify({ version: 1, events: f.events, selectedIds: [f.events[0].draftId] }), f.scope)
+  await commitMasterAgentCandidateAdoptionV1({ scope: f.scope, worldGroupId: null, runId: r.runId, candidateEventId: c.event.id! })
+  for (const row of before) expect(await db.historicalTimelineEvents.get(row.id!)).toEqual(row)
+  expect(await db.historicalTimelineEvents.count()).toBe(3);expect(r.fetch).toHaveBeenCalledTimes(1)
+})
+it('rejects missing/repeated/foreign bridge anchors before model dispatch and retains candidates if an anchor changes', async () => {
+  const f = await fixture('bridge')
+  expect(() => parseHistoryEventCreationRequestV1({ ...f.request, anchorIds: [f.request.anchorIds![0], f.request.anchorIds![0]] })).toThrow('两个不同')
+  expect(() => parseHistoryEventCreationRequestV1({ ...f.request, mode: 'supplement' })).toThrow('其他模式')
+  const { readHistoryEventCreationSnapshotV1 } = await import('../../src/lib/history/event-creation-adoption')
+  const foreign = await seedCurrentWorkspace('外部衔接目标'), foreignId = await useHistoricalStore.getState().addEvent({ projectId: foreign.scope.projectId, era: 'custom', year: null, date: '外部', title: '其他世界事件', description: '不得跨世界衔接', isHistorical: false }, foreign.scope)
+  await expect(readHistoryEventCreationSnapshotV1({ ...f.scope, worldGroupId: null }, { ...f.request, anchorIds: [f.request.anchorIds![0], foreignId] })).rejects.toThrow('同一历史分区')
+  const r = await run(f), c = r.candidates[0]
+  await updateAgentEventCandidate(c.event.id!, f.scope.projectId, JSON.stringify({ version: 1, events: f.events, selectedIds: [f.events[0].draftId] }), f.scope)
+  await db.historicalTimelineEvents.update(f.request.anchorIds![0], { title: '作者生成期间修改起点' })
+  await expect(commitMasterAgentCandidateAdoptionV1({ scope: f.scope, worldGroupId: null, runId: r.runId, candidateEventId: c.event.id! })).rejects.toThrow('原历史')
+  expect((await restoreMasterAgentCandidatesV1({ scope: f.scope, runId: r.runId })).candidates[0].draft).toContain(f.events[0].title)
+  expect(await db.historicalTimelineEvents.where('projectId').equals(f.scope.projectId).count()).toBe(2);expect(r.fetch).toHaveBeenCalledTimes(1)
 })
