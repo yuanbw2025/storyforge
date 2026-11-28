@@ -1172,6 +1172,159 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-history.timeline": {
+      "sourceHash": "616ba7445609a9f59bf2e2f24606b26add59ad0d93c58ef70484a1f04f490c1b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.timeline",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Integrado — Redactar borradores de acontecimientos históricos",
+        "description": "Redactar candidatos de acontecimientos históricos desde cero o como añadidos. El autor elige cada incorporación; la cronología existente permanece intacta.",
+        "systemPrompt": "Usar el mundo, la historia, el calendario y los acontecimientos existentes confirmados para proponer nuevos acontecimientos candidatos con causas y consecuencias. Conservar las fechas ficticias en su forma original. Marcar las nuevas premisas como pendientes de confirmación; no inventar una verificación histórica.",
+        "userPromptTemplate": "Modo de generación: {{generationMode}}\nRequisitos del autor: {{userHint}}\nHistoria y mundo confirmados:\n{{worldContext}}",
+        "variables": [
+          "generationMode",
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview": {
+      "sourceHash": "4f982c66c34735eee5410f30ba58451ce4a9d5dee8631dbc0544888a2b6d5b8b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview",
+        "moduleKey": "history.overview",
+        "promptType": "generate",
+        "name": "Integrado — Redactar un panorama histórico",
+        "description": "Redactar un candidato editable para el campo histórico actual. Solo se incorpora a la ambientación adoptada tras la confirmación del autor.",
+        "systemPrompt": "Usar el mundo y los acontecimientos actualmente confirmados para organizar los orígenes de las civilizaciones, los cambios de época, las causas, las consecuencias y la situación presente. Marcar las propuestas ficticias como pendientes de confirmación; no inventar fuentes históricas reales.",
+        "userPromptTemplate": "Campo de destino: {{dimension}}\nModo de generación: {{generationMode}}\nCampo original: {{currentValue}}\nContexto actualmente adoptado:\n{{worldContext}}\nRequisitos del autor: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.calendar": {
+      "sourceHash": "91185ee75a1407c12079377b4935cd79d89a840935572f27462cd0ea1fc25016",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.calendar",
+        "moduleKey": "history.calendar",
+        "promptType": "generate",
+        "name": "Integrado — Diseñar un sistema de calendario",
+        "description": "Redactar un candidato editable para el campo histórico actual. Solo se incorpora a la ambientación adoptada tras la confirmación del autor.",
+        "systemPrompt": "Usar la historia actual y las premisas ficticias para diseñar el inicio del calendario, las expresiones de año/mes/día, las reglas entre eras y ejemplos. No dar por supuestas la astronomía terrestre ni las dinastías históricas y no convertir automáticamente los acontecimientos existentes.",
+        "userPromptTemplate": "Campo de destino: {{dimension}}\nModo de generación: {{generationMode}}\nCampo original: {{currentValue}}\nContexto actualmente adoptado:\n{{worldContext}}\nRequisitos del autor: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-suggestions": {
+      "sourceHash": "0ebafdcacfb0a027b4299fc62e179e082babc0004aeaaa16475a0942a7bb5302",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-suggestions",
+        "moduleKey": "history.keyword-suggestions",
+        "promptType": "generate",
+        "name": "Integrado — Sugerir palabras clave históricas",
+        "description": "Sugerir palabras clave históricas en distintas dimensiones. Las selecciones del autor pasan a borradores independientes y no cambian directamente la ambientación adoptada.",
+        "systemPrompt": "Usar el mundo, la historia, el calendario y las palabras clave existentes confirmados para sugerir términos nuevos pertinentes y explicar su utilidad. Marcar las nuevas premisas como propuestas ficticias pendientes de confirmación; no inventar opiniones personales en nombre del autor.",
+        "userPromptTemplate": "Orientación del autor: {{userHint}}\nMundo e historia confirmados:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-content": {
+      "sourceHash": "d7ebeaf576865a007a18b8cae1856a14b4832a464500ddd064e8df6fab608fe2",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-content",
+        "moduleKey": "history.keyword-content",
+        "promptType": "generate",
+        "name": "Integrado — Desarrollar borradores de palabras clave históricas",
+        "description": "Generar candidatos editables solo para los borradores de palabras clave y los campos seleccionados por el autor. Añadirlos a los borradores después de confirmar cada campo.",
+        "systemPrompt": "Conservar los hechos ya aportados por el autor, su intención creativa y los límites de las premisas ficticias. Producir solo las identidades de borrador fijadas y los campos solicitados esta vez. Hacer reconocibles las nuevas propuestas; la dirección creativa es solo una sugerencia pendiente de confirmación. No renombrar entradas, asociar capítulos automáticamente, atribuir opiniones al autor ni sobrescribir campos no seleccionados.",
+        "userPromptTemplate": "Orientación del autor: {{userHint}}\nMundo e historia confirmados:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-refine": {
+      "sourceHash": "30e3bb7ab5acb487c65b0e71ef46753aeb1801e0edd4f9e0522bab8ed0ed2acb",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-refine",
+        "moduleKey": "history.keyword-refine",
+        "promptType": "generate",
+        "name": "Integrado — Afinar una palabra clave histórica adoptada",
+        "description": "Generar candidatos solo para los campos seleccionados de la palabra clave adoptada original. Actualizar esa entrada después de confirmar cada campo.",
+        "systemPrompt": "Conservar los hechos ya aportados por el autor, su intención creativa y los límites de las premisas ficticias. Producir solo los campos seleccionados esta vez. Hacer reconocibles las nuevas propuestas; la dirección creativa es solo una sugerencia pendiente de confirmación. No renombrar entradas, asociar capítulos automáticamente, atribuir opiniones al autor ni sobrescribir campos no seleccionados.",
+        "userPromptTemplate": "Orientación del autor: {{userHint}}\nMundo e historia confirmados:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview-calendar": {
+      "sourceHash": "4ceb71a28bf3f5448ae1b65f587894bb9c4bab59f6c4e144497adfc7dc0e6e92",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview-calendar",
+        "moduleKey": "history.overview-calendar",
+        "promptType": "generate",
+        "name": "Integrado — Redactar juntos el panorama histórico y el calendario",
+        "description": "Usar los mismos datos para redactar un panorama histórico y un calendario coherentes entre sí. El autor decide por separado cuáles adoptar.",
+        "systemPrompt": "Mantener la coherencia entre los cambios de época históricos, el inicio del calendario, las transiciones entre eras y las expresiones de año/mes/día. Conservar los hechos confirmados y los límites de las premisas ficticias; no dar por supuesto un calendario terrestre. Marcar las nuevas premisas como propuestas ficticias pendientes de confirmación; no inventar fuentes históricas. Cada texto espera una selección independiente del autor. No cambiar automáticamente las fechas de los acontecimientos.",
+        "userPromptTemplate": "Modo de generación: {{generationMode}}\nPanorama y calendario originales: {{currentValue}}\nContexto actualmente adoptado:\n{{worldContext}}\nRequisitos del autor: {{userHint}}",
+        "variables": [
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.event-refine": {
+      "sourceHash": "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.event-refine",
+        "moduleKey": "history.event-refine",
+        "promptType": "generate",
+        "name": "Integrado — Afinar un acontecimiento histórico existente",
+        "description": "Afinar solo el acontecimiento original fijado y los campos elegidos expresamente por el autor. Devolver candidatos para confirmarlos después.",
+        "systemPrompt": "Conservar los hechos confirmados y los límites de las premisas ficticias. Producir candidatos solo para los campos seleccionados del acontecimiento original fijado en esta solicitud. Conservar el texto original de los campos no seleccionados; no modificar por iniciativa propia identidades, pertenencia, años numéricos, clasificaciones históricas ni asociaciones. Marcar las nuevas premisas como propuestas ficticias pendientes de confirmación. No tratar una reescritura como una verificación histórica satisfactoria.",
+        "userPromptTemplate": "Requisitos del autor: {{userHint}}\nContexto completo registrado de la historia y del mundo:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
     }
   }
 }

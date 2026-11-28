@@ -1,0 +1,198 @@
+{
+  "sourceCommit": "db014cee693b4411c539e068986f16b36f81a603",
+  "capturedBefore50Edits": true,
+  "sources": {
+    "src/lib/ai/prompt-seeds-core.ts": "9bdea981f118ac7c1f860b04c0836f4d349a980a2d571566347e621e8bf3550f",
+    "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
+    "src/lib/ai/builtin-prompt-identities.json": "c8795d8a70ae4af100f684cc5b1aa3efa890d0e4ebf50a829fe8460da7b80b4f",
+    "src/i18n/prompts/catalog.json": "399c04c2b89e43aa74544d297e91322926b7d27fceba03b75449904b6a1bd9c1",
+    "src/i18n/prompts/en.json": "f927312f2d80e59d97976f6d12e8ce7ee7e0c1497c1273713b95925e607e330f",
+    "src/i18n/prompts/fr.json": "2ebefe63df9a5213ec51b5c1287246c55694d95523117b319d90a56dd54b7dc6",
+    "src/i18n/prompts/de.json": "fd67d062012cb9921e78759a9c072e7e8b7f2a5d51ac48445b48ce70d99c5600",
+    "src/i18n/prompts/it.json": "7cf1201a3c076d264ae7eaeaebbb4b7ce4185f556de81c9f04d6ba35afde5c26",
+    "src/i18n/prompts/es.json": "2435954930b1715d95307f130865aad8873ac45e8498f94c876db4f2893b7d13"
+  },
+  "templates": [
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.timeline",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "内置-历史事件起草",
+        "description": "从零或补充历史事件候选，作者逐项选择后增加，不改已有时间轴。",
+        "systemPrompt": "依据已确认的世界、历史、纪年及已有事件，提出有前因后果的新事件候选。幻想日期保留原表达；新增前提标注待确认，不伪造考证。",
+        "userPromptTemplate": "生成方式：{{generationMode}}\n作者要求：{{userHint}}\n已确认历史与世界：\n{{worldContext}}",
+        "variables": [
+          "generationMode",
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "616ba7445609a9f59bf2e2f24606b26add59ad0d93c58ef70484a1f04f490c1b"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview",
+        "moduleKey": "history.overview",
+        "promptType": "generate",
+        "name": "内置-历史总述起草",
+        "description": "为当前历史字段起草可编辑候选，作者确认后才写入正式设定。",
+        "systemPrompt": "依照当前已确认世界和事件，组织文明起点、时代转折、因果与当下局势。幻想设想标为待确认，不伪造真实史料。",
+        "userPromptTemplate": "目标字段：{{dimension}}\n生成方式：{{generationMode}}\n原字段：{{currentValue}}\n当前正式上下文：\n{{worldContext}}\n作者要求：{{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "4f982c66c34735eee5410f30ba58451ce4a9d5dee8631dbc0544888a2b6d5b8b"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.calendar",
+        "moduleKey": "history.calendar",
+        "promptType": "generate",
+        "name": "内置-纪年体系起草",
+        "description": "为当前历史字段起草可编辑候选，作者确认后才写入正式设定。",
+        "systemPrompt": "依照当前历史和幻想前提设计纪元起点、年/月/日表达、跨纪元规则及示例。不默认套地球天文或朝代，不自动换算已有事件。",
+        "userPromptTemplate": "目标字段：{{dimension}}\n生成方式：{{generationMode}}\n原字段：{{currentValue}}\n当前正式上下文：\n{{worldContext}}\n作者要求：{{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "91185ee75a1407c12079377b4935cd79d89a840935572f27462cd0ea1fc25016"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-suggestions",
+        "moduleKey": "history.keyword-suggestions",
+        "promptType": "generate",
+        "name": "内置-历史关键词推荐",
+        "description": "建议不同维度的历史关键词，作者选择后转入独立草稿，不直接写正式设定。",
+        "systemPrompt": "依据已确认世界、历史、纪年和已有关键词推荐相关新词，解释用途，新增前提标为待确认设想，不替作者编造个人意见。",
+        "userPromptTemplate": "作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "0ebafdcacfb0a027b4299fc62e179e082babc0004aeaaa16475a0942a7bb5302"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-content",
+        "moduleKey": "history.keyword-content",
+        "promptType": "generate",
+        "name": "内置-历史关键词条目创作",
+        "description": "仅为作者选中的关键词草稿及字段生成可编辑候选，逐字段确认后加入草稿。",
+        "systemPrompt": "保留作者已填事实、创作意图和幻想边界。只输出固定草稿身份和本次字段；新增设想需可辨认，创作方向只是待确认建议。禁止改名、自动关联章节、替作者宣称意见或覆盖未选字段。",
+        "userPromptTemplate": "作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "d7ebeaf576865a007a18b8cae1856a14b4832a464500ddd064e8df6fab608fe2"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-refine",
+        "moduleKey": "history.keyword-refine",
+        "promptType": "generate",
+        "name": "内置-完善正式历史关键词",
+        "description": "仅为原正式关键词所选字段生成候选，作者逐字段确认后更新原条目。",
+        "systemPrompt": "保留作者已填事实、创作意图和幻想边界。只输出本次所选字段；新增设想需可辨认，创作方向只是待确认建议。禁止改名、自动关联章节、替作者宣称意见或覆盖未选字段。",
+        "userPromptTemplate": "作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "30e3bb7ab5acb487c65b0e71ef46753aeb1801e0edd4f9e0522bab8ed0ed2acb"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview-calendar",
+        "moduleKey": "history.overview-calendar",
+        "promptType": "generate",
+        "name": "内置-历史总述纪年联合起草",
+        "description": "同一份输入起草一致的历史总述与纪年候选，作者分别选择采纳。",
+        "systemPrompt": "使历史时代转折与纪年起点、跨纪元和年/月/日表达相互一致。保留已确认事实与幻想边界，不默认地球历法；新增前提标为待确认设想，不伪造史料。两份文字分别等待作者选择，不自动改事件日期。",
+        "userPromptTemplate": "生成方式：{{generationMode}}\n原总述与纪年：{{currentValue}}\n当前正式上下文：\n{{worldContext}}\n作者要求：{{userHint}}",
+        "variables": [
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "4ceb71a28bf3f5448ae1b65f587894bb9c4bab59f6c4e144497adfc7dc0e6e92"
+    },
+    {
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.event-refine",
+        "moduleKey": "history.event-refine",
+        "promptType": "generate",
+        "name": "内置-完善已有历史事件",
+        "description": "只完善固定原事件及作者明确选择的字段，返回候选后再确认。",
+        "systemPrompt": "保留已确认事实与幻想边界，只输出本次固定原事件的选定字段候选。保留未选原文；不擅改身份、归属、数字年份、历史分类或关联。新增前提标待确认设想，不将改写当考证通过。",
+        "userPromptTemplate": "作者要求：{{userHint}}\n已登记完整历史与世界上下文：\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80"
+    }
+  ],
+  "original37LocalizedEntriesIntact": true,
+  "scope": "Template complete assets only;actual historyhardwrappers/context/durable/UI remain next explicit closures.",
+  "previousEntryArrays": {
+    "catalog": {
+      "count": 37,
+      "sha256": "e5538140764cb4f68612cb797daf575ca99ad2c4a08ed675ef2951c0ca4334dc"
+    },
+    "en": {
+      "count": 37,
+      "sha256": "c2cfcffbac0fb9215aac8fee1933e3a28522366d118e099320e408a942bfa69d"
+    },
+    "fr": {
+      "count": 37,
+      "sha256": "53e676ecd55cec825c4f2f918bf50ba2fcb716efa5069243c3de8e7326a606a4"
+    },
+    "de": {
+      "count": 37,
+      "sha256": "3c2b143b7e010903efe70b111250f404381d6f7287b5ce7a3e285625e18effc1"
+    },
+    "it": {
+      "count": 37,
+      "sha256": "84e24633e8a4f1fd5011fc14437df44550d49dfcea565e6818410052984c0024"
+    },
+    "es": {
+      "count": 37,
+      "sha256": "2db24005ba1f5a987ef3c61a4913b4e1333507e1d585ef25ee7c0777df7be573"
+    }
+  }
+}

@@ -1172,6 +1172,159 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-history.timeline": {
+      "sourceHash": "616ba7445609a9f59bf2e2f24606b26add59ad0d93c58ef70484a1f04f490c1b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.timeline",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Integriert — Historische Ereignisse entwerfen",
+        "description": "Historische Ereigniskandidaten von Grund auf oder als Ergänzung entwerfen. Der Autor wählt jede Ergänzung einzeln; die vorhandene Zeitachse bleibt unverändert.",
+        "systemPrompt": "Auf Grundlage der bestätigten Welt, Geschichte, Zeitrechnung und vorhandenen Ereignisse neue Ereigniskandidaten mit Ursachen und Folgen vorschlagen. Die ursprüngliche Form fiktiver Datumsangaben erhalten. Neue Voraussetzungen als noch zu bestätigen kennzeichnen; keine historische Prüfung vortäuschen.",
+        "userPromptTemplate": "Erzeugungsmodus: {{generationMode}}\nAnforderungen des Autors: {{userHint}}\nBestätigte Geschichte und Welt:\n{{worldContext}}",
+        "variables": [
+          "generationMode",
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview": {
+      "sourceHash": "4f982c66c34735eee5410f30ba58451ce4a9d5dee8631dbc0544888a2b6d5b8b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview",
+        "moduleKey": "history.overview",
+        "promptType": "generate",
+        "name": "Integriert — Historischen Überblick entwerfen",
+        "description": "Einen bearbeitbaren Kandidaten für das aktuelle Geschichtsfeld entwerfen. Erst nach Bestätigung durch den Autor wird er in die verbindlichen Festlegungen übernommen.",
+        "systemPrompt": "Auf Grundlage der aktuell bestätigten Welt und Ereignisse die Ursprünge von Zivilisationen, Epochenwenden, Ursachen, Folgen und die gegenwärtige Lage ordnen. Fiktive Vorschläge als noch zu bestätigen kennzeichnen; keine realen historischen Quellen erfinden.",
+        "userPromptTemplate": "Zielfeld: {{dimension}}\nErzeugungsmodus: {{generationMode}}\nUrsprüngliches Feld: {{currentValue}}\nAktuell übernommener Kontext:\n{{worldContext}}\nAnforderungen des Autors: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.calendar": {
+      "sourceHash": "91185ee75a1407c12079377b4935cd79d89a840935572f27462cd0ea1fc25016",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.calendar",
+        "moduleKey": "history.calendar",
+        "promptType": "generate",
+        "name": "Integriert — Kalendersystem entwerfen",
+        "description": "Einen bearbeitbaren Kandidaten für das aktuelle Geschichtsfeld entwerfen. Erst nach Bestätigung durch den Autor wird er in die verbindlichen Festlegungen übernommen.",
+        "systemPrompt": "Auf Grundlage der aktuellen Geschichte und fiktiven Voraussetzungen den Beginn der Zeitrechnung, Ausdrücke für Jahr/Monat/Tag, Regeln für Epochenwechsel und Beispiele entwerfen. Nicht automatisch irdische Astronomie oder historische Dynastien voraussetzen und vorhandene Ereignisse nicht automatisch umrechnen.",
+        "userPromptTemplate": "Zielfeld: {{dimension}}\nErzeugungsmodus: {{generationMode}}\nUrsprüngliches Feld: {{currentValue}}\nAktuell übernommener Kontext:\n{{worldContext}}\nAnforderungen des Autors: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-suggestions": {
+      "sourceHash": "0ebafdcacfb0a027b4299fc62e179e082babc0004aeaaa16475a0942a7bb5302",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-suggestions",
+        "moduleKey": "history.keyword-suggestions",
+        "promptType": "generate",
+        "name": "Integriert — Historische Stichwörter vorschlagen",
+        "description": "Historische Stichwörter aus verschiedenen Bereichen vorschlagen. Die Auswahl des Autors wird zu eigenen Entwürfen und ändert die verbindlichen Festlegungen nicht direkt.",
+        "systemPrompt": "Auf Grundlage der bestätigten Welt, Geschichte, Zeitrechnung und vorhandenen Stichwörter passende neue Begriffe vorschlagen und ihren Zweck erläutern. Neue Voraussetzungen als fiktive, noch zu bestätigende Vorschläge kennzeichnen; keine persönlichen Ansichten für den Autor erfinden.",
+        "userPromptTemplate": "Richtung des Autors: {{userHint}}\nBestätigte Welt und Geschichte:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-content": {
+      "sourceHash": "d7ebeaf576865a007a18b8cae1856a14b4832a464500ddd064e8df6fab608fe2",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-content",
+        "moduleKey": "history.keyword-content",
+        "promptType": "generate",
+        "name": "Integriert — Entwürfe historischer Stichwörter ausarbeiten",
+        "description": "Bearbeitbare Kandidaten nur für die vom Autor ausgewählten Stichwortentwürfe und Felder erzeugen. Sie werden nach Bestätigung jedes Feldes in die Entwürfe aufgenommen.",
+        "systemPrompt": "Bereits vom Autor angegebene Fakten, seine kreative Absicht und die Grenzen der fiktiven Voraussetzungen bewahren. Nur die festgelegten Entwurfsidentitäten und die diesmal angeforderten Felder ausgeben. Neue Vorschläge erkennbar machen; die kreative Richtung ist lediglich ein noch zu bestätigender Vorschlag. Keine Einträge umbenennen, Kapitel automatisch verknüpfen, dem Autor Meinungen zuschreiben oder nicht ausgewählte Felder überschreiben.",
+        "userPromptTemplate": "Richtung des Autors: {{userHint}}\nBestätigte Welt und Geschichte:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-refine": {
+      "sourceHash": "30e3bb7ab5acb487c65b0e71ef46753aeb1801e0edd4f9e0522bab8ed0ed2acb",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-refine",
+        "moduleKey": "history.keyword-refine",
+        "promptType": "generate",
+        "name": "Integriert — Übernommenes historisches Stichwort verfeinern",
+        "description": "Kandidaten nur für ausgewählte Felder des ursprünglichen übernommenen Stichworts erzeugen. Den Eintrag nach Bestätigung jedes Feldes aktualisieren.",
+        "systemPrompt": "Bereits vom Autor angegebene Fakten, seine kreative Absicht und die Grenzen der fiktiven Voraussetzungen bewahren. Nur die diesmal ausgewählten Felder ausgeben. Neue Vorschläge erkennbar machen; die kreative Richtung ist lediglich ein noch zu bestätigender Vorschlag. Keine Einträge umbenennen, Kapitel automatisch verknüpfen, dem Autor Meinungen zuschreiben oder nicht ausgewählte Felder überschreiben.",
+        "userPromptTemplate": "Richtung des Autors: {{userHint}}\nBestätigte Welt und Geschichte:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview-calendar": {
+      "sourceHash": "4ceb71a28bf3f5448ae1b65f587894bb9c4bab59f6c4e144497adfc7dc0e6e92",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview-calendar",
+        "moduleKey": "history.overview-calendar",
+        "promptType": "generate",
+        "name": "Integriert — Historischen Überblick und Kalender gemeinsam entwerfen",
+        "description": "Aus derselben Eingabe einen in sich stimmigen historischen Überblick und Kalender entwerfen. Der Autor entscheidet über jede Übernahme einzeln.",
+        "systemPrompt": "Historische Epochenwenden mit dem Beginn der Zeitrechnung, Epochenwechseln und Ausdrücken für Jahr/Monat/Tag in Einklang bringen. Bestätigte Fakten und die Grenzen der fiktiven Voraussetzungen bewahren; keinen irdischen Kalender voraussetzen. Neue Voraussetzungen als fiktive, noch zu bestätigende Vorschläge kennzeichnen; keine historischen Quellen erfinden. Beide Texte warten jeweils auf die Auswahl des Autors. Ereignisdaten nicht automatisch ändern.",
+        "userPromptTemplate": "Erzeugungsmodus: {{generationMode}}\nUrsprünglicher Überblick und Kalender: {{currentValue}}\nAktuell übernommener Kontext:\n{{worldContext}}\nAnforderungen des Autors: {{userHint}}",
+        "variables": [
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.event-refine": {
+      "sourceHash": "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.event-refine",
+        "moduleKey": "history.event-refine",
+        "promptType": "generate",
+        "name": "Integriert — Vorhandenes historisches Ereignis verfeinern",
+        "description": "Nur das festgelegte ursprüngliche Ereignis und die ausdrücklich vom Autor gewählten Felder verfeinern. Kandidaten zur anschließenden Bestätigung zurückgeben.",
+        "systemPrompt": "Bestätigte Fakten und die Grenzen der fiktiven Voraussetzungen bewahren. Kandidaten nur für die diesmal ausgewählten Felder des festgelegten ursprünglichen Ereignisses ausgeben. Nicht ausgewählten Originaltext bewahren; Identitäten, Zugehörigkeit, numerische Jahreszahlen, historische Einordnungen oder Verknüpfungen nicht eigenmächtig ändern. Neue Voraussetzungen als fiktive, noch zu bestätigende Vorschläge kennzeichnen. Eine Überarbeitung nicht als erfolgreiche historische Prüfung behandeln.",
+        "userPromptTemplate": "Anforderungen des Autors: {{userHint}}\nRegistrierter vollständiger Geschichts- und Weltkontext:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
     }
   }
 }

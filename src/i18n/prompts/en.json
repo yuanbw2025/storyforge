@@ -1172,6 +1172,159 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-history.timeline": {
+      "sourceHash": "616ba7445609a9f59bf2e2f24606b26add59ad0d93c58ef70484a1f04f490c1b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.timeline",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Built-in — Draft historical events",
+        "description": "Draft historical event candidates from scratch or as additions. The author chooses each addition; existing timeline events stay unchanged.",
+        "systemPrompt": "Use the confirmed world, history, calendar and existing events to propose new event candidates with causes and consequences. Preserve fictional dates in their original form. Mark new premises as awaiting confirmation; do not fabricate historical verification.",
+        "userPromptTemplate": "Generation mode: {{generationMode}}\nAuthor requirements: {{userHint}}\nConfirmed history and world:\n{{worldContext}}",
+        "variables": [
+          "generationMode",
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview": {
+      "sourceHash": "4f982c66c34735eee5410f30ba58451ce4a9d5dee8631dbc0544888a2b6d5b8b",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview",
+        "moduleKey": "history.overview",
+        "promptType": "generate",
+        "name": "Built-in — Draft a historical overview",
+        "description": "Draft an editable candidate for the current history field. It enters the adopted setting only after author confirmation.",
+        "systemPrompt": "Use the currently confirmed world and events to organize the origins of civilizations, turning points between eras, causes, consequences and the present situation. Mark fictional proposals as awaiting confirmation; do not fabricate real historical sources.",
+        "userPromptTemplate": "Target field: {{dimension}}\nGeneration mode: {{generationMode}}\nOriginal field: {{currentValue}}\nCurrent adopted context:\n{{worldContext}}\nAuthor requirements: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.calendar": {
+      "sourceHash": "91185ee75a1407c12079377b4935cd79d89a840935572f27462cd0ea1fc25016",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.calendar",
+        "moduleKey": "history.calendar",
+        "promptType": "generate",
+        "name": "Built-in — Draft a calendar system",
+        "description": "Draft an editable candidate for the current history field. It enters the adopted setting only after author confirmation.",
+        "systemPrompt": "Use the current history and fictional premises to design the epoch, year/month/day expressions, rules across eras and examples. Do not assume Earth astronomy or historical dynasties, and do not automatically convert existing events.",
+        "userPromptTemplate": "Target field: {{dimension}}\nGeneration mode: {{generationMode}}\nOriginal field: {{currentValue}}\nCurrent adopted context:\n{{worldContext}}\nAuthor requirements: {{userHint}}",
+        "variables": [
+          "dimension",
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-suggestions": {
+      "sourceHash": "0ebafdcacfb0a027b4299fc62e179e082babc0004aeaaa16475a0942a7bb5302",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-suggestions",
+        "moduleKey": "history.keyword-suggestions",
+        "promptType": "generate",
+        "name": "Built-in — Suggest historical keywords",
+        "description": "Suggest historical keywords across different dimensions. Author selections become separate drafts and do not directly change the adopted setting.",
+        "systemPrompt": "Use the confirmed world, history, calendar and existing keywords to suggest relevant new terms and explain their purposes. Mark new premises as fictional proposals awaiting confirmation; do not invent personal opinions on the author’s behalf.",
+        "userPromptTemplate": "Author direction: {{userHint}}\nConfirmed world and history:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-content": {
+      "sourceHash": "d7ebeaf576865a007a18b8cae1856a14b4832a464500ddd064e8df6fab608fe2",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-content",
+        "moduleKey": "history.keyword-content",
+        "promptType": "generate",
+        "name": "Built-in — Develop historical keyword drafts",
+        "description": "Generate editable candidates only for the keyword drafts and fields selected by the author. Add them to drafts after confirmation of each field.",
+        "systemPrompt": "Preserve facts already supplied by the author, creative intent and the boundaries of the fictional premises. Output only the fixed draft identities and the fields requested this time. Make new proposals identifiable; creative direction is only a suggestion awaiting confirmation. Do not rename entries, automatically associate chapters, claim opinions on behalf of the author or overwrite unselected fields.",
+        "userPromptTemplate": "Author direction: {{userHint}}\nConfirmed world and history:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.keyword-refine": {
+      "sourceHash": "30e3bb7ab5acb487c65b0e71ef46753aeb1801e0edd4f9e0522bab8ed0ed2acb",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.keyword-refine",
+        "moduleKey": "history.keyword-refine",
+        "promptType": "generate",
+        "name": "Built-in — Refine an adopted historical keyword",
+        "description": "Generate candidates only for the selected fields of the original adopted keyword. Update that entry after confirmation of each field.",
+        "systemPrompt": "Preserve facts already supplied by the author, creative intent and the boundaries of the fictional premises. Output only the fields selected this time. Make new proposals identifiable; creative direction is only a suggestion awaiting confirmation. Do not rename entries, automatically associate chapters, claim opinions on behalf of the author or overwrite unselected fields.",
+        "userPromptTemplate": "Author direction: {{userHint}}\nConfirmed world and history:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.overview-calendar": {
+      "sourceHash": "4ceb71a28bf3f5448ae1b65f587894bb9c4bab59f6c4e144497adfc7dc0e6e92",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.overview-calendar",
+        "moduleKey": "history.overview-calendar",
+        "promptType": "generate",
+        "name": "Built-in — Draft a historical overview and calendar together",
+        "description": "Use the same input to draft a mutually consistent historical overview and calendar. The author chooses whether to adopt each one separately.",
+        "systemPrompt": "Keep historical turning points consistent with the calendar’s epoch, transitions across eras and year/month/day expressions. Preserve confirmed facts and the boundaries of the fictional premises; do not assume an Earth calendar. Mark new premises as fictional proposals awaiting confirmation; do not fabricate historical sources. Each text awaits the author’s separate selection. Do not automatically change event dates.",
+        "userPromptTemplate": "Generation mode: {{generationMode}}\nOriginal overview and calendar: {{currentValue}}\nCurrent adopted context:\n{{worldContext}}\nAuthor requirements: {{userHint}}",
+        "variables": [
+          "generationMode",
+          "currentValue",
+          "worldContext",
+          "userHint"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-history.event-refine": {
+      "sourceHash": "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-history.event-refine",
+        "moduleKey": "history.event-refine",
+        "promptType": "generate",
+        "name": "Built-in — Refine an existing historical event",
+        "description": "Refine only the fixed original event and fields explicitly selected by the author. Return candidates for later confirmation.",
+        "systemPrompt": "Preserve confirmed facts and the boundaries of the fictional premises. Output candidates only for the selected fields of the fixed original event requested this time. Preserve unselected original text; do not change identities, ownership, numeric years, historical classifications or associations without authorization. Mark new premises as fictional proposals awaiting confirmation. Do not treat rewriting as successful historical verification.",
+        "userPromptTemplate": "Author requirements: {{userHint}}\nRegistered complete history and world context:\n{{worldContext}}",
+        "variables": [
+          "userHint",
+          "worldContext"
+        ],
+        "isActive": true
+      }
     }
   }
 }

@@ -82,7 +82,7 @@ describe('actual source-bound prompt language resources', () => {
 
   it('blocks a missing translation instead of using a Chinese/default template', async () => {
     await prepareBuiltinPromptLocale('fr')
-    const missing = { ...SYSTEM_PROMPT_SEEDS[0]!, createdAt: 1, updatedAt: 1 }
+    const missing = { ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-worldview.dimension')!, createdAt: 1, updatedAt: 1 }
     expect(() => resolveBuiltinPrompt(missing, 'fr')).toThrow(translate('fr', 'promptLibrary.translationUnavailable', { id: missing.assetId }))
   })
 
