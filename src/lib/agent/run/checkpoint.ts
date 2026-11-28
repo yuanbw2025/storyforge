@@ -1,10 +1,10 @@
+import type { AgentRunOwnerScopeV1 } from './owner-scope'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AgentRunCheckpointRecord,
   AgentRunProjectionV1,
   AnyAgentRunEventV1,
-  WorkspaceScope,
 } from '../../types'
 import { scopeTransactionTables } from '../../workspace/scope'
 import { parseAgentRunEventV1 } from './event-schema'
@@ -418,7 +418,7 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
 }
 
 export async function createAgentRunCheckpointV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   resumePayload?: unknown
@@ -453,7 +453,7 @@ export async function createAgentRunCheckpointV1(input: {
 }
 
 export async function verifyAgentRunCheckpointV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   checkpointId: number,
   options: { productRuntimeSessionId?: number } = {},
 ): Promise<boolean> {
@@ -487,7 +487,7 @@ export async function verifyAgentRunCheckpointV1(
 
 /** Read the latest checkpoint only after replay, scope and payload hashes agree. */
 export async function readLatestVerifiedAgentRunCheckpointV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
   options: {
     owner?: 'work' | 'instance'
@@ -518,7 +518,7 @@ export async function readLatestVerifiedAgentRunCheckpointV1(
 }
 
 export async function beginAgentRunRecoveryV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   expectedLastSequence?: number
@@ -572,7 +572,7 @@ export async function beginAgentRunRecoveryV1(input: {
 }
 
 export async function completeAgentRunRecoveryV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   checkpointHash: string

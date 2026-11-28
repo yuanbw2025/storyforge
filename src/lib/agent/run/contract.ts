@@ -380,13 +380,17 @@ function parseAgentRunContractV1Base(
   const scopeRecord = readRecord(record.scope, 'contract.scope')
   assertExactKeys(
     scopeRecord,
-    ['projectId', 'worldGroupId', 'chapterIds', 'outlineNodeIds', 'runtime', 'productProduction'],
+    ['projectId', 'worldId', 'worldGroupId', 'chapterIds', 'outlineNodeIds', 'runtime', 'productProduction'],
     ['projectId', 'worldGroupId'],
     'contract.scope',
   )
   const worldGroupId = scopeRecord.worldGroupId === null
     ? null
     : readInteger(scopeRecord.worldGroupId, 'contract.scope.worldGroupId', { min: 1 })
+  if (scopeRecord.worldId !== undefined && (scopeRecord.runtime !== undefined || scopeRecord.productProduction !== undefined
+    || readIdArray(scopeRecord.chapterIds, 'contract.scope.chapterIds')?.length || readIdArray(scopeRecord.outlineNodeIds, 'contract.scope.outlineNodeIds')?.length)) {
+    failSchema('invalid_world_scope', 'contract.scope', 'World 作者合同不能混入作品章节、大纲、实例或 Build')
+  }
   let runtime: AgentRunContractV1['scope']['runtime']
   if (scopeRecord.runtime !== undefined) {
     const runtimeRecord = readRecord(scopeRecord.runtime, 'contract.scope.runtime')
@@ -695,6 +699,7 @@ function parseAgentRunContractV1Base(
     ...(lineage ? { lineage } : {}),
     scope: {
       projectId: readInteger(scopeRecord.projectId, 'contract.scope.projectId', { min: 1 }),
+      ...(scopeRecord.worldId === undefined ? {} : { worldId: readInteger(scopeRecord.worldId, 'contract.scope.worldId', { min: 1 }) }),
       worldGroupId,
       chapterIds: readIdArray(scopeRecord.chapterIds, 'contract.scope.chapterIds'),
       outlineNodeIds: readIdArray(scopeRecord.outlineNodeIds, 'contract.scope.outlineNodeIds'),

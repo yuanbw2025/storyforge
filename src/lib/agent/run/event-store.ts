@@ -37,6 +37,7 @@ import {
 import { pruneUnreferencedAgentRunArtifactsInCurrentTransactionV1 } from '../../memory/artifact-retention-store'
 import { assertRegisteredSourceRunsUnreferencedV1, exactArtifactOwnerTablesV1 } from '../../memory/artifact-root-registry'
 import { readAgentRunNodeProducerTupleV1, readHash } from './schema-utils'
+import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, assertWorldHistoryRunContractV1, assertWorldHistoryRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 
 export class AgentRunStoreError extends Error {
   constructor(public readonly code: string, message: string) {
@@ -59,14 +60,14 @@ export interface VerifiedRecordedMemorySettlementV1 {
 }
 
 export interface CreateAgentRunV1Input {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   /** Optional Node correlation. Preconditions are checked in the native create
    * transaction and never added to the frozen contract or historical payloads. */
   nodeProducer?: AgentRunNodeProducerTupleV1 & {
     expectedNodeRunHash: string
     expectedFlowHash: string
   }
-  /** Runtime runs are Instance-owned; omitted runs remain Work-owned. */
+  /** Runtime runs are Instance-owned; author scope selects World or Work. */
   productRuntimeSessionId?: number | null
   /** Optional creation precondition, checked atomically against the complete
    * Instance owner row. Never persisted in or added to the RunContract. */
@@ -80,7 +81,7 @@ export interface CreateAgentRunV1Input {
 }
 
 export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   /** Only the runtime Harness supplies this owner; Work callers omit it. */
   productRuntimeSessionId?: number
@@ -163,12 +164,19 @@ function contractParent(contract: AgentRunContract): {
 }
 
 async function assertContractScope(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   contract: AgentRunContract,
   expectedWorldGroupId: number | null,
   expectedProductRuntimeSessionId: number | null,
   expectedProductBuildId: number | null,
 ): Promise<void> {
+  if (!isWorkAgentRunScopeV1(scope)) {
+    if (expectedProductRuntimeSessionId != null || expectedProductBuildId != null
+      || !sameNullableId(contract.scope.worldGroupId, expectedWorldGroupId)) fail('world_scope', 'World Run 不能绑定实例、Build或其他分区')
+    await assertWorldHistoryRunScopeV1(scope, contract)
+    return
+  }
+  if (contract.scope.worldId !== undefined) fail('world_scope', 'Work/Instance Run 不能借用 World owner 合同')
   if (contract.scope.projectId !== scope.projectId) {
     fail('contract_scope', 'RunContract.projectId 与 WorkspaceScope 不一致')
   }
@@ -281,15 +289,21 @@ async function assertProductRuntimeSessionScope(
   }
 }
 
-/** Agent runs use the same WorkspaceScope boundary while resolving their
- * exclusive Work/Instance owner from PROJECT_TABLES. */
+/** Run owner is resolved exclusively through PROJECT_TABLES. World author
+ * callers never inherit the active Work or an upper-product instance. */
 export async function assertAgentRunOwnerInScopeV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   run: AgentRunRecord,
 ): Promise<void> {
   const hasWork = run.workId != null
   const hasInstance = run.productRuntimeSessionId != null
-  if (hasWork === hasInstance) fail('owner', '运行必须且只能绑定 Work 或运行实例')
+  const hasWorld = run.worldId != null
+  if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) fail('owner', '运行必须且只能绑定一个 World、Work 或运行实例')
+  if (hasWorld) {
+    if (isWorkAgentRunScopeV1(scope) || !await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', '运行不属于当前 World 作者身份')
+    return
+  }
+  if (!isWorkAgentRunScopeV1(scope)) fail('scope', 'World 作者不能读取 Work 或实例 Run')
   if (hasWork) {
     if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) {
       fail('scope', `运行 ${run.id ?? '?'} 不属于当前 Work`)
@@ -315,11 +329,12 @@ function instanceAgentRunScopeTransactionTablesV1(
 }
 
 async function assertOptionalConversationScope(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   conversationId: number | null,
   worldGroupId: number | null,
 ): Promise<void> {
   if (conversationId == null) return
+  if (!isWorkAgentRunScopeV1(scope)) fail('world_conversation', 'World Run 尚不接收 Work 对话；历史 Master 接入前保持关闭')
   const conversation = await db.agentConversations.get(conversationId)
   if (!conversation || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
     fail('conversation_scope', '关联对话不存在或越过当前 Work')
@@ -371,12 +386,14 @@ async function verifyContractRecord(run: AgentRunRecord & { id: number }): Promi
   }
   if (
     contract.scope.projectId !== run.projectId
+    || !sameNullableId(contract.scope.worldId, run.worldId)
     || !sameNullableId(contract.scope.worldGroupId, run.worldGroupId)
     || !sameNullableId(contract.scope.runtime?.productRuntimeSessionId, run.productRuntimeSessionId)
     || !sameNullableId(contract.scope.productProduction?.productBuildId, run.productBuildId)
   ) {
     fail('contract_scope', '运行契约内嵌作用域与运行行不一致')
   }
+  if (run.worldId != null) assertWorldHistoryRunContractV1({ projectId: run.projectId, worldId: run.worldId }, contract)
   const parent = contractParent(contract)
   if (
     !sameNullableId(parent?.runId, run.parentRunId)
@@ -390,7 +407,7 @@ async function verifyContractRecord(run: AgentRunRecord & { id: number }): Promi
 }
 
 async function assertParentRelationForCreationV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   contract: AgentRunContract,
   productRuntimeSessionId: number | null,
   productBuildId: number | null,
@@ -491,26 +508,31 @@ async function verifyRunSnapshotV1(run: AgentRunRecord & { id: number }): Promis
 
 /** @internal Checkpoint code reuses this inside the same Dexie transaction. */
 export async function readVerifiedAgentRunInTransactionV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
 ): Promise<AgentRunSnapshotV1> {
-  await resolveScope({ scope })
+  await resolveAgentRunOwnerScopeV1(scope)
   const run = await db.agentRuns.get(runId)
   if (!run || run.id == null) fail('not_found', `运行 ${runId} 不存在`)
-  if (run.workId != null) {
-    if (run.productRuntimeSessionId != null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
-    if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) {
-      fail('scope', `运行 ${runId} 不属于当前 Work`)
-    }
+  if (run.worldId != null) {
+    if (isWorkAgentRunScopeV1(scope) || run.workId != null || run.productRuntimeSessionId != null) fail('owner', 'World Run 必须且只能绑定一个 World owner')
+    if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', '运行不属于当前 World 作者身份')
   } else {
-    if (run.productRuntimeSessionId == null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
-    await assertProductRuntimeSessionScope(scope, run.productRuntimeSessionId, run.worldGroupId ?? null)
+    if (!isWorkAgentRunScopeV1(scope)) fail('scope', 'World 作者不能读取 Work 或实例 Run')
+    // Retain the original Work/Instance await sequence inside native callers.
+    if (run.workId != null) {
+      if (run.productRuntimeSessionId != null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
+      if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) fail('scope', `运行 ${runId} 不属于当前 Work`)
+    } else {
+      if (run.productRuntimeSessionId == null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
+      await assertProductRuntimeSessionScope(scope, run.productRuntimeSessionId, run.worldGroupId ?? null)
+    }
   }
   // Owner validation above remains per read, including after another scope
   // has read this Run. Instance reads and all writable snapshots keep their
   // original complete replay. The two immutable native stores make a second
-  // successful Work replay in this same transaction redundant.
-  const snapshots = run.workId != null ? readonlyWorkRunSnapshotMapV1() : undefined
+  // successful author replay in this same transaction redundant.
+  const snapshots = run.workId != null || run.worldId != null ? readonlyWorkRunSnapshotMapV1() : undefined
   if (!snapshots) return verifyRunSnapshotV1(run as AgentRunRecord & { id: number })
   let pending = snapshots.get(runId)
   if (!pending) {
@@ -613,7 +635,7 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
 export async function appendAgentRunEventWithSettlementInTransactionV1(input: {
   snapshot: AgentRunSnapshotV1
   event: AnyAgentRunEventV1
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   workspaceDirty?: boolean
 }): Promise<AgentRunSnapshotV1> {
   const { snapshot, event } = input
@@ -668,7 +690,7 @@ export async function appendAgentRunEventWithSettlementInTransactionV1(input: {
  */
 export async function verifyRecordedMemorySettlementV1(input: {
   snapshot: AgentRunSnapshotV1
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
 }): Promise<VerifiedRecordedMemorySettlementV1> {
   const events = input.snapshot.events.filter(
     (event): event is Extract<AnyAgentRunEventV1, { type: 'memory.settlement.recorded' }> => (
@@ -729,7 +751,9 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
     || !/^[a-f0-9]{64}$/.test(expectedRuntimeSessionHash) || input.productRuntimeSessionId == null)) {
     fail('runtime_snapshot_precondition', '实例创建快照要求准确 hash 和 Instance owner')
   }
-  const accepted = await acceptAgentRunContract(input.contract)
+  const accepted = !isWorkAgentRunScopeV1(input.scope) && Dexie.currentTransaction
+    ? await Dexie.waitFor(Dexie.ignoreTransaction(() => acceptAgentRunContract(input.contract)))
+    : await acceptAgentRunContract(input.contract)
   const worldGroupId = input.worldGroupId ?? null
   if (!sameNullableId(worldGroupId, accepted.contract.scope.worldGroupId)) {
     fail('contract_scope', '创建参数 worldGroupId 与 RunContract 不一致')
@@ -737,6 +761,9 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
   const conversationId = input.conversationId ?? null
   const productRuntimeSessionId = input.productRuntimeSessionId ?? null
   const productBuildId = input.productBuildId ?? null
+  if (!isWorkAgentRunScopeV1(input.scope) && (nodeProducer || productRuntimeSessionId != null || productBuildId != null || conversationId != null)) {
+    fail('world_owner', 'World 历史 Run 不能借用节点、实例、Build 或 Work 对话')
+  }
   if (nodeProducer && (productRuntimeSessionId != null || productBuildId != null)) {
     fail('node_producer_owner', '节点生产只允许原 Work owner，不得借用 Instance 或 Build')
   }
@@ -768,6 +795,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       await assertContractScope(input.scope, accepted.contract, worldGroupId, productRuntimeSessionId, productBuildId)
       await assertOptionalConversationScope(input.scope, conversationId, worldGroupId)
       if (nodeProducer) {
+        if (!isWorkAgentRunScopeV1(input.scope)) fail('node_producer_owner', '节点生产需要真实 Work')
         await resolveScope({ scope: input.scope })
         if (worldGroupId != null) {
           const group = await db.worldGroups.get(worldGroupId)
@@ -809,6 +837,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
 
       const rootInput: AgentRunRecord = {
         projectId: input.scope.projectId,
+        ...(!isWorkAgentRunScopeV1(input.scope) ? { worldId: input.scope.worldId } : {}),
         workId: productRuntimeSessionId == null ? input.scope.workId : null,
         productRuntimeSessionId,
         productBuildId,
@@ -835,9 +864,9 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
         createdAt: now,
         updatedAt: now,
       }
-      const root = productRuntimeSessionId == null
-        ? stampNewRecord(input.scope, 'agentRuns', rootInput, { owner: 'work' })
-        : rootInput
+      const root = !isWorkAgentRunScopeV1(input.scope)
+        ? stampNewRecord(input.scope, 'agentRuns', { ...rootInput, workId: null }, { owner: 'world' })
+        : productRuntimeSessionId == null ? stampNewRecord(input.scope, 'agentRuns', rootInput, { owner: 'work' }) : rootInput
       const runId = await db.agentRuns.add(root) as number
       const objectiveHash = await waitForHash(accepted.contract.objective)
       const created = parseAgentRunEventV1({
@@ -882,7 +911,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
 }
 
 export async function readAgentRunV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
 ): Promise<AgentRunSnapshotV1> {
   return db.transaction(
@@ -896,7 +925,7 @@ export async function readAgentRunV1(
  * their historical table set. The row/session equality is verified inside the
  * transaction by readVerifiedAgentRunInTransactionV1(). */
 export async function readInstanceAgentRunV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
 ): Promise<AgentRunSnapshotV1> {
   return db.transaction(
@@ -910,7 +939,7 @@ export async function readInstanceAgentRunV1(
  * transaction. Shared evidence readers use this boundary instead of probing
  * ownership tables inside their own transaction. */
 export async function readAgentRunByOwnerV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
 ): Promise<AgentRunSnapshotV1> {
   const owner = await db.agentRuns.get(runId)
@@ -921,7 +950,7 @@ export async function readAgentRunByOwnerV1(
 
 /** Read and verify the exact child for a parent/relation pair. */
 export async function readAgentRunChildV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   parentRunId: number
   relation: string
 }): Promise<AgentRunSnapshotV1 | null> {
@@ -935,7 +964,7 @@ export async function readAgentRunChildV1(input: {
 
 /** Verify the child's immutable ownership parent or fresh lineage parent. */
 export async function readCurrentAgentRunParentV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   child: AgentRunSnapshotV1,
 ): Promise<AgentRunSnapshotV1 | null> {
   const ownership = child.contract.ownership
@@ -964,7 +993,7 @@ export async function readCurrentAgentRunParentV1(
 
 /** Invalidate a completed receipt when durable upstream/post-state evidence is no longer fresh. */
 export async function staleAgentRunVerificationV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   reason: string
   now?: number
@@ -1093,7 +1122,7 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
 }
 
 export async function reviseAgentRunContractV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   contract: unknown
   expectedLastSequence?: number
@@ -1158,7 +1187,7 @@ export async function reviseAgentRunContractV1(input: {
 }
 
 export async function deleteAgentRunV1(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
 ): Promise<boolean> {
   return withAgentRunMutationLockV1(runId, () => db.transaction(
@@ -1175,7 +1204,7 @@ export async function deleteAgentRunV1(
     async () => {
       const run = await db.agentRuns.get(runId)
       if (!run) return false
-      await resolveScope({ scope })
+      await resolveAgentRunOwnerScopeV1(scope)
       await assertAgentRunOwnerInScopeV1(scope, run)
       const runIds: number[] = []
       const pending = [runId]

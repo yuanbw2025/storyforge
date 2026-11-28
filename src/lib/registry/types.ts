@@ -81,10 +81,12 @@ export type DomainOwnerLocator =
       workField: string
     }
   | {
-      /** A durable record is owned by exactly one Work or one runtime instance. */
+      /** Exclusive durable owner. World support is explicit and additive; old
+       * Work/Instance registrations and rows keep their original shape. */
       kind: 'exclusive-work-instance'
       workField: string
       instanceField: string
+      worldField?: string
     }
   | {
       kind: 'parent'
