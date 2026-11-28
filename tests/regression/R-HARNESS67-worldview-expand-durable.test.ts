@@ -131,12 +131,22 @@ describe.sequential('R-HARNESS67 · 世界组六字段扩写 durable 候选与�
 
   it('requests a single JSON object from the provider without a fallback call', async () => {
     const fixture = await seed()
+    // Capacity discovery is a separate GET before the mocked model transport.
+    // Keep this provider-format test entirely inside its synthetic fixture.
+    const metadata = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url) !== 'https://provider.example/api/v1/models' || init?.method !== 'GET') {
+        throw new Error('Unexpected transport in provider-format fixture')
+      }
+      return Response.json({ models: [{ type: 'llm', key: 'isolated-test', loaded_instances: [{ config: { context_length: 128000 } }] }] })
+    })
     const request = vi.spyOn(aiClient, 'chat').mockResolvedValueOnce(response())
     await generateWorldviewExpandCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
       aiConfig: { provider: 'custom', baseUrl: 'https://provider.example/v1', model: 'isolated-test', apiKey: 'not-a-secret', maxTokens: 8192 },
     })
     expect(request).toHaveBeenCalledTimes(1)
     expect(request.mock.calls[0][5]).toEqual({ responseFormat: 'json_object' })
+    expect(metadata).toHaveBeenCalled()
+    expect(metadata.mock.calls.every(([url, init]) => String(url) === 'https://provider.example/api/v1/models' && init?.method === 'GET')).toBe(true)
   })
 
   it('Skill/Context/Field 三注册表闭合，四个登记来源进入模型且候选确认前零正式写入', async () => {
