@@ -78,6 +78,14 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/registry/context-sources.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/fact-ledger/setting-assertions.ts', 'src/lib/world-engine/narrative-context-text.ts', 'src/lib/world-engine/narrative-domain-context.ts', 'tests/fixtures/i18n/canon-context-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-canon-context.test.ts', 'tests/regression/R-CONSISTENCY3-world-constitution.test.ts',
+      'tests/regression/R-NW-1C-context.test.ts', 'tests/regression/R-NW-1C-adoption.test.ts',
+      'tests/regression/R-NW-1B-domain-contract.test.ts', 'tests/regression/R-NW-1B-confirmed-roundtrip.test.ts',
+      'tests/regression/R-SFQA077-consistency-evidence-identity.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/types.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'tests/fixtures/i18n/registered-context-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-registered-context.test.ts', 'tests/registry/assemble-context.test.ts',
       'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts',

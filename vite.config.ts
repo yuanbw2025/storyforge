@@ -88,6 +88,8 @@ function manualChunkFor(moduleId: string): string | undefined {
   // This passive grammar has no application imports. Cache it independently
   // rather than growing the shared context/store bundle with five word lists.
   if (id.endsWith('/src/lib/consistency/acquisition-text.ts')) return 'consistency-text'
+  // The narrative presenter reads an already verified value and has no app state.
+  if (id.endsWith('/src/lib/world-engine/narrative-context-text.ts')) return 'narrative-context-text'
   // Pure core messages/format/state have no dependency on product stores.
   // Cache the first-screen language contract independently of their large cycle.
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)

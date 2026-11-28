@@ -376,3 +376,12 @@ test('registered context translations retain actual source readers, original byt
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+
+test('canon wrapper resources verify all predicates, immutable narrative views, exact citations and authoring/backup consumers', () => {
+  for (const file of ['src/i18n/domains/registered-context/fr.json', 'src/i18n/registered-context-source.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-catalogs.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/registry/context-sources.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/fact-ledger/setting-assertions.ts', 'src/lib/world-engine/narrative-context-text.ts', 'src/lib/world-engine/narrative-domain-context.ts', 'tests/fixtures/i18n/canon-context-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-canon-context', 'R-CONSISTENCY3-world-constitution', 'R-NW-1C-context', 'R-NW-1C-adoption', 'R-NW-1B-domain-contract', 'R-NW-1B-confirmed-roundtrip', 'R-SFQA077-consistency-evidence-identity', 'R-MEMORY-CLOSE1-consistency-audit-durable']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

@@ -1,3 +1,5 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { registeredContextTranslator } from '../../src/i18n/registered-context'
 import { finiteServiceConfigFixtureV1 } from '../helpers/model-capacity-fixture'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -245,6 +247,35 @@ describe('077 · 一致性引文必须属于声明的原来源', () => {
     expect(calls).toBe(1)
     expect(await db.agentRunArtifacts.toArray()).toEqual(originalArtifacts)
     expect(await db.agentRunCheckpoints.toArray()).toEqual(originalCheckpoints)
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s freezes localized Canon rows in the real durable request and retains exact evidence after reload', async locale => {
+    const fixture = await seedConsistencyProject()
+    const factId = await addConfirmedCanon(fixture.scope, 'Original subject 😀', 'Original rule {value}')
+    let quote = '', calls = 0
+    const result = await runDurableConsistencyAuditV1(runInput(fixture, async messages => {
+      calls++
+      const t = registeredContextTranslator(locale)
+      expect(messages[1].content).toContain(t('canonHeading'))
+      const prefix = `[canon#${factId}] `
+      quote = messages[1].content.split('\n').find(line => line.startsWith(prefix))!.slice(prefix.length)
+      expect(quote).toContain(t('predicateMagicSource'))
+      expect(quote).toContain('Original subject 😀'); expect(quote).toContain('Original rule {value}')
+      return modelReport({ sourceType: 'canon', sourceId: factId, quote })
+    }, { locale }))
+    expect(calls).toBe(1); expect(result.snapshot.contract.permissions.writeTargets).toEqual([])
+    const finding = result.candidate.findings.find(value => value.category === '持有物' && value.evidence.some(item => item.sourceType === 'canon' && item.sourceId === factId && item.quote === quote))!
+    const evidence = finding.evidence.find(value => value.sourceType === 'canon' && value.sourceId === factId && value.quote === quote)!
+    const stored = (await db.agentRunArtifacts.toArray()).find(row => row.artifactKind === 'rendered-request')!
+    const request = JSON.parse(stored.content!) as { messages: { content: string }[]; citationIndex: { segments: { key: string; start: number; end: number; versionHash: string }[] } }
+    const source = request.citationIndex.segments.find(value => value.key === 'canonAssertions')!
+    const exactSource = request.messages[1].content.slice(source.start, source.end)
+    expect(await sha256Text(exactSource)).toBe(source.versionHash)
+    expect(evidence.position!.versionHash).toBe(source.versionHash)
+    expect(exactSource.slice(evidence.position!.start, evidence.position!.end)).toBe(quote)
+    db.close(); await db.open()
+    expect((await readLatestConsistencyAgentRun({ projectId: fixture.scope.projectId, chapterId: fixture.targetChapterId }))?.candidate).toEqual(result.candidate)
+    expect(calls).toBe(1)
   })
 
   it('freezes real Canon and observation identities, exact request ranges and versions across reload', async () => {

@@ -1,3 +1,4 @@
+import { CONSTITUTION_CONTEXT_LABEL_KEYS, translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { db } from '../db/schema'
 import { getFactPredicate, isConstitutionPredicate } from '../registry/fact-predicate-registry'
 import {
@@ -115,21 +116,21 @@ export function checkSettingAssertionClashes(
     .map(confirmed => ({ candidate, confirmed }))
 }
 
-export function canonAssertionContextRows(facts: readonly TemporalFact[]) {
-  const heading = '【世界宪法（作者已确认，生成内容不得与之矛盾）】'
+export function canonAssertionContextRows(facts: readonly TemporalFact[], t: RegisteredContextTranslator = translateRegisteredContextSource) {
+  const heading = t('canonHeading')
   const rows = facts.filter(fact =>
     fact.status === 'confirmed'
     && isConstitutionPredicate(fact.predicate)
     && fact.sourceFingerprint != null,
   ).slice(0, 80).map(fact => ({
     fact,
-    text: `- ${fact.subjectName}｜${getFactPredicate(fact.predicate)?.label ?? fact.predicate}：${fact.value}`,
+    text: t('canonRow', { subject: fact.subjectName, predicate: CONSTITUTION_CONTEXT_LABEL_KEYS[fact.predicate] ? t(CONSTITUTION_CONTEXT_LABEL_KEYS[fact.predicate]!) : getFactPredicate(fact.predicate)?.label ?? fact.predicate, value: fact.value }),
   }))
   return { heading, rows }
 }
 
-export function formatCanonAssertionsContext(facts: readonly TemporalFact[]): string {
-  const { heading, rows } = canonAssertionContextRows(facts)
+export function formatCanonAssertionsContext(facts: readonly TemporalFact[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
+  const { heading, rows } = canonAssertionContextRows(facts, t)
   return rows.length ? [heading, ...rows.map(row => row.text)].join('\n') : ''
 }
 

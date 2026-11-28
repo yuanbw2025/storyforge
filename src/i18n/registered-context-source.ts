@@ -5,6 +5,14 @@ import source from './domains/registered-context/zh-CN.json'
 export type RegisteredContextKey = keyof typeof source
 export type RegisteredContextTranslator = (key: RegisteredContextKey, params?: MessageParams) => string
 
+/** Display mapping only. The predicate registry remains the admission authority. */
+export const CONSTITUTION_CONTEXT_LABEL_KEYS: Readonly<Record<string, RegisteredContextKey | undefined>> = Object.freeze({
+  magicSource: 'predicateMagicSource', creationOrigin: 'predicateCreationOrigin',
+  deityAuthority: 'predicateDeityAuthority', technologyLevel: 'predicateTechnologyLevel',
+  powerCeiling: 'predicatePowerCeiling', parentStatus: 'predicateParentStatus',
+  characterOrigin: 'predicateCharacterOrigin', trueIdentity: 'predicateTrueIdentity',
+})
+
 /** Pure legacy default for shared projections. No preference, loader or app imports. */
 export const translateRegisteredContextSource: RegisteredContextTranslator = (key, params) =>
   formatMessage('zh-CN', key, source[key], params)

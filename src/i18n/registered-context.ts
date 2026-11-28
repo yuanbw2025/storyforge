@@ -64,6 +64,7 @@ export const registeredContextTranslator = service.translator
 export function registeredContextSourceLabel(key: string, locale: LangCode, fallback: string): string {
   const t = registeredContextTranslator(locale)
   switch (key) {
+    case 'canonAssertions': return t('labelCanon')
     case 'heldItems': return t('labelHeld')
     case 'itemLedger': return t('labelLedger')
     case 'characterKnowledge': return t('labelKnowledge')

@@ -3594,13 +3594,14 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     protectedFromTrim: true,
     requiresWorldGroupId: true,
     read: async input => {
-      if (input.productRuntimeSessionId != null) throw new Error('产品运行只能读取冻结世界，不能读取作者草稿注释')
+      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
+      if (input.productRuntimeSessionId != null) throw new Error(t('canonRuntimeForbidden'))
       const facts = await readCanonAssertions(input.projectId, input.worldGroupId, input.scope)
-      const narrative = await readNarrativeCanonContextV1({ scope: input.scope!, worldGroupId: input.worldGroupId })
+      const narrative = await readNarrativeCanonContextV1({ scope: input.scope!, worldGroupId: input.worldGroupId, translate: t })
       if (!input.captureConsistencyAuditSource) {
-        return [formatCanonAssertionsContext(facts), narrative].filter(Boolean).join('\n\n')
+        return [formatCanonAssertionsContext(facts, t), narrative].filter(Boolean).join('\n\n')
       }
-      const { heading, rows } = canonAssertionContextRows(facts)
+      const { heading, rows } = canonAssertionContextRows(facts, t)
       const checked = await Promise.all(rows.map(async ({ fact, text }) => ({
         id: fact.id, text, current: await validateSettingAssertionSource(fact, input.scope) === 'current',
       })))
