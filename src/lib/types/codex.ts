@@ -50,12 +50,9 @@ export type BuiltInCodexKey =
   | 'artifact'  // 人工器物
   // 世界观各方面的"全貌+词条"分类（每个面板子页一个）
   | 'natStructure' | 'natDimension' | 'natTerrain' | 'natWater' | 'natClimate' // 自然环境各方面
-  | 'humEra' | 'humEvent' | 'humSociety' | 'humPolitics' | 'humEconomy'
+  | 'humSociety' | 'humPolitics' | 'humEconomy'
   | 'humCulture' | 'humConflict'                                                // 人文环境各方面
   | 'originPower' | 'originDeity'                                              // 世界起源:力量体系/神明信仰
-
-/** 新分类播种与内容生产使用的内置类型；旧 key 仍可读取已有作者数据。 */
-export type ActiveBuiltInCodexKey = Exclude<BuiltInCodexKey, 'humEra' | 'humEvent'>
 
 /** 词条分类（树状，内置 + 用户自定义） */
 export interface CodexCategory extends RagDocumentMetadata {
@@ -217,7 +214,7 @@ export function filterCodexEntriesByWorld<T extends Pick<CodexEntry, 'worldGroup
 /** 内置分类的种子定义（不含 projectId/时间，落库时补全） */
 export interface BuiltInCategorySeed {
   domain: CodexDomain
-  builtInKey: ActiveBuiltInCodexKey
+  builtInKey: BuiltInCodexKey
   name: string
   icon: string
   fields: CodexFieldDef[]
