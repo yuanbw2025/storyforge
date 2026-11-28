@@ -40,10 +40,14 @@ async function fixture() {
   const input = { referenceId, depth: 'deep' as const, sourceFilename: 'synthetic.txt', fileHash: 'original-hash', totalChars: texts.join('').length, expectedChunks: texts.length, sourceKind: 'own-work' as const, usageScope: 'analysis-only' as const, rightsConfirmed: true, sourceReader: reader(texts) }
   return { scope, referenceId, input, texts }
 }
-it('preserves every original UTF-16 cut including surrogate halves, BOM, CRLF and trailing spaces without UTF-8 replacement', async () => {
+it('preserves every original UTF-16 cut in new JSON blobs and existing UTF-16 blobs without migration', async () => {
   for (let cut = 1; cut < raw.length; cut++) {
     const texts = [raw.slice(0, cut), raw.slice(cut)], saved = source(await encodeReferenceSourceReaderV1(reader(texts)))
     expect(saved.chunks.every(chunk => chunk.text === '')).toBe(true)
+    expect((await readReferenceSourceChunkV1(saved, 0))?.text).toBe(texts[0])
+    expect((await readReferenceSourceChunkV1(saved, 1))?.text).toBe(texts[1])
+    saved.sourceStorageV1 = 'utf16le-blob-chunks'
+    saved.chunks.forEach((chunk, index) => { chunk.textBlobV1 = new NativeBlob([Buffer.from(texts[index], 'utf16le')]) as unknown as Blob })
     expect((await readReferenceSourceChunkV1(saved, 0))?.text).toBe(texts[0])
     expect((await readReferenceSourceChunkV1(saved, 1))?.text).toBe(texts[1])
   }
@@ -56,7 +60,7 @@ it('retains only immutable Blob handles and reads only the requested block of a 
   const read = vi.spyOn(NativeBlob.prototype, 'arrayBuffer')
   expect((await readReferenceSourceChunkV1(saved, 23))?.text).toBe(text)
   expect(read).toHaveBeenCalledTimes(1); expect(maxInFlight).toBe(1)
-  expect(saved.chunks.every(chunk => chunk.text === '' && chunk.textBlobV1?.size === text.length * 2)).toBe(true)
+  expect(saved.chunks.every(chunk => chunk.text === '' && chunk.textBlobV1?.size === Buffer.byteLength(JSON.stringify(text), 'utf8'))).toBe(true)
 })
 it('plans direct TXT uploads with bounded reads, exact contiguous Unicode ranges and the original file hash for either depth', async () => {
   const window = 512 * 1024
@@ -125,6 +129,18 @@ it('rolls back the original first-start claim and source together on quota failu
   const saved = await createReferenceAnalysisRun(f.input, guard)
   expect(saved.version).toBe(1); expect(await db.referenceAnalysisSources.count()).toBe(1)
   expect((await readReferenceAnalysisChunkV1(saved.id!, 2))?.text).toBe(f.texts[2])
+})
+it('rejects unreadable pending Blob storage before creating a run or claiming an import', async () => {
+  const f = await fixture(), nativeRead = NativeBlob.prototype.arrayBuffer
+  vi.spyOn(NativeBlob.prototype, 'arrayBuffer').mockImplementation(function (this: NativeBlob) {
+    if (this.size === 1) return Promise.reject(new DOMException('pending Blob storage failed', 'NotReadableError'))
+    return nativeRead.call(this)
+  })
+  const claim = vi.fn()
+  await expect(createReferenceAnalysisRun(f.input, { transactionTables: [db.references], claimInTransaction: claim })).rejects.toThrow('pending Blob storage failed')
+  expect(claim).not.toHaveBeenCalled()
+  expect(await db.referenceAnalysisRuns.count()).toBe(0)
+  expect(await db.referenceAnalysisSources.count()).toBe(0)
 })
 it('cancels before native run/claim creation and rejects missing or corrupted Blob sources without creating attempts', async () => {
   const f = await fixture(), controller = new AbortController()

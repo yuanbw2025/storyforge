@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-import032-original-retention-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-reference031-source-storage-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-refine-v1.json",
+        "sha256": "1e06dcdcd09143d54644732ffbf6cf1eb871e76a206ff14ffe395b6473d79320",
+        "note": "Preserve earlier registry fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-keyword-refine-v1.json",
+        "sha256": "4735ba5a82fdc47ce1b3538d55d18c93c2ce3361f2d2edd92f0ac66908e80656",
+        "note": "Preserve earlier registry fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-import032-original-retention-v1.json",
+        "sha256": "b597afd96391413415fab2672cdfc35fa65b9a7c96da49be3d37442da157277a",
+        "note": "Preserve prior receipt before bounded JSON UTF-8 reference source storage and explicit storage errors; deterministic cases and known gaps unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-refine-v1.json",
         "sha256": "fed29a1dfefb1e137cf716ed2b6893e780a88c0e720d6e96482b0770ed7572d1",

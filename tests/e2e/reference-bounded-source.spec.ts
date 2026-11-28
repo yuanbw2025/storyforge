@@ -28,7 +28,7 @@ test('031 native private Blob chunks reopen exact Unicode and read only the sele
     if (!failed || await db.referenceAnalysisRuns.count() !== 0 || await db.referenceAnalysisSources.count() !== 0) throw new Error('native source failed to roll back')
     const run = await createReferenceAnalysisRun(input)
     const source = await db.referenceAnalysisSources.get(run.id)
-    if (source.sourceStorageV1 !== 'utf16le-blob-chunks' || source.chunks.some((chunk: { text: string; textBlobV1: Blob }) => chunk.text !== '' || !(chunk.textBlobV1 instanceof Blob))) throw new Error('source materialized whole-book strings')
+    if (source.sourceStorageV1 !== 'json-utf8-blob-chunks' || source.chunks.some((chunk: { text: string; textBlobV1: Blob }) => chunk.text !== '' || !(chunk.textBlobV1 instanceof Blob))) throw new Error('source materialized whole-book strings')
     return { scope, referenceId, runId: run.id, text }
   })
   await page.close()
@@ -57,6 +57,6 @@ test('031 native private Blob chunks reopen exact Unicode and read only the sele
     } finally { Blob.prototype.arrayBuffer = original }
   }, fixture)
   expect(result).toMatchObject({ count: 32, planReads: 0, reads: 3, first: fixture.text, last: fixture.text, attempts: 0, sourceCount: 1 })
-  expect(result.maxBytes).toBe(fixture.text.length * 2)
+  expect(result.maxBytes).toBe(Buffer.byteLength(JSON.stringify(fixture.text), 'utf8'))
   expect(modelAttempts).toBe(0)
 })
