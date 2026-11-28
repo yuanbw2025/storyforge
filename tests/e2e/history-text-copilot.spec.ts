@@ -37,6 +37,7 @@ test('061 original history fields start empty, retain an independent candidate a
   const draft = '作者确认前的历史稿：先有灰潮，后有炭火纪元。\n行尾保留  '
   await editor.fill(draft)
   await dialog.getByRole('button', { name: '关闭历史候选', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
   await page.getByRole('button', { name: '继续编辑：历史总述', exact: true }).click()
