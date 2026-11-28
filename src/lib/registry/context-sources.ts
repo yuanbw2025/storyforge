@@ -15,7 +15,8 @@ import { db } from '../db/schema'
 import { isAdventureActionPlayerVisible } from '../adventure/player-experience'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
-import { getFactPredicate } from './fact-predicate-registry'
+import { formatCurrentFactsContext, formatCharacterFactsContext } from '../fact-ledger/facts-context-text'
+import type { DossierPresentationV1 } from '../memory/consistency-dossier-text'
 import { resolveProjectionBoundary } from '../consistency/projection-boundary'
 import { retrieveChunks, embedQuery, readNarrativeSummaryContext, ensureChunkEmbeddings } from '../retrieval/retrieval'
 import { isEmbeddingReady, embeddingModelTag } from '../ai/adapters/embedding-adapter'
@@ -1948,7 +1949,7 @@ async function readCharacterRelations(projectId: number, worldGroupId?: number |
  * 按【规范章序】实时解析 validFrom/To（绝不缓存 order）判定"截止本章是否有效"，
  * 并按当前世界（∪ 默认 null 世界）过滤。这是事实账本改善长期一致性的回报通道。
  */
-async function readCurrentFacts(projectId: number, chapterId?: number | null, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readCurrentFacts(projectId: number, chapterId?: number | null, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   if (chapterId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
   const [facts, outlineNodes, chapters] = await Promise.all([
@@ -1974,11 +1975,7 @@ async function readCurrentFacts(projectId: number, chapterId?: number | null, wo
     return true
   })
   if (!validNow.length) return ''
-  const lines = validNow.slice(0, 80).map(fact => {
-    const spec = getFactPredicate(fact.predicate)
-    return `- ${fact.subjectName}｜${spec?.label ?? fact.predicate}：${fact.value}`
-  })
-  return ['【当前有效事实（截止本章·已确认，请勿与之矛盾）】', ...lines].join('\n')
+  return formatCurrentFactsContext(validNow.slice(0, 80), t)
 }
 
 /**
@@ -2030,7 +2027,7 @@ async function readRetrievedPassages(projectId: number, chapterId?: number | nul
  * 取事实账本里 subjectName == 该角色名 的 confirmed 事实（按当前世界 ∪ null 过滤），
  * 不依赖章节——补全角色设定时要的是 TA 在全书已被确认的客观事实。
  */
-async function readCharacterFacts(projectId: number, name?: string, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readCharacterFacts(projectId: number, name?: string, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const subject = name?.trim()
   if (!subject) return ''
   const resolved = scope ?? await resolveScope({ projectId })
@@ -2038,11 +2035,7 @@ async function readCharacterFacts(projectId: number, name?: string, worldGroupId
     .filter(f => f.status === 'confirmed' && f.subjectName === subject)
   const scoped = facts.filter(f => f.worldGroupId == null || f.worldGroupId === (worldGroupId ?? null))
   if (!scoped.length) return ''
-  const lines = scoped.slice(0, 60).map(fact => {
-    const spec = getFactPredicate(fact.predicate)
-    return `- ${spec?.label ?? fact.predicate}：${fact.value}`
-  })
-  return [`【「${subject}」在剧情中已确认的事实（补全须与之一致，勿矛盾）】`, ...lines].join('\n')
+  return formatCharacterFactsContext(subject, scoped.slice(0, 60), t)
 }
 
 /**
@@ -3535,7 +3528,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 2000,
     requiresChapterId: true,
-    read: input => readCurrentFacts(input.projectId, input.chapterId, input.worldGroupId, input.scope),
+    read: input => readCurrentFacts(input.projectId, input.chapterId, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'canonAssertions',
@@ -3628,15 +3621,20 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     protectedFromTrim: true,
     ownerFrom: 'work',
     requiresChapterId: true,
-    read: async input => formatLongTermConsistencyDossierV1(
-      await buildLongTermConsistencyDossierV1({
+    read: async input => {
+      const locale = input.locale ?? 'zh-CN', t = registeredContextTranslator(locale)
+      let presentation: DossierPresentationV1 | undefined
+      const dossier = await buildLongTermConsistencyDossierV1({
         scope: input.scope!,
         boundaryChapterId: input.chapterId!,
         perspectiveCharacterId: input.characterId,
         query: input.stateReferenceText,
         maxTokens: 5_500,
-      }),
-    ),
+        translate: t,
+        capturePresentation: value => { presentation = value },
+      })
+      return formatLongTermConsistencyDossierV1(dossier, { locale, translate: t, presentation })
+    },
   },
   {
     key: 'detailedOutline',
@@ -4035,7 +4033,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1500,
     enabled: input => !!input.subjectCharacterName?.trim(),
-    read: input => readCharacterFacts(input.projectId, input.subjectCharacterName, input.worldGroupId, input.scope),
+    read: input => readCharacterFacts(input.projectId, input.subjectCharacterName, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     // C2 反向哺喂：某角色在正文里的真实表现（需 subjectCharacterName）。

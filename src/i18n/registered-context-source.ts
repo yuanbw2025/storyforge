@@ -13,6 +13,14 @@ export const CONSTITUTION_CONTEXT_LABEL_KEYS: Readonly<Record<string, Registered
   characterOrigin: 'predicateCharacterOrigin', trueIdentity: 'predicateTrueIdentity',
 })
 
+/** Display-only coverage of the predicate registry; aliases and admission stay
+ * in the original registry and never depend on translated labels. */
+export const FACT_CONTEXT_LABEL_KEYS: Readonly<Record<string, RegisteredContextKey | undefined>> = Object.freeze({
+  ...CONSTITUTION_CONTEXT_LABEL_KEYS,
+  location: 'predicateLocation', aliveStatus: 'predicateAliveStatus', healthStatus: 'predicateHealthStatus',
+  powerStage: 'predicatePowerStage', goal: 'predicateGoal', owns: 'predicateOwns', knows: 'predicateKnows', relation: 'predicateRelation',
+})
+
 export const DETAILED_SCENE_TASK_LABEL_KEYS: Readonly<Record<string, RegisteredContextKey | undefined>> = Object.freeze({
   entryState: 'detailTaskEntry', goal: 'detailTaskGoal', keyChoice: 'detailTaskChoice',
   outcome: 'detailTaskOutcome', exitState: 'detailTaskExit', sceneFunction: 'detailTaskFunction',

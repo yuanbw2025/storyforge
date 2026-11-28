@@ -78,6 +78,14 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/registry/context-sources.ts', 'src/lib/fact-ledger/facts-context-text.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/memory/consistency-dossier-text.ts', 'tests/fixtures/i18n/facts-dossier-fixture.ts', 'tests/fixtures/i18n/facts-dossier-legacy-v1.json', 'tests/fixtures/i18n/facts-dossier-deterministic-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-facts-dossier.test.ts', 'tests/regression/R-MEMORY-9-consistency-dossier.test.ts',
+      'tests/regression/R-NS4-current-facts.test.ts', 'tests/regression/R-NS4-fact-predicate-registry.test.ts',
+      'tests/regression/R-SFQA124-dossier-canon-eligibility.test.ts', 'tests/regression/R-SFQA124-fact-confirmation.test.ts',
+      'tests/regression/R-PROSE1-gateway-prose.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/outline/planning-context-text.ts', 'tests/fixtures/i18n/written-progress-fixture.ts', 'tests/fixtures/i18n/written-progress-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-written-progress.test.ts', 'tests/regression/R-JUN17-B-outline-flow.test.ts',
       'tests/regression/R-HARNESS60-character-relationship-durable.test.ts', 'tests/regression/R-PIPELINE2-workshop.test.ts')

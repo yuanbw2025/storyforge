@@ -402,3 +402,11 @@ test('written progress resources retain original caps, memory eligibility, owner
     assert.ok(checks.typeConfigs.includes('tsconfig.json'))
   }
 })
+
+test('fact/dossier resources retain canonical fingerprints, source policy, eligibility and actual durable/Gateway callers', () => {
+  for (const path of ['src/i18n/domains/registered-context/de.json', 'src/i18n/registered-context-source.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/registry/context-sources.ts', 'src/lib/fact-ledger/facts-context-text.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/memory/consistency-dossier-text.ts', 'tests/fixtures/i18n/facts-dossier-fixture.ts', 'tests/fixtures/i18n/facts-dossier-legacy-v1.json', 'tests/fixtures/i18n/facts-dossier-deterministic-legacy-v1.json']) {
+    const checks = plan([path], () => true)
+    for (const expected of ['R-I18N-facts-dossier', 'R-MEMORY-9-consistency-dossier', 'R-NS4-current-facts', 'R-NS4-fact-predicate-registry', 'R-SFQA124-dossier-canon-eligibility', 'R-SFQA124-fact-confirmation', 'R-PROSE1-gateway-prose', 'R-MEMORY-CLOSE1-consistency-audit-durable']) assert.ok(checks.units.includes(`tests/regression/${expected}.test.ts`), `${path}: ${expected}`)
+    assert.ok(checks.typeConfigs.includes('tsconfig.json'))
+  }
+})
