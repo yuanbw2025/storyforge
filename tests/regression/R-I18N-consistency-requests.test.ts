@@ -24,8 +24,8 @@ describe('I18N · consistency instructions and citation coordinates', () => {
     await prepareProseGenerationLocale(locale)
     const chapter = 'One key remained.\nAfter using it, two keys remained. 😀 {anchors}'
     const text = '[observation#1234] Only one key exists.'
-    const cognition = formatCognitionCatalog([{ characterId: 1234, knowledgeKey: 'key-count', characterName: 'Robin', statement: 'One key exists.' }], locale)
-    const lifecycle = formatLifecycleCatalog([{ characterId: 5678, characterName: 'Alex', status: 'dead', factId: 9000, effectiveChapterId: 1 }], locale)
+    const cognition = formatCognitionCatalog([{ characterId: 1234, knowledgeKey: 'key-count', characterName: 'Robin', statement: 'One key exists.' }], { heading: translateProseGeneration(locale, 'consistencyCognitionHeading') })
+    const lifecycle = formatLifecycleCatalog([{ characterId: 5678, characterName: 'Alex', status: 'dead', factId: 9000, effectiveChapterId: 1 }], { heading: translateProseGeneration(locale, 'consistencyLifecycleHeading') })
     const input = { locale, mode, chapterTitle: 'Gate 😀 {focus}', chapterContent: chapter, evidenceContext: text, cognitionCatalog: cognition, lifecycleCatalog: lifecycle, citationSources: [{ sourceType: 'observation' as const, sourceId: 1234, sourceKey: 'itemLedger' as const, versionHash: 'a'.repeat(64), start: 0, end: text.length, text }] }
     const before = structuredClone(input)
     const messages = buildConsistencyAuditPrompt(input)
@@ -55,8 +55,8 @@ describe('I18N · consistency instructions and citation coordinates', () => {
 
   it.each(SUPPORTED_LOCALES)('%s uses local empty-set instructions without altering authored Chinese or placeholder-like input', async locale => {
     await prepareProseGenerationLocale(locale)
-    expect(formatCognitionCatalog([], locale)).toBe('')
-    expect(formatLifecycleCatalog([], locale)).toBe('')
+    expect(formatCognitionCatalog([], { heading: translateProseGeneration(locale, 'consistencyCognitionHeading') })).toBe('')
+    expect(formatLifecycleCatalog([], { heading: translateProseGeneration(locale, 'consistencyLifecycleHeading') })).toBe('')
     const messages = buildConsistencyAuditPrompt({ locale, mode: 'fast', chapterTitle: '作者原名 {title}', chapterContent: '作者原稿 {anchors}', evidenceContext: '作者资料 {focus}' })
     for (const original of ['作者原名 {title}', '作者原稿 {anchors}', '作者资料 {focus}']) expect(messages[1].content).toContain(original)
     for (const key of ['consistencyCognitionEmpty', 'consistencyLifecycleEmpty'] as const) expect(messages[1].content).toContain(translateProseGeneration(locale, key))
@@ -74,5 +74,21 @@ describe('I18N · consistency instructions and citation coordinates', () => {
     }
     visit(file)
     expect(literals).toEqual([])
+  })
+
+  it('retains legacy catalog headings and closed-set limits while translating only their display heading', () => {
+    const cognition = Array.from({ length: 161 }, (_, index) => ({ characterId: index + 1000, knowledgeKey: `knowledge-${index}`, characterName: 'Original name', statement: 'Original statement {heading}' }))
+    const lifecycle = Array.from({ length: 121 }, (_, index) => ({ characterId: index + 2000, characterName: 'Original name', status: 'dead' as const, factId: index + 3000, effectiveChapterId: null }))
+    expect(formatCognitionCatalog(cognition)).toBe(formatCognitionCatalog(cognition, { heading: translateProseGeneration('zh-CN', 'consistencyCognitionHeading') }))
+    expect(formatLifecycleCatalog(lifecycle)).toBe(formatLifecycleCatalog(lifecycle, { heading: translateProseGeneration('zh-CN', 'consistencyLifecycleHeading') }))
+    const known = formatCognitionCatalog(cognition, { heading: 'SYNTHETIC_HEADING' }), dead = formatLifecycleCatalog(lifecycle, { heading: 'SYNTHETIC_HEADING' })
+    expect(known.split('\n')).toHaveLength(161)
+    expect(dead.split('\n')).toHaveLength(121)
+    expect(known).toContain('characterId=1159 | knowledgeKey=knowledge-159 | Original name | Original statement {heading}')
+    expect(known).not.toContain('knowledge-160')
+    expect(dead).toContain('characterId=2119 | Original name | status=dead | canonFactId=3119')
+    expect(dead).not.toContain('canonFactId=3120')
+    expect(formatCognitionCatalog([], { heading: 'SYNTHETIC_HEADING' })).toBe('')
+    expect(formatLifecycleCatalog([], { heading: 'SYNTHETIC_HEADING' })).toBe('')
   })
 })

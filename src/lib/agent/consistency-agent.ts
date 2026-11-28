@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { prepareProseGenerationLocale } from '../../i18n/prose-generation'
+import { prepareProseGenerationLocale, translateProseGeneration } from '../../i18n/prose-generation'
 import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { normalizeChapterText, hashChapterText, sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -375,8 +375,8 @@ export async function runConsistencyAgent(input: {
     chapterContent: chapterText,
     evidenceContext: evidence.text,
     citationSources: sources,
-    cognitionCatalog: formatCognitionCatalog(cognition.catalog, locale),
-    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog, locale),
+    cognitionCatalog: formatCognitionCatalog(cognition.catalog, { heading: translateProseGeneration(locale, 'consistencyCognitionHeading') }),
+    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog, { heading: translateProseGeneration(locale, 'consistencyLifecycleHeading') }),
   })
   // The shared client checks the complete request against the selected service;
   // the historical Fast/Deep forecast is not an additional text ceiling.

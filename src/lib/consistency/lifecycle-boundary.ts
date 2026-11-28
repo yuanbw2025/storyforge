@@ -1,5 +1,3 @@
-import type { LangCode } from '../../i18n/catalog'
-import { translateProseGeneration } from '../../i18n/prose-generation'
 import { isCanonFactV1 } from '../fact-ledger/canon-eligibility'
 import type { Chapter, Character, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -156,10 +154,10 @@ export async function readLifecycleAuditSnapshot(
   return { catalog, projected }
 }
 
-export function formatLifecycleCatalog(catalog: LifecycleCatalogEntry[], locale: LangCode = 'zh-CN'): string {
+export function formatLifecycleCatalog(catalog: LifecycleCatalogEntry[], options: { heading?: string } = {}): string {
   if (!catalog.length) return ''
   return [
-    translateProseGeneration(locale, 'consistencyLifecycleHeading'),
+    options.heading ?? '【角色存亡审计闭集（目标章开始前）】',
     ...catalog.slice(0, 120).map(item =>
       `- characterId=${item.characterId} | ${item.characterName} | status=dead | canonFactId=${item.factId}`),
   ].join('\n')

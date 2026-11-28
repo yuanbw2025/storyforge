@@ -1,5 +1,3 @@
-import type { LangCode } from '../../i18n/catalog'
-import { translateProseGeneration } from '../../i18n/prose-generation'
 import type { Chapter, KnowledgeLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
 import { db } from '../db/schema'
@@ -254,10 +252,10 @@ export async function readCognitionAuditSnapshot(
   }
 }
 
-export function formatCognitionCatalog(catalog: CognitionCatalogEntry[], locale: LangCode = 'zh-CN'): string {
+export function formatCognitionCatalog(catalog: CognitionCatalogEntry[], options: { heading?: string } = {}): string {
   if (!catalog.length) return ''
   return [
-    translateProseGeneration(locale, 'consistencyCognitionHeading'),
+    options.heading ?? '【角色认知审计闭集】',
     ...catalog.slice(0, 160).map(item =>
       `- characterId=${item.characterId} | knowledgeKey=${item.knowledgeKey} | ${item.characterName} | ${item.statement}`),
   ].join('\n')
