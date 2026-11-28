@@ -141,7 +141,7 @@ describe.sequential('R-HARNESS67 · 世界组六字段扩写 durable 候选与�
     })
     const request = vi.spyOn(aiClient, 'chat').mockResolvedValueOnce(response())
     await generateWorldviewExpandCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
-      aiConfig: { provider: 'custom', baseUrl: 'https://provider.example/v1', model: 'isolated-test', apiKey: 'not-a-secret', maxTokens: 8192 },
+      aiConfig: { provider: 'custom', baseUrl: 'https://provider.example/v1', model: 'isolated-test', apiKey: 'not-a-secret', temperature: 0, maxTokens: 8192 },
     })
     expect(request).toHaveBeenCalledTimes(1)
     expect(request.mock.calls[0][5]).toEqual({ responseFormat: 'json_object' })
@@ -391,7 +391,7 @@ describe.sequential('R-HARNESS67 · 世界组六字段扩写 durable 候选与�
     })).rejects.toThrow()
 
     const otherWorldId = await db.worlds.add({
-      projectId: first.projectId, code: `other-world-${now}`, name: '同项目另一世界', description: '',
+      projectId: first.projectId, identityKind: 'workspace-scope', code: `other-world-${now}`, name: '同项目另一世界', description: '',
       currentVersion: 1, createdAt: now, updatedAt: now,
     }) as number
     const otherWorldWorkId = await db.works.add(currentWorkFixtureRecordV1({
