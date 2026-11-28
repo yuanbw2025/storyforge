@@ -58,3 +58,45 @@ test('061 independent keyword drafts retain text across select/delete undo/refre
   await dialog.getByRole('button', { name: '关闭关键词草稿', exact: true }).click()
   expect(posts).toBe(0)
 })
+
+test('061 World keyword drafts save, reopen and create formal entries under World ownership', async ({ page, context, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  let posts = 0
+  await context.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'history061-world-drafts'))
+  await context.route('**/*', route => {
+    if (route.request().method() === 'POST') posts++
+    return new URL(route.request().url()).origin === origin && ['GET', 'HEAD'].includes(route.request().method()) ? route.continue() : route.abort()
+  })
+  await page.goto('./')
+  const scope = await page.evaluate(async () => {
+    const { seedCurrentWorkspace } = await (new Function('return import("/storyforge/tests/helpers/current-workspace.ts")'))()
+    return (await seedCurrentWorkspace('061 世界草稿页面', { purpose: 'world-engine' })).scope
+  })
+  await page.goto(`./world/history?project=${scope.projectId}`)
+  await page.getByRole('button', { name: '历史细节风暴', exact: true }).click()
+  await page.getByRole('button', { name: '整理关键词草稿', exact: true }).click()
+  let dialog = page.getByRole('dialog', { name: '关键词草稿', exact: true })
+  await dialog.getByRole('button', { name: '添加关键词草稿', exact: true }).click()
+  await dialog.getByRole('textbox', { name: '草稿关键词名称', exact: true }).fill('潮历')
+  await dialog.getByRole('textbox', { name: '草稿条目内容', exact: true }).fill('World 作者原文 Ω\n尾空格  ')
+  await dialog.getByRole('checkbox', { name: '选择草稿1：潮历', exact: true }).check()
+  await dialog.getByRole('button', { name: '关闭关键词草稿', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: '历史细节风暴', exact: true }).click()
+  await page.getByRole('button', { name: '整理关键词草稿', exact: true }).click()
+  dialog = page.getByRole('dialog', { name: '关键词草稿', exact: true })
+  await expect(dialog.getByRole('textbox', { name: '草稿条目内容', exact: true })).toHaveValue('World 作者原文 Ω\n尾空格  ')
+  await expect(dialog.getByRole('checkbox', { name: '选择草稿1：潮历', exact: true })).toBeChecked()
+  await dialog.getByRole('button', { name: '新建所选词条（1）', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: '已加入设定，打开正式词条', exact: true })).toBeVisible()
+  const result = await page.evaluate(async projectId => {
+    const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
+    return { keywords: await db.historicalKeywords.where('projectId').equals(projectId).toArray(), channels: await db.agentConversations.where('projectId').equals(projectId).toArray(), works: await db.works.where('projectId').equals(projectId).count() }
+  }, scope.projectId)
+  expect(result.keywords).toHaveLength(1)
+  expect(result.keywords[0]).toMatchObject({ worldId: scope.worldId, keyword: '潮历', description: 'World 作者原文 Ω\n尾空格  ' })
+  expect(result.channels.find((row: { purpose: string }) => row.purpose === 'history-keyword-author-drafts-v1')).toMatchObject({ worldId: scope.worldId, workId: null })
+  expect(result.works).toBe(1)
+  expect(posts).toBe(0)
+})

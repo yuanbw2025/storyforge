@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-catalog-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-drafts-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1803,6 +1803,21 @@
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-history063-retirement-v1.json",
         "sha256": "984d418146c44537141c5dcd915daf4a4d91d47703ff73e8132812666f12a7be",
         "note": "Preserve pre-World-history Canon owner admission evidence; corpus, observations, findings and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-catalog-v1.json",
+        "sha256": "4bbe1cc22b6f5f3b4692cfb6544df088e75f87b8adfbce17d7c7aa02965e8e67",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-reference031-source-storage-v2.json",
+        "sha256": "1d6b37219766976e94bc08c8394572a7036cb2ba3c9c64478a3d55db2ef1b449",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-catalog-v1.json",
+        "sha256": "9c3cc76456adaa2e501711b06adbeb953931684c2bba9326a903545a4f997375",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

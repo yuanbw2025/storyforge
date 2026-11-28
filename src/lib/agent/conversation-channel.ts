@@ -1,6 +1,39 @@
+import Dexie from 'dexie'
 import { db } from '../db/schema'
-import type { AgentConversation, AgentEvent, AgentEventKind, WorkspaceScope } from '../types'
+import type { AgentConversation, AgentEvent, AgentEventKind, WorkspaceScope, WorldOwnerScope } from '../types'
 import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
+
+export type AgentAuthorChannelScopeV1 = WorldOwnerScope & { workId?: number }
+export const HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 = 'history-keyword-author-drafts-v1'
+export function isWorkAuthorChannelScopeV1(scope: AgentAuthorChannelScopeV1): scope is WorkspaceScope {
+  return scope.workId !== undefined
+}
+function channelOwned<T>(scope: AgentAuthorChannelScopeV1, table: string): Promise<T[]> {
+  return isWorkAuthorChannelScopeV1(scope) ? readOwnedRows<T>(scope, table, { owner: 'work' }) : readOwnedRows<T>(scope, table, { owner: 'world' })
+}
+function channelMatches(scope: AgentAuthorChannelScopeV1, table: string, row: unknown) {
+  return isWorkAuthorChannelScopeV1(scope) ? assertRecordInScope(scope, table, row, { owner: 'work' }) : assertRecordInScope(scope, table, row, { owner: 'world' })
+}
+function stampChannel<T>(scope: AgentAuthorChannelScopeV1, table: string, row: T): T {
+  if (isWorkAuthorChannelScopeV1(scope)) {
+    // Preserve the exact existing Work row shape; exclusive owner metadata is
+    // additive and must not introduce a redundant worldId:null in old messages.
+    const value = stampNewRecord(scope, table, row, { owner: 'work' })
+    delete (value as Record<string, unknown>).worldId
+    return value
+  }
+  return stampNewRecord(scope, table, row, { owner: 'world' })
+}
+async function assertWorldChannel(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
+  if (isWorkAuthorChannelScopeV1(scope)) return
+  if (purpose !== HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1) throw new Error('World 对话目前只开放历史关键词作者草稿。')
+  await resolveWorldAuthoringOwnershipV1(scope, Dexie.currentTransaction ?? undefined)
+  if (worldGroupId != null) {
+    const group = await db.worldGroups.get(worldGroupId)
+    if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new Error('World 草稿对话分区越界。')
+  }
+}
 
 // Original conversation owner/append writer, kept free of Master/registry
 // initialization so domain draft channels can reuse it without a module cycle.
@@ -9,16 +42,18 @@ export async function getOrCreateAgentConversation(input: {
   worldGroupId: number | null
   purpose: string
   title?: string
-  scope?: WorkspaceScope
+  scope?: AgentAuthorChannelScopeV1
 }): Promise<AgentConversation> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const purpose = input.purpose.trim()
   if (!purpose) throw new Error('Agent 对话必须声明稳定 purpose。')
-  return db.transaction('rw', scopeTransactionTables(db.agentConversations), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), async () => {
+    if (input.projectId !== scope.projectId) throw new Error('Agent 对话项目与 scope 不一致。')
+    await assertWorldChannel(scope, purpose, input.worldGroupId)
     // React StrictMode and fast repeated clicks may request the same durable
     // conversation concurrently. Serialize the lookup/create pair so one
     // purpose cannot split into parallel ledgers.
-    const rows = await readOwnedRows<AgentConversation>(scope, 'agentConversations', { owner: 'work' })
+    const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
     const current = rows
       .filter(row => (
         row.status === 'active'
@@ -29,7 +64,7 @@ export async function getOrCreateAgentConversation(input: {
     if (current) return current
 
     const now = Date.now()
-    const row = stampNewRecord(scope, 'agentConversations', {
+    const row = stampChannel(scope, 'agentConversations', {
       projectId: input.projectId,
       worldGroupId: input.worldGroupId,
       purpose,
@@ -37,23 +72,24 @@ export async function getOrCreateAgentConversation(input: {
       status: 'active',
       createdAt: now,
       updatedAt: now,
-    }, { owner: 'work' }) as AgentConversation
+    }) as AgentConversation
     const id = await db.agentConversations.add(row) as number
     return { ...row, id }
   })
 }
 
-export async function readAgentEvents(conversationId: number, scope?: WorkspaceScope): Promise<AgentEvent[]> {
+export async function readAgentEvents(conversationId: number, scope?: AgentAuthorChannelScopeV1): Promise<AgentEvent[]> {
   const conversation = await db.agentConversations.get(conversationId)
   if (!conversation) return []
   const resolved = scope ?? await resolveScope({ projectId: conversation.projectId })
-  if (!await assertRecordInScope(resolved, 'agentConversations', conversation, { owner: 'work' })) return []
+  await assertWorldChannel(resolved, conversation.purpose, conversation.worldGroupId ?? null)
+  if (!await channelMatches(resolved, 'agentConversations', conversation)) return []
   const events = await db.agentEvents
     .where('conversationId')
     .equals(conversationId)
     .sortBy('sequence')
   const ownership = await Promise.all(events.map(event => (
-    assertRecordInScope(resolved, 'agentEvents', event, { owner: 'work' })
+    channelMatches(resolved, 'agentEvents', event)
   )))
   return events.filter((_, index) => ownership[index])
 }
@@ -66,13 +102,18 @@ export async function appendAgentEvent(input: {
   role?: AgentEvent['role']
   content: string
   payload?: unknown
-  scope?: WorkspaceScope
+  scope?: AgentAuthorChannelScopeV1
 }): Promise<AgentEvent> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
-  return db.transaction('rw', db.agentConversations, db.agentEvents, async () => {
+  const tables = isWorkAuthorChannelScopeV1(scope) ? [db.agentConversations, db.agentEvents] : scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups)
+  return db.transaction('rw', tables, async () => {
     const conversation = await db.agentConversations.get(input.conversationId)
-    if (!conversation || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
+    if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
       throw new Error('Agent 对话不存在或不属于当前 scope。')
+    }
+    await assertWorldChannel(scope, conversation.purpose, conversation.worldGroupId ?? null)
+    if (!isWorkAuthorChannelScopeV1(scope) && (input.kind !== 'message' || input.role !== 'user' || input.durableRunId != null)) {
+      throw new Error('World 历史草稿仅保存作者消息，不接受模型候选或借用作品 Run。')
     }
     const candidates = await db.agentEvents
       .where('conversationId')
@@ -82,12 +123,12 @@ export async function appendAgentEvent(input: {
     // them under one global Promise.all so the surrounding IndexedDB
     // transaction cannot auto-commit between synchronous ownership checks.
     const ownership = await Promise.all(candidates.map(event => (
-      assertRecordInScope(scope, 'agentEvents', event, { owner: 'work' })
+      channelMatches(scope, 'agentEvents', event)
     )))
     const existing = candidates.filter((_, index) => ownership[index])
     const sequence = existing.reduce((max, event) => Math.max(max, event.sequence), 0) + 1
     const createdAt = Date.now()
-    const event = stampNewRecord(scope, 'agentEvents', {
+    const event = stampChannel(scope, 'agentEvents', {
       projectId: input.projectId,
       conversationId: input.conversationId,
       durableRunId: input.durableRunId ?? null,
@@ -97,7 +138,7 @@ export async function appendAgentEvent(input: {
       content: input.content,
       payload: JSON.stringify(input.payload ?? {}),
       createdAt,
-    }, { owner: 'work' }) as AgentEvent
+    }) as AgentEvent
     const id = await db.agentEvents.add(event) as number
     await db.agentConversations.update(input.conversationId, {
       updatedAt: createdAt,

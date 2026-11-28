@@ -12,6 +12,7 @@ export type AgentEventKind = typeof AGENT_EVENT_KINDS[number]
 export interface AgentConversation {
   id?: number
   projectId: number
+  worldId?: number | null
   workId?: number | null
   worldGroupId?: number | null
   /** Stable product/workflow-owned channel. */
@@ -31,6 +32,7 @@ export interface AgentConversation {
 export interface AgentEvent {
   id?: number
   projectId: number
+  worldId?: number | null
   workId?: number | null
   conversationId: number
   /** Durable run ownership outside the hash-bound candidate payload; null for author-only messages. */
