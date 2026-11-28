@@ -426,16 +426,20 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     const fixture = await seedConsistencyProject()
     let release!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
+    let entered!: () => void
+    const callbackEntered = new Promise<void>(resolve => { entered = resolve })
     const firstCall = vi.fn(async (messages: Parameters<Parameters<typeof runDurableConsistencyAuditV1>[0]['call']>[0]) => {
       expect(messages[0].content).toContain(translateProseGeneration('fr', 'consistencyFocusDeep'))
+      entered()
       await gate
       return '{"findings":[]}'
     })
     const secondCall = vi.fn(async () => '{"findings":[]}')
     const first = runDurableConsistencyAuditV1(runInput(fixture, firstCall, { locale: 'fr' }))
     const second = runDurableConsistencyAuditV1(runInput(fixture, secondCall, { locale: 'es' }))
-    await viWaitUntil(() => firstCall.mock.calls.length === 1)
-    release()
+    try {
+      await Promise.race([callbackEntered, Promise.all([first, second]).then(() => { throw new Error('Expected a pending model callback') })])
+    } finally { release() }
     const [left, right] = await Promise.all([first, second])
     expect(firstCall).toHaveBeenCalledOnce()
     expect(secondCall).not.toHaveBeenCalled()
@@ -464,8 +468,11 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     let calls = 0
     let release!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
+    let entered!: () => void
+    const callbackEntered = new Promise<void>(resolve => { entered = resolve })
     const first = runDurableConsistencyAuditV1(runInput(fixture, async () => {
       calls += 1
+      entered()
       await gate
       return JSON.stringify({ findings: [] })
     }))
@@ -473,8 +480,9 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
       calls += 1
       return JSON.stringify({ findings: [] })
     }))
-    await viWaitUntil(() => calls === 1)
-    release()
+    try {
+      await Promise.race([callbackEntered, Promise.all([first, second]).then(() => { throw new Error('Expected a pending model callback') })])
+    } finally { release() }
     const [left, right] = await Promise.all([first, second])
     expect(calls).toBe(1)
     expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
@@ -532,11 +540,3 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     })).toBeNull()
   })
 })
-
-async function viWaitUntil(predicate: () => boolean): Promise<void> {
-  const deadline = Date.now() + 2_000
-  while (!predicate()) {
-    if (Date.now() > deadline) throw new Error('等待 single-flight 调用超时')
-    await new Promise(resolve => setTimeout(resolve, 0))
-  }
-}

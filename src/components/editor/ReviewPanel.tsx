@@ -405,7 +405,7 @@ export default function ReviewPanel(props: Props) {
         {activeTab === 'consistency' && consistencyMeta && (
           <div className={`mb-3 rounded-lg border px-3 py-2 text-[11px] ${
             props.consistencyCurrent === false
-              ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+              ? 'border-warning/30 bg-warning/10 text-text-primary'
               : 'border-border bg-bg-base text-text-muted'
           }`}>
             <p>
