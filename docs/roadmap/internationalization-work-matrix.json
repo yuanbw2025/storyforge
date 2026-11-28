@@ -5694,18 +5694,59 @@
         "Real community email/auth/storage/tus/submission/action service and public website templates,other world-game community backend,other world-group pages/CRUD/AI;all remaining products/providers/Agents/prompts/clients/players/docs/media/counting.",
         "Native/OS IME/full language selector/real-model/human/release gates pending;35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-foundation-context-41",
+      "date": "2026-11-28",
+      "baseCommit": "fae68c113cd3a80eba21c0df30bc92becc3a27bc",
+      "implementationCommit": "b9adf21789a37204d120340c4bdca1fb302b4f8a",
+      "sourceCommit": "af012c697fdbaaaff4c76067b9a7616f2967712d",
+      "sourceBrowserCommit": "b9adf21789a37204d120340c4bdca1fb302b4f8a",
+      "followupCommits": [
+        "af012c697fdbaaaff4c76067b9a7616f2967712d"
+      ],
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-complete-registered-worldview/storyCore-presentation; other sources/prompts/UI/native/human/whole-product pending",
+      "scope": [
+        "registered-context34new x6,425total;34messages35current refs35original text/separator positions. Two complete registered sources worldview(World-owned)/storyCore(Work-owned),all16direct worldview fields/3divinity texts/4natural-resource excerpts/7StoryCore fields and outer labels.",
+        "Pure formatter retains original import location,Chinese no-arg bytes/truthiness/order/hasDivinity/author coercion/80-80-80-60UTF16 excerpts;no DB/global preference/store/AI. Reader captures translator before await,raw values/scope/group/IDs/source budgets/grants unchanged.",
+        "33new regressions,old8case full byte/hash gold independently executed from fae;3controlled-Latin browser expectations also original-source computed. Author-field closure derives from declared4record types,metadata explicitly classified.",
+        "Existing preparation gate incorrectly matched unrelated6Work-intent keys;original test/3source files/error subset equalbaseline,original static assertion fails. Fix only ownership-prefix expectation;19throw sites18identities/raw Error prohibition retained. Follow-up changes only2tests,all runtime/resource bytes equalinitial."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs fae68c113cd3a80eba21c0df30bc92becc3a27bc",
+          "result": "Final171suites2517cases+22Node pass,1original skip retained;strict affected tests/app,lint/resources/AI manual. Scoped checker serial full build used for final production. Initial53targeted gate cases plus47formatter/direct and64formal-caller/recovery/budget checks pass."
+        },
+        {
+          "command": "Actual registered source-browser plus compiled passive projections and production entry",
+          "result": "18=6locales xfull/empty/UTF16boundary,36source bodies;actual IDB/readers/assembleContext/sourceEvidence/export hash/group-owner exclusion and input-locale mutation. Final compiled18/36 match all source bodies,raw authors/Chinese gold/input unchanged.0errors/blocks/badresponses/external/model/capacity;no SDK/HTTP mocks. Not page layout/full request/model/native/human/release acceptance."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build and original budgets",
+          "result": "Final sourceaf012c697:entry13.2/5.5gzip,ordinary593.6/165.3,PDF2157.9/475.2KiB,passive projection2.2/0.8KiB;limits unchanged. Initial overlapping same-source build commands are intermediate only;accepted scope build serial."
+        },
+        {
+          "command": "Full source inventory,immutable original byte corpus and per-message/source boundaries",
+          "result": "19035files12464Hanfiles316478Hanlines598manual-review0readerrors,exact Git paths.34messages35refs35original positions,registered-context425total. Field/type/purity/Han future gate;original8gold unchanged,static baseline failure operands independently verified."
+        }
+      ],
+      "artifactId": "world-foundation-af012c697",
+      "remaining": [
+        "worldGroups/worldRules,power+training/creative and remaining registered sources;complete two world suggest/expand builtin prompts including preparation-method appendix and frozen-language durable recovery;all world UI/CRUD.",
+        "Other products/providers/Agents/prompts/clients/players/docs/media/counting/real-model/human/release.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "2a580a15baa4ff13432d0b402937f83a55df1b60",
-    "runtimeCommit": "1771e00c0fd8c9c41be52f3417dcdf423a791155",
-    "files": 19032,
-    "hanFiles": 12462,
-    "hanLines": 316421,
+    "commit": "af012c697fdbaaaff4c76067b9a7616f2967712d",
+    "files": 19035,
+    "hanFiles": 12464,
+    "hanLines": 316478,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "79c1ad8334c25131761019bd3e72817e50486b638c40eb84ea1c58b4f03ad094",
-    "artifactId": "community-sharing-1771e00c0"
+    "compressedSHA256": "912e9c34e666221b4084b136c593a47ccd2809baf6caee976c164eb41cf9bec1",
+    "artifactId": "world-foundation-af012c697"
   }
 }
