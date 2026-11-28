@@ -23,8 +23,6 @@ import {
   cancelRefAnalysisPipeline,
   getActiveRefAnalysisRunId,
   isRefAnalysisPipelineRunning,
-  planRefChunks,
-  registerRefChunks,
   runRefAnalysis,
   setRefAnalysisPipelineListener,
 } from '../../lib/reference-analysis/pipeline'
@@ -35,6 +33,7 @@ import {
   discardReferenceAnalysisRun,
   listReferenceAnalysisRuns,
 } from '../../lib/reference-analysis/lifecycle'
+import { planReferenceUploadSourceV1 } from '../../lib/reference-analysis/upload-source'
 import { useReferenceStore } from '../../stores/reference'
 import AnalysisReportViewer from './AnalysisReportViewer'
 import { communityClientConfig } from '../../lib/community-works/client'
@@ -68,6 +67,8 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
   const [statusMessage, setStatusMessage] = useState('')
   const [activityLog, setActivityLog] = useState<{ level: string; msg: string }[]>([])
   const [running, setRunning] = useState(false)
+  const [preparing, setPreparing] = useState(false)
+  const uploadControllerRef = useRef<AbortController | null>(null)
   const [showCommunityShare, setShowCommunityShare] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const mountedRef = useRef(false)
@@ -111,6 +112,8 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
     reloadRuns()
   }, [reloadRuns])
 
+  useEffect(() => () => { uploadControllerRef.current?.abort() }, [reference.id])
+
   useEffect(() => {
     setRefAnalysisPipelineListener({
       onProgress: (nextProgress, message) => {
@@ -144,7 +147,7 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
 
   const selectedRun = runs.find(run => run.id === selectedRunId)
   const activeRun = runs.find(run => run.status === 'active')
-  const isAnalyzing = running
+  const isAnalyzing = running || preparing
   const isHistorical = reference.type === 'historical'
   const diff = useMemo(
     () => selectedRun?.status === 'ready'
@@ -161,42 +164,58 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
   }
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const input = event.target
+    const file = input.files?.[0]
     if (!file || !reference.id) return
+    if (uploadControllerRef.current) return
+    const controller = new AbortController()
+    uploadControllerRef.current = controller
+    setPreparing(true)
     try {
       if (!/\.(txt|md)$/i.test(file.name)) {
         throw new Error('此入口只接受 TXT / Markdown；EPUB 请通过侧边栏“导入”解析')
       }
       if (!rightsConfirmed) throw new Error('请先确认来源声明')
-      const text = await file.text()
-      if (!text.trim()) throw new Error('文件内容为空')
-      const plan = planRefChunks(text, depth)
+      setProgress(0)
+      const plan = await planReferenceUploadSourceV1(file, {
+        signal: controller.signal,
+        onProgress: (read, total) => {
+          setProgress(total ? Math.round(read / total * 100) : 0)
+          setStatusMessage(`正在读取「${file.name}」：${read.toLocaleString()} / ${total.toLocaleString()} 字节`)
+        },
+      })
+      setStatusMessage(`正在逐块保存「${file.name}」断点原文…`)
       const run = await createReferenceAnalysisRun({
         referenceId: reference.id,
         depth,
         sourceFilename: file.name,
         fileHash: plan.fileHash,
         totalChars: plan.totalChars,
-        expectedChunks: plan.chunks.length,
+        expectedChunks: plan.sourceReader.chunks.length,
         sourceKind,
         usageScope,
         rightsNote,
         rightsConfirmed: true,
-        sourceText: text,
-        sourceChunks: plan.chunks,
+        sourceReader: plan.sourceReader,
+        signal: controller.signal,
       })
-      registerRefChunks(run.id!, plan.chunks)
       setSelectedRunId(run.id)
-      setStatusMessage(`已保存「${file.name}」断点原文，共 ${plan.totalChars.toLocaleString()} 字、${plan.chunks.length} 块`)
+      setStatusMessage(`已保存「${file.name}」断点原文，共 ${plan.totalChars.toLocaleString()} 字、${plan.sourceReader.chunks.length} 块`)
       setActivityLog([])
       setProgress(0)
       await reloadRuns(run.id)
+      // A completed native save remains recoverable if cancellation/navigation
+      // arrived immediately after commit. Never start a paid request then.
+      if (controller.signal.aborted) return
       setRunning(true)
       void runRefAnalysis(reference.id, run.id)
     } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : String(error))
+      if (mountedRef.current) setStatusMessage(error instanceof Error && error.name === 'AbortError'
+        ? '已取消读取；已保存的分析版本可从断点继续。' : error instanceof Error ? error.message : String(error))
     } finally {
-      event.target.value = ''
+      uploadControllerRef.current = null
+      if (mountedRef.current) setPreparing(false)
+      input.value = ''
     }
   }
 
@@ -303,8 +322,8 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
       {isAnalyzing && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm text-accent"><Loader2 className="w-4 h-4 animate-spin" /> 正在分析 v{selectedRun?.version}…</div>
-            <button onClick={cancelRefAnalysisPipeline}
+            <div className="flex items-center gap-2 text-sm text-accent"><Loader2 className="w-4 h-4 animate-spin" /> {preparing ? '正在读取并保存原文…' : `正在分析 v${selectedRun?.version}…`}</div>
+            <button onClick={() => preparing ? uploadControllerRef.current?.abort() : cancelRefAnalysisPipeline()}
               className="flex items-center gap-1 px-3 py-1 text-xs text-red-400 border border-red-400/30 rounded">
               <StopCircle className="w-3.5 h-3.5" /> 取消
             </button>
