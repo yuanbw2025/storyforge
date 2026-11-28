@@ -19,6 +19,8 @@ import { encodeReferenceSourceReaderV1, readReferenceSourceChunkV1 } from '../..
 import type { ReferenceAnalysisSource } from '../../src/lib/types'
 import { runRefAnalysis, setRefAnalysisPipelineListener } from '../../src/lib/reference-analysis/pipeline'
 import { useAIConfigStore } from '../../src/stores/ai-config'
+import { planReferenceUploadSourceV1 } from '../../src/lib/reference-analysis/upload-source'
+import { quickHash } from '../../src/lib/import/chunker'
 
 beforeEach(async () => { vi.stubGlobal('Blob', NativeBlob); await db.delete(); await db.open() })
 afterEach(() => { setRefAnalysisPipelineListener({}); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
@@ -55,6 +57,44 @@ it('retains only immutable Blob handles and reads only the requested block of a 
   expect((await readReferenceSourceChunkV1(saved, 23))?.text).toBe(text)
   expect(read).toHaveBeenCalledTimes(1); expect(maxInFlight).toBe(1)
   expect(saved.chunks.every(chunk => chunk.text === '' && chunk.textBlobV1?.size === text.length * 2)).toBe(true)
+})
+it('plans direct TXT uploads with bounded reads, exact contiguous Unicode ranges and the original file hash for either depth', async () => {
+  const window = 512 * 1024
+  const text = 'a'.repeat(window - 1) + '😀' + 'b'.repeat(window - 3) + '\r\n末尾  '
+  const blob = new NativeBlob(['\uFEFF', text]) as unknown as Blob
+  const wholeRead = vi.spyOn(blob, 'text').mockRejectedValue(new Error('whole file forbidden'))
+  const read = vi.spyOn(NativeBlob.prototype, 'arrayBuffer')
+  const progress = vi.fn()
+  const plan = await planReferenceUploadSourceV1(blob, { onProgress: progress })
+  expect(plan.totalChars).toBe(text.length); expect(plan.fileHash).toBe(quickHash(text))
+  expect(plan.sourceReader.chunks).toHaveLength(3)
+  expect(plan.sourceReader.chunks[0].endChar).toBe(window - 1)
+  expect(plan.sourceReader.chunks[1].endChar).toBe(2 * window - 2)
+  for (const [part, args] of read.mock.calls.entries()) {
+    void args
+    expect(read.mock.contexts[part].size).toBeLessThanOrEqual(65539)
+  }
+  const f = await fixture()
+  for (const depth of ['quick', 'deep'] as const) {
+    const run = await createReferenceAnalysisRun({ ...f.input, depth, sourceReader: plan.sourceReader,
+      fileHash: plan.fileHash, totalChars: plan.totalChars, expectedChunks: plan.sourceReader.chunks.length })
+    db.close(); await db.open()
+    let cursor = 0
+    for (const chunk of plan.sourceReader.chunks) {
+      expect(chunk.startChar).toBe(cursor)
+      expect((await readReferenceAnalysisChunkV1(run.id!, chunk.index))?.text).toBe(text.slice(chunk.startChar, chunk.endChar))
+      cursor = chunk.endChar
+    }
+    expect(cursor).toBe(text.length)
+    expect((await db.referenceAnalysisSources.get(run.id!))?.chunks.every(chunk => chunk.text === '')).toBe(true)
+  }
+  expect(wholeRead).not.toHaveBeenCalled(); expect(progress).toHaveBeenLastCalledWith(blob.size, blob.size)
+})
+it('cancels a direct upload scan without creating a version and rejects whitespace-only files', async () => {
+  const controller = new AbortController(), blob = new NativeBlob(['原文'.repeat(100000)]) as unknown as Blob
+  await expect(planReferenceUploadSourceV1(blob, { signal: controller.signal, onProgress: () => controller.abort() })).rejects.toThrow()
+  expect(await db.referenceAnalysisRuns.count()).toBe(0)
+  await expect(planReferenceUploadSourceV1(new NativeBlob([' \r\n\t']) as unknown as Blob)).rejects.toThrow('文件内容为空')
 })
 it('uses original native run/source identity and authorization after reopen while metadata reads decode no chunks', async () => {
   const f = await fixture(), run = await createReferenceAnalysisRun(f.input)

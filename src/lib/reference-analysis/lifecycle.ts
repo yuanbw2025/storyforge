@@ -113,11 +113,11 @@ export async function createReferenceAnalysisRun(
   if (!input.sourceFilename.trim()) throw new Error('来源文件名不能为空')
   if (!input.fileHash.trim()) throw new Error('来源文件哈希不能为空')
   if (input.totalChars <= 0 || input.expectedChunks <= 0) throw new Error('来源文本或分块计划为空')
-  if (input.sourceReader && (input.depth !== 'deep' || input.sourceText != null || input.sourceChunks != null
-    || input.sourceReader.chunks.length !== input.expectedChunks)) throw new Error('逐块来源必须匹配原深层分析计划。')
+  if (input.sourceReader && (input.sourceText != null || input.sourceChunks != null
+    || input.sourceReader.chunks.length !== input.expectedChunks)) throw new Error('逐块来源必须匹配原分析计划。')
   const encoded = input.sourceReader ? await encodeReferenceSourceReaderV1(input.sourceReader, input.signal) : undefined
   if (encoded?.chunks.some(chunk => chunk.index >= input.expectedChunks || chunk.endChar > input.totalChars))
-    throw new Error('逐块来源超出原深层分析计划。')
+    throw new Error('逐块来源超出原分析计划。')
   input.signal?.throwIfAborted()
 
   const existing = firstStart ? [] : (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
