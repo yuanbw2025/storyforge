@@ -140,6 +140,14 @@
     "SF-CORE-chapter.continue": {
       "sourceHash": "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
       "moduleKey": "chapter.continue"
+    },
+    "SF-TOOLS-world-group.suggest": {
+      "sourceHash": "8ee75f7c98901b9817504c009375ca7b9928ad4adb167c2a541b78f724152aec",
+      "moduleKey": "world-group.suggest"
+    },
+    "SF-TOOLS-world-group.expand": {
+      "sourceHash": "92f331b5bab4774ffd9f8638828af784375367895f6c0df993c9d474fe8426ce",
+      "moduleKey": "world-group.expand"
     }
   }
 }
