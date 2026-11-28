@@ -1,3 +1,8 @@
+import { hashCanonicalValue } from './run/hash'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
+import { prepareProseGenerationLocale } from '../../i18n/prose-generation'
+import { buildHistorySkillInputGuidanceV1 } from './history-input-guidance'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../types'
 import { resolveReadScopeLike } from '../workspace/scope'
@@ -7,13 +12,13 @@ import { assertHistoryKeywordSuggestionsSelectedV1, parseHistoryKeywordSuggestio
 import { adopt } from '../registry/adopt'
 import type { Transaction } from 'dexie'
 import { prepareHistoryAuthoringContextV1 } from './history-authoring-context'
-import { resolveAgentSkillV1, buildAgentSkillInputGuidanceV1 } from './skill-registry'
+import { resolveAgentSkillV1 } from './skill-registry'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { executeRegisteredAIEntryV1 } from './formal-ai-entry'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendSimplifiedChineseOutputConstraint, appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { prepareGenerationNode, type GenerationNode } from '../generation/generation-node'
 import type { AgentContextProfile } from './context-policy'
-import { renderFrozenPromptExecutionV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
+import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
 interface CandidateInput {
   scope: WorkspaceScope; worldGroupId: number | null; snapshot: HistoryKeywordSuggestionsSnapshotV1; draft: string
@@ -40,9 +45,14 @@ export async function historyKeywordSuggestionsCandidateMatchesDraftsV1(input: C
 
 export async function prepareHistoryKeywordSuggestionsCopilotV1(input: {
   projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; request: HistoryKeywordSuggestionRequestV1; authorRequest: string
-  promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
+  locale?: LangCode; promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
 }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
   input = { ...input, scope: input.scope ? { ...input.scope } : undefined, request: parseHistoryKeywordSuggestionRequestV1(input.request) }
+  if (input.promptExecution) input.promptExecution = parsePromptExecutionOptionsV1(input.promptExecution)
+  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  await Promise.all([prepareHistoryGenerationLocale(locale), prepareProseGenerationLocale(locale)])
+  const t = historyGenerationTranslator(locale)
+  const appendConstraint = input.locale === undefined ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
   if (scope.projectId !== input.projectId) throw new Error('历史关键词推荐项目不匹配。')
@@ -51,27 +61,27 @@ export async function prepareHistoryKeywordSuggestionsCopilotV1(input: {
   const skill = resolveAgentSkillV1('world-origin', 'world-origin.history-keyword-suggestions')
   const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-keyword-suggestions' })
   const config = resolution.config
-  const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope, worldGroupId: input.worldGroupId,
-    skill, config, includeKeywords: true, label: '历史关键词建议', authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
+  const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ locale, scope, worldGroupId: input.worldGroupId,
+    skill, config, includeKeywords: true, label: t('labelSuggestions'), authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
   const hardSystem = [
-    '你是叙事熔炉的历史关键词推荐 Skill。只推荐不同维度的关键词，解释适合当前设定的理由；避开已登记的相同词条，不生成条目正文、不替作者写个人意见。',
-    '允许纯幻想从零起步，新增前提明确标为待确认设想；不伪造真实史料，不强套地球历法或朝代。',
-    `最多${request.draftIds.length}项，可以更少。只输出JSON：${JSON.stringify({ version: 1, suggestions: [{ draftId: request.draftIds[0], keyword: '灰潮飞钱', category: 'economy', era: 'custom', reason: '待确认设想：可丰富商路和市井生活。' }] })}`,
-    'category只能为technology/institution/culture/economy/architecture。draftId只使用主机分配的身份；不得输出selectedIds、正文、创作方向、owner或本机记录ID。',
-    buildAgentSkillInputGuidanceV1(skill, state),
+    t('suggestionsIntro'),
+    t('keywordFantasy'),
+    t('suggestionsSchema', { count: request.draftIds.length, example: JSON.stringify({ version: 1, suggestions: [{ draftId: request.draftIds[0], keyword: t('suggestionKeyword'), category: 'economy', era: 'custom', reason: t('suggestionReason') }] }) }),
+    t('suggestionsNoExtra'),
+    buildHistorySkillInputGuidanceV1(skill, state, locale),
   ].join('\n')
-  let messages = appendSimplifiedChineseOutputConstraint([{ role: 'system', content: hardSystem }, { role: 'user', content: `主机草稿身份：${JSON.stringify(request.draftIds)}\n作者要求：${input.authorRequest}\n\n${assembled.text}` }])
+  let messages = appendConstraint([{ role: 'system', content: hardSystem }, { role: 'user', content: t('suggestionsUser', { ids: JSON.stringify(request.draftIds), request: input.authorRequest, context: assembled.text }) }])
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
     if (input.promptExecution.moduleKey !== 'history.keyword-suggestions') throw new Error('关键词建议模板与原任务不匹配。')
-    const rendered = await renderFrozenPromptExecutionV1({ options: input.promptExecution, context: {
+    const rendered = await renderFrozenPromptExecutionV1({ locale, options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest,
     }, hardSystem, authorInstruction: input.authorRequest,
-    additionalUserMessages: [`主机分配的草稿身份：${JSON.stringify(request.draftIds)}\n已登记正式历史与事件：\n${assembled.text}`] })
-    messages = appendSimplifiedChineseOutputConstraint(rendered.messages)
+    additionalUserMessages: [t('draftAppendix', { ids: JSON.stringify(request.draftIds), context: assembled.text })] })
+    messages = appendConstraint(rendered.messages)
     generationOverrides = { ...generationOverrides, ...rendered.generationOverrides }
-    promptExecutionEvidence = { ...rendered.evidence, effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
+    promptExecutionEvidence = { ...rendered.evidence, ...(input.locale === undefined ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
   }
   const assertFresh = () => assertHistoryKeywordSuggestionsFreshV1(snapshot)
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {
@@ -88,5 +98,5 @@ export async function prepareHistoryKeywordSuggestionsCopilotV1(input: {
   }
   await assertFresh()
   return { node, prepared: prepareGenerationNode(node, {}), input: { assembled }, snapshot, contextSources: contextEvidence.included,
-    contextEvidence, contextGatewayExecution, promptExecutionEvidence, label: '历史关键词建议', modelIdentity: { provider: config.provider, model: config.model }, runRaw }
+    contextEvidence, contextGatewayExecution, promptExecutionEvidence, label: t('labelSuggestions'), modelIdentity: { provider: config.provider, model: config.model }, runRaw }
 }

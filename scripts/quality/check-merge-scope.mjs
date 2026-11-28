@@ -231,6 +231,20 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/history-generation\/|history-generation(?:-catalogs)?\.)/.test(path)
+    || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
+    || path === 'src/i18n/catalog-source-hashes.json' || path === 'tests/fixtures/i18n/history-generation-legacy-v1.json')) {
+    units.push('tests/regression/R-I18N-history-generation-requests.test.ts')
+    units.push('tests/regression/R-I18N-history-template-resources.test.ts')
+    units.push('tests/regression/R-I18N-frozen-prompt-envelope.test.ts')
+    units.push('tests/regression/R-I18N-gateway-language.test.ts')
+    units.push('tests/regression/R-WEH0F-prompt-execution.test.ts')
+    units.push('tests/regression/R-WEH0F-prompt-durable-plan.test.ts')
+    for (const name of ['history-text-copilot', 'history-events-copilot', 'history-event-refine-copilot', 'history-keyword-suggestions-copilot', 'history-keyword-content-copilot', 'history-keyword-refine-copilot', 'history-joint-text']) {
+      units.push(`tests/regression/R-BUG061-${name}.test.ts`)
+    }
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-execution\/|prompt-execution-text\.)/.test(path)
     || path === 'src/i18n/catalog-source-hashes.json' || path === 'src/lib/agent/prompt-execution.ts'
     || path === 'tests/fixtures/i18n/frozen-envelope-legacy-v1.json')) {

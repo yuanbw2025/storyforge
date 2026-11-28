@@ -1,3 +1,8 @@
+import { hashCanonicalValue } from './run/hash'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
+import { prepareProseGenerationLocale } from '../../i18n/prose-generation'
+import { buildHistorySkillInputGuidanceV1 } from './history-input-guidance'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../types'
 import { resolveReadScopeLike } from '../workspace/scope'
@@ -8,13 +13,13 @@ import { readHistoryEventCreationSnapshotV1, parseHistoryEventCreationSnapshotV1
 import { adopt } from '../registry/adopt'
 import type { Transaction } from 'dexie'
 import { prepareHistoryAuthoringContextV1 } from './history-authoring-context'
-import { resolveAgentSkillV1, buildAgentSkillInputGuidanceV1 } from './skill-registry'
+import { resolveAgentSkillV1 } from './skill-registry'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { executeRegisteredAIEntryV1 } from './formal-ai-entry'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendSimplifiedChineseOutputConstraint, appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { prepareGenerationNode, type GenerationNode } from '../generation/generation-node'
 import type { AgentContextProfile } from './context-policy'
-import { renderFrozenPromptExecutionV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
+import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
 interface CandidateInput {
   scope: WorkspaceScope; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
@@ -41,9 +46,14 @@ export async function historyEventsCandidateMatchesBusinessV1(input: CandidateIn
 
 export async function prepareHistoryEventsCopilotV1(input: {
   projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; request: HistoryEventCreationRequestV1; authorRequest: string
-  promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
+  locale?: LangCode; promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
 }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
   input = { ...input, scope: input.scope ? { ...input.scope } : undefined, request: parseHistoryEventCreationRequestV1(input.request) }
+  if (input.promptExecution) input.promptExecution = parsePromptExecutionOptionsV1(input.promptExecution)
+  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  await Promise.all([prepareHistoryGenerationLocale(locale), prepareProseGenerationLocale(locale)])
+  const t = historyGenerationTranslator(locale)
+  const appendConstraint = input.locale === undefined ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
   if (scope.projectId !== input.projectId) throw new Error('历史事件生成项目不匹配。')
@@ -53,32 +63,32 @@ export async function prepareHistoryEventsCopilotV1(input: {
   const skill = resolveAgentSkillV1('world-origin', refining ? 'world-origin.history-event-refine' : 'world-origin.history-events')
   const resolution = refining ? resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-event-refine' }) : resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-events' })
   const config = resolution.config
-  const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope, worldGroupId: input.worldGroupId,
-    skill, config, label: '历史事件候选', authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
+  const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ locale, scope, worldGroupId: input.worldGroupId,
+    skill, config, label: t('labelEvents'), authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
   const anchors = request.mode === 'bridge' ? request.anchorIds!.map(id => { const row = snapshot.baseline.events.find(row => row.id === id)!; return { recordId: id, title: row.title, era: row.era, date: row.date } }) : []
   const target = refining ? snapshot.baseline.events.find(row => row.id === request.targetId)! : null
-  const example = refining ? { draftId: request.draftIds[0], ...Object.fromEntries(request.fields!.map(field => [field, '本次选定字段的候选文字'])) } : { draftId: request.draftIds[0], title: '事件名', era: 'custom', date: '灰潮之前三旬', description: '待确认设想：前因与发生过程', impact: '后果或待核对影响' }
+  const example = refining ? { draftId: request.draftIds[0], ...Object.fromEntries(request.fields!.map(field => [field, t('selectedFieldCandidate')])) } : { draftId: request.draftIds[0], title: t('eventName'), era: 'custom', date: t('eventDate'), description: t('eventDescription'), impact: t('eventImpact') }
   const hardSystem = [
-    refining ? `你是完善已有历史事件的Skill。只为固定原记录及指定字段输出可编辑候选，不直接写回。固定目标：${JSON.stringify({ recordId: request.targetId, fields: request.fields, title: target!.title, era: target!.era, date: target!.date })}。未选字段、身份、归属、数字年份与历史分类保持不变；新增设想不得冒充核实史料。` : '你是叙事熔炉的历史时间轴起草 Skill。只提出新事件候选，不覆盖、删除或改名已有事件；已有相似事件要避让并补足前因后果。',
-    '允许纯幻想从零起步；新增前提在描述中明确标为待确认设想。真实史实与未核实推断分开，不伪造史料或声称考证通过。候选默认没有被核实为史实。',
-    'date完整保留架空日期、相对时间或时间待定；不把未知年份写成0，不强套公元、地球天文或中国朝代。不创建章节、人物、势力的假身份。',
-    refining ? `只返回本次指定字段：${request.fields!.join('、')}；未选字段不要出现在JSON中。draftId只能用本次主机身份。` : '每条给出完整的名称、时期、时间表达、发生过程（含前因）和影响。draftId只能用主机分配的身份，各项保持独立。',
-    `本批最多${request.draftIds.length}项，可以更少。只输出JSON：${JSON.stringify({ version: 1, events: [example] })}`,
-    ...(request.mode === 'bridge' ? [`只在主机指定的起点与终点之间提出衔接的新事件；按选择顺序理解前后因果，不改两端原事件，不自动重算日期。固定锚点：${JSON.stringify(anchors)}。完整原文以登记的正式上下文为准。`] : []),
-    '不得输出selectedIds、数字记录ID、owner、关联章节或其它字段。作者自行选择采纳。', buildAgentSkillInputGuidanceV1(skill, state),
+    refining ? t('eventsRefineIntro', { target: JSON.stringify({ recordId: request.targetId, fields: request.fields, title: target!.title, era: target!.era, date: target!.date }) }) : t('eventsCreateIntro'),
+    t('eventsFantasy'),
+    t('eventsDates'),
+    refining ? t('eventsRefineFields', { fields: request.fields!.join(t('inputSeparator')) }) : t('eventsCreateFields'),
+    t('eventsBatchSchema', { count: request.draftIds.length, example: JSON.stringify({ version: 1, events: [example] }) }),
+    ...(request.mode === 'bridge' ? [t('eventsBridge', { anchors: JSON.stringify(anchors) })] : []),
+    t('eventsNoExtra'), buildHistorySkillInputGuidanceV1(skill, state, locale),
   ].join('\n')
-  let messages = appendSimplifiedChineseOutputConstraint([{ role: 'system', content: hardSystem }, { role: 'user', content: `生成方式：${request.mode}\n主机草稿身份：${JSON.stringify(request.draftIds)}\n作者要求：${input.authorRequest}\n\n${assembled.text}` }])
+  let messages = appendConstraint([{ role: 'system', content: hardSystem }, { role: 'user', content: t('eventsUser', { mode: request.mode, ids: JSON.stringify(request.draftIds), request: input.authorRequest, context: assembled.text }) }])
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
     if (input.promptExecution.moduleKey !== (refining ? 'history.event-refine' : 'history.timeline')) throw new Error('事件候选模板与原任务不匹配。')
-    const rendered = await renderFrozenPromptExecutionV1({ options: input.promptExecution, context: {
+    const rendered = await renderFrozenPromptExecutionV1({ locale, options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest, generationMode: request.mode,
     }, hardSystem, authorInstruction: input.authorRequest,
-    additionalUserMessages: [`主机分配的草稿身份：${JSON.stringify(request.draftIds)}\n已登记正式历史与事件：\n${assembled.text}`] })
-    messages = appendSimplifiedChineseOutputConstraint(rendered.messages)
+    additionalUserMessages: [t('draftAppendix', { ids: JSON.stringify(request.draftIds), context: assembled.text })] })
+    messages = appendConstraint(rendered.messages)
     generationOverrides = { ...generationOverrides, ...rendered.generationOverrides }
-    promptExecutionEvidence = { ...rendered.evidence, effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
+    promptExecutionEvidence = { ...rendered.evidence, ...(input.locale === undefined ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
   }
   const assertFresh = () => assertHistoryEventCreationFreshV1(snapshot, true)
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {
@@ -96,5 +106,5 @@ export async function prepareHistoryEventsCopilotV1(input: {
   }
   await assertFresh()
   return { node, prepared: prepareGenerationNode(node, {}), input: { assembled }, snapshot, contextSources: contextEvidence.included,
-    contextEvidence, contextGatewayExecution, promptExecutionEvidence, label: refining ? '完善已有历史事件' : '历史事件候选', modelIdentity: { provider: config.provider, model: config.model }, runRaw }
+    contextEvidence, contextGatewayExecution, promptExecutionEvidence, label: t(refining ? 'labelEventRefine' : 'labelEvents'), modelIdentity: { provider: config.provider, model: config.model }, runRaw }
 }
