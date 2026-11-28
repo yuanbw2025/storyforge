@@ -27,7 +27,7 @@ test('061 one joint request restores independent field choice and preserves the 
   await dialog.getByRole('button',{name:'生成候选',exact:true}).click()
   await expect(dialog.getByRole('checkbox',{name:'采用联合候选：历史总述',exact:true})).not.toBeChecked();await expect(dialog.getByRole('checkbox',{name:'采用联合候选：纪年体系',exact:true})).not.toBeChecked();await expect(dialog.getByRole('button',{name:'确认采用',exact:true})).toBeDisabled()
   await dialog.getByRole('textbox',{name:'联合候选：历史总述',exact:true}).fill('作者改过的联合总述\n尾空格  ');await dialog.getByRole('checkbox',{name:'采用联合候选：历史总述',exact:true}).check()
-  await dialog.getByRole('button',{name:'关闭历史候选',exact:true}).click();await page.reload();await page.getByRole('button',{name:'历史总述与纪年',exact:true}).click();await page.getByRole('button',{name:'继续编辑：历史总述与纪年联合起草',exact:true}).click()
+  await dialog.getByRole('button',{name:'关闭历史候选',exact:true}).click();await expect(dialog).not.toBeVisible();await page.reload();await page.getByRole('button',{name:'历史总述与纪年',exact:true}).click();await page.getByRole('button',{name:'继续编辑：历史总述与纪年联合起草',exact:true}).click()
   dialog=page.getByRole('dialog',{name:'历史 AI · 历史总述与纪年联合起草',exact:true})
   await expect(dialog.getByRole('textbox',{name:'联合候选：历史总述',exact:true})).toHaveValue('作者改过的联合总述\n尾空格  ');await expect(dialog.getByRole('checkbox',{name:'采用联合候选：历史总述',exact:true})).toBeChecked();await expect(dialog.getByRole('checkbox',{name:'采用联合候选：纪年体系',exact:true})).not.toBeChecked();expect(calls).toBe(1)
   expect(await read()).toMatchObject({overview:'作者原总述',eraSystem:'作者原纪年'})

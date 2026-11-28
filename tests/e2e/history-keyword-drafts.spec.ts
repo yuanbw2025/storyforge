@@ -41,6 +41,7 @@ test('061 independent keyword drafts retain text across select/delete undo/refre
   await dialog.getByRole('checkbox', { name: '选择草稿1：飞钱', exact: true }).check()
   expect(await read()).toEqual([])
   await dialog.getByRole('button', { name: '关闭关键词草稿', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '历史细节风暴', exact: true }).click()
   await page.getByRole('button', { name: '整理关键词草稿', exact: true }).click()

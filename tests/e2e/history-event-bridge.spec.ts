@@ -28,7 +28,7 @@ test('061 bridge UI binds two original events, restores a selected candidate and
   await expect(dialog.getByRole('button',{name:'生成事件候选',exact:true})).toBeDisabled();await dialog.getByRole('combobox',{name:'衔接起点事件',exact:true}).selectOption(String(f.a));await dialog.getByRole('combobox',{name:'衔接终点事件',exact:true}).selectOption(String(f.a));await expect(dialog.getByRole('button',{name:'生成事件候选',exact:true})).toBeDisabled()
   await dialog.getByRole('combobox',{name:'衔接终点事件',exact:true}).selectOption(String(f.b));await dialog.getByRole('button',{name:'生成事件候选',exact:true}).click()
   const choice=dialog.getByRole('checkbox').first();await expect(choice).not.toBeChecked();await choice.check()
-  await dialog.getByRole('button',{name:'关闭事件候选',exact:true}).click();await page.reload();await page.getByRole('button',{name:'历史时间轴',exact:true}).click();await page.getByRole('button',{name:'继续编辑：历史事件候选',exact:true}).click()
+  await dialog.getByRole('button',{name:'关闭事件候选',exact:true}).click();await expect(dialog).not.toBeVisible();await page.reload();await page.getByRole('button',{name:'历史时间轴',exact:true}).click();await page.getByRole('button',{name:'继续编辑：历史事件候选',exact:true}).click()
   dialog=page.getByRole('dialog',{name:'历史事件候选',exact:true});await expect(dialog.getByRole('checkbox').first()).toBeChecked();expect(calls).toBe(1)
   await dialog.getByRole('button',{name:'加入所选事件（1）',exact:true}).click()
   await expect(dialog).not.toBeVisible()
