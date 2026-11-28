@@ -1,4 +1,6 @@
 import { assertPromptParameterLabels } from '../../i18n/prompt-contract.mjs'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { translatePromptExecutionText } from '../../i18n/prompt-execution-text'
 import { INSPIRATION_PREPARATION_MODULES, type InspirationPreparationPromptModuleKey } from '../inspiration/preparation-contract'
 import { renderPrompt } from '../ai/prompt-engine'
 import type { ChatMessage } from '../types'
@@ -450,6 +452,8 @@ export async function verifyPromptExecutionOptionsV1(options: PromptExecutionOpt
 }
 
 export async function renderFrozenPromptExecutionV1(input: {
+  /** Captured by the caller's task/run boundary; omission preserves legacy requests. */
+  locale?: LangCode
   options: PromptExecutionOptionsV1
   context: PromptVariableContext
   hardSystem: string
@@ -460,14 +464,21 @@ export async function renderFrozenPromptExecutionV1(input: {
   evidence: PromptExecutionEvidenceV1
   generationOverrides: { temperature?: number; maxTokens?: number }
 }> {
+  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  const context = { ...input.context }
+  const hardSystemInput = input.hardSystem
+  const authorInstructionInput = input.authorInstruction
+  const additionalInput = (input.additionalUserMessages ?? []).map(message => message)
   const options = parsePromptExecutionOptionsV1(input.options, input.options.moduleKey)
+  if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
   await verifyPromptExecutionOptionsV1(options)
-  const hardSystem = assertString(input.hardSystem, 'Harness hardSystem', Infinity)
-  const authorInstruction = options.moduleKey === 'story.generate' ? assertString(input.authorInstruction, '作者要求', Infinity).trim() : assertPromptAuthorInstructionV1(input.authorInstruction)
-  const additional = (input.additionalUserMessages ?? []).map((message, index) => (
+  const hardSystem = assertString(hardSystemInput, 'Harness hardSystem', Infinity)
+  const authorInstruction = options.moduleKey === 'story.generate' ? assertString(authorInstructionInput, '作者要求', Infinity).trim() : assertPromptAuthorInstructionV1(authorInstructionInput)
+  const additional = additionalInput.map((message, index) => (
     assertString(message, `additionalUserMessages[${index}]`, Infinity)
   ))
-  const rendered = renderPrompt(options.template as PromptTemplate, input.context, {
+  const rendered = renderPrompt(options.template as PromptTemplate, context, {
+    locale,
     parameterValues: options.parameterValues ?? (options.moduleKey === 'story.generate' ? {} : undefined),
     overrides: {
       ...(options.systemOverride == null ? {} : { systemPrompt: options.systemOverride }),
@@ -486,7 +497,7 @@ export async function renderFrozenPromptExecutionV1(input: {
   const messages: ChatMessage[] = [
     { role: 'system', content: systemEnvelope },
     ...otherMessages,
-    { role: 'user', content: `【作者本轮明确要求】\n${authorInstruction}` },
+    { role: 'user', content: translatePromptExecutionText(locale, 'authorRequest', { instruction: authorInstruction }) },
     ...additional.map(content => ({ role: 'user' as const, content })),
   ]
   const effectiveTemperature = options.temperature ?? rendered.modelOverride?.temperature

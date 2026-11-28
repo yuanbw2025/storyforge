@@ -231,6 +231,17 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-execution\/|prompt-execution-text\.)/.test(path)
+    || path === 'src/i18n/catalog-source-hashes.json' || path === 'src/lib/agent/prompt-execution.ts'
+    || path === 'tests/fixtures/i18n/frozen-envelope-legacy-v1.json')) {
+    units.push('tests/regression/R-I18N-frozen-prompt-envelope.test.ts')
+    units.push('tests/regression/R-WEH0F-prompt-execution.test.ts')
+    units.push('tests/regression/R-WEH0F-prompt-durable-plan.test.ts')
+    for (const name of ['history-text-copilot', 'history-events-copilot', 'history-event-refine-copilot', 'history-keyword-suggestions-copilot', 'history-keyword-content-copilot', 'history-keyword-refine-copilot', 'history-joint-text']) {
+      units.push(`tests/regression/R-BUG061-${name}.test.ts`)
+    }
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-library\/|(?:use-)?prompt-library(?:-labels)?\.|message-error\.)/.test(path)
     || /^src\/components\/settings\/prompt\/(?:PromptManagerPanel|PromptTemplateEditor|PromptTemplateList|PromptParametersEditor|PromptExamplesEditor)\.tsx$/.test(path))) {
     units.push('tests/regression/R-I18N-prompt-library-ui.test.tsx')

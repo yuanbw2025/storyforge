@@ -444,3 +444,11 @@ test('Gateway language edits verify exact old packets, session authority, tool c
     assert.ok(checks.typeConfigs.includes('tsconfig.json'))
   }
 })
+
+test('frozen instruction envelope resources retain exact legacy requests, explicit languages and formal history/durable consumers', () => {
+  for (const file of ['src/i18n/domains/prompt-execution/fr.json', 'src/i18n/prompt-execution-text.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/agent/prompt-execution.ts', 'tests/fixtures/i18n/frozen-envelope-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-frozen-prompt-envelope', 'R-WEH0F-prompt-execution', 'R-WEH0F-prompt-durable-plan', 'R-BUG061-history-text-copilot', 'R-BUG061-history-events-copilot', 'R-BUG061-history-event-refine-copilot', 'R-BUG061-history-keyword-suggestions-copilot', 'R-BUG061-history-keyword-content-copilot', 'R-BUG061-history-keyword-refine-copilot', 'R-BUG061-history-joint-text']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

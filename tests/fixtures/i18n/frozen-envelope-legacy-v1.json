@@ -1,0 +1,495 @@
+{
+  "sourceCommit": "6045802169a5d5d1dfa52283172643e5f645b438",
+  "capturedBefore51Edits": true,
+  "sourcePath": "src/lib/agent/prompt-execution.ts",
+  "sourceSHA256": "5fc947fde3f456a1a6ee47b254ed71a6e572d057d62f054f55c7bae288c0baa0",
+  "rows": [
+    {
+      "variant": "basic",
+      "template": {
+        "id": 17,
+        "scope": "user",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Original author template 原文",
+        "description": "Original description 原文",
+        "systemPrompt": "Original system 原文 {{text}}",
+        "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+        "variables": [
+          "text",
+          "worldContext"
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 2
+      },
+      "request": {
+        "version": 1,
+        "moduleKey": "history.timeline"
+      },
+      "input": {
+        "options": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "template": {
+            "id": 17,
+            "scope": "user",
+            "moduleKey": "history.timeline",
+            "promptType": "generate",
+            "name": "Original author template 原文",
+            "description": "Original description 原文",
+            "systemPrompt": "Original system 原文 {{text}}",
+            "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+            "variables": [
+              "text",
+              "worldContext"
+            ],
+            "createdAt": 1,
+            "updatedAt": 2
+          },
+          "templateHash": "b032b38b11acf0932eecb164a6d0e5dd92000e9dcb4d96c0162367e4e319d452",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813"
+        },
+        "context": {
+          "text": "Original author text 原文 {text} 😀",
+          "worldContext": "Original world 原文 {context}"
+        },
+        "hardSystem": "Original immutable host constraint 原文",
+        "authorInstruction": "Original explicit author request 原文 {value}",
+        "additionalUserMessages": [
+          "Original additional message 原文 {{literal}}",
+          "Original second message 😀"
+        ]
+      },
+      "output": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Original system 原文 Original author text 原文 {text} 😀\n\nOriginal immutable host constraint 原文"
+          },
+          {
+            "role": "user",
+            "content": "Original user Original author text 原文 {text} 😀 / Original world 原文 {context}"
+          },
+          {
+            "role": "user",
+            "content": "【作者本轮明确要求】\nOriginal explicit author request 原文 {value}"
+          },
+          {
+            "role": "user",
+            "content": "Original additional message 原文 {{literal}}"
+          },
+          {
+            "role": "user",
+            "content": "Original second message 😀"
+          }
+        ],
+        "evidence": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "templateId": 17,
+          "templateName": "Original author template 原文",
+          "templateScope": "user",
+          "templateUpdatedAt": 2,
+          "templateHash": "b032b38b11acf0932eecb164a6d0e5dd92000e9dcb4d96c0162367e4e319d452",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813",
+          "renderedPromptHash": "666437915635d13946067c73e3bda28805ef1f73f3d633df80f3916dd1539664",
+          "effectiveTemperature": null,
+          "effectiveMaxTokens": null
+        },
+        "generationOverrides": {}
+      }
+    },
+    {
+      "variant": "unicode",
+      "template": {
+        "id": 17,
+        "scope": "user",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Original author template 原文",
+        "description": "Original description 原文",
+        "systemPrompt": "Original system 原文 {{text}}",
+        "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+        "variables": [
+          "text",
+          "worldContext"
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 2
+      },
+      "request": {
+        "version": 1,
+        "moduleKey": "history.timeline",
+        "temperature": 0.2,
+        "maxTokens": 4321
+      },
+      "input": {
+        "options": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "temperature": 0.2,
+          "maxTokens": 4321,
+          "template": {
+            "id": 17,
+            "scope": "user",
+            "moduleKey": "history.timeline",
+            "promptType": "generate",
+            "name": "Original author template 原文",
+            "description": "Original description 原文",
+            "systemPrompt": "Original system 原文 {{text}}",
+            "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+            "variables": [
+              "text",
+              "worldContext"
+            ],
+            "createdAt": 1,
+            "updatedAt": 2
+          },
+          "templateHash": "b032b38b11acf0932eecb164a6d0e5dd92000e9dcb4d96c0162367e4e319d452",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813"
+        },
+        "context": {
+          "text": "Original author text 原文 {text} 😀",
+          "worldContext": "Original world 原文 {context}"
+        },
+        "hardSystem": "Original immutable host constraint 原文",
+        "authorInstruction": "  First line 原文 {instruction} 😀\r\nSecond line é　 \n",
+        "additionalUserMessages": [
+          "Original additional message 原文 {{literal}}",
+          "Original second message 😀"
+        ]
+      },
+      "output": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Original system 原文 Original author text 原文 {text} 😀\n\nOriginal immutable host constraint 原文"
+          },
+          {
+            "role": "user",
+            "content": "Original user Original author text 原文 {text} 😀 / Original world 原文 {context}"
+          },
+          {
+            "role": "user",
+            "content": "【作者本轮明确要求】\nFirst line 原文 {instruction} 😀\r\nSecond line é"
+          },
+          {
+            "role": "user",
+            "content": "Original additional message 原文 {{literal}}"
+          },
+          {
+            "role": "user",
+            "content": "Original second message 😀"
+          }
+        ],
+        "evidence": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "templateId": 17,
+          "templateName": "Original author template 原文",
+          "templateScope": "user",
+          "templateUpdatedAt": 2,
+          "templateHash": "b032b38b11acf0932eecb164a6d0e5dd92000e9dcb4d96c0162367e4e319d452",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813",
+          "renderedPromptHash": "f1e613665a5887db31e9fb79b8ca7dff3bceef8da4fabf17050c585e86721a71",
+          "effectiveTemperature": 0.2,
+          "effectiveMaxTokens": 4321
+        },
+        "generationOverrides": {
+          "temperature": 0.2,
+          "maxTokens": 4321
+        }
+      }
+    },
+    {
+      "variant": "examples",
+      "template": {
+        "id": 17,
+        "scope": "user",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Original author template 原文",
+        "description": "Original description 原文",
+        "systemPrompt": "Original system 原文 {{text}}",
+        "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+        "variables": [
+          "text",
+          "worldContext"
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 2,
+        "examples": {
+          "good": [
+            {
+              "id": "good",
+              "text": "Original good example 原文",
+              "source": "user-marked",
+              "createdAt": 1
+            }
+          ],
+          "bad": [
+            {
+              "id": "bad",
+              "text": "Original bad example 原文",
+              "source": "user-marked",
+              "createdAt": 2
+            }
+          ]
+        }
+      },
+      "request": {
+        "version": 1,
+        "moduleKey": "history.timeline"
+      },
+      "input": {
+        "options": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "template": {
+            "id": 17,
+            "scope": "user",
+            "moduleKey": "history.timeline",
+            "promptType": "generate",
+            "name": "Original author template 原文",
+            "description": "Original description 原文",
+            "systemPrompt": "Original system 原文 {{text}}",
+            "userPromptTemplate": "Original user {{text}} / {{worldContext}}",
+            "variables": [
+              "text",
+              "worldContext"
+            ],
+            "examples": {
+              "good": [
+                {
+                  "id": "good",
+                  "text": "Original good example 原文",
+                  "source": "user-marked",
+                  "createdAt": 1
+                }
+              ],
+              "bad": [
+                {
+                  "id": "bad",
+                  "text": "Original bad example 原文",
+                  "source": "user-marked",
+                  "createdAt": 2
+                }
+              ]
+            },
+            "createdAt": 1,
+            "updatedAt": 2
+          },
+          "templateHash": "dd9dc59c770b5e0ffa98a83167aae78c678d2669b37ab47c3712d9073e84eac5",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813"
+        },
+        "context": {
+          "text": "Original author text 原文 {text} 😀",
+          "worldContext": "Original world 原文 {context}"
+        },
+        "hardSystem": "Original immutable host constraint 原文",
+        "authorInstruction": "Original explicit author request 原文 {value}",
+        "additionalUserMessages": [
+          "Original additional message 原文 {{literal}}",
+          "Original second message 😀"
+        ]
+      },
+      "output": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Original system 原文 Original author text 原文 {text} 😀\n\nOriginal immutable host constraint 原文"
+          },
+          {
+            "role": "user",
+            "content": "Original user Original author text 原文 {text} 😀 / Original world 原文 {context}\n\n---\n【参考示例】\n请参考以下风格（这些是作者认可的输出）：\n\n[好示例 1]\nOriginal good example 原文\n\n请避免以下风格（这些是作者认为不好的输出）：\n\n[反例 1]\nOriginal bad example 原文"
+          },
+          {
+            "role": "user",
+            "content": "【作者本轮明确要求】\nOriginal explicit author request 原文 {value}"
+          },
+          {
+            "role": "user",
+            "content": "Original additional message 原文 {{literal}}"
+          },
+          {
+            "role": "user",
+            "content": "Original second message 😀"
+          }
+        ],
+        "evidence": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "templateId": 17,
+          "templateName": "Original author template 原文",
+          "templateScope": "user",
+          "templateUpdatedAt": 2,
+          "templateHash": "dd9dc59c770b5e0ffa98a83167aae78c678d2669b37ab47c3712d9073e84eac5",
+          "parameterValuesHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813",
+          "renderedPromptHash": "cbeb0f294c6a5296dfea6073d9a312fbf8887cff94eba63877fc2c52cc358f55",
+          "effectiveTemperature": null,
+          "effectiveMaxTokens": null
+        },
+        "generationOverrides": {}
+      }
+    },
+    {
+      "variant": "parameters",
+      "template": {
+        "id": 17,
+        "scope": "user",
+        "moduleKey": "history.timeline",
+        "promptType": "generate",
+        "name": "Original author template 原文",
+        "description": "Original description 原文",
+        "systemPrompt": "Original system 原文 {{text}}",
+        "userPromptTemplate": "Original {{tone}} {{count}} {{text}} / {{worldContext}}",
+        "variables": [
+          "text",
+          "worldContext"
+        ],
+        "isActive": true,
+        "createdAt": 1,
+        "updatedAt": 2,
+        "parameters": [
+          {
+            "key": "tone",
+            "type": "select",
+            "label": "Original tone",
+            "options": [
+              "gentle",
+              "direct"
+            ],
+            "default": "gentle"
+          },
+          {
+            "key": "count",
+            "type": "number",
+            "label": "Original count",
+            "default": 3
+          }
+        ]
+      },
+      "request": {
+        "version": 1,
+        "moduleKey": "history.timeline",
+        "parameterValues": {
+          "tone": "direct",
+          "count": 5
+        },
+        "temperature": 0.2,
+        "maxTokens": 4321
+      },
+      "input": {
+        "options": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "parameterValues": {
+            "tone": "direct",
+            "count": 5
+          },
+          "temperature": 0.2,
+          "maxTokens": 4321,
+          "template": {
+            "id": 17,
+            "scope": "user",
+            "moduleKey": "history.timeline",
+            "promptType": "generate",
+            "name": "Original author template 原文",
+            "description": "Original description 原文",
+            "systemPrompt": "Original system 原文 {{text}}",
+            "userPromptTemplate": "Original {{tone}} {{count}} {{text}} / {{worldContext}}",
+            "variables": [
+              "text",
+              "worldContext"
+            ],
+            "parameters": [
+              {
+                "key": "tone",
+                "label": "Original tone",
+                "type": "select",
+                "options": [
+                  "gentle",
+                  "direct"
+                ],
+                "default": "gentle"
+              },
+              {
+                "key": "count",
+                "label": "Original count",
+                "type": "number",
+                "default": 3
+              }
+            ],
+            "createdAt": 1,
+            "updatedAt": 2
+          },
+          "templateHash": "6ba7761c073d60d64404addf82d26053bfa152a59fda9e55ef07eebd11a70c4a",
+          "parameterValuesHash": "85a5b20d36d55f1ae303fb572acf89fee963747c08c2365c2b01a5d75f2b1cc6",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813"
+        },
+        "context": {
+          "text": "Original author text 原文 {text} 😀",
+          "worldContext": "Original world 原文 {context}"
+        },
+        "hardSystem": "Original immutable host constraint 原文",
+        "authorInstruction": "Original explicit author request 原文 {value}",
+        "additionalUserMessages": [
+          "Original additional message 原文 {{literal}}",
+          "Original second message 😀"
+        ]
+      },
+      "output": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Original system 原文 Original author text 原文 {text} 😀\n\nOriginal immutable host constraint 原文"
+          },
+          {
+            "role": "user",
+            "content": "Original direct 5 Original author text 原文 {text} 😀 / Original world 原文 {context}"
+          },
+          {
+            "role": "user",
+            "content": "【作者本轮明确要求】\nOriginal explicit author request 原文 {value}"
+          },
+          {
+            "role": "user",
+            "content": "Original additional message 原文 {{literal}}"
+          },
+          {
+            "role": "user",
+            "content": "Original second message 😀"
+          }
+        ],
+        "evidence": {
+          "version": 1,
+          "moduleKey": "history.timeline",
+          "templateId": 17,
+          "templateName": "Original author template 原文",
+          "templateScope": "user",
+          "templateUpdatedAt": 2,
+          "templateHash": "6ba7761c073d60d64404addf82d26053bfa152a59fda9e55ef07eebd11a70c4a",
+          "parameterValuesHash": "85a5b20d36d55f1ae303fb572acf89fee963747c08c2365c2b01a5d75f2b1cc6",
+          "overridesHash": "78cdd5d5524a835ba92738f324d9a397736eb7a8337c069c7450c53ef6147813",
+          "renderedPromptHash": "fd5f316eb76582c9cdc3caf39c6c4119e2bb08d71903a66e1d92dadeb76f8f4b",
+          "effectiveTemperature": 0.2,
+          "effectiveMaxTokens": 4321
+        },
+        "generationOverrides": {
+          "temperature": 0.2,
+          "maxTokens": 4321
+        }
+      }
+    }
+  ],
+  "policy": "Complete actual freeze/render outputs including exact messages/options/evidence/hashes before any51edits. OldlegacyChinese/default bytes immutable;not realmodel/durable/native/human/release."
+}
