@@ -5890,17 +5890,55 @@
         "Next46world durable producers capture before firstawait,freeze instructionLocale before external model calls;manual inputs/source/template/parser/objective/errors/recovery/stale/adoption use bound language;legacy omitted metadata remains canonicalChinese,never infer currentUI.",
         "All finalprovider requests/worldUI/CRUD/L3hints/other sources/products/Agents,206templates46selects/native/player/docs/media/counting/model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-durable-language-46",
+      "date": "2026-11-29",
+      "baseCommit": "a306f020d88a5db5a3a8200169d229a3532df60d",
+      "implementationCommit": "72aa362eba46747e16154277cded65c7c0535740",
+      "sourceCommit": "63a5917f7d72453e956239ec7f760e94a8f07680",
+      "sourceBrowserCommit": "63a5917f7d72453e956239ec7f760e94a8f07680",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-two-world-durable-request-and-recovery-language;worldUI-and-whole-project-pending",
+      "scope": [
+        "Freeze unified language and copy input/scope before firstawait;persist foreign instructionLocale in existingV1step before model.requested. LegacyChinese omission/hash preserved,no currentUI/text inference or second Work language setting.",
+        "Both complete manuals/defaults,world-type/WorkIntent-genre presentation,registered source assembly/templates/strictparser/objectives/owned finite errors/hash/checkpoint/recovery/stale/adoption/receipt use frozen language.89newkeys×6,world-generation28→117,91source refs83oldownedunits.",
+        "Validated structural contract scope/exact step+skill replaces Chinese objective-prefix identity;candidate owner checked. Unknown raw author leaves retained,original adoption diagnostic separately retained,legacyChinese message compatible. No Source/Field/Adoption/table/schema/owner/permissions/budgets/retry/modelcall expansion."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs a306f020d88a5db5a3a8200169d229a3532df60d",
+          "result": "88files1782cases+22Node pass;108new six-locale cases and165old direct callers pass. Strict app/new tests,lint/resources/AI manual. First31newfixture failures corrected actual index/import cancellation/type-only AST handling;extra test abandon argument removed. Generatedmanual only2callsite references refreshed;final source revalidated."
+        },
+        {
+          "command": "96 isolated six-language actual durable browser lifecycles",
+          "result": "84adoptions/idempotent receipts,12unknown-request windows0callbacks,12project roundtrips;full/fallback/race/UI-switch/checkpoint/author originals.4old canonical full messages/contracts/context/template/request hashes exact;8original samples immutable. Imported nonportable candidates remain cancelled.0errors/blocks/badresponses/external/model/capacity network. Synthetic callbacks,not final provider/real-model/full-world UI/native/human/release acceptance."
+        },
+        {
+          "command": "Scope-owned single full app/UI-preview/adventure-player/PWA build,original size gate and compiled passive browser probe",
+          "result": "Vitediff triggers build in scope,no parallel distwriter. entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB unchanged. Productionentry+96compiled complete manuals/type/genre projections+6error diagnostic identities match;compiled durable/client transport not separately executed."
+        },
+        {
+          "command": "Original8-case corpus,89key/91reference/83oldunit ledger and full inventory",
+          "result": "Firstbrowserfixture disabled dependency discovery without CJSinclude;explicit original dependency list fixes harness only. Accepted final-commit replay96cases clean.19058files12472Hanfiles317261Hanlines598manual0readerrors,exact Git paths. Old protocols174classified;future edits to four migrated boundaries checked."
+        }
+      ],
+      "artifactId": "world-durable-63a5917f7",
+      "remaining": [
+        "Next47world pages/CRUD/type labels/graphs/error and recovery states/L3 hints,including currentUI rendering of finite errors with original diagnostics.",
+        "All finalprovider/other products/Agents/sources,206templates46selects/Web/PWA/native/players/docs/media/formatting/real model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "14f789f3e439d738a2c47e51e919921f529f121f",
-    "files": 19053,
+    "commit": "63a5917f7d72453e956239ec7f760e94a8f07680",
+    "files": 19058,
     "hanFiles": 12472,
-    "hanLines": 317219,
+    "hanLines": 317261,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "338f380a625d639f0864c474cb26a1977ca208994f2173d8556ff419f656a487",
-    "artifactId": "run-language-14f789f3e"
+    "compressedSHA256": "cc5287a6cf96653469926cdf436810f3a3b80ef08414396c496c92e758fb11c6",
+    "artifactId": "world-durable-63a5917f7"
   }
 }
