@@ -1,0 +1,20 @@
+{
+  "imageAlt": "[Imagen: {alt}]",
+  "imageNoDescription": "Sin descripción",
+  "taskDone": "Completado",
+  "taskNotDone": "Sin completar",
+  "copySuccess": "Código fuente copiado",
+  "copyFailure": "No se pudo copiar. Muestra el código fuente y selecciónalo para copiarlo.",
+  "returnRead": "Volver a la lectura",
+  "viewSource": "Ver código fuente",
+  "copySource": "Copiar código fuente",
+  "editSource": "Editar código fuente",
+  "candidate": "propuesta",
+  "workDescription": "sinopsis de la obra",
+  "errorComposing": "La composición del texto sigue en curso. Termínala antes de guardar: {label}.",
+  "syncFailed": "No se pudo sincronizar el borrador ({label}). Inténtalo de nuevo.",
+  "syncing": "Sincronizando el borrador ({label})…",
+  "unsaved": "Sin guardar: {detail} El texto introducido se ha conservado.",
+  "retrySync": "Reintentar sincronización ({label})",
+  "saveThenRead": "Guardar y leer"
+}

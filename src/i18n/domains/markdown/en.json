@@ -1,0 +1,20 @@
+{
+  "imageAlt": "[Image: {alt}]",
+  "imageNoDescription": "No description",
+  "taskDone": "Completed",
+  "taskNotDone": "Not completed",
+  "copySuccess": "Source copied",
+  "copyFailure": "Copy failed. View the source and select it to copy.",
+  "returnRead": "Back to reading",
+  "viewSource": "View source",
+  "copySource": "Copy source",
+  "editSource": "Edit source",
+  "candidate": "candidate",
+  "workDescription": "work synopsis",
+  "errorComposing": "Text composition is still in progress. Finish composing before saving the {label}.",
+  "syncFailed": "The {label} draft could not be synced. Try again.",
+  "syncing": "Syncing the {label} draft…",
+  "unsaved": "Not saved: {detail} Your input has been retained.",
+  "retrySync": "Retry syncing the {label}",
+  "saveThenRead": "Save and read"
+}

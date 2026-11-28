@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "8e32f5a1e03e063460c78f8d7dc1fdfac01382e2",
+  "raw": "# Author {title} 😀\n\n![作者 {alt}](https://synthetic.invalid/image)\n\n![](https://synthetic.invalid/empty)\n\n- [x] Done\n- [ ] Pending\n",
+  "reader": {
+    "buttons": [
+      "查看源码",
+      "复制源码",
+      "编辑源码"
+    ],
+    "images": [
+      "［图片：作者 {alt}］",
+      "［图片：无描述］"
+    ],
+    "tasks": [
+      "已完成",
+      "未完成"
+    ],
+    "copied": "源码已复制",
+    "failed": "复制失败，可查看源码后选择复制",
+    "sourceButton": "返回阅读"
+  },
+  "composing": [
+    {
+      "label": null,
+      "name": "Error",
+      "message": "作者编辑保存失败，已阻止正式生成：输入法仍在组合文字，请完成输入后再保存候选。"
+    },
+    {
+      "label": "作品简介",
+      "name": "Error",
+      "message": "作者编辑保存失败，已阻止正式生成：输入法仍在组合文字，请完成输入后再保存作品简介。"
+    },
+    {
+      "label": "作者 {label} <tag> 😀",
+      "name": "Error",
+      "message": "作者编辑保存失败，已阻止正式生成：输入法仍在组合文字，请完成输入后再保存作者 {label} <tag> 😀。"
+    }
+  ]
+}

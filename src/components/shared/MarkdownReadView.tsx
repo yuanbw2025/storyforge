@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { displayMarkdown, type MarkdownKey } from '../../i18n/markdown'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Lexer, type MarkedToken, type Token } from 'marked'
 import { markdownReadHrefV1, markdownReadTextV1 } from '../../lib/authoring/markdown-read-safety'
@@ -10,7 +12,7 @@ export interface MarkdownReadViewProps {
 }
 const codeStyle = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', whiteSpace: 'pre' as const, tabSize: 4 }
 
-function renderMarkdown(value: string): ReactNode {
+function renderMarkdown(value: string, text: (key: MarkdownKey, params?: import('../../i18n/types').MessageParams) => string): ReactNode {
   let remaining = 20_000
   const nodes = (tokens: Token[], depth = 0): ReactNode[] => tokens.map((token, index) => {
     if (--remaining < 0 || depth > 40) throw new Error('Markdown display limit')
@@ -36,7 +38,7 @@ function renderMarkdown(value: string): ReactNode {
       case 'codespan': node = <code data-markdown-inline-code style={{ ...codeStyle, display: 'inline-block', maxWidth: '100%', overflowX: 'auto', verticalAlign: 'bottom' }}>{t.text}</code>; break
       case 'code': node = <pre style={{ ...codeStyle, maxWidth: '100%', overflowX: 'auto', padding: '.75em', background: 'rgba(127,127,127,.08)' }}><code>{t.text}</code></pre>; break
       case 'html': node = t.block ? <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{t.raw}</pre> : literal; break
-      case 'image': node = <span data-markdown-image-alt>［图片：{markdownReadTextV1(t.text || '无描述')}］</span>; break
+      case 'image': node = <span data-markdown-image-alt>{text('imageAlt', { alt: t.text ? markdownReadTextV1(t.text) : text('imageNoDescription') })}</span>; break
       case 'link': {
         const href = markdownReadHrefV1(t.href)
         node = href ? <a href={href} title={t.title ?? undefined} target={href.startsWith('#') ? undefined : '_blank'} rel="noopener noreferrer" referrerPolicy="no-referrer"
@@ -45,7 +47,7 @@ function renderMarkdown(value: string): ReactNode {
       }
       case 'blockquote': node = <blockquote style={{ marginInline: 0, paddingInlineStart: '1em', borderInlineStart: '3px solid currentColor' }}>{children(t.tokens)}</blockquote>; break
       case 'list': {
-        const items = t.items.map((item, i) => <li key={i}>{item.task && <span aria-label={item.checked ? '已完成' : '未完成'}>{item.checked ? '☑ ' : '☐ '}</span>}{children(item.tokens)}</li>)
+        const items = t.items.map((item, i) => <li key={i}>{item.task && <span aria-label={text(item.checked ? 'taskDone' : 'taskNotDone')}>{item.checked ? '☑ ' : '☐ '}</span>}{children(item.tokens)}</li>)
         node = t.ordered ? <ol start={typeof t.start === 'number' ? t.start : 1} style={{ paddingInlineStart: '1.5em', listStyleType: 'decimal' }}>{items}</ol>
           : <ul style={{ paddingInlineStart: '1.5em', listStyleType: 'disc' }}>{items}</ul>
         break
@@ -71,9 +73,11 @@ function renderMarkdown(value: string): ReactNode {
 /** Stateless source authority: rendering, selection, source view/copy and edit
  * requests never infer field admission, a saved state, or persistence rights. */
 export default function MarkdownReadView({ value, readOnly = false, onRequestEdit }: MarkdownReadViewProps) {
-  const content = useMemo(() => renderMarkdown(value), [value])
+  const { lang } = useTranslation()
+  const text = (key: MarkdownKey, params?: import('../../i18n/types').MessageParams) => displayMarkdown(lang, key, params)
+  const content = useMemo(() => renderMarkdown(value, (key, params) => displayMarkdown(lang, key, params)), [value, lang])
   const [sourceVisible, setSourceVisible] = useState(false)
-  const [copyResult, setCopyResult] = useState<{ value: string; status: string } | null>(null)
+  const [copyResult, setCopyResult] = useState<{ value: string; status: 'copySuccess' | 'copyFailure' } | null>(null)
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pointer = useRef({ x: 0, y: 0, moved: false })
   const cancelClick = useCallback(() => { if (clickTimer.current != null) clearTimeout(clickTimer.current); clickTimer.current = null }, [])
@@ -92,15 +96,15 @@ export default function MarkdownReadView({ value, readOnly = false, onRequestEdi
   }
   const copy = async () => {
     setCopyResult(null)
-    try { await navigator.clipboard.writeText(value); setCopyResult({ value, status: '源码已复制' }) }
-    catch { setCopyResult({ value, status: '复制失败，可查看源码后选择复制' }) }
+    try { await navigator.clipboard.writeText(value); setCopyResult({ value, status: 'copySuccess' }) }
+    catch { setCopyResult({ value, status: 'copyFailure' }) }
   }
   return <section data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.75em', fontSize: '.8em' }}>
-      <button type="button" aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{sourceVisible ? '返回阅读' : '查看源码'}</button>
-      <button type="button" onClick={() => { cancelClick(); void copy() }}>复制源码</button>
-      {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>编辑源码</button>}
-      <span role="status">{copyResult?.value === value ? copyResult.status : ''}</span>
+      <button type="button" aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{text(sourceVisible ? 'returnRead' : 'viewSource')}</button>
+      <button type="button" onClick={() => { cancelClick(); void copy() }}>{text('copySource')}</button>
+      {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>{text('editSource')}</button>}
+      <span role="status">{copyResult?.value === value ? text(copyResult.status) : ''}</span>
     </div>
     <div data-markdown-body onClick={request} onDoubleClick={cancelClick}
       onPointerDown={event => { pointer.current = { x: event.clientX, y: event.clientY, moved: false } }}
