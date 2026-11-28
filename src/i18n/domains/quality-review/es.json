@@ -95,7 +95,7 @@
   "adoptRevision": "Confirmar adopción de la revisión",
   "discardRevision": "Descartar revisión",
   "consistencyEmpty": "No se encontraron problemas de coherencia localizables. Aún deben comprobarse los hechos clave y las liquidaciones.",
-  "severityHard": "Conflicto firme",
+  "severityHard": "Contradicción directa",
   "severityRisk": "Riesgo potencial",
   "severityUnknown": "Información insuficiente",
   "citationWarning": "La cita proporcionada difiere de la posición elegida. Debajo aparece el original; comprueba la sugerencia.",

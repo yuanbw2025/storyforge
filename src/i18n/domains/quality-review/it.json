@@ -95,7 +95,7 @@
   "adoptRevision": "Conferma l’adozione della revisione",
   "discardRevision": "Scarta revisione",
   "consistencyEmpty": "Non sono stati trovati problemi di coerenza localizzabili. Fatti chiave e saldi richiedono comunque verifica.",
-  "severityHard": "Conflitto certo",
+  "severityHard": "Contraddizione diretta",
   "severityRisk": "Rischio potenziale",
   "severityUnknown": "Informazioni insufficienti",
   "citationWarning": "La citazione fornita differisce dalla posizione scelta. Sotto compare il testo originale; verifica il consiglio.",
