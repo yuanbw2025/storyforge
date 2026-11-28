@@ -45,15 +45,25 @@ export async function prepareWorkIntentLocale(locale: LangCode): Promise<void> {
 }
 export const workIntentTranslator = service.translator
 
-export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { content: string; summary: string; title: string } {
-  assertWorkIntentPresetSources()
-  const t = service.translator(locale), native = locale !== 'zh-CN'
-  const genres = work.genres.map(id => {
+function genreList(genres: readonly string[], locale: LangCode, t: ReturnType<typeof workIntentTranslator>): string {
+  const native = locale !== 'zh-CN'
+  return genres.map(id => {
     const option = native ? GENRE_OPTIONS.find(option => option.value === id) : undefined
     if (option) return t(`workGenre_${option.value}`)
     const meta = native ? getGenreMetadata(id.trim()) : undefined
     return meta ? t(`genreLabel_${meta.id}`) : id
   }).join(t('listSeparator'))
+}
+/** Reuse the exact owned-preset/alias projection; unknown author values remain raw. */
+export function formatWorkIntentGenres(genres: readonly string[], locale: LangCode = 'zh-CN'): string {
+  assertWorkIntentPresetSources()
+  return genreList(genres, locale, service.translator(locale))
+}
+
+export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { content: string; summary: string; title: string } {
+  assertWorkIntentPresetSources()
+  const t = service.translator(locale), native = locale !== 'zh-CN'
+  const genres = genreList(work.genres, locale, t)
   const metas = new Map<string, string>()
   if (native) for (const id of work.genres.map(id => id.trim()).filter(Boolean)) {
     const meta = getGenreMetadata(id)

@@ -26,10 +26,19 @@ export function translateWorldGeneration(locale: LangCode, key: WorldGenerationK
   return resolveCatalogMessage(WORLD_GENERATION_CATALOGS, locale, key, params)
 }
 /** Finite application refusal; original parameters never enter template parsing. */
+export type WorldGenerationErrorKey = Extract<WorldGenerationKey, `error${string}`>
+interface WorldGenerationErrorOptions {
+  originalDiagnostic?: string
+  /** Compatibility for the legacy Chinese API; other languages use the owned summary. */
+  useOriginalChineseMessage?: boolean
+}
 export class WorldGenerationError extends Error {
   readonly params: MessageParams | undefined
-  constructor(readonly locale: LangCode, readonly key: Extract<WorldGenerationKey, `error${string}`>, params?: MessageParams) {
-    super(translateWorldGeneration(locale, key, params))
+  readonly originalDiagnostic: string | undefined
+  constructor(readonly locale: LangCode, readonly key: WorldGenerationErrorKey, params?: MessageParams, options: WorldGenerationErrorOptions = {}) {
+    super(locale === 'zh-CN' && options.useOriginalChineseMessage && options.originalDiagnostic !== undefined
+      ? options.originalDiagnostic : translateWorldGeneration(locale, key, params))
     this.params = params === undefined ? undefined : Object.freeze({ ...params })
+    this.originalDiagnostic = options.originalDiagnostic
   }
 }

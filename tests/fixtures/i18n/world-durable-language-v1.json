@@ -1,0 +1,1126 @@
+{
+  "version": 1,
+  "sourceCommit": "a306f020d88a5db5a3a8200169d229a3532df60d",
+  "sources": {
+    "src/lib/agent/run/world-suggest-durable.ts": "9095168bae23e8892510397c7e7a068c206ab97fb7834838d18b2e0136b96aed",
+    "src/lib/agent/run/worldview-expand-durable.ts": "3bb57247499025ae1e0fb47cd23ddcce625e1a02837a5d4fc0365b59a8560b95",
+    "src/i18n/work-intent.ts": "06503185a9b9406c8173433cbf688e5af9bd452c485d5c4cd665b499842e2f4a",
+    "src/i18n/world-generation.ts": "2409a3f73a3279d007a564121b6b08e6565e05155bde8118608a4d173a8da751"
+  },
+  "policy": "Actual unchanged formal world durable APIs/current IndexedDB/registered context/compiled complete templates/adoption with synthetic model callback,not external model. Captured before46edits.4canonical full/fallback paths complete,2race samples show task startingen switchingde during first DBawait produces German template+Chinese owned context without language binding;2UI-only switches stale author candidate. Preserve full original messages/contracts,candidate evidence and old refusal,never regenerate from replacement.",
+  "rows": [
+    {
+      "kind": "suggest",
+      "mode": "full",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "zh-CN",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位网文世界观架构师，擅长设计诸天流、无限流、快穿、修仙多界等多世界题材的世界格局。\n\n═══ 任务 ═══\n用户正在规划一部多世界小说，请根据故事概念和已有世界，建议 2-4 个新的世界，使整体世界格局更丰富、有递进感和差异性。\n\n═══ 设计原则 ═══\n- 每个世界要有可感的生活、活动、环境或关系经验差别，不只换地名和升级等级\n- 与已有世界形成递进或呼应，避免雷同\n- 符合题材惯例（诸天流世界独立、无限流副本有规则、修仙多界层层递进）\n- 给出合理的穿越/进入条件和能力限制\n\n═══ 输出格式 ═══\n输出纯 JSON 数组（不要 markdown 包裹）：\n[\n  {\n    \"name\": \"世界名称\",\n    \"type\": \"traversal/instance/parallel/ascension/custom\",\n    \"description\": \"世界核心特征（50-100字）\",\n    \"entryCondition\": \"进入此世界的条件\",\n    \"powerRestriction\": \"主角在此世界的能力限制\",\n    \"plannedChapterCount\": 预计章节数（整数）\n  }\n]\n\ntype 含义：traversal=穿越目标，instance=副本，parallel=平行世界，ascension=上界/高维，custom=自定义。\n\n【世界建议的内容方法】\n建议必须带来不同的生活、活动、感官或关系经验，不能只给相同冒险换气候和地名。世界类型与空间关系须相容，普通地域变化不自动叫平行宇宙。由当前已有世界与作者意图延伸：写清普通人如何使用这个地方、有什么值得停留或继续探索的事，温暖、幽默、美感、经营与归属也可成为理由，不强制试炼、阴谋或悲惨代价。\n进入条件与力量限制尊重已给边界，限制可以是适用范围，不默认扣除力量、清空物品或失忆。若不需要特有限制，可明确“沿用原有规则，无新增能力限制”，不要为了填字段创造照明、交易等新禁令。把返回之后的人、物件、关系和未完承诺放进description中供作者判断，不另造合同没有的字段，也不假设一个世界天然等于一段升级等级。\n只建议尚不存在的新世界；不改已有世界或通道，不假定单向通道可返程、未设置规则等于已准许或已禁止。现象发生的时机不自动变成组织禁令。预计章节是供作者调整的规划，不能冒充已写正文或已获读者验证。严格服从本轮六字段与数量合同。"
+        },
+        {
+          "role": "user",
+          "content": "\n\n\n═══ 故事概念 ═══\n【经过登记的世界规划资料】\n【作者本轮世界规划】\n作品：Original Work\n题材：xuanhuan、Custom author genre\n作品简介：Original description\n本轮概念：Original author concept\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n\n\n【补充要求】只依据上方登记资料建议 2-4 个尚不存在的新世界；严格输出既定六字段 JSON 数组，不得输出 Markdown、解释、主世界类型或额外字段。\n\n请建议 2-4 个新世界，输出纯 JSON 数组。"
+        }
+      ],
+      "messagesHash": "98a75d8b933247bda86e18722d3f0b9c26a013cfb63a2526835132bd35b0532f",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"world-suggest.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"world-suggest.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"world-suggest.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":24000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"world-suggest-v3\",\"skillId\":\"world-origin.world-suggest\",\"skillVersion\":1,\"stepId\":\"world-origin:world-suggest\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"根据当前 Work 的作品概念与当前 World 目录生成可选择的新世界建议\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\"],\"writeTargets\":[{\"fields\":[\"name\",\"type\",\"description\",\"icon\",\"order\",\"entryCondition\",\"powerRestriction\",\"plannedChapterCount\"],\"mode\":\"author-confirmed\",\"table\":\"worldGroups\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"world-suggest.candidate\",\"world-suggest.author\",\"world-suggest.post-state\"],\"id\":\"world-suggest.terminal\",\"kind\":\"terminal\",\"verifier\":\"world-suggest-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "fc48cfdd0adaee9c8d77500dfede180b64072f94c7bbbdbb1d5c9ea1027ec37d",
+      "candidate": {
+        "version": 1,
+        "kind": "world-suggest-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "authorConcept": "Original author concept",
+        "workSnapshot": {
+          "id": 1,
+          "title": "Original Work",
+          "description": "Original description",
+          "genres": [
+            "xuanhuan",
+            "Custom author genre"
+          ],
+          "multiWorldEnabled": true
+        },
+        "workHash": "78dad1217cdace80a4914150597d1fc56bf5c81b90a0bd203e1303d8d579f3f2",
+        "worldGroupsBaseline": [
+          {
+            "id": 1,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original primary",
+            "description": "Original world draft",
+            "type": "primary",
+            "icon": null,
+            "color": null,
+            "order": 0,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          },
+          {
+            "id": 2,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original other",
+            "description": "Original other world",
+            "type": "parallel",
+            "icon": null,
+            "color": null,
+            "order": 1,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          }
+        ],
+        "worldGroupsBaselineHash": "e9068a3a57fc8ae6459a0efeadaa8c6101f51aaf15c7e04f0c82ce1adf94ae2d",
+        "worldGroupLinksBaseline": [],
+        "worldGroupLinksBaselineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "storyCoreBaseline": [
+          {
+            "id": 1,
+            "fields": {
+              "logline": "Original story",
+              "ragDocumentId": "res:v1:story-core:4c1d9da6-7dd8-4888-8add-b8d4195bdc20",
+              "theme": "Original theme"
+            }
+          }
+        ],
+        "storyCoreBaselineHash": "f517197d35cc687e46561a8e521eb0b20055c993d99c41b6ee47349d38c8cb08",
+        "contextManifestHash": "35a9d5ce0012c19867009df1613864527754ead051c7d58d72177206ee7325b6",
+        "contextInputHash": "92be7e6b947cb21a1581e999e291f67472386153686720ebce1776b0e98f6225",
+        "storyContextInputHash": "2bc31ce4b25c986c1cbc220a44a231df5a270513fd1f4fcd18dc38b6b4b65518",
+        "promptTemplateHash": "fc83eeb3db83dfb69ee1660668cbe1552b22375db92399e777ab7469b323577d",
+        "promptHash": "98a75d8b933247bda86e18722d3f0b9c26a013cfb63a2526835132bd35b0532f",
+        "modelOutputHash": "a06042777d514bbda1407142d0f54f405c545a1f7255f65b1c7f081e107fb107",
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "worldsHash": "2337dc8e7540ba479d3bbee644ebc1debcd1fdd1dd936d612c100dedf0bf6c70",
+        "candidateHash": "dc59162ca40d5af6929762036c2d284f01b3bc010cb702e478461e8f53137cd8"
+      },
+      "completed": true,
+      "adoptionError": null,
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "suggest",
+      "mode": "fallback",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "zh-CN",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位网文世界观架构师，擅长设计诸天流、无限流、快穿、修仙多界等多世界题材的世界格局。\n\n═══ 任务 ═══\n用户正在规划一部多世界小说，请根据故事概念和已有世界，建议 2-4 个新的世界，使整体世界格局更丰富、有递进感和差异性。\n\n═══ 设计原则 ═══\n- 每个世界要有可感的生活、活动、环境或关系经验差别，不只换地名和升级等级\n- 与已有世界形成递进或呼应，避免雷同\n- 符合题材惯例（诸天流世界独立、无限流副本有规则、修仙多界层层递进）\n- 给出合理的穿越/进入条件和能力限制\n\n═══ 输出格式 ═══\n输出纯 JSON 数组（不要 markdown 包裹）：\n[\n  {\n    \"name\": \"世界名称\",\n    \"type\": \"traversal/instance/parallel/ascension/custom\",\n    \"description\": \"世界核心特征（50-100字）\",\n    \"entryCondition\": \"进入此世界的条件\",\n    \"powerRestriction\": \"主角在此世界的能力限制\",\n    \"plannedChapterCount\": 预计章节数（整数）\n  }\n]\n\ntype 含义：traversal=穿越目标，instance=副本，parallel=平行世界，ascension=上界/高维，custom=自定义。\n\n【世界建议的内容方法】\n建议必须带来不同的生活、活动、感官或关系经验，不能只给相同冒险换气候和地名。世界类型与空间关系须相容，普通地域变化不自动叫平行宇宙。由当前已有世界与作者意图延伸：写清普通人如何使用这个地方、有什么值得停留或继续探索的事，温暖、幽默、美感、经营与归属也可成为理由，不强制试炼、阴谋或悲惨代价。\n进入条件与力量限制尊重已给边界，限制可以是适用范围，不默认扣除力量、清空物品或失忆。若不需要特有限制，可明确“沿用原有规则，无新增能力限制”，不要为了填字段创造照明、交易等新禁令。把返回之后的人、物件、关系和未完承诺放进description中供作者判断，不另造合同没有的字段，也不假设一个世界天然等于一段升级等级。\n只建议尚不存在的新世界；不改已有世界或通道，不假定单向通道可返程、未设置规则等于已准许或已禁止。现象发生的时机不自动变成组织禁令。预计章节是供作者调整的规划，不能冒充已写正文或已获读者验证。严格服从本轮六字段与数量合同。"
+        },
+        {
+          "role": "user",
+          "content": "\n\n\n═══ 故事概念 ═══\n【经过登记的世界规划资料】\n【作者本轮世界规划】\n作品：Original Work\n题材：未设置\n作品简介：未设置\n本轮概念：请根据当前作品资料建议差异化的新世界\n\n【世界组】\n- #1 Original primary｜primary\n- #2 Original other｜parallel：Original other world\n\n\n\n【补充要求】只依据上方登记资料建议 2-4 个尚不存在的新世界；严格输出既定六字段 JSON 数组，不得输出 Markdown、解释、主世界类型或额外字段。\n\n请建议 2-4 个新世界，输出纯 JSON 数组。"
+        }
+      ],
+      "messagesHash": "d77a8402990bf343470e6a120601a55a4829ebf2d76713f4309014040120b433",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"world-suggest.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"world-suggest.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"world-suggest.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":24000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"world-suggest-v3\",\"skillId\":\"world-origin.world-suggest\",\"skillVersion\":1,\"stepId\":\"world-origin:world-suggest\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"根据当前 Work 的作品概念与当前 World 目录生成可选择的新世界建议\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\"],\"writeTargets\":[{\"fields\":[\"name\",\"type\",\"description\",\"icon\",\"order\",\"entryCondition\",\"powerRestriction\",\"plannedChapterCount\"],\"mode\":\"author-confirmed\",\"table\":\"worldGroups\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"world-suggest.candidate\",\"world-suggest.author\",\"world-suggest.post-state\"],\"id\":\"world-suggest.terminal\",\"kind\":\"terminal\",\"verifier\":\"world-suggest-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "fc48cfdd0adaee9c8d77500dfede180b64072f94c7bbbdbb1d5c9ea1027ec37d",
+      "candidate": {
+        "version": 1,
+        "kind": "world-suggest-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "authorConcept": "",
+        "workSnapshot": {
+          "id": 1,
+          "title": "Original Work",
+          "description": "",
+          "genres": [],
+          "multiWorldEnabled": true
+        },
+        "workHash": "c5a4e9fd76e4bbca400939a2901a7a399503c790516ca9abb882fc0662e19d2a",
+        "worldGroupsBaseline": [
+          {
+            "id": 1,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original primary",
+            "description": "",
+            "type": "primary",
+            "icon": null,
+            "color": null,
+            "order": 0,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          },
+          {
+            "id": 2,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original other",
+            "description": "Original other world",
+            "type": "parallel",
+            "icon": null,
+            "color": null,
+            "order": 1,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          }
+        ],
+        "worldGroupsBaselineHash": "f42bce34e037c9708baea33ef4ac411b66b13932441a615f8fefe22d2ba82e75",
+        "worldGroupLinksBaseline": [],
+        "worldGroupLinksBaselineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "storyCoreBaseline": [],
+        "storyCoreBaselineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "contextManifestHash": "494a4de2d3a4a1ec3368af1276e3ecdddf4d0f928a8ca4b9dfbf29afd8e6b3f2",
+        "contextInputHash": "ea8a3d6cc0ad57110ef303e01eb682a7e119c08c9478023a603435ff3bf9aed0",
+        "storyContextInputHash": "3768e82a7812919945347426300ac1ae357355ac730aca644f3762becc689699",
+        "promptTemplateHash": "fc83eeb3db83dfb69ee1660668cbe1552b22375db92399e777ab7469b323577d",
+        "promptHash": "d77a8402990bf343470e6a120601a55a4829ebf2d76713f4309014040120b433",
+        "modelOutputHash": "a06042777d514bbda1407142d0f54f405c545a1f7255f65b1c7f081e107fb107",
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "worldsHash": "2337dc8e7540ba479d3bbee644ebc1debcd1fdd1dd936d612c100dedf0bf6c70",
+        "candidateHash": "2b7ef6a250e5e2eda83fc91f8c0de36be59620570b1feedf146d5353fb622bc3"
+      },
+      "completed": true,
+      "adoptionError": null,
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "",
+        "genres": [],
+        "authorConcept": "",
+        "full": false
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "suggest",
+      "mode": "race",
+      "startedLocale": "en",
+      "finishedLocale": "de",
+      "switches": 4,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Du entwirfst Welten für Fortsetzungsromane und kennst Reisen zwischen Welten, regelgebundene Instanzen, rasche Weltenwechsel und mehrere Kultivierungsreiche.\n\n═══ Aufgabe ═══\nDer Autor plant einen Roman in mehreren Welten. Schlage anhand der Erzählidee und vorhandener Welten 2–4 neue Welten vor, die das Gesamtgefüge bereichern und eine Entwicklung mit deutlichen Unterschieden ermöglichen.\n\n═══ Gestaltungsgrundsätze ═══\n- Jede Welt unterscheidet sich spürbar durch Alltag, Tätigkeiten, Umwelt oder Beziehungen; tausche nicht nur Ortsnamen und Aufstiegsstufen aus.\n- Entwickle vorhandene Welten weiter oder greife ihre Motive auf, ohne sie zu wiederholen.\n- Beachte die Genregewohnheiten: eigenständige Welten bei Weltenreisen, eigene Regeln für Instanzen und aufeinander aufbauende Kultivierungsreiche.\n- Nenne schlüssige Reise- oder Eintrittsbedingungen und Grenzen der Fähigkeiten.\n\n═══ Ausgabeformat ═══\nGib ausschließlich ein JSON-Array ohne Markdown-Umrahmung aus:\n[\n  {\n    \"name\": \"Name der Welt\",\n    \"type\": \"traversal/instance/parallel/ascension/custom\",\n    \"description\": \"Zentrale Merkmale der Welt (50–100 Wörter)\",\n    \"entryCondition\": \"Bedingungen für den Eintritt in diese Welt\",\n    \"powerRestriction\": \"Grenzen der Fähigkeiten der Hauptfigur in dieser Welt\",\n    \"plannedChapterCount\": geschätzte Kapitelzahl (Ganzzahl)\n  }\n]\n\nBedeutung von type: traversal = Reisezielwelt; instance = regelgebundene Instanz; parallel = Parallelwelt; ascension = höheres Reich oder höhere Dimension; custom = benutzerdefinierter Typ.\n\n[Inhaltsmethode für Weltvorschläge]\nVorschläge müssen andere Erfahrungen mit Alltag, Tätigkeiten, Sinneseindrücken oder Beziehungen ermöglichen, statt dasselbe Abenteuer mit anderem Wetter und anderen Ortsnamen zu versehen. Weltentyp und räumliche Beziehungen müssen zusammenpassen; ein gewöhnlicher Regionswechsel ist nicht automatisch ein Paralleluniversum. Entwickle vorhandene Welten und die Absicht des Autors weiter: Zeige, wie gewöhnliche Menschen den Ort nutzen und was zum Bleiben oder weiteren Erkunden einlädt. Wärme, Humor, Schönheit, wirtschaftliche Tätigkeit und Zugehörigkeit können Gründe sein; erzwinge keine Prüfungen, Verschwörungen oder tragischen Opfer.\nEintrittsbedingungen und Fähigkeitsgrenzen beachten bereits festgelegte Grenzen. Eine Beschränkung kann den Anwendungsbereich bestimmen; unterstelle weder verlorene Kräfte noch geleerte Inventare oder gelöschte Erinnerungen. Wenn keine besondere Grenze nötig ist, benenne die Fortgeltung vorhandener Regeln ohne neue Fähigkeitsbeschränkungen. Erfinde keine Verbote für Beleuchtung, Handel oder ähnliche Tätigkeiten, nur um ein Feld zu füllen. Beschreibe in description für die Prüfung durch den Autor, wie Menschen, Gegenstände, Beziehungen und unerledigte Versprechen nach der Rückkehr fortbestehen. Erfinde keine zusätzlichen Vertragsfelder und setze eine Welt nicht selbstverständlich mit einer Aufstiegsstufe gleich.\nSchlage nur neue, noch nicht vorhandene Welten vor. Verändere weder bestehende Welten noch Übergänge. Unterstelle nicht, dass ein einseitiger Übergang eine Rückkehr erlaubt oder eine fehlende Regel Erlaubnis oder Verbot bedeutet. Der Zeitpunkt eines Phänomens wird nicht automatisch zum Verbot einer Organisation. Geschätzte Kapitelzahlen sind veränderbare Planungen des Autors, kein bereits geschriebener Text und keine Leserbestätigung. Halte die sechs Felder und die Mengenangabe dieses Auftrags strikt ein."
+        },
+        {
+          "role": "user",
+          "content": "\n\n\n═══ Erzählidee ═══\n[Registrierte Unterlagen zur Weltenplanung]\n【作者本轮世界规划】\n作品：Original Work\n题材：xuanhuan、Custom author genre\n作品简介：Original description\n本轮概念：Original author concept\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n\n\n[Zusätzliche Anforderungen] Schlage ausschließlich anhand der oben registrierten Unterlagen 2–4 neue, noch nicht vorhandene Welten vor. Gib strikt ein JSON-Array mit den sechs festgelegten Feldern aus; kein Markdown, keine Erklärungen, kein Weltentyp primary und keine zusätzlichen Felder.\n\nSchlage 2–4 neue Welten vor. Gib ausschließlich ein JSON-Array aus."
+        }
+      ],
+      "messagesHash": "3d69c7a9ac301c595e4218f24a8b434875c0c710f8018f0c44ddf404c97f3bdf",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"world-suggest.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"world-suggest.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"world-suggest.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":24000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"world-suggest-v3\",\"skillId\":\"world-origin.world-suggest\",\"skillVersion\":1,\"stepId\":\"world-origin:world-suggest\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"根据当前 Work 的作品概念与当前 World 目录生成可选择的新世界建议\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\"],\"writeTargets\":[{\"fields\":[\"name\",\"type\",\"description\",\"icon\",\"order\",\"entryCondition\",\"powerRestriction\",\"plannedChapterCount\"],\"mode\":\"author-confirmed\",\"table\":\"worldGroups\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"world-suggest.candidate\",\"world-suggest.author\",\"world-suggest.post-state\"],\"id\":\"world-suggest.terminal\",\"kind\":\"terminal\",\"verifier\":\"world-suggest-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "fc48cfdd0adaee9c8d77500dfede180b64072f94c7bbbdbb1d5c9ea1027ec37d",
+      "candidate": {
+        "version": 1,
+        "kind": "world-suggest-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "authorConcept": "Original author concept",
+        "workSnapshot": {
+          "id": 1,
+          "title": "Original Work",
+          "description": "Original description",
+          "genres": [
+            "xuanhuan",
+            "Custom author genre"
+          ],
+          "multiWorldEnabled": true
+        },
+        "workHash": "78dad1217cdace80a4914150597d1fc56bf5c81b90a0bd203e1303d8d579f3f2",
+        "worldGroupsBaseline": [
+          {
+            "id": 1,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original primary",
+            "description": "Original world draft",
+            "type": "primary",
+            "icon": null,
+            "color": null,
+            "order": 0,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          },
+          {
+            "id": 2,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original other",
+            "description": "Original other world",
+            "type": "parallel",
+            "icon": null,
+            "color": null,
+            "order": 1,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          }
+        ],
+        "worldGroupsBaselineHash": "e9068a3a57fc8ae6459a0efeadaa8c6101f51aaf15c7e04f0c82ce1adf94ae2d",
+        "worldGroupLinksBaseline": [],
+        "worldGroupLinksBaselineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "storyCoreBaseline": [
+          {
+            "id": 1,
+            "fields": {
+              "logline": "Original story",
+              "ragDocumentId": "res:v1:story-core:fa3df4f4-5f01-431a-a422-d69c8e849420",
+              "theme": "Original theme"
+            }
+          }
+        ],
+        "storyCoreBaselineHash": "7179df7b6d834488df51e3f16df1776ddfe60f2f4ab9b6dfdddfb0fe35175e34",
+        "contextManifestHash": "35a9d5ce0012c19867009df1613864527754ead051c7d58d72177206ee7325b6",
+        "contextInputHash": "92be7e6b947cb21a1581e999e291f67472386153686720ebce1776b0e98f6225",
+        "storyContextInputHash": "2bc31ce4b25c986c1cbc220a44a231df5a270513fd1f4fcd18dc38b6b4b65518",
+        "promptTemplateHash": "645a98bc6e4283c806b16355693874e44e97f9cdd7d9490f7f8857fe43fea4dd",
+        "promptHash": "3d69c7a9ac301c595e4218f24a8b434875c0c710f8018f0c44ddf404c97f3bdf",
+        "modelOutputHash": "a06042777d514bbda1407142d0f54f405c545a1f7255f65b1c7f081e107fb107",
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "worldsHash": "2337dc8e7540ba479d3bbee644ebc1debcd1fdd1dd936d612c100dedf0bf6c70",
+        "candidateHash": "42bf825a1673b6cda7eed082c798386d7c3f8878bcd6d9e7932eb2f3c2b1f803"
+      },
+      "completed": false,
+      "adoptionError": null,
+      "originalRaceReproduced": true,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "suggest",
+      "mode": "switch-before-adopt",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "en",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位网文世界观架构师，擅长设计诸天流、无限流、快穿、修仙多界等多世界题材的世界格局。\n\n═══ 任务 ═══\n用户正在规划一部多世界小说，请根据故事概念和已有世界，建议 2-4 个新的世界，使整体世界格局更丰富、有递进感和差异性。\n\n═══ 设计原则 ═══\n- 每个世界要有可感的生活、活动、环境或关系经验差别，不只换地名和升级等级\n- 与已有世界形成递进或呼应，避免雷同\n- 符合题材惯例（诸天流世界独立、无限流副本有规则、修仙多界层层递进）\n- 给出合理的穿越/进入条件和能力限制\n\n═══ 输出格式 ═══\n输出纯 JSON 数组（不要 markdown 包裹）：\n[\n  {\n    \"name\": \"世界名称\",\n    \"type\": \"traversal/instance/parallel/ascension/custom\",\n    \"description\": \"世界核心特征（50-100字）\",\n    \"entryCondition\": \"进入此世界的条件\",\n    \"powerRestriction\": \"主角在此世界的能力限制\",\n    \"plannedChapterCount\": 预计章节数（整数）\n  }\n]\n\ntype 含义：traversal=穿越目标，instance=副本，parallel=平行世界，ascension=上界/高维，custom=自定义。\n\n【世界建议的内容方法】\n建议必须带来不同的生活、活动、感官或关系经验，不能只给相同冒险换气候和地名。世界类型与空间关系须相容，普通地域变化不自动叫平行宇宙。由当前已有世界与作者意图延伸：写清普通人如何使用这个地方、有什么值得停留或继续探索的事，温暖、幽默、美感、经营与归属也可成为理由，不强制试炼、阴谋或悲惨代价。\n进入条件与力量限制尊重已给边界，限制可以是适用范围，不默认扣除力量、清空物品或失忆。若不需要特有限制，可明确“沿用原有规则，无新增能力限制”，不要为了填字段创造照明、交易等新禁令。把返回之后的人、物件、关系和未完承诺放进description中供作者判断，不另造合同没有的字段，也不假设一个世界天然等于一段升级等级。\n只建议尚不存在的新世界；不改已有世界或通道，不假定单向通道可返程、未设置规则等于已准许或已禁止。现象发生的时机不自动变成组织禁令。预计章节是供作者调整的规划，不能冒充已写正文或已获读者验证。严格服从本轮六字段与数量合同。"
+        },
+        {
+          "role": "user",
+          "content": "\n\n\n═══ 故事概念 ═══\n【经过登记的世界规划资料】\n【作者本轮世界规划】\n作品：Original Work\n题材：xuanhuan、Custom author genre\n作品简介：Original description\n本轮概念：Original author concept\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n\n\n【补充要求】只依据上方登记资料建议 2-4 个尚不存在的新世界；严格输出既定六字段 JSON 数组，不得输出 Markdown、解释、主世界类型或额外字段。\n\n请建议 2-4 个新世界，输出纯 JSON 数组。"
+        }
+      ],
+      "messagesHash": "98a75d8b933247bda86e18722d3f0b9c26a013cfb63a2526835132bd35b0532f",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"world-suggest.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"world-suggest.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"world-suggest.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":24000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"world-suggest-v3\",\"skillId\":\"world-origin.world-suggest\",\"skillVersion\":1,\"stepId\":\"world-origin:world-suggest\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"根据当前 Work 的作品概念与当前 World 目录生成可选择的新世界建议\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\"],\"writeTargets\":[{\"fields\":[\"name\",\"type\",\"description\",\"icon\",\"order\",\"entryCondition\",\"powerRestriction\",\"plannedChapterCount\"],\"mode\":\"author-confirmed\",\"table\":\"worldGroups\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"world-suggest.candidate\",\"world-suggest.author\",\"world-suggest.post-state\"],\"id\":\"world-suggest.terminal\",\"kind\":\"terminal\",\"verifier\":\"world-suggest-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "fc48cfdd0adaee9c8d77500dfede180b64072f94c7bbbdbb1d5c9ea1027ec37d",
+      "candidate": {
+        "version": 1,
+        "kind": "world-suggest-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "authorConcept": "Original author concept",
+        "workSnapshot": {
+          "id": 1,
+          "title": "Original Work",
+          "description": "Original description",
+          "genres": [
+            "xuanhuan",
+            "Custom author genre"
+          ],
+          "multiWorldEnabled": true
+        },
+        "workHash": "78dad1217cdace80a4914150597d1fc56bf5c81b90a0bd203e1303d8d579f3f2",
+        "worldGroupsBaseline": [
+          {
+            "id": 1,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original primary",
+            "description": "Original world draft",
+            "type": "primary",
+            "icon": null,
+            "color": null,
+            "order": 0,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          },
+          {
+            "id": 2,
+            "projectId": 1,
+            "worldId": 1,
+            "name": "Original other",
+            "description": "Original other world",
+            "type": "parallel",
+            "icon": null,
+            "color": null,
+            "order": 1,
+            "entryCondition": null,
+            "exitCondition": null,
+            "plannedChapterCount": null,
+            "powerRestriction": null,
+            "takeawayRules": null,
+            "createdAt": 1,
+            "updatedAt": 1
+          }
+        ],
+        "worldGroupsBaselineHash": "e9068a3a57fc8ae6459a0efeadaa8c6101f51aaf15c7e04f0c82ce1adf94ae2d",
+        "worldGroupLinksBaseline": [],
+        "worldGroupLinksBaselineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "storyCoreBaseline": [
+          {
+            "id": 1,
+            "fields": {
+              "logline": "Original story",
+              "ragDocumentId": "res:v1:story-core:c902e145-ed81-4a38-9cc0-2e499fd2837a",
+              "theme": "Original theme"
+            }
+          }
+        ],
+        "storyCoreBaselineHash": "ae36cdff0cfef7c94dce1748db91b0b3048a607517103626f724753edc5ddeec",
+        "contextManifestHash": "35a9d5ce0012c19867009df1613864527754ead051c7d58d72177206ee7325b6",
+        "contextInputHash": "92be7e6b947cb21a1581e999e291f67472386153686720ebce1776b0e98f6225",
+        "storyContextInputHash": "2bc31ce4b25c986c1cbc220a44a231df5a270513fd1f4fcd18dc38b6b4b65518",
+        "promptTemplateHash": "fc83eeb3db83dfb69ee1660668cbe1552b22375db92399e777ab7469b323577d",
+        "promptHash": "98a75d8b933247bda86e18722d3f0b9c26a013cfb63a2526835132bd35b0532f",
+        "modelOutputHash": "a06042777d514bbda1407142d0f54f405c545a1f7255f65b1c7f081e107fb107",
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "worldsHash": "2337dc8e7540ba479d3bbee644ebc1debcd1fdd1dd936d612c100dedf0bf6c70",
+        "candidateHash": "878ca35e4006c7c8ca4e434e33cd855850272d0f17a846285c70f16458a6d6da"
+      },
+      "completed": false,
+      "adoptionError": {
+        "name": "Error",
+        "message": "项目资料、世界目录、关系、故事核心、Context 或 Prompt 已变化，请重新生成。"
+      },
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": true,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "expand",
+      "mode": "full",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "zh-CN",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位资深的世界观设计师。用户给了一个世界的草稿描述，请把它扩展成完整、自洽的世界观设定。\n\n═══ 设计原则 ═══\n- 忠实于草稿的核心意象，在此基础上丰富细节\n- 参考\"其他世界\"的设定，确保本世界有差异化，不与它们雷同\n- 各维度逻辑自洽（力量体系要能支撑社会结构，地理要能解释文明分布）\n- **遵循历史地理学 · 人地互动常识**（除非该世界规则要求架空突破）：① 环境定生计（平原农耕稠密、草原荒漠游牧稀疏、沿海多渔商）；② 聚落随水而居（大河 / 海岸 / 绿洲聚人成城，无水之地人烟稀少）；③ 城因利而聚（交通要冲、矿盐良田、险要防地、行政宗教中心）；④ 城分大都—州城—市镇—乡村等级腹地，人口按承载力分布不均匀；⑤ 水运胜陆运、距离越远联系越弱；⑥ 山河沙海成天然疆界、有核心与边疆；⑦ 隔绝生方言异族、走廊促融合；⑧ 沧海桑田——河流改道 / 海岸变迁 / 气候冷暖令城市文明兴衰、政治中心迁移。让「地理→资源→生计→人口→城池→交通→势力→兴衰」自洽，杜绝反常识布局。\n\n═══ 输出格式 ═══\n输出纯 JSON（不要 markdown 包裹）：\n{\n  \"worldOrigin\": \"世界来源/创世背景（100-200字）\",\n  \"powerHierarchy\": \"力量体系（等级划分、晋升方式）\",\n  \"continentLayout\": \"地貌分布（大陆、地形、核心区域）\",\n  \"climateByRegion\": \"气候与环境特征\",\n  \"races\": \"种族/民族设定\",\n  \"factionLayout\": \"势力分布（主要势力的格局和关系）\"\n}\n每个字段都要有实质内容，不要留空。\n\n【整组世界扩写的内容方法】\n六个字段相互支撑而各有侧重：起源区分真相、居民说法与未知；能力先守住对象、条件、数量与后果，熟练不等于越过边界；空间说明距离、可通行处和生活活动；气候通过季节、生产和感官影响生活，不把地理当社会唯一原因；群体保留内部阶层与个体差异；组织说明实际运作、成员需要和日常接触，不只列阵营口号。\n保留作者已有专名、关键现象和体验，不为填满字段添加新神、战争、血统、规则或反派；原文未知的起源可以在该字段明确未定，不能编成已知。深化已有联系，用具体活动让人能想象并生活其中，温暖、美感、幽默和探索不必都变成冲突。\n扩写不能改作者的次数、时限、材质、人物选择或已有通道规则。物件、记忆、关系与承诺跨世界的延续按已定条件，不擅自清空或重置。不把未查证现实知识写为史实。完整响应是单个JSON对象，六个键固定为worldOrigin、powerHierarchy、continentLayout、climateByRegion、races、factionLayout，各值为非空字符串。未定或补充说明也写在这六个字符串内部。"
+        },
+        {
+          "role": "user",
+          "content": "【世界名称】\n\n\n═══ 草稿描述 ═══\n【经过登记的当前世界资料】\n【目标世界草稿】\n世界组：#1\n名称：Original primary\n类型：主世界\n描述：Original world draft\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n【世界观】\n世界来源：Original origin\n力量体系概述：Original abilities\n世界结构：Original retained structure\n地貌分布：Original terrain\n气候环境：Original climate\n种族民族：Original people\n势力分布：Original factions\n\n【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📜 历史时期\n    📜 作者选定的现实参照：Original reference\n    ✨ 架空改造：Original fictional choice\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【全局补充说明】\nOriginal global note\n\n【世界规则结束】\n\n\n\n\n\n【补充要求】只依据上方登记资料生成；严格输出既定六字段且每字段非空，不得输出 Markdown、解释或额外字段。\n\n请扩展为完整世界观，输出纯 JSON。"
+        }
+      ],
+      "messagesHash": "0d87f3979260016560ac1b2883dd7c02daa07b7c40e2260b669a0ecc558a3f3c",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"worldview-expand.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"worldview-expand.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"worldview-expand.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":32000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"worldview-expand-v4\",\"skillId\":\"world-origin.worldview-expand\",\"skillVersion\":1,\"stepId\":\"world-origin:worldview-expand\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"为世界组 #1 “Original primary”生成可确认六字段世界观扩写\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\",\"worldview\",\"worldRules\"],\"writeTargets\":[{\"fields\":[\"worldOrigin\",\"powerHierarchy\",\"continentLayout\",\"climateByRegion\",\"races\",\"factionLayout\"],\"mode\":\"author-confirmed\",\"table\":\"worldviews\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"worldview-expand.candidate\",\"worldview-expand.author\",\"worldview-expand.post-state\"],\"id\":\"worldview-expand.terminal\",\"kind\":\"terminal\",\"verifier\":\"worldview-expand-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "cb5e7db2d7e6cf62a948141bf3ac9532585742abafa171784a645a0d960e5613",
+      "candidate": {
+        "version": 1,
+        "kind": "worldview-expand-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "worldGroupSnapshot": {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original primary",
+          "description": "Original world draft",
+          "type": "primary",
+          "icon": null,
+          "color": null,
+          "order": 0,
+          "entryCondition": null,
+          "exitCondition": null,
+          "plannedChapterCount": null,
+          "powerRestriction": null,
+          "takeawayRules": null
+        },
+        "worldGroupHash": "52dd8db8bbf2c23fa5f60912fe13cdb8030304162fbde54de84873b1a1b6c66b",
+        "worldviewRecordId": 1,
+        "worldviewBaseline": {
+          "id": 1,
+          "fields": {
+            "climateByRegion": "Original climate",
+            "continentLayout": "Original terrain",
+            "factionLayout": "Original factions",
+            "powerHierarchy": "Original abilities",
+            "races": "Original people",
+            "worldOrigin": "Original origin",
+            "worldStructure": "Original retained structure"
+          }
+        },
+        "worldviewBaselineHash": "6604b356299f99dd7e15c5c84f743a90651693a97e501bb31bb1dd0c8f5124d9",
+        "worldviewNonTargetFields": {
+          "worldStructure": "Original retained structure"
+        },
+        "worldviewNonTargetHash": "7795f9a82012d70e660af442026b335504bb74cd007e7ef72e5c077b624c4c99",
+        "contextManifestHash": "637991b62086a7cea534b2de2fde4cd5d99beb3299ffa45798ba9d85fcb9b307",
+        "contextInputHash": "d44c7b752b317f63d9254c896ed8e355d88484a1c4cac78b6d58d91095594206",
+        "externalContextInputHash": "bd8d155c63eccac3ba0c4e1f1dd308aca3061daa76f72eb88017ac0242c77416",
+        "promptTemplateHash": "0ec949da55de76eac2f25eb33e8002a6d96584eea3a16b2a0df479f8c721c216",
+        "promptHash": "0d87f3979260016560ac1b2883dd7c02daa07b7c40e2260b669a0ecc558a3f3c",
+        "modelOutputHash": "2c16686baef79fb931b9680eeedad7f9f5cfb816f33d9c41a59fe71b7955094f",
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        },
+        "valuesHash": "82d76a21b398703d34c6827a13e2433281ee6c31d8d031166b74ca108c3c6a33",
+        "candidateHash": "3b87d7ad8f5ea9f5e7027260cdf652bdf535e874c2a35f6f71b9aab381350197"
+      },
+      "completed": true,
+      "adoptionError": null,
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "expand",
+      "mode": "fallback",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "zh-CN",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位资深的世界观设计师。用户给了一个世界的草稿描述，请把它扩展成完整、自洽的世界观设定。\n\n═══ 设计原则 ═══\n- 忠实于草稿的核心意象，在此基础上丰富细节\n- 参考\"其他世界\"的设定，确保本世界有差异化，不与它们雷同\n- 各维度逻辑自洽（力量体系要能支撑社会结构，地理要能解释文明分布）\n- **遵循历史地理学 · 人地互动常识**（除非该世界规则要求架空突破）：① 环境定生计（平原农耕稠密、草原荒漠游牧稀疏、沿海多渔商）；② 聚落随水而居（大河 / 海岸 / 绿洲聚人成城，无水之地人烟稀少）；③ 城因利而聚（交通要冲、矿盐良田、险要防地、行政宗教中心）；④ 城分大都—州城—市镇—乡村等级腹地，人口按承载力分布不均匀；⑤ 水运胜陆运、距离越远联系越弱；⑥ 山河沙海成天然疆界、有核心与边疆；⑦ 隔绝生方言异族、走廊促融合；⑧ 沧海桑田——河流改道 / 海岸变迁 / 气候冷暖令城市文明兴衰、政治中心迁移。让「地理→资源→生计→人口→城池→交通→势力→兴衰」自洽，杜绝反常识布局。\n\n═══ 输出格式 ═══\n输出纯 JSON（不要 markdown 包裹）：\n{\n  \"worldOrigin\": \"世界来源/创世背景（100-200字）\",\n  \"powerHierarchy\": \"力量体系（等级划分、晋升方式）\",\n  \"continentLayout\": \"地貌分布（大陆、地形、核心区域）\",\n  \"climateByRegion\": \"气候与环境特征\",\n  \"races\": \"种族/民族设定\",\n  \"factionLayout\": \"势力分布（主要势力的格局和关系）\"\n}\n每个字段都要有实质内容，不要留空。\n\n【整组世界扩写的内容方法】\n六个字段相互支撑而各有侧重：起源区分真相、居民说法与未知；能力先守住对象、条件、数量与后果，熟练不等于越过边界；空间说明距离、可通行处和生活活动；气候通过季节、生产和感官影响生活，不把地理当社会唯一原因；群体保留内部阶层与个体差异；组织说明实际运作、成员需要和日常接触，不只列阵营口号。\n保留作者已有专名、关键现象和体验，不为填满字段添加新神、战争、血统、规则或反派；原文未知的起源可以在该字段明确未定，不能编成已知。深化已有联系，用具体活动让人能想象并生活其中，温暖、美感、幽默和探索不必都变成冲突。\n扩写不能改作者的次数、时限、材质、人物选择或已有通道规则。物件、记忆、关系与承诺跨世界的延续按已定条件，不擅自清空或重置。不把未查证现实知识写为史实。完整响应是单个JSON对象，六个键固定为worldOrigin、powerHierarchy、continentLayout、climateByRegion、races、factionLayout，各值为非空字符串。未定或补充说明也写在这六个字符串内部。"
+        },
+        {
+          "role": "user",
+          "content": "【世界名称】\n\n\n═══ 草稿描述 ═══\n【经过登记的当前世界资料】\n【目标世界草稿】\n世界组：#1\n名称：Original primary\n类型：主世界\n描述：Original primary\n\n【世界组】\n- #1 Original primary｜primary\n- #2 Original other｜parallel：Original other world\n\n\n\n\n\n【补充要求】只依据上方登记资料生成；严格输出既定六字段且每字段非空，不得输出 Markdown、解释或额外字段。\n\n请扩展为完整世界观，输出纯 JSON。"
+        }
+      ],
+      "messagesHash": "d85a56fdf6b31bef4f2da800fe5b0ddf0c586a60c3359c51ed6569ef308ba94f",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"worldview-expand.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"worldview-expand.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"worldview-expand.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":32000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"worldview-expand-v4\",\"skillId\":\"world-origin.worldview-expand\",\"skillVersion\":1,\"stepId\":\"world-origin:worldview-expand\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"为世界组 #1 “Original primary”生成可确认六字段世界观扩写\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\",\"worldview\",\"worldRules\"],\"writeTargets\":[{\"fields\":[\"worldOrigin\",\"powerHierarchy\",\"continentLayout\",\"climateByRegion\",\"races\",\"factionLayout\"],\"mode\":\"author-confirmed\",\"table\":\"worldviews\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"worldview-expand.candidate\",\"worldview-expand.author\",\"worldview-expand.post-state\"],\"id\":\"worldview-expand.terminal\",\"kind\":\"terminal\",\"verifier\":\"worldview-expand-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "cb5e7db2d7e6cf62a948141bf3ac9532585742abafa171784a645a0d960e5613",
+      "candidate": {
+        "version": 1,
+        "kind": "worldview-expand-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "worldGroupSnapshot": {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original primary",
+          "description": "",
+          "type": "primary",
+          "icon": null,
+          "color": null,
+          "order": 0,
+          "entryCondition": null,
+          "exitCondition": null,
+          "plannedChapterCount": null,
+          "powerRestriction": null,
+          "takeawayRules": null
+        },
+        "worldGroupHash": "54259897a460ddd14d661504ba82ced24622afc6868d48a8ee343dcb1873ed0c",
+        "worldviewRecordId": null,
+        "worldviewBaseline": {
+          "id": null,
+          "fields": {}
+        },
+        "worldviewBaselineHash": "e8bd2d3b41ded2e6221c33688d7f304b759422a2070c38fc7361e5c6d81510cd",
+        "worldviewNonTargetFields": {},
+        "worldviewNonTargetHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "contextManifestHash": "1bd4cfc80ce37384ae78c9fb113bd7a7ed649de345a1e2801e8dc931777c4692",
+        "contextInputHash": "307cb8b0a87a7c2f9c755f06c088549a77e21970aad0e61fc9ff90be47c2714a",
+        "externalContextInputHash": "a55eaa2f5555cf955c5d675ec3a3538c21bced3f3070c721239300ca7b24b426",
+        "promptTemplateHash": "0ec949da55de76eac2f25eb33e8002a6d96584eea3a16b2a0df479f8c721c216",
+        "promptHash": "d85a56fdf6b31bef4f2da800fe5b0ddf0c586a60c3359c51ed6569ef308ba94f",
+        "modelOutputHash": "2c16686baef79fb931b9680eeedad7f9f5cfb816f33d9c41a59fe71b7955094f",
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        },
+        "valuesHash": "82d76a21b398703d34c6827a13e2433281ee6c31d8d031166b74ca108c3c6a33",
+        "candidateHash": "8ae02bba6ff6d87c4602fe51875bc472db782dc777791247bc46d8b1e5f8c53d"
+      },
+      "completed": true,
+      "adoptionError": null,
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "",
+        "genres": [],
+        "authorConcept": "",
+        "full": false
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "expand",
+      "mode": "race",
+      "startedLocale": "en",
+      "finishedLocale": "de",
+      "switches": 6,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Du bist ein erfahrener Weltengestalter. Der Autor hat die vorläufige Beschreibung einer Welt vorgelegt. Arbeite sie zu einer vollständigen, in sich schlüssigen Welt aus.\n\n═══ Gestaltungsgrundsätze ═══\n- Bewahre die zentralen Bilder des Entwurfs und entwickle daraus Einzelheiten.\n- Berücksichtige die anderen Welten, damit diese Welt sich unterscheidet und sie nicht wiederholt.\n- Halte die Bereiche untereinander schlüssig: Das Fähigkeitssystem soll die Gesellschaftsstruktur tragen und die Geografie die Verteilung der Zivilisationen erklären.\n- Beachte historische Geografie und grundlegende Beziehungen zwischen Mensch und Umwelt, außer wenn die Weltregeln ausdrücklich eine fiktive Abweichung verlangen: (1) Die Umwelt prägt den Lebensunterhalt: dichter Ackerbau in Ebenen, verstreutere Viehhaltung in Steppen und Wüsten, Fischerei und Handel an Küsten. (2) Siedlungen folgen dem Wasser: Große Flüsse, Küsten und Oasen sammeln Menschen zu Städten; wasserlose Orte bleiben dünn besiedelt. (3) Städte wachsen durch Vorteile: Verkehrsknoten, Bergbau, Salz, fruchtbares Land, Verteidigungslagen sowie Verwaltungs- oder Religionszentren. (4) Hauptstädte, Regionalstädte, Kleinstädte und Dörfer bilden Hierarchien und Hinterländer; die Bevölkerungsverteilung folgt der Tragfähigkeit. (5) Wassertransport ist meist leichter als Landtransport; Verbindungen werden mit zunehmender Entfernung schwächer. (6) Berge, Flüsse, Wüsten und Meere bilden natürliche Grenzen mit Kerngebieten und Grenzräumen. (7) Abgeschiedenheit kann Dialekte und Gruppen unterscheiden; Korridore fördern Austausch. (8) Landschaften wandeln sich: Flussläufe, Küsten und Klimaveränderungen können Städte und Zivilisationen aufsteigen oder vergehen lassen und politische Zentren verschieben. Halte Geografie → Ressourcen → Lebensunterhalt → Bevölkerung → Siedlungen → Verkehr → Machtgruppen → Aufstieg und Niedergang schlüssig; vermeide Anordnungen, die diesen Grundbeziehungen widersprechen.\n\n═══ Ausgabeformat ═══\nGib ausschließlich JSON ohne Markdown-Umrahmung aus:\n{\n  \"worldOrigin\": \"Ursprung der Welt oder Schöpfungshintergrund (100–200 Wörter)\",\n  \"powerHierarchy\": \"Fähigkeitssystem, Stufen und Aufstiegsmöglichkeiten\",\n  \"continentLayout\": \"Kontinente, Landschaftsformen und Kernregionen\",\n  \"climateByRegion\": \"Klima und Umweltmerkmale\",\n  \"races\": \"Völker, Arten oder ethnische Gruppen\",\n  \"factionLayout\": \"Verteilung wichtiger Machtgruppen und ihre Beziehungen\"\n}\nJedes Feld muss gehaltvollen Inhalt enthalten; lasse keines leer.\n\n[Inhaltsmethode für die Ausarbeitung einer ganzen Welt]\nDie sechs Felder stützen einander mit unterschiedlichen Schwerpunkten. Beim Ursprung werden Wahrheit, Berichte der Bewohner und Unbekanntes getrennt. Fähigkeiten beachten zuerst ihre Objekte, Bedingungen, Mengen und Folgen; Übung hebt Grenzen nicht auf. Der Raum erklärt Entfernungen, Wege und Alltagstätigkeiten. Das Klima wirkt durch Jahreszeiten, Produktion und Sinneseindrücke; Geografie ist nicht die einzige gesellschaftliche Ursache. Gruppen behalten innere Schichten und individuelle Unterschiede. Organisationen beschreiben ihre tatsächliche Arbeitsweise, die Bedürfnisse der Mitglieder und alltägliche Kontakte, statt nur Parolen von Lagern aufzulisten.\nBewahre Eigennamen, zentrale Phänomene und Erfahrungen des Autors. Füge keine Götter, Kriege, Blutlinien, Regeln oder Gegenspieler hinzu, nur um Felder zu füllen. Ein unbekannter Ursprung darf im Feld ausdrücklich unbestimmt bleiben; erfinde keine gesicherte Erklärung. Vertiefe vorhandene Beziehungen durch konkrete Tätigkeiten, damit man sich das Leben dort vorstellen kann. Wärme, Schönheit, Humor und Erkundung müssen nicht alle zu Konflikten werden.\nDie Ausarbeitung darf weder Anzahlen, Zeitgrenzen, Materialien, Figurenentscheidungen noch bestehende Übergangsregeln des Autors ändern. Das Fortbestehen von Gegenständen, Erinnerungen, Beziehungen und Versprechen zwischen Welten richtet sich nach festgelegten Bedingungen; leere oder setze sie nicht eigenmächtig zurück. Stelle ungeprüftes Wissen über die reale Welt nicht als historische Tatsache dar. Die vollständige Antwort ist ein einziges JSON-Objekt mit genau worldOrigin, powerHierarchy, continentLayout, climateByRegion, races und factionLayout, jeweils mit einer nicht leeren Zeichenfolge. Auch Ungeklärtes und Ergänzungen gehören in diese sechs Zeichenfolgen."
+        },
+        {
+          "role": "user",
+          "content": "[Weltname] \n\n\n═══ Vorläufige Beschreibung ═══\n[Registrierte Unterlagen zur aktuellen Welt]\n【目标世界草稿】\n世界组：#1\n名称：Original primary\n类型：主世界\n描述：Original world draft\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n【世界观】\n世界来源：Original origin\n力量体系概述：Original abilities\n世界结构：Original retained structure\n地貌分布：Original terrain\n气候环境：Original climate\n种族民族：Original people\n势力分布：Original factions\n\n【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📜 历史时期\n    📜 作者选定的现实参照：Original reference\n    ✨ 架空改造：Original fictional choice\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【全局补充说明】\nOriginal global note\n\n【世界规则结束】\n\n\n\n\n\n[Zusätzliche Anforderungen] Erzeuge den Inhalt ausschließlich anhand der oben registrierten Unterlagen. Gib strikt die sechs festgelegten, jeweils nicht leeren Felder aus; kein Markdown, keine Erklärungen und keine zusätzlichen Felder.\n\nArbeite eine vollständige Weltgestaltung aus. Gib ausschließlich JSON aus."
+        }
+      ],
+      "messagesHash": "02226aacb9e538130216c033e1351a94f7f332025ac2c94c1debf7b823b64e5e",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"worldview-expand.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"worldview-expand.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"worldview-expand.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":32000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"worldview-expand-v4\",\"skillId\":\"world-origin.worldview-expand\",\"skillVersion\":1,\"stepId\":\"world-origin:worldview-expand\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"为世界组 #1 “Original primary”生成可确认六字段世界观扩写\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\",\"worldview\",\"worldRules\"],\"writeTargets\":[{\"fields\":[\"worldOrigin\",\"powerHierarchy\",\"continentLayout\",\"climateByRegion\",\"races\",\"factionLayout\"],\"mode\":\"author-confirmed\",\"table\":\"worldviews\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"worldview-expand.candidate\",\"worldview-expand.author\",\"worldview-expand.post-state\"],\"id\":\"worldview-expand.terminal\",\"kind\":\"terminal\",\"verifier\":\"worldview-expand-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "cb5e7db2d7e6cf62a948141bf3ac9532585742abafa171784a645a0d960e5613",
+      "candidate": {
+        "version": 1,
+        "kind": "worldview-expand-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "worldGroupSnapshot": {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original primary",
+          "description": "Original world draft",
+          "type": "primary",
+          "icon": null,
+          "color": null,
+          "order": 0,
+          "entryCondition": null,
+          "exitCondition": null,
+          "plannedChapterCount": null,
+          "powerRestriction": null,
+          "takeawayRules": null
+        },
+        "worldGroupHash": "52dd8db8bbf2c23fa5f60912fe13cdb8030304162fbde54de84873b1a1b6c66b",
+        "worldviewRecordId": 1,
+        "worldviewBaseline": {
+          "id": 1,
+          "fields": {
+            "climateByRegion": "Original climate",
+            "continentLayout": "Original terrain",
+            "factionLayout": "Original factions",
+            "powerHierarchy": "Original abilities",
+            "races": "Original people",
+            "worldOrigin": "Original origin",
+            "worldStructure": "Original retained structure"
+          }
+        },
+        "worldviewBaselineHash": "6604b356299f99dd7e15c5c84f743a90651693a97e501bb31bb1dd0c8f5124d9",
+        "worldviewNonTargetFields": {
+          "worldStructure": "Original retained structure"
+        },
+        "worldviewNonTargetHash": "7795f9a82012d70e660af442026b335504bb74cd007e7ef72e5c077b624c4c99",
+        "contextManifestHash": "637991b62086a7cea534b2de2fde4cd5d99beb3299ffa45798ba9d85fcb9b307",
+        "contextInputHash": "d44c7b752b317f63d9254c896ed8e355d88484a1c4cac78b6d58d91095594206",
+        "externalContextInputHash": "bd8d155c63eccac3ba0c4e1f1dd308aca3061daa76f72eb88017ac0242c77416",
+        "promptTemplateHash": "56503e2f8a52c175e8166c07d0456f2c33d854900cd4eb4eb56b1c6202c3a276",
+        "promptHash": "02226aacb9e538130216c033e1351a94f7f332025ac2c94c1debf7b823b64e5e",
+        "modelOutputHash": "2c16686baef79fb931b9680eeedad7f9f5cfb816f33d9c41a59fe71b7955094f",
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        },
+        "valuesHash": "82d76a21b398703d34c6827a13e2433281ee6c31d8d031166b74ca108c3c6a33",
+        "candidateHash": "4e5784b16016b88b2cab9dcb234b3d1a0be5d6985d3e98beb90d51087597cebf"
+      },
+      "completed": false,
+      "adoptionError": null,
+      "originalRaceReproduced": true,
+      "originalUILanguageOnlyStale": false,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    },
+    {
+      "kind": "expand",
+      "mode": "switch-before-adopt",
+      "startedLocale": "zh-CN",
+      "finishedLocale": "en",
+      "switches": 0,
+      "calls": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是一位资深的世界观设计师。用户给了一个世界的草稿描述，请把它扩展成完整、自洽的世界观设定。\n\n═══ 设计原则 ═══\n- 忠实于草稿的核心意象，在此基础上丰富细节\n- 参考\"其他世界\"的设定，确保本世界有差异化，不与它们雷同\n- 各维度逻辑自洽（力量体系要能支撑社会结构，地理要能解释文明分布）\n- **遵循历史地理学 · 人地互动常识**（除非该世界规则要求架空突破）：① 环境定生计（平原农耕稠密、草原荒漠游牧稀疏、沿海多渔商）；② 聚落随水而居（大河 / 海岸 / 绿洲聚人成城，无水之地人烟稀少）；③ 城因利而聚（交通要冲、矿盐良田、险要防地、行政宗教中心）；④ 城分大都—州城—市镇—乡村等级腹地，人口按承载力分布不均匀；⑤ 水运胜陆运、距离越远联系越弱；⑥ 山河沙海成天然疆界、有核心与边疆；⑦ 隔绝生方言异族、走廊促融合；⑧ 沧海桑田——河流改道 / 海岸变迁 / 气候冷暖令城市文明兴衰、政治中心迁移。让「地理→资源→生计→人口→城池→交通→势力→兴衰」自洽，杜绝反常识布局。\n\n═══ 输出格式 ═══\n输出纯 JSON（不要 markdown 包裹）：\n{\n  \"worldOrigin\": \"世界来源/创世背景（100-200字）\",\n  \"powerHierarchy\": \"力量体系（等级划分、晋升方式）\",\n  \"continentLayout\": \"地貌分布（大陆、地形、核心区域）\",\n  \"climateByRegion\": \"气候与环境特征\",\n  \"races\": \"种族/民族设定\",\n  \"factionLayout\": \"势力分布（主要势力的格局和关系）\"\n}\n每个字段都要有实质内容，不要留空。\n\n【整组世界扩写的内容方法】\n六个字段相互支撑而各有侧重：起源区分真相、居民说法与未知；能力先守住对象、条件、数量与后果，熟练不等于越过边界；空间说明距离、可通行处和生活活动；气候通过季节、生产和感官影响生活，不把地理当社会唯一原因；群体保留内部阶层与个体差异；组织说明实际运作、成员需要和日常接触，不只列阵营口号。\n保留作者已有专名、关键现象和体验，不为填满字段添加新神、战争、血统、规则或反派；原文未知的起源可以在该字段明确未定，不能编成已知。深化已有联系，用具体活动让人能想象并生活其中，温暖、美感、幽默和探索不必都变成冲突。\n扩写不能改作者的次数、时限、材质、人物选择或已有通道规则。物件、记忆、关系与承诺跨世界的延续按已定条件，不擅自清空或重置。不把未查证现实知识写为史实。完整响应是单个JSON对象，六个键固定为worldOrigin、powerHierarchy、continentLayout、climateByRegion、races、factionLayout，各值为非空字符串。未定或补充说明也写在这六个字符串内部。"
+        },
+        {
+          "role": "user",
+          "content": "【世界名称】\n\n\n═══ 草稿描述 ═══\n【经过登记的当前世界资料】\n【目标世界草稿】\n世界组：#1\n名称：Original primary\n类型：主世界\n描述：Original world draft\n\n【世界组】\n- #1 Original primary｜primary：Original world draft\n- #2 Original other｜parallel：Original other world\n\n【故事核心】\n一句话故事：Original story\n主题：Original theme\n\n【世界观】\n世界来源：Original origin\n力量体系概述：Original abilities\n世界结构：Original retained structure\n地貌分布：Original terrain\n气候环境：Original climate\n种族民族：Original people\n势力分布：Original factions\n\n【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📜 历史时期\n    📜 作者选定的现实参照：Original reference\n    ✨ 架空改造：Original fictional choice\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【全局补充说明】\nOriginal global note\n\n【世界规则结束】\n\n\n\n\n\n【补充要求】只依据上方登记资料生成；严格输出既定六字段且每字段非空，不得输出 Markdown、解释或额外字段。\n\n请扩展为完整世界观，输出纯 JSON。"
+        }
+      ],
+      "messagesHash": "0d87f3979260016560ac1b2883dd7c02daa07b7c40e2260b669a0ecc558a3f3c",
+      "contractJSON": "{\"acceptance\":[{\"id\":\"worldview-expand.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"worldview-expand.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"worldview-expand.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":32000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"worldview-expand-v4\",\"skillId\":\"world-origin.worldview-expand\",\"skillVersion\":1,\"stepId\":\"world-origin:worldview-expand\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"为世界组 #1 “Original primary”生成可确认六字段世界观扩写\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\",\"worldview\",\"worldRules\"],\"writeTargets\":[{\"fields\":[\"worldOrigin\",\"powerHierarchy\",\"continentLayout\",\"climateByRegion\",\"races\",\"factionLayout\"],\"mode\":\"author-confirmed\",\"table\":\"worldviews\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"worldview-expand.candidate\",\"worldview-expand.author\",\"worldview-expand.post-state\"],\"id\":\"worldview-expand.terminal\",\"kind\":\"terminal\",\"verifier\":\"worldview-expand-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "cb5e7db2d7e6cf62a948141bf3ac9532585742abafa171784a645a0d960e5613",
+      "candidate": {
+        "version": 1,
+        "kind": "worldview-expand-candidate",
+        "portable": false,
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "worldGroupSnapshot": {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original primary",
+          "description": "Original world draft",
+          "type": "primary",
+          "icon": null,
+          "color": null,
+          "order": 0,
+          "entryCondition": null,
+          "exitCondition": null,
+          "plannedChapterCount": null,
+          "powerRestriction": null,
+          "takeawayRules": null
+        },
+        "worldGroupHash": "52dd8db8bbf2c23fa5f60912fe13cdb8030304162fbde54de84873b1a1b6c66b",
+        "worldviewRecordId": 1,
+        "worldviewBaseline": {
+          "id": 1,
+          "fields": {
+            "climateByRegion": "Original climate",
+            "continentLayout": "Original terrain",
+            "factionLayout": "Original factions",
+            "powerHierarchy": "Original abilities",
+            "races": "Original people",
+            "worldOrigin": "Original origin",
+            "worldStructure": "Original retained structure"
+          }
+        },
+        "worldviewBaselineHash": "6604b356299f99dd7e15c5c84f743a90651693a97e501bb31bb1dd0c8f5124d9",
+        "worldviewNonTargetFields": {
+          "worldStructure": "Original retained structure"
+        },
+        "worldviewNonTargetHash": "7795f9a82012d70e660af442026b335504bb74cd007e7ef72e5c077b624c4c99",
+        "contextManifestHash": "637991b62086a7cea534b2de2fde4cd5d99beb3299ffa45798ba9d85fcb9b307",
+        "contextInputHash": "d44c7b752b317f63d9254c896ed8e355d88484a1c4cac78b6d58d91095594206",
+        "externalContextInputHash": "bd8d155c63eccac3ba0c4e1f1dd308aca3061daa76f72eb88017ac0242c77416",
+        "promptTemplateHash": "0ec949da55de76eac2f25eb33e8002a6d96584eea3a16b2a0df479f8c721c216",
+        "promptHash": "0d87f3979260016560ac1b2883dd7c02daa07b7c40e2260b669a0ecc558a3f3c",
+        "modelOutputHash": "2c16686baef79fb931b9680eeedad7f9f5cfb816f33d9c41a59fe71b7955094f",
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        },
+        "valuesHash": "82d76a21b398703d34c6827a13e2433281ee6c31d8d031166b74ca108c3c6a33",
+        "candidateHash": "3b87d7ad8f5ea9f5e7027260cdf652bdf535e874c2a35f6f71b9aab381350197"
+      },
+      "completed": false,
+      "adoptionError": {
+        "name": "Error",
+        "message": "世界组草稿、正式世界观、Context 或 Prompt 已变化，请重新生成。"
+      },
+      "originalRaceReproduced": false,
+      "originalUILanguageOnlyStale": true,
+      "inputs": {
+        "workTitle": "Original Work",
+        "workDescription": "Original description",
+        "genres": [
+          "xuanhuan",
+          "Custom author genre"
+        ],
+        "authorConcept": "Original author concept",
+        "full": true
+      },
+      "outputs": {
+        "worlds": [
+          {
+            "name": "New world one",
+            "type": "traversal",
+            "description": "Original first world description",
+            "entryCondition": "Original first entrance",
+            "powerRestriction": "Original first restriction",
+            "plannedChapterCount": 12
+          },
+          {
+            "name": "New world two",
+            "type": "parallel",
+            "description": "Original second world description",
+            "entryCondition": "Original second entrance",
+            "powerRestriction": "Original second restriction",
+            "plannedChapterCount": 20
+          }
+        ],
+        "values": {
+          "worldOrigin": "Original generated origin",
+          "powerHierarchy": "Original generated abilities",
+          "continentLayout": "Original generated terrain",
+          "climateByRegion": "Original generated climate",
+          "races": "Original generated people",
+          "factionLayout": "Original generated factions"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "badResponses": []
+}
