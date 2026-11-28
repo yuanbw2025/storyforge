@@ -88,7 +88,7 @@ export default function HistoryKeywordDrafts({ project, worldGroupId, keywords, 
       if (await dialog.confirm({ title: '重新读取已存草稿？', message: '这会放弃此页尚未保存的修改，保留本机已经保存的版本。', confirmText: '放弃本页修改并重读', tone: 'danger' })) { if (writing.current) await writing.current.catch(() => undefined); await load() }
     }) }}>重新读取已存版本</button></div>}
     {!value ? <p role="status">正在读取草稿…</p> : <div onCompositionStartCapture={() => { composing.current = true }} onCompositionEndCapture={() => { composing.current = false }}>
-      {project.workspacePurpose !== 'world-engine' && <><HistoryKeywordSuggestions project={project} worldGroupId={worldGroupId} disabled={busy} transfer={transferSuggestions}/>
+      {<><HistoryKeywordSuggestions project={project} worldGroupId={worldGroupId} disabled={busy} transfer={transferSuggestions}/>
       <HistoryKeywordContent project={project} worldGroupId={worldGroupId} value={value} activeId={activeId} formalIds={keywords.map(row => String(Reflect.get(row, 'ragDocumentId') ?? ''))} disabled={busy} transfer={transferSuggestions}/></>}
       <div className="mb-3 flex flex-wrap gap-3 text-xs"><button disabled={busy} onClick={() => { if (composing.current) { setError('请先完成当前中文输入，再添加草稿。'); return } const next = createHistoryKeywordDraftV1(); update({ ...value, drafts: [...value.drafts, next] }); choose(next.draftId) }} className="text-accent">添加关键词草稿</button><button disabled={busy} onClick={() => update({ ...value, drafts: value.drafts.map(row => ({ ...row, selected: false })) })}>取消本次全部选择</button></div>
       <div className="grid min-w-0 gap-3 md:grid-cols-[220px_minmax(0,1fr)]">

@@ -18,7 +18,7 @@ export function HistoryKeywordRefineButtonV1({ id, title }: { id: number; title:
 export default function HistoryKeywordRefineAuthoring({ project, worldGroupId, onAdopted, children }: {
   project: Project; worldGroupId: number | null; onAdopted: () => Promise<unknown>; children: ReactNode
 }) {
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, historyAuthoring: true })
   const [id, setId] = useState<number | null>(null), [fields, setFields] = useState<HistoryKeywordContentFieldV1[]>(['description'])
   const [mode, setMode] = useState<HistoryKeywordRefineRequestV1['mode']>('expand'), [hint, setHint] = useState(''), [error, setError] = useState('')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({}), [systemOverride, setSystemOverride] = useState<string | null>(null), [userOverride, setUserOverride] = useState<string | null>(null)

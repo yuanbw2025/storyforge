@@ -578,6 +578,7 @@ export interface AdoptionExtensionSpec {
 
 /** Only the registered World history singleton, never a collection/create grant. */
 export interface AdoptWorldHistoryTextInputV1 {
+  expectedBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   target: 'histories'
   ownerScope: WorldOwnerScope
   selection: HistoryAuthorPartitionV1

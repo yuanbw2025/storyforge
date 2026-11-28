@@ -1,8 +1,9 @@
+import type { HistoryAuthorScopeV1 } from '../types/history'
 import { useAIConfigStore } from '../../stores/ai-config'
-import type { AIConfig, ChatMessage, WorkspaceScope } from '../types'
+import type { AIConfig, ChatMessage } from '../types'
 import { resolveReadScopeLike } from '../workspace/scope'
 import { copyHistoryAuthorSelectionV1 } from '../types/history'
-import { assertLongformHistoryScopeV1 } from '../history/authoring-scope'
+import { assertHistoryAuthorScopeV1 } from '../history/authoring-scope'
 import { assertSelectedHistoryEventsCompleteV1, parseHistoryEventCreationRequestV1, parseHistoryEventCandidatesV1, type HistoryEventCreationRequestV1, type HistoryEventCandidatesV1 } from '../history/event-creation-contract'
 import { readHistoryEventCreationSnapshotV1, parseHistoryEventCreationSnapshotV1, assertHistoryEventCreationFreshV1, historyEventCreationMatchesBusinessV1, type HistoryEventCreationSnapshotV1 } from '../history/event-creation-adoption'
 import { adopt } from '../registry/adopt'
@@ -17,7 +18,7 @@ import type { AgentContextProfile } from './context-policy'
 import { renderFrozenPromptExecutionV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
 interface CandidateInput {
-  scope: WorkspaceScope; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
+  scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
 }
 function verifiedCandidate(input: CandidateInput) {
   const snapshot = parseHistoryEventCreationSnapshotV1(input.snapshot)
@@ -40,14 +41,14 @@ export async function historyEventsCandidateMatchesBusinessV1(input: CandidateIn
 }
 
 export async function prepareHistoryEventsCopilotV1(input: {
-  projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; request: HistoryEventCreationRequestV1; authorRequest: string
+  projectId: number; scope?: HistoryAuthorScopeV1; worldGroupId: number | null; request: HistoryEventCreationRequestV1; authorRequest: string
   promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
 }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
   input = { ...input, scope: input.scope ? { ...input.scope } : undefined, request: parseHistoryEventCreationRequestV1(input.request) }
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
   if (scope.projectId !== input.projectId) throw new Error('历史事件生成项目不匹配。')
-  await assertLongformHistoryScopeV1(scope, input.worldGroupId)
+  await assertHistoryAuthorScopeV1(scope, input.worldGroupId)
   const snapshot = await readHistoryEventCreationSnapshotV1({ ...scope, worldGroupId: input.worldGroupId }, request)
   const refining = request.mode === 'refine'
   const skill = resolveAgentSkillV1('world-origin', refining ? 'world-origin.history-event-refine' : 'world-origin.history-events')

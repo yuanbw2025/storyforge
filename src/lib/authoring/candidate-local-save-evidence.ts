@@ -1,6 +1,7 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
-import type { AgentEvent, WorkspaceScope } from '../types'
+import type { AgentEvent } from '../types'
 import type { MasterCandidatePayload } from '../agent/orchestrator'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readVerifiedAgentRunInTransactionV1 } from '../agent/run/event-store'
@@ -14,7 +15,7 @@ export interface CandidateLocalDraftStateV1 {
 }
 export interface CandidateLocalSaveWitnessV1 {
   version: 1
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   eventId: number
   conversationId: number
   runId: number
@@ -24,16 +25,16 @@ export interface CandidateLocalSaveWitnessV1 {
 }
 
 /** Read-only confirmation of this exact stored candidate, not adoption or quality. */
-export async function readCandidateLocalSaveWitnessV1(scope: WorkspaceScope, expected: AgentEvent): Promise<CandidateLocalSaveWitnessV1 | null> {
+export async function readCandidateLocalSaveWitnessV1(scope: AgentRunOwnerScopeV1, expected: AgentEvent): Promise<CandidateLocalSaveWitnessV1 | null> {
   if (expected.id == null || expected.durableRunId == null || expected.kind !== 'candidate') return null
   return db.transaction('r', scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents), async () => {
     const actual = await db.agentEvents.get(expected.id!)
     if (!actual || actual.kind !== 'candidate' || actual.content !== expected.content || actual.payload !== expected.payload
       || actual.conversationId !== expected.conversationId || actual.durableRunId !== expected.durableRunId
       || actual.createdAt !== expected.createdAt || actual.sequence !== expected.sequence
-      || !await assertRecordInScope(scope, 'agentEvents', actual, { owner: 'work' })) return null
+      || !(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentEvents', actual, { owner: 'work' }) : await assertRecordInScope(scope, 'agentEvents', actual, { owner: 'world' }))) return null
     const conversation = await db.agentConversations.get(actual.conversationId)
-    if (!conversation || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) return null
+    if (!conversation || !(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' }) : await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'world' }))) return null
     const payload = JSON.parse(actual.payload) as MasterCandidatePayload
     if (payload.runId !== actual.durableRunId || typeof payload.runStepId !== 'string'
       || typeof payload.candidateHash !== 'string' || payload.workspaceScope?.projectId !== scope.projectId

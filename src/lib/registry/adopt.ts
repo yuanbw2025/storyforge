@@ -226,12 +226,12 @@ export function worldHistoryAdoptionTransactionTablesV1(): Table[] {
 }
 
 async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data'], '采纳')
+  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], '采纳')
   if (input.target !== 'histories' || input.mode !== 'replace') throw new Error('[adopt] World 历史只允许单例文字 replace')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.ownerScope })
   const selection = copyHistoryAuthorSelectionV1(input.selection)
   if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
-  return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), undefined, owner)
+  return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), input.expectedBaseline, owner)
 }
 
 async function adoptWorkHistoryTextV1(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
@@ -254,6 +254,7 @@ async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, se
   const result = emptyResult()
   const patch = normalizeAndValidate(data, FIELD_BY_TARGET.get('histories') ?? [], result, { preserveEmptyStrings: true, preserveAuthorText: !!expected })
   if (!patch) return result
+  if (expected && ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1)) || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string' || Object.keys(expected).some(key => !['recordId', 'overview', 'eraSystem'].includes(key)))) throw new Error('[adopt] 历史采纳基线无效')
   const tables = [...worldHistoryAdoptionTransactionTablesV1(), ...(origin.kind === 'work' ? [db.works] : [])]
   assertCallerAdoptionTransaction(owner, tables)
   await runRegisteredAdoptionTransaction(owner, tables, async () => {

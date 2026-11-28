@@ -603,16 +603,16 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
 }
 
 function HistoryTextEntry({ project, worldGroupId, onAdopted, children }: { project: Project; worldGroupId: number | null; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
-  return project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+  return (project.workspacePurpose === 'world-engine' || project.activeWorkId != null)
     ? <HistoryTextAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryTextAuthoring> : children
 }
 
 function HistoryEventEntry({ project, worldGroupId, canEdit, hasEvents, events, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; hasEvents: boolean; events: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
-  return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+  return canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null)
     ? <HistoryEventAuthoringV1 project={project} worldGroupId={worldGroupId} hasEvents={hasEvents} events={events} onAdopted={onAdopted}>{children}</HistoryEventAuthoringV1> : children
 }
 
 function HistoryKeywordRefineEntry({ project, worldGroupId, canEdit, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
-  return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+  return canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null)
     ? <HistoryKeywordRefineAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryKeywordRefineAuthoring> : children
 }

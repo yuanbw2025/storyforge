@@ -1,3 +1,5 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
+import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { persistLongformContinuationV1 } from '../../lib/agent/longform-stage-queue'
 import { revalidateDetailedOutlineCreativeDraftV1 } from '../../lib/agent/detailed-outline-copilot'
@@ -37,7 +39,7 @@ import {
   recoverMasterWithWorldviewV2 as recoverPendingMasterAgentAdoptionsV1,
   verifyMasterWithWorldviewV2 as verifyMasterAgentRunV1,
 } from '../../lib/agent/run/master-worldview-v2'
-import type { AgentEvent, Project, WorkspaceScope } from '../../lib/types'
+import type { AgentEvent, Project } from '../../lib/types'
 import { parseAgentEventPayload } from '../../lib/types'
 import { AgentTeamBudgetTracker } from '../../lib/agent/team-budget'
 import { revalidateStoryArcCreativeDraftV1 } from '../../lib/agent/story-arc-copilot'
@@ -227,6 +229,7 @@ function revalidateCandidateCreativeArtifactV1(input: {
 export function useMasterCopilot(input: {
   project: Project
   worldGroupId: number | null
+  historyAuthoring?: boolean
 }) {
   const { project, worldGroupId } = input
   const [conversationId, setConversationId] = useState<number | null>(null)
@@ -248,12 +251,14 @@ export function useMasterCopilot(input: {
   const candidateSaveStates = useRef(new Map<number, CandidateLocalDraftStateV1>())
   const reloadSequence = useRef(0)
   const activeCandidateScope = useRef('')
-  const workspaceScope = useMemo<WorkspaceScope | undefined>(() => (
-    project.id != null && project.activeWorldId != null && project.activeWorkId != null
+  const workspaceScope = useMemo<AgentRunOwnerScopeV1 | undefined>(() => (
+    input.historyAuthoring && project.workspacePurpose === 'world-engine' && project.id != null && project.activeWorldId != null
+      ? { projectId: project.id, worldId: project.activeWorldId }
+      : project.id != null && project.activeWorldId != null && project.activeWorkId != null
       ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
       : undefined
-  ), [project.activeWorkId, project.activeWorldId, project.id])
-  const scopeKey = `${project.id}:${project.activeWorldId ?? 'unresolved'}:${project.activeWorkId ?? 'unresolved'}:${worldGroupId ?? 'global'}`
+  ), [project.activeWorkId, project.activeWorldId, project.id, project.workspacePurpose, input.historyAuthoring])
+  const scopeKey = `${input.historyAuthoring && project.workspacePurpose === 'world-engine' ? 'world-history' : 'work'}:${project.id}:${project.activeWorldId ?? 'unresolved'}:${project.activeWorkId ?? 'unresolved'}:${worldGroupId ?? 'global'}`
 
   activeCandidateScope.current = scopeKey
 
@@ -268,9 +273,9 @@ export function useMasterCopilot(input: {
   const reload = useCallback(async (id: number) => {
     const request = ++reloadSequence.current
     try {
-      const rows = await projectWorldviewImportedHistoryV2(workspaceScope,await readAgentEvents(id, workspaceScope))
-      const endable = workspaceScope ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:id}) : null
-      const received = workspaceScope ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: id, worldGroupId }) : null
+      const rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(id, workspaceScope))
+      const endable = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:id}) : null
+      const received = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: id, worldGroupId }) : null
       if (activeCandidateScope.current === scopeKey && request === reloadSequence.current) {
         setEvents(overlayLocalCandidateDrafts(rows))
         setEndableWorldviewRun(endable)
@@ -335,7 +340,7 @@ export function useMasterCopilot(input: {
       const conversation = await getOrCreateAgentConversation({
         projectId: project.id!,
         worldGroupId,
-        purpose: 'master-authoring',
+        purpose: workspaceScope && !isWorkAgentRunScopeV1(workspaceScope) ? WORLD_HISTORY_MASTER_PURPOSE_V1 : 'master-authoring',
         scope: workspaceScope,
       })
       if (!active) return
@@ -346,12 +351,12 @@ export function useMasterCopilot(input: {
           await verifyMasterAgentRunV1({ scope: workspaceScope, runId })
         }
       }
-      if (workspaceScope && !MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
-      const endable = workspaceScope ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:conversation.id!}) : null
+      if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && !MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
+      const endable = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:conversation.id!}) : null
       if(active && activeCandidateScope.current===scopeKey)setEndableWorldviewRun(endable)
-      const received = workspaceScope ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: conversation.id!, worldGroupId }) : null
+      const received = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: conversation.id!, worldGroupId }) : null
       if (active && activeCandidateScope.current === scopeKey) setReceivedWorldviewRun(received)
-      let rows = await projectWorldviewImportedHistoryV2(workspaceScope,await readAgentEvents(conversation.id!, workspaceScope))
+      let rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(conversation.id!, workspaceScope))
       if (!rows.length) {
         await appendAgentEvent({
           projectId: project.id!,
@@ -361,7 +366,7 @@ export function useMasterCopilot(input: {
           content: '直接告诉我你想完成什么。我会理解目标、调用需要的领域 Agent，并把结果统一交给你确认。',
           scope: workspaceScope,
         })
-        rows = await projectWorldviewImportedHistoryV2(workspaceScope,await readAgentEvents(conversation.id!, workspaceScope))
+        rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(conversation.id!, workspaceScope))
       }
       if (active) {
         setEvents(overlayLocalCandidateDrafts(rows))
@@ -520,7 +525,7 @@ export function useMasterCopilot(input: {
       }
       const stages = await admitPreparedMasterPlanV2(plan)
       plan = stages.current
-      if (stages.remaining && workspaceScope) await persistLongformContinuationV1(workspaceScope, conversationId, plan, stages.remaining)
+      if (stages.remaining && workspaceScope && isWorkAgentRunScopeV1(workspaceScope)) await persistLongformContinuationV1(workspaceScope, conversationId, plan, stages.remaining)
       await appendAgentEvent({
         projectId: project.id!,
         conversationId,
@@ -960,9 +965,9 @@ export function useMasterCopilot(input: {
           // Keep the business-adoption message stable for existing callers and
           // surface terminal verification as a separate auditable event.
           terminalMessage = '本轮所有步骤均已通过终态校验。'
-          if (await publishLongformContinuationV1(workspaceScope!, persistedCandidate.payload.runId!)) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
+          if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && await publishLongformContinuationV1(workspaceScope, persistedCandidate.payload.runId!)) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
           try {
-            const downstream = await prepareMasterChapterPostAdoptionV1({ scope: workspaceScope!, runId: persistedCandidate.payload.runId!, signal: controller.signal })
+            const downstream = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await prepareMasterChapterPostAdoptionV1({ scope: workspaceScope, runId: persistedCandidate.payload.runId!, signal: controller.signal }) : []
             if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
           } catch (downstreamError) {
             terminalMessage += ` 章后流程尚未完成：${errorMessage(downstreamError)}。正文采纳已保留，可在正文页继续。`
@@ -1048,7 +1053,7 @@ export function useMasterCopilot(input: {
   }, [busy, candidateDraftKey, conversationId, project.id, recordTask, reload, scopeKey, workspaceScope, worldGroupId])
 
   const savePlanningSummary = useCallback(async (summary: string): Promise<boolean> => {
-    if (busy || loading || pendingCandidates.length || conversationId == null || !workspaceScope) return false
+    if (busy || loading || pendingCandidates.length || conversationId == null || !workspaceScope || !isWorkAgentRunScopeV1(workspaceScope)) return false
     const owner = claimMasterCopilotScope(scopeKey)
     if (!owner) return false
     try {
@@ -1061,7 +1066,7 @@ export function useMasterCopilot(input: {
   }, [busy, loading, pendingCandidates.length, conversationId, workspaceScope, scopeKey, project.id, reload])
 
   const endInterruptedWorldviewRun = useCallback(async () => {
-    if(busy||conversationId==null||!workspaceScope||!endableWorldviewRun||pendingCandidates.length)return
+    if(busy||conversationId==null||!workspaceScope||!isWorkAgentRunScopeV1(workspaceScope)||!endableWorldviewRun||pendingCandidates.length)return
     const expected={...endableWorldviewRun}
     const scopeOwner=claimMasterCopilotScope(scopeKey)
     if(!scopeOwner)return
@@ -1079,7 +1084,7 @@ export function useMasterCopilot(input: {
     }
   },[busy,conversationId,workspaceScope,endableWorldviewRun,pendingCandidates.length,scopeKey,worldGroupId,reload])
   const readReceivedWorldviewContent = useCallback(async () => {
-    if (!workspaceScope || conversationId == null || !receivedWorldviewRun) return null
+    if (!workspaceScope || !isWorkAgentRunScopeV1(workspaceScope) || conversationId == null || !receivedWorldviewRun) return null
     const content = await readWorldviewReceivedContentV2({ scope: workspaceScope, conversationId, worldGroupId, ...receivedWorldviewRun })
     return activeCandidateScope.current === scopeKey ? content : null
   }, [workspaceScope, conversationId, worldGroupId, receivedWorldviewRun, scopeKey])

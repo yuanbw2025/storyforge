@@ -12,7 +12,7 @@ export default function HistoryKeywordContent({ project, worldGroupId, value, ac
   project: Project; worldGroupId: number | null; value: HistoryKeywordDraftSetV1; activeId: string | null; formalIds: string[]; disabled: boolean
   transfer: (action: () => Promise<boolean | undefined>) => Promise<boolean>
 }) {
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, historyAuthoring: true })
   const [fields,setFields] = useState<HistoryKeywordContentFieldV1[]>(['description']), [singleField,setSingleField] = useState<HistoryKeywordContentFieldV1>('description')
   const [mode,setMode] = useState<HistoryKeywordContentRequestV1['mode']>('fill-empty'), [hint,setHint] = useState(''), [error,setError] = useState(''), [preview,setPreview] = useState<HistoryKeywordContentRequestV1|null>(null)
   const [parameterValues,setParameterValues] = useState<Record<string,unknown>>({}), [systemOverride,setSystemOverride] = useState<string|null>(null), [userOverride,setUserOverride] = useState<string|null>(null)

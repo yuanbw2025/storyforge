@@ -23,7 +23,7 @@ import type {
   RetrievalQueryTraceV1,
   RetrievalTraceV1,
 } from '../registry/types'
-import type { WorkspaceScope } from '../types'
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import {
   createContextGatewayContractSnapshotV1,
   contextAccessPolicyHashV1,
@@ -72,7 +72,7 @@ export interface ExecuteContextGatewayInputV1 {
   taskRequestV2?: { material: ContextMaterialAllocationV2 }
   modelConfig?: AIConfig
   skill: AgentSkillDefinitionV1
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId?: number | null
   chapterId?: number | null
   characterId?: number | null
@@ -158,7 +158,7 @@ function frozenScope(input: ExecuteContextGatewayInputV1): FrozenResourceScopeV1
       || (input.resourceScope.productRuntimeSessionId != null
         && (!Number.isSafeInteger(input.resourceScope.productRuntimeSessionId)
           || input.resourceScope.productRuntimeSessionId < 1))) {
-      fail('resource-scope', '冻结资源 scope 不属于当前 WorkspaceScope')
+      fail('resource-scope', '冻结资源 scope 不属于当前 AgentRunOwnerScopeV1')
     }
     return { ...input.resourceScope }
   }
@@ -429,7 +429,7 @@ export async function executeContextGatewayV1(
     ? { ...declaredAccessPolicy, maxRetrievedTokens: modelBudget.inputBudget }
     : declaredAccessPolicy
   const indexScope = frozenScope(input)
-  if (accessPolicy.allowedResourceKinds.includes('chapter') && indexScope.worldReleaseId == null && indexScope.productRuntimeSessionId == null) {
+  if (isWorkAgentRunScopeV1(input.scope) && accessPolicy.allowedResourceKinds.includes('chapter') && indexScope.worldReleaseId == null && indexScope.productRuntimeSessionId == null) {
     // Repair derived caches before opening the immutable catalog read session.
     await ensureLocalNarrativeIndexV1({ projectId: input.scope.projectId, scope: input.scope })
   }
@@ -616,7 +616,7 @@ export async function executeContextGatewayV1(
       ].join('\n'),
       context: {
         projectId: input.scope.projectId,
-        scope: input.scope,
+        scope: isWorkAgentRunScopeV1(input.scope) ? input.scope : undefined,
         worldGroupId: input.worldGroupId ?? null,
         contextGatewaySession: session,
       },
@@ -790,7 +790,7 @@ export async function executeContextGatewayV1(
 export async function assertContextGatewayCandidateAdoptableV1(input: {
   skill: AgentSkillDefinitionV1
   writeTarget?: string
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId?: number | null
   chapterId?: number | null
   characterId?: number | null

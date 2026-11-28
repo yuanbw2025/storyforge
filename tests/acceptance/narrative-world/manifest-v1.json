@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-run-owner-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-master-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1833,6 +1833,21 @@
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-drafts-v1.json",
         "sha256": "0c12596ee16c751e63afe5ad4aac910d893ee25cb3e1b2ac81b7a7d094bf15a3",
         "note": "Preserve pre-World-history Run owner contract measurement; corpus, findings and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-run-owner-v1.json",
+        "sha256": "b155a0d57c8af4a46e19f88498c757d3daf873b55135446d54f7ae1a3a2fc23a",
+        "note": "Preserve pre-World-history Master integration measurement; corpus and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-world061-run-owner-v1.json",
+        "sha256": "76eb780be1876d538d8097feac4c04586b51af4ffed36e67378e2dee01dd00d9",
+        "note": "Preserve pre-World-history Master integration measurement; corpus and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-run-owner-v1.json",
+        "sha256": "cbf562c3fcb7be0bd69463bac3f957cbeb28bb029fa72c9c901e4a4291518c67",
+        "note": "Preserve pre-World-history Master integration measurement; corpus and acceptance boundaries unchanged."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

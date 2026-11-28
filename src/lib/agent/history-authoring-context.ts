@@ -1,4 +1,5 @@
-import type { AIConfig, WorkspaceScope } from '../types'
+import type { HistoryAuthorScopeV1 } from '../types/history'
+import type { AIConfig } from '../types'
 import type { History, HistoricalTimelineEvent, HistoricalKeyword } from '../types/history'
 import { readOwnedRows } from '../workspace/scope'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
@@ -10,7 +11,7 @@ import type { AgentSkillDefinitionV1 } from './skill-registry'
 /** Resource identities are resolved here; only the registered Canon Gateway
  * renders formal content. The UI and individual history actions never splice DB text. */
 export async function prepareHistoryAuthoringContextV1(input: {
-  scope: WorkspaceScope; worldGroupId: number | null; skill: AgentSkillDefinitionV1; config: AIConfig
+  scope: HistoryAuthorScopeV1; worldGroupId: number | null; skill: AgentSkillDefinitionV1; config: AIConfig
   label: string; authorRequest: string; includeKeywords?: boolean; profile?: AgentContextProfile; signal?: AbortSignal
 }) {
   const profile = input.profile ?? 'balanced', policy = resolveAgentContextPolicy(input.skill.contextTaskKind, profile)
