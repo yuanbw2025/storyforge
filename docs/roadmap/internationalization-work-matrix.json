@@ -4838,17 +4838,62 @@
         "Actual Gateway/information-boundary labels and other V1/repair/length-correction requests remain pending. Original report content is preserved without rewriting history; current model-language behavior is not accepted by display fixtures.",
         "No new full product/real-model/native/human/deploy/release acceptance. Generic templates35/243 and stock selects7/53 unchanged;208templates/46selects, remaining products/clients/documents/media/archive and language-aware length behavior remain pending. All public foreign locales remain unready."
       ]
+    },
+    {
+      "id": "review-panel-and-read-recovery-20",
+      "date": "2026-11-28",
+      "baseCommit": "82158b385",
+      "sourceCommit": "a2a5097a7c750f8c35fc8c92d5ac79cae390d952",
+      "followupCommit": "a5a5d129e77be9db4692fda70bbb43754d734e91",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "72new six-language messages,114total in quality-review;65old owned Han fragments mapped. Complete ReviewPanel owned UI, aria, tabs/modes/actions, requests/status/metrics/quotes and failure/recovery labels. Two owned errors retain original Chinese messages while display uses current-language identities; unknown native/service diagnostics are closed marked leaves.",
+        "Independent version/report/revision record faults and explicit DB-only reload; one success cannot clear another fault. Same-target report, selections and author/protected input remain; verification-unavailable state blocks actions without claiming confirmed staleness. Reload buttons cannot submit forms.",
+        "Target/session and abort guards include workspace/chapter/world group and reentry. Old saves/callbacks cannot clear a new busy state. Language changes preserve focus/values/expansion and do not create a new session, reread DB or change captured model request locale.",
+        "Four evidence source types have translated labels; IDs/anchors/fingerprints remain exact. Only explicit service-capacity zero quotas display as no application quota. Values, per-run budgets, registries, schema and authority unchanged. Existing report leaves remain original; deterministic system finding text remains pending.",
+        "89new DOM/failure/read-recovery/late-owner cases. Browser uses actual full panel/readers/theme/CSS, real isolated IndexedDB and formal durable APIs with synthetic model callbacks. Consistency is display-only, busy waits for author save and native failures are controlled. French status and Romance-language conflict labels polished without changing protocols."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 82158b385",
+          "result": "passed on source/followup:17suites/455cases, app types, resources and38Node cases. Includes89new panel cases,80shared view cases, original requests, durable protection/adoption and caller owner guards."
+        },
+        {
+          "command": "Strict new-test/app types; changed app/test and standalone Node lint; check:ai-manual",
+          "result": "passed after correcting imports found during construction. No global tooling/zero-debt claim; no baseline changed."
+        },
+        {
+          "command": "Actual isolated browser and final screenshots",
+          "result": "passed on clean followup:168views (six locales × seven surfaces × four widths),42narrow main images+12scroll-bottom images; no overflow, owned foreign Han, page errors or external/model POST.18capacity GETs hit only local metadata fixtures. Registered project export hashes exclude only exportedAt and stay identical across language changes and6explicit readonly recoveries; synthetic callbacks do not increase."
+        },
+        {
+          "command": "npm run build; npm run check:bundle-size",
+          "result": "passed on followup:app/ui-preview/standalone adventure/PWA and original budgets; entry12.7KiB/5.3gzip, ordinary592.4KiB/165.0gzip, PDFworker exception2157.9KiB/475.2gzip."
+        },
+        {
+          "command": "Full source discovery and scoped ledger",
+          "result": "18,878files/12,431Hanfiles/314,683Hanlines/598manual-reviewfiles/0readerrors; exact indexed path set.65old scoped nodes and72new keys. Full semantic/media review pending; not a completion rate."
+        }
+      ],
+      "artifactId": "review-panel-a5a5d129e",
+      "openIssues": [
+        "Actual consistency instructions, registered Gateway/information-boundary labels and deterministic generated report category/reason/suggestion text remain pending. Original report leaves are not a permanent system-content exemption.",
+        "Other backend parser/transport/durable errors and stored run/budget metadata, outer ChapterEditor/UI/notifications and remaining node UI remain pending. No historical receipt/text rewriting, new table/schema/authority or hidden model retry.",
+        "No real model, full longform product, native, human or release acceptance. Synthetic callback records and display fixtures must not be described as literary/production proof. All public foreign locales stay unready.",
+        "Generic resources35/243 and selects7/53 unchanged;208templates/46selects, other products/clients/documents/media/archive and true language-aware word/count behavior remain pending."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "5c1513baafc73aab9ba51410a0f087676c7900e8",
-    "files": 18874,
-    "hanFiles": 12430,
-    "hanLines": 314644,
+    "commit": "a5a5d129e77be9db4692fda70bbb43754d734e91",
+    "files": 18878,
+    "hanFiles": 12431,
+    "hanLines": 314683,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "556f6e8bdc37e9a973bb42ec49e23095dfc974f558698ea7f08d7a1278066867",
-    "artifactId": "quality-views-5c1513baa"
+    "compressedSHA256": "8e62f813a6f531b5b984682064ed96dff426c9bacf48870b17e4a42845f0cdb6",
+    "artifactId": "review-panel-a5a5d129e"
   }
 }
