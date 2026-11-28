@@ -1,0 +1,43 @@
+{
+  "sectionTitle": "Anteprima del contesto del capitolo",
+  "purpose": "Uso del contesto",
+  "purposeLabel": "Uso dell’anteprima del contesto",
+  "operationGenerate": "Genera testo",
+  "operationContinue": "Continua il testo",
+  "operationReview": "Contesto di base della revisione",
+  "refresh": "Aggiorna anteprima",
+  "snapshotHelp": "Istantanea di lettura dei materiali salvati. L’esecuzione formale verifica il salvataggio e fissa nuovamente il contesto.",
+  "reviewHelp": "Qui sono mostrati i materiali di base della revisione. Istruzioni aggiuntive, tipo di revisione e materiali specifici vengono definiti all’avvio della revisione.",
+  "failed": "Anteprima del contesto non riuscita: {detail}",
+  "loading": "Lettura del contesto del capitolo corrente…",
+  "packetSummary": {
+    "$plural": {
+      "one": "{operation} · {count} scheda di stato letta",
+      "other": "{operation} · {count} schede di stato lette"
+    }
+  },
+  "dossierHelp": "Il dossier di coerenza è obbligatorio e include gli stati validi fino al limite temporale del capitolo. La selezione delle schede per l’organizzazione non controlla queste letture.",
+  "sources": "Visualizza materiali e fonti",
+  "operationCode": "Operazione: {operation}",
+  "packetHashLabel": "Hash del pacchetto:",
+  "stateSourceIds": "ID delle fonti delle schede di stato: {ids}",
+  "listSeparator": ", ",
+  "none": "Nessuno",
+  "focusHeading": "Schede per l’organizzazione di questo capitolo ({matched}/{total})",
+  "collapseFocus": "Comprimi schede selezionate",
+  "expandFocus": "Mostra schede per l’organizzazione",
+  "focusHelp": "Usate solo per l’organizzazione manuale del capitolo e dopo l’adozione. La corrispondenza automatica e l’uso di tutte le schede in assenza di corrispondenze seguono le regole esistenti; puoi aggiungere schede manualmente.",
+  "cardAria": "Scheda per l’organizzazione: {name}",
+  "ruleMatched": "Corrispondenza per regola",
+  "manualExtra": "Aggiunta manuale",
+  "loadFailed": "Lettura non riuscita. Aggiorna l’anteprima.",
+  "errorSelectChapter": "Seleziona prima un capitolo dell’opera corrente.",
+  "errorWorkMismatch": "Il capitolo corrente non appartiene all’opera selezionata. Seleziona di nuovo il capitolo.",
+  "errorWorkChanged": "L’opera è cambiata. Aggiorna l’anteprima del capitolo corrente.",
+  "reviewRequest": "Visualizza il contesto di scrittura governato del capitolo corrente",
+  "stateWarning": "{detail} Puoi ancora modificare e salvare il testo manualmente.",
+  "repairState": "Correggi campi di stato",
+  "errorSaveBeforeLeave": "Il testo non è stato salvato. Salvalo prima di cambiare vista.",
+  "errorSaveAndLeaveFailed": "Il testo non è stato salvato prima del cambio di vista. Il testo corrente è stato conservato.",
+  "candidateUnfinished": "L’elaborazione del candidato di testo è incompleta: {detail}"
+}

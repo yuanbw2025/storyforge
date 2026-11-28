@@ -1,0 +1,14 @@
+{
+  "errorJSONText": "状态字段必须是 JSON 文本。",
+  "errorJSONInvalid": "状态字段不是有效 JSON，请修正后保存。",
+  "errorArray": "状态字段必须是字段列表。",
+  "errorItem": "状态字段第{index}项需要包含字段名和文本值。",
+  "errorFieldTypes": "状态字段第{index}项的字段名和字段值必须是文本。",
+  "errorCardNamed": "状态卡「{name}」：{detail} 请到“状态与物品”修复，原始记录已保留。",
+  "errorCardUnnamed": "状态卡「未命名」：{detail} 请到“状态与物品”修复，原始记录已保留。",
+  "categoryCharacter": "角色",
+  "categoryLocation": "地点",
+  "categoryItem": "物品",
+  "categoryFaction": "势力",
+  "categoryEvent": "事件"
+}

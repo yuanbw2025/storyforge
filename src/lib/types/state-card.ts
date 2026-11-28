@@ -1,3 +1,5 @@
+import { copyStateFieldsErrorIdentity, renderStateFieldsErrorIdentity, type StateFieldsErrorIdentity, type StateFieldBaseErrorKey } from '../../i18n/state-card-source'
+import type { MessageParams } from '../../i18n/types'
 /**
  * 状态表 — 跟踪角色/地点/物品/势力的当前状态
  * 每个实体一张状态卡，包含多个字段（key-value）
@@ -47,31 +49,38 @@ export interface StateDiffItem {
 
 /** Invalid data stays in storage until the author explicitly repairs it. */
 export class StateFieldsParseError extends Error {
-  constructor(message: string) {
+  readonly identity?: StateFieldsErrorIdentity
+  constructor(message: string, identity?: StateFieldsErrorIdentity, readonly cause?: unknown) {
     super(message)
     this.name = 'StateFieldsParseError'
+    this.identity = identity ? copyStateFieldsErrorIdentity(identity) : undefined
   }
 }
 
+function failStateField(key: StateFieldBaseErrorKey, params?: MessageParams): never {
+  const identity = copyStateFieldsErrorIdentity({ kind: 'message', key, params })
+  throw new StateFieldsParseError(renderStateFieldsErrorIdentity(identity), identity)
+}
+
 function assertStateFields(value: unknown): asserts value is StateField[] {
-  if (!Array.isArray(value)) throw new StateFieldsParseError('状态字段必须是字段列表。')
+  if (!Array.isArray(value)) failStateField('errorArray')
   for (let index = 0; index < value.length; index++) {
     const field = value[index]
     if (!field || typeof field !== 'object' || Array.isArray(field)) {
-      throw new StateFieldsParseError(`状态字段第${index + 1}项需要包含字段名和文本值。`)
+      failStateField('errorItem', { index: index + 1 })
     }
     if (typeof field.key !== 'string' || typeof field.value !== 'string') {
-      throw new StateFieldsParseError(`状态字段第${index + 1}项的字段名和字段值必须是文本。`)
+      failStateField('errorFieldTypes', { index: index + 1 })
     }
   }
 }
 
 /** Strict reader: never convert malformed records into an apparently empty list. */
 export function parseFields(fieldsJson: unknown): StateField[] {
-  if (typeof fieldsJson !== 'string') throw new StateFieldsParseError('状态字段必须是 JSON 文本。')
+  if (typeof fieldsJson !== 'string') failStateField('errorJSONText')
   let parsed: unknown
   try { parsed = JSON.parse(fieldsJson) }
-  catch { throw new StateFieldsParseError('状态字段不是有效 JSON，请修正后保存。') }
+  catch { failStateField('errorJSONInvalid') }
   assertStateFields(parsed)
   return parsed
 }
@@ -98,8 +107,9 @@ export function readStateCardFields(card: { entityName?: unknown; fields?: unkno
   try { return parseFields(card.fields) }
   catch (error) {
     if (!(error instanceof StateFieldsParseError)) throw error
-    const name = typeof card.entityName === 'string' ? card.entityName : '未命名'
-    throw new StateFieldsParseError(`状态卡「${name}」：${error.message} 请到“状态与物品”修复，原始记录已保留。`)
+    if (!error.identity) throw error
+    const identity: StateFieldsErrorIdentity = { kind: 'card', name: typeof card.entityName === 'string' ? card.entityName : undefined, detail: error.identity }
+    throw new StateFieldsParseError(renderStateFieldsErrorIdentity(identity), identity, error)
   }
 }
 

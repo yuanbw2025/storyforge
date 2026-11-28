@@ -77,7 +77,8 @@ import RichEditor, { type RichEditorHandle } from './RichEditor'
 import EmotionBeatCard from './EmotionBeatCard'
 import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
-import { getLang, translate } from '../../i18n'
+import { getLang, translate, useTranslation } from '../../i18n'
+import { displayContextPreview, displayContextPreviewFailure, contextPreviewOriginalDiagnostic, ContextPreviewError, type ContextPreviewKey, type ContextPreviewFailureNotice } from '../../i18n/context-preview'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
 import ChapterContextPreview, { type ContextPreviewOperation } from './ChapterContextPreview'
@@ -269,6 +270,8 @@ interface Props {
 }
 
 export default function ChapterEditor({ project, outlineNodeId }: Props) {
+  const { lang } = useTranslation()
+  const previewText = (key: ContextPreviewKey, params?: import('../../i18n/types').MessageParams) => displayContextPreview(lang, key, params)
   const navigate = useNavigate()
   const {
     chapters,
@@ -301,7 +304,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [plainText, setPlainText] = useState('')
   const [savedContent, setSavedContent] = useState('')
   const [manualSaving, setManualSaving] = useState(false)
-  const [manualSaveError, setManualSaveError] = useState('')
+  const [manualSaveFailure, setManualSaveError] = useState<string | ContextPreviewFailureNotice>('')
+  const manualSaveError = typeof manualSaveFailure === 'string' ? manualSaveFailure : displayContextPreviewFailure(lang, manualSaveFailure.cause)
   const [hasPendingChapterDrafts, setHasPendingChapterDrafts] = useState(false)
   // R8 生产挂载：仅已解析准入的独立长篇开放 Markdown 实时预览/源码模式。
   const activeWork = useActiveWork(project)
@@ -412,13 +416,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [impactStoryTimelineRegenerationReceipt, setImpactStoryTimelineRegenerationReceipt] = useState<string | null>(null)
   const [impactStoryTimelineRegenerationError, setImpactStoryTimelineRegenerationError] = useState('')
   const [pendingDiffs, setPendingDiffs] = useState<StateDiffItem[] | null>(null)
-  const stateCardIssue = useMemo(() => {
-    try { stateCards.forEach(readStateCardFields); return '' }
+  const stateCardFailure = useMemo(() => {
+    try { stateCards.forEach(readStateCardFields); return undefined }
     catch (error) {
       if (!(error instanceof StateFieldsParseError)) throw error
-      return error.message
+      return error
     }
   }, [stateCards])
+  const stateCardIssue = stateCardFailure ? displayContextPreviewFailure(lang, stateCardFailure) : ''
 
   // Organization focus belongs to the selected chapter, including its Work.
   const extraStateTarget = `${project.id}:${project.activeWorldId}:${project.activeWorkId}:${currentChapter?.id}`
@@ -453,7 +458,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [transparentMode, setTransparentMode] = useState(false)
   const [pendingGeneration, setPendingGeneration] = useState<PendingChapterGeneration | null>(null)
   const [proseCandidate, setProseCandidate] = useState<ProseGenerationCandidateV1 | null>(null)
-  const [proseGenerationError, setProseGenerationError] = useState('')
+  const [proseGenerationFailure, setProseGenerationError] = useState<string | ContextPreviewFailureNotice>('')
+  const proseGenerationError = typeof proseGenerationFailure === 'string' ? proseGenerationFailure : displayContextPreviewFailure(lang, proseGenerationFailure.cause)
   const [planReconciliationCurrent, setPlanReconciliationCurrent] = useState(false)
   const [organizationRun, setOrganizationRun] = useState<ChapterOrganizationRun | null>(null)
   const [organizationCurrent, setOrganizationCurrent] = useState(false)
@@ -1439,33 +1445,36 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const perspectiveCharacterId = perspectiveCharacters.some(
     character => character.id === currentChapter?.perspectiveCharacterId,
   ) ? currentChapter?.perspectiveCharacterId ?? null : null
-  const [worldCtx, setWorldCtx] = useState('')
+  const reviewContextTarget = JSON.stringify([lang, project.id, project.activeWorldId, project.activeWorkId, currentChapter?.id, outlineNode?.id, chapterWorldGroupId])
+  const [worldContextSnapshot, setWorldContextSnapshot] = useState<{ target: string; text: string } | null>(null)
+  const worldCtx = worldContextSnapshot?.target === reviewContextTarget ? worldContextSnapshot.text : ''
   const [charCtx, setCharCtx] = useState('')
   useEffect(() => {
     let cancelled = false
     if (!currentChapter?.id || !outlineNode?.id) {
-      setWorldCtx('')
+      setWorldContextSnapshot(null)
       setCharCtx('')
       return () => { cancelled = true }
     }
     void prepareProseGatewayAssemblyV1({
+      locale: lang,
       projectId: project.id!,
       worldGroupId: chapterWorldGroupId ?? null,
       chapterId: currentChapter.id,
       outlineNodeId: outlineNode.id,
       operation: 'review',
-      authorRequest: '预览当前章节受控创作上下文',
+      authorRequest: displayContextPreview(lang, 'reviewRequest'),
       perspectiveCharacterId,
       config: aiConfig,
     }).then(assembled => {
       if (cancelled) return
-      setWorldCtx(assembled.text)
+      setWorldContextSnapshot({ target: reviewContextTarget, text: assembled.text })
       setCharCtx('')
     }).catch(() => {
-      if (!cancelled) { setWorldCtx(''); setCharCtx('') }
+      if (!cancelled) { setWorldContextSnapshot(null); setCharCtx('') }
     })
     return () => { cancelled = true }
-  }, [project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
+  }, [reviewContextTarget, lang, project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
 
   const [contextPreviewOperation, setContextPreviewOperation] = useState<ContextPreviewOperation>('generate')
   const [contextPreviewRefresh, setContextPreviewRefresh] = useState(0)
@@ -1475,6 +1484,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     let citedIds: number[] = []
     try { citedIds = JSON.parse(creativeRules?.citedReferenceIds || '[]') } catch { /* same as generation */ }
     return {
+      locale: lang,
       projectId: project.id,
       worldId: project.activeWorldId,
       workId: project.activeWorkId,
@@ -1483,24 +1493,24 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       worldGroupId: chapterWorldGroupId ?? null,
       operation: contextPreviewOperation,
       authorRequest: contextPreviewOperation === 'review'
-        ? '预览当前章节受控创作上下文'
+        ? displayContextPreview(lang, 'reviewRequest')
         : [customInstruction.trim(), outlineNode?.title, outlineNode?.summary, plainText.slice(-2_000)]
           .filter(Boolean).join('\n'),
       citedReferenceIds: contextPreviewOperation === 'review' ? undefined : citedIds,
       perspectiveCharacterId,
       config: aiConfig,
-      stateCardIssue,
+      stateCardFailure,
       // Changes to loaded state cards invalidate the displayed snapshot too.
       stateCards,
     }
-  }, [project.id, project.activeWorldId, project.activeWorkId,
+  }, [lang, project.id, project.activeWorldId, project.activeWorkId,
     currentChapter?.id, outlineNode?.id, chapterWorldGroupId, contextPreviewOperation, customInstruction,
     outlineNode?.title, outlineNode?.summary, plainText, creativeRules?.citedReferenceIds, perspectiveCharacterId,
-    aiConfig, stateCardIssue, stateCards])
+    aiConfig, stateCardFailure, stateCards])
   const [contextPreviewResult, setContextPreviewResult] = useState<{
     input: typeof contextPreviewInput
     assembly?: ProseGatewayAssemblyV1
-    error?: string
+    error?: ContextPreviewFailureNotice
   } | null>(null)
   useEffect(() => {
     if (!showContext) return
@@ -1511,24 +1521,24 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     // Coalesce typing without issuing any model request or saving author drafts.
     const timer = window.setTimeout(() => {
       void (async () => {
-        if (input.stateCardIssue) throw new Error(input.stateCardIssue)
-        if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
+        if (input.stateCardFailure) throw input.stateCardFailure
+        if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new ContextPreviewError('errorSelectChapter')
         const scope = await resolveScopeLike(input.projectId)
         const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
           && value.worldId === input.worldId && value.workId === input.workId
         const chapter = await db.chapters.get(input.chapterId)
         if (!matchesScope(scope) || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
-          throw new Error('当前章节与所选作品不一致，请重新选择章节。')
+          throw new ContextPreviewError('errorWorkMismatch')
         const assembly = await prepareProseGatewayAssemblyV1({
-          projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
+          locale: input.locale, projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
           worldGroupId: input.worldGroupId, operation: input.operation, authorRequest: input.authorRequest,
           citedReferenceIds: input.citedReferenceIds, perspectiveCharacterId: input.perspectiveCharacterId,
           config: input.config, signal: controller.signal, ...(input.operation === 'review' ? {} : { taskRequestV2: true as const }),
         })
-        if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
+        if (!matchesScope(await resolveScopeLike(input.projectId))) throw new ContextPreviewError('errorWorkChanged')
         if (active) setContextPreviewResult({ input, assembly })
       })().catch(error => {
-        if (active) setContextPreviewResult({ input, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
+        if (active) setContextPreviewResult({ input, error: { cause: error } })
       })
     }, 150)
     return () => { active = false; controller.abort(); window.clearTimeout(timer) }
@@ -1782,7 +1792,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handleGenerate = async () => {
     const locale = getLang()
     if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!outlineNode) return
     setProseGenerationError('')
     try {
@@ -1840,7 +1850,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handleContinue = async () => {
     const locale = getLang()
     if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!plainText || !outlineNode) return
     setProseGenerationError('')
     try {
@@ -1938,7 +1948,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleRunChapterOrganization = async (force = false) => {
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!currentChapter?.id || !plainText.trim()) return
     if (organizingChapter) {
       organizationAbortRef.current?.abort()
@@ -3170,15 +3180,16 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         />
 
       {stateCardIssue && <div data-testid="state-card-data-warning" role="alert" className="m-3 rounded-lg border border-warning/50 bg-bg-surface p-3 text-sm">
-        <p>{stateCardIssue} 正文仍可手工编辑和保存。</p>
+        <p>{previewText('stateWarning', { detail: stateCardIssue })}</p>
         <button type="button" className="mt-2 text-accent" onClick={() => {
           void (async () => {
             await flushPendingEditsV1()
             const saved = await persistCurrentEditorContent()
-            if (!saved) throw new Error('正文尚未保存，请保存后再切换。')
+            if (!saved) throw new ContextPreviewError('errorSaveBeforeLeave')
             navigate(`/workspace/${project.id}?module=state-table`)
-          })().catch(error => setManualSaveError(error instanceof Error ? error.message : '切换前未保存，已保留当前正文。'))
-        }}>修复状态字段</button>
+          })().catch(cause => setManualSaveError({ cause: cause instanceof ContextPreviewError ? cause : new ContextPreviewError('errorSaveAndLeaveFailed', undefined, cause) }))
+        }}>{previewText('repairState')}</button>
+        {typeof manualSaveFailure !== 'string' && contextPreviewOriginalDiagnostic(manualSaveFailure.cause) && <details><summary>{translate(lang, 'startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{contextPreviewOriginalDiagnostic(manualSaveFailure.cause)}</pre></details>}
       </div>}
 
       {showContext && (
@@ -3520,7 +3531,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       </div>}
       {proseGenerationError && (
         <div className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-          正文候选处理未完成：{proseGenerationError}
+          {previewText('candidateUnfinished', { detail: proseGenerationError })}
         </div>
       )}
 

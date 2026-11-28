@@ -1,0 +1,43 @@
+{
+  "sectionTitle": "Chapter context preview",
+  "purpose": "Context purpose",
+  "purposeLabel": "Context preview purpose",
+  "operationGenerate": "Generate prose",
+  "operationContinue": "Continue prose",
+  "operationReview": "Review base context",
+  "refresh": "Refresh preview",
+  "snapshotHelp": "A read snapshot of saved material. Formal execution checks saved content and freezes the context again.",
+  "reviewHelp": "This shows the base review material. Additional instructions, review type and specialized material are determined when the review starts.",
+  "failed": "Context preview failed: {detail}",
+  "loading": "Reading the current chapter context…",
+  "packetSummary": {
+    "$plural": {
+      "one": "{operation} · {count} state card read",
+      "other": "{operation} · {count} state cards read"
+    }
+  },
+  "dossierHelp": "The consistency dossier is required reading and includes valid state up to this chapter’s time boundary. Organization focus selections do not control these reads.",
+  "sources": "View material and sources",
+  "operationCode": "Operation: {operation}",
+  "packetHashLabel": "Packet hash:",
+  "stateSourceIds": "State card source IDs: {ids}",
+  "listSeparator": ", ",
+  "none": "None",
+  "focusHeading": "Organization focus for this chapter ({matched}/{total})",
+  "collapseFocus": "Collapse focus cards",
+  "expandFocus": "Show organization focus cards",
+  "focusHelp": "Used only for manual organization of this chapter and post-adoption organization. Automatic matching and the full fallback when nothing matches follow existing rules; you may add focus cards manually.",
+  "cardAria": "Organization focus card: {name}",
+  "ruleMatched": "Rule match",
+  "manualExtra": "Manually added",
+  "loadFailed": "Reading failed. Refresh the preview.",
+  "errorSelectChapter": "Select a chapter in the current work first.",
+  "errorWorkMismatch": "The current chapter does not belong to the selected work. Select the chapter again.",
+  "errorWorkChanged": "The work has changed. Refresh the current chapter preview.",
+  "reviewRequest": "Preview the governed authoring context for the current chapter",
+  "stateWarning": "{detail} You can still edit and save the prose manually.",
+  "repairState": "Repair state fields",
+  "errorSaveBeforeLeave": "The prose has not been saved. Save it before switching.",
+  "errorSaveAndLeaveFailed": "The prose was not saved before switching. The current prose has been retained.",
+  "candidateUnfinished": "Prose candidate processing is incomplete: {detail}"
+}

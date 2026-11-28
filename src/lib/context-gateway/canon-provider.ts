@@ -6,6 +6,7 @@ import { CANON_CONTEXT_PRESENTATION_VERSION, canonContextTranslator, canonContex
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageDomainTranslator } from '../../i18n/message-domain'
 import type { MessageParams } from '../../i18n/types'
+import { localizeStateFieldsError } from '../../i18n/state-card'
 import { CanonResourceProviderError, canonContextError, localizeCanonContextError, type CanonContextErrorKey } from '../../i18n/canon-context-error'
 export { CanonResourceProviderError } from '../../i18n/canon-context-error'
 import { createResourcePresentationMetadataV1, createResourcePresentationReadV1, capResourcePresentationV1, type ResourcePresentationBodiesV1 } from './resource-presentation'
@@ -214,7 +215,7 @@ async function withCanonLocaleErrors<T>(locale: LangCode | undefined, operation:
   // snapshot. A cold transactional caller fails without waiting for an import.
   if (captured !== 'zh-CN' && !Dexie.currentTransaction) await prepareCanonContextLocale(captured)
   const t = canonContextTranslator(captured)
-  try { return await operation() } catch (cause) { throw localizeCanonContextError(cause, t) }
+  try { return await operation() } catch (cause) { throw localizeCanonContextError(localizeStateFieldsError(captured, cause), t) }
 }
 
 function localizedInputOperation<I extends { locale?: LangCode }, O>(operation: (input: I) => Promise<O>): (input: I) => Promise<O> {

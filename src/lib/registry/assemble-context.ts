@@ -1,4 +1,5 @@
 import { localizePreparedContinuityContext } from '../ai/chapter-memory/continuity-text'
+import { localizeStateFieldsError } from '../../i18n/state-card'
 import { prepareRegisteredContextLocale, registeredContextSourceLabel, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { prepareModelCapacityV1, serviceInputBudgetV1, type ModelCapacityV1 } from '../ai/model-capacity'
@@ -189,7 +190,9 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
       omit(source.key)
       continue
     }
-    const content = await source.read(resolvedInput)
+    let content: string
+    try { content = await source.read(resolvedInput) }
+    catch (cause) { throw localizeStateFieldsError(input.locale!, cause) }
     const sourceHash = await hashContextSource(content)
     if (!content.trim()) {
       omit(source.key, sourceHash)

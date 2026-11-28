@@ -1,4 +1,5 @@
 import { RegisteredContextError } from '../../i18n/registered-context-error'
+import { localizeStateFieldsError } from '../../i18n/state-card'
 import { getLang } from '../../i18n'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
@@ -116,7 +117,8 @@ export async function prepareProseGatewayAssemblyV1(input: {
     taskRequestV2 ? readOwnedRows<StableRow>(scope, 'worldviews', { owner: 'world' }) : Promise.resolve([] as StableRow[]),
   ])
   // A malformed state cannot silently enter a formal prose/review packet.
-  states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields }))
+  try { states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields })) }
+  catch (cause) { throw localizeStateFieldsError(locale, cause) }
   if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new RegisteredContextError(t, 'errorGatewayProseWork')
   const authorIntentKey = workAuthoringIntentResourceKeyV1(work)
   const enabledStyles = styleProfiles.filter(row => row.enabled === true && typeof row.profile === 'string' && row.profile.trim())

@@ -1,0 +1,43 @@
+{
+  "sectionTitle": "Vista previa del contexto del capítulo",
+  "purpose": "Uso del contexto",
+  "purposeLabel": "Uso de la vista previa del contexto",
+  "operationGenerate": "Generar texto",
+  "operationContinue": "Continuar el texto",
+  "operationReview": "Contexto base de la revisión",
+  "refresh": "Actualizar vista previa",
+  "snapshotHelp": "Instantánea de lectura del material guardado. La ejecución formal verifica el guardado y vuelve a fijar el contexto.",
+  "reviewHelp": "Aquí se muestra el material base de la revisión. Las instrucciones adicionales, el tipo de revisión y el material específico se determinan al iniciarla.",
+  "failed": "Error en la vista previa del contexto: {detail}",
+  "loading": "Leyendo el contexto del capítulo actual…",
+  "packetSummary": {
+    "$plural": {
+      "one": "{operation} · {count} ficha de estado leída",
+      "other": "{operation} · {count} fichas de estado leídas"
+    }
+  },
+  "dossierHelp": "El dossier de coherencia es de lectura obligatoria e incluye los estados válidos hasta el límite temporal de este capítulo. La selección de fichas para la organización no controla estas lecturas.",
+  "sources": "Ver material y fuentes",
+  "operationCode": "Operación: {operation}",
+  "packetHashLabel": "Hash del paquete:",
+  "stateSourceIds": "ID de origen de las fichas de estado: {ids}",
+  "listSeparator": ", ",
+  "none": "Ninguno",
+  "focusHeading": "Fichas para la organización de este capítulo ({matched}/{total})",
+  "collapseFocus": "Contraer fichas seleccionadas",
+  "expandFocus": "Mostrar fichas para la organización",
+  "focusHelp": "Se usan solo para la organización manual de este capítulo y posterior a su adopción. La coincidencia automática y el uso de todas las fichas cuando no hay coincidencias siguen las reglas existentes; puedes añadir fichas manualmente.",
+  "cardAria": "Ficha para la organización: {name}",
+  "ruleMatched": "Coincidencia por regla",
+  "manualExtra": "Añadida manualmente",
+  "loadFailed": "La lectura ha fallado. Actualiza la vista previa.",
+  "errorSelectChapter": "Selecciona primero un capítulo de la obra actual.",
+  "errorWorkMismatch": "El capítulo actual no pertenece a la obra seleccionada. Vuelve a seleccionar el capítulo.",
+  "errorWorkChanged": "La obra ha cambiado. Actualiza la vista previa del capítulo actual.",
+  "reviewRequest": "Mostrar el contexto de redacción controlado del capítulo actual",
+  "stateWarning": "{detail} Todavía puedes editar y guardar el texto manualmente.",
+  "repairState": "Reparar campos de estado",
+  "errorSaveBeforeLeave": "El texto no se ha guardado. Guárdalo antes de cambiar de vista.",
+  "errorSaveAndLeaveFailed": "El texto no se guardó antes del cambio de vista. Se ha conservado el texto actual.",
+  "candidateUnfinished": "El procesamiento del candidato de texto está incompleto: {detail}"
+}
