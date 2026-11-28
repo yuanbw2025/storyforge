@@ -1,3 +1,4 @@
+import { prepareRegisteredContextLocale } from '../../i18n/registered-context'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { canonicalStringify } from '../agent/run/hash'
@@ -30,6 +31,8 @@ interface SourceRefCapabilityV1 {
 
 export interface ContextGatewayToolSessionV1 {
   readonly version: 'context-gateway-tool-session-v1'
+  /** One captured presentation language; not an authority field. */
+  readonly locale?: import('../../i18n/catalog').LangCode
   readonly scope: FrozenResourceScopeV1
   readonly scopeFingerprint: string
   readonly policy: ContextAccessPolicyV1
@@ -59,6 +62,7 @@ function fail(code: string, message: string): never {
 }
 
 export async function createContextGatewayToolSessionV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   policy: ContextAccessPolicyV1
   allowedResourceKeys?: readonly string[]
@@ -66,6 +70,8 @@ export async function createContextGatewayToolSessionV1(input: {
   worldQueryAccess?: WorldQueryAccessV1
   excludedRecordResourceKeys?: readonly string[]
 }): Promise<ContextGatewayToolSessionV1> {
+  const locale = input.locale ?? 'zh-CN'
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
   const policy = normalizeContextAccessPolicyV1(input.policy, CONTEXT_SOURCES)
   Object.freeze(policy.mandatorySourceKeys)
   Object.freeze(policy.allowedSourceKeys)
@@ -113,6 +119,7 @@ export async function createContextGatewayToolSessionV1(input: {
   if (excluded.size !== (input.excludedRecordResourceKeys ?? []).length || [...excluded].some(key => !key.trim())) fail('resource-deny-list', '资源排除清单含重复或空 key')
   return {
     version: 'context-gateway-tool-session-v1',
+    locale,
     scope: Object.freeze({ ...input.scope }),
     scopeFingerprint: fingerprints[0],
     policy,

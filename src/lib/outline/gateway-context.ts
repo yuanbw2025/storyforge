@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { prepareModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { db } from '../db/schema'
@@ -96,6 +98,7 @@ export function outlineGatewayExecutionFromAssemblyV1(
  * callers only provide the target request and optional explicit batch predecessor.
  */
 export async function prepareOutlineGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -107,6 +110,9 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
   priorOutlineCandidateText?: string
   signal?: AbortSignal
 }): Promise<OutlineGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   input = { ...input, config: await prepareModelCapacityV1(input.config) }
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   await assertOutlineRequestTargetsUnwrittenFutureV1({
@@ -123,6 +129,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
   const priorText = input.priorOutlineCandidateText?.trim() ?? ''
   const prior = priorText
     ? await assembleContext({
+        locale,
         projectId: input.projectId,
         scope,
         worldGroupId: input.worldGroupId,
@@ -258,6 +265,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ...intentOriginalKeys,
   ])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
@@ -265,8 +273,8 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     query: [
       input.authorRequest,
       input.request.kind === 'volumes' || input.request.kind === 'single-volume'
-        ? '规划未写未来卷纲，保持故事意图、主支线阶段、叙事蓝图和已写正文保护边界。'
-        : '把目标卷拆分为未写未来章纲，保持主支线阶段、叙事蓝图和已写正文保护边界。',
+        ? t('gatewayVolumeQuery')
+        : t('gatewayChapterQuery'),
     ].join('\n'),
     budgetTokens: gatewayBudget,
     ...(mandatoryResourceKeys.length ? {

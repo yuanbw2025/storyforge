@@ -937,6 +937,8 @@ export interface FrozenResourceScopeV1 {
 }
 
 export interface ResourceListInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   kinds?: ContextResourceKind[]
   cursor?: string
@@ -961,6 +963,8 @@ export interface ResourcePageV1 {
 }
 
 export interface ResourceReadInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   resourceKey: string
   depth: Exclude<ContextResourceDepthV1, 'original'>
@@ -968,6 +972,8 @@ export interface ResourceReadInputV1 {
 }
 
 export interface OriginalEvidenceReadInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   resourceKey: string
   sourceRef: ContextSourceRefV1

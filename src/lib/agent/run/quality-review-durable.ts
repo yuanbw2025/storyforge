@@ -61,7 +61,7 @@ export async function runWholeChapterQualityReviewV1(input: {
   const config = input.configOverride ?? useAIConfigStore.getState().config
   const resolution = await prepareQualityResolutionV1(resolveRequestConfig(config, { category: categories[input.mode], projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, wholeChapterQualityRequestOptionsV1(resolution.config))
-  const assembled = await prepareProseGatewayAssemblyV1({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, operation: 'review', qualityReview: true, authorRequest: input.authorRequest?.trim() || translateProseGeneration(locale, 'qualityReviewTask'), config: resolution.config, allowOutlineOnlyAgentDraft: true })
+  const assembled = await prepareProseGatewayAssemblyV1({ locale, projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, operation: 'review', qualityReview: true, authorRequest: input.authorRequest?.trim() || translateProseGeneration(locale, 'qualityReviewTask'), config: resolution.config, allowOutlineOnlyAgentDraft: true })
   const request = await buildWholeChapterQualityReviewRequestV1({ locale, mode: input.mode, chapterTitle: chapter.title, chapterText, registeredContext: assembled.text, authorRequest: input.authorRequest })
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
   const skill = getAgentSkillV1('prose.quality-review', 'prose')

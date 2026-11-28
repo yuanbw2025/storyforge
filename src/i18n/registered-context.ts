@@ -90,6 +90,8 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
     case 'storyArcs': return t('labelStoryArcs')
     case 'storylineProgress': return t('labelStoryProgress')
     case 'foreshadows': return t('labelForeshadows')
+    case 'ragSelection': return t('labelRagSelection')
+    case 'workAuthoringIntent': return t('labelWorkIntent')
     default: return fallback
   }
 }

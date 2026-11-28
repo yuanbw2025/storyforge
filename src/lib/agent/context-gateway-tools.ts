@@ -331,7 +331,7 @@ async function catalogPage(input: {
     const remaining = input.limit - items.length
     const rawPage = input.operation === 'search'
       ? await binding.provider.searchMetadata({
-        scope: input.session.scope,
+        scope: input.session.scope, locale: input.session.locale,
         kinds,
         limit: remaining,
         cursor: providerCursor,
@@ -341,7 +341,7 @@ async function catalogPage(input: {
         timeRange: input.timeRange,
       })
       : await binding.provider.listMetadata({
-        scope: input.session.scope,
+        scope: input.session.scope, locale: input.session.locale,
         kinds,
         limit: remaining,
         cursor: providerCursor,
@@ -401,7 +401,7 @@ async function locateResource(input: {
   for (const binding of input.session.providers) {
     try {
       const located = await binding.provider.read({
-        scope: input.session.scope,
+        scope: input.session.scope, locale: input.session.locale,
         resourceKey: input.resourceKey,
         depth: 'index',
         maxTokens: Math.min(input.maxTokens, 500),
@@ -550,7 +550,7 @@ async function executeReadResource(
     assertContextGatewayTokenRequestV1(session, maxTokens)
     const located = await locateResource({ session, resourceKey, maxTokens })
     assertContextReadPermissionV1({ descriptor: located.descriptor, depth, policy: session.policy, explicitResourceKey: resourceKey })
-    const read = await located.binding.provider.read({ scope: session.scope, resourceKey, depth, maxTokens })
+    const read = await located.binding.provider.read({ scope: session.scope, locale: session.locale, resourceKey, depth, maxTokens })
     assertContextResourceDescriptorV1({ descriptor: read.descriptor, source: located.binding.source })
     if (read.descriptor.contentHash !== located.descriptor.contentHash
       || read.descriptor.policyHash !== located.descriptor.policyHash
@@ -625,7 +625,7 @@ async function executeReadOriginal(
     const binding = session.providers.find(candidate => candidate.source.key === capability.descriptor.sourceKey)
     if (!binding) throw new Error('SourceRef capability 的 Provider 不在当前 session')
     const original = await binding.provider.readOriginal({
-      scope: session.scope,
+      scope: session.scope, locale: session.locale,
       resourceKey: capability.resourceKey,
       sourceRef: capability.sourceRef,
       maxTokens,

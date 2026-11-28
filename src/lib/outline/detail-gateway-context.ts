@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { db } from '../db/schema'
 import { assembleContextGatewayPacketV1, projectContextGatewayInputStateV1 } from '../agent/context-gateway-input'
@@ -46,6 +48,7 @@ export function detailedOutlineGatewayExecutionFromAssemblyV1(
 
 /** DETAIL-1 shared context authority for single and batch scene planning. */
 export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -56,6 +59,9 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   contextProfile?: AgentContextProfile
   signal?: AbortSignal
 }): Promise<DetailedOutlineGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   await assertDetailedOutlineTargetsUnwrittenFutureV1({
     scope,
@@ -161,13 +167,14 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   ])
   const mandatoryResourceKeys = unique([...mandatoryOriginalResourceKeys, ...mandatoryFullResourceKeys])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
     worldGroupId: input.worldGroupId,
     query: [
       input.authorRequest,
-      `为目标章规划${input.operation === 'scenes' ? '场景' : '增强细纲'}；遵守当前故事线阶段、进度、已写事实、相邻章与叙事蓝图。`,
+      t(input.operation === 'scenes' ? 'gatewaySceneQuery' : 'gatewayDetailQuery'),
     ].join('\n'),
     budgetTokens: budget,
     mandatoryResourceKeys,

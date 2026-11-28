@@ -1,3 +1,4 @@
+import { prepareRegisteredContextLocale } from '../../../i18n/registered-context'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import type {
   AgentRunContractV1,
@@ -13,6 +14,7 @@ import type { AgentToolExecutionContext } from '../types'
 import {
   resolveReadOnlyAgentLimits,
   runReadOnlyAgent,
+  resolveReadOnlyAgentLocaleV1,
   type ReadOnlyAgentExecutionSummary,
   type ReadOnlyAgentExecutionTrace,
   type ReadOnlyAgentLimits,
@@ -487,6 +489,7 @@ async function prepareAttempt(input: {
 export async function runDurableReadOnlyAgentV1(
   input: RunDurableReadOnlyAgentInputV1,
 ): Promise<DurableReadOnlyAgentResultV1> {
+  const locale = resolveReadOnlyAgentLocaleV1(input)
   const context = assertContextScope(input)
   const limits = resolveReadOnlyAgentLimits(input.limits)
   const executionBinding = normalizeExecutionBinding(input.executionBinding)
@@ -511,6 +514,7 @@ export async function runDurableReadOnlyAgentV1(
     allowedToolNames,
     toolSchemaSetHash,
   })
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
   const existingSnapshot = input.runId == null
     ? null
     : await readAgentRunV1(input.scope, input.runId)
@@ -678,6 +682,7 @@ export async function runDurableReadOnlyAgentV1(
   }
 
   const liveResult = await runReadOnlyAgent({
+    locale,
     goal: input.goal,
     context,
     model: input.model,

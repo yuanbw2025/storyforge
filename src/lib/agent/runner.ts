@@ -1,3 +1,6 @@
+import { isLangCode } from '../../i18n/catalog'
+import { MessageContractError } from '../../i18n/message-contract.mjs'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { estimateTokens } from '../ai/context-budget'
 import type { ChatMessage } from '../types'
 import { AGENT_TOOL_BY_NAME, executeAgentTool } from './tool-registry'
@@ -121,6 +124,7 @@ export interface ReadOnlyAgentExecutionTrace {
 }
 
 export interface RunReadOnlyAgentInput {
+  locale?: import('../../i18n/catalog').LangCode
   goal: string
   context: AgentToolExecutionContext
   model: AgentModelAdapter
@@ -236,7 +240,28 @@ async function stopResult(args: {
   }
 }
 
+/** Capture before any resource/DB wait. A session language cannot be replaced
+ * by a conflicting per-call value, and neither value changes authority. */
+export function resolveReadOnlyAgentLocaleV1(input: Pick<RunReadOnlyAgentInput, 'locale' | 'context'>) {
+  const sessionLocale = input.context.contextGatewaySession?.locale
+  const locale = input.locale ?? sessionLocale ?? 'zh-CN'
+  if (!isLangCode(locale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(locale), 'agent.readonly')
+  if (sessionLocale !== undefined && sessionLocale !== locale) throw new MessageContractError('I18N_GATEWAY_LOCALE_MISMATCH', locale, 'context-gateway')
+  return locale
+}
+
 export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<ReadOnlyAgentResult> {
+  // Language resources may load before the first model call. Retain the same
+  // request values and closed tool grant that the synchronous setup captured.
+  const model = input.model
+  input = { ...input, context: { ...input.context }, allowedToolNames: [...input.allowedToolNames],
+    limits: input.limits ? { ...input.limits } : undefined,
+    model: { ...model, transport: model.transport, systemPrompt: model.systemPrompt,
+      requestOverheadTokens: model.requestOverheadTokens, complete: model.complete.bind(model) },
+  }
+  const locale = resolveReadOnlyAgentLocaleV1(input)
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const goal = input.goal.trim()
   if (!goal) throw new Error('Agent 目标不能为空')
   const limits = resolveReadOnlyAgentLimits(input.limits)
@@ -254,8 +279,8 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
     if (!tool || tool.risk !== 'read') throw new Error(`Agent 未登记只读工具授权：${name}`)
   }
   const transcript: ChatMessage[] = [
-    { role: 'system', content: input.model.systemPrompt ?? buildAgentProtocolSystemPrompt(input.allowedToolNames) },
-    { role: 'user', content: `【用户目标】\n${goal}` },
+    { role: 'system', content: input.model.systemPrompt ?? buildAgentProtocolSystemPrompt(input.allowedToolNames, t) },
+    { role: 'user', content: t('agentUserGoal', { goal }) },
   ]
   let steps = 0
   let toolCalls = 0

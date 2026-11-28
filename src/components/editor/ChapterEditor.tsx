@@ -1573,6 +1573,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const buildFullWorldCtx = async (
     operation: 'generate' | 'continue',
     taskType: MemoryTaskType = 'write',
+    locale = getLang(),
   ) => {
     // 引用手法注入（Phase 20）
     let citedIds: number[] = []
@@ -1586,6 +1587,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })
     if (!currentChapter?.id || !outlineNode?.id) throw new Error('正文生成缺少目标章节或章纲。')
     const assembled = await prepareProseGatewayAssemblyV1({
+      locale,
       projectId: project.id!,
       worldGroupId: chapterWorldGroupId ?? null,
       chapterId: currentChapter.id,
@@ -1802,7 +1804,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         text: fullCtx,
         assembled,
         generationBinding,
-      } = await buildFullWorldCtx('generate', 'write')
+      } = await buildFullWorldCtx('generate', 'write', locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: chapterWorldGroupId ?? null,
@@ -1860,7 +1862,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         text: fullCtx,
         assembled,
         generationBinding,
-      } = await buildFullWorldCtx('continue', 'write')
+      } = await buildFullWorldCtx('continue', 'write', locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: chapterWorldGroupId ?? null,

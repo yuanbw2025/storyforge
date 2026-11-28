@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import { db } from '../db/schema'
@@ -49,6 +51,7 @@ export function proseGatewayExecutionFromAssemblyV1(
  * author text/style instructions, but may not assemble a second Canon packet.
  */
 export async function prepareProseGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -72,6 +75,9 @@ export async function prepareProseGatewayAssemblyV1(input: {
   allowOutlineOnlyAgentDraft?: boolean
   signal?: AbortSignal
 }): Promise<ProseGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const taskRequestV2 = input.taskRequestV2 === true
   if (taskRequestV2 && !['generate', 'continue'].includes(input.operation)) throw new Error('正文新请求策略不能替换旧审稿或范围修订任务。')
@@ -295,6 +301,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   ])
   const mandatoryResourceKeys = unique([...mandatoryOriginalResourceKeys, ...mandatoryFullResourceKeys])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
@@ -303,7 +310,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
     characterId: perspectiveCharacterId,
     query: [
       input.authorRequest,
-      `正文${input.operation}：读取本作品创作规则与故事核心，按场景顺序落实本章章纲、细纲和禁止项，遵守当前故事阶段、直接连续性、视角角色认知、已确认事实和激活叙事蓝图；场景退出状态、奖励与成长是计划，尚未成为已发生事实。按需召回长尾世界设定、早期伏笔与远章原文。`,
+      t('gatewayProseQuery', { operation: input.operation }),
       String(targetOutline.title ?? ''),
       String(targetOutline.summary ?? ''),
     ].filter(Boolean).join('\n'),

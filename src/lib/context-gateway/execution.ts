@@ -1,3 +1,5 @@
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
+import { formatGatewayResourceBlock, formatGatewayAdditionalBlock, formatGatewayOriginalBlock, formatGatewayPlanningGoal } from './context-text'
 import type { ContextMaterialAllocationV2 } from '../types/agent-run'
 import { createContextAccessPolicyForExecutionV2 } from './skill-policy'
 import { ensureLocalNarrativeIndexV1 } from '../retrieval/retrieval'
@@ -69,6 +71,8 @@ export type ContextGatewayExecutionPathV1 =
   | 'deterministic-fallback'
 
 export interface ExecuteContextGatewayInputV1 {
+  /** Captured request language; never an access-policy or source identity. */
+  locale?: import('../../i18n/catalog').LangCode
   taskRequestV2?: { material: ContextMaterialAllocationV2 }
   modelConfig?: AIConfig
   skill: AgentSkillDefinitionV1
@@ -212,6 +216,7 @@ async function collectCatalog(session: ContextGatewayToolSessionV1): Promise<{
       if (++pages > MAX_CATALOG_PAGES) fail('catalog-page-budget', `目录超过 ${MAX_CATALOG_PAGES} 页，拒绝静默截断`)
       const raw = await binding.provider.listMetadata({
         scope: session.scope,
+        locale: session.locale,
         kinds,
         limit: CATALOG_PAGE_SIZE,
         cursor,
@@ -411,6 +416,10 @@ async function validatedAgentRead(
 export async function executeContextGatewayV1(
   input: ExecuteContextGatewayInputV1,
 ): Promise<ContextGatewayExecutionV1> {
+  const locale = input.locale ?? 'zh-CN'
+  input = { ...input, locale }
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const proseTask = assertProseTaskProfileV2(input.skill)
   const materialPolicy = input.taskRequestV2 ? await createContextAccessPolicyForExecutionV2(input.skill, input.taskRequestV2.material, input.excludedResourceKinds) : undefined
   // A V2 chapter collects its finite selected material before preparing the
@@ -438,6 +447,7 @@ export async function executeContextGatewayV1(
     policy: accessPolicy,
     allowedResourceKeys: input.allowedResourceKeys,
     freezeProviderReads: true,
+    locale,
     worldQueryAccess: input.worldQueryAccess,
     excludedRecordResourceKeys: input.excludedRecordResourceKeys,
   })
@@ -533,7 +543,7 @@ export async function executeContextGatewayV1(
         // Count every physical span read separately; the 64-ref resource cap
         // and the shared retrieved-token budget still apply before delivery.
         deterministicOriginalReadCalls += 1
-        const read = await binding.provider.readOriginal({ scope: session.scope, resourceKey: decision.resourceKey,
+        const read = await binding.provider.readOriginal({ scope: session.scope, locale, resourceKey: decision.resourceKey,
           sourceRef, maxTokens: session.policy.maxRetrievedTokens - session.usage.retrievedTokens })
         const exactHash = sourceRef.anchor?.quoteHash ?? sourceRef.contentHash
         if (descriptor.contentHash !== decision.contentHash || descriptor.policyHash !== decision.policyHash
@@ -558,7 +568,7 @@ export async function executeContextGatewayV1(
       settleContextGatewayTokensV1(session, Math.max(0, tokenCount - settledTokens))
       deterministicReads.push({ ...retrievalDecision({ decision, descriptor, tokenCount }), depth: 'original', sourceRefs: [...refs] })
       sourceSnapshots.push({ sourceKey: decision.sourceKey, resourceKey: decision.resourceKey, sourceRefs: [...refs], content })
-      packetBlocks.push(`【${descriptor.kind}｜${descriptor.title}｜original】\n${content}`)
+      packetBlocks.push(formatGatewayResourceBlock({ kind: descriptor.kind, title: descriptor.title, depth: 'original', content }, t))
       packetBlockSources.push(decision.sourceKey)
       continue
     }
@@ -567,6 +577,7 @@ export async function executeContextGatewayV1(
     }
     const read = await binding.provider.read({
       scope: session.scope,
+      locale,
       resourceKey: decision.resourceKey,
       depth: decision.depth,
       maxTokens: proseTask ? remaining : Math.max(1, Math.min(remaining, decision.estimatedTokens || remaining)),
@@ -590,7 +601,7 @@ export async function executeContextGatewayV1(
       sourceRefs: read.descriptor.sourceRefs,
       content: read.content,
     })
-    packetBlocks.push(`【${read.descriptor.kind}｜${read.descriptor.title}｜${decision.depth}】\n${read.content}`)
+    packetBlocks.push(formatGatewayResourceBlock({ kind: read.descriptor.kind, title: read.descriptor.title, depth: decision.depth, content: read.content }, t))
     packetBlockSources.push(decision.sourceKey)
   }
 
@@ -607,13 +618,8 @@ export async function executeContextGatewayV1(
   if (selector.sufficiency.additionalRead === 'needed' && readsAllowed) {
     path = 'bounded-additional-read'
     planning = await runReadOnlyAgent({
-      goal: [
-        '为同一个创作 Skill 补齐上下文证据。不要创作正文；充分后立即 final。',
-        `任务=${input.skill.id}`,
-        `查询=${input.query?.trim() || '（无）'}`,
-        `已选资源=${selector.selected.map(item => item.resourceKey).join(',') || '（无）'}`,
-        `缺失义务=${selector.sufficiency.obligations.filter(item => item.status === 'missing').map(item => item.id).join(',')}`,
-      ].join('\n'),
+      locale,
+      goal: formatGatewayPlanningGoal({ skill: input.skill.id, query: input.query, selected: selector.selected.map(item => item.resourceKey), missing: selector.sufficiency.obligations.filter(item => item.status === 'missing').map(item => item.id) }, t),
       context: {
         projectId: input.scope.projectId,
         scope: input.scope,
@@ -663,12 +669,12 @@ export async function executeContextGatewayV1(
               && !deterministicReadKeys.has(parsed.decision.resourceKey)
               && !agentReads.has(parsed.decision.resourceKey)) {
               agentReads.set(parsed.decision.resourceKey, parsed.decision)
-              packetBlocks.push(`【追加读取｜${parsed.decision.resourceKey}｜${parsed.decision.depth}】\n${parsed.content ?? ''}`)
+              packetBlocks.push(formatGatewayAdditionalBlock({ key: parsed.decision.resourceKey, depth: parsed.decision.depth, content: parsed.content ?? '' }, t))
               packetBlockSources.push(parsed.decision.sourceKey)
               added++
             }
           } else if (item.result.meta.gateway?.operation === 'original' && item.result.ok) {
-            packetBlocks.push(`【原文回查｜${resourceKey ?? 'unknown'}】\n${(await validatedAgentRead(item.result, descriptorByKey)).content ?? ''}`)
+            packetBlocks.push(formatGatewayOriginalBlock({ key: resourceKey ?? 'unknown', content: (await validatedAgentRead(item.result, descriptorByKey)).content ?? '' }, t))
             const sourceKey = descriptorByKey.get(resourceKey ?? '')?.sourceKey
             if (!sourceKey) fail('packet-source', '原文回查缺少已登记 Provider 身份')
             packetBlockSources.push(sourceKey)
