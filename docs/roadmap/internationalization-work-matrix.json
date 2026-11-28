@@ -5097,17 +5097,58 @@
         "Other Context/Gateway wrappers and caller locale propagation including node bindings; constitution scan/extraction/repair/UI and lower-level failures remain pending. Whole foreign user messages still contain owned Chinese.",
         "Generic35/243 and selects7/53 unchanged;208/46remain. Other products/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
       ]
+    },
+    {
+      "id": "planning-continuity-wrappers-26",
+      "date": "2026-11-28",
+      "baseCommit": "4e306e595",
+      "sourceCommit": "620f24031b838a6687b7aee6fc8b736b0e3c6466",
+      "implementationCommit": "5c6109af9",
+      "integratedMain": "7401206be",
+      "status": "implemented-bounded-slice; whole project not complete",
+      "scope": [
+        "74new six-language resources, registered-context134total;74source-ledger rows with80exact source references. Eight registered planning/continuity sources,10handoff lines,11scene guards. Original source selection/owner/order/world/admission/limits and all authored values preserved.",
+        "Ephemeral frozen presentation collected after original eligibility/freshness checks. Clone before first await; render without rereading DB. Wrong origin/chapter/version reject; opaque nonempty Chinese legacy preserved for Chinese, explicitly refused for new foreign requests. Empty legacy stays compatible. Canonical persisted planSourceHash unchanged.",
+        "54new planning tests plus2deterministic concurrency tests. Original first-language single-flight race fixed by synchronous private normalized-content reservation before async preparation, no Run before readiness; failed shared preparation clears for explicit retry. No schema/table/adoption/source authority expansion."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 4e306e595",
+          "result": "Final source:194suites/2766cases passed,1existing skip;56Node checks;full app/ui-preview/adventure-player/PWA build,resources/app types/AI manual passed. Initial192suite run had1concurrency failure,2588pass and1skip; preserved and fixed, not discarded."
+        },
+        {
+          "command": "Focused tests, strict affected types, targeted source/test/Node lint",
+          "result": "94cases passed;54new planning plus40durable consistency. Old3suites/14cases also pass. Eleven error gold cases executed from actual original source, Chinese source/output hashes preserved; no global tooling zero-debt claim."
+        },
+        {
+          "command": "Actual six-language browser, four widths and formal readonly callback",
+          "result": "Clean final source:24views/12images,8real sources perlocale with SHA256 checks; formal Deep reads its existing allowed subset only.1synthetic model callback/locale plus actual0-call background rule. Explicitly reviewed world group/character and existing Canon exact citation APIs; actual current request/hash/UTF16 offsets verified.0controlled foreign planning Han/owned UI Han/overflow/pageerrors; stable export hash excluding only exportedAt,controls/focus/calls;6local metadata GETs,no real model/externalPOST. Full user request still contains other system Chinese."
+        },
+        {
+          "command": "Original bundle budget and compiled production execution",
+          "result": "Passed:entry12.9/5.4gzip;ordinary maximumraw592.8/maximumgzip178.1;planning chunk5.9/2.2;PDFexception2157.9/475.2;thresholds unchanged.8sources×6languages and11originalscene guards compiled/executed, Chinese byte equality/input unchanged;0pageerrors/blocked/badresponses. Not native/full PWA/public foreign release acceptance."
+        },
+        {
+          "command": "Full indexed discovery",
+          "result": "18915files/12440Hanfiles/315169Hanlines/598manual-review/0readerrors; exact indexed path set.134keys read from actual JSON. Not completion percentage."
+        }
+      ],
+      "artifactId": "planning-620f24031",
+      "remaining": [
+        "writtenChapterProgress and other existing consumers not passing the translator; canonical plan extraction/repair/display chain and scene UI remain pending. Other context/Gateway/agent/node callers still contain system Chinese.",
+        "Generic35/243 and selects7/53 unchanged,208/46remain. All other products/pages/clients/players/docs/media/archive/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "afc13fb21af0973b4d7c4e9cf79d4b34838154a1",
-    "files": 18910,
-    "hanFiles": 12441,
-    "hanLines": 315038,
+    "commit": "620f24031b838a6687b7aee6fc8b736b0e3c6466",
+    "files": 18915,
+    "hanFiles": 12440,
+    "hanLines": 315169,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "5fe89f499915b1983083387d282c3f7bf3efba352ba8c8ee3705922fe0aa5dae",
-    "artifactId": "canon-afc13fb21"
+    "compressedSHA256": "a74204b7b67b0b906175dacec2e389c736b3113ded528988ded6b66b1a1c73aa",
+    "artifactId": "planning-620f24031"
   }
 }
