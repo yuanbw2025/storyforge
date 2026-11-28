@@ -5567,17 +5567,54 @@
         "Full Work info,44genre options/10groups/4status and other preset metadata,community child flows;pending-edit aggregate errors/other caller-owned content and product pages. No broad author-body exemption.",
         "Remaining Provider/Agent/prompts/durable recovery/default provenance/clients/players/docs/media/counting and real-model/human/release gates pending.35/243 and7/53unchanged. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "work-information-and-genre-38",
+      "date": "2026-11-28",
+      "baseCommit": "367a82ba19f4d897ceb4c46d88dbf3ea0adcac16",
+      "implementationCommit": "8308a2980",
+      "sourceCommit": "8308a2980d683bc8cdf3a10b03de72a8f73baea5",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-parent-Work-info-and44genre-presentation; backup/migration/community and whole-product acceptance pending",
+      "scope": [
+        "work-info88messages x6:full parent UI/aria/metadata/44genres/10group headings/4statuses/date/plurals/character count/errors/recovery. Stable IDs/canonical Chinese grouping/order/status values/author text/Work owner preserved. Unknown tags/statuses raw.",
+        "work-intent+44names,total121. Actual provider presents all44UI choices natively while old22metadata/alias constraint set/canonical content/hash/provider v2/policy/refs unchanged. No new constraints,grants,schema,preferences or model calls.",
+        "Original700ms debounce/stable writer/flusher/IME/scope/save/backup authority unchanged. Native primary recovery plus exact collapsed raw diagnostic;failure preserves original dirty text and explicit retry."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 367a82ba19f4d897ceb4c46d88dbf3ea0adcac16",
+          "result": "85suites1563cases and22Node pass;44new cases;focused4suites100cases;strict changed-test/app types,lint/resources/AI manual pass. Store-spy cross-test pollution fixed via actual DB hook,not production timing."
+        },
+        {
+          "command": "Actual six-language ProjectInfoPanel+current IndexedDB browser at clean source",
+          "result": "120scenarios:6locales x4widths x5states. Real creation/read/save/export,44choices/10groups/selected IDs,author text/hash/editor/flusher/failure/retry/pending/overflow. Browser clock isolates state commit from unchanged700ms debounce;DOM events/program switch,not nativeIME/full selector/model/native/whole-product acceptance.0external/model/capacity HTTP/errors/blocks/badresponses. Backup migration/community not executed."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build,original budgets and actual production entry",
+          "result": "Passed:entry13.1/5.5gzip,ordinary593.5/165.3,PDFexception2157.9/475.2KiB;thresholds unchanged. Actual entry0errors/blocks/badresponses;not compiled widget/full product/native/model/release acceptance."
+        },
+        {
+          "command": "Full source inventory,finite source guards and future UI import/text/aria gate",
+          "result": "19005files12463Hanfiles316258Hanlines598manual-review0readerrors,exact Git paths.132messages/450AST literal+finite source/mapping refs;source hashes and cross-domain names guarded. Future hardcoded parent text/staticaria or direct canonical label UI imports rejected."
+        }
+      ],
+      "artifactId": "work-info-8308a2980",
+      "remaining": [
+        "Backup confirmations/real multiworld migration/default primary provenance/store failures/unload and community children;other preset metadata/pages remain pending. No broad author-body exemption.",
+        "Remaining Provider/Agent/prompts/durable recovery/clients/players/docs/media/counting/real-model/human/release.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "9c0938607d356a8fa7ba7d94a0c12e1bc68d3821",
-    "files": 18997,
-    "hanFiles": 12460,
-    "hanLines": 316119,
+    "commit": "8308a2980d683bc8cdf3a10b03de72a8f73baea5",
+    "files": 19005,
+    "hanFiles": 12463,
+    "hanLines": 316258,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "8348360615901d54268961c16a5d7da15b58930e99f63f4261f02425d4160582",
-    "artifactId": "markdown-9c0938607"
+    "compressedSHA256": "98f969ebe916769f760a2933b6af5e4d0b5a6619422d6c496f3eba4b3c70f9df",
+    "artifactId": "work-info-8308a2980"
   }
 }
