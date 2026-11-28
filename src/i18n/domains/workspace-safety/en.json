@@ -6,5 +6,7 @@
   "errorBlankShortCompleted": "A blank short novel cannot be marked completed when created.",
   "errorWorldWorkspace": "The world does not belong to this workspace.",
   "errorWorkWorkspace": "The work does not belong to this workspace.",
-  "errorWorkWorldRoot": "The work’s world root is invalid."
+  "errorWorkWorldRoot": "The work’s world root is invalid.",
+  "errorProjectionProject": "A world projection requires a valid project ID.",
+  "errorConfirmedWorld": "This workspace has no author-confirmed world identity."
 }

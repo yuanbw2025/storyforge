@@ -1,3 +1,4 @@
+import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
 import { db } from '../db/schema'
 import { isShareableWorld } from './world-identity'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -204,7 +205,7 @@ function createWorldProjection(
 /** Only explicitly classified world-draft roots enter the catalog. */
 export async function loadWorldProjections(projects: readonly Project[]): Promise<WorldProjection[]> {
   const persisted = projects.map(project => {
-    if (!project.id) throw new Error('世界投影需要有效的项目 ID。')
+    if (!project.id) throw new WorkspaceSafetyError('errorProjectionProject')
     return project as Project & { id: number }
   })
   const roots = await Promise.all(persisted.map(async project => {
@@ -236,6 +237,6 @@ export async function loadWorldProjections(projects: readonly Project[]): Promis
 
 export async function loadWorldProjection(project: Project): Promise<WorldProjection> {
   const projection = (await loadWorldProjections([project]))[0]
-  if (!projection) throw new Error('该工作区没有经作者确认的世界身份。')
+  if (!projection) throw new WorkspaceSafetyError('errorConfirmedWorld')
   return projection
 }

@@ -6,5 +6,7 @@
   "errorBlankShortCompleted": "[works] 空白短篇不能在创建时标记为已完成",
   "errorWorldWorkspace": "[works] World 不属于当前工作区",
   "errorWorkWorkspace": "[works] Work 不属于当前工作区",
-  "errorWorkWorldRoot": "[works] Work 的 World 根无效"
+  "errorWorkWorldRoot": "[works] Work 的 World 根无效",
+  "errorProjectionProject": "世界投影需要有效的项目 ID。",
+  "errorConfirmedWorld": "该工作区没有经作者确认的世界身份。"
 }

@@ -1,3 +1,4 @@
+import { translate as translateCore } from '../../src/i18n/core'
 import ts from 'typescript'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -10,7 +11,7 @@ import { seedCurrentWorkspace, currentWorkFixtureRecordV1 } from '../helpers/cur
 import { changeLanguage, setLang, type LangCode } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { WORLD_ENGINE_CATALOGS, translateWorldEngine as t, formatWorldEngineDate, worldEngineFailureText, worldEngineOriginalDiagnostic } from '../../src/i18n/world-engine'
-import { WorkspaceSafetyError, translateWorkspaceSafety } from '../../src/i18n/workspace-safety'
+import { WORKSPACE_SAFETY_CATALOGS, WorkspaceSafetyError, translateWorkspaceSafety } from '../../src/i18n/workspace-safety'
 import { WORK_KIND_CATALOGS } from '../../src/i18n/work-kind'
 import { WORLD_PAGES, worldModulePath } from '../../src/components/world-engine/navigation'
 import { assertWorldNavigationSources, getWorldNavigation, worldDomainLabel } from '../../src/components/world-engine/world-engine-presentation'
@@ -66,6 +67,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves work classification and updates its sha
  const cases = [{ kind: 'screenplay', novelProfile: null, key: 'screenplay' }, { kind: 'comic', novelProfile: null, key: 'comic' }, { kind: 'motion-drama', novelProfile: null, key: 'motionDrama' }, { kind: 'novel', novelProfile: 'short', key: 'shortNovel' }, { kind: 'novel', novelProfile: 'long', key: 'longNovel' }] as const
  await locale(l); const node = await mount(<>{cases.map(c => <KindBadge key={c.key} work={c}/>)}</>)
  for (const c of cases) expect(workKindLabel(c, l)).toBe(WORK_KIND_CATALOGS[l][c.key])
+ for (const key of ['screenplay', 'comic', 'motionDrama'] as const) expect(WORK_KIND_CATALOGS[l][key]).toBe(translateCore(l, `nav.${key}`))
  await locale(next(l)); for (const c of cases) expect(node.textContent).toContain(WORK_KIND_CATALOGS[next(l)][c.key])
 })
 it.each(SUPPORTED_LOCALES)('%s preserves a focused Work draft across language changes and creates/switches only on author action', async l => {
@@ -94,8 +96,8 @@ it.each(SUPPORTED_LOCALES)('%s keeps outer world-creation form and focus across 
  const input = document.querySelector<HTMLInputElement>('input[maxlength="200"]')!; await fill(input, 'Unsaved world 世界'); input.focus(); const before = { projects: await db.projects.toArray(), worlds: await db.worlds.toArray(), works: await db.works.toArray() }
  await locale(next(l)); expect(input.value).toBe('Unsaved world 世界'); expect(document.activeElement).toBe(input); expect(document.body.textContent).toContain(t(next(l), 'createWorld')); expect({ projects: await db.projects.toArray(), worlds: await db.worlds.toArray(), works: await db.works.toArray() }).toEqual(before)
 })
-it('keeps all eight legacy service messages byte exact and renders finite native failures', async () => {
- const old = gold.sourceOwnedRows.filter(r => r.file.endsWith('/draft.ts') || r.file.endsWith('/works.ts')).map(r => r.value)
+it('keeps all ten legacy service messages byte exact and renders finite native failures', async () => {
+ const old = gold.sourceOwnedRows.filter(r => r.file.endsWith('/draft.ts') || r.file.endsWith('/works.ts') || r.file.endsWith('/domain.ts')).map(r => r.value)
  for (const key of Object.keys((await import('../../src/i18n/domains/workspace-safety/zh-CN.json')).default) as ConstructorParameters<typeof WorkspaceSafetyError>[0][]) {
   const e = new WorkspaceSafetyError(key); expect(old).toContain(e.message)
   for (const l of SUPPORTED_LOCALES) { expect(worldEngineFailureText(l, { cause: e, fallback: 'operationFailed' })).toBe(translateWorkspaceSafety(l, key)); expect(worldEngineOriginalDiagnostic(e)).toBeUndefined() }
@@ -135,4 +137,29 @@ it.each(SUPPORTED_LOCALES)('%s creates a world through the real shell while keep
  const input = document.querySelector<HTMLInputElement>('input[maxlength="200"]')!; await fill(input, 'New author world 新世界'); await click(button(t(l, 'createWorld')))
  await until(async () => { const worlds = await db.worlds.toArray(); expect(worlds).toHaveLength(2); const world = worlds.find(w => w.name === 'New author world 新世界')!; expect(world).toBeTruthy(); const project = await db.projects.get(world.projectId); expect(project!.activeWorldId).toBe(world.id); const work = await db.works.get(project!.activeWorkId!); expect(work!.worldId).toBe(world.id); expect(work!.title).toBe('New author world 新世界') })
  await locale(next(l)); expect((await db.worlds.toArray()).find(w => w.name === 'New author world 新世界')).toBeTruthy(); expect(document.body.textContent).toContain(t(next(l), 'worldStatus'))
+})
+
+it.each(SUPPORTED_LOCALES)('%s renders actual world-projection refusal in the current language without raw owned diagnostics', async l => {
+ const f = await fixture(); await locale(l); const project = { ...f.project, id: undefined }; const node = await mount(<Summary project={project}/>); await until(() => expect(node.querySelector('[role=alert] span')?.textContent).toBe(translateWorkspaceSafety(l, 'errorProjectionProject'))); expect(node.querySelector('pre')).toBeNull(); await locale(next(l)); expect(node.querySelector('[role=alert] span')!.textContent).toBe(translateWorkspaceSafety(next(l), 'errorProjectionProject'))
+ const original = await seedCurrentWorkspace('Internal work', { purpose: 'independent-work' }); await expect(loadWorldProjection(original.project)).rejects.toMatchObject({ key: 'errorConfirmedWorld' })
+})
+
+it('prevents new inline owned text in the World/Work services while retaining exact unconverted source metadata', () => {
+ const allowed = new Set<string>([...gold.protocols, ...Object.keys(WORKSPACE_SAFETY_CATALOGS['zh-CN'])])
+ for (const protocol of gold.protocols.filter(v => v.includes('${'))) {
+  const original = ts.createSourceFile('old-service-wire.ts', 'const value = `' + protocol + '`', ts.ScriptTarget.Latest, true)
+  const collect = (n: ts.Node) => { if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) allowed.add(n.text.trim()); ts.forEachChild(n, collect) }; collect(original)
+ }
+ for (const file of ['src/lib/world-engine/draft.ts', 'src/lib/world-engine/domain.ts', 'src/lib/workspace/works.ts']) {
+  const old = new Map<string, number>(); for (const row of gold.sourceOwnedRows.filter(r => r.file === file)) old.set(row.value, (old.get(row.value) ?? 0) + 1)
+  const seen = new Map<string, number>(), ast = ts.createSourceFile(file, readFileSync(resolve(file), 'utf8'), ts.ScriptTarget.Latest, true)
+  const walk = (n: ts.Node) => {
+   if ((ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) && !ts.isImportDeclaration(n.parent) && !ts.isLiteralTypeNode(n.parent)) {
+    const text = ts.isTemplateExpression(n) ? n.getText(ast).slice(1, -1) : n.text
+    if (/\p{Script=Han}/u.test(text)) { const count = (seen.get(text) ?? 0) + 1; seen.set(text, count); expect(count, file + ': ' + text).toBeLessThanOrEqual(old.get(text) ?? 0); if (ts.isTemplateExpression(n)) return }
+    else if (!ts.isTemplateExpression(n) && text.trim()) expect(allowed.has(text.trim()), file + ': ' + text).toBe(true)
+   }
+   ts.forEachChild(n, walk)
+  }; walk(ast)
+ }
 })

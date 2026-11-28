@@ -6,5 +6,7 @@
   "errorBlankShortCompleted": "Un romanzo breve vuoto non può essere contrassegnato come completato alla creazione.",
   "errorWorldWorkspace": "Il mondo non appartiene a questo spazio di lavoro.",
   "errorWorkWorkspace": "L’opera non appartiene a questo spazio di lavoro.",
-  "errorWorkWorldRoot": "La radice del mondo dell’opera non è valida."
+  "errorWorkWorldRoot": "La radice del mondo dell’opera non è valida.",
+  "errorProjectionProject": "Una proiezione del mondo richiede un ID di progetto valido.",
+  "errorConfirmedWorld": "Questo spazio di lavoro non ha un’identità del mondo confermata dall’autore."
 }

@@ -6,5 +6,7 @@
   "errorBlankShortCompleted": "Ein leerer Kurzroman darf bei der Erstellung nicht als abgeschlossen markiert werden.",
   "errorWorldWorkspace": "Die Welt gehört nicht zu diesem Arbeitsbereich.",
   "errorWorkWorkspace": "Das Werk gehört nicht zu diesem Arbeitsbereich.",
-  "errorWorkWorldRoot": "Die Weltwurzel des Werks ist ungültig."
+  "errorWorkWorldRoot": "Die Weltwurzel des Werks ist ungültig.",
+  "errorProjectionProject": "Eine Weltprojektion benötigt eine gültige Projekt-ID.",
+  "errorConfirmedWorld": "Dieser Arbeitsbereich hat keine vom Autor bestätigte Weltidentität."
 }
