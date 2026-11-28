@@ -19,7 +19,7 @@ it('appends a separate volume through the same original writer without renaming,
   const chapters = await db.chapters.where('projectId').equals(f.project.id!).sortBy('order')
   expect(chapters).toHaveLength(3); expect(chapters[0]).toEqual(oldChapters.find(row => row.projectId === f.project.id))
   expect(chapters.slice(1).map(row => row.title)).toEqual(['第一章 重名保留', '第二章 新章'])
-  expect(chapters.slice(1).every(row => row.workId === f.work.id && row.notes.includes('原文导入来源：原作.txt'))).toBe(true)
+  expect(chapters.slice(1).every(row => 'workId' in row && row.workId === f.work.id && row.notes.includes('原文导入来源：原作.txt'))).toBe(true)
   expect(await db.chapters.where('projectId').equals(other.project.id!).toArray()).toEqual(oldChapters.filter(row => row.projectId === other.project.id))
 })
 it('rolls back the new volume and every new chapter on a later native failure, preserving original rows', async () => {
