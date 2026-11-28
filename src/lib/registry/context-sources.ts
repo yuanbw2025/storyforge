@@ -1,5 +1,5 @@
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
-import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext } from '../outline/planning-context-text'
+import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext, formatOutlineAnalysisContext, formatWrittenAnalysisExcerpt, formatWrittenProgressEntry, formatWrittenProgressContext } from '../outline/planning-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import type { LangCode } from '../../i18n/catalog'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
@@ -36,7 +36,6 @@ import {
 import { buildCodexContext } from '../ai/codex-context'
 import { buildCultivationContext } from '../ai/cultivation-context'
 import { buildWorldRulesContext } from '../ai/world-rules-manifest'
-import { formatHandoff } from '../ai/chapter-memory/handoff-format'
 import { getChapterDerivedMemoryStatus, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { parseAuthorStoryStagesV1 } from '../types/story-arc'
 import { readStateCardFields } from '../types/state-card'
@@ -1678,19 +1677,21 @@ async function readOutlineSummariesForAnalysis(
   projectId: number,
   worldGroupId: number | null,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = (await readOwnedRows<OutlineNode>(resolved, 'outlineNodes', { owner: 'work' }))
     .filter(node => (node.worldGroupId ?? null) === worldGroupId)
     .filter(node => node.title || node.summary)
     .sort((left, right) => left.order - right.order || (left.id ?? 0) - (right.id ?? 0))
-  return rows.map(node => `[${node.type}] ${node.title}${node.summary ? `：${node.summary}` : ''}`).join('\n')
+  return formatOutlineAnalysisContext(rows, t)
 }
 
 async function readWrittenChaptersForAnalysis(
   projectId: number,
   worldGroupId: number | null,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const [allChapters, outlineNodes] = await Promise.all([
@@ -1710,7 +1711,7 @@ async function readWrittenChaptersForAnalysis(
     if (remaining <= 0) break
     const text = htmlToPlainText(chapter.content || '').trim()
     const excerpt = text.slice(0, Math.min(3_000, remaining))
-    if (excerpt) parts.push(`【${chapter.title}】\n${excerpt}`)
+    if (excerpt) parts.push(formatWrittenAnalysisExcerpt(chapter.title, excerpt, t))
     remaining -= excerpt.length
   }
   return parts.join('\n\n')
@@ -1740,41 +1741,19 @@ async function summarizeWrittenChapterForOutline(entry: {
   ordinal: number
   chapter: Chapter
   outlineNode: OutlineNode | null
-}): Promise<string> {
+}, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const title = entry.outlineNode?.title ?? entry.chapter.title
   const plain = normalizeChapterText(entry.chapter.content || '')
   const words = Math.max(entry.chapter.wordCount || 0, countWords(htmlToPlainText(entry.chapter.content || '').trim()))
-  const lines = [`第 ${entry.ordinal} 章 ${title}（已写正文，约 ${words} 字）`]
-
   const memory = await getChapterDerivedMemoryStatus(entry.chapter)
-  if (entry.chapter.summary?.trim() && memory.summary === 'verified') {
-    lines.push(`章节记忆:${entry.chapter.summary.trim()}`)
-  } else if (entry.outlineNode?.summary?.trim()) {
-    lines.push(`原章纲:${entry.outlineNode.summary.trim()}`)
-  }
-
-  if (entry.chapter.continuityHandoff && memory.handoff === 'verified') {
-    const handoffLines = formatHandoff(entry.chapter.continuityHandoff).slice(0, 8)
-    if (handoffLines.length) lines.push(`结尾交接:${handoffLines.join('；')}`)
-  }
-
-  const reconciliation = entry.chapter.planReconciliation
-  if (reconciliation?.confirmedActualProgress?.trim()) {
-    lines.push(`作者确认实际进展:${reconciliation.confirmedActualProgress.trim()}`)
-  } else if (reconciliation) {
-    const deltas = [
-      ...reconciliation.deviations.map(item => `实际偏移:${item.text}`),
-      ...reconciliation.newConstraints.map(item => `新增约束:${item.text}`),
-      ...reconciliation.nextChapterImpacts.map(item => `后续影响:${item.text}`),
-    ].slice(0, 6)
-    if (deltas.length) lines.push(`计划-正文对账:${deltas.join('；')}`)
-  }
-
-  if (plain && !entry.chapter.summary?.trim()) {
-    lines.push(`正文短摘:${excerptChapterText(entry.chapter)}`)
-  }
-
-  return `- ${lines.join('\n  ')}`
+  return formatWrittenProgressEntry({
+    ordinal: String(entry.ordinal), title, count: String(words),
+    memorySummary: entry.chapter.summary?.trim() && memory.summary === 'verified' ? entry.chapter.summary.trim() : undefined,
+    originalOutline: entry.outlineNode?.summary?.trim(),
+    handoff: entry.chapter.continuityHandoff && memory.handoff === 'verified' ? entry.chapter.continuityHandoff : undefined,
+    reconciliation: entry.chapter.planReconciliation,
+    excerpt: plain && !entry.chapter.summary?.trim() ? excerptChapterText(entry.chapter) : undefined,
+  }, t)
 }
 
 async function readWrittenChapterProgress(
@@ -1782,6 +1761,7 @@ async function readWrittenChapterProgress(
   outlineNodeId?: number | null,
   worldGroupId?: number | null,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   if (outlineNodeId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
@@ -1808,13 +1788,9 @@ async function readWrittenChapterProgress(
     ordinal: sequence.findIndex(item => item.chapter === entry.chapter) + 1 || index + 1,
     chapter: entry.chapter,
     outlineNode: entry.outlineNode,
-  })))
+  }, t)))
 
-  return [
-    `【本卷已写正文进度 · ${targetVolume.title}】`,
-    '以下内容来自已保存章节正文/章节记忆，是补卷纲或章纲时必须尊重的事实边界；不要改写、否认、重排这些已写内容。',
-    ...lines,
-  ].join('\n')
+  return formatWrittenProgressContext(targetVolume.title, lines, t)
 }
 
 /**
@@ -3528,7 +3504,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 6_000,
     requiresWorldGroupId: true,
-    read: input => readOutlineSummariesForAnalysis(input.projectId, input.worldGroupId ?? null, input.scope),
+    read: input => readOutlineSummariesForAnalysis(input.projectId, input.worldGroupId ?? null, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'writtenChapters',
@@ -3538,7 +3514,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 8_000,
     requiresWorldGroupId: true,
-    read: input => readWrittenChaptersForAnalysis(input.projectId, input.worldGroupId ?? null, input.scope),
+    read: input => readWrittenChaptersForAnalysis(input.projectId, input.worldGroupId ?? null, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'writtenChapterProgress',
@@ -3549,7 +3525,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 3000,
     protectedFromTrim: true,
     requiresOutlineNodeId: true,
-    read: input => readWrittenChapterProgress(input.projectId, input.outlineNodeId, input.worldGroupId, input.scope),
+    read: input => readWrittenChapterProgress(input.projectId, input.outlineNodeId, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'currentFacts',

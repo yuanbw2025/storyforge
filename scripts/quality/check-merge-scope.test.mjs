@@ -394,3 +394,11 @@ test('planning resources retain frozen continuity, legacy hashes, scene admissio
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('written progress resources retain original caps, memory eligibility, ownership and actual outline/relationship callers', () => {
+  for (const path of ['src/i18n/domains/registered-context/de.json', 'src/i18n/registered-context.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/registry/context-sources.ts', 'src/lib/outline/planning-context-text.ts', 'tests/fixtures/i18n/written-progress-fixture.ts', 'tests/fixtures/i18n/written-progress-legacy-v1.json']) {
+    const checks = plan([path], () => true)
+    for (const expected of ['tests/regression/R-I18N-written-progress.test.ts', 'tests/regression/R-JUN17-B-outline-flow.test.ts', 'tests/regression/R-HARNESS60-character-relationship-durable.test.ts', 'tests/regression/R-PIPELINE2-workshop.test.ts']) assert.ok(checks.units.includes(expected), `${path}: ${expected}`)
+    assert.ok(checks.typeConfigs.includes('tsconfig.json'))
+  }
+})
