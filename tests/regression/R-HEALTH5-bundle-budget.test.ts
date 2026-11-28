@@ -64,6 +64,8 @@ describe('HEALTH-5 · 构建产物体积预算', () => {
     const codebooks: Record<string, string[]> = {
       'src/lib/types/codex.ts': [],
       'src/lib/types/world-rules.ts': [],
+      'src/lib/types/history.ts': [],
+      'src/lib/types/prompt.ts': [],
       'src/lib/types/ai.ts': [],
       'src/lib/types/product-runtime.ts': ['./product-identity'],
       'src/lib/types/product-identity.ts': [],
@@ -85,11 +87,11 @@ describe('HEALTH-5 · 构建产物体积预算', () => {
 
   it('the separated codebook and context chunks both retain the original script budget', () => {
     const distDir = makeDist('console.log("ok")')
-    for (const filename of ['ai-context-test.js', 'world-input-contracts-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js']) {
+    for (const filename of ['ai-context-test.js', 'world-input-contracts-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js', 'prompt-module-contracts-test.js']) {
       fs.writeFileSync(path.join(distDir, 'assets', filename), 'x'.repeat(BUNDLE_BUDGETS.scriptChunk.raw + 1))
     }
     const result = checkBundleBudget(distDir)
-    expect(result.violations.map((item: { filename: string }) => item.filename)).toEqual(['ai-context-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js', 'world-input-contracts-test.js'])
+    expect(result.violations.map((item: { filename: string }) => item.filename)).toEqual(['ai-context-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js', 'prompt-module-contracts-test.js', 'world-input-contracts-test.js'])
     expect(result.violations.every((item: { category: string; budget: unknown }) => item.category === 'scriptChunk' && item.budget === BUNDLE_BUDGETS.scriptChunk)).toBe(true)
   })
 })
