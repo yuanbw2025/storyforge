@@ -1,3 +1,4 @@
+import { prepareRegisteredContextLocale, REGISTERED_CONTEXT_SOURCE_HASH } from '../../../i18n/registered-context'
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
 import { prepareProseGenerationLocale, PROSE_GENERATION_SOURCE_HASH } from '../../../i18n/prose-generation'
@@ -366,7 +367,7 @@ async function executeDurableConsistencyAuditV1(
     provider: input.provider?.trim() || 'unknown-provider',
     model: input.model?.trim() || 'unknown-model',
     mode: input.mode,
-    ...(input.locale === 'zh-CN' ? {} : { instructionBinding: { locale: input.locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
+    ...(input.locale === 'zh-CN' ? {} : { instructionBinding: { locale: input.locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, registeredContextSourceHash: REGISTERED_CONTEXT_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
   })
   const contract = buildConsistencyAuditRunContractV1({
     projectId: input.scope.projectId,
@@ -564,6 +565,7 @@ export async function runDurableConsistencyAuditV1(
   const locale = input.locale ?? getLang()
   input = { ...input, locale, scope: { ...input.scope } }
   await prepareProseGenerationLocale(locale)
+  await prepareRegisteredContextLocale(locale)
   const sourceTextHash = await hashChapterText(input.chapterContent)
   const key = [
     input.scope.projectId,

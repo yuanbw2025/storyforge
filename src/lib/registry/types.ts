@@ -678,6 +678,8 @@ export interface ConsistencyAuditSourceReadV1 {
 }
 
 export interface AssembleContextInput {
+  /** Captured instruction locale. Omission preserves historical Chinese readers. */
+  locale?: import('../../i18n/catalog').LangCode
   workCoverDraftId?: number
   workCoverDraftRevision?: number
   captureConsistencyAuditSource?: (source: ConsistencyAuditSourceReadV1) => void

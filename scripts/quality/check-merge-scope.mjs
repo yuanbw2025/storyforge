@@ -77,6 +77,14 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/registry/types.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'tests/fixtures/i18n/registered-context-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-registered-context.test.ts', 'tests/registry/assemble-context.test.ts',
+      'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts',
+      'tests/regression/R-I18N-consistency-requests.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts',
+      'tests/regression/R-AGENT6-consistency-agent.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/lib\/consistency\/(?:acquisition-text|held-items)\.ts$/.test(path)
     || /^src\/i18n\/catalog\.(?:ts|json)$/.test(path)
     || ['tests/fixtures/i18n/acquisition-text-cases.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts'].includes(path))) {

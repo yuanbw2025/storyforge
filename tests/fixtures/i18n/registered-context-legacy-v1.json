@@ -1,0 +1,97 @@
+{
+  "sourceCommit": "9d7ff3f95",
+  "cases": [
+    {
+      "kind": "held",
+      "input": [],
+      "output": "",
+      "hash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "kind": "held",
+      "input": [
+        {
+          "itemName": "钥匙 {item}",
+          "quantity": 2,
+          "heldByName": "林舟",
+          "characterId": null,
+          "evidence": [
+            {
+              "chapterId": 3,
+              "chapterTitle": "旧章 😀",
+              "createdAt": 1
+            }
+          ]
+        }
+      ],
+      "output": "【当前已持有物品(勿再写首次获得)】\n- 林舟：钥匙 {item} ×2（已有记录，最近证据:旧章 😀）",
+      "hash": "977b6f7e556829070c60064d7ddb74906a8afc89369cfcec5babd8cae08df887"
+    },
+    {
+      "kind": "held",
+      "input": [
+        {
+          "itemName": "Token",
+          "quantity": 1,
+          "heldByName": "",
+          "characterId": null,
+          "evidence": [
+            {
+              "chapterId": 12,
+              "createdAt": 2
+            }
+          ]
+        }
+      ],
+      "output": "【当前已持有物品(勿再写首次获得)】\n- Token ×1（已有记录，最近证据:章节#12）",
+      "hash": "408f777cadd2892e91d819ef0e02e579c7967d1901fb91995c05742f696c87f4"
+    },
+    {
+      "kind": "held",
+      "input": [
+        {
+          "itemName": "Stone",
+          "quantity": 3,
+          "heldByName": "Robin",
+          "characterId": null,
+          "evidence": []
+        }
+      ],
+      "output": "【当前已持有物品(勿再写首次获得)】\n- Robin：Stone ×3（已有记录，最近证据:未绑定章节）",
+      "hash": "80852de78de6c3104519d79f4e8bc3d00e06498e07de6f83f3fbdb647c5aca1c"
+    },
+    {
+      "kind": "knowledge",
+      "input": [],
+      "output": "",
+      "hash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "kind": "knowledge",
+      "input": [
+        {
+          "characterName": "林舟",
+          "knowledgeKey": "key",
+          "statement": "原文 {statement}",
+          "state": "known"
+        },
+        {
+          "characterName": "Robin",
+          "knowledgeKey": "gate",
+          "statement": "Original proposition.",
+          "belief": "",
+          "state": "mistaken"
+        },
+        {
+          "characterName": "Alex",
+          "knowledgeKey": "secret",
+          "statement": "真正命题",
+          "belief": "保留信念",
+          "state": "mistaken"
+        }
+      ],
+      "output": "【角色认知边界（只能按角色本人已知内容写作）】\n- 林舟知道[key]：原文 {statement}\n- Robin误以为[gate]：内容未记录（真实命题：Original proposition.）\n- Alex误以为[secret]：保留信念（真实命题：真正命题）",
+      "hash": "a54770be6e34addd9f549fba76af9af4c37be35033178f157f0b61da47876209"
+    }
+  ]
+}

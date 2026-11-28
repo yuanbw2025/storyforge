@@ -1,0 +1,19 @@
+{
+  "heldHeading": "[Objetos ya poseídos (no volver a describir su primera adquisición)]",
+  "heldHolder": "{holder}: ",
+  "heldRow": "- {holder}{item} ×{quantity} (ya registrado; prueba más reciente: {source})",
+  "chapterFallback": "Capítulo n.º {id}",
+  "unboundChapter": "Sin capítulo asociado",
+  "ledgerHeading": "[Pruebas del registro de objetos]",
+  "ledgerGain": "adquisición",
+  "ledgerConsume": "consumo",
+  "ledgerRow": "{chapter}: {action} {item} ×{quantity}{holder}{note}",
+  "ledgerHolder": " ({holder})",
+  "knowledgeHeading": "[Límites del conocimiento de los personajes (escribir solo según lo que sabe cada uno)]",
+  "knowledgeKnown": "- {character} sabe [{key}]: {statement}",
+  "knowledgeMistaken": "- {character} cree por error [{key}]: {belief} (proposición real: {statement})",
+  "beliefMissing": "Contenido no registrado",
+  "labelHeld": "Objetos actualmente poseídos",
+  "labelLedger": "Registro de objetos",
+  "labelKnowledge": "Límites del conocimiento de los personajes (proyección del registro de conocimientos)"
+}

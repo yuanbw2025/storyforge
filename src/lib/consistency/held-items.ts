@@ -1,3 +1,4 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { createAcquisitionTextScanner } from './acquisition-text'
 import { createConsistencySystemFindingV1 } from './finding-messages'
 import type { Chapter, ItemLedgerEntry, OutlineNode } from '../types'
@@ -132,15 +133,15 @@ export async function readProjectHeldItems(
   })
 }
 
-export function formatHeldItemsContext(items: HeldItemProjection[]): string {
+export function formatHeldItemsContext(items: HeldItemProjection[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!items.length) return ''
   return [
-    '【当前已持有物品(勿再写首次获得)】',
+    t('heldHeading'),
     ...items.slice(0, 80).map(item => {
       const latest = [...item.evidence]
         .sort((a, b) => (b.chapterId ?? 0) - (a.chapterId ?? 0) || b.createdAt - a.createdAt)[0]
-      const source = latest?.chapterTitle || (latest?.chapterId != null ? `章节#${latest.chapterId}` : '未绑定章节')
-      return `- ${item.heldByName ? `${item.heldByName}：` : ''}${item.itemName} ×${item.quantity}（已有记录，最近证据:${source}）`
+      const source = latest?.chapterTitle || (latest?.chapterId != null ? t('chapterFallback', { id: String(latest.chapterId) }) : t('unboundChapter'))
+      return t('heldRow', { holder: item.heldByName ? t('heldHolder', { holder: item.heldByName }) : '', item: item.itemName, quantity: String(item.quantity), source })
     }),
   ].join('\n')
 }

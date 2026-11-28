@@ -1,3 +1,5 @@
+import { registeredContextTranslator } from '../../i18n/registered-context'
+import type { LangCode } from '../../i18n/catalog'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
 import { isCanonFactV1 } from '../fact-ledger/canon-eligibility'
 /**
@@ -1884,9 +1886,14 @@ async function readItemLedger(input: AssembleContextInput): Promise<string> {
   const filtered = input.characterId != null
     ? rows.filter(row => (row.characterId ?? null) === input.characterId)
     : rows
-  const heading = '【物品流水证据】'
-  const line = (row: ItemLedgerEntry) =>
-    `${row.chapterTitle ?? `章节#${row.chapterId ?? '?'}`}：${row.action === 'gain' ? '获得' : '消耗'} ${row.itemName} ×${row.quantity}${row.heldByName ? `（${row.heldByName}）` : ''}${row.note ? ` ${row.note}` : ''}`
+  const t = registeredContextTranslator(input.locale ?? 'zh-CN')
+  const heading = t('ledgerHeading')
+  const line = (row: ItemLedgerEntry) => t('ledgerRow', {
+    chapter: row.chapterTitle ?? t('chapterFallback', { id: String(row.chapterId ?? '?') }),
+    action: t(row.action === 'gain' ? 'ledgerGain' : 'ledgerConsume'),
+    item: row.itemName, quantity: String(row.quantity),
+    holder: row.heldByName ? t('ledgerHolder', { holder: row.heldByName }) : '', note: row.note ? ` ${row.note}` : '',
+  })
   if (!input.captureConsistencyAuditSource) {
     return filtered.length ? [heading, ...filtered.slice(-120).map(row => `#${row.id ?? 0} ${line(row)}`)].join('\n') : ''
   }
@@ -1914,6 +1921,7 @@ async function readHeldItems(
   characterId?: number | null,
   outlineNodeId?: number | null,
   scope?: WorkspaceScope,
+  locale: LangCode = 'zh-CN',
 ): Promise<string> {
   if (chapterId == null && outlineNodeId == null) return ''
   return formatHeldItemsContext(await readProjectHeldItems(
@@ -1923,7 +1931,7 @@ async function readHeldItems(
     characterId,
     outlineNodeId,
     scope,
-  ))
+  ), registeredContextTranslator(locale))
 }
 
 async function readStoryTimeline(projectId: number, scope?: WorkspaceScope): Promise<string> {
@@ -3631,7 +3639,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       input.characterId,
       input.outlineNodeId,
       input.scope,
-    )),
+    ), registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'retrievedPassages',
@@ -3994,6 +4002,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       input.characterId,
       input.outlineNodeId,
       input.scope,
+      input.locale,
     ),
   },
   {

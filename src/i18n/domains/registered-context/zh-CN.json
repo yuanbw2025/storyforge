@@ -1,0 +1,19 @@
+{
+  "heldHeading": "【当前已持有物品(勿再写首次获得)】",
+  "heldHolder": "{holder}：",
+  "heldRow": "- {holder}{item} ×{quantity}（已有记录，最近证据:{source}）",
+  "chapterFallback": "章节#{id}",
+  "unboundChapter": "未绑定章节",
+  "ledgerHeading": "【物品流水证据】",
+  "ledgerGain": "获得",
+  "ledgerConsume": "消耗",
+  "ledgerRow": "{chapter}：{action} {item} ×{quantity}{holder}{note}",
+  "ledgerHolder": "（{holder}）",
+  "knowledgeHeading": "【角色认知边界（只能按角色本人已知内容写作）】",
+  "knowledgeKnown": "- {character}知道[{key}]：{statement}",
+  "knowledgeMistaken": "- {character}误以为[{key}]：{belief}（真实命题：{statement}）",
+  "beliefMissing": "内容未记录",
+  "labelHeld": "当前已持有物品",
+  "labelLedger": "物品流水",
+  "labelKnowledge": "角色认知边界(认知账本投影)"
+}

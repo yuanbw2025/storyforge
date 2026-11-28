@@ -1,0 +1,19 @@
+{
+  "heldHeading": "[Bereits besessene Gegenstände (Ersterwerb nicht erneut beschreiben)]",
+  "heldHolder": "{holder}: ",
+  "heldRow": "- {holder}{item} ×{quantity} (bereits erfasst; jüngster Beleg: {source})",
+  "chapterFallback": "Kapitel #{id}",
+  "unboundChapter": "Keinem Kapitel zugeordnet",
+  "ledgerHeading": "[Belege aus dem Gegenstandsregister]",
+  "ledgerGain": "erhalten",
+  "ledgerConsume": "verbraucht",
+  "ledgerRow": "{chapter}: {action} {item} ×{quantity}{holder}{note}",
+  "ledgerHolder": " ({holder})",
+  "knowledgeHeading": "[Wissensgrenzen der Figuren (nur aus dem Wissen der jeweiligen Figur schreiben)]",
+  "knowledgeKnown": "- {character} weiß [{key}]: {statement}",
+  "knowledgeMistaken": "- {character} glaubt irrtümlich [{key}]: {belief} (tatsächliche Aussage: {statement})",
+  "beliefMissing": "Inhalt nicht erfasst",
+  "labelHeld": "Aktuell besessene Gegenstände",
+  "labelLedger": "Gegenstandsregister",
+  "labelKnowledge": "Wissensgrenzen der Figuren (Projektion des Wissensregisters)"
+}

@@ -367,3 +367,12 @@ test('only the aggregate publishes Changed files and rejects failed, cancelled o
     }
   }
 })
+
+
+test('registered context translations retain actual source readers, original bytes and durable citation callers', () => {
+  for (const file of ['src/i18n/domains/registered-context/de.json', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts', 'src/i18n/registered-context-catalogs.ts', 'src/lib/registry/types.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/registered-context-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['tests/regression/R-I18N-registered-context.test.ts', 'tests/registry/assemble-context.test.ts', 'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts', 'tests/regression/R-I18N-consistency-requests.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts', 'tests/regression/R-AGENT6-consistency-agent.test.ts']) assert.ok(selected.units.includes(suite), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

@@ -93,6 +93,9 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
     || /\/src\/i18n\/(?:catalog|core|resources|format|state|message-error|content-signature)\.ts$/.test(id)
     || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
+  // Registered source text is a passive renderer; foreign dictionaries remain lazy.
+  if (/\/src\/i18n\/registered-context(?:-source)?\.ts$/.test(id)
+    || id.endsWith('/src/i18n/domains/registered-context/zh-CN.json')) return 'i18n-registered-context'
   // Prompt language resolution is passive: no React, stores or database work
   // runs during module evaluation. Keep it out of the shared store/context
   // cycle, while each foreign dictionary remains its own lazy language chunk.

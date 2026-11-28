@@ -1,3 +1,4 @@
+import { prepareRegisteredContextLocale, registeredContextSourceLabel } from '../../i18n/registered-context'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { prepareModelCapacityV1, serviceInputBudgetV1, type ModelCapacityV1 } from '../ai/model-capacity'
 /** assembleContext · 当前唯一上下文装配入口。 */
@@ -128,7 +129,8 @@ function deriveInputBudget(capacity?: ModelCapacityV1): number {
 
 export async function assembleContext(input: AssembleContextInput): Promise<AssembleContextResult> {
   maybeInjectHarnessFaultV1('context.before-assemble')
-  input = { ...input, scope: input.scope && { ...input.scope } }
+  input = { ...input, locale: input.locale ?? 'zh-CN', scope: input.scope && { ...input.scope } }
+  await prepareRegisteredContextLocale(input.locale!)
   const scope = await resolveReadScope(input)
   const resolvedBase: AssembleContextInput = { ...input, projectId: scope.projectId, scope }
   // Connection credentials are used only by capability discovery, never by registered readers.
@@ -220,7 +222,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
       ? await input.sourceTransformer({
           source: {
             key: source.key,
-            label: source.label,
+            label: registeredContextSourceLabel(source.key, input.locale!, source.label),
             layer: source.layer,
             budgetTokens: source.budgetTokens,
             protectedFromTrim: source.protectedFromTrim,
@@ -277,7 +279,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
       sourceHash,
       originalCharacters: content.length,
       segment: {
-        label: source.label,
+        label: registeredContextSourceLabel(source.key, input.locale!, source.label),
         layer: source.layer,
         content: capped.content,
         tokens: estimateTokens(capped.content),

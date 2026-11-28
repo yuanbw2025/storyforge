@@ -320,6 +320,7 @@ export async function runConsistencyAgent(input: {
   const captured: ConsistencyAuditSourceReadV1[] = []
   const [evidence, cognition, lifecycle, deterministicFindings] = await Promise.all([
     assembleContext({
+      locale,
       projectId: input.projectId,
       scope,
       chapterId: input.chapterId,

@@ -1,0 +1,19 @@
+{
+  "heldHeading": "[Items already held (do not describe first acquisition again)]",
+  "heldHolder": "{holder}: ",
+  "heldRow": "- {holder}{item} ×{quantity} (already recorded; latest evidence: {source})",
+  "chapterFallback": "Chapter #{id}",
+  "unboundChapter": "No linked chapter",
+  "ledgerHeading": "[Item ledger evidence]",
+  "ledgerGain": "gained",
+  "ledgerConsume": "consumed",
+  "ledgerRow": "{chapter}: {action} {item} ×{quantity}{holder}{note}",
+  "ledgerHolder": " ({holder})",
+  "knowledgeHeading": "[Character knowledge boundaries (write only from what each character knows)]",
+  "knowledgeKnown": "- {character} knows [{key}]: {statement}",
+  "knowledgeMistaken": "- {character} mistakenly believes [{key}]: {belief} (actual proposition: {statement})",
+  "beliefMissing": "Content not recorded",
+  "labelHeld": "Currently held items",
+  "labelLedger": "Item ledger",
+  "labelKnowledge": "Character knowledge boundaries (knowledge ledger projection)"
+}

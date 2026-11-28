@@ -100,6 +100,16 @@
         "it": "2e035219212ef67fb15ff081e098705199240713d3eb94a57c1c05bf7047242b",
         "es": "2e035219212ef67fb15ff081e098705199240713d3eb94a57c1c05bf7047242b"
       }
+    },
+    "domain:registered-context": {
+      "sourceHash": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864",
+      "translationSourceHashes": {
+        "en": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864",
+        "fr": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864",
+        "de": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864",
+        "it": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864",
+        "es": "2a70993ed5dfc4ffc5053fcaff2ed5393038c1d7fd64f62dfaf0089ff395f864"
+      }
     }
   }
 }

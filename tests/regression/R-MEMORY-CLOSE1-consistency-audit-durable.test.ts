@@ -1,3 +1,4 @@
+import { REGISTERED_CONTEXT_SOURCE_HASH, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLang, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -167,6 +168,10 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     const input = runInput(fixture, async messages => {
       calls++
       system = messages[0].content
+      const contextText = registeredContextTranslator(locale)
+      expect(messages[1].content).toContain(contextText('heldHeading'))
+      expect(messages[1].content).toContain(contextText('ledgerHeading'))
+      expect(messages[1].content).toContain(contextText('ledgerGain'))
       expect(getLang()).toBe(locale === 'it' ? 'es' : 'it')
       return '{"findings":[]}'
     }, { onDurableBoundary: async boundary => {
@@ -183,7 +188,7 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     const binding = {
       version: 1, adapterVersion: 'chapter-consistency-audit-durable-v6', requestSettings: null,
       provider: 'openai', model: 'test-consistency-model', mode: 'deep',
-      ...(locale === 'zh-CN' ? {} : { instructionBinding: { locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
+      ...(locale === 'zh-CN' ? {} : { instructionBinding: { locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, registeredContextSourceHash: REGISTERED_CONTEXT_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
     }
     expect(contract.runtimeBindingHash).toBe(await hashCanonicalValue(binding))
     expect(result.snapshot.projection.state).toBe('completed')

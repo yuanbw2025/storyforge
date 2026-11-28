@@ -1,3 +1,4 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { createConsistencySystemFindingV1 } from '../consistency/finding-messages'
 import type { Chapter, KnowledgeLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -289,13 +290,13 @@ export function parseCognitionReferences(
   }
 }
 
-export function formatCharacterKnowledgeContext(items: ProjectedKnowledge[]): string {
+export function formatCharacterKnowledgeContext(items: ProjectedKnowledge[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!items.length) return ''
   return [
-    '【角色认知边界（只能按角色本人已知内容写作）】',
+    t('knowledgeHeading'),
     ...items.slice(0, 120).map(item => item.state === 'known'
-      ? `- ${item.characterName}知道[${item.knowledgeKey}]：${item.statement}`
-      : `- ${item.characterName}误以为[${item.knowledgeKey}]：${item.belief || '内容未记录'}（真实命题：${item.statement}）`),
+      ? t('knowledgeKnown', { character: item.characterName, key: item.knowledgeKey, statement: item.statement })
+      : t('knowledgeMistaken', { character: item.characterName, key: item.knowledgeKey, belief: item.belief || t('beliefMissing'), statement: item.statement })),
   ].join('\n')
 }
 
