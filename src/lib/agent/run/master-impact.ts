@@ -35,6 +35,7 @@ const TARGET_TABLE_BY_AGENT: Record<string, string> = {
 }
 
 function targetTableFor(candidate: MasterAgentDurableCandidateV1): string {
+  if (candidate.payload.skillId === 'world-origin.history-keyword-refine') return 'historicalKeywords'
   if (['world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(candidate.payload.skillId ?? '')) return 'agentEvents'
   if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return 'historicalTimelineEvents'
   if (candidate.payload.skillId === 'world-origin.history-text') return 'histories'
@@ -95,6 +96,7 @@ async function buildReport(
     requiresAuthorReview: !draftOnly && agentId !== 'prose',
   }
 
+  if (payload.skillId === 'world-origin.history-keyword-refine') report.changed.id = payload.historyKeywordRefineRequest?.keywordId ?? null
   if (payload.skillId === 'world-origin.history-event-refine') report.changed.id = payload.historyEventRequest?.targetId ?? null
   if (payload.skillId === 'world-origin.power-authoring') report.changed.id = payload.powerAuthoringRequest?.target.recordId ?? null
   if (payload.skillId === 'world-origin.story-core') {

@@ -1272,3 +1272,4 @@ export interface AssembleContextResult {
 export type { AdoptHistoryKeywordSuggestionsInputV1 } from '../history/keyword-suggestions'
 
 export type { AdoptHistoryKeywordContentInputV1 } from '../history/keyword-content'
+export type { AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'

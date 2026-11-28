@@ -70,6 +70,7 @@ export type AgentSkillExecutionModeV1 =
   | 'history-text'
   | 'history-events'
   | 'history-keyword-content'
+  | 'history-keyword-refine'
   | 'history-keyword-suggestions'
   | 'worldview-field'
   | 'world-suggest'
@@ -1583,6 +1584,26 @@ export const AGENT_SKILLS = [
     maxOutputTokens: 8_000, // Team forecast; transport uses the routed model capacity.
     writeTargets: [{ table: 'agentEvents', fields: [], adoptionExtension: 'history-keyword-suggestions-v1' }],
     lastVerifiedAt: '2026-11-28', regressionTests: ['R-BUG061-history-keyword-content-copilot'],
+  },
+  {
+    version: 1, id: 'world-origin.history-keyword-refine', agentId: 'world-origin', defaultForAgent: false,
+    label: '完善正式历史关键词', owner: 'world-foundation-agent', promptVersion: 'history-keyword-refine-copilot-v1',
+    executionMode: 'history-keyword-refine', contextTaskKind: 'agent-world-origin', readToolNames: [],
+    contextSourceKeys: ['worldview', 'storyCore', 'creativeRules'], optionalContextSourceKeys: [],
+    inputPolicy: { sourceKeys: ['worldview', 'storyCore', 'creativeRules'], states: {
+      empty: { handling: 'require-author-input', instruction: '允许纯幻想起步，新增前提须标记为待确认设想，不伪造史料。' },
+      partial: { handling: 'grounded-transform', instruction: '只完善作者明确选择的原正式关键词字段；保留未选字段、身份和章节关联，等待作者逐字段确认。' },
+      complete: { handling: 'grounded-transform', instruction: '依据历史、纪年、正式条目和本次作者输入，按固定原条目身份生成目标字段；创作方向是建议，不伪称作者意见。' },
+    } },
+    contextCompression: compressionPolicy(['worldview', 'storyCore', 'creativeRules']),
+    contextGateway: { version: 1, rollout: 'required', providerSourceKeys: ['ragSelection'],
+      allowedResourceKinds: ['world', 'worldview-field', 'story-core-field', 'fact'],
+      allowedDepths: ['index', 'summary', 'focused', 'full', 'original'], retrievalBudgetMode: 'model-capacity', maxReadCalls: 4, maxRetrievedTokens: 48_000,
+      maxPlanningSteps: 1, maxPlanningModelTokens: 1, allowOriginalRead: true, additionalReadToolNames: ['list_context_catalog', 'search_context', 'read_context_resource', 'read_original_evidence'],
+    },
+    maxOutputTokens: 8_000, // Team forecast; transport uses the routed model capacity.
+    writeTargets: [{ table: 'historicalKeywords', fields: ['description', 'conceptNote', 'customTimeRange', 'location', 'aiBrainstorm'], adoptionExtension: 'history-keyword-refine-v1' }],
+    lastVerifiedAt: '2026-11-28', regressionTests: ['R-BUG061-history-keyword-refine-copilot'],
   },
   {
     version: 1,
@@ -6606,7 +6627,7 @@ export function validateAgentSkillDefinitionsV1(
 ): void {
   const productProductionModes = new Set<AgentSkillExecutionModeV1>(['product-production'])
   const executionModesByAgent: Record<RegisteredAgentId, ReadonlySet<AgentSkillExecutionModeV1>> = {
-    'world-origin': new Set(['history-keyword-content', 'history-keyword-suggestions', 'history-events', 'history-text', 'power-authoring', 'worldview-field', 'world-suggest', 'worldview-expand', 'world-link-context', 'constitution-extract', 'narrative-annotation-extract', 'codex-extract', 'codex-enrich', 'story-core', 'creative-rules', 'locations', 'map-config', 'history-consult', 'history-storm', 'review']),
+    'world-origin': new Set(['history-keyword-refine', 'history-keyword-content', 'history-keyword-suggestions', 'history-events', 'history-text', 'power-authoring', 'worldview-field', 'world-suggest', 'worldview-expand', 'world-link-context', 'constitution-extract', 'narrative-annotation-extract', 'codex-extract', 'codex-enrich', 'story-core', 'creative-rules', 'locations', 'map-config', 'history-consult', 'history-storm', 'review']),
     character: new Set(['create', 'supplement', 'lifecycle', 'relationships', 'character-reply', 'memory-curator']),
     inspiration: new Set(['work-cover-image', 'reference-summary', 'reference-characters', 'reference-analysis-private-chunk', 'document-import-parse', 'reverse', 'review']),
     outline: new Set(['auto', 'story-arcs', 'foreshadow-suggestions', 'storyline-progress', 'character-driven', 'character-revision', 'impact-summary-regenerate', 'volumes', 'chapters', 'details', 'adaptation-source-analysis', 'adaptation-causal-graph', 'screenplay-adaptation-brief', 'screenplay-decision-pass', 'screenplay-beat-sheet', 'screenplay-scene-card', 'screenplay-grounding-review', 'screenplay-dramaturgy-review', 'comic-adaptation-brief', 'comic-decision-pass', 'comic-script-adaptation', 'comic-page-rhythm', 'comic-panel-plan', 'comic-visual-bible', 'comic-image-request', 'comic-visual-continuity-review', 'comic-targeted-repair', 'comic-page-review', 'motion-drama-series-bible', 'motion-drama-asset-bible', 'motion-drama-episode-outline', 'motion-drama-shot-design', 'motion-drama-image-prompts', 'motion-drama-video-prompts', 'motion-drama-quality-review', 'short-intent-brief', 'short-story-design', 'short-scene-plan', 'short-continuity-review', 'character-interaction-production', 'product-production']),

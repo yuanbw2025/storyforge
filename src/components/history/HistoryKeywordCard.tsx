@@ -12,6 +12,7 @@ import HistoryAgentWorkspace, { type HistoryAgentViewState } from './HistoryAgen
 import HistoryChapterPicker from './HistoryChapterPicker'
 import { InlineTextarea } from '../shared/InlineEdit'
 import MarkdownReadView from '../shared/MarkdownReadView'
+import { HistoryKeywordRefineButtonV1 } from './HistoryKeywordRefineAuthoring'
 
 import type { LocalSaveAckV1, LocalSaveContractV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 
@@ -96,6 +97,7 @@ export default function HistoryKeywordCard({
 
       {expanded && (
         <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
+          {canEdit && keyword.id != null && <HistoryKeywordRefineButtonV1 id={keyword.id} title={keyword.keyword}/>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] text-text-muted mb-1">关键词名称</label>
