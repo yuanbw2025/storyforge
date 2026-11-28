@@ -604,7 +604,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'version-history':
         return <VersionHistoryPanel project={project} />
       case 'import-doc':
-        return <ImportDocPanel project={project} onNavigate={selectModule} />
+        return <ImportDocPanel project={project} onNavigate={selectModule}
+          onOpenWorkspace={id => navigate(`/workspace/${id}?module=chapters-list`)} />
       case 'settings':
         return <SettingsPage
           project={project}

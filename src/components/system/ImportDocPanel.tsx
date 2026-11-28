@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createWorkspace } from '../../lib/workspace/create-workspace'
+import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
 import { quickHash } from '../../lib/import/chunker'
 import { planNewDocumentImportV1, planNewBlobDocumentImportV1 } from '../../lib/import/document-import-plan'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../../lib/import/frozen-source-recovery'
@@ -39,6 +41,7 @@ import {
 
 interface Props {
   project: Project
+  onOpenWorkspace?: (projectId: number) => void
   /** 解析完成后「前往查看」用:跳到导入落点(当前项目=设定库 / 项目参考页)。 */
   onNavigate?: (module: SidebarModule) => void
 }
@@ -53,7 +56,7 @@ interface Props {
  *   · 打开面板发现未完成任务时，自动从 Blob 恢复原文 → 直接续跑，不再需要重传文件
  *   · 调 navigator.storage.persist() 防止浏览器 GC 掉 Blob
  */
-export default function ImportDocPanel({ project, onNavigate }: Props) {
+export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace }: Props) {
   const dialog = useDialog()
   const toast = useToast()
   const source = useImportDocumentPreparation()
@@ -67,6 +70,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
     categories: CodexImportCategoryOption[]
   } | null>(null)
   const [applyingReuse, setApplyingReuse] = useState(false)
+  const [creatingOriginal, setCreatingOriginal] = useState(false)
   /** 032-L1-d-WIRE：确认前同名清单（只读展示用，空数组=不显示区块）。 */
   const [sameNameConflicts, setSameNameConflicts] = useState<SameNameConflictItemV1[]>([])
   /** 032-L1-d-REFERENCE-DUP：参考路径重复/同名清单（仅 modal 的参考区块使用）。 */
@@ -144,6 +148,35 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       current.pushActivity('error', `${action}：${message}`)
     }
     toast.error(`${action}：${message}`)
+  }
+
+  const importOriginalNovel = async () => {
+    if (admittingSession.current || loadingFile) return
+    const identity = currentPreviewIdentity.current, controller = new AbortController()
+    admittingSession.current = true
+    admissionController.current = controller
+    setCreatingOriginal(true)
+    try {
+      const original = await prepareOriginalNovelImportV1({ filename, rawText, blobTextSource, signal: controller.signal })
+      if (currentPreviewIdentity.current !== identity || controller.signal.aborted) return
+      const accepted = await dialog.confirm({ title: '原文导入为新长篇？',
+        message: `将创建「${original.title}」，按原文识别为 ${original.chapterCount} 章，共 ${original.text.length.toLocaleString()} 字符。正文直接落章；设定可在新作品中另行解析。`,
+        confirmText: '创建长篇并导入正文' })
+      if (!accepted || currentPreviewIdentity.current !== identity || controller.signal.aborted) return
+      const created = await createWorkspace({ name: original.title, description: '作者从原文导入的独立长篇',
+        genres: [], status: 'drafting', targetWordCount: Math.max(10000, original.text.length) }, {
+        purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: original.text, importedNovelFilename: original.filename,
+      })
+      toast.success(`已导入 ${original.chapterCount} 章完整正文`)
+      onOpenWorkspace?.(created.project.id!)
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
+    } finally {
+      admittingSession.current = false
+      admissionController.current = null
+      setCreatingOriginal(false)
+    }
   }
 
   const prepareScopedConfirmation = async () => {
@@ -694,12 +727,12 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       )}
 
       {/* 上传区 */}
-      {phase === 'idle' && (
+      {phase === 'idle' && (<>
         <ImportUploadZone
           filename={filename}
           rawText={rawText}
           totalChars={totalChars} hasSourceText={hasSourceText} largePreview={!!blobTextSource} onCancelRead={cancelFileRead}
-          loadingFile={loadingFile}
+          loadingFile={loadingFile || creatingOriginal}
           fileError={fileError}
           extractInfo={extractInfo}
           chunkSize={chunkSize}
@@ -707,9 +740,16 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
           previewPlans={previewPlans}
           onFile={handleFile}
           onRawTextChange={handleRawTextChange}
-          onStart={prepareScopedConfirmation}
+          onStart={() => { if (!creatingOriginal) void prepareScopedConfirmation() }}
         />
-      )}
+        <div className="mt-3 space-y-1">
+          <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
+            onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
+            {creatingOriginal ? '正在导入原文…' : '正文原样导入为新长篇'}
+          </button>
+          <p className="text-xs text-text-muted">TXT / Markdown 或粘贴文本，最多 500 万字符。按原文章序创建正文，不调用 AI；上方“开始解析”用于另行提取设定。</p>
+        </div>
+      </>)}
 
       {/* 运行时：进度面板 + 活动日志 */}
       {phase !== 'idle' && (
