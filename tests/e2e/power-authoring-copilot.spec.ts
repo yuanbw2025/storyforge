@@ -43,6 +43,7 @@ test('048 actual power controls keep independent drafts across refresh, adopt on
   const draft = '作者保留稿：感知热流，超过三息会灼伤。\n第二行末尾空白  '
   await editor.fill(draft)
   await dialog.getByRole('button', { name: '关闭力量候选', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '继续编辑：能力与限制', exact: true }).click()
   dialog = page.getByRole('dialog', { name: '力量 AI · 能力与限制', exact: true })
@@ -69,6 +70,7 @@ test('048 actual power controls keep independent drafts across refresh, adopt on
   await expect(dialog.getByRole('button', { name: '确认采用', exact: true })).toBeDisabled()
   await dialog.getByRole('checkbox', { name: '我已核对以上删除和引用影响', exact: true }).check()
   await dialog.getByRole('button', { name: '关闭力量候选', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '继续编辑：整路径阶段规划', exact: true }).click()
   dialog = page.getByRole('dialog', { name: '力量 AI · 整路径阶段规划', exact: true })
