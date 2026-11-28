@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-drafts-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main49-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1818,6 +1818,21 @@
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-catalog-v1.json",
         "sha256": "9c3cc76456adaa2e501711b06adbeb953931684c2bba9326a903545a4f997375",
         "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-drafts-v1.json",
+        "sha256": "ef443407c2d43e788c7a7b135a5fba38f471afa46939b3b081ce943d1391451b",
+        "note": "Preserve the pre-i18n-main49 source receipt. All deterministic observations, corpus, known gaps and acceptance flags are unchanged; only reviewed implementation fingerprints are rebound in a new version. No model or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-world061-drafts-v1.json",
+        "sha256": "34a480608497fa3eb910c5dcd165b1e8cdbf45ef02dd077d9ff9b8f0a546740f",
+        "note": "Preserve the pre-i18n-main49 source receipt. All deterministic observations, corpus, known gaps and acceptance flags are unchanged; only reviewed implementation fingerprints are rebound in a new version. No model or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-drafts-v1.json",
+        "sha256": "0c12596ee16c751e63afe5ad4aac910d893ee25cb3e1b2ac81b7a7d094bf15a3",
+        "note": "Preserve the pre-i18n-main49 source receipt. All deterministic observations, corpus, known gaps and acceptance flags are unchanged; only reviewed implementation fingerprints are rebound in a new version. No model or human acceptance inferred."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

@@ -2,7 +2,8 @@ import { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_LABELS, INSPIRAT
 import { usePromptStore } from '../../src/stores/prompt'
 import { INSPIRATION_PREPARATION_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-preparation'
 import { ToastProvider } from '../../src/components/shared/Toast'
-import { act, createElement } from 'react'
+import { act, createElement, type ComponentProps } from 'react'
+import type PromptRunPanel from '../../src/components/shared/PromptRunPanel'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
@@ -22,7 +23,12 @@ vi.mock('../../src/hooks/useIncrementalInspiration', () => ({
 vi.mock('../../src/hooks/useInspirationPromptConfig', () => ({
   useInspirationPromptConfig: (_project: unknown, module: string | null) => ({
     enabled: module !== null, ready: true, unapplied: false, parameters: {}, system: null, user: null,
-    configuration: { template: null, error: '', onRetry: async () => undefined },
+    configuration: {
+      template: null, mode: 'follow-default', choices: [], loading: false, saving: false, error: '',
+      onSelect: async () => undefined, onFollowDefault: async () => undefined,
+      onSaveAs: async () => undefined, onRetry: async () => undefined,
+      onTemperatureChange: async () => undefined,
+    } satisfies NonNullable<ComponentProps<typeof PromptRunPanel>['configuration']>,
     prepareRequest: async () => ({ version: 1, moduleKey: module, selection: { templateHash: 'visible-selected-version' } }),
   }),
 }))
