@@ -564,19 +564,24 @@ export async function runDurableConsistencyAuditV1(
 ): Promise<DurableConsistencyAuditResultV1> {
   const locale = input.locale ?? getLang()
   input = { ...input, locale, scope: { ...input.scope } }
-  await prepareProseGenerationLocale(locale)
-  await prepareRegisteredContextLocale(locale)
-  const sourceTextHash = await hashChapterText(input.chapterContent)
+  // Reserve the first author request synchronously. Locale loading and native
+  // hashing can finish out of order; neither may choose a later click's locale.
+  // This private transient key has the same normalized-text equality as the
+  // persisted hash, and is never stored, logged or used as source authority.
   const key = [
     input.scope.projectId,
     input.scope.workId,
     input.chapterId,
     input.mode,
-    sourceTextHash,
+    normalizeChapterText(input.chapterContent),
   ].join(':')
   const existing = AUDIT_IN_FLIGHT.get(key)
   if (existing) return existing
-  const pending = executeDurableConsistencyAuditV1(input)
+  const pending = (async () => {
+    await prepareProseGenerationLocale(locale)
+    await prepareRegisteredContextLocale(locale)
+    return executeDurableConsistencyAuditV1(input)
+  })()
   AUDIT_IN_FLIGHT.set(key, pending)
   return pending.finally(() => {
     if (AUDIT_IN_FLIGHT.get(key) === pending) AUDIT_IN_FLIGHT.delete(key)

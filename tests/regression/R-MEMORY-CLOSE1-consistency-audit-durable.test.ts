@@ -1,3 +1,4 @@
+import * as proseGenerationLocale from '../../src/i18n/prose-generation'
 import { REGISTERED_CONTEXT_SOURCE_HASH, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLang, setLang } from '../../src/i18n'
@@ -156,6 +157,7 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     setLang('zh-CN')
     window.history.replaceState(null, '', '/')
     vi.unstubAllEnvs()
+    vi.restoreAllMocks()
   })
 
   it.each(SUPPORTED_LOCALES)('%s freezes actual audit instructions before an asynchronous boundary, without changing authority or retry count', async locale => {
@@ -475,6 +477,49 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     expect(firstCall).toHaveBeenCalledOnce()
     expect(secondCall).not.toHaveBeenCalled()
     expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('reserves the first language while its resources are still loading, before any Run allocation', async () => {
+    const fixture = await seedConsistencyProject()
+    const prepare = proseGenerationLocale.prepareProseGenerationLocale
+    let release!: () => void
+    const loading = new Promise<void>(resolve => { release = resolve })
+    const spy = vi.spyOn(proseGenerationLocale, 'prepareProseGenerationLocale').mockImplementation(async locale => {
+      if (locale === 'fr') await loading
+      return prepare(locale)
+    })
+    const firstCall = vi.fn(async (messages: Parameters<Parameters<typeof runDurableConsistencyAuditV1>[0]['call']>[0]) => {
+      expect(messages[0].content).toContain(translateProseGeneration('fr', 'consistencyFocusDeep'))
+      return '{"findings":[]}'
+    })
+    const secondCall = vi.fn(async () => '{"findings":[]}')
+    const first = runDurableConsistencyAuditV1(runInput(fixture, firstCall, { locale: 'fr' }))
+    const second = runDurableConsistencyAuditV1(runInput(fixture, secondCall, { locale: 'es', chapterContent: `<div>${targetText}</div>` }))
+    const requestedLocales = spy.mock.calls.map(([locale]) => locale)
+    let runsBeforeReady = -1
+    try { runsBeforeReady = await db.agentRuns.count() } finally { release() }
+    const [left, right] = await Promise.all([first, second])
+    expect(requestedLocales).toEqual(['fr']); expect(runsBeforeReady).toBe(0)
+    expect(firstCall).toHaveBeenCalledOnce(); expect(secondCall).not.toHaveBeenCalled()
+    expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('releases a shared failed locale preparation so an explicit retry can start without a phantom Run', async () => {
+    const fixture = await seedConsistencyProject()
+    const failure = new Error('SYNTHETIC_LOCALE_LOAD_FAILURE')
+    const prepare = vi.spyOn(proseGenerationLocale, 'prepareProseGenerationLocale').mockRejectedValue(failure)
+    const call = vi.fn(async () => '{"findings":[]}')
+    const first = runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'fr' }))
+    const second = runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'es' }))
+    const failed = await Promise.allSettled([first, second])
+    expect(failed).toEqual([{ status: 'rejected', reason: failure }, { status: 'rejected', reason: failure }])
+    expect(prepare).toHaveBeenCalledOnce(); expect(call).not.toHaveBeenCalled()
+    expect(await db.agentRuns.count()).toBe(0)
+    prepare.mockRestore()
+    const retry = await runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'fr' }))
+    expect(call).toHaveBeenCalledOnce(); expect(retry.snapshot.projection.state).toBe('completed')
     expect(await db.agentRuns.count()).toBe(1)
   })
 
