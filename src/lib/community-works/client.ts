@@ -1,3 +1,4 @@
+import { CommunitySharingError, CommunityRequestError, CommunityUploadPausedError } from '../../i18n/community-sharing-error'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import * as tus from 'tus-js-client'
 import type { CommunityPublicSnapshotV1 } from './public-snapshot'
@@ -50,17 +51,6 @@ export function communityAuth(): SupabaseClient | null {
   return authClient
 }
 
-class CommunityRequestError extends Error {
-  constructor(readonly status: number, readonly code: string) {
-    super(code === 'intake_paused' ? '社区投稿暂未开放。'
-      : code === 'storage_capacity_paused' ? '社区存储容量接近上限，投稿暂时暂停。'
-      : status === 401 ? '社区登录已过期，请重新验证邮箱。'
-      : status === 413 ? '本次投稿超过服务预算。'
-      : status === 429 ? '今日投稿次数已达上限，请稍后再试。'
-      : `社区服务暂时无法完成请求（${code}）。`)
-  }
-}
-
 async function requestJson<T>(config: CommunityClientConfig, path: string, token: string,
   body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(new URL(path, config.apiOrigin), {
@@ -98,7 +88,7 @@ async function submissionBySession(config: CommunityClientConfig, token: string,
   try {
     const result = await requestJson<{ submissionId: string; status: string }>(config,
       `/api/community/v1/submission-status?sessionId=${sessionId}`, token, undefined, signal)
-    if (!UUID.test(result.submissionId) || typeof result.status !== 'string') throw new Error('投稿回执格式无效')
+    if (!UUID.test(result.submissionId) || typeof result.status !== 'string') throw new CommunitySharingError('errorReceipt')
     return result
   } catch (error) {
     if (error instanceof CommunityRequestError && error.status === 404) return null
@@ -113,7 +103,7 @@ function uploadSignedSnapshot(config: CommunityClientConfig, input: {
   const endpoint = new URL(input.endpoint)
   if (endpoint.origin !== config.storageOrigin || endpoint.pathname !== '/storage/v1/upload/resumable/sign' ||
       !/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/){2}snapshot\.json$/.test(input.path) ||
-      !/^[0-9a-f]{64}$/.test(input.sha256) || !input.token) throw new Error('私有上传目标无效')
+      !/^[0-9a-f]{64}$/.test(input.sha256) || !input.token) throw new CommunitySharingError('errorUploadTarget')
   const file = new File([input.bytes as BlobPart], `${input.sha256}.json`, { type: 'application/json' })
   return new Promise((resolve, reject) => {
     let stopped = false
@@ -131,7 +121,7 @@ function uploadSignedSnapshot(config: CommunityClientConfig, input: {
     const abort = () => {
       if (stopped) return
       stopped = true
-      void upload.abort(false).finally(() => reject(new DOMException('投稿已暂停', 'AbortError')))
+      void upload.abort(false).finally(() => reject(new CommunityUploadPausedError()))
     }
     if (input.signal?.aborted) return abort()
     input.signal?.addEventListener('abort', abort, { once: true })
@@ -154,12 +144,12 @@ export async function submitSelectedSnapshot(input: {
   signal?: AbortSignal
 }): Promise<{ submissionId: string; status: string }> {
   const config = communityClientConfig()
-  if (!config) throw new Error('社区投稿服务尚未配置。')
-  if (!input.session.access_token || !UUID.test(input.session.user.id)) throw new Error('请先登录社区账号。')
-  if (!input.publicPenName.trim() || input.publicPenName.length > 120) throw new Error('请填写公开笔名。')
+  if (!config) throw new CommunitySharingError('errorNotConfigured')
+  if (!input.session.access_token || !UUID.test(input.session.user.id)) throw new CommunitySharingError('errorLoginFirst')
+  if (!input.publicPenName.trim() || input.publicPenName.length > 120) throw new CommunitySharingError('errorPenName')
   await assertUnchangedPublicSnapshotV1(input.seal, await input.currentSnapshot())
   const bytes = new TextEncoder().encode(JSON.stringify(input.seal.snapshot))
-  if (bytes.byteLength !== input.seal.byteLength || bytes.byteLength > MAX_BYTES) throw new Error('公开内容超出单份投稿预算。')
+  if (bytes.byteLength !== input.seal.byteLength || bytes.byteLength > MAX_BYTES) throw new CommunitySharingError('errorContentBudget')
   const userId = input.session.user.id
   let pending = readPending(userId, input.seal.sha256)
   if (!pending) {
@@ -178,7 +168,7 @@ export async function submitSelectedSnapshot(input: {
           license: input.license, rightsConfirmed: true,
         }, input.signal)
       if (!UUID.test(recovered.submissionId) || !['submitted', 'human_review', 'approved', 'published'].includes(recovered.status)) {
-        throw new Error('投稿回执格式无效')
+        throw new CommunitySharingError('errorReceipt')
       }
       localStorage.removeItem(pendingStorageKey(userId, pending.sha256))
       return recovered
@@ -199,7 +189,7 @@ export async function submitSelectedSnapshot(input: {
       signed.origin !== config.storageOrigin ||
       signed.pathname !== `/storage/v1/object/upload/sign/community-intake/${allocation.objectPath}` ||
       signed.searchParams.get('token') !== allocation.token) {
-    throw new Error('社区服务返回的上传会话不匹配。')
+    throw new CommunitySharingError('errorSessionMismatch')
   }
   pending.sessionId = allocation.sessionId
   writePending(userId, pending)
@@ -211,7 +201,7 @@ export async function submitSelectedSnapshot(input: {
         sessionId: allocation.sessionId, publicPenName: input.publicPenName.trim(),
         license: input.license, rightsConfirmed: true,
       }, input.signal)
-    if (!UUID.test(result.submissionId) || result.status !== 'submitted') throw new Error('投稿回执格式无效')
+    if (!UUID.test(result.submissionId) || result.status !== 'submitted') throw new CommunitySharingError('errorReceipt')
     localStorage.removeItem(pendingStorageKey(userId, pending.sha256))
     return result
   } catch (error) {
@@ -224,7 +214,7 @@ export async function submitSelectedSnapshot(input: {
 
 export async function readMySubmissionStatus(session: Session, id: string) {
   const config = communityClientConfig()
-  if (!config || !UUID.test(id)) throw new Error('投稿状态查询不可用。')
+  if (!config || !UUID.test(id)) throw new CommunitySharingError('errorStatusUnavailable')
   return requestJson<{ submissionId: string; status: string }>(config,
     `/api/community/v1/submission-status?id=${id}`, session.access_token)
 }
@@ -240,14 +230,14 @@ export interface CommunitySubmissionRow {
 
 export async function readMySubmissions(session: Session): Promise<CommunitySubmissionRow[]> {
   const config = communityClientConfig()
-  if (!config) throw new Error('社区投稿服务尚未配置。')
+  if (!config) throw new CommunitySharingError('errorNotConfigured')
   const result = await requestJson<{ items: unknown }>(config,
     '/api/community/v1/my-submissions', session.access_token)
   if (!Array.isArray(result.items) || result.items.length > 50 || result.items.some(row =>
     !row || !UUID.test(row.id) || !['novel', 'book-analysis'].includes(row.kind) ||
     typeof row.status !== 'string' || !/^[0-9a-f]{64}$/.test(row.sha256) ||
     typeof row.created_at !== 'string' || typeof row.updated_at !== 'string')) {
-    throw new Error('社区投稿列表格式无效。')
+    throw new CommunitySharingError('errorListFormat')
   }
   return result.items as CommunitySubmissionRow[]
 }
@@ -256,10 +246,10 @@ export async function actOnMySubmission(session: Session, row: CommunitySubmissi
   action: 'withdraw' | 'appeal', reason?: string): Promise<{ status: string }> {
   const config = communityClientConfig()
   if (!config || !UUID.test(row.id) || !/^[0-9a-f]{64}$/.test(row.sha256)) {
-    throw new Error('社区投稿操作不可用。')
+    throw new CommunitySharingError('errorOperationUnavailable')
   }
   if (action === 'appeal' && (!reason?.trim() || reason.length > 2000)) {
-    throw new Error('请填写不超过 2000 字的申诉理由。')
+    throw new CommunitySharingError('errorAppealReason', { limit: 2000 })
   }
   const result = await requestJson<{ status: string }>(config,
     '/api/community/v1/submission-action', session.access_token, {
@@ -267,7 +257,7 @@ export async function actOnMySubmission(session: Session, row: CommunitySubmissi
       ...(action === 'appeal' ? { reason: reason!.trim() } : {}),
     })
   if (result.status !== (action === 'appeal' ? 'open' : 'withdrawn')) {
-    throw new Error('社区操作回执格式无效。')
+    throw new CommunitySharingError('errorActionReceipt')
   }
   return result
 }

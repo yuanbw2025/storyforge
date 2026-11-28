@@ -1,3 +1,4 @@
+import { CommunitySharingError, canonicalCommunityMessage } from '../../i18n/community-sharing-error'
 import { FICTION_DIMENSIONS, type FictionDimension } from '../types/import-session-data'
 import type { Chapter } from '../types/outline'
 import type { Reference, ReferenceAnalysisRun, ReferenceChunkAnalysis } from '../types/reference'
@@ -28,9 +29,9 @@ export interface BookAnalysisPublicSnapshotV1 {
 
 export type CommunityPublicSnapshotV1 = NovelPublicSnapshotV1 | BookAnalysisPublicSnapshotV1
 
-function requireUniqueIds(ids: readonly number[], description: string): void {
+function requireUniqueIds(ids: readonly number[], key: 'errorChapterIds' | 'errorChunkIndices'): void {
   if (ids.length === 0 || new Set(ids).size !== ids.length || ids.some(id => !Number.isSafeInteger(id) || id < 0)) {
-    throw new Error(`${description}必须非空、唯一且有效`)
+    throw new CommunitySharingError(key)
   }
 }
 
@@ -49,16 +50,16 @@ export function projectSelectedNovelV1(input: {
   publicRightsConfirmed: boolean
 }): NovelPublicSnapshotV1 {
   const { work, chapters, ownedOutlineNodeIds, selectedChapterIds } = input
-  if (!input.publicRightsConfirmed) throw new Error('公开投稿需要单独确认发布权利')
-  if (work.kind !== 'novel' || !work.id) throw new Error('只能从有效的小说作品创建公开快照')
-  requireUniqueIds(selectedChapterIds, '所选章节')
+  if (!input.publicRightsConfirmed) throw new CommunitySharingError('errorRights')
+  if (work.kind !== 'novel' || !work.id) throw new CommunitySharingError('errorNovelWork')
+  requireUniqueIds(selectedChapterIds, 'errorChapterIds')
 
   const available = new Map<number, Chapter>()
   for (const chapter of chapters) {
     if (!chapter.id || chapter.projectId !== work.projectId || !ownedOutlineNodeIds.has(chapter.outlineNodeId)) {
-      throw new Error('章节与当前作品的归属不匹配')
+      throw new CommunitySharingError('errorChapterOwner')
     }
-    if (available.has(chapter.id)) throw new Error('章节列表存在重复身份')
+    if (available.has(chapter.id)) throw new CommunitySharingError('errorChapterDuplicate')
     available.set(chapter.id, chapter)
   }
   return {
@@ -69,7 +70,7 @@ export function projectSelectedNovelV1(input: {
     genres: input.includeGenres ? [...work.genres] : [],
     chapters: selectedChapterIds.map(id => {
       const chapter = available.get(id)
-      if (!chapter) throw new Error('所选章节已不存在或不属于当前作品')
+      if (!chapter) throw new CommunitySharingError('errorChapterMissing')
       return { title: chapter.title, content: chapter.content }
     }),
   }
@@ -84,17 +85,19 @@ export function projectSelectedBookAnalysisV1(input: {
   selectedDimensions: readonly FictionDimension[]
   authorCommentary: string
   publicRightsConfirmed: boolean
+  /** Owned default for newly created snapshot content; legacy callers retain the canonical label. */
+  partLabel?: (ordinal: number) => string
 }): BookAnalysisPublicSnapshotV1 {
   const { reference, run, chunks, selectedChunkIndices, selectedDimensions } = input
-  if (!input.publicRightsConfirmed) throw new Error('公开投稿需要单独确认发布权利')
+  if (!input.publicRightsConfirmed) throw new CommunitySharingError('errorRights')
   if (!reference.id || !run.id || run.referenceId !== reference.id || run.projectId !== reference.projectId || run.workId !== reference.workId) {
-    throw new Error('分析版本与参考作品的归属不匹配')
+    throw new CommunitySharingError('errorAnalysisOwner')
   }
-  if (!['ready', 'active', 'superseded'].includes(run.status)) throw new Error('分析版本尚未完成')
-  requireUniqueIds(selectedChunkIndices, '所选分析条目')
+  if (!['ready', 'active', 'superseded'].includes(run.status)) throw new CommunitySharingError('errorAnalysisIncomplete')
+  requireUniqueIds(selectedChunkIndices, 'errorChunkIndices')
   if (selectedDimensions.length === 0 || new Set(selectedDimensions).size !== selectedDimensions.length ||
       selectedDimensions.some(key => !FICTION_DIMENSIONS.includes(key))) {
-    throw new Error('所选分析维度必须非空、唯一且有效')
+    throw new CommunitySharingError('errorDimensions')
   }
 
   const available = new Map<number, ReferenceChunkAnalysis>()
@@ -102,14 +105,14 @@ export function projectSelectedBookAnalysisV1(input: {
     if (chunk.referenceId !== reference.id || chunk.analysisRunId !== run.id ||
         (chunk.projectId != null && chunk.projectId !== run.projectId) ||
         (chunk.workId != null && chunk.workId !== run.workId)) {
-      throw new Error('分析条目与所选版本的归属不匹配')
+      throw new CommunitySharingError('errorChunkOwner')
     }
-    if (available.has(chunk.chunkIndex)) throw new Error('分析条目列表存在重复序号')
+    if (available.has(chunk.chunkIndex)) throw new CommunitySharingError('errorChunkDuplicate')
     available.set(chunk.chunkIndex, chunk)
   }
   const selected = selectedChunkIndices.map(index => {
     const chunk = available.get(index)
-    if (!chunk) throw new Error('所选分析条目已不存在')
+    if (!chunk) throw new CommunitySharingError('errorChunkMissing')
     return chunk
   })
   const dimensionSet = new Set(selectedDimensions)
@@ -119,11 +122,11 @@ export function projectSelectedBookAnalysisV1(input: {
     entries: dimensionSet.has(key) ? selected.flatMap(chunk => {
       const text = chunk[key]
       return typeof text === 'string' && text.trim()
-        ? [{ label: chunk.label || `第 ${chunk.chunkIndex + 1} 部分`, text }]
+        ? [{ label: chunk.label || (input.partLabel ?? (ordinal => canonicalCommunityMessage('part', { number: ordinal })))(chunk.chunkIndex + 1), text }]
         : []
     }) : [],
   }))
-  if (!dimensions.some(dimension => dimension.entries.length > 0)) throw new Error('所选范围没有可公开的分析内容')
+  if (!dimensions.some(dimension => dimension.entries.length > 0)) throw new CommunitySharingError('errorEmptyAnalysis')
   return {
     schemaVersion: 1,
     kind: 'book-analysis',
