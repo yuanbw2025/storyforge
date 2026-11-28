@@ -1,3 +1,4 @@
+import { PROMPT_UI_CATALOGS } from '../../src/i18n/prompt-library'
 import { resolveAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import { createContextGatewayToolSessionV1 } from '../../src/lib/context-gateway/tool-session'
 import { createContextAccessPolicyFromSkillV1 } from '../../src/lib/context-gateway/skill-policy'
@@ -200,4 +201,17 @@ it.each(SUPPORTED_LOCALES)('%s rejects a summary substituted for required full W
   const issued = session.capabilities.size
   const result = await executeAgentTool('read_context_resource', { projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, contextGatewaySession: session }, { resourceKey: workAuthoringIntentResourceKeyV1(work), depth: 'full', maxTokens: 4000 })
   expect(result.ok).toBe(false); expect(session.capabilities.size).toBe(issued)
+})
+
+it.each(SUPPORTED_LOCALES)('%s keeps identical owned genre terminology consistent and preserves all six style clauses and the inclusive60percent limit', async locale => {
+  await prepareWorkIntentLocale(locale)
+  const t = workIntentTranslator(locale), original = PROMPT_UI_CATALOGS['zh-CN'] as Record<string, string>, translated = PROMPT_UI_CATALOGS[locale] as Record<string, string>
+  for (const genre of GENRE_METADATA) if (original[`genre_${genre.id}`] === genre.label) {
+    expect(t(`genreLabel_${genre.id}`)).toBe(translated[`genre_${genre.id}`])
+    expect(t(`genre_${genre.id}`).split('\n')[0]).toContain(translated[`genre_${genre.id}`])
+  }
+  for (const style of WRITING_STYLES) expect(t(`style_${style.id}`).split('\n- ')).toHaveLength(7)
+  const inclusive = { 'zh-CN': '60%以上', en: 'at least', fr: 'au moins', de: 'Mindestens', it: 'almeno', es: 'al menos' }
+  expect(t('style_lightnovel')).toContain(inclusive[locale])
+  expect(t('style_lightnovel')).toMatch(/60\s*%/u)
 })
