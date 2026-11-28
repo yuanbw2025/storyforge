@@ -61,6 +61,7 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
   expect([...actual].sort()).toEqual(Object.keys(source).filter(k=>/^(?:table|field)_/.test(k)).sort())
   expect(()=>canonContextSourceLabel('table_characters','EXCLUDED stale system label')).toThrow('I18N_CANON_LABEL_SOURCE_STALE')
  })
+ // Hundreds of real DB/hash reads verify compatibility; this is not a product latency benchmark.
  it.each(foreign)('%s renders actual record and field projections while canonical descriptors/reads and exports remain identical',async locale=>{
   const f=await richFixture(),before=await hashCanonicalValue(await exportProjectJSON(f.scope.projectId)),canonical=await catalog(f.resourceScope),native=await catalog(f.resourceScope,locale)
   expect(native.map(canonicalResourceDescriptorV1)).toEqual(canonical)
@@ -77,7 +78,7 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
    }
   }
   expect(await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))).toBe(before)
- })
+ },15_000)
  it.each(foreign)('%s delivers native actual Gateway and model tools; source capabilities still return exact original bytes and detect stale edits',async locale=>{
   const f=await seedGatewayLanguageFixture(),scope={...f.scope,worldGroupId:null},key=f.key.replace(':field:races',''),items=await catalog(scope,locale),record=items.find(d=>d.resourceKey===key)!
   const before=await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))
