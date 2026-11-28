@@ -5775,17 +5775,55 @@
         "Complete2world suggest/expand prompts including content-method appendices,actual request wrappers/frozen-language durable recovery;all worldUI/CRUD,L3 hints,power/training/creative and other sources.",
         "Other products/providers/Agents/prompts/native/player/docs/media/counting/real-model/human/release.35/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-group-prompts-43",
+      "date": "2026-11-28",
+      "baseCommit": "74afd73353924981277864353b7336545b8a1893",
+      "implementationCommit": "1d00c65c6917b3b0443af2bf5693e8e2cfefa3e3",
+      "sourceCommit": "1d00c65c6917b3b0443af2bf5693e8e2cfefa3e3",
+      "sourceBrowserCommit": "1d00c65c6917b3b0443af2bf5693e8e2cfefa3e3",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-complete2worldPromptTemplate-resources;actual generation adapters/durable language/native/human/whole-product pending",
+      "scope": [
+        "Two actual compiled builtin templates after withPreparationContentMethods,complete system/user/design8geographic principles/JSON6fields/5type meanings/all content-method paragraphs.8textfields40foreignvalues82compiledline pairs10original ASTpositions.37/243covered,206remaining;select7/53unchanged.",
+        "Original Chinese seed/appendix3sourcefiles,assetIDs,module,variables,conditional/slot sequence,defaults/active,6field/type protocols and source hashes unchanged. Existing PromptStore/localizer only;no new Source/Field/Adoption/table/schema/owner/permission.",
+        "Authored system edits/user-active templates retained;clones preserve full translated creating-language content,parentId and exchange snapshots through later display switches. No language writes to canonical template rows."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 74afd73353924981277864353b7336545b8a1893",
+          "result": "12test files310cases pass;3focused files70cases including26new tests;app/changed tests strict types,lint/resources/AI manual pass. Scope scripts=[] so single separate full build has no concurrent dist writer."
+        },
+        {
+          "command": "Actual source PromptStore/localizer/renderPrompt browser and compiled production localizer",
+          "result": "6locales2templates16conditional branches=192,plus12original braces/Han and12clone/exchange/later-language recovery. Real IndexedDB original rows unchanged. Production entry+compiled localizer12complete templates exactly match source browser,author edits/user copies retained. Compiled renderPrompt not separately executed.0errors/blocks/badresponses/external/model/capacity,noSDK/HTTP mocks. Not full adapters/durable/model/native/human/layout/release."
+        },
+        {
+          "command": "Single full app/UI-preview/adventure-player/PWA build and original budgets",
+          "result": "entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB;original limits unchanged."
+        },
+        {
+          "command": "Original compiled seeds,per-field/line/source ledger and full path inventory",
+          "result": "Source hashes8ee75f7c/92f331b5 include full appended content methods. Original3sourcefiles byte-identical.19041files12468Hanfiles317112Hanlines598manual-review0readerrors,exact Git paths. First SSR read closed during unrelated dependency scan;clean isolated recapture yields exact same original gold,old log retained."
+        }
+      ],
+      "artifactId": "world-prompts-1d00c65c6",
+      "remaining": [
+        "world-group-ai registered prompt wrappers/parser/default/error identities and both durable manual input/captured locale/binding/recovery still have Chinese;full world generation not complete.",
+        "WorldUI/CRUD/L3hints,other sources,206builtin templates/46selects,other products/Agents/native/player/docs/media/counting/model/human/release. Foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "70295bed6ee2f2942b335316d9b373cde6bf5bf4",
-    "files": 19039,
-    "hanFiles": 12466,
-    "hanLines": 317088,
+    "commit": "1d00c65c6917b3b0443af2bf5693e8e2cfefa3e3",
+    "files": 19041,
+    "hanFiles": 12468,
+    "hanLines": 317112,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "3513e8e5e003e1ed40ec51f2bc43f1ceeb4255ebb119cf98463f6855617b3786",
-    "artifactId": "world-rules-70295bed6"
+    "compressedSHA256": "34d8d0a662ff600834a9a489bb0d79603e6fa8bf5614d6b3b6e143bda840e42a",
+    "artifactId": "world-prompts-1d00c65c6"
   }
 }
