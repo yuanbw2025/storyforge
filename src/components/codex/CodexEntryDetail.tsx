@@ -21,6 +21,8 @@ import { parseCultivationStages } from '../../lib/types/cultivation'
 import { useCultivationStore } from '../../stores/cultivation'
 import { useLocationStore } from '../../stores/location'
 import { useCodexEntryDraft, type SaveCodexDraft } from './useCodexEntryDraft'
+import type { CodexLocalSaveContractV1 } from '../../lib/authoring/codex-local-save-evidence'
+import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
 interface Props {
   entry: CodexEntry
@@ -29,6 +31,7 @@ interface Props {
   allEntries: CodexEntry[]
   nameDuplicate?: boolean
   onChange: SaveCodexDraft
+  localSave?: CodexLocalSaveContractV1
 }
 
 export default function CodexEntryDetail({
@@ -38,11 +41,18 @@ export default function CodexEntryDetail({
   allEntries,
   nameDuplicate,
   onChange: save,
+  localSave,
 }: Props) {
-  const { draft: entry, change: onChange, saving, error, flush, composition } = useCodexEntryDraft(canonicalEntry, save)
+  const { draft: entry, change: onChange, saving, error, flush, composition, localSaveStatus } = useCodexEntryDraft(canonicalEntry, save, localSave)
+  const sourceIdentity = `${canonicalEntry.projectId}:${canonicalEntry.id}:${canonicalEntry.ragDocumentId}`
+  const [sourceDrafts, setSourceDrafts] = useState<{ identity: string; values: Record<string, string> }>({ identity: sourceIdentity, values: {} })
   const schema = useMemo(() => parseFieldSchema(category.fieldSchema), [category.fieldSchema])
   const fields = useMemo(() => parseEntryFields(entry.fields), [entry.fields])
   const refs = useMemo(() => parseEntryRefs(entry.refs), [entry.refs])
+  const sourceDirty = sourceDrafts.identity === sourceIdentity && Object.entries(sourceDrafts.values).some(([key, value]) =>
+    key === 'description' ? value !== entry.description
+      : schema.some(definition => definition.type === 'longtext' && `field:${definition.key}` === key) && value !== (fields[key.slice(6)] ?? ''))
+  const saveStatus = localSaveStatus === 'failed' || localSaveStatus === 'saving' ? localSaveStatus : sourceDirty ? 'dirty' : localSaveStatus
   const tags = useMemo(() => {
     try {
       const parsed = JSON.parse(entry.tags || '[]')
@@ -75,10 +85,38 @@ export default function CodexEntryDetail({
   }
 
   return (
-    <div className="p-4 space-y-3 max-w-2xl" {...composition}>
-      {saving && <p role="status" className="text-xs text-text-muted">正在保存词条…</p>}
+    <div className="p-4 space-y-3 max-w-2xl" {...composition}
+      // Observe after the editor's input dispatch. A capture-phase state update
+      // can restore the old controlled DOM value before React onChange reads it.
+      onInput={event => {
+        const target = event.target
+        if (!(target instanceof HTMLTextAreaElement)) return
+        const key = target.closest('[data-codex-source-field]')?.getAttribute('data-codex-source-field')
+        if (key) {
+          const raw = target.value
+          setSourceDrafts(current => ({ identity: sourceIdentity, values: { ...(current.identity === sourceIdentity ? current.values : {}), [key]: raw } }))
+        }
+      }}
+      onKeyDownCapture={event => {
+        const target = event.target
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing || !(target instanceof HTMLTextAreaElement)) return
+        const key = target.closest('[data-codex-source-field]')?.getAttribute('data-codex-source-field')
+        // Only a successfully closed source editor cancels this UI draft.
+        // Failed/in-flight saves keep their textarea and remain visibly dirty.
+        if (key) setTimeout(() => {
+          if (!target.isConnected) setSourceDrafts(current => {
+            if (current.identity !== sourceIdentity) return current
+            const { [key]: _discarded, ...retained } = current.values
+            return { identity: sourceIdentity, values: retained }
+          })
+        }, 0)
+      }}>
+      {localSave ? <p role="status" data-codex-local-save-status={saveStatus} className="min-h-5 text-xs text-text-muted"
+        title="已保存到本机表示原记录已通过数据库确认；同一浏览器、同一站点重开可保留。云同步与外部备份需分别完成。">
+        {saveStatus === 'saved' ? '已保存到本机' : saveStatus === 'saving' ? '正在保存词条…' : saveStatus === 'failed' ? '保存失败' : saveStatus === 'dirty' ? '未保存' : '未确认'}
+      </p> : saving && <p role="status" className="text-xs text-text-muted">正在保存词条…</p>}
       {error && <div role="alert" className="text-xs text-red-400">{error}；输入已保留。
-        <button type="button" onClick={() => { void flush().catch(() => undefined) }} className="ml-2 underline">重试保存词条</button>
+        <button type="button" onClick={() => { void flushPendingEditsV1().catch(() => undefined) }} className="ml-2 underline">重试保存词条</button>
       </div>}
       <div className="flex items-center gap-2">
         <CInput
@@ -128,14 +166,14 @@ export default function CodexEntryDetail({
         placeholder="标签（用顿号或逗号分隔）"
         className="w-full px-3 py-2 rounded-lg bg-bg-elevated border border-border text-sm"
       />
-      <InlineTextarea markdownRead
+      <div data-codex-source-field="description"><InlineTextarea markdownRead
         key={`description:${canonicalEntry.id}`}
         value={entry.description}
         onChange={value => { onChange({ description: value }); return flush() }}
         placeholder="详细描述"
         minRows={3}
         className="w-full px-3 py-2 rounded-lg bg-bg-elevated border border-border text-sm resize-y"
-      />
+      /></div>
 
       {category.builtInKey === 'beast' && (
         <CodexCultivationLink entry={entry} onChange={saveLinkedPatch} />
@@ -222,21 +260,47 @@ function CodexCultivationLink({
   entry: CodexEntry
   onChange: (patch: Partial<CodexEntry>) => void | Promise<void>
 }) {
+  const worldIdValue: unknown = Reflect.get(entry, 'worldId')
+  const worldId = typeof worldIdValue === 'number' ? worldIdValue : undefined
   const systems = useCultivationStore(state => state.systems)
+  const systemsScope = useCultivationStore(state => state.loadedScope)
   const loadAll = useCultivationStore(state => state.loadAll)
-  useEffect(() => { loadAll(entry.projectId) }, [entry.projectId, loadAll])
-  const visible = systems.filter(system =>
-    (system.worldGroupId ?? null) === (entry.worldGroupId ?? null))
+  const [retry, setRetry] = useState(0)
+  const identity = `${entry.projectId}:${worldId}`
+  const [read, setRead] = useState<{ identity: string; ready: boolean; error: string | null } | null>(null)
+  useEffect(() => {
+    let active = true
+    setRead({ identity, ready: false, error: null })
+    void loadAll(entry.projectId).then(() => {
+      const state = useCultivationStore.getState()
+      if (state.loadError) throw new Error(state.loadError)
+      if (state.loadedScope?.projectId !== entry.projectId || (worldId != null && state.loadedScope.worldId !== worldId)) throw new Error('修炼来源已切换，请重新读取。')
+      if (active) setRead({ identity, ready: true, error: null })
+    }).catch(error => {
+      if (active) setRead({ identity, ready: false, error: error instanceof Error ? error.message : String(error) })
+    })
+    return () => { active = false }
+  }, [entry.projectId, worldId, identity, loadAll, retry])
+  const ready = read?.identity === identity && read.ready && systemsScope?.projectId === entry.projectId
+    && (worldId == null || systemsScope.worldId === worldId)
+  const readError = read?.error || (read?.ready && !ready ? '修炼来源已切换，请重新读取。' : null)
+  const visible = (ready ? systems : []).filter(system => system.projectId === entry.projectId
+    && (worldId == null || Reflect.get(system, 'worldId') === worldId)
+    && (system.worldGroupId ?? null) === (entry.worldGroupId ?? null))
   const selected = visible.find(system => system.id === entry.cultivationSystemId)
   const stages = parseCultivationStages(selected?.stages)
   return (
     <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
+      {!ready && <div className="col-span-2 text-xs text-text-muted">
+        {readError ? <><p role="alert">修炼关联读取失败：{readError}；原关联未更改。</p><button type="button" onClick={() => setRetry(value => value + 1)}>重新读取</button></> : <p role="status">正在读取修炼关联…</p>}
+      </div>}
       <label>
         <span className="block text-xs text-text-muted mb-1">结构化修炼体系</span>
         <select
           aria-label="异兽修炼体系"
+          disabled={!ready}
           value={entry.cultivationSystemId ?? ''}
-          onChange={event => onChange({
+          onChange={event => ready && onChange({
             cultivationSystemId: event.target.value ? Number(event.target.value) : null,
             cultivationStageId: null,
           })}
@@ -252,7 +316,7 @@ function CodexCultivationLink({
           aria-label="异兽当前境界"
           disabled={!selected}
           value={entry.cultivationStageId ?? ''}
-          onChange={event => onChange({ cultivationStageId: event.target.value || null })}
+          onChange={event => ready && onChange({ cultivationStageId: event.target.value || null })}
           className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm disabled:opacity-40"
         >
           <option value="">未指定</option>
@@ -287,7 +351,7 @@ function CodexFieldRow({
   onRef: (ids: number[]) => void
 }) {
   return (
-    <div className="grid grid-cols-[5rem_1fr] gap-2 items-start">
+    <div className="grid grid-cols-[5rem_1fr] gap-2 items-start" data-codex-source-field={definition.type === 'longtext' ? `field:${definition.key}` : undefined}>
       <label className="text-xs text-text-muted pt-2 text-right">{definition.label}</label>
       <div className="min-w-0">
         {definition.type === 'longtext' && (

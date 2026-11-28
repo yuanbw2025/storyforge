@@ -10,11 +10,17 @@ import { refreshSettingAssertionSourceStatus } from '../lib/fact-ledger/setting-
 import { assertRecordInScope, scopeTransactionTables, readOwnedRows, resolveScope, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 
-import { LOCAL_SAVE_WORLDVIEW_TEXT_FIELDS_V1, type LocalSaveAckV1, type LocalSaveIntentV1, type LocalSaveWitnessV1, type LocalSaveWorldviewTextFieldV1 } from '../lib/authoring/local-save-evidence'
+import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1, type RecordTextRowV1 } from '../lib/authoring/record-text-save-evidence'
+
+import { LOCAL_SAVE_WORLDVIEW_FIELDS_V1, LOCAL_SAVE_STORY_CORE_FIELDS_V1, type LocalSaveStoryCoreFieldV1, type LocalSaveAckV1, type LocalSaveIntentV1, type LocalSaveWitnessV1, type LocalSaveWorldviewFieldV1 } from '../lib/authoring/local-save-evidence'
 
 interface SaveWorldview {
   (data: WorldviewAuthorPatch, scope?: WorkspaceScope): Promise<void>
   (data: WorldviewAuthorPatch, scope: WorkspaceScope, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
+}
+interface SaveStoryCore {
+  (data: Partial<StoryCore>, scope?: WorkspaceScope): Promise<void>
+  (data: Partial<StoryCore>, scope: WorkspaceScope, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
 export type WorldviewAuthorPatch = Partial<Omit<Worldview, 'divineDesign' | 'naturalResources'>> & {
   divineDesign?: Partial<DivineDesign>
@@ -25,6 +31,8 @@ interface WorldviewStore {
   worldview: Worldview | null
   storyCore: StoryCore | null
   powerSystem: PowerSystem | null
+  /** Read cache of original World-owned rows; a write still requires an exact record or a genuinely unique target. */
+  powerSystems: PowerSystem[]
   loading: boolean
   loadError: string | null
   loadedProjectId: number | null
@@ -34,14 +42,16 @@ interface WorldviewStore {
 
   loadAll: (scope: WorkspaceScopeLike, worldGroupId?: number | null) => Promise<void>
 
-  localSaveWitnesses: Partial<Record<LocalSaveWorldviewTextFieldV1, LocalSaveWitnessV1>>
+  localSaveWitnesses: Partial<Record<LocalSaveWorldviewFieldV1, LocalSaveWitnessV1>>
+  storyCoreSaveWitnesses: Partial<Record<LocalSaveStoryCoreFieldV1, LocalSaveWitnessV1>>
   saveWorldview: SaveWorldview
-  saveStoryCore: (data: Partial<StoryCore>, scope?: WorkspaceScope) => Promise<void>
-  savePowerSystem: (data: Partial<PowerSystem>, scope?: WorkspaceScope) => Promise<void>
+  saveStoryCore: SaveStoryCore
+  savePowerSystem: (data: Partial<PowerSystem>, scope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => Promise<void | LocalSaveAckV1>
 }
 
 const now = () => Date.now()
 let worldviewLoadRequest = 0
+let storyCoreSaveRevision = 0, powerSaveRevision = 0
 
 function captureScope(projectId: number, scope?: WorkspaceScope) {
   const promise = resolveScope({ projectId, scope })
@@ -82,17 +92,33 @@ function mergeAuthorWorldviewObjects(current: Worldview | undefined, patch: Reco
   return patch
 }
 
+function worldviewTextLocation(field: LocalSaveWorldviewFieldV1) {
+  const [root, leaf] = field.split('.')
+  return { root: root as keyof Worldview, leaf }
+}
+function worldviewTextSource(row: Worldview | undefined, field: LocalSaveWorldviewFieldV1) {
+  const { root, leaf } = worldviewTextLocation(field)
+  const container = row?.[root]
+  if (!leaf) return { present: row != null && Object.prototype.hasOwnProperty.call(row, root), value: container }
+  if (container === undefined) return { present: false, value: undefined }
+  if (!container || typeof container !== 'object' || Array.isArray(container)) throw new Error('对象子项格式异常，不能确认本机保存。')
+  // Check known sibling types using the original object contract, without
+  // writing defaults or losing historical extra keys.
+  mergeAuthorWorldviewObjects(row, { [root]: {} })
+  const source = container as unknown as Record<string, unknown>
+  return { present: Object.prototype.hasOwnProperty.call(source, leaf), value: source[leaf] }
+}
 async function worldviewTextWitness(row: Worldview | undefined, scope: WorkspaceScope, worldGroupId: number | null,
-  field: LocalSaveWorldviewTextFieldV1, source: LocalSaveWitnessV1['source']): Promise<LocalSaveWitnessV1> {
-  const value = row?.[field]
+  field: LocalSaveWorldviewFieldV1, source: LocalSaveWitnessV1['source']): Promise<LocalSaveWitnessV1> {
+  const { value, present } = worldviewTextSource(row, field)
   if (value !== undefined && typeof value !== 'string') throw new Error('字段格式异常，不能确认本机保存。')
   if (row && (row.id == null || !isPortableResourceUidV1(row.ragDocumentId, 'worldview'))) throw new Error('字段记录身份不完整，不能确认本机保存。')
   return { version: 1, source, identity: { ...scope, table: 'worldviews', field, worldGroupId },
     recordId: row?.id ?? null, resourceUid: row?.ragDocumentId ?? null,
-    present: row != null && Object.prototype.hasOwnProperty.call(row, field), value, valueHash: await hashAdoptFieldValueV1(value), confirmedAt: Date.now() }
+    present, value, valueHash: await hashAdoptFieldValueV1(value), confirmedAt: Date.now() }
 }
 async function worldviewTextWitnesses(row: Worldview | undefined, scope: WorkspaceScope, group: number | null) {
-  const pairs = await Promise.all(LOCAL_SAVE_WORLDVIEW_TEXT_FIELDS_V1.map(async field => {
+  const pairs = await Promise.all(LOCAL_SAVE_WORLDVIEW_FIELDS_V1.map(async field => {
     try { return [field, await worldviewTextWitness(row, scope, group, field, 'database-read')] as const }
     catch { return [field, undefined] as const }
   }))
@@ -107,27 +133,32 @@ function saveConfirmedWorldviewTextField(data: WorldviewAuthorPatch, scope: Work
   scope = { ...scope }
   const request = structuredClone(intent)
   const { expected } = request
-  const identity = expected?.identity
+  const identity = expected?.identity?.table === 'worldviews' ? expected.identity : undefined
   const field = identity?.field
-  if (request.kind !== 'natural-field-local-save-v1' || !identity || identity.table !== 'worldviews'
-    || !LOCAL_SAVE_WORLDVIEW_TEXT_FIELDS_V1.includes(field) || !request.session || !Number.isSafeInteger(request.generation)
+  if (request.kind !== 'natural-field-local-save-v1' || !identity || !field || identity.table !== 'worldviews'
+    || !LOCAL_SAVE_WORLDVIEW_FIELDS_V1.includes(field) || !request.session || !Number.isSafeInteger(request.generation)
     || request.generation < 0 || expected.version !== 1
     || !['database-read', 'committed-write'].includes(expected.source)
     || identity.projectId !== scope.projectId || identity.worldId !== scope.worldId || identity.workId !== scope.workId
-    || data.projectId !== scope.projectId || (data.worldGroupId ?? null) !== identity.worldGroupId
-    || Object.keys(data).some(key => !['projectId', 'worldGroupId', field].includes(key)) || typeof data[field] !== 'string') {
+    || data.projectId !== scope.projectId || (data.worldGroupId ?? null) !== identity.worldGroupId) {
     return Promise.reject(new Error('本机保存字段或作用域凭据无效。'))
   }
-  const raw = data[field]!
-  const patch = { [field]: raw }
+  const { root, leaf } = worldviewTextLocation(field)
+  const provided = data[root]
+  const leafObject = leaf && provided && typeof provided === 'object' && !Array.isArray(provided) ? provided as Record<string, unknown> : undefined
+  const raw = leaf ? leafObject?.[leaf] : provided
+  if (Object.keys(data).some(key => !['projectId', 'worldGroupId', root].includes(key)) || typeof raw !== 'string'
+    || leaf && (!leafObject || Object.keys(leafObject).length !== 1 || !Object.prototype.hasOwnProperty.call(leafObject, leaf))) {
+    return Promise.reject(new Error('本机保存字段或作用域凭据无效。'))
+  }
+  const requestedPatch = { [root]: leaf ? { [leaf]: raw } : raw }
   const group = identity.worldGroupId
-  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('worldviews', patch, { callerOwned: true }), db.worldGroups)
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('worldviews', requestedPatch, { callerOwned: true }), db.worldGroups)
   return coordinatePendingEditV1({ key: `worldview:${scope.projectId}:${group ?? 'default'}`, persist: () => {
     if (Dexie.currentTransaction) throw new Error('本机保存确认需要独立提交事务。')
     return db.transaction('rw', tables, () => {
       const transaction = Dexie.currentTransaction!
       const owned = { transaction }
-      const base = { projectId: scope.projectId, scope, worldGroupId: group, target: 'worldviews', mode: 'replace' as const, data: patch }
       return Dexie.Promise.resolve(Dexie.waitFor(resolveScope({ projectId: scope.projectId, scope }))).then(() => {
         return transaction.table('projects').get(scope.projectId)
       }).then(project => {
@@ -143,30 +174,33 @@ function saveConfirmedWorldviewTextField(data: WorldviewAuthorPatch, scope: Work
         const matches = rows.filter(row => (row.worldGroupId ?? null) === group)
         if (matches.length > 1) throw new Error('世界设定记录不唯一，已保留草稿。')
         const row = matches[0]
+        const currentSource = worldviewTextSource(row, field)
         if ((row?.id ?? null) !== expected.recordId || (row?.ragDocumentId ?? null) !== expected.resourceUid
-          || (row != null && Object.prototype.hasOwnProperty.call(row, field)) !== expected.present || row?.[field] !== expected.value) {
+          || currentSource.present !== expected.present || currentSource.value !== expected.value) {
           throw new Error('此字段已被修改或记录已变化，已保留草稿；请核对后重新读取。')
         }
-        return Dexie.waitFor(hashAdoptFieldValueV1(row?.[field])).then(hash => {
+        return Dexie.waitFor(hashAdoptFieldValueV1(currentSource.value)).then(hash => {
           if (hash !== expected.valueHash) throw new Error('字段预像已变化，已保留草稿。')
+          const patch = mergeAuthorWorldviewObjects(row, structuredClone(requestedPatch))
+          const base = { projectId: scope.projectId, scope, worldGroupId: group, target: 'worldviews', mode: 'replace' as const, data: patch }
           if (row?.id != null) {
-            if (row[field] === raw) return row.id
+            if (currentSource.value === raw) return row.id
             return Dexie.Promise.resolve(adopt({ ...base, recordId: row.id, preserveAuthorText: true }, owned)).then(result => {
-              requireWritten(result, [field]); return row.id!
+              requireWritten(result, [root]); return row.id!
             })
           }
           if (raw === '') throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
           return Dexie.Promise.resolve(adopt(base, owned)).then(created => {
-            requireWritten(created, [field])
+            requireWritten(created, [root])
             if (created.written.length !== 1) throw new Error('首建记录不唯一。')
             const id = created.written[0].id
             return Dexie.Promise.resolve(adopt({ ...base, recordId: id, preserveAuthorText: true }, owned)).then(exact => {
-              requireWritten(exact, [field]); return id
+              requireWritten(exact, [root]); return id
             })
           })
         })
       }).then(id => transaction.table('worldviews').get(id).then(row => {
-        if (!row || row[field] !== raw || !row.ragDocumentId || (row.worldGroupId ?? null) !== group) throw new Error('事务内精确保存校验失败。')
+        if (!row || worldviewTextSource(row, field).value !== raw || !row.ragDocumentId || (row.worldGroupId ?? null) !== group) throw new Error('事务内精确保存校验失败。')
         return { id, uid: row.ragDocumentId as string }
       }))
     }).then(async committed => {
@@ -176,7 +210,7 @@ function saveConfirmedWorldviewTextField(data: WorldviewAuthorPatch, scope: Work
       const rows = (await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }))
         .filter(row => (row.worldGroupId ?? null) === group)
       const row = rows[0]
-      if (rows.length !== 1 || row.id !== committed.id || row.ragDocumentId !== committed.uid || row[field] !== raw) {
+      if (rows.length !== 1 || row.id !== committed.id || row.ragDocumentId !== committed.uid || worldviewTextSource(row, field).value !== raw) {
         throw new Error('提交后字段已变化，未确认保存；已保留草稿。')
       }
       return { kind: 'natural-field-local-save-ack-v1' as const, session: request.session, generation: request.generation,
@@ -186,11 +220,95 @@ function saveConfirmedWorldviewTextField(data: WorldviewAuthorPatch, scope: Work
   } })
 }
 
+async function storyCoreTextWitness(row: StoryCore | undefined, scope: WorkspaceScope,
+  field: LocalSaveStoryCoreFieldV1, source: LocalSaveWitnessV1['source']): Promise<LocalSaveWitnessV1> {
+  const value = row?.[field]
+  if (value !== undefined && typeof value !== 'string') throw new Error('故事字段格式异常，不能确认本机保存。')
+  if (row && (row.id == null || !isPortableResourceUidV1(row.ragDocumentId, 'story-core'))) throw new Error('故事记录身份不完整，不能确认本机保存。')
+  return { version: 1, source, identity: { ...scope, table: 'storyCores', field, worldGroupId: null },
+    recordId: row?.id ?? null, resourceUid: row?.ragDocumentId ?? null,
+    present: row != null && Object.prototype.hasOwnProperty.call(row, field), value,
+    valueHash: await hashAdoptFieldValueV1(value), confirmedAt: Date.now() }
+}
+async function storyCoreTextWitnesses(row: StoryCore | undefined, scope: WorkspaceScope) {
+  return Object.fromEntries(await Promise.all(LOCAL_SAVE_STORY_CORE_FIELDS_V1.map(async field => {
+    try { return [field, await storyCoreTextWitness(row, scope, field, 'database-read')] }
+    catch { return [field, undefined] }
+  }))) as WorldviewStore['storyCoreSaveWitnesses']
+}
+
+/** Confirmation branch of the existing StoryCore author writer. Uses the same
+ * registered adoption transaction, field hash CAS and post-commit readback. */
+function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: WorkspaceScope, intent: LocalSaveIntentV1) {
+  if (Dexie.currentTransaction) return Promise.reject(new Error('本机保存确认需要独立提交事务。'))
+  scope = { ...scope }
+  const request = structuredClone(intent), expected = request.expected
+  const identity = expected?.identity?.table === 'storyCores' ? expected.identity : undefined
+  const field = identity?.field
+  if (request.kind !== 'natural-field-local-save-v1' || !identity || !field || !LOCAL_SAVE_STORY_CORE_FIELDS_V1.includes(field)
+    || !request.session || !Number.isSafeInteger(request.generation) || request.generation < 0 || expected.version !== 1
+    || !['database-read', 'committed-write'].includes(expected.source) || identity.worldGroupId !== null
+    || identity.projectId !== scope.projectId || identity.worldId !== scope.worldId || identity.workId !== scope.workId
+    || data.projectId !== scope.projectId || Object.keys(data).some(key => !['projectId', field].includes(key))
+    || typeof data[field] !== 'string') return Promise.reject(new Error('本机保存字段或作用域凭据无效。'))
+  const raw = data[field]!, patch = { [field]: raw }
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyCores', patch, { callerOwned: true }))
+  return coordinatePendingEditV1({ key: `story-core:${scope.projectId}`, persist: () => db.transaction('rw', tables, () => {
+    const transaction = Dexie.currentTransaction!, owned = { transaction }
+    return Dexie.Promise.resolve(Dexie.waitFor(resolveScope({ projectId: scope.projectId, scope })))
+      .then(() => transaction.table('projects').get(scope.projectId)).then(project => {
+        if (project?.workspacePurpose !== 'independent-work') throw new Error('本机保存确认仅开放独立长篇。')
+        return transaction.table('works').get(scope.workId)
+      }).then(work => {
+        if (work?.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('本机保存确认仅开放独立长篇。')
+        return Dexie.waitFor(readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }))
+      }).then(rows => {
+        if (rows.length > 1) throw new Error('故事核心记录不唯一，已保留草稿。')
+        const row = rows[0], value = row?.[field], present = row != null && Object.prototype.hasOwnProperty.call(row, field)
+        if ((row?.id ?? null) !== expected.recordId || (row?.ragDocumentId ?? null) !== expected.resourceUid
+          || present !== expected.present || value !== expected.value) throw new Error('此字段已被修改或记录已变化，已保留草稿；请核对后重新读取。')
+        return Dexie.waitFor(hashAdoptFieldValueV1(value)).then(hash => {
+          if (hash !== expected.valueHash) throw new Error('字段预像已变化，已保留草稿。')
+          const base = { projectId: scope.projectId, scope, target: 'storyCores', mode: 'replace' as const, data: patch }
+          if (row?.id != null) {
+            if (value === raw) return row.id
+            return Dexie.Promise.resolve(adopt({ ...base, recordId: row.id, preserveAuthorText: true }, owned)).then(result => {
+              requireWritten(result, [field]); return row.id!
+            })
+          }
+          if (raw === '') throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
+          return Dexie.Promise.resolve(adopt(base, owned)).then(created => {
+            requireWritten(created, [field])
+            if (created.written.length !== 1) throw new Error('故事核心首建记录不唯一。')
+            const id = created.written[0].id
+            return Dexie.Promise.resolve(adopt({ ...base, recordId: id, preserveAuthorText: true }, owned)).then(exact => {
+              requireWritten(exact, [field]); return id
+            })
+          })
+        })
+      }).then(id => transaction.table('storyCores').get(id).then(row => {
+        if (!row || row[field] !== raw || !isPortableResourceUidV1(row.ragDocumentId, 'story-core')) throw new Error('事务内精确保存校验失败。')
+        return { id, uid: row.ragDocumentId as string }
+      }))
+  }).then(async committed => {
+    await resolveScope({ projectId: scope.projectId, scope })
+    const rows = await readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }), row = rows[0]
+    if (rows.length !== 1 || row.id !== committed.id || row.ragDocumentId !== committed.uid || row[field] !== raw) {
+      throw new Error('提交后字段已变化，未确认保存；已保留草稿。')
+    }
+    return { kind: 'natural-field-local-save-ack-v1' as const, session: request.session, generation: request.generation,
+      witness: await storyCoreTextWitness(row, scope, field, 'committed-write'), row,
+      witnesses: await storyCoreTextWitnesses(row, scope) }
+  }) })
+}
+
 export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
   worldview: null,
   localSaveWitnesses: {},
+  storyCoreSaveWitnesses: {},
   storyCore: null,
   powerSystem: null,
+  powerSystems: [],
   loading: false,
   loadError: null,
   loadedProjectId: null,
@@ -199,15 +317,16 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
 
   loadAll: async (scopeInput: WorkspaceScopeLike, worldGroupId: number | null = null) => {
     const request = ++worldviewLoadRequest
-    set({ loading: true, loadError: null, activeWorldGroupId: worldGroupId, localSaveWitnesses: {} })
+    set({ loading: true, loadError: null, activeWorldGroupId: worldGroupId, localSaveWitnesses: {}, storyCoreSaveWitnesses: {} })
     try {
       const scope = await resolveScopeLike(scopeInput)
       if (request !== worldviewLoadRequest) return
-      if (!sameScope(get().loadedScope, scope)) set({ worldview: null, storyCore: null, powerSystem: null })
+      if (!sameScope(get().loadedScope, scope)) set({ worldview: null, storyCore: null, powerSystem: null, powerSystems: [] })
       set({ loadedProjectId: scope.projectId, loadedScope: scope })
-      const [wvList, sc, psList, groups] = await Promise.all([
+      const storyRevision = storyCoreSaveRevision, powerRevision = powerSaveRevision
+      const [wvList, scList, psList, groups] = await Promise.all([
         readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }),
-        readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }).then(rows => rows[0]),
+        readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }),
         readOwnedRows<PowerSystem>(scope, 'powerSystems', { owner: 'world' }),
         worldGroupId == null ? readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' }) : Promise.resolve([] as WorldGroup[]),
       ])
@@ -217,16 +336,29 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
       const wv = worldGroupId == null
         ? wvList.find(w => w.worldGroupId == null) ?? wvList.find(w => w.worldGroupId === primaryId)
         : wvList.find(w => w.worldGroupId === worldGroupId)
-      const ps = worldGroupId == null
+      let powerRows = psList
+      let ps = worldGroupId == null
         ? psList.find(p => p.worldGroupId == null) ?? psList.find(p => p.worldGroupId === primaryId)
         : psList.find(p => p.worldGroupId === worldGroupId)
       const witnesses = await worldviewTextWitnesses(wv, scope, wv?.worldGroupId ?? worldGroupId)
+      const storyWitnesses = scList.length <= 1 ? await storyCoreTextWitnesses(scList[0], scope) : {}
+      let observedPowerRevision = powerRevision
+      for (let attempt = 0; observedPowerRevision !== powerSaveRevision && attempt < 3; attempt++) {
+        observedPowerRevision = powerSaveRevision
+        const fresh = await readOwnedRows<PowerSystem>(scope, 'powerSystems', { owner: 'world' })
+        powerRows = fresh
+        ps = worldGroupId == null ? fresh.find(row => row.worldGroupId == null) ?? fresh.find(row => row.worldGroupId === primaryId)
+          : fresh.find(row => row.worldGroupId === worldGroupId)
+      }
+      if (observedPowerRevision !== powerSaveRevision) throw new Error('读取期间力量信息持续变化，请重新读取。')
       if (request !== worldviewLoadRequest || !sameScope(get().loadedScope, scope) || get().activeWorldGroupId !== worldGroupId) return
       set({
         localSaveWitnesses: witnesses,
         worldview: wv ?? null,
-        storyCore: sc || null,   // 故事核心归当前作品，不分世界组
+        // A completed original writer takes precedence over a delayed read.
+        ...(storyRevision === storyCoreSaveRevision ? { storyCore: scList[0] ?? null, storyCoreSaveWitnesses: storyWitnesses } : {}),
         powerSystem: ps || null,
+        powerSystems: powerRows,
         loading: false,
       })
     } catch (cause) {
@@ -286,14 +418,26 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
         })
         const next = (await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }))
           .find(row => (row.worldGroupId ?? null) === targetWorldGroupId) ?? null
+        const witnesses = await worldviewTextWitnesses(next ?? undefined, scope, targetWorldGroupId)
         const current = get()
         if (sameScope(current.loadedScope, scope) && (current.activeWorldGroupId === targetWorldGroupId
-          || (current.activeWorldGroupId == null && current.worldview?.id === saved))) set({ worldview: next, localSaveWitnesses: {} })
+          || (current.activeWorldGroupId == null && current.worldview?.id === saved))) set({ worldview: next, localSaveWitnesses: witnesses })
       },
     })
   }) as SaveWorldview,
 
-  saveStoryCore: (data: Partial<StoryCore>, frozenScope?: WorkspaceScope) => {
+  saveStoryCore: ((data: Partial<StoryCore>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+    if (confirmation) {
+      if (!frozenScope) return Promise.reject(new Error('缺少冻结的工作区。'))
+      const confirmedScope = { ...frozenScope }
+      return saveConfirmedStoryCoreTextField(data, confirmedScope, confirmation).then(({ row, witnesses, ...ack }) => {
+        if (sameScope(get().loadedScope, confirmedScope)) {
+          storyCoreSaveRevision++
+          set({ storyCore: row, storyCoreSaveWitnesses: { ...witnesses, [ack.witness.identity.field]: ack.witness } })
+        }
+        return ack
+      })
+    }
     const { storyCore } = get()
     const projectId = data.projectId ?? storyCore?.projectId
     if (projectId == null) return Promise.reject(new Error('编辑未保存：缺少工作区'))
@@ -320,53 +464,81 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
           })
         })
         const next = (await readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }))[0] ?? null
-        if (sameScope(get().loadedScope, scope)) set({ storyCore: next })
+        if (sameScope(get().loadedScope, scope)) {
+          const witnesses = await storyCoreTextWitnesses(next ?? undefined, scope)
+          if (sameScope(get().loadedScope, scope)) {
+            storyCoreSaveRevision++
+            set({ storyCore: next, storyCoreSaveWitnesses: witnesses })
+          }
+        }
       },
     })
-  },
+  }) as SaveStoryCore,
 
-  savePowerSystem: (data: Partial<PowerSystem>, frozenScope?: WorkspaceScope) => {
+  savePowerSystem: (input: Partial<PowerSystem>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+    const data = { ...input }, proof = confirmation ? structuredClone(confirmation) : undefined
+    const explicitScope = frozenScope ? { ...frozenScope } : undefined
     const { powerSystem, activeWorldGroupId } = get()
     const projectId = data.projectId ?? powerSystem?.projectId
-    if (projectId == null) return Promise.resolve()
+    if (projectId == null) return Promise.reject(new Error('力量体系缺少工作区，未保存。'))
+    if (proof && Dexie.currentTransaction) return Promise.reject(new Error('本机保存确认需要独立提交事务。'))
     const worldGroupId = data.worldGroupId !== undefined ? data.worldGroupId : activeWorldGroupId
-    // Capture scope and field patch before the queued write; never borrow a newly
-    // selected project's/group's record from the global store inside persist().
     const patch = Object.fromEntries(
       (['name', 'description', 'levels', 'rules'] as const)
         .filter(field => data[field] !== undefined).map(field => [field, data[field]]),
     )
     if (!Object.keys(patch).length) return Promise.resolve()
-    const scopePromise = captureScope(projectId, frozenScope)
-    return coordinatePendingEditV1({
-      key: `power-system:${projectId}:${worldGroupId ?? 'default'}`,
-      persist: async () => {
-        const scope = await scopePromise
-        const list = await readOwnedRows<PowerSystem>(scope, 'powerSystems', { owner: 'world' })
-        const target = list.find(row => (row.worldGroupId ?? null) === worldGroupId)
-        let next: PowerSystem
-        if (target?.id) {
-          const updatedAt = now()
-          await db.powerSystems.update(target.id, { ...patch, updatedAt })
-          await refreshSettingAssertionSourceStatus({
-            projectId, table: 'powerSystems', recordId: target.id,
-            changedFields: Object.keys(patch),
-          })
-          next = { ...target, ...patch, updatedAt }
-        } else {
-          const row = stampNewRecord(scope, 'powerSystems', {
-            projectId, name: '', description: '', levels: '', rules: '',
-            ...patch, worldGroupId, createdAt: now(), updatedAt: now(),
-          }, { owner: 'world' }) as PowerSystem
-          const id = await db.powerSystems.add(row)
-          next = { ...row, id: id as number }
-        }
-        const current = get()
-        if ((current.activeWorldGroupId === worldGroupId || (current.activeWorldGroupId == null && current.powerSystem?.id === target?.id))
-          && sameScope(current.loadedScope, scope)) {
-          set({ powerSystem: next })
-        }
-      },
-    })
+    if (Object.values(patch).some(value => typeof value !== 'string')) return Promise.reject(new Error('力量体系字段必须是文本。'))
+    const proofId = proof?.expected?.recordId
+    const selectedId = data.id ?? proofId
+    if (selectedId !== undefined && (typeof selectedId !== 'number' || !Number.isSafeInteger(selectedId) || selectedId < 1)) return Promise.reject(new Error('力量规则目标记录 ID 无效。'))
+    if (proof && selectedId !== proofId) return Promise.reject(new Error('力量保存目标与本机凭据不一致。'))
+    const request = proof ? recordTextSaveRequestV1('powerSystems', proofId!, patch, explicitScope, proof) : undefined
+    if (proof && (Object.keys(data).some(key => !['id', 'projectId', 'worldGroupId', ...Object.keys(patch)].includes(key))
+      || request!.identity.worldGroupId !== worldGroupId || projectId !== explicitScope?.projectId)) return Promise.reject(new Error('力量保存分区或作用域凭据无效。'))
+    const scopePromise = captureScope(projectId, explicitScope)
+    return coordinatePendingEditV1({ key: `power-system:${projectId}:${worldGroupId ?? 'default'}`, persist: async () => {
+      const scope = await scopePromise
+      const next = await db.transaction('rw', scopeTransactionTables(db.powerSystems, db.worldGroups, db.temporalFacts), () => {
+        const transaction = Dexie.currentTransaction!, table = transaction.table<PowerSystem, number>('powerSystems')
+        const update = db.powerSystems.update.bind(table)
+        return Dexie.waitFor((async () => {
+          if (worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await transaction.table('worldGroups').get(worldGroupId), { owner: 'world' })) throw new Error('力量体系世界组不属于当前 World。')
+          const list = (await readOwnedRows<PowerSystem>(scope, 'powerSystems', { owner: 'world' })).filter(row => (row.worldGroupId ?? null) === worldGroupId)
+          if (selectedId === undefined && list.length > 1) throw new Error('存在多条力量规则明细，请先明确选择目标记录。')
+          const target = selectedId === undefined ? list[0] : list.find(row => row.id === selectedId)
+          if (selectedId !== undefined && !target) throw new Error('选中的力量规则已删除或不属于当前世界分区，未保存。')
+          if (proof) await assertRecordTextSaveExpectedV1(target as unknown as RecordTextRowV1 | undefined, proof, transaction)
+          let id: number
+          if (target?.id) {
+            if (await update(target.id, { ...patch, updatedAt: now() }) !== 1) throw new Error('力量体系记录已不存在，输入已保留。')
+            id = target.id
+          } else {
+            id = await db.powerSystems.add(stampNewRecord(scope, 'powerSystems', {
+              projectId, name: '', description: '', levels: '', rules: '', ...patch, worldGroupId, createdAt: now(), updatedAt: now(),
+            }, { owner: 'world' }) as PowerSystem) as number
+          }
+          await refreshSettingAssertionSourceStatus({ projectId, table: 'powerSystems', recordId: id, changedFields: Object.keys(patch) }, transaction)
+          const actual = await table.get(id)
+          if (!actual || !await assertRecordInScope(scope, 'powerSystems', actual, { owner: 'world' })
+            || !isPortableResourceUidV1(Reflect.get(actual, 'ragDocumentId'), 'power-system')
+            || (target && Reflect.get(actual, 'ragDocumentId') !== Reflect.get(target, 'ragDocumentId'))
+            || Object.entries(patch).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new Error('力量体系精确保存校验失败，输入已保留。')
+          if (proof) await recordTextSaveAckV1(actual as unknown as RecordTextRowV1, proof, request!.raw)
+          return actual
+        })())
+      })
+      powerSaveRevision++
+      const committed = await db.powerSystems.get(next.id!)
+      if (!committed || Reflect.get(committed, 'ragDocumentId') !== Reflect.get(next, 'ragDocumentId')
+        || !await assertRecordInScope(scope, 'powerSystems', committed, { owner: 'world' })
+        || Object.entries(patch).some(([field, value]) => Reflect.get(committed, field) !== value)) throw new Error('力量体系提交后内容已变化，未确认保存。')
+      const ack = proof ? await recordTextSaveAckV1(committed as unknown as RecordTextRowV1, proof, request!.raw) : undefined
+      const current = get()
+      if ((current.activeWorldGroupId === worldGroupId || (current.activeWorldGroupId == null && current.powerSystem?.id === committed.id))
+        && sameScope(current.loadedScope, scope)) set({ powerSystem: committed, powerSystems: current.powerSystems.some(row => row.id === committed.id)
+          ? current.powerSystems.map(row => row.id === committed.id ? committed : row) : [...current.powerSystems, committed] })
+      return ack
+    } })
   },
 }))

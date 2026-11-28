@@ -1,3 +1,4 @@
+import { compareHistoricalDatesV1 } from '../history/year'
 /**
  * Phase 32.3 — 世界规则清单生成器（World Rules Manifest）
  *
@@ -73,7 +74,7 @@ export async function buildWorldRulesContext(
 
   // 2. 读历史时间线事件
   const timelineEvents = (await readOwnedRows<any>(resolved, 'historicalTimelineEvents', { owner: 'world' }))
-    .sort((a, b) => a.year - b.year)
+    .sort(compareHistoricalDatesV1)
     .filter(e => !shouldFilterWorld || (e.worldGroupId ?? null) === effectiveWorldGroupId)
 
   // 3. 读历史关键词

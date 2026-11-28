@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { chunkDocument, quickHash } from '../../lib/import/chunker'
+import { createWorkspace } from '../../lib/workspace/create-workspace'
+import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
+import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
+import { readOwnedImportOriginalV1 } from '../../lib/import/original-file'
+import { saveFile } from '../../lib/platform/save-file'
+import { quickHash } from '../../lib/import/chunker'
+import { planNewDocumentImportV1, planNewBlobDocumentImportV1 } from '../../lib/import/document-import-plan'
+import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../../lib/import/frozen-source-recovery'
 import {
   runSession, pausePipeline, cancelPipeline, isPipelineRunning, cancelPausedDocumentImportV1,
   readPendingDocumentImportV1, runPublishedReferenceAnalysisV1,
@@ -37,6 +44,8 @@ import {
 
 interface Props {
   project: Project
+  onOpenWorkspace?: (projectId: number) => void
+  allowCurrentOriginalImport?: boolean
   /** 解析完成后「前往查看」用:跳到导入落点(当前项目=设定库 / 项目参考页)。 */
   onNavigate?: (module: SidebarModule) => void
 }
@@ -51,7 +60,7 @@ interface Props {
  *   · 打开面板发现未完成任务时，自动从 Blob 恢复原文 → 直接续跑，不再需要重传文件
  *   · 调 navigator.storage.persist() 防止浏览器 GC 掉 Blob
  */
-export default function ImportDocPanel({ project, onNavigate }: Props) {
+export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, allowCurrentOriginalImport = false }: Props) {
   const dialog = useDialog()
   const toast = useToast()
   const source = useImportDocumentPreparation()
@@ -65,19 +74,24 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
     categories: CodexImportCategoryOption[]
   } | null>(null)
   const [applyingReuse, setApplyingReuse] = useState(false)
+  const [creatingOriginal, setCreatingOriginal] = useState(false)
   /** 032-L1-d-WIRE：确认前同名清单（只读展示用，空数组=不显示区块）。 */
   const [sameNameConflicts, setSameNameConflicts] = useState<SameNameConflictItemV1[]>([])
   /** 032-L1-d-REFERENCE-DUP：参考路径重复/同名清单（仅 modal 的参考区块使用）。 */
   const [referenceDuplicates, setReferenceDuplicates] = useState<ReferenceDuplicateItemV1[]>([])
   const recovery = useImportSessionRecovery(project.id!, project.activeWorldId, project.activeWorkId)
   const previewTargetScope = useRef<WorkspaceScope | null>(null)
+  const admittingSession = useRef(false)
+  const admissionController = useRef<AbortController | null>(null)
+  useEffect(() => () => { if (!isPipelineRunning()) admissionController.current?.abort() }, [])
   const {
     filename, rawText, fileError, loadingFile, extractInfo, plans, chunkSize,
     showConfirm, volumeDetect, previewPlans, handleFile, handleRawTextChange,
     prepareConfirmation, handleChunkSizeChange, closeConfirm, sourceBlob,
+    automaticChunking, handleAutomaticChunkingChange, blobTextSource, totalChars, hasSourceText, cancelFileRead,
   } = source
   const previewIdentity = useMemo(() => ({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId,
-    filename, rawText, targetWorldGroupId }), [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, targetWorldGroupId])
+    filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize }), [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize])
   const currentPreviewIdentity = useRef(previewIdentity)
   currentPreviewIdentity.current = previewIdentity
   const {
@@ -140,6 +154,44 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
     toast.error(`${action}：${message}`)
   }
 
+  const importOriginalNovel = async (target: 'new' | 'current' = 'new') => {
+    if (admittingSession.current || loadingFile) return
+    const identity = currentPreviewIdentity.current, controller = new AbortController()
+    admittingSession.current = true
+    admissionController.current = controller
+    setCreatingOriginal(true)
+    try {
+      const original = await prepareOriginalNovelImportV1({ filename, rawText, blobTextSource, signal: controller.signal })
+      if (currentPreviewIdentity.current !== identity || controller.signal.aborted) return
+      const accepted = await dialog.confirm({ title: target === 'new' ? '原文导入为新长篇？' : '原文追加到当前长篇？',
+        message: target === 'new'
+          ? `将创建「${original.title}」，按原文识别为 ${original.chapterCount} 章，共 ${original.text.length.toLocaleString()} 字符。正文直接落章；设定可在新作品中另行解析。`
+          : `将 ${original.chapterCount} 章原文追加为一个新卷，保留已有章节。再次导入相同原文会新增副本；设定仍需另行解析。`,
+        confirmText: target === 'new' ? '创建长篇并导入正文' : '追加新卷和正文' })
+      if (!accepted || currentPreviewIdentity.current !== identity || controller.signal.aborted) return
+      if (target === 'current') {
+        if (!allowCurrentOriginalImport || project.activeWorldId == null || project.activeWorkId == null) throw new Error('请选择独立长篇作品。')
+        await appendOriginalNovelToWorkV1({ scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId }, text: original.text, filename: original.filename })
+        toast.success(`已追加 ${original.chapterCount} 章，原章节保留`)
+        onNavigate?.('chapters-list')
+        return
+      }
+      const created = await createWorkspace({ name: original.title, description: '作者从原文导入的独立长篇',
+        genres: [], status: 'drafting', targetWordCount: Math.max(10000, original.text.length) }, {
+        purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: original.text, importedNovelFilename: original.filename,
+      })
+      toast.success(`已导入 ${original.chapterCount} 章完整正文`)
+      onOpenWorkspace?.(created.project.id!)
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
+    } finally {
+      admittingSession.current = false
+      admissionController.current = null
+      setCreatingOriginal(false)
+    }
+  }
+
   const prepareScopedConfirmation = async () => {
     const identity = currentPreviewIdentity.current
     setReferenceDuplicates([])
@@ -168,13 +220,13 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
    * 的既有去后缀规则对齐，hash 与 session.fileHash 同口径。读取失败保守空清单。 */
   const readPendingReferenceDuplicates = async (): Promise<ReferenceDuplicateItemV1[]> => {
     const scope = previewTargetScope.current
-    if (!scope || !rawText.trim()) return []
+    if (!scope || !hasSourceText) return []
     try {
       const references = await readOwnedRows<Reference>(scope, 'references', { owner: 'work' })
       return detectReferenceDuplicatesV1({
         existingReferences: references.map(reference => ({ id: reference.id, title: reference.title, fileHash: reference.fileHash })),
         incomingTitle: (filename || '未命名文档').replace(/\.[^.]+$/, ''),
-        incomingFileHash: rawText ? quickHash(rawText) : undefined,
+        incomingFileHash: blobTextSource?.fileHash ?? (rawText ? quickHash(rawText) : undefined),
       })
     } catch {
       return []
@@ -216,11 +268,15 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
 
   // ── 在 Confirm Modal 里确认：创建 session 并启动 ───────────
   const handleConfirmStart = async (importTarget: ImportTarget, selectedWorldGroupId?: number | null, depth?: import('../../lib/types').ReferenceAnalysisDepth) => {
-    if (!plans) return
+    if (!plans || admittingSession.current) return
     if (importTarget === 'project' && project.enableMultiWorld && selectedWorldGroupId == null) {
       toast.error('请先选择本次导入要写入的目标世界。')
       return
     }
+    admittingSession.current = true
+    const controller = new AbortController()
+    admissionController.current = controller
+    const identity = currentPreviewIdentity.current
     closeConfirm()
     // 提示属于本次预览；确认后按已有 adopt/reference 链走，不需要再留在界面上。
     setSameNameConflicts([])
@@ -234,21 +290,43 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       const targetScope = previewTargetScope.current
       if (!targetScope || targetScope.projectId !== project.id)
         throw new ImportSessionAuthorityError('请在当前世界和作品重新预览并确认导入。')
+      const originalSource = sourceBlob()
+      const target = { scope: targetScope, importTarget,
+        targetWorldGroupId: importTarget === 'project' ? selectedWorldGroupId ?? null : null }
+      let lastPlanPercent = -1
+      const admittedPlans = blobTextSource ? await planNewBlobDocumentImportV1({ ...target, source: blobTextSource,
+        signal: controller.signal, manualChunkChars: automaticChunking ? undefined : chunkSize,
+        onProgress: (chars, total) => {
+          const percent = Math.floor(chars / total * 20) * 5
+          if (percent !== lastPlanPercent) {
+            lastPlanPercent = percent
+            useImportStatusStore.getState().pushActivity('info', `正在核对完整原文 ${percent}%`)
+          }
+        },
+      }) : automaticChunking ? await planNewDocumentImportV1({ ...target, text: rawText }) : plans
+      controller.signal.throwIfAborted()
+      useImportStatusStore.getState().setFatalError(null)
+      if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== targetScope)
+        throw new ImportSessionAuthorityError('原文、分块设置或目标已经变化；请重新预览并确认导入。')
+      if (!admittedPlans.length) throw new ImportSessionAuthorityError('没有可供解析的原文。')
+      useImportStatusStore.getState().pushActivity('info', `本次${automaticChunking ? '自动' : '手动'}分为 ${admittedPlans.length} 块${automaticChunking ? '，原文已完整保留' : ''}。`)
       const chunks: ChunkState[] = []
-      for (const plan of plans) {
+      for (const plan of admittedPlans) {
         chunks.push({ index: plan.index, startChar: plan.startChar, endChar: plan.endChar,
           charCount: plan.charCount, label: plan.label, status: 'pending', attempts: 0,
-          sourceTextHash: await hashImportChunkTextV1(plan.text) })
+          sourceTextHash: 'sourceTextHash' in plan ? plan.sourceTextHash : await hashImportChunkTextV1(plan.text) })
       }
-      const fileHash = quickHash(rawText)
+      const fileHash = blobTextSource?.fileHash ?? quickHash(rawText)
+      if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== targetScope)
+        throw new ImportSessionAuthorityError('原文、分块设置或目标已经变化；请重新预览并确认导入。')
       const sessionData: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'> = {
         projectId: project.id!,
         targetScope,
         filename: filename || '未命名文档',
         fileHash,
-        totalChars: rawText.length,
-        totalChunks: plans.length,
-        chunkSize,
+        totalChars,
+        totalChunks: admittedPlans.length,
+        chunkSize: automaticChunking ? admittedPlans.reduce((largest, plan) => Math.max(largest, plan.charCount), 1) : chunkSize,
         chunks,
         merged: { worldview: {}, characters: [], outline: [], codexCandidates: [] },
         rollingContext: '',
@@ -260,12 +338,13 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
 
       const sessionId = await useImportSessionStore.getState().create(sessionData)
       createdSessionId = sessionId
-      registerChunkTexts(sessionId, plans.map(p => ({ index: p.index, text: p.text })))
+      if (blobTextSource) registerBlobImportSourceV1(sessionId, blobTextSource, chunks)
+      else registerChunkTexts(sessionId, admittedPlans.map(p => ({ index: p.index, text: 'text' in p ? p.text : '' })))
 
       // 存原文 Blob —— 优先用原始 File（保留 Word/PDF 原格式，下次恢复一致）
       // 如果用户是粘贴文本，退化为 text/plain Blob
       try {
-        const { blob: fileBlob, filename: saveName } = sourceBlob()
+        const { blob: fileBlob, filename: saveName } = originalSource
         await useImportSessionStore.getState().saveBlob(sessionId, saveName, fileBlob, fileHash)
       } catch (err) {
         if (err instanceof ImportSessionUnavailableError) throw err
@@ -279,10 +358,18 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       autoReportShown.current = null
       setReportSession(null)
 
+      controller.signal.throwIfAborted()
       // Wait for the formal candidate, then open the existing review surface.
-      await runAndReview(sessionId)
+      await runAndReview(sessionId, controller.signal)
+      controller.signal.throwIfAborted()
     } catch (error) {
-      reportImportFailure('无法开始导入', error, createdSessionId)
+      if (controller.signal.aborted) {
+        if (createdSessionId != null) await cancelPausedDocumentImportV1({ sessionId: createdSessionId, projectId: project.id! })
+        useImportStatusStore.getState().reset()
+      } else reportImportFailure('无法开始导入', error, createdSessionId)
+    } finally {
+      if (admissionController.current === controller) admissionController.current = null
+      admittingSession.current = false
     }
   }
 
@@ -341,8 +428,8 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
     setReportSession(row)
   }
 
-  const runAndReview = async (sessionId: number) => {
-    await runSession({ sessionId, projectId: project.id! })
+  const runAndReview = async (sessionId: number, signal?: AbortSignal) => {
+    await runSession({ sessionId, projectId: project.id!, signal })
     if (useImportStatusStore.getState().sessionId === sessionId) await showImportRecord(sessionId)
   }
 
@@ -400,26 +487,24 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
 
   // ── 用当前上传的文件续跑（作为兜底） ─────────────────────
   const restoreOriginalFromUpload = async (session: ImportSession) => {
-    if (!session.id || !rawText) return
+    if (!session.id || !hasSourceText) return
     const id = session.id
-    const newHash = quickHash(rawText)
+    const newHash = blobTextSource?.fileHash ?? quickHash(rawText)
     if (newHash !== session.fileHash) {
       toast.error('上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。')
       return
     }
-    const p = chunkDocument(rawText, { targetChars: session.chunkSize })
-    if (p.length !== session.totalChunks) {
-      toast.error(`重新切块得到 ${p.length} 块，与原任务的 ${session.totalChunks} 块不一致，无法续跑。建议清理该任务后重新开始解析。`)
-      return
-    }
     try {
       const frozen = await readImportSessionAuthorityV1(id, project.id!, session)
-      for (const chunk of p) {
-        if (frozen.chunks[chunk.index]?.sourceTextHash !== await hashImportChunkTextV1(chunk.text))
-          throw new ImportSessionAuthorityError('上传文件与原分块内容不同；请另开导入。')
+      if (blobTextSource) {
+        await verifyBlobImportSourceV1(blobTextSource, frozen)
+        await readImportSessionAuthorityV1(id, project.id!, frozen)
+        registerBlobImportSourceV1(id, blobTextSource, frozen.chunks)
+      } else {
+        const p = await recoverFrozenImportSourceV1(rawText, frozen)
+        await readImportSessionAuthorityV1(id, project.id!, frozen)
+        registerChunkTexts(id, p.map(c => ({ index: c.index, text: c.text })))
       }
-      await readImportSessionAuthorityV1(id, project.id!, frozen)
-      registerChunkTexts(id, p.map(c => ({ index: c.index, text: c.text })))
       // 普通持久化失败仍可用本次内存原文；父根已删必须停止。
       try {
         const { blob: fileBlob, filename: saveName } = sourceBlob()
@@ -459,19 +544,24 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
   const handleCloseReport = () => {
     setReportSession(null)
     setReportEvidence(null)
-    // done 的会话：清内存原文 + Blob 存档释放空间
+    // Closing a view releases decoded strings, not the author's original file.
     if (reportSession?.id && reportSession.status === 'done' && reportSession.analysisDepth !== 'deep') {
       clearChunkTexts(reportSession.id)
-      useImportSessionStore.getState().deleteBlob(reportSession.id).catch(error => {
-        toast.error(`原文存档清理失败：${error instanceof Error ? error.message : String(error)}`)
-      })
     }
+  }
+  const handleDownloadOriginal = async () => {
+    if (!reportSession?.id || project.activeWorldId == null || project.activeWorkId == null) return
+    try {
+      const original = await readOwnedImportOriginalV1({ sessionId: reportSession.id,
+        scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } })
+      await saveFile(original.blob, original.filename)
+    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
   }
   const handleDiscardSession = async () => {
     if (!reportSession?.id) return
     const ok = await dialog.confirm({
       title: '清理本次会话记录？',
-      message: '已入库的解析数据不会被删除。',
+      message: '将删除本次会话、日志和本机原文件；已入库的解析数据保留。请先下载需要保留的原件。',
       confirmText: '清理',
       tone: 'danger',
     })
@@ -495,6 +585,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
     })
     if (!ok) return
     try {
+      admissionController.current?.abort()
       if (isPipelineRunning()) cancelPipeline()
       else if (status.sessionId != null) {
         await cancelPausedDocumentImportV1({ sessionId: status.sessionId, projectId: project.id! })
@@ -578,9 +669,6 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
   const handleRestart = () => {
     if (status.sessionId) {
       clearChunkTexts(status.sessionId)
-      useImportSessionStore.getState().deleteBlob(status.sessionId).catch(error => {
-        toast.error(`原文存档清理失败：${error instanceof Error ? error.message : String(error)}`)
-      })
     }
     useImportStatusStore.getState().reset()
     setReportSession(null)
@@ -592,13 +680,14 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       <ImportPipelineControls
         phase={phase}
         canResume={status.sessionId != null}
-        onPause={pausePipeline}
+        onPause={() => { if (isPipelineRunning()) pausePipeline(); else admissionController.current?.abort() }}
         onResume={handleResumeCurrent}
         onCancel={handleCancelCurrent}
       />
 
       {/* 标题 + 介绍 */}
-      <ImportDocIntro chunkSize={chunkSize} />
+      <ImportDocIntro chunkSize={chunkSize} automaticChunking={automaticChunking}
+        docxStructure={filename || rawText ? source.docxStructure : recovery.docxStructure} />
 
       {/* 未完成会话提示 */}
       {unfinished && phase === 'idle' && (
@@ -606,7 +695,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
           unfinished={unfinished}
           restoringBlob={restoringBlob}
           blobRestored={blobRestored}
-          hasRawText={!!rawText.trim()}
+          hasRawText={hasSourceText}
           boundToOriginal={hasFrozenImportIdentityV1(unfinished)}
           onResume={handleResume}
           onResumeWithUploaded={handleResumeWithUploaded}
@@ -643,7 +732,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
           onApplyReference={handleReuseToReference}
           onReviewCodex={() => handleOpenCodexReview(reusable)}
           onRestoreOriginal={reusable.publishedReferenceId && reusable.analysisDepth === 'deep' &&
-            !hasChunkTexts(reusable.id!) && rawText.trim() ? () => { void restoreOriginalFromUpload(reusable) } : undefined}
+            !hasChunkTexts(reusable.id!) && hasSourceText ? () => { void restoreOriginalFromUpload(reusable) } : undefined}
           onShowReport={() => {
             if (reusable.id != null) showImportRecord(reusable.id).catch(error =>
               reportImportFailure('无法读取原记录', error, reusable.id))
@@ -653,20 +742,33 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       )}
 
       {/* 上传区 */}
-      {phase === 'idle' && (
+      {phase === 'idle' && (<>
         <ImportUploadZone
           filename={filename}
           rawText={rawText}
-          loadingFile={loadingFile}
+          totalChars={totalChars} hasSourceText={hasSourceText} largePreview={!!blobTextSource} onCancelRead={cancelFileRead}
+          loadingFile={loadingFile || creatingOriginal}
           fileError={fileError}
           extractInfo={extractInfo}
           chunkSize={chunkSize}
+          automaticChunking={automaticChunking}
           previewPlans={previewPlans}
           onFile={handleFile}
           onRawTextChange={handleRawTextChange}
-          onStart={prepareScopedConfirmation}
+          onStart={() => { if (!creatingOriginal) void prepareScopedConfirmation() }}
         />
-      )}
+        <div className="mt-3 space-y-1">
+          <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
+            onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
+            {creatingOriginal ? '正在导入原文…' : '正文原样导入为新长篇'}
+          </button>
+          {allowCurrentOriginalImport && <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
+            onClick={() => { void importOriginalNovel('current') }} className="ml-2 px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
+            原文追加到当前长篇（新卷）
+          </button>}
+          <p className="text-xs text-text-muted">TXT / Markdown 或粘贴文本，最多 500 万字符。按原文章序创建正文，不调用 AI；上方“开始解析”用于另行提取设定。</p>
+        </div>
+      </>)}
 
       {/* 运行时：进度面板 + 活动日志 */}
       {phase !== 'idle' && (
@@ -684,9 +786,11 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
       {showConfirm && plans && (
         <ImportConfirmModal
           filename={filename || '未命名文档'}
-          totalChars={rawText.length}
+          totalChars={totalChars}
           chunks={plans}
           chunkSize={chunkSize}
+          automaticChunking={automaticChunking}
+          onAutomaticChunkingChange={handleAutomaticChunkingChange}
           volumeDetect={volumeDetect}
           worldGroups={project.enableMultiWorld ? worldGroups : []}
           targetWorldGroupId={targetWorldGroupId}
@@ -706,6 +810,7 @@ export default function ImportDocPanel({ project, onNavigate }: Props) {
           onRetryFailed={handleRetryFailed}
           onClose={handleCloseReport}
           onDiscard={handleDiscardSession}
+          onDownloadOriginal={() => { void handleDownloadOriginal() }}
           evidence={reportEvidence}
           onStartAnalysis={reportSession.publishedReferenceId && reportSession.referenceAnalysisStartedAt == null
             ? handleStartPublishedAnalysis : undefined}

@@ -96,5 +96,11 @@
   "status_ongoing": "In Fortsetzung",
   "status_paused": "Pausiert",
   "status_completed": "Abgeschlossen",
-  "invalidDate": "Ungültiges Datum"
+  "invalidDate": "Ungültiges Datum",
+  "errorCompositionPending": "Die Texteingabe ist noch nicht abgeschlossen. Beenden Sie sie, bevor Sie die Werkdaten speichern.",
+  "errorSaveUnconfirmed": "Die Übereinstimmung des lokalen Datensatzes mit diesem Inhalt wurde noch nicht bestätigt. Ihre Eingabe bleibt erhalten; versuchen Sie erneut zu speichern.",
+  "saveStatusHelp": "Lokal gespeichert bedeutet, dass die Datenbank den Inhalt bestätigt hat. Er kann beim erneuten Öffnen derselben Website im selben Browser erhalten bleiben. Cloud-Synchronisierung und externe Sicherungen sind getrennte Schritte.",
+  "composingStatus": "Eingabe läuft. Änderungen werden nach Abschluss automatisch gespeichert.",
+  "savedLocalStatus": "Lokal gespeichert",
+  "readingSaveStatus": "Lokaler Speicherstatus wird gelesen…"
 }

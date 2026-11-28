@@ -25,6 +25,14 @@ export const PROMPT_MODULE_KEYS = [
   'reference.application',
   // 世界观
   'worldview.dimension',
+  'history.overview',
+  'history.calendar',
+  'history.timeline',
+  'history.event-refine',
+  'history.overview-calendar',
+  'history.keyword-content',
+  'history.keyword-refine',
+  'history.keyword-suggestions',
   // 角色
   'character.generate',
   'character.dimension',

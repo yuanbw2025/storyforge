@@ -143,5 +143,17 @@
   "linkNameSummary": "({name})",
   "color": "Color del mundo",
   "order": "Orden de los mundos",
-  "graphScrollHint": "Desplázate horizontalmente para ver el gráfico completo de conexiones."
+  "graphScrollHint": "Desplázate horizontalmente para ver el gráfico completo de conexiones.",
+  "errorWorldSaveUnconfirmed": "No se ha confirmado el guardado del mundo.",
+  "errorCompositionPending": "La composición del texto sigue activa. Termina de escribir antes de guardar.",
+  "errorLinkDraftUnsaved": "El enlace no está guardado. Guárdalo o cancela y descarta la entrada.",
+  "errorLinkSourceSelection": "Elige primero mundos de origen y destino distintos.",
+  "errorLinkCommittedChanged": "El enlace confirmado ha vuelto a cambiar. La entrada se conserva; cancela y vuelve a leer y revisar el enlace.",
+  "errorLinkReadback": "No se han podido verificar la identidad del enlace y el texto introducido. El borrador se conserva.",
+  "errorLinkIdentityChanged": "La identidad del enlace o el World original ha cambiado. Vuelve a leerlo.",
+  "errorLinkUnconfirmed": "No se ha confirmado el guardado local del enlace.",
+  "worldRelationEditor": "Editor de enlaces entre mundos",
+  "worldRelationDescription": "Descripción del enlace entre mundos",
+  "retryWorldSave": "Volver a guardar la información del mundo",
+  "retryWorldLinkSave": "Volver a guardar el enlace"
 }

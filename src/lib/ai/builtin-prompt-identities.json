@@ -2,6 +2,86 @@
   "version": 1,
   "identities": [
     {
+      "assetId": "SF-CORE-history.timeline",
+      "moduleKey": "history.timeline",
+      "legacyNames": [
+        "内置-历史事件起草"
+      ],
+      "knownSourceHashes": [
+        "616ba7445609a9f59bf2e2f24606b26add59ad0d93c58ef70484a1f04f490c1b"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.overview",
+      "moduleKey": "history.overview",
+      "legacyNames": [
+        "内置-历史总述起草"
+      ],
+      "knownSourceHashes": [
+        "4f982c66c34735eee5410f30ba58451ce4a9d5dee8631dbc0544888a2b6d5b8b"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.calendar",
+      "moduleKey": "history.calendar",
+      "legacyNames": [
+        "内置-纪年体系起草"
+      ],
+      "knownSourceHashes": [
+        "91185ee75a1407c12079377b4935cd79d89a840935572f27462cd0ea1fc25016"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.keyword-suggestions",
+      "moduleKey": "history.keyword-suggestions",
+      "legacyNames": [
+        "内置-历史关键词推荐"
+      ],
+      "knownSourceHashes": [
+        "0ebafdcacfb0a027b4299fc62e179e082babc0004aeaaa16475a0942a7bb5302"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.keyword-content",
+      "moduleKey": "history.keyword-content",
+      "legacyNames": [
+        "内置-历史关键词条目创作"
+      ],
+      "knownSourceHashes": [
+        "d7ebeaf576865a007a18b8cae1856a14b4832a464500ddd064e8df6fab608fe2"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.keyword-refine",
+      "moduleKey": "history.keyword-refine",
+      "legacyNames": [
+        "内置-完善正式历史关键词"
+      ],
+      "knownSourceHashes": [
+        "30e3bb7ab5acb487c65b0e71ef46753aeb1801e0edd4f9e0522bab8ed0ed2acb"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.overview-calendar",
+      "moduleKey": "history.overview-calendar",
+      "legacyNames": [
+        "内置-历史总述纪年联合起草"
+      ],
+      "knownSourceHashes": [
+        "4ceb71a28bf3f5448ae1b65f587894bb9c4bab59f6c4e144497adfc7dc0e6e92"
+      ]
+    },
+    {
+      "assetId": "SF-CORE-history.event-refine",
+      "moduleKey": "history.event-refine",
+      "legacyNames": [
+        "内置-完善已有历史事件"
+      ],
+      "knownSourceHashes": [
+        "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80"
+      ]
+    },
+    {
       "assetId": "SF-CORE-worldview.dimension",
       "moduleKey": "worldview.dimension",
       "legacyNames": [

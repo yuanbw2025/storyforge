@@ -143,5 +143,17 @@
   "linkNameSummary": "({name})",
   "color": "Couleur du monde",
   "order": "Ordre des mondes",
-  "graphScrollHint": "Faites défiler horizontalement pour voir tout le graphe des relations."
+  "graphScrollHint": "Faites défiler horizontalement pour voir tout le graphe des relations.",
+  "errorWorldSaveUnconfirmed": "L’enregistrement du monde n’a pas été confirmé.",
+  "errorCompositionPending": "La saisie est encore en cours. Terminez-la avant d’enregistrer.",
+  "errorLinkDraftUnsaved": "Le lien n’est pas enregistré. Enregistrez-le ou annulez en abandonnant la saisie.",
+  "errorLinkSourceSelection": "Choisissez d’abord deux mondes différents pour l’origine et la destination.",
+  "errorLinkCommittedChanged": "Le lien validé a encore changé. Votre saisie est conservée ; annulez, puis relisez et vérifiez le lien.",
+  "errorLinkReadback": "L’identité du lien et le texte saisi n’ont pas pu être vérifiés. Votre brouillon est conservé.",
+  "errorLinkIdentityChanged": "L’identité du lien ou son monde d’origine a changé. Relisez-le.",
+  "errorLinkUnconfirmed": "L’enregistrement local du lien n’a pas été confirmé.",
+  "worldRelationEditor": "Éditeur de liens entre mondes",
+  "worldRelationDescription": "Description du lien entre mondes",
+  "retryWorldSave": "Réessayer d’enregistrer les informations du monde",
+  "retryWorldLinkSave": "Réessayer d’enregistrer le lien"
 }

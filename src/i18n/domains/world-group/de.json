@@ -142,5 +142,17 @@
   "linkNameSummary": "({name})",
   "color": "Weltfarbe",
   "order": "Weltenreihenfolge",
-  "graphScrollHint": "Scrolle seitwärts, um das vollständige Verbindungsdiagramm zu sehen."
+  "graphScrollHint": "Scrolle seitwärts, um das vollständige Verbindungsdiagramm zu sehen.",
+  "errorWorldSaveUnconfirmed": "Das Speichern der Welt ist nicht bestätigt.",
+  "errorCompositionPending": "Die Texteingabe ist noch nicht abgeschlossen. Beenden Sie sie vor dem Speichern.",
+  "errorLinkDraftUnsaved": "Die Weltverknüpfung ist nicht gespeichert. Speichern Sie sie oder brechen Sie ab und verwerfen Sie die Eingabe.",
+  "errorLinkSourceSelection": "Wählen Sie zuerst verschiedene Ursprungs- und Zielwelten aus.",
+  "errorLinkCommittedChanged": "Die übernommene Verknüpfung wurde erneut geändert. Ihre Eingabe bleibt erhalten; brechen Sie ab, lesen und prüfen Sie erneut.",
+  "errorLinkReadback": "Verknüpfungsidentität und Eingabetext konnten nicht bestätigt werden. Ihr Entwurf bleibt erhalten.",
+  "errorLinkIdentityChanged": "Die Identität der Weltverknüpfung oder die ursprüngliche World wurde geändert. Lesen Sie erneut.",
+  "errorLinkUnconfirmed": "Das lokale Speichern der Verknüpfung ist nicht bestätigt.",
+  "worldRelationEditor": "Editor für Weltverknüpfungen",
+  "worldRelationDescription": "Beschreibung der Weltverknüpfung",
+  "retryWorldSave": "Weltdaten erneut speichern",
+  "retryWorldLinkSave": "Weltverknüpfung erneut speichern"
 }

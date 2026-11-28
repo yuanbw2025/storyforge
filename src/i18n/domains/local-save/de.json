@@ -1,0 +1,11 @@
+{
+  "saved": "Lokal gespeichert",
+  "saving": "Wird gespeichert",
+  "dirty": "Nicht gespeichert",
+  "failed": "Speichern fehlgeschlagen",
+  "unconfirmed": "Nicht bestätigt",
+  "help": "Lokal gespeichert bedeutet, dass die Datenbank den Inhalt bestätigt hat. Er kann beim erneuten Öffnen derselben Website im selben Browser erhalten bleiben. Cloud-Synchronisierung und externe Sicherungen sind getrennte Schritte.",
+  "retry": "Erneut versuchen",
+  "failedHelp": "Das Speichern ist fehlgeschlagen. Ihre Eingabe bleibt erhalten. Prüfen Sie die Details und versuchen Sie es erneut.",
+  "originalDiagnostic": "Ursprüngliche Diagnoseinformationen"
+}

@@ -215,5 +215,12 @@
   "errorSourceScope": "La fonte originale è mancante o fuori ambito.",
   "errorSourceDisabled": "Il campo originale o un campo componente è disattivato. Riattivalo o seleziona una proiezione di campo consentita.",
   "errorSourceStale": "La revisione o l’hash della fonte originale è cambiato.",
-  "errorAnchorStale": "L’ancoraggio alla fonte originale non è più valido."
+  "errorAnchorStale": "L’ancoraggio alla fonte originale non è più valido.",
+  "errorScopeOwnerIdentity": "Il catalogo Canon deve congelare un’identità valida di World o Work.",
+  "errorWorldScopeIdentityBorrowed": "Un catalogo di bozza World non può usare l’identità di un capitolo di un’opera, di un’istanza di esecuzione o di una versione congelata.",
+  "errorWorldNoChapter": "Un catalogo di bozza World non ha un ambito di capitolo di un’opera.",
+  "errorWorldSourceFilter": "Un catalogo di bozza World non può usare limiti di capitoli di un’opera o filtri sulle trame.",
+  "errorWorldResourceNotFound": "La risorsa non appartiene all’ambito World attuale: {resourceKey}",
+  "errorWorldSourceScope": "Una bozza World non può leggere le fonti originali appartenenti a un’opera.",
+  "powerRuleRecordTitle": "{title} · Record della regola {hash}"
 }

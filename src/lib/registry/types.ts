@@ -564,6 +564,10 @@ export interface AdoptionExtensionSpec {
   id: string
   target: string
   entrypoints: string[]
+  /** An operation on non-Canon journal/draft storage; does not turn the
+   * entire structural table into a canonical AI write collection. Canonical
+   * FIELD_REGISTRY targets cannot use this boundary. */
+  nonCanonicalStorage?: true
   policyRegistry: string
   reason: string
   /** 到期后 CI 必须重新审查，而不是让例外永久沉积。ISO 日期。 */
@@ -579,7 +583,15 @@ export interface AdoptWorldHistoryTextInputV1 {
   mode: 'replace'
 }
 
+/** Fixed new history candidates; generic record-only history writes stay closed. */
+export type AdoptHistoryEventCreationInputV1 = import('../history/event-creation-adoption').AdoptHistoryEventCreationInputV1
+
+/** Exact original power record/field + native preimage and explicit DAG impact. */
+export type AdoptPowerAuthoringInputV1 = import('../cultivation/power-authoring-adoption').AdoptPowerAuthoringInputV1
+
 export interface AdoptInput {
+  /** Host-frozen preimage for the registered longform history text singleton. */
+  historyTextBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   /** NW-1C: author-selected durable candidate. Payload is loaded from verified
    * ledger state; caller-provided fields are never trusted on this route. */
   narrativeCandidate?: { runId: number; candidateHash: string }
@@ -1291,3 +1303,8 @@ export interface AssembleContextResult {
   overBudgetBeforeTrim: boolean
   overBudgetAfterTrim: boolean
 }
+
+export type { AdoptHistoryKeywordSuggestionsInputV1 } from '../history/keyword-suggestions'
+
+export type { AdoptHistoryKeywordContentInputV1 } from '../history/keyword-content'
+export type { AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'

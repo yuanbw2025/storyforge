@@ -139,5 +139,17 @@
   "linkNameSummary": "（{name}）",
   "color": "世界颜色",
   "order": "世界顺序",
-  "graphScrollHint": "左右滚动查看完整世界关系图。"
+  "graphScrollHint": "左右滚动查看完整世界关系图。",
+  "errorWorldSaveUnconfirmed": "世界保存尚未确认。",
+  "errorCompositionPending": "输入法仍在组合文字，请完成后保存。",
+  "errorLinkDraftUnsaved": "世界关系尚未保存，请先保存关系或取消放弃输入。",
+  "errorLinkSourceSelection": "请先选择不同的起点与目标世界。",
+  "errorLinkCommittedChanged": "已提交的关系又发生变化，输入已保留；请取消后重新读取并核对。",
+  "errorLinkReadback": "未读到相同关系身份与输入原文，草稿已保留。",
+  "errorLinkIdentityChanged": "世界关系身份或原 World 已变化，请重新读取。",
+  "errorLinkUnconfirmed": "关系本机保存尚未确认。",
+  "worldRelationEditor": "世界关系编辑",
+  "worldRelationDescription": "世界关系描述",
+  "retryWorldSave": "重试保存世界信息",
+  "retryWorldLinkSave": "重试保存世界关系"
 }

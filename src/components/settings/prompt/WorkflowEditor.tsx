@@ -440,7 +440,7 @@ export default function WorkflowEditor({
                   className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none"
                 >
                   {ALL_MODULE_KEYS_FOR_WORKFLOW.map(key => (
-                    <option key={key} value={key}>{(() => { const item = PROMPT_MODULE_LABELS.find(module => module.value === key); return item ? pt('moduleLabel', { group: pt(item.group), task: pt(item.task) }) : key })()}</option>
+                    <option key={key} value={key}>{(() => { const item = PROMPT_MODULE_LABELS.find(module => module.value === key); return item ? 'fullLabel' in item ? pt(item.fullLabel) : pt('moduleLabel', { group: pt(item.group), task: pt(item.task) }) : key })()}</option>
                   ))}
                 </select>
               </div>

@@ -10,6 +10,13 @@ export const PROMPT_MODULE_LABELS = [
   { value: 'inspiration.prepare.deepen', group: 'module_preparation', task: 'task_deepen' },
   { value: 'inspiration.prepare.position-open', group: 'module_preparation', task: 'task_positionOpen' },
   { value: 'inspiration.prepare.position-defined', group: 'module_preparation', task: 'task_positionDefined' },
+  { value: 'history.timeline', fullLabel: 'moduleHistoryTimeline' },
+  { value: 'history.event-refine', fullLabel: 'moduleHistoryEventRefine' },
+  { value: 'history.overview-calendar', fullLabel: 'moduleHistoryOverviewCalendar' },
+  { value: 'history.keyword-content', fullLabel: 'moduleHistoryKeywordContent' },
+  { value: 'history.keyword-suggestions', fullLabel: 'moduleHistoryKeywordSuggestions' },
+  { value: 'history.overview', fullLabel: 'moduleHistoryOverview' },
+  { value: 'history.calendar', fullLabel: 'moduleHistoryCalendar' },
   { value: 'worldview.dimension', group: 'group_worldview', task: 'task_dimension' },
   { value: 'worldview.generate', group: 'group_worldview', task: 'task_generate', pending: true },
   { value: 'worldview.worldbuilding', group: 'group_worldview', task: 'task_stage' },
@@ -58,7 +65,7 @@ export const PROMPT_MODULE_LABELS = [
   { value: 'import.parse-outline', group: 'module_import', task: 'task_parseOutline' },
   { value: 'style.learn', group: 'module_style', task: 'task_styleLearn' },
   { value: 'style.calibrate', group: 'module_style', task: 'task_styleCalibrate' }
-] as const satisfies readonly { value: PromptModuleKey; group: PromptUiKey; task: PromptUiKey; pending?: boolean }[]
+] as const satisfies readonly ({ value: PromptModuleKey; group: PromptUiKey; task: PromptUiKey; pending?: boolean } | { value: PromptModuleKey; fullLabel: PromptUiKey })[]
 
 export const PROMPT_GROUP_LABELS: Record<string, { label: PromptUiKey; emoji: string; order: number }> = {
   "style": { "label": "module_style", "emoji": "📁", "order": 99 },

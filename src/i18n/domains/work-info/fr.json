@@ -96,5 +96,11 @@
   "status_ongoing": "En cours de publication",
   "status_paused": "En pause",
   "status_completed": "Terminé",
-  "invalidDate": "Date invalide"
+  "invalidDate": "Date invalide",
+  "errorCompositionPending": "La saisie est encore en cours. Terminez-la avant d’enregistrer les informations de l’œuvre.",
+  "errorSaveUnconfirmed": "La correspondance entre l’enregistrement local et ce contenu n’a pas été confirmée. Votre saisie est conservée ; réessayez d’enregistrer.",
+  "saveStatusHelp": "Enregistré localement signifie que la base de données a confirmé le contenu. Il peut être conservé en rouvrant le même site dans le même navigateur. La synchronisation cloud et les sauvegardes externes sont des étapes distinctes.",
+  "composingStatus": "Saisie en cours. Les modifications seront enregistrées automatiquement une fois la saisie terminée.",
+  "savedLocalStatus": "Enregistré localement",
+  "readingSaveStatus": "Lecture de l’état d’enregistrement local…"
 }

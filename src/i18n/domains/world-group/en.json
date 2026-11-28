@@ -143,5 +143,17 @@
   "linkNameSummary": "({name})",
   "color": "World color",
   "order": "World sequence",
-  "graphScrollHint": "Scroll sideways to explore the full connection graph."
+  "graphScrollHint": "Scroll sideways to explore the full connection graph.",
+  "errorWorldSaveUnconfirmed": "The world save has not been confirmed.",
+  "errorCompositionPending": "Text composition is still active. Finish typing before saving.",
+  "errorLinkDraftUnsaved": "The world link is not saved. Save it or cancel and discard the input first.",
+  "errorLinkSourceSelection": "Choose different source and destination worlds first.",
+  "errorLinkCommittedChanged": "The committed link changed again. Your input is retained; cancel, then read and check it again.",
+  "errorLinkReadback": "The link identity and input text could not be verified. Your draft is retained.",
+  "errorLinkIdentityChanged": "The world link identity or original World changed. Read it again.",
+  "errorLinkUnconfirmed": "The link’s local save has not been confirmed.",
+  "worldRelationEditor": "World link editor",
+  "worldRelationDescription": "World link description",
+  "retryWorldSave": "Retry saving world details",
+  "retryWorldLinkSave": "Retry saving the world link"
 }

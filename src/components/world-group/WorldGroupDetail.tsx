@@ -6,7 +6,7 @@ import { worldGroupTypeText, worldCandidateFieldText } from './world-group-prese
  * 世界组详情面板 — 编辑单个世界的基础信息和穿越规则
  */
 import { CTextarea, CInput } from '../shared/CompositionInput'
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useContext } from 'react'
 import { ArrowLeft, Save, Loader2, Sparkles, Check, X } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -19,13 +19,17 @@ import {
   rejectWorldviewExpandCandidateV1,
   type WorldviewExpandCandidateV1,
 } from '../../lib/agent/run/worldview-expand-durable'
-import { resolveScopeLike } from '../../lib/workspace/scope'
+import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
 import type { WorkspaceScope, WorldGroup, WorldGroupType } from '../../lib/types'
 import { WORLD_GROUP_TYPE_LABELS } from '../../lib/types/world-group'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { WORLDVIEW_EXPAND_FIELDS_V1 } from '../../lib/ai/world-group-ai'
 import { FIELD_BY_TARGET } from '../../lib/registry/field-registry'
+import { db } from '../../lib/db/schema'
+import { isPortableResourceUidV1 } from '../../lib/context-gateway/resource-uid'
+import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
+import { LocalSaveStatus } from '../shared/InlineEdit'
 
 const TYPE_OPTIONS = Object.keys(WORLD_GROUP_TYPE_LABELS) as WorldGroupType[]
 
@@ -48,6 +52,14 @@ function groupForm(group: WorldGroup) {
 
 export default function WorldGroupDetail({ group, onBack }: Props) {
   const { lang } = useTranslation(), t = worldGroupTranslator(lang)
+  const authorScope = useContext(AuthorRecordSaveScopeV1)
+  const authorProjectId = authorScope?.projectId, authorWorldId = authorScope?.worldId, authorWorkId = authorScope?.workId
+  const proofKey = authorScope ? JSON.stringify([authorProjectId, authorWorldId, authorWorkId, group.id]) : null
+  const activeProofKey = useRef(proofKey); activeProofKey.current = proofKey
+  const proofRevision = useRef(0)
+  const [confirmedForm, setConfirmedForm] = useState<{ key: string; resourceUid: string; value: string } | null>(null)
+  const composingRef = useRef(false)
+  const [composing, setComposing] = useState(false)
   const { updateGroup } = useWorldGroupStore()
   const aiConfig = useAIConfigStore(state => state.config)
   const [form, setForm] = useState(() => groupForm(group))
@@ -60,6 +72,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   dirtyRef.current = dirty
   const pendingSave = useRef<Promise<void> | null>(null)
   const [saveError, setSaveError] = useState<WorldGroupIssue | null>(null)
+  const saveErrorRef = useRef<Error | undefined>(undefined)
   const [saving, setSaving] = useState(false)
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [candidate, setCandidate] = useState<WorldviewExpandCandidateV1 | null>(null)
@@ -70,7 +83,21 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   const [expandError, setExpandError] = useState<WorldGroupIssue | null>(null)
   const [expanded, setExpanded] = useState(false)
 
-  useBeforeUnload(dirty || saving)
+  useBeforeUnload(dirty || saving || composing || Boolean(saveError))
+  useEffect(() => {
+    if (!proofKey || authorProjectId == null || authorWorldId == null || authorWorkId == null || group.id == null) return
+    let active = true
+    const revision = ++proofRevision.current
+    const owner = { projectId: authorProjectId, worldId: authorWorldId, workId: authorWorkId }
+    void (async () => {
+      await resolveScopeLike(owner)
+      const actual = await db.worldGroups.get(group.id!)
+      if (!actual || !isPortableResourceUidV1(actual.ragDocumentId, 'world-group') || actual.ragDocumentId !== group.ragDocumentId
+        || !await assertRecordInScope(owner, 'worldGroups', actual, { owner: 'world' })) throw new WorldGroupUiError('errorWorldSaveUnconfirmed')
+      if (active && revision === proofRevision.current) setConfirmedForm({ key: proofKey, resourceUid: actual.ragDocumentId, value: JSON.stringify(groupForm(actual)) })
+    })().catch(() => { if (active && revision === proofRevision.current) setConfirmedForm(null) })
+    return () => { active = false }
+  }, [proofKey, authorProjectId, authorWorldId, authorWorkId, group.id, group.ragDocumentId, group.updatedAt])
   useEffect(() => {
     if (dirtyRef.current || pendingSave.current) return
     const next = groupForm(group)
@@ -122,17 +149,20 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
     return () => { cancelled = true }
   }, [group.id, group.projectId])
 
-  const handleSave = useCallback(async function saveGroupDraft(): Promise<void> {
+  const handleSave = useCallback(async function saveGroupDraft(retry = false): Promise<void> {
+    if (composingRef.current) throw new WorldGroupUiError('errorCompositionPending')
+    if (saveErrorRef.current && !retry) throw saveErrorRef.current
     if (pendingSave.current) {
       await pendingSave.current
-      if (dirtyRef.current) return saveGroupDraft()
+      if (dirtyRef.current) return saveGroupDraft(retry)
       return
     }
     if (!dirtyRef.current) return
-    if (!scope || !editBase.current.id) throw new WorldGroupUiError('errorWorldLoading')
-    const snapshot = formRef.current, baseline = editBase.current, frozenScope = scope
+    const saveScope = authorScope ?? scope
+    if (!saveScope || !editBase.current.id) throw new WorldGroupUiError('errorWorldLoading')
+    const snapshot = formRef.current, baseline = editBase.current, frozenScope = { ...saveScope }, saveKey = proofKey
     const operation = (async () => {
-      setSaving(true); setSaveError(null)
+      setSaving(true); setSaveError(null); saveErrorRef.current = undefined
       try {
         const saved = await coordinatePendingEditV1({ key: `world-group:${baseline.id}`, persist: () => updateGroup(baseline.id!, {
           ...snapshot,
@@ -143,15 +173,21 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
           takeawayRules: snapshot.takeawayRules || undefined,
         }, { scope: frozenScope, expected: baseline }) })
         editBase.current = saved; baseForm.current = groupForm(saved)
+        if (saveKey && activeProofKey.current === saveKey) {
+          proofRevision.current++
+          setConfirmedForm(isPortableResourceUidV1(saved.ragDocumentId, 'world-group')
+            ? { key: saveKey, resourceUid: saved.ragDocumentId, value: JSON.stringify(groupForm(saved)) } : null)
+        }
         if (formRef.current === snapshot) dirtyRef.current = false
       } catch (cause) {
+        saveErrorRef.current = cause instanceof Error ? cause : new Error(String(cause))
         setSaveError(failure(cause, 'saveFailed'))
         throw cause
       } finally { pendingSave.current = null; setSaving(false) }
     })()
     pendingSave.current = operation
     return operation
-  }, [scope, updateGroup])
+  }, [authorScope, scope, proofKey, updateGroup])
   useEffect(() => registerPendingDraftFlusherV1(handleSave), [handleSave])
   const back = async () => {
     try { await flushPendingEditsV1(); onBack() }
@@ -264,9 +300,11 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   }
 
   const isPrimary = group.type === 'primary'
+  const saveStatus = saveError ? 'failed' : saving ? 'saving' : dirty || composing ? 'dirty'
+    : confirmedForm?.key === proofKey && confirmedForm.resourceUid === group.ragDocumentId && confirmedForm.value === JSON.stringify(form) ? 'saved' : 'unconfirmed'
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>
       {/* 返回 + 标题 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -286,7 +324,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
             {expandBusy ? t('recordingRun') : expanded ? t('worldviewSaved') : t('expandWorldview')}
           </button>
           <button
-            onClick={() => { void handleSave().catch(() => undefined) }}
+            onClick={() => { void handleSave(true).catch(() => undefined) }}
             disabled={saving || !scope}
             className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-medium"
           >
@@ -296,7 +334,8 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
         </div>
       </div>
 
-      {saveError && <div role="alert" className="text-sm text-error"><WorldGroupIssueMessage issue={saveError} prefix="saveRefused" /></div>}
+      {authorScope ? <LocalSaveStatus status={saveStatus} error={saveError ? <WorldGroupIssueMessage issue={saveError} prefix="saveRefused" /> : undefined} retryLabel={t('retryWorldSave')} retry={() => { void handleSave(true).catch(() => undefined) }} />
+        : saveError && <div role="alert" className="text-sm text-error"><WorldGroupIssueMessage issue={saveError} prefix="saveRefused" /></div>}
 
       {expandError && (
         <div className="rounded-lg border border-error/20 bg-error/10 p-3 text-sm text-error">

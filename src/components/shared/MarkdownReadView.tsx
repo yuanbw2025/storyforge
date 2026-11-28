@@ -101,7 +101,7 @@ export default function MarkdownReadView({ value, readOnly = false, onRequestEdi
   }
   return <section data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.75em', fontSize: '.8em' }}>
-      <button type="button" aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{text(sourceVisible ? 'returnRead' : 'viewSource')}</button>
+      <button type="button" aria-label={text(sourceVisible ? 'returnRead' : 'viewSource')} aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{text(sourceVisible ? 'returnRead' : 'viewSource')}</button>
       <button type="button" onClick={() => { cancelClick(); void copy() }}>{text('copySource')}</button>
       {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>{text('editSource')}</button>}
       <span role="status">{copyResult?.value === value ? text(copyResult.status) : ''}</span>

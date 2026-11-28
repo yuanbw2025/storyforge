@@ -1,4 +1,5 @@
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
+import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { readPendingDocumentImportV1, runSession, registerChunkTexts, clearChunkTexts, retryFailedChunks } from '../../src/lib/import/pipeline'
@@ -81,12 +82,11 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     expect(await db.characters.where('projectId').equals(projectId).count()).toBe(0)
     expect(await db.outlineNodes.where('projectId').equals(projectId).count()).toBe(0)
     const body = JSON.parse(fetch.mock.calls[0][1].body)
-    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' } })
-    // Failure recovery does not restore the retired fixed application output
-    // quota. Known service capacity controls the wire; saved author preferences stay unchanged.
     const capacity = getModelCapacityV1(useAIConfigStore.getState().config)
-    if (capacity.outputLimitSource !== 'policy') expect(body.max_tokens).toBe(capacity.outputLimit)
-    else expect(body).not.toHaveProperty('max_tokens')
+    expect(capacity.outputLimit).toBeGreaterThan(0)
+    expect(capacity.outputLimitSource).not.toBe('policy')
+    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' },
+      max_tokens: capacity.outputLimit })
     expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
   })
 
@@ -96,7 +96,9 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     const fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       expect(String(url)).toBe('https://custom-import.example.invalid/v1/chat/completions')
       expect(init?.method).toBe('POST')
-      expect(JSON.parse(String(init?.body))).toMatchObject({ model: 'custom-import-model', stream: false, max_tokens: 16384 })
+      const body = JSON.parse(String(init?.body))
+      expect(body).toMatchObject({ model: 'custom-import-model', stream: false })
+      expect(body).not.toHaveProperty('max_tokens')
       return completion('{"worldview":{}}')
     })
     vi.stubGlobal('fetch', fetch)
@@ -105,6 +107,10 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).not.toHaveProperty('thinking')
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toMatchObject({ response_format: { type: 'json_object' } })
+    // A thrown mock assertion is itself a transport failure: require the real
+    // retained candidate so this successful JSON-mode case cannot pass on one.
+    expect(await readPendingDocumentImportV1({ projectId, sessionId })).toMatchObject({ candidate: expect.any(Object) })
+    expect(await db.outlineNodes.where('projectId').equals(projectId).count()).toBe(0)
   })
 
   it('keeps confirmed chunks when the next attempt fails and never resends the charged block', async () => {

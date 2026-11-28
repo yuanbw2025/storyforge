@@ -1,0 +1,11 @@
+{
+  "saved": "Enregistré localement",
+  "saving": "Enregistrement en cours",
+  "dirty": "Non enregistré",
+  "failed": "Échec de l’enregistrement",
+  "unconfirmed": "Non confirmé",
+  "help": "Enregistré localement signifie que la base de données a confirmé le contenu. Il peut être conservé en rouvrant le même site dans le même navigateur. La synchronisation cloud et les sauvegardes externes sont des étapes distinctes.",
+  "retry": "Réessayer",
+  "failedHelp": "L’enregistrement a échoué. Votre saisie est conservée. Vérifiez les détails et réessayez.",
+  "originalDiagnostic": "Informations de diagnostic originales"
+}

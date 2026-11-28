@@ -38,7 +38,7 @@ export async function captureCanonErrorPaths(f: Awaited<ReturnType<typeof seedCa
   await capture('scope-world-group', () => provider.listMetadata({ ...list, scope: { ...scope, worldGroupId: 900_000 } }))
   await capture('scope-chapter', () => provider.listMetadata({ ...list, scope: { ...scope, chapterId: 900_000 } }))
   await capture('scope-character', () => provider.listMetadata({ ...list, scope: { ...scope, characterId: 900_000 } }))
-  await capture('fingerprint', () => canonScopeFingerprintV1({ ...scope, workId: undefined }, locale))
+  await capture('fingerprint', () => canonScopeFingerprintV1({ ...scope, worldId: undefined }, locale))
   await capture('kind', () => provider.listMetadata({ ...list, kinds: ['unregistered' as never] }))
   await capture('query', () => provider.searchMetadata({ ...search, query: '  ' }))
   await capture('entity-keys', () => provider.searchMetadata({ ...search, entityKeys: [''] }))

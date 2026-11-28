@@ -96,5 +96,11 @@
   "status_ongoing": "In pubblicazione",
   "status_paused": "In pausa",
   "status_completed": "Completato",
-  "invalidDate": "Data non valida"
+  "invalidDate": "Data non valida",
+  "errorCompositionPending": "La composizione del testo è ancora in corso. Completa l’inserimento prima di salvare le informazioni dell’opera.",
+  "errorSaveUnconfirmed": "Non è stato confermato che il record locale corrisponda a questi contenuti. L’inserimento è conservato; riprova a salvare.",
+  "saveStatusHelp": "Salvato localmente significa che il database ha confermato i contenuti. Possono essere conservati riaprendo lo stesso sito nello stesso browser. La sincronizzazione cloud e i backup esterni sono passaggi separati.",
+  "composingStatus": "Inserimento in corso. Le modifiche verranno salvate automaticamente al termine.",
+  "savedLocalStatus": "Salvato localmente",
+  "readingSaveStatus": "Lettura dello stato di salvataggio locale…"
 }

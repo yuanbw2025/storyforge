@@ -1,4 +1,4 @@
-import type { ActiveBuiltInCodexKey } from '../types/codex'
+import type { BuiltInCodexKey } from '../types/codex'
 
 export const FULL_INSPIRATION_CONTENT_GUIDANCE = `【完整框架的内容方法】
 作者选了完整反推，可以给相连的世界、故事萌芽与初始人物，但保留作者原创专名、物件、画面、活动和已经明确的限制。参考只启发方法，不能把原作人物和情节改名搬入；没有检索不能冒称考证。
@@ -41,7 +41,7 @@ export const CODEX_CONTENT_METHODS = {
   humConflict: '说明分歧双方具体需要与影响，也可有协商、并存或长期未解，不强行升级为全世界大战。',
   originPower: '先明确对象、条件、范围和后果，应用差别来自用途与熟练；不能借高级使用者突破作者硬边界。',
   originDeity: '区分真相、居民信仰与未解现象；宗教存在不证明神真实，不替作者强解有意保留的神秘。',
-} satisfies Record<ActiveBuiltInCodexKey, string>
+} satisfies Record<BuiltInCodexKey, string>
 
 export function codexContentGuidance(builtInKey: string | null | undefined, operation: 'extract' | 'enrich'): string {
   const focus = builtInKey && Object.prototype.hasOwnProperty.call(CODEX_CONTENT_METHODS, builtInKey)

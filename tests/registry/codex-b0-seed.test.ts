@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useCodexStore } from '../../src/stores/codex'
-import { BUILTIN_CATEGORIES, parseFieldSchema, type BuiltInCodexKey } from '../../src/lib/types/codex'
+import { BUILTIN_CATEGORIES, parseFieldSchema, type BuiltInCodexKey, type CodexCategory } from '../../src/lib/types/codex'
 import { seedCurrentProject } from '../helpers/current-workspace'
 
 async function createProject(): Promise<number> {
@@ -29,7 +29,8 @@ describe('Codex B0 · 内置分类 seed', () => {
     const cats = await db.codexCategories.where('projectId').equals(projectId).toArray()
     const builtins = cats.filter(c => !!c.builtInKey)
     expect(builtins.length).toBe(BUILTIN_CATEGORIES.length)
-    expect(builtins.some(row => row.builtInKey === 'humEra' || row.builtInKey === 'humEvent')).toBe(false)
+    expect(builtins.map(row => row.builtInKey)).not.toContain('humEra')
+    expect(builtins.map(row => row.builtInKey)).not.toContain('humEvent')
     // 关键内置类都在
     const keys = builtins.map(c => c.builtInKey)
     for (const k of [
@@ -69,11 +70,20 @@ describe('Codex B0 · 内置分类 seed', () => {
     const store = useCodexStore.getState()
     const addCategory = (name: string, builtInKey?: BuiltInCodexKey, parentId: number | null = null, owner = projectId) =>
       store.addCategory({ projectId: owner, domain: 'humanity', parentId, name, builtInKey, fieldSchema: '[]', order: 0 })
-    const era = await addCategory('作者沿用的时代分类', 'humEra')
-    const mixed = await addCategory('地方器物与习俗', 'humEvent')
+    // Only this isolated historical fixture admits retired persisted keys.
+    // Current authoring still creates categories through its active-key contract.
+    type HistoricalCategory = Omit<CodexCategory, 'builtInKey'> & { builtInKey?: BuiltInCodexKey | 'humEra' | 'humEvent' }
+    const historicalCategories = db.table<HistoricalCategory>('codexCategories')
+    const addHistoricalCategory = async (name: string, builtInKey: 'humEra' | 'humEvent', owner = projectId) => {
+      const id = await addCategory(name, undefined, null, owner)
+      expect(await historicalCategories.update(id, { builtInKey })).toBe(1)
+      return id
+    }
+    const era = await addHistoricalCategory('作者沿用的时代分类', 'humEra')
+    const mixed = await addHistoricalCategory('地方器物与习俗', 'humEvent')
     const child = await addCategory('作者自己的子类', undefined, mixed)
     await addCategory('原政经文化', 'humSociety')
-    await addCategory('另一工作区旧事件', 'humEvent', null, foreignProjectId)
+    await addHistoricalCategory('另一工作区旧事件', 'humEvent', foreignProjectId)
     const addEntry = (categoryId: number, name: string) => store.addEntry({
       projectId, categoryId, name, summary: '原作者简介', description: '不按旧key猜删或重写', fields: '{}', refs: '{}', order: 0,
     })
@@ -87,7 +97,7 @@ describe('Codex B0 · 内置分类 seed', () => {
     await store.ensureBuiltIns(projectId)
     expect(await db.codexCategories.bulkGet(categories.map(row => row.id!))).toEqual(categories)
     expect(await db.codexEntries.bulkGet(entries.map(row => row.id!))).toEqual(entries)
-    const current = await db.codexCategories.where('projectId').equals(projectId).toArray()
+    const current = await historicalCategories.where('projectId').equals(projectId).toArray()
     expect(current.filter(row => row.builtInKey === 'humEra').map(row => row.id)).toEqual([era])
     expect(current.filter(row => row.builtInKey === 'humEvent').map(row => row.id)).toEqual([mixed])
     expect(current.some(row => row.builtInKey === 'artifact')).toBe(true)

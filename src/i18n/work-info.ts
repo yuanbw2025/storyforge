@@ -1,3 +1,4 @@
+import { WorkspaceSafetyError, translateWorkspaceSafety } from './workspace-safety'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { displayTranslation, resolveCatalogMessage, translate } from './core'
@@ -64,6 +65,7 @@ export class WorkInfoError extends Error {
 export interface WorkInfoFailure { cause: unknown; kind: 'save' | 'mode' | 'share' }
 export function workInfoFailureText(locale: LangCode, failure: WorkInfoFailure): string {
   return displayTranslation(locale, () => {
+    if (failure.cause instanceof WorkspaceSafetyError) return translateWorkspaceSafety(locale, failure.cause.key)
     if (failure.cause instanceof WorkInfoError) return translateWorkInfo(locale, failure.cause.key)
     if (failure.cause instanceof WorldGroupSafetyError) return translateWorldGroupSafety(locale, failure.cause.key, failure.cause.params)
     if (failure.cause instanceof LocalizedMessageError) return translate(locale, failure.cause.key, failure.cause.params)
@@ -71,7 +73,7 @@ export function workInfoFailureText(locale: LangCode, failure: WorkInfoFailure):
   }, { strict: import.meta.env.DEV })
 }
 export function workInfoOriginalDiagnostic(cause: unknown): string | undefined {
-  if (cause === undefined || cause === null || cause instanceof WorkInfoError || cause instanceof WorldGroupSafetyError) return undefined
+  if (cause === undefined || cause === null || cause instanceof WorkInfoError || cause instanceof WorldGroupSafetyError || cause instanceof WorkspaceSafetyError) return undefined
   if (cause instanceof LocalizedMessageError) return workInfoOriginalDiagnostic(cause.cause)
   return cause instanceof Error ? cause.message : String(cause)
 }

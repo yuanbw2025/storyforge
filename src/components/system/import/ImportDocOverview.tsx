@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { Info } from 'lucide-react'
 import { FILE_LIMIT_HINTS } from '../../../lib/doc-parser'
 import type { CsvGridV1 } from '../../../lib/import/csv-grid'
+import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import type { ImportSession } from '../../../lib/types/import-session'
 
 /** 032-L1-a：恢复钩子与介绍区都在授权写集内，用一个只读外部快照把
@@ -36,16 +37,17 @@ export function useCsvGridViewV1() {
   return snap
 }
 
-export function ImportDocIntro({ chunkSize }: { chunkSize: number }) {
+export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStructure }: { chunkSize: number; automaticChunking?: boolean; docxStructure?: DocxStructureV1 | null }) {
   const textLayerNotice = useTextLayerNoticeV1()
   const csvGrid = useCsvGridViewV1()
   return (
     <div>
       {textLayerNotice && <div role="status" className="mb-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-warning">{textLayerNotice}</div>}
       {csvGrid && <CsvPreviewCardV1 grid={csvGrid} />}
+      {docxStructure && <DocxPreviewCardV1 structure={docxStructure} />}
       <h2 className="text-xl font-bold text-text-primary mb-1">📥 AI 分块文档解析</h2>
       <p className="text-sm text-text-muted">
-        上传任意一份文档（设定集、成品小说、大纲草稿……甚至千万字长篇），AI 自动分块串行解析
+        上传文档（设定集、成品小说、大纲草稿等），AI 分块串行解析
         <span className="text-accent">世界观 / 角色 / 大纲章节 / Codex 实体候选</span>。
         开始解析前先选择写入<strong>当前项目</strong>还是<strong>项目参考</strong>；
         每块结果先由你审查、修改并确认。项目导入的词条可在最后单独审查。
@@ -55,23 +57,43 @@ export function ImportDocIntro({ chunkSize }: { chunkSize: number }) {
           <Info className="w-3.5 h-3.5 text-accent" />
           <span className="font-medium">支持的文件格式与大小上限</span>
         </div>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {FILE_LIMIT_HINTS.map(hint => (
             <div key={hint.ext} className="text-center px-2 py-1.5 bg-bg-base rounded">
               <div className="text-xs font-mono text-accent">.{hint.ext}</div>
               <div className="text-[10px] text-text-muted">{hint.label}</div>
-              <div className="text-xs text-text-primary font-medium">≤ {hint.mb} MB</div>
+              <div className="text-xs text-text-primary font-medium">≤ {hint.ext === 'txt' || hint.ext === 'md' ? 512 : hint.mb} MB</div>
             </div>
           ))}
         </div>
         <div className="mt-2 text-[11px] text-text-muted leading-relaxed">
-          ⚠️ 大文档会自动按「章节边界」或「段落 / 字符数」切块，每块约 {chunkSize.toLocaleString()} 字，AI 串行处理。<br />
+          {automaticChunking ? '自动分块会按当前连接可用容量核对完整请求，优先按章节或段落划分，AI 串行处理。'
+            : <>文档按「章节边界」或「段落 / 字符数」切块，每块约 {chunkSize.toLocaleString()} 字，AI 串行处理。</>}<br />
+          大文本仅显示开头预览，完整原件按需读取，不要求手工拆文件。<br />
+          XLSX 表格保留工作表、单元格坐标、合并区域及公式缓存值；不执行公式，图片、图表、批注和排版请对照原件。旧 .xls / 宏表请先另存为无宏 .xlsx。<br />
           🔍 扫描件或图片型 PDF 没有可复制文本层时不会进入解析：结果会明确提示「未识别到可复制文本，已保留原件」，原件仍可查看/下载，补上可复制文本后再开始。<br />
           ✨ <strong>上传后原文会自动存档到浏览器本地 IndexedDB</strong>，存档成功后，回到原世界和作品可以续跑；存档缺失时须重新上传同一文件。
         </div>
       </div>
     </div>
   )
+}
+
+function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+  const tables = structure.blocks.filter(block => block.kind === 'table')
+  return <details className="mb-3 rounded-lg border border-border bg-bg-surface p-3 text-xs" aria-label="Word 文档结构对照">
+    <summary className="cursor-pointer font-medium">Word 文档结构对照 · {structure.blocks.length} 段结构 · {tables.length} 张表格</summary>
+    {structure.notices.map((notice, index) => <p className="my-2 text-text-muted" key={index}>{notice}</p>)}
+    <p className="my-2 text-text-muted">预览前 20 段结构，每张表显示前 8 行、每行前 12 格；只限制此处展示，原件和解析原文保持完整。</p>
+    <div className="max-h-96 space-y-2 overflow-auto">
+      {structure.blocks.slice(0, 20).map(block => <div key={block.index} className="rounded border border-border p-2">
+        <p className="mb-1 text-text-muted">第 {block.index + 1} 段 · {block.kind === 'table' ? `表格（${block.rows.length} 行）` : block.kind === 'heading' ? `标题 ${block.level}` : '段落'}</p>
+        {block.kind === 'table' ? <table className="border-collapse" aria-label={`Word 第 ${block.index + 1} 段表格`}><tbody>{block.rows.slice(0, 8).map((row, ri) => <tr key={ri}>{row.slice(0, 12).map((cell, ci) => <td
+          key={ci} colSpan={cell.colSpan} rowSpan={cell.rowSpan} className="max-w-xs whitespace-pre-wrap border border-border p-2 align-top">{cell.text}</td>)}</tr>)}</tbody></table>
+          : <p className="whitespace-pre-wrap">{block.text || '（空段落）'}</p>}
+      </div>)}
+    </div>
+  </details>
 }
 
 export function ImportReusableSessionBanner({

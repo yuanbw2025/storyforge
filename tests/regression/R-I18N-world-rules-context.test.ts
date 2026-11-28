@@ -167,7 +167,7 @@ it('keeps both text projections pure and blocks new owned Han in the migrated fo
   for (const file of ['src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-group-context-text.ts']) {
     const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
     const imports = ast.statements.filter(ts.isImportDeclaration).filter(node => !node.importClause?.isTypeOnly).map(node => (node.moduleSpecifier as ts.StringLiteral).text)
-    expect(imports.every(path => path.startsWith('../types/') || path.startsWith('../../i18n/'))).toBe(true)
+    expect(imports.every(path => path.startsWith('../types/') || path.startsWith('../../i18n/') || path === '../history/year')).toBe(true)
     const walk = (node: ts.Node) => {
       if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) expect(node.text).not.toMatch(/\p{Script=Han}/u)
       if (ts.isIdentifier(node)) expect(['getLang', 'getState', 'db', 'fetch'].includes(node.text)).toBe(false)
@@ -177,4 +177,10 @@ it('keeps both text projections pure and blocks new owned Han in the migrated fo
   const file = 'src/lib/agent/read-sources.ts', ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const fn = ast.statements.filter(ts.isFunctionDeclaration).find(node => node.name?.text === 'readAgentWorldGroups')!
   expect(fn.getText(ast)).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('verifies the admitted shared main date comparator module has no application state, IO or imports', () => {
+ const ast = ts.createSourceFile('src/lib/history/year.ts', readFileSync('src/lib/history/year.ts', 'utf8'), ts.ScriptTarget.Latest, true)
+ expect(ast.statements.every(ts.isFunctionDeclaration)).toBe(true)
+ const walk = (node: ts.Node) => { if (ts.isIdentifier(node)) expect(['getLang', 'getState', 'db', 'fetch', 'window', 'navigator', 'localStorage', 'Date'].includes(node.text)).toBe(false); ts.forEachChild(node, walk) }; walk(ast)
 })

@@ -35,6 +35,11 @@ const TARGET_TABLE_BY_AGENT: Record<string, string> = {
 }
 
 function targetTableFor(candidate: MasterAgentDurableCandidateV1): string {
+  if (candidate.payload.skillId === 'world-origin.history-keyword-refine') return 'historicalKeywords'
+  if (['world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(candidate.payload.skillId ?? '')) return 'agentEvents'
+  if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return 'historicalTimelineEvents'
+  if (candidate.payload.skillId === 'world-origin.history-text') return 'histories'
+  if (candidate.payload.skillId === 'world-origin.power-authoring') return candidate.payload.powerAuthoringRequest!.target.table
   if (candidate.payload.skillId === 'world-origin.story-core') return 'storyCores'
   if (candidate.payload.skillId === 'world-origin.creative-rules') return 'creativeRules'
   if (candidate.payload.skillId === 'outline.details') return 'detailedOutlines'
@@ -44,6 +49,7 @@ function targetTableFor(candidate: MasterAgentDurableCandidateV1): string {
 }
 
 function contentForReport(report: MasterAgentImpactReportV1): string {
+  if (report.changed.table === 'agentEvents') return '所选关键词建议已加入独立作者草稿。正式设定和正文均未改变，未自动运行后续生成。'
   const subject = `${report.agentId} → ${report.changed.table}`
   if (report.agentId === 'prose') {
     return [
@@ -71,7 +77,8 @@ async function buildReport(
   const { scope, snapshot, candidate } = input
   const payload = candidate.payload
   const agentId = payload.agentId
-  const downstream = await readOwnedRows<any>(scope, 'chapters', { owner: 'work' })
+  const draftOnly = ['world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(payload.skillId ?? '')
+  const downstream = draftOnly ? [] : await readOwnedRows<any>(scope, 'chapters', { owner: 'work' })
   const report: MasterAgentImpactReportV1 = {
     version: MASTER_AGENT_IMPACT_REPORT_VERSION_V1,
     kind: 'master-agent-impact',
@@ -86,9 +93,12 @@ async function buildReport(
     downstreamChapterIds: downstream.map(row => row.id).filter((id): id is number => typeof id === 'number'),
     staleSummaryNodeIds: [],
     retrievalChunkCount: 0,
-    requiresAuthorReview: agentId !== 'prose',
+    requiresAuthorReview: !draftOnly && agentId !== 'prose',
   }
 
+  if (payload.skillId === 'world-origin.history-keyword-refine') report.changed.id = payload.historyKeywordRefineRequest?.keywordId ?? null
+  if (payload.skillId === 'world-origin.history-event-refine') report.changed.id = payload.historyEventRequest?.targetId ?? null
+  if (payload.skillId === 'world-origin.power-authoring') report.changed.id = payload.powerAuthoringRequest?.target.recordId ?? null
   if (payload.skillId === 'world-origin.story-core') {
     const row = (await readOwnedRows<any>(scope, 'storyCores', { owner: 'work' }))[0]
     report.changed.id = typeof row?.id === 'number' ? row.id : null

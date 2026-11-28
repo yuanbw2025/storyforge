@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "sourceCommit": "3e9bc92879efba738ceaac3e01c5c8389f1c843f",
+  "sourceSHA256": {
+    "src/components/world-group/WorldGroupOverview.tsx": "4895bfe6a1850ed18b715262307c274b556a2a05d485b455bd79a36786d70a0c",
+    "src/components/world-group/WorldGroupDetail.tsx": "de2cb6a27a29ff1f06e8219b2e1816a9a5fdfcbab370c10854f7f1647a74fbc0",
+    "src/stores/world-group.ts": "325e389398978b7249912cbfaf74084fa18140511aaf39c0d1b54fcac4e2dda9",
+    "src/components/shared/InlineEdit.tsx": "7ec47d00d6c520a5b63d899bc232aaed8894d3b71352268937ca4aa83ceb0b41"
+  },
+  "tokens": [
+    {
+      "value": "retry-command",
+      "role": "Existing explicit pending-save retry decision",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 326,
+        "declaration": "if (linkFailureToken.current) acknowledgePendingEditFailureV1({ token: linkFailureToken.current, decision: 'retry-command' })"
+      }
+    },
+    {
+      "value": "abandon-command",
+      "role": "Existing explicit pending-save abandonment decision",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 363,
+        "declaration": "try { if (linkFailureToken.current) acknowledgePendingEditFailureV1({ token: linkFailureToken.current, decision: 'abandon-command' }) }"
+      }
+    },
+    {
+      "value": "world-group-link",
+      "role": "Registered portable resource UID kind",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 334,
+        "declaration": "if (!actual || !isPortableResourceUidV1(actual.ragDocumentId, 'world-group-link')"
+      }
+    },
+    {
+      "value": "world-group",
+      "role": "Registered portable resource UID kind",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 7,
+        "declaration": "import { useWorldGroupStore } from '../../stores/world-group'"
+      }
+    },
+    {
+      "value": "object",
+      "role": "ECMAScript typeof tag",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 343,
+        "declaration": "const evidence = cause && typeof cause === 'object' ? Reflect.get(cause, 'committedWorldLink') : null"
+      }
+    },
+    {
+      "value": "boolean",
+      "role": "ECMAScript typeof tag",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 45,
+        "declaration": "bidirectional: boolean"
+      }
+    },
+    {
+      "value": "committedWorldLink",
+      "role": "Existing committed-link recovery evidence property;not UIcopy",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 343,
+        "declaration": "const evidence = cause && typeof cause === 'object' ? Reflect.get(cause, 'committedWorldLink') : null"
+      }
+    },
+    {
+      "value": "failed",
+      "role": "Existing local-save status discriminant",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 686,
+        "declaration": "{confirmedMode && <div className=\"sm:col-span-2\"><LocalSaveStatus status={linkError ? 'failed' : manualBusy ? 'saving' : linkDirty || composing ? 'dirty' : readLink && JSON.stringify(linkFormFromRecord(readLink)) === JSON.stringify(linkForm) ? 'saved' : 'unconfirmed'} error={linkError} retryLabel=\"重试保存世界关系\" retry={() => { void handleCreateLink() }} /></div>}"
+      }
+    },
+    {
+      "value": "dirty",
+      "role": "Existing local-save status discriminant",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 686,
+        "declaration": "{confirmedMode && <div className=\"sm:col-span-2\"><LocalSaveStatus status={linkError ? 'failed' : manualBusy ? 'saving' : linkDirty || composing ? 'dirty' : readLink && JSON.stringify(linkFormFromRecord(readLink)) === JSON.stringify(linkForm) ? 'saved' : 'unconfirmed'} error={linkError} retryLabel=\"重试保存世界关系\" retry={() => { void handleCreateLink() }} /></div>}"
+      }
+    },
+    {
+      "value": "saved",
+      "role": "Existing local-save status discriminant",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 686,
+        "declaration": "{confirmedMode && <div className=\"sm:col-span-2\"><LocalSaveStatus status={linkError ? 'failed' : manualBusy ? 'saving' : linkDirty || composing ? 'dirty' : readLink && JSON.stringify(linkFormFromRecord(readLink)) === JSON.stringify(linkForm) ? 'saved' : 'unconfirmed'} error={linkError} retryLabel=\"重试保存世界关系\" retry={() => { void handleCreateLink() }} /></div>}"
+      }
+    },
+    {
+      "value": "unconfirmed",
+      "role": "Existing local-save status discriminant",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 686,
+        "declaration": "{confirmedMode && <div className=\"sm:col-span-2\"><LocalSaveStatus status={linkError ? 'failed' : manualBusy ? 'saving' : linkDirty || composing ? 'dirty' : readLink && JSON.stringify(linkFormFromRecord(readLink)) === JSON.stringify(linkForm) ? 'saved' : 'unconfirmed'} error={linkError} retryLabel=\"重试保存世界关系\" retry={() => { void handleCreateLink() }} /></div>}"
+      }
+    },
+    {
+      "value": "fromGroupId",
+      "role": "Original manual world-link field ID",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 53,
+        "declaration": "return { from: link.fromGroupId, to: link.toGroupId, type: link.linkType, name: link.name ?? '', description: link.description ?? '', bidirectional: link.bidirectional === true }"
+      }
+    },
+    {
+      "value": "toGroupId",
+      "role": "Original manual world-link field ID",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 53,
+        "declaration": "return { from: link.fromGroupId, to: link.toGroupId, type: link.linkType, name: link.name ?? '', description: link.description ?? '', bidirectional: link.bidirectional === true }"
+      }
+    },
+    {
+      "value": "bidirectional",
+      "role": "Original manual world-link field ID",
+      "source": {
+        "path": "src/components/world-group/WorldGroupOverview.tsx",
+        "line": 45,
+        "declaration": "bidirectional: boolean"
+      }
+    },
+    {
+      "value": "world-link:",
+      "role": "Existing serialized pending-write key namespace",
+      "source": {
+        "path": "src/stores/world-group.ts",
+        "line": 244,
+        "declaration": "return coordinatePendingEditV1({ key: `world-link:${id}`, persist: async () => {"
+      }
+    }
+  ],
+  "policy": "Exactly15 independently captured incoming-main machine fields/status/typeof/UID/recovery decision/receipt/key namespace tokens. No owned UIEnglish/Chinese copy admitted. Existing247protocol golden staysimmutable;newunregistered ownedcopy stillfails."
+}

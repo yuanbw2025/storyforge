@@ -67,12 +67,13 @@ export function chunkDocument(text: string, opts: ChunkOptions = {}): ChunkPlan[
 }
 
 /** Recognized novel chapters follow headings, never the model processing budget.
- * Every input character belongs to exactly one range; unstructured text retains the existing fallback.
+ * Every input character belongs to exactly one range. Without a recognized
+ * heading, preserve one complete manuscript; AI processing chunks are not chapters.
  */
 export function splitDocumentChapters(text: string): ChunkPlan[] {
   if (!text) return []
   const headings = findChapterBoundaries(text, NOVEL_CHAPTER_REGEX)
-  if (!headings.length) return chunkDocument(text, { targetChars: 20_000, overlapChars: 0 })
+  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: '全文', text }]
   const starts = headings.map(heading => ({ ...heading }))
   if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: '前言' })
   else starts[0].start = 0
@@ -205,21 +206,33 @@ function chunkByCharacters(text: string, target: number, overlap: number): Chunk
 }
 
 /** 轻量 hash（不需要强密码学）：转 16 进制短串，够做"同文件续跑"识别 */
-export function quickHash(text: string): string {
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57
-  for (let i = 0; i < text.length; i++) {
-    const ch = text.charCodeAt(i)
-    h1 = Math.imul(h1 ^ ch, 2654435761)
-    h2 = Math.imul(h2 ^ ch, 1597334677)
+export function createImportQuickHashV1() {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57, length = 0
+  return {
+    update(text: string) {
+      length += text.length
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i)
+        h1 = Math.imul(h1 ^ ch, 2654435761)
+        h2 = Math.imul(h2 ^ ch, 1597334677)
+      }
+    },
+    digest() {
+      const a = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+      const b = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+      const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0')
+      return hex(b) + hex(a) + '-' + length.toString(36)
+    },
   }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0')
-  return hex(h2) + hex(h1) + '-' + text.length.toString(36)
+}
+export function quickHash(text: string): string {
+  const hash = createImportQuickHashV1()
+  hash.update(text)
+  return hash.digest()
 }
 
 
-/** Opt-in foundation for NEW plans only. Legacy chunkDocument/recovery stays unchanged.
+/** Opt-in planner for NEW sessions only. Legacy chunkDocument and paid plan identity stay unchanged.
  * Offsets are UTF-16 code units into the exact decoded string, NOT file byte offsets.
  * No gaps, trimming or overlap. fits must inspect the whole actual rendered request.
  * Binary probing is conservative: nonmonotonic estimates have no maximum-size guarantee.
@@ -278,7 +291,10 @@ export function planAdaptiveDocumentParseChunksV1(
       }
       const chapterEnd = lastAtMost(chapters, best), paragraphEnd = lastAtMost(paragraphs, best)
       const preferred = chapterEnd > start ? chapterEnd : paragraphEnd > start ? paragraphEnd : best
-      if (preferred > start && safeEnd(preferred) === preferred && fits(make(start, preferred, index), upperTotal)) best = preferred
+      // A heading after leading blank lines is not a standalone document
+      // block. Keep those exact blanks attached to the following content.
+      if (preferred > start && text.slice(start, preferred).trim().length > 0
+        && safeEnd(preferred) === preferred && fits(make(start, preferred, index), upperTotal)) best = preferred
     }
     const chunk = make(start, best, index)
     if (best <= start || !fits(chunk, upperTotal)) throw new Error('文档解析请求框架已变化；分块计划未生效。')

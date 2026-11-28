@@ -96,5 +96,11 @@
   "status_ongoing": "Serializing",
   "status_paused": "Paused",
   "status_completed": "Completed",
-  "invalidDate": "Invalid date"
+  "invalidDate": "Invalid date",
+  "errorCompositionPending": "Text composition is still active. Finish typing before saving the work details.",
+  "errorSaveUnconfirmed": "The local record has not been confirmed to match this content. Your input is retained; try saving again.",
+  "saveStatusHelp": "Saved locally means the database has confirmed the content. It can be retained when reopening the same site in the same browser. Cloud sync and external backups are separate steps.",
+  "composingStatus": "Typing in progress. Changes will save automatically when finished.",
+  "savedLocalStatus": "Saved locally",
+  "readingSaveStatus": "Reading local save status…"
 }

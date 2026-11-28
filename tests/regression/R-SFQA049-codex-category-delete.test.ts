@@ -446,17 +446,9 @@ describe('SFQA049 · native Codex category deletion and parent ownership', () =>
       await wait(() => { expect(host.textContent).toContain('已有词条') })
       const item = [...host.querySelectorAll<HTMLElement>('div.group')].find(row => row.textContent?.includes('已有词条'))!
       await act(async () => { item.click() })
-      // The current field opens in Markdown reading mode. The deletion boundary
-      // also flushes unchanged editors back to reading mode; reopen the public source action.
-      const openDescriptionSource = async () => {
-        if ([...host.querySelectorAll('textarea')].some(row => row.value.replace(/\r\n/g, '\n') === original.description.replace(/\r\n/g, '\n'))) return
-        const description = [...host.querySelectorAll<HTMLElement>('[data-markdown-read-view]')]
-          .find(view => view.textContent?.includes('完整作者词条：已有词条。'))!
-        expect(description).toBeTruthy()
-        const editSource = [...description.querySelectorAll('button')].find(button => button.textContent === '编辑源码')!
-        await act(async () => { editSource.click() })
-      }
-      await openDescriptionSource()
+      await wait(() => { expect([...host.querySelectorAll('button')].some(button => button.textContent === '编辑源码')).toBe(true) })
+      const description = host.querySelector<HTMLElement>('[data-codex-source-field="description"]')!
+      await act(async () => { [...description.querySelectorAll('button')].find(button => button.textContent === '编辑源码')!.click() })
       await wait(() => { expect([...host.querySelectorAll('textarea')].some(row => row.value.replace(/\r\n/g, '\n') === original.description.replace(/\r\n/g, '\n'))).toBe(true) })
       const before = await rawDatabase()
       await act(async () => { card.querySelector<HTMLButtonElement>('button[title="删除自定义分类"]')!.click() })
@@ -468,8 +460,8 @@ describe('SFQA049 · native Codex category deletion and parent ownership', () =>
         await wait(() => { expect(host.querySelector('[role="alert"]')?.textContent).toContain(expectedError) })
         expect(await rawDatabase()).toEqual(before)
         expect(await db.codexEntries.get(f.known)).toEqual(original)
-        await openDescriptionSource()
-        expect([...host.querySelectorAll('textarea')].some(row => row.value.replace(/\r\n/g, '\n') === original.description.replace(/\r\n/g, '\n'))).toBe(true)
+        await act(async () => { [...description.querySelectorAll('button')].find(button => button.textContent === '查看源码')!.click() })
+        expect(description.querySelector('[data-markdown-source]')?.textContent).toBe(original.description)
       } else {
         await wait(() => { expect(host.textContent).not.toContain('作者选择删除的分类') })
         expect(await db.codexCategories.get(f.parent)).toBeUndefined()

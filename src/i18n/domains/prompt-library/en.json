@@ -336,5 +336,13 @@
   "configObject": "Inspiration template settings must be an object. Original data was not changed.",
   "configHeader": "Inspiration template settings have an invalid version, revision, timestamp or mode. Original data was not changed.",
   "configMode": "The inspiration template mode settings are invalid. Original data was not changed.",
-  "configChoice": "Inspiration template settings use an unknown selection method. Original data was not changed."
+  "configChoice": "Inspiration template settings use an unknown selection method. Original data was not changed.",
+  "genrePartiallyApplied": "The genre pack switch did not complete. Some templates may already have switched; check the template list. {detail}",
+  "moduleHistoryTimeline": "History · Timeline events",
+  "moduleHistoryEventRefine": "Refine an existing historical event",
+  "moduleHistoryOverviewCalendar": "Draft history overview and calendar together",
+  "moduleHistoryKeywordContent": "Create historical keyword entries",
+  "moduleHistoryKeywordSuggestions": "Suggest historical keywords",
+  "moduleHistoryOverview": "History · Draft overview",
+  "moduleHistoryCalendar": "History · Calendar system"
 }

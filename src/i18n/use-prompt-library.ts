@@ -22,10 +22,10 @@ export function promptUiNotice(key: PromptUiKey, params?: MessageParams, cause?:
 }
 
 /** Known failures are translated by identity; unknown diagnostics remain explicitly raw. */
-export function promptUiFailure(key: PromptFailureKey, cause: unknown): ToastContent {
+export function promptUiFailure(key: PromptFailureKey, cause: unknown, wrapper?: 'genrePartiallyApplied'): ToastContent {
   const diagnostic = promptOriginalDiagnostic(cause)
   return {
-    render: () => displayPromptFailure(getLang(), key, cause),
+    render: () => { const locale = getLang(), detail = displayPromptFailure(locale, key, cause); return wrapper ? displayPromptUi(locale, wrapper, { detail }) : detail },
     ...(diagnostic === undefined ? {} : { diagnostic }),
   }
 }

@@ -1,3 +1,4 @@
+import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1 } from './helpers/markdown-source'
 import { expect, test, type Page } from '@playwright/test'
 import type { WorkspaceScope } from '../../src/lib/types'
 type SeedFixture = { scope: WorkspaceScope; result: { runId: number } }
@@ -145,6 +146,8 @@ test('047 native story core, history blur, and rule native inputs preserve real 
   await page.goto(`./workspace/${ids.projectId}?module=history`)
   await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
   const history = page.locator('[data-input-area-layout="history.overview/current"]')
+  const historyField = page.locator('div.p-5.space-y-2').filter({ has: page.locator('label').filter({ hasText: /^历史总述/ }) })
+  await enterMarkdownSourceEditorV1(historyField, history.locator('textarea'), '例如：大唐开元盛世，表面歌舞升平，实则暗流涌动。藩镇割据之势已成，朝堂之上牛李党争初露端倪...')
   await history.locator('textarea').fill('历史原稿：灯塔建立。')
   await nudge(page, 'history.overview/current')
   const historyBeforeLeave = await snapshot(page)
@@ -154,7 +157,7 @@ test('047 native story core, history blur, and rule native inputs preserve real 
   await expect.poll(async () => (await snapshot(page)).includes('历史原稿：灯塔建立。')).toBe(true)
   await page.reload()
   await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
-  await expect(history.locator('textarea')).toHaveValue('历史原稿：灯塔建立。')
+  await expectMarkdownSourceValueV1(historyField, history.locator('textarea'), '历史原稿：灯塔建立。')
   await page.goto(`./workspace/${ids.projectId}?module=world-rules`)
   const note = page.locator('[data-input-area-layout="rules.note/current"]')
   await note.locator('textarea').fill('作者规则：遵循既有盐约。')
@@ -233,6 +236,12 @@ test('047 native natural, humanity, power and cultivation editors receive only U
   ]) {
     await page.goto(`./workspace/${ids.projectId}?module=${module}`)
     if (module === 'worldview-humanity') await page.getByRole('button', { name: /种族与民族/ }).click()
+    if (key === 'power.levels/current') {
+      const legacyLevels = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: '已有层级说明（独立保留）' }) })
+      await expect(legacyLevels).toHaveCount(1)
+      await legacyLevels.locator('summary').click()
+      await expect(legacyLevels).toHaveAttribute('open', '')
+    }
     const rendered = page.getByText(text, { exact: true })
     await expect(rendered).toBeVisible()
     const markdown = rendered.locator('xpath=ancestor::section[@data-markdown-read-view]')
@@ -245,7 +254,9 @@ test('047 native natural, humanity, power and cultivation editors receive only U
     await expect(frame.locator('textarea')).toHaveValue(text)
   }
   await page.locator('h2:visible').first().click()
-  await page.getByText('测试起境', { exact: true }).click()
+  const originalStage = page.getByRole('navigation', { name: '境界列表', exact: true }).getByRole('button', { name: '测试起境', exact: true })
+  await expect(originalStage).toHaveCount(1)
+  await originalStage.click()
   for (const [text, key] of [['原生境界特征', 'power.stageFeatures/current'], ['原生突破条件', 'power.breakthrough/current']]) {
     const rendered = page.getByText(text, { exact: true })
     await expect(rendered).toBeVisible()
@@ -337,6 +348,8 @@ test('047 native StoryCore raw toggle preserves the governed candidate and has a
   })
   await page.goto(`./workspace/${seed.scope.projectId}?module=story-design`)
   const candidate = page.locator('[data-input-area-layout="story.logline/candidate"]')
+  await expect(page.locator('[data-candidate-local-save-status]').locator('..').locator('[data-markdown-read-view]')).toHaveCount(1)
+  await enterMarkdownSourceEditorV1(page.locator('[data-candidate-local-save-status]').locator('..'), candidate.locator('textarea'))
   await expect(candidate).toBeVisible()
   const before = await snapshot(page), text = await candidate.locator('textarea').inputValue()
   await nudge(page, 'story.logline/candidate')
@@ -349,9 +362,11 @@ test('047 native StoryCore raw toggle preserves the governed candidate and has a
   await raw.getByRole('button', { name: '恢复自适应', exact: true }).click()
   expect(await snapshot(page)).toBe(before)
   await page.getByRole('button', { name: '返回内容编辑', exact: true }).click()
+  await expect(page.locator('[data-candidate-local-save-status]').locator('..').locator('[data-markdown-read-view]')).toHaveCount(1)
+  await enterMarkdownSourceEditorV1(page.locator('[data-candidate-local-save-status]').locator('..'), candidate.locator('textarea'))
   await expect(candidate.locator('textarea')).toHaveValue(text)
   await page.reload()
-  await expect(candidate.locator('textarea')).toHaveValue(text)
+  await expectMarkdownSourceValueV1(page.locator('[data-candidate-local-save-status]').locator('..'), candidate.locator('textarea'), text)
   expect(await snapshot(page)).toBe(before)
 })
 
@@ -364,7 +379,7 @@ test('047 native failed StoryCore save retains draft through resize and navigati
     const { useWorldviewStore } = await load<typeof import('../../src/stores/worldview')>('/storyforge/src/stores/worldview.ts')
     const save = useWorldviewStore.getState().saveStoryCore
     let fail = true
-    useWorldviewStore.setState({ saveStoryCore: (...args: Parameters<typeof save>) => fail ? Promise.reject(new Error('047 隔离保存失败')) : save(...args) })
+    useWorldviewStore.setState({ saveStoryCore: ((...args: Parameters<typeof save>) => fail ? Promise.reject(new Error('047 隔离保存失败')) : save(...args)) as typeof save })
     Object.assign(window, { releaseStorySave: () => { fail = false } })
   })
   await page.getByText(/^点击填写.*…$/).first().click()
@@ -372,7 +387,8 @@ test('047 native failed StoryCore save retains draft through resize and navigati
   await area.fill('保存失败仍保留的作者正文。')
   await nudge(page, 'story.logline/current')
   await page.locator('h2:visible').first().click()
-  await expect(page.getByRole('alert').filter({ hasText: '047 隔离保存失败' })).toBeVisible()
+  const failedSave = frame.locator('..').locator('[data-local-save-status=failed]').filter({ hasText: '047 隔离保存失败' })
+  await expect(failedSave).toBeVisible()
   await expect(area).toHaveValue('保存失败仍保留的作者正文。')
   const before = await snapshot(page)
   await nudge(page, 'story.logline/current')
@@ -382,7 +398,7 @@ test('047 native failed StoryCore save retains draft through resize and navigati
   await expect(page).toHaveURL(/module=story-design/)
   await expect(area).toHaveValue('保存失败仍保留的作者正文。')
   await page.evaluate(() => (window as unknown as { releaseStorySave: () => void }).releaseStorySave())
-  await page.getByRole('button', { name: '重试保存', exact: true }).click()
+  await failedSave.getByRole('button', { name: '重试', exact: true }).click()
   await expect(area).toHaveCount(0)
   await page.reload()
   await expect(page.getByText('保存失败仍保留的作者正文。', { exact: true })).toBeVisible()

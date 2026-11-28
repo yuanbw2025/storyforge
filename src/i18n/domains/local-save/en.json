@@ -1,0 +1,11 @@
+{
+  "saved": "Saved locally",
+  "saving": "Saving",
+  "dirty": "Not saved",
+  "failed": "Save failed",
+  "unconfirmed": "Not confirmed",
+  "help": "Saved locally means the database has confirmed the content. It can be retained when reopening the same site in the same browser. Cloud sync and external backups are separate steps.",
+  "retry": "Retry",
+  "failedHelp": "Saving failed. Your input is retained. Check the details and try again.",
+  "originalDiagnostic": "Original diagnostic information"
+}

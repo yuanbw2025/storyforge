@@ -16,6 +16,8 @@ export interface CreateWorkspaceOptions {
   initialChapterContent?: string
   /** Author import into an independent long novel; preserved as ordered source chapters. */
   importedNovelText?: string
+  /** Original filename recorded in each imported chapter's existing notes. */
+  importedNovelFilename?: string
   /** World identity options belong to the World root, never the Project shell root. */
   world?: {
     code?: string

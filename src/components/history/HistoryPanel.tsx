@@ -1,3 +1,7 @@
+import HistoryKeywordRefineAuthoring from './HistoryKeywordRefineAuthoring'
+import HistoryKeywordDrafts from './HistoryKeywordDrafts'
+import HistoryTextAuthoring from './HistoryTextAuthoring'
+import HistoryEventAuthoringV1, { HistoryEventAIButtonV1 } from './HistoryEventAuthoring'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Plus, Clock,
@@ -21,14 +25,18 @@ import { useHistoryAI } from './useHistoryAI'
 import { useWorldSettingsLayout, WorldSettingsToolbar } from '../longform/WorldSettingsLayout'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
+import { readHistoryTextWitnessesV1 } from '../../lib/authoring/history-local-save-evidence'
+import { localSaveIdentityKeyV1, type LocalSaveHistoryIdentityV1, type LocalSaveWitnessV1, type LocalSaveContractV1 } from '../../lib/authoring/local-save-evidence'
+
 interface Props {
+  confirmedLocalSaves?: boolean
   resizableInputs?: boolean
   project: Project
 }
 
 type TabKey = 'overview' | 'timeline' | 'keywords'
 
-export default function HistoryPanel({ project, resizableInputs = false }: Props) {
+export default function HistoryPanel({ project, resizableInputs = false, confirmedLocalSaves = false }: Props) {
   const compact = useWorldSettingsLayout()
   const dialog = useDialog()
   const toast = useToast()
@@ -40,17 +48,15 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
   const [activeTab, setActiveTab] = useState<TabKey>('timeline')
 
   // ── 多世界：世界标签 ──
-  const { groups, activeGroupId } = useWorldGroupStore()
-  const isMW = !!project.enableMultiWorld && groups.length > 1
-  const [worldTab, setWorldTab] = useState<number | 'all'>('all')
-  const worldTabInited = useRef(false)
-  useEffect(() => {
-    // 多世界首次进入默认落在当前活跃世界（之后尊重用户选择，含「一览」）
-    if (isMW && !worldTabInited.current && activeGroupId != null) {
-      setWorldTab(activeGroupId)
-      worldTabInited.current = true
-    }
-  }, [isMW, activeGroupId])
+  const { groups: allGroups, activeGroupId } = useWorldGroupStore()
+  const groups = useMemo(() => allGroups.filter(group => group.projectId === project.id && group.worldId === project.activeWorldId), [allGroups, project.id, project.activeWorldId])
+  const isMW = !!project.enableMultiWorld
+  const partitionKey = JSON.stringify([project.id, project.activeWorldId, project.workspacePurpose === 'world-engine' ? null : project.activeWorkId])
+  const [partitionChoice, setPartitionChoice] = useState<{ key: string; tab: number | 'all' } | null>(null)
+  const defaultTab = groups.some(group => group.id === activeGroupId) ? activeGroupId! : 'all'
+  const worldTab = partitionChoice?.key === partitionKey && (partitionChoice.tab === 'all' || groups.some(group => group.id === partitionChoice.tab))
+    ? partitionChoice.tab : defaultTab
+  const setWorldTab = (tab: number | 'all') => setPartitionChoice({ key: partitionKey, tab })
   /** 当前编辑作用域的世界组 id（一览/单世界时为 null） */
   const scopeGroupId: number | null = isMW && typeof worldTab === 'number' ? worldTab : null
   /** 一览标签为只读（避免新建项归属不明） */
@@ -74,6 +80,35 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
     keywords, loadingKeywords, loadKeywords, addKeyword, updateKeyword, deleteKeyword
   } = useHistoricalStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
+  const saveIdentities = useMemo<LocalSaveHistoryIdentityV1[]>(() => {
+    if (!confirmedLocalSaves || historyOrigin.kind !== 'work') return []
+    const scope = historyOrigin.scope
+    return [
+      ...(['overview', 'eraSystem'] as const).map(field => ({ ...scope, table: 'histories' as const, field, worldGroupId: scopeGroupId })),
+      ...events.flatMap(row => row.id == null ? [] : (['description', 'conceptNote'] as const).map(field => ({ ...scope,
+        table: 'historicalTimelineEvents' as const, field, recordId: row.id!, worldGroupId: row.worldGroupId ?? null }))),
+      ...keywords.flatMap(row => row.id == null ? [] : (['description', 'conceptNote'] as const).map(field => ({ ...scope,
+        table: 'historicalKeywords' as const, field, recordId: row.id!, worldGroupId: row.worldGroupId ?? null }))),
+    ]
+  }, [confirmedLocalSaves, historyOrigin, scopeGroupId, events, keywords])
+  const identitiesKey = JSON.stringify(saveIdentities)
+  const [saveEvidence, setSaveEvidence] = useState<{ key: string; witnesses: Record<string, LocalSaveWitnessV1> } | null>(null)
+  useEffect(() => {
+    if (!saveIdentities.length || !historyReady) return
+    let active = true
+    void readHistoryTextWitnessesV1(saveIdentities).then(witnesses => {
+      if (active) setSaveEvidence({ key: identitiesKey, witnesses })
+    }).catch(() => { if (active) setSaveEvidence({ key: identitiesKey, witnesses: {} }) })
+    return () => { active = false }
+  }, [saveIdentities, identitiesKey, history, historyReady])
+  const localSaveFor = (table: LocalSaveHistoryIdentityV1['table'], field: LocalSaveHistoryIdentityV1['field'], recordId?: number): LocalSaveContractV1 | undefined => {
+    const identity = saveIdentities.find(item => item.table === table && item.field === field
+      && (!('recordId' in item) || item.recordId === recordId))
+    return identity && saveEvidence?.key === identitiesKey ? {
+      identity, witness: saveEvidence.witnesses[localSaveIdentityKeyV1(identity)] ?? null,
+    } : undefined
+  }
+
 
   const handleDeleteEvent = async (id: number) => {
     const ok = await dialog.confirm({
@@ -107,6 +142,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
 
   // ── UI 状态 ──
   const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [keywordDraftsOpen, setKeywordDraftsOpen] = useState(false)
   const [expandedKeywordId, setExpandedKeywordId] = useState<number | null>(null)
   // ── 筛选状态 ──
   const [filterCategory, setFilterCategory] = useState<HistoricalKeywordCategory | 'all'>('all')
@@ -141,42 +177,48 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
 
   // 按当前世界标签过滤事件/关键词（一览或单世界 = 全部）
   const scopedEvents = useMemo(() => (
-    (!isMW || worldTab === 'all') ? events : events.filter(e => e.worldGroupId === worldTab)
-  ), [events, isMW, worldTab])
+    events.filter(row => row.projectId === project.id && Reflect.get(row, 'worldId') === project.activeWorldId
+      && (!isMW || worldTab === 'all' || row.worldGroupId === worldTab))
+  ), [events, project.id, project.activeWorldId, isMW, worldTab])
   const scopedKeywords = useMemo(() => (
-    (!isMW || worldTab === 'all') ? keywords : keywords.filter(k => k.worldGroupId === worldTab)
-  ), [keywords, isMW, worldTab])
+    keywords.filter(row => row.projectId === project.id && Reflect.get(row, 'worldId') === project.activeWorldId
+      && (!isMW || worldTab === 'all' || row.worldGroupId === worldTab))
+  ), [keywords, project.id, project.activeWorldId, isMW, worldTab])
 
   // ── 时间线操作 ──
   const handleAddEvent = async () => {
     if (!canEdit) return
-    await flushPendingEditsV1()
-    const newId = await addEvent({
-      projectId: project.id!,
-      era: 'custom',
-      year: 0,
-      date: '公元元年',
-      title: '新历史事件',
-      description: '描述该事件的发生过程...',
-      isHistorical: true,
-      ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
-    })
-    setExpandedId(newId)
+    try {
+      await flushPendingEditsV1()
+      const newId = await addEvent({
+        projectId: project.id!,
+        era: 'custom',
+        year: null,
+        date: '时间待定',
+        title: '新历史事件',
+        description: '描述该事件的发生过程...',
+        isHistorical: false,
+        ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
+      }, { projectId: project.id!, worldId: project.activeWorldId! })
+      setExpandedId(newId)
+    } catch (cause) { toast.error(cause instanceof Error ? cause.message : '添加历史事件失败') }
   }
 
   // ── 关键词操作 ──
   const handleAddKeyword = async () => {
     if (!canEdit) return
-    await flushPendingEditsV1()
-    const newId = await addKeyword({
-      projectId: project.id!,
-      keyword: '新历史关键词',
-      category: 'technology',
-      era: 'custom',
-      description: '输入该关键词的基础概念或您想借鉴的方面...',
-      ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
-    })
-    setExpandedKeywordId(newId)
+    try {
+      await flushPendingEditsV1()
+      const newId = await addKeyword({
+        projectId: project.id!,
+        keyword: '新历史关键词',
+        category: 'technology',
+        era: 'custom',
+        description: '输入该关键词的基础概念或您想借鉴的方面...',
+        ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
+      }, { projectId: project.id!, worldId: project.activeWorldId! })
+      setExpandedKeywordId(newId)
+    } catch (cause) { toast.error(cause instanceof Error ? cause.message : '添加历史关键词失败') }
   }
 
   const handleAIConsult = (event: HistoricalTimelineEvent) => { void historyAI.run('consult', { kind: 'event', item: event }) }
@@ -203,6 +245,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
   }, [scopedKeywords, filterCategory, filterEra])
 
   return (
+    <HistoryKeywordRefineEntry project={project} worldGroupId={scopeGroupId} canEdit={canEdit} onAdopted={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })}>
     <div className={compact ? 'lf-world-panel' : 'max-w-5xl mx-auto'}>
       {/* Header */}
       {!compact && <header className="mb-6">
@@ -330,18 +373,24 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
         !canEdit ? <p className="text-sm text-text-muted">请切换到具体世界查看和编辑历史总述与纪年体系。</p>
         : historyLoadError ? <p role="alert" className="text-sm text-error">历史读取失败：{historyLoadError}</p>
         : loadingHistory || !historyReady ? <p role="status" className="text-sm text-text-muted">正在读取历史…</p>
-        : <HistoryOverviewTab
+        : <HistoryTextEntry project={project} worldGroupId={scopeGroupId} onAdopted={() => loadHistory({ origin: historyOrigin, selection: historySelection })} key={historyViewKey}><HistoryOverviewTab
           key={historyViewKey}
           resizableInputs={resizableInputs}
           overview={history?.overview ?? ''}
           eraSystem={history?.eraSystem ?? ''}
-          onSaveOverview={overview => saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { overview } })}
-          onSaveEraSystem={eraSystem => saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { eraSystem } })}
-        />
+          localSaves={{ overview: localSaveFor('histories', 'overview'), eraSystem: localSaveFor('histories', 'eraSystem') }}
+          onSaveOverview={(overview, confirmation) => confirmation
+            ? saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { overview }, confirmation })
+            : saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { overview } })}
+          onSaveEraSystem={(eraSystem, confirmation) => confirmation
+            ? saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { eraSystem }, confirmation })
+            : saveHistory({ origin: historyOrigin, selection: { kind: 'partition', worldGroupId: scopeGroupId }, patch: { eraSystem } })}
+        /></HistoryTextEntry>
       )}
 
       {/* Tab 内容：历史时间轴 */}
       {activeTab === 'timeline' && (
+        <HistoryEventEntry key={historyViewKey} project={project} worldGroupId={scopeGroupId} canEdit={canEdit} hasEvents={scopedEvents.length > 0} events={scopedEvents} onAdopted={() => loadEvents({ projectId: project.id!, worldId: project.activeWorldId! })}>
         <div className={compact ? 'grid min-w-0 grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-6'}>
           {/* 左侧/中侧：时间轴列表 */}
           <div className={compact ? 'min-w-0 space-y-4' : 'lg:col-span-2 space-y-4'}>
@@ -350,6 +399,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                 时间轴事件 ({scopedEvents.length})
                 {isMW && worldTab === 'all' && <span className="ml-1 text-text-muted">· 一览（只读）</span>}
               </h3>
+              <div className="flex items-center gap-3"><HistoryEventAIButtonV1 />
               {canEdit && !compact && (
                 <button
                   onClick={handleAddEvent}
@@ -359,8 +409,10 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                   添加事件
                 </button>
               )}
+              </div>
             </div>
 
+            {scopedEvents.some(event => event.year === null) && <p className="text-xs text-text-muted">未填数字年份的事件按添加顺序列在后面；具体时间文字保留，不自动推断先后关系。</p>}
             {loadingEvents ? (
               <div className="flex items-center justify-center py-12 text-text-muted">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
@@ -371,7 +423,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                 <Clock className="w-8 h-8 text-text-muted mx-auto mb-3 opacity-40" />
                 <h4 className="text-sm font-medium text-text-primary mb-1">暂无时间线事件</h4>
                 <p className="text-xs text-text-muted mb-4">添加真实历史事件或虚构事件，构建完整的小说时间轴。</p>
-                {!compact && <button
+                {canEdit && !compact && <button
                   onClick={handleAddEvent}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-xs rounded-lg hover:opacity-90"
                 >
@@ -394,6 +446,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                       resizableInputs={resizableInputs}
                       key={event.id}
                       event={event}
+                      localSaves={{ description: localSaveFor('historicalTimelineEvents', 'description', event.id), conceptNote: localSaveFor('historicalTimelineEvents', 'conceptNote', event.id) }}
                       chapters={project.activeWorkId == null ? [] : chapters}
                       expanded={expanded}
                       canEdit={canEdit}
@@ -403,9 +456,10 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                       consultAI={historyAI.consult}
                       stormAI={historyAI.storm}
                       onToggle={() => afterSaved(() => setExpandedId(expanded ? null : event.id || null))}
-                      onChange={patch => {
+                      onChange={(patch, confirmation) => {
                         if (!event.id) return Promise.reject(new Error('历史事件尚未就绪'))
-                        return updateEvent(event.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
+                        return confirmation ? updateEvent(event.id, patch, { projectId: project.id!, worldId: project.activeWorldId! }, confirmation)
+                          : updateEvent(event.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
                       }}
                       onConsult={() => handleAIConsult(event)}
                       onStorm={() => handleAIStorm(event)}
@@ -427,7 +481,10 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
 
           {compact ? <details className="text-xs text-text-muted"><summary>历史考证与细节提示</summary><TimelineHistoryHelp /></details> : <TimelineHistoryHelp />}
         </div>
+        </HistoryEventEntry>
       )}
+
+      {keywordDraftsOpen && canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <HistoryKeywordDrafts key={historyViewKey} project={project} worldGroupId={scopeGroupId} keywords={scopedKeywords} onCreated={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })} onOpen={id => { setActiveTab('keywords'); setFilterCategory('all'); setFilterEra('all'); setExpandedKeywordId(id) }} onClose={() => setKeywordDraftsOpen(false)}/>}
 
       {/* Tab 内容：历史细节风暴 */}
       {activeTab === 'keywords' && (
@@ -463,6 +520,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                 </select>
               </div>
 
+              <div className="flex items-center gap-3">{canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <button className="text-xs text-accent" onClick={() => afterSaved(() => setKeywordDraftsOpen(true))}>整理关键词草稿</button>}
               {canEdit && !compact && (
                 <button
                   onClick={handleAddKeyword}
@@ -472,6 +530,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                   添加关键词
                 </button>
               )}
+              </div>
             </div>
 
             {loadingKeywords ? (
@@ -503,6 +562,7 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                       resizableInputs={resizableInputs}
                       key={keyword.id}
                       keyword={keyword}
+                      localSaves={{ description: localSaveFor('historicalKeywords', 'description', keyword.id), conceptNote: localSaveFor('historicalKeywords', 'conceptNote', keyword.id) }}
                       chapters={project.activeWorkId == null ? [] : chapters}
                       expanded={expanded}
                       canEdit={canEdit}
@@ -511,9 +571,10 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
                       consultAI={historyAI.consult}
                       stormAI={historyAI.storm}
                       onToggle={() => afterSaved(() => setExpandedKeywordId(expanded ? null : keyword.id || null))}
-                      onChange={patch => {
+                      onChange={(patch, confirmation) => {
                         if (!keyword.id) return Promise.reject(new Error('历史关键词尚未就绪'))
-                        return updateKeyword(keyword.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
+                        return confirmation ? updateKeyword(keyword.id, patch, { projectId: project.id!, worldId: project.activeWorldId! }, confirmation)
+                          : updateKeyword(keyword.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
                       }}
                       onConsult={() => handleAIKeywordConsult(keyword)}
                       onStorm={() => handleAIKeywordStorm(keyword)}
@@ -537,5 +598,21 @@ export default function HistoryPanel({ project, resizableInputs = false }: Props
         </div>
       )}
     </div>
+    </HistoryKeywordRefineEntry>
   )
+}
+
+function HistoryTextEntry({ project, worldGroupId, onAdopted, children }: { project: Project; worldGroupId: number | null; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
+  return project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+    ? <HistoryTextAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryTextAuthoring> : children
+}
+
+function HistoryEventEntry({ project, worldGroupId, canEdit, hasEvents, events, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; hasEvents: boolean; events: HistoricalTimelineEvent[]; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
+  return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+    ? <HistoryEventAuthoringV1 project={project} worldGroupId={worldGroupId} hasEvents={hasEvents} events={events} onAdopted={onAdopted}>{children}</HistoryEventAuthoringV1> : children
+}
+
+function HistoryKeywordRefineEntry({ project, worldGroupId, canEdit, onAdopted, children }: { project: Project; worldGroupId: number | null; canEdit: boolean; onAdopted: () => Promise<unknown>; children: React.ReactNode }) {
+  return canEdit && project.workspacePurpose !== 'world-engine' && project.activeWorkId != null
+    ? <HistoryKeywordRefineAuthoring project={project} worldGroupId={worldGroupId} onAdopted={onAdopted}>{children}</HistoryKeywordRefineAuthoring> : children
 }

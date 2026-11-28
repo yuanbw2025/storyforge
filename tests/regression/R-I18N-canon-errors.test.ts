@@ -1,3 +1,4 @@
+import mainScope from '../fixtures/i18n/canon-main-scope-errors-v1.json'
 import { beforeEach, afterEach, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
@@ -29,10 +30,10 @@ beforeEach(async () => {
 })
 afterEach(() => { expect(fetch).not.toHaveBeenCalled(); db.close(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
-it('retains all independently captured old error codes and exact Chinese bytes', async () => {
+it('retains original error bytes except the two independently captured main World-or-Work scope changes', async () => {
   const f = await seedCanonErrorFixture(), before = await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))
   const actual = await captureCanonErrorPaths(f)
-  expect(actual.map(({ name, code, message }) => ({ name, code, message }))).toEqual(legacy.cases)
+  expect(actual.map(({ name, code, message }) => ({ name, code, message }))).toEqual(legacy.cases.map(row => { const change = mainScope.changes.find(change => change.case === row.name); return change ? { ...row, message: change.message } : row }))
   expect(await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))).toBe(before)
 })
 
@@ -63,8 +64,10 @@ it('requires a finite registered error key at every Canon fail site', () => {
     ts.forEachChild(node, walk)
   }
   walk(ast)
-  expect([...new Set(keys)].sort()).toEqual(Object.keys(source).filter(k => k.startsWith('error')).sort())
-  expect(keys.length).toBe(42)
+  // The prior frozen identity still renders historical errors; current main validates World or Work instead.
+  expect(mainScope.legacyIdentityKeysRetained.every(key => legacy.cases.some(row => row.message.endsWith(source[key as keyof typeof source] as string)))).toBe(true)
+  expect([...new Set([...keys, ...mainScope.legacyIdentityKeysRetained])].sort()).toEqual(Object.keys(source).filter(k => k.startsWith('error')).sort())
+  expect(keys.length).toBe(mainScope.originalMainFailSites)
 })
 
 it.each(SUPPORTED_LOCALES)('%s retains immutable error identity for subsequent display-language changes and opaque diagnostics', async locale => {
@@ -96,7 +99,7 @@ it.each(SUPPORTED_LOCALES)('%s localizes a Canon fingerprint refusal at the real
   const f = await seedCanonErrorFixture(), skill = getAgentSkillV1('world-origin.worldview-field')
   expect(skill).toBeDefined()
   await prepareCanonContextLocale(locale)
-  await expect(createContextGatewayToolSessionV1({ locale, scope: { ...f.scope, worldId: undefined }, policy: createContextAccessPolicyFromSkillV1(skill) })).rejects.toThrow(canonContextTranslator(locale)('errorScopeIncomplete'))
+  await expect(createContextGatewayToolSessionV1({ locale, scope: { ...f.scope, worldId: undefined }, policy: createContextAccessPolicyFromSkillV1(skill) })).rejects.toThrow(canonContextTranslator(locale)('errorScopeOwnerIdentity'))
 })
 
 it('freezes the whole request before asynchronous locale preparation and supports prepared snapshot failures', async () => {

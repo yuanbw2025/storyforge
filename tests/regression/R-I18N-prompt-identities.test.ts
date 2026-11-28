@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import historyExtension from '../fixtures/i18n/builtin-history-identity-extension-v1.json'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
@@ -22,11 +24,15 @@ describe('stable built-in prompt identities and legacy evidence', () => {
     try { expect(await builtinPromptContentHash(asRow())).toBe(expected) }
     finally { vi.unstubAllGlobals() }
   })
-  it('covers all 243 seeds, retains existing novel/craft IDs and checks exact registered source versions', async () => {
-    expect(seeds).toHaveLength(243)
+  it('covers all 251 seeds, retains existing novel/craft IDs and checks exact registered source versions', async () => {
+    expect(seeds).toHaveLength(251)
     expect(new Set(seeds.map(seed => seed.assetId)).size).toBe(seeds.length)
     expect(NOVEL_CONTENT_PROMPT_SEEDS[0]!.assetId).toBe('P00-A')
     expect(CRAFT_PROMPT_SEEDS[0]!.assetId).toBe('CRAFT-IDEA')
+    const prior = identities.identities.filter(row => !historyExtension.newHistoryIds.includes(row.assetId))
+    expect(prior).toHaveLength(historyExtension.originalIdentities)
+    expect(createHash('sha256').update(JSON.stringify(prior)).digest('hex')).toBe(historyExtension.originalIdentityArraySHA256)
+    expect(identities.identities.filter(row => historyExtension.newHistoryIds.includes(row.assetId)).map(row => row.assetId)).toEqual(historyExtension.newHistoryIds)
     BUILTIN_PROMPT_REGISTRY.assertSeeds(seeds)
     for (const seed of seeds) {
       expect(BUILTIN_PROMPT_REGISTRY.get(seed.assetId)?.knownSourceHashes, seed.assetId)
@@ -96,7 +102,7 @@ describe('atomic prompt identity installation without rewriting author data', ()
     expect(first).toBe(second)
     await Promise.all([first, second])
     const before = await db.promptTemplates.toArray()
-    expect(before).toHaveLength(243)
+    expect(before).toHaveLength(251)
     for (const locale of SUPPORTED_LOCALES) {
       setLang(locale)
       usePromptStore.setState({ loaded: false })
@@ -117,9 +123,9 @@ describe('atomic prompt identity installation without rewriting author data', ()
     for (const [index, row] of originals.entries()) {
       expect(await db.promptTemplates.get(row.id!)).toEqual({ ...row, assetId: old[index]!.assetId })
     }
-    expect(await db.promptTemplates.count()).toBe(243)
+    expect(await db.promptTemplates.count()).toBe(251)
     usePromptStore.setState({ loaded: false }); await usePromptStore.getState().init()
-    expect(await db.promptTemplates.count()).toBe(243)
+    expect(await db.promptTemplates.count()).toBe(251)
   })
 
   it('preserves edited ordinary built-ins and user-owned copies byte for byte apart from binding a missing system ID', async () => {
@@ -206,7 +212,7 @@ describe('atomic prompt identity installation without rewriting author data', ()
     vi.spyOn(db.promptTemplates, 'toArray').mockImplementationOnce(() => original().then(stale =>
       db.promptTemplates.bulkAdd(seeds.map(seed => ({ ...seed, createdAt: 3, updatedAt: 3 }))).then(() => stale)))
     await usePromptStore.getState().init()
-    expect(await db.promptTemplates.count()).toBe(243)
+    expect(await db.promptTemplates.count()).toBe(251)
     expect((await original()).every(row => row.createdAt === 3 && row.updatedAt === 3)).toBe(true)
   })
 

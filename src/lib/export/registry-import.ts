@@ -1657,6 +1657,7 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
   const order = deriveImportOrder(specs)
   const projectSpec = PROJECT_TABLES.find(spec => spec.name === 'projects')
   if (!projectSpec) throw new Error('[deriveImport] PROJECT_TABLES 缺少 projects 根表')
+  const { retireKnownHistoryDataV1 } = await import('../../stores/retired-history-cleanup')
 
   const importedProjectId = await db.transaction('rw', transactionTablesFor('importProject'), async () => {
     const projectData = data.project as unknown as Record<string, unknown>
@@ -2014,6 +2015,7 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
       })
     }
 
+    await retireKnownHistoryDataV1(newProjectId)
     if (finalizeInTransaction) await Dexie.Promise.resolve(finalizeInTransaction(newProjectId))
     for (const spec of PROJECT_TABLES.filter(spec => spec.portableData?.kind === 'work-cover-draft')) {
       for (const row of await spec.table.where('projectId').equals(newProjectId).toArray()) {

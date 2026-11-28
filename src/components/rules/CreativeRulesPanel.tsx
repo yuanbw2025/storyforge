@@ -1,6 +1,7 @@
 import { CTextarea } from '../shared/CompositionInput'
-import { InlineTextarea } from '../shared/InlineEdit'
+import { InlineTextarea, LocalSaveStatus } from '../shared/InlineEdit'
 import CandidateMarkdownField from '../agent/CandidateMarkdownField'
+import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Check, Loader2, Microscope, Plus, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
 import { useCreativeRulesStore } from '../../stores/project-singletons'
@@ -23,6 +24,11 @@ import {
 } from '../shared/initial-record-target'
 import HarnessEvidencePanel from '../agent/HarnessEvidencePanel'
 import { useActiveWork } from '../../hooks/useActiveWork'
+import { readCreativeRuleSaveWitnessesV1 } from '../../lib/authoring/creative-rules-local-save-evidence'
+import { LOCAL_SAVE_CREATIVE_RULE_FIELDS_V1, localSaveIdentityKeyV1, matchingLocalSaveAckV1, type LocalSaveAckV1, type LocalSaveContractV1, type LocalSaveCreativeRuleFieldV1, type LocalSaveIntentV1, type LocalSaveWitnessV1 } from '../../lib/authoring/local-save-evidence'
+import { hashAdoptFieldValueV1 } from '../../lib/registry/adopt'
+import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 
 const POV_OPTIONS: { value: NarrativePOV; label: string; desc: string }[] = [
   { value: 'first-person', label: '第一人称', desc: '以"我"的视角叙述' },
@@ -34,13 +40,14 @@ const POV_OPTIONS: { value: NarrativePOV; label: string; desc: string }[] = [
 interface Props {
   project: Project
   initialRulesId?: number | null
+  confirmedLocalSaves?: boolean
 }
 
-export default function CreativeRulesPanel({ project, initialRulesId }: Props) {
-  return <ScopedCreativeRulesPanel key={`${project.id}:${project.activeWorldId}:${project.activeWorkId}`} project={project} initialRulesId={initialRulesId} />
+export default function CreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves = false }: Props) {
+  return <ScopedCreativeRulesPanel key={`${project.id}:${project.activeWorldId}:${project.activeWorkId}`} project={project} initialRulesId={initialRulesId} confirmedLocalSaves={confirmedLocalSaves} />
 }
 
-function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
+function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves = false }: Props) {
   const activeWork = useActiveWork(project)
   const { creativeRules: cachedRules, loadAll, save } = useCreativeRulesStore()
   const scope = useMemo<WorkspaceScope | null>(() => (
@@ -68,6 +75,21 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
   const [ready, setReady] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [savingElements, setSavingElements] = useState(false)
+  const [elementsError, setElementsError] = useState('')
+  const [elementsComposing, setElementsComposing] = useState(false)
+  const elementsComposingRef = useRef(false), elementsErrorRef = useRef('')
+  const elementsPending = useRef<Promise<void> | null>(null)
+  const elementsBase = useRef<LocalSaveWitnessV1 | null>(null)
+  const ownFieldWrites = useRef(new Set<Promise<unknown>>())
+  const ownCreatedRecord = useRef<LocalSaveWitnessV1 | null>(null)
+  const [localWitnesses, setLocalWitnesses] = useState<Partial<Record<LocalSaveCreativeRuleFieldV1, LocalSaveWitnessV1>>>({})
+  const [witnessReadComplete, setWitnessReadComplete] = useState(false)
+  useBeforeUnload(elementsDirty || savingElements || elementsComposing || Boolean(elementsError))
+  useEffect(() => registerPendingDraftFlusherV1(async () => {
+    if (elementsPending.current) await elementsPending.current
+    if (elementsDirtyRef.current || elementsComposingRef.current || elementsErrorRef.current)
+      throw new Error(elementsErrorRef.current || '系统文元素尚未保存，请完成输入后点击保存元素。')
+  }), [])
   useInitialRecordTarget(initialRulesId, creativeRules?.id === initialRulesId)
 
   useEffect(() => {
@@ -97,35 +119,105 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
     }
   }, [creativeRules])
 
-  const commitField = useCallback(async (data: Record<string, unknown>) => {
-    if (!scope || !ready) throw new Error('创作规则仍在读取，请稍后保存。')
-    try {
-      await save({ projectId: scope.projectId, ...data }, scope)
-      setSaveError(null)
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : '保存失败，当前输入已保留')
-      throw error
-    }
-  }, [scope, ready, save])
+  useEffect(() => {
+    if (!confirmedLocalSaves || !scope || !ready) return
+    let active = true
+    void readCreativeRuleSaveWitnessesV1(scope).then(witnesses => {
+      if (active) { setLocalWitnesses(witnesses); setWitnessReadComplete(true) }
+    }).catch(error => {
+      if (active) { setLocalWitnesses({}); setWitnessReadComplete(true); setSaveError(error instanceof Error ? error.message : '本机保存状态未确认') }
+    })
+    return () => { active = false }
+  }, [scope, ready, creativeRules, confirmedLocalSaves])
+
+  const localSaveFor = (field: LocalSaveCreativeRuleFieldV1): LocalSaveContractV1 | undefined => confirmedLocalSaves && scope && witnessReadComplete
+    ? { identity: { ...scope, table: 'creativeRules', field, worldGroupId: null }, witness: localWitnesses[field] ?? null } : undefined
+
+  const expectedAfterOwnCreation = useCallback(async (expected: LocalSaveWitnessV1, selectedScope: WorkspaceScope) => {
+    const created = ownCreatedRecord.current
+    if (expected.recordId !== null || expected.resourceUid !== null || expected.present
+      || expected.identity.table !== 'creativeRules' || created?.identity.table !== 'creativeRules'
+      || created.identity.projectId !== selectedScope.projectId
+      || created.identity.worldId !== selectedScope.worldId || created.identity.workId !== selectedScope.workId) return expected
+    const current = (await readCreativeRuleSaveWitnessesV1(selectedScope))[expected.identity.field]
+    if (!current || current.recordId !== created.recordId || current.resourceUid !== created.resourceUid
+      || localSaveIdentityKeyV1(current.identity) !== localSaveIdentityKeyV1(expected.identity)) return expected
+    const unchanged = current.present === expected.present && current.value === expected.value && current.valueHash === expected.valueHash
+    // The native singleton initializes these existing scalar text fields to
+    // empty text. Accept that initialization only after our verified creation;
+    // never adopt nonempty remote text or launder a fabricated old preimage.
+    const initializedEmptyText = LOCAL_SAVE_CREATIVE_RULE_FIELDS_V1.some(field => field === expected.identity.field)
+      && expected.value === undefined && current.present && current.value === ''
+      && expected.valueHash === await hashAdoptFieldValueV1(undefined)
+    return unchanged || initializedEmptyText ? current : expected
+  }, [])
+
+  const commitField = useCallback((data: Record<string, unknown>, intent?: LocalSaveIntentV1) => {
+    if (!scope || !ready) return Promise.reject(new Error('创作规则仍在读取，请稍后保存。'))
+    const preceding = [...ownFieldWrites.current, ...(elementsPending.current ? [elementsPending.current] : [])]
+    const operation: Promise<LocalSaveAckV1 | void> = (async () => {
+      try {
+        await Promise.all(preceding)
+        const confirmation = intent ? { ...intent, expected: await expectedAfterOwnCreation(intent.expected, scope) } : undefined
+        const ack = confirmation ? await save({ projectId: scope.projectId, ...data }, scope, confirmation)
+          : await save({ projectId: scope.projectId, ...data }, scope)
+        const field = confirmation?.expected.identity.table === 'creativeRules' ? confirmation.expected.identity.field : undefined
+        if (confirmation && field && typeof data[field] === 'string' && confirmation.expected.recordId === null
+          && confirmation.expected.resourceUid === null && !confirmation.expected.present
+          && matchingLocalSaveAckV1(ack, confirmation, data[field])) {
+          // Only this page's verified first write can introduce the singleton
+          // to an already edited sibling field. A live-query echo cannot.
+          ownCreatedRecord.current = structuredClone(ack.witness)
+        }
+        setSaveError(null)
+        return ack
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : '保存失败，当前输入已保留')
+        throw error
+      }
+    })().finally(() => { ownFieldWrites.current.delete(operation) })
+    ownFieldWrites.current.add(operation)
+    return operation
+  }, [scope, ready, save, expectedAfterOwnCreation])
   const saveField = useCallback((data: Record<string, unknown>) => { void commitField(data).catch(() => undefined) }, [commitField])
 
   const changeElements = (next: SystemFictionElementsV1) => {
+    if (!elementsDirtyRef.current) elementsBase.current = localWitnesses.systemFictionElements ?? null
     elementsDirtyRef.current = true
     setElementsDirty(true)
     setElements(next)
   }
-  const saveElements = async () => {
-    if (!scope || !ready) return
+  const saveElements = () => {
+    if (elementsPending.current) return elementsPending.current
+    if (!scope || !ready || elementsComposingRef.current) return Promise.resolve()
+    const selectedScope = { ...scope }, snapshot = structuredClone(elements), originalExpected = elementsBase.current
     setSavingElements(true)
-    try {
-      const validated = parseSystemFictionElementsV1(elements)
-      await save({ projectId: scope.projectId, systemFictionElements: validated }, scope)
+    setElementsError(''); elementsErrorRef.current = ''
+    const operation = (async () => {
+      const validated = parseSystemFictionElementsV1(snapshot)
+      if (confirmedLocalSaves) {
+        let expected = originalExpected
+        if (!expected) throw new Error('尚未确认原系统文元素记录，当前输入已保留。')
+        await Promise.all([...ownFieldWrites.current])
+        expected = await expectedAfterOwnCreation(expected, selectedScope)
+        if (elementsBase.current === originalExpected) elementsBase.current = expected
+        const intent: LocalSaveIntentV1 = { kind: 'natural-field-local-save-v1', expected, session: crypto.randomUUID(), generation: 1 }
+        const ack = await save({ projectId: selectedScope.projectId, systemFictionElements: validated }, selectedScope, intent)
+        if (!matchingLocalSaveAckV1(ack, intent, JSON.stringify(validated))) throw new Error('未收到相同系统文元素的实际提交凭据，输入已保留。')
+        if (expected.recordId === null && expected.resourceUid === null && !expected.present)
+          ownCreatedRecord.current = structuredClone(ack.witness)
+        elementsBase.current = ack.witness
+        setLocalWitnesses(current => ({ ...current, systemFictionElements: ack.witness }))
+      } else await save({ projectId: selectedScope.projectId, systemFictionElements: validated }, selectedScope)
       elementsDirtyRef.current = false
       setElementsDirty(false)
       setSaveError(null)
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : '保存失败，当前输入已保留')
-    } finally { setSavingElements(false) }
+    })().catch(error => {
+      elementsErrorRef.current = error instanceof Error ? error.message : '保存失败，当前输入已保留'
+      setElementsError(elementsErrorRef.current); setSaveError(elementsErrorRef.current)
+    }).finally(() => { elementsPending.current = null; setSavingElements(false) })
+    elementsPending.current = operation
+    return operation
   }
 
   const pendingRulesCandidates = copilot.pendingCandidates.filter(candidate => (
@@ -287,10 +379,15 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
           </button>
         </div>
         <p className="text-xs text-text-secondary">题材与呈现风格：{activeWork?.genres.join('、') || '在作品概况设置题材'}。文风和氛围使用下方现有字段；不会切换已激活的提示词模板。</p>
-        <SystemFictionElementsEditor value={elements} onChange={changeElements} disabled={!ready || savingElements} />
+        <div onCompositionStartCapture={() => { elementsComposingRef.current = true; setElementsComposing(true) }}
+          onCompositionEndCapture={() => { elementsComposingRef.current = false; setElementsComposing(false) }}>
+          <SystemFictionElementsEditor value={elements} onChange={changeElements} disabled={!ready || savingElements || confirmedLocalSaves && !localWitnesses.systemFictionElements} />
+        </div>
         <div className="flex items-center justify-end gap-3">
-          <span role="status" className="text-xs text-text-muted">{elementsDirty ? '元素尚未保存' : creativeRules?.systemFictionElements ? '元素已保存' : '尚未设置，可按需填写'}</span>
-          <button type="button" onClick={() => { void saveElements() }} disabled={!ready || !elementsDirty || savingElements} className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-50">{savingElements ? '保存中…' : '保存元素'}</button>
+          <LocalSaveStatus status={elementsError ? 'failed' : savingElements ? 'saving' : elementsDirty || elementsComposing ? 'dirty'
+            : confirmedLocalSaves && localWitnesses.systemFictionElements?.present && localWitnesses.systemFictionElements.value === JSON.stringify(elements) ? 'saved' : 'unconfirmed'}
+            error={elementsError} retryLabel="重试保存系统文元素" retry={() => { void saveElements() }} />
+          <button type="button" onClick={() => { void saveElements() }} disabled={!ready || !elementsDirty || savingElements || elementsComposing} className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-50">{savingElements ? '保存中…' : '保存元素'}</button>
         </div>
         <CreativeRulesCandidate candidate={candidateFor('systemFictionElements')} copilot={copilot} onAdopt={adoptCandidate} />
       </section>
@@ -314,8 +411,9 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
           </button>
         </div>
         <InlineTextarea markdownRead minRows={3}
+          localSave={localSaveFor('writingStyle')}
           value={writingStyle}
-          onChange={writingStyle => commitField({ writingStyle })}
+          onChange={(writingStyle, intent) => commitField({ writingStyle }, intent)}
           placeholder="描述期望的写作风格，如：简洁凌厉、文笔华丽、幽默诙谐、冷峻写实..."
           className="w-full h-24 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
@@ -363,8 +461,9 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
           </button>
         </div>
         <InlineTextarea markdownRead minRows={3}
+          localSave={localSaveFor('atmosphere')}
           value={atmosphere}
-          onChange={atmosphere => commitField({ atmosphere })}
+          onChange={(atmosphere, intent) => commitField({ atmosphere }, intent)}
           placeholder="描述作品的整体基调和氛围，如：黑暗压抑、热血激昂、温馨治愈..."
           className="w-full h-20 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
@@ -456,8 +555,9 @@ function ScopedCreativeRulesPanel({ project, initialRulesId }: Props) {
           </button>
         </div>
         <InlineTextarea markdownRead minRows={3}
+          localSave={localSaveFor('specialRequirements')}
           value={specialRequirements}
-          onChange={specialRequirements => commitField({ specialRequirements })}
+          onChange={(specialRequirements, intent) => commitField({ specialRequirements }, intent)}
           placeholder="其他需要 AI 遵守的特殊创作要求..."
           className="w-full h-24 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
@@ -504,6 +604,9 @@ function CreativeRulesCandidate({
             : `${candidate.payload.contextSources.length} 个输入来源`}
         </span>
       </div>
+      <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
+        draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy}
+        onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
       {parsed?.field === 'systemFictionElements' ? (
         <SystemFictionElementsEditor value={parsed.value} onChange={updateValue} disabled={copilot.busy} label="系统文元素候选" />
       ) : parsed ? (
@@ -527,6 +630,7 @@ function CreativeRulesCandidate({
           />
         </>
       )}
+      </CandidateSaveFeedback>
       <HarnessEvidencePanel
         contextEvidence={candidate.payload.contextEvidence}
         lifecycle={candidate.lifecycle}
@@ -536,6 +640,7 @@ function CreativeRulesCandidate({
         <button
           type="button"
           disabled={copilot.busy}
+          onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
           onClick={() => { void copilot.rejectCandidate(candidate) }}
           className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
         >
@@ -544,6 +649,7 @@ function CreativeRulesCandidate({
         <button
           type="button"
           disabled={copilot.busy || !parsed}
+          onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
           onClick={() => { void onAdopt(candidate) }}
           className="flex items-center gap-1 bg-accent px-3 py-1.5 text-xs text-white hover:opacity-90 rounded disabled:opacity-50"
         >

@@ -12,6 +12,7 @@ interface Props {
   onRetryFailed: () => void
   onClose: () => void
   onDiscard: () => void
+  onDownloadOriginal?: () => void
   /** 「前往查看」—— 跳到导入数据的落点（当前项目=设定库 / 项目参考页）。不传则不显示该按钮。 */
   onNavigate?: () => void
   /** Phase 35-c：进入 Codex 候选审查；候选未确认前不会入库。 */
@@ -35,7 +36,7 @@ interface Props {
  *   · 要不要对失败块单独重试
  */
 export default function ImportReportModal({
-  session, onRetryFailed, onClose, onDiscard, onNavigate, onReviewCodex, review, evidence, onStartAnalysis,
+  session, onRetryFailed, onClose, onDiscard, onNavigate, onReviewCodex, review, evidence, onStartAnalysis, onDownloadOriginal,
 }: Props) {
   const toReference = session.importTarget === 'reference'
   const { done, failed, totalWv, totalChars, totalOl, failedChunks } = useMemo(() => {
@@ -212,16 +213,18 @@ export default function ImportReportModal({
           )}
         </div>
 
+        {onDownloadOriginal && <p className="px-5 pb-3 text-xs text-text-muted">原件保存在本机，清理会话时才删除。项目 JSON 备份不含原文件，请单独下载保留。</p>}
         {/* Footer */}
         <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-border bg-bg-base">
           <button
             onClick={onDiscard}
             className="flex items-center gap-1.5 px-3 py-2 text-xs text-text-muted hover:text-error hover:bg-error/10 rounded"
-            title="删除本次会话记录（不影响已入库的数据）"
+            title="删除本次会话、日志和本机原件（保留已入库的数据）"
           >
             <Trash2 className="w-3.5 h-3.5" /> 清理会话
           </button>
           <div className="flex items-center gap-2">
+            {onDownloadOriginal && <button type="button" onClick={onDownloadOriginal} className="px-3 py-2 text-xs text-accent border border-border rounded">下载原文件</button>}
             {failedChunks.length > 0 && !evidence && (
               <button
                 onClick={onRetryFailed}

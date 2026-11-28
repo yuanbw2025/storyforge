@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "sourceCommit": "3e9bc92879efba738ceaac3e01c5c8389f1c843f",
+  "sourceFile": "src/lib/context-gateway/canon-provider.ts",
+  "sourceSHA256": "ca1fa2ecb388856789818a30d4b305c9341ca63af48ada04ce25fa81c4512f4f",
+  "originalStatement": "fail('scope-incomplete', 'Canon catalog 必须冻结有效的 World 或 Work 身份')",
+  "changes": [
+    {
+      "case": "scope-incomplete",
+      "oldMessage": "[canon-resource:scope-incomplete] Canon catalog 必须冻结 projectId/worldId/workId",
+      "message": "[canon-resource:scope-incomplete] Canon catalog 必须冻结有效的 World 或 Work 身份"
+    },
+    {
+      "case": "fingerprint",
+      "oldMessage": "[canon-resource:scope-incomplete] Canon catalog 必须冻结 projectId/worldId/workId",
+      "message": "[canon-resource:scope-incomplete] Canon catalog 必须冻结有效的 World 或 Work 身份"
+    }
+  ],
+  "policy": "Exact incoming-main message for new World-or-Work scope semantics. Old legacygold unchanged;onlytwo explicit cases superseded. Missing Work alone isno longer universally invalid;invalidWorldID exercises malformed scope whilepositive World-only cases must pass.",
+  "originalMainFailSites": 47,
+  "legacyIdentityKeysRetained": [
+    "errorScopeIncomplete"
+  ]
+}

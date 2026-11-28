@@ -68,17 +68,19 @@ export default function PromptManagerPanel({ project }: Props = {}) {
         for (const t of candidates) {
           if (!seenModuleKeys.has(t.moduleKey)) {
             seenModuleKeys.add(t.moduleKey)
-            if (!t.isActive) await setActive(t.id!)
+            if (!t.isActive) await setActive(t.id!, { expectedModuleKey: t.moduleKey })
           }
         }
       } else {
         // 题材包：找到该 genre 的模板批量激活
         const packTpls = configurableTemplates.filter(t => t.genres?.includes(genreId))
         for (const t of packTpls) {
-          if (!t.isActive) await setActive(t.id!)
+          if (!t.isActive) await setActive(t.id!, { expectedModuleKey: t.moduleKey })
         }
       }
-    } catch (cause) { toast.error(promptUiFailure('genreFailed', cause)) }
+    } catch (cause) {
+      toast.error(promptUiFailure('genreFailed', cause, 'genrePartiallyApplied'))
+    }
   }
 
   // 过滤后的模板

@@ -336,5 +336,13 @@
   "configObject": "La configuración de la plantilla de inspiración debe ser un objeto. No se modificaron los datos originales.",
   "configHeader": "La versión, revisión, fecha o modo de la configuración de la plantilla de inspiración no es válido. No se modificaron los datos originales.",
   "configMode": "La configuración del modo de la plantilla de inspiración no es válida. No se modificaron los datos originales.",
-  "configChoice": "La configuración de la plantilla de inspiración usa un método de selección desconocido. No se modificaron los datos originales."
+  "configChoice": "La configuración de la plantilla de inspiración usa un método de selección desconocido. No se modificaron los datos originales.",
+  "genrePartiallyApplied": "No se ha completado el cambio de paquete de género. Algunas plantillas pueden haber cambiado; revisa la lista. {detail}",
+  "moduleHistoryTimeline": "Historia · Eventos cronológicos",
+  "moduleHistoryEventRefine": "Perfeccionar un evento histórico existente",
+  "moduleHistoryOverviewCalendar": "Redactar juntos el resumen histórico y el calendario",
+  "moduleHistoryKeywordContent": "Crear entradas de palabras clave históricas",
+  "moduleHistoryKeywordSuggestions": "Sugerir palabras clave históricas",
+  "moduleHistoryOverview": "Historia · Redactar resumen",
+  "moduleHistoryCalendar": "Historia · Sistema de calendario"
 }

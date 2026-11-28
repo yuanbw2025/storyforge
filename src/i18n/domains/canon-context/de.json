@@ -215,5 +215,12 @@
   "errorSourceScope": "Die Originalquelle fehlt oder liegt außerhalb des Bereichs.",
   "errorSourceDisabled": "Das Originalfeld oder ein Teilfeld ist deaktiviert. Aktivieren Sie es erneut oder wählen Sie eine zulässige Feldprojektion.",
   "errorSourceStale": "Revision oder Hash der Originalquelle wurde geändert.",
-  "errorAnchorStale": "Der Anker der Originalquelle ist nicht mehr gültig."
+  "errorAnchorStale": "Der Anker der Originalquelle ist nicht mehr gültig.",
+  "errorScopeOwnerIdentity": "Der Canon-Katalog muss eine gültige World- oder Work-Identität einfrieren.",
+  "errorWorldScopeIdentityBorrowed": "Ein World-Entwurfskatalog darf nicht die Identität eines Werkkapitels, einer Laufzeitinstanz oder einer eingefrorenen Version verwenden.",
+  "errorWorldNoChapter": "Ein World-Entwurfskatalog hat keinen Werkkapitel-Geltungsbereich.",
+  "errorWorldSourceFilter": "Ein World-Entwurfskatalog darf keine Werkkapitelgrenzen oder Handlungsstrangfilter verwenden.",
+  "errorWorldResourceNotFound": "Die Ressource liegt außerhalb des aktuellen World-Geltungsbereichs: {resourceKey}",
+  "errorWorldSourceScope": "Ein World-Entwurf darf keine Originalquellen eines Werks lesen.",
+  "powerRuleRecordTitle": "{title} · Regeldatensatz {hash}"
 }

@@ -1,3 +1,7 @@
+import { adoptHistoryKeywordRefineV1, type AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'
+import { adoptHistoryKeywordContentV1, type AdoptHistoryKeywordContentInputV1 } from '../history/keyword-content'
+import { adoptHistoryKeywordSuggestionsV1, type AdoptHistoryKeywordSuggestionsInputV1 } from '../history/keyword-suggestions'
+import { adoptHistoryEventCreationInTransactionV1, type AdoptHistoryEventCreationInputV1 } from '../history/event-creation-adoption'
 /** 当前架构唯一的结构化采纳入口。只接受 FIELD_REGISTRY 的规范字段与规范类型。 */
 import Dexie from 'dexie'
 import type { Table, Transaction } from 'dexie'
@@ -14,7 +18,7 @@ import type { WorkspaceScope } from '../types/world-ownership'
 import {
   copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, copyHistoryTextPatchV1,
   historyAuthorRecordV1, HISTORY_TEXT_DEFAULTS_V1,
-  type History,
+  type History, type HistoryAuthorOriginV1, type HistoryAuthorPartitionV1, type HistoryTextPatchV1,
 } from '../types/history'
 import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 import { hashChapterText, sha256Text, CHAPTER_TEXT_NORMALIZATION_VERSION } from '../ai/chapter-memory/text-normalization'
@@ -28,6 +32,7 @@ import {
 } from '../fact-ledger/setting-assertions'
 import type { CanonAssertionSourceTable } from './canon-assertion-source-registry'
 import { assertRegisteredTreeParentV1, RegisteredTreeRelationError } from './tree-relations'
+import { adoptPowerAuthoringInTransactionV1, type AdoptPowerAuthoringInputV1 } from '../cultivation/power-authoring-adoption'
 
 const CANON_SOURCE_TABLES = new Set<CanonAssertionSourceTable>([
   'worldviews',
@@ -108,9 +113,21 @@ function runRegisteredAdoptionTransaction<T>(owner: CallerOwnedAdoptionV1 | unde
   return body()
 }
 
+export function adopt(input: AdoptHistoryKeywordRefineInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
+export function adopt(input: AdoptHistoryKeywordContentInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
+export function adopt(input: AdoptHistoryKeywordSuggestionsInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
+export function adopt(input: AdoptHistoryEventCreationInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
+export function adopt(input: AdoptPowerAuthoringInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
-export async function adopt(input: AdoptInput | AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+export async function adopt(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1 | AdoptHistoryKeywordSuggestionsInputV1 | AdoptHistoryKeywordContentInputV1 | AdoptHistoryKeywordRefineInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+  if ('historyKeywordRefine' in input) return adoptHistoryKeywordRefineV1(input, owner)
+  if (isHistoryKeywordContentAdoptionV1(input)) return adoptHistoryKeywordContentV1(input, owner)
+  if (isHistoryKeywordSuggestionsAdoptionV1(input)) return adoptHistoryKeywordSuggestionsV1(input, owner)
+  if (input.target === 'agentEvents') throw new Error('[adopt] 关键词建议只可通过专用草稿确认入口，不得修改对话记录。')
+  if (isHistoryEventCreationAdoptionV1(input)) return adoptHistoryEventCreationInTransactionV1(input, owner)
+  if (Object.prototype.hasOwnProperty.call(input, 'historyTextBaseline')) return adoptWorkHistoryTextV1(input as AdoptInput, owner)
+  if (isPowerAuthoringAdoptionV1(input)) return adoptPowerAuthoringInTransactionV1(input, owner)
   if (isWorldHistoryAdoptionV1(input)) return adoptWorldHistoryTextV1(input, owner)
   assertCallerAdoptionTransaction(owner, owner ? callerOwnedAdoptionEffectTablesV1(input.target) : [])
   if (owner && (!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) || input.narrativeCandidate || input.compareAndSet ||
@@ -185,6 +202,18 @@ export async function adopt(input: AdoptInput | AdoptWorldHistoryTextInputV1, ow
   return adoptSingleton(scopedInput, fieldSpecs, tableSpec, result, owner)
 }
 
+function isHistoryKeywordContentAdoptionV1(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1 | AdoptHistoryKeywordSuggestionsInputV1 | AdoptHistoryKeywordContentInputV1): input is AdoptHistoryKeywordContentInputV1 {
+  return Object.prototype.hasOwnProperty.call(input, 'historyKeywordContent')
+}
+function isHistoryKeywordSuggestionsAdoptionV1(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1 | AdoptHistoryKeywordSuggestionsInputV1 | AdoptHistoryKeywordContentInputV1): input is AdoptHistoryKeywordSuggestionsInputV1 {
+  return Object.prototype.hasOwnProperty.call(input, 'historyKeywordSuggestions')
+}
+function isHistoryEventCreationAdoptionV1(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1): input is AdoptHistoryEventCreationInputV1 {
+  return Object.prototype.hasOwnProperty.call(input, 'historyEventCreation')
+}
+function isPowerAuthoringAdoptionV1(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1): input is AdoptPowerAuthoringInputV1 {
+  return Object.prototype.hasOwnProperty.call(input, 'powerAuthoring')
+}
 function isWorldHistoryAdoptionV1(input: AdoptInput | AdoptWorldHistoryTextInputV1): input is AdoptWorldHistoryTextInputV1 {
   // Either new-only key selects strict admission, including malformed hybrids.
   return Object.prototype.hasOwnProperty.call(input, 'ownerScope') || Object.prototype.hasOwnProperty.call(input, 'selection')
@@ -202,26 +231,42 @@ async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owne
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.ownerScope })
   const selection = copyHistoryAuthorSelectionV1(input.selection)
   if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
-  const data = copyHistoryTextPatchV1(input.data)
+  return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), undefined, owner)
+}
+
+async function adoptWorkHistoryTextV1(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+  historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], '作品候选采纳')
+  if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw new Error('[adopt] 历史候选须固定原作品单例文字')
+  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input.scope })
+  const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
+  if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
+  const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], '采纳基线') }
+  if ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1))
+    || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw new Error('[adopt] 历史采纳基线无效')
+  return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), expected, owner)
+}
+
+/** One registered singleton writer shared by the existing real World entry and
+ * the Work-bound AI entry. Neither changes the other's owner admission. */
+async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, selection: HistoryAuthorPartitionV1, data: HistoryTextPatchV1,
+  expected: Record<string, unknown> | undefined, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
   const tableSpec = REGISTRY_BY_NAME.get('histories')!
-  const fieldSpecs = FIELD_BY_TARGET.get('histories') ?? []
   const result = emptyResult()
-  // An explicitly selected empty string clears author text. Old generic/Work
-  // normalization intentionally keeps its established empty-string behavior.
-  const patch = normalizeAndValidate(data, fieldSpecs, result, { preserveEmptyStrings: true })
+  const patch = normalizeAndValidate(data, FIELD_BY_TARGET.get('histories') ?? [], result, { preserveEmptyStrings: true, preserveAuthorText: !!expected })
   if (!patch) return result
-  const tables = worldHistoryAdoptionTransactionTablesV1()
+  const tables = [...worldHistoryAdoptionTransactionTablesV1(), ...(origin.kind === 'work' ? [db.works] : [])]
   assertCallerAdoptionTransaction(owner, tables)
   await runRegisteredAdoptionTransaction(owner, tables, async () => {
-    const { scope } = await awaitCallerAdoptionRead(owner, () => resolveWorldAuthoringOwnershipV1(origin.scope))
+    const scope = await awaitCallerAdoptionRead(owner, async () => origin.kind === 'work'
+      ? resolveScope({ projectId: origin.scope.projectId, scope: origin.scope }) : (await resolveWorldAuthoringOwnershipV1(origin.scope)).scope)
     const groupId = selection.worldGroupId
     if (groupId != null && !await awaitCallerAdoptionRead(owner, async () =>
-      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) {
-      throw new Error('[adopt] 历史分区不属于指定 World')
-    }
+      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) throw new Error('[adopt] 历史分区不属于指定 World')
     const matches = (await awaitCallerAdoptionRead(owner, () => readOwnedRows<History>(scope, 'histories', { owner: 'world' })))
       .filter(row => (row.worldGroupId ?? null) === groupId)
     if (matches.length > 1) throw new Error('[adopt] 该历史分区有多条单例记录，请先核对原始数据')
+    if (expected && ((matches[0]?.id ?? null) !== expected.recordId || (matches[0]?.overview ?? '') !== expected.overview
+      || (matches[0]?.eraSystem ?? '') !== expected.eraSystem)) throw new Error('[HistoryText] 原历史内容已变化，候选保留，请重新对照。')
     await persistRegisteredSingletonPatchV1(tableSpec, matches[0], patch, result, owner, ts =>
       stampNewRecord(scope, 'histories', { ...HISTORY_TEXT_DEFAULTS_V1, ...patch,
         projectId: scope.projectId, worldGroupId: groupId, createdAt: ts, updatedAt: ts }, { owner: 'world' }), true)

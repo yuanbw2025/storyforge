@@ -10,6 +10,14 @@ export function masterCandidateWriteTargetV1(payload: MasterCandidatePayload): s
   if (payload.skillId === 'world-origin.story-core' && payload.storyCoreField) {
     return `storyCores.${payload.storyCoreField}`
   }
+  // The closed extension appends private author drafts; no canonical message field grant.
+  if (payload.skillId === 'world-origin.history-keyword-refine') return `historicalKeywords.${payload.historyKeywordRefineRequest!.fields[0]}`
+  if (payload.skillId === 'world-origin.history-keyword-content') return 'agentEvents'
+  if (payload.skillId === 'world-origin.history-keyword-suggestions') return 'agentEvents'
+  if (payload.skillId === 'world-origin.history-event-refine') return `historicalTimelineEvents.${payload.historyEventRequest!.fields![0]}`
+  if (payload.skillId === 'world-origin.history-events') return 'historicalTimelineEvents.title'
+  if (payload.skillId === 'world-origin.history-text' && payload.historyTextRequest) return `histories.${payload.historyTextRequest.field === 'joint' ? 'overview' : payload.historyTextRequest.field}`
+  if (payload.skillId === 'world-origin.power-authoring' && payload.powerAuthoringRequest) return `${payload.powerAuthoringRequest.target.table}.${payload.powerAuthoringRequest.target.field}`
   if (payload.skillId === 'outline.details') return 'detailedOutlines.scenes'
   if (payload.skillId === 'outline.story-arcs') return 'storyArcs.name'
   if (payload.skillId === 'character.create') return 'characters.name'

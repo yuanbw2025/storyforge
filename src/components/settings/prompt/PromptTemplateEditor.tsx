@@ -27,7 +27,7 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
   const dialog = useDialog()
   const toast = useToast()
   const { lang, pt } = usePromptLibraryTranslation()
-  const moduleLabels = PROMPT_MODULE_LABELS.map(option => ({ ...option, label: pt('moduleLabel', { group: pt(option.group), task: 'pending' in option ? pt('pendingTask', { task: pt(option.task) }) : pt(option.task) }) }))
+  const moduleLabels = PROMPT_MODULE_LABELS.map(option => ({ ...option, label: 'fullLabel' in option ? pt(option.fullLabel) : pt('moduleLabel', { group: pt(option.group), task: 'pending' in option ? pt('pendingTask', { task: pt(option.task) }) : pt(option.task) }) }))
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const cloneTemplate = usePromptStore(s => s.cloneTemplate)
   const setActive = usePromptStore(s => s.setActive)

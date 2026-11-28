@@ -1,0 +1,11 @@
+{
+  "saved": "Guardado localmente",
+  "saving": "Guardando",
+  "dirty": "Sin guardar",
+  "failed": "Error al guardar",
+  "unconfirmed": "Sin confirmar",
+  "help": "Guardado localmente significa que la base de datos ha confirmado el contenido. Puede conservarse al reabrir el mismo sitio en el mismo navegador. La sincronización en la nube y las copias externas son pasos independientes.",
+  "retry": "Reintentar",
+  "failedHelp": "No se ha podido guardar. La entrada se conserva. Revisa los detalles y vuelve a intentarlo.",
+  "originalDiagnostic": "Información de diagnóstico original"
+}

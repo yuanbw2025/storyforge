@@ -215,5 +215,12 @@
   "errorSourceScope": "The original source is missing or outside the scope.",
   "errorSourceDisabled": "The original field or a component field is disabled. Re-enable it or select an allowed field projection.",
   "errorSourceStale": "The original source revision/hash has changed.",
-  "errorAnchorStale": "The original-source anchor is no longer valid."
+  "errorAnchorStale": "The original-source anchor is no longer valid.",
+  "errorScopeOwnerIdentity": "The Canon catalog must freeze a valid World or Work identity.",
+  "errorWorldScopeIdentityBorrowed": "A World draft catalog cannot use the identity of a work chapter, runtime instance or frozen release.",
+  "errorWorldNoChapter": "A World draft catalog has no work chapter scope.",
+  "errorWorldSourceFilter": "A World draft catalog cannot use work chapter boundaries or storyline filters.",
+  "errorWorldResourceNotFound": "The resource is outside the current World scope: {resourceKey}",
+  "errorWorldSourceScope": "A World draft cannot read original sources owned by a work.",
+  "powerRuleRecordTitle": "{title} · Rule record {hash}"
 }

@@ -16,7 +16,7 @@ const spyState = vi.hoisted(() => ({ registerChunkTexts: vi.fn() }))
 vi.mock('pdfjs-dist/build/pdf.worker.mjs?url', () => ({ default: 'data:application/javascript,' }))
 vi.mock('pdfjs-dist', () => ({
   GlobalWorkerOptions: { workerSrc: '' },
-  getDocument: vi.fn(() => ({ promise: Promise.resolve({ numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [] }) }) }) })),
+  getDocument: vi.fn(() => ({ destroy: vi.fn(async () => {}), promise: Promise.resolve({ numPages: 1, getPage: async () => ({ cleanup: vi.fn(() => true), getTextContent: async () => ({ items: [] }) }) }) })),
 }))
 vi.mock('mammoth', () => ({ default: { extractRawText: vi.fn(async () => ({ value: '' })) } }))
 vi.mock('../../src/lib/import/chunker', async importOriginal => {
@@ -142,7 +142,7 @@ describe('032-L1-c extractTextFromFile csv sidecar', () => {
   })
 
   it('preserves ACCEPT_ATTR / .doc refusal wording unchanged', () => {
-    expect(ACCEPT_ATTR).toBe('.txt,.md,.csv,.pdf,.docx')
+    expect(ACCEPT_ATTR).toBe('.txt,.md,.csv,.pdf,.docx,.xlsx')
     expect(async () => extractTextFromFile(new File(['legacy'], 'old.doc')))
       .rejects.toThrow('Word 97-2003 二进制格式')
   })

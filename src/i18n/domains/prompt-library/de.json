@@ -336,5 +336,13 @@
   "configObject": "Die Einstellungen der Ideenvorlage müssen ein Objekt sein. Die Originaldaten wurden nicht geändert.",
   "configHeader": "Version, Revision, Zeitstempel oder Modus der Einstellungen der Ideenvorlage ist ungültig. Die Originaldaten wurden nicht geändert.",
   "configMode": "Die Moduseinstellungen der Ideenvorlage sind ungültig. Die Originaldaten wurden nicht geändert.",
-  "configChoice": "Die Einstellungen der Ideenvorlage verwenden eine unbekannte Auswahlmethode. Die Originaldaten wurden nicht geändert."
+  "configChoice": "Die Einstellungen der Ideenvorlage verwenden eine unbekannte Auswahlmethode. Die Originaldaten wurden nicht geändert.",
+  "genrePartiallyApplied": "Der Wechsel des Genre-Pakets wurde nicht abgeschlossen. Einige Vorlagen wurden möglicherweise bereits umgestellt; prüfen Sie die Vorlagenliste. {detail}",
+  "moduleHistoryTimeline": "Geschichte · Zeitleistenereignisse",
+  "moduleHistoryEventRefine": "Vorhandenes historisches Ereignis ausarbeiten",
+  "moduleHistoryOverviewCalendar": "Geschichtsüberblick und Kalender gemeinsam entwerfen",
+  "moduleHistoryKeywordContent": "Historische Stichworteinträge erstellen",
+  "moduleHistoryKeywordSuggestions": "Historische Stichwörter vorschlagen",
+  "moduleHistoryOverview": "Geschichte · Überblick entwerfen",
+  "moduleHistoryCalendar": "Geschichte · Kalendersystem"
 }

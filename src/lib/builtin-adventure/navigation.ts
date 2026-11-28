@@ -19,7 +19,11 @@ export function advanceWalkingPath(from: Point, path: Point[], distance: number,
     const length = Math.hypot(dx, dz)
     if (length < 0.00001) { path.shift(); continue }
     const step = Math.min(length, remaining, 0.2)
-    const next = { x: position.x + dx / length * step, z: position.z + dz / length * step }
+    // A completed substep must retain the authored waypoint exactly: rounding
+    // its coordinates can put a valid boundary point outside the walkable area.
+    const next = step === length
+      ? { x: target.x, z: target.z }
+      : { x: position.x + dx / length * step, z: position.z + dz / length * step }
     if (!allowed(next)) break
     position = next
     remaining -= step

@@ -1,3 +1,4 @@
+import { compareHistoricalDatesV1 } from '../history/year'
 import type { WorldRulesProfile, WorldRuleEntry, ConflictPriority, CustomWorldRuleNode } from '../types/world-rules'
 import { WORLD_RULE_TREE, CONFLICT_PRIORITY_LABELS } from '../types/world-rules'
 import type { HistoricalTimelineEvent, HistoricalKeyword, HistoricalKeywordCategory } from '../types/history'
@@ -200,7 +201,7 @@ export function buildWorldRulesManifest(profile: WorldRulesProfile | null, optio
   const events = (rows: HistoricalTimelineEvent[], heading: RegisteredContextKey, icon: string) => {
     if (!rows.length) return
     const lines = [t(heading)]
-    for (const event of [...rows].sort((left, right) => left.year - right.year)) {
+    for (const event of [...rows].sort(compareHistoricalDatesV1)) {
       const description = event.description ? t('worldRulesEventDescription', { text: String(event.description) }) : ''
       lines.push(`  ${icon} ` + t('worldRulesEventRow', { date: String(event.date), title: String(event.title), description }))
     }

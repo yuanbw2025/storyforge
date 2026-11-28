@@ -1,0 +1,11 @@
+{
+  "saved": "Salvato localmente",
+  "saving": "Salvataggio in corso",
+  "dirty": "Non salvato",
+  "failed": "Salvataggio non riuscito",
+  "unconfirmed": "Non confermato",
+  "help": "Salvato localmente significa che il database ha confermato i contenuti. Possono essere conservati riaprendo lo stesso sito nello stesso browser. La sincronizzazione cloud e i backup esterni sono passaggi separati.",
+  "retry": "Riprova",
+  "failedHelp": "Il salvataggio non è riuscito. L’inserimento è conservato. Controlla i dettagli e riprova.",
+  "originalDiagnostic": "Informazioni diagnostiche originali"
+}

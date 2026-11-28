@@ -336,5 +336,13 @@
   "configObject": "Les réglages du modèle d’inspiration doivent être un objet. Les données d’origine n’ont pas été modifiées.",
   "configHeader": "La version, la révision, l’horodatage ou le mode des réglages du modèle d’inspiration est invalide. Les données d’origine n’ont pas été modifiées.",
   "configMode": "Les réglages du mode du modèle d’inspiration sont invalides. Les données d’origine n’ont pas été modifiées.",
-  "configChoice": "Les réglages du modèle d’inspiration utilisent une méthode de sélection inconnue. Les données d’origine n’ont pas été modifiées."
+  "configChoice": "Les réglages du modèle d’inspiration utilisent une méthode de sélection inconnue. Les données d’origine n’ont pas été modifiées.",
+  "genrePartiallyApplied": "Le changement de pack de genre n’a pas abouti. Certains modèles ont peut-être déjà changé ; vérifiez leur liste. {detail}",
+  "moduleHistoryTimeline": "Histoire · Événements chronologiques",
+  "moduleHistoryEventRefine": "Affiner un événement historique existant",
+  "moduleHistoryOverviewCalendar": "Rédiger ensemble l’aperçu historique et le calendrier",
+  "moduleHistoryKeywordContent": "Créer des entrées de mots-clés historiques",
+  "moduleHistoryKeywordSuggestions": "Suggérer des mots-clés historiques",
+  "moduleHistoryOverview": "Histoire · Rédiger l’aperçu",
+  "moduleHistoryCalendar": "Histoire · Système de calendrier"
 }

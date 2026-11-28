@@ -336,5 +336,13 @@
   "configObject": "灵感模板配置必须是对象；原数据未修改。",
   "configHeader": "灵感模板配置的版本、修订号、时间或模式无效；原数据未修改。",
   "configMode": "灵感模板模式配置无效；原数据未修改。",
-  "configChoice": "灵感模板使用了未知的选择方式；原数据未修改。"
+  "configChoice": "灵感模板使用了未知的选择方式；原数据未修改。",
+  "genrePartiallyApplied": "题材包切换未完成，部分模板可能已切换；请核对模板列表。{detail}",
+  "moduleHistoryTimeline": "历史 · 时间轴事件",
+  "moduleHistoryEventRefine": "完善已有历史事件",
+  "moduleHistoryOverviewCalendar": "历史总述与纪年联合起草",
+  "moduleHistoryKeywordContent": "历史关键词条目创作",
+  "moduleHistoryKeywordSuggestions": "历史关键词推荐",
+  "moduleHistoryOverview": "历史 · 总述起草",
+  "moduleHistoryCalendar": "历史 · 纪年体系"
 }

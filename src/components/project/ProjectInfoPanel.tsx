@@ -37,10 +37,13 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
     description: '',
     targetWordCount: 500_000,
   })
-  const [formOwner, setFormOwner] = useState<{ scope: WorkspaceScope; title: string } | null>(null)
+  const [formOwner, setFormOwner] = useState<{ scope: WorkspaceScope; title: string; code: string } | null>(null)
   const formOwnerRef = useRef<typeof formOwner>(null)
   const lastSavedRef = useRef<{ scope: WorkspaceScope; fields: typeof form; updatedAt: number } | null>(null)
+  const [confirmedForm, setConfirmedForm] = useState<typeof form | null>(null)
   const [saving, setSaving] = useState(false)
+  const [composing, setComposing] = useState(false)
+  const composingRef = useRef(false)
   const [dirty, setDirty] = useState(false)
   const [error, setError] = useState<WorkInfoFailure | null>(null)
   const [modeSaving, setModeSaving] = useState(false)
@@ -53,11 +56,13 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
   const formRef = useRef(form)
   const pendingCount = useRef(0)
   const saveInFlight = useRef<{ snapshot: typeof form; promise: Promise<void> } | null>(null)
-  useBeforeUnload(dirty || saving)
+  useBeforeUnload(dirty || saving || composing)
   const changeForm = (next: typeof form) => {
     formRef.current = next
     dirtyRef.current = true
     setDirty(true)
+    setConfirmedForm(null)
+    setError(null)
     setForm(next)
   }
   const [showGenreDropdown, setShowGenreDropdown] = useState(false)
@@ -66,7 +71,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
     if (!project.id || !activeWork?.id || !activeWork.worldId || activeWork.id !== project.activeWorkId || dirtyRef.current) return
     const saved = lastSavedRef.current
     if (saved?.scope.projectId === project.id && saved.scope.workId === activeWork.id
-      && (activeWork.updatedAt ?? 0) < saved.updatedAt
+      && (activeWork.updatedAt ?? 0) <= saved.updatedAt
       && JSON.stringify([activeWork.title, activeWork.description, activeWork.genres, activeWork.targetWordCount])
         !== JSON.stringify([saved.fields.title, saved.fields.description, saved.fields.genres, saved.fields.targetWordCount])) return
     const next = {
@@ -75,14 +80,18 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
       description: activeWork.description,
       targetWordCount: activeWork.targetWordCount,
     }
-    const owner = { scope: { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id }, title: activeWork.title }
+    const owner = { scope: { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id }, title: activeWork.title, code: activeWork.code }
     formOwnerRef.current = owner
     setFormOwner(owner)
     formRef.current = next
     setForm(next)
+    // useActiveWork supplies a scoped IndexedDB liveQuery result, not an
+    // optimistic store echo. Editing invalidates this exact displayed snapshot.
+    setConfirmedForm(next)
   }, [activeWork, project.activeWorkId, project.id, dirty])
 
   const handleSave = useCallback(async () => {
+    if (composingRef.current) throw new WorkInfoError('errorCompositionPending')
     if (!dirtyRef.current) return
     const owner = formOwnerRef.current
     if (!owner) {
@@ -97,15 +106,30 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
       try {
         const savedWork = await coordinatePendingEditV1({
           key: `work-info:${owner.scope.workId}`,
-          persist: () => updateActiveWork(owner.scope.projectId, snapshot, owner.scope),
+          persist: async () => {
+            await updateActiveWork(owner.scope.projectId, snapshot, owner.scope)
+            // Keep the readback within the original serialized write so a later
+            // draft cannot overtake its evidence. Promise resolution alone is
+            // not evidence that this exact form reached the original Work.
+            const persisted = await db.works.get(owner.scope.workId)
+            if (!persisted || persisted.id !== owner.scope.workId || persisted.projectId !== owner.scope.projectId
+              || persisted.worldId !== owner.scope.worldId || persisted.code !== owner.code
+              || persisted.title !== snapshot.title || persisted.description !== snapshot.description
+              || persisted.targetWordCount !== snapshot.targetWordCount
+              || JSON.stringify(persisted.genres) !== JSON.stringify(snapshot.genres)) {
+              throw new WorkInfoError('errorSaveUnconfirmed')
+            }
+            return persisted
+          },
         })
-        lastSavedRef.current = { scope: owner.scope, fields: snapshot, updatedAt: savedWork?.updatedAt ?? Date.now() }
+        lastSavedRef.current = { scope: owner.scope, fields: snapshot, updatedAt: savedWork.updatedAt }
         if (formRef.current === snapshot) {
           dirtyRef.current = false
           setDirty(false)
+          setConfirmedForm(snapshot)
         }
       } catch (cause) {
-        setError({ cause, kind: 'save' })
+        if (formRef.current === snapshot) setError({ cause, kind: 'save' })
         throw cause
       } finally {
         pendingCount.current--
@@ -121,10 +145,10 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
   useEffect(() => registerPendingDraftFlusherV1(handleSave), [handleSave])
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty || composing) return
     const timer = setTimeout(() => { void handleSave().catch(() => undefined) }, 700)
     return () => clearTimeout(timer)
-  }, [dirty, form, handleSave])
+  }, [dirty, form, handleSave, composing])
 
   const toggleGenre = (value: string) => {
     const current = formRef.current
@@ -144,7 +168,10 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
       .join(' · ') + (genres.length > 3 ? ` +${formatNumber(lang, genres.length - 3)}` : '')
   }
 
-  const ownerIsActive = formOwner?.scope.projectId === project.id && formOwner?.scope.workId === activeWork?.id
+  const ownerIsActive = formOwner?.scope.projectId === project.id && formOwner?.scope.workId === project.activeWorkId
+    && formOwner?.scope.workId === activeWork?.id && formOwner?.scope.worldId === activeWork?.worldId
+  const saveStatus = composing ? 'dirty' : error ? 'failed' : saving ? 'saving' : dirty ? 'dirty'
+    : ownerIsActive && confirmedForm === form ? 'saved' : 'unconfirmed'
 
   const toggleMultiWorld = async () => {
     const owner = formOwnerRef.current
@@ -171,7 +198,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
         <h2 className="text-xl font-bold text-text-primary">{text('heading')}</h2>
         <button
           onClick={() => { void handleSave().catch(() => undefined) }}
-          disabled={saving || !formOwner}
+          disabled={saving || composing || !formOwner}
           className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-medium"
         >
           <Save className="w-4 h-4" />
@@ -179,15 +206,19 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
         </button>
       </div>
 
-      <p role={error ? 'alert' : 'status'} className={`mb-4 text-xs ${error ? 'text-error' : 'text-text-muted'}`}>
-        {error ? text('unsaved', { detail: workInfoFailureText(lang, error) }) : text(saving ? 'savingStatus' : dirty ? 'dirtyStatus' : 'cleanStatus')}
+      <p role={error ? 'alert' : 'status'} data-work-info-save-status={saveStatus}
+        title={text('saveStatusHelp')}
+        className={`mb-4 min-h-4 text-xs ${error ? 'text-error' : 'text-text-muted'}`}>
+        {composing ? text('composingStatus') : error ? text('unsaved', { detail: workInfoFailureText(lang, error) }) : saving ? text('savingStatus') : dirty ? text('dirtyStatus') : text(saveStatus === 'saved' ? 'savedLocalStatus' : 'readingSaveStatus')}
       </p>
 
       {error && workInfoOriginalDiagnostic(error.cause) && <details className="mb-3 text-xs"><summary>{core('startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{workInfoOriginalDiagnostic(error.cause)}</pre></details>}
 
       {dirty && formOwner && !ownerIsActive && <p role="status" className="mb-3 text-xs text-warning">{text('ownerRetained', { title: formOwner.title })}</p>}
 
-      <fieldset disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} className="space-y-5">
+      <fieldset disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} className="space-y-5"
+        onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }}
+        onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">{text('titleLabel')}</label>
           <input

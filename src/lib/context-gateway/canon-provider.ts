@@ -14,7 +14,7 @@ import { REFERENCE_APPLICATION_SKILL } from '../reference-analysis/content-skill
 import Dexie, { type Transaction } from 'dexie'
 import { estimateTokens } from '../ai/context-budget'
 import { CHAPTER_TEXT_NORMALIZATION_VERSION, getChapterDerivedMemoryStatus, normalizeChapterText, sha256Text } from '../ai/chapter-memory/text-normalization'
-import type { Chapter } from '../types'
+import type { Chapter, WorldOwnerScope } from '../types'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { getFactPredicate } from '../registry/fact-predicate-registry'
@@ -50,6 +50,7 @@ import {
 } from '../memory/consistency-dossier'
 import { htmlToPlainText } from '../utils/html'
 import { assertRecordInScope, resolveScope, scopeTransactionTables } from '../workspace/scope'
+import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 import { isPortableResourceUidV1 } from './resource-uid'
 import {
   narrativePlanMatchesSourceRefsV1,
@@ -225,8 +226,19 @@ function localizedInputOperation<I extends { locale?: LangCode }, O>(operation: 
   }
 }
 
-function resourceSpecs(): ResourceSpec[] {
-  return PROJECT_TABLES.filter((spec): spec is ResourceSpec => spec.resourceIdentity != null)
+function resourceSpecs(scope?: FrozenResourceScopeV1): ResourceSpec[] {
+  const specs = PROJECT_TABLES.filter((spec): spec is ResourceSpec => spec.resourceIdentity != null)
+  return scope == null || scope.workId != null
+    ? specs : specs.filter(spec => spec.domainOwner?.allowed.includes('world') === true)
+}
+
+type CanonOwnerScopeV1 = WorldOwnerScope & { workId?: number }
+
+function recordInCatalogScope(workspace: CanonOwnerScopeV1, spec: TableSpec, row: unknown) {
+  return workspace.workId == null
+    ? spec.domainOwner?.allowed.includes('world') === true
+      ? assertRecordInScope(workspace, spec.name, row, { owner: 'world' }) : Promise.resolve(false)
+    : assertRecordInScope({ ...workspace, workId: workspace.workId }, spec.name, row)
 }
 
 export const CANON_RESOURCE_KINDS_V1: readonly ContextResourceKind[] = [...new Set(
@@ -532,12 +544,12 @@ function chapterForRow(tableName: string, row: ResourceRow): number | undefined 
 }
 
 async function visibleInScope(
-  workspace: { projectId: number; worldId: number; workId: number },
+  workspace: CanonOwnerScopeV1,
   frozen: FrozenResourceScopeV1,
   spec: ResourceSpec,
   row: ResourceRow,
 ): Promise<boolean> {
-  if (row.projectId !== frozen.projectId || !await assertRecordInScope(workspace, spec.name, row)) return false
+  if (row.projectId !== frozen.projectId || !await recordInCatalogScope(workspace, spec, row)) return false
   if (spec.name === 'knowledgeLedger'
     && Object.prototype.hasOwnProperty.call(frozen, 'characterId')) {
     return frozen.characterId != null && row.characterId === frozen.characterId
@@ -866,7 +878,13 @@ async function genericResources(
   const scopeIdentity = spec.homeWorldScoped && row.isCrossWorld === true
     ? '跨世界'
     : group?.projectId === row.projectId && isRagSelectionEnabledV1(group.ragPolicy, ['name']) ? `世界：${group.name}` : ''
-  const title = scopeIdentity ? `${baseTitle} · ${scopeIdentity}` : baseTitle
+  // Power rule records remain independent even when authors give them the same
+  // name. Preserve the registered portable record identity in the published
+  // title, so mandatory reads do not mistake distinct rules for competing Canon.
+  // Other resource kinds retain the existing same-name conflict protection.
+  const powerRecordHash = spec.name === 'powerSystems' ? await hashCanonText(recordKey(spec, row)) : undefined
+  const recordTitle = powerRecordHash ? `${baseTitle} · 规则记录 ${powerRecordHash}` : baseTitle
+  const title = scopeIdentity ? `${recordTitle} · ${scopeIdentity}` : recordTitle
   const relations = await relationsForRow(spec, row)
   const refsByField = await Promise.all(fields.map(current => Promise.all(
     current.sourceFields.map(source => sourceRef(spec, row, source.key, source.exact)),
@@ -884,7 +902,8 @@ async function genericResources(
     ? displayNative.t('crossWorld')
     : group?.projectId === row.projectId && isRagSelectionEnabledV1(group.ragPolicy, ['name']) ? displayNative.t('worldName', { name: group.name }) : '' : ''
   const displayBase = displayNative ? factTitle?.display ?? rowTitle(spec, row, displayNative) : ''
-  const displayTitle = displayScope ? `${displayBase} · ${displayScope}` : displayBase
+  const displayRecordTitle = displayNative && powerRecordHash ? displayNative.t('powerRuleRecordTitle', { title: displayBase, hash: powerRecordHash }) : displayBase
+  const displayTitle = displayScope ? `${displayRecordTitle} · ${displayScope}` : displayRecordTitle
   const displayValue = (field: FieldProjectionV1) => field.displayContent ?? field.presented
   const referenceInstruction = native && spec.name === 'references' ? native.t('referenceApplication') : ''
   const displayRecord = displayNative ? {
@@ -1284,15 +1303,17 @@ async function projectRow(
     .sort((left, right) => left.descriptor.resourceKey.localeCompare(right.descriptor.resourceKey))
 }
 
-async function validatedScope(scope: FrozenResourceScopeV1) {
-  if (!Number.isInteger(scope.projectId) || !Number.isInteger(scope.worldId) || !Number.isInteger(scope.workId)) {
-    fail('scope-incomplete', 'errorScopeIncomplete')
+async function validatedScope(scope: FrozenResourceScopeV1): Promise<CanonOwnerScopeV1> {
+  if (!Number.isInteger(scope.projectId) || !Number.isInteger(scope.worldId)
+    || (scope.workId != null && !Number.isInteger(scope.workId))) {
+    fail('scope-incomplete', 'errorScopeOwnerIdentity')
   }
-  const workspace = await resolveScope({ scope: {
-    projectId: scope.projectId,
-    worldId: scope.worldId!,
-    workId: scope.workId!,
-  } })
+  if (scope.workId == null && (scope.chapterId != null || scope.productRuntimeSessionId != null || scope.worldReleaseId != null)) {
+    fail('scope-incomplete', 'errorWorldScopeIdentityBorrowed')
+  }
+  const workspace: CanonOwnerScopeV1 = scope.workId == null
+    ? (await resolveWorldAuthoringOwnershipV1({ projectId: scope.projectId, worldId: scope.worldId! })).scope
+    : await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId!, workId: scope.workId } })
   if (scope.worldGroupId != null) {
     const group = await db.worldGroups.get(scope.worldGroupId)
     if (!group || !await assertRecordInScope(workspace, 'worldGroups', group, { owner: 'world' })) {
@@ -1300,8 +1321,9 @@ async function validatedScope(scope: FrozenResourceScopeV1) {
     }
   }
   if (scope.chapterId != null) {
+    if (workspace.workId == null) fail('scope-chapter', 'errorWorldNoChapter')
     const chapter = await db.chapters.get(scope.chapterId)
-    if (!chapter || !await assertRecordInScope(workspace, 'chapters', chapter, { owner: 'work' })) {
+    if (!chapter || !await assertRecordInScope({ ...workspace, workId: workspace.workId }, 'chapters', chapter, { owner: 'work' })) {
       fail('scope-chapter', 'errorScopeChapter')
     }
   }
@@ -1439,8 +1461,13 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   const storyArcKeys = 'query' in input ? normalizedResourceKeys(input.storyArcKeys, 'storyArcKeys') : []
   const timeRange = 'query' in input ? input.timeRange : undefined
   assertTimeRangeFilter(timeRange)
-  const specs = resourceSpecs()
-  const catalogTables = scopeTransactionTables(...specs.map(spec => spec.table), db.retrievalChunks, db.narrativeSummaryNodes)
+  if (workspace.workId == null && (timeRange?.throughChapterId != null || storyArcKeys.length > 0)) {
+    fail('scope-chapter', 'errorWorldSourceFilter')
+  }
+  const specs = resourceSpecs(input.scope)
+  const catalogTables = scopeTransactionTables(...specs.map(spec => spec.table),
+    ...(workspace.workId == null ? [] : [db.retrievalChunks, db.narrativeSummaryNodes]))
+    .filter(table => workspace.workId != null || table !== db.works)
   const catalogTableNames = catalogTables.map(table => table.name)
   const catalogEpoch = contextGatewayTableMutationEpochV1(catalogTableNames)
   const requestHash = await hashCanonProjection({
@@ -1451,7 +1478,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   if (cursor && (cursor.requestHash !== requestHash || cursor.scopeFingerprint !== scopeFingerprint)) {
     fail('cursor-scope', 'errorCursorScope')
   }
-  const narrativePlan = query
+  const narrativePlan = query && workspace.workId != null
     ? await planNarrativeRetrievalV1({ scope: input.scope, query, timeRange })
     : null
   const found: LocatedProjectionV1[] = []
@@ -1524,7 +1551,8 @@ async function findProjection(input: {
   const locator = RESOURCE_LOCATORS_V1.get(locatorCacheKeyV1(scopeFingerprint, input.resourceKey))
   if (locator) {
     const spec = REGISTRY_BY_NAME.get(locator.tableName)
-    const row = spec?.resourceIdentity
+    const allowed = workspace.workId != null || spec?.domainOwner?.allowed.includes('world') === true
+    const row = allowed && spec?.resourceIdentity
       ? await spec.table.get(locator.recordId) as ResourceRow | undefined
       : undefined
     if (spec?.resourceIdentity && row
@@ -1537,7 +1565,7 @@ async function findProjection(input: {
     // cache state. Discard the disposable hints and use the authoritative scan.
     RESOURCE_LOCATORS_V1 = new Map<string, ResourceLocatorV1>()
   }
-  for (const spec of resourceSpecs()) {
+  for (const spec of resourceSpecs(input.scope)) {
     if (!input.resourceKey.startsWith(`${spec.resourceIdentity.contextKind}:`)) continue
     for (const recordId of await primaryKeys(spec, input.scope.projectId)) {
       const row = await spec.table.get(recordId) as ResourceRow | undefined
@@ -1565,6 +1593,9 @@ async function findProjectionFromDescriptor(input: {
     fail('descriptor-source', 'errorDescriptorKind')
   }
   const workspace = await validatedScope(input.scope)
+  if (workspace.workId == null && !spec.domainOwner?.allowed.includes('world')) {
+    fail('not-found', 'errorWorldResourceNotFound', { resourceKey: input.descriptor.resourceKey })
+  }
   const row = await spec.table.get(primary.recordId) as ResourceRow | undefined
   if (!row || !await visibleInScope(workspace, input.scope, spec as ResourceSpec, row)) {
     fail('not-found', 'errorNotFound', { resource: input.descriptor.resourceKey })
@@ -1677,9 +1708,10 @@ async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<Origina
   if (!canonicalRef) fail('source-ref', 'errorSourceRef')
   const spec = REGISTRY_BY_NAME.get(canonicalRef.table)
   if (!spec) fail('source-table', 'errorSourceTable', { table: canonicalRef.table })
-  const row = await spec.table.get(canonicalRef.recordId as number) as ResourceRow | undefined
   const workspace = await validatedScope(input.scope)
-  if (!row || !await assertRecordInScope(workspace, spec.name, row)) fail('source-scope', 'errorSourceScope')
+  if (workspace.workId == null && !spec.domainOwner?.allowed.includes('world')) fail('source-scope', 'errorWorldSourceScope')
+  const row = await spec.table.get(canonicalRef.recordId as number) as ResourceRow | undefined
+  if (!row || !await recordInCatalogScope(workspace, spec, row)) fail('source-scope', 'errorSourceScope')
   if (!isRagSelectionEnabledV1(row.ragPolicy, ragSourceFieldPolicyKeysV1(spec.name, canonicalRef.field, row.fields))) {
     fail('source-disabled', 'errorSourceDisabled')
   }
@@ -1719,6 +1751,6 @@ export const UNCACHED_CANON_RESOURCE_PROVIDER_V1: ContextResourceProviderV1 = {
 export const CANON_RESOURCE_PROVIDER_V1: ContextResourceProviderV1 =
   createCachedContextResourceProviderV1(UNCACHED_CANON_RESOURCE_PROVIDER_V1)
 
-export function contextResourceSpecsV1(): readonly ResourceSpec[] {
-  return resourceSpecs()
+export function contextResourceSpecsV1(scope?: FrozenResourceScopeV1): readonly ResourceSpec[] {
+  return resourceSpecs(scope)
 }

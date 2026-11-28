@@ -482,6 +482,13 @@ const ADOPTION_SCHEMAS_RAW: CollectionAdoptionSpec[] = [
 ]
 
 const ADOPTION_EXTENSION_REGISTRATIONS: readonly AdoptionExtensionSpec[] = [
+  ...(['worldviews', 'powerSystems', 'cultivationSystems'] as const).map((target): AdoptionExtensionSpec => ({
+    id: `power-authoring-${target}-v1`, target,
+    entrypoints: ['src/lib/cultivation/power-authoring-adoption.ts'],
+    policyRegistry: 'FIELD_REGISTRY + PROJECT_TABLES refs + PowerAuthoring native record/reference CAS + stable stage ID/DAG validator + explicit removal impact hash',
+    reason: 'adopt 的力量字段/原阶段定点确认分支；完整原生事务重读身份、旧值、引用与DAG，复用原引用/进度/Canon 生命周期；不按名称重建体系，不自动采用或迁移原数据。',
+    reviewAfter: '2027-02-20',
+  })),
   {
     id: 'inspiration-author-prompt-config', target: 'inspirationWorkspaces',
     entrypoints: ['src/stores/inspiration-workspace.ts'],
@@ -1085,6 +1092,12 @@ const NARRATIVE_ADOPTION_REVIEW_AFTER = '2027-01-01'
 /** One domain extension per target; current narrative fields are derived from
  * PROJECT_TABLES, while existing lifecycle entrypoints retain their policies. */
 export const ADOPTION_EXTENSIONS: readonly AdoptionExtensionSpec[] = Object.freeze([
+  { id: 'history-keyword-refine-v1', target: 'historicalKeywords', entrypoints: ['src/lib/history/keyword-refine.ts'],
+    policyRegistry: 'HistoryKeywordRefineSnapshotV1 + exact existing keyword/field request + complete original row CAS + original Master confirmation transaction/receipt',
+    reason: 'Replace only selected candidate fields on the frozen existing historical keyword; never create a row, change identity/owner/name/category/era/chapter links, or overwrite stale author edits.', reviewAfter: '2027-02-28' },
+  { id: 'history-keyword-suggestions-v1', target: 'agentEvents', entrypoints: ['src/lib/history/keyword-suggestions.ts', 'src/lib/history/keyword-content.ts'], nonCanonicalStorage: true,
+    policyRegistry: 'HistoryKeywordSuggestionsSnapshotV1 / HistoryKeywordContentSnapshotV1 + exact request/selection + original author-draft message CAS + original Master confirmation and atomic receipt',
+    reason: 'Only append selected suggestion identities or update explicitly selected draft fields through their closed contracts. No generic message edits, official historicalKeywords, owner/chapter-link changes, unselected-field writes or Canon writes.', reviewAfter: '2027-02-28' },
   ...ADOPTION_EXTENSION_REGISTRATIONS.map(extension => {
     if (!REGISTRY_BY_NAME.get(extension.target)?.worldSemantic?.projector) return extension
     return { ...extension,

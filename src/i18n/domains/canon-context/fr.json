@@ -215,5 +215,12 @@
   "errorSourceScope": "La source originale est manquante ou hors périmètre.",
   "errorSourceDisabled": "Le champ original ou un champ composant est désactivé. Réactivez-le ou sélectionnez une projection de champ autorisée.",
   "errorSourceStale": "La révision ou le hachage de la source originale a changé.",
-  "errorAnchorStale": "L’ancrage de la source originale n’est plus valide."
+  "errorAnchorStale": "L’ancrage de la source originale n’est plus valide.",
+  "errorScopeOwnerIdentity": "Le catalogue Canon doit figer une identité valide de monde ou d’œuvre.",
+  "errorWorldScopeIdentityBorrowed": "Un catalogue de brouillon de monde ne peut pas utiliser l’identité d’un chapitre d’œuvre, d’une instance d’exécution ou d’une version figée.",
+  "errorWorldNoChapter": "Un catalogue de brouillon de monde ne possède pas de périmètre de chapitre d’œuvre.",
+  "errorWorldSourceFilter": "Un catalogue de brouillon de monde ne peut pas utiliser de limites de chapitres d’œuvre ni de filtres d’intrigue.",
+  "errorWorldResourceNotFound": "La ressource ne relève pas du périmètre World actuel : {resourceKey}",
+  "errorWorldSourceScope": "Un brouillon de monde ne peut pas lire les sources originales appartenant à une œuvre.",
+  "powerRuleRecordTitle": "{title} · Enregistrement de règle {hash}"
 }

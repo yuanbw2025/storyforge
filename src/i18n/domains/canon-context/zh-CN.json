@@ -215,5 +215,12 @@
   "errorSourceScope": "原文来源不存在或越过 scope",
   "errorSourceDisabled": "原文字段或其组成字段已停用；请恢复启用，或选择允许的字段投影。",
   "errorSourceStale": "原文来源 revision/hash 已变化",
-  "errorAnchorStale": "原文锚点已失效"
+  "errorAnchorStale": "原文锚点已失效",
+  "errorScopeOwnerIdentity": "Canon catalog 必须冻结有效的 World 或 Work 身份",
+  "errorWorldScopeIdentityBorrowed": "World 草稿目录不能借用作品章节、运行实例或封存版本身份",
+  "errorWorldNoChapter": "World 草稿目录没有作品章节作用域",
+  "errorWorldSourceFilter": "World 草稿目录不能使用作品章节边界或故事线过滤",
+  "errorWorldResourceNotFound": "资源不属于当前 World scope: {resourceKey}",
+  "errorWorldSourceScope": "World 草稿不能读取作品原文来源",
+  "powerRuleRecordTitle": "{title} · 规则记录 {hash}"
 }

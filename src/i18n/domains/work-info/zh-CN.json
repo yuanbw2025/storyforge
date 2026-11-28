@@ -94,5 +94,11 @@
   "status_ongoing": "连载中",
   "status_paused": "暂停",
   "status_completed": "已完结",
-  "invalidDate": "日期无效"
+  "invalidDate": "日期无效",
+  "errorCompositionPending": "输入法仍在组合文字，请完成输入后再保存作品信息。",
+  "errorSaveUnconfirmed": "本机记录尚未确认与当前内容一致，输入已保留，请重试保存",
+  "saveStatusHelp": "已保存到本机表示数据库已确认；在同一浏览器、同一站点重开可保留。云同步和外部备份需分别完成。",
+  "composingStatus": "正在输入，完成后自动保存。",
+  "savedLocalStatus": "已保存到本机",
+  "readingSaveStatus": "正在读取本机保存状态…"
 }

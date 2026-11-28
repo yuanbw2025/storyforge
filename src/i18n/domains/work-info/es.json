@@ -96,5 +96,11 @@
   "status_ongoing": "En publicación",
   "status_paused": "En pausa",
   "status_completed": "Finalizado",
-  "invalidDate": "Fecha no válida"
+  "invalidDate": "Fecha no válida",
+  "errorCompositionPending": "La composición del texto sigue activa. Termina de escribir antes de guardar la información de la obra.",
+  "errorSaveUnconfirmed": "No se ha confirmado que el registro local coincida con este contenido. La entrada se conserva; vuelve a guardar.",
+  "saveStatusHelp": "Guardado localmente significa que la base de datos ha confirmado el contenido. Puede conservarse al reabrir el mismo sitio en el mismo navegador. La sincronización en la nube y las copias externas son pasos independientes.",
+  "composingStatus": "Escritura en curso. Los cambios se guardarán automáticamente al terminar.",
+  "savedLocalStatus": "Guardado localmente",
+  "readingSaveStatus": "Leyendo el estado de guardado local…"
 }

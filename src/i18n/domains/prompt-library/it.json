@@ -336,5 +336,13 @@
   "configObject": "Le impostazioni del modello di ispirazione devono essere un oggetto. I dati originali non sono stati modificati.",
   "configHeader": "Versione, revisione, data o modalità delle impostazioni del modello di ispirazione non valide. I dati originali non sono stati modificati.",
   "configMode": "Le impostazioni della modalità del modello di ispirazione non sono valide. I dati originali non sono stati modificati.",
-  "configChoice": "Le impostazioni del modello di ispirazione usano un metodo di selezione sconosciuto. I dati originali non sono stati modificati."
+  "configChoice": "Le impostazioni del modello di ispirazione usano un metodo di selezione sconosciuto. I dati originali non sono stati modificati.",
+  "genrePartiallyApplied": "Il cambio del pacchetto di genere non è stato completato. Alcuni modelli potrebbero essere già cambiati; controlla l’elenco dei modelli. {detail}",
+  "moduleHistoryTimeline": "Storia · Eventi cronologici",
+  "moduleHistoryEventRefine": "Perfeziona un evento storico esistente",
+  "moduleHistoryOverviewCalendar": "Bozza congiunta di panoramica storica e calendario",
+  "moduleHistoryKeywordContent": "Crea voci di parole chiave storiche",
+  "moduleHistoryKeywordSuggestions": "Suggerisci parole chiave storiche",
+  "moduleHistoryOverview": "Storia · Bozza della panoramica",
+  "moduleHistoryCalendar": "Storia · Sistema di calendario"
 }

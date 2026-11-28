@@ -596,6 +596,9 @@ describe('SFQA-108 content and current activation', () => {
     const confirm = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find(item => item.textContent?.trim() === '确认')!
     await act(async () => confirm.click())
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+    // The clone is visible before the override write and store reload finish.
+    await vi.waitFor(() => expect(document.body.textContent).toContain('已另存为「作者模板（我的微调）」'))
+    await vi.waitFor(async () => expect(await db.promptTemplates.count()).toBe(2))
     // Wait for the dialog's whole clone-and-save operation, not its intermediate row.
     await vi.waitFor(async () => {
       const copy = (await db.promptTemplates.toArray()).find(item => item.id !== original)
@@ -612,6 +615,7 @@ describe('SFQA-108 content and current activation', () => {
     const id = await usePromptStore.getState().saveTemplate(template({ scope: 'system', isActive: true }))
     const host = await mount(createElement(AIStreamOutput, { output: 'AUTHOR_MARKED_OUTPUT', isStreaming: false, error: null, onStop: () => {}, onRetry: () => {}, moduleKey: 'chapter.content' }))
     await click(host, '好示例')
+    await vi.waitFor(() => expect(button(host, '已标好').disabled).toBe(true))
     await vi.waitFor(async () => expect((await db.promptTemplates.get(id))?.examples?.good).toHaveLength(2))
     expect(await db.promptTemplates.get(id)).toMatchObject({ scope: 'system', isActive: true })
     expect(renderPrompt((await db.promptTemplates.get(id))!, { subject: 'x' }).messages.map(item => item.content).join('\n')).toContain('AUTHOR_MARKED_OUTPUT')

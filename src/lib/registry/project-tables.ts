@@ -1293,7 +1293,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   // ───────────────────── PLATFORM-2 创作过程层 ─────────────────────
   { table: db.agentConversations, name: 'agentConversations', owner: 'project',
-    domainOwner: WORK_DOMAIN_OWNER,
+    domainOwner: WORLD_OR_WORK_DOMAIN_OWNER,
     worldScoped: true, exportable: true, exportIdField: true,
     refs: [
       { kind: 'simple', field: 'id', target: 'agentEvents[conversationId]', onDelete: 'cascade' },
@@ -1306,7 +1306,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     note: 'AGENT-1 单一总对话；领域 Agent 只作为幕后事件，不形成前台标签' },
 
   { table: db.agentEvents, name: 'agentEvents', owner: 'project', exportable: true,
-    domainOwner: WORK_DOMAIN_OWNER,
+    domainOwner: WORLD_OR_WORK_DOMAIN_OWNER,
     exportRemap: [
       { field: 'conversationId', remapVia: 'agentConversations', exportAs: '_conversationExportId', onUnmapped: 'require', requiredOnImport: true },
       { field: 'durableRunId', remapVia: 'agentRuns', exportAs: '_agentRunExportId' },
@@ -1677,7 +1677,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
       via: { table: 'referenceAnalysisRuns', field: 'analysisRunId', resolveProject: 'projectId' },
       onDelete: 'cascade',
     }],
-    note: 'IDEA-1 本地断点续跑原文；不进 JSON 备份，报告与来源哈希仍可便携往返' },
+    note: 'IDEA-1 本地断点续跑原文；旧字符串、utf16le-blob-chunks 或 json-utf8-blob-chunks 私有逐块来源共用原 run 主键及级联生命周期，不迁移旧来源；不进 JSON 备份，报告与来源哈希仍可便携往返' },
 
   // ───────────────────── 临时态 / blob ─────────────────────
   { table: db.importSessions, name: 'importSessions', owner: 'transient', exportable: false,

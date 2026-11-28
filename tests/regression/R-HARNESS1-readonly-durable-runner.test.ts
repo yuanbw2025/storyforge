@@ -162,8 +162,8 @@ describe('R-HARNESS1 · 只读 Runner durable adapter', () => {
       expect(init?.method).toBe('POST')
       const body = JSON.parse(String(init?.body))
       expect(body).toMatchObject({ model: config.model, stream: false })
-      // The fixture proves only the context window, not a service output cap.
-      // Keep the current provider-managed output contract; no application cap.
+      // This service fixture declares a context window, not a verified output cap.
+      // The legacy application setting must not become a physical wire limit.
       expect(body).not.toHaveProperty('max_tokens')
       return new Response(JSON.stringify({
         choices: [{ message: { content: '{"type":"final","answer":"客户端检查完成"}' } }],

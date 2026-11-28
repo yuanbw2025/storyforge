@@ -1,3 +1,4 @@
+import mainProtocols from '../fixtures/i18n/main-sync-world-protocols-v1.json'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { act, type ReactNode } from 'react'
@@ -212,7 +213,7 @@ it.each(SUPPORTED_LOCALES)('%s localizes only a newly created default name and k
   await language(locale); expect((await db.worldGroups.get(group.id!))!.name).toBe(group.name)
 })
 it('rejects new unregistered owned text in every migrated world component, renderer and store', () => {
-  const allowed = new Set([...gold.protocols, ...Object.keys(WORLD_GROUP_CATALOGS['zh-CN']), ...Object.keys(WORLD_GROUP_SAFETY_CATALOGS['zh-CN']), ...SUPPORTED_LOCALES, 'notice', 'failure', 'original-diagnostic', 'img', 'I18N_WORLD_LINK_SOURCE_STALE', 'I18N_WORLD_FIELD_SOURCE_STALE'])
+  const allowed = new Set([...gold.protocols, ...mainProtocols.tokens.map(row => row.value), ...Object.keys(WORLD_GROUP_CATALOGS['zh-CN']), ...Object.keys(WORLD_GROUP_SAFETY_CATALOGS['zh-CN']), ...SUPPORTED_LOCALES, 'notice', 'failure', 'original-diagnostic', 'img', 'I18N_WORLD_LINK_SOURCE_STALE', 'I18N_WORLD_FIELD_SOURCE_STALE'])
   // Preserve only fragments parsed from the independently captured old wire templates.
   for (const protocol of gold.protocols.filter(value => value.includes('${'))) {
     const original = ts.createSourceFile('original-world-protocol.ts', 'const value = `' + protocol + '`', ts.ScriptTarget.Latest, true)

@@ -21,9 +21,234 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261127-release409-finite-service-main685-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-drafts-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-reference031-source-storage-v2.json",
+        "sha256": "e5c9ea67ac4b5bd3b51830873e6daa71cfc660b0a325415a21e02a6c8c5e5258",
+        "note": "Preserve prior import fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-reference031-source-storage-v2.json",
+        "sha256": "55501d628e76c37d7f50373836729588b10af29830943cad9da6e28af61b8f4f",
+        "note": "Preserve source-storage receipt before exact retired-history data cleanup; corpus and observations unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-refine-v1.json",
+        "sha256": "1e06dcdcd09143d54644732ffbf6cf1eb871e76a206ff14ffe395b6473d79320",
+        "note": "Preserve earlier registry fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-keyword-refine-v1.json",
+        "sha256": "4735ba5a82fdc47ce1b3538d55d18c93c2ce3361f2d2edd92f0ac66908e80656",
+        "note": "Preserve earlier registry fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-import032-original-retention-v1.json",
+        "sha256": "b597afd96391413415fab2672cdfc35fa65b9a7c96da49be3d37442da157277a",
+        "note": "Preserve prior receipt before bounded JSON UTF-8 reference source storage and explicit storage errors; deterministic cases and known gaps unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-refine-v1.json",
+        "sha256": "fed29a1dfefb1e137cf716ed2b6893e780a88c0e720d6e96482b0770ed7572d1",
+        "note": "Preserve formal-keyword receipt before original import-file retention/download. Re-measure changed import-store source fingerprint; deterministic outcomes and known gaps remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-event-refine-v1.json",
+        "sha256": "b54ba6361acf7b3c4427f710efdad7400c677dbe937e0b2fbb6e63606f7e01f5",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-event-refine-v1.json",
+        "sha256": "7611054f8e9b387bc3e50ee689fe66150b1241754ef640dd11fc6c6574093357",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-current-work-v1.json",
+        "sha256": "739260be466978cf2be611506b4a22100a9fb1069ec8c0086e7c8e05c3740ed8",
+        "note": "Preserve delivered receipt before closed formal-keyword field refinement. Review changed source inputs; deterministic observations and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-original-entry-v1.json",
+        "sha256": "aea5161ec7df5c4b6ab5c1f73ae7685e46b18ef6496d6404de94c80195919b28",
+        "note": "Preserve original-entry receipt before sharing the same manual chapter writer with current-Work append. Source inputs change; original outcomes and gaps remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-refine-v1.json",
+        "sha256": "979f8680cfedd3e973e6ce9398e5e0ef07cc63fad23ae2ba985f43f3bc8b20f0",
+        "note": "Preserve prior receipt before author original novel entry and source notes. Re-measure only changed allocator inputs; outcomes and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-event-bridge-v1.json",
+        "sha256": "00dc86fa14d6f51e0ccc13901c0a859f9141238c674f1441a55c16e805b5477a",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-event-bridge-v1.json",
+        "sha256": "aaa9f9785846b190ac40bff231eb684692b44a3c484f69eac473ffb303081ae1",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-bridge-v1.json",
+        "sha256": "8ffc40e957a7ed780652d165afcfb5f67192c8f1cab89bd738fc7f7669ced49f",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-joint-text-v1.json",
+        "sha256": "b515c16041d120f4c3161a54e51e707f4d720f62a23ad11b1ca58b09f5d7d10f",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-joint-text-v1.json",
+        "sha256": "69333222fc67ff8735c4a5526db83536d12495449fe926f306d94de29101ae30",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-main835-v1.json",
+        "sha256": "adf5e5430299adddc620bffc764bd2e4837d980002c4c6d7c7ea77da90ead76d",
+        "note": "Preserve measured joint-history receipt before adding host-scoped bridge anchors to the original new-event candidate flow. Outcomes and known gaps must stay unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-main832-v1.json",
+        "sha256": "c681ccb589edd91152d1eca7b46e129e6a13f03b61aa0f39de277184d6b927f2",
+        "note": "Preserve measured joint-text integration receipt before current main835 integration."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-content-main832-v1.json",
+        "sha256": "9ca4c7dde1ec33ec223820db434cc2e53d35d0a025b378582e047cfc152098e3",
+        "note": "Preserve delivered main835 keyword-content receipt while integrating one-call joint history drafting."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-joint-text-v1.json",
+        "sha256": "1456a6224bc11a9b455c57a6bbc01724ec958f84c21a17e6971f856f584271d4",
+        "note": "Preserve measured joint-text receipt before integrating current main832 checkpoint/build changes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-issue833-main830-guard-v1.json",
+        "sha256": "2e04d30b52aff842d03b39d1f9e47fd9c484588a46763db6c3b44eaaeef83e8a",
+        "note": "Preserve main832 measured guard receipt while integrating independent history fixes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-content-v1.json",
+        "sha256": "d8ebec13b0fa65d096f6be181e478ef3f03939aa15c3b28211e104afc5e784bf",
+        "note": "Preserve measured keyword content receipt before original history text Skill gains one-call joint drafting with independent selection. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-keyword-content-v1.json",
+        "sha256": "d72570b23fc9da32aa81e99c9653be214c30573a079563f895ae5a8ad82a4153",
+        "note": "Preserve measured keyword content receipt before original history text Skill gains one-call joint drafting with independent selection. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-content-v1.json",
+        "sha256": "a35268c9ca7a5ab42d85c0a7eb8914be1427e041d4db0d3d26264fc4d9aa1f08",
+        "note": "Preserve measured keyword content receipt before original history text Skill gains one-call joint drafting with independent selection. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-draft-extension-v1.json",
+        "sha256": "64b14d26955cea39b14d442f0562c2eb9d2ee32800ae05ae03afdf66afb2487d",
+        "note": "Preserve delivered PR830 private-draft extension receipt before keyword-content selected-field integration. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-keyword-draft-extension-v1.json",
+        "sha256": "650b285e64f4ba0c4802e72762e3b5659e3b3cbe7b72a4499be3b1d31e8e879a",
+        "note": "Preserve delivered PR830 private-draft extension receipt before keyword-content selected-field integration. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-draft-extension-v1.json",
+        "sha256": "123168d0aa694c9941c502e25281566d17812075683718fae5aedee2a5e2c074",
+        "note": "Preserve delivered PR830 private-draft extension receipt before keyword-content selected-field integration. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-suggestions-v1.json",
+        "sha256": "d89b092f23e1e594da02c31c328953133313c74f73cb86a720f68b9b69969183",
+        "note": "Preserve measured pre-review receipt. Final recommendation uses a closed non-Canon author-draft extension, never a canonical agentEvents.content field grant. Deterministic outcomes and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-keyword-suggestions-v1.json",
+        "sha256": "fd4bb09a0dac3ce02ca4ad8758f65e621ef381beb4c48104650d800361e72c7e",
+        "note": "Preserve measured pre-review receipt. Final recommendation uses a closed non-Canon author-draft extension, never a canonical agentEvents.content field grant. Deterministic outcomes and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-keyword-suggestions-v1.json",
+        "sha256": "b2c2c0e84ac1482b77dd6b9ba5c50af7abc4a915045e8bfc44365c83778bd3cf",
+        "note": "Preserve measured pre-review receipt. Final recommendation uses a closed non-Canon author-draft extension, never a canonical agentEvents.content field grant. Deterministic outcomes and known gaps must remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-events-v1.json",
+        "sha256": "005cda6791fc24f94904843c58072193d1d3806994cbdfe458a2490491864dd3",
+        "note": "Preserve measured receipt before history061 selected keyword suggestions are transferred only to Work-owned author drafts. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-events-v1.json",
+        "sha256": "92071468a92104d1bd8a3e7af68c936c9d7313297e6184c7c4e6ca23a9587b66",
+        "note": "Preserve measured receipt before history061 selected keyword suggestions are transferred only to Work-owned author drafts. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-events-v1.json",
+        "sha256": "7a8a7409d0e7a08ff1990b41ce2e6ef54386fb7bf8de40356b1e72c58aab27bb",
+        "note": "Preserve measured receipt before history061 selected keyword suggestions are transferred only to Work-owned author drafts. Compare deterministic outcomes and known gaps unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-text-v1.json",
+        "sha256": "473b122e8b8b4aa504007bd43609a8db150bfb273411d7025e4bfa5ed7a0e288",
+        "note": "Preserve measured receipt before history061 event creation. Compare all deterministic outcomes unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-text-delivery-v1.json",
+        "sha256": "987a31fe054720c9519b2c4a74db5cd17ff1684c1f99d834d48998dba6cc90f4",
+        "note": "Preserve measured receipt before history061 event creation. Compare all deterministic outcomes unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-power048-adoption-v1.json",
+        "sha256": "e59ee4449fa03b44ef318470b8b53a18186d3d8b08dc03e93843b3b8ca019f87",
+        "note": "Preserve the actual main784 adoption receipt before correcting the final manifest input fingerprint. All deterministic observations and known gaps remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-reference-note-release409-v1.json",
+        "sha256": "e437a3bfe85d7498f6e4df6fb2fe0b436fff8541880621c34570ccf38950dc69",
+        "note": "Preserve the actually measured intermediate domain receipt before the merged main770 PROJECT_TABLES input change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-nw1b-reference-note-release409-v1.json",
+        "sha256": "aeabc1a4a9470b920779006fae3a31e7ce19e7cc15a2180ac50835b4d44afa50",
+        "note": "Preserve the measured intermediate bcf7 candidate before normal main770 registry/source integration; not a formally delivered source."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-reference031-bounded-source-v1.json",
+        "sha256": "b45f1904cfa0b663d9d1fa18e49b9d2249ee0f72eb2d9d978e33cbe3ecdcd549",
+        "note": "Preserve the actual main770 bounded reference-source measurement before combining the reviewed NW-1B receipt input correction; outcomes must stay identical."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-reference050-note-v1.json",
+        "sha256": "feed7330042031f0fb0cdd000870c78ede1396519020d4f61fc4fa0daba0f2e4",
+        "note": "Preserve prior deterministic receipt before original private reference source gains bounded Blob chunks. New measurement must retain every corpus observation and known gap; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-reference050-note-v1.json",
+        "sha256": "c4132d41e8911529c79dff67320941a5f1f7207f2934235ccf834fe44b341ec4",
+        "note": "Preserve prior deterministic receipt before original private reference source gains bounded Blob chunks. New measurement must retain every corpus observation and known gap; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261127-cover035-runtime-v1.json",
+        "sha256": "6efeeae4f0f1405467e0ff85d30f402255e18445d8587d994d032287952a190b",
+        "note": "Preserve the previous IR contract receipt before adding the existing author note field. The replacement retains all deterministic case outcomes and refreshes only measured input hashes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-document031-stream-source-v1.json",
+        "sha256": "e4f261cc8047ceabad05d226b41e69bb2b1145b42eff12c21bb953c292e1e930",
+        "note": "Preserve the measured document031 parent before registering the existing reference author note and updating the IR receipt input. Remeasure deterministic inputs only; corpus, outcomes, known gaps and human acceptance are unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261127-document031-auto-input-v1.json",
+        "sha256": "daf1085f59cda0ee579574baa4f2d8d70219969d78c6fda32a821ef34202c3c4",
+        "note": "Preserve the measured original before bounded Blob source reads and lazy import chunk retrieval. Remeasure only deterministic inputs; corpus, known gaps, provider behavior and human acceptance remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261127-release409-finite-service-main685-v1.json",
+        "sha256": "0531152751fd80358a1b885d38f306c55d8724ea8c3762c681740ce5836964ac",
+        "note": "Preserve the measured main receipt before wiring the existing adaptive document planner and sharing its unchanged request policy. Remeasure current deterministic inputs without changing corpus, outcomes or known gaps."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261127-markdown051-descriptions-v1.json",
         "sha256": "4be643a188bc5f821942501483bd04e172c6d71686ac30f77b89f02946c6026c",
@@ -1513,6 +1738,86 @@
         "path": "tests/acceptance/narrative-world/domain-projection-20261127-feedback541-cover-v1.json",
         "workPackage": "NW-1B-pre-main693-input",
         "note": "Preserved original receipt before actual current-main input remeasurement; unchanged corpus/gold and observed outcomes must be checked, not relabeled as new-source acceptance."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261127-release409-finite-service-main685-v1.json",
+        "sha256": "752f99750b82c416dca2943a3fa51e6cb54ea6f034173495fe33b5f8b8a7a0a1",
+        "note": "Preserve the prior NW-1B domain receipt before measuring the already-merged references.note declaration. All12 deterministic family observations stay equal; no new capability is inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-nw1b-reference-note-main770-v2.json",
+        "sha256": "489d2b9628f4b58508e9ef0f391845f9c929005fe76927f7e1e9fbf3491e0167",
+        "note": "Preserved before exact power adoption/native lifecycle adds reviewed source inputs; previous observations and gaps remain historical, not reinterpreted as new model or release acceptance."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-reference-note-main770-v2.json",
+        "sha256": "e4f8dd61a82ec2339c5aac7c5c2b07841c7c73db7f8aed711a7e947d7fe7d3cf",
+        "note": "Preserved before exact power adoption/native lifecycle adds reviewed source inputs; previous observations and gaps remain historical, not reinterpreted as new model or release acceptance."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-power048-adoption-v1.json",
+        "sha256": "d95a1db19b66ef5332f136c57538229af932d334901e157c45aa5dd3d043c089",
+        "note": "Remeasured exact power adoption/registry type inputs; all prior deterministic observations/gaps unchanged. No new model, product, device, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-power048-adoption-v1.json",
+        "sha256": "335203061f2d70c03a7c18bc22b4aee4521ea8a9770035c70b6cc4fc7bde1b6a",
+        "note": "Remeasured exact power adoption/registry type inputs; all prior deterministic observations/gaps unchanged. No new model, product, device, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-power048-copilot-v1.json",
+        "sha256": "b8735fd2ade4ef5f23abcd55225f9af417ab55de66e6a797144ef304a4f1f14b",
+        "note": "Preserve both actual parent measurements before combining current main794 manifest history with the exact power Skill/entry changes. Final manifest is frozen before remeasurement; no corpus, known-gap or model-acceptance relabeling."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-release409-main784-manifest-v1.json",
+        "sha256": "f211d04734dbe64019352e5874a119a76abe91ce3f318fca1ccd7cd28432eb65",
+        "note": "Preserve both actual parent measurements before combining current main794 manifest history with the exact power Skill/entry changes. Final manifest is frozen before remeasurement; no corpus, known-gap or model-acceptance relabeling."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-power048-copilot-main794-v2.json",
+        "sha256": "c4d492a4b9d7b65ef06d6de4abe202b29fc494e1f0a60380bca7b0377e1a6979",
+        "note": "Preserve the merged A4/main794 receipt before the exact multiple-rule source and portable rule-record title identity repair. Final manifest frozen before remeasurement; no corpus or acceptance relabeling."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-power048-record-authority-v1.json",
+        "sha256": "5cf0bcfa17ee12647695a384058e71975eb0c3b1b39c02b2f831b3c718dccd1a",
+        "note": "Preserve the merged power048 record-authority receipt before the existing original-novel allocation whitespace repair. Final manifest frozen before measurement; no corpus, known-gap or acceptance changes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-novel033-whitespace-v1.json",
+        "sha256": "02c95b5e95139dad2fc071a7680771539d01aab6abf0a30e181e618398e2c456",
+        "note": "Preserve the merged novel033 whitespace receipt before the history061 registered Skill and singleton text-CAS change. Deterministic findings and unsupported gaps must remain unchanged; no live-model or release acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-text-v1.json",
+        "sha256": "5484f13ec82fe887f75177c427895c7810cd1cb6771620952989d0237ccb32e8",
+        "note": "Preserve the initial history061 A1 candidate measurement before refreshing its required NW-1A registry/types input fingerprint and exact new-entry count assertions. No semantic expectations removed."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-history063-retirement-v1.json",
+        "sha256": "1d146d2417f4484876531e1963309e89597009dc4581b4201b296d075901d26b",
+        "note": "Preserve pre-World-history Canon owner admission evidence; corpus, observations, findings and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-history063-retirement-v1.json",
+        "sha256": "984d418146c44537141c5dcd915daf4a4d91d47703ff73e8132812666f12a7be",
+        "note": "Preserve pre-World-history Canon owner admission evidence; corpus, observations, findings and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-catalog-v1.json",
+        "sha256": "4bbe1cc22b6f5f3b4692cfb6544df088e75f87b8adfbce17d7c7aa02965e8e67",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-reference031-source-storage-v2.json",
+        "sha256": "1d6b37219766976e94bc08c8394572a7036cb2ba3c9c64478a3d55db2ef1b449",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-catalog-v1.json",
+        "sha256": "9c3cc76456adaa2e501711b06adbeb953931684c2bba9326a903545a4f997375",
+        "note": "Preserve pre-World-history author draft ownership measurement; unchanged corpus, findings, gaps and acceptance boundaries."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."
@@ -1523,7 +1828,6 @@
     "package.json",
     "scripts/ai-call-meta.mjs",
     "scripts/check-architecture.mjs",
-    "scripts/static-guard-bindings.mjs",
     "scripts/check-narrative-world-baseline.mjs",
     "scripts/evaluate-narrative-author-quality-local-codex.mjs",
     "scripts/evaluate-narrative-candidates-local-codex.mjs",
@@ -1561,18 +1865,27 @@
     "scripts/narrative-reader-storage.mjs",
     "scripts/narrative-reader-storage.test.mjs",
     "scripts/narrative-world-baseline-contract.mjs",
+    "scripts/quality/critical-coverage-scopes.json",
     "scripts/report-narrative-reader.mjs",
     "scripts/run-narrative-world-baseline.mjs",
+    "scripts/static-guard-bindings.mjs",
     "src/components/facts/NarrativeAnnotationPanel.tsx",
     "src/components/longform/LongformWorlds.tsx",
     "src/components/product/ProductProductionStudio.tsx",
+    "src/components/product/TextAdventureMediaReview.tsx",
     "src/components/product/WorldSharingPanel.tsx",
     "src/components/world-engine/NarrativeCompilationPanel.tsx",
+    "src/lib/adventure/production-artifacts-v2.ts",
+    "src/lib/agent/ai-entry-registry.json",
     "src/lib/agent/context-gateway-tools.ts",
     "src/lib/agent/execution-binding.ts",
+    "src/lib/agent/run/context-manifest.ts",
+    "src/lib/agent/run/ledger-portability.ts",
+    "src/lib/agent/skill-registry.ts",
     "src/lib/agent/world-query-tool-schema.ts",
     "src/lib/ai/chapter-memory/canonical-chapter-sequence.ts",
     "src/lib/ai/chapter-memory/text-normalization.ts",
+    "src/lib/ai/context-builder.ts",
     "src/lib/consistency/impact-analysis.ts",
     "src/lib/consistency/world-impact.ts",
     "src/lib/context-gateway/attempt-evidence.ts",
@@ -1590,22 +1903,48 @@
     "src/lib/context-gateway/world-release-provider-contract.ts",
     "src/lib/context-gateway/world-release-provider.ts",
     "src/lib/context-gateway/world-release-query-provider.ts",
+    "src/lib/cultivation/lifecycle.ts",
+    "src/lib/cultivation/power-authoring-adoption.ts",
+    "src/lib/cultivation/power-authoring-contract.ts",
+    "src/lib/cultivation/progress-lifecycle.ts",
     "src/lib/db/schema.ts",
-    "src/lib/export/registry-export.ts",
-    "src/lib/export/runtime-export-integrity.ts",
-    "src/lib/export/registry-import.ts",
+    "src/lib/db/transaction-integrity.ts",
     "src/lib/export/portable-table-structure.ts",
+    "src/lib/export/registry-export.ts",
+    "src/lib/export/registry-import.ts",
+    "src/lib/export/runtime-export-integrity.ts",
+    "src/lib/fact-ledger/setting-assertions.ts",
+    "src/lib/import/blob-text-source.ts",
+    "src/lib/import/chunk-text-registry.ts",
+    "src/lib/import/document-import-plan.ts",
+    "src/lib/import/document-parse-adoption.ts",
+    "src/lib/import/document-parse-backup-privacy.ts",
+    "src/lib/import/document-parse-binding.ts",
+    "src/lib/import/document-parse-durable.ts",
+    "src/lib/import/document-parse-request.ts",
+    "src/lib/import/frozen-source-recovery.ts",
+    "src/lib/import/pipeline.ts",
+    "src/lib/inspiration/preparation-contract.ts",
+    "src/lib/inspiration/preparation.ts",
+    "src/lib/media/blob-store.ts",
+    "src/lib/media/raster-image.ts",
     "src/lib/narrative-domain/codec.ts",
     "src/lib/narrative-domain/integrity.ts",
     "src/lib/narrative-domain/json.ts",
     "src/lib/narrative-domain/lifecycle.ts",
     "src/lib/narrative-domain/references.ts",
+    "src/lib/narrative-domain/semantic-export-references.ts",
     "src/lib/narrative-domain/sha256.ts",
     "src/lib/narrative-domain/visibility.ts",
     "src/lib/open-world/player-save-migration.ts",
+    "src/lib/product-platform/workspace-install.ts",
     "src/lib/product-production/commands.ts",
+    "src/lib/product-production/original-response-author-source.ts",
+    "src/lib/product-production/original-response-booking.ts",
     "src/lib/product-production/preview-source.ts",
     "src/lib/product-production/production-executor.ts",
+    "src/lib/product-production/read-details.ts",
+    "src/lib/product-production/recovery-policy.ts",
     "src/lib/product-production/service.ts",
     "src/lib/product-production/source-contracts.ts",
     "src/lib/product-production/world-source.ts",
@@ -1614,10 +1953,17 @@
     "src/lib/product/runtime-source-manifest.ts",
     "src/lib/product/source-contracts.ts",
     "src/lib/product/world-requirement-adapters.ts",
+    "src/lib/reference-analysis/content-skill.ts",
+    "src/lib/reference-analysis/context-selection.ts",
+    "src/lib/reference-analysis/source-storage.ts",
+    "src/lib/registry/adopt.ts",
+    "src/lib/registry/context-sources.ts",
     "src/lib/registry/fact-predicate-registry.ts",
     "src/lib/registry/project-tables.ts",
     "src/lib/registry/types.ts",
     "src/lib/retrieval/narrative-target-state.ts",
+    "src/lib/retrieval/rag-policy.ts",
+    "src/lib/types/import-session.ts",
     "src/lib/types/narrative-blueprint.ts",
     "src/lib/types/narrative-domain-registry.ts",
     "src/lib/types/narrative-domain.ts",
@@ -1631,13 +1977,18 @@
     "src/lib/types/narrative-time.ts",
     "src/lib/types/product-release.ts",
     "src/lib/types/rag-library.ts",
+    "src/lib/types/state-card.ts",
     "src/lib/types/world-impact.ts",
     "src/lib/types/world-product-contracts.ts",
     "src/lib/types/world-query.ts",
+    "src/lib/utils/legacy-id-array.ts",
     "src/lib/workspace/create-workspace.ts",
     "src/lib/workspace/lifecycle.ts",
     "src/lib/workspace/scope.ts",
     "src/lib/workspace/works.ts",
+    "src/lib/workspace/novel-original-contract.ts",
+    "src/stores/original-novel-import.ts",
+    "src/lib/workspace/workspace-allocation.ts",
     "src/lib/world-engine/aphelion-preset.ts",
     "src/lib/world-engine/authored-preset.ts",
     "src/lib/world-engine/derivation.ts",
@@ -1645,8 +1996,8 @@
     "src/lib/world-engine/draft.ts",
     "src/lib/world-engine/mist-harbor-preset.ts",
     "src/lib/world-engine/narrative-compilation-task.ts",
-    "src/lib/world-engine/narrative-derivation.ts",
     "src/lib/world-engine/narrative-derivation-portability.ts",
+    "src/lib/world-engine/narrative-derivation.ts",
     "src/lib/world-engine/narrative-domain-authoring.ts",
     "src/lib/world-engine/narrative-domain-candidate.ts",
     "src/lib/world-engine/narrative-domain-capture.ts",
@@ -1654,7 +2005,6 @@
     "src/lib/world-engine/narrative-domain-evidence.ts",
     "src/lib/world-engine/narrative-domain-projection.ts",
     "src/lib/world-engine/narrative-domain-registry.ts",
-    "src/lib/narrative-domain/semantic-export-references.ts",
     "src/lib/world-engine/narrative-identity.ts",
     "src/lib/world-engine/narrative-incremental.ts",
     "src/lib/world-engine/narrative-index-cache.ts",
@@ -1697,6 +2047,7 @@
     "src/lib/world-engine/world-reference.ts",
     "src/pages/AvgPage.tsx",
     "src/pages/CharacterChatPage.tsx",
+    "src/stores/import-session.ts",
     "tests/acceptance/narrative-world/author-quality-protocol-20261016-v1.json",
     "tests/acceptance/narrative-world/impact-model-protocol-20261015-v1.json",
     "tests/acceptance/narrative-world/impact-model-protocol-20261015-v2.json",
@@ -1737,6 +2088,7 @@
     "tests/helpers/narrative-scale-fixture.ts",
     "tests/helpers/narrative-scale-v2-fixture.ts",
     "tests/helpers/narrative-world-evaluation.ts",
+    "tests/helpers/raster-decoder-vitest.ts",
     "tests/regression/R-AGENT1-read-tool-registry.test.ts",
     "tests/regression/R-CTXG1-contract-provider-version.test.ts",
     "tests/regression/R-CTXG7-gateway-execution.test.ts",
@@ -1786,15 +2138,21 @@
     "tests/regression/R-NW-2D-recovery.test.ts",
     "tests/regression/R-NW-2E-author-quality-contract.test.ts",
     "tests/regression/R-NW-2E-author-quality-inputs.test.ts",
+    "tests/regression/R-NW-2E-byte-sink.test.ts",
     "tests/regression/R-NW-2E-canonical-root.test.ts",
     "tests/regression/R-NW-2E-deferred-projection.test.ts",
     "tests/regression/R-NW-2E-domain-allocations.test.ts",
+    "tests/regression/R-NW-2E-frozen-reference-binding.test.ts",
     "tests/regression/R-NW-2E-frozen-shapes.test.ts",
+    "tests/regression/R-NW-2E-fused-freeze-hash.test.ts",
     "tests/regression/R-NW-2E-grounded-knowledge.test.ts",
     "tests/regression/R-NW-2E-hash-backend.test.ts",
+    "tests/regression/R-NW-2E-identity-syntax.test.ts",
     "tests/regression/R-NW-2E-json-memory.test.ts",
     "tests/regression/R-NW-2E-lifecycle.test.ts",
+    "tests/regression/R-NW-2E-numeric-runs.test.ts",
     "tests/regression/R-NW-2E-packing.test.ts",
+    "tests/regression/R-NW-2E-posting-ownership.test.ts",
     "tests/regression/R-NW-2E-reader-contract.test.ts",
     "tests/regression/R-NW-2E-reader-evaluation.test.ts",
     "tests/regression/R-NW-2E-reader-judge.test.ts",
@@ -1803,6 +2161,8 @@
     "tests/regression/R-NW-2E-reference-index.test.ts",
     "tests/regression/R-NW-2E-scale-v2.test.ts",
     "tests/regression/R-NW-2E-scale.test.ts",
+    "tests/regression/R-NW-2E-token-digest.test.ts",
+    "tests/regression/R-NW-2E-utf8-token-bytes.test.ts",
     "tests/regression/R-NW-2E-verified-ir.test.ts",
     "tests/regression/R-NW-2E-version-dispatch.test.ts",
     "tests/regression/R-OPEN-WORLD4-player-save-store-integration.test.ts",
@@ -1814,49 +2174,11 @@
     "tests/regression/R-WORLD-D-phase-d-closure.test.ts",
     "tests/setup.ts",
     "vitest.config.ts",
-    "tests/regression/R-NW-2E-posting-ownership.test.ts",
-    "tests/regression/R-NW-2E-fused-freeze-hash.test.ts",
-    "tests/regression/R-NW-2E-identity-syntax.test.ts",
-    "tests/regression/R-NW-2E-frozen-reference-binding.test.ts",
-    "tests/regression/R-NW-2E-token-digest.test.ts",
-    "tests/regression/R-NW-2E-byte-sink.test.ts",
-    "tests/regression/R-NW-2E-numeric-runs.test.ts",
-    "tests/regression/R-NW-2E-utf8-token-bytes.test.ts",
-    "src/lib/types/state-card.ts",
-    "scripts/quality/critical-coverage-scopes.json",
-    "src/components/product/TextAdventureMediaReview.tsx",
-    "src/lib/adventure/production-artifacts-v2.ts",
-    "src/lib/agent/ai-entry-registry.json",
-    "src/lib/agent/run/context-manifest.ts",
-    "src/lib/agent/run/ledger-portability.ts",
-    "src/lib/agent/skill-registry.ts",
-    "src/lib/db/transaction-integrity.ts",
-    "src/lib/import/document-parse-adoption.ts",
-    "src/lib/import/document-parse-backup-privacy.ts",
-    "src/lib/import/document-parse-binding.ts",
-    "src/lib/import/document-parse-durable.ts",
-    "src/lib/import/document-parse-request.ts",
-    "src/lib/import/pipeline.ts",
-    "src/lib/inspiration/preparation-contract.ts",
-    "src/lib/inspiration/preparation.ts",
-    "src/lib/media/blob-store.ts",
-    "src/lib/media/raster-image.ts",
-    "src/lib/product-production/recovery-policy.ts",
-    "src/lib/registry/adopt.ts",
-    "src/lib/registry/context-sources.ts",
-    "src/lib/retrieval/rag-policy.ts",
-    "src/lib/types/import-session.ts",
-    "src/lib/utils/legacy-id-array.ts",
-    "src/stores/import-session.ts",
-    "tests/helpers/raster-decoder-vitest.ts",
-    "src/lib/product-platform/workspace-install.ts",
-    "src/lib/workspace/workspace-allocation.ts",
-    "src/lib/product-production/original-response-author-source.ts",
-    "src/lib/product-production/original-response-booking.ts",
-    "src/lib/product-production/read-details.ts",
-    "src/lib/ai/context-builder.ts",
-    "src/lib/reference-analysis/context-selection.ts",
-    "src/lib/reference-analysis/content-skill.ts"
+    "src/lib/history/keyword-refine.ts",
+    "src/lib/agent/history-keyword-refine-copilot.ts",
+    "src/lib/import/original-file.ts",
+    "src/stores/retired-history-cleanup.ts",
+    "tests/regression/R-063-history-data-retirement.test.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

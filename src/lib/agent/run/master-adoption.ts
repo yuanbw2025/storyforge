@@ -1,3 +1,16 @@
+import { assertHistoryKeywordRefineReadyV1, adoptRestoredHistoryKeywordRefineCandidateV1, historyKeywordRefineCandidateMatchesDraftsV1 } from '../history-keyword-refine-copilot'
+import { historyKeywordRefineTransactionTablesV1, type HistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
+import { assertHistoryKeywordContentReadyV1, adoptRestoredHistoryKeywordContentCandidateV1, historyKeywordContentCandidateMatchesDraftsV1 } from '../history-keyword-content-copilot'
+import { historyKeywordContentTransactionTablesV1, type HistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
+import { assertHistoryKeywordSuggestionsReadyV1, adoptRestoredHistoryKeywordSuggestionsCandidateV1, historyKeywordSuggestionsCandidateMatchesDraftsV1 } from '../history-keyword-suggestions-copilot'
+import { historyKeywordDraftTransactionTablesV1 } from '../../history/keyword-drafts'
+import type { HistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
+import { adoptRestoredHistoryEventsCandidateV1, assertHistoryEventCandidateReadyV1, historyEventsCandidateMatchesBusinessV1 } from '../history-events-copilot'
+import { historyEventCreationTransactionTablesV1, type HistoryEventCreationSnapshotV1 } from '../../history/event-creation-adoption'
+import { adoptRestoredHistoryTextCandidateV1, assertHistoryTextCandidateReadyV1, historyTextCandidateMatchesBusinessV1, type HistoryTextSnapshotV1 } from '../history-text-copilot'
+import { worldHistoryAdoptionTransactionTablesV1 } from '../../registry/adopt'
+import { adoptRestoredPowerAuthoringCandidateV1, assertPowerAuthoringCandidateReadyV1, powerAuthoringCandidateMatchesBusinessV1, type PowerAuthoringCopilotSnapshotV1 } from '../power-authoring-copilot'
+import { powerAuthoringTransactionTablesV1 } from '../../cultivation/power-authoring-adoption'
 import Dexie from 'dexie'
 import { detailedOutlineAuthoringPostStateMatchesV1, type DetailedOutlineAuthoringSnapshotV1 } from '../detailed-outline-authoring'
 import { db } from '../../db/schema'
@@ -207,6 +220,12 @@ export async function beginMasterAgentCandidateAdoptionV1(
   input: MasterAgentCandidateAdoptionRefV1,
 ): Promise<ResolvedMasterCandidateV1> {
   const resolved = await resolveCandidate(input)
+  if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine') await assertHistoryKeywordRefineReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
+  if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.contentRevision) {
     try {
       await assertWorkspaceContentRevisionFreshV1(
@@ -305,6 +324,15 @@ export async function beginMasterAgentCandidateAdoptionV1(
   return resolveCandidate(input)
 }
 
+async function staleClosedFieldCandidateAfterSourceChangeV1(input: MasterAgentCandidateAdoptionRefV1, resolved: ResolvedMasterCandidateV1): Promise<void> {
+  if (!['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(resolved.candidate.payload.skillId!)) return
+  const current = await readAgentRunV1(input.scope, input.runId), step = current.projection.steps[resolved.stepId]
+  if (!step?.candidateHash || !['awaiting_confirmation', 'running'].includes(step.status) || step.candidateHash !== resolved.candidate.payload.candidateHash) return
+  await appendAgentRunEventV1({ scope: input.scope, runId: input.runId, type: 'candidate.staled',
+    payload: { stepId: resolved.stepId, candidateHash: step.candidateHash, reason: '设定采纳前原作用域、原记录、引用或上下文已变化。原候选保留，请核对后拒绝并重新生成。' },
+    expectedLastSequence: current.projection.lastSequence })
+}
+
 export async function commitMasterAgentCandidateAdoptionV1(
   input: MasterAgentCandidateAdoptionRefV1,
   dependencies: MasterAgentAdoptionDependenciesV1 = {},
@@ -330,7 +358,18 @@ export async function commitMasterAgentCandidateAdoptionV1(
 
   // Confirmation and the business write are separate crash-recovery boundaries;
   // re-check freshness immediately before the only Canon mutation.
-  await assertRequiredContextGatewayFresh(input, resolved)
+  try {
+    if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine') await assertHistoryKeywordRefineReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
+    if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions') await assertHistoryKeywordSuggestionsReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft })
+    if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')) await assertHistoryEventCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft })
+  if (resolved.candidate.payload.skillId === 'world-origin.history-text') await assertHistoryTextCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: resolved.candidate.draft })
+    if (resolved.candidate.payload.skillId === 'world-origin.power-authoring') await assertPowerAuthoringCandidateReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: resolved.candidate.draft })
+    await assertRequiredContextGatewayFresh(input, resolved)
+  } catch (error) {
+    await staleClosedFieldCandidateAfterSourceChangeV1(input, resolved)
+    throw error
+  }
 
   if (!startedFor(resolved.snapshot, resolved.stepId, resolved.candidate.payload.candidateHash!)) {
     await appendAgentRunEventV1({
@@ -353,9 +392,56 @@ export async function commitMasterAgentCandidateAdoptionV1(
   }
 
   await assertRequiredSemanticReviewFresh(resolved)
+  let message: string
+  let adoptionHash: string
+  let snapshot: AgentRunSnapshotV1
+  if (['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(resolved.candidate.payload.skillId!)) {
+    const isRefine = resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine'
+    const isContent = resolved.candidate.payload.skillId === 'world-origin.history-keyword-content'
+    const isSuggestions = resolved.candidate.payload.skillId === 'world-origin.history-keyword-suggestions'
+    const isEvents = ['world-origin.history-events', 'world-origin.history-event-refine'].includes(resolved.candidate.payload.skillId ?? '')
+    const isHistory = isEvents || resolved.candidate.payload.skillId === 'world-origin.history-text'
+    const history = resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1
+    const power = resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1
+    message = isRefine ? '原历史关键词所选字段已保存。' : isContent ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。' : isSuggestions ? '所选关键词建议已转入独立草稿，尚未成为正式设定。' : `${isHistory ? '历史' : '力量'}设定“${resolved.candidate.payload.label}”已按本次目标写入。`
+    adoptionHash = await hashCanonicalValue({ version: 1, candidateHash: resolved.candidate.payload.candidateHash,
+      evidence: { agentId: 'world-origin', candidateEventId: input.candidateEventId, message } })
+    snapshot = await readAgentRunV1(input.scope, input.runId)
+    const original = snapshot
+    await db.transaction('rw', [...(isRefine ? historyKeywordRefineTransactionTablesV1() : isContent ? historyKeywordContentTransactionTablesV1() : isSuggestions ? historyKeywordDraftTransactionTablesV1() : isEvents ? historyEventCreationTransactionTablesV1() : isHistory ? [...worldHistoryAdoptionTransactionTablesV1(), db.works] : powerAuthoringTransactionTablesV1(power.request.target.table)), db.agentRuns, db.agentRunEvents, db.agentEvents], () => {
+      const transaction = Dexie.currentTransaction!
+      // The domain adopter deliberately awaits native crypto. Anchor each
+      // continuation in this original Dexie zone, so Run events cannot escape
+      // into independent auto-committed transactions after the formal write.
+      return Dexie.Promise.all([
+        transaction.table(db.agentRuns.name).get(input.runId), transaction.table(db.agentEvents.name).get(input.candidateEventId),
+      ]).then(([current, event]) => {
+        if (current?.lastSequence !== original.projection.lastSequence || current.projectionHash !== original.run.projectionHash
+          || event?.content !== resolved.candidate.draft || event.payload !== resolved.candidate.event.payload) throw new Error('原采纳请求或候选已变化。')
+        maybeInjectHarnessFaultV1('adoption.before-write')
+        return Dexie.Promise.resolve(isRefine ? adoptRestoredHistoryKeywordRefineCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isContent ? adoptRestoredHistoryKeywordContentCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isSuggestions ? adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isEvents ? adoptRestoredHistoryEventsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isHistory ? adoptRestoredHistoryTextCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: history, draft: resolved.candidate.draft, owner: { transaction } }) : adoptRestoredPowerAuthoringCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
+          snapshot: power, draft: resolved.candidate.draft, owner: { transaction } }))
+      }).then(() => dependencies.afterBusinessAdoption ? Dexie.waitFor(dependencies.afterBusinessAdoption()) : undefined).then(() => {
+        maybeInjectHarnessFaultV1('adoption.after-write')
+        const envelope = { version: 1, runId: input.runId, generation: original.run.generation, projectId: input.scope.projectId,
+          worldGroupId: original.run.worldGroupId, contractHash: original.run.contractHash, createdAt: Date.now() }
+        return Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(original, parseAgentRunEventV1({ ...envelope,
+          sequence: original.projection.lastSequence + 1, type: 'adoption.committed', payload: { stepId: resolved.stepId,
+            candidateHash: resolved.candidate.payload.candidateHash!, adoptionHash } }))).then(committed => {
+          snapshot = committed
+          return Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(snapshot, parseAgentRunEventV1({ ...envelope,
+            sequence: snapshot.projection.lastSequence + 1, type: 'step.succeeded', payload: { stepId: resolved.stepId,
+              attempt: original.projection.steps[resolved.stepId].attempt, outputHash: resolved.candidate.payload.candidateHash! } })))
+        }).then(succeeded => { snapshot = succeeded })
+      })
+    }).catch(async error => {
+      if (error instanceof Error && (error.message.includes('[PowerAuthoring] 原记录或引用已变化') || error.message.includes('[HistoryText] 原历史内容已变化') || error.message.includes('[HistoryEvents]') || error.message.includes('[HistoryKeywordSuggestions]') || error.message.includes('[HistoryKeywordContent]'))) await staleClosedFieldCandidateAfterSourceChangeV1(input, resolved)
+      throw error
+    })
+  } else {
   const adopt = dependencies.adopt ?? adoptMasterCandidate
   maybeInjectHarnessFaultV1('adoption.before-write')
-  const message = await adopt({
+  message = await adopt({
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
@@ -366,7 +452,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
   })
   await dependencies.afterBusinessAdoption?.()
   maybeInjectHarnessFaultV1('adoption.after-write')
-  const adoptionHash = await hashCanonicalValue({
+  adoptionHash = await hashCanonicalValue({
     version: 1,
     candidateHash: resolved.candidate.payload.candidateHash,
     evidence: {
@@ -375,7 +461,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
       message,
     },
   })
-  let snapshot = await readAgentRunV1(input.scope, input.runId)
+  snapshot = await readAgentRunV1(input.scope, input.runId)
   step = snapshot.projection.steps[resolved.stepId]
   await db.transaction(
     'rw',
@@ -405,6 +491,8 @@ export async function commitMasterAgentCandidateAdoptionV1(
       })
     },
   )
+  }
+
   try {
     await appendMasterAgentImpactReportV1({
       scope: input.scope,
@@ -512,6 +600,12 @@ async function businessAlreadyMatches(
 ): Promise<boolean> {
   const agentId = candidate.payload.agentId
   if (agentId === 'world-origin') {
+    if (candidate.payload.skillId === 'world-origin.history-keyword-refine') return historyKeywordRefineCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: candidate.draft })
+    if (candidate.payload.skillId === 'world-origin.history-keyword-content') return historyKeywordContentCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: candidate.draft })
+    if (candidate.payload.skillId === 'world-origin.history-keyword-suggestions') return historyKeywordSuggestionsCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: candidate.draft })
+    if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return historyEventsCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: candidate.draft })
+    if (candidate.payload.skillId === 'world-origin.history-text') return historyTextCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: candidate.draft })
+    if (candidate.payload.skillId === 'world-origin.power-authoring') return powerAuthoringCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.worldview-field') {
       const parsed = parseWorldviewFieldCandidateDraft(candidate.draft)
       const rows = await readOwnedRows<any>(input.scope, 'worldviews', { owner: 'world' })
