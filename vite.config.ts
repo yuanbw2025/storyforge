@@ -96,6 +96,12 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Canon aggregate renderers are passive: no DB, model or application state.
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'
+  // Pure state parsing, immutable error identities and small dictionaries have
+  // no DB/store/AI imports. Keep the class and its renderers together so their
+  // shared instanceof boundary does not create a cross-chunk initialization loop.
+  if (id.endsWith('/src/lib/types/state-card.ts')
+    || /\/src\/i18n\/state-card(?:-source)?\.ts$/.test(id)
+    || /\/src\/i18n\/domains\/state-card\/[^/]+\.json$/.test(id)) return 'state-card-domain'
   // Planning/continuity presenters and their scene validator are passive leaves.
   if (/\/src\/lib\/(?:outline\/planning-context-text|ai\/chapter-memory\/(?:continuity-text|handoff-format)|types\/detailed-outline)\.ts$/.test(id)) return 'planning-context-text'
   // Pure core messages/format/state have no dependency on product stores.
