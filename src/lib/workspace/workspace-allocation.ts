@@ -1,5 +1,5 @@
 /** Internal root allocation; authoring and verified installation are its only callers. */
-import { splitDocumentChapters } from '../import/chunker'
+import { splitDocumentChapters, quickHash } from '../import/chunker'
 import { db } from '../db/schema'
 import { generateWorkspaceUid } from '../memory/identity'
 import { generateWorkspaceScopeCode, generateWorldCode } from './identity'
@@ -10,6 +10,7 @@ import { buildWorkRecord } from './works'
 import { deriveShortNovelStructure } from './work-kind'
 import { buildShortNovelProductionRecordV1 } from '../short-novel/service'
 import { countWords, plainTextToHtml, importedNovelTextToHtmlV1 } from '../utils/html'
+import { IMPORTED_NOVEL_MAX_CHARS_V1 } from './novel-original-contract'
 
 
 function projectRoot(input: CreateWorkspaceInput, options: CreateWorkspaceOptions, now: number): Project {
@@ -105,7 +106,10 @@ export async function allocateWorkspace(
   if (initialChapterSummary && initialChapterSummary.length > 4_000) throw new Error('首章创意种子不得超过 4000 字符')
   if (initialChapterContent && (initialChapterContent.length > 200_000 || countWords(initialChapterContent) > 25_000)) throw new Error('导入正文不得超过 20 万字符或 25,000 字')
   const importedNovelText = options.importedNovelText
-  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim() || importedNovelText.length > 5_000_000)) throw new Error('导入原作需为非空长篇文本，最多 500 万字符')
+  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim() || importedNovelText.length > IMPORTED_NOVEL_MAX_CHARS_V1)) throw new Error('导入原作需为非空长篇文本，最多 500 万字符')
+  if (options.importedNovelFilename != null && (!importedNovelText || !options.importedNovelFilename.trim()
+    || options.importedNovelFilename.length > 512)) throw new Error('原作来源文件名无效')
+  const originalHash = options.importedNovelFilename ? quickHash(importedNovelText!) : undefined
   const now = Date.now()
   const preparedProject = projectRoot(input, options, now)
   const genres = input.genres.length ? [...input.genres] : ['other']
@@ -163,10 +167,14 @@ export async function allocateWorkspace(
       const chunks = splitDocumentChapters(importedNovelText)
       for (let index = 0; index < chunks.length; index++) {
         // Use original offsets to retain paragraph separators and any preface exactly once.
-        const content = importedNovelText.slice(index === 0 ? 0 : chunks[index].startChar, index + 1 < chunks.length ? chunks[index + 1].startChar : importedNovelText.length)
+        const start = index === 0 ? 0 : chunks[index].startChar
+        const end = index + 1 < chunks.length ? chunks[index + 1].startChar : importedNovelText.length
+        const content = importedNovelText.slice(start, end)
         const title = chunks[index].label || `原作第 ${index + 1} 部分`
         const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId, parentId: null, type: 'chapter', title, summary: '', order: index, createdAt: now, updatedAt: now }, { owner: 'work' })) as number
-        await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId, outlineNodeId, title, content: importedNovelTextToHtmlV1(content), wordCount: countWords(content), status: 'draft', order: index, notes: '', createdAt: now, updatedAt: now }, { owner: 'work' }))
+        const notes = options.importedNovelFilename
+          ? `原文导入来源：${options.importedNovelFilename}\n原文字符范围（UTF-16）：[${start}, ${end})\n原文快速指纹：${originalHash}` : ''
+        await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId, outlineNodeId, title, content: importedNovelTextToHtmlV1(content), wordCount: countWords(content), status: 'draft', order: index, notes, createdAt: now, updatedAt: now }, { owner: 'work' }))
       }
     }
     const createdWorld = { ...world, id: worldId }
