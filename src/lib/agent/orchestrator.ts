@@ -1,3 +1,5 @@
+import { prepareHistoryKeywordRefineCopilotV1, adoptRestoredHistoryKeywordRefineCandidateV1 } from './history-keyword-refine-copilot'
+import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineCandidateV1, type HistoryKeywordRefineRequestV1, type HistoryKeywordRefineSnapshotV1 } from '../history/keyword-refine'
 import { prepareHistoryKeywordContentCopilotV1, adoptRestoredHistoryKeywordContentCandidateV1 } from './history-keyword-content-copilot'
 import { parseHistoryKeywordContentRequestV1, parseHistoryKeywordContentV1, type HistoryKeywordContentRequestV1, type HistoryKeywordContentSnapshotV1 } from '../history/keyword-content'
 import { prepareHistoryKeywordSuggestionsCopilotV1, adoptRestoredHistoryKeywordSuggestionsCandidateV1 } from './history-keyword-suggestions-copilot'
@@ -246,6 +248,7 @@ export interface MasterAgentTask {
   /** 中途重规划面板冻结的角色变更、保护区、锚点与方案选择。 */
   characterRevisionRequest?: CharacterRevisionTaskInputV1
   /** 已有角色补全面板冻结的目标角色、字段闭集与剧情证据开关。 */
+  historyKeywordRefineRequest?: HistoryKeywordRefineRequestV1
   historyKeywordContentRequest?: HistoryKeywordContentRequestV1
   historyKeywordSuggestionRequest?: HistoryKeywordSuggestionRequestV1
   historyEventRequest?: HistoryEventCreationRequestV1
@@ -302,6 +305,7 @@ export interface MasterCandidatePayload {
   selectedFragmentIds?: string[]
   characterDrivenPlanId?: number
   characterRevisionRequest?: CharacterRevisionTaskInputV1
+  historyKeywordRefineRequest?: HistoryKeywordRefineRequestV1
   historyKeywordContentRequest?: HistoryKeywordContentRequestV1
   historyKeywordSuggestionRequest?: HistoryKeywordSuggestionRequestV1
   historyEventRequest?: HistoryEventCreationRequestV1
@@ -425,6 +429,7 @@ export interface PinnedMasterAgentTaskV1 {
   inspirationFragmentIds?: string[]
   characterDrivenPlanId?: number
   characterRevisionRequest?: CharacterRevisionTaskInputV1
+  historyKeywordRefineRequest?: HistoryKeywordRefineRequestV1
   historyKeywordContentRequest?: HistoryKeywordContentRequestV1
   historyKeywordSuggestionRequest?: HistoryKeywordSuggestionRequestV1
   historyEventRequest?: HistoryEventCreationRequestV1
@@ -454,6 +459,7 @@ function governedPromptModuleForTaskV1(
     const mode = /灵感反推模式=(single|multiworld)\b/.exec(task.instruction)?.[1]
     if (mode) return mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   }
+  if (skill.executionMode === 'history-keyword-refine') return 'history.keyword-refine'
   if (skill.executionMode === 'history-keyword-content') return 'history.keyword-content'
   if (skill.executionMode === 'history-keyword-suggestions') return 'history.keyword-suggestions'
   if (skill.id === 'world-origin.history-event-refine') return 'history.event-refine'
@@ -777,8 +783,10 @@ export async function createMasterAgentPlan(input: {
     ) throw new Error('只有故事线 Skill 可以固定既有故事线变换请求。')
     if ((pinned.powerAuthoringRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.power-authoring')) throw new Error('力量 Skill 必须固定唯一力量目标，其他 Skill 不得携带力量请求。')
     if ((pinned.historyTextRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-text')) throw new Error('历史文本 Skill 必须固定字段，其他 Skill 不得携带历史请求。')
+    if ((pinned.historyKeywordRefineRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-refine')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
     if ((pinned.historyKeywordContentRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-content')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
     if ((pinned.historyKeywordSuggestionRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-suggestions')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
+    const historyKeywordRefineRequest = pinned.historyKeywordRefineRequest === undefined ? undefined : parseHistoryKeywordRefineRequestV1(pinned.historyKeywordRefineRequest)
     const historyKeywordContentRequest = pinned.historyKeywordContentRequest === undefined ? undefined : parseHistoryKeywordContentRequestV1(pinned.historyKeywordContentRequest)
     const historyKeywordSuggestionRequest = pinned.historyKeywordSuggestionRequest === undefined ? undefined : parseHistoryKeywordSuggestionRequestV1(pinned.historyKeywordSuggestionRequest)
     if ((pinned.historyEventRequest !== undefined) !== (pinned.agentId === 'world-origin' && ['world-origin.history-events', 'world-origin.history-event-refine'].includes(pinnedSkillId))) throw new Error('事件 Skill 必须固定本次草稿身份，其他 Skill 不得携带事件请求。')
@@ -814,6 +822,7 @@ export async function createMasterAgentPlan(input: {
       ...(pinned.characterDrivenPlanId !== undefined
         ? { characterDrivenPlanId: pinned.characterDrivenPlanId }
         : {}),
+      ...(historyKeywordRefineRequest !== undefined ? { historyKeywordRefineRequest } : {}),
       ...(historyKeywordContentRequest !== undefined ? { historyKeywordContentRequest } : {}),
       ...(historyKeywordSuggestionRequest !== undefined ? { historyKeywordSuggestionRequest } : {}),
       ...(historyEventRequest !== undefined ? { historyEventRequest } : {}),
@@ -1399,6 +1408,24 @@ async function executeSequentialMasterAgentPlan(
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
             workspaceScope: scope, historyKeywordContentRequest: task.historyKeywordContentRequest, promptExecutionEvidence: prepared.promptExecutionEvidence, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity },
+            draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.contextGatewayExecution,
+              assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
+          outputs.set(task.id, draft)
+        } else if (skill.executionMode === 'history-keyword-refine') {
+          if (!task.historyKeywordRefineRequest) throw new Error('历史任务缺少固定字段。')
+          const prepared = await prepareHistoryKeywordRefineCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
+            request: task.historyKeywordRefineRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
+          await attachMasterTaskRequestContextV1(prepared, task)
+          await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
+          const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
+          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+            run: async messages => parseHistoryKeywordRefineCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
+            prepared: prepared.prepared, budget, callLabel: '历史关键词条目创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+          const draft = JSON.stringify(result.output, null, 2)
+          candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
+            label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
+            workspaceScope: scope, historyKeywordRefineRequest: task.historyKeywordRefineRequest, promptExecutionEvidence: prepared.promptExecutionEvidence, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity },
             draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.contextGatewayExecution,
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
@@ -2442,6 +2469,8 @@ export async function adoptMasterCandidate(input: {
     })
   } else if (input.payload.skillId === 'world-origin.history-keyword-content') {
     await adoptRestoredHistoryKeywordContentCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: input.draft })
+  } else if (input.payload.skillId === 'world-origin.history-keyword-refine') {
+    await adoptRestoredHistoryKeywordRefineCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: input.draft })
   } else if (input.payload.skillId === 'world-origin.history-keyword-suggestions') {
     await adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: input.draft })
   } else if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(input.payload.skillId ?? '')) {
@@ -2634,7 +2663,9 @@ export async function adoptMasterCandidate(input: {
     useCharacterDrivenPlanStore.getState().loadAll(scope),
   ])
   return input.payload.agentId === 'world-origin'
-    ? input.payload.skillId === 'world-origin.history-keyword-content'
+    ? input.payload.skillId === 'world-origin.history-keyword-refine'
+      ? '原历史关键词所选字段已保存。'
+      : input.payload.skillId === 'world-origin.history-keyword-content'
       ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。'
       : input.payload.skillId === 'world-origin.history-keyword-suggestions'
       ? '所选关键词建议已转入独立草稿，尚未成为正式设定。'

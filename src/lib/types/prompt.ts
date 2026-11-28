@@ -31,6 +31,7 @@ export const PROMPT_MODULE_KEYS = [
   'history.event-refine',
   'history.overview-calendar',
   'history.keyword-content',
+  'history.keyword-refine',
   'history.keyword-suggestions',
   // 角色
   'character.generate',

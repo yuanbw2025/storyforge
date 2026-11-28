@@ -780,6 +780,10 @@ export const FIELD_REGISTRY: FieldSpec[] = [
   longtext('historicalTimelineEvents', 'aiBrainstorm'),
   longtext('historicalKeywords', 'aiConsult'),
   longtext('historicalKeywords', 'aiBrainstorm'),
+  longtext('historicalKeywords', 'description'),
+  longtext('historicalKeywords', 'conceptNote'),
+  text('historicalKeywords', 'customTimeRange'),
+  text('historicalKeywords', 'location'),
 
   // HARNESS-76: durable style learning may replace only the generated profile
   // and its deterministic sampling receipt. Revision pairs and calibration

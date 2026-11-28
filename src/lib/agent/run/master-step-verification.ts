@@ -1,3 +1,4 @@
+import { parseHistoryKeywordRefineCandidateV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { parseHistoryKeywordContentV1, parseHistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
 import { parseHistoryKeywordSuggestionsV1, parseHistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
 import { parseHistoryEventCreationSnapshotV1 } from '../../history/event-creation-adoption'
@@ -36,6 +37,7 @@ export const MASTER_CANDIDATE_STEP_VERIFIER_SET_VERSION_V1 = 'master-candidate-s
 
 function validateCandidateDraft(payload: MasterCandidatePayload, draft: string): void {
   if (payload.agentId === 'world-origin') {
+    if (payload.skillId === 'world-origin.history-keyword-refine') { parseHistoryKeywordRefineCandidateV1(draft, parseHistoryKeywordRefineSnapshotV1(payload.baseSnapshot).request); return }
     if (payload.skillId === 'world-origin.history-keyword-content') { parseHistoryKeywordContentV1(draft, parseHistoryKeywordContentSnapshotV1(payload.baseSnapshot).request); return }
     if (payload.skillId === 'world-origin.history-keyword-suggestions') { parseHistoryKeywordSuggestionsV1(draft, parseHistoryKeywordSuggestionsSnapshotV1(payload.baseSnapshot).request); return }
     if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(payload.skillId ?? '')) { parseHistoryEventCandidatesV1(draft, parseHistoryEventCreationSnapshotV1(payload.baseSnapshot).request); return }

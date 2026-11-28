@@ -1,3 +1,4 @@
+import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { parseHistoryKeywordContentRequestV1, parseHistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
 import { parseHistoryKeywordSuggestionRequestV1, parseHistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
 import { parseHistoryEventCreationRequestV1 } from '../../history/event-creation-contract'
@@ -405,6 +406,12 @@ function readOptionalHistoryKeywordContentRequest(value: Record<string, unknown>
   if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-content') fail(label + '.historyKeywordContentRequest 无效')
   return parseHistoryKeywordContentRequestV1(value.historyKeywordContentRequest)
 }
+function readOptionalHistoryKeywordRefineRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+  const present = Object.prototype.hasOwnProperty.call(value, 'historyKeywordRefineRequest')
+  if (!present) { if (skillId === 'world-origin.history-keyword-refine') fail(label + '.historyKeywordRefineRequest 缺失'); return undefined }
+  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-refine') fail(label + '.historyKeywordRefineRequest 无效')
+  return parseHistoryKeywordRefineRequestV1(value.historyKeywordRefineRequest)
+}
 function readOptionalHistoryKeywordSuggestionRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyKeywordSuggestionRequest')
   if (!present) { if (skillId === 'world-origin.history-keyword-suggestions') fail(label + '.historyKeywordSuggestionRequest 缺失'); return undefined }
@@ -520,7 +527,7 @@ function readRequiredSkillId(
   if (typeof value.skillId !== 'string') fail(label + '.skillId 无效')
   const skill = getAgentSkillV1(value.skillId, agentId)
   const allowedModes: Record<DomainAgentId, ReadonlySet<string>> = {
-    'world-origin': new Set(['worldview-field', 'story-core', 'creative-rules', 'power-authoring', 'history-text', 'history-events', 'history-keyword-suggestions', 'history-keyword-content']),
+    'world-origin': new Set(['worldview-field', 'story-core', 'creative-rules', 'power-authoring', 'history-text', 'history-events', 'history-keyword-suggestions', 'history-keyword-content', 'history-keyword-refine']),
     character: new Set(['create', 'supplement', 'lifecycle']),
     inspiration: new Set(['reverse']),
     outline: new Set(['auto', 'details', 'story-arcs', 'storyline-progress', 'character-driven', 'character-revision', 'volumes', 'chapters']),
@@ -544,6 +551,7 @@ function promptModuleForPlanTaskV1(
     const mode = /灵感反推模式=(single|multiworld)\b/.exec(instruction)?.[1]
     if (mode) return mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   }
+  if (skill.executionMode === 'history-keyword-refine') return 'history.keyword-refine'
   if (skill.executionMode === 'history-keyword-content') return 'history.keyword-content'
   if (skill.executionMode === 'history-keyword-suggestions') return 'history.keyword-suggestions'
   if (skill.id === 'world-origin.history-event-refine') return 'history.event-refine'
@@ -595,7 +603,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     assertKeysWithOptional(
       item,
       ['id', 'agentId', 'skillId', 'instruction', 'dependsOn'],
-      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext'],
+      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext'],
       '主 Agent 计划任务 ' + (index + 1),
     )
     const id = readString(item.id, `主 Agent 计划任务 ${index + 1}.id`, MAX_TASK_ID_CHARS)
@@ -639,6 +647,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       skillId,
       '主 Agent 计划任务 ' + id,
     )
+    const historyKeywordRefineRequest = readOptionalHistoryKeywordRefineRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
     const historyKeywordContentRequest = readOptionalHistoryKeywordContentRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
     const historyKeywordSuggestionRequest = readOptionalHistoryKeywordSuggestionRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
     const historyEventRequest = readOptionalHistoryEventRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
@@ -685,6 +694,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       ...(inspirationFragmentIds !== undefined ? { inspirationFragmentIds } : {}),
       ...(characterDrivenPlanId !== undefined ? { characterDrivenPlanId } : {}),
       ...(characterRevisionRequest !== undefined ? { characterRevisionRequest } : {}),
+      ...(historyKeywordRefineRequest !== undefined ? { historyKeywordRefineRequest } : {}),
       ...(historyKeywordContentRequest !== undefined ? { historyKeywordContentRequest } : {}),
       ...(historyKeywordSuggestionRequest !== undefined ? { historyKeywordSuggestionRequest } : {}),
       ...(historyEventRequest !== undefined ? { historyEventRequest } : {}),
@@ -736,7 +746,9 @@ function writeTargetsForPlan(plan: MasterAgentPlan): Array<{
   const byTable = new Map<string, { fields: Set<string>; adoptionExtension?: string }>()
   plan.tasks.forEach(task => {
     const skill = resolveAgentSkillV1(task.agentId, task.skillId)
-    const writeTargets = skill.id === 'world-origin.history-event-refine'
+    const writeTargets = skill.executionMode === 'history-keyword-refine'
+      ? [{ table: 'historicalKeywords', fields: task.historyKeywordRefineRequest!.fields, adoptionExtension: 'history-keyword-refine-v1' }]
+      : skill.id === 'world-origin.history-event-refine'
       ? [{ table: 'historicalTimelineEvents', fields: task.historyEventRequest!.fields! }]
       : skill.executionMode === 'history-text'
       ? [{ table: 'histories', fields: task.historyTextRequest!.field === 'joint' ? ['overview', 'eraSystem'] : [task.historyTextRequest!.field] }]
@@ -787,7 +799,9 @@ function semanticReviewTaskIdsForPlan(plan: MasterAgentPlan): string[] {
 function requiredContextGatewayWriteTargetForTaskV1(task: MasterAgentTask): string | undefined {
   const skill = resolveAgentSkillV1(task.agentId, task.skillId)
   // The closed extension appends private author drafts; no canonical message field grant.
-  const specializedWriteTarget = ['history-keyword-suggestions', 'history-keyword-content'].includes(skill.executionMode)
+  const specializedWriteTarget = skill.executionMode === 'history-keyword-refine'
+    ? `historicalKeywords.${task.historyKeywordRefineRequest!.fields[0]}`
+    : ['history-keyword-suggestions', 'history-keyword-content'].includes(skill.executionMode)
     ? 'agentEvents'
     : skill.executionMode === 'history-events'
     ? `historicalTimelineEvents.${skill.id === 'world-origin.history-event-refine' ? task.historyEventRequest!.fields![0] : 'title'}`
@@ -1009,6 +1023,7 @@ function sameTaskIdentity(left: MasterAgentTask, right: MasterAgentTask): boolea
     && (left.characterDrivenPlanId ?? null) === (right.characterDrivenPlanId ?? null)
     && JSON.stringify(left.characterRevisionRequest ?? null)
       === JSON.stringify(right.characterRevisionRequest ?? null)
+    && JSON.stringify(left.historyKeywordRefineRequest ?? null) === JSON.stringify(right.historyKeywordRefineRequest ?? null)
     && JSON.stringify(left.historyKeywordContentRequest ?? null) === JSON.stringify(right.historyKeywordContentRequest ?? null)
     && JSON.stringify(left.historyKeywordSuggestionRequest ?? null) === JSON.stringify(right.historyKeywordSuggestionRequest ?? null)
     && JSON.stringify(left.historyEventRequest ?? null) === JSON.stringify(right.historyEventRequest ?? null)
@@ -1283,7 +1298,7 @@ export async function replanDurableMasterAgentRunV1(
         resumePayload: {
           version: 1,
           kind: MASTER_AGENT_PLAN_CHECKPOINT_KIND_V1,
-          ...(nextPlan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(task.skillId)) ? { portable: false as const } : {}),
+          ...(nextPlan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(task.skillId)) ? { portable: false as const } : {}),
           plan: nextPlan,
           planHash: nextPlanHash,
           budgetEvidence: parsedBudget,
@@ -1498,6 +1513,11 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
     const snapshot = parseHistoryKeywordContentSnapshotV1(payload.baseSnapshot)
     if (JSON.stringify(snapshot.request) !== JSON.stringify(payload.historyKeywordContentRequest)) fail(`${label}关键词建议快照与固定请求不匹配`)
   }
+  if (payload.historyKeywordRefineRequest !== undefined) {
+    payload.historyKeywordRefineRequest = parseHistoryKeywordRefineRequestV1(payload.historyKeywordRefineRequest)
+    const snapshot = parseHistoryKeywordRefineSnapshotV1(payload.baseSnapshot)
+    if (JSON.stringify(snapshot.request) !== JSON.stringify(payload.historyKeywordRefineRequest)) fail(`${label}关键词建议快照与固定请求不匹配`)
+  }
   if (payload.historyKeywordSuggestionRequest !== undefined) {
     payload.historyKeywordSuggestionRequest = parseHistoryKeywordSuggestionRequestV1(payload.historyKeywordSuggestionRequest)
     const snapshot = parseHistoryKeywordSuggestionsSnapshotV1(payload.baseSnapshot)
@@ -1615,6 +1635,7 @@ function assertCandidateMatchesTaskSkill(
     taskSkill.executionMode !== 'character-revision'
     && payload.characterRevisionRequest !== undefined
   ) fail(`${label} 不得携带角色变更请求`)
+  if (taskSkill.executionMode === 'history-keyword-refine' ? JSON.stringify(payload.historyKeywordRefineRequest ?? null) !== JSON.stringify(task.historyKeywordRefineRequest ?? null) : payload.historyKeywordRefineRequest !== undefined) fail(`${label}关键词建议请求与 Skill 不匹配`)
   if (taskSkill.executionMode === 'history-keyword-content' ? JSON.stringify(payload.historyKeywordContentRequest ?? null) !== JSON.stringify(task.historyKeywordContentRequest ?? null) : payload.historyKeywordContentRequest !== undefined) fail(`${label}关键词建议请求与 Skill 不匹配`)
   if (taskSkill.executionMode === 'history-keyword-suggestions' ? JSON.stringify(payload.historyKeywordSuggestionRequest ?? null) !== JSON.stringify(task.historyKeywordSuggestionRequest ?? null) : payload.historyKeywordSuggestionRequest !== undefined) fail(`${label}关键词建议请求与 Skill 不匹配`)
   if (taskSkill.executionMode === 'history-events' ? JSON.stringify(payload.historyEventRequest ?? null) !== JSON.stringify(task.historyEventRequest ?? null) : payload.historyEventRequest !== undefined) fail(`${label}事件请求与 Skill 不匹配`)
@@ -2059,7 +2080,7 @@ export async function runDurableMasterAgentPlanV1(
     const checkpointPayload: MasterAgentPlanCheckpointV1 = {
       version: 1,
       kind: MASTER_AGENT_PLAN_CHECKPOINT_KIND_V1,
-      ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(task.skillId)) ? { portable: false as const } : {}),
+      ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(task.skillId)) ? { portable: false as const } : {}),
       plan,
       planHash: await hashMasterAgentPlanV1(plan),
       budgetEvidence: evidence,
@@ -3104,7 +3125,7 @@ export async function runDurableMasterAgentPlanV1(
           resumePayload: {
             version: 1,
             kind: MASTER_AGENT_PLAN_CHECKPOINT_KIND_V1,
-            ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(task.skillId)) ? { portable: false as const } : {}),
+            ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(task.skillId)) ? { portable: false as const } : {}),
             plan,
             planHash: await hashMasterAgentPlanV1(plan),
             budgetEvidence: budget.snapshot(),
@@ -3150,7 +3171,7 @@ export async function runDurableMasterAgentPlanV1(
               resumePayload: {
                 version: 1,
                 kind: MASTER_AGENT_PLAN_CHECKPOINT_KIND_V1,
-                ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content'].includes(task.skillId)) ? { portable: false as const } : {}),
+                ...(plan.tasks.some(task => ['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(task.skillId)) ? { portable: false as const } : {}),
                 plan,
                 planHash: await hashMasterAgentPlanV1(plan),
                 budgetEvidence: budget.snapshot(),
