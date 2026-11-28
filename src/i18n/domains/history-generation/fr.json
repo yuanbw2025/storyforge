@@ -73,5 +73,22 @@
   "policyRefineComplete": "Utilisez l’histoire, le calendrier, les entrées officielles et les entrées de l’auteur pour cette demande afin de générer les champs ciblés sous l’identité fixe de l’entrée d’origine. Les orientations créatives sont des suggestions ; ne les présentez pas comme les avis de l’auteur.",
   "errorPolicyUnavailable": "La traduction de la politique d’entrée historique ne correspond pas à la version actuelle. Aucun modèle n’a été appelé.",
   "errorPolicyHandling": "Les preuves d’état de l’entrée historique ne correspondent pas à la politique de traitement. Aucun modèle n’a été appelé.",
-  "labelEventRefine": "Développer un événement historique existant"
+  "labelEventRefine": "Développer un événement historique existant",
+  "masterPinnedSummary": "Produire un seul candidat régi par les règles pour la tâche de domaine fixée.",
+  "masterPlannerHeader": "[Interprétation du planificateur : complément uniquement, jamais un fait confirmé]",
+  "masterAuthorHeader": "[Demande originale de l’auteur pour cette étape, conservée intégralement]",
+  "masterTaskHeader": "[Périmètre de la tâche en cours]",
+  "masterTaskBoundary": "Exécutez uniquement la tâche en cours ; réservez les autres tâches à leurs propres étapes. Les termes originaux de l’auteur font autorité pour les identités, les dates, les quantités et les interdictions. L’interprétation du planificateur peut seulement compléter les détails non précisés ; elle ne doit ni supplanter les contraintes de l’auteur ni élargir les cibles d’écriture.",
+  "masterTextCall": "Skill de rédaction de textes historiques",
+  "masterEventsCall": "Skill de rédaction d’événements historiques",
+  "masterSuggestionsCall": "Skill de suggestion de mots-clés historiques",
+  "masterContentCall": "Skill de rédaction d’entrées de mots-clés historiques",
+  "masterReplanSystem": "Vous êtes le planificateur de reprise limité de l’agent principal de StoryForge. Vous pouvez modifier uniquement instruction et dependsOn des tâches en échec et de leurs tâches en aval. N’ajoutez, ne supprimez et ne renommez aucune tâche ; ne changez ni agentId, ni skillId, ni le point de vue narratif, ni le flux de travail. Ne répétez pas la stratégie en échec. Les dépendances doivent référencer uniquement des identifiants de tâches du plan original, sans former de cycle. Produisez uniquement du JSON : {example}. Ne produisez pas de Markdown.",
+  "masterReplanPlan": "[Plan original figé]\n{plan}",
+  "masterReplanAllowed": "[Tâches dont la modification est autorisée]\n{tasks}",
+  "masterReplanFailures": "[Preuves de l’échec]\n{failures}",
+  "masterReplanCall": "Replanification limitée de l’agent principal",
+  "masterReplanReasonExample": "Motif de la révision",
+  "masterReplanTaskExample": "Identifiant de tâche autorisé",
+  "masterReplanInstructionExample": "Nouvelle instruction"
 }

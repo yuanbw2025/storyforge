@@ -20,7 +20,7 @@ import { executeRegisteredAIEntryV1 } from './formal-ai-entry'
 import { appendSimplifiedChineseOutputConstraint, appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { prepareGenerationNode, type GenerationNode } from '../generation/generation-node'
 import type { AgentContextProfile } from './context-policy'
-import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
+import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
 interface CandidateInput {
   scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
@@ -51,10 +51,11 @@ export async function prepareHistoryEventsCopilotV1(input: {
 }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
   input = { ...input, scope: input.scope ? { ...input.scope } : undefined, request: parseHistoryEventCreationRequestV1(input.request) }
   if (input.promptExecution) input.promptExecution = parsePromptExecutionOptionsV1(input.promptExecution)
-  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  const locale = resolvePromptExecutionInstructionLocaleV1(input.promptExecution, input.locale)
+  const languageAware = input.locale !== undefined || input.promptExecution?.instructionLocale !== undefined
   await Promise.all([prepareHistoryGenerationLocale(locale), prepareProseGenerationLocale(locale)])
   const t = historyGenerationTranslator(locale)
-  const appendConstraint = input.locale === undefined ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
+  const appendConstraint = !languageAware ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
   if (scope.projectId !== input.projectId) throw new Error('历史事件生成项目不匹配。')
@@ -89,7 +90,7 @@ export async function prepareHistoryEventsCopilotV1(input: {
     additionalUserMessages: [t('draftAppendix', { ids: JSON.stringify(request.draftIds), context: assembled.text })] })
     messages = appendConstraint(rendered.messages)
     generationOverrides = { ...generationOverrides, ...rendered.generationOverrides }
-    promptExecutionEvidence = { ...rendered.evidence, ...(input.locale === undefined ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
+    promptExecutionEvidence = { ...rendered.evidence, ...(!languageAware ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null, effectiveMaxTokens: generationOverrides.maxTokens ?? null }
   }
   const assertFresh = () => assertHistoryEventCreationFreshV1(snapshot, true)
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {

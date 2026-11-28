@@ -149,7 +149,7 @@ it('refuses unsupported explicit languages for all five preparers before any mod
   }
 })
 it('keeps every complete translated message and all interpolation slots in the captured source version', async () => {
-  expect(Object.keys(HISTORY_GENERATION_CATALOGS['zh-CN'])).toHaveLength(75)
+  expect(Object.keys(HISTORY_GENERATION_CATALOGS['zh-CN'])).toHaveLength(92)
   for (const locale of SUPPORTED_LOCALES) {
     await prepareHistoryGenerationLocale(locale)
     expect(historyGenerationTranslator(locale)('textUser', { target: 'ORIGINAL', request: '{context} $& $$ 原文', context: 'FULL_ORIGINAL' })).toContain('{context} $& $$ 原文')

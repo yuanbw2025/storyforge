@@ -79,6 +79,18 @@ export interface PromptExecutionOptionsV1 extends Omit<PromptExecutionRequestV1,
   overridesHash: string
 }
 
+/** Resolve only explicit caller or immutable task metadata. Historical omission
+ * retains Chinese; a current UI preference never enters restoration. */
+export function resolvePromptExecutionInstructionLocaleV1(
+  options: Pick<PromptExecutionOptionsV1, 'instructionLocale'> | undefined,
+  explicitLocale?: LangCode,
+): LangCode {
+  const locale = explicitLocale === undefined ? options?.instructionLocale ?? 'zh-CN' : explicitLocale
+  if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+  if (options?.instructionLocale !== undefined && locale !== options.instructionLocale) throw new Error('I18N_PROMPT_FROZEN_LOCALE_MISMATCH')
+  return locale
+}
+
 /** Candidate/run evidence for the messages that were actually sent to the model. */
 export interface PromptExecutionEvidenceV1 {
   version: typeof PROMPT_EXECUTION_VERSION_V1
@@ -484,9 +496,7 @@ export async function renderFrozenPromptExecutionV1(input: {
   const authorInstructionInput = input.authorInstruction
   const additionalInput = (input.additionalUserMessages ?? []).map(message => message)
   const options = parsePromptExecutionOptionsV1(input.options, input.options.moduleKey)
-  const locale = localeInput === undefined ? options.instructionLocale ?? 'zh-CN' : localeInput
-  if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
-  if (options.instructionLocale !== undefined && locale !== options.instructionLocale) throw new Error('I18N_PROMPT_FROZEN_LOCALE_MISMATCH')
+  const locale = resolvePromptExecutionInstructionLocaleV1(options, localeInput)
   await verifyPromptExecutionOptionsV1(options)
   const hardSystem = assertString(hardSystemInput, 'Harness hardSystem', Infinity)
   const authorInstruction = options.moduleKey === 'story.generate' ? assertString(authorInstructionInput, '作者要求', Infinity).trim() : assertPromptAuthorInstructionV1(authorInstructionInput)

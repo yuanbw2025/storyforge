@@ -468,3 +468,12 @@ test('World history language and shared owner/source changes retain native packe
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('history host language, resource-only edits and persisted contracts check actual generation, restore, author adoption and bounded replan', () => {
+  for (const file of ['src/i18n/domains/history-generation/fr.json', 'src/i18n/catalog-source-hashes.json', 'src/components/agent/useMasterCopilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/history-events-copilot.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/agent/run/master-worldview-v2.ts', 'src/lib/agent/run/contract.ts', 'src/lib/agent/run/ledger-portability.ts', 'src/lib/export/json-export.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-host-language', 'R-I18N-history-durable-language', 'R-HARNESS24-bounded-replan']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-history-language-click.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

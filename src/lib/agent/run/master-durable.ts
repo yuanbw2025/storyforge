@@ -911,6 +911,7 @@ export function buildMasterAgentRunContractV1(input: {
         ...plan.tasks.map(task => ({
           stepId: taskStepId(task.id),
           ...createAgentSkillExecutionBindingV1(resolveAgentSkillV1(task.agentId, task.skillId)),
+          ...(task.promptExecution?.instructionLocale === undefined ? {} : { instructionLocale: task.promptExecution.instructionLocale }),
           ...(task.promptExecution ? {
             promptExecution: {
               version: 1 as const,
@@ -1713,13 +1714,17 @@ export function assertMasterAgentRunContractExecutionBindingsV1(
     const binding = byStep.get(stepId)
     if (!binding) fail(`主 Agent RunContract 缺少 ${stepId} execution binding`)
     if (binding.version !== 1) fail(`主 Agent RunContract ${stepId} 当前只接受 V1 Skill 执行绑定`)
-    const { stepId: _stepId, promptExecution, ...skillBinding } = binding
+    const { stepId: _stepId, instructionLocale, promptExecution, ...skillBinding } = binding
+    const task = plan.tasks.find(item => taskStepId(item.id) === stepId)
+    if (instructionLocale !== task?.promptExecution?.instructionLocale
+      || (instructionLocale !== undefined && !task?.promptExecution?.moduleKey.startsWith('history.'))) {
+      throw new Error('I18N_MASTER_FROZEN_LOCALE_BINDING_MISMATCH')
+    }
     assertAgentSkillExecutionBindingV1(
       skillBinding,
       skill,
       `主 Agent RunContract ${stepId}`,
     )
-    const task = plan.tasks.find(item => taskStepId(item.id) === stepId)
     if (task?.promptExecution) {
       const expectedPrompt = {
         version: 1 as const,

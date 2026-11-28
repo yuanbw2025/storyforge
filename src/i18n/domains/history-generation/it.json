@@ -73,5 +73,22 @@
   "policyRefineComplete": "Usa storia, calendario, voci ufficiali e input dell’autore per questa richiesta per generare i campi richiesti con l’identità fissa della voce originale. Le direzioni creative sono suggerimenti; non presentarle come opinioni dell’autore.",
   "errorPolicyUnavailable": "La traduzione del criterio di input storico non corrisponde alla versione attuale. Nessun modello è stato chiamato.",
   "errorPolicyHandling": "Le evidenze dello stato di input storico non corrispondono al criterio di gestione. Nessun modello è stato chiamato.",
-  "labelEventRefine": "Approfondire un evento storico esistente"
+  "labelEventRefine": "Approfondire un evento storico esistente",
+  "masterPinnedSummary": "Generare un solo candidato soggetto alle regole per il compito di dominio fissato.",
+  "masterPlannerHeader": "[Interpretazione del pianificatore: solo indicazioni supplementari, mai fatti confermati]",
+  "masterAuthorHeader": "[Richiesta originale dell’autore per questa fase, conservata integralmente]",
+  "masterTaskHeader": "[Ambito del compito corrente]",
+  "masterTaskBoundary": "Esegui solo il compito corrente; lascia gli altri compiti ai rispettivi passaggi. Le parole originali dell’autore fanno fede per identità, tempi, quantità e divieti. L’interpretazione del pianificatore può soltanto integrare i dettagli non specificati; non deve prevalere sui vincoli dell’autore né ampliare le destinazioni di scrittura.",
+  "masterTextCall": "Skill di scrittura di testi storici",
+  "masterEventsCall": "Skill di scrittura di eventi storici",
+  "masterSuggestionsCall": "Skill di suggerimento di parole chiave storiche",
+  "masterContentCall": "Skill di scrittura di voci di parole chiave storiche",
+  "masterReplanSystem": "Sei il ripianificatore con ambito limitato dell’agente principale di StoryForge. Puoi modificare soltanto instruction e dependsOn dei compiti non riusciti e dei relativi compiti a valle. Non aggiungere, eliminare o rinominare compiti e non cambiare agentId, skillId, punto di vista narrativo o flusso di lavoro. Non ripetere la strategia non riuscita. Le dipendenze possono riferirsi solo agli ID dei compiti del piano originale e non devono formare cicli. Produci solo JSON: {example}. Non produrre Markdown.",
+  "masterReplanPlan": "[Piano originale congelato]\n{plan}",
+  "masterReplanAllowed": "[Compiti modificabili]\n{tasks}",
+  "masterReplanFailures": "[Prove dell’errore]\n{failures}",
+  "masterReplanCall": "Ripianificazione limitata dell’agente principale",
+  "masterReplanReasonExample": "Motivo della revisione",
+  "masterReplanTaskExample": "ID di compito consentito",
+  "masterReplanInstructionExample": "Nuova istruzione"
 }

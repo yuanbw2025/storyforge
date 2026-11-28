@@ -73,5 +73,22 @@
   "policyRefineComplete": "Usa la historia, calendario, entradas oficiales y las entradas del autor de esta solicitud para generar los campos objetivo bajo la identidad fija de la entrada original. Las orientaciones creativas son sugerencias; no las presentes como opiniones del autor.",
   "errorPolicyUnavailable": "La traducción de la política de entrada histórica no coincide con la versión actual. No se ha llamado a ningún modelo.",
   "errorPolicyHandling": "Las evidencias del estado de entrada histórico no coinciden con la política de tratamiento. No se ha llamado a ningún modelo.",
-  "labelEventRefine": "Desarrollar un acontecimiento histórico existente"
+  "labelEventRefine": "Desarrollar un acontecimiento histórico existente",
+  "masterPinnedSummary": "Generar un único candidato sujeto a las reglas para la tarea de dominio fijada.",
+  "masterPlannerHeader": "[Interpretación del planificador: solo orientación complementaria, nunca hechos confirmados]",
+  "masterAuthorHeader": "[Solicitud original del autor para esta ronda, conservada íntegramente]",
+  "masterTaskHeader": "[Alcance de la tarea actual]",
+  "masterTaskBoundary": "Ejecuta solo la tarea actual; deja las demás tareas para sus propios pasos. Las palabras originales del autor rigen las identidades, los tiempos, las cantidades y las prohibiciones. La interpretación del planificador solo puede completar detalles no especificados; no debe anular las restricciones del autor ni ampliar los destinos de escritura.",
+  "masterTextCall": "Skill de redacción de textos históricos",
+  "masterEventsCall": "Skill de redacción de eventos históricos",
+  "masterSuggestionsCall": "Skill de sugerencia de palabras clave históricas",
+  "masterContentCall": "Skill de redacción de entradas de palabras clave históricas",
+  "masterReplanSystem": "Eres el replanificador con alcance limitado del agente principal de StoryForge. Solo puedes modificar instruction y dependsOn de las tareas fallidas y de las tareas posteriores que dependan de ellas. No añadas, elimines ni renombres tareas, ni cambies agentId, skillId, la perspectiva narrativa o el flujo de trabajo. No repitas la estrategia fallida. Las dependencias solo pueden referirse a ID de tareas del plan original y no deben formar ciclos. Devuelve solo JSON: {example}. No devuelvas Markdown.",
+  "masterReplanPlan": "[Plan original congelado]\n{plan}",
+  "masterReplanAllowed": "[Tareas que se permite modificar]\n{tasks}",
+  "masterReplanFailures": "[Evidencias del fallo]\n{failures}",
+  "masterReplanCall": "Replanificación limitada del agente principal",
+  "masterReplanReasonExample": "Motivo de la revisión",
+  "masterReplanTaskExample": "ID de tarea permitido",
+  "masterReplanInstructionExample": "Nueva instrucción"
 }

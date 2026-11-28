@@ -231,6 +231,13 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/history-generation\/|history-generation(?:-catalogs)?\.)/.test(path)
+    || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/useMasterCopilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/agent/run/master-worldview-v2.ts', 'src/lib/agent/run/contract.ts', 'src/lib/agent/run/ledger-portability.ts', 'src/lib/export/json-export.ts', 'tests/fixtures/i18n/history-replan-source-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-history-host-language.test.ts', 'tests/regression/R-I18N-history-durable-language.test.ts', 'tests/regression/R-HARNESS24-bounded-replan.test.ts')
+    units.push('tests/regression/R-I18N-history-language-click.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-generation|registered-context|prompt-execution)\/|history-generation(?:-catalogs)?\.|registered-context(?:-source)?\.|prompt-execution-text\.)/.test(path)
     || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/types.ts', 'src/lib/context-gateway/execution.ts', 'src/lib/agent/run/owner-scope.ts', 'src/lib/agent/prompt-execution.ts'].includes(path))) {

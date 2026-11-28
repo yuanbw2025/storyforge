@@ -73,5 +73,22 @@
   "policyRefineComplete": "Erzeuge Zielfelder anhand von Geschichte, Zeitrechnung, offiziellen Einträgen und den Autoreneingaben dieser Anfrage unter der festen Identität des ursprünglichen Eintrags. Kreative Ausrichtungen sind Vorschläge; stelle sie nicht als Meinungen des Autors dar.",
   "errorPolicyUnavailable": "Die Übersetzung der historischen Eingaberichtlinie passt nicht zur aktuellen Version. Es wurde kein Modell aufgerufen.",
   "errorPolicyHandling": "Der Nachweis des historischen Eingabezustands passt nicht zur Verarbeitungsrichtlinie. Es wurde kein Modell aufgerufen.",
-  "labelEventRefine": "Vorhandenes historisches Ereignis ausarbeiten"
+  "labelEventRefine": "Vorhandenes historisches Ereignis ausarbeiten",
+  "masterPinnedSummary": "Einen einzelnen, den Regeln unterliegenden Kandidaten für die festgelegte Fachaufgabe erzeugen.",
+  "masterPlannerHeader": "[Interpretation der Planung: nur ergänzende Hinweise, niemals bestätigte Fakten]",
+  "masterAuthorHeader": "[Vollständig erhaltener Originalauftrag des Autors für diesen Durchlauf]",
+  "masterTaskHeader": "[Umfang der aktuellen Aufgabe]",
+  "masterTaskBoundary": "Führe nur die aktuelle Aufgabe aus; andere Aufgaben bleiben ihren eigenen Schritten vorbehalten. Für Identitäten, Zeitangaben, Mengen und Verbote gilt der Originalwortlaut des Autors. Die Interpretation der Planung darf nur nicht festgelegte Details ergänzen; sie darf weder Vorgaben des Autors übergehen noch Schreibziele erweitern.",
+  "masterTextCall": "Skill zum Verfassen historischer Texte",
+  "masterEventsCall": "Skill zum Verfassen historischer Ereignisse",
+  "masterSuggestionsCall": "Skill für historische Stichwortvorschläge",
+  "masterContentCall": "Skill zum Verfassen historischer Stichworteinträge",
+  "masterReplanSystem": "Du bist der begrenzte Neuplaner des Hauptagenten von StoryForge. Du darfst nur instruction und dependsOn fehlgeschlagener Aufgaben und ihrer nachgelagerten Aufgaben ändern. Füge keine Aufgaben hinzu, lösche sie nicht und benenne sie nicht um. Ändere weder agentId noch skillId, Erzählperspektive oder Workflow. Wiederhole die fehlgeschlagene Strategie nicht. Abhängigkeiten dürfen nur auf Aufgaben-IDs des ursprünglichen Plans verweisen und keine Zyklen bilden. Gib nur JSON aus: {example}. Gib kein Markdown aus.",
+  "masterReplanPlan": "[Eingefrorener ursprünglicher Plan]\n{plan}",
+  "masterReplanAllowed": "[Zur Änderung freigegebene Aufgaben]\n{tasks}",
+  "masterReplanFailures": "[Fehlernachweise]\n{failures}",
+  "masterReplanCall": "Begrenzte Neuplanung des Hauptagenten",
+  "masterReplanReasonExample": "Grund für die Änderung",
+  "masterReplanTaskExample": "Zulässige Aufgaben-ID",
+  "masterReplanInstructionExample": "Neue Anweisung"
 }

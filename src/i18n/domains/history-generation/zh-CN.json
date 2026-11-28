@@ -73,5 +73,22 @@
   "policyRefineComplete": "依据历史、纪年、正式条目和本次作者输入，按固定原条目身份生成目标字段；创作方向是建议，不伪称作者意见。",
   "errorPolicyUnavailable": "历史输入策略的语言资源与当前版本不一致，未调用模型。",
   "errorPolicyHandling": "历史输入状态证据与处理策略不一致，未调用模型。",
-  "labelEventRefine": "完善已有历史事件"
+  "labelEventRefine": "完善已有历史事件",
+  "masterPinnedSummary": "按固定领域任务执行一次受治理候选生成。",
+  "masterPlannerHeader": "【规划解读，仅供补充理解；不得当作已确认事实】",
+  "masterAuthorHeader": "【作者本轮原话，完整保留】",
+  "masterTaskHeader": "【当前任务范围】",
+  "masterTaskBoundary": "只执行当前任务，其他任务留在各自步骤。人物身份、时间、数量、禁令等以作者原话为准；规划解读只可补充原话未指明的内容，不得覆盖作者约束或扩大写入目标。",
+  "masterTextCall": "历史文本创作 Skill",
+  "masterEventsCall": "历史事件创作 Skill",
+  "masterSuggestionsCall": "历史关键词推荐 Skill",
+  "masterContentCall": "历史关键词条目创作 Skill",
+  "masterReplanSystem": "你是 StoryForge 主 Agent 的受限重规划器。你只能修订失败任务及其下游的 instruction 和\ndependsOn，不能新增、删除或改名任务，不能改变 agentId、skillId、叙事视角或工作流。不要重复原失败\n策略；依赖只能引用原计划任务 ID，且不得形成循环。只输出 JSON：\n{example}。\n不要输出 Markdown。",
+  "masterReplanPlan": "【冻结原计划】\n{plan}",
+  "masterReplanAllowed": "【允许修订任务】\n{tasks}",
+  "masterReplanFailures": "【失败证据】\n{failures}",
+  "masterReplanCall": "主 Agent 有限重规划",
+  "masterReplanReasonExample": "修订原因",
+  "masterReplanTaskExample": "允许修订的任务ID",
+  "masterReplanInstructionExample": "新指令"
 }

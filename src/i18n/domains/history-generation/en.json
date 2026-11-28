@@ -73,5 +73,22 @@
   "policyRefineComplete": "Use history, calendar, official entries and this request’s author input to generate target fields under the fixed original entry identity. Creative directions are suggestions; do not misrepresent them as the author’s opinions.",
   "errorPolicyUnavailable": "The history input policy translation does not match the current version. No model was called.",
   "errorPolicyHandling": "History input-state evidence does not match its handling policy. No model was called.",
-  "labelEventRefine": "Refine an existing historical event"
+  "labelEventRefine": "Refine an existing historical event",
+  "masterPinnedSummary": "Generate one governed candidate for the fixed domain task.",
+  "masterPlannerHeader": "[Planner interpretation: supplementary guidance only, never confirmed fact]",
+  "masterAuthorHeader": "[Author’s original request for this round, preserved in full]",
+  "masterTaskHeader": "[Scope of the current task]",
+  "masterTaskBoundary": "Execute only the current task; leave other tasks to their own steps. The author’s original words govern identities, timing, quantities and prohibitions. Planner interpretation may fill in unspecified details only; it must not override author constraints or expand write targets.",
+  "masterTextCall": "Historical text writing Skill",
+  "masterEventsCall": "Historical event writing Skill",
+  "masterSuggestionsCall": "Historical keyword suggestion Skill",
+  "masterContentCall": "Historical keyword entry writing Skill",
+  "masterReplanSystem": "You are the bounded replanner for StoryForge’s main agent. You may revise only instruction and dependsOn for failed tasks and their downstream tasks. Do not add, delete or rename tasks, or change agentId, skillId, narrative perspective or workflow. Do not repeat the failed strategy. Dependencies may reference only task IDs in the original plan and must not form cycles. Output only JSON: {example}. Do not output Markdown.",
+  "masterReplanPlan": "[Frozen original plan]\n{plan}",
+  "masterReplanAllowed": "[Tasks allowed to change]\n{tasks}",
+  "masterReplanFailures": "[Failure evidence]\n{failures}",
+  "masterReplanCall": "Bounded main-agent replanning",
+  "masterReplanReasonExample": "Reason for revision",
+  "masterReplanTaskExample": "Allowed task ID",
+  "masterReplanInstructionExample": "New instruction"
 }

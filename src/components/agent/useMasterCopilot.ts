@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
@@ -465,6 +466,8 @@ export function useMasterCopilot(input: {
     requestOverride?: string,
     options?: { pinnedTask?: PinnedMasterAgentTaskV1; planningOnly?: boolean; freeDiscussion?: boolean; discussionSource?: 'none' | 'worldview' | 'characters' | 'story-core'; confirmedPlan?: MasterAgentPlan },
   ) => {
+    options = options ? structuredClone(options) : undefined
+    const instructionLocale = getLang()
     const request = (requestOverride ?? authorRequest).trim()
     if (!request || busy || conversationId == null) return
     if (pendingCandidates.length && !options?.planningOnly) return
@@ -504,6 +507,7 @@ export function useMasterCopilot(input: {
         scope: workspaceScope,
         worldGroupId,
         request,
+        instructionLocale,
         budget: teamBudget,
         signal: controller.signal,
         pinnedTask: options?.pinnedTask,

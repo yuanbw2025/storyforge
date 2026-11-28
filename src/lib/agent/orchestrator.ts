@@ -1,3 +1,7 @@
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../i18n/builtin-prompts'
+import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
 import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { prepareHistoryKeywordRefineCopilotV1, adoptRestoredHistoryKeywordRefineCandidateV1 } from './history-keyword-refine-copilot'
 import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineCandidateV1, type HistoryKeywordRefineRequestV1, type HistoryKeywordRefineSnapshotV1 } from '../history/keyword-refine'
@@ -214,6 +218,7 @@ import { usePromptStore } from '../../stores/prompt'
 import {
   freezePromptExecutionOptionsV1,
   parsePromptExecutionOptionsV1,
+  resolvePromptExecutionInstructionLocaleV1,
   promptExecutionRequestForModuleV1,
   verifyPromptExecutionOptionsV1,
   type GovernedPromptModuleKeyV1,
@@ -472,7 +477,7 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number): Promise<MasterAgentPlan> {
+async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode): Promise<MasterAgentPlan> {
   const tasks = await Promise.all(plan.tasks.map(async originalTask => {
     let task = originalTask
     if (task.agentId === 'inspiration' && resolveAgentSkillV1(task.agentId, task.skillId).id === 'inspiration.reverse'
@@ -498,7 +503,8 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       ...task,
       promptExecution: await freezePromptExecutionOptionsV1({
         request,
-        template: usePromptStore.getState().getActive(expectedModuleKey),
+        template: usePromptStore.getState().getActive(expectedModuleKey, instructionLocale),
+        ...(expectedModuleKey.startsWith('history.') ? { instructionLocale } : {}),
       }),
     }
   }))
@@ -696,6 +702,7 @@ async function bindLongformPlanTargetsV1(plan: MasterAgentPlan, input: { project
 }
 
 export async function createMasterAgentPlan(input: {
+  instructionLocale?: LangCode
   projectId: number
   scope?: AgentRunOwnerScopeV1
   worldGroupId: number | null
@@ -709,6 +716,10 @@ export async function createMasterAgentPlan(input: {
   signal?: AbortSignal
   pinnedTask?: PinnedMasterAgentTaskV1
 }, dependencies: PlannerDependencies = {}): Promise<MasterAgentPlan> {
+  const instructionLocale = resolvePromptExecutionInstructionLocaleV1(undefined, input.instructionLocale === undefined ? getLang() : input.instructionLocale)
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.pinnedTask ? { pinnedTask: structuredClone(input.pinnedTask) } : {}) }
+  await prepareBuiltinPromptLocale(instructionLocale)
   if (input.freeDiscussion && input.pinnedTask) throw new Error('自由讨论不能同时绑定执行任务。')
   const request = input.request.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的创作要求。')
@@ -851,23 +862,25 @@ export async function createMasterAgentPlan(input: {
       }
       task.promptExecution = await freezePromptExecutionOptionsV1({
         request: pinned.promptExecution,
+        ...(expectedPromptModule.startsWith('history.') ? { instructionLocale } : {}),
         ...(pinned.promptExecution.selection === undefined
-          ? { template: usePromptStore.getState().getActive(expectedPromptModule) }
+          ? { template: usePromptStore.getState().getActive(expectedPromptModule, instructionLocale) }
           : {}),
       })
     }
+    if (expectedPromptModule?.startsWith('history.')) await prepareHistoryGenerationLocale(instructionLocale)
     return freezeMasterAgentPlanPromptsV1({
-      summary: pinned.agentId === 'inspiration'
+      summary: expectedPromptModule?.startsWith('history.') ? historyGenerationTranslator(instructionLocale)('masterPinnedSummary') : pinned.agentId === 'inspiration'
         ? '按作者选择的灵感碎片生成结构化反推候选。'
         : '按固定领域任务执行一次受治理候选生成。',
       tasks: [task],
       workflow,
-    }, input.projectId)
+    }, input.projectId, instructionLocale)
   }
   if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史入口必须绑定具体历史任务。')
   const planningOnly = input.freeDiscussion || input.planningOnly || /(?:先|只)(?:聊|讨论|梳理|确认)|(?:暂时|先)?(?:不要|别|不)(?:生成|创作|执行|开始)/.test(request)
   if (!planningOnly && getMasterWorkflowV1(workflow).planner === 'skip') {
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId, instructionLocale)
   }
   const config = resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -983,7 +996,7 @@ export async function createMasterAgentPlan(input: {
     }
     const sanitized = sanitizePlan(raw, request, workflow)
     const proposal = planningOnly ? await prepareLongformStartProposalV1(sanitized, planningScope, input.worldGroupId) : sanitized
-    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId)
+    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId, instructionLocale)
     return planningOnly ? { ...plan, phase: 'proposal' } : plan
   } catch (error) {
     if (reservation && !settled) input.budget!.settleFailedCall(reservation)
@@ -991,7 +1004,7 @@ export async function createMasterAgentPlan(input: {
     if (input.signal?.aborted) throw error
     if (planningOnly) throw error
     console.warn('[master-agent] 计划模型失败，使用确定性路由降级：', error)
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId, instructionLocale)
   }
 }
 
@@ -1025,6 +1038,7 @@ export async function createMasterAgentReplanV1(input: {
   budget: AgentTeamBudgetTracker
   signal?: AbortSignal
 }, dependencies: PlannerDependencies = {}): Promise<MasterAgentPlan> {
+  input = { ...input, plan: structuredClone(input.plan), failures: structuredClone(input.failures) }
   if (!input.failures.length) throw new Error('主 Agent 重规划缺少失败证据。')
   const knownTaskIds = new Set(input.plan.tasks.map(task => task.id))
   if (input.failures.some(failure => !knownTaskIds.has(failure.taskId))) {
@@ -1034,27 +1048,29 @@ export async function createMasterAgentReplanV1(input: {
     input.plan,
     input.failures.map(failure => failure.taskId),
   )
+  const locales = new Set(input.plan.tasks.filter(task => affected.has(task.id))
+    .map(task => resolvePromptExecutionInstructionLocaleV1(task.promptExecution)))
+  if (locales.size !== 1) throw new Error('I18N_MASTER_MIXED_FROZEN_LOCALES')
+  const locale = [...locales][0]
+  await prepareHistoryGenerationLocale(locale)
+  const t = historyGenerationTranslator(locale)
   const config = resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: AGENT_ROLE_CATEGORIES.orchestrator },
   ).config
   const messages = [{
     role: 'system' as const,
-    content: `你是 StoryForge 主 Agent 的受限重规划器。你只能修订失败任务及其下游的 instruction 和
-dependsOn，不能新增、删除或改名任务，不能改变 agentId、skillId、叙事视角或工作流。不要重复原失败
-策略；依赖只能引用原计划任务 ID，且不得形成循环。只输出 JSON：
-{"summary":"修订原因","tasks":[{"id":"允许修订的任务ID","instruction":"新指令","dependsOn":[]}]}。
-不要输出 Markdown。`,
+    content: t('masterReplanSystem', { example: JSON.stringify({ summary: t('masterReplanReasonExample'), tasks: [{ id: t('masterReplanTaskExample'), instruction: t('masterReplanInstructionExample'), dependsOn: [] }] }) }),
   }, {
     role: 'user' as const,
     content: [
-      `【冻结原计划】\n${JSON.stringify(input.plan)}`,
-      `【允许修订任务】\n${JSON.stringify([...affected])}`,
-      `【失败证据】\n${JSON.stringify(input.failures)}`,
+      t('masterReplanPlan', { plan: JSON.stringify(input.plan) }),
+      t('masterReplanAllowed', { tasks: JSON.stringify([...affected]) }),
+      t('masterReplanFailures', { failures: JSON.stringify(input.failures) }),
     ].join('\n\n'),
   }]
   const reservation = input.budget.reserveCall({
-    label: '主 Agent 有限重规划',
+    label: t('masterReplanCall'),
     messages,
     maxOutputTokens: 1_200,
   })
@@ -1169,16 +1185,19 @@ async function attachMasterTaskRequestContextV1(
   task: MasterAgentTask,
 ): Promise<void> {
   if (!task.requestContext) return
+  const locale = task.promptExecution?.instructionLocale ?? 'zh-CN'
+  await prepareHistoryGenerationLocale(locale)
+  const t = historyGenerationTranslator(locale)
   prepared.prepared.messages.push({
     role: 'user',
     content: [
-      '【规划解读，仅供补充理解；不得当作已确认事实】',
+      t('masterPlannerHeader'),
       task.requestContext.plannerInstruction,
-      '【作者本轮原话，完整保留】',
+      t('masterAuthorHeader'),
       task.requestContext.originalRequest,
-      '【当前任务范围】',
+      t('masterTaskHeader'),
       task.instruction,
-      '只执行当前任务，其他任务留在各自步骤。人物身份、时间、数量、禁令等以作者原话为准；规划解读只可补充原话未指明的内容，不得覆盖作者约束或扩大写入目标。',
+      t('masterTaskBoundary'),
     ].join('\n'),
   })
   // The frozen template is unchanged. Evidence binds the actual request,
@@ -1270,7 +1289,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parseHistoryTextOutputV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
-            prepared: prepared.prepared, budget, callLabel: '历史文本创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterTextCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
@@ -1288,7 +1307,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parseHistoryEventCandidatesV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
-            prepared: prepared.prepared, budget, callLabel: '历史事件创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterEventsCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
@@ -1306,7 +1325,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parseHistoryKeywordSuggestionsV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
-            prepared: prepared.prepared, budget, callLabel: '历史关键词推荐 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterSuggestionsCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
@@ -1324,7 +1343,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parseHistoryKeywordContentV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
-            prepared: prepared.prepared, budget, callLabel: '历史关键词条目创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterContentCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
@@ -1342,7 +1361,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parseHistoryKeywordRefineCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
-            prepared: prepared.prepared, budget, callLabel: '历史关键词条目创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterContentCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
@@ -2294,6 +2313,7 @@ async function executeFanOutMasterAgentPlan(
 export async function executeMasterAgentPlan(
   input: ExecuteMasterAgentPlanInput,
 ): Promise<ExecutedMasterCandidate[]> {
+  input = { ...input, plan: structuredClone(input.plan), ...(input.scope ? { scope: { ...input.scope } } : {}) }
   if (input.plan.phase === 'proposal') throw new Error('创作计划尚未获得作者确认。')
   const workflow = getMasterWorkflowV1(input.plan.workflow)
   return workflow.strategy === 'fan-out' && isMasterFanOutEnabledV1()

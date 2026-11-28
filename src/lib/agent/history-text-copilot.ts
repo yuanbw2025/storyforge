@@ -6,7 +6,7 @@ import { prepareProseGenerationLocale } from '../../i18n/prose-generation'
 import { buildHistorySkillInputGuidanceV1 } from './history-input-guidance'
 import { prepareHistoryAuthoringContextV1 } from './history-authoring-context'
 import { assertHistoryAuthorScopeV1 } from '../history/authoring-scope'
-import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
+import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { historyAuthorRecordV1, copyHistoryTextPatchV1, copyHistoryAuthorSelectionV1, type History } from '../types/history'
@@ -118,10 +118,11 @@ export async function historyTextCandidateMatchesBusinessV1(input: { scope: Hist
 export async function prepareHistoryTextCopilotV1(input: { projectId: number; scope?: HistoryAuthorScopeV1; worldGroupId: number | null; request: HistoryTextRequestV1; authorRequest: string; locale?: LangCode; promptExecution?: PromptExecutionOptionsV1; contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
   input = { ...input, scope: input.scope ? { ...input.scope } : undefined, request: parseHistoryTextRequestV1(input.request) }
   if (input.promptExecution) input.promptExecution = parsePromptExecutionOptionsV1(input.promptExecution)
-  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  const locale = resolvePromptExecutionInstructionLocaleV1(input.promptExecution, input.locale)
+  const languageAware = input.locale !== undefined || input.promptExecution?.instructionLocale !== undefined
   await Promise.all([prepareHistoryGenerationLocale(locale), prepareProseGenerationLocale(locale)])
   const t = historyGenerationTranslator(locale)
-  const appendConstraint = input.locale === undefined ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
+  const appendConstraint = !languageAware ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request
   const label = t(request.field === 'joint' ? 'labelJoint' : request.field === 'overview' ? 'labelOverview' : 'labelCalendar')
@@ -156,9 +157,9 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
       // The editable template cannot omit or replace the registered formal packet.
       additionalUserMessages: [t('textAppendix', { target: label, context: assembled.text })],
     })
-    messages = input.locale === undefined ? rendered.messages : appendConstraint(rendered.messages)
+    messages = !languageAware ? rendered.messages : appendConstraint(rendered.messages)
     generationOverrides = { ...generationOverrides, ...rendered.generationOverrides }
-    promptExecutionEvidence = { ...rendered.evidence, ...(input.locale === undefined ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null,
+    promptExecutionEvidence = { ...rendered.evidence, ...(!languageAware ? {} : { renderedPromptHash: await hashCanonicalValue(messages) }), effectiveTemperature: generationOverrides.temperature ?? null,
       effectiveMaxTokens: generationOverrides.maxTokens ?? null }
   }
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {
