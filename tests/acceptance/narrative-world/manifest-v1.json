@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-bridge-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-refine-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-event-bridge-v1.json",
+        "sha256": "00dc86fa14d6f51e0ccc13901c0a859f9141238c674f1441a55c16e805b5477a",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261128-history061-event-bridge-v1.json",
+        "sha256": "aaa9f9785846b190ac40bff231eb684692b44a3c484f69eac473ffb303081ae1",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261128-history061-event-bridge-v1.json",
+        "sha256": "8ffc40e957a7ed780652d165afcfb5f67192c8f1cab89bd738fc7f7669ced49f",
+        "note": "Preserve delivered event-bridge receipt before separate original-event refinement action. Deterministic results and known gaps must remain unchanged; no model, release or human acceptance inferred."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-joint-text-v1.json",
         "sha256": "b515c16041d120f4c3161a54e51e707f4d720f62a23ad11b1ca58b09f5d7d10f",

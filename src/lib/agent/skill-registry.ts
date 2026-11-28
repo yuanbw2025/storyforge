@@ -1523,6 +1523,28 @@ export const AGENT_SKILLS = [
   },
 
   {
+    version: 1, id: 'world-origin.history-event-refine', agentId: 'world-origin', defaultForAgent: false,
+    label: '完善已有历史事件', owner: 'world-foundation-agent', promptVersion: 'history-event-refine-copilot-v1',
+    executionMode: 'history-events', contextTaskKind: 'agent-world-origin', readToolNames: [],
+    contextSourceKeys: ['worldview', 'storyCore', 'creativeRules'], optionalContextSourceKeys: [],
+    inputPolicy: { sourceKeys: ['worldview', 'storyCore', 'creativeRules'], states: {
+      empty: { handling: 'require-author-input', instruction: '允许纯幻想起步，新增前提须标记为待确认设想，不伪造史料。' },
+      partial: { handling: 'grounded-transform', instruction: '只完善作者选中的一个原事件及固定字段；未选字段、其他事件、身份与归属保持。' },
+      complete: { handling: 'grounded-transform', instruction: '以完整历史和原事件约束完善所选字段，先给候选；不把模型改写当考证通过。' },
+    } },
+    contextCompression: compressionPolicy(['worldview', 'storyCore', 'creativeRules']),
+    contextGateway: { version: 1, rollout: 'required', providerSourceKeys: ['ragSelection'],
+      requiredWriteTargets: ['historicalTimelineEvents.title', 'historicalTimelineEvents.era', 'historicalTimelineEvents.date', 'historicalTimelineEvents.description', 'historicalTimelineEvents.impact'],
+      allowedResourceKinds: ['world', 'worldview-field', 'story-core-field', 'fact'],
+      allowedDepths: ['index', 'summary', 'focused', 'full', 'original'], retrievalBudgetMode: 'model-capacity', maxReadCalls: 4, maxRetrievedTokens: 48_000,
+      maxPlanningSteps: 1, maxPlanningModelTokens: 1, allowOriginalRead: true, additionalReadToolNames: ['list_context_catalog', 'search_context', 'read_context_resource', 'read_original_evidence'],
+    },
+    maxOutputTokens: 8_000, // Team forecast; transport uses the routed model capacity.
+    writeTargets: [{ table: 'historicalTimelineEvents', fields: ['title', 'era', 'date', 'description', 'impact'] }],
+    lastVerifiedAt: '2026-11-28', regressionTests: ['R-BUG061-history-event-refine-copilot'],
+  },
+
+  {
     version: 1, id: 'world-origin.history-keyword-suggestions', agentId: 'world-origin', defaultForAgent: false,
     label: '历史关键词推荐', owner: 'world-foundation-agent', promptVersion: 'history-keyword-suggestions-copilot-v1',
     executionMode: 'history-keyword-suggestions', contextTaskKind: 'agent-world-origin', readToolNames: [],

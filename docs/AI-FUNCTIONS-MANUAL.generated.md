@@ -8,7 +8,7 @@
 
 ## 一、Prompt 模板清单（PromptModuleKey 事实源）
 
-共 76 个唯一 moduleKey，221 条内置模板定义。
+共 77 个唯一 moduleKey，222 条内置模板定义。
 
 | moduleKey | 模板数 | 代表名称 | 说明 | 读取变量 |
 |---|---:|---|---|---|
@@ -16,6 +16,7 @@
 | `history.overview` | 1 | 内置-历史总述起草 | 为当前历史字段起草可编辑候选，作者确认后才写入正式设定。 | `dimension` `generationMode` `currentValue` `worldContext` `userHint` |
 | `history.calendar` | 1 | 内置-纪年体系起草 | 为当前历史字段起草可编辑候选，作者确认后才写入正式设定。 | `dimension` `generationMode` `currentValue` `worldContext` `userHint` |
 | `history.timeline` | 1 | 内置-历史事件起草 | 从零或补充历史事件候选，作者逐项选择后增加，不改已有时间轴。 | `generationMode` `userHint` `worldContext` |
+| `history.event-refine` | 1 | 内置-完善已有历史事件 | 只完善固定原事件及作者明确选择的字段，返回候选后再确认。 | `userHint` `worldContext` |
 | `history.overview-calendar` | 1 | 内置-历史总述纪年联合起草 | 同一份输入起草一致的历史总述与纪年候选，作者分别选择采纳。 | `generationMode` `currentValue` `worldContext` `userHint` |
 | `history.keyword-content` | 1 | 内置-历史关键词条目创作 | 仅为作者选中的关键词草稿及字段生成可编辑候选，逐字段确认后加入草稿。 | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | 内置-历史关键词推荐 | 建议不同维度的历史关键词，作者选择后转入独立草稿，不直接写正式设定。 | `userHint` `worldContext` |
@@ -434,8 +435,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:936` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1051` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:938` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1053` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
@@ -513,13 +514,14 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 五、正式 AI 入口（FormalAIEntryBindingV1）
 
-共 82 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
+共 83 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
 
 | entryId | Skill | category | 边界 | 候选 | 采纳目标 | 调用方 |
 |---|---|---|---|---|---|---|
 | `world.power-authoring` | `world-origin.power-authoring` | `agent.world-foundation.power-authoring` | formal / durable-run | `power-authoring-candidate-v1` | `worldviews`<br/>`powerSystems`<br/>`cultivationSystems` | `src/lib/agent/power-authoring-copilot.ts` |
 | `world.history-text` | `world-origin.history-text` | `agent.world-foundation.history-text` | formal / durable-run | `history-text-candidate-v1` | `histories` | `src/lib/agent/history-text-copilot.ts` |
 | `world.history-events` | `world-origin.history-events` | `agent.world-foundation.history-events` | formal / durable-run | `history-event-candidates-v1` | `historicalTimelineEvents` | `src/lib/agent/history-events-copilot.ts` |
+| `world.history-event-refine` | `world-origin.history-event-refine` | `agent.world-foundation.history-event-refine` | formal / durable-run | `history-event-refine-v1` | `historicalTimelineEvents` | `src/lib/agent/history-events-copilot.ts` |
 | `world.history-keyword-suggestions` | `world-origin.history-keyword-suggestions` | `agent.world-foundation.history-keyword-suggestions` | formal / durable-run | `history-keyword-suggestions-v1` | `agentEvents` | `src/lib/agent/history-keyword-suggestions-copilot.ts` |
 | `world.history-keyword-content` | `world-origin.history-keyword-content` | `agent.world-foundation.history-keyword-content` | formal / durable-run | `history-keyword-content-v1` | `agentEvents` | `src/lib/agent/history-keyword-content-copilot.ts` |
 | `world.worldview-field.v2` | `world-origin.worldview-field.v2` | `agent.world-origin.worldview-field.v2` | formal / durable-run | `worldview-field-candidate-v2` | `worldviews` | `src/lib/agent/run/worldview-field-v2-durable.ts` |
@@ -614,4 +616,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `fe9c10098`
+生成时间基准:commit `ad9750987`

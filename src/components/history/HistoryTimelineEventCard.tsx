@@ -1,3 +1,4 @@
+import { HistoryEventRefineButtonV1 } from './HistoryEventAuthoring'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { Chapter, HistoricalEra, HistoricalTimelineEvent } from '../../lib/types'
@@ -293,6 +294,7 @@ export default function HistoryTimelineEventCard({
               </div>
             </div>
 
+            {canEdit && event.id != null && <HistoryEventRefineButtonV1 id={event.id} title={event.title}/>}
             <HistoryAgentWorkspace
               canEdit={canEdit}
               consultActive={consultActive}
