@@ -235,6 +235,7 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
     || path === 'src/i18n/catalog-source-hashes.json' || path === 'tests/fixtures/i18n/history-generation-legacy-v1.json')) {
     units.push('tests/regression/R-I18N-history-generation-requests.test.ts')
+    units.push('tests/regression/R-NW-0B-evidence.test.ts')
     units.push('tests/regression/R-I18N-history-template-resources.test.ts')
     units.push('tests/regression/R-I18N-frozen-prompt-envelope.test.ts')
     units.push('tests/regression/R-I18N-gateway-language.test.ts')
