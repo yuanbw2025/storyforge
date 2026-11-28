@@ -72,6 +72,11 @@ async function bootstrap() {
   // 不能在打开失败后继续执行 Store 初始化并造成半可用界面。
   await openCurrentSchema()
 
+  // Remove only the exact retired history definitions before search/context
+  // can observe them. Reused categories and frozen releases are preserved.
+  const retiredHistory = await (await import('./stores/retired-history-cleanup')).retireKnownHistoryDataV1()
+  if (retiredHistory.unresolved.length) console.warn('[history-retirement] 保留无法确认归属的旧分类：', retiredHistory.unresolved)
+
   // 2. 初始化提示词模板（必要时 seed 系统模板）。
   try {
     await usePromptStore.getState().init()

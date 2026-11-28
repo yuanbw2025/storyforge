@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-reference031-source-storage-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-history063-retirement-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-reference031-source-storage-v2.json",
+        "sha256": "e5c9ea67ac4b5bd3b51830873e6daa71cfc660b0a325415a21e02a6c8c5e5258",
+        "note": "Preserve prior import fingerprint; no corpus or outcome change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-reference031-source-storage-v2.json",
+        "sha256": "55501d628e76c37d7f50373836729588b10af29830943cad9da6e28af61b8f4f",
+        "note": "Preserve source-storage receipt before exact retired-history data cleanup; corpus and observations unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261128-history061-keyword-refine-v1.json",
         "sha256": "1e06dcdcd09143d54644732ffbf6cf1eb871e76a206ff14ffe395b6473d79320",
@@ -2141,7 +2151,9 @@
     "vitest.config.ts",
     "src/lib/history/keyword-refine.ts",
     "src/lib/agent/history-keyword-refine-copilot.ts",
-    "src/lib/import/original-file.ts"
+    "src/lib/import/original-file.ts",
+    "src/stores/retired-history-cleanup.ts",
+    "tests/regression/R-063-history-data-retirement.test.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",
