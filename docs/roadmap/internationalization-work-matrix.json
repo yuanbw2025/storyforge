@@ -5647,17 +5647,65 @@
         "Other World-group CRUD labels/errors/types and all community sharing/account/status/public preview/service failures;other product pages/defaults/providers/Agents/prompts/clients/players/docs/media/counting.",
         "Native file save/unload/IME/complete language picker,real-model/human/release gates pending.35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "community-snapshot-sharing-40",
+      "date": "2026-11-28",
+      "baseCommit": "28e10698303118d2fac396c6f24da611d4d6c721",
+      "implementationCommit": "db2eaa1dc0e804aab67b970da24563bf91aed1a6",
+      "sourceCommit": "1771e00c0fd8c9c41be52f3417dcdf423a791155",
+      "validationCommit": "2a580a15baa4ff13432d0b402937f83a55df1b60",
+      "followupCommits": [
+        "1771e00c0fd8c9c41be52f3417dcdf423a791155",
+        "2a580a15baa4ff13432d0b402937f83a55df1b60"
+      ],
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-client-novel-analysis-sharing-and-finite-errors; real-service/public-site/native/human and whole-product acceptance pending",
+      "scope": [
+        "community-sharing161messages x6,185runtime/finite/source refs including13dimension-source and11display-status members. All146old AST positions have dispositions;known Work genres use exact existing registry IDs,free-text reference genre and all author values stay original.",
+        "Complete selectors/public preview/account OTP/sign-out/list/status/withdraw/appeal/license/hash/progress/receipt/recovery wrappers use current locale. Native primary with exact folded unknown diagnostics;finite legacy refusal/status/code/AbortError/canonical Chinese bytes preserved.",
+        "Creation locale captured only in transient preview{seal,locale};real preflight uses same locale/frozen bytes. No DTO/seal/schema/table/backup/Work-language field. Original selected scope/order/pending keys/retry/TUS/32MiB/owner/grants unchanged.",
+        "Actual old/current browser reproduces late callback after revoked rights;current epoch/signal/handler gates prevent resurrection and preflight transmission. Only matching-id/string-status refresh replaces verified receipt;unknown valid status forward compatible."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 28e10698303118d2fac396c6f24da611d4d6c721",
+          "result": "88suites1633cases and22Node pass at2a580a15b;155new regressions,strict affected-test/app types,lint/resources/AI manual.2a580a15b differs from1771only one test;all runtime/resource bytes equal."
+        },
+        {
+          "command": "Actual six-language sharing UI,current IndexedDB/readers/seal/export/theme at four widths",
+          "result": "192eight-state scenarios plus24direct-native analysis-creation scenarios=216.0overflow/errors/blocked/badresponses/external/model requests. Stable SDK/auth/remote facade only synthetic;real currentSnapshot/assertUnchanged called. Not email/auth/storage/tus/post/withdraw/appeal/backend/public website/native/OS IME/full selector/human/model/full-product or release acceptance."
+        },
+        {
+          "command": "Independently loaded old28e/current1771 late local preview callback and six-locale normative regressions",
+          "result": "Old rights=false still restored preview and enabled submit;current neither. No submit clicked. Unit cases revoke during pending actual local preflight,AbortSignal closes before simulated transmission.31old owned errors,17HTTPconstructorcases,AbortError and2part labels independently captured immutable."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build,original budgets and actual production entry",
+          "result": "1771entry13.1/5.5gzip,ordinary593.5/165.3,PDF2157.9/475.2KiB;limits unchanged. Actual entry0errors/blocks/badresponses;runtime source unchanged in validation-only follow-up."
+        },
+        {
+          "command": "Full source inventory,source/version ledger and permanent UI/service/resource boundaries",
+          "result": "19032files12462Hanfiles316421Hanlines598manual-review0readerrors,exact Git paths at2a580a15b.161messages185refs/146baselineAST dispositions. Quoted/conditional/template/Han/aria/raw-message positive-negative future gate;unknown raw data not guessed."
+        }
+      ],
+      "artifactId": "community-sharing-1771e00c0",
+      "remaining": [
+        "Real community email/auth/storage/tus/submission/action service and public website templates,other world-game community backend,other world-group pages/CRUD/AI;all remaining products/providers/Agents/prompts/clients/players/docs/media/counting.",
+        "Native/OS IME/full language selector/real-model/human/release gates pending;35/243 and7/53unchanged,foreignready=false,umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "806743bc0ac2430693d79afc563f24ae5684b73a",
-    "files": 19020,
-    "hanFiles": 12465,
-    "hanLines": 316281,
+    "commit": "2a580a15baa4ff13432d0b402937f83a55df1b60",
+    "runtimeCommit": "1771e00c0fd8c9c41be52f3417dcdf423a791155",
+    "files": 19032,
+    "hanFiles": 12462,
+    "hanLines": 316421,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "ca01a7d5bfbd1968ebb01e7f1a9c4efeb29c4ecb4f4d196b97d85cf1998e3afc",
-    "artifactId": "backup-safety-806743bc0"
+    "compressedSHA256": "79c1ad8334c25131761019bd3e72817e50486b638c40eb84ea1c58b4f03ad094",
+    "artifactId": "community-sharing-1771e00c0"
   }
 }
