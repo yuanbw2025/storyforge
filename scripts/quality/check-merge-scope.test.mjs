@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('review panel resources keep captured languages, owned failure display, readonly reload and late-owner guards in scope', () => {
+  for (const file of ['src/i18n/domains/quality-review/de.json', 'src/i18n/quality-review.ts', 'src/i18n/quality-review-error.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/editor/ReviewPanel.tsx', 'src/components/editor/QualityReviewFailure.tsx', 'src/components/editor/QualityReviewViews.tsx', 'tests/fixtures/i18n/review-panel-fixture.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-review-panel.test.tsx', 'R-BUG-review-recovery-owner.test.tsx', 'R-CONSISTENCY4-review-ui.test.tsx', 'R-I18N-quality-views.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('quality view resources keep selections, exact protection gates and recovery owner callers in scope', () => {
   for (const file of ['src/i18n/domains/quality-review/fr.json', 'src/i18n/quality-review.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/editor/QualityReviewViews.tsx', 'src/lib/prose/quality-protection.ts', 'src/lib/prose/quality-revision.ts', 'tests/fixtures/i18n/quality-view-fixture.ts']) {
     const selected = plan([file], present)

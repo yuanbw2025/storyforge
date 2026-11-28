@@ -11,12 +11,12 @@ function Original({ children }: { children: ReactNode }) {
   return <span data-i18n-original-content="quality-review">{children}</span>
 }
 
-export function WholeQualityReportView({ result, selected, toggle, disabled }: { result: DurableQualityReviewV1; selected: string[]; toggle: (id: string) => void; disabled: boolean }) {
+export function WholeQualityReportView({ result, selected, toggle, disabled, verificationUnavailable }: { verificationUnavailable?: boolean; result: DurableQualityReviewV1; selected: string[]; toggle: (id: string) => void; disabled: boolean }) {
   const { lang } = useTranslation()
   const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   const report = result.report
   return <div className="min-w-0 space-y-3 break-words" data-testid="whole-chapter-quality-report">
-    <p className={result.current ? 'text-xs text-text-muted' : 'text-xs text-warning'}>{q(result.current ? 'reportCurrent' : 'reportHistorical')} · {q('reportVerified')}</p>
+    <p className={result.current && !verificationUnavailable ? 'text-xs text-text-muted' : 'text-xs text-warning'}>{q(verificationUnavailable ? 'currentSourcesUnverified' : result.current ? 'reportCurrent' : 'reportHistorical')} · {q('reportVerified')}</p>
     <p className="text-[11px] text-text-muted"><span data-i18n-original-identifier="review-model">{report.reviewer.provider} / {report.reviewer.model}</span> · {q('paragraphCount', { count: report.coverage.paragraphs })} · {q('characterCount', { count: report.coverage.utf16Length })} · {q(report.reviewer.correlatedJudge ? 'reviewerCorrelated' : 'reviewerDifferent')}{q('sentenceJoin')}{q('adviceCaveat')}</p>
     <p className="text-sm text-text-primary"><Original>{report.summary}</Original></p>
     {result.authorRequest && <details className="text-xs"><summary className="cursor-pointer text-text-muted">{q('reviewAuthorRequest')}</summary><p className="mt-2 whitespace-pre-wrap"><Original>{result.authorRequest}</Original></p></details>}
@@ -36,11 +36,11 @@ export function QualityRevisionScopeControls({ chapterText, extraParagraphs, pro
   const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   return <>
     <details className="min-w-0 break-words"><summary className="cursor-pointer text-xs">{q('extraParagraphs')}</summary><div className="mt-2 max-h-40 space-y-1 overflow-y-auto">{chapterText.split('\n').filter(line => line.trim()).map((line, index) => <label key={index} className="flex min-w-0 gap-2 text-xs"><input type="checkbox" className="shrink-0" disabled={disabled} checked={extraParagraphs.includes(index + 1)} onChange={() => setExtraParagraphs(extraParagraphs.includes(index + 1) ? extraParagraphs.filter(item => item !== index + 1) : [...extraParagraphs, index + 1])} /><span className="min-w-0">{q('paragraphPrefix', { paragraph: index + 1 })}<Original>{line}</Original></span></label>)}</div></details>
-    <label className="block min-w-0 break-words text-xs">{q('protectionHelp')}<textarea aria-label={q('protectionAria')} className="mt-1 w-full min-w-0 max-w-full rounded border border-border bg-bg-base p-2" value={protectedText} disabled={disabled} onChange={event => setProtectedText(event.target.value)} /></label>
+    <label className="block min-w-0 break-words text-xs">{q('protectionHelp')}<textarea data-i18n-original-input="protected-original" aria-label={q('protectionAria')} className="mt-1 w-full min-w-0 max-w-full rounded border border-border bg-bg-base p-2" value={protectedText} disabled={disabled} onChange={event => setProtectedText(event.target.value)} /></label>
   </>
 }
 
-export function QualityRevisionComparisonView({ view, children }: { view: QualityRevisionViewV1; children?: ReactNode }) {
+export function QualityRevisionComparisonView({ view, children, verificationUnavailable }: { verificationUnavailable?: boolean; view: QualityRevisionViewV1; children?: ReactNode }) {
   const { lang, t } = useTranslation()
   const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   const protectionBlocked = Boolean(view.protectionError) && !['completed', 'cancelled'].includes(view.state)
@@ -52,7 +52,7 @@ export function QualityRevisionComparisonView({ view, children }: { view: Qualit
   const knownProtection = protectionIssue && view.protectionError === QUALITY_REVIEW_CATALOGS['zh-CN'][protectionIssue] ? protectionIssue : null
   const status = view.state === 'completed' ? q('adopted') : view.state === 'cancelled' ? q('rejected')
     : protectionBlocked ? knownProtection ? `${q(knownProtection)}${q('previewOnly')}` : q('unknownProtection')
-      : !view.current ? q('staleRevision') : !view.candidate || view.state !== 'awaiting_confirmation' ? q('recheckIncomplete') : q('recheckReady')
+      : verificationUnavailable ? q('currentSourcesUnverified') : !view.current ? q('staleRevision') : !view.candidate || view.state !== 'awaiting_confirmation' ? q('recheckIncomplete') : q('recheckReady')
   return <div data-testid="quality-revision-preview" className="mt-4 min-w-0 space-y-3 break-words rounded border border-border p-3">
     <p className="text-sm font-medium">{q('comparison')}</p>
     <p role={protectionBlocked ? 'alert' : undefined} className={protectionBlocked ? 'text-xs text-warning' : 'text-xs text-text-muted'}>{status}</p>

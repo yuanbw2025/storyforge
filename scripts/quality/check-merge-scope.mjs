@@ -77,6 +77,12 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/quality-review\/|quality-review(?:-error)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/components/editor/ReviewPanel.tsx', 'src/components/editor/QualityReviewFailure.tsx', 'src/components/editor/QualityReviewViews.tsx', 'tests/fixtures/i18n/review-panel-fixture.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-review-panel.test.tsx', 'tests/regression/R-BUG-review-recovery-owner.test.tsx',
+      'tests/regression/R-CONSISTENCY4-review-ui.test.tsx', 'tests/regression/R-I18N-quality-views.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/quality-review\/|quality-review\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/components/editor/QualityReviewViews.tsx', 'src/lib/prose/quality-protection.ts', 'src/lib/prose/quality-revision.ts', 'tests/fixtures/i18n/quality-view-fixture.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-quality-views.test.tsx', 'tests/regression/R-LFQ8-quality-revision-durable.test.ts',
