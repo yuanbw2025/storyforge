@@ -1,3 +1,4 @@
+import { createAcquisitionTextScanner } from './acquisition-text'
 import { createConsistencySystemFindingV1 } from './finding-messages'
 import type { Chapter, ItemLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -194,11 +195,12 @@ export function checkHeldItemAcquisition(
     ...heldItems.map(item => item.heldByName.trim()),
   ].filter(Boolean))
 
+  let scanner: ReturnType<typeof createAcquisitionTextScanner> | undefined
   for (const rawName of names) {
-    if (!rawName || rawName.length < 2) continue
+    if (!rawName) continue
     let index = generatedText.indexOf(rawName)
     while (index >= 0) {
-      if (hasNearbyGainTrigger(generatedText, index)) {
+      if (rawName.length >= 2 && hasNearbyGainTrigger(generatedText, index)) {
         const quote = findSentence(generatedText, index)
         const normalized = normalizeItemName(rawName)
         const holdersInQuote = [...characterNames].filter(name => quote.includes(name))
@@ -219,6 +221,26 @@ export function checkHeldItemAcquisition(
         }
       }
       index = generatedText.indexOf(rawName, index + rawName.length)
+    }
+    // The original Chinese predicate/quotation path remains byte-compatible.
+    // Latin-language acquisition claims use word boundaries and original spans,
+    // without adding a second user language preference or rewriting input.
+    if (!/\p{Script=Latin}/u.test(generatedText)) continue
+    scanner ??= createAcquisitionTextScanner(generatedText, [...characterNames])
+    const activeScanner = scanner
+    for (const mention of activeScanner.mentions(rawName)) {
+      const subject = mention.subject
+      if (hasNearbyGainTrigger(generatedText, mention.start) || subject === null) continue
+      const candidates = (heldByNormalized.get(normalizeItemName(rawName)) ?? [])
+        .filter(item => subject === undefined || activeScanner.sameName(item.heldByName, subject))
+      if (candidates.length !== 1) continue
+      const held = candidates[0], quote = mention.quote
+      if (!quote || !generatedText.includes(quote) || seenQuotes.has(`${rawName}:${quote}`)) continue
+      seenQuotes.add(`${rawName}:${quote}`)
+      const entry = held.evidence[held.evidence.length - 1]
+      findings.push(createConsistencySystemFindingV1({
+        severity: 'risk', quote, evidence: [{ sourceType: 'canon', sourceId: entry?.id ?? 0, quote: '' }],
+      }, { kind: 'held-item', params: { itemName: held.itemName, holderName: held.heldByName || null, quantityText: String(held.quantity) } }))
     }
   }
 

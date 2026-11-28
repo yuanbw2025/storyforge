@@ -9,7 +9,8 @@ import { inspectConsistencyFindingMessagesV1 } from '../../src/lib/consistency/f
 import { consistencyFindingMessageParts } from '../../src/i18n/consistency-findings'
 import { db } from '../../src/lib/db/schema'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
-import { readLatestConsistencyAgentRun } from '../../src/lib/agent/consistency-agent'
+import { readLatestConsistencyAgentRun, runBackgroundConsistencyAgent } from '../../src/lib/agent/consistency-agent'
+import { acquisitionCases } from '../fixtures/i18n/acquisition-text-cases'
 import {
   refreshDurableConsistencyAuditFreshnessV1,
   runDurableConsistencyAuditV1,
@@ -365,6 +366,31 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     }, { chapterContent: '<p>尚未保存的新正文</p>' }))).rejects.toThrow('尚未稳定保存')
     expect(calls).toBe(0)
     expect(await db.agentRuns.count()).toBe(0)
+  })
+
+  it.each(Object.entries(acquisitionCases))('%s reaches both zero-token background checks and the registered durable audit', async (language, row) => {
+    const fixture = await seedConsistencyProject()
+    const text = row.positive[0], html = `<p>${text}</p>`
+    await db.chapters.update(fixture.targetChapterId, { content: html })
+    await db.itemLedger.where('projectId').equals(fixture.project.id!).modify({ itemName: row.item, heldByName: 'Alice' })
+    const budget = new AgentTeamBudgetTracker('economy')
+    const background = await runBackgroundConsistencyAgent({ projectId: fixture.project.id!, chapterId: fixture.targetChapterId,
+      chapterTitle: 'Native acquisition', worldGroupId: null, chapterContent: html, budget })
+    expect(background.findings).toHaveLength(1)
+    expect(background.findings[0]).toMatchObject({ severity: 'risk', quote: text })
+    expect(budget.snapshot()).toMatchObject({ calls: 0, usedTokens: 0 })
+    expect(background.context.inputTokens).toBe(0)
+    const call = vi.fn(async () => '{"findings":[]}')
+    const result = await runDurableConsistencyAuditV1(runInput(fixture, call, {
+      locale: language as keyof typeof acquisitionCases, chapterContent: html,
+    }))
+    expect(call).toHaveBeenCalledOnce()
+    expect(result.candidate.findings).toEqual(background.findings)
+    expect(result.snapshot.projection.state).toBe('completed')
+    expect(result.snapshot.contract.permissions.writeTargets).toEqual([])
+    const saved = await readLatestConsistencyAgentRun({ projectId: fixture.project.id!, chapterId: fixture.targetChapterId })
+    expect(saved?.candidate.findings).toEqual(background.findings)
+    expect((await db.chapters.get(fixture.targetChapterId))!.content).toBe(html)
   })
 
   it.each(SUPPORTED_LOCALES)('%s finding identities survive registered backup/import without carrying audit authority', async locale => {

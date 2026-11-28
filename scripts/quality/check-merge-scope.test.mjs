@@ -113,6 +113,15 @@ test('system finding resources preserve message leaves, original verdicts and re
   }
 })
 
+test('multilingual acquisition rules route native text, original Chinese snapshots and actual shared callers', () => {
+  for (const file of ['src/lib/consistency/acquisition-text.ts', 'src/lib/consistency/held-items.ts', 'src/i18n/catalog.ts', 'src/i18n/catalog.json', 'tests/fixtures/i18n/acquisition-text-cases.ts', 'src/lib/agent/consistency-agent.ts', 'src/lib/agent/run/consistency-audit-durable.ts']) {
+    const selected = plan([file], present)
+    for (const test of ['R-I18N-acquisition-text', 'R-INV1-per-character-consistency', 'R-CONSISTENCY1-held-items', 'R-EDITOR3-compare-polish', 'R-PIPELINE2-workshop', 'R-MEMORY-CLOSE1-consistency-audit-durable', 'R-AGENT6-consistency-agent']) assert.ok(selected.units.includes(`tests/regression/${test}.test.ts`), `${file}: ${test}`)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-consistency-findings.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('workflow text-only resources verify identities, graph persistence and actual task instructions', () => {
   for (const file of ['src/i18n/domains/workflow-ui/fr.json', 'src/i18n/workflow-ui.ts', 'src/i18n/use-workflow-ui.ts', 'src/components/settings/prompt/WorkflowEditor.tsx', 'src/components/settings/prompt/workflow-helpers.ts', 'src/lib/node-authoring/legacy-workflow-migration.ts', 'src/i18n/workflows/fr.json', 'src/i18n/workflows/catalog.json', 'src/i18n/builtin-workflows.ts', 'src/i18n/workflow-contract.mjs', 'src/i18n/content-signature.ts', 'src/lib/ai/workflow-seeds.ts', 'src/lib/ai/builtin-workflow-identities.json', 'src/lib/types/workflow.ts', 'src/lib/workflow/graph.ts', 'src/lib/workflow/import-export.ts']) {
     const selected = plan([file], present)
