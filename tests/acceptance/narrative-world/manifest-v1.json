@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main54-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-host55-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1888,6 +1888,11 @@
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
         "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
         "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main54-v1.json",
+        "sha256": "e815e5ac390532322a5db1a4b440e8314efb499336e90f1e80ed7fc8093b1d35",
+        "note": "Preserve the measured main54 receipt before history-host language propagation. All deterministic observations, known gaps and acceptance flags remain unchanged in the new separately measured receipt."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."
