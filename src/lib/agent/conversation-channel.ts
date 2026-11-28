@@ -49,7 +49,9 @@ export async function getOrCreateAgentConversation(input: {
   if (!purpose) throw new Error('Agent 对话必须声明稳定 purpose。')
   return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), async () => {
     if (input.projectId !== scope.projectId) throw new Error('Agent 对话项目与 scope 不一致。')
-    await assertWorldChannel(scope, purpose, input.worldGroupId)
+    // Work adoption may own a Dexie.waitFor transaction. Preserve its original
+    // await sequence; even an empty async World check can stall that caller.
+    if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, purpose, input.worldGroupId)
     // React StrictMode and fast repeated clicks may request the same durable
     // conversation concurrently. Serialize the lookup/create pair so one
     // purpose cannot split into parallel ledgers.
@@ -82,7 +84,7 @@ export async function readAgentEvents(conversationId: number, scope?: AgentAutho
   const conversation = await db.agentConversations.get(conversationId)
   if (!conversation) return []
   const resolved = scope ?? await resolveScope({ projectId: conversation.projectId })
-  await assertWorldChannel(resolved, conversation.purpose, conversation.worldGroupId ?? null)
+  if (!isWorkAuthorChannelScopeV1(resolved)) await assertWorldChannel(resolved, conversation.purpose, conversation.worldGroupId ?? null)
   if (!await channelMatches(resolved, 'agentConversations', conversation)) return []
   const events = await db.agentEvents
     .where('conversationId')
@@ -111,7 +113,7 @@ export async function appendAgentEvent(input: {
     if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
       throw new Error('Agent 对话不存在或不属于当前 scope。')
     }
-    await assertWorldChannel(scope, conversation.purpose, conversation.worldGroupId ?? null)
+    if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, conversation.purpose, conversation.worldGroupId ?? null)
     if (!isWorkAuthorChannelScopeV1(scope) && (input.kind !== 'message' || input.role !== 'user' || input.durableRunId != null)) {
       throw new Error('World 历史草稿仅保存作者消息，不接受模型候选或借用作品 Run。')
     }
