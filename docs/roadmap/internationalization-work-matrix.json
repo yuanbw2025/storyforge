@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -5813,17 +5813,56 @@
         "world-group-ai registered prompt wrappers/parser/default/error identities and both durable manual input/captured locale/binding/recovery still have Chinese;full world generation not complete.",
         "WorldUI/CRUD/L3hints,other sources,206builtin templates/46selects,other products/Agents/native/player/docs/media/counting/model/human/release. Foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "world-group-requests-44",
+      "date": "2026-11-29",
+      "baseCommit": "eeb9a1a03dafe9ec91932e55b5090d0e9ff64c5e",
+      "implementationCommit": "040633c2830f0a41e462781520b2fbd934e56001",
+      "sourceCommit": "040633c2830f0a41e462781520b2fbd934e56001",
+      "sourceBrowserCommit": "040633c2830f0a41e462781520b2fbd934e56001",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-complete-synchronous-world-request-adapters/parser-refusals;durable/manual language/fullUI/native/human/whole-product pending",
+      "scope": [
+        "28new six-locale world-generation messages,32current refs38oldHanfragments explicitly mapped. Complete both synchronous builders,registered wrappers/empty/output instruction/snapshots,loose default ownership,strict parser refusals and shared wholeJSON default/errors.",
+        "Explicit captured synchronous locale reaches getActive/renderPrompt;omitted builder language follows existing global choice,strict parser omitted language retains canonical Chinese. Author templates/parameters/examples/raw braces/markup preserved. No new reads/AI calls/Source/Field/Adoption/table/schema/owner/grants.",
+        "Original canonical unnamed sentinel controls loose admission before translating actual default;authored native names matching default are retained. JSON/fence regex,field/type IDs,2-4count/UTF16/integer bounds/normalization unchanged.",
+        "Independent original12full requests28errors captured before edits;65newcases,old default bytes/hash exact. Future gate blocks unregistered owned strings inanylanguage and direct DB/context/model calls in migrated2modules."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs eeb9a1a03dafe9ec91932e55b5090d0e9ff64c5e",
+          "result": "85test files1581cases+22Node pass;118targeted incl65new and53old formal-world recovery/content cases. Strict app/changed tests,lint/resources/AI manual pass. Initial test example metadata incomplete;correct exact current PromptExample shape,source=user-marked,no production guard relaxed."
+        },
+        {
+          "command": "Actual source browser full adapters/parsers and compiled passive domain",
+          "result": "6locales72full requests/snapshots with actual messages retained,168invalid refusals,positive protocols/author originals/default provenance/captured explicit language/original IDB rows. Production entry+compiled domain/error class168native refusals exactly match source;compiled full adapters/parsers not separately executed.0errors/blocks/badresponses/external/model/capacity,noSDK/HTTP mocks. Not durable/manual/fullprovider/model/fullUI/native/human/release."
+        },
+        {
+          "command": "Single full app/UI-preview/adventure-player/PWA build and original budgets",
+          "result": "Scope checker serial build;entry13.2/5.5gzip,ordinary593.7/165.3,PDF2157.9/475.2KiB;passive domain16.3/5.2KiB. No raised limits or concurrent dist writer."
+        },
+        {
+          "command": "Original request/error corpus,38source dispositions and full inventory",
+          "result": "12canonical full request/snapshot hashes28error cases independently executed from unchanged eeb9source;not regenerated from replacement.19051files12470Hanfiles317201Hanlines598manual-review0readerrors,exact Git paths. First valid browser retained messagehashes;accepted repeat also retains actual72complete messages."
+        }
+      ],
+      "artifactId": "world-requests-040633c28",
+      "remaining": [
+        "Both durable services manualRequest/manualDraft/contract/errors and before-await locale capture/immutable binding/checkpoint-recovery/stale/adoption;old candidates retain canonical Chinese,never infer current language.",
+        "WorldUI/CRUD/L3hints/other sources/products/Agents,206templates46selects/native/player/docs/media/counting/provider-finalrequests/model/human/release.37/243and7/53unchanged,foreignreadyfalse,umbrella incomplete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "1d00c65c6917b3b0443af2bf5693e8e2cfefa3e3",
-    "files": 19041,
-    "hanFiles": 12468,
-    "hanLines": 317112,
+    "commit": "040633c2830f0a41e462781520b2fbd934e56001",
+    "files": 19051,
+    "hanFiles": 12470,
+    "hanLines": 317201,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "34d8d0a662ff600834a9a489bb0d79603e6fa8bf5614d6b3b6e143bda840e42a",
-    "artifactId": "world-prompts-1d00c65c6"
+    "compressedSHA256": "6cffd498d024d21a4e5c23e313b1a7eadfcaa9dd6e0faf4a020290e654484f45",
+    "artifactId": "world-requests-040633c28"
   }
 }
