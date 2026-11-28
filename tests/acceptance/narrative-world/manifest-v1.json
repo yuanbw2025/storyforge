@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-history063-retirement-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-catalog-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1793,6 +1793,16 @@
         "path": "tests/acceptance/narrative-world/baseline-20261128-history061-text-v1.json",
         "sha256": "5484f13ec82fe887f75177c427895c7810cd1cb6771620952989d0237ccb32e8",
         "note": "Preserve the initial history061 A1 candidate measurement before refreshing its required NW-1A registry/types input fingerprint and exact new-entry count assertions. No semantic expectations removed."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-history063-retirement-v1.json",
+        "sha256": "1d146d2417f4484876531e1963309e89597009dc4581b4201b296d075901d26b",
+        "note": "Preserve pre-World-history Canon owner admission evidence; corpus, observations, findings and acceptance boundaries unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-history063-retirement-v1.json",
+        "sha256": "984d418146c44537141c5dcd915daf4a4d91d47703ff73e8132812666f12a7be",
+        "note": "Preserve pre-World-history Canon owner admission evidence; corpus, observations, findings and acceptance boundaries unchanged."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

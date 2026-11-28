@@ -2,7 +2,7 @@ import { REFERENCE_APPLICATION_SKILL } from '../reference-analysis/content-skill
 import Dexie, { type Transaction } from 'dexie'
 import { estimateTokens } from '../ai/context-budget'
 import { CHAPTER_TEXT_NORMALIZATION_VERSION, getChapterDerivedMemoryStatus, normalizeChapterText, sha256Text } from '../ai/chapter-memory/text-normalization'
-import type { Chapter } from '../types'
+import type { Chapter, WorldOwnerScope } from '../types'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { getFactPredicate } from '../registry/fact-predicate-registry'
@@ -38,6 +38,7 @@ import {
 } from '../memory/consistency-dossier'
 import { htmlToPlainText } from '../utils/html'
 import { assertRecordInScope, resolveScope, scopeTransactionTables } from '../workspace/scope'
+import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 import { isPortableResourceUidV1 } from './resource-uid'
 import {
   narrativePlanMatchesSourceRefsV1,
@@ -177,8 +178,19 @@ function fail(code: string, message: string): never {
   throw new CanonResourceProviderError(code, message)
 }
 
-function resourceSpecs(): ResourceSpec[] {
-  return PROJECT_TABLES.filter((spec): spec is ResourceSpec => spec.resourceIdentity != null)
+function resourceSpecs(scope?: FrozenResourceScopeV1): ResourceSpec[] {
+  const specs = PROJECT_TABLES.filter((spec): spec is ResourceSpec => spec.resourceIdentity != null)
+  return scope == null || scope.workId != null
+    ? specs : specs.filter(spec => spec.domainOwner?.allowed.includes('world') === true)
+}
+
+type CanonOwnerScopeV1 = WorldOwnerScope & { workId?: number }
+
+function recordInCatalogScope(workspace: CanonOwnerScopeV1, spec: TableSpec, row: unknown) {
+  return workspace.workId == null
+    ? spec.domainOwner?.allowed.includes('world') === true
+      ? assertRecordInScope(workspace, spec.name, row, { owner: 'world' }) : Promise.resolve(false)
+    : assertRecordInScope({ ...workspace, workId: workspace.workId }, spec.name, row)
 }
 
 export const CANON_RESOURCE_KINDS_V1: readonly ContextResourceKind[] = [...new Set(
@@ -479,12 +491,12 @@ function chapterForRow(tableName: string, row: ResourceRow): number | undefined 
 }
 
 async function visibleInScope(
-  workspace: { projectId: number; worldId: number; workId: number },
+  workspace: CanonOwnerScopeV1,
   frozen: FrozenResourceScopeV1,
   spec: ResourceSpec,
   row: ResourceRow,
 ): Promise<boolean> {
-  if (row.projectId !== frozen.projectId || !await assertRecordInScope(workspace, spec.name, row)) return false
+  if (row.projectId !== frozen.projectId || !await recordInCatalogScope(workspace, spec, row)) return false
   if (spec.name === 'knowledgeLedger'
     && Object.prototype.hasOwnProperty.call(frozen, 'characterId')) {
     return frozen.characterId != null && row.characterId === frozen.characterId
@@ -1176,15 +1188,17 @@ async function projectRow(
     .sort((left, right) => left.descriptor.resourceKey.localeCompare(right.descriptor.resourceKey))
 }
 
-async function validatedScope(scope: FrozenResourceScopeV1) {
-  if (!Number.isInteger(scope.projectId) || !Number.isInteger(scope.worldId) || !Number.isInteger(scope.workId)) {
-    fail('scope-incomplete', 'Canon catalog 必须冻结 projectId/worldId/workId')
+async function validatedScope(scope: FrozenResourceScopeV1): Promise<CanonOwnerScopeV1> {
+  if (!Number.isInteger(scope.projectId) || !Number.isInteger(scope.worldId)
+    || (scope.workId != null && !Number.isInteger(scope.workId))) {
+    fail('scope-incomplete', 'Canon catalog 必须冻结有效的 World 或 Work 身份')
   }
-  const workspace = await resolveScope({ scope: {
-    projectId: scope.projectId,
-    worldId: scope.worldId!,
-    workId: scope.workId!,
-  } })
+  if (scope.workId == null && (scope.chapterId != null || scope.productRuntimeSessionId != null || scope.worldReleaseId != null)) {
+    fail('scope-incomplete', 'World 草稿目录不能借用作品章节、运行实例或封存版本身份')
+  }
+  const workspace: CanonOwnerScopeV1 = scope.workId == null
+    ? (await resolveWorldAuthoringOwnershipV1({ projectId: scope.projectId, worldId: scope.worldId! })).scope
+    : await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId!, workId: scope.workId } })
   if (scope.worldGroupId != null) {
     const group = await db.worldGroups.get(scope.worldGroupId)
     if (!group || !await assertRecordInScope(workspace, 'worldGroups', group, { owner: 'world' })) {
@@ -1192,8 +1206,9 @@ async function validatedScope(scope: FrozenResourceScopeV1) {
     }
   }
   if (scope.chapterId != null) {
+    if (workspace.workId == null) fail('scope-chapter', 'World 草稿目录没有作品章节作用域')
     const chapter = await db.chapters.get(scope.chapterId)
-    if (!chapter || !await assertRecordInScope(workspace, 'chapters', chapter, { owner: 'work' })) {
+    if (!chapter || !await assertRecordInScope({ ...workspace, workId: workspace.workId }, 'chapters', chapter, { owner: 'work' })) {
       fail('scope-chapter', 'chapterId 不属于冻结 Work scope')
     }
   }
@@ -1326,8 +1341,13 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   const storyArcKeys = 'query' in input ? normalizedResourceKeys(input.storyArcKeys, 'storyArcKeys') : []
   const timeRange = 'query' in input ? input.timeRange : undefined
   assertTimeRangeFilter(timeRange)
-  const specs = resourceSpecs()
-  const catalogTables = scopeTransactionTables(...specs.map(spec => spec.table), db.retrievalChunks, db.narrativeSummaryNodes)
+  if (workspace.workId == null && (timeRange?.throughChapterId != null || storyArcKeys.length > 0)) {
+    fail('scope-chapter', 'World 草稿目录不能使用作品章节边界或故事线过滤')
+  }
+  const specs = resourceSpecs(input.scope)
+  const catalogTables = scopeTransactionTables(...specs.map(spec => spec.table),
+    ...(workspace.workId == null ? [] : [db.retrievalChunks, db.narrativeSummaryNodes]))
+    .filter(table => workspace.workId != null || table !== db.works)
   const catalogTableNames = catalogTables.map(table => table.name)
   const catalogEpoch = contextGatewayTableMutationEpochV1(catalogTableNames)
   const requestHash = await hashCanonProjection({
@@ -1337,7 +1357,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   if (cursor && (cursor.requestHash !== requestHash || cursor.scopeFingerprint !== scopeFingerprint)) {
     fail('cursor-scope', '目录 cursor 不属于当前 scope/filter/query')
   }
-  const narrativePlan = query
+  const narrativePlan = query && workspace.workId != null
     ? await planNarrativeRetrievalV1({ scope: input.scope, query, timeRange })
     : null
   const found: LocatedProjectionV1[] = []
@@ -1408,7 +1428,8 @@ async function findProjection(input: {
   const locator = RESOURCE_LOCATORS_V1.get(locatorCacheKeyV1(scopeFingerprint, input.resourceKey))
   if (locator) {
     const spec = REGISTRY_BY_NAME.get(locator.tableName)
-    const row = spec?.resourceIdentity
+    const allowed = workspace.workId != null || spec?.domainOwner?.allowed.includes('world') === true
+    const row = allowed && spec?.resourceIdentity
       ? await spec.table.get(locator.recordId) as ResourceRow | undefined
       : undefined
     if (spec?.resourceIdentity && row
@@ -1421,7 +1442,7 @@ async function findProjection(input: {
     // cache state. Discard the disposable hints and use the authoritative scan.
     RESOURCE_LOCATORS_V1 = new Map<string, ResourceLocatorV1>()
   }
-  for (const spec of resourceSpecs()) {
+  for (const spec of resourceSpecs(input.scope)) {
     if (!input.resourceKey.startsWith(`${spec.resourceIdentity.contextKind}:`)) continue
     for (const recordId of await primaryKeys(spec, input.scope.projectId)) {
       const row = await spec.table.get(recordId) as ResourceRow | undefined
@@ -1447,6 +1468,9 @@ async function findProjectionFromDescriptor(input: {
     fail('descriptor-source', '资源描述符 kind 与 source table 登记不一致')
   }
   const workspace = await validatedScope(input.scope)
+  if (workspace.workId == null && !spec.domainOwner?.allowed.includes('world')) {
+    fail('not-found', `资源不属于当前 World scope: ${input.descriptor.resourceKey}`)
+  }
   const row = await spec.table.get(primary.recordId) as ResourceRow | undefined
   if (!row || !await visibleInScope(workspace, input.scope, spec as ResourceSpec, row)) {
     fail('not-found', `资源不存在或不属于当前 scope: ${input.descriptor.resourceKey}`)
@@ -1551,9 +1575,10 @@ async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<Origina
   if (!canonicalRef) fail('source-ref', 'source ref 不属于资源当前版本，可能已 stale 或被伪造')
   const spec = REGISTRY_BY_NAME.get(canonicalRef.table)
   if (!spec) fail('source-table', `source ref 表未登记: ${canonicalRef.table}`)
-  const row = await spec.table.get(canonicalRef.recordId as number) as ResourceRow | undefined
   const workspace = await validatedScope(input.scope)
-  if (!row || !await assertRecordInScope(workspace, spec.name, row)) fail('source-scope', '原文来源不存在或越过 scope')
+  if (workspace.workId == null && !spec.domainOwner?.allowed.includes('world')) fail('source-scope', 'World 草稿不能读取作品原文来源')
+  const row = await spec.table.get(canonicalRef.recordId as number) as ResourceRow | undefined
+  if (!row || !await recordInCatalogScope(workspace, spec, row)) fail('source-scope', '原文来源不存在或越过 scope')
   if (!isRagSelectionEnabledV1(row.ragPolicy, ragSourceFieldPolicyKeysV1(spec.name, canonicalRef.field, row.fields))) {
     fail('source-disabled', '原文字段或其组成字段已停用；请恢复启用，或选择允许的字段投影。')
   }
@@ -1593,6 +1618,6 @@ export const UNCACHED_CANON_RESOURCE_PROVIDER_V1: ContextResourceProviderV1 = {
 export const CANON_RESOURCE_PROVIDER_V1: ContextResourceProviderV1 =
   createCachedContextResourceProviderV1(UNCACHED_CANON_RESOURCE_PROVIDER_V1)
 
-export function contextResourceSpecsV1(): readonly ResourceSpec[] {
-  return resourceSpecs()
+export function contextResourceSpecsV1(scope?: FrozenResourceScopeV1): readonly ResourceSpec[] {
+  return resourceSpecs(scope)
 }
