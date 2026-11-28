@@ -12,13 +12,14 @@ import { checkCharacterLifecycleBoundary } from '../../src/lib/consistency/lifec
 import { parseConsistencyAuditResult, type ConsistencyFinding } from '../../src/lib/ai/adapters/consistency-audit-adapter'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import legacy from '../fixtures/i18n/consistency-finding-legacy-v1.json'
+import systemV1 from '../fixtures/i18n/consistency-finding-system-v1.json'
 
 function produce(row: typeof legacy.cases[number]): ConsistencyFinding[] {
   if (row.kind === 'held') return checkHeldItemAcquisition(...row.input as unknown as Parameters<typeof checkHeldItemAcquisition>)
   if (row.kind === 'knowledge') return checkCognitionBoundary(...row.input as unknown as Parameters<typeof checkCognitionBoundary>)
   return checkCharacterLifecycleBoundary(...row.input as unknown as Parameters<typeof checkCharacterLifecycleBoundary>)
 }
-const positive = legacy.cases.flatMap((row, index) => produce(row).map(finding => ({ index, finding })))
+const positive = systemV1.cases.flatMap(({ index, findings }) => findings.map(value => ({ index, finding: value as unknown as ConsistencyFinding })))
 const corruptions: Array<[string, (value: Record<string, any>) => void]> = [
   ['unknown version', value => { value.systemText.version = 99 }],
   ['stale source', value => { value.systemText.sourceHash = 'a'.repeat(64) }],
@@ -70,11 +71,12 @@ afterEach(async () => {
 })
 
 describe('I18N · deterministic system finding identities', () => {
-  it.each(legacy.cases.map((row, index) => ({ row, index })))('preserves every actual old Chinese field and verdict in case $index', async ({ row }) => {
+  it.each(legacy.cases.map((row, index) => ({ row, index })))('preserves every actual old Chinese field and verdict in case $index', async ({ row, index }) => {
     const actual = produce(row)
     const originals = actual.map(({ systemText: _identity, ...original }) => original)
     expect(originals).toEqual(row.result)
     expect(await hashCanonicalValue(originals)).toBe(row.hash)
+    expect(actual).toEqual(systemV1.cases[index].findings)
     for (const finding of actual) expect(inspectConsistencyFindingMessagesV1(finding).state).toBe('system')
   })
   it.each(SUPPORTED_LOCALES.flatMap(locale => positive.map(({ index, finding }) => ({ locale, index, finding }))))('$locale/case$index translates only code-owned text and survives persistence/language changes', async ({ locale, finding }) => {

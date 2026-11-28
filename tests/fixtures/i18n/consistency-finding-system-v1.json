@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "sourceCommit": "44fe5d9eac5a794cf00aeaf00e1018109ea5c5c9",
+  "sourceMessageHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+  "cases": [
+    {
+      "index": 0,
+      "findings": [
+        {
+          "severity": "risk",
+          "quote": "林飞再次获得青铜铃。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 7,
+              "quote": "青铜铃 ×1234.5"
+            }
+          ],
+          "category": "物品持有连续性",
+          "reason": "“青铜铃”在当前章之前已处于持有状态（持有人：林飞），正文又把它写成获得/拿到/捡到，可能造成重复获得。",
+          "suggestion": "改为使用、确认、取出或提及该物品来源，避免再次写成首次获得。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "held-item",
+            "params": {
+              "itemName": "青铜铃",
+              "holderName": "林飞",
+              "quantityText": "1234.5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "findings": [
+        {
+          "severity": "risk",
+          "quote": "林飞再次获得青铜铃。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 7,
+              "quote": "青铜铃 ×1234.5"
+            }
+          ],
+          "category": "物品持有连续性",
+          "reason": "“青铜铃”在当前章之前已处于持有状态（持有人：该角色），正文又把它写成获得/拿到/捡到，可能造成重复获得。",
+          "suggestion": "改为使用、确认、取出或提及该物品来源，避免再次写成首次获得。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "held-item",
+            "params": {
+              "itemName": "青铜铃",
+              "holderName": null,
+              "quantityText": "1234.5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞断言门后藏着地图。",
+          "evidence": [],
+          "category": "角色认知边界",
+          "reason": "“林飞”在本章开始前没有获知“door.secret”，正文出现了提前知情。",
+          "suggestion": "补充此前的获知证据，或把正文改为符合该角色当前认知的信息。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "knowledge-missing",
+            "params": {
+              "characterName": "林飞",
+              "knowledgeKey": "door.secret"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "findings": []
+    },
+    {
+      "index": 4,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞断言门后藏着地图。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 12,
+              "quote": "旧名误以为：门后空无一物。"
+            }
+          ],
+          "category": "角色认知边界",
+          "reason": "“林飞”此时对“门后藏着地图。”仍持错误认知，正文却按真实命题行动或陈述。",
+          "suggestion": "补充此前的获知证据，或把正文改为符合该角色当前认知的信息。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "knowledge-mistaken",
+            "params": {
+              "characterName": "林飞",
+              "statement": "门后藏着地图。",
+              "evidenceCharacterName": "旧名",
+              "belief": "门后空无一物。",
+              "hasEvidence": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞断言门后藏着地图。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 12,
+              "quote": "旧名误以为：内容未记录"
+            }
+          ],
+          "category": "角色认知边界",
+          "reason": "“林飞”此时对“门后藏着地图。”仍持错误认知，正文却按真实命题行动或陈述。",
+          "suggestion": "补充此前的获知证据，或把正文改为符合该角色当前认知的信息。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "knowledge-mistaken",
+            "params": {
+              "characterName": "林飞",
+              "statement": "门后藏着地图。",
+              "evidenceCharacterName": "旧名",
+              "belief": null,
+              "hasEvidence": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞断言门后藏着地图。",
+          "evidence": [],
+          "category": "角色认知边界",
+          "reason": "“林飞”此时对“门后藏着地图。”仍持错误认知，正文却按真实命题行动或陈述。",
+          "suggestion": "补充此前的获知证据，或把正文改为符合该角色当前认知的信息。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "knowledge-mistaken",
+            "params": {
+              "characterName": "林飞",
+              "statement": "门后藏着地图。",
+              "evidenceCharacterName": "旧名",
+              "belief": "门后空无一物。",
+              "hasEvidence": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞推开门。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 42,
+              "quote": "这是作者记录的原文。"
+            }
+          ],
+          "category": "角色存亡时序",
+          "reason": "“旧名”在本章开始前已由 Canon 标记为死亡，正文却让其作为存活角色正常行动。",
+          "suggestion": "改为尸体、回忆、梦境或转述语境；若角色确已复活，请先提取并确认新的 aliveStatus=alive 事实。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "character-dead",
+            "params": {
+              "characterName": "旧名",
+              "evidenceFallback": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞推开门。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 42,
+              "quote": "旧名｜存亡状态：dead"
+            }
+          ],
+          "category": "角色存亡时序",
+          "reason": "“旧名”在本章开始前已由 Canon 标记为死亡，正文却让其作为存活角色正常行动。",
+          "suggestion": "改为尸体、回忆、梦境或转述语境；若角色确已复活，请先提取并确认新的 aliveStatus=alive 事实。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "character-dead",
+            "params": {
+              "characterName": "旧名",
+              "evidenceFallback": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "findings": [
+        {
+          "severity": "hard",
+          "quote": "林飞推开门。",
+          "evidence": [
+            {
+              "sourceType": "canon",
+              "sourceId": 42,
+              "quote": "旧名｜存亡状态：dead"
+            }
+          ],
+          "category": "角色存亡时序",
+          "reason": "“旧名”在本章开始前已由 Canon 标记为死亡，正文却让其作为存活角色正常行动。",
+          "suggestion": "改为尸体、回忆、梦境或转述语境；若角色确已复活，请先提取并确认新的 aliveStatus=alive 事实。",
+          "systemText": {
+            "version": 1,
+            "sourceHash": "4161337823a071f435cd349fc97ce437cdfa0e311ee19e6870e8775b5cca178a",
+            "kind": "character-dead",
+            "params": {
+              "characterName": "旧名",
+              "evidenceFallback": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "findings": []
+    }
+  ]
+}

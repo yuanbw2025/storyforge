@@ -78,7 +78,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/i18n\/(?:domains\/consistency-findings\/|consistency-findings\.|message-contract\.|catalog-source-hashes\.json$)/.test(path)
-    || ['src/lib/consistency/finding-messages.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/components/editor/ConsistencyFindingText.tsx', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-finding-legacy-v1.json'].includes(path))) {
+    || ['src/lib/consistency/finding-messages.ts', 'src/lib/consistency/held-items.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/lib/consistency/lifecycle-boundary.ts', 'src/lib/ai/adapters/consistency-audit-adapter.ts', 'src/components/editor/ConsistencyFindingText.tsx', 'src/components/editor/ReviewPanel.tsx', 'tests/fixtures/i18n/consistency-finding-legacy-v1.json', 'tests/fixtures/i18n/consistency-finding-system-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-consistency-findings.test.tsx', 'tests/registry/i18n.test.ts',
       'tests/regression/R-CONSISTENCY1-held-items.test.ts', 'tests/regression/R-CONSISTENCY2-knowledge-ledger.test.ts',
       'tests/regression/R-CONSISTENCY4-lifecycle-boundary.test.ts', 'tests/regression/R-EDITOR3-compare-polish.test.ts',
