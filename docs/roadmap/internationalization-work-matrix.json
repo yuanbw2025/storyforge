@@ -6541,17 +6541,145 @@
         "Masterrootcapture/templatefreeze/durablecontract/resume/replan/requestContext/semanticreview stillpending;oldcalleromissionstaysChinese. Historyservices/parser/adopt/freshness/errors/UI/help/consult+storm remain.",
         "Other206assets46selects/products/worldrelease-sharing-outlet/nativeplayers/docs/media/counting/realmodel/human/releasecontinue;foreignreadyfalse,wholegoalnotcomplete. No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "frozen-prompt-locale-53",
+      "date": "2026-11-29",
+      "baseCommit": "71f950b54ec886cbe1bb3effbf956858fe5b1637",
+      "sourceCommit": "83126853e25adf53a76b71502be2fdf15f97af14",
+      "status": "trusted-frozen-prompt-locale-metadata-implemented;main-sync-and-callers-whole-project-pending",
+      "scope": [
+        "OptionalvalidatedinstructionLocaleonexistingstrictPromptExecutionOptionsV1,hostfactoryargonly. Bindinexistingoverride-statehash;omission/zhfactoryretainoldwire/3hashes/requests. Rendererdefaults tofrozenlocale thenlegacyzh;explicitconflictrefuses;noglobalUIinference. No Work/MasterPlanrootselector/modelrequest/selection/table/DBschema/permission/toolhash/budget/retrychange.",
+        "Old4fullChineserequestfixtures preserved;37new/147focused.419currentreceiptbindingsunchanged.45/251completeassets206remaining,7/53selects."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 71f950b54ec886cbe1bb3effbf956858fe5b1637",
+          "result": "23files329cases+42Nodepass;strictnewtests/lint/fullbuild/originalbundlebudgetpass."
+        },
+        {
+          "command": "Actualproductionentry/emittedfreeze/render",
+          "result": "4legacy24explicitnative24frozennative44metadatatamper/removal100localeconflict6factoryraces;priorfullrequest/control/hash/longoriginal/refusalchecksretained.0external/realmodel/runtimefailure;notpublicproducer/durable/backup/native/human/release."
+        }
+      ],
+      "artifactId": "frozen-locale-83126853e",
+      "inventory": {
+        "sourceCommit": "83126853e25adf53a76b71502be2fdf15f97af14",
+        "exactGitPaths": true,
+        "count": 19337,
+        "pathSetSHA256": "fbfd9dced03741ee5ae5ac689134746a8327ca750b808bb311b9e2d975cc92ee",
+        "compressedSHA256": "f0238a3ecb4dbdce590e615a21b449548e440aa2e971c78d0bf13beeb653b7f7",
+        "summary": {
+          "files": 19337,
+          "hanFiles": 12652,
+          "hanLines": 323535,
+          "localeFiles": 504,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26147,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2570,
+              "hanFiles": 2159,
+              "hanLines": 52451,
+              "localeFiles": 120,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 245,
+              "hanFiles": 36,
+              "hanLines": 3111,
+              "localeFiles": 50,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 377,
+              "hanFiles": 308,
+              "hanLines": 15781,
+              "localeFiles": 55,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15072,
+              "hanFiles": 9622,
+              "hanLines": 209364,
+              "localeFiles": 222,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8393,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "Freshorigin/main6337329c209d08143bfc9ec635d8fd8f86512f74has12commits86pathsafterintegrated3e9;Worldhistoryowner/master/consultation/eagerSkillfixesneednextintegration. Fetchonly,notmergedyet.",
+        "No productionproducer createsnewtaggedoptionsyet. UI/createPlan/tagging,stepbindings/resume/replan/historysamefrozenlocale/requestContext/planner/semanticreview/services/errors/UI/help andotherproducts/templates/native/players/docs/media/counting/model/human/releasecontinue;foreignreadyfalse,wholegoalnotcomplete. No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "86338d51bbabe656c94199d02ff0f8f21b736c5a",
-    "files": 19336,
-    "hanFiles": 12651,
-    "hanLines": 323522,
+    "commit": "83126853e25adf53a76b71502be2fdf15f97af14",
+    "files": 19337,
+    "hanFiles": 12652,
+    "hanLines": 323535,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "2e5e8c3914da9bda7eb20ec4d5dbb5db9862f0c9facf9faa39ebb5d9e574c0ed",
-    "artifactId": "history-generation-86338d51b"
+    "compressedSHA256": "f0238a3ecb4dbdce590e615a21b449548e440aa2e971c78d0bf13beeb653b7f7",
+    "artifactId": "frozen-locale-83126853e"
   }
 }
