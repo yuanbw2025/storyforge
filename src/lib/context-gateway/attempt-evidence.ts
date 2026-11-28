@@ -33,7 +33,7 @@ import type {
   RetrievalDecisionV1,
   RetrievalTraceV1,
 } from '../registry/types'
-import type { WorkspaceScope } from '../types'
+import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import type { ContextSelectorResultV1 } from './selector'
 import type { ContextGatewayToolSessionV1 } from './tool-session'
 import { contextAccessPolicyHashV1 } from './contracts'
@@ -95,7 +95,7 @@ function fail(code: string, message: string): never {
   throw new ContextGatewayEvidenceError(code, message)
 }
 
-async function readEvidenceRunV1(scope: WorkspaceScope, runId: number): Promise<AgentRunSnapshotV1> {
+async function readEvidenceRunV1(scope: AgentRunOwnerScopeV1, runId: number): Promise<AgentRunSnapshotV1> {
   return readAgentRunByOwnerV1(scope, runId)
 }
 
@@ -155,7 +155,7 @@ function toArtifactRef(
 }
 
 async function recordExact(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -180,7 +180,7 @@ async function recordExact(input: {
 }
 
 export async function recordContextGatewayPreflightEvidenceV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -386,7 +386,7 @@ async function readAndVerifyArtifactBodyV1(
  * Consumers can compare fresh registered inputs through the existing
  * scheduler composition without dropping the Gateway contribution. */
 export async function readRunningContextGatewayRequestV1(input: {
-  scope: WorkspaceScope; runId: number; stepId: string; attempt: number
+  scope: AgentRunOwnerScopeV1; runId: number; stepId: string; attempt: number
 }) {
   const snapshot = await readEvidenceRunV1(input.scope, input.runId), step = snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'running' || step.attempt !== input.attempt) fail('running-request', '只读预检必须属于当前running step/attempt')
@@ -469,7 +469,7 @@ async function assertGatewayEvidenceCoherence(input: {
 
 /** Verify the exact preflight before an external send; final V3 evidence still requires a response. */
 export async function verifyContextGatewayPreflightEvidenceV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -505,7 +505,7 @@ export async function verifyContextGatewayPreflightEvidenceV1(input: {
 }
 
 export async function finalizeContextGatewayAttemptEvidenceV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -628,7 +628,7 @@ export async function finalizeContextGatewayAttemptEvidenceV1(input: {
 }
 
 export async function readContextGatewayManifestV3ForAttemptV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -693,7 +693,7 @@ export async function readContextGatewayManifestV3ForAttemptV1(input: {
 }
 
 export async function verifyContextGatewayCandidateEvidenceV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number
@@ -844,7 +844,7 @@ export function summarizeContextGatewayManifestForAuthorV1(manifest: ContextMani
 }
 
 export async function exportContextGatewayDiagnosticV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   stepId: string
   attempt: number

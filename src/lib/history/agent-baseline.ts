@@ -1,10 +1,11 @@
+import type { HistoryAuthorScopeV1 } from '../types/history'
 import type {
   HistoricalEra,
   HistoricalKeyword,
   HistoricalKeywordCategory,
   HistoricalTimelineEvent,
   History,
-  WorkspaceScope,
+
 } from '../types'
 import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../types/history'
 import { readOwnedRows } from '../workspace/scope'
@@ -172,7 +173,7 @@ function keywordSnapshot(row: HistoricalKeyword & { id: number }): HistoryAgentK
 }
 
 export async function readHistoryAgentBaselineV1(input: {
-  scope: WorkspaceScope
+  scope: HistoryAuthorScopeV1
   worldGroupId: number | null
   mode: HistoryAgentModeV1
   targetKind: HistoryAgentTargetKindV1
@@ -254,7 +255,7 @@ export function formatHistoryAgentBaselineV1(baseline: HistoryAgentBaselineV1): 
 }
 
 export async function readHistoryAgentBaselineContextV1(input: {
-  scope: WorkspaceScope
+  scope: HistoryAuthorScopeV1
   worldGroupId: number | null
   mode: HistoryAgentModeV1
   targetKind: HistoryAgentTargetKindV1

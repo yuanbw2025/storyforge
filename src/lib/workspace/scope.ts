@@ -133,7 +133,7 @@ function locatorOwner(spec: TableSpec, requested?: ScopeOwner): ScopeOwner | nul
     return locator.owner === 'instance' ? null : locator.owner
   }
   if (locator.kind === 'exclusive-fields') return requested ?? (spec.domainOwner?.defaultOwner as ScopeOwner)
-  if (locator.kind === 'exclusive-work-instance') return 'work'
+  if (locator.kind === 'exclusive-work-instance') return requested === 'world' && locator.worldField ? 'world' : 'work'
   if (locator.kind === 'parent') {
     if (locator.owner === 'inherit') return requested ?? (spec.domainOwner?.defaultOwner as ScopeOwner)
     return locator.owner === 'instance' ? null : locator.owner
@@ -174,7 +174,10 @@ function directOwnerMatches(spec: TableSpec, row: Record<string, unknown>, scope
   if (locator.kind === 'exclusive-work-instance') {
     const hasWork = row[locator.workField] != null
     const hasInstance = row[locator.instanceField] != null
-    return hasWork !== hasInstance
+    const hasWorld = locator.worldField != null && row[locator.worldField] != null
+    if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) return false
+    if (requested === 'world') return hasWorld && row[locator.worldField!] === scope.worldId
+    return !hasWorld
       && hasWork
       && row[locator.workField] === scopeValue(scope, 'work')
       && (requested == null || requested === 'work')
@@ -326,7 +329,16 @@ export function stampNewRecord<T>(
     result[selected] = scopeValue(scope, owner)
     result[other] = null
   } else if (locator.kind === 'exclusive-work-instance') {
+    if (owner === 'world' && locator.worldField) {
+      if (result[locator.workField] != null || result[locator.instanceField] != null) fail(`${tableName} 不能同时绑定多个 owner`)
+      if (result[locator.worldField] != null && result[locator.worldField] !== scope.worldId) fail(`${tableName}.${locator.worldField} 越过当前 scope`)
+      result[locator.worldField] = scope.worldId
+      result[locator.workField] = null
+      result[locator.instanceField] = null
+      return result as T
+    }
     if (owner !== 'work') fail(`${tableName} 通用 scope 只能创建 Work-owned 记录`)
+    if (locator.worldField && result[locator.worldField] != null) fail(`${tableName} 不能同时绑定 World 和 Work`)
     if (result[locator.workField] != null && result[locator.workField] !== scopeValue(scope, 'work')) {
       fail(`${tableName}.${locator.workField} 越过当前 scope`)
     }

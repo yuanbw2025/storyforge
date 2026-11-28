@@ -1,8 +1,8 @@
+import { type AgentRunOwnerScopeV1 } from './owner-scope'
 import { db } from '../../db/schema'
 import type {
   AnyAgentRunEventV1,
   VerificationReceiptV1,
-  WorkspaceScope,
 } from '../../types'
 import {
   appendAgentRunEventV1,
@@ -95,7 +95,7 @@ function evidenceForCriterion(
 }
 
 async function rejectTerminalVerification(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   runId: number,
   snapshot: Awaited<ReturnType<typeof readAgentRunV1>>,
   codes: string[],
@@ -126,7 +126,7 @@ async function rejectTerminalVerification(
  * state, adoption ledger and context evidence all agree with the run ledger.
  */
 export async function verifyMasterAgentRunV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   now?: number
 }): Promise<MasterAgentVerificationResultV1> {

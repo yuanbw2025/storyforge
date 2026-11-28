@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { prepareHistoryKeywordRefineCopilotV1, adoptRestoredHistoryKeywordRefineCandidateV1 } from './history-keyword-refine-copilot'
 import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineCandidateV1, type HistoryKeywordRefineRequestV1, type HistoryKeywordRefineSnapshotV1 } from '../history/keyword-refine'
 import { prepareHistoryKeywordContentCopilotV1, adoptRestoredHistoryKeywordContentCandidateV1 } from './history-keyword-content-copilot'
@@ -328,7 +329,7 @@ export interface MasterCandidatePayload {
   dependsOnTaskIds?: string[]
   /** Exact upstream candidates and receipts consumed by this task. */
   dependencyBindings?: MasterCandidateDependencyBindingV1[]
-  workspaceScope?: WorkspaceScope
+  workspaceScope?: AgentRunOwnerScopeV1
   runId?: number
   /** Durable run generation that produced this candidate. */
   runGeneration?: number
@@ -696,7 +697,7 @@ async function bindLongformPlanTargetsV1(plan: MasterAgentPlan, input: { project
 
 export async function createMasterAgentPlan(input: {
   projectId: number
-  scope?: WorkspaceScope
+  scope?: AgentRunOwnerScopeV1
   worldGroupId: number | null
   request: string
   conversationId?: number
@@ -714,6 +715,7 @@ export async function createMasterAgentPlan(input: {
   const workflow = selectMasterWorkflowV1(request)
   if (input.pinnedTask) {
     const pinned = input.pinnedTask
+    if (input.scope && !isWorkAgentRunScopeV1(input.scope) && (pinned.agentId !== 'world-origin' || !['world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(pinned.skillId ?? ''))) throw new Error('World 作者入口只开放固定历史任务。')
     const pinnedSkillId = pinned.skillId ?? selectAgentSkillIdV1(pinned.agentId, request)
     if (pinnedSkillId === 'world-origin.worldview-field.v2') {
       const { parseWorldviewFieldTaskV2, freezeWorldviewFieldPromptV2 } = await import('./worldview-field-v2-contract')
@@ -862,9 +864,10 @@ export async function createMasterAgentPlan(input: {
       workflow,
     }, input.projectId)
   }
+  if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史入口必须绑定具体历史任务。')
   const planningOnly = input.freeDiscussion || input.planningOnly || /(?:先|只)(?:聊|讨论|梳理|确认)|(?:暂时|先)?(?:不要|别|不)(?:生成|创作|执行|开始)/.test(request)
   if (!planningOnly && getMasterWorkflowV1(workflow).planner === 'skip') {
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), input), input.projectId)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId)
   }
   const config = resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -980,7 +983,7 @@ export async function createMasterAgentPlan(input: {
     }
     const sanitized = sanitizePlan(raw, request, workflow)
     const proposal = planningOnly ? await prepareLongformStartProposalV1(sanitized, planningScope, input.worldGroupId) : sanitized
-    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, input), input.projectId)
+    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId)
     return planningOnly ? { ...plan, phase: 'proposal' } : plan
   } catch (error) {
     if (reservation && !settled) input.budget!.settleFailedCall(reservation)
@@ -988,7 +991,7 @@ export async function createMasterAgentPlan(input: {
     if (input.signal?.aborted) throw error
     if (planningOnly) throw error
     console.warn('[master-agent] 计划模型失败，使用确定性路由降级：', error)
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), input), input.projectId)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow), { ...input, scope: input.scope }), input.projectId)
   }
 }
 
@@ -1127,7 +1130,7 @@ function topologicalTasks(plan: MasterAgentPlan): MasterAgentTask[] {
 
 export interface ExecuteMasterAgentPlanInput {
   projectId: number
-  scope?: WorkspaceScope
+  scope?: AgentRunOwnerScopeV1
   worldGroupId: number | null
   plan: MasterAgentPlan
   budget?: AgentTeamBudgetTracker
@@ -1189,7 +1192,7 @@ async function executeSequentialMasterAgentPlan(
   input: ExecuteMasterAgentPlanInput,
   runtime: { requiredFutureModelCalls?: number } = {},
 ): Promise<ExecutedMasterCandidate[]> {
-  const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
+  const scope = input.scope ? await resolveAgentRunOwnerScopeV1(input.scope) : await resolveScope({ projectId: input.projectId })
   const candidates: ExecutedMasterCandidate[] = []
   const outputs = new Map<string, string>()
   const runtimeAssumptions = new Map<string, CreativeAssumptionV1[]>()
@@ -1256,90 +1259,8 @@ async function executeSequentialMasterAgentPlan(
         requiredFutureModelCalls: pendingGenerationCalls
           + Math.max(0, budgetSnapshot.maxCanonRetries - budgetSnapshot.canonRetries),
       }
-      if (task.agentId === 'world-origin') {
-        if (skill.executionMode === 'worldview-field') {
-          const prepared = await prepareWorldviewFieldCopilot({
-            projectId: input.projectId,
-            scope,
-            worldGroupId: input.worldGroupId,
-            authorRequest: task.instruction,
-            skillId: skill.id as AgentSkillId,
-            supplementalContext: upstream,
-            routingCategory: `${AGENT_ROLE_CATEGORIES['world-origin']}.worldview-field`,
-            contextProfile,
-            contextCompressionRuntime,
-            configOverride: input.taskConfigOverrides?.[task.id],
-            promptExecution: task.promptExecution,
-            signal: input.signal,
-          })
-          await attachMasterTaskRequestContextV1(prepared, task)
-          if (prepared.contextGatewayExecution) {
-            await input.executionTrace?.contextGatewayPrepared?.(task, {
-              execution: prepared.contextGatewayExecution,
-              assembled: prepared.input.assembled,
-              renderedRequest: prepared.prepared.messages,
-            })
-          }
-          const result = await runBudgetedGenerationNode({
-            node: prepared.node,
-            prepared: prepared.prepared,
-            budget,
-            callLabel: '世界基座字段 Skill',
-            maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
-          })
-          const draft = JSON.stringify(result.output, null, 2)
-          candidates.push({
-            payload: {
-              version: 1,
-              taskId: task.id,
-              agentId: task.agentId,
-              skillId: skill.id as AgentSkillId,
-              executionBinding,
-              label: prepared.label,
-              contextSources: prepared.contextSources,
-              contextEvidence: prepared.contextEvidence,
-              baseSnapshot: prepared.snapshot,
-              worldviewField: prepared.targetField,
-              worldviewFieldOperation: prepared.input.mode,
-              worldviewFieldOutputBudget: prepared.input.outputBudget,
-              workspaceScope: scope,
-              dependsOnTaskIds: task.dependsOn,
-              generator: prepared.modelIdentity,
-              structuredOutputEvidence: result.structuredOutputEvidence,
-              promptExecutionEvidence: prepared.promptExecutionEvidence,
-            },
-            draft,
-            runtimeNode: prepared.node,
-            runtimeOutput: result.output,
-            ...(prepared.contextGatewayExecution ? {
-              contextGatewayRuntime: {
-                execution: prepared.contextGatewayExecution,
-                assembled: prepared.input.assembled,
-                renderedRequest: prepared.prepared.messages,
-                rawResponse: result.structuredOutputEvidence ?? result.output,
-              },
-            } : {}),
-          })
-          outputs.set(task.id, draft)
-        } else if (skill.executionMode === 'power-authoring') {
-          if (!task.powerAuthoringRequest) throw new Error('力量任务缺少固定目标。')
-          const prepared = await preparePowerAuthoringCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
-            request: task.powerAuthoringRequest, authorRequest: task.instruction, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
-          await attachMasterTaskRequestContextV1(prepared, task)
-          await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
-          const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
-          assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
-            run: async messages => parsePowerAuthoringCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot, false) },
-            prepared: prepared.prepared, budget, callLabel: '力量体系定点创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
-          const draft = JSON.stringify(result.output, null, 2)
-          candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
-            label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
-            workspaceScope: scope, powerAuthoringRequest: task.powerAuthoringRequest, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity },
-            draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.contextGatewayExecution,
-              assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
-          outputs.set(task.id, draft)
-        } else if (skill.executionMode === 'history-text') {
+      if (task.agentId === 'world-origin' && ['history-text', 'history-events', 'history-keyword-suggestions', 'history-keyword-content', 'history-keyword-refine'].includes(skill.executionMode)) {
+        if (skill.executionMode === 'history-text') {
           if (!task.historyTextRequest) throw new Error('历史任务缺少固定字段。')
           const prepared = await prepareHistoryTextCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyTextRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
@@ -1426,6 +1347,93 @@ async function executeSequentialMasterAgentPlan(
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
             workspaceScope: scope, historyKeywordRefineRequest: task.historyKeywordRefineRequest, promptExecutionEvidence: prepared.promptExecutionEvidence, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity },
+            draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.contextGatewayExecution,
+              assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
+          outputs.set(task.id, draft)
+
+        }
+      } else {
+        if (!isWorkAgentRunScopeV1(scope)) throw new Error('World 历史运行不能执行作品 Skill。')
+      if (task.agentId === 'world-origin') {
+        if (skill.executionMode === 'worldview-field') {
+          const prepared = await prepareWorldviewFieldCopilot({
+            projectId: input.projectId,
+            scope,
+            worldGroupId: input.worldGroupId,
+            authorRequest: task.instruction,
+            skillId: skill.id as AgentSkillId,
+            supplementalContext: upstream,
+            routingCategory: `${AGENT_ROLE_CATEGORIES['world-origin']}.worldview-field`,
+            contextProfile,
+            contextCompressionRuntime,
+            configOverride: input.taskConfigOverrides?.[task.id],
+            promptExecution: task.promptExecution,
+            signal: input.signal,
+          })
+          await attachMasterTaskRequestContextV1(prepared, task)
+          if (prepared.contextGatewayExecution) {
+            await input.executionTrace?.contextGatewayPrepared?.(task, {
+              execution: prepared.contextGatewayExecution,
+              assembled: prepared.input.assembled,
+              renderedRequest: prepared.prepared.messages,
+            })
+          }
+          const result = await runBudgetedGenerationNode({
+            node: prepared.node,
+            prepared: prepared.prepared,
+            budget,
+            callLabel: '世界基座字段 Skill',
+            maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
+          })
+          const draft = JSON.stringify(result.output, null, 2)
+          candidates.push({
+            payload: {
+              version: 1,
+              taskId: task.id,
+              agentId: task.agentId,
+              skillId: skill.id as AgentSkillId,
+              executionBinding,
+              label: prepared.label,
+              contextSources: prepared.contextSources,
+              contextEvidence: prepared.contextEvidence,
+              baseSnapshot: prepared.snapshot,
+              worldviewField: prepared.targetField,
+              worldviewFieldOperation: prepared.input.mode,
+              worldviewFieldOutputBudget: prepared.input.outputBudget,
+              workspaceScope: scope,
+              dependsOnTaskIds: task.dependsOn,
+              generator: prepared.modelIdentity,
+              structuredOutputEvidence: result.structuredOutputEvidence,
+              promptExecutionEvidence: prepared.promptExecutionEvidence,
+            },
+            draft,
+            runtimeNode: prepared.node,
+            runtimeOutput: result.output,
+            ...(prepared.contextGatewayExecution ? {
+              contextGatewayRuntime: {
+                execution: prepared.contextGatewayExecution,
+                assembled: prepared.input.assembled,
+                renderedRequest: prepared.prepared.messages,
+                rawResponse: result.structuredOutputEvidence ?? result.output,
+              },
+            } : {}),
+          })
+          outputs.set(task.id, draft)
+        } else if (skill.executionMode === 'power-authoring') {
+          if (!task.powerAuthoringRequest) throw new Error('力量任务缺少固定目标。')
+          const prepared = await preparePowerAuthoringCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
+            request: task.powerAuthoringRequest, authorRequest: task.instruction, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
+          await attachMasterTaskRequestContextV1(prepared, task)
+          await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
+          const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
+          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+            run: async messages => parsePowerAuthoringCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot, false) },
+            prepared: prepared.prepared, budget, callLabel: '力量体系定点创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+          const draft = JSON.stringify(result.output, null, 2)
+          candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
+            label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,
+            workspaceScope: scope, powerAuthoringRequest: task.powerAuthoringRequest, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity },
             draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.contextGatewayExecution,
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
@@ -2145,6 +2153,7 @@ async function executeSequentialMasterAgentPlan(
         })
         outputs.set(task.id, draft)
       }
+      }
       assertModelEvidenceSaved()
       const candidate = candidates[candidates.length - 1]
       candidate.payload.contentRevision = contentRevision
@@ -2292,7 +2301,7 @@ export async function executeMasterAgentPlan(
     : executeSequentialMasterAgentPlan(input)
 }
 
-function sameWorkspaceScope(left: WorkspaceScope, right: WorkspaceScope): boolean {
+function sameWorkspaceScope(left: AgentRunOwnerScopeV1, right: AgentRunOwnerScopeV1): boolean {
   return left.projectId === right.projectId
     && left.worldId === right.worldId
     && left.workId === right.workId
@@ -2300,10 +2309,10 @@ function sameWorkspaceScope(left: WorkspaceScope, right: WorkspaceScope): boolea
 
 async function resolveCandidateScope(input: {
   projectId: number
-  scope?: WorkspaceScope
+  scope?: AgentRunOwnerScopeV1
   event: AgentEvent
   payload: MasterCandidatePayload
-}): Promise<WorkspaceScope> {
+}): Promise<AgentRunOwnerScopeV1> {
   if (input.event.projectId !== input.projectId) throw new Error('Agent 候选不属于当前项目。')
   let declared = input.scope ?? input.payload.workspaceScope
   if (!declared && input.event.workId != null) {
@@ -2311,7 +2320,7 @@ async function resolveCandidateScope(input: {
     if (!work || work.projectId !== input.projectId) throw new Error('Agent 候选所属作品不存在。')
     declared = { projectId: input.projectId, worldId: work.worldId, workId: work.id! }
   }
-  const scope = await resolveScope({ projectId: input.projectId, scope: declared })
+  const scope = declared ? await resolveAgentRunOwnerScopeV1(declared) : await resolveScope({ projectId: input.projectId })
   const importedDurableCandidate = input.event.durableRunId != null
     && input.event.durableRunId !== input.payload.runId
   if (
@@ -2321,7 +2330,7 @@ async function resolveCandidateScope(input: {
   ) {
     throw new Error('Agent 候选的冻结作品作用域不一致。')
   }
-  if (!await assertRecordInScope(scope, 'agentEvents', input.event, { owner: 'work' })) {
+  if (!(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentEvents', input.event, { owner: 'work' }) : await assertRecordInScope(scope, 'agentEvents', input.event, { owner: 'world' }))) {
     throw new Error('Agent 候选不属于当前作品。')
   }
   return scope
@@ -2356,11 +2365,11 @@ async function currentInspirationSnapshot(scope: WorkspaceScope): Promise<Inspir
 export async function assertMasterCandidateDependenciesAdoptedV1(
   event: AgentEvent,
   payload: MasterCandidatePayload,
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
 ): Promise<void> {
   const taskIds = payload.dependsOnTaskIds ?? []
   if (!taskIds.length) return
-  const events = (await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' }))
+  const events = (await (isWorkAgentRunScopeV1(scope) ? readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' }) : readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'world' })))
     .filter(row => row.conversationId === event.conversationId)
   const candidates: Array<{
     event: AgentEvent
@@ -2429,9 +2438,26 @@ export async function assertMasterCandidateDependenciesAdoptedV1(
   }
 }
 
+async function adoptHistoryMasterCandidateV1(input: { scope: AgentRunOwnerScopeV1; worldGroupId: number | null; payload: MasterCandidatePayload; draft: string }): Promise<string> {
+  const scope = input.scope
+  if (input.payload.skillId === 'world-origin.history-keyword-content') {
+    await adoptRestoredHistoryKeywordContentCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: input.draft })
+  } else if (input.payload.skillId === 'world-origin.history-keyword-refine') {
+    await adoptRestoredHistoryKeywordRefineCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: input.draft })
+  } else if (input.payload.skillId === 'world-origin.history-keyword-suggestions') {
+    await adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: input.draft })
+  } else if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(input.payload.skillId ?? '')) {
+    await adoptRestoredHistoryEventsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: input.draft })
+  } else if (input.payload.skillId === 'world-origin.history-text') {
+    await adoptRestoredHistoryTextCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryTextSnapshotV1, draft: input.draft })
+
+  } else throw new Error('World 历史候选 Skill 无效。')
+  return `历史候选“${input.payload.label}”已按作者选择保存。`
+}
+
 export async function adoptMasterCandidate(input: {
   projectId: number
-  scope?: WorkspaceScope
+  scope?: AgentRunOwnerScopeV1
   worldGroupId: number | null
   event: AgentEvent
   payload: MasterCandidatePayload
@@ -2441,6 +2467,7 @@ export async function adoptMasterCandidate(input: {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
   const scope = await resolveCandidateScope(input)
   await assertMasterCandidateDependenciesAdoptedV1(input.event, input.payload, scope)
+  if (!isWorkAgentRunScopeV1(scope) || ['world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-content', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-refine'].includes(input.payload.skillId ?? '')) return adoptHistoryMasterCandidateV1({ ...input, scope })
   if (input.payload.skillId === 'character.lifecycle') {
     if (!input.payload.characterLifecycleRequest) {
       throw new Error('角色状态候选缺少冻结目标与证据，请重新生成。')
@@ -2467,16 +2494,6 @@ export async function adoptMasterCandidate(input: {
       producerCandidateHash: input.payload.candidateHash,
       mutation: input.payload.storyArcMutationRequest,
     })
-  } else if (input.payload.skillId === 'world-origin.history-keyword-content') {
-    await adoptRestoredHistoryKeywordContentCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: input.draft })
-  } else if (input.payload.skillId === 'world-origin.history-keyword-refine') {
-    await adoptRestoredHistoryKeywordRefineCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: input.draft })
-  } else if (input.payload.skillId === 'world-origin.history-keyword-suggestions') {
-    await adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: input.draft })
-  } else if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(input.payload.skillId ?? '')) {
-    await adoptRestoredHistoryEventsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: input.draft })
-  } else if (input.payload.skillId === 'world-origin.history-text') {
-    await adoptRestoredHistoryTextCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryTextSnapshotV1, draft: input.draft })
   } else if (input.payload.skillId === 'world-origin.power-authoring') {
     await adoptRestoredPowerAuthoringCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: input.draft })
   } else if (input.runtime) {

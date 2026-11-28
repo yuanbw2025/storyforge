@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 /** Existing Master entry point with one exact opt-in product branch. It owns
  * no data, client, budget tracker, Run format or adoption writer. */
 import { runDurableMasterAgentPlanV1, findResumableMasterAgentRunV1 as findLegacyResumableMasterAgentRunV1 } from './master-durable'
@@ -31,29 +32,32 @@ export async function admitPreparedMasterPlanV2(plan: MasterAgentPlan): Promise<
   return splitLongformPlanAtChapterV1(frozen)
 }
 
-export async function runMasterWithWorldviewV2(input: WorldviewMasterInputV2) {
+export async function runMasterWithWorldviewV2(input: Omit<WorldviewMasterInputV2, 'scope'> & { scope: AgentRunOwnerScopeV1 }) {
+  if (!isWorkAgentRunScopeV1(input.scope)) return runDurableMasterAgentPlanV1(input)
   const exact = input.runId == null ? isWorldviewFieldPlanV2(input.plan) : isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-  return exact ? runWorldviewFieldMasterV2(input) : runDurableMasterAgentPlanV1(input)
+  return exact ? runWorldviewFieldMasterV2({ ...input, scope: input.scope }) : runDurableMasterAgentPlanV1(input)
 }
 export async function adoptMasterWithWorldviewV2(input:MasterAgentCandidateAdoptionRefV1) {
-  return isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-    ? adoptWorldviewMasterCandidateV2(input) : commitMasterAgentCandidateAdoptionV1(input)
+  return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
+    ? adoptWorldviewMasterCandidateV2({ ...input, scope: input.scope }) : commitMasterAgentCandidateAdoptionV1(input)
 }
 export async function rejectMasterWithWorldviewV2(input:MasterAgentCandidateAdoptionRefV1) {
-  return isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-    ? rejectWorldviewMasterCandidateV2(input) : rejectMasterAgentCandidateV1(input)
+  return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
+    ? rejectWorldviewMasterCandidateV2({ ...input, scope: input.scope }) : rejectMasterAgentCandidateV1(input)
 }
-export async function verifyMasterWithWorldviewV2(input:{scope:WorkspaceScope;runId:number;now?:number}) {
-  return isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
-    ? verifyWorldviewMasterV2(input) : verifyMasterAgentRunV1(input)
+export async function verifyMasterWithWorldviewV2(input:{scope:AgentRunOwnerScopeV1;runId:number;now?:number}) {
+  return isWorkAgentRunScopeV1(input.scope) && isWorldviewFieldRunV2(await readAgentRunV1(input.scope,input.runId))
+    ? verifyWorldviewMasterV2({ ...input, scope: input.scope }) : verifyMasterAgentRunV1(input)
 }
-export async function recoverMasterWithWorldviewV2(scope:WorkspaceScope) {
+export async function recoverMasterWithWorldviewV2(scope:AgentRunOwnerScopeV1) {
+  if (!isWorkAgentRunScopeV1(scope)) return recoverPendingMasterAgentAdoptionsV1(scope)
   const native=await recoverWorldviewMasterAdoptionsV2(scope),legacy=await recoverPendingMasterAgentAdoptionsV1(scope)
   return {recoveredRunIds:[...native.recoveredRunIds,...legacy.recoveredRunIds],failed:[...native.failed,...legacy.failed]}
 }
-export async function findResumableMasterAgentRunV1(input:{scope:WorkspaceScope;conversationId:number}) {
+export async function findResumableMasterAgentRunV1(input:{scope:AgentRunOwnerScopeV1;conversationId:number}) {
+  if (!isWorkAgentRunScopeV1(input.scope)) return findLegacyResumableMasterAgentRunV1(input)
   const {findPreparedWorldviewResumeV2}=await import('./worldview-field-v2-durable')
-  return await findPreparedWorldviewResumeV2(input) ?? findLegacyResumableMasterAgentRunV1(input)
+  return await findPreparedWorldviewResumeV2({ ...input, scope: input.scope }) ?? findLegacyResumableMasterAgentRunV1(input)
 }
 
 export {

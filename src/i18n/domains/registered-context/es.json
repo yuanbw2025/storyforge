@@ -543,5 +543,8 @@
   "worldRulesEnd": "[Fin de las reglas del mundo]",
   "worldRulesSourceBoundary": "[Límites de las fuentes y de la creación] Este punto de entrada no ha verificado en línea las referencias reales, los nombres de fuentes ni las marcas históricas del autor. Separa los conocimientos del modelo, los asuntos que requieren investigación y las propuestas creativas. El autor puede cambiar explícitamente la dirección creativa; presenta los cambios como propuestas aparte, sin rechazarlos automáticamente por preferencias anteriores ni reescribir en silencio otros contenidos confirmados.",
   "worldRulesGroupLabelJoiner": " / ",
-  "worldRulesGroupIdentity": "{label} [ID de categorías: {ids}]"
+  "worldRulesGroupIdentity": "{label} [ID de categorías: {ids}]",
+  "worldHistoryMixedScope": "Las fuentes de historia de un mundo no pueden incluir también el ámbito de una obra.",
+  "worldHistorySourcesOnly": "La historia de un mundo solo puede leer las fuentes registradas del mundo y de las bases de análisis.",
+  "worldHistoryNoContinuity": "La historia de un mundo no puede leer la continuidad de una obra."
 }

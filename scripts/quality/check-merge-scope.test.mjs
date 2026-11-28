@@ -460,3 +460,11 @@ test('complete history instructions and resource-only language edits check legac
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('World history language and shared owner/source changes retain native packets, no-Work admission and original lifecycle consumers', () => {
+  for (const file of ['src/i18n/domains/registered-context/de.json', 'src/i18n/domains/history-generation/fr.json', 'src/i18n/domains/prompt-execution/es.json', 'src/lib/registry/assemble-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/types.ts', 'src/lib/context-gateway/execution.ts', 'src/lib/agent/run/owner-scope.ts', 'src/lib/agent/history-authoring-context.ts', 'src/lib/agent/prompt-execution.ts', 'src/i18n/catalog-source-hashes.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-world-history-integration', 'R-I18N-history-generation-requests', 'R-I18N-frozen-prompt-locale', 'R-BUG061-world-history-analysis', 'R-BUG061-world-history-master', 'R-BUG061-world-run-owner']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

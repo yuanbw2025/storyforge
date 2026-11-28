@@ -4,6 +4,7 @@ import { translateRegisteredContextSource, type RegisteredContextTranslator } fr
 import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext, formatOutlineAnalysisContext, formatWrittenAnalysisExcerpt, formatWrittenProgressEntry, formatWrittenProgressContext } from '../outline/planning-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import type { LangCode } from '../../i18n/catalog'
+import type { WorldOwnerScope } from '../types/world-ownership'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
 import { isCanonFactV1 } from '../fact-ledger/canon-eligibility'
 /**
@@ -1401,7 +1402,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
   ].join('\n')
 }
 
-async function readWorldview(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<Worldview | null> {
+async function readWorldview(projectId: number, worldGroupId?: number | null, scope?: WorldOwnerScope): Promise<Worldview | null> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<Worldview>(resolved, 'worldviews', { owner: 'world' })
   if (worldGroupId === undefined) return null
@@ -3305,6 +3306,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
   },
   {
     key: 'historyAgentBaseline',
+    worldAuthoring: 'history-analysis-v1',
     label: '历史 Agent 正式输入基线',
     scope: 'world',
     layer: 'L0',
@@ -3318,7 +3320,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       && Number.isInteger(input.historyAgentTargetId)
     ),
     read: input => readHistoryAgentBaselineContextV1({
-      scope: input.scope!,
+      scope: input.worldHistoryScope ?? input.scope!,
       worldGroupId: input.worldGroupId ?? null,
       mode: input.historyAgentMode!,
       targetKind: input.historyAgentTargetKind!,
@@ -3684,6 +3686,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
   },
   {
     key: 'worldview',
+    worldAuthoring: 'history-analysis-v1',
     label: '世界观',
     scope: 'world',
     layer: 'L2',
@@ -3692,7 +3695,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'world',
     read: async input => {
       const t = registeredContextTranslator(input.locale ?? 'zh-CN')
-      return formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.scope), t)
+      return formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.worldHistoryScope ?? input.scope), t)
     },
   },
   {

@@ -1,18 +1,20 @@
+import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
+import type { HistoryAuthorScopeV1 } from '../types/history'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
-import type { WorkspaceScope } from '../types'
+
 import type { AdoptResult } from '../registry/types'
 import { FIELD_BY_TARGET } from '../registry/field-registry'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
-import { copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, historyAuthorRecordV1 } from '../types/history'
+import { copyHistoryAuthorSelectionV1, historyAuthorRecordV1 } from '../types/history'
 import { scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashCanonicalValue } from '../agent/run/hash'
-import { assertLongformHistoryScopeV1 } from './authoring-scope'
+import { assertHistoryAuthorScopeV1 } from './authoring-scope'
 import { HISTORY_EVENT_CREATION_FIELDS_V1, assertSelectedHistoryEventsCompleteV1, copyHistoryEventCandidatesV1, parseHistoryEventCreationRequestV1, type HistoryEventCandidatesV1, type HistoryEventCreationRequestV1 } from './event-creation-contract'
 
 export { HISTORY_EVENT_CREATION_FIELDS_V1 } from './event-creation-contract'
-export interface HistoryEventCreationScopeV1 extends WorkspaceScope { worldGroupId: number | null }
+export interface HistoryEventCreationScopeV1 extends HistoryAuthorScopeV1 { worldGroupId: number | null }
 export interface HistoryEventCreationSnapshotV1 {
   version: 1
   scope: HistoryEventCreationScopeV1
@@ -36,9 +38,9 @@ export function historyEventCreationTransactionTablesV1(): Table[] {
 }
 function copyScope(value: unknown): HistoryEventCreationScopeV1 {
   const row = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId', 'worldGroupId'], '事件作用域')
-  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: { projectId: row.projectId, worldId: row.worldId, workId: row.workId } })
+  const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1({ projectId: row.projectId, worldId: row.worldId, ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? { workId: row.workId } : {}) }))
   const selected = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
-  if (origin.kind !== 'work' || selected.kind !== 'partition') fail('事件生成需要原作品及明确分区。')
+  if (selected.kind !== 'partition') fail('事件生成需要原作品及明确分区。')
   return { ...origin.scope, worldGroupId: selected.worldGroupId }
 }
 export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEventCreationSnapshotV1 {
@@ -63,8 +65,8 @@ export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEven
   return result
 }
 async function baselineInTransaction(scope: HistoryEventCreationScopeV1, transaction: Transaction, allocated: readonly string[] = []) {
-  await resolveHistoryWorkAuthorScopeV1({ projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }, transaction)
-  await assertLongformHistoryScopeV1(scope, scope.worldGroupId, transaction)
+  if (scope.workId !== undefined) await resolveHistoryWorkAuthorScopeV1({ projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }, transaction)
+  await assertHistoryAuthorScopeV1(scope, scope.worldGroupId, transaction)
   if (scope.worldGroupId !== null) {
     const group = await native(transaction, db.worldGroups).get(scope.worldGroupId)
     if (!group || group.projectId !== scope.projectId || group.worldId !== scope.worldId) fail('历史分区不属于当前世界。')
@@ -152,7 +154,7 @@ export async function historyEventCreationMatchesBusinessV1(value: HistoryEventC
   if (!candidate.selectedIds?.length) return false
   return db.transaction('r', historyEventCreationTransactionTablesV1(), async () => {
     const transaction = Dexie.currentTransaction!
-    await resolveHistoryWorkAuthorScopeV1({ projectId: snapshot.scope.projectId, worldId: snapshot.scope.worldId, workId: snapshot.scope.workId }, transaction)
+    await assertHistoryAuthorScopeV1(snapshot.scope, snapshot.scope.worldGroupId, transaction)
     const rows = await native(transaction, db.historicalTimelineEvents).where('projectId').equals(snapshot.scope.projectId).toArray() as Record<string, unknown>[]
     if (snapshot.request.mode === 'refine') {
       const matches = rows.filter(row => row.id === snapshot.request.targetId && row.worldId === snapshot.scope.worldId && row.workId == null && (row.worldGroupId ?? null) === snapshot.scope.worldGroupId)

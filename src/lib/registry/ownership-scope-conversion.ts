@@ -66,6 +66,7 @@ async function rowLogicalScope(
     return { worldId: worldId ?? work?.worldId, workId }
   }
   if (locator.kind === 'exclusive-work-instance') {
+    if (locator.worldField && row[locator.worldField] != null) return { worldId: row[locator.worldField] as number }
     const workId = row[locator.workField] as number | undefined
     if (workId != null) {
       const work = await db.works.get(workId)

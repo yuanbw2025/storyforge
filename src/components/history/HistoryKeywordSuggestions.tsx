@@ -11,7 +11,7 @@ import { CInput, CTextarea } from '../shared/CompositionInput'
 export default function HistoryKeywordSuggestions({ project, worldGroupId, disabled, transfer }: {
   project: Project; worldGroupId: number | null; disabled: boolean; transfer: (action: () => Promise<boolean | undefined>) => Promise<boolean>
 }) {
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, historyAuthoring: true })
   const [hint,setHint] = useState(''), [count,setCount] = useState(12), [error,setError] = useState('')
   const [parameterValues,setParameterValues] = useState<Record<string,unknown>>({}), [systemOverride,setSystemOverride] = useState<string|null>(null), [userOverride,setUserOverride] = useState<string|null>(null)
   const candidate = copilot.pendingCandidates.find(row => row.payload.skillId === 'world-origin.history-keyword-suggestions')

@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CompositionEvent, type FormEvent, type UIEvent } from 'react'
 import { CTextarea } from '../shared/CompositionInput'
 import { inputAreaLayoutV1, worldviewInputAreaFieldV1 } from '../../lib/input-area-layout'
@@ -288,9 +289,9 @@ function WorldviewFieldCandidateReviewMainV2({
   useEffect(() => {
     let active = true
     setFrozenBaseline(null);setBaselineError(null)
-    if (isV2 && candidate.payload.workspaceScope && candidate.payload.runId != null) {
+    if (isV2 && candidate.payload.workspaceScope && isWorkAgentRunScopeV1(candidate.payload.workspaceScope) && candidate.payload.runId != null) {
       void import('../../lib/agent/run/worldview-field-v2-durable').then(module => module.restoreWorldviewFieldMasterV2(
-        candidate.payload.workspaceScope!,candidate.payload.runId!)).then(read => {if(active)setFrozenBaseline(read.baseline)})
+        { ...candidate.payload.workspaceScope!, workId: candidate.payload.workspaceScope!.workId! },candidate.payload.runId!)).then(read => {if(active)setFrozenBaseline(read.baseline)})
         .catch(error => {if(active)setBaselineError(error instanceof Error?error.message:'原稿读取失败。')})
     }
     return () => {active=false}

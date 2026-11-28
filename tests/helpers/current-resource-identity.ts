@@ -73,7 +73,7 @@ export async function finalizeCurrentFixtureV1(projectId: number): Promise<void>
           }
         }
       } else if (locator.kind === 'exclusive-work-instance') {
-        if (row[locator.workField] == null && row[locator.instanceField] == null) {
+        if (row[locator.workField] == null && row[locator.instanceField] == null && (!locator.worldField || row[locator.worldField] == null)) {
           patch[locator.workField] = scope.workId
           patch[locator.instanceField] = null
         }

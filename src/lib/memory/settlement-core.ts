@@ -1,3 +1,4 @@
+import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { db } from '../db/schema'
 import { ADOPTION_BY_TARGET, ADOPTION_EXTENSIONS } from '../registry/adoption-schema'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
@@ -10,7 +11,6 @@ import type {
   AnyAgentRunEventV1,
   MemoryArtifactRefV1,
   MemorySettlementReceiptV1,
-  WorkspaceScope,
 } from '../types'
 import { hashCanonicalValue } from '../agent/run/hash'
 
@@ -26,7 +26,7 @@ export type FrozenMemorySettlementLedgerV1 = Omit<MemorySettlementSnapshotV1, 'r
   run: Pick<AgentRunRecord, 'contractHash' | 'createdAt'> & { id: number }
 }
 export interface FrozenMemorySettlementIdentityV1 { worldCode?: string; workCode?: string }
-type SettlementIdentityV1 = { kind: 'scope'; scope: WorkspaceScope }
+type SettlementIdentityV1 = { kind: 'scope'; scope: AgentRunOwnerScopeV1 }
   | { kind: 'frozen'; identity: FrozenMemorySettlementIdentityV1 }
 
 export function memoryRunExportIdV1(snapshot: FrozenMemorySettlementLedgerV1): string {
@@ -72,7 +72,7 @@ async function artifactRefsForRun(
   if (origin.kind === 'frozen') {
     worldCode = origin.identity.worldCode; workCode = origin.identity.workCode
   } else {
-    const work = await db.works.get(origin.scope.workId)
+    const work = origin.scope.workId === undefined ? undefined : await db.works.get(origin.scope.workId)
     const world = await db.worlds.get(origin.scope.worldId)
     worldCode = world?.code; workCode = work?.code
   }
@@ -190,7 +190,7 @@ async function buildReceiptFromLedger(input: {
 
 /** Existing live path: same scoped identity reads, receipt fields and hashes. */
 export async function buildMemorySettlementReceiptFromSnapshotV1(input: {
-  snapshot: MemorySettlementSnapshotV1; scope: WorkspaceScope; workspaceDirty: boolean; evaluatedAt: number
+  snapshot: MemorySettlementSnapshotV1; scope: AgentRunOwnerScopeV1; workspaceDirty: boolean; evaluatedAt: number
 }): Promise<MemorySettlementReceiptV1> {
   return buildReceiptFromLedger({ ...input, origin: { kind: 'scope', scope: input.scope } })
 }

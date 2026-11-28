@@ -15,15 +15,17 @@ export function assertLongformHistoryScopeV1(scope: WorkspaceScope, worldGroupId
   })
 }
 
-/** Author drafts use their actual World or longform Work; AI admission remains
- * on its existing, stricter Work path until World Run ownership is supported. */
+/** Author history uses its actual World or longform Work. */
 export function assertHistoryDraftScopeV1(scope: WorldOwnerScope & { workId?: number }, worldGroupId: number | null, transaction?: Transaction) {
   if (scope.workId !== undefined) return assertLongformHistoryScopeV1({ ...scope, workId: scope.workId }, worldGroupId, transaction)
-  return resolveWorldAuthoringOwnershipV1(scope, transaction).then(async ({ project }) => {
+  return resolveWorldAuthoringOwnershipV1({ projectId: scope.projectId, worldId: scope.worldId }, transaction).then(({ project }) => {
     if (project.enableMultiWorld && worldGroupId === null) throw new Error('请选择具体历史分区后整理草稿。')
-    if (worldGroupId != null) {
-      const group = await (transaction ? transaction.table(db.worldGroups.name) : db.worldGroups).get(worldGroupId)
-      if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new Error('关键词草稿分区不属于当前世界。')
-    }
+    if (worldGroupId == null) return
+    return (transaction ? transaction.table(db.worldGroups.name) : db.worldGroups).get(worldGroupId).then(group =>
+      assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' }).then(valid => {
+        if (!valid) throw new Error('关键词草稿分区不属于当前世界。')
+      }))
   })
 }
+
+export const assertHistoryAuthorScopeV1 = assertHistoryDraftScopeV1

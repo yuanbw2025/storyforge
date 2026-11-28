@@ -543,5 +543,8 @@
   "worldRulesEnd": "[End of world rules]",
   "worldRulesSourceBoundary": "[Source and creative boundaries] This entry point has not verified real-world references, source names or the author’s historical markings online. Keep model knowledge, matters requiring research and creative proposals separate. The author may explicitly change the creative direction; present changes as separate proposals, without automatically vetoing them based on older preferences or silently rewriting other confirmed material.",
   "worldRulesGroupLabelJoiner": " / ",
-  "worldRulesGroupIdentity": "{label} [category IDs: {ids}]"
+  "worldRulesGroupIdentity": "{label} [category IDs: {ids}]",
+  "worldHistoryMixedScope": "World history sources cannot also carry a Work scope.",
+  "worldHistorySourcesOnly": "World history may read only registered world and analysis baseline sources.",
+  "worldHistoryNoContinuity": "World history cannot read Work continuity."
 }

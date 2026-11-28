@@ -1,3 +1,4 @@
+import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import Dexie from 'dexie'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
@@ -6,7 +7,6 @@ import type {
   AgentRunEventPayloadByTypeV1,
   ExactRunArtifactAvailabilityV1,
   ExactRunArtifactKindV1,
-  WorkspaceScope,
 } from '../types'
 import { assertExactRunArtifactBodySafeV1 } from './evidence-policy'
 import {
@@ -69,7 +69,7 @@ function sameEvidenceEvent(
 }
 
 export async function recordAgentRunArtifactV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   artifactKind: ExactRunArtifactKindV1

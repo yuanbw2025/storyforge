@@ -15,9 +15,9 @@ export function HistoryTextAIButton({ field }: { field: HistoryTextFieldV1 }) {
   const open = useContext(Context)
   return open ? <button type="button" className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-accent" aria-label={`AI ${HISTORY_TEXT_LABELS_V1[field]}`} onClick={() => open(field)}><Sparkles className="h-3 w-3"/>AI</button> : null
 }
-/** Only mounted for the existing longform Work entry, never to fabricate a World Run owner. */
+/** Reuses the same author-confirmed history flow for World and longform Work. */
 export default function HistoryTextAuthoring({ project, worldGroupId, onAdopted, children }: { project: Project; worldGroupId: number | null; onAdopted: () => Promise<unknown>; children: ReactNode }) {
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, historyAuthoring: true })
   const [field, setField] = useState<HistoryTextRequestV1['field'] | null>(null), [hint, setHint] = useState(''), [mode, setMode] = useState<HistoryTextRequestV1['mode']>('expand'), [error, setError] = useState('')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({}), [systemOverride, setSystemOverride] = useState<string | null>(null), [userOverride, setUserOverride] = useState<string | null>(null)
   const pending = copilot.pendingCandidates.filter(item => item.payload.skillId === 'world-origin.history-text')

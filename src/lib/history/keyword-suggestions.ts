@@ -1,3 +1,4 @@
+import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { createPortableResourceUidV1, isPortableResourceUidV1 } from '../context-gateway/resource-uid'
@@ -5,7 +6,7 @@ import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import { ADOPTION_EXTENSIONS } from '../registry/adoption-schema'
 import type { AdoptResult } from '../registry/types'
 import { hashCanonicalValue } from '../agent/run/hash'
-import { copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1, historyAuthorRecordV1, KEYWORD_CATEGORY_LABELS, type HistoricalKeywordCategory } from '../types/history'
+import { copyHistoryAuthorSelectionV1, historyAuthorRecordV1, KEYWORD_CATEGORY_LABELS, type HistoricalKeywordCategory } from '../types/history'
 import { createHistoryKeywordDraftV1, copyHistoryKeywordDraftSetV1, readHistoryKeywordDraftsV1, saveHistoryKeywordDraftsV1, historyKeywordDraftTransactionTablesV1, type HistoryKeywordDraftScopeV1, type HistoryKeywordDraftReadV1 } from './keyword-drafts'
 
 const kind = () => REGISTRY_BY_NAME.get('historicalKeywords')!.resourceIdentity!.resourceKind
@@ -50,10 +51,10 @@ export function parseHistoryKeywordSuggestionsV1(raw: string, request: HistoryKe
 }
 export function parseHistoryKeywordSuggestionsSnapshotV1(value: unknown): HistoryKeywordSuggestionsSnapshotV1 {
   const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '关键词建议快照')
-  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: row.scope })
+  const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope))
   const selected = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
   const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], '原草稿基线')
-  if (row.version !== 1 || origin.kind !== 'work' || selected.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
+  if (row.version !== 1 || selected.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || baseline.revision !== null && (!Number.isSafeInteger(baseline.revision) || Number(baseline.revision) < 1)) throw new Error('关键词建议作用域或基线无效。')
   const request = parseHistoryKeywordSuggestionRequestV1(row.request), drafts = copyHistoryKeywordDraftSetV1(baseline.value)
   if (drafts.drafts.some(draft => request.draftIds.includes(draft.draftId))) throw new Error('新建议不能复用作者已有草稿身份。')

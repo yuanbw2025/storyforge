@@ -80,8 +80,8 @@ async function deleteOwnerRows(owner: 'world' | 'work', ownerId: number): Promis
       field = locator.field
     } else if (locator?.kind === 'exclusive-fields') {
       field = owner === 'world' ? locator.worldField : locator.workField
-    } else if (locator?.kind === 'exclusive-work-instance' && owner === 'work') {
-      field = locator.workField
+    } else if (locator?.kind === 'exclusive-work-instance') {
+      field = owner === 'work' ? locator.workField : locator.worldField
     }
     if (field === undefined) continue
     // Read native keys from the matching collection: a table may use a key

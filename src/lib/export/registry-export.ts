@@ -334,8 +334,13 @@ function toExportRow(
     } else if (locator?.kind === 'exclusive-work-instance') {
       const hasWork = row[locator.workField] != null
       const hasInstance = row[locator.instanceField] != null
-      if (hasWork === hasInstance) throw new Error(`[strictExport] ${spec.name} 必须且只能有一个 Work/Instance owner`)
-      if (hasWork) {
+      const hasWorld = locator.worldField != null && row[locator.worldField] != null
+      if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) throw new Error(`[strictExport] ${spec.name} 必须且只能有一个 owner`)
+      if (hasWorld) {
+        const portableId = idMaps.get('worlds')?.get(row[locator.worldField!])
+        if (portableId == null) throw new Error(`[strictExport] ${spec.name} World owner 缺失或越界`)
+        obj._worldOwnerExportId = portableId
+      } else if (hasWork) {
         const portableId = idMaps.get('works')?.get(row[locator.workField])
         if (portableId == null) throw new Error(`[strictExport] ${spec.name} Work owner 缺失或越界`)
         obj._workOwnerExportId = portableId
@@ -346,6 +351,7 @@ function toExportRow(
       }
       delete obj[locator.workField]
       delete obj[locator.instanceField]
+      if (locator.worldField) delete obj[locator.worldField]
     }
   }
 

@@ -543,5 +543,8 @@
   "worldRulesEnd": "[Ende der Weltregeln]",
   "worldRulesSourceBoundary": "[Quellen- und Gestaltungsgrenzen] Dieser Einstieg hat Realitätsbezüge, Quellennamen und historische Markierungen des Autors nicht online geprüft. Modellwissen, offene Recherchefragen und kreative Vorschläge getrennt halten. Der Autor darf die gestalterische Richtung ausdrücklich ändern; Änderungen als gesonderte Vorschläge vorlegen, ohne sie aufgrund älterer Vorlieben automatisch abzulehnen oder andere bestätigte Inhalte stillschweigend umzuschreiben.",
   "worldRulesGroupLabelJoiner": " / ",
-  "worldRulesGroupIdentity": "{label} [Kategorie-IDs: {ids}]"
+  "worldRulesGroupIdentity": "{label} [Kategorie-IDs: {ids}]",
+  "worldHistoryMixedScope": "Quellen zur Weltgeschichte dürfen nicht zugleich einen Werkbereich enthalten.",
+  "worldHistorySourcesOnly": "Die Weltgeschichte darf nur registrierte Weltquellen und Analysegrundlagen lesen.",
+  "worldHistoryNoContinuity": "Die Weltgeschichte darf keine Werkkontinuität lesen."
 }

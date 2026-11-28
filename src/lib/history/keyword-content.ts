@@ -1,7 +1,8 @@
+import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { ADOPTION_EXTENSIONS } from '../registry/adoption-schema'
-import { historyAuthorRecordV1, copyHistoryAuthorOriginV1, copyHistoryAuthorSelectionV1 } from '../types/history'
+import { historyAuthorRecordV1, copyHistoryAuthorSelectionV1 } from '../types/history'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
@@ -59,9 +60,9 @@ export function parseHistoryKeywordContentV1(raw: string, request: HistoryKeywor
 }
 export function parseHistoryKeywordContentSnapshotV1(value: unknown): HistoryKeywordContentSnapshotV1 {
   const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '关键词内容快照')
-  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: row.scope }), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
+  const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope)), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
   const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], '草稿基线')
-  if (row.version !== 1 || origin.kind !== 'work' || selection.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
+  if (row.version !== 1 || selection.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || !Number.isSafeInteger(baseline.revision) || Number(baseline.revision) < 1) throw new Error('关键词内容作用域或基线无效。')
   const request = parseHistoryKeywordContentRequestV1(row.request), drafts = copyHistoryKeywordDraftSetV1(baseline.value)
   for (const item of request.targets) {

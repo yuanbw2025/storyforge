@@ -67,7 +67,8 @@ async function exerciseConfirmedUpload(browser: Browser, baseURL: string | undef
         buffer: Buffer.from('原稿证据：此段仅用于隔离参考分析。', 'utf8') })
     }
     await upload()
-    await expect(page.getByText('请先确认来源声明', { exact: true })).toBeVisible()
+    await expect(page.getByText('参考原文读取或保存失败：请先确认来源声明。原文件未改动，请保留原文件后重试；未完成的新版本不会替换已有分析。', { exact: true })).toBeVisible()
+    await expect(page.getByText('暂无分析版本', { exact: true })).toBeVisible()
     expect(posts).toBe(0)
     await page.getByRole('checkbox', { name: /我确认以上来源声明准确/ }).check()
     await upload()

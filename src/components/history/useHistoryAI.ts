@@ -1,3 +1,5 @@
+import { resolveWorldAuthoringOwnershipV1 } from '../../lib/workspace/ownership'
+import type { AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AIConfig } from '../../lib/types'
 import type { HistoryAIMode, HistoryAITarget } from '../../lib/history/ai-plan'
@@ -22,6 +24,7 @@ export interface HistoryAgentLaneState {
 }
 
 interface Options {
+  worldAuthoring?: boolean
   projectId: number
   activeWorldId?: number | null
   activeWorkId?: number | null
@@ -81,13 +84,13 @@ export function useHistoryAI(options: Options) {
   }, [])
 
   const resolveCurrentScope = useCallback(async () => {
-    const scope = await resolveScopeLike(projectId)
+    const scope: AgentRunOwnerScopeV1 = options.worldAuthoring && activeWorldId != null ? (await resolveWorldAuthoringOwnershipV1({ projectId, worldId: activeWorldId })).scope : await resolveScopeLike(projectId)
     if ((activeWorldId != null && scope.worldId !== activeWorldId)
-      || (activeWorkId != null && scope.workId !== activeWorkId)) {
+      || (!options.worldAuthoring && activeWorkId != null && scope.workId !== activeWorkId)) {
       throw new Error('历史 Agent 的当前世界或作品已切换，请返回对应作用域后操作')
     }
     return scope
-  }, [projectId, activeWorldId, activeWorkId])
+  }, [projectId, activeWorldId, activeWorkId, options.worldAuthoring])
 
   const recover = useCallback(async (mode: HistoryAIMode): Promise<HistoryAgentLaneState> => {
     const scope = await resolveCurrentScope()

@@ -41,7 +41,7 @@ export function assertNarrativeDomainReferenceRowsV1(rows: Rows, coordinate: 'lo
     const workField = locator.kind === 'field' && locator.owner === 'work' ? locator.field
       : locator.kind === 'exclusive-fields' || locator.kind === 'exclusive-work-instance' ? locator.workField : null
     const worldField = locator.kind === 'field' && locator.owner === 'world' ? locator.field
-      : locator.kind === 'exclusive-fields' ? locator.worldField : null
+      : locator.kind === 'exclusive-fields' || locator.kind === 'exclusive-work-instance' ? locator.worldField ?? null : null
     const work = coordinate === 'portable' ? row._workOwnerExportId ?? (workField ? fk(spec, row, workField) : undefined)
       : workField ? row[workField] : undefined
     const explicitWorld = coordinate === 'portable' ? row._worldOwnerExportId ?? (worldField ? fk(spec, row, worldField) : undefined)

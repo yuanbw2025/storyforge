@@ -1503,7 +1503,9 @@ function restoreCurrentOwner(
   if (locator?.kind === 'exclusive-fields') {
     obj[shadow.kind === 'world' ? locator.workField : locator.worldField] = null
   } else if (locator?.kind === 'exclusive-work-instance') {
-    obj[shadow.kind === 'work' ? locator.instanceField : locator.workField] = null
+    for (const field of [locator.workField, locator.instanceField, locator.worldField]) {
+      if (field && field !== shadow.field && (field !== locator.worldField || Object.prototype.hasOwnProperty.call(obj, field))) obj[field] = null
+    }
   }
 }
 
@@ -1545,7 +1547,7 @@ function deriveImportOrder(specs: TableSpec[]): TableSpec[] {
       const ownerDeps = spec.domainOwner?.locator?.kind === 'field'
         ? [spec.domainOwner.locator.owner === 'world' ? 'worlds' : spec.domainOwner.locator.owner === 'work' ? 'works' : null]
         : spec.domainOwner?.locator?.kind === 'exclusive-fields' ? ['worlds', 'works']
-          : spec.domainOwner?.locator?.kind === 'exclusive-work-instance' ? ['works', 'productRuntimeSessions'] : []
+          : spec.domainOwner?.locator?.kind === 'exclusive-work-instance' ? ['works', 'productRuntimeSessions', ...(spec.domainOwner.locator.worldField ? ['worlds'] : [])] : []
       const portableDeps = spec.portableData?.kind === 'agent-run-root'
         ? spec.portableData.dependencies
         : []

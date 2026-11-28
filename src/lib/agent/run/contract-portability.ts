@@ -77,6 +77,7 @@ export async function portableizeAgentRunContractV1(input: {
       // Portable contract IDs are one-based so the strict V1 schema remains
       // valid inside the backup while never exposing a local database key.
       projectId: 1,
+      ...(source.scope.worldId === undefined ? {} : { worldId: portableId(source.scope.worldId, 'worlds', input.idMaps) }),
       worldGroupId: source.scope.worldGroupId == null
         ? null
         : portableId(source.scope.worldGroupId, 'worldGroups', input.idMaps),
@@ -131,6 +132,7 @@ export async function rebindPortableAgentRunContractV1(input: {
     } : {}),
     scope: {
       ...portable.scope,
+      ...(portable.scope.worldId === undefined ? {} : { worldId: reboundId(portable.scope.worldId, 'worlds', input.idMaps) }),
       projectId: input.projectId,
       worldGroupId: portable.scope.worldGroupId == null
         ? null

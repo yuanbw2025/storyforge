@@ -80,6 +80,7 @@ export type WorldviewMasterResultV2 = {
   budgetEvidence: WorldviewTaskBudgetEvidenceV2; projection: AgentRunSnapshotV1['projection']
 }
 export interface WorldviewMasterInputV2 extends RunDurableMasterAgentInputV1 {
+  scope: WorkspaceScope
   onLengthPlan?: (plan: TaskLengthPlanV1) => void
   onLengthProgress?: (progress: { rounds: number; words: number; status: string }) => void
 }
@@ -756,7 +757,7 @@ export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceSco
     })))
   return encoded
 }
-export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1):Promise<MasterAgentCandidateAdoptionResultV1> {
+export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<MasterAgentCandidateAdoptionResultV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
   if(!candidate||input.worldGroupId!==undefined&&input.worldGroupId!==read.root.worldGroupId)throw new Error('作者采用目标不匹配。')
@@ -796,7 +797,7 @@ export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidate
     }))
   return {message:'已沿原字段注册表采用世界基座候选。',adoptionHash:snapshot.projection.steps[stepId(read.root)].adoptionHash!,snapshot}
 }
-export async function rejectWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1):Promise<AgentRunSnapshotV1> {
+export async function rejectWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<AgentRunSnapshotV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
   if(!candidate)throw new Error('候选不存在或不属于本运行。')

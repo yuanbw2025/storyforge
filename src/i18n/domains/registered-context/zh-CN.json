@@ -543,5 +543,8 @@
   "worldRulesEnd": "【世界规则结束】",
   "worldRulesSourceBoundary": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。",
   "worldRulesGroupLabelJoiner": " / ",
-  "worldRulesGroupIdentity": "{label} [分类标识：{ids}]"
+  "worldRulesGroupIdentity": "{label} [分类标识：{ids}]",
+  "worldHistoryMixedScope": "World 历史来源不能同时携带作品 scope。",
+  "worldHistorySourcesOnly": "World 历史仅允许已登记的世界与分析基线来源。",
+  "worldHistoryNoContinuity": "World 历史不能读取作品连续性。"
 }

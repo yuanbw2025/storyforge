@@ -76,8 +76,8 @@ export function checkRegistry(): RegistryValidationResult {
         && (!allowed.includes('world') || !allowed.includes('work'))) {
         errors.push(`${spec.name}.domainOwner exclusive-fields 必须同时允许 world/work`)
       } else if (locator.kind === 'exclusive-work-instance'
-        && (!allowed.includes('work') || !allowed.includes('instance'))) {
-        errors.push(`${spec.name}.domainOwner exclusive-work-instance 必须同时允许 work/instance`)
+        && (!allowed.includes('work') || !allowed.includes('instance') || allowed.includes('world') !== !!locator.worldField)) {
+        errors.push(`${spec.name}.domainOwner exclusive-work-instance 需要 work/instance，World owner须明确登记worldField`)
       } else if (locator.kind === 'parent') {
         if (!REGISTRY_BY_NAME.has(locator.table)) {
           errors.push(`${spec.name}.domainOwner parent 指向不存在的表: ${locator.table}`)

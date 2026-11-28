@@ -1322,8 +1322,8 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     // portablePublishedRootOriginJson carries the exact historical published RootV2
     // preimage unchanged; strict backup hooks validate it, not reference remapping.
     domainOwner: {
-      allowed: ['work', 'instance'], defaultOwner: 'work',
-      locator: { kind: 'exclusive-work-instance', workField: 'workId', instanceField: 'productRuntimeSessionId' },
+      allowed: ['world', 'work', 'instance'], defaultOwner: 'work',
+      locator: { kind: 'exclusive-work-instance', worldField: 'worldId', workField: 'workId', instanceField: 'productRuntimeSessionId' },
     },
     worldScoped: true, exportable: true, exportIdField: true,
     tree: { parentField: 'parentRunId' },
@@ -1356,7 +1356,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
       kind: 'agent-run-root',
       contractField: 'contractJson',
       contractHashField: 'contractHash',
-      dependencies: ['worldGroups', 'chapters', 'outlineNodes', 'productRuntimeSessions', 'productBuilds'],
+      dependencies: ['worlds', 'worldGroups', 'chapters', 'outlineNodes', 'productRuntimeSessions', 'productBuilds'],
       retainedScopeTargets: [
         { table: 'chapters', scopeField: 'chapterIds' },
         { table: 'outlineNodes', scopeField: 'outlineNodeIds' },
@@ -1376,10 +1376,10 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
       productRuntimeSessionId: null,
       productBuildId: null,
     },
-    note: 'HARNESS-1/21/RUNTIME-1 durable run 根；Work/Instance owner 恰好二选一，复用严格事件投影与恢复，不保存隐藏推理' },
+    note: 'durable run 根；World/Work/Instance owner 恰好一个，World admission限历史作者合同；复用原事件投影与恢复，不保存隐藏推理' },
 
   { table: db.agentRunEvents, name: 'agentRunEvents', owner: 'project',
-    domainOwner: { allowed: ['work', 'instance'], defaultOwner: 'work', locator: { kind: 'parent', owner: 'inherit', table: 'agentRuns', field: 'runId' } },
+    domainOwner: { allowed: ['world', 'work', 'instance'], defaultOwner: 'work', locator: { kind: 'parent', owner: 'inherit', table: 'agentRuns', field: 'runId' } },
     worldScoped: true, exportable: true,
     exportRemap: [
       { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
@@ -1390,7 +1390,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     note: 'HARNESS-1 严格追加事件；(runId,sequence) 唯一，非法版本/断序/scope 污染 fail-closed' },
 
   { table: db.agentRunCheckpoints, name: 'agentRunCheckpoints', owner: 'project',
-    domainOwner: { allowed: ['work', 'instance'], defaultOwner: 'work', locator: { kind: 'parent', owner: 'inherit', table: 'agentRuns', field: 'runId' } },
+    domainOwner: { allowed: ['world', 'work', 'instance'], defaultOwner: 'work', locator: { kind: 'parent', owner: 'inherit', table: 'agentRuns', field: 'runId' } },
     worldScoped: true, exportable: true,
     exportRemap: [
       { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },

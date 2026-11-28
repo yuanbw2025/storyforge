@@ -1,3 +1,4 @@
+import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
 import {
@@ -15,7 +16,7 @@ import {
 } from '../../history/agent-baseline'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
-import type { AIConfig, ChatMessage, WorkspaceScope } from '../../types'
+import type { AIConfig, ChatMessage } from '../../types'
 import { readOwnedRows } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
@@ -49,7 +50,7 @@ export interface HistoryAgentCandidateV1 {
   portable: false
   projectId: number
   worldId: number
-  workId: number
+  workId?: number
   request: HistoryAgentRequestV1
   baseline: HistoryAgentBaselineV1
   baselineHash: string
@@ -186,7 +187,7 @@ function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assemble
 }
 
 async function prepareInput(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   request: HistoryAgentRequestV1,
 ): Promise<PreparedHistoryAgentInputV1> {
   const [baseline, assembled] = await Promise.all([
@@ -199,7 +200,7 @@ async function prepareInput(
     }),
     assembleContext({
       projectId: scope.projectId,
-      scope,
+      ...(isWorkAgentRunScopeV1(scope) ? { scope } : { worldHistoryScope: scope }),
       worldGroupId: request.worldGroupId,
       historyAgentMode: request.mode,
       historyAgentTargetKind: request.targetKind,
@@ -234,7 +235,7 @@ async function prepareInput(
 }
 
 async function append(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
@@ -248,14 +249,14 @@ async function append(
   } as any)
 }
 
-function contract(scope: WorkspaceScope, request: HistoryAgentRequestV1) {
+function contract(scope: AgentRunOwnerScopeV1, request: HistoryAgentRequestV1) {
   const skill = getAgentSkillV1(skillId(request.mode), 'world-origin')
   const target = targetBinding(request)
   return {
     version: 1 as const,
     objective: `为${request.targetKind === 'event' ? '历史事件' : '历史关键词'} ${request.targetId} 生成可确认的${request.mode === 'consult' ? '考据' : '头脑风暴'}结果`,
     workflowKind: 'generate-verify-revise' as const,
-    scope: { projectId: scope.projectId, worldGroupId: request.worldGroupId },
+    scope: { projectId: scope.projectId, ...(!isWorkAgentRunScopeV1(scope) ? { worldId: scope.worldId } : {}), worldGroupId: request.worldGroupId },
     permissions: {
       contextSourceKeys: [...HISTORY_AGENT_CONTEXT_SOURCE_KEYS_V1],
       writeTargets: [{ table: target.table, fields: [target.field], mode: 'author-confirmed' as const }],
@@ -329,13 +330,13 @@ async function parseCandidate(value: unknown): Promise<HistoryAgentCandidateV1> 
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('历史 Agent 候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
-    'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'request', 'baseline',
+    'version', 'kind', 'portable', 'projectId', 'worldId', ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? ['workId'] : []), 'request', 'baseline',
     'baselineHash', 'sourceBaselineHash', 'originalOutputHash', 'contextManifestHash',
     'contextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash', 'result',
     'resultHash', 'candidateHash',
   ], '历史 Agent 候选 ')
   if (row.version !== 1 || row.kind !== 'history-agent-candidate' || row.portable !== false
-    || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
+    || ![row.projectId, row.worldId, ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? [row.workId] : [])].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![
       row.baselineHash, row.sourceBaselineHash, row.originalOutputHash, row.contextManifestHash,
       row.contextInputHash, row.promptTemplateHash, row.promptHash, row.modelOutputHash,
@@ -379,14 +380,14 @@ async function parseState(value: unknown): Promise<{
   return { candidate: await parseCandidate(value), intent: null }
 }
 
-async function latestState(scope: WorkspaceScope, runId: number) {
+async function latestState(scope: AgentRunOwnerScopeV1, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   if (!checkpoint) throw new Error('历史 Agent 运行缺少可验证检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
 function assertCandidateScope(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
   candidate: HistoryAgentCandidateV1,
 ): void {
@@ -405,7 +406,7 @@ function assertCandidateScope(
 }
 
 async function repairCandidateEventIfNeeded(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
   candidate: HistoryAgentCandidateV1,
 ): Promise<AgentRunSnapshotV1> {
@@ -420,14 +421,14 @@ async function repairCandidateEventIfNeeded(
   })
 }
 
-async function pauseUnsafeRun(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, reason: string) {
+async function pauseUnsafeRun(scope: AgentRunOwnerScopeV1, snapshot: AgentRunSnapshotV1, reason: string) {
   if (snapshot.projection.state === 'running' || snapshot.projection.state === 'awaiting_confirmation') {
     return append(scope, snapshot, 'run.paused', { reason, recoverable: false })
   }
   return snapshot
 }
 
-async function currentEvidence(scope: WorkspaceScope, candidate: HistoryAgentCandidateV1) {
+async function currentEvidence(scope: AgentRunOwnerScopeV1, candidate: HistoryAgentCandidateV1) {
   let prepared: PreparedHistoryAgentInputV1 | null = null
   try { prepared = await prepareInput(scope, candidate.request) } catch { /* stale */ }
   const output = prepared ? currentOutput(prepared.baseline) : null
@@ -443,7 +444,7 @@ async function currentEvidence(scope: WorkspaceScope, candidate: HistoryAgentCan
 }
 
 async function staleBeforeWrite(
-  scope: WorkspaceScope,
+  scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
   candidate: HistoryAgentCandidateV1,
 ): Promise<AgentRunSnapshotV1> {
@@ -458,7 +459,7 @@ async function staleBeforeWrite(
 }
 
 export async function generateHistoryAgentCandidateV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   mode: HistoryAgentModeV1
   targetKind: HistoryAgentTargetKindV1
@@ -554,7 +555,7 @@ export async function generateHistoryAgentCandidateV1(input: {
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,
-    workId: input.scope.workId,
+    ...(isWorkAgentRunScopeV1(input.scope) ? { workId: input.scope.workId } : {}),
     request,
     baseline: prepared.baseline,
     baselineHash: prepared.baselineHash,
@@ -587,13 +588,13 @@ export async function generateHistoryAgentCandidateV1(input: {
 }
 
 export async function readPendingHistoryAgentCandidateV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   mode?: HistoryAgentModeV1
   targetKind?: HistoryAgentTargetKindV1
   targetId?: number
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: HistoryAgentCandidateV1 } | null> {
-  const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
+  const rows = (await (isWorkAgentRunScopeV1(input.scope) ? readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }) : readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'world' })))
     .filter(row => ['awaiting_confirmation', 'running'].includes(row.status)
       && (row.worldGroupId ?? null) === input.worldGroupId
       && isHistoryAgentRun(row.contractJson, input.mode))
@@ -616,7 +617,7 @@ export async function readPendingHistoryAgentCandidateV1(input: {
 }
 
 export async function readRecoverableHistoryAgentRunV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   worldGroupId: number | null
   mode?: HistoryAgentModeV1
 }): Promise<{
@@ -625,7 +626,7 @@ export async function readRecoverableHistoryAgentRunV1(input: {
   candidate?: HistoryAgentCandidateV1
   adoptionPending?: boolean
 } | null> {
-  const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
+  const rows = (await (isWorkAgentRunScopeV1(input.scope) ? readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }) : readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'world' })))
     .filter(row => ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
       && (row.worldGroupId ?? null) === input.worldGroupId
       && isHistoryAgentRun(row.contractJson, input.mode))
@@ -654,7 +655,7 @@ function hasEvent(snapshot: AgentRunSnapshotV1, type: string): boolean {
 }
 
 export async function adoptHistoryAgentCandidateV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
   onDurableBoundary?: (
     boundary: HistoryAgentAdoptionBoundaryV1,
@@ -729,20 +730,20 @@ export async function adoptHistoryAgentCandidateV1(input: {
       await pauseUnsafeRun(input.scope, snapshot, 'history-agent-output-field-diverged')
       throw new Error('历史 Agent 目标结果字段已变化，正式写入已停止。')
     }
-    const result = await adopt({
+    const common = {
       projectId: input.scope.projectId,
-      scope: input.scope,
       worldGroupId: candidate.request.worldGroupId,
       target: binding.table,
       recordId: candidate.request.targetId,
-      mode: 'replace',
+      mode: 'replace' as const,
       data: { [binding.field]: candidate.result },
       compareAndSet: {
-        kind: 'record-field-value-hash',
+        kind: 'record-field-value-hash' as const,
         field: binding.field,
         expectedHash: candidate.originalOutputHash,
       },
-    })
+    }
+    const result = isWorkAgentRunScopeV1(input.scope) ? await adopt({ ...common, scope: input.scope }) : await adopt({ ...common, scope: input.scope, worldHistoryAnalysis: true })
     if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
       || result.fkErrors.length || result.skipped.length) {
       evidence = await currentEvidence(input.scope, candidate)
@@ -817,7 +818,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
 }
 
 export async function rejectHistoryAgentCandidateV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -836,7 +837,7 @@ export async function rejectHistoryAgentCandidateV1(input: {
 }
 
 export async function abandonHistoryAgentRunV1(input: {
-  scope: WorkspaceScope
+  scope: AgentRunOwnerScopeV1
   runId: number
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)

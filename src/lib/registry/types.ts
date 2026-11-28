@@ -81,10 +81,12 @@ export type DomainOwnerLocator =
       workField: string
     }
   | {
-      /** A durable record is owned by exactly one Work or one runtime instance. */
+      /** Exclusive durable owner. World support is explicit and additive; old
+       * Work/Instance registrations and rows keep their original shape. */
       kind: 'exclusive-work-instance'
       workField: string
       instanceField: string
+      worldField?: string
     }
   | {
       kind: 'parent'
@@ -575,7 +577,13 @@ export interface AdoptionExtensionSpec {
 }
 
 /** Only the registered World history singleton, never a collection/create grant. */
+export type AdoptWorldHistoryAnalysisInputV1 = Pick<AdoptInput, 'projectId' | 'worldGroupId' | 'target' | 'recordId' | 'mode' | 'data' | 'compareAndSet'> & {
+  scope: WorldOwnerScope
+  worldHistoryAnalysis: true
+}
+
 export interface AdoptWorldHistoryTextInputV1 {
+  expectedBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   target: 'histories'
   ownerScope: WorldOwnerScope
   selection: HistoryAuthorPartitionV1
@@ -692,6 +700,8 @@ export interface ConsistencyAuditSourceReadV1 {
 export interface AssembleContextInput {
   /** Captured instruction locale. Omission preserves historical Chinese readers. */
   locale?: import('../../i18n/catalog').LangCode
+  /** Explicit World-only admission for the two registered history analysis sources. */
+  worldHistoryScope?: WorldOwnerScope
   workCoverDraftId?: number
   workCoverDraftRevision?: number
   captureConsistencyAuditSource?: (source: ConsistencyAuditSourceReadV1) => void
@@ -1194,6 +1204,7 @@ export interface ContextGatewayContractSnapshotV1 {
 }
 
 export interface ContextSource {
+  worldAuthoring?: 'history-analysis-v1'
   key: string
   label: string
   scope: ContextSourceScope

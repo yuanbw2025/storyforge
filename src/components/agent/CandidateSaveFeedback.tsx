@@ -1,5 +1,6 @@
+import type { AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { AgentEvent, WorkspaceScope } from '../../lib/types'
+import type { AgentEvent } from '../../lib/types'
 import { readCandidateLocalSaveWitnessV1, type CandidateLocalDraftStateV1, type CandidateLocalSaveWitnessV1 } from '../../lib/authoring/candidate-local-save-evidence'
 import { flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
@@ -7,7 +8,7 @@ import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 /** Observes the original candidate queue and DB. It never writes a candidate. */
 export default function CandidateSaveFeedback({ event, scope, draftState, busy, onRetry, children }: {
   event: AgentEvent
-  scope?: WorkspaceScope
+  scope?: AgentRunOwnerScopeV1
   draftState?: CandidateLocalDraftStateV1
   busy: boolean
   onRetry: () => Promise<void>
@@ -38,8 +39,8 @@ export default function CandidateSaveFeedback({ event, scope, draftState, busy, 
   useEffect(() => {
     let active = true
     setConfirmed(null)
-    if (projectId != null && worldId != null && workId != null && state === 'idle' && !unsubmitted && !composing && !retrying) {
-      void readCandidateLocalSaveWitnessV1({ projectId, worldId, workId }, event).then(witness => {
+    if (projectId != null && worldId != null && state === 'idle' && !unsubmitted && !composing && !retrying) {
+      void readCandidateLocalSaveWitnessV1({ projectId, worldId, ...(workId === undefined ? {} : { workId }) }, event).then(witness => {
         if (active && witness) setConfirmed({ event, identity, witness })
       }).catch(() => { /* Missing or stale durable proof grants no success label. */ })
     }
