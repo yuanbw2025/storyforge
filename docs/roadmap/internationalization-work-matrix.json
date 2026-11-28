@@ -5342,17 +5342,59 @@
         "Library/product UI,owned errors/loading failure categorization and recovery,actual native schema/factory/transport,all remaining products/platforms/docs/media/counting and real-model/human/release gates pending. Public foreignready=false.",
         "Generic35/243/select7/53 unchanged;208/46remain. Umbrella task remains not-complete."
       ]
+    },
+    {
+      "id": "canon-dedicated-aggregates-32",
+      "date": "2026-11-28",
+      "baseCommit": "90e270f10c67fbb4745096b396be0be2e8a19cd7",
+      "implementationCommit": "b17608a26",
+      "sourceCommit": "bcce478ee89247756a344a7b55af6e517b191077",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-dedicated-Canon-presentation; owned errors and product completion pending",
+      "scope": [
+        "70new messages×6;canon-context177total;70ledger rows/90source refs. Full original reference application instruction in Canon,16 current predicate captions/titles,stage/event/scene titles,prose protection/continuity/dossier/world-link aggregates and four channel entry failures.",
+        "Same verified rows;canonical DTO/hashes/refs/permissions and complete structured author handling values unchanged. Reuses dossier captured presentation. Native/canonical physical DB read counts equal;canonical original selection5500,tail4000 andrefsample64 unchanged. Composite display version binds canon+registered source catalogs;prepares before snapshot. No new tables/grants/preference.",
+        "Captured-locale channel service remains under original channel-only task grant. Normal worldview work cannot gain world-link reads. Other reference reading/derived/application consumers and product UI still pending. Pure passive aggregate and dictionary chunks preserve original bundle limits."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 90e270f10c67fbb4745096b396be0be2e8a19cd7",
+          "result": "93suites/1587cases and62Node checks pass atbcce478ee;app types/resources/AI manual/full app/ui-preview/adventure-player/PWA build pass."
+        },
+        {
+          "command": "Focused source-independent legacy/native/permissions/transaction/read-count cases and strict types/lint",
+          "result": "54new cases;3suites88cases pass.5pre-migration mode hashes,1606descriptors/1844depth reads retain canonical bytes;complete structured values,original Han/braces/markup,rule dependencies,snapshot/read counts and unchanged exports. Normal-task/world-link denial preserved. Original compatibility case failed5s under parallel browser load,isolated4.5s passed;only its exhaustive case deadline set15s,assertions unchanged."
+        },
+        {
+          "command": "Actual isolated browser Canon and separate registered channel task/model tools",
+          "result": "30scenarios/2766full reads/30async snapshots/114actual tool reads;zero model calls. Canonical identity/oldChinese hash/captured locale/native completeness and export unchanged.0external/model/metadata HTTP,errors,blocks or bad responses. Controlled foreign owned Han absent;author raw Han retained. Not product UI/native/real-model acceptance."
+        },
+        {
+          "command": "Production entry,compiled passive Canon grammar and original bundle limits",
+          "result": "5foreign locales×2modes×3functions=30actual-body-matched outputs;authorHan/input unchanged;0errors/badresponses/blocks. Chinese canonical path separately preserved,not replaced by unused new formatter. entry13.0KiB/5.4gzip,ordinary595.0/177.9,PDFexception2157.9/475.2;no threshold changes. Not full production Gateway/native/model flow."
+        },
+        {
+          "command": "Full indexed discovery/source label ledger and retained baseline/fixture diagnostics",
+          "result": "18951files/12449Hanfiles/315674Hanlines/598manual-review/0readerrors;all Git paths match.70messages/90exact source refs. Old-provider nonasync snapshot failure and fixed real async callback,normal channel grant rejection,fixture conflicts and rejected mutable cursor harness retained;no production DB guard weakened."
+        }
+      ],
+      "artifactId": "canon-aggregates-bcce478ee",
+      "remaining": [
+        "Other reference reading/chunk/derived/selectReferenceMethods consumers;Canon/parser/loading errors and recovery;built-in Codex/default provenance;other Providers and Agent callers. No system-default author-text exemption.",
+        "Library/product UI,actual Native schemas/factory/transport,all remaining products/platforms/players/docs/media/counting and real-model/human/release gates remain. Public foreignready=false;not whole-project completion.",
+        "Generic35/243/select7/53 unchanged;208/46remain."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "d498bef5221ddac938f7841876f69d1b032da7ec",
-    "files": 18947,
+    "commit": "bcce478ee89247756a344a7b55af6e517b191077",
+    "files": 18951,
     "hanFiles": 12449,
-    "hanLines": 315591,
+    "hanLines": 315674,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "d5ece191167503caf01ed79a1eb6656b978e33c5544e950f05db8b535c88a036",
-    "artifactId": "canon-d498bef52"
+    "compressedSHA256": "e8a3f68f8067aeb046fd10d562228c0d41efdf85a98922b5957373369b1b2c33",
+    "artifactId": "canon-aggregates-bcce478ee"
   }
 }
