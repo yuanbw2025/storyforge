@@ -103,17 +103,17 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
 
   const currentDetail = details.find(row => row.outlineNodeId === input.outlineNodeId)
   const detailResources = await canonRowResourceKeysV1('detailedOutlines', currentDetail
-    ? { ...currentDetail, projectId: scope.projectId } : undefined)
+    ? { ...currentDetail, projectId: scope.projectId } : undefined, locale)
   const detailKeys = detailResources.record ? [detailResources.record] : []
   const detailOriginalKeys = detailResources.fields.scenes ? [detailResources.fields.scenes] : []
 
   const currentArcs = arcs.filter(row => inWorld(row, input.worldGroupId) && row.ragDocumentId)
   const arcKeys = currentArcs.map(row => `story-arc:${row.ragDocumentId}`)
   const arcStageOriginals = (await Promise.all(currentArcs.map(row =>
-    canonRowResourceKeysV1('storyArcs', { ...row, projectId: scope.projectId }),
+    canonRowResourceKeysV1('storyArcs', { ...row, projectId: scope.projectId }, locale),
   ))).flatMap(keys => keys.fields.stages ? [keys.fields.stages] : [])
   const stageKeys = currentArcs.flatMap(row => typeof row.stages === 'string'
-    ? parseStages(row.stages).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
+    ? parseStages(row.stages, t).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
     : [])
   const progressKeys = progress
     .filter(row => row.ragDocumentId && currentArcs.some(arc => arc.id === row.arcId))

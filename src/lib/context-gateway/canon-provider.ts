@@ -5,6 +5,9 @@ import { formatCanonWrittenBoundaryV1, formatCanonContinuityV1, formatCanonWorld
 import { CANON_CONTEXT_PRESENTATION_VERSION, canonContextTranslator, canonContextSourceLabel, prepareCanonContextLocale } from '../../i18n/canon-context'
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageDomainTranslator } from '../../i18n/message-domain'
+import type { MessageParams } from '../../i18n/types'
+import { CanonResourceProviderError, canonContextError, localizeCanonContextError, type CanonContextErrorKey } from '../../i18n/canon-context-error'
+export { CanonResourceProviderError } from '../../i18n/canon-context-error'
 import { createResourcePresentationMetadataV1, createResourcePresentationReadV1, capResourcePresentationV1, type ResourcePresentationBodiesV1 } from './resource-presentation'
 import { REFERENCE_APPLICATION_SKILL } from '../reference-analysis/content-skill'
 import Dexie, { type Transaction } from 'dexie'
@@ -201,15 +204,24 @@ function rememberResourceLocatorV1(input: {
   })
 }
 
-export class CanonResourceProviderError extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[canon-resource:${code}] ${message}`)
-    this.name = 'CanonResourceProviderError'
-  }
+function fail(code: string, key: CanonContextErrorKey, params?: MessageParams): never {
+  throw canonContextError(code, key, params)
 }
 
-function fail(code: string, message: string): never {
-  throw new CanonResourceProviderError(code, message)
+async function withCanonLocaleErrors<T>(locale: LangCode | undefined, operation: () => Promise<T>): Promise<T> {
+  const captured = locale ?? 'zh-CN'
+  // As with native projections, resource loading must finish before a DB
+  // snapshot. A cold transactional caller fails without waiting for an import.
+  if (captured !== 'zh-CN' && !Dexie.currentTransaction) await prepareCanonContextLocale(captured)
+  const t = canonContextTranslator(captured)
+  try { return await operation() } catch (cause) { throw localizeCanonContextError(cause, t) }
+}
+
+function localizedInputOperation<I extends { locale?: LangCode }, O>(operation: (input: I) => Promise<O>): (input: I) => Promise<O> {
+  return input => {
+    const captured = structuredClone(input)
+    return withCanonLocaleErrors(captured.locale, () => operation(captured))
+  }
 }
 
 function resourceSpecs(): ResourceSpec[] {
@@ -258,7 +270,7 @@ async function resourcePolicy(row: PolicyRow, fieldKey?: string): Promise<{
   const raw = row.ragPolicy ?? {}
   const documentHash = await hashCanonProjection({ version: 1, policy: raw })
   if (row.ragPolicyHash && row.ragPolicyHash !== documentHash) {
-    fail('policy-hash-mismatch', `资源 ${row.ragDocumentId ?? '?'} 的检索策略 hash 已损坏`)
+    fail('policy-hash-mismatch', 'errorPolicyHash', { uid: String(row.ragDocumentId ?? '?') })
   }
   const document = normalizedPolicy(raw)
   if (!fieldKey) {
@@ -442,7 +454,7 @@ async function sourceRef(
   fieldKey: string,
   exact: string,
 ): Promise<ContextSourceRefV1> {
-  if (!Number.isInteger(row.id)) fail('record-id', `${spec.name} 资源缺少 numeric id`)
+  if (!Number.isInteger(row.id)) fail('record-id', 'errorRecordId', { table: spec.name })
   const contentHash = await hashCanonText(exact)
   return {
     table: spec.name,
@@ -468,7 +480,7 @@ async function scopeForRow(
       ? await parentSpec.table.get(parentId) as ResourceRow | undefined
       : undefined
     if (!parentSpec || !parent || parent.projectId !== frozen.projectId) {
-      fail('owner-parent', `${spec.name}#${row.id ?? '?'} 缺少可验证的 owner 父记录`)
+      fail('owner-parent', 'errorOwnerParent', { table: spec.name, id: String(row.id ?? '?') })
     }
     Object.assign(result, await scopeForRow(frozen, parentSpec as ResourceSpec, parent))
   }
@@ -550,7 +562,7 @@ async function visibleInScope(
 function recordKey(spec: ResourceSpec, row: ResourceRow): string {
   const identity = spec.resourceIdentity
   if (!isPortableResourceUidV1(row.ragDocumentId, identity.resourceKind)) {
-    fail('identity-missing', `${spec.name}#${row.id ?? '?'} 缺少 portable resource UID`)
+    fail('identity-missing', 'errorIdentityMissing', { table: spec.name, id: String(row.id ?? '?') })
   }
   return `${identity.contextKind}:${row.ragDocumentId}`
 }
@@ -562,19 +574,22 @@ function fieldKey(spec: ResourceSpec, row: ResourceRow, key: string): string {
 /** Generic record/field publication only; callers must first resolve and scope
  * their rows. This shares the Provider projection, not a second read authority.
  * Nested resources and access/visibility remain the Gateway's responsibility. */
-export async function canonRowResourceKeysV1(tableName: string, row: ResourceRow | undefined): Promise<{
+export async function canonRowResourceKeysV1(tableName: string, row: ResourceRow | undefined, locale?: LangCode): Promise<{
   record: string | null
   fields: Record<string, string>
 }> {
-  const spec = REGISTRY_BY_NAME.get(tableName)
-  if (!spec?.resourceIdentity) fail('resource-table', `${tableName} 没有登记资源身份`)
-  if (!row?.ragDocumentId) return { record: null, fields: {} }
-  const resourceSpec = spec as ResourceSpec
-  const fields = await fieldsForRow(resourceSpec, row)
-  return {
-    record: fields.length ? recordKey(resourceSpec, row) : null,
-    fields: Object.fromEntries(fields.map(field => [field.key, fieldKey(resourceSpec, row, field.key)])),
-  }
+  row = structuredClone(row)
+  return withCanonLocaleErrors(locale, async () => {
+    const spec = REGISTRY_BY_NAME.get(tableName)
+    if (!spec?.resourceIdentity) fail('resource-table', 'errorResourceTable', { table: tableName })
+    if (!row?.ragDocumentId) return { record: null, fields: {} }
+    const resourceSpec = spec as ResourceSpec
+    const fields = await fieldsForRow(resourceSpec, row)
+    return {
+      record: fields.length ? recordKey(resourceSpec, row) : null,
+      fields: Object.fromEntries(fields.map(field => [field.key, fieldKey(resourceSpec, row, field.key)])),
+    }
+  })
 }
 
 async function temporalFactTitle(row: ResourceRow, native?: NativeCanonPresentationV1): Promise<{ canonical: string; display?: string }> {
@@ -692,10 +707,13 @@ function projectionPolicyFields(spec: ResourceSpec, row: ResourceRow, field: Fie
 
 /** Recompute the field policy stored by pre-dependency Canon providers.
  * Historical evidence comparison only; a fresh read still uses projectionPolicy. */
-export async function historicalCanonFieldPolicyHashV1(row: PolicyRow, fieldKey: string): Promise<string> {
-  const policy = await resourcePolicy(row, fieldKey)
-  if (!policy.enabled) fail('policy-disabled', '旧版候选的原文读取授权已停用')
-  return policy.hash
+export async function historicalCanonFieldPolicyHashV1(row: PolicyRow, fieldKey: string, locale?: LangCode): Promise<string> {
+  row = structuredClone(row)
+  return withCanonLocaleErrors(locale, async () => {
+    const policy = await resourcePolicy(row, fieldKey)
+    if (!policy.enabled) fail('policy-disabled', 'errorPolicyDisabled')
+    return policy.hash
+  })
 }
 
 async function projectionPolicy(input: {
@@ -714,12 +732,12 @@ async function projectionPolicy(input: {
   if (input.policyDependencies === undefined) {
     for (const ref of input.sourceRefs) {
       if (typeof ref.recordId !== 'number' || !Number.isSafeInteger(ref.recordId) || ref.recordId < 0) {
-        fail('policy-source-record', `${ref.table} 的 Canon 策略来源必须使用合法本地主键`)
+        fail('policy-source-record', 'errorPolicySourceRecord', { table: ref.table })
       }
       const sourceRow = ref.table === input.spec.name && ref.recordId === input.row.id
         ? input.row
         : await REGISTRY_BY_NAME.get(ref.table)?.table.get(ref.recordId) as ResourceRow | undefined
-      if (!sourceRow) fail('policy-source-missing', `${ref.table}#${ref.recordId} 的策略来源已缺失`)
+      if (!sourceRow) fail('policy-source-missing', 'errorPolicySourceMissing', { table: ref.table, id: String(ref.recordId) })
       dependencies.push({ table: ref.table, row: sourceRow, fields: [ref.field] })
     }
   }
@@ -728,7 +746,7 @@ async function projectionPolicy(input: {
     const required = dependency.required !== false
     const identity = REGISTRY_BY_NAME.get(dependency.table)?.resourceIdentity
     if (!identity || !isPortableResourceUidV1(dependency.row.ragDocumentId, identity.resourceKind)) {
-      fail('policy-source-identity', `${dependency.table}#${dependency.row.id} 的策略来源缺少有效可移植身份`)
+      fail('policy-source-identity', 'errorPolicySourceIdentity', { table: dependency.table, id: String(dependency.row.id) })
     }
     const key = `${dependency.table}:${dependency.row.ragDocumentId}:${required}`
     const group = grouped.get(key)
@@ -919,7 +937,7 @@ async function nestedStoryStages(
   native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'storyArcs' || typeof row.stages !== 'string') return []
-  const stages = parseStages(row.stages)
+  const stages = parseStages(row.stages, native?.registered)
   const ref = await sourceRef(spec, row, 'stages', row.stages)
   const relations = await relationsForRow(spec, row)
   const nested = await Promise.all(stages.map(async stage => {
@@ -976,7 +994,7 @@ async function nestedDetailedScenes(
   native?: NativeCanonPresentationV1,
 ): Promise<ProjectedResourceV1[]> {
   if (spec.name !== 'detailedOutlines') return []
-  const scenes = normalizeDetailedScenes(row.scenes)
+  const scenes = normalizeDetailedScenes(row.scenes, native?.registered)
   if (!scenes.length) return []
   const exact = exactValue(row.scenes)
   const ref = await sourceRef(spec, row, 'scenes', exact)
@@ -1195,7 +1213,7 @@ async function worldLinkAggregate(
   const to = await db.worldGroups.get(row.toGroupId as number) as ResourceRow | undefined
   const groupSpec = REGISTRY_BY_NAME.get('worldGroups') as ResourceSpec | undefined
   if (!from || !to || !groupSpec?.resourceIdentity || from.projectId !== row.projectId || to.projectId !== row.projectId) {
-    fail('world-link-target', `世界通道 ${row.id ?? '?'} 的端点缺失或越界`)
+    fail('world-link-target', 'errorWorldLinkTarget', { id: String(row.id ?? '?') })
   }
   const linkFields = await fieldsForRow(spec, row)
   const ruleKeys = ['name', 'entryCondition', 'exitCondition', 'powerRestriction', 'takeawayRules']
@@ -1267,7 +1285,7 @@ async function projectRow(
 
 async function validatedScope(scope: FrozenResourceScopeV1) {
   if (!Number.isInteger(scope.projectId) || !Number.isInteger(scope.worldId) || !Number.isInteger(scope.workId)) {
-    fail('scope-incomplete', 'Canon catalog 必须冻结 projectId/worldId/workId')
+    fail('scope-incomplete', 'errorScopeIncomplete')
   }
   const workspace = await resolveScope({ scope: {
     projectId: scope.projectId,
@@ -1277,40 +1295,43 @@ async function validatedScope(scope: FrozenResourceScopeV1) {
   if (scope.worldGroupId != null) {
     const group = await db.worldGroups.get(scope.worldGroupId)
     if (!group || !await assertRecordInScope(workspace, 'worldGroups', group, { owner: 'world' })) {
-      fail('scope-world-group', 'worldGroupId 不属于冻结 World scope')
+      fail('scope-world-group', 'errorScopeWorldGroup')
     }
   }
   if (scope.chapterId != null) {
     const chapter = await db.chapters.get(scope.chapterId)
     if (!chapter || !await assertRecordInScope(workspace, 'chapters', chapter, { owner: 'work' })) {
-      fail('scope-chapter', 'chapterId 不属于冻结 Work scope')
+      fail('scope-chapter', 'errorScopeChapter')
     }
   }
   if (scope.characterId != null) {
     const character = await db.characters.get(scope.characterId)
     if (!character || !await assertRecordInScope(workspace, 'characters', character, { owner: 'world' })) {
-      fail('scope-character', 'characterId 不属于冻结 World scope')
+      fail('scope-character', 'errorScopeCharacter')
     }
     if (!(character.isCrossWorld === true
       || (character.homeWorldGroupId ?? null) === (scope.worldGroupId ?? null))) {
-      fail('scope-character-world', 'characterId 不属于冻结 worldGroup scope')
+      fail('scope-character-world', 'errorScopeCharacterWorld')
     }
   }
   return workspace
 }
 
-export async function canonScopeFingerprintV1(scope: FrozenResourceScopeV1): Promise<string> {
-  await validatedScope(scope)
-  return hashCanonProjection({ version: 1, scope: {
-    projectId: scope.projectId,
-    worldId: scope.worldId,
-    workId: scope.workId,
-    worldGroupId: scope.worldGroupId ?? null,
-    chapterId: scope.chapterId ?? null,
-    characterId: Object.prototype.hasOwnProperty.call(scope, 'characterId')
-      ? scope.characterId ?? null
-      : '__all__',
-  } })
+export async function canonScopeFingerprintV1(scope: FrozenResourceScopeV1, locale?: LangCode): Promise<string> {
+  scope = structuredClone(scope)
+  return withCanonLocaleErrors(locale, async () => {
+    await validatedScope(scope)
+    return hashCanonProjection({ version: 1, scope: {
+      projectId: scope.projectId,
+      worldId: scope.worldId,
+      workId: scope.workId,
+      worldGroupId: scope.worldGroupId ?? null,
+      chapterId: scope.chapterId ?? null,
+      characterId: Object.prototype.hasOwnProperty.call(scope, 'characterId')
+        ? scope.characterId ?? null
+        : '__all__',
+    } })
+  })
 }
 
 function encodeCursor(cursor: CatalogCursorV1): string {
@@ -1325,19 +1346,19 @@ function decodeCursor(value: string | undefined): CatalogCursorV1 | null {
       || !Number.isSafeInteger(parsed.recordId) || parsed.recordId < 1
       || !Number.isSafeInteger(parsed.itemIndex) || parsed.itemIndex < 0
       || typeof parsed.requestHash !== 'string' || typeof parsed.scopeFingerprint !== 'string') {
-      fail('cursor', '目录 cursor 字段非法')
+      fail('cursor', 'errorCursorFields')
     }
     return parsed
   } catch (error) {
     if (error instanceof CanonResourceProviderError) throw error
-    fail('cursor', '目录 cursor 不是合法的 V1 cursor')
+    fail('cursor', 'errorCursorInvalid')
   }
 }
 
 function normalizedResourceKeys(values: readonly string[] | undefined, label: string): string[] {
   if (!values) return []
   if (values.length > 50 || values.some(value => typeof value !== 'string' || !value.trim())) {
-    fail('filter', `${label} 必须是最多 50 个非空 resource key`)
+    fail('filter', 'errorResourceKeys', { label })
   }
   return [...new Set(values.map(value => value.trim()))].sort()
 }
@@ -1366,21 +1387,21 @@ function matchesTimeRange(
 function assertTimeRangeFilter(value: ContextTimeRangeV1 | undefined): void {
   if (!value) return
   const unknown = Object.keys(value).filter(key => !['start', 'end', 'throughChapterId'].includes(key))
-  if (unknown.length) fail('filter', `timeRange 含未知字段: ${unknown.join(',')}`)
+  if (unknown.length) fail('filter', 'errorTimeUnknown', { fields: unknown.join(',') })
   for (const key of ['start', 'end'] as const) {
     const boundary = value[key]
     if (boundary != null && (typeof boundary !== 'string' && typeof boundary !== 'number')) {
-      fail('filter', `timeRange.${key} 必须是字符串或数字`)
+      fail('filter', 'errorTimeType', { field: key })
     }
-    if (typeof boundary === 'number' && !Number.isFinite(boundary)) fail('filter', `timeRange.${key} 必须是有限数值`)
-    if (typeof boundary === 'string' && !boundary.trim()) fail('filter', `timeRange.${key} 不得为空`)
+    if (typeof boundary === 'number' && !Number.isFinite(boundary)) fail('filter', 'errorTimeFinite', { field: key })
+    if (typeof boundary === 'string' && !boundary.trim()) fail('filter', 'errorTimeEmpty', { field: key })
   }
   if (value.throughChapterId != null
     && (!Number.isSafeInteger(value.throughChapterId) || value.throughChapterId < 1)) {
-    fail('filter', 'timeRange.throughChapterId 必须是正整数')
+    fail('filter', 'errorTimeChapter')
   }
   if (value.start == null && value.end == null && value.throughChapterId == null) {
-    fail('filter', 'timeRange 至少需要 start/end/throughChapterId 之一')
+    fail('filter', 'errorTimeRequired')
   }
 }
 
@@ -1405,14 +1426,14 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   input = structuredClone(input)
   const native = await nativePresentation(input.locale)
   if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > MAX_PAGE_SIZE) {
-    fail('limit', `目录 limit 必须在 1..${MAX_PAGE_SIZE}`)
+    fail('limit', 'errorLimit', { max: MAX_PAGE_SIZE })
   }
   const workspace = await validatedScope(input.scope)
   const scopeFingerprint = await canonScopeFingerprintV1(input.scope)
   const requestedKinds = [...new Set(input.kinds ?? CANON_RESOURCE_KINDS_V1)].sort()
-  if (requestedKinds.some(kind => !CANON_RESOURCE_KINDS_V1.includes(kind))) fail('kind', '请求包含 Provider 未登记的 kind')
+  if (requestedKinds.some(kind => !CANON_RESOURCE_KINDS_V1.includes(kind))) fail('kind', 'errorKind')
   const query = 'query' in input ? input.query.trim().toLocaleLowerCase('zh-CN') : ''
-  if ('query' in input && !query) fail('query', '搜索 query 不得为空')
+  if ('query' in input && !query) fail('query', 'errorQuery')
   const entityKeys = 'query' in input ? normalizedResourceKeys(input.entityKeys, 'entityKeys') : []
   const storyArcKeys = 'query' in input ? normalizedResourceKeys(input.storyArcKeys, 'storyArcKeys') : []
   const timeRange = 'query' in input ? input.timeRange : undefined
@@ -1427,7 +1448,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   })
   const cursor = decodeCursor(input.cursor)
   if (cursor && (cursor.requestHash !== requestHash || cursor.scopeFingerprint !== scopeFingerprint)) {
-    fail('cursor-scope', '目录 cursor 不属于当前 scope/filter/query')
+    fail('cursor-scope', 'errorCursorScope')
   }
   const narrativePlan = query
     ? await planNarrativeRetrievalV1({ scope: input.scope, query, timeRange })
@@ -1472,7 +1493,7 @@ async function catalogPage(input: ResourceListInputV1 | ResourceSearchInputV1): 
   const pageItems = found.slice(0, input.limit)
   const last = pageItems[pageItems.length - 1]
   if (catalogEpoch !== contextGatewayTableMutationEpochV1(catalogTableNames)) {
-    fail('catalog-mutated', '目录读取期间 Canon 已变化，请从第一页重新读取')
+    fail('catalog-mutated', 'errorCatalogMutated')
   }
   return {
     version: 1,
@@ -1525,7 +1546,7 @@ async function findProjection(input: {
       if (found) return found
     }
   }
-  fail('not-found', `资源不存在或不属于当前 scope: ${input.resourceKey}`)
+  fail('not-found', 'errorNotFound', { resource: input.resourceKey })
 }
 
 async function findProjectionFromDescriptor(input: {
@@ -1537,29 +1558,29 @@ async function findProjectionFromDescriptor(input: {
   const primary = input.descriptor.sourceRefs[0]
   const spec = primary && REGISTRY_BY_NAME.get(primary.table)
   if (!primary || typeof primary.recordId !== 'number' || !spec?.resourceIdentity) {
-    fail('descriptor-source', '资源描述符没有可定位的 PROJECT_TABLES source ref')
+    fail('descriptor-source', 'errorDescriptorSource')
   }
   if (!input.descriptor.resourceKey.startsWith(`${spec.resourceIdentity.contextKind}:`)) {
-    fail('descriptor-source', '资源描述符 kind 与 source table 登记不一致')
+    fail('descriptor-source', 'errorDescriptorKind')
   }
   const workspace = await validatedScope(input.scope)
   const row = await spec.table.get(primary.recordId) as ResourceRow | undefined
   if (!row || !await visibleInScope(workspace, input.scope, spec as ResourceSpec, row)) {
-    fail('not-found', `资源不存在或不属于当前 scope: ${input.descriptor.resourceKey}`)
+    fail('not-found', 'errorNotFound', { resource: input.descriptor.resourceKey })
   }
   const current = (await projectRow(spec as ResourceSpec, row, input.scope, native))
     .find(item => item.descriptor.resourceKey === input.descriptor.resourceKey)
-  if (!current) fail('not-found', `资源不存在或不属于当前 scope: ${input.descriptor.resourceKey}`)
+  if (!current) fail('not-found', 'errorNotFound', { resource: input.descriptor.resourceKey })
   if (current.descriptor.contentHash !== input.descriptor.contentHash
     || current.descriptor.policyHash !== input.descriptor.policyHash) {
-    fail('descriptor-stale', `资源描述符已过期: ${input.descriptor.resourceKey}`)
+    fail('descriptor-stale', 'errorDescriptorStale', { resource: input.descriptor.resourceKey })
   }
   return current
 }
 
 function assertReadBudget(maxTokens: number): void {
   if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) {
-    fail('read-budget', 'maxTokens 必须是正安全整数')
+    fail('read-budget', 'errorReadBudget')
   }
 }
 
@@ -1612,7 +1633,7 @@ async function readResource(input: ResourceReadInputV1): Promise<ContextResource
  * 当前资料目录 UI 已持有 descriptor 时的定点读取入口。
  * 它按 source ref 直接定位一行并重新校验当前 hash，避免为每个字段扫描整个目录。
  */
-export async function readCanonicalDescriptorV1(input: {
+async function readCanonicalDescriptor(input: {
   locale?: LangCode
   scope: FrozenResourceScopeV1
   descriptor: ContextResourceDescriptorV1
@@ -1624,6 +1645,8 @@ export async function readCanonicalDescriptorV1(input: {
   const projected = await findProjectionFromDescriptor(input)
   return buildResourceRead(projected, input.depth, input.maxTokens)
 }
+
+export const readCanonicalDescriptorV1 = localizedInputOperation(readCanonicalDescriptor)
 
 export function logicalFieldKeyFromResourceKeyV1(resourceKey: string): string | null {
   const marker = ':field:'
@@ -1650,23 +1673,23 @@ async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<Origina
   assertReadBudget(input.maxTokens)
   const projected = await findProjection(input)
   const canonicalRef = projected.descriptor.sourceRefs.find(ref => sameSourceRef(ref, input.sourceRef))
-  if (!canonicalRef) fail('source-ref', 'source ref 不属于资源当前版本，可能已 stale 或被伪造')
+  if (!canonicalRef) fail('source-ref', 'errorSourceRef')
   const spec = REGISTRY_BY_NAME.get(canonicalRef.table)
-  if (!spec) fail('source-table', `source ref 表未登记: ${canonicalRef.table}`)
+  if (!spec) fail('source-table', 'errorSourceTable', { table: canonicalRef.table })
   const row = await spec.table.get(canonicalRef.recordId as number) as ResourceRow | undefined
   const workspace = await validatedScope(input.scope)
-  if (!row || !await assertRecordInScope(workspace, spec.name, row)) fail('source-scope', '原文来源不存在或越过 scope')
+  if (!row || !await assertRecordInScope(workspace, spec.name, row)) fail('source-scope', 'errorSourceScope')
   if (!isRagSelectionEnabledV1(row.ragPolicy, ragSourceFieldPolicyKeysV1(spec.name, canonicalRef.field, row.fields))) {
-    fail('source-disabled', '原文字段或其组成字段已停用；请恢复启用，或选择允许的字段投影。')
+    fail('source-disabled', 'errorSourceDisabled')
   }
   const exact = exactValue(row[canonicalRef.field])
   if (revisionOf(row) !== canonicalRef.revision || await sha256Text(exact) !== canonicalRef.contentHash) {
-    fail('source-stale', '原文来源 revision/hash 已变化')
+    fail('source-stale', 'errorSourceStale')
   }
   let original = exact
   if (canonicalRef.anchor) {
     original = exact.slice(canonicalRef.anchor.start, canonicalRef.anchor.end)
-    if (await sha256Text(original) !== canonicalRef.anchor.quoteHash) fail('anchor-stale', '原文锚点已失效')
+    if (await sha256Text(original) !== canonicalRef.anchor.quoteHash) fail('anchor-stale', 'errorAnchorStale')
   }
   const content = projected.display ? capResourcePresentationV1(original, input.maxTokens, projected.display.marker) : capContent(original, input.maxTokens)
   return {
@@ -1685,10 +1708,10 @@ export const UNCACHED_CANON_RESOURCE_PROVIDER_V1: ContextResourceProviderV1 = {
   providerVersion: PROVIDER_VERSION,
   normalizationVersion: NORMALIZATION_VERSION,
   kinds: CANON_RESOURCE_KINDS_V1,
-  listMetadata: catalogPage,
-  searchMetadata: catalogPage,
-  read: readResource,
-  readOriginal,
+  listMetadata: localizedInputOperation(catalogPage),
+  searchMetadata: localizedInputOperation(catalogPage),
+  read: localizedInputOperation(readResource),
+  readOriginal: localizedInputOperation(readOriginal),
   fingerprint: canonScopeFingerprintV1,
 }
 

@@ -119,7 +119,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('正文的作品意图缺少当前 Work。')
   const authorIntentKey = workAuthoringIntentResourceKeyV1(work)
   const enabledStyles = styleProfiles.filter(row => row.enabled === true && typeof row.profile === 'string' && row.profile.trim())
-  const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId })))
+  const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId }, locale)))
   const styleOriginals = unique(styleKeys.flatMap(keys => ['profile', 'revisionPairs', 'calibrationFeedback'].map(field => keys.fields[field] ?? '')))
   const targetChapter = input.chapterId == null
     ? undefined
@@ -141,7 +141,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
     : input.perspectiveCharacterId
   const detail = details.find(row => row.outlineNodeId === input.outlineNodeId)
   const detailResources = await canonRowResourceKeysV1('detailedOutlines', detail
-    ? { ...detail, projectId: scope.projectId } : undefined)
+    ? { ...detail, projectId: scope.projectId } : undefined, locale)
   if (!detailResources.record && input.allowOutlineOnlyAgentDraft !== true) {
     throw new Error('请先填写或生成目标章细纲，再生成正文。')
   }
@@ -165,12 +165,12 @@ export async function prepareProseGatewayAssemblyV1(input: {
       && String(entry.chapter.content ?? '').trim()
   })
 
-  const outlineResources = await canonRowResourceKeysV1('outlineNodes', { ...targetOutline, projectId: scope.projectId })
+  const outlineResources = await canonRowResourceKeysV1('outlineNodes', { ...targetOutline, projectId: scope.projectId }, locale)
   const outlineOriginals = ['title', 'summary'].flatMap(field => outlineResources.fields[field] ? [outlineResources.fields[field]] : [])
   const detailOriginals = ['scenes', 'openingHook', 'endingCliffhanger', 'prohibitions', 'emotionArc']
     .flatMap(field => detailResources.fields[field] ? [detailResources.fields[field]] : [])
-  const rulesResources = await canonRowResourceKeysV1('creativeRules', rulesRows[0] ? { ...rulesRows[0], projectId: scope.projectId } : undefined)
-  const storyCoreResources = await canonRowResourceKeysV1('storyCores', storyCoreRows[0] ? { ...storyCoreRows[0], projectId: scope.projectId } : undefined)
+  const rulesResources = await canonRowResourceKeysV1('creativeRules', rulesRows[0] ? { ...rulesRows[0], projectId: scope.projectId } : undefined, locale)
+  const storyCoreResources = await canonRowResourceKeysV1('storyCores', storyCoreRows[0] ? { ...storyCoreRows[0], projectId: scope.projectId } : undefined, locale)
   const rulesOriginals = Object.values(rulesResources.fields)
   const storyCoreOriginals = Object.values(storyCoreResources.fields)
   const detailRecord = detailResources.record
@@ -227,7 +227,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   ].filter(({ row, boundary }) => row.ragDocumentId && boundary != null
     && (typeof boundary !== 'number' || !chapterOrder.has(boundary) || chapterOrder.get(boundary)! > targetIndex))
   const futureLedgerKeys = await Promise.all(futureLedgerRows.map(async ({ table, row }) => (
-    (await canonRowResourceKeysV1(table, { ...row, projectId: scope.projectId })).record ?? ''
+    (await canonRowResourceKeysV1(table, { ...row, projectId: scope.projectId }, locale)).record ?? ''
   )))
   const excludedRecordResourceKeys = unique([
     ...futureLedgerKeys,
@@ -264,21 +264,21 @@ export async function prepareProseGatewayAssemblyV1(input: {
     .filter(row => row.ragDocumentId && input.citedReferenceIds?.includes(Number(row.id)))
     .map(row => `reference:${row.ragDocumentId}`)
   const targetTextResources = targetChapter && (input.operation === 'review' || input.operation === 'revise')
-    ? await canonRowResourceKeysV1('chapters', { ...targetChapter, projectId: scope.projectId }) : null
+    ? await canonRowResourceKeysV1('chapters', { ...targetChapter, projectId: scope.projectId }, locale) : null
   const targetTextOriginal = targetTextResources?.fields.content
   const baseSettingOriginals: string[] = []
   if (taskRequestV2) {
     const ancestry = resolveCanonicalOutlineAncestry(input.outlineNodeId, outlineWalk.nodeById)
     for (const ancestor of ancestry.path.filter(node => node.id !== input.outlineNodeId)) {
-      const keys = await canonRowResourceKeysV1('outlineNodes', { ...ancestor, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('outlineNodes', { ...ancestor, projectId: scope.projectId }, locale)
       baseSettingOriginals.push(...['title', 'summary'].flatMap(field => keys.fields[field] ? [keys.fields[field]] : []))
     }
     if (previous?.chapter) {
-      const keys = await canonRowResourceKeysV1('chapters', { ...previous.chapter, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('chapters', { ...previous.chapter, projectId: scope.projectId }, locale)
       if (keys.fields.content) baseSettingOriginals.push(keys.fields.content)
     }
     for (const row of worldviews.filter(row => inWorld(row, input.worldGroupId))) {
-      const keys = await canonRowResourceKeysV1('worldviews', { ...row, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('worldviews', { ...row, projectId: scope.projectId }, locale)
       baseSettingOriginals.push(...Object.values(keys.fields))
     }
   }

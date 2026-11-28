@@ -37,12 +37,12 @@ export function createMessageDomainLocaleService(
         }).finally(() => { loading = undefined })
         await loading
       } catch (cause) {
-        throw new LocalizedMessageError(locale, 'promptLibrary.translationLoadFailed', undefined, cause)
+      throw new LocalizedMessageError(locale, 'common.unavailable', undefined, cause)
       }
     },
     translator(locale: LangCode): MessageDomainTranslator {
       check(locale)
-      if (locale !== 'zh-CN' && !ready) throw new LocalizedMessageError(locale, 'promptLibrary.translationLoadFailed')
+    if (locale !== 'zh-CN' && !ready) throw new LocalizedMessageError(locale, 'common.unavailable')
       // Retain the exact validated resource, independent of later global choices.
       const resource = catalogs[locale] as Record<string, unknown>
       return (key, params) => formatMessage(locale, key, resource[key], params)

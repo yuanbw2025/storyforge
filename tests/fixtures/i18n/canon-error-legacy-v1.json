@@ -1,0 +1,165 @@
+{
+  "sourceCommit": "cd1231f483b04bc600a079b883a425e7cc63249b",
+  "cases": [
+    {
+      "name": "limit",
+      "code": "limit",
+      "message": "[canon-resource:limit] 目录 limit 必须在 1..100"
+    },
+    {
+      "name": "scope-incomplete",
+      "code": "scope-incomplete",
+      "message": "[canon-resource:scope-incomplete] Canon catalog 必须冻结 projectId/worldId/workId"
+    },
+    {
+      "name": "scope-world-group",
+      "code": "scope-world-group",
+      "message": "[canon-resource:scope-world-group] worldGroupId 不属于冻结 World scope"
+    },
+    {
+      "name": "scope-chapter",
+      "code": "scope-chapter",
+      "message": "[canon-resource:scope-chapter] chapterId 不属于冻结 Work scope"
+    },
+    {
+      "name": "scope-character",
+      "code": "scope-character",
+      "message": "[canon-resource:scope-character] characterId 不属于冻结 World scope"
+    },
+    {
+      "name": "fingerprint",
+      "code": "scope-incomplete",
+      "message": "[canon-resource:scope-incomplete] Canon catalog 必须冻结 projectId/worldId/workId"
+    },
+    {
+      "name": "kind",
+      "code": "kind",
+      "message": "[canon-resource:kind] 请求包含 Provider 未登记的 kind"
+    },
+    {
+      "name": "query",
+      "code": "query",
+      "message": "[canon-resource:query] 搜索 query 不得为空"
+    },
+    {
+      "name": "entity-keys",
+      "code": "filter",
+      "message": "[canon-resource:filter] entityKeys 必须是最多 50 个非空 resource key"
+    },
+    {
+      "name": "arc-keys",
+      "code": "filter",
+      "message": "[canon-resource:filter] storyArcKeys 必须是最多 50 个非空 resource key"
+    },
+    {
+      "name": "time-unknown",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange 含未知字段: 作者 {fields} 😀"
+    },
+    {
+      "name": "time-type",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange.start 必须是字符串或数字"
+    },
+    {
+      "name": "time-finite",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange.end 必须是有限数值"
+    },
+    {
+      "name": "time-empty",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange.end 不得为空"
+    },
+    {
+      "name": "time-chapter",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange.throughChapterId 必须是正整数"
+    },
+    {
+      "name": "time-required",
+      "code": "filter",
+      "message": "[canon-resource:filter] timeRange 至少需要 start/end/throughChapterId 之一"
+    },
+    {
+      "name": "cursor-fields",
+      "code": "cursor",
+      "message": "[canon-resource:cursor] 目录 cursor 字段非法"
+    },
+    {
+      "name": "cursor-invalid",
+      "code": "cursor",
+      "message": "[canon-resource:cursor] 目录 cursor 不是合法的 V1 cursor"
+    },
+    {
+      "name": "cursor-scope",
+      "code": "cursor-scope",
+      "message": "[canon-resource:cursor-scope] 目录 cursor 不属于当前 scope/filter/query"
+    },
+    {
+      "name": "not-found",
+      "code": "not-found",
+      "message": "[canon-resource:not-found] 资源不存在或不属于当前 scope: world-rule:作者 {resource} 😀"
+    },
+    {
+      "name": "read-budget",
+      "code": "read-budget",
+      "message": "[canon-resource:read-budget] maxTokens 必须是正安全整数"
+    },
+    {
+      "name": "original-budget",
+      "code": "read-budget",
+      "message": "[canon-resource:read-budget] maxTokens 必须是正安全整数"
+    },
+    {
+      "name": "descriptor-budget",
+      "code": "read-budget",
+      "message": "[canon-resource:read-budget] maxTokens 必须是正安全整数"
+    },
+    {
+      "name": "descriptor-source",
+      "code": "descriptor-source",
+      "message": "[canon-resource:descriptor-source] 资源描述符没有可定位的 PROJECT_TABLES source ref"
+    },
+    {
+      "name": "descriptor-kind",
+      "code": "descriptor-source",
+      "message": "[canon-resource:descriptor-source] 资源描述符 kind 与 source table 登记不一致"
+    },
+    {
+      "name": "descriptor-stale",
+      "code": "descriptor-stale",
+      "message": "[canon-resource:descriptor-stale] 资源描述符已过期: worldview-field:res:v1:worldview:00000033-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "source-ref",
+      "code": "source-ref",
+      "message": "[canon-resource:source-ref] source ref 不属于资源当前版本，可能已 stale 或被伪造"
+    },
+    {
+      "name": "resource-table",
+      "code": "resource-table",
+      "message": "[canon-resource:resource-table] 作者 {table} 😀 没有登记资源身份"
+    },
+    {
+      "name": "identity-missing",
+      "code": "identity-missing",
+      "message": "[canon-resource:identity-missing] worldviews#1 缺少 portable resource UID"
+    },
+    {
+      "name": "policy-disabled",
+      "code": "policy-disabled",
+      "message": "[canon-resource:policy-disabled] 旧版候选的原文读取授权已停用"
+    },
+    {
+      "name": "policy-hash",
+      "code": "policy-hash-mismatch",
+      "message": "[canon-resource:policy-hash-mismatch] 资源 res:v1:worldview:00000033-0000-4000-8000-000000000001 的检索策略 hash 已损坏"
+    },
+    {
+      "name": "world-link-target",
+      "code": "world-link-target",
+      "message": "[canon-resource:world-link-target] 世界通道 1 的端点缺失或越界"
+    }
+  ]
+}

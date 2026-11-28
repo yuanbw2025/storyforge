@@ -1,5 +1,6 @@
 import { prepareRegisteredContextLocale } from '../../i18n/registered-context'
-import { prepareCanonContextLocale } from '../../i18n/canon-context'
+import { canonContextTranslator, prepareCanonContextLocale } from '../../i18n/canon-context'
+import { localizeCanonContextError } from '../../i18n/canon-context-error'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { canonicalStringify } from '../agent/run/hash'
@@ -111,7 +112,10 @@ export async function createContextGatewayToolSessionV1(input: {
     readSessionGuards.push(() => snapshot.assertCurrent())
     return { ...binding, provider }
   }))
-  const fingerprints = await Promise.all(providers.map(binding => binding.provider.fingerprint(input.scope)))
+  const fingerprints = await Promise.all(providers.map(async binding => {
+    try { return await binding.provider.fingerprint(input.scope) }
+    catch (cause) { throw localizeCanonContextError(cause, canonContextTranslator(locale)) }
+  }))
   if (new Set(fingerprints).size !== 1) fail('scope', 'Provider 对冻结 scope 的 fingerprint 不一致')
   const allowedResourceKeys = input.allowedResourceKeys == null
     ? null
