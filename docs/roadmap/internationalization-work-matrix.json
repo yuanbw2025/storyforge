@@ -5493,17 +5493,54 @@
         "Work-intent full wrapper,genre constraints/style presets and other packet bodies;all remaining Provider/Agent/prompts/durable/repair and default provenance. No broad author exemption.",
         "Remaining ChapterEditor/state/product UI,all clients/players/docs/media/counting/real-model/human/release gates pending. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
       ]
+    },
+    {
+      "id": "work-intent-presets-36",
+      "date": "2026-11-28",
+      "baseCommit": "ec760fbf79e36999a08bce34a4005b52e4231027",
+      "implementationCommit": "76011ba0b",
+      "sourceCommit": "f65d32a5bff357e014880acff98b3f4ce15b4af8",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-full-Work-intent-and33-built-in-prompt-presets; metadata UI and whole product pending",
+      "scope": [
+        "work-intent77 messages x6 plus6 owned errors;registered-context391total;83ledger rows/149 runtime or finite registry references. Full Work wrapper/priority/example boundary and all22 genre constraints/11 styles with six clauses each;57 common genre label/headings aligned to exact existing prompt-library sources, inclusive60percent retained.",
+        "Same verified Work row/five original fields/refs;canonical DTO/body/hash/providerVersion/policy unchanged. Native presentation integrity and actual delivered budget;full native reads refuse truncation;exact original field budgets and stale guards retained. Captured cloned input,preload before DB,warm async snapshot,pure digest leaves only;no new table/preference/grant/write/model/retry.",
+        "Default13 old descriptors/52depth reads/65originals and7refusals exact. Foreign known Work-body Han resolved;other metadata,GENRE_OPTIONS/UI/default provenance and full packet semantics remain pending."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs ec760fbf79e36999a08bce34a4005b52e4231027",
+          "result": "178suites2602cases pass atf65d32a5b;1 existing manual-media skipped;22Node checks pass.47new regressions;strict changed-test/app types,lint,resources/AI manual pass. Initial76011 source178suites2596cases also passed before term/limit review."
+        },
+        {
+          "command": "Actual source React/DB/Gateway/theme/CSS plus direct Provider/full presets and original reads",
+          "result": "42browser scenarios:36UI plus6preset scenarios;66full variant reads cover22genres/3aliases/11styles,330original fields/hash;per-read export/canonical identity invariant. Variant fixture setup explicitly writes synthetic preferences before each independent read baseline. Full native Work bodies have no owned Han;other bodies not exempted.0models/external/metadata HTTP/errors/blocks/bad responses."
+        },
+        {
+          "command": "Full app/UI-preview/adventure-player/PWA build,original bundle budgets and actual production entry/passive native outputs",
+          "result": "Pass:entry13.1/5.5gzip,ordinary593.5/165.3,PDFexception2157.9/475.2KiB;no limit changes.66 emitted passive render outputs equal actual Provider full bodies.0errors/blocks/badresponses;not compiled DB/Gateway/tools/native/model/full product/release proof."
+        },
+        {
+          "command": "Full source discovery,exact Git path set,83-key ledger and source guards",
+          "result": "18988files12459Hanfiles316068Hanlines598manual-review0readerrors;exact indexed paths.33owned preset source/registry drift gates, shared genre term and inclusive-limit checks. Initial invalid-code/transaction-consumer/anchor/test-config/ledger-tool issues retained with corrected evidence."
+        }
+      ],
+      "artifactId": "work-intent-f65d32a5b",
+      "remaining": [
+        "Other genre/style metadata and44 GENRE_OPTIONS/10groups,shared Markdown controls and Work info/community child pages;remaining Provider/Agent/prompts/durable recovery/default provenance. No author exemption for owned defaults.",
+        "All remaining products/clients/players/docs/media/counting and real-model/human/release gates pending.35/243 prompt registrations and7/53select mappings unchanged;208/46remain. Public foreignready=false;umbrella not-complete;no push/merge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "be1be8d633b951cf2e809d2674d02efb22b4658a",
-    "files": 18978,
-    "hanFiles": 12457,
-    "hanLines": 315912,
+    "commit": "f65d32a5bff357e014880acff98b3f4ce15b4af8",
+    "files": 18988,
+    "hanFiles": 12459,
+    "hanLines": 316068,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "5061b49b8451663f3c0165d6285d97510caa628801404fbc0ffdaeb3fe1b3c8b",
-    "artifactId": "context-preview-be1be8d63"
+    "compressedSHA256": "96d95e89b359ae12a805c71bda7a4192d148496c043027e7ecb978a95f3eeff4",
+    "artifactId": "work-intent-f65d32a5b"
   }
 }
