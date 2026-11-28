@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advanceWalkingPath, gridWalkingPath, walkingFrameSeconds } from '../../src/lib/builtin-adventure/navigation'
+import { advanceWalkingPath, gridWalkingPath, walkingFrameSeconds, type Point } from '../../src/lib/builtin-adventure/navigation'
 import { PLACES } from '../../src/lib/aphelion/definition'
 import { walkable, walkingPath } from '../../src/lib/aphelion/navigation'
 import { PLACES as ECHO_PLACES } from '../../src/lib/tidemark-echo/definition'
@@ -49,7 +49,7 @@ describe('内置 3D 导航在慢帧中的位移与碰撞', () => {
   it('不均匀慢帧能完成真实桥口返岸路线，不重复卡在同一合法路点', () => {
     const boat = ECHO_PLACES.find(place => place.key === 'boat')!
     const quay = ECHO_PLACES.find(place => place.key === 'quay')!
-    let position = { x: boat.x, z: boat.z }, seed = 738
+    let position: Point = { x: boat.x, z: boat.z }, seed = 738
     const path = echoWalkingPath(position, quay, true)
     for (let elapsed = 0; path.length && elapsed < 10;) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
