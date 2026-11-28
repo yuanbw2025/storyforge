@@ -113,6 +113,11 @@ describe('I18N · facts and canonical dossier display', () => {
     else expect(formatLongTermConsistencyDossierV1(dossier)).toBe(legacy.cases[0].text)
     expect(JSON.stringify({ dossier, p })).toBe(before)
   })
+  it.each(SUPPORTED_LOCALES)('%s requires an explicit language when a translator is supplied, including untyped callers', async locale => {
+    const f = await seedFactsDossierFixture(); await prepareRegisteredContextLocale(locale)
+    const t = registeredContextTranslator(locale), dossier = await buildLongTermConsistencyDossierV1(options(f))
+    expect(() => formatLongTermConsistencyDossierV1(dossier, { translate: t } as never)).toThrow(t('dossierPresentationInvalid'))
+  })
   it.each(SUPPORTED_LOCALES)('%s keeps optional policy exclusions and localized boundary/identity/sequence errors without creating a Run', async locale => {
     const f = await seedFactsDossierFixture(); await prepareRegisteredContextLocale(locale); const t = registeredContextTranslator(locale)
     let captured: DossierPresentationV1 | undefined

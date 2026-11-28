@@ -1,4 +1,4 @@
-import type { LangCode } from '../../i18n/catalog'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { translateRegisteredContextSource, type RegisteredContextKey, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type { LongTermConsistencyDossierV1, ConsistencyCheckLevelV1, ConsistencyDossierFindingV1 } from '../types/memory-engineering'
 import type { KnowledgeLedgerEntry } from '../types/knowledge-ledger'
@@ -47,13 +47,14 @@ function findingText(p: DossierFindingPresentationV1, t: RegisteredContextTransl
 
 /** Renders the already selected same-version material. It performs no DB read,
  * selection, model call, hash replacement or semantic authorization. */
-export function formatLongTermConsistencyDossierV1(dossier: LongTermConsistencyDossierV1, options: {
-  locale?: LangCode
-  translate?: RegisteredContextTranslator
+export function formatLongTermConsistencyDossierV1(dossier: LongTermConsistencyDossierV1, options?: {
+  locale: LangCode
+  translate: RegisteredContextTranslator
   presentation?: DossierPresentationV1
-} = {}): string {
-  const t = options.translate ?? translateRegisteredContextSource, p = options.presentation
-  if (!p && options.locale && options.locale !== 'zh-CN') throw new Error(t('dossierPresentationMissing'))
+}): string {
+  const t = typeof options?.translate === 'function' ? options.translate : translateRegisteredContextSource, p = options?.presentation
+  if (options !== undefined && (!options || !isLangCode(options.locale) || typeof options.translate !== 'function')) throw new Error(t('dossierPresentationInvalid'))
+  if (!p && options && options.locale !== 'zh-CN') throw new Error(t('dossierPresentationMissing'))
   if (p) {
     if (p.version !== 1 || !p.origin || GROUPS.some(key => !Array.isArray(p[key])) || !Array.isArray(p.findings)) throw new Error(t('dossierPresentationInvalid'))
     if (p.dossierHash !== dossier.dossierHash || Object.keys(p.origin).length !== 5
