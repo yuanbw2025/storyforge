@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "sourceCommit": "3fb0aa29dc39a23095dd1c0543861922c17f19b9",
+  "policy": "Exact original V1 contract parser/acceptance/hash executed in actual isolated browser before optional instructionLocale extension. Preserve original canonical contracts and hashes;old unknown-field rejection captured. No DB/model/network operations,only same-origin module GETs. Initial SSR-only attempt lacked browser localStorage;actual browser avoids a fake storage adapter.",
+  "sources": {
+    "src/lib/agent/run/contract.ts": "3aec9c601d38152ad0a858ee0cbdf0b9e68c303ada86c49e9c14f3754cca031c",
+    "src/lib/types/agent-run.ts": "68169c661fc9972cb94b5234836a99d83821544f57f623088f69fdcf2e38ea0a",
+    "src/lib/agent/execution-binding.ts": "80677d113198e762d2cb6d3122951173c974fef5c4f477899b228818d1163b18"
+  },
+  "rows": [
+    {
+      "kind": "world-suggest",
+      "input": {
+        "version": 1,
+        "objective": "Original request objective world-suggest",
+        "workflowKind": "plan-execute",
+        "scope": {
+          "projectId": 7,
+          "worldGroupId": null
+        },
+        "permissions": {
+          "contextSourceKeys": [
+            "manualText",
+            "worldGroups",
+            "storyCore"
+          ],
+          "writeTargets": [
+            {
+              "table": "worldGroups",
+              "fields": [
+                "name",
+                "type",
+                "description",
+                "icon",
+                "order",
+                "entryCondition",
+                "powerRestriction",
+                "plannedChapterCount"
+              ],
+              "mode": "author-confirmed"
+            }
+          ]
+        },
+        "executionBindings": [
+          {
+            "stepId": "world-origin:world-suggest",
+            "version": 1,
+            "skillId": "world-origin.world-suggest",
+            "skillVersion": 1,
+            "promptVersion": "world-suggest-v3",
+            "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+            "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+          }
+        ],
+        "budget": {
+          "maxModelCalls": 1,
+          "maxToolCalls": 0,
+          "maxInputTokens": 24000,
+          "maxOutputTokens": 4000,
+          "maxAttemptsPerStep": 1,
+          "maxProtocolErrors": 0
+        },
+        "acceptance": [
+          {
+            "id": "candidate",
+            "kind": "output-present",
+            "required": true
+          },
+          {
+            "id": "author",
+            "kind": "author-confirmed",
+            "required": true
+          }
+        ],
+        "verificationPlan": [
+          {
+            "id": "terminal",
+            "kind": "terminal",
+            "verifier": "world-suggest-terminal-v1",
+            "criterionIds": [
+              "candidate",
+              "author"
+            ]
+          }
+        ],
+        "failurePolicy": {
+          "onProtocolError": "fail",
+          "onVerificationFailure": "fail",
+          "onStaleInput": "pause-for-author"
+        }
+      },
+      "accepted": {
+        "version": 1,
+        "objective": "Original request objective world-suggest",
+        "workflowKind": "plan-execute",
+        "scope": {
+          "projectId": 7,
+          "worldGroupId": null
+        },
+        "permissions": {
+          "contextSourceKeys": [
+            "manualText",
+            "worldGroups",
+            "storyCore"
+          ],
+          "writeTargets": [
+            {
+              "table": "worldGroups",
+              "fields": [
+                "name",
+                "type",
+                "description",
+                "icon",
+                "order",
+                "entryCondition",
+                "powerRestriction",
+                "plannedChapterCount"
+              ],
+              "mode": "author-confirmed"
+            }
+          ]
+        },
+        "executionBindings": [
+          {
+            "stepId": "world-origin:world-suggest",
+            "version": 1,
+            "skillId": "world-origin.world-suggest",
+            "skillVersion": 1,
+            "promptVersion": "world-suggest-v3",
+            "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+            "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+          }
+        ],
+        "budget": {
+          "maxModelCalls": 1,
+          "maxToolCalls": 0,
+          "maxInputTokens": 24000,
+          "maxOutputTokens": 4000,
+          "maxAttemptsPerStep": 1,
+          "maxProtocolErrors": 0
+        },
+        "acceptance": [
+          {
+            "id": "candidate",
+            "kind": "output-present",
+            "required": true
+          },
+          {
+            "id": "author",
+            "kind": "author-confirmed",
+            "required": true
+          }
+        ],
+        "verificationPlan": [
+          {
+            "id": "terminal",
+            "kind": "terminal",
+            "verifier": "world-suggest-terminal-v1",
+            "criterionIds": [
+              "candidate",
+              "author"
+            ]
+          }
+        ],
+        "failurePolicy": {
+          "onProtocolError": "fail",
+          "onVerificationFailure": "fail",
+          "onStaleInput": "pause-for-author"
+        }
+      },
+      "canonical": "{\"acceptance\":[{\"id\":\"candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"author\",\"kind\":\"author-confirmed\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":24000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"world-suggest-v3\",\"skillId\":\"world-origin.world-suggest\",\"skillVersion\":1,\"stepId\":\"world-origin:world-suggest\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"Original request objective world-suggest\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\"],\"writeTargets\":[{\"fields\":[\"name\",\"type\",\"description\",\"icon\",\"order\",\"entryCondition\",\"powerRestriction\",\"plannedChapterCount\"],\"mode\":\"author-confirmed\",\"table\":\"worldGroups\"}]},\"scope\":{\"projectId\":7,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"candidate\",\"author\"],\"id\":\"terminal\",\"kind\":\"terminal\",\"verifier\":\"world-suggest-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "5b2ba92dbe364ff24ebd03baf90bc6f46776bdb4f9cdc3b1a58107fe975bce65",
+      "canonicalSHA256": "5b2ba92dbe364ff24ebd03baf90bc6f46776bdb4f9cdc3b1a58107fe975bce65",
+      "oldInstructionLocaleRefusal": {
+        "name": "AgentRunSchemaError",
+        "message": "contract.executionBindings[0].instructionLocale: 未知字段",
+        "code": "unknown_field",
+        "path": "contract.executionBindings[0].instructionLocale"
+      }
+    },
+    {
+      "kind": "worldview-expand",
+      "input": {
+        "version": 1,
+        "objective": "Original request objective worldview-expand",
+        "workflowKind": "plan-execute",
+        "scope": {
+          "projectId": 7,
+          "worldGroupId": 9
+        },
+        "permissions": {
+          "contextSourceKeys": [
+            "manualText",
+            "worldGroups",
+            "storyCore",
+            "worldview",
+            "worldRules"
+          ],
+          "writeTargets": [
+            {
+              "table": "worldviews",
+              "fields": [
+                "worldOrigin",
+                "powerHierarchy",
+                "continentLayout",
+                "climateByRegion",
+                "races",
+                "factionLayout"
+              ],
+              "mode": "author-confirmed"
+            }
+          ]
+        },
+        "executionBindings": [
+          {
+            "stepId": "world-origin:worldview-expand",
+            "version": 1,
+            "skillId": "world-origin.worldview-expand",
+            "skillVersion": 1,
+            "promptVersion": "worldview-expand-v4",
+            "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+            "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+          }
+        ],
+        "budget": {
+          "maxModelCalls": 1,
+          "maxToolCalls": 0,
+          "maxInputTokens": 32000,
+          "maxOutputTokens": 8000,
+          "maxAttemptsPerStep": 1,
+          "maxProtocolErrors": 0
+        },
+        "acceptance": [
+          {
+            "id": "candidate",
+            "kind": "output-present",
+            "required": true
+          },
+          {
+            "id": "author",
+            "kind": "author-confirmed",
+            "required": true
+          }
+        ],
+        "verificationPlan": [
+          {
+            "id": "terminal",
+            "kind": "terminal",
+            "verifier": "worldview-expand-terminal-v1",
+            "criterionIds": [
+              "candidate",
+              "author"
+            ]
+          }
+        ],
+        "failurePolicy": {
+          "onProtocolError": "fail",
+          "onVerificationFailure": "fail",
+          "onStaleInput": "pause-for-author"
+        }
+      },
+      "accepted": {
+        "version": 1,
+        "objective": "Original request objective worldview-expand",
+        "workflowKind": "plan-execute",
+        "scope": {
+          "projectId": 7,
+          "worldGroupId": 9
+        },
+        "permissions": {
+          "contextSourceKeys": [
+            "manualText",
+            "worldGroups",
+            "storyCore",
+            "worldview",
+            "worldRules"
+          ],
+          "writeTargets": [
+            {
+              "table": "worldviews",
+              "fields": [
+                "worldOrigin",
+                "powerHierarchy",
+                "continentLayout",
+                "climateByRegion",
+                "races",
+                "factionLayout"
+              ],
+              "mode": "author-confirmed"
+            }
+          ]
+        },
+        "executionBindings": [
+          {
+            "stepId": "world-origin:worldview-expand",
+            "version": 1,
+            "skillId": "world-origin.worldview-expand",
+            "skillVersion": 1,
+            "promptVersion": "worldview-expand-v4",
+            "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+            "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+          }
+        ],
+        "budget": {
+          "maxModelCalls": 1,
+          "maxToolCalls": 0,
+          "maxInputTokens": 32000,
+          "maxOutputTokens": 8000,
+          "maxAttemptsPerStep": 1,
+          "maxProtocolErrors": 0
+        },
+        "acceptance": [
+          {
+            "id": "candidate",
+            "kind": "output-present",
+            "required": true
+          },
+          {
+            "id": "author",
+            "kind": "author-confirmed",
+            "required": true
+          }
+        ],
+        "verificationPlan": [
+          {
+            "id": "terminal",
+            "kind": "terminal",
+            "verifier": "worldview-expand-terminal-v1",
+            "criterionIds": [
+              "candidate",
+              "author"
+            ]
+          }
+        ],
+        "failurePolicy": {
+          "onProtocolError": "fail",
+          "onVerificationFailure": "fail",
+          "onStaleInput": "pause-for-author"
+        }
+      },
+      "canonical": "{\"acceptance\":[{\"id\":\"candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"author\",\"kind\":\"author-confirmed\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":32000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"worldview-expand-v4\",\"skillId\":\"world-origin.worldview-expand\",\"skillVersion\":1,\"stepId\":\"world-origin:worldview-expand\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"Original request objective worldview-expand\",\"permissions\":{\"contextSourceKeys\":[\"manualText\",\"worldGroups\",\"storyCore\",\"worldview\",\"worldRules\"],\"writeTargets\":[{\"fields\":[\"worldOrigin\",\"powerHierarchy\",\"continentLayout\",\"climateByRegion\",\"races\",\"factionLayout\"],\"mode\":\"author-confirmed\",\"table\":\"worldviews\"}]},\"scope\":{\"projectId\":7,\"worldGroupId\":9},\"verificationPlan\":[{\"criterionIds\":[\"candidate\",\"author\"],\"id\":\"terminal\",\"kind\":\"terminal\",\"verifier\":\"worldview-expand-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+      "contractHash": "96454bfd36042d318ea9e4522b43ef9b636bec96bf478d9c66fc0d7a64ecb57f",
+      "canonicalSHA256": "96454bfd36042d318ea9e4522b43ef9b636bec96bf478d9c66fc0d7a64ecb57f",
+      "oldInstructionLocaleRefusal": {
+        "name": "AgentRunSchemaError",
+        "message": "contract.executionBindings[0].instructionLocale: 未知字段",
+        "code": "unknown_field",
+        "path": "contract.executionBindings[0].instructionLocale"
+      }
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "badResponses": []
+}

@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from '../../../i18n/catalog'
 import { CONTEXT_SOURCE_BY_KEY } from '../../registry/context-sources'
 import { FIELD_BY_TARGET } from '../../registry/field-registry'
 import { ADOPTION_EXTENSIONS } from '../../registry/adoption-schema'
@@ -163,10 +164,11 @@ function readExecutionBinding(value: unknown, path: string): AgentRunStepExecuti
     'promptVersion',
     'toolSchemaVersion',
     'toolSchemaHash',
+    'instructionLocale',
     'promptExecution',
     'formalEntry',
   ] as const
-  assertExactKeys(record, keys, keys.filter(key => key !== 'promptExecution' && key !== 'formalEntry'), path)
+  assertExactKeys(record, keys, keys.filter(key => !['instructionLocale', 'promptExecution', 'formalEntry'].includes(key)), path)
   if (record.version !== 1 || record.skillVersion !== 1) {
     failSchema('unsupported_version', path, '仅支持 execution binding v1 / Skill v1')
   }
@@ -217,6 +219,9 @@ function readExecutionBinding(value: unknown, path: string): AgentRunStepExecuti
     promptVersion: readString(record.promptVersion, `${path}.promptVersion`, { max: 160 }),
     toolSchemaVersion: readString(record.toolSchemaVersion, `${path}.toolSchemaVersion`, { max: 160 }),
     toolSchemaHash: readHash(record.toolSchemaHash, `${path}.toolSchemaHash`),
+    ...(record.instructionLocale === undefined ? {} : {
+      instructionLocale: readEnum(record.instructionLocale, SUPPORTED_LOCALES, `${path}.instructionLocale`),
+    }),
     ...(promptExecution ? { promptExecution } : {}),
     ...(formalEntry ? { formalEntry } : {}),
   }
