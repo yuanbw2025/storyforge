@@ -5259,17 +5259,58 @@
         "Gateway canonical resource view/locale propagation,remaining registered context/full prompts and lower-level errors;all product UI/node/client/player/docs/media/archive/counting and real-model/native/human/release acceptance remain pending.",
         "Generic35/243/select7/53 unchanged;208/46remain.Public foreignready=false."
       ]
+    },
+    {
+      "id": "gateway-language-foundation-30",
+      "date": "2026-11-28",
+      "baseCommit": "62e70d1e0",
+      "implementationCommit": "df63fd6d2",
+      "sourceCommit": "24c7400beee609a5526872ead443963de81dbd30",
+      "integratedMain": "7401206be54df87c6a5e5da502ce4f6a49075000",
+      "status": "implemented-request-language-foundation; Canon/native/product completion pending",
+      "scope": [
+        "35new six-language messages;registered-context367total;35ledger rows/38exact source refs. Captured Gateway/session/Provider operations;prose/outline/detail adapters and editor/quality callers. Framing/planning goal,complete text protocol,five Gateway tool descriptions and translated native helper.",
+        "Source/policy hashes,keys,scope,Canon body,original bytes and read authority unchanged. Model args cannot set locale. Tool-description drift rejects;5early snapshot race red cases fixed;prototype method receiver retained. Durable H1 result stays paused awaiting H2;reopen preserves old successful result without another model call.",
+        "Exact pre-migration Chinese protocol/tool catalog and3actual packet/source/decision/fingerprint snapshots retained. Existing H1 output-cap fixture failed identically under3exact old runtime modules;test assertion aligned with current provider-managed contract,client code unchanged.3unused duplicate messages removed."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 62e70d1e0",
+          "result": "126suites/1937cases and60Node checks pass;complete app/ui-preview/adventure-player/PWA build,app types/resources/AI manual pass."
+        },
+        {
+          "command": "Focused Gateway/Runner/durable callers,strict changed-test types and targeted lint",
+          "result": "4suites90cases pass,58new. Strict affected test types incl original H1,source/test/Node lint pass.5snapshot race reds and earlier fixture failures retained;not global zero-debt claim."
+        },
+        {
+          "command": "Isolated actual browser Gateway and readonly model callbacks",
+          "result": "24scenarios;6actual additional planners+6separate Runner synthetic calls;scope/canonical decisions,source capabilities/original bytes,captured locale and unchanged export verified.0external/model/metadata requests,errors or blocks. Controlled protocol/planning native;18nonempty Canon packets still contain pending owned Han. Native adapter not exercised;not whole Gateway/product UI."
+        },
+        {
+          "command": "Production entry,compiled passive framing and original budget",
+          "result": "6locales/24outputs,authorHan/input unchanged;0pageerrors/blocked/badresponses. entry12.9KiB/5.4gzip；普通raw最大593.1KiB、最高gzip175.6KiB（不同分块）；Gateway纯包装分块0.6KiB/0.3gzip，未调阈值 Not complete production Gateway/native/real-model/release acceptance."
+        },
+        {
+          "command": "Full indexed discovery,source ledger and actual registry intake",
+          "result": "18935files/12447Hanfiles/315468Hanlines/598manual-review/0readerrors;exact Git paths.615unique target/field rows,41resource tables,3registered-field tables;no duplicates;not completion percentage."
+        }
+      ],
+      "artifactId": "gateway-24c7400be",
+      "remaining": [
+        "Canon canonical/native presentation and completeness/token/evidence contract;registered field/resource titles and aggregate text. Other Gateway/Agent/product callers,actual Native factory/tool-schema descriptions and error/recovery flows remain pending. Canon-owned Chinese explicitly recorded,not exempted.",
+        "Generic35/243/select7/53 unchanged;208/46remain. All remaining product UI/clients/players/docs/media/counting and real-model/native/human/release acceptance pending. Public foreignready=false."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "6e60b1c14ded511018d8f8a3771816886661022e",
-    "files": 18931,
-    "hanFiles": 12446,
-    "hanLines": 315441,
+    "commit": "24c7400beee609a5526872ead443963de81dbd30",
+    "files": 18935,
+    "hanFiles": 12447,
+    "hanLines": 315468,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "71ae0f05df371db4655927a9239a18dcfbc0ff0a70c11eb85203af6f437632c7",
-    "artifactId": "narrative-6e60b1c14"
+    "compressedSHA256": "2360a65dbf320bb87d1ec885ff01544110408055854468bb590da41a741c19d8",
+    "artifactId": "gateway-24c7400be"
   }
 }

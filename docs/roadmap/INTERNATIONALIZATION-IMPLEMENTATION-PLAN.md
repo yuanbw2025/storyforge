@@ -1,6 +1,6 @@
 # StoryForge 全项目国际化施工方案
 
-> 版本：1.26.0 · 日期：2026-11-28 · 权威层级：L2 · 总任务：BASE-I18N-01
+> 版本：1.27.0 · 日期：2026-11-28 · 权威层级：L2 · 总任务：BASE-I18N-01
 > 状态：共享语言基础已开始实施，核心资源/切换/检查有分支测试；完整产品、逐处审查与全语言验收未完成。
 > 目标语言：`zh-CN`、`en`、`fr`、`de`、`it`、`es`。
 
@@ -551,6 +551,21 @@ Current/Character事实覆盖全部16种谓词显示名，保留各自80/60条�
 新增79例；原NS5/伏笔/阶段定向4组111例通过。实际提交差异151组2194例及59项Node检查通过；受影响测试严格类型、定向源/Node lint、资源/AI手册、app/UI preview/独立冒险播放器/PWA构建和原体积门通过。真实隔离DB浏览器18场景/144来源、全局切换竞争、来源哈希与规范缓存/导出不变通过；6个只读durable审计只有合成回调，核对真实模型消息中上述既有审计资料的本地化。运行自然产生agentConversations/agentEvents/agentRuns/agentRunEvents/agentRunCheckpoints/agentRunArtifacts六类原记录，其余导出内容不变。生产编译模块18场景/144来源+18层级展示通过；entry12.9KiB/5.4gzip;普通raw最大593.0KiB、最高gzip175.6KiB（不同分块）；叙事展示分块15.5KiB/5.6gzip，未调阈值。证据位于仓库外 `narrative-6e60b1c14` 目录，发现清单/逐处台账/源码绑定/日志/浏览器及编译模块回读均保留。
 
 早期失败单独留存：初次类型检查发现错误的分隔key、夹具缺少Character必需字段；审计测试原错误地把六类既有运行记录当成作者改写，定位实际变化键后收紧为仅这些键可变。已修正并重跑最终类型/定向/完整差异。第一版生产探针误调用共享分块的异步hash导出，报错来自探针；最终脚本排除异步导出并接住返回Promise，生产复验通过，旧日志保留。外部清单校验首次Git输出超过默认Node缓冲区，增加只读缓冲后取得完整路径比较，不修改清单。未出现数据迁移，也没有真实模型调用。全项目仍在施工，Gateway版本资源展示/语言传递、其余上下文/错误/指令、全部产品与平台/文档媒资/真实模型/人工/发行继续按矩阵执行，不能把本批成功或Han计数当成公开外语ready依据。
+
+
+Gateway语言传递与规划基础见 `gateway-language-foundation-30`，基线62e70d1e0，实现df63fd6d2，最终验收源 `24c7400be`。这是长篇/节点及共享工程的产品能力研发，不执行作品生产或新的S1/S2/S3授权。作者数据仍归原World/Work，读取包、事件与回执归原Run；没有新表、schema、注册来源或AI写权限。新增35项六语言消息、累计367项，35消息/38处源码位置与hash入台账；清除3条没有调用者的重复消息。
+
+闭包为编辑器生成/续写及quality-review/revision/recheck → prose/outline/detail三个Adapter → executeContextGatewayV1 →冻结只读session → Provider目录/资源/原文参数 → 规范校验、选择与实际包hash → 追加规划的同一Readonly Runner → 原capability/引用和恢复边界。语言只在请求进入时捕获，底层默认中文保持旧调用兼容；实际UI Adapter取当前唯一语言并向下传递。输入locale不成为SourcePlan、scope或policy权限；模型参数仍不允许locale。原provider指纹、policyHash、resource key、SourceRef、Canon字段与正文hash保持原值，包自身hash按实际本次语言包装生成，不伪装各语言包hash相同。
+
+完整文本协议包括只读角色、不可信材料边界、4调用上限、闭集JSON示例/字段、作用域禁传和无证据未知约束；5个Gateway工具的目录说明完整翻译且核对源文漂移。Native协议构建函数可使用同一词表，但真实native客户端工厂、原生schema描述、其他工具和错误/恢复仍待后续，不能把纯函数验收当成实际Native传输验收。输入等待竞态先以5个外语失败用例复现，后在语言准备前快照目标、工具授权、limits和模型配置；绑定原方法receiver以支持原型Adapter。显式请求与session语言不一致，在模型调用和durable Run创建前拒绝。三个长篇Adapter及编辑器/质量调用方在各自等待前沿用原捕获值；尚未迁移的其他产品/Agent调用方继续在矩阵待办，不新增独立作品语言设置。
+
+只读durable入口固定语言并在创建Run前准备资源；实际Runner使用捕获值。成功执行的H1仍是paused/awaiting_terminal_verification，不绕过H2或把执行成功当成终验。以另一界面语言回读旧成功checkpoint时，原结果与统计保持原值且不发模型；只有原run/event/checkpoint/artifact字段可变化，其他项目导出相同。旧协议及三类实际目录包/规范决策、source blocks和scope指纹来自迁移前62e70d1e0，未以新实现重写gold。定向58新例加原调用方共4组90例通过；完整提交差异126组1937例、60项Node检查及严格测试/应用类型、lint、资源、AI手册通过。
+
+最终浏览器24场景(6语言×空/完整/必读原文/复杂不足)，实际capability签发/原文回查、冻结语言和导出不变通过；6次实际追加规划+6次独立Runner均为本地合成模型回调，未发送任何外部/真实模型/容量请求。受控规划/文本协议无外语Han；18个非空Canon资料包仍有自有中文，报告逐项记录，不藏作作者原文豁免。生产实际入口和编译纯包装/规划模块6语言24输出、作者中文原文保留与输入不变通过，0页面错误/坏响应/阻断请求；这不验证完整生产Gateway或产品页面。entry12.9KiB/5.4gzip；普通raw最大593.1KiB、最高gzip175.6KiB（不同分块）；Gateway纯包装分块0.6KiB/0.3gzip，未调阈值。证据包 `gateway-24c7400be` 保存源码绑定、旧gold来源、日志、浏览器/编译回读与逐处台账；全量发现18935文件/12447Han文件/315468Han行/598媒资人工待检/0读取失败，Git路径集合完全一致，计数不等于完成率。
+
+早期检查区分产品问题与夹具问题：5例等待竞态是本批修复；旧H1测试的max_tokens=1024断言在原runner/protocol/read-only-durable三个模块的逐字旧版本中同样失败，已留模块SHA256、加载覆写脚本和同值错误。当前元数据夹具只有32000窗口而无服务输出上限，按buildRequest现行合同不发送应用输出cap；只修正测试、不改客户端行为。StoryCore夹具补齐两个类型必需的空字段；追加规划预算夹具明确readsAllowed；错误假设durable返回snapshot/transcript或已完成H2的断言，均按真实公开返回形状和原暂停合同修正。Source ledger发现的3重复未用消息在最终源移除并复验。所有早期失败保留，不挪作最终交付证据。
+
+**下一闭包的实现约束**：Canon必读全文当前要求read.contentHash等于descriptor.contentHash。不得翻译body后保留旧hash；也不能随意改变canonical descriptor身份，导致旧manifest/adoption检查漂移。应从同一批已读、已验证/限权的投影材料产生版本化展示证据，关联原canonical身份、捕获locale和词表版本，校验本次实际展示hash/完整性并按实际译文计量token；保留源字段原值、SourceRef/anchor、逐字原文和过期/权限核验。禁止另行重读新版本、扫描替换作者原文或绕过mandatory-full/原文完整门。615个注册字段和41资源表已通过只读实际求值清点，其中3表使用registered-fields；显示标签须由现有三注册表身份派生词表，不建立第二套字段或权限表。Canon标题/字段/聚合包装、其余调用方、真正Native传输和工具schema/恢复、其他产品UI/平台/文档媒资/真实模型与发行继续按总矩阵推进，外语公开ready仍为false。
 
 ## 12. 工作包、依赖和提交要求
 
