@@ -96,6 +96,9 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Provider catalogs and error classes are also dependency-free leaves. Keep
   // their synchronous exports separate without moving transport or credentials.
   if (id.endsWith('/src/lib/types/ai.ts')) return 'ai-provider-contracts'
+  // Runtime codebooks depend only on the product identity leaf. Keep this
+  // closed pair together, without pulling stores or lifecycle writers apart.
+  if (/\/src\/lib\/types\/(?:product-runtime|product-identity)\.ts$/.test(id)) return 'product-runtime-contracts'
   if (id.endsWith('/src/lib/ai/context-builder.ts')) return 'ai-context'
   if (id.endsWith('/src/lib/context-gateway/selector.ts')) return 'context-selector'
   // Passive codecs and policy data have no dependency back into the shared

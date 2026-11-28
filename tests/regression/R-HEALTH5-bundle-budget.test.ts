@@ -61,28 +61,35 @@ describe('HEALTH-5 · 构建产物体积预算', () => {
 
   it('separated codebooks cannot acquire runtime dependencies back into stores or adoption', async () => {
     const ts = await import('typescript')
-    for (const file of ['src/lib/types/codex.ts', 'src/lib/types/world-rules.ts', 'src/lib/types/ai.ts']) {
+    const codebooks: Record<string, string[]> = {
+      'src/lib/types/codex.ts': [],
+      'src/lib/types/world-rules.ts': [],
+      'src/lib/types/ai.ts': [],
+      'src/lib/types/product-runtime.ts': ['./product-identity'],
+      'src/lib/types/product-identity.ts': [],
+    }
+    for (const [file, expectedRuntimeEdges] of Object.entries(codebooks)) {
       const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
       const runtimeEdges: string[] = []
       const visit = (node: import('typescript').Node) => {
-        if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) runtimeEdges.push(node.getText(source))
-        if (ts.isExportDeclaration(node) && node.moduleSpecifier && !node.isTypeOnly) runtimeEdges.push(node.getText(source))
+        if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) runtimeEdges.push(ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : node.getText(source))
+        if (ts.isExportDeclaration(node) && node.moduleSpecifier && !node.isTypeOnly) runtimeEdges.push(ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : node.getText(source))
         if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword
           || ts.isIdentifier(node.expression) && node.expression.text === 'require')) runtimeEdges.push(node.getText(source))
         ts.forEachChild(node, visit)
       }
       visit(source)
-      expect(runtimeEdges, file).toEqual([])
+      expect(runtimeEdges, file).toEqual(expectedRuntimeEdges)
     }
   })
 
   it('the separated codebook and context chunks both retain the original script budget', () => {
     const distDir = makeDist('console.log("ok")')
-    for (const filename of ['ai-context-test.js', 'world-input-contracts-test.js', 'ai-provider-contracts-test.js']) {
+    for (const filename of ['ai-context-test.js', 'world-input-contracts-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js']) {
       fs.writeFileSync(path.join(distDir, 'assets', filename), 'x'.repeat(BUNDLE_BUDGETS.scriptChunk.raw + 1))
     }
     const result = checkBundleBudget(distDir)
-    expect(result.violations.map((item: { filename: string }) => item.filename)).toEqual(['ai-context-test.js', 'ai-provider-contracts-test.js', 'world-input-contracts-test.js'])
+    expect(result.violations.map((item: { filename: string }) => item.filename)).toEqual(['ai-context-test.js', 'ai-provider-contracts-test.js', 'product-runtime-contracts-test.js', 'world-input-contracts-test.js'])
     expect(result.violations.every((item: { category: string; budget: unknown }) => item.category === 'scriptChunk' && item.budget === BUNDLE_BUDGETS.scriptChunk)).toBe(true)
   })
 })
