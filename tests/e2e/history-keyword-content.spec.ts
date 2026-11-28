@@ -48,7 +48,7 @@ test('061 batch and single-field content restore choices, preserve unselected fi
   await dialog.getByRole('checkbox',{name:'采纳盐路飞钱的地点',exact:true}).check()
   await dialog.getByRole('textbox',{name:'候选灰潮灯市的条目内容',exact:true}).fill('作者修改后的条目候选')
   await dialog.getByRole('checkbox',{name:'采纳灰潮灯市的条目内容',exact:true}).check()
-  await dialog.getByRole('button',{name:'关闭关键词草稿',exact:true}).click();await page.reload()
+  await dialog.getByRole('button',{name:'关闭关键词草稿',exact:true}).click();await expect(dialog).not.toBeVisible();await page.reload()
   await page.getByRole('button',{name:'历史细节风暴',exact:true}).click();await page.getByRole('button',{name:'整理关键词草稿',exact:true}).click();dialog=page.getByRole('dialog',{name:'关键词草稿',exact:true})
   await expect(dialog.getByRole('textbox',{name:'候选灰潮灯市的条目内容',exact:true})).toHaveValue('作者修改后的条目候选');await expect(dialog.getByRole('checkbox',{name:'采纳盐路飞钱的地点',exact:true})).toBeChecked();expect(calls).toBe(1)
   await dialog.getByRole('button',{name:'采纳所选字段到草稿',exact:true}).click()

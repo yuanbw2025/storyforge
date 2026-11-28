@@ -47,6 +47,7 @@ test('061 recommendations restore independent choices and add only selected draf
   await dialog.getByRole('textbox',{name:'建议1的关键词',exact:true}).fill('作者改名后的推荐词')
   await dialog.getByRole('checkbox',{name:'选择建议1：作者改名后的推荐词',exact:true}).check()
   await dialog.getByRole('button',{name:'关闭关键词草稿',exact:true}).click()
+  await expect(dialog).not.toBeVisible()
   await page.reload()
   await page.getByRole('button',{name:'历史细节风暴',exact:true}).click()
   await page.getByRole('button',{name:'整理关键词草稿',exact:true}).click()

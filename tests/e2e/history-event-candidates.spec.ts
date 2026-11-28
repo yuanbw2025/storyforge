@@ -41,6 +41,7 @@ test('061 choose edited timeline candidates, restore after refresh and supplemen
   await dialog.getByRole('textbox', { name: '第1个事件的过程', exact: true }).fill('作者改定的事件过程\n尾空格  ')
   await dialog.getByRole('checkbox').first().check()
   await dialog.getByRole('button', { name: '关闭事件候选', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
   expect(await read()).toEqual([])
   await page.reload()
   await page.getByRole('button', { name: '继续编辑：历史事件候选', exact: true }).click()
