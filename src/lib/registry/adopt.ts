@@ -25,7 +25,7 @@ import { hashChapterText, sha256Text, CHAPTER_TEXT_NORMALIZATION_VERSION } from 
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from './project-tables'
 import { FIELD_BY_TARGET } from './field-registry'
 import { ADOPTION_BY_TARGET } from './adoption-schema'
-import type { AdoptInput, AdoptResult, AdoptWorldHistoryTextInputV1, CollectionAdoptionSpec, FieldSpec, TableSpec } from './types'
+import type { AdoptInput, AdoptResult, AdoptWorldHistoryTextInputV1, AdoptWorldHistoryAnalysisInputV1, CollectionAdoptionSpec, FieldSpec, TableSpec } from './types'
 import { normalizeCharacterAxes } from '../character/character-axes'
 import {
   refreshSettingAssertionSourceStatus,
@@ -117,10 +117,12 @@ export function adopt(input: AdoptHistoryKeywordRefineInputV1, owner?: CallerOwn
 export function adopt(input: AdoptHistoryKeywordContentInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptHistoryKeywordSuggestionsInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptHistoryEventCreationInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
+export function adopt(input: AdoptWorldHistoryAnalysisInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptPowerAuthoringInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
 export function adopt(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult>
-export async function adopt(input: AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1 | AdoptHistoryKeywordSuggestionsInputV1 | AdoptHistoryKeywordContentInputV1 | AdoptHistoryKeywordRefineInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput | AdoptWorldHistoryTextInputV1 | AdoptPowerAuthoringInputV1 | AdoptHistoryEventCreationInputV1 | AdoptHistoryKeywordSuggestionsInputV1 | AdoptHistoryKeywordContentInputV1 | AdoptHistoryKeywordRefineInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+  if ('worldHistoryAnalysis' in input) return adoptWorldHistoryAnalysisV1(input, owner)
   if ('historyKeywordRefine' in input) return adoptHistoryKeywordRefineV1(input, owner)
   if (isHistoryKeywordContentAdoptionV1(input)) return adoptHistoryKeywordContentV1(input, owner)
   if (isHistoryKeywordSuggestionsAdoptionV1(input)) return adoptHistoryKeywordSuggestionsV1(input, owner)
@@ -590,8 +592,24 @@ async function adoptRegisteredRecordFieldsWithCas(
   return result
 }
 
+/** Closed World analysis admission reuses the original registry/CAS writer. */
+async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
+  if (owner) throw new Error('World 考据与风暴沿用原字段 CAS 事务。')
+  historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], '分析采纳')
+  const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.scope })
+  const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
+  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash'], '分析字段 CAS')
+  if (origin.scope.projectId !== input.projectId || selection.kind !== 'partition' || input.worldHistoryAnalysis !== true
+    || !['historicalTimelineEvents', 'historicalKeywords'].includes(input.target) || input.mode !== 'replace'
+    || !Number.isSafeInteger(input.recordId) || Number(input.recordId) < 1
+    || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new Error('World 只允许原历史记录的考据或风暴字段 CAS。')
+  historyAuthorRecordV1(input.data, [String(cas.field)], '分析结果')
+  const tableSpec = REGISTRY_BY_NAME.get(input.target)!, fields = FIELD_BY_TARGET.get(input.target) ?? []
+  return adoptRegisteredRecordFieldWithCas({ ...input, scope: origin.scope }, fields, tableSpec, emptyResult())
+}
+
 async function adoptRegisteredRecordFieldWithCas(
-  input: AdoptInput,
+  input: AdoptInput | AdoptWorldHistoryAnalysisInputV1,
   fieldSpecs: FieldSpec[],
   tableSpec: TableSpec,
   result: AdoptResult,
@@ -624,10 +642,14 @@ async function adoptRegisteredRecordFieldWithCas(
     result.skipped.push({ reason: '通用 compareAndSet 每次只允许替换其声明的单一字段', data: input.data })
     return result
   }
-  await db.transaction('rw', adoptionTransactionTablesV1(input.target, patch), async () => {
-    await resolveScope(input)
+  await db.transaction('rw', [...adoptionTransactionTablesV1(input.target, patch), ...('worldHistoryAnalysis' in input ? [db.worldGroups] : [])], async () => {
+    if ('worldHistoryAnalysis' in input) {
+      const { project } = await resolveWorldAuthoringOwnershipV1(input.scope, Dexie.currentTransaction!)
+      if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('请选择具体历史分区。')
+      if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new Error('World 历史分区越界。')
+    } else await resolveScope(input)
     const target = await tableSpec.table.get(input.recordId!)
-    if (!target || !await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom })) {
+    if (!target || !('worldHistoryAnalysis' in input ? await assertRecordInScope(input.scope, input.target, target, { owner: 'world' }) && (target.worldGroupId ?? null) === (input.worldGroupId ?? null) : await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom }))) {
       result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
       return
     }
@@ -635,7 +657,7 @@ async function adoptRegisteredRecordFieldWithCas(
       result.skipped.push({ reason: `CAS 失败：${input.target}.${cas.field} 已变化`, data: input.data })
       return
     }
-    if (!await validateReferencePatch(patch, input, adoption, result)) return
+    if (!('worldHistoryAnalysis' in input) && !await validateReferencePatch(patch, input, adoption, result)) return
     patch.updatedAt = Date.now()
     await tableSpec.table.update(input.recordId!, patch as any)
     result.written.push({ id: input.recordId!, fields: [cas.field] })
