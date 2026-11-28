@@ -82,6 +82,14 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
     case 'heldItems': return t('labelHeld')
     case 'itemLedger': return t('labelLedger')
     case 'characterKnowledge': return t('labelKnowledge')
+    case 'retrievedPassages': return t('labelRetrieved')
+    case 'characterPassages': return t('labelCharacterPassages')
+    case 'storyTimeline': return t('labelStoryTimeline')
+    case 'storyTimelineTarget': return t('labelTimelineTarget')
+    case 'characterRelations': return t('labelRelations')
+    case 'storyArcs': return t('labelStoryArcs')
+    case 'storylineProgress': return t('labelStoryProgress')
+    case 'foreshadows': return t('labelForeshadows')
     default: return fallback
   }
 }

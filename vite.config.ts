@@ -91,6 +91,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // The narrative presenter reads an already verified value and has no app state.
   if (id.endsWith('/src/lib/world-engine/narrative-context-text.ts')) return 'narrative-context-text'
   if (/\/src\/lib\/(?:fact-ledger\/facts-context-text|memory\/consistency-dossier-text)\.ts$/.test(id)) return 'facts-context-text'
+  if (/\/src\/lib\/(?:narrative\/context-text|retrieval\/(?:summary-context-text|index-errors)|foreshadow\/context|storyline\/progress-context-text|types\/story-arc)\.ts$/.test(id)) return 'narrative-source-text'
   // Planning/continuity presenters and their scene validator are passive leaves.
   if (/\/src\/lib\/(?:outline\/planning-context-text|ai\/chapter-memory\/(?:continuity-text|handoff-format)|types\/detailed-outline)\.ts$/.test(id)) return 'planning-context-text'
   // Pure core messages/format/state have no dependency on product stores.

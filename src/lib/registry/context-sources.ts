@@ -1,3 +1,5 @@
+import { formatStoryTimelineContext, formatStoryTimelineTargetContext, formatCharacterRelationsContext, formatStoryArcsContext, formatRetrievedPassagesContext, formatCharacterPassagesContext } from '../narrative/context-text'
+import { rethrowNarrativeIndexError } from '../retrieval/index-errors'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext, formatOutlineAnalysisContext, formatWrittenAnalysisExcerpt, formatWrittenProgressEntry, formatWrittenProgressContext } from '../outline/planning-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
@@ -38,7 +40,6 @@ import { buildCodexContext } from '../ai/codex-context'
 import { buildCultivationContext } from '../ai/cultivation-context'
 import { buildWorldRulesContext } from '../ai/world-rules-manifest'
 import { getChapterDerivedMemoryStatus, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
-import { parseAuthorStoryStagesV1 } from '../types/story-arc'
 import { readStateCardFields } from '../types/state-card'
 import { parseBeats } from '../types/emotion-beat'
 import { normalizeDetailedScenes } from '../types/detailed-outline'
@@ -1450,7 +1451,7 @@ async function readTargetCharacter(input: AssembleContextInput): Promise<string>
   return buildTargetCharacterContext(characters.find(character => character.id === input.characterId) ?? null)
 }
 
-async function readForeshadows(projectId: number, chapterId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readForeshadows(projectId: number, chapterId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const [rows, chapters, outlineNodes] = await Promise.all([
     readOwnedRows<any>(resolved, 'foreshadows', { owner: 'work' }),
@@ -1461,6 +1462,7 @@ async function readForeshadows(projectId: number, chapterId?: number | null, sco
     currentChapterId: chapterId ?? null,
     chapters,
     outlineNodes,
+    translate: t,
   })
 }
 
@@ -1561,23 +1563,10 @@ export async function readActiveCharacterDrivenPlanContext(
   return lines.join('\n')
 }
 
-async function readStoryArcs(projectId: number, scope?: WorkspaceScope): Promise<string> {
+async function readStoryArcs(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const arcs = await readOwnedRows<import('../types').StoryArc>(resolved, 'storyArcs', { owner: 'work' })
-  if (!arcs.length) return ''
-  const parts = ['【全局故事线】\n⚠️ 注意：若与"故事核心"冲突，以"故事核心"为准。']
-  for (const arc of arcs) {
-    if (typeof arc.name !== 'string' || !['main', 'sub'].includes(arc.type) || (arc.description !== undefined && typeof arc.description !== 'string')) throw new Error('故事线格式异常，请先修复；原始内容已保留。')
-    const stages = parseAuthorStoryStagesV1(arc.stages)
-    parts.push(`\n[${arc.type === 'main' ? '主线' : '支线'}] ${arc.name}${arc.description ? `：${arc.description}` : ''}`)
-    stages.forEach((stage, index) => {
-      const events = stage.keyEvents.length ? ` | 关键事件：${stage.keyEvents.join(' → ')}` : ''
-      const turning = stage.turningPoint ? ` | ⚡ 转折点：${stage.turningPoint}` : ''
-      const volumes = stage.startVolume !== undefined || stage.endVolume !== undefined ? ` | 卷范围：${stage.startVolume ?? '未指定'}～${stage.endVolume ?? '未指定'}` : ''
-      parts.push(`  ${index + 1}. ${stage.title}：${stage.description}${events}${turning}${volumes}`)
-    })
-  }
-  return parts.join('\n')
+  return formatStoryArcsContext(arcs, t)
 }
 
 async function readEmotionBeats(projectId: number, chapterId?: number | null, scope?: WorkspaceScope): Promise<string> {
@@ -1888,39 +1877,27 @@ async function readHeldItems(
   ), registeredContextTranslator(locale))
 }
 
-async function readStoryTimeline(projectId: number, scope?: WorkspaceScope): Promise<string> {
+async function readStoryTimeline(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = (await readOwnedRows<any>(resolved, 'storyTimelineEvents', { owner: 'work' }))
     .sort((a, b) => a.order - b.order)
-  if (!rows.length) return ''
-  return [
-    '【故事年表证据】',
-    ...rows.slice(-120).map(row =>
-      `#${row.id ?? 0} ${row.storyTime ? `${row.storyTime} · ` : ''}${row.title}${row.description ? `：${row.description}` : ''}（${row.chapterTitle ?? `章节#${row.chapterId ?? '?'}`}）`),
-  ].join('\n')
+  return formatStoryTimelineContext(rows.slice(-120), t)
 }
 
 async function readStoryTimelineTarget(
   projectId: number,
   eventId?: number,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   if (!Number.isInteger(eventId) || (eventId ?? 0) < 1) return ''
   const resolved = scope ?? await resolveScope({ projectId })
   const row = await db.storyTimelineEvents.get(eventId!)
   if (!row || !await assertRecordInScope(resolved, 'storyTimelineEvents', row, { owner: 'work' })) return ''
-  return [
-    '【目标故事年表事件】',
-    `#${row.id} ${row.title}`,
-    `故事时间：${row.storyTime ?? ''}`,
-    `重要度：${row.importance}`,
-    `描述：${row.description ?? ''}`,
-    `章节：#${row.chapterId ?? '?'} ${row.chapterTitle ?? ''}`,
-    `章内顺序：${row.order}`,
-  ].join('\n')
+  return formatStoryTimelineTargetContext(row, t)
 }
 
-async function readCharacterRelations(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readCharacterRelations(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const [rows, characters] = await Promise.all([
     readOwnedRows<any>(resolved, 'characterRelations', { owner: 'world' }),
@@ -1935,12 +1912,7 @@ async function readCharacterRelations(projectId: number, worldGroupId?: number |
   const visibleRows = worldGroupId === undefined
     ? rows
     : rows.filter(row => names.has(row.fromCharacterId) && names.has(row.toCharacterId))
-  if (!visibleRows.length) return ''
-  return [
-    '【角色关系证据】',
-    ...visibleRows.slice(0, 160).map(row =>
-      `#${row.id ?? 0} ${names.get(row.fromCharacterId) ?? `角色#${row.fromCharacterId}`} → ${names.get(row.toCharacterId) ?? `角色#${row.toCharacterId}`}：${row.label}${row.description ? `（${row.description}）` : ''}`),
-  ].join('\n')
+  return formatCharacterRelationsContext(visibleRows.slice(0, 160), names, t)
 }
 
 /**
@@ -1983,7 +1955,7 @@ async function readCurrentFacts(projectId: number, chapterId?: number | null, wo
  * 按本章涉及的实体召回历史块（关键词通道，未来章硬过滤、世界隔离、按时间重组），
  * 解决"几百章前的远距离细节/伏笔"被遗忘导致的矛盾。
  */
-async function readRetrievedPassages(projectId: number, chapterId?: number | null, outlineNodeId?: number | null, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readRetrievedPassages(projectId: number, chapterId?: number | null, outlineNodeId?: number | null, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   if (chapterId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
   const [characters, node] = await Promise.all([
@@ -1995,7 +1967,7 @@ async function readRetrievedPassages(projectId: number, chapterId?: number | nul
   const mentioned = charNames.filter(n => summary.includes(n))
   const queryTerms = mentioned.length ? mentioned : [...new Set(summary.split(/[\s，。！？；：、,.;:!?]+/u).filter(term => term.length >= 2 && term.length <= 40))].slice(0,8)
   if (!queryTerms.length) {
-    return await readNarrativeSummaryContext({ projectId, currentChapterId: chapterId, worldGroupId, scope: resolved })
+    return await readNarrativeSummaryContext({ projectId, currentChapterId: chapterId, worldGroupId, scope: resolved, translate: t })
   }
 
   // NS-5：若启用 embedding，按"章纲摘要 + 涉及角色"嵌一次查询向量 → 混合检索（失败自动退回关键词）
@@ -2004,22 +1976,22 @@ async function readRetrievedPassages(projectId: number, chapterId?: number | nul
     ? await embedQuery([summary, ...queryTerms].filter(Boolean).join(' ').slice(0, 1000), embCfg, projectId)
     : null
 
-  let got = await retrieveChunks({
+  let got
+  try { got = await retrieveChunks({
     projectId, currentChapterId: chapterId, worldGroupId, queryTerms, queryEmbedding,
     queryEmbeddingModel: queryEmbedding ? embeddingModelTag(embCfg) : null, topK: 6, scope: resolved,
-  })
+  }) } catch (error) { rethrowNarrativeIndexError(error, t) }
   if (queryEmbedding && isEmbeddingReady(embCfg) && got.length) {
     try {
       await ensureChunkEmbeddings({ projectId, scope: resolved, cfg: embCfg, chunkIds: got.flatMap(row => row.chunk.id == null ? [] : [row.chunk.id]) })
       got = await retrieveChunks({ projectId, currentChapterId: chapterId, worldGroupId, queryTerms, queryEmbedding, queryEmbeddingModel: embeddingModelTag(embCfg), topK: 6, scope: resolved })
     } catch { /* Optional vectors cannot block the existing verified local retrieval. */ }
   }
-  const hierarchy = await readNarrativeSummaryContext({ projectId, currentChapterId: chapterId, worldGroupId, scope: resolved })
+  const hierarchy = await readNarrativeSummaryContext({ projectId, currentChapterId: chapterId, worldGroupId, scope: resolved, translate: t })
   if (!got.length) return hierarchy
   const chapters = await readOwnedRows<Chapter>(resolved, 'chapters', { owner: 'work' })
   const titleOf = new Map(chapters.filter(c => c.id != null).map(c => [c.id!, c.title]))
-  const lines = got.map(r => `〖${titleOf.get(r.chunk.sourceChapterId) ?? '前文'}〗${r.chunk.text}`)
-  return [hierarchy, '【相关前文召回（防止远距离细节/伏笔矛盾，仅供参考）】', ...lines].filter(Boolean).join('\n\n')
+  return formatRetrievedPassagesContext(hierarchy, got.map(row => ({ title: titleOf.get(row.chunk.sourceChapterId), text: row.chunk.text })), t)
 }
 
 /**
@@ -2043,7 +2015,7 @@ async function readCharacterFacts(projectId: number, name?: string, worldGroupId
  * 关键词扫描全书 retrievalChunks（提到该角色名的块，当前世界 ∪ null），按章序取靠后的若干段，
  * 让补全贴合 TA 真正写出来的样子。不依赖 currentChapterId（要全书证据，不做未来章过滤）。
  */
-async function readCharacterPassages(projectId: number, name?: string, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readCharacterPassages(projectId: number, name?: string, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const subject = name?.trim()
   if (!subject || subject.length < 2) return ''
   const resolved = scope ?? await resolveScope({ projectId })
@@ -2057,8 +2029,7 @@ async function readCharacterPassages(projectId: number, name?: string, worldGrou
     .slice(0, 6)
   if (!hits.length) return ''
   const titleOf = new Map(chapters.filter(c => c.id != null).map(c => [c.id!, c.title]))
-  const lines = hits.map(c => `〖${titleOf.get(c.sourceChapterId) ?? '正文'}〗${c.text}`)
-  return [`【「${subject}」在正文中的真实表现（补全须符合，勿编造与正文矛盾的设定）】`, ...lines].join('\n\n')
+  return formatCharacterPassagesContext(subject, hits.map(row => ({ title: titleOf.get(row.sourceChapterId), text: row.text })), t)
 }
 
 export const CONTEXT_SOURCES: ContextSource[] = [
@@ -3596,7 +3567,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 2500,
     requiresChapterId: true,
-    read: input => readRetrievedPassages(input.projectId, input.chapterId, input.outlineNodeId, input.worldGroupId, input.scope),
+    read: input => readRetrievedPassages(input.projectId, input.chapterId, input.outlineNodeId, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'consistencyReport',
@@ -3858,7 +3829,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L2',
     budgetTokens: 1200,
-    read: input => readForeshadows(input.projectId, input.chapterId, input.scope),
+    read: input => readForeshadows(input.projectId, input.chapterId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'foreshadowSuggestionBaseline',
@@ -3880,7 +3851,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 1500,
     ownerFrom: 'work',
-    read: input => readStoryArcs(input.projectId, input.scope),
+    read: input => readStoryArcs(input.projectId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'storylineProgress',
@@ -3890,7 +3861,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1400,
     protectedFromTrim: true,
-    read: input => readStorylineProgressContext(input.projectId, input.chapterId, input.scope),
+    read: input => readStorylineProgressContext(input.projectId, input.chapterId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'cultivationProgress',
@@ -3964,7 +3935,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L2',
     budgetTokens: 2600,
-    read: input => readStoryTimeline(input.projectId, input.scope),
+    read: input => readStoryTimeline(input.projectId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'storyTimelineTarget',
@@ -3975,7 +3946,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     protectedFromTrim: true,
     ownerFrom: 'work',
     enabled: input => Number.isInteger(input.storyTimelineEventId) && (input.storyTimelineEventId ?? 0) > 0,
-    read: input => readStoryTimelineTarget(input.projectId, input.storyTimelineEventId, input.scope),
+    read: input => readStoryTimelineTarget(input.projectId, input.storyTimelineEventId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'characterRelations',
@@ -3984,7 +3955,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L2',
     budgetTokens: 2200,
-    read: input => readCharacterRelations(input.projectId, input.worldGroupId, input.scope),
+    read: input => readCharacterRelations(input.projectId, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'references',
@@ -4044,7 +4015,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 2500,
     enabled: input => !!input.subjectCharacterName?.trim(),
-    read: input => readCharacterPassages(input.projectId, input.subjectCharacterName, input.worldGroupId, input.scope),
+    read: input => readCharacterPassages(input.projectId, input.subjectCharacterName, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
 ]
 

@@ -410,3 +410,12 @@ test('fact/dossier resources retain canonical fingerprints, source policy, eligi
     assert.ok(checks.typeConfigs.includes('tsconfig.json'))
   }
 })
+
+
+test('narrative resource and source edits verify legacy hashes, scope, retrieval, stage constraints and actual durable consumers', () => {
+  for (const path of ['src/i18n/domains/registered-context/fr.json', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts', 'src/i18n/registered-context-catalogs.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/registry/context-sources.ts', 'src/lib/retrieval/retrieval.ts', 'src/lib/retrieval/summary-context-text.ts', 'src/lib/retrieval/index-errors.ts', 'src/lib/narrative/context-text.ts', 'src/lib/foreshadow/context.ts', 'src/lib/storyline/storyline-progress.ts', 'src/lib/storyline/progress-context-text.ts', 'src/lib/types/story-arc.ts', 'tests/fixtures/i18n/narrative-sources-fixture.ts', 'tests/fixtures/i18n/narrative-sources-legacy-v1.json']) {
+    const checks = plan([path], () => true)
+    for (const suite of ['R-I18N-narrative-sources', 'R-NS5-retrieval', 'R-NS5-embedding', 'R-C2-character-evidence', 'R-foreshadow-context', 'R-STORY-ARC-malformed-stages', 'R-HARNESS40-storyline-progress-agent', 'R-STAB-storyline-evidence-anchors', 'R-STAB-storyline-progress-model-contract', 'R-MEMORY-CLOSE1-consistency-audit-durable']) assert.ok(checks.units.includes(`tests/regression/${suite}.test.ts`), `${path}: ${suite}`)
+    assert.ok(checks.typeConfigs.includes('tsconfig.json'))
+  }
+})

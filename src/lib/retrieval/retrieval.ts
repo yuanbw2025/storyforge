@@ -1,3 +1,6 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { capSummaryText as capText, rollupSummaryLines as rollupLines, captureSummaryRowV1, formatNarrativeSummaryContextV1 } from './summary-context-text'
+import { LocalNarrativeIndexError, rethrowNarrativeIndexError } from './index-errors'
 /**
  * NS-5 · 叙事感知混合检索（关键词通道 + 可选 embedding 通道）。
  *
@@ -25,8 +28,6 @@ import {
 } from '../workspace/scope'
 
 const CHUNK_SIZE = 400
-const SUMMARY_EXCERPT_CHARS = 220
-const ROLLUP_CHARS = 1200
 
 /** 把正文切成定长块（按段落边界尽量不切断）。 */
 export function splitIntoChunks(text: string, size = CHUNK_SIZE): string[] {
@@ -73,7 +74,7 @@ async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, own
   const scope = args.scope ?? await resolveScopeLike(projectId)
   const currentChapter = await db.chapters.get(chapter.id)
   if (!await assertRecordInScope(scope, 'chapters', currentChapter, { owner: 'work' })) {
-    throw new Error('检索块来源章节不存在或不属于当前作品。')
+    throw new LocalNarrativeIndexError('source-scope')
   }
   const normalized = normalizeChapterText(chapter.content || '')
   const hash = await hashChapterText(chapter.content || '')
@@ -105,7 +106,7 @@ async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, own
   }, { owner: 'work' }) as RetrievalChunk)
   await db.transaction('rw', db.chapters, db.retrievalChunks, async () => {
     const current = await db.chapters.get(chapter.id!)
-    if (!current || current.content !== chapter.content) throw new Error('章节在本机索引准备期间已变化，请重新读取。')
+    if (!current || current.content !== chapter.content) throw new LocalNarrativeIndexError('source-changed')
     if (existing.length) await db.retrievalChunks.bulkDelete(existing.map(row => row.id!).filter(Boolean))
     if (rows.length) await db.retrievalChunks.bulkAdd(rows)
   })
@@ -230,29 +231,6 @@ export async function clearProjectRetrievalCache(projectId: number): Promise<{
   })
 }
 
-function capText(text: string, max = SUMMARY_EXCERPT_CHARS): string {
-  const clean = text.replace(/\s+/g, ' ').trim()
-  if (clean.length <= max) return clean
-  return `${clean.slice(0, max)}…`
-}
-
-function rollupLines(lines: string[], max = ROLLUP_CHARS): string {
-  const out: string[] = []
-  let used = 0
-  for (const line of lines) {
-    const clean = line.trim()
-    if (!clean) continue
-    if (used + clean.length > max) {
-      const left = Math.max(0, max - used)
-      if (left > 20) out.push(`${clean.slice(0, left)}…`)
-      break
-    }
-    out.push(clean)
-    used += clean.length
-  }
-  return out.join('\n')
-}
-
 function outlineById(nodes: OutlineNode[]): Map<number, OutlineNode> {
   return new Map(nodes.filter(node => node.id != null).map(node => [node.id!, node]))
 }
@@ -278,7 +256,8 @@ async function chapterSummaryText(chapter: Chapter, outlineNode: OutlineNode | n
   const text = normalizeChapterText(chapter.content || '')
   if (text) {
     const outline = outlineNode?.summary?.trim()
-    const fallback = outline ? `${outline}\n正文摘录：${capText(text)}` : `正文摘录：${capText(text)}`
+    const excerpt = translateRegisteredContextSource('summaryBodyExcerpt', { text: capText(text) })
+    const fallback = outline ? translateRegisteredContextSource('summaryWithOutline', { outline, excerpt }) : excerpt
     return { summary: fallback, sourceHash, status: 'verified' }
   }
   if (outlineNode?.summary?.trim()) {
@@ -339,7 +318,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
     const computed = await chapterSummaryText(chapter, entry.outlineNode)
     const previous = args.preserveFreshChapterNodes ? existing.find(node => node.level === 'chapter' && node.sourceChapterId === chapter.id && node.sourceHash === computed.sourceHash && node.status === 'verified' && (node.worldGroupId ?? null) === (entry.worldGroupId ?? null)) : undefined
     const source = previous && !chapter.summary?.trim() ? { ...computed, summary: previous.summary, status: previous.status } : computed
-    const title = entry.outlineNode?.title || chapter.title || `章节#${chapter.id}`
+    const title = entry.outlineNode?.title || chapter.title || translateRegisteredContextSource('narrativeChapterId', { id: String(chapter.id) })
     const summary = source.summary
     const volume = nearestVolume(entry.outlineNode, byId)
     const node = stampNewRecord(scope, 'narrativeSummaryNodes', {
@@ -369,9 +348,9 @@ export async function rebuildProjectNarrativeSummaries(args: {
   for (const [volumeKey, children] of chapterNodesByVolume) {
     if (!children.length) continue
     const volume = typeof volumeKey === 'number' ? byId.get(volumeKey) ?? null : null
-    const title = volume?.title ?? '未分卷章节'
+    const title = volume?.title ?? translateRegisteredContextSource('summaryUnvolumed')
     const sourceText = children.map(child => `${child.sourceChapterId}:${child.sourceHash}:${child.status}:${child.summary}`).join('\n')
-    const summary = rollupLines(children.map(child => `- ${child.title}：${child.summary}`))
+    const summary = rollupLines(children.map(child => translateRegisteredContextSource('summaryRow', { title: child.title, summary: child.summary })))
     const status = children.some(child => child.status === 'verified') ? 'verified' : 'pending'
     const node = stampNewRecord(scope, 'narrativeSummaryNodes', {
       projectId: args.projectId,
@@ -393,8 +372,8 @@ export async function rebuildProjectNarrativeSummaries(args: {
   }
 
   const bookSummary = rollupLines(volumeNodes.length
-    ? volumeNodes.map(node => `- ${node.title}：${node.summary}`)
-    : next.filter(node => node.level === 'chapter').map(node => `- ${node.title}：${node.summary}`), 1800)
+    ? volumeNodes.map(node => translateRegisteredContextSource('summaryRow', { title: node.title, summary: node.summary }))
+    : next.filter(node => node.level === 'chapter').map(node => translateRegisteredContextSource('summaryRow', { title: node.title, summary: node.summary })), 1800)
   const bookSource = next.map(node => `${node.level}:${node.sourceOutlineNodeId ?? ''}:${node.sourceChapterId ?? ''}:${node.sourceHash}:${node.status}`).join('\n')
   if (bookSummary) {
     next.push(stampNewRecord(scope, 'narrativeSummaryNodes', {
@@ -403,7 +382,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
       level: 'book',
       sourceChapterId: null,
       sourceOutlineNodeId: null,
-      title: '全书叙事摘要',
+      title: translateRegisteredContextSource('summaryBookTitle'),
       summary: bookSummary,
       keywords: extractKeywords(bookSummary, knownEntities),
       sourceHash: await sha256Text(bookSource),
@@ -437,9 +416,11 @@ export async function readNarrativeSummaryContext(args: {
   worldGroupId?: number | null
   maxChapterNodes?: number
   scope?: WorkspaceScope
+  translate?: RegisteredContextTranslator
 }): Promise<string> {
+  const t = args.translate ?? translateRegisteredContextSource
   const scope = args.scope ?? await resolveReadScopeLike(args.projectId)
-  await ensureLocalNarrativeIndexV1({ projectId: args.projectId, scope })
+  try { await ensureLocalNarrativeIndexV1({ projectId: args.projectId, scope }) } catch (error) { rethrowNarrativeIndexError(error, t) }
   const [nodes, outlineNodes, chapters] = await Promise.all([
     readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' })
       .then(rows => rows.filter(node => node.status === 'verified')),
@@ -469,7 +450,6 @@ export async function readNarrativeSummaryContext(args: {
       staleSourceIds.add(node.sourceChapterId)
     }
   }
-  const lines: string[] = ['【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】']
   const priorChapterNodes = nodes
     .filter(node => {
       if (node.level !== 'chapter' || node.sourceChapterId == null) return false
@@ -481,26 +461,21 @@ export async function readNarrativeSummaryContext(args: {
     })
     .sort((a, b) => (orderOf.get(a.sourceChapterId!) ?? -1) - (orderOf.get(b.sourceChapterId!) ?? -1))
 
-  if (priorChapterNodes.length) {
-    lines.push(`【全书截至本章】\n${rollupLines(priorChapterNodes.map(node => `- ${node.title}：${node.summary}`), 1800)}`)
-  }
-
   const volumeNodes = currentVolume
     ? priorChapterNodes.filter(node => {
         const outline = node.sourceOutlineNodeId != null ? byId.get(node.sourceOutlineNodeId) ?? null : null
         return nearestVolume(outline, byId)?.id === currentVolume.id
       })
     : []
-  if (currentVolume && volumeNodes.length) {
-    lines.push(`【本卷截至本章：${currentVolume.title}】\n${rollupLines(volumeNodes.map(node => `- ${node.title}：${node.summary}`), 1200)}`)
-  }
-
-  const recent = priorChapterNodes.slice(-(args.maxChapterNodes ?? 8))
-  if (recent.length) {
-    lines.push('【当前章之前的摘要节点】')
-    for (const node of recent) lines.push(`- ${node.title}：${node.summary}`)
-  }
-  return lines.length > 1 ? lines.join('\n') : ''
+  const capture = (node: NarrativeSummaryNode) => captureSummaryRowV1(
+    node, chapterById.get(node.sourceChapterId!)!, outlineOf.get(node.sourceChapterId!) ?? null,
+  )
+  return formatNarrativeSummaryContextV1({
+    prior: priorChapterNodes.map(capture),
+    volumeTitle: currentVolume?.title,
+    volume: volumeNodes.map(capture),
+    recent: priorChapterNodes.slice(-(args.maxChapterNodes ?? 8)).map(capture),
+  }, t)
 }
 
 export interface RetrievedChunk {

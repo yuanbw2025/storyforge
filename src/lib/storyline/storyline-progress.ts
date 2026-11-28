@@ -1,3 +1,5 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { formatStoryProgressContext, type StoryProgressPresentationV1 } from './progress-context-text'
 /**
  * Phase 39 · 动态故事线进度。
  *
@@ -484,6 +486,7 @@ export async function readStorylineProgressContext(
   projectId: number,
   chapterId?: number | null,
   scope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   const resolved = scope ?? await resolveReadScopeLike(projectId)
   const [arcs, rawProgress, rawCrossings, chapters, outlineNodes] = await Promise.all([
@@ -516,28 +519,23 @@ export async function readStorylineProgressContext(
   }
   if (!progress.length && !crossings.length) return ''
   const arcsById = new Map(arcs.filter(arc => arc.id != null).map(arc => [arc.id!, arc]))
-  const lines = ['【作者确认的故事线当前进度】']
+  const presentation: StoryProgressPresentationV1 = { progress: [], crossings: [], showCrossings: crossings.length > 0 }
   for (const row of progress) {
     const arc = arcsById.get(row.arcId)
     if (!arc) continue
-    const stage = parseStages(arc.stages).find(item => item.id === row.currentStageId)
+    const stage = parseStages(arc.stages, t).find(item => item.id === row.currentStageId)
     const entities = parseEntityNames(row.involvedEntities)
-    lines.push(
-      `- ${arc.name}：${row.status}${stage ? ` / ${stage.title}` : ''}；${row.progressNote}`
-      + `${entities.length ? `；涉及：${entities.join('、')}` : ''}`
-      + `${row.lastActiveChapterTitle ? `（最近：${row.lastActiveChapterTitle}）` : ''}`,
-    )
+    presentation.progress.push({ name: arc.name, status: row.status, stage: stage?.title, note: row.progressNote, entities, recent: row.lastActiveChapterTitle || undefined })
   }
   if (crossings.length) {
-    lines.push('【作者确认的故事线交汇】')
     for (const row of crossings.slice(-40)) {
       const a = arcsById.get(row.arcIdA)
       const b = arcsById.get(row.arcIdB)
       if (!a || !b) continue
-      lines.push(`- ${a.name} × ${b.name}${row.chapterTitle ? ` @ ${row.chapterTitle}` : ''}：${row.note}`)
+      presentation.crossings.push({ a: a.name, b: b.name, chapter: row.chapterTitle || undefined, note: row.note })
     }
   }
-  return lines.join('\n')
+  return formatStoryProgressContext(presentation, t)
 }
 
 async function assertArcStageBoundary(scope: WorkspaceScope, arcId: number, stageId: string | null): Promise<void> {

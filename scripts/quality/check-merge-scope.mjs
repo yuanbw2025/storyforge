@@ -78,6 +78,15 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
+    || ['src/lib/registry/context-sources.ts', 'src/lib/retrieval/retrieval.ts', 'src/lib/retrieval/summary-context-text.ts', 'src/lib/retrieval/index-errors.ts', 'src/lib/narrative/context-text.ts', 'src/lib/foreshadow/context.ts', 'src/lib/storyline/storyline-progress.ts', 'src/lib/storyline/progress-context-text.ts', 'src/lib/types/story-arc.ts', 'tests/fixtures/i18n/narrative-sources-fixture.ts', 'tests/fixtures/i18n/narrative-sources-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-narrative-sources.test.ts', 'tests/regression/R-NS5-retrieval.test.ts',
+      'tests/regression/R-NS5-embedding.test.ts', 'tests/regression/R-C2-character-evidence.test.ts',
+      'tests/regression/R-foreshadow-context.test.ts', 'tests/regression/R-STORY-ARC-malformed-stages.test.ts',
+      'tests/regression/R-HARNESS40-storyline-progress-agent.test.ts', 'tests/regression/R-STAB-storyline-evidence-anchors.test.ts',
+      'tests/regression/R-STAB-storyline-progress-model-contract.test.ts', 'tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-catalogs|-source)?\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/registry/context-sources.ts', 'src/lib/fact-ledger/facts-context-text.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/memory/consistency-dossier-text.ts', 'tests/fixtures/i18n/facts-dossier-fixture.ts', 'tests/fixtures/i18n/facts-dossier-legacy-v1.json', 'tests/fixtures/i18n/facts-dossier-deterministic-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-facts-dossier.test.ts', 'tests/regression/R-MEMORY-9-consistency-dossier.test.ts',
       'tests/regression/R-NS4-current-facts.test.ts', 'tests/regression/R-NS4-fact-predicate-registry.test.ts',
