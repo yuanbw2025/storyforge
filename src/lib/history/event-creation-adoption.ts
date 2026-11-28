@@ -9,9 +9,9 @@ import { scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { assertLongformHistoryScopeV1 } from './authoring-scope'
-import { assertSelectedHistoryEventsCompleteV1, copyHistoryEventCandidatesV1, parseHistoryEventCreationRequestV1, type HistoryEventCandidatesV1, type HistoryEventCreationRequestV1 } from './event-creation-contract'
+import { HISTORY_EVENT_CREATION_FIELDS_V1, assertSelectedHistoryEventsCompleteV1, copyHistoryEventCandidatesV1, parseHistoryEventCreationRequestV1, type HistoryEventCandidatesV1, type HistoryEventCreationRequestV1 } from './event-creation-contract'
 
-export const HISTORY_EVENT_CREATION_FIELDS_V1 = ['title', 'era', 'date', 'description', 'impact'] as const
+export { HISTORY_EVENT_CREATION_FIELDS_V1 } from './event-creation-contract'
 export interface HistoryEventCreationScopeV1 extends WorkspaceScope { worldGroupId: number | null }
 export interface HistoryEventCreationSnapshotV1 {
   version: 1
@@ -22,7 +22,7 @@ export interface HistoryEventCreationSnapshotV1 {
 }
 export interface AdoptHistoryEventCreationInputV1 {
   target: 'historicalTimelineEvents'
-  mode: 'add-many'
+  mode: 'add-many' | 'replace'
   historyEventCreation: HistoryEventCreationSnapshotV1
   data: HistoryEventCandidatesV1
 }
@@ -57,6 +57,7 @@ export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEven
   const result = { version: 1 as const, scope, request, baseline: { histories: copy(baseline.histories), events: copy(baseline.events) }, baselineHash: row.baselineHash }
   const identity = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
   if (result.baseline.events.some(row => request.draftIds.includes(String(row[identity])))) fail('新事件身份不得复用已有原记录。')
+  if (request.mode === 'refine' && result.baseline.events.filter(row => row.id === request.targetId).length !== 1) fail('完善目标须为当前历史分区的唯一原事件，未发起生成。')
   if (request.mode === 'bridge' && request.anchorIds!.some(id => result.baseline.events.filter(row => row.id === id).length !== 1)) fail('衔接起点和终点须属于当前作品的同一历史分区，未发起生成。')
   if (request.mode === 'from-empty' && result.baseline.events.length) fail('原时间轴已有事件，请改为补充候选。')
   return result
@@ -86,15 +87,16 @@ export async function readHistoryEventCreationSnapshotV1(scopeValue: HistoryEven
   })
 }
 
-/** Existing record-only generic adoption remains closed. Only this exact
- * creation contract can add the author's selected, preallocated new rows. */
+/** Generic row creation remains closed. The fixed creation request may add
+ * selected host-allocated rows; the separate refinement Skill may replace only
+ * its frozen original row fields. Both share the original CAS/receipt owner. */
 export async function adoptHistoryEventCreationInTransactionV1(input: AdoptHistoryEventCreationInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
   historyAuthorRecordV1(input, ['target', 'mode', 'historyEventCreation', 'data'], '事件采纳')
-  if (input.target !== 'historicalTimelineEvents' || input.mode !== 'add-many') fail('事件候选只允许增加所选新记录。')
   const snapshot = parseHistoryEventCreationSnapshotV1(input.historyEventCreation)
+  if (input.target !== 'historicalTimelineEvents' || input.mode !== (snapshot.request.mode === 'refine' ? 'replace' : 'add-many')) fail('事件候选必须使用本次固定的创建或原记录修改合同。')
   const candidate = copyHistoryEventCandidatesV1(input.data, snapshot.request)
   const selected = new Set(candidate.selectedIds ?? [])
-  assertSelectedHistoryEventsCompleteV1(candidate)
+  assertSelectedHistoryEventsCompleteV1(candidate, snapshot.request)
   const fields = new Set((FIELD_BY_TARGET.get(input.target) ?? []).map(field => field.field))
   if (HISTORY_EVENT_CREATION_FIELDS_V1.some(field => !fields.has(field))) fail('事件创作字段尚未登记，不允许写入。')
   const tables = historyEventCreationTransactionTablesV1()
@@ -110,6 +112,13 @@ export async function adoptHistoryEventCreationInTransactionV1(input: AdoptHisto
     const result: AdoptResult = { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
     for (const draft of candidate.events.filter(event => selected.has(event.draftId))) {
       const patch = { title: draft.title, era: draft.era, date: draft.date, description: draft.description, impact: draft.impact }
+      if (snapshot.request.mode === 'refine') {
+        const original = baseline.events.find(row => row.id === snapshot.request.targetId)!
+        const changes = Object.fromEntries(snapshot.request.fields!.map(field => [field, patch[field]]))
+        if (await table.update(original.id as number, { ...changes, updatedAt: Date.now() }) !== 1) fail('原事件未能完成保存，候选仍保留。')
+        result.written.push({ id: original.id as number, fields: [...snapshot.request.fields!] })
+        continue
+      }
       const existing = allocatedRows.filter(row => row[identity] === draft.draftId)
       if (existing.length > 1) fail('事件身份重复，未修改原时间轴。')
       if (existing[0]) {
@@ -145,6 +154,11 @@ export async function historyEventCreationMatchesBusinessV1(value: HistoryEventC
     const transaction = Dexie.currentTransaction!
     await resolveHistoryWorkAuthorScopeV1({ projectId: snapshot.scope.projectId, worldId: snapshot.scope.worldId, workId: snapshot.scope.workId }, transaction)
     const rows = await native(transaction, db.historicalTimelineEvents).where('projectId').equals(snapshot.scope.projectId).toArray() as Record<string, unknown>[]
+    if (snapshot.request.mode === 'refine') {
+      const matches = rows.filter(row => row.id === snapshot.request.targetId && row.worldId === snapshot.scope.worldId && row.workId == null && (row.worldGroupId ?? null) === snapshot.scope.worldGroupId)
+      const selected = candidate.events.filter(row => candidate.selectedIds!.includes(row.draftId))
+      return matches.length === 1 && selected.length === 1 && snapshot.request.fields!.every(field => matches[0][field] === selected[0][field])
+    }
     const identity = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
     return candidate.events.filter(row => candidate.selectedIds!.includes(row.draftId)).every(draft => {
       const matches = rows.filter(row => row.worldId === snapshot.scope.worldId && row.workId == null

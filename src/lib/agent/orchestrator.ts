@@ -456,6 +456,7 @@ function governedPromptModuleForTaskV1(
   }
   if (skill.executionMode === 'history-keyword-content') return 'history.keyword-content'
   if (skill.executionMode === 'history-keyword-suggestions') return 'history.keyword-suggestions'
+  if (skill.id === 'world-origin.history-event-refine') return 'history.event-refine'
   if (skill.executionMode === 'history-events') return 'history.timeline'
   if (skill.executionMode === 'history-text') return task.historyTextRequest?.field === 'joint' ? 'history.overview-calendar' : task.historyTextRequest?.field === 'eraSystem' ? 'history.calendar' : 'history.overview'
   if (skill.executionMode === 'worldview-field') return 'worldview.dimension'
@@ -780,8 +781,9 @@ export async function createMasterAgentPlan(input: {
     if ((pinned.historyKeywordSuggestionRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-suggestions')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
     const historyKeywordContentRequest = pinned.historyKeywordContentRequest === undefined ? undefined : parseHistoryKeywordContentRequestV1(pinned.historyKeywordContentRequest)
     const historyKeywordSuggestionRequest = pinned.historyKeywordSuggestionRequest === undefined ? undefined : parseHistoryKeywordSuggestionRequestV1(pinned.historyKeywordSuggestionRequest)
-    if ((pinned.historyEventRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-events')) throw new Error('事件 Skill 必须固定本次草稿身份，其他 Skill 不得携带事件请求。')
+    if ((pinned.historyEventRequest !== undefined) !== (pinned.agentId === 'world-origin' && ['world-origin.history-events', 'world-origin.history-event-refine'].includes(pinnedSkillId))) throw new Error('事件 Skill 必须固定本次草稿身份，其他 Skill 不得携带事件请求。')
     const historyEventRequest = pinned.historyEventRequest === undefined ? undefined : parseHistoryEventCreationRequestV1(pinned.historyEventRequest)
+    if (historyEventRequest && (pinnedSkillId === 'world-origin.history-event-refine') !== (historyEventRequest.mode === 'refine')) throw new Error('事件创建与原记录完善须匹配本次固定Skill。')
     const historyTextRequest = pinned.historyTextRequest === undefined ? undefined : parseHistoryTextRequestV1(pinned.historyTextRequest)
     const powerAuthoringRequest = pinned.powerAuthoringRequest === undefined ? undefined : parsePowerAuthoringRequestV1(pinned.powerAuthoringRequest)
     const characterRevisionRequest = pinned.characterRevisionRequest === undefined
@@ -2442,7 +2444,7 @@ export async function adoptMasterCandidate(input: {
     await adoptRestoredHistoryKeywordContentCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: input.draft })
   } else if (input.payload.skillId === 'world-origin.history-keyword-suggestions') {
     await adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: input.draft })
-  } else if (input.payload.skillId === 'world-origin.history-events') {
+  } else if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(input.payload.skillId ?? '')) {
     await adoptRestoredHistoryEventsCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: input.draft })
   } else if (input.payload.skillId === 'world-origin.history-text') {
     await adoptRestoredHistoryTextCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryTextSnapshotV1, draft: input.draft })
@@ -2636,6 +2638,8 @@ export async function adoptMasterCandidate(input: {
       ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。'
       : input.payload.skillId === 'world-origin.history-keyword-suggestions'
       ? '所选关键词建议已转入独立草稿，尚未成为正式设定。'
+      : input.payload.skillId === 'world-origin.history-event-refine'
+      ? '原事件所选字段已保存。'
       : input.payload.skillId === 'world-origin.history-events'
       ? '所选历史事件已加入时间轴。'
       : input.payload.skillId === 'world-origin.history-text'

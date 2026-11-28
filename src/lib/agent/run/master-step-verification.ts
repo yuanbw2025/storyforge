@@ -38,7 +38,7 @@ function validateCandidateDraft(payload: MasterCandidatePayload, draft: string):
   if (payload.agentId === 'world-origin') {
     if (payload.skillId === 'world-origin.history-keyword-content') { parseHistoryKeywordContentV1(draft, parseHistoryKeywordContentSnapshotV1(payload.baseSnapshot).request); return }
     if (payload.skillId === 'world-origin.history-keyword-suggestions') { parseHistoryKeywordSuggestionsV1(draft, parseHistoryKeywordSuggestionsSnapshotV1(payload.baseSnapshot).request); return }
-    if (payload.skillId === 'world-origin.history-events') { parseHistoryEventCandidatesV1(draft, parseHistoryEventCreationSnapshotV1(payload.baseSnapshot).request); return }
+    if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(payload.skillId ?? '')) { parseHistoryEventCandidatesV1(draft, parseHistoryEventCreationSnapshotV1(payload.baseSnapshot).request); return }
     if (payload.skillId === 'world-origin.history-text') { parseHistoryTextOutputV1(draft, parseHistoryTextSnapshotV1(payload.baseSnapshot).request); return }
     if (payload.skillId === 'world-origin.power-authoring') { parsePowerAuthoringCandidateV1(draft, parsePowerAuthoringSnapshotV1(payload.baseSnapshot)); return }
     if (payload.skillId === 'world-origin.worldview-field') {
