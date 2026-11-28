@@ -249,6 +249,8 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/i18n\/(?:domains\/prompt-execution\/|prompt-execution-text\.)/.test(path)
     || path === 'src/i18n/catalog-source-hashes.json' || path === 'src/lib/agent/prompt-execution.ts'
     || path === 'tests/fixtures/i18n/frozen-envelope-legacy-v1.json')) {
+    units.push('tests/regression/R-I18N-frozen-prompt-locale.test.ts')
+    units.push('tests/regression/R-I18N-history-generation-requests.test.ts')
     units.push('tests/regression/R-I18N-frozen-prompt-envelope.test.ts')
     units.push('tests/regression/R-WEH0F-prompt-execution.test.ts')
     units.push('tests/regression/R-WEH0F-prompt-durable-plan.test.ts')

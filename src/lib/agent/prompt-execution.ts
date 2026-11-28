@@ -71,6 +71,8 @@ export interface PromptTemplateSnapshotV1 {
 
 /** Immutable plan input. The complete template is deliberately stored in the durable plan. */
 export interface PromptExecutionOptionsV1 extends Omit<PromptExecutionRequestV1, 'selection'> {
+  /** Trusted task metadata, frozen by the host and bound in overridesHash. */
+  instructionLocale?: LangCode
   template: PromptTemplateSnapshotV1
   templateHash: string
   parameterValuesHash: string
@@ -375,23 +377,36 @@ export function createPromptExecutionRequestV1(input: Omit<PromptExecutionReques
   }
 }
 
+/** Preserve the exact legacy override hash when no task locale was frozen. */
+function promptExecutionOverrideState(options: Pick<PromptExecutionOptionsV1, 'systemOverride' | 'userOverride' | 'instructionLocale'>) {
+  return {
+    systemOverride: options.systemOverride ?? null,
+    userOverride: options.userOverride ?? null,
+    ...(options.instructionLocale === undefined ? {} : { instructionLocale: options.instructionLocale }),
+  }
+}
+
 export async function freezePromptExecutionOptionsV1(input: {
   request: PromptExecutionRequestV1
   template?: PromptTemplate
+  /** Captured by the trusted task boundary, never taken from a model request. */
+  instructionLocale?: LangCode
 }): Promise<PromptExecutionOptionsV1> {
+  const localeInput = input.instructionLocale
+  if (localeInput !== undefined && !isLangCode(localeInput)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+  // Chinese remains the original wire/hash contract; new foreign runs carry metadata.
+  const instructionLocale = localeInput === 'zh-CN' ? undefined : localeInput
   const { selection, ...request } = createPromptExecutionRequestV1(input.request)
   if (selection) await verifyPromptTemplateSelectionV1(selection)
   const template = selection?.template
     ?? (input.template ? snapshotTemplate(input.template, request.moduleKey) : fail('缺少冻结模板'))
   const parameterValues = request.parameterValues ?? {}
   assertDeclaredParameters(template, parameterValues)
-  const overrides = {
-    systemOverride: request.systemOverride ?? null,
-    userOverride: request.userOverride ?? null,
-  }
+  const overrides = promptExecutionOverrideState({ ...request, instructionLocale })
   return {
     ...request,
     template,
+    ...(instructionLocale === undefined ? {} : { instructionLocale }),
     templateHash: await hashCanonicalValue(template),
     parameterValuesHash: await hashCanonicalValue(parameterValues),
     overridesHash: await hashCanonicalValue(overrides),
@@ -410,9 +425,10 @@ export function parsePromptExecutionOptionsV1(
   if (!isRecord(value) || value.version !== 1) fail('options 版本无效')
   const allowed = new Set([
     'version', 'moduleKey', 'parameterValues', 'systemOverride', 'userOverride',
-    'temperature', 'maxTokens', 'template', 'templateHash', 'parameterValuesHash', 'overridesHash',
+    'temperature', 'maxTokens', 'template', 'templateHash', 'parameterValuesHash', 'overridesHash', 'instructionLocale',
   ])
   if (Object.keys(value).some(key => !allowed.has(key))) fail('options 包含未声明字段')
+  if (value.instructionLocale !== undefined && !isLangCode(value.instructionLocale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
   const request = createPromptExecutionRequestV1({
     moduleKey: normalizeModuleKey(value.moduleKey),
     ...(value.parameterValues === undefined ? {} : { parameterValues: value.parameterValues as Record<string, unknown> }),
@@ -430,6 +446,7 @@ export function parsePromptExecutionOptionsV1(
   return {
     ...request,
     template,
+    ...(value.instructionLocale === undefined ? {} : { instructionLocale: value.instructionLocale }),
     templateHash: value.templateHash,
     parameterValuesHash: value.parameterValuesHash,
     overridesHash: value.overridesHash,
@@ -440,10 +457,7 @@ export async function verifyPromptExecutionOptionsV1(options: PromptExecutionOpt
   const parsed = parsePromptExecutionOptionsV1(options, options.moduleKey)
   const expectedTemplateHash = await hashCanonicalValue(parsed.template)
   const expectedParametersHash = await hashCanonicalValue(parsed.parameterValues ?? {})
-  const expectedOverridesHash = await hashCanonicalValue({
-    systemOverride: parsed.systemOverride ?? null,
-    userOverride: parsed.userOverride ?? null,
-  })
+  const expectedOverridesHash = await hashCanonicalValue(promptExecutionOverrideState(parsed))
   if (
     parsed.templateHash !== expectedTemplateHash
     || parsed.parameterValuesHash !== expectedParametersHash
@@ -452,7 +466,7 @@ export async function verifyPromptExecutionOptionsV1(options: PromptExecutionOpt
 }
 
 export async function renderFrozenPromptExecutionV1(input: {
-  /** Captured by the caller's task/run boundary; omission preserves legacy requests. */
+  /** Must match a frozen locale when present; otherwise omission preserves legacy requests. */
   locale?: LangCode
   options: PromptExecutionOptionsV1
   context: PromptVariableContext
@@ -464,13 +478,15 @@ export async function renderFrozenPromptExecutionV1(input: {
   evidence: PromptExecutionEvidenceV1
   generationOverrides: { temperature?: number; maxTokens?: number }
 }> {
-  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  const localeInput = input.locale
   const context = { ...input.context }
   const hardSystemInput = input.hardSystem
   const authorInstructionInput = input.authorInstruction
   const additionalInput = (input.additionalUserMessages ?? []).map(message => message)
   const options = parsePromptExecutionOptionsV1(input.options, input.options.moduleKey)
+  const locale = localeInput === undefined ? options.instructionLocale ?? 'zh-CN' : localeInput
   if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+  if (options.instructionLocale !== undefined && locale !== options.instructionLocale) throw new Error('I18N_PROMPT_FROZEN_LOCALE_MISMATCH')
   await verifyPromptExecutionOptionsV1(options)
   const hardSystem = assertString(hardSystemInput, 'Harness hardSystem', Infinity)
   const authorInstruction = options.moduleKey === 'story.generate' ? assertString(authorInstructionInput, '作者要求', Infinity).trim() : assertPromptAuthorInstructionV1(authorInstructionInput)
