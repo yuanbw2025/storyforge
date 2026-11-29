@@ -8684,6 +8684,38 @@
         "证据包character-authoring-81feebbed含109份校验文件，绑定27份源码与实际提交、改动前源和独立旧生产者、全部通过/失败原件、函数体比较、类型擦除证明、构建/预算及基线输入。本批只关闭角色定向补全/状态变化和共享选择器工程范围；角色各主页面、维度明细、身份轴/跨世界、角色驱动/修订、创作规则、其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图及真实模型/视觉/原生设备/人工/发行仍待完成。完整模板仍64/251、select仍13/53，尚余187份/40项；内联Skill不充作模板库完成数。8条既有过期Skill未改日期或反复空跑。零前台窗口；外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "Local independent branch only; no push/main merge/deploy/release."
+    },
+    {
+      "id": "character-panels-85",
+      "date": "2026-11-30",
+      "baseCommit": "dafa7afc2a6fb167826680e9dfdd81d06ecfe565",
+      "sourceCommit": "f1f58224a2714dbc5f1b200f7fba41fca187f934",
+      "verificationCommit": "f1f58224a2714dbc5f1b200f7fba41fca187f934",
+      "status": "character-panels-default-requests-shared-acknowledged-field-native-ui-and-original-writers-engineering-verified;other-products-whole-project-and-real-model-acceptance-pending",
+      "scope": [
+        "角色主页面与共享文字保存批次85（character-panels-85）：基线dafa7afc2，实现f1f58224a。CharacterPanel、CharacterDetailCard、CharacterDimensionFields、CharacterAxesPicker、CharacterMinorPanel、CharacterNPCPanel、CharacterExtraPanel、CharacterReadStatus、CharacterWorldAffiliations和CharacterStatusPanel的标题、默认新名称、全部身份轴、维度/分组、字段/选项、提示、空态、计数、按钮、无障碍名称及错误/重试接入六语言。新增character-ui每语言131项，复用上一批23维度/8分组资源；local-save追加9项至每语言42项，原33项逐值保持。角色生成页面的阵容统计、已有角色说明、完整/部分维度与默认作者请求同时本地化，并通过原可信参数捕获发起语言。没有另设作品语言偏好。",
+        "角色原编译轴/顺序/枚举、已有字段值、作者名称、状态字段/值、章节标题和世界关联ID保持原文。44份开工来源已逐项绑定；157处旧Han节点、129种原文有逐处台账，剩余11个Han字面值仅为原getFieldIcon识别作者字段的条件，函数完整hash与原件相等，不是可见文案。中文3种原格式器输入结果及空阵容/完整阵容/部分维度3种真实旧页面点击请求保持逐字相等，兼容夹具先于页面修改运行原组件捕获。",
+        "Character store新增loadFailure仅为瞬时显示状态，不进入表或导出；原Error.message保留，主说明按当前语言显示，未知原因只在主动展开处保留原诊断。AcknowledgedTextField保持原编辑时捕获的writer、作用域、提交匹配、确认凭据、组合输入屏障和显式重试；空message或falsy异常仍保留阻断与重试。角色候选卡组合输入期间同步阻止确认/拒绝，编辑器保持可编辑，换语言不换输入节点、不清空草稿或重发请求。无表/schema/权限/owner迁移。"
+      ],
+      "evidence": [
+        {
+          "command": "Six-language actual character panels, durable candidate UI, readonly sources and original-request comparison",
+          "result": "13文件132个唯一用例通过：新增87项（角色面板45项、实际生成/候选/确认6项、共享文字保存17项、源见证与元数据19项），原相关回归及直接边界45项。面板包含六语言×四种角色编辑24项，验证IME/焦点/选区、切换时无额外读取/写入、正式保存凭据与原身份；其中配角/NPC/路人18项在各自六种语言下实际新增默认名称并删除新记录。另有六语言生成控件、六语言只读状态/损坏恢复、六语言关联失败/原诊断/仅显式重读，以及3种旧页面原请求对照。六语言实际角色生成POST在收到回答前切换语言，候选编辑中再次切换、IME禁止确认、结束后原owner正式采纳；原角色不变且每例仅一次POST。返回为合成数据，不是模型创作质量验收。"
+        },
+        {
+          "command": "Original writer/source control proof and continuous checks",
+          "result": "原character-copilot的12个准备/读取/解析/正式采纳等函数体逐字未变，仅默认作者请求格式器改为原生文本，两种已知错误更换为保留原消息的领域错误。按明确规则仅还原新错误构造、移除瞬时显示状态，并还原空错误fallback后，character store的1797个AST叶子及AcknowledgedTextField原flush回调的494个叶子与开工源相同。三注册表、编译维度/身份轴、state-card类型、共享CandidateDraftEditor及六份character-authoring资源不变；manifest仅新增character-ui、同步local-save两行。以后单改上述页面、共享保存器、语言包、编译元数据、状态解析、store、创建Copilot或原夹具均选中相关多语言与生命周期检查，持续路由78项通过。"
+        },
+        {
+          "command": "Strict types, zero-warning source/tooling lint, resources, one full build and original bundle gates",
+          "result": "严格应用编译及四份新增测试类型、应用/测试及工程零警告lint、六语言资源/源版本门通过。只做一次完整Web/UI preview/独立播放器/PWA构建，App35.75秒；原体积门不提高，入口13.5/5.7 KiB、最大普通块594.7/165.6 KiB、PDF worker2157.9/475.2 KiB。App段32个归一化旧告警身份与批次84相等，无新增。390/63/18项现行基线输入指纹逐项不变，原回执直接复用，不重复测量或重绑。所有失败原件保留：初轮夹具把input值当textContent、模拟函数跨例未复位、未按组合输入的实际onChange时点捕获writer，及把保存屏障包装异常当原异常本体，均只修正测试接口。实际采纳用例首次在首个DB写入后提前关闭隔离库，虽断言通过但命令有未处理DatabaseClosedError，不能算整条命令通过；等待页面onAdopted/重载完成后六语言命令退出0。React act提示仍保留在原日志，不伪称浏览器或人工验收。"
+        }
+      ],
+      "artifact": "character-panels-f1f58224a",
+      "remaining": [
+        "本批证据包character-panels-f1f58224a含136份校验文件，绑定37份本批源码、44份开工来源、独立旧组件/格式器夹具、逐处台账、全部原始报告及函数/构建/基线证据。只关闭上述角色页面与共享保存反馈的工程范围；角色驱动/修订、创作规则、其它产品/页面/客户端/播放器/帮助/媒资/计量、普通外语意图和真实模型/视觉/原生设备/人工/发行仍未完成。完整模板64/251、Prompt select13/53不变，尚余187份/40项。8条既有过期Skill保留待对应产品实际复核，未改日期或反复空跑。零前台窗口；外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
