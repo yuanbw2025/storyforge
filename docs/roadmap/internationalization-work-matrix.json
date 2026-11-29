@@ -7939,7 +7939,7 @@
       "evidence": [
         {
           "command": "Targeted Vitest8suites+finalruntimeboundaryfile;strict app/testtypes;TS lint;resource/Node checks",
-          "result": "269initial+62finalfilepass;74Nodepass.Zero model/network/UIwindow interactions.Original lifecycle/recovery/permissions remain in existing actualdurable regressions.3external source-policycomparisons/3mutants;notpermanentcodesnapshots."
+          "result": "269initial+62finalfilepass;52NodeRoutingPass.Zero model/network/UIwindow interactions.Original lifecycle/recovery/permissions remain in existing actualdurable regressions.3external source-policycomparisons/3mutants;notpermanentcodesnapshots."
         },
         {
           "command": "Independent measured narrative baseline/domain projection",
@@ -7952,6 +7952,34 @@
       "remaining": [
         "GenericMastercauseflattening/messages/planning/review/repair;channels/defaulttitles;otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.",
         "Foreignreadyfalse;wholegoalnotcomplete;fullassets47/251,selects7/53.No push/mainmerge/deploy/release."
+      ],
+      "evidenceCountCorrection": "The standalone router log contains52passingtests. Earlier74was a documentation counting error; raw logs retained and correction appended to the artifact."
+    },
+    {
+      "id": "master-error-cause-64",
+      "date": "2026-11-29",
+      "baseCommit": "b97e8b174f21db007d4503274f23c8e16dd7d441",
+      "sourceCommit": "e87dddc89",
+      "status": "targeted-verified-history-error-cause-consumption;genericMaster/integration/whole-project-pending",
+      "scope": [
+        "Atomic ephemeral legacy message+originalcause;11existing catch paths keepidentity;5historycandidatepanels consume it.Old string API/functionalclear/persistedmessages unchanged.",
+        "No newresourcekeys/schema/table/owner/permission/retry/Worklanguage.ChangedglobalUIlanguage does not read/write DB or re-run models."
+      ],
+      "evidence": [
+        {
+          "command": "ActualuseMasterCopilot/IndexedDB/native HistoryFailure;relatedsave/restore/candidateconsumers",
+          "result": "12sixlocaleWorld/Workcause/externalsame-text/owner-clearcases+7files123relatedcases pass.0network/model/foregroundwindows.World0Work.Initialactfixturewarnings retained;correctedfixture passes unchanged product assertions."
+        },
+        {
+          "command": "Strictapp/testtypes,TS lint,scoperouting,baseline input verification",
+          "result": "Types pass;7TSzerowarnings;53NodeRoutingpass.All470existingnarrativebindings unchanged andreceiptsreused.No repeatedfullbuild/browser/inventory.Corrected63routercounttoactual52."
+        }
+      ],
+      "artifactId": "master-cause-e87dddc89",
+      "targetedInitialSealedFiles": 34,
+      "remaining": [
+        "GenericMasterUI/messages/planner/review/repair/channels/defaulttitles;otherproducts/platforms/docs/media/units andrealmodel/human/release.",
+        "Nextcohesiveintegrationbuild/budget/headlessUIpending.Lastfullscope/buildstill9cc5ef12f.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
     }
   ],
