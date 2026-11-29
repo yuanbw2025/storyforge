@@ -132,6 +132,17 @@ function manualChunkFor(moduleId: string): string | undefined {
     || /\/src\/i18n\/domains\/work-kind\/[^/]+\.json$/.test(id)) return 'work-kind-text'
   if (id.endsWith('/src/i18n/local-save.ts')
     || /\/src\/i18n\/domains\/local-save\/[^/]+\.json$/.test(id)) return 'local-save-text'
+  // These presenters and error identities are passive leaves. Keep their
+  // dictionaries out of the store/context closure; their base class belongs
+  // to the pure core below so neither leaf imports an initializing store.
+  if (/\/src\/i18n\/(?:master-ui|master-ui-errors|master-candidate-fields|longform-next-request)\.ts$/.test(id)
+    || id.endsWith('/src/lib/agent/longform-next-request.ts')
+    || /\/src\/i18n\/domains\/master-ui\/[^/]+\.json$/.test(id)) return 'master-ui-domain'
+  if (id.endsWith('/src/i18n/voice-errors.ts')
+    || /\/src\/i18n\/domains\/voice-errors\/[^/]+\.json$/.test(id)) return 'voice-error-domain'
+  if (/\/src\/i18n\/history-analysis-(?:errors|catalogs)\.ts$/.test(id)
+    || id.endsWith('/src/lib/history/analysis-errors.ts')
+    || /\/src\/i18n\/domains\/history-analysis\/[^/]+\.json$/.test(id)) return 'history-analysis-text'
   // Error identity and its native renderers are passive leaves. Keep them
   // together without pulling store/adoption initialization into this chunk.
   if (id.endsWith('/src/lib/history/guard-errors.ts')
@@ -155,7 +166,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Pure core messages/format/state have no dependency on product stores.
   // Cache the first-screen language contract independently of their large cycle.
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
-    || /\/src\/i18n\/(?:catalog|core|resources|format|state|message-error|content-signature)\.ts$/.test(id)
+    || /\/src\/i18n\/(?:catalog|core|resources|format|state|message-error|domain-error|content-signature)\.ts$/.test(id)
     || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
   // Registered source text is a passive renderer; foreign dictionaries remain lazy.
   if (/\/src\/i18n\/registered-context(?:-source)?\.ts$/.test(id)

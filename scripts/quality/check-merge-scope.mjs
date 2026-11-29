@@ -250,13 +250,13 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/master-ui\/|master-(?:ui|ui-errors|candidate-fields)\.|longform-next-request\.|domain-error\.)/.test(path)
     || /^src\/components\/agent\/(?:ChatCopilotPanel|CandidateDraftEditor|CreativeArtifactSummary|CopilotGenerationStatus|LegacySettingHistory|MasterFailure|CompanionPortrait|CompanionSettings)\.tsx$/.test(path)
-    || ['src/components/longform/LongformAgentProgress.tsx', 'src/lib/agent/longform-progress.ts', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/agent/creative-run-preview.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json'].includes(path))) {
+    || ['src/components/longform/LongformAgentProgress.tsx', 'src/lib/agent/longform-progress.ts', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/agent/creative-run-preview.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json', 'vite.config.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-master-details.test.tsx', 'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-I18N-domain-error.test.ts', 'tests/regression/R-I18N-master-error-cause.test.tsx', 'tests/regression/R-INPUT-AREA-consumers.test.tsx', 'tests/regression/R-MDREADER-051-candidates.test.tsx', 'tests/regression/R-EDITOR7-save-and-history.test.tsx', 'tests/regression/R-LONGFORM-agent-experience.test.ts', 'tests/regression/R-LONGFORM-agent-post-adoption.test.ts')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:voice-errors|master-ui)\/|voice-errors\.|master-ui-errors\.)/.test(path)
     || /^src\/lib\/longform-voice\//.test(path)
-    || ['src/components/agent/ChatCopilotPanel.tsx', 'src/components/agent/useCompanionVoice.ts', 'src/components/agent/CompanionSettings.tsx', 'src/components/character-interaction/useChatVoice.ts', 'src/stores/companion.ts', 'src/i18n/catalog.json', 'src/i18n/catalog-source-hashes.json'].includes(path))) {
+    || ['src/components/agent/ChatCopilotPanel.tsx', 'src/components/agent/useCompanionVoice.ts', 'src/components/agent/CompanionSettings.tsx', 'src/components/character-interaction/useChatVoice.ts', 'src/stores/companion.ts', 'src/i18n/catalog.json', 'src/i18n/catalog-source-hashes.json', 'vite.config.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-voice-locale.test.tsx', 'tests/regression/R-I18N-companion-settings.test.tsx', 'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-LONGFORM-voice-session.test.ts', 'tests/regression/R-LONGFORM-voice-contract.test.ts', 'tests/regression/R-CHAT-07-voice-player.test.tsx')
     typeConfigs.push('tsconfig.json')
   }

@@ -553,7 +553,7 @@ test('Master cause retention and history error resources retain language switchi
 })
 
 test('Master shell and registry changes retain six-language candidate, progress, source and owner/error checks', () => {
-  for (const file of ['src/i18n/domains/master-ui/fr.json', 'src/i18n/master-ui-errors.ts', 'src/i18n/master-candidate-fields.ts', 'src/i18n/domain-error.ts', 'src/components/agent/ChatCopilotPanel.tsx', 'src/components/agent/CompanionPortrait.tsx', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json']) {
+  for (const file of ['src/i18n/domains/master-ui/fr.json', 'src/i18n/master-ui-errors.ts', 'src/i18n/master-candidate-fields.ts', 'src/i18n/domain-error.ts', 'src/components/agent/ChatCopilotPanel.tsx', 'src/components/agent/CompanionPortrait.tsx', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json', 'vite.config.ts']) {
     const selected = plan([file], present)
     for (const suite of ['R-I18N-master-details.test.tsx', 'R-I18N-master-shell-source-contract.test.ts', 'R-I18N-domain-error.test.ts', 'R-I18N-master-error-cause.test.tsx', 'R-INPUT-AREA-consumers.test.tsx', 'R-MDREADER-051-candidates.test.tsx', 'R-EDITOR7-save-and-history.test.tsx', 'R-LONGFORM-agent-experience.test.ts', 'R-LONGFORM-agent-post-adoption.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
@@ -561,7 +561,7 @@ test('Master shell and registry changes retain six-language candidate, progress,
 })
 
 test('Voice dictionaries and settings retain six-language capture, cancellation, limited transport and browser-only acceptance checks', () => {
-  for (const file of ['src/i18n/domains/voice-errors/es.json', 'src/i18n/domains/master-ui/de.json', 'src/i18n/voice-errors.ts', 'src/lib/longform-voice/session.ts', 'src/components/agent/useCompanionVoice.ts', 'src/components/agent/CompanionSettings.tsx', 'src/components/character-interaction/useChatVoice.ts', 'src/stores/companion.ts', 'src/i18n/catalog.json']) {
+  for (const file of ['src/i18n/domains/voice-errors/es.json', 'src/i18n/domains/master-ui/de.json', 'src/i18n/voice-errors.ts', 'src/lib/longform-voice/session.ts', 'src/components/agent/useCompanionVoice.ts', 'src/components/agent/CompanionSettings.tsx', 'src/components/character-interaction/useChatVoice.ts', 'src/stores/companion.ts', 'src/i18n/catalog.json', 'vite.config.ts']) {
     const selected = plan([file], present)
     for (const suite of ['R-I18N-voice-locale.test.tsx', 'R-I18N-companion-settings.test.tsx', 'R-I18N-master-shell-source-contract.test.ts', 'R-LONGFORM-voice-session.test.ts', 'R-LONGFORM-voice-contract.test.ts', 'R-CHAT-07-voice-player.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
