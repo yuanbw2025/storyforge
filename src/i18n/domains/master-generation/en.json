@@ -50,13 +50,6 @@
   "storyHarnessContext": "[Official context registered by the Harness]\n{text}",
   "officialEmpty": "(No official setting has been filled in yet)",
   "storyCandidateValue": "Candidate text",
-  "storyLabel_logline": "Logline",
-  "storyLabel_concept": "Story concept",
-  "storyLabel_theme": "Story theme",
-  "storyLabel_centralConflict": "Central conflict",
-  "storyLabel_plotPattern": "Plot pattern",
-  "storyLabel_mainPlot": "Main-plot intent",
-  "storyLabel_subPlots": "Subplot intent",
   "storyMode_create": "The target field is empty. Create a concrete story candidate for review; do not return placeholder instructions.",
   "storyMode_expand": "Preserve the current facts and direction of the target field, adding causality, constraints and specificity.",
   "storyMode_rewrite": "You may rewrite the target field, while respecting other confirmed fields and official context. Do not rewrite those fields along with it.",
@@ -68,6 +61,5 @@
   "policyStoryPartial": "Keep existing worldbuilding and story-core fields fixed and complete only the target field. Characters, storylines or outlines may help infer missing connections, but do not overwrite other author-filled fields or write inferred content to nontarget fields.",
   "policyStoryComplete": "Generate the target field strictly from existing worldbuilding and the story core, using characters, storylines and outlines to check downstream compatibility. Downstream evidence cannot overwrite confirmed upstream content.",
   "characterCallLabel": "Character Agent",
-  "storyCallLabel": "Story-core Skill",
-  "characterCandidateLabel": "New character"
+  "storyCallLabel": "Story-core Skill"
 }

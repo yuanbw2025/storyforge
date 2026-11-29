@@ -342,13 +342,13 @@
       }
     },
     "domain:master-ui": {
-      "sourceHash": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75",
+      "sourceHash": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9",
       "translationSourceHashes": {
-        "en": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75",
-        "fr": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75",
-        "de": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75",
-        "it": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75",
-        "es": "cdd85f8f952b1d472ae93ac81c763f4e7fa767fa5141a6a95dd2044418429d75"
+        "en": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9",
+        "fr": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9",
+        "de": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9",
+        "it": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9",
+        "es": "943385dad48637132a8f90f0c5bb4d12d2a3c1988715ea90dd3ef3567d9fc9e9"
       }
     },
     "domain:voice-errors": {
@@ -362,13 +362,13 @@
       }
     },
     "domain:master-generation": {
-      "sourceHash": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f",
+      "sourceHash": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22",
       "translationSourceHashes": {
-        "en": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f",
-        "fr": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f",
-        "de": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f",
-        "it": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f",
-        "es": "de44fed89c1e13cc6cef35753cecd19defcb4fda9de0f9ee99188361fed6706f"
+        "en": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22",
+        "fr": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22",
+        "de": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22",
+        "it": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22",
+        "es": "ce443985331e6d865f60f12402a34c394e2afc30cc288b9c498470abed6dde22"
       }
     }
   }

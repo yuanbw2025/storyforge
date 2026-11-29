@@ -50,13 +50,6 @@
   "storyHarnessContext": "[Vom Harness registrierter offizieller Kontext]\n{text}",
   "officialEmpty": "(Noch keine offizielle Weltenbeschreibung ausgefüllt)",
   "storyCandidateValue": "Vorgeschlagener Text",
-  "storyLabel_logline": "Ein-Satz-Handlung",
-  "storyLabel_concept": "Erzählkonzept",
-  "storyLabel_theme": "Erzählthema",
-  "storyLabel_centralConflict": "Zentraler Konflikt",
-  "storyLabel_plotPattern": "Handlungsmuster",
-  "storyLabel_mainPlot": "Absicht der Haupthandlung",
-  "storyLabel_subPlots": "Absichten der Nebenhandlungen",
   "storyMode_create": "Das Zielfeld ist leer. Erstelle einen konkreten Erzählvorschlag zur Prüfung und keine Platzhalteranweisung.",
   "storyMode_expand": "Bewahre Fakten und Ausrichtung des Zielfelds und ergänze Kausalität, Vorgaben und konkrete Einzelheiten.",
   "storyMode_rewrite": "Du darfst das Zielfeld umschreiben, musst aber andere bestätigte Felder und den offiziellen Kontext beachten. Schreibe sie nicht nebenbei um.",
@@ -68,6 +61,5 @@
   "policyStoryPartial": "Halte vorhandene Weltangaben und Felder des Erzählkerns fest und ergänze nur das Zielfeld. Figuren, Handlungsstränge oder Gliederungen können fehlende Verbindungen erschließen; überschreibe dabei keine anderen ausgefüllten Felder und schreibe die Ableitungen nicht in andere Felder.",
   "policyStoryComplete": "Erstelle das Zielfeld streng anhand der ausgefüllten Weltangaben und des Erzählkerns. Prüfe mit vorhandenen Figuren, Handlungssträngen und Gliederungen die nachgelagerte Vereinbarkeit. Nachgelagerte Belege dürfen bestätigten vorgelagerten Inhalt nicht überschreiben.",
   "characterCallLabel": "Figuren-Agent",
-  "storyCallLabel": "Skill für den Erzählkern",
-  "characterCandidateLabel": "Neue Figur"
+  "storyCallLabel": "Skill für den Erzählkern"
 }

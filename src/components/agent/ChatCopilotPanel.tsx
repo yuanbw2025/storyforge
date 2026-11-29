@@ -2,6 +2,7 @@ import { useTranslation } from '../../i18n'
 import { masterUITranslator, masterDomainLabels } from '../../i18n/master-ui'
 import { formatNumber } from '../../i18n/format'
 import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
+import { masterCandidateLabelV1 } from '../../i18n/master-candidate-label'
 import MasterMessageText from './MasterMessageText'
 import './agent-workspace.css'
 import CodexPanel from '../codex/CodexPanel'
@@ -503,7 +504,7 @@ export default function ChatCopilotPanel({
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-text-primary">
-                  {t('candidatePending', { label: candidate.payload.label })}
+                  {t('candidatePending', { label: masterCandidateLabelV1(lang, candidate.payload) })}
                 </span>
                 <span
                   className="max-w-[45%] truncate text-[10px] text-text-muted"
@@ -515,7 +516,7 @@ export default function ChatCopilotPanel({
                 </span>
               </div>
               <p className="mb-2 text-xs text-text-secondary">
-                {t('writeLocation', { label: candidate.payload.label, append: candidate.payload.proseOperation === 'continue' ? t('appendToOriginal') : '' })}
+                {t('writeLocation', { label: masterCandidateLabelV1(lang, candidate.payload), append: candidate.payload.proseOperation === 'continue' ? t('appendToOriginal') : '' })}
               </p>
               {candidate.payload.agentId === 'prose' && <button type="button" className="mb-2 flex items-center gap-1 text-xs text-accent" onClick={() => voice.speak(candidate.event.content)}><Volume2 size={14} />{t('speakProseLimit')}</button>}
               <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}

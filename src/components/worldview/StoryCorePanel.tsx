@@ -26,6 +26,11 @@ import {
 } from '../shared/initial-record-target'
 import HarnessEvidencePanel from '../agent/HarnessEvidencePanel'
 import CopilotGenerationStatus from '../agent/CopilotGenerationStatus'
+import MasterFailure from '../agent/MasterFailure'
+import { useTranslation } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { masterUITranslator } from '../../i18n/master-ui'
+import { storyCoreFieldLabelV1, storyCoreFieldPresentationV1 } from '../../i18n/story-core-presentation'
 
 // ── 字段定义 ──────────────────────────────────────────────────
 
@@ -38,21 +43,10 @@ interface FieldDef {
   saveKey: StoryCoreField
 }
 
-const FIELD_PRESENTATION: Record<StoryCoreField, Pick<FieldDef, 'emoji' | 'description' | 'dimension'>> = {
-  logline: { emoji: '📜', description: '用一句话讲清楚你的故事是什么。', dimension: '一句话故事（logline）' },
-  concept: { emoji: '💡', description: "独特设定或反差点：'如果……会怎么样？'", dimension: '故事概念（high concept）' },
-  theme: { emoji: '🎯', description: '想探讨的人性/价值观主题。', dimension: '故事主题' },
-  centralConflict: { emoji: '⚔️', description: '人物想获得或守住什么、阻力来自哪里，以及怎样主动应对。', dimension: '核心冲突' },
-  plotPattern: { emoji: '📊', description: '事件怎样反复而变化、成果怎样积累，以及视角与信息如何呈现。', dimension: '故事模式' },
-  mainPlot: { emoji: '🛤', description: '核心情节意图 — 主角的目标与阻碍；确认后可投影为多条可执行故事线。', dimension: '故事主线意图' },
-  subPlots: { emoji: '🎼', description: '副线意图（情感线 / 配角线 / 暗线 / 悬念线），可投影为多条故事线。', dimension: '故事复线意图' },
-}
-
 export const STORY_CORE_PANEL_FIELDS: readonly FieldDef[] = STORY_CORE_GENERATABLE_FIELD_SPECS.map(spec => ({
   key: spec.field,
-  label: spec.aiGeneration.label,
   saveKey: spec.field,
-  ...FIELD_PRESENTATION[spec.field],
+  ...storyCoreFieldPresentationV1('zh-CN', spec.field),
 }))
 
 const FIELDS = STORY_CORE_PANEL_FIELDS
@@ -67,6 +61,9 @@ interface Props {
 }
 
 export default function StoryCorePanel({ project, initialStoryCoreId, resizableInputs = false, confirmedLocalSaves = false }: Props) {
+  const { lang } = useTranslation()
+  const t = masterUITranslator(lang)
+  const fields = FIELDS.map(field => ({ ...field, ...storyCoreFieldPresentationV1(lang, field.key) }))
   const { storyCore, saveStoryCore, storyCoreSaveWitnesses } = useWorldviewStore()
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const { authorScope, reloadCurrent } = useScopedWorldviewReadback(project, activeGroupId)
@@ -119,8 +116,8 @@ export default function StoryCorePanel({ project, initialStoryCoreId, resizableI
       }`}
     >
       {/* ── 左侧导航 ── */}
-      <div className="flex flex-wrap md:block md:w-40 shrink-0 gap-1 space-y-0.5 pt-1" aria-label="故事字段">
-        {FIELDS.map(f => {
+      <div className="flex flex-wrap md:block md:w-40 shrink-0 gap-1 space-y-0.5 pt-1" aria-label={t('storyFieldsAria')}>
+        {fields.map(f => {
           const active = activeKey === f.key
           const hasContent = values[f.key] != null && values[f.key] !== ''
           const isFieldStreaming = copilot.busy && runningKey === f.key
@@ -142,7 +139,7 @@ export default function StoryCorePanel({ project, initialStoryCoreId, resizableI
                 </p>
                 {hasContent && (
                   <p className="text-[10px] text-text-muted truncate">
-                    {typeof values[f.key] === 'string' ? `${values[f.key].slice(0, 12)}…` : '格式异常'}
+                    {typeof values[f.key] === 'string' ? <span data-i18n-original-content="story-core-preview">{`${values[f.key].slice(0, 12)}…`}</span> : t('storyInvalidFormat')}
                   </p>
                 )}
               </div>
@@ -152,8 +149,8 @@ export default function StoryCorePanel({ project, initialStoryCoreId, resizableI
               {hasPendingCandidate && !isFieldStreaming && (
                 <span
                   className="w-2 h-2 rounded-full bg-warning shrink-0"
-                  title="有待确认候选"
-                  aria-label={`${f.label}有待确认候选`}
+                  title={t('storyPendingTitle')}
+                  aria-label={t('storyPendingAria', { label: f.label })}
                 />
               )}
             </button>
@@ -164,7 +161,7 @@ export default function StoryCorePanel({ project, initialStoryCoreId, resizableI
       {/* ── 右侧：所有字段同时渲染，hidden 控制显示 ── */}
       <div className="flex-1 min-w-0">
         <CopilotGenerationStatus busy={copilot.busy && !copilot.pendingCandidates.length} onStop={copilot.stop} />
-        {FIELDS.map(f => (
+        {fields.map(f => (
           <div key={f.key} className={activeKey === f.key ? '' : 'hidden'}>
             <FieldEditor
               resizableInputs={resizableInputs}
@@ -182,9 +179,9 @@ export default function StoryCorePanel({ project, initialStoryCoreId, resizableI
               activeGroupId={activeGroupId}
               copilot={copilot}
               candidate={pendingStoryCoreCandidates.find(candidate => candidate.payload.storyCoreField === f.key)}
-              otherPendingStoryCoreLabel={pendingStoryCoreCandidates.find(
+              otherPendingStoryCoreField={pendingStoryCoreCandidates.find(
                 candidate => candidate.payload.storyCoreField !== f.key,
-              )?.payload.label}
+              )?.payload.storyCoreField}
               hasOtherPendingCandidates={hasOtherPendingCandidates}
               onRunningChange={running => setRunningKey(running ? f.key : null)}
               onAdopted={async candidate => {
@@ -212,7 +209,7 @@ function FieldEditor({
   activeGroupId,
   copilot,
   candidate,
-  otherPendingStoryCoreLabel,
+  otherPendingStoryCoreField,
   hasOtherPendingCandidates,
   onRunningChange,
   onAdopted,
@@ -226,11 +223,13 @@ function FieldEditor({
   activeGroupId: number | null
   copilot: ReturnType<typeof useMasterCopilot>
   candidate?: PendingMasterCandidate
-  otherPendingStoryCoreLabel?: string
+  otherPendingStoryCoreField?: StoryCoreField
   hasOtherPendingCandidates: boolean
   onRunningChange: (running: boolean) => void
   onAdopted: (candidate: PendingMasterCandidate) => Promise<void>
 }) {
+  const { lang } = useTranslation()
+  const t = masterUITranslator(lang)
   const [hint, setHint] = useState('')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({})
   const [systemOverride, setSystemOverride] = useState<string | null>(null)
@@ -243,6 +242,7 @@ function FieldEditor({
         field: field.key,
         mode,
         hint,
+        locale: lang,
       })
       await copilot.submitTargetedRequest(request, {
         agentId: 'world-origin',
@@ -283,7 +283,7 @@ function FieldEditor({
           inputAreaLayout={inputAreaLayoutV1(resizableInputs, `story.${field.key}`)}
           value={value}
           onChange={onChange}
-          placeholder={`点击填写${field.label}…`}
+          placeholder={t('storyPlaceholder', { label: field.label })}
         />
       </div>
 
@@ -294,7 +294,7 @@ function FieldEditor({
           <input
             value={hint}
             onChange={e => setHint(e.target.value)}
-            placeholder="补充提示（可选）"
+            placeholder={t('storyHint')}
             className="min-w-0 flex-1 basis-40 px-2 py-1.5 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
           />
           <button
@@ -305,7 +305,7 @@ function FieldEditor({
             {copilot.busy
               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
               : <Sparkles className="w-3.5 h-3.5" />}
-            AI 生成
+            {t('storyGenerate')}
           </button>
         </div>
 
@@ -320,31 +320,29 @@ function FieldEditor({
         />
 
         {copilot.error && (
-          <p className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-            {copilot.error}
-          </p>
+          <MasterFailure error={copilot.error} cause={copilot.errorCause} className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" />
         )}
 
         {hasOtherPendingCandidates && (
           <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-            主 Agent 还有其他待确认候选，请先在右侧副驾中处理。
+            {t('storyOtherPending')}
           </p>
         )}
 
-        {!candidate && otherPendingStoryCoreLabel && (
+        {!candidate && otherPendingStoryCoreField && (
           <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-            “{otherPendingStoryCoreLabel}”还有待确认候选，请先处理后再生成其他字段。
+            {t('storyOtherFieldPending', { label: storyCoreFieldLabelV1(lang, otherPendingStoryCoreField) })}
           </p>
         )}
 
         {candidate && (
           <section className="border border-accent/30 bg-bg-surface p-4 rounded-lg">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-text-primary">待确认 · {candidate.payload.label}</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('candidatePending', { label: field.label })}</h3>
               <span className="text-[11px] text-text-muted">
                 {candidate.payload.contextEvidence
-                  ? `参考资料约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens（非实际用量）`
-                  : `${candidate.payload.contextSources.length} 个输入来源`}
+                  ? t('storyReferenceEstimate', { tokens: formatNumber(lang, candidate.payload.contextEvidence.estimatedInputTokens) })
+                  : t('sourceCount', { count: candidate.payload.contextSources.length })}
               </span>
             </div>
             <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
@@ -377,7 +375,7 @@ function FieldEditor({
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                拒绝
+                {t('reject')}
               </button>
               <button
                 type="button"
@@ -389,7 +387,7 @@ function FieldEditor({
                 {copilot.busy
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   : <Check className="h-3.5 w-3.5" />}
-                采纳
+                {t('adopt')}
               </button>
             </div>
           </section>

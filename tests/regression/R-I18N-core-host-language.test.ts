@@ -9,7 +9,7 @@ import { prepareMasterGenerationLocale } from '../../src/i18n/master-generation'
 import { characterOutputContractV1, storyCoreHardSystemV1 } from '../../src/i18n/core-generation'
 import { CHARACTER_DIMENSIONS } from '../../src/lib/character/character-dimensions'
 import { prepareCharacterCopilot } from '../../src/lib/agent/character-copilot'
-import { prepareStoryCoreCopilot, STORY_CORE_FIELDS, STORY_CORE_FIELD_LABELS, STORY_CORE_FIELD_CAPABILITIES } from '../../src/lib/agent/story-core-copilot'
+import { prepareStoryCoreCopilot, formatStoryCoreGenerationRequestV1, STORY_CORE_FIELDS, STORY_CORE_FIELD_LABELS, STORY_CORE_FIELD_CAPABILITIES } from '../../src/lib/agent/story-core-copilot'
 import { prepareInspirationCopilot } from '../../src/lib/agent/inspiration-copilot'
 import { buildCoreSkillInputGuidanceV1 } from '../../src/lib/agent/core-input-guidance'
 import { buildAgentSkillInputGuidanceV1, getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
@@ -104,6 +104,24 @@ it.each(SUPPORTED_LOCALES)('%s captures direct-call templates before resource/co
       })
       await expect(prepareRow(row, options, 'zh-CN')).rejects.toThrow('I18N_PROMPT_FROZEN_LOCALE_MISMATCH')
     }
+  }
+})
+
+it.each(SUPPORTED_LOCALES)('%s sends the actual native field default through the full preparer without exempting its system-owned instruction', async locale => {
+  const row = coreRows.find(value => value.kind === 'story-expand')!
+  for (const mode of ['expand', 'rewrite', 'polish'] as const) {
+    await restore(row)
+    const before = await tableSnapshot(), hint = 'Author hint 原文 {value}'
+    const request = formatStoryCoreGenerationRequestV1({ field: 'concept', mode, hint, locale })
+    const pending = prepareStoryCoreCopilot({ projectId: row.input.projectId, scope: row.input.scope,
+      worldGroupId: null, authorRequest: request, configOverride: gold.config as AIConfig, locale })
+    setLang(locale === 'de' ? 'fr' : 'de')
+    const result = await pending, text = result.prepared.messages.map(message => message.content).join('\n')
+    expect(result.input.targetField).toBe('concept'); expect(result.input.mode).toBe(mode)
+    expect(text).toContain(request); expect(result.input.authorRequest).toBe(request)
+    if (locale !== 'zh-CN') expect(ownText(text, row).split(hint).join('')).not.toMatch(/\p{Script=Han}/u)
+    expect(result.promptExecutionEvidence?.renderedPromptHash).toBe(await hashCanonicalValue(result.prepared.messages))
+    expect(await tableSnapshot()).toEqual(before)
   }
 })
 

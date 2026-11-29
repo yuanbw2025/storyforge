@@ -50,13 +50,6 @@
   "storyHarnessContext": "【Harness 登记的正式上下文】\n{text}",
   "officialEmpty": "（当前没有已填写的正式设定）",
   "storyCandidateValue": "候选正文",
-  "storyLabel_logline": "一句话故事",
-  "storyLabel_concept": "故事概念",
-  "storyLabel_theme": "故事主题",
-  "storyLabel_centralConflict": "核心冲突",
-  "storyLabel_plotPattern": "故事模式",
-  "storyLabel_mainPlot": "故事主线意图",
-  "storyLabel_subPlots": "故事复线意图",
   "storyMode_create": "目标字段为空：创建可审阅的具体故事候选，不得返回占位说明。",
   "storyMode_expand": "保留目标字段当前已有事实和方向，在其基础上补足因果、约束与具体性。",
   "storyMode_rewrite": "允许重写目标字段，但必须遵守其他已确认字段和正式上下文，不得顺手改写它们。",
@@ -68,6 +61,5 @@
   "policyStoryPartial": "锁定已有世界观或故事核心字段，只补足当前目标字段；可用角色、故事线或大纲反推缺失联系，但不得覆盖作者已填写的其他字段，也不得把反推内容写入非目标字段。",
   "policyStoryComplete": "严格依据已填写世界观与故事核心生成目标字段，并用现有角色、故事线和大纲检查下游兼容性；下游证据不能覆盖已确认上游。",
   "characterCallLabel": "角色领域 Agent",
-  "storyCallLabel": "故事核心 Skill",
-  "characterCandidateLabel": "新角色"
+  "storyCallLabel": "故事核心 Skill"
 }

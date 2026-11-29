@@ -50,13 +50,6 @@
   "storyHarnessContext": "[Contexto oficial registrado por el Harness]\n{text}",
   "officialEmpty": "(Todavía no se ha completado ninguna ambientación oficial)",
   "storyCandidateValue": "Texto propuesto",
-  "storyLabel_logline": "Historia en una frase",
-  "storyLabel_concept": "Concepto narrativo",
-  "storyLabel_theme": "Tema de la historia",
-  "storyLabel_centralConflict": "Conflicto central",
-  "storyLabel_plotPattern": "Patrón de trama",
-  "storyLabel_mainPlot": "Intención de la trama principal",
-  "storyLabel_subPlots": "Intenciones de las subtramas",
   "storyMode_create": "El campo de destino está vacío. Crea una propuesta narrativa concreta para revisarla, sin devolver instrucciones de relleno.",
   "storyMode_expand": "Conserva los hechos y la orientación actuales del campo, añadiendo causalidad, restricciones y concreción.",
   "storyMode_rewrite": "Puedes reescribir el campo de destino respetando los demás campos confirmados y el contexto oficial. No los reescribas junto con él.",
@@ -68,6 +61,5 @@
   "policyStoryPartial": "Mantén fijos el mundo y los campos del núcleo narrativo existentes y completa solo el campo de destino. Los personajes, las líneas narrativas o los esquemas pueden ayudar a deducir conexiones ausentes, sin sobrescribir otros campos completados ni escribir deducciones en campos distintos.",
   "policyStoryComplete": "Genera el campo siguiendo estrictamente el mundo y el núcleo narrativo completados, y comprueba la compatibilidad posterior con personajes, líneas narrativas y esquemas. Las evidencias posteriores no pueden sobrescribir el contenido previo confirmado.",
   "characterCallLabel": "Agent de personajes",
-  "storyCallLabel": "Skill del núcleo narrativo",
-  "characterCandidateLabel": "Nuevo personaje"
+  "storyCallLabel": "Skill del núcleo narrativo"
 }

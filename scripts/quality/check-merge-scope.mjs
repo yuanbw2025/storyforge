@@ -246,6 +246,11 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-core-host-language.test.ts', 'tests/regression/R-I18N-core-plan-language.test.ts', 'tests/regression/R-I18N-core-durable-language.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/master-ui\/|story-core-presentation\.|master-candidate-label\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/worldview/StoryCorePanel.tsx', 'src/components/worldview/WorldviewReadBoundary.tsx', 'src/components/shared/AIFieldModeTabs.tsx', 'src/components/agent/ChatCopilotPanel.tsx', 'src/lib/agent/story-core-copilot.ts', 'src/lib/agent/field-generation-request-mode.ts', 'tests/fixtures/i18n/story-core-presentation-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-story-core-presentation.test.ts', 'tests/regression/R-I18N-story-core-ui.test.tsx', 'tests/regression/R-HARNESS31-story-core-panel-ui.test.tsx', 'tests/regression/R-HARNESS31-story-core-agent.test.ts', 'tests/regression/R-LOCAL-SAVE-story-core.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')

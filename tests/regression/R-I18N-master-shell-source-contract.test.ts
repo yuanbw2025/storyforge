@@ -10,6 +10,9 @@ const files = [
   'src/components/agent/CandidateDraftEditor.tsx',
   'src/components/agent/CreativeArtifactSummary.tsx',
   'src/components/agent/CopilotGenerationStatus.tsx',
+  'src/components/worldview/StoryCorePanel.tsx',
+  'src/components/worldview/WorldviewReadBoundary.tsx',
+  'src/components/shared/AIFieldModeTabs.tsx',
   'src/components/agent/LegacySettingHistory.tsx',
   'src/components/agent/MasterFailure.tsx',
   'src/components/agent/MasterMessageText.tsx',
@@ -51,8 +54,8 @@ it('projects all six canonical portrait states without changing source labels, p
   }
 })
 it('keeps native error and master presenters passive so compiled leaf chunks cannot initialize stores through their base class', () => {
-  const allowed = new Set(['./catalog', './types', './domain-error', './core', './master-ui', './prompt-library', '../lib/agent/harness-evidence', './content-signature.mjs', './message-contract.mjs', '@noble/hashes/sha2.js'])
-  for (const file of ['domain-error', 'master-ui', 'master-ui-errors', 'voice-errors', 'master-message-presentation', 'master-budget-messages', 'master-evidence', 'prompt-evidence', 'prompt-library', 'prompt-library-labels']) {
+  const allowed = new Set(['./catalog', './types', './domain-error', './core', './master-ui', './story-core-presentation', './prompt-library', '../lib/agent/harness-evidence', './content-signature.mjs', './message-contract.mjs', '@noble/hashes/sha2.js'])
+  for (const file of ['domain-error', 'master-ui', 'master-ui-errors', 'voice-errors', 'master-message-presentation', 'master-budget-messages', 'master-evidence', 'prompt-evidence', 'prompt-library', 'prompt-library-labels', 'master-candidate-label', 'story-core-presentation']) {
     const source = ts.createSourceFile(file, fs.readFileSync(`src/i18n/${file}.ts`, 'utf8'), ts.ScriptTarget.Latest, true)
     for (const node of source.statements.filter(ts.isImportDeclaration)) {
       if (node.importClause?.isTypeOnly) continue

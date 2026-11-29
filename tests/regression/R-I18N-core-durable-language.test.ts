@@ -3,7 +3,7 @@ import gold from '../fixtures/i18n/core-plan-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
-import { masterGenerationTranslator } from '../../src/i18n/master-generation'
+import { masterUITranslator } from '../../src/i18n/master-ui'
 import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../../src/lib/agent/orchestrator'
 import { getOrCreateAgentConversation } from '../../src/lib/agent/conversations'
 import { runDurableMasterAgentPlanV1, restoreMasterAgentCandidatesV1 } from '../../src/lib/agent/run/master-durable'
@@ -53,7 +53,7 @@ it.each(SUPPORTED_LOCALES)('%s binds the real character/story durable request an
     expect(restored.candidates).toHaveLength(1); expect(transport).toHaveBeenCalledOnce()
     const candidate = restored.candidates[0]
     expect(candidate.payload.promptExecutionEvidence?.renderedPromptHash).toBe(await hashCanonicalValue(observed))
-    expect(candidate.payload.label).toBe(masterGenerationTranslator(locale)(isCharacter ? 'characterCandidateLabel' : 'storyLabel_concept'))
+    expect(candidate.payload.label).toBe(masterUITranslator(locale)(isCharacter ? 'characterCandidateLabel' : 'storyLabel_concept'))
     let own = observed.map(message => message.content).join('\n')
     for (const raw of [row.input.request, plan.tasks[0].instruction, 'PLANNER_ORIGINAL {plan}',
       'Author work 原文 {work}', 'Original author description 原文 {description}', 'Original world 原文 {world}'].sort((a, b) => b.length - a.length)) own = own.split(raw).join('')

@@ -610,3 +610,11 @@ test('core generation and frozen language changes retain real six-language reque
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('story field presentation changes retain native clicks, stable targets, old formatter bytes and local-save behavior', () => {
+  for (const file of ['src/i18n/domains/master-ui/fr.json', 'src/i18n/story-core-presentation.ts', 'src/i18n/master-candidate-label.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/worldview/StoryCorePanel.tsx', 'src/components/worldview/WorldviewReadBoundary.tsx', 'src/components/shared/AIFieldModeTabs.tsx', 'src/components/agent/ChatCopilotPanel.tsx', 'src/lib/agent/story-core-copilot.ts', 'src/lib/agent/field-generation-request-mode.ts', 'tests/fixtures/i18n/story-core-presentation-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-story-core-presentation.test.ts', 'R-I18N-story-core-ui.test.tsx', 'R-HARNESS31-story-core-panel-ui.test.tsx', 'R-HARNESS31-story-core-agent.test.ts', 'R-LOCAL-SAVE-story-core.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

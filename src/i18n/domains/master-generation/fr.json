@@ -50,13 +50,6 @@
   "storyHarnessContext": "[Contexte officiel enregistré par le Harness]\n{text}",
   "officialEmpty": "(Aucun élément officiel d’univers n’a encore été renseigné)",
   "storyCandidateValue": "Texte proposé",
-  "storyLabel_logline": "Phrase d’accroche",
-  "storyLabel_concept": "Concept narratif",
-  "storyLabel_theme": "Thème de l’histoire",
-  "storyLabel_centralConflict": "Conflit central",
-  "storyLabel_plotPattern": "Schéma d’intrigue",
-  "storyLabel_mainPlot": "Intention de l’intrigue principale",
-  "storyLabel_subPlots": "Intentions des intrigues secondaires",
   "storyMode_create": "Le champ cible est vide. Créez une proposition narrative concrète à examiner, sans renvoyer d’instructions de remplissage.",
   "storyMode_expand": "Préservez les faits et l’orientation actuels du champ cible, en développant causalité, contraintes et précision.",
   "storyMode_rewrite": "Vous pouvez réécrire le champ cible en respectant les autres champs confirmés et le contexte officiel. Ne les réécrivez pas à cette occasion.",
@@ -68,6 +61,5 @@
   "policyStoryPartial": "Figez l’univers et les champs du noyau narratif existants, et complétez seulement le champ cible. Utilisez au besoin personnages, lignes narratives ou plans pour relier les éléments manquants, sans écraser les autres champs renseignés ni y écrire les déductions.",
   "policyStoryComplete": "Générez le champ cible strictement à partir de l’univers et du noyau narratif renseignés, en vérifiant la compatibilité avec personnages, lignes narratives et plans. Les éléments en aval ne peuvent pas écraser le contenu confirmé en amont.",
   "characterCallLabel": "Agent de personnages",
-  "storyCallLabel": "Skill du noyau narratif",
-  "characterCandidateLabel": "Nouveau personnage"
+  "storyCallLabel": "Skill du noyau narratif"
 }

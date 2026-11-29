@@ -1,6 +1,7 @@
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { masterUITranslator } from '../../i18n/master-ui'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 import { storyCoreFieldLabelV1, storyCoreHardSystemV1 } from '../../i18n/core-generation'
 import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
@@ -200,7 +201,7 @@ function assertAuthorRequest(value: string): string {
 }
 
 export function resolveStoryCoreFieldV1(request: string): StoryCoreField {
-  const explicit = /目标字段\s*=\s*(logline|concept|theme|centralConflict|plotPattern|mainPlot|subPlots)\b/i.exec(request)?.[1]
+  const explicit = /(?:目标字段|\btargetField)\s*=\s*(logline|concept|theme|centralConflict|plotPattern|mainPlot|subPlots)\b/i.exec(request)?.[1]
   if (explicit) {
     return STORY_CORE_FIELDS.find(field => field.toLowerCase() === explicit.toLowerCase())!
   }
@@ -641,16 +642,16 @@ export function createStoryCoreCopilotNode(
 export function formatStoryCoreGenerationRequestV1(input: {
   field: StoryCoreField
   mode: FieldGenerationMode
+  locale?: LangCode
   hint?: string
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
 }): string {
-  const parts = [
-    `生成故事核心字段。目标字段=${input.field}；生成模式=${input.mode}。`,
-  ]
+  const t = masterUITranslator(input.locale ?? 'zh-CN')
+  const parts = [t('storyRequest', { field: input.field, mode: input.mode })]
   const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
+  if (hint) parts.push(t('storyAuthorHint', { hint }))
   const request = parts.join('\n')
   return request
 }

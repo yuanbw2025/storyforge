@@ -4,6 +4,7 @@ import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/bui
 import type { PromptTemplate } from '../types/prompt'
 import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { masterUITranslator } from '../../i18n/master-ui'
 import { buildMasterPlannerMessagesV1 } from '../../i18n/master-planner-messages'
 import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { prepareHistoryKeywordRefineCopilotV1, adoptRestoredHistoryKeywordRefineCandidateV1 } from './history-keyword-refine-copilot'
@@ -1732,7 +1733,7 @@ async function executeSequentialMasterAgentPlan(
               agentId: task.agentId,
               skillId: skill.id as AgentSkillId,
               executionBinding,
-              label: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('characterCandidateLabel'),
+              label: masterUITranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('characterCandidateLabel'),
               contextSources: prepared.contextSources,
               contextEvidence: prepared.contextEvidence,
               baseSnapshot: prepared.snapshot,

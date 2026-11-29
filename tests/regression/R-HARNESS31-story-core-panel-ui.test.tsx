@@ -2,6 +2,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
+import { displayMasterUI, masterDomainLabels } from '../../src/i18n/master-ui'
 
 const mocks = vi.hoisted(() => ({
   copilot: {
@@ -188,7 +189,7 @@ describe('R-HARNESS31 · 故事核心面板统一进入主 Agent Harness', () =>
 
     const candidateView = [...host.querySelectorAll<HTMLElement>('[data-markdown-read-view]')].find(view => view.textContent?.includes('候选的一句话故事'))!
     await act(async () => [...candidateView.querySelectorAll('button')].find(button => button.textContent === '编辑源码')!.click())
-    const editor = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="一句话故事候选内容"]')!
+    const editor = host.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${displayMasterUI('zh-CN', 'candidateContentAria', { label: masterDomainLabels('zh-CN')['world-origin'] })}"]`)!
     expect(editor.value).toBe('候选的一句话故事')
     await act(async () => setInputValue(editor, '作者修订候选'))
     expect(mocks.copilot.updateCandidate).toHaveBeenCalledWith(

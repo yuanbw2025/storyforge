@@ -1,0 +1,554 @@
+{
+  "version": 1,
+  "source": "src/lib/agent/story-core-copilot.ts",
+  "sourceCommit": "1677fbbec2386a9e14c53ccf1de77d359681433a",
+  "sourceHash": "1f25d88744e7f84aa047d851fa96872a49cad47e9eee7e529c13ed251acf6de0",
+  "capture": "Independent execution of pre-edit TypeScript function; synthetic hints only.",
+  "cases": [
+    {
+      "input": {
+        "field": "logline",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "logline",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=logline；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "concept",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=concept；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "theme",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=theme；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "centralConflict",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=centralConflict；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "plotPattern",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=plotPattern；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "mainPlot",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=mainPlot；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "expand"
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "expand",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=expand。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "expand",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=expand。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "rewrite"
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "rewrite",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=rewrite。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "rewrite",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=rewrite。\n作者要求：Author 原文\r\n{field}<x>"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "polish"
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "polish",
+        "hint": ""
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=polish。"
+    },
+    {
+      "input": {
+        "field": "subPlots",
+        "mode": "polish",
+        "hint": "  Author 原文\r\n{field}<x>  "
+      },
+      "output": "生成故事核心字段。目标字段=subPlots；生成模式=polish。\n作者要求：Author 原文\r\n{field}<x>"
+    }
+  ],
+  "labels": {
+    "zh-CN": {
+      "storyLabel_logline": "一句话故事",
+      "storyLabel_concept": "故事概念",
+      "storyLabel_theme": "故事主题",
+      "storyLabel_centralConflict": "核心冲突",
+      "storyLabel_plotPattern": "故事模式",
+      "storyLabel_mainPlot": "故事主线意图",
+      "storyLabel_subPlots": "故事复线意图",
+      "characterCandidateLabel": "新角色"
+    },
+    "en": {
+      "storyLabel_logline": "Logline",
+      "storyLabel_concept": "Story concept",
+      "storyLabel_theme": "Story theme",
+      "storyLabel_centralConflict": "Central conflict",
+      "storyLabel_plotPattern": "Plot pattern",
+      "storyLabel_mainPlot": "Main-plot intent",
+      "storyLabel_subPlots": "Subplot intent",
+      "characterCandidateLabel": "New character"
+    },
+    "fr": {
+      "storyLabel_logline": "Phrase d’accroche",
+      "storyLabel_concept": "Concept narratif",
+      "storyLabel_theme": "Thème de l’histoire",
+      "storyLabel_centralConflict": "Conflit central",
+      "storyLabel_plotPattern": "Schéma d’intrigue",
+      "storyLabel_mainPlot": "Intention de l’intrigue principale",
+      "storyLabel_subPlots": "Intentions des intrigues secondaires",
+      "characterCandidateLabel": "Nouveau personnage"
+    },
+    "de": {
+      "storyLabel_logline": "Ein-Satz-Handlung",
+      "storyLabel_concept": "Erzählkonzept",
+      "storyLabel_theme": "Erzählthema",
+      "storyLabel_centralConflict": "Zentraler Konflikt",
+      "storyLabel_plotPattern": "Handlungsmuster",
+      "storyLabel_mainPlot": "Absicht der Haupthandlung",
+      "storyLabel_subPlots": "Absichten der Nebenhandlungen",
+      "characterCandidateLabel": "Neue Figur"
+    },
+    "it": {
+      "storyLabel_logline": "Storia in una frase",
+      "storyLabel_concept": "Concetto narrativo",
+      "storyLabel_theme": "Tema della storia",
+      "storyLabel_centralConflict": "Conflitto centrale",
+      "storyLabel_plotPattern": "Schema della trama",
+      "storyLabel_mainPlot": "Intento della trama principale",
+      "storyLabel_subPlots": "Intenti delle sottotrame",
+      "characterCandidateLabel": "Nuovo personaggio"
+    },
+    "es": {
+      "storyLabel_logline": "Historia en una frase",
+      "storyLabel_concept": "Concepto narrativo",
+      "storyLabel_theme": "Tema de la historia",
+      "storyLabel_centralConflict": "Conflicto central",
+      "storyLabel_plotPattern": "Patrón de trama",
+      "storyLabel_mainPlot": "Intención de la trama principal",
+      "storyLabel_subPlots": "Intenciones de las subtramas",
+      "characterCandidateLabel": "Nuevo personaje"
+    }
+  }
+}

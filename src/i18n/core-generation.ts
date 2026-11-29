@@ -1,6 +1,7 @@
 import type { LangCode } from './catalog'
 import { masterGenerationTranslator } from './master-generation'
 import { masterCandidateFieldLabel } from './master-candidate-fields'
+import { storyCoreFieldLabelV1 } from './story-core-presentation'
 import type { CharacterDimensionSpec } from '../lib/character/character-dimensions'
 import type { StoryCoreGeneratableField } from '../lib/registry/field-registry'
 import type { FieldGenerationMode } from '../lib/ai/field-generation-context'
@@ -26,9 +27,7 @@ export function characterHardSystemV1(locale: LangCode, guidance: string, dimens
   return masterGenerationTranslator(locale)('characterHardSystem', { guidance, contract: characterOutputContractV1(locale, dimensions) })
 }
 
-export function storyCoreFieldLabelV1(locale: LangCode, field: StoryCoreGeneratableField): string {
-  return masterGenerationTranslator(locale)(`storyLabel_${field}`)
-}
+export { storyCoreFieldLabelV1 } from './story-core-presentation'
 
 export function storyCoreHardSystemV1(locale: LangCode, input: {
   field: StoryCoreGeneratableField
