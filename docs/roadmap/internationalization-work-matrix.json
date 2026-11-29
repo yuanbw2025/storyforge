@@ -7981,6 +7981,40 @@
         "GenericMasterUI/messages/planner/review/repair/channels/defaulttitles;otherproducts/platforms/docs/media/units andrealmodel/human/release.",
         "Nextcohesiveintegrationbuild/budget/headlessUIpending.Lastfullscope/buildstill9cc5ef12f.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "master-shell-voice-65",
+      "date": "2026-11-29",
+      "baseCommit": "763017a6de51ca116402a664ee692fac780ac7f9",
+      "foundationCommit": "cb49d20a7",
+      "sourceCommit": "9828eda3590d2f361c613f43d4b5addbadb86477",
+      "bundleFixCommit": "8a906e1fd9bf379283a84a6787fa225597e0f913",
+      "status": "targeted-verified-static-shell-and-voice;Master-events/evidence/instructions/browser/baseline/whole-project-pending",
+      "scope": [
+        "352 master-ui + 50 voice-errors keys in all six locales; some Harness/evidence keys prepared without consumer migration. 57 runtime registry fields and 22 enums projected; machine identities/author text/owner/adoption unchanged.",
+        "Single captured global locale in both voice callers, browser speechLocale and existing STT language field. Legacy defaults/messages/shape preserved; current-locale known error projection and exact collapsed external diagnostics. No schema/Work-language/persisted error metadata."
+      ],
+      "evidence": [
+        {
+          "command": "Focused native DOM/Hook/isolated IndexedDB and mocked voice suites; existing candidate/longform/save regressions",
+          "result": "58 new + 100 related distinct cases pass, plus foundation7 and original save UI27. Never sum repeated runs.0 real microphone/audio/model/network/foreground windows. Initial failures and final logs retained."
+        },
+        {
+          "command": "Strict app/new and modified test types; targeted lint/resources/routing",
+          "result": "Pass;28 TS/TSX zero warnings;55 Node routing pass. Vite config is excluded by existing ESLint policy; build parses it. New passive-source guard3 passes."
+        },
+        {
+          "command": "One full build; failed budget; corrected passive chunk boundaries; Vite-only rebuild + original budget; compiled leaf probe",
+          "result": "Build passes. Original context chunk exceeded600/180 KiB, corrected without changing limits. Final budget passes;3 compiled leaves and30 native projections execute with0 database/storage/network. No browser/full-scope/inventory rerun."
+        }
+      ],
+      "artifactId": "master-shell-9828eda35",
+      "remaining": [
+        "Master owned event/title/issue/evidence messages, Harness/PromptInfluenceInfo consumers, full planner/review/repair instructions and multilingual intent behavior; remaining chat controls/local errors and existing manual-reading-limit inconsistency.",
+        "One existing main source binding author-save.ts is stale after the foundation; source closure expansion and independently measured baseline receipt pending next integration. Old470 bindings not claimed current. Last full scope/discovery remains9cc5ef12f.",
+        "Other products/platforms/docs/media/units, real model/native/human/release;47/251 templates and7/53 selects unchanged. Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ],
+      "targetedInitialSealedFiles": 150
     }
   ],
   "latestDiscovery": {
