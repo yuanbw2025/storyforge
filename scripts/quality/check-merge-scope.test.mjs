@@ -588,3 +588,17 @@ test('Owned Master message changes retain native projection, real persistence bo
     for (const suite of ['R-I18N-master-message-presentation.test.ts', 'R-I18N-master-message-roundtrip.test.ts', 'R-I18N-master-system-message-hook.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
   }
 })
+
+test('planner and work-status resource changes retain complete six-language host requests and original dialogue bytes', () => {
+  for (const file of ['src/i18n/domains/master-generation/fr.json', 'src/i18n/master-generation.ts', 'src/i18n/master-generation-catalogs.ts', 'src/i18n/master-planner-messages.ts', 'src/i18n/domains/registered-context/es.json', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts', 'src/i18n/registered-context-catalogs.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/conversations.ts', 'src/lib/agent/read-sources.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/types.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-planner-legacy-v1.json', 'tests/fixtures/i18n/master-planning-dialogue-legacy-v1.json', 'tests/fixtures/i18n/master-work-status-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-master-planner-language.test.ts', 'R-I18N-master-planner-host.test.ts', 'R-I18N-master-work-status.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
+test('complete core assets retain source, protocol, option and authored-copy checks after resource-only changes', () => {
+  for (const file of ['src/i18n/prompts/de.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds.ts', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/types/prompt.ts', 'src/lib/agent/prompt-execution.ts', 'tests/fixtures/i18n/master-core-template-resources-v1.json']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-master-core-templates.test.ts'), file)
+  }
+})

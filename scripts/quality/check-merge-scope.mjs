@@ -228,7 +228,17 @@ export function plan(paths, exists = existsSync) {
     || path === 'src/lib/types/prompt.ts' || path === 'src/lib/agent/prompt-execution.ts')) {
     units.push('tests/regression/R-I18N-edit-prompt-resources.test.ts')
     units.push('tests/regression/R-I18N-chapter-prompt-resources.test.ts')
+    units.push('tests/regression/R-I18N-master-core-templates.test.ts')
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:master-generation|registered-context)\/|master-generation(?:-catalogs)?\.|master-planner-messages\.|registered-context(?:-catalogs|-source)?\.)/.test(path)
+    || ['src/lib/agent/orchestrator.ts', 'src/lib/agent/conversations.ts', 'src/lib/agent/read-sources.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/types.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-planner-legacy-v1.json', 'tests/fixtures/i18n/master-planning-dialogue-legacy-v1.json', 'tests/fixtures/i18n/master-work-status-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-planner-language.test.ts', 'tests/regression/R-I18N-master-planner-host.test.ts', 'tests/regression/R-I18N-master-work-status.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => ['src/lib/ai/prompt-seeds-tools.ts', 'tests/fixtures/i18n/master-core-template-resources-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-core-templates.test.ts')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
