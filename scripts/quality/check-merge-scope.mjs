@@ -291,6 +291,20 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS32-worldview-panels-ui.test.tsx', 'tests/regression/R-AUDIT6-worldview-origin-sidebar.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/power-authoring\/|power-authoring\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/cultivation/power-instruction-language.ts',
+      'src/lib/cultivation/power-authoring-contract.ts', 'src/lib/cultivation/power-authoring-adoption.ts',
+      'src/lib/agent/power-authoring-copilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+      'src/components/worldview/PowerSystemDetails.tsx', 'src/components/worldview/CultivationSystemsPanel.tsx',
+      'src/components/worldview/PowerAuthoringControls.tsx', 'src/stores/cultivation.ts',
+      'tests/fixtures/i18n/power-language-fixture.ts', 'tests/fixtures/i18n/power-request-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-power-generation.test.ts', 'tests/regression/R-I18N-power-ui.test.tsx',
+      'tests/regression/R-BUG048-power-authoring-copilot.test.ts', 'tests/regression/R-BUG048-power-authoring-contract.test.ts',
+      'tests/regression/R-BUG048-power-authoring-adoption.test.ts', 'tests/regression/R-BUG048-power-record-authority.test.ts',
+      'tests/regression/R-LOCAL-SAVE-cultivation-panel.test.tsx', 'tests/regression/R-LOCAL-SAVE-cultivation.test.ts',
+      'tests/regression/R-LOCAL-SAVE-power.test.ts', 'tests/regression/R-POWER-unified-origin.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|world-field-generation)\/|world-field-ui(?:-catalogs)?\.)/.test(path)
     || ['src/i18n/world-field-generation.ts', 'src/i18n/world-field-generation-catalogs.ts', 'src/i18n/world-field-reason-witnesses.json', 'src/lib/ai/author-length-revision.ts', 'src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
       'src/components/worldview/WorldviewAgentControls.tsx', 'src/components/worldview/WorldviewFieldCandidateReview.tsx',

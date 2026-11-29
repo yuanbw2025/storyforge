@@ -440,6 +440,16 @@
         "it": "c27b5249ba7b32798e34b5896a758eb4210c4a2d98983e0bccb8eb69e69b7589",
         "es": "c27b5249ba7b32798e34b5896a758eb4210c4a2d98983e0bccb8eb69e69b7589"
       }
+    },
+    "domain:power-authoring": {
+      "sourceHash": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3",
+      "translationSourceHashes": {
+        "en": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3",
+        "fr": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3",
+        "de": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3",
+        "it": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3",
+        "es": "55cc7d4719fe0013ed5c4c472865fe161e33a55ed76918068d152d0fe7cc57e3"
+      }
     }
   }
 }

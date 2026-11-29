@@ -1,0 +1,124 @@
+[
+  {
+    "request": {
+      "target": {
+        "table": "cultivationSystems",
+        "recordId": 1,
+        "field": "stages",
+        "stageId": "root",
+        "stageField": "features"
+      },
+      "allocatedStageIds": []
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是叙事熔炉的力量体系定点创作 Skill。只建议本次固定目标的 value；输出先进入可编辑候选，作者确认后才成为正式设定。\n保持已有身份和所有未选字段。世界力量概览、通用力量规则、路径阶段图是不同层次，冲突应由作者裁决，不得擅自镜像或以旧线性 levels 覆盖路径。\n阶段前置只能使用原 stages 的稳定 ID 或本次分配的新 ID，保留分叉汇合；不得把名称当 ID。整路径使用 updates/additions/removals 明确操作，不返回替换数组；未改的阶段不要重新抄写。\n只输出完整 JSON 对象 {\"version\":1,\"value\":...}，不要额外字段或解释，不得附带删除确认。"
+      },
+      {
+        "role": "user",
+        "content": "【Skill 输入策略：complete / grounded-transform】\n依据已读取正式设定，只建议当前目标；保留阶段 ID、分叉和引用。\n已有来源：worldview、powerSystem；缺失来源：无。\n\n作者要求：Keep the original boundaries.\n\n本次目标：{\"table\":\"cultivationSystems\",\"recordId\":1,\"field\":\"stages\",\"stageId\":\"root\",\"stageField\":\"features\"}\n\n允许新增阶段 ID：[]\n\n正式上下文：\n【worldview-field｜修炼体系 · Original path｜full】\n【修炼体系 / Original path】\ndescription：Original principle\nname：Original path\nstages：[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"Join\",\"parentStageIds\":[\"left\",\"right\"]}]\n\n【worldview-field｜Original path · description｜summary】\nOriginal principle\n\n【worldview-field｜Original path · name｜summary】\nOriginal path\n\n【worldview-field｜Original path · stages｜summary】\n[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"J…\n\n【worldview-field｜力量体系 · Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2｜full】\n【力量体系 / Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2】\ndescription：A world mechanism\nlevels：Old independent explanation\nname：Tidal force\nrules：Each use consumes stamina.\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · description｜summary】\nA world mechanism\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · levels｜summary】\nOld independent explanation\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · name｜summary】\nTidal force\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · rules｜summary】\nEach use consumes stamina.\n\n【worldview-field｜世界观 · 主世界观｜summary】\nPower requires a measurable personal cost.\n\n【worldview-field｜主世界观 · 力量体系｜full】\nPower requires a measurable personal cost.\n\n输出结构示例（不要求照抄）：{\"version\":1,\"value\":\"Original ability\"}\n\n【语言输出硬约束】\n除用户原文明确要求保留的专名、术语、代码、JSON key 外，所有面向读者的标题、summary、目标、说明和正文内容必须使用自然流畅的简体中文。\n禁止中英夹杂，禁止输出整句英文，禁止把英文变量名、英文示例或 prompt key 写进创作结果。\n如果输入资料中混有英文，请先在内部理解并转写为中文表达；不要原样扩散到大纲或正文。"
+      }
+    ],
+    "label": "能力与限制",
+    "snapshot": {
+      "version": 1,
+      "scope": {
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": null
+      },
+      "request": {
+        "target": {
+          "table": "cultivationSystems",
+          "recordId": 1,
+          "field": "stages",
+          "stageId": "root",
+          "stageField": "features"
+        },
+        "allocatedStageIds": []
+      },
+      "baseline": {
+        "snapshot": {
+          "table": "cultivationSystems",
+          "record": {
+            "projectId": 1,
+            "name": "Original path",
+            "description": "Original principle",
+            "stages": "[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"Join\",\"parentStageIds\":[\"left\",\"right\"]}]",
+            "createdAt": 1900000000000,
+            "updatedAt": 1900000000000,
+            "ragDocumentId": "res:v1:cultivation-system:00000082-0000-4000-8000-000000000001",
+            "worldId": 1,
+            "id": 1
+          }
+        },
+        "recordHash": "d0a15a8bdc9ca04bd8e5c3ff3062c26d8c26db447b5dc6c97855333be6fb13ff",
+        "references": [],
+        "referenceHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  {
+    "request": {
+      "target": {
+        "table": "cultivationSystems",
+        "recordId": 1,
+        "field": "stages"
+      },
+      "allocatedStageIds": [
+        "host-new"
+      ]
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是叙事熔炉的力量体系定点创作 Skill。只建议本次固定目标的 value；输出先进入可编辑候选，作者确认后才成为正式设定。\n保持已有身份和所有未选字段。世界力量概览、通用力量规则、路径阶段图是不同层次，冲突应由作者裁决，不得擅自镜像或以旧线性 levels 覆盖路径。\n阶段前置只能使用原 stages 的稳定 ID 或本次分配的新 ID，保留分叉汇合；不得把名称当 ID。整路径使用 updates/additions/removals 明确操作，不返回替换数组；未改的阶段不要重新抄写。\n只输出完整 JSON 对象 {\"version\":1,\"value\":...}，不要额外字段或解释，不得附带删除确认。"
+      },
+      {
+        "role": "user",
+        "content": "【Skill 输入策略：complete / grounded-transform】\n依据已读取正式设定，只建议当前目标；保留阶段 ID、分叉和引用。\n已有来源：worldview、powerSystem；缺失来源：无。\n\n作者要求：Keep the original boundaries.\n\n本次目标：{\"table\":\"cultivationSystems\",\"recordId\":1,\"field\":\"stages\"}\n\n允许新增阶段 ID：[\"host-new\"]\n\n正式上下文：\n【worldview-field｜修炼体系 · Original path｜full】\n【修炼体系 / Original path】\ndescription：Original principle\nname：Original path\nstages：[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"Join\",\"parentStageIds\":[\"left\",\"right\"]}]\n\n【worldview-field｜Original path · description｜summary】\nOriginal principle\n\n【worldview-field｜Original path · name｜summary】\nOriginal path\n\n【worldview-field｜Original path · stages｜summary】\n[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"J…\n\n【worldview-field｜力量体系 · Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2｜full】\n【力量体系 / Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2】\ndescription：A world mechanism\nlevels：Old independent explanation\nname：Tidal force\nrules：Each use consumes stamina.\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · description｜summary】\nA world mechanism\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · levels｜summary】\nOld independent explanation\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · name｜summary】\nTidal force\n\n【worldview-field｜Tidal force · 规则记录 3e2d2c089c9b9a91f27c30fee39bf151ffa613ea090c4d6d5c1b1d2062d6e2f2 · rules｜summary】\nEach use consumes stamina.\n\n【worldview-field｜世界观 · 主世界观｜summary】\nPower requires a measurable personal cost.\n\n【worldview-field｜主世界观 · 力量体系｜full】\nPower requires a measurable personal cost.\n\n输出结构示例（不要求照抄）：{\"version\":1,\"value\":{\"version\":1,\"updates\":[],\"additions\":[{\"id\":\"host-new\",\"name\":\"阶段名\",\"parentStageIds\":[],\"features\":\"能力与限制\",\"breakthrough\":\"突破与代价\"}],\"removals\":[]}}\n\n【语言输出硬约束】\n除用户原文明确要求保留的专名、术语、代码、JSON key 外，所有面向读者的标题、summary、目标、说明和正文内容必须使用自然流畅的简体中文。\n禁止中英夹杂，禁止输出整句英文，禁止把英文变量名、英文示例或 prompt key 写进创作结果。\n如果输入资料中混有英文，请先在内部理解并转写为中文表达；不要原样扩散到大纲或正文。"
+      }
+    ],
+    "label": "整路径阶段规划",
+    "snapshot": {
+      "version": 1,
+      "scope": {
+        "projectId": 1,
+        "worldId": 1,
+        "workId": 1,
+        "worldGroupId": null
+      },
+      "request": {
+        "target": {
+          "table": "cultivationSystems",
+          "recordId": 1,
+          "field": "stages"
+        },
+        "allocatedStageIds": [
+          "host-new"
+        ]
+      },
+      "baseline": {
+        "snapshot": {
+          "table": "cultivationSystems",
+          "record": {
+            "projectId": 1,
+            "name": "Original path",
+            "description": "Original principle",
+            "stages": "[{\"id\":\"root\",\"name\":\"Root\",\"parentStageIds\":[],\"features\":\"Original ability\",\"authorExtra\":{\"exact\":125}},{\"id\":\"left\",\"name\":\"Left\",\"parentStageIds\":[\"root\"]},{\"id\":\"right\",\"name\":\"Right\",\"parentStageIds\":[\"root\"]},{\"id\":\"join\",\"name\":\"Join\",\"parentStageIds\":[\"left\",\"right\"]}]",
+            "createdAt": 1900000000000,
+            "updatedAt": 1900000000000,
+            "ragDocumentId": "res:v1:cultivation-system:00000082-0000-4000-8000-000000000001",
+            "worldId": 1,
+            "id": 1
+          }
+        },
+        "recordHash": "d0a15a8bdc9ca04bd8e5c3ff3062c26d8c26db447b5dc6c97855333be6fb13ff",
+        "references": [],
+        "referenceHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  }
+]

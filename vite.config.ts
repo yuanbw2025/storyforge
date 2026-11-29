@@ -184,6 +184,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // These dictionaries are passive leaves. Cache them independently while
   // keeping synchronous metadata/error rendering outside store/runtime cycles.
   if (/\/src\/i18n\/domains\/codex-generation\/[^/]+\.json$/.test(id)) return 'i18n-codex-generation'
+  if (/\/src\/i18n\/domains\/power-authoring\/[^/]+\.json$/.test(id)) return 'i18n-power-authoring'
   // Prompt language resolution is passive: no React, stores or database work
   // runs during module evaluation. Keep it out of the shared store/context
   // cycle, while each foreign dictionary remains its own lazy language chunk.

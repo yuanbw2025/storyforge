@@ -1,10 +1,12 @@
+import { powerTranslator, powerTargetLabel, powerGeneratedLabel, preparePowerAuthoringLocale, assertCurrentPowerInstructionLanguageV1, POWER_AUTHORING_CATALOGS } from '../../i18n/power-authoring'
+import { parsePowerInstructionLanguageV1, type PowerInstructionLanguageV1 } from '../cultivation/power-instruction-language'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { db } from '../db/schema'
 import { executeRegisteredAIEntryV1 } from './formal-ai-entry'
 import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { prepareGenerationNode, type GenerationNode } from '../generation/generation-node'
 import { adopt } from '../registry/adopt'
 import type { AIConfig, ChatMessage, WorkspaceScope, Worldview, PowerSystem } from '../types'
@@ -21,6 +23,8 @@ export interface PowerAuthoringRequestV1 {
   target: PowerAuthoringTargetV1
   /** Host allocated before dispatch, frozen in the original task, never model-selected. */
   allocatedStageIds: string[]
+  /** Original host-captured instruction identity; legacy omission stays omitted. */
+  instructionLanguage?: PowerInstructionLanguageV1
 }
 export interface PowerAuthoringCandidateV1 {
   version: 1
@@ -41,7 +45,7 @@ function object(value: unknown, keys: readonly string[], label: string): Record<
   return row
 }
 export function parsePowerAuthoringRequestV1(value: unknown): PowerAuthoringRequestV1 {
-  const row = object(value, ['target', 'allocatedStageIds'], '力量生成请求')
+  const row = object(value, ['target', 'allocatedStageIds', 'instructionLanguage'], '力量生成请求')
   const target = object(row.target, ['table', 'recordId', 'field', 'stageId', 'stageField'], '力量生成目标')
   const fields: Record<string, readonly string[]> = { worldviews: ['powerHierarchy'], powerSystems: ['name', 'description', 'rules', 'levels'], cultivationSystems: ['name', 'description', 'stages'] }
   if (typeof target.table !== 'string' || !Object.prototype.hasOwnProperty.call(fields, target.table) || !fields[target.table].includes(String(target.field))
@@ -54,14 +58,10 @@ export function parsePowerAuthoringRequestV1(value: unknown): PowerAuthoringRequ
     || new Set(row.allocatedStageIds).size !== row.allocatedStageIds.length
     || (target.field !== 'stages' || hasStage) && row.allocatedStageIds.length) throw new Error('新增阶段 ID 白名单无效。')
   return { target: { table: target.table, recordId: target.recordId, field: target.field,
-    ...(hasStage ? { stageId: target.stageId, stageField: target.stageField } : {}) } as PowerAuthoringTargetV1, allocatedStageIds: [...row.allocatedStageIds] }
+    ...(hasStage ? { stageId: target.stageId, stageField: target.stageField } : {}) } as PowerAuthoringTargetV1, allocatedStageIds: [...row.allocatedStageIds],
+    ...(Object.prototype.hasOwnProperty.call(row, 'instructionLanguage') ? { instructionLanguage: parsePowerInstructionLanguageV1(row.instructionLanguage) } : {}) }
 }
-export function powerAuthoringLabelV1(target: PowerAuthoringTargetV1): string {
-  if (target.table === 'cultivationSystems' && target.field === 'stages') {
-    return target.stageId ? ({ name: '阶段名称', features: '能力与限制', breakthrough: '突破与代价', parentStageIds: '前置阶段', tier: '阶段层级', branchLabel: '分支名称' })[target.stageField] : '整路径阶段规划'
-  }
-  return ({ name: target.table === 'cultivationSystems' ? '路径名称' : '体系名称', description: target.table === 'cultivationSystems' ? '路径原理' : '规则明细·体系描述', rules: '规则与代价', levels: '旧版层级说明', powerHierarchy: '世界力量概览' } as Record<string, string>)[target.field]
-}
+export function powerAuthoringLabelV1(target: PowerAuthoringTargetV1): string { return powerTargetLabel('zh-CN', target) }
 export function powerAuthoringCurrentValueV1(snapshot: PowerAuthoringCopilotSnapshotV1): unknown {
   const { target } = snapshot.request
   const record = snapshot.baseline.snapshot.record as unknown as Record<string, unknown>
@@ -162,7 +162,11 @@ export async function preparePowerAuthoringCopilotV1(input: {
   projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; request: PowerAuthoringRequestV1; authorRequest: string
   contextProfile?: AgentContextProfile; configOverride?: AIConfig; signal?: AbortSignal
 }, dependencies: { runAI?: (messages: ChatMessage[]) => Promise<string> } = {}) {
-  const request = parsePowerAuthoringRequestV1(input.request)
+  input = { ...input, scope: input.scope && { ...input.scope }, request: parsePowerAuthoringRequestV1(input.request) }
+  const request = input.request, locale = request.instructionLanguage?.locale ?? 'zh-CN'
+  await preparePowerAuthoringLocale(locale)
+  if (request.instructionLanguage) await assertCurrentPowerInstructionLanguageV1(request.instructionLanguage)
+  const t = powerTranslator(locale)
   const scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)), worldGroupId: input.worldGroupId }
   if (scope.projectId !== input.projectId) throw new Error('力量任务项目不匹配。')
   await assertPowerAuthoringAdmissionV1(scope)
@@ -194,8 +198,8 @@ export async function preparePowerAuthoringCopilotV1(input: {
   const mandatoryKeys = [...new Set([targetKey, ...overviewKeys, ...ruleKeys])]
 
   const contextGatewayExecution = await executeContextGatewayV1({ modelConfig: config, skill, scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }, worldGroupId: input.worldGroupId,
-    budgetTokens: Math.min(policy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
-    query: `为${powerAuthoringLabelV1(request.target)}生成候选。${input.authorRequest}。世界力量概览仅是背景，体系规则是通用机制，各路径 stages 是稳定 ID 阶段图；旧 levels 说明或词条不得替代 stages。`,
+    locale, budgetTokens: Math.min(policy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
+    query: t('generation_query', { label: powerTargetLabel(locale, request.target), request: input.authorRequest }),
     mandatoryResourceKeys: mandatoryKeys, mandatoryFullResourceKeys: mandatoryKeys, targetResourceKeys: [targetKey],
     additionalReadsEnabled: false, signal: input.signal })
   const assembled = assembleContextGatewayPacketV1(contextGatewayExecution, contextGatewayExecution.modelBudget?.inputBudget ?? policy.maxInputTokens)
@@ -204,24 +208,33 @@ export async function preparePowerAuthoringCopilotV1(input: {
   const contextEvidence = attachAgentContextInputStateV1(evidenceFromContextResult(profile, assembled), state)
   contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, contextGatewayExecution)
   const assertFresh = async () => {
+    if (request.instructionLanguage) await assertCurrentPowerInstructionLanguageV1(request.instructionLanguage)
     await assertPowerAuthoringAdmissionV1(scope)
     const current = await readPowerAuthoringBaselineV1(scope, request.target)
     if (current.recordHash !== baseline.recordHash || current.referenceHash !== baseline.referenceHash) throw new Error('力量原记录或引用已变化，未继续生成；请重新核对。')
   }
   await assertFresh()
   const example = request.target.field === 'stages' && !('stageId' in request.target)
-    ? { version: 1, updates: [], additions: request.allocatedStageIds.slice(0, 1).map(id => ({ id, name: '阶段名', parentStageIds: [], features: '能力与限制', breakthrough: '突破与代价' })), removals: [] }
+    ? { version: 1, updates: [], additions: request.allocatedStageIds.slice(0, 1).map(id => ({ id, name: t('generation_stageName'), parentStageIds: [], features: t('label_features'), breakthrough: t('label_breakthrough') })), removals: [] }
     : powerAuthoringCurrentValueV1(snapshot)
-  const messages = appendSimplifiedChineseOutputConstraint([{ role: 'system', content: [
-    '你是叙事熔炉的力量体系定点创作 Skill。只建议本次固定目标的 value；输出先进入可编辑候选，作者确认后才成为正式设定。',
-    '保持已有身份和所有未选字段。世界力量概览、通用力量规则、路径阶段图是不同层次，冲突应由作者裁决，不得擅自镜像或以旧线性 levels 覆盖路径。',
-    '阶段前置只能使用原 stages 的稳定 ID 或本次分配的新 ID，保留分叉汇合；不得把名称当 ID。整路径使用 updates/additions/removals 明确操作，不返回替换数组；未改的阶段不要重新抄写。',
-    '只输出完整 JSON 对象 {"version":1,"value":...}，不要额外字段或解释，不得附带删除确认。',
-  ].join('\n') }, { role: 'user', content: [buildAgentSkillInputGuidanceV1(skill, state),
-    `作者要求：${input.authorRequest}`, `本次目标：${JSON.stringify(request.target)}`,
-    `允许新增阶段 ID：${JSON.stringify(request.allocatedStageIds)}`, `正式上下文：\n${assembled.text}`,
-    `输出结构示例（不要求照抄）：${JSON.stringify({ version: 1, value: example })}`,
-  ].join('\n\n') }])
+  const inputGuidance = () => {
+    if (locale === 'zh-CN') return buildAgentSkillInputGuidanceV1(skill, state)
+    const key = state.state === 'empty' ? 'generation_policyEmpty' : state.state === 'partial' ? 'generation_policyPartial' : 'generation_policyComplete'
+    const registered = skill.inputPolicy.states[state.state]
+    if (registered.handling !== state.handling || registered.instruction !== POWER_AUTHORING_CATALOGS['zh-CN'][key]) throw new Error('POWER_INPUT_POLICY_SOURCE_CHANGED')
+    const list = (values: readonly string[]) => values.length ? values.join(', ') : t('generation_none')
+    const degraded = [...new Set([...state.truncatedSourceKeys, ...state.trimmedSourceKeys])]
+    return [t('generation_inputHeader', { state: state.state, handling: state.handling }), t(key),
+      t('generation_inputSources', { available: list(state.availableSourceKeys), missing: list(state.missingSourceKeys) }),
+      ...(degraded.length ? [t('generation_inputDegraded', { sources: list(degraded) })] : [])].join('\n')
+  }
+  const messages = appendLanguageOutputConstraint([{ role: 'system', content: [
+    t('generation_intro'), t('generation_identity'), t('generation_graph'), t('generation_json'),
+  ].join('\n') }, { role: 'user', content: [inputGuidance(),
+    t('generation_author', { request: input.authorRequest }), t('generation_target', { target: JSON.stringify(request.target) }),
+    t('generation_ids', { ids: JSON.stringify(request.allocatedStageIds) }), t('generation_context', { context: assembled.text }),
+    t('generation_example', { example: JSON.stringify({ version: 1, value: example }) }),
+  ].join('\n\n') }], locale)
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {
     await assertFresh()
     const observedResult = result ?? {}
@@ -240,7 +253,7 @@ export async function preparePowerAuthoringCopilotV1(input: {
     adopt: output => adoptRestoredPowerAuthoringCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot, draft: JSON.stringify(output) }),
   }
   return { node, prepared: prepareGenerationNode(node, {}), input: { assembled }, snapshot, contextSources: contextEvidence.included, contextEvidence,
-    contextGatewayExecution, label: request.target.table === 'powerSystems' ? `${powerAuthoringLabelV1(request.target)}（规则记录 #${request.target.recordId}）` : powerAuthoringLabelV1(request.target), modelIdentity: { provider: config.provider, model: config.model }, runRaw }
+    contextGatewayExecution, label: powerGeneratedLabel(locale, request.target), modelIdentity: { provider: config.provider, model: config.model }, runRaw }
 }
 
 export function samePowerAuthoringTargetV1(left: PowerAuthoringTargetV1, right: PowerAuthoringTargetV1) { return canonicalStringify(left) === canonicalStringify(right) }

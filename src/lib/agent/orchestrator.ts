@@ -1,3 +1,4 @@
+import { capturePowerInstructionLanguageV1, assertCurrentPowerInstructionLanguageV1, powerTranslator } from '../../i18n/power-authoring'
 import { getLang } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
@@ -497,6 +498,13 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
     }
     const expectedModuleKey = governedPromptModuleForTaskV1(task)
     if (!expectedModuleKey) {
+      if (task.powerAuthoringRequest) {
+        const original = task.powerAuthoringRequest.instructionLanguage
+        if (original && original.locale !== instructionLocale) throw new Error('I18N_POWER_FROZEN_LOCALE_MISMATCH')
+        if (original) await assertCurrentPowerInstructionLanguageV1(original)
+        task = { ...task, powerAuthoringRequest: { ...task.powerAuthoringRequest,
+          instructionLanguage: original ?? await capturePowerInstructionLanguageV1(instructionLocale) } }
+      }
       if (task.promptExecution !== undefined) {
         throw new Error(`主 Agent 任务 ${task.id} 的 Skill 不允许携带 Prompt 执行选项。`)
       }
@@ -1198,7 +1206,7 @@ async function attachMasterTaskRequestContextV1(
   task: MasterAgentTask,
 ): Promise<void> {
   if (!task.requestContext) return
-  const locale = task.promptExecution?.instructionLocale ?? 'zh-CN'
+  const locale = task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale ?? 'zh-CN'
   await prepareHistoryGenerationLocale(locale)
   const t = historyGenerationTranslator(locale)
   prepared.prepared.messages.push({
@@ -1461,7 +1469,7 @@ async function executeSequentialMasterAgentPlan(
           assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
             run: async messages => parsePowerAuthoringCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot, false) },
-            prepared: prepared.prepared, budget, callLabel: '力量体系定点创作 Skill', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+            prepared: prepared.prepared, budget, callLabel: powerTranslator(task.powerAuthoringRequest.instructionLanguage?.locale ?? 'zh-CN')('generation_callLabel'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding,
             label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot,

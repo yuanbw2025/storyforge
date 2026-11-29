@@ -911,7 +911,7 @@ export function buildMasterAgentRunContractV1(input: {
         ...plan.tasks.map(task => ({
           stepId: taskStepId(task.id),
           ...createAgentSkillExecutionBindingV1(resolveAgentSkillV1(task.agentId, task.skillId)),
-          ...(task.promptExecution?.instructionLocale === undefined ? {} : { instructionLocale: task.promptExecution.instructionLocale }),
+          ...((task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale) === undefined ? {} : { instructionLocale: task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale }),
           ...(task.promptExecution ? {
             promptExecution: {
               version: 1 as const,
@@ -1716,7 +1716,7 @@ export function assertMasterAgentRunContractExecutionBindingsV1(
     if (binding.version !== 1) fail(`主 Agent RunContract ${stepId} 当前只接受 V1 Skill 执行绑定`)
     const { stepId: _stepId, instructionLocale, promptExecution, ...skillBinding } = binding
     const task = plan.tasks.find(item => taskStepId(item.id) === stepId)
-    if (instructionLocale !== task?.promptExecution?.instructionLocale) {
+    if (instructionLocale !== (task?.promptExecution?.instructionLocale ?? task?.powerAuthoringRequest?.instructionLanguage?.locale)) {
       throw new Error('I18N_MASTER_FROZEN_LOCALE_BINDING_MISMATCH')
     }
     assertAgentSkillExecutionBindingV1(

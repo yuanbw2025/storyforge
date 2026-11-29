@@ -758,3 +758,22 @@ test('Codex panel and complete requests retain captured language, legacy checkpo
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('power editing and original durable tasks retain one captured language, stable stages, old evidence and author confirmation', () => {
+  for (const path of ['src/i18n/domains/power-authoring/fr.json', 'src/i18n/power-authoring.ts',
+    'src/lib/cultivation/power-instruction-language.ts', 'src/lib/cultivation/power-authoring-contract.ts',
+    'src/lib/cultivation/power-authoring-adoption.ts', 'src/lib/agent/power-authoring-copilot.ts',
+    'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts', 'src/stores/cultivation.ts',
+    'src/components/worldview/PowerSystemDetails.tsx', 'src/components/worldview/CultivationSystemsPanel.tsx',
+    'src/components/worldview/PowerAuthoringControls.tsx', 'tests/fixtures/i18n/power-language-fixture.ts',
+    'tests/fixtures/i18n/power-request-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-power-generation.test.ts', 'R-I18N-power-ui.test.tsx',
+      'R-BUG048-power-authoring-copilot.test.ts', 'R-BUG048-power-authoring-contract.test.ts',
+      'R-BUG048-power-authoring-adoption.test.ts', 'R-BUG048-power-record-authority.test.ts',
+      'R-LOCAL-SAVE-cultivation-panel.test.tsx', 'R-LOCAL-SAVE-cultivation.test.ts',
+      'R-LOCAL-SAVE-power.test.ts', 'R-POWER-unified-origin.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
