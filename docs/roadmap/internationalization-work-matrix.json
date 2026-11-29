@@ -8716,6 +8716,38 @@
         "本批证据包character-panels-f1f58224a含136份校验文件，绑定37份本批源码、44份开工来源、独立旧组件/格式器夹具、逐处台账、全部原始报告及函数/构建/基线证据。只关闭上述角色页面与共享保存反馈的工程范围；角色驱动/修订、创作规则、其它产品/页面/客户端/播放器/帮助/媒资/计量、普通外语意图和真实模型/视觉/原生设备/人工/发行仍未完成。完整模板64/251、Prompt select13/53不变，尚余187份/40项。8条既有过期Skill保留待对应产品实际复核，未改日期或反复空跑。零前台窗口；外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "outline-rules-resources-86",
+      "date": "2026-11-30",
+      "baseCommit": "f91092f98251604b4a3069de0835d39d26af8b28",
+      "sourceCommit": "5c9ac77d254727e4b1304ea63f891d01a43964aa",
+      "verificationCommit": "5c9ac77d254727e4b1304ea63f891d01a43964aa",
+      "status": "three-full-prompt-resources-native-choice-labels-and-bounded-build-data-verified;runtime-ui-whole-project-and-real-model-acceptance-pending",
+      "scope": [
+        "角色剧情与创作规则完整模板资源批次86（outline-rules-resources-86）：基线f91092f98，实现5c9ac77d2。补齐plot.character-driven、plot.character-revision和rules.generate三份完整模板的英、法、德、意、西语正文、名称、说明和用户模板，包含全部条件分支、JSON示例中的自然语言、创作规则已拼接的完整内容方法。中文编译种子、原模块/资产身份、变量与宏顺序、方案档位、JSON键/数字见证、开关和执行控制不改。rules.generate的strictness增加三项原生optionLabels，原中文保存值/默认值保持，Prompt select由13/53增至14/53。完整模板由64/251增至67/251，尚余184份/39项。",
+        "改动前独立运行编译种子，保存三份完整原件、真实sourceHash与原创作方法；新增18项文本/稳定值叶子台账。现行源哈希与夹具逐项相同，旧64条资源在五种外语和catalog的每个值、顺序与hash全部保持。三份原Copilot、Skill registry、三注册表、模板编译与内容方法源码保持原样，没有新表、owner、权限、作品语言设置、历史模板/快照重写或正式采纳变更。",
+        "继续增加完整词典会触及原600 KiB脚本块门。构建插件只在production build把每种外语完整资产分为纯数据叶子，JSON源目录仍为单一事实源；解析器仍对同一个完整语言包原子校验，不另设运行时注册表。使用内容hash分配叶子身份，保留字段顺序、原文、特殊own keys与准确Unicode；不拆业务运行/采纳循环，不提高预算。开发模式保留原Vite JSON加载，避免给跳过import-analysis的JSON模块注入虚拟import。"
+      ],
+      "evidence": [
+        {
+          "command": "Complete source witness, six-language branch/parameter rendering and original Skill/localizer regressions",
+          "result": "6文件105项Vitest通过：新增资源13项、原三个Skill及统一模板/参数92项。六语言渲染三份模板的完整/最小分支，逐字保留原作者材料和未展开的作者占位文字；外语自有正文无Han，原中文消息逐字等于编译源。角色剧情/修订示例独立解析后保留所有JSON字段、数字、id/intensity/severity/recommendation值及结构；strictness三种原保存值与默认值保持，实际输出使用对应原生标签，省略分支及作者克隆的严格交换往返通过。未知作者模板仍保持原件，不借翻译替换其内容。"
+        },
+        {
+          "command": "Actual production/development resource readback, bounded passive chunks and continuing checks",
+          "result": "新增8项Node检查通过：五份实际完整词典经production模块生成、执行和原完整资源解析器往返相等，所有纯资源模块受原脚本预算约束；另验证特殊own keys、组合Unicode/惰性作者字符串、资产顺序、超大单资产阻断及资源变化对应新内容身份。实际App构建后再独立导入五份产物，全部67条逐字等于源码，分块数为4/5/4/4/4，最大纯资源块159.4 KiB。后台Vite transformRequest后直接执行原生JSON模块，五语言67条与源码相同，未打开窗口或监听公开服务。持续路由80项通过；未来修改模板/选项/方法/资源解析或构建分块均进入对应检查。共7文件113个唯一用例，未把跳过/失败或捕获夹具计入完成数。"
+        },
+        {
+          "command": "Strict app/test/tooling, lint, resource gate and affected App/PWA build",
+          "result": "应用、新增TS测试及构建分块JS的定向严格类型、相关应用/工程零警告lint和资源/源版本门通过。首个App构建及生产回读通过；开发验证发现新WIP插件把import注入Vite会跳过import-analysis的JSON模块，增加build-only过滤后开发五语回读通过，随后仅重建最终App/PWA，未重复构建未受影响播放器。最终App35.97秒，原包体门通过：入口13.5/5.7 KiB、最大普通块594.7/165.7 KiB、PDF worker2157.9/475.2 KiB。App段32个旧告警身份不变，无新增。390/63/18项现行输入指纹逐项相同，回执直接复用，不重测、不重绑。早期Node断言误把作者文本中的英文import当模块导入，改为检查真实语法节点；lint补足Node URL全局声明后零警告，失败原件保留。"
+        }
+      ],
+      "artifact": "outline-rules-resources-5c9ac77d2",
+      "remaining": [
+        "证据包outline-rules-resources-5c9ac77d2含81份校验文件，绑定14份本批源码、22份开工来源、三份独立编译原件、18项叶子台账、全部失败/通过记录、实际产物/开发回读、原预算与基线指纹。本批只关闭完整资源和构建包装：三条原Copilot仍有中文后拼接指令、输入政策/上下文包装与页面；下一闭包须把发起语言和完整模板/实际指令资源冻结到原任务及执行绑定，保留原恢复hash与正式采纳边界，再关闭实际六语生成/候选/错误路径。不能据此说角色驱动、修订或创作规则已经整体国际化。其余184份模板/39项select、其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图、真实模型/视觉/原生设备/人工/发行继续施工；8条原过期Skill未改日期或反复空跑。零前台窗口；外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
