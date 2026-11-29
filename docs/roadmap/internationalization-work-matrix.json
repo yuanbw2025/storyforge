@@ -70,6 +70,11 @@
           "commit": "11adecca881a56bff9f3eab2a47c34cf898e7f84",
           "batch": "catalog-source-version-gate-15",
           "result": "every-PR core/domain/emergency/preview source-version alignment added; whole-source/runtime/translation acceptance remains pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -148,6 +153,11 @@
           "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
           "batch": "author-length-control-17",
           "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -217,6 +227,11 @@
           "commit": "a37db31c516869a0625bb46c591f450bc8b8d882",
           "batch": "chapter-v2-fixed-instructions-16",
           "result": "bounded chapter V2 fixed requests/atomic instruction preparation and legacy-compatible description renderer integrated; complete source/durable/product/platform acceptance pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -298,6 +313,11 @@
           "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
           "batch": "author-length-control-17",
           "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -341,6 +361,11 @@
           "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
           "batch": "author-length-control-17",
           "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -486,7 +511,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -800,6 +831,11 @@
           "commit": "dd5ce02bfa2a63b74e270e4ef18f07ff1d82fb5d",
           "batch": "author-length-control-17",
           "result": "shared control/known failure/notice/progress language and browser preservation checks integrated; whole product/locale/counter/model acceptance pending"
+        },
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         }
       ],
       "openIssues": []
@@ -840,7 +876,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+          "batch": "shared-candidate-review-56",
+          "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -6938,17 +6980,153 @@
         "Historypages/defaults/help/services/adoptionerrors/fullhistoryAgentBaseline/consult-storm, genericplanner/semanticreview/Canonfeedback/structuredrepair/failurerecovery remain.Wholeworkspacebackup keeps mainline validcatalogue-root guard;noWorkgeneration/recovery is separatelyverified.",
         "45/251completeassets206remaining;7/53selects46remaining.Otherproducts/nativeplayers/docsmedia/counting/model/human/releasecontinue.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "shared-candidate-review-56",
+      "date": "2026-11-29",
+      "baseCommit": "ac2036c645e4201311b9e8e004896f006590efba",
+      "mainCommit": "ff925d0eab37012800b1dd9e77f5082c05d688ce",
+      "mainMerge": "435bbfdc640a2911edf8b9ecfbd0baf538c27c60",
+      "clickCommit": "cf0363e340e4a263c8a2c728510f5b74d07ea151",
+      "sourceCommit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+      "status": "outer-click-and-active-template-capture;three-shared-candidate-surfaces-integrated;whole-history-and-project-pending",
+      "scope": [
+        "Capture locale/task/request/active fulltemplate before outer author-save and root resource awaits. Six root races failed before fix. Preserve author overrides/parameters, immutable snapshots, normal frozen recovery, World/Work scope, grants/budgets/retry limits.",
+        "WorldviewTextDiff/CandidateSaveFeedback/WorldSettingsToolbar:57oldASTnodes mapped;59newmessages×6;async message identity/currentUI render;proven raw source leaves and exact clipboard;preserved worker/IME/editor/focus/selection/folds/filter/navigation;no new database write or language setting.",
+        "Finite save guards/aggregate failure keep exact legacy Error messages/name/cause ordering with nonenumerable identity. Native known presentation, folded exact unknown diagnostics;no string-family matching, auto-retry or manufactured saved proof."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs cf0363e340e4a263c8a2c728510f5b74d07ea151",
+          "result": "208files3137pass9existingopt-inperfcalibrationskip+68Node.66newshared+31newclickcases;strictapp/newtesttypes/lint/resources/fullbuild/originalbudgetpass."
+        },
+        {
+          "command": "Real React/durable DB and isolated native browser/Worker",
+          "result": "6languages24views/24screenshots actualtheme/CSS/nativeworker;exactauthorrawrange/clipboard/currentlanguage completion/onejob;0ownedHan/clippedcontrols/pageerror/external.10Chinesehistory+1source/1productionoriginalreview/adoptionpass.Clipboard boundary synthetic, no realuserDB/model/nativeapp/human/release."
+        },
+        {
+          "command": "Actual production compiled host/text/freeze/localizer",
+          "result": "96plans552fullmessages18legacy108Work108WorldnoWork;90implicitfrozenlocale1620/972originalchecks54/54finalhashes;readonlyDB/noWorkleak/0external/model/error/badresponse.420existingnarrativebindingsunchanged;no receipt/corpus/goldrewrite."
+        }
+      ],
+      "artifactId": "shared-review-a65f59dbe",
+      "inventory": {
+        "sourceCommit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+        "exactGitPaths": true,
+        "count": 19377,
+        "pathSetSHA256": "2a9ca3572e679b6c37338b48c9528e6e9cf4ecf4992178404837a2b27a398c2a",
+        "compressedSHA256": "770f473b1d83effa23f5086140072b3255b34e4f18d7f000cb6eb1c8c8a78481",
+        "summary": {
+          "files": 19377,
+          "hanFiles": 12671,
+          "hanLines": 323955,
+          "localeFiles": 508,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26181,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2571,
+              "hanFiles": 2156,
+              "hanLines": 52419,
+              "localeFiles": 121,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 253,
+              "hanFiles": 37,
+              "hanLines": 3189,
+              "localeFiles": 51,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 378,
+              "hanFiles": 309,
+              "hanLines": 15806,
+              "localeFiles": 50,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15102,
+              "hanFiles": 9642,
+              "hanLines": 209661,
+              "localeFiles": 229,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8411,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "All15History UI/defaults/help/errors/analysisbaseline/consult-storm plus genericplanner/semanticreview/Canonfeedback/structuredrepair remain. Sharedthreecomponent checks are bounded, not proof of a whole product or whole-program translation.",
+        "45/251fullassets206remaining;7/53selects46remaining. Otherproducts/nativeplayers/docsmedia/counting/realmodels/human/release remain. Foreignpublicreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "155c73845bfc023e7a5ae68b543e072c0eb7551c",
-    "files": 19362,
-    "hanFiles": 12669,
-    "hanLines": 323867,
+    "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
+    "files": 19377,
+    "hanFiles": 12671,
+    "hanLines": 323955,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "738d1de5a540418067317a70b093b72c136b41edfd5c5fdfb22666de90aa9555",
-    "artifactId": "history-host-155c73845"
+    "compressedSHA256": "770f473b1d83effa23f5086140072b3255b34e4f18d7f000cb6eb1c8c8a78481",
+    "artifactId": "shared-review-a65f59dbe"
   }
 }
