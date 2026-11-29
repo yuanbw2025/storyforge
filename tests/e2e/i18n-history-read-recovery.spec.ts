@@ -83,12 +83,16 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
       await page.setViewportSize({ width, height: 900 })
       const result = await page.evaluate(({ state, width }) => {
         const f = Reflect.get(window, '__historyRead'), host = document.getElementById('fixture')!, clone = host.cloneNode(true) as HTMLElement, lang = f.language.getLang()
-        const originals = new Set(Object.values(f.original)), walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT)
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) if (originals.has((node as Text).data)) (node as Text).data = ''
+        const originals = new Set(Object.entries(f.original).filter(([key]) => key !== 'diagnostic').map(([, value]) => value))
+        const causes = [f.historical.useHistoricalStore.getState().eventsReadFailure?.cause,
+          f.historical.useHistoricalStore.getState().keywordsReadFailure?.cause, f.history.useHistoryStore.getState().historyLoadFailureV1?.cause]
+          .filter((cause): cause is Error => cause instanceof Error).map(cause => cause.message)
         for (const node of clone.querySelectorAll('[data-i18n-original-diagnostic="history"]')) {
-          if (!node.textContent?.includes(f.original.diagnostic) || node.childNodes.length !== 1 || node.firstChild?.nodeType !== Node.TEXT_NODE) throw Error('Diagnostic must remain an exact text leaf')
+          if (!causes.includes(node.textContent ?? '') || node.childNodes.length !== 1 || node.firstChild?.nodeType !== Node.TEXT_NODE) throw Error('Diagnostic must remain one exact retained-cause text leaf')
           node.firstChild.textContent = ''
         }
+        const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) if (originals.has((node as Text).data)) (node as Text).data = ''
         const allowedAttributes = new Set([f.ui.displayHistoryUI(lang, 'refineEventAria', { title: f.original.title }), f.ui.displayHistoryUI(lang, 'refineKeywordAria', { title: f.original.keyword })])
         const hanAttributes = [...clone.querySelectorAll('[aria-label],[title],[placeholder]')].flatMap(node => ['aria-label', 'title', 'placeholder'].map(key => node.getAttribute(key) ?? '')).filter(value => !allowedAttributes.has(value) && /\p{Script=Han}/u.test(value))
         return { state, width, lang, overflow: document.documentElement.scrollWidth > innerWidth, ownedHan: lang !== 'zh-CN' && /\p{Script=Han}/u.test(clone.textContent ?? ''), hanAttributes: lang === 'zh-CN' ? [] : hanAttributes,
