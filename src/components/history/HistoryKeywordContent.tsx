@@ -59,7 +59,7 @@ export default function HistoryKeywordContent({ project, worldGroupId, value, ac
   }
   const requestedFields=candidate&&data?parseHistoryKeywordContentSnapshotV1(candidate.payload.baseSnapshot).request.targets.reduce((sum,row)=>sum+row.fields.length,0):0
   const returnedFields=data?.patches.reduce((sum,row)=>sum+Object.keys(row.values).length,0)??0
-  const shownFailure = failure ?? (copilot.error ? { cause: copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
+  const shownFailure = failure ?? (copilot.error ? { cause: copilot.errorCause ?? copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
   return <section aria-label={t('keywordContentSection')} className="mb-4 rounded border border-border p-3 text-xs">
     <h3 className="mb-2 font-medium">{t('generateEntryContent')}</h3><p className="mb-2 text-text-muted">{t('entryContentHelp')}</p>
     {shownFailure&&<HistoryFailure failure={shownFailure} className="mb-2 text-error"/>}

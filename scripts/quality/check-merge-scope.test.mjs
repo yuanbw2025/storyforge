@@ -543,3 +543,11 @@ test('history runtime identities and protocol-only resource/helper changes retai
     for (const suite of ['R-I18N-history-runtime-errors.test.ts', 'R-I18N-history-guard-errors.test.ts', 'R-I18N-history-analysis-durable.test.ts', 'R-HARNESS73-history-agent-durable.test.ts', 'R-AUDIT6-history-ai-controller.test.tsx', 'R-SFQA125-history-retry.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
   }
 })
+
+test('Master cause retention and history error resources retain language switching and original owner clearing checks', () => {
+  for (const file of ['src/components/agent/useMasterCopilot.ts', 'src/i18n/domains/history-errors/it.json', 'src/lib/history/analysis-errors.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-master-error-cause.test.tsx'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-history-text-candidate-ui.test.tsx'), file)
+  }
+})

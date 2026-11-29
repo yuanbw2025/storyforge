@@ -82,7 +82,7 @@ export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEven
     } catch (cause) { report(cause) }
   }
   const otherPending = copilot.pendingCandidates.some(item => item !== candidate)
-  const shownFailure = failure ?? (copilot.error ? { cause: copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
+  const shownFailure = failure ?? (copilot.error ? { cause: copilot.errorCause ?? copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
   return <Context.Provider value={requestedId => { void guarded(() => { if (requestedId !== undefined) { if (!events.some(row => row.id === requestedId)) throw new HistoryUIGuardErrorV1('eventOutsideScope'); setMode('refine'); setTargetId(requestedId) } setOpen(true) }) }}>
     {candidate && <div role="status" className="mb-3 flex flex-wrap items-center gap-2 text-xs">{t('pendingEvents')}<button className="text-accent underline" onClick={() => { void guarded(() => setOpen(true)) }}>{t('continueEditing', { label: t(candidate.payload.skillId === 'world-origin.history-event-refine' ? 'refineExistingEvent' : 'eventCandidates') })}</button></div>}
     {failure && !open && <HistoryFailure failure={failure} />}

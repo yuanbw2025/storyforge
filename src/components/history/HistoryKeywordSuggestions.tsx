@@ -59,7 +59,7 @@ export default function HistoryKeywordSuggestions({ project, worldGroupId, disab
       return [{event,data:parseHistoryKeywordSuggestionsV1(event.content,parseHistoryKeywordSuggestionsSnapshotV1(payload.baseSnapshot).request)}]
     } catch {return []}
   })
-  const shownFailure = failure ?? (copilot.error ? { cause: copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
+  const shownFailure = failure ?? (copilot.error ? { cause: copilot.errorCause ?? copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
   return <section aria-label={t('keywordSuggestionsSection')} className="mb-4 rounded border border-border p-3 text-xs">
     <h3 className="mb-2 font-medium">{t('recommendKeywords')}</h3>
     <p className="mb-2 text-text-muted">{t('suggestionHelp')}</p>

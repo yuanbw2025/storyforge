@@ -9,7 +9,7 @@ import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-ch
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { persistLongformContinuationV1 } from '../../lib/agent/longform-stage-queue'
 import { revalidateDetailedOutlineCreativeDraftV1 } from '../../lib/agent/detailed-outline-copilot'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   appendAgentEvent,
   getOrCreateAgentConversation,
@@ -81,6 +81,18 @@ import {
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message.trim()) return error.message
   return '操作失败，请稍后重试。'
+}
+
+interface MasterCopilotErrorStateV1 { message: string; cause?: unknown }
+type MasterCopilotErrorActionV1 = string | null | ((current: string | null) => string | null) | { message: string; cause: unknown }
+/** Message compatibility and the original cause move atomically. Keeping a
+ * cause here is transient UI state; conversation/run payloads remain unchanged. */
+function reduceMasterCopilotErrorV1(previous: MasterCopilotErrorStateV1 | null, action: MasterCopilotErrorActionV1): MasterCopilotErrorStateV1 | null {
+  if (action !== null && typeof action === 'object') return action
+  const message = typeof action === 'function' ? action(previous?.message ?? null) : action
+  if (message === null) return null
+  if (typeof action === 'function' && message === previous?.message) return previous
+  return { message }
 }
 
 function structuredOutputFailurePayload(error: unknown): unknown {
@@ -249,7 +261,8 @@ export function useMasterCopilot(input: {
   const [recoveryAvailable, setRecoveryAvailable] = useState(false)
   const [endableWorldviewRun,setEndableWorldviewRun] = useState<EndableWorldviewRunV2|null>(null)
   const [receivedWorldviewRun, setReceivedWorldviewRun] = useState<WorldviewReceivedRunV2 | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [errorState, setError] = useReducer(reduceMasterCopilotErrorV1, null)
+  const error = errorState?.message ?? null
   const [, refreshVisibleCandidateDraft] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
   const runtimeCandidates = useRef(new Map<number, ExecutedMasterCandidate>())
@@ -299,7 +312,7 @@ export function useMasterCopilot(input: {
       if (detail?.scopeKey !== scopeKey) return
       setBusy(detail.busy)
       void reload(conversationId).catch(cause => {
-        if (activeCandidateScope.current === scopeKey) setError(errorMessage(cause))
+        if (activeCandidateScope.current === scopeKey) setError({ message: errorMessage(cause), cause })
       })
     }
     window.addEventListener(MASTER_COPILOT_SYNC_EVENT, handleSync)
@@ -387,7 +400,7 @@ export function useMasterCopilot(input: {
     })().catch(error => {
       if (active) {
         console.error('[master-copilot] load failed', error)
-        setError(errorMessage(error))
+        setError({ message: errorMessage(error), cause: error })
         setLoading(false)
       }
     })
@@ -598,7 +611,7 @@ export function useMasterCopilot(input: {
         await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', content: message, scope: workspaceScope })
       } else {
         const failure = await classifiedFailurePayload(error)
-        if (activeCandidateScope.current === scopeKey) setError(failure.message)
+        if (activeCandidateScope.current === scopeKey) setError({ message: failure.message, cause: error })
         await appendAgentEvent({
           projectId: project.id!,
           conversationId,
@@ -628,7 +641,7 @@ export function useMasterCopilot(input: {
           if (activeCandidateScope.current === scopeKey) setRecoveryAvailable(resumable != null)
         }
       } catch (cause) {
-        if (activeCandidateScope.current === scopeKey) setError(errorMessage(cause))
+        if (activeCandidateScope.current === scopeKey) setError({ message: errorMessage(cause), cause })
       }
       notifyMasterCopilotSync(scopeKey)
     }
@@ -735,7 +748,7 @@ export function useMasterCopilot(input: {
     } catch (error) {
       if (!controller.signal.aborted) {
         const failure = await classifiedFailurePayload(error)
-        setError(failure.message)
+        setError({ message: failure.message, cause: error })
         await appendAgentEvent({
           projectId: project.id!,
           conversationId,
@@ -839,7 +852,7 @@ export function useMasterCopilot(input: {
         if (activeCandidateScope.current === editingScope) {
           candidateSaveStates.current.set(eventId, { revision, status: visible?.error ? 'blocked' : 'failed', error: syncError.message })
           refreshVisibleCandidateDraft(value => value + 1)
-          setError(syncError.message)
+          setError({ message: syncError.message, cause: syncError })
         }
       },
     })
@@ -887,7 +900,7 @@ export function useMasterCopilot(input: {
         discarding.error = syncError.message
         if (activeCandidateScope.current === scopeKey) {
           candidateSaveStates.current.set(eventId, { revision, status: 'failed', error: syncError.message })
-          setError(syncError.message)
+          setError({ message: syncError.message, cause: syncError })
           refreshVisibleCandidateDraft(value => value + 1)
         }
       },
@@ -1066,7 +1079,7 @@ export function useMasterCopilot(input: {
       return true
     } catch (error) {
       const failure = await classifiedFailurePayload(error, failureStage)
-      setError(failure.message)
+      setError({ message: failure.message, cause: error })
       if (error instanceof CandidateDraftSyncErrorV1) return false
       shouldReload = true
       await appendAgentEvent({
@@ -1096,7 +1109,7 @@ export function useMasterCopilot(input: {
       setError(null)
       await reload(conversationId)
       return true
-    } catch (error) { setError(errorMessage(error)); return false }
+    } catch (error) { setError({ message: errorMessage(error), cause: error }); return false }
     finally { releaseMasterCopilotScope(scopeKey, owner) }
   }, [busy, loading, pendingCandidates.length, conversationId, workspaceScope, scopeKey, project.id, reload])
 
@@ -1110,11 +1123,11 @@ export function useMasterCopilot(input: {
       await endWorldviewMasterRunV2({scope:workspaceScope,conversationId,worldGroupId,...expected})
       if(activeCandidateScope.current===scopeKey){setRecoveryAvailable(false);setEndableWorldviewRun(null)}
     } catch(cause) {
-      if(activeCandidateScope.current===scopeKey)setError(errorMessage(cause))
+      if(activeCandidateScope.current===scopeKey)setError({ message: errorMessage(cause), cause })
     } finally {
       releaseMasterCopilotScope(scopeKey,scopeOwner)
       if(activeCandidateScope.current===scopeKey)setBusy(false)
-      try {await reload(conversationId)} catch(cause) {if(activeCandidateScope.current===scopeKey)setError(errorMessage(cause))}
+      try {await reload(conversationId)} catch(cause) {if(activeCandidateScope.current===scopeKey)setError({ message: errorMessage(cause), cause })}
       notifyMasterCopilotSync(scopeKey)
     }
   },[busy,conversationId,workspaceScope,endableWorldviewRun,pendingCandidates.length,scopeKey,worldGroupId,reload])
@@ -1142,6 +1155,7 @@ export function useMasterCopilot(input: {
     receivedWorldviewRun,
     readReceivedWorldviewContent,
     error,
+    ...(errorState && Object.prototype.hasOwnProperty.call(errorState, 'cause') ? { errorCause: errorState.cause } : {}),
     submit,
     discuss,
     pendingPlan,

@@ -62,7 +62,7 @@ export default function HistoryKeywordRefineAuthoring({ project, worldGroupId, o
       await submit()
     } catch (cause) { report(cause) }
   }
-  const shownFailure = failure ?? (copilot.error ? { cause: copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
+  const shownFailure = failure ?? (copilot.error ? { cause: copilot.errorCause ?? copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
   return <Context.Provider value={open}>
     {!!pending.length && <div role="status" className="mb-3 flex flex-wrap gap-2 text-xs">{t('pendingKeywords')}{pending.map(row => <button key={row.event.id} className="text-accent underline" onClick={() => open(row.payload.historyKeywordRefineRequest!.keywordId)}>{t('continueEditing', { label: t('refineExistingKeyword') })}</button>)}</div>}
     {shownFailure && id === null && <HistoryFailure failure={shownFailure} />}

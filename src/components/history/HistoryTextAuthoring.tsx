@@ -57,7 +57,7 @@ export default function HistoryTextAuthoring({ project, worldGroupId, onAdopted,
       await submit()
     } catch (cause) { report(cause) }
   }
-  const shownFailure = failure ?? (copilot.error ? { cause: copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
+  const shownFailure = failure ?? (copilot.error ? { cause: copilot.errorCause ?? copilot.error, fallback: 'operationFailed' as const } : null) ?? parseFailure
   return <Context.Provider value={open}>
     {!!pending.length && <div role="status" className="mb-3 flex flex-wrap items-center gap-2 text-xs">{t('pendingHistoryCandidates')}{pending.map(item => <button key={item.event.id} className="text-accent underline" onClick={() => item.payload.historyTextRequest && open(item.payload.historyTextRequest.field)}>{t('continueEditing', { label: item.payload.historyTextRequest ? historyTextLabel(lang, item.payload.historyTextRequest.field) : t('historyCandidate') })}</button>)}</div>}
     {failure && !field && <HistoryFailure failure={failure} />}
