@@ -1,0 +1,54 @@
+{
+  "updating": "Updating comparison…",
+  "wholeFallback": "{reason}; showing whole blocks. The complete original text remains available to view and copy.",
+  "partialCoarse": "Some content is compared at a coarser level.",
+  "detailUnavailable": "Detailed comparison is unavailable",
+  "workerUnavailable": "Background comparison is unavailable",
+  "workerUnreadable": "Unable to read the background comparison",
+  "workerTimeout": "Comparison took too long; background processing was stopped",
+  "detailFallbackPreserved": "Detailed comparison is unavailable; the complete original text is preserved.",
+  "selectionTooLarge": "The selection is too long. Select a smaller range or copy the entire side.",
+  "sameSideSelection": "Select a continuous range in one column, or copy the entire side.",
+  "hiddenSelection": "The selection includes folded or hidden content. Expand it or copy the entire side.",
+  "selectionCopied": "Copied the selected original text from this column.",
+  "originalCopied": "Copied the complete original text.",
+  "candidateCopied": "Copied the complete candidate text.",
+  "copyIncomplete": "Copying did not finish. Select text in one column and copy it.",
+  "selectionChanged": "The displayed range changed. Select again or copy the entire side.",
+  "unchangedContext": "Unchanged context",
+  "originalSide": "− Original",
+  "candidateSide": "+ Candidate",
+  "noMatchingText": "No text at the corresponding position",
+  "denseChanges": "Dense changes on this line; comparing blocks",
+  "added": "＋ Added",
+  "removed": "− Removed",
+  "originalChanged": "− Original changed",
+  "candidateChanged": "＋ Candidate changed",
+  "whitespaceChanges": "Includes whitespace or line-break changes",
+  "comparisonLabel": "Exact comparison of original and candidate",
+  "changeCount": {
+    "$plural": {
+      "one": "{count} change",
+      "other": "{count} changes"
+    }
+  },
+  "previousChange": "Previous change",
+  "nextChange": "Next change",
+  "changesOnly": "Changes only",
+  "copyOriginal": "Copy original",
+  "copyCandidate": "Copy candidate text",
+  "projectionLimited": "Some long context is shown as original blocks. The complete content is preserved.",
+  "originalHeading": "Original (read-only)",
+  "candidateHeading": "Candidate text (read-only comparison)",
+  "expandUnchanged": {
+    "$plural": {
+      "one": "Expand {count} unchanged line",
+      "other": "Expand {count} unchanged lines"
+    }
+  },
+  "sameTextElsewhere": "Same text elsewhere ({side}) · {index}",
+  "originalName": "original",
+  "candidateName": "candidate",
+  "locateInCandidate": "Locate in candidate",
+  "bothEmpty": "Both sides are empty."
+}

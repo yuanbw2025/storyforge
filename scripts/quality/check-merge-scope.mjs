@@ -231,6 +231,22 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/local-save\/|local-save\.|author-save\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')
+    for (const suite of ['R-LOCAL-SAVE-candidates.test.tsx', 'R-LOCAL-SAVE-components.test.tsx', 'R-WEH0C-authoring-barrier.test.ts', 'R-STAB-pending-command-recovery.test.ts', 'R-050-work-info-save-feedback.test.tsx']) units.push(`tests/regression/${suite}`)
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/text-diff\/|text-diff\.)/.test(path)
+    || path === 'src/i18n/catalog-source-hashes.json'
+    || /^src\/components\/worldview\/(?:WorldviewTextDiff\.tsx|worldview-diff\.worker\.ts|worldview-text-diff\.css)$/.test(path)
+    || path === 'src/lib/agent/worldview-text-diff-v2.ts')) {
+    units.push('tests/regression/R-I18N-text-diff-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')
+    for (const suite of ['R-WORLDVIEW-DIFF-review.test.tsx', 'R-WORLDVIEW-DIFF-V2-sync-compat.test.tsx', 'R-WORLDVIEW-DIFF-source.test.ts', 'R-WORLDVIEW-DIFF-V2.test.ts', 'R-WORLDVIEW-DIFF-performance.test.ts']) {
+      units.push(`tests/regression/${suite}`)
+    }
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/history-generation\/|history-generation(?:-catalogs)?\.)/.test(path)
     || /^src\/components\/history\/.*\.tsx?$/.test(path)
     || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)

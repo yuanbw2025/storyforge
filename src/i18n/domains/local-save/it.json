@@ -7,5 +7,21 @@
   "help": "Salvato localmente significa che il database ha confermato i contenuti. Possono essere conservati riaprendo lo stesso sito nello stesso browser. La sincronizzazione cloud e i backup esterni sono passaggi separati.",
   "retry": "Riprova",
   "failedHelp": "Il salvataggio non è riuscito. L’inserimento è conservato. Controlla i dettagli e riprova.",
-  "originalDiagnostic": "Informazioni diagnostiche originali"
+  "originalDiagnostic": "Informazioni diagnostiche originali",
+  "candidateSaved": "Proposta salvata localmente · Non adottata",
+  "candidateSaving": "Salvataggio della proposta…",
+  "candidateFailed": "Salvataggio non riuscito · Il testo inserito è conservato",
+  "candidateDirty": "Proposta non salvata · Non adottata",
+  "candidateUnconfirmed": "Salvataggio non confermato · Proposta non adottata",
+  "candidateHelp": "Una proposta salvata indica che la proposta e i registri della sua esecuzione sono stati verificati nel database locale. Non è stata adottata nel testo ufficiale. Il salvataggio locale, la sincronizzazione cloud e i backup esterni sono passaggi separati.",
+  "candidateRetry": "Riprova a salvare la proposta",
+  "candidateComposing": "La composizione del testo con il metodo di inserimento è ancora in corso. Completa l’inserimento della proposta prima di salvarla o adottarla.",
+  "candidateUnsaved": "Le modifiche alla proposta non sono state salvate. Riprova esplicitamente a salvare o controlla il testo inserito.",
+  "saveBarrierFailed": "Impossibile salvare le modifiche dell’autore. La generazione ufficiale è stata bloccata: {reasons}",
+  "guardEmptyKey": "La chiave della modifica in attesa non può essere vuota.",
+  "guardInvalidReceipt": "La ricevuta dell’errore dell’azione dell’autore non è valida.",
+  "guardStillSaving": "Questo salvataggio è ancora in corso. La relativa ricevuta dell’errore non può essere chiusa.",
+  "guardChangedReceipt": "La ricevuta dell’errore è cambiata. Il nuovo errore di salvataggio non può essere ignorato.",
+  "guardProductionReset": "PendingEditCoordinator non può essere reimpostato in produzione.",
+  "saveReasonSeparator": "; "
 }

@@ -164,5 +164,6 @@
       "one": "{count} record · {active}/{total} tipi di contenuto",
       "other": "{count} record · {active}/{total} tipi di contenuto"
     }
-  }
+  },
+  "settingsAuthoringBasis": "Le impostazioni guidano la scrittura successiva."
 }

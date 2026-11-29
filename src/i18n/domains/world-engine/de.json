@@ -164,5 +164,6 @@
       "one": "{count} Datensatz · {active}/{total} Inhaltsarten",
       "other": "{count} Datensätze · {active}/{total} Inhaltsarten"
     }
-  }
+  },
+  "settingsAuthoringBasis": "Die Festlegungen bilden die Grundlage für das weitere Schreiben."
 }

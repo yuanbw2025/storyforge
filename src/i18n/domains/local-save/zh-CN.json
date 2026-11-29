@@ -7,5 +7,21 @@
   "help": "已保存到本机表示数据库已确认；在同一浏览器、同一站点重开可保留。云同步和外部备份需分别完成。",
   "retry": "重试",
   "failedHelp": "保存失败，输入已保留。请检查后重试。",
-  "originalDiagnostic": "原始诊断信息"
+  "originalDiagnostic": "原始诊断信息",
+  "candidateSaved": "候选已保存到本机 · 尚未采纳",
+  "candidateSaving": "正在保存候选…",
+  "candidateFailed": "候选保存失败 · 输入已保留",
+  "candidateDirty": "候选未保存 · 尚未采纳",
+  "candidateUnconfirmed": "候选保存未确认 · 尚未采纳",
+  "candidateHelp": "候选已保存表示当前候选及其运行记录已在本机数据库中核对；尚未采纳写入正式稿。本机保存、云同步和外部备份分别完成。",
+  "candidateRetry": "重试保存候选",
+  "candidateComposing": "候选输入法仍在组合文字，请完成输入后再保存或采纳。",
+  "candidateUnsaved": "候选编辑尚未保存，请显式重试或核对输入。",
+  "saveBarrierFailed": "作者编辑保存失败，已阻止正式生成：{reasons}",
+  "guardEmptyKey": "Pending edit key 不能为空",
+  "guardInvalidReceipt": "作者操作失败回执无效。",
+  "guardStillSaving": "该保存仍在执行，不能结束失败回执。",
+  "guardChangedReceipt": "失败回执已变化，不能忽略新的保存错误。",
+  "guardProductionReset": "生产环境不能重置 PendingEditCoordinator",
+  "saveReasonSeparator": "；"
 }

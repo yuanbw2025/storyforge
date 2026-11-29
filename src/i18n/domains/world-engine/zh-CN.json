@@ -164,5 +164,6 @@
       "one": "{count} 条记录 · {active}/{total} 类内容",
       "other": "{count} 条记录 · {active}/{total} 类内容"
     }
-  }
+  },
+  "settingsAuthoringBasis": "设定作为后续创作依据。"
 }

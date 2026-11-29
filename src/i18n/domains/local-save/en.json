@@ -7,5 +7,21 @@
   "help": "Saved locally means the database has confirmed the content. It can be retained when reopening the same site in the same browser. Cloud sync and external backups are separate steps.",
   "retry": "Retry",
   "failedHelp": "Saving failed. Your input is retained. Check the details and try again.",
-  "originalDiagnostic": "Original diagnostic information"
+  "originalDiagnostic": "Original diagnostic information",
+  "candidateSaved": "Candidate saved locally · Not adopted",
+  "candidateSaving": "Saving candidate…",
+  "candidateFailed": "Candidate save failed · Your input is retained",
+  "candidateDirty": "Candidate not saved · Not adopted",
+  "candidateUnconfirmed": "Candidate save unconfirmed · Not adopted",
+  "candidateHelp": "A saved candidate means that the candidate and its run records have been verified in the local database. It has not been adopted into the official draft. Local saving, cloud sync and external backups are separate steps.",
+  "candidateRetry": "Retry saving candidate",
+  "candidateComposing": "Text composition is still in progress. Finish entering the candidate before saving or adopting it.",
+  "candidateUnsaved": "Candidate edits have not been saved. Retry saving explicitly or check your input.",
+  "saveBarrierFailed": "Author edits could not be saved. Formal generation was blocked: {reasons}",
+  "guardEmptyKey": "The pending edit key must not be empty.",
+  "guardInvalidReceipt": "The author action failure receipt is invalid.",
+  "guardStillSaving": "This save is still running. Its failure receipt cannot be closed.",
+  "guardChangedReceipt": "The failure receipt has changed. The new save error cannot be dismissed.",
+  "guardProductionReset": "PendingEditCoordinator cannot be reset in production.",
+  "saveReasonSeparator": "; "
 }

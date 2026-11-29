@@ -7,5 +7,21 @@
   "help": "Lokal gespeichert bedeutet, dass die Datenbank den Inhalt bestätigt hat. Er kann beim erneuten Öffnen derselben Website im selben Browser erhalten bleiben. Cloud-Synchronisierung und externe Sicherungen sind getrennte Schritte.",
   "retry": "Erneut versuchen",
   "failedHelp": "Das Speichern ist fehlgeschlagen. Ihre Eingabe bleibt erhalten. Prüfen Sie die Details und versuchen Sie es erneut.",
-  "originalDiagnostic": "Ursprüngliche Diagnoseinformationen"
+  "originalDiagnostic": "Ursprüngliche Diagnoseinformationen",
+  "candidateSaved": "Vorschlag lokal gespeichert · Nicht übernommen",
+  "candidateSaving": "Vorschlag wird gespeichert…",
+  "candidateFailed": "Speichern fehlgeschlagen · Ihre Eingabe bleibt erhalten",
+  "candidateDirty": "Vorschlag nicht gespeichert · Nicht übernommen",
+  "candidateUnconfirmed": "Speichern nicht bestätigt · Vorschlag nicht übernommen",
+  "candidateHelp": "Ein gespeicherter Vorschlag bedeutet, dass der Vorschlag und seine Ausführungsprotokolle in der lokalen Datenbank überprüft wurden. Er wurde noch nicht in den verbindlichen Entwurf übernommen. Lokales Speichern, Cloud-Synchronisierung und externe Sicherungen sind getrennte Schritte.",
+  "candidateRetry": "Vorschlag erneut speichern",
+  "candidateComposing": "Die Texteingabe über die Eingabemethode läuft noch. Schließen Sie die Eingabe des Vorschlags ab, bevor Sie ihn speichern oder übernehmen.",
+  "candidateUnsaved": "Die Änderungen am Vorschlag wurden nicht gespeichert. Starten Sie das Speichern ausdrücklich erneut oder prüfen Sie Ihre Eingabe.",
+  "saveBarrierFailed": "Die Änderungen des Autors konnten nicht gespeichert werden. Die verbindliche Generierung wurde blockiert: {reasons}",
+  "guardEmptyKey": "Der Schlüssel der ausstehenden Änderung darf nicht leer sein.",
+  "guardInvalidReceipt": "Der Fehlerbeleg für die Autorenaktion ist ungültig.",
+  "guardStillSaving": "Dieser Speichervorgang läuft noch. Sein Fehlerbeleg kann nicht abgeschlossen werden.",
+  "guardChangedReceipt": "Der Fehlerbeleg hat sich geändert. Der neue Speicherfehler darf nicht verworfen werden.",
+  "guardProductionReset": "PendingEditCoordinator kann in der Produktionsumgebung nicht zurückgesetzt werden.",
+  "saveReasonSeparator": "; "
 }

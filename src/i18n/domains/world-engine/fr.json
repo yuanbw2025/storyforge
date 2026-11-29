@@ -164,5 +164,6 @@
       "one": "{count} enregistrement · {active}/{total} types de contenu",
       "other": "{count} enregistrements · {active}/{total} types de contenu"
     }
-  }
+  },
+  "settingsAuthoringBasis": "Les éléments d’univers servent de base à la création ultérieure."
 }

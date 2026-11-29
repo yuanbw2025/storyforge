@@ -6,6 +6,7 @@
  * it cannot race ahead of blur/debounce persistence.
  */
 import { maybeInjectHarnessFaultV1 } from '../agent/dev-fault-injection'
+import { AuthorSaveGuardErrorV1, PendingEditFlushErrorV1 } from './save-errors'
 
 export interface PendingEditFlushReceiptV1 {
   version: 1
@@ -25,10 +26,6 @@ const writeTails = new Map<string, Promise<void>>()
 const unresolvedFailures = new Map<string, { writeId: number; error: unknown }>()
 let nextWriteId = 1
 
-function message(error: unknown): string {
-  return error instanceof Error && error.message.trim() ? error.message : String(error)
-}
-
 export function registerPendingDraftFlusherV1(
   flusher: () => void | Promise<void>,
 ): () => void {
@@ -47,7 +44,7 @@ export function coordinatePendingEditV1<T>(input: {
   persist: () => Promise<T>
 }): Promise<T> {
   const key = input.key.trim()
-  if (!key) throw new Error('Pending edit key 不能为空')
+  if (!key) throw new AuthorSaveGuardErrorV1('emptyKey')
   const previous = writeTails.get(key) ?? Promise.resolve()
   const operation = previous.catch(() => undefined).then(input.persist)
   const id = nextWriteId++
@@ -92,7 +89,7 @@ export async function flushPendingEditsV1(): Promise<PendingEditFlushReceiptV1> 
 
   const failures = [...draftFailures, ...[...unresolvedFailures.values()].map(failure => failure.error)]
   if (failures.length) {
-    throw new Error(`作者编辑保存失败，已阻止正式生成：${failures.map(message).join('；')}`)
+    throw new PendingEditFlushErrorV1(failures)
   }
   maybeInjectHarnessFaultV1('save.after-flush')
   return {
@@ -118,11 +115,11 @@ export function acknowledgePendingEditFailureV1(input: {
 }): void {
   const { token, decision } = input
   if (!token || typeof token.key !== 'string' || !token.key.trim() || !Number.isSafeInteger(token.writeId) || token.writeId < 1
-    || !['retry-command', 'abandon-command'].includes(decision)) throw new Error('作者操作失败回执无效。')
-  if ([...pendingWrites.values()].some(write => write.key === token.key)) throw new Error('该保存仍在执行，不能结束失败回执。')
+    || !['retry-command', 'abandon-command'].includes(decision)) throw new AuthorSaveGuardErrorV1('invalidReceipt')
+  if ([...pendingWrites.values()].some(write => write.key === token.key)) throw new AuthorSaveGuardErrorV1('stillSaving')
   const current = unresolvedFailures.get(token.key)
   if (!current) return
-  if (current.writeId !== token.writeId) throw new Error('失败回执已变化，不能忽略新的保存错误。')
+  if (current.writeId !== token.writeId) throw new AuthorSaveGuardErrorV1('changedReceipt')
   unresolvedFailures.delete(token.key)
 }
 
@@ -140,7 +137,7 @@ export function pendingEditDiagnosticsV1(): {
 
 /** Test-only reset; production flows resolve failures by a later successful write. */
 export function resetPendingEditCoordinatorForTestsV1(): void {
-  if (import.meta.env.PROD) throw new Error('生产环境不能重置 PendingEditCoordinator')
+  if (import.meta.env.PROD) throw new AuthorSaveGuardErrorV1('productionReset')
   draftFlushers.clear()
   pendingWrites.clear()
   writeTails.clear()

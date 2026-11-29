@@ -7,5 +7,21 @@
   "help": "Enregistré localement signifie que la base de données a confirmé le contenu. Il peut être conservé en rouvrant le même site dans le même navigateur. La synchronisation cloud et les sauvegardes externes sont des étapes distinctes.",
   "retry": "Réessayer",
   "failedHelp": "L’enregistrement a échoué. Votre saisie est conservée. Vérifiez les détails et réessayez.",
-  "originalDiagnostic": "Informations de diagnostic originales"
+  "originalDiagnostic": "Informations de diagnostic originales",
+  "candidateSaved": "Proposition enregistrée localement · Non adoptée",
+  "candidateSaving": "Enregistrement de la proposition…",
+  "candidateFailed": "Échec de l’enregistrement · Votre saisie est conservée",
+  "candidateDirty": "Proposition non enregistrée · Non adoptée",
+  "candidateUnconfirmed": "Enregistrement non confirmé · Proposition non adoptée",
+  "candidateHelp": "Une proposition enregistrée signifie que la proposition et les traces de son exécution ont été vérifiées dans la base de données locale. Elle n’a pas été adoptée dans le texte officiel. L’enregistrement local, la synchronisation cloud et les sauvegardes externes sont des étapes distinctes.",
+  "candidateRetry": "Réessayer d’enregistrer la proposition",
+  "candidateComposing": "La saisie avec la méthode de composition est toujours en cours. Terminez la saisie de la proposition avant de l’enregistrer ou de l’adopter.",
+  "candidateUnsaved": "Les modifications de la proposition ne sont pas enregistrées. Relancez explicitement l’enregistrement ou vérifiez votre saisie.",
+  "saveBarrierFailed": "Les modifications de l’auteur n’ont pas pu être enregistrées. La génération officielle a été bloquée : {reasons}",
+  "guardEmptyKey": "La clé de la modification en attente ne doit pas être vide.",
+  "guardInvalidReceipt": "Le reçu d’échec de l’action de l’auteur est invalide.",
+  "guardStillSaving": "Cet enregistrement est toujours en cours. Son reçu d’échec ne peut pas être clos.",
+  "guardChangedReceipt": "Le reçu d’échec a changé. La nouvelle erreur d’enregistrement ne peut pas être ignorée.",
+  "guardProductionReset": "PendingEditCoordinator ne peut pas être réinitialisé en production.",
+  "saveReasonSeparator": " ; "
 }

@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { textDiffTranslator, type TextDiffKey } from '../../i18n/text-diff'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { assertWorldviewDiffExactV2, DIFF_BUDGET_V2, validateDiffBudgetV2, isSafeDiffBoundaryV2, type DiffResultV2, type DiffRowV2, type DiffCellRefV2 } from '../../lib/agent/worldview-text-diff-v2'
 import { hashCanonicalValue, canonicalStringify } from '../../lib/agent/run/hash'
@@ -168,11 +170,15 @@ export function projectWorldviewDiffRowsV1(result:DiffResultV2,left:string,right
 type ViewItem={kind:'row';row:DiffRowV2;index:number}|{kind:'fold';start:number;end:number;id:string;lines:number}
 type TextMapping={sourceKey:string;side:Side;start:number;end:number;map:ReturnType<typeof worldviewLFMap>}
 export interface WorldviewTextDiffProps {left:string;right:string;identityKey:string;baselineHash:string;rightRevision:number;sourceKind:'field-value'|'raw-artifact';onEditRange?:(start:number,end:number)=>void}
+type DiffStatusKey = Extract<TextDiffKey, 'updating' | 'partialCoarse' | 'detailUnavailable' | 'workerUnavailable' | 'workerUnreadable' | 'workerTimeout' | 'detailFallbackPreserved'>
+type DiffStatus = { key: DiffStatusKey; whole?: boolean } | null
+type DiffNoticeKey = Extract<TextDiffKey, 'selectionTooLarge' | 'sameSideSelection' | 'hiddenSelection' | 'selectionCopied' | 'originalCopied' | 'candidateCopied' | 'copyIncomplete' | 'selectionChanged'>
 export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
+  const { lang } = useTranslation(), t = textDiffTranslator(lang)
   const {left,right,identityKey,baselineHash,rightRevision,sourceKind}=props
   const sourceKey=canonicalStringify({identityKey,baselineHash,rightRevision,left,right,sourceKind})
-  const active=useRef(0),[answer,setAnswer]=useState<{key:string;result:DiffResultV2}|null>(null),[status,setStatus]=useState('正在更新对比…')
-  const [notice,setNotice]=useState(''),[changesOnly,setChangesOnly]=useState(false),[expanded,setExpanded]=useState<Set<string>>(new Set())
+  const active=useRef(0),[answer,setAnswer]=useState<{key:string;result:DiffResultV2}|null>(null),[status,setStatus]=useState<DiffStatus>({key:'updating'})
+  const [notice,setNotice]=useState<DiffNoticeKey|null>(null),[changesOnly,setChangesOnly]=useState(false),[expanded,setExpanded]=useState<Set<string>>(new Set())
   const viewport=useRef<HTMLDivElement>(null),nodes=useRef(new Map<string,HTMLDivElement>()),textMap=useRef(new WeakMap<Node,TextMapping>()),sideLock=useRef<Side|null>(null)
   const [scrollTop,setScrollTop]=useState(0),[height,setHeight]=useState(600),[layout,setLayout]=useState(0),heights=useRef(new Map<string,number>())
   const sourceRef=useRef(sourceKey);sourceRef.current=sourceKey
@@ -181,15 +187,15 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
   const [changeIndex,setChangeIndex]=useState(-1),[navigationRequest,requestNavigation]=useState(0),navigation=useRef<{id:string;side?:Side;range?:readonly[number,number];source:string}|null>(null),selectionWindow=useRef<{start:number;end:number}|null>(null)
   useEffect(()=>{
     const id=++active.current;let worker:Worker|undefined,timer:ReturnType<typeof setTimeout>|undefined,disposed=false,settled=false,falling=false
-    setStatus('正在更新对比…');setAnswer(null);setExpanded(new Set());setChangeIndex(-1);heights.current.clear();navigation.current=null;selectionWindow.current=null;sideLock.current=null;anchor.current=null
+    setStatus({key:'updating'});setAnswer(null);setExpanded(new Set());setChangeIndex(-1);heights.current.clear();navigation.current=null;selectionWindow.current=null;sideLock.current=null;anchor.current=null
     const current=()=>!disposed&&active.current===id
-    const deliver=(result:DiffResultV2,message:string)=>{if(!current()||settled)return;settled=true;if(timer)clearTimeout(timer);worker?.terminate();setAnswer({key:sourceKey,result});setStatus(message)}
-    const fallback=async(job:WorldviewDiffJobV1,message:string)=>{
+    const deliver=(result:DiffResultV2,message:DiffStatus)=>{if(!current()||settled)return;settled=true;if(timer)clearTimeout(timer);worker?.terminate();setAnswer({key:sourceKey,result});setStatus(message)}
+    const fallback=async(job:WorldviewDiffJobV1,message:DiffStatusKey)=>{
       if(!current()||settled||falling)return
       falling=true;if(timer)clearTimeout(timer)
       worker?.terminate()
-      if(left.length+right.length<=8000)try{const reply=await computeWorldviewDiffJobV1(job);deliver(await validateWorldviewDiffReplyV1(job,reply),message);return}catch{/* Full exact coarse view below. */}
-      deliver(wholeFallback(left,right),`${message}；当前按整段对照，完整原串仍可查看与复制。`)
+      if(left.length+right.length<=8000)try{const reply=await computeWorldviewDiffJobV1(job);deliver(await validateWorldviewDiffReplyV1(job,reply),{key:message});return}catch{/* Full exact coarse view below. */}
+      deliver(wholeFallback(left,right),{key:message,whole:true})
     }
     void(async()=>{
       const profile={kind:'intl-grapheme' as const,version:1 as const,locale:'zh-CN' as const},budget={...DIFF_BUDGET_V2}
@@ -200,14 +206,14 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
         worker=new Worker(new URL('./worldview-diff.worker.ts',import.meta.url),{type:'module',name:'worldview-text-diff-v1'})
         worker.onmessage=event=>{void(async()=>{
           if(!current()||settled)return
-          try{const result=await validateWorldviewDiffReplyV1(job,event.data);deliver(result,result.coarseReasons.length?'部分内容按较粗粒度对照。':'')}
-          catch{await fallback(job,'细节对照暂不可用')}
+          try{const result=await validateWorldviewDiffReplyV1(job,event.data);deliver(result,result.coarseReasons.length?{key:'partialCoarse'}:null)}
+          catch{await fallback(job,'detailUnavailable')}
         })()}
-        worker.onerror=()=>{void fallback(job,'后台对照不可用')};worker.onmessageerror=()=>{void fallback(job,'无法读取后台对照')}
-        timer=setTimeout(()=>{void fallback(job,'对照耗时较长，已停止后台计算')},1200)
+        worker.onerror=()=>{void fallback(job,'workerUnavailable')};worker.onmessageerror=()=>{void fallback(job,'workerUnreadable')}
+        timer=setTimeout(()=>{void fallback(job,'workerTimeout')},1200)
         worker.postMessage(job)
-      }catch{await fallback(job,'后台对照不可用')}
-    })().catch(()=>{if(current())deliver(wholeFallback(left,right),'细节对照暂不可用；完整原串已保留。')})
+      }catch{await fallback(job,'workerUnavailable')}
+    })().catch(()=>{if(current())deliver(wholeFallback(left,right),{key:'detailFallbackPreserved'})})
     return()=>{disposed=true;worker?.terminate();if(timer)clearTimeout(timer)}
   },[sourceKey,left,right,identityKey,baselineHash,rightRevision,sourceKind])
   const result=answer?.key===sourceKey?answer.result:null
@@ -244,7 +250,7 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
   end=Math.min(items.length,Math.max(end,start+12))
   let selectionTooLarge=false
   if(selectionWindow.current){const pin=selectionWindow.current;if(Math.max(end,pin.end)-Math.min(start,pin.start)<=80){start=Math.min(start,pin.start);end=Math.max(end,pin.end)}else selectionTooLarge=true}
-  useLayoutEffect(()=>{if(selectionTooLarge){selectionWindow.current=null;const selected=window.getSelection();if(selected?.anchorNode&&viewport.current?.contains(selected.anchorNode))selected.removeAllRanges();setNotice('所选范围过长，请缩小选择或使用整侧复制。')}},[selectionTooLarge])
+  useLayoutEffect(()=>{if(selectionTooLarge){selectionWindow.current=null;const selected=window.getSelection();if(selected?.anchorNode&&viewport.current?.contains(selected.anchorNode))selected.removeAllRanges();setNotice('selectionTooLarge')}},[selectionTooLarge])
   const visible=useMemo(()=>items.slice(start,end),[items,start,end])
   useLayoutEffect(()=>{
     const element=viewport.current;if(!element)return
@@ -284,56 +290,56 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
   const copy=(event:React.ClipboardEvent)=>{
     const selection=window.getSelection(),a=selection?endpoint(selection.anchorNode,selection.anchorOffset):null,b=selection?endpoint(selection.focusNode,selection.focusOffset):null
     event.preventDefault()
-    if(!selection||selection.rangeCount!==1||!a||!b||a.side!==b.side||sideLock.current!==a.side){setNotice('请在同一列连续选择，或使用整侧复制。');return}
+    if(!selection||selection.rangeCount!==1||!a||!b||a.side!==b.side||sideLock.current!==a.side){setNotice('sameSideSelection');return}
     const from=Math.min(a.raw,b.raw),to=Math.max(a.raw,b.raw);let cursor=from
     for(const item of visible){if(item.kind==='fold')continue;const range=item.row[a.side];if(range[1]<=cursor)continue;if(range[0]>cursor)break;cursor=Math.max(cursor,range[1]);if(cursor>=to)break}
-    if(cursor<to){setNotice('所选范围包含折叠或未显示内容，请展开或使用整侧复制。');return}
-    event.clipboardData.setData('text/plain',(a.side==='left'?left:right).slice(from,to));setNotice('已复制当前列所选原文。')
+    if(cursor<to){setNotice('hiddenSelection');return}
+    event.clipboardData.setData('text/plain',(a.side==='left'?left:right).slice(from,to));setNotice('selectionCopied')
   }
-  const copyFull=async(side:Side)=>{try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText(side==='left'?left:right);setNotice(side==='left'?'已复制完整原文。':'已复制完整候选正文。')}catch{setNotice('复制未完成，请使用同侧文本选择复制。')}}
-  const forgetSelection=()=>{selectionWindow.current=null;const selection=window.getSelection();if(selection?.anchorNode&&viewport.current?.contains(selection.anchorNode)&&!selection.isCollapsed){selection.removeAllRanges();setNotice('显示范围已变化，请重新选择或使用整侧复制。')}}
+  const copyFull=async(side:Side)=>{try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText(side==='left'?left:right);setNotice(side==='left'?'originalCopied':'candidateCopied')}catch{setNotice('copyIncomplete')}}
+  const forgetSelection=()=>{selectionWindow.current=null;const selection=window.getSelection();if(selection?.anchorNode&&viewport.current?.contains(selection.anchorNode)&&!selection.isCollapsed){selection.removeAllRanges();setNotice('selectionChanged')}}
   const editAnchor=(id:string)=>changes[changeIndex]?.groupId===id?changes[changeIndex]:anchorsByGroup.get(id)?.[0]
   const cell=(row:DiffRowV2,side:Side)=>{
     const raw=side==='left'?left:right,refs=row[side==='left'?'leftRefs':'rightRefs']
     const dense=refs.length>512
     const spans=dense&&row[side][1]>row[side][0]?[{op:-1,range:row[side]}]:refs
     return <div className={`wv-diff-cell wv-diff-${side}${!spans.length?' wv-diff-cell-empty':''}${/^\s*\|/.test(raw.slice(...row[side]))?' wv-diff-cell-table':''}`} data-diff-side={side} data-cell-start={row[side][0]} data-cell-end={row[side][1]} onKeyDown={()=>{sideLock.current=side}}>
-      <span className="wv-diff-side-label" aria-hidden="true">{row.kind==='unchanged'?'未改上下文':side==='left'?'− 原文':'+ 候选'}</span>
-      {!spans.length?<span className="wv-diff-padding" aria-label="对应位置无文本"/>:spans.map((ref:DiffCellRefV2,i)=>{
+      <span className="wv-diff-side-label" aria-hidden="true">{t(row.kind==='unchanged'?'unchangedContext':side==='left'?'originalSide':'candidateSide')}</span>
+      {!spans.length?<span className="wv-diff-padding" aria-label={t('noMatchingText')}/>:spans.map((ref:DiffCellRefV2,i)=>{
         const text=raw.slice(...ref.range),map=worldviewLFMap(text),kind=ref.op<0?'modified':result!.ops[ref.op].kind
         const selected=changes[changeIndex],current=kind!=='equal'&&selected?.groupId===row.id&&ref.range[0]<selected[side][1]&&ref.range[1]>selected[side][0]
         const metadata:TextMapping={sourceKey,side,start:ref.range[0],end:ref.range[1],map}
-        return <span key={`${ref.op}:${ref.range[0]}:${i}`} data-diff-kind={kind} data-raw-start={ref.range[0]} data-raw-end={ref.range[1]}
+        return <span key={`${ref.op}:${ref.range[0]}:${i}`} data-i18n-original-text="text-diff" data-diff-kind={kind} data-raw-start={ref.range[0]} data-raw-end={ref.range[1]}
           data-diff-current={current?'true':undefined} ref={element=>{if(element){textMap.current.set(element,metadata);if(element.firstChild?.nodeType===3)textMap.current.set(element.firstChild,metadata)}}} className={`wv-diff-span wv-diff-${kind}${current?' wv-diff-current':''}`}>{map.domText}</span>
       })}
-      {dense&&<span className="wv-diff-decoration">本行变更较密，按段对照</span>}
-      {row.kind==='added'&&side==='right'&&<span className="wv-diff-decoration">＋ 新增</span>}
-      {row.kind==='removed'&&side==='left'&&<span className="wv-diff-decoration">− 删除</span>}
-      {row.kind==='modified'&&refs.some(ref=>result!.ops[ref.op].kind===(side==='left'?'remove':'add'))&&<span className="wv-diff-decoration">{side==='left'?'− 原文有改动':'＋ 候选有改动'}</span>}
-      {refs.some(ref=>result!.ops[ref.op].kind!=='equal'&&raw.slice(...ref.range).trim()==='')&&<span className="wv-diff-decoration">包含空白或换行变化</span>}
+      {dense&&<span className="wv-diff-decoration">{t('denseChanges')}</span>}
+      {row.kind==='added'&&side==='right'&&<span className="wv-diff-decoration">{t('added')}</span>}
+      {row.kind==='removed'&&side==='left'&&<span className="wv-diff-decoration">{t('removed')}</span>}
+      {row.kind==='modified'&&refs.some(ref=>result!.ops[ref.op].kind===(side==='left'?'remove':'add'))&&<span className="wv-diff-decoration">{t(side==='left'?'originalChanged':'candidateChanged')}</span>}
+      {refs.some(ref=>result!.ops[ref.op].kind!=='equal'&&raw.slice(...ref.range).trim()==='')&&<span className="wv-diff-decoration">{t('whitespaceChanges')}</span>}
     </div>
   }
-  return <section className="worldview-exact-diff" aria-label="原文与候选精确对照" data-current-change={changes[changeIndex]?.id}>
-    <div className="wv-diff-toolbar"><span>{changes.length} 处变化</span><button type="button" onClick={()=>go(-1)} disabled={!changes.length}>上一处</button><button type="button" onClick={()=>go(1)} disabled={!changes.length}>下一处</button>
-      <label><input type="checkbox" checked={changesOnly} onChange={event=>{forgetSelection();setChangesOnly(event.target.checked);setScrollTop(0);if(viewport.current)viewport.current.scrollTop=0}}/>只看变化</label>
-      <button type="button" onClick={()=>void copyFull('left')}>复制原文</button><button type="button" onClick={()=>void copyFull('right')}>复制候选正文</button></div>
-    {status&&<p role="status">{status}</p>}{notice&&<p role="status">{notice}</p>}
-    {projection.limited&&<p role="status">部分较长上下文按原段展示，完整内容未截断。</p>}
-    <div className="wv-diff-column-head" aria-hidden="true"><span>原文（只读）</span><span>候选正文（只读对照）</span></div>
+  return <section className="worldview-exact-diff" aria-label={t('comparisonLabel')} data-current-change={changes[changeIndex]?.id}>
+    <div className="wv-diff-toolbar"><span>{t('changeCount',{count:changes.length})}</span><button type="button" onClick={()=>go(-1)} disabled={!changes.length}>{t('previousChange')}</button><button type="button" onClick={()=>go(1)} disabled={!changes.length}>{t('nextChange')}</button>
+      <label><input type="checkbox" checked={changesOnly} onChange={event=>{forgetSelection();setChangesOnly(event.target.checked);setScrollTop(0);if(viewport.current)viewport.current.scrollTop=0}}/>{t('changesOnly')}</label>
+      <button type="button" onClick={()=>void copyFull('left')}>{t('copyOriginal')}</button><button type="button" onClick={()=>void copyFull('right')}>{t('copyCandidate')}</button></div>
+    {status&&<p role="status">{status.whole?t('wholeFallback',{reason:t(status.key)}):t(status.key)}</p>}{notice&&<p role="status">{t(notice)}</p>}
+    {projection.limited&&<p role="status">{t('projectionLimited')}</p>}
+    <div className="wv-diff-column-head" aria-hidden="true"><span>{t('originalHeading')}</span><span>{t('candidateHeading')}</span></div>
     <div ref={viewport} className="wv-diff-viewport" data-diff-scroller tabIndex={0} onCopy={copy} onScroll={event=>setScrollTop(event.currentTarget.scrollTop)}
       onPointerDown={event=>{const side=(event.target as Element).closest('[data-diff-side]')?.getAttribute('data-diff-side');sideLock.current=side==='left'||side==='right'?side:null;selectionWindow.current={start,end}}}>
       <div aria-hidden="true" style={{height:offsets[start]??0}}/>
-      {visible.map(item=>item.kind==='fold'?<div className="wv-diff-fold" key={item.id} ref={el=>{if(el)nodes.current.set(item.id,el);else nodes.current.delete(item.id)}}><button type="button" onClick={()=>{forgetSelection();setExpanded(current=>new Set([...current,item.id]))}}>展开 {item.lines} 行未改内容</button></div>
+      {visible.map(item=>item.kind==='fold'?<div className="wv-diff-fold" key={item.id} ref={el=>{if(el)nodes.current.set(item.id,el);else nodes.current.delete(item.id)}}><button type="button" onClick={()=>{forgetSelection();setExpanded(current=>new Set([...current,item.id]))}}>{t('expandUnchanged',{count:item.lines})}</button></div>
         :<div className={`wv-diff-row wv-diff-row-${item.row.kind}`} key={item.row.id} data-diff-row={item.row.id} tabIndex={-1} ref={el=>{if(el)nodes.current.set(item.row.id,el);else nodes.current.delete(item.row.id)}}>
           {cell(item.row,'left')}{cell(item.row,'right')}
           {(movement.get(item.row.id)??[]).slice(0,8).map((target,index)=><button type="button" className="wv-diff-move-link" key={`${target.side}:${target.range[0]}:${index}`} onClick={()=>{
             navigation.current={...target,source:sourceKey};requestNavigation(value=>value+1);const destination=items.findIndex(entry=>entry.kind==='row'&&entry.row.id===target.id)
             if(destination>=0&&viewport.current){viewport.current.scrollTop=offsets[destination];setScrollTop(offsets[destination])}
-          }}>同文在{target.side==='left'?'原文':'候选'}另一处 · {index+1}</button>)}
-          {props.onEditRange&&editAnchor(item.row.id)&&<button type="button" className="wv-diff-jump" onClick={()=>{const target=editAnchor(item.row.id);if(target)props.onEditRange!(...target.right)}}>在候选中定位</button>}
+          }}>{t('sameTextElsewhere',{side:t(target.side==='left'?'originalName':'candidateName'),index:index+1})}</button>)}
+          {props.onEditRange&&editAnchor(item.row.id)&&<button type="button" className="wv-diff-jump" onClick={()=>{const target=editAnchor(item.row.id);if(target)props.onEditRange!(...target.right)}}>{t('locateInCandidate')}</button>}
         </div>)}
       <div aria-hidden="true" style={{height:Math.max(0,(offsets[offsets.length-1]??0)-(offsets[end]??0))}}/>
-      {result&&!rows.length&&<p>两侧内容为空。</p>}
+      {result&&!rows.length&&<p>{t('bothEmpty')}</p>}
     </div>
   </section>
 }

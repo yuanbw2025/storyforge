@@ -1,0 +1,54 @@
+{
+  "updating": "Aggiornamento del confronto…",
+  "wholeFallback": "{reason}; il confronto è mostrato per blocchi interi. I testi originali completi restano consultabili e copiabili.",
+  "partialCoarse": "Una parte del contenuto viene confrontata con un dettaglio ridotto.",
+  "detailUnavailable": "Il confronto dettagliato non è disponibile",
+  "workerUnavailable": "Il confronto in background non è disponibile",
+  "workerUnreadable": "Impossibile leggere il confronto in background",
+  "workerTimeout": "Il confronto ha impiegato troppo tempo; il calcolo in background è stato interrotto",
+  "detailFallbackPreserved": "Il confronto dettagliato non è disponibile; i testi originali completi sono conservati.",
+  "selectionTooLarge": "La selezione è troppo lunga. Riduci l’intervallo o copia l’intero lato.",
+  "sameSideSelection": "Seleziona un intervallo continuo in una sola colonna, oppure copia l’intero lato.",
+  "hiddenSelection": "La selezione comprende contenuti compressi o nascosti. Espandili o copia l’intero lato.",
+  "selectionCopied": "Il testo originale selezionato in questa colonna è stato copiato.",
+  "originalCopied": "Il testo originale completo è stato copiato.",
+  "candidateCopied": "Il testo completo della proposta è stato copiato.",
+  "copyIncomplete": "La copia non è stata completata. Seleziona e copia il testo in una sola colonna.",
+  "selectionChanged": "L’intervallo visualizzato è cambiato. Seleziona di nuovo o copia l’intero lato.",
+  "unchangedContext": "Contesto invariato",
+  "originalSide": "− Originale",
+  "candidateSide": "+ Proposta",
+  "noMatchingText": "Nessun testo nella posizione corrispondente",
+  "denseChanges": "Molte modifiche in questa riga; confronto per blocchi",
+  "added": "＋ Aggiunto",
+  "removed": "− Rimosso",
+  "originalChanged": "− Originale modificato",
+  "candidateChanged": "＋ Proposta modificata",
+  "whitespaceChanges": "Include modifiche a spazi o interruzioni di riga",
+  "comparisonLabel": "Confronto esatto tra originale e proposta",
+  "changeCount": {
+    "$plural": {
+      "one": "{count} modifica",
+      "other": "{count} modifiche"
+    }
+  },
+  "previousChange": "Modifica precedente",
+  "nextChange": "Modifica successiva",
+  "changesOnly": "Solo modifiche",
+  "copyOriginal": "Copia originale",
+  "copyCandidate": "Copia testo proposto",
+  "projectionLimited": "Alcuni passaggi lunghi sono mostrati come blocchi originali. Il contenuto completo è conservato.",
+  "originalHeading": "Originale (sola lettura)",
+  "candidateHeading": "Testo proposto (confronto in sola lettura)",
+  "expandUnchanged": {
+    "$plural": {
+      "one": "Espandi {count} riga invariata",
+      "other": "Espandi {count} righe invariate"
+    }
+  },
+  "sameTextElsewhere": "Stesso testo altrove ({side}) · {index}",
+  "originalName": "originale",
+  "candidateName": "proposta",
+  "locateInCandidate": "Individua nella proposta",
+  "bothEmpty": "Entrambi i lati sono vuoti."
+}

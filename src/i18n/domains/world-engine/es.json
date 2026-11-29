@@ -164,5 +164,6 @@
       "one": "{count} registro · {active}/{total} tipos de contenido",
       "other": "{count} registros · {active}/{total} tipos de contenido"
     }
-  }
+  },
+  "settingsAuthoringBasis": "La configuración sirve de base para la escritura posterior."
 }

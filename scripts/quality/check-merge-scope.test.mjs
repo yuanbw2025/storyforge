@@ -478,3 +478,19 @@ test('history host language, resource-only edits and persisted contracts check a
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('exact text comparison resource and renderer edits retain native UI, original source, worker validation and existing review consumers', () => {
+  for (const file of ['src/i18n/domains/text-diff/de.json', 'src/i18n/text-diff.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/worldview/WorldviewTextDiff.tsx', 'src/components/worldview/worldview-diff.worker.ts', 'src/components/worldview/worldview-text-diff.css', 'src/lib/agent/worldview-text-diff-v2.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-shared-review-contract.test.ts', 'R-I18N-text-diff-ui.test.tsx', 'R-WORLDVIEW-DIFF-review.test.tsx', 'R-WORLDVIEW-DIFF-V2-sync-compat.test.tsx', 'R-WORLDVIEW-DIFF-source.test.ts', 'R-WORLDVIEW-DIFF-V2.test.ts', 'R-WORLDVIEW-DIFF-performance.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
+test('save resources and shared save barriers keep native failure identities, IME, durable proof, original diagnostics and explicit recovery checked', () => {
+  for (const file of ['src/i18n/domains/local-save/fr.json', 'src/i18n/local-save.ts', 'src/i18n/author-save.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-shared-review-contract.test.ts', 'R-I18N-author-save-ui.test.tsx', 'R-I18N-markdown-ui.test.tsx', 'R-LOCAL-SAVE-candidates.test.tsx', 'R-LOCAL-SAVE-components.test.tsx', 'R-WEH0C-authoring-barrier.test.ts', 'R-STAB-pending-command-recovery.test.ts', 'R-050-work-info-save-feedback.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

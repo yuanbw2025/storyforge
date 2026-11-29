@@ -164,5 +164,6 @@
       "one": "{count} record · {active}/{total} content types",
       "other": "{count} records · {active}/{total} content types"
     }
-  }
+  },
+  "settingsAuthoringBasis": "Settings guide subsequent writing."
 }
