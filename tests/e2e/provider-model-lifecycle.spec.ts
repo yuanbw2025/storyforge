@@ -80,3 +80,36 @@ test('新建 Claude 使用可用预设，新采样限制保留作者参数值', 
   await expect(temperature).toHaveValue(before)
   expect(calls.generation).toBe(0)
 })
+
+
+test('新建Kimi使用当前同源默认，官方K3仅按固定采样请求', async ({ page }) => {
+  await seedConfig(page, 'gemini-3.5-flash')
+  const calls = await mockTransport(page)
+  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await page.locator('label:has-text("提供商") + select').selectOption('kimi')
+  const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
+  await expect(manual).toHaveValue('kimi-k3')
+  await expect(page.getByRole('slider', { name: 'Temperature', exact: true })).toBeDisabled()
+  await reloadWithBrowserFixtureAIConfigV1(page)
+  await expect(manual).toHaveValue('kimi-k3')
+  expect(calls.generation).toBe(0)
+})
+
+for (const [baseUrl, official] of [['https://api.moonshot.cn/v1', true], ['https://private.invalid/v1', false]] as const) {
+  test(`旧Kimi保持作者配置、仅准确官方目标显示退役：${official}`, async ({ page }) => {
+    registerBrowserFixtureAIConfigV1(page, { provider: 'kimi', model: 'moonshot-v1-8k', baseUrl,
+      apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 0 }, { once: true })
+    await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'isolated-issue880'))
+    const calls = await mockTransport(page)
+    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
+    await expect(manual).toHaveValue('moonshot-v1-8k')
+    const notice = page.getByRole('alert').filter({ hasText: '2026-08' })
+    if (official) await expect(notice).toBeVisible()
+    else await expect(notice).toHaveCount(0)
+    await reloadWithBrowserFixtureAIConfigV1(page)
+    await expect(manual).toHaveValue('moonshot-v1-8k')
+    expect(calls.models).toBe(0)
+    expect(calls.generation).toBe(0)
+  })
+}

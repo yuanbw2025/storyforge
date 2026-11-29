@@ -198,7 +198,7 @@ export const PROVIDER_PRESETS: Record<string, Partial<AIConfig>> = {
   },
   kimi: {
     baseUrl: 'https://api.moonshot.cn/v1',
-    model: 'moonshot-v1-8k',
+    model: 'kimi-k3',
   },
   claude: {
     baseUrl: 'https://api.anthropic.com/v1',
