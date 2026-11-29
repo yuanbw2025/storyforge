@@ -1,3 +1,5 @@
+import type { PinnedMasterAgentTaskV1 } from '../../src/lib/agent/orchestrator'
+import type { LangCode } from '../../src/i18n/catalog'
 import { act, createElement } from 'react'
 import { readFileSync } from 'node:fs'
 import { createRoot } from 'react-dom/client'
@@ -12,7 +14,7 @@ const mocks = vi.hoisted(() => ({
     busy: false,
     recoveryAvailable: false,
     error: null as string | null,
-    submitTargetedRequest: vi.fn(async () => undefined),
+    submitTargetedRequest: vi.fn<(request: string, task: PinnedMasterAgentTaskV1, instructionLocale?: LangCode) => Promise<undefined>>(async () => undefined),
     updateCandidate: vi.fn(async () => undefined),
     rejectCandidate: vi.fn(async () => true),
     adoptCandidate: vi.fn(async () => true),
@@ -30,7 +32,7 @@ vi.mock('../../src/components/character/CharacterDimensionPicker', () => ({
 
 import CharacterSupplementAction from '../../src/components/character/CharacterSupplementAction'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
 const project = {
   id: 1,
@@ -245,4 +247,23 @@ it('清空补全候选必填文本时显示校验提示、保留原候选并阻�
   expect(mocks.copilot.updateCandidate).toHaveBeenCalledWith(88, expect.stringContaining('谨慎但勇敢'))
   expect(host.querySelector('[role="alert"]')).toBeNull()
   expect(adopt.disabled).toBe(false)
+})
+
+
+it.each([0, false, null, undefined].map((cause, index) => ({ cause, index })))('retains falsy candidate-save failure $index and blocks author confirmation', async ({ cause }) => {
+  const candidate = pendingCandidate()
+  mocks.copilot.pendingCandidates = [candidate]
+  mocks.copilot.updateCandidate.mockRejectedValueOnce(cause)
+  const { host } = await renderAction()
+  await openDialog(host)
+  const input = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="补全候选-性格"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, 'Valid author revision')
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  expect(mocks.copilot.updateCandidate).toHaveBeenCalledOnce()
+  expect(host.querySelector('[role="alert"]')).not.toBeNull()
+  const confirm = [...host.querySelectorAll('button')].find(button => button.textContent?.includes('确认写入'))!
+  expect(confirm.disabled).toBe(true)
+  expect(mocks.copilot.adoptCandidate).not.toHaveBeenCalled()
 })

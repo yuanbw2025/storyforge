@@ -1,6 +1,8 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
+import { characterAuthoringTranslator, characterInputGuidance, prepareCharacterAuthoringLocale, assertCurrentCharacterInstructionLanguageV1, CharacterAuthoringErrorV1 } from '../../i18n/character-authoring'
+import { parseCharacterInstructionLanguageV1, type CharacterInstructionLanguageV1 } from '../character/instruction-language'
 import {
   prepareGenerationNode,
   type GenerationNode,
@@ -49,6 +51,7 @@ export interface CharacterLifecycleTaskInputV1 {
   targetStatus: CharacterNarrativeStatus
   evidenceChapterId: number | null
   evidenceStoryArcId: number | null
+  instructionLanguage?: CharacterInstructionLanguageV1
 }
 
 export interface CharacterLifecycleCandidateV1 {
@@ -117,9 +120,9 @@ interface CharacterLifecycleDependenciesV1 {
   readCurrentSnapshot?: () => Promise<CharacterLifecycleSnapshotV1>
 }
 
-export class CharacterLifecycleStaleError extends Error {
+export class CharacterLifecycleStaleError extends CharacterAuthoringErrorV1 {
   constructor() {
-    super('目标角色或绑定的章节/故事线证据已变化，请重新生成状态候选。')
+    super('errorStaleLifecycle')
     this.name = 'CharacterLifecycleStaleError'
   }
 }
@@ -153,9 +156,9 @@ function text(value: unknown, label: string, options: { required?: boolean; max?
   return result
 }
 
-function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string, required: readonly string[] = allowed): void {
   const allowedSet = new Set(allowed)
-  const missing = allowed.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
+  const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowedSet.has(key))
   if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
   if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
@@ -164,12 +167,14 @@ function exactKeys(value: Record<string, unknown>, allowed: readonly string[], l
 export function parseCharacterLifecycleTaskInputV1(value: unknown): CharacterLifecycleTaskInputV1 {
   const source = record(value, '角色生命周期任务')
   const keys = ['characterId', 'targetStatus', 'evidenceChapterId', 'evidenceStoryArcId'] as const
-  exactKeys(source, keys, '角色生命周期任务')
+  exactKeys(source, [...keys, 'instructionLanguage'], '角色生命周期任务', keys)
   const result = {
     characterId: positiveId(source.characterId, 'characterId'),
     targetStatus: status(source.targetStatus, 'targetStatus'),
     evidenceChapterId: nullableId(source.evidenceChapterId, 'evidenceChapterId'),
     evidenceStoryArcId: nullableId(source.evidenceStoryArcId, 'evidenceStoryArcId'),
+    ...(Object.prototype.hasOwnProperty.call(source, 'instructionLanguage')
+      ? { instructionLanguage: parseCharacterInstructionLanguageV1(source.instructionLanguage) } : {}),
   }
   if (result.evidenceChapterId == null && result.evidenceStoryArcId == null) {
     throw new Error('角色状态变化必须绑定触发章节或故事线证据。')
@@ -283,33 +288,19 @@ async function readSnapshot(input: {
 }
 
 function messages(input: CharacterLifecycleNodeInputV1): ChatMessage[] {
-  return appendSimplifiedChineseOutputConstraint([{
+  const locale = input.snapshot.request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  return appendLanguageOutputConstraint([{
     role: 'system',
-    content: [
-      '你是 StoryForge Character Agent 的角色状态演化 Skill。',
-      '本轮只形成一个可编辑候选，不修改任何角色关系、物品、故事线、大纲、正文或其它角色。',
-      '目标状态由作者冻结，不得自行更换。状态变化必须由绑定章节/故事线证据支撑。',
-      '只输出严格 JSON，不要 Markdown 或解释。',
-    ].join('\n'),
+    content: [t('generation_lifecycleIntro'), t('generation_lifecycleScope'), t('generation_lifecycleGrounding'), t('generation_lifecycleJson')].join('\n'),
   }, {
     role: 'user',
-    content: [
-      input.inputGuidance,
-      `【作者目标】${input.authorRequest}`,
-      `【目标角色】${input.characterName}`,
-      `【状态变化】${input.snapshot.character.narrativeStatus} → ${input.snapshot.request.targetStatus}`,
-      `【正式上下文】\n${input.assembled.text}`,
-      `【输出结构】\n${JSON.stringify({
-        version: 1,
-        characterId: input.snapshot.character.id,
-        fromStatus: input.snapshot.character.narrativeStatus,
-        targetStatus: input.snapshot.request.targetStatus,
-        reason: '基于证据的具体理由',
-        ending: '退场/死亡时的结局描述；其它状态可为空字符串',
-        activeChapterRange: '可选的活跃章节范围',
-      }, null, 2)}`,
-    ].join('\n\n'),
-  }])
+    content: [input.inputGuidance, t('generation_lifecycleGoal', { request: input.authorRequest }), t('generation_lifecycleCharacter', { name: input.characterName }),
+      t('generation_lifecycleTransition', { from: input.snapshot.character.narrativeStatus, target: input.snapshot.request.targetStatus }),
+      t('generation_context', { context: input.assembled.text }), t('generation_output', { example: JSON.stringify({
+        version: 1, characterId: input.snapshot.character.id, fromStatus: input.snapshot.character.narrativeStatus, targetStatus: input.snapshot.request.targetStatus,
+        reason: t('generation_reasonExample'), ending: t('generation_endingExample'), activeChapterRange: t('generation_rangeExample'),
+      }, null, 2) })].join('\n\n'),
+  }], locale)
 }
 
 async function adoptCandidate(input: {
@@ -385,7 +376,11 @@ export async function prepareCharacterLifecycleCopilotV1(
   },
   dependencies: CharacterLifecycleDependenciesV1 = {},
 ): Promise<PreparedCharacterLifecycleCopilotV1> {
+  input = { ...input, scope: input.scope && { ...input.scope } }
   const request = parseCharacterLifecycleTaskInputV1(input.request)
+  const authorRequest = text(input.authorRequest, '作者目标', { required: true, max: 1_000 })
+  const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')
   if (skill.executionMode !== 'lifecycle') throw new Error('角色状态 Copilot 只接受 character.lifecycle Skill。')
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
@@ -393,7 +388,6 @@ export async function prepareCharacterLifecycleCopilotV1(
   if (before.snapshot.character.narrativeStatus === request.targetStatus) {
     throw new Error('目标角色已经处于该状态，无需生成变化候选。')
   }
-  const authorRequest = text(input.authorRequest, '作者目标', { required: true, max: 1_000 })
   const routingCategory = 'agent.character.lifecycle'
   const config = input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -408,8 +402,9 @@ export async function prepareCharacterLifecycleCopilotV1(
     modelConfig: config,
     skill,
     scope: readScope,
+    locale,
     worldGroupId: input.worldGroupId,
-    query: `判断角色“${before.character.name}”从 ${before.snapshot.character.narrativeStatus} 变化为 ${request.targetStatus} 的具体表现和后果。\n${authorRequest}`,
+    query: t('generation_lifecycleQuery', { name: before.character.name, from: before.snapshot.character.narrativeStatus, target: request.targetStatus, request: authorRequest }),
     budgetTokens: Math.min(contextPolicy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
     mandatoryResourceKeys: before.mandatoryKeys,
     mandatoryFullResourceKeys: [before.mandatoryKeys[0]!],
@@ -432,7 +427,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     scope: readScope,
     worldGroupId: input.worldGroupId,
     authorRequest,
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: locale === 'zh-CN' ? buildAgentSkillInputGuidanceV1(skill, inputState) : characterInputGuidance(locale, skill, inputState),
     assembled,
     snapshot: after.snapshot,
     characterName: after.character.name,
@@ -445,7 +440,9 @@ export async function prepareCharacterLifecycleCopilotV1(
     kind: 'character.lifecycle',
     editableInput: true,
     assembleInput: messages,
-    run: async prompt => parseCharacterLifecycleCandidateV1(
+    run: async prompt => {
+      if (request.instructionLanguage) await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage)
+      return parseCharacterLifecycleCandidateV1(
       await (dependencies.runAI ?? (messages => chat(messages, config, {
         category: routingCategory,
         projectId: input.projectId,
@@ -456,9 +453,11 @@ export async function prepareCharacterLifecycleCopilotV1(
         // a dispatch cap.
         configOverrides: { temperature: 0.3 },
         contextOverflowPolicy: 'reject',
-      }, input.signal)))(prompt),
+      }, input.signal, ...(request.instructionLanguage
+        ? [{ beforeModelDispatch: () => assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage!) }] as const : [] as const))))(prompt),
       after.snapshot,
-    ),
+      )
+    },
     gate: output => {
       try {
         parseCharacterLifecycleCandidateV1(JSON.stringify(output), after.snapshot)
@@ -482,7 +481,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     snapshot: after.snapshot,
     contextSources: assembled.included,
     contextEvidence,
-    label: `角色“${after.character.name}”状态：${after.snapshot.character.narrativeStatus} → ${request.targetStatus}`,
+    label: t('generation_lifecycleLabel', { name: after.character.name, from: after.snapshot.character.narrativeStatus, target: request.targetStatus }),
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution: execution,
   }

@@ -302,6 +302,23 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-AUDIT6-world-rules-views.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:character-authoring|prose-generation|registered-context)\/|character-authoring\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
+      'src/i18n/prose-generation.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts',
+      'src/lib/agent/skill-registry.ts', 'src/lib/ai/adapters/prompt-guards.ts',
+      'src/lib/character/instruction-language.ts', 'src/lib/character/character-dimensions.ts',
+      'src/lib/agent/character-supplement-copilot.ts', 'src/lib/agent/character-lifecycle-copilot.ts',
+      'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+      'src/components/character/CharacterSupplementAction.tsx', 'src/components/character/CharacterLifecycleAction.tsx',
+      'src/components/character/CharacterDimensionPicker.tsx', 'tests/fixtures/i18n/character-language-fixture.ts',
+      'tests/fixtures/i18n/character-request-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-character-generation.test.ts', 'tests/regression/R-I18N-character-ui.test.tsx',
+      'tests/regression/R-HARNESS38-character-supplement-agent.test.ts', 'tests/regression/R-HARNESS38-character-supplement-ui.test.tsx',
+      'tests/regression/R-CHAR1-character-gateway-contract.test.ts', 'tests/regression/R-CHAR1-character-lifecycle-ui.test.tsx',
+      'tests/regression/R-C1-character-supplement.test.ts', 'tests/regression/R-CHARACTER-state-card-owner.test.ts',
+      'tests/regression/R-CHARACTER-author-save-boundary.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/power-authoring\/|power-authoring\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/cultivation/power-instruction-language.ts',
       'src/lib/cultivation/power-authoring-contract.ts', 'src/lib/cultivation/power-authoring-adoption.ts',

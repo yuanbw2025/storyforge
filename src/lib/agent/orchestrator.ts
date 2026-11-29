@@ -1,3 +1,4 @@
+import { captureCharacterInstructionLanguageV1, assertCurrentCharacterInstructionLanguageV1, characterAuthoringTranslator } from '../../i18n/character-authoring'
 import { capturePowerInstructionLanguageV1, assertCurrentPowerInstructionLanguageV1, powerTranslator } from '../../i18n/power-authoring'
 import { getLang } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
@@ -483,6 +484,11 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
+export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest'>): LangCode | undefined {
+  return task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale
+    ?? task.characterSupplementRequest?.instructionLanguage?.locale ?? task.characterLifecycleRequest?.instructionLanguage?.locale
+}
+
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
   activeTemplate: (moduleKey: GovernedPromptModuleKeyV1) => PromptTemplate = moduleKey => usePromptStore.getState().getActive(moduleKey, instructionLocale),
 ): Promise<MasterAgentPlan> {
@@ -504,6 +510,14 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         if (original) await assertCurrentPowerInstructionLanguageV1(original)
         task = { ...task, powerAuthoringRequest: { ...task.powerAuthoringRequest,
           instructionLanguage: original ?? await capturePowerInstructionLanguageV1(instructionLocale) } }
+      }
+      for (const key of ['characterSupplementRequest', 'characterLifecycleRequest'] as const) {
+        const request = task[key]
+        if (!request) continue
+        const original = request.instructionLanguage
+        if (original && original.locale !== instructionLocale) throw new Error('I18N_CHARACTER_FROZEN_LOCALE_MISMATCH')
+        if (original) await assertCurrentCharacterInstructionLanguageV1(original)
+        task = { ...task, [key]: { ...request, instructionLanguage: original ?? await captureCharacterInstructionLanguageV1(instructionLocale) } }
       }
       if (task.promptExecution !== undefined) {
         throw new Error(`主 Agent 任务 ${task.id} 的 Skill 不允许携带 Prompt 执行选项。`)
@@ -1206,7 +1220,7 @@ async function attachMasterTaskRequestContextV1(
   task: MasterAgentTask,
 ): Promise<void> {
   if (!task.requestContext) return
-  const locale = task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale ?? 'zh-CN'
+  const locale = masterTaskInstructionLocaleV1(task) ?? 'zh-CN'
   await prepareHistoryGenerationLocale(locale)
   const t = historyGenerationTranslator(locale)
   prepared.prepared.messages.push({
@@ -1613,7 +1627,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '角色状态演化 Skill',
+            callLabel: characterAuthoringTranslator(task.characterLifecycleRequest.instructionLanguage?.locale ?? 'zh-CN')('generation_callLifecycle'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = serializeCharacterLifecycleCandidateV1(result.output, prepared.snapshot)
@@ -1671,7 +1685,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '已有角色定向补全 Skill',
+            callLabel: characterAuthoringTranslator(task.characterSupplementRequest.instructionLanguage?.locale ?? 'zh-CN')('generation_callSupplement'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = serializeCharacterSupplementCandidateV1(

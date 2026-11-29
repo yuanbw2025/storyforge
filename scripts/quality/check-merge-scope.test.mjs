@@ -793,3 +793,25 @@ test('world-rule native taxonomy, preview, drafts and original CAS writer stay c
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+
+test('character native full requests and existing candidates remain connected to resources, target metadata and durable owner checks', () => {
+  for (const path of ['src/i18n/domains/character-authoring/fr.json', 'src/i18n/character-authoring.ts',
+    'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
+    'src/i18n/domains/prose-generation/en.json', 'src/i18n/domains/registered-context/de.json',
+    'src/i18n/prose-generation.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts',
+    'src/lib/agent/skill-registry.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/character/instruction-language.ts',
+    'src/lib/character/character-dimensions.ts', 'src/lib/agent/character-supplement-copilot.ts',
+    'src/lib/agent/character-lifecycle-copilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+    'src/components/character/CharacterSupplementAction.tsx', 'src/components/character/CharacterLifecycleAction.tsx',
+    'src/components/character/CharacterDimensionPicker.tsx', 'tests/fixtures/i18n/character-language-fixture.ts',
+    'tests/fixtures/i18n/character-request-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-character-generation.test.ts', 'R-I18N-character-ui.test.tsx',
+      'R-HARNESS38-character-supplement-agent.test.ts', 'R-HARNESS38-character-supplement-ui.test.tsx',
+      'R-CHAR1-character-gateway-contract.test.ts', 'R-CHAR1-character-lifecycle-ui.test.tsx',
+      'R-C1-character-supplement.test.ts', 'R-CHARACTER-state-card-owner.test.ts', 'R-CHARACTER-author-save-boundary.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

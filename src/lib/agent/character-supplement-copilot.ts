@@ -1,6 +1,8 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
+import { characterAuthoringTranslator, characterDimensionLabel, characterInputGuidance, prepareCharacterAuthoringLocale, assertCurrentCharacterInstructionLanguageV1, CharacterAuthoringErrorV1 } from '../../i18n/character-authoring'
+import { parseCharacterInstructionLanguageV1, type CharacterInstructionLanguageV1 } from '../character/instruction-language'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../character/character-dimensions'
 import { db } from '../db/schema'
 import {
@@ -54,6 +56,7 @@ export interface CharacterSupplementTaskInputV1 {
   characterId: number
   dimensions: CharacterDimensionKey[]
   useEvidence: boolean
+  instructionLanguage?: CharacterInstructionLanguageV1
 }
 
 export interface CharacterSupplementCandidateV1 {
@@ -110,9 +113,9 @@ interface CharacterSupplementCopilotDependenciesV1 {
   readCurrentSourceBindings?: () => Promise<CharacterSupplementSourceBindingV1[]>
 }
 
-export class CharacterSupplementCopilotStaleError extends Error {
+export class CharacterSupplementCopilotStaleError extends CharacterAuthoringErrorV1 {
   constructor() {
-    super('角色或本次补全所依据的设定与剧情证据已经变化。为避免覆盖新内容，请重新生成。')
+    super('errorStaleSupplement')
     this.name = 'CharacterSupplementCopilotStaleError'
   }
 }
@@ -150,7 +153,7 @@ function requiredText(value: unknown, label: string, max = MAX_FIELD_CHARS): str
 
 export function parseCharacterSupplementTaskInputV1(value: unknown): CharacterSupplementTaskInputV1 {
   const source = record(value, '角色补全任务输入')
-  exactKeys(source, ['characterId', 'dimensions', 'useEvidence'], ['characterId', 'dimensions', 'useEvidence'], '角色补全任务输入')
+  exactKeys(source, ['characterId', 'dimensions', 'useEvidence', 'instructionLanguage'], ['characterId', 'dimensions', 'useEvidence'], '角色补全任务输入')
   if (!Array.isArray(source.dimensions) || source.dimensions.length < 1 || source.dimensions.length > DIMENSION_KEYS.length) {
     throw new Error(`角色补全任务 dimensions 必须是 1-${DIMENSION_KEYS.length} 项数组。`)
   }
@@ -166,6 +169,8 @@ export function parseCharacterSupplementTaskInputV1(value: unknown): CharacterSu
     characterId: positiveInteger(source.characterId, '角色补全任务 characterId'),
     dimensions: [...dimensions].sort((left, right) => DIMENSION_ORDER.get(left)! - DIMENSION_ORDER.get(right)!),
     useEvidence: source.useEvidence,
+    ...(Object.prototype.hasOwnProperty.call(source, 'instructionLanguage')
+      ? { instructionLanguage: parseCharacterInstructionLanguageV1(source.instructionLanguage) } : {}),
   }
 }
 
@@ -339,34 +344,19 @@ async function readTargetCharacter(
 }
 
 function buildMessages(input: CharacterSupplementCopilotInputV1): ChatMessage[] {
-  const requested = input.snapshot.request.dimensions.map(key => {
-    const dimension = CHARACTER_DIMENSIONS.find(item => item.key === key)!
-    return `- ${key}（${dimension.label}）`
-  }).join('\n')
-  const jsonShape = Object.fromEntries(input.snapshot.request.dimensions.map(key => [key, '中文内容']))
-  return appendSimplifiedChineseOutputConstraint([{
+  const locale = input.snapshot.request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  const requested = input.snapshot.request.dimensions.map(key => t('generation_fieldItem', { key, label: characterDimensionLabel(locale, key) })).join('\n')
+  const jsonShape = Object.fromEntries(input.snapshot.request.dimensions.map(key => [key, t('generation_fieldExample')]))
+  return appendLanguageOutputConstraint([{
     role: 'system',
-    content: [
-      '你是 StoryForge Character Agent 的“已有角色定向补全”Skill。',
-      '只补全作者本次选择的角色字段，不新建角色，不修改名字、角色轴、关系、正文或任何其它数据。',
-      '目标角色已有设定和已确认上游设定是硬约束；不得用推断覆盖它们。',
-      input.snapshot.request.useEvidence
-        ? '已启用反向哺喂：剧情事实和正文表现是已经发生的证据，补全不得与之冲突。'
-        : '未启用反向哺喂：不得声称读取或依据正文事实。',
-      '每个请求字段必须返回一个具体、非空、可直接保存的中文字符串。',
-      '只输出严格 JSON 对象，不要解释、Markdown 或额外字段。',
-    ].join('\n'),
+    content: [t('generation_supplementIntro'), t('generation_supplementScope'), t('generation_supplementGrounding'),
+      t(input.snapshot.request.useEvidence ? 'generation_evidenceOn' : 'generation_evidenceOff'), t('generation_fieldString'), t('generation_json')].join('\n'),
   }, {
     role: 'user',
-    content: [
-      input.inputGuidance,
-      `【作者目标】\n${input.authorRequest}`,
-      `【本次目标角色】${input.characterName}`,
-      `【只允许补全的字段】\n${requested}`,
-      `【正式上下文】\n${input.assembled.text || '（除目标角色外暂无其它设定）'}`,
-      `【输出结构】\n${JSON.stringify({ version: 1, patch: jsonShape }, null, 2)}`,
-    ].join('\n\n'),
-  }])
+    content: [input.inputGuidance, t('generation_author', { request: input.authorRequest }), t('generation_targetCharacter', { name: input.characterName }),
+      t('generation_fields', { fields: requested }), t('generation_context', { context: input.assembled.text || t('generation_noContext') }),
+      t('generation_output', { example: JSON.stringify({ version: 1, patch: jsonShape }, null, 2) })].join('\n\n'),
+  }], locale)
 }
 
 function candidateIssues(
@@ -470,9 +460,12 @@ export async function prepareCharacterSupplementCopilotV1(
   },
   dependencies: CharacterSupplementCopilotDependenciesV1 = {},
 ): Promise<PreparedCharacterSupplementCopilotV1> {
+  input = { ...input, scope: input.scope && { ...input.scope }, generationOverrides: input.generationOverrides && { ...input.generationOverrides } }
   const request = parseCharacterSupplementTaskInputV1(input.request)
   const authorRequest = requiredText(input.authorRequest, '角色补全作者目标', 1_000)
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.supplement')
+  const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   if (skill.executionMode !== 'supplement') {
     throw new Error('角色补全 Copilot 只接受 character.supplement Skill。')
   }
@@ -505,15 +498,12 @@ export async function prepareCharacterSupplementCopilotV1(
     modelConfig: config,
         skill,
         scope: scope!,
+        locale,
         worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
         budgetTokens: Math.min(contextPolicy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
         query: [
-          `补全目标角色“${character.name}”的字段：${request.dimensions.join('、')}。`,
-          '按关系选择其他角色、种族词条、地点、力量体系、故事线和世界设定。',
-          request.useEvidence
-            ? '允许读取与目标角色直接相关的已确认事实、认知事件和正文表现。'
-            : '不读取正文表现；只依据角色与世界/故事规划资料。',
-          authorRequest,
+          t('generation_supplementQuery', { name: character.name, fields: request.dimensions.join(locale === 'zh-CN' ? '、' : ', ') }),
+          t('generation_queryRelated'), t(request.useEvidence ? 'generation_queryEvidenceOn' : 'generation_queryEvidenceOff'), authorRequest,
         ].join('\n'),
         mandatoryResourceKeys: [targetResourceKey],
         mandatoryFullResourceKeys: [targetResourceKey],
@@ -551,7 +541,7 @@ export async function prepareCharacterSupplementCopilotV1(
     scope,
     worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
     authorRequest,
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: locale === 'zh-CN' ? buildAgentSkillInputGuidanceV1(skill, inputState) : characterInputGuidance(locale, skill, inputState),
     assembled,
     snapshot,
     characterName: character.name,
@@ -559,7 +549,10 @@ export async function prepareCharacterSupplementCopilotV1(
     routingCategory,
     generationOverrides: input.generationOverrides,
     signal: input.signal,
-    beforeModelDispatch: input.beforeModelDispatch,
+    beforeModelDispatch: request.instructionLanguage ? async () => {
+      await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage!)
+      await input.beforeModelDispatch?.()
+    } : input.beforeModelDispatch,
   }
   const node = createCharacterSupplementCopilotNodeV1(nodeInput, dependencies)
   return {
@@ -569,7 +562,7 @@ export async function prepareCharacterSupplementCopilotV1(
     contextSources: contextEvidence.included,
     contextEvidence,
     snapshot,
-    label: `补全角色“${character.name}”的 ${request.dimensions.length} 个字段`,
+    label: t('generation_supplementLabel', { name: character.name, count: request.dimensions.length }),
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution,
   }
@@ -599,10 +592,10 @@ export function createCharacterSupplementCopilotNodeV1(
     kind: 'character.supplement',
     editableInput: true,
     assembleInput: buildMessages,
-    run: async messages => parseCharacterSupplementCandidateDraftV1(
-      await runAI(messages),
-      input.snapshot.request,
-    ),
+    run: async messages => {
+      if (input.snapshot.request.instructionLanguage) await assertCurrentCharacterInstructionLanguageV1(input.snapshot.request.instructionLanguage)
+      return parseCharacterSupplementCandidateDraftV1(await runAI(messages), input.snapshot.request)
+    },
     gate: output => {
       const issues = candidateIssues(output, input.snapshot.request)
       return { status: issues.length ? 'blocked' : 'pass', issues }

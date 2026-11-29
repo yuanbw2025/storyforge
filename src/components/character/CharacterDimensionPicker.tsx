@@ -1,12 +1,9 @@
-import { dimensionsByGroup, defaultDimensionsForWeight, CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../../lib/character/character-dimensions'
+import { useTranslation } from '../../i18n'
+import { characterAuthoringTranslator, characterDimensionGroupsPresentation } from '../../i18n/character-authoring'
+import { defaultDimensionsForWeight, CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../../lib/character/character-dimensions'
 import type { CharacterRoleWeight } from '../../lib/types/character'
 
-const WEIGHT_PRESETS: Array<{ weight: CharacterRoleWeight; label: string }> = [
-  { weight: 'main', label: '主要(全)' },
-  { weight: 'secondary', label: '次要' },
-  { weight: 'npc', label: 'NPC' },
-  { weight: 'extra', label: '路人' },
-]
+const WEIGHT_PRESETS = ['main', 'secondary', 'npc', 'extra'] as const
 
 interface Props {
   selected: Set<CharacterDimensionKey>
@@ -18,6 +15,7 @@ interface Props {
  * 维度全部来自 CHARACTER_DIMENSIONS,加一个维度这里自动出现。
  */
 export default function CharacterDimensionPicker({ selected, onChange }: Props) {
+  const { lang } = useTranslation(), t = characterAuthoringTranslator(lang)
   const toggle = (key: CharacterDimensionKey) => {
     const next = new Set(selected)
     if (next.has(key)) next.delete(key)
@@ -30,21 +28,21 @@ export default function CharacterDimensionPicker({ selected, onChange }: Props) 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-[11px] text-text-muted">按戏份:</span>
+        <span className="text-[11px] text-text-muted">{t('weightLabel')}</span>
         {WEIGHT_PRESETS.map(p => (
-          <button key={p.weight} onClick={() => applyPreset(p.weight)}
+          <button key={p} onClick={() => applyPreset(p)}
             className="px-2 py-0.5 text-[11px] rounded bg-bg-elevated border border-border text-text-secondary hover:text-accent hover:border-accent/50">
-            {p.label}
+            {t(('weight_' + p) as 'weight_main' | 'weight_secondary' | 'weight_npc' | 'weight_extra')}
           </button>
         ))}
         <span className="mx-1 text-border">|</span>
-        <button onClick={() => onChange(new Set(allKeys))} className="px-2 py-0.5 text-[11px] rounded text-text-secondary hover:text-accent">全选</button>
-        <button onClick={() => onChange(new Set())} className="px-2 py-0.5 text-[11px] rounded text-text-secondary hover:text-accent">清空</button>
-        <span className="ml-auto text-[11px] text-text-muted">已选 {selected.size}/{allKeys.length}</span>
+        <button onClick={() => onChange(new Set(allKeys))} className="px-2 py-0.5 text-[11px] rounded text-text-secondary hover:text-accent">{t('selectAll')}</button>
+        <button onClick={() => onChange(new Set())} className="px-2 py-0.5 text-[11px] rounded text-text-secondary hover:text-accent">{t('clearSelection')}</button>
+        <span className="ml-auto text-[11px] text-text-muted">{t('selectedCount', { selected: selected.size, total: allKeys.length })}</span>
       </div>
       <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-        {dimensionsByGroup().map(({ group, dims }) => (
-          <div key={group}>
+        {characterDimensionGroupsPresentation(lang).map(({ key, group, dims }) => (
+          <div key={key}>
             <div className="mb-1 text-[10px] uppercase tracking-wider text-text-muted/70">{group}</div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
               {dims.map(d => (
