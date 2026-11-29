@@ -7924,6 +7924,35 @@
         "Historydurable/strict-result/internalerrors;genericMasterstringflattening/planner/review/repair;storedsystemtitlesandgenericsharedadoption.",
         "Otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.Fullassets47/251,selects7/53.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-runtime-errors-63",
+      "date": "2026-11-29",
+      "baseCommit": "6b76c7785a3ba29a4faf899481106a9a934a6e7e",
+      "sourceCommit": "cea26c0ce6646aa628d98217f4c0a4cc74991f65",
+      "coreCommit": "18bdde1ae",
+      "status": "implemented-and-targeted-verified;next-integration-build/browser/bundle-pending;whole-project-pending",
+      "scope": [
+        "35runtime errors+4closed-fieldcallers;34newmessages;history-errors249 in6locales,old215unchanged.OriginalError API/dynamic diagnostics retained;native display uses finite identity.",
+        "Protocol4kinds+8headingidentities;60independentoldparserfailures native in everycurrentUIlanguage;frozenrequest language and parser acceptance unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Targeted Vitest8suites+finalruntimeboundaryfile;strict app/testtypes;TS lint;resource/Node checks",
+          "result": "269initial+62finalfilepass;74Nodepass.Zero model/network/UIwindow interactions.Original lifecycle/recovery/permissions remain in existing actualdurable regressions.3external source-policycomparisons/3mutants;notpermanentcodesnapshots."
+        },
+        {
+          "command": "Independent measured narrative baseline/domain projection",
+          "result": "389+63+18=470currentbindings;allpreviousobservations/gaps/acceptanceflags unchanged.Old reports/corpus/gold retained."
+        }
+      ],
+      "artifactId": "history-runtime-cea26c0ce",
+      "targetedInitialSealedFiles": 92,
+      "fullValidationPolicy": "Reuse62 fullscope/build/inventory as earlier-source evidence only. Current63 production split/budget/UI integration will be checked once at the next coherent milestone. All automated browsers must be headless/background; never move user windows to foreground.",
+      "remaining": [
+        "GenericMastercauseflattening/messages/planning/review/repair;channels/defaulttitles;otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.",
+        "Foreignreadyfalse;wholegoalnotcomplete;fullassets47/251,selects7/53.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
