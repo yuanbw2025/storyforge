@@ -1,5 +1,16 @@
 # Import existing fiction and references
 
+## November 29: Large files, tables and original chapters
+
+TXT/MD document import now accepts up to 512 MiB using bounded local indexing and an opening preview. Automatic chunking checks the current connection's complete request capacity; manual chunking remains explicit. Cancelling preparation starts no paid request. Replacing a file or pasting new text prevents late extraction from overwriting new input. Recovery verifies the same original, ranges and digest without replanning or resending unknown tasks (#721/#724/#737).
+
+Macro-free XLSX follows the existing review flow, retaining sheets, cell coordinates, hidden state, merged cells, formula source/cached values, date base and number-format references. Formulas/external links do not execute. Corrupt, encrypted, missing-cache or invalid-relation files are rejected as a whole. Word offers read-only heading/paragraph/table structure comparison. PDF cancellation releases tasks without returning partial text; columns, reading order, images and complex layout still require review. This does not add OCR (#777/#800/#801).
+
+Choose Import original prose as a new longform work on the document page and confirm chapter/character counts to write chapters without AI setting extraction. In an existing independent longform work, Append new volume and prose retains old chapters/settings. Repeated manual imports create copies. Unheaded prose is not split into invented chapters by a fixed character count; original whitespace-only line characters are retained (#802/#846/#848).
+
+Use Download original file in the report. Closing a completed report or starting again only releases decoded caches. Originals remain with the session until explicit session/workspace cleanup. JSON backups exclude these original-file copies: keep source files separately. Failed downloads retain the original; inspect the error rather than reimporting over it (#854).
+
+
 ## November 27 follow-up: check duplicate project references
 
 Before confirming Import project reference, a hint checks the current work for a matching original-file fingerprint or reference name. Inspect existing materials, then continue importing or cancel. The hint does not automatically merge, delete or overwrite, and detection alone does not call a model. After changing the file or target work, a late old preview cannot open the confirmation window.

@@ -1,5 +1,12 @@
 # Versions, upgrades, and data compatibility
 
+## November 29: Mainline follow-up and formal 4.0.9
+
+This review covers `22764e67` through `2d342326`. The actual formal v4.0.9 release, fixed `717e6a0b`, signing and upgrade facts retain the verified records below; database v16/backup v20 remain. #860 retired-category cleanup, #865–#871 independent World history and #882 Kimi protocol/default updates postdate the fixed release. Use their guides without inventing a new version date.
+
+#879 already synchronized installation/feedback instructions with successful website deployment; this update preserves that content and the legacy online-mirror/unconfirmed-crash boundaries.
+
+
 ## 2026-11-29 · Released v4.0.9
 
 The current stable release is [v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9), published at **2026-11-28T22:42:55Z**, fixed at source `717e6a0be2fb6759cb1a504486c192d4c23f3748`, **database v16 / complete backup v20**. The release includes the feedback inbox and progress notices across source, portable, and installed clients. Windows, both Macs, Android, Arch x86_64, four portable ZIPs and checksum/update metadata are on the release page.
