@@ -8386,6 +8386,40 @@
         "当前只完成世界模板资源层：已定位worldview-field V1及V2仍追加中文hardSystem、字段/模式/状态说明、正式来源包装、篇幅/修订/扩写说明；V2还没有完整冻结语言及恢复一致性，下一闭包必须继续接通，不能据此验收整个世界生成。源悬疑模板仍含CP关系和爱情阻力的既有内容，译文保持源含义并登记待源文/版本/旧模板兼容复核，未宣称创作质量通过。其余189份完整模板、40项select、全产品/客户端/播放器/文档媒资/计量、普通外语意图/否定/章节定位、节点根、语义评审/修复、真实模型/人工/发行仍未完成；8条既有过期Skill证据待对应产品实际复核。外语ready:false，总目标active/not-complete；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "Local independent branch only;no push/main merge/deploy/release."
+    },
+    {
+      "id": "world-field-generation-76",
+      "date": "2026-11-30",
+      "baseCommit": "29cb357b435c1e1e1e17bc8f695458347314f572",
+      "integratedMain": "ac471eb2cc91cf64727c0a2fc06444de467ce666",
+      "sourceCommit": "05d652b9ad3024df031f10466de16773a1723c60",
+      "verificationCommit": "05d652b9ad3024df031f10466de16773a1723c60",
+      "status": "six-language-world-field-instruction-and-frozen-runtime-boundaries-verified;world-UI-recovery-and-whole-project-pending",
+      "scope": [
+        "世界单字段生成与冻结语言批次76（world-field-generation-76）：主干ac471eb2c已由29cb357b4普通合入本分支，本批以29cb357b4为基线、实现05d652b9a。新增world-field-generation的76项六语言资源，覆盖18字段、4操作、3基座状态、完整硬约束及JSON示例、正式/补充来源、输入政策、默认请求、篇幅/修订和只增补扩写协议。V1有无PromptExecution两条准备路径都先捕获本次语言与原模板，再读取真实注册资料；V2实际完整请求也使用同一冻结语言。JSON键、布尔值、字段ID、锚点/UTF-16位置、来源与写入权限保持，作者名称、补充、原文及自定义指令不自动改写。完整模板仍62/251、select仍13/53，尚余189份/40项。",
+        "V2仅在产品本地Prompt载体增加可选、严格校验的instructionLanguage三字段：version、locale、resourceVersion。实际目标语言的世界指令及篇幅资源字节参与版本哈希；新请求在渲染前校验，资源变化时不发送新的请求。历史载体不补语言、不改hash，历史工件仍可读取；已经准备的wire按原冻结包执行，不因界面切换重渲染或重发。当前内置模板的完整来源见证用于新请求/新修订的过期检查，旧外语快照仅作逐字 freshness 比对，不能据此推断或改写旧运行语言。系统默认篇幅带仅在原版正文精确匹配时替换为本次篇幅计划，作者改稿/用户模板/显式覆盖保留。",
+        "新增回归复现了通用模板解析的五种外语回退：作者只改模板名称、说明或模型设置，未改的内置指令也被退回中文。已登记assetId现在以指令正文及生成控制结构的精确来源匹配翻译；名称说明仅在未改时投影，作者模型设置逐值保留并克隆。无assetId的旧行仍要求唯一且带原元信息的强见证；未知身份、作者改过的正文/控制结构及用户克隆不猜译。批次74的示例归属规则继续生效，新增、修改、删除和顺序不被翻译覆盖；源哈希、宏/变量/控制校验未放宽，已有durable请求不经过这次新选择投影。",
+        "V1正式指令版本由worldview-field-copilot-v3升级到v4；新增反例确认旧绑定保留原值，并明确拒绝以旧v3身份执行新指令。AST逐对象对比只发现该Skill的promptVersion变化，V2 Skill语义对象不变，未修改验证日期。14个正式采纳、候选解析、插入物化调用及冻结wire执行函数体与开工基线逐字相同。无新表/schema、三注册表权限、作品语言设置或owner迁移。"
+      ],
+      "evidence": [
+        {
+          "command": "Independent old captures and actual synthetic V1/V2/UI boundaries",
+          "result": "独立改动前夹具保存216份中文硬指令、162组两代请求、2个旧载体和3种只增补协议；中文逐字兼容。六语言真实准备/节点流程共36组，三种字段值×重写/只增补的V2真实durable传输边界共36组；全部截获合成请求，作者表无正式写回。切换后恢复不增加POST，目标语言资源仅改译文字节也会阻止新渲染，历史仍可读。真实按钮另6例覆盖onRunningChange回调先换语言后提交，原点击语言保持。组合16文件386个唯一用例通过，逐例绑定来源报告，过滤命令中的跳过项不计通过；未改变部分的既有75例证据按实际分支复用。"
+        },
+        {
+          "command": "Targeted strict types,lint,ongoing routing,source and AI entry checks",
+          "result": "保留全部中间失败：外置Vitest路径、缺少预览模式、扩写示例多一层转义、V1测试误用位置API及未识别的只读模型目录GET、元信息导致原实现回退、测试Object.hasOwn超出原TS库目标，以及首次lint误用应用配置造成工程文件被忽略。分别修正夹具/精确换行/解析实现/兼容断言及使用既有工程lint配置；未放宽产品准入、语言残留检查、请求次数或编译目标。最终严格关联测试类型、18份应用/测试与3份工程文件零警告lint、六语言资源、68例Node持续路由及agent-context/AI入口检查通过。修改世界资源、准备/冻结/运行/宿主/按钮及夹具会持续选中六语言完整链路与旧合同反例。"
+        },
+        {
+          "command": "Single complete build, original bundle budgets and independently measured narrative baseline",
+          "result": "应用、ui-preview、独立文字冒险模板及PWA完整构建仅一次；播放器Vite19.20秒、应用Vite35.32秒，原预算通过：入口13.5/5.6gzip KiB、最大异步块594.6/165.6gzip KiB、PDF worker2157.9/475.2gzip KiB，阈值不变。构建原日志保留已有跨块循环提示，不据此声称全部运行时验收。主基线仅Skill文件及最终manifest指纹变化，先固定新指针和72历史哈希，再独立测量baseline-20261130-i18n-world-field76-v1.json并执行普通比较；390项当前指纹一致。除input/run外全部观察、issue、gap/unsupported与验收标志逐值相同，仍48/120通过、12gap、60unsupported。领域63/IR18指纹未变直接复用，不重测或重绑。证据包world-field-generation-05d652b9a绑定源码、逐处Han台账、旧值、请求/恢复、失败、一次构建及复用依据。"
+        }
+      ],
+      "artifact": "world-field-generation-05d652b9a",
+      "remaining": [
+        "本批接通的是上述世界单字段指令与冻结/执行边界，世界页面、候选/错误/needs-attention恢复显示仍有中文，不能称整个世界产品已完成；新任务默认请求的有限ASCII标记也不等于普通多语言意图、否定及章节定位完成。其余189份完整模板、40项select、节点根/语义评审与修复、其他产品/客户端/播放器/帮助文档/媒资/计量、真实模型/人工/发行继续施工。源悬疑模板既有CP/爱情阻力内容仍待源文与旧模板版本复核。8条既有过期Skill证据保留待对应产品实测，不改日期、不重复空跑。零前台窗口、浏览器、真实模型、原生或人工验收。外语ready:false，总目标active/not-complete；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "Local independent branch only;no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
