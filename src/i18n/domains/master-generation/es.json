@@ -72,5 +72,7 @@
   "policyInspirationComplete": "Conserva íntegramente la intención central de la inspiración seleccionada y estructúrala después como propuesta que confirmar.",
   "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Crea una propuesta preparatoria a partir del material seleccionado.",
   "inspirationReverseRequest": "inspirationMode={mode}. Crea una propuesta estructurada a partir de los fragmentos de inspiración seleccionados por el autor.",
-  "inspirationAuthorRequirements": "Requisitos adicionales del autor: {hint}"
+  "inspirationAuthorRequirements": "Requisitos adicionales del autor: {hint}",
+  "inspirationComparedDirectionRequest": "inspirationDirectionIndex={index}. Profundiza la propuesta {index}, «{title}», de la última comparación de ideas confirmada; conserva los requisitos originales del autor.",
+  "inspirationPositionDirectionRequest": "inspirationDirectionIndex={index}. Profundiza la propuesta {index}, «{title}», de la última comparación de orientaciones creativas confirmada; conserva los requisitos originales del autor."
 }

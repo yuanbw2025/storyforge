@@ -80,6 +80,40 @@ describe('actual source-bound prompt language resources', () => {
     }
   })
 
+  it.each(SUPPORTED_LOCALES)('keeps built-in instructions native after author example curation in %s', async locale => {
+    await prepareBuiltinPromptLocale(locale)
+    const seed = CRAFT_PROMPT_SEEDS.find(item => item.examples?.good?.length)!
+    expect(seed).toBeDefined()
+    const shipped = structuredClone(seed.examples!.good![0])
+    const author = { id: 'author-added', source: 'user-marked' as const, createdAt: 83,
+      text: '作者原始示例 AUTHOR_EXAMPLE', note: '作者原始备注', rating: 5 }
+    const edited = { ...shipped, text: `${shipped.text}\nAUTHOR_EDIT` }
+    const original: PromptTemplate = { ...structuredClone(seed), id: 97, parentId: 12,
+      createdAt: 4, updatedAt: 8, examples: { good: [author, shipped, edited], bad: [] } }
+    const before = structuredClone(original)
+    const result = resolveBuiltinPrompt(original, locale)
+    const native = resolveBuiltinPrompt({ ...structuredClone(seed), createdAt: 0, updatedAt: 0 }, locale)
+    expect(result.systemPrompt).toBe(native.systemPrompt)
+    expect(result.userPromptTemplate).toBe(native.userPromptTemplate)
+    expect(result.examples?.good).toEqual([author, native.examples!.good![0], edited])
+    expect(result.examples?.bad).toEqual([])
+    expect([result.id, result.parentId, result.createdAt, result.updatedAt]).toEqual([97, 12, 4, 8])
+    expect(original).toEqual(before)
+    const removed = { ...original, examples: undefined }
+    expect(resolveBuiltinPrompt(removed, locale).examples).toBeUndefined()
+    const editedBody = { ...original, systemPrompt: `${original.systemPrompt}\nAUTHOR_INSTRUCTION` }
+    expect(resolveBuiltinPrompt(editedBody, locale)).toBe(editedBody)
+    const userCopy = { ...original, scope: 'user' as const }
+    expect(resolveBuiltinPrompt(userCopy, locale)).toBe(userCopy)
+    const withoutId = { ...original, assetId: undefined }
+    expect(resolveBuiltinPrompt(withoutId, locale).systemPrompt).toBe(native.systemPrompt)
+    if (locale !== 'zh-CN') {
+      result.examples!.good![0].text = 'MUTATION'
+      expect(original).toEqual(before)
+      expect(resolveBuiltinPrompt(original, locale).examples?.good?.[0]).toEqual(author)
+    }
+  })
+
   it('blocks a missing translation instead of using a Chinese/default template', async () => {
     await prepareBuiltinPromptLocale('fr')
     const missing = { ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-worldview.dimension')!, createdAt: 1, updatedAt: 1 }

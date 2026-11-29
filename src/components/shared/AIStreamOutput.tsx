@@ -1,3 +1,9 @@
+import { useTranslation } from '../../i18n'
+import { streamUITranslator } from '../../i18n/stream-ui'
+import { legacyStreamHeadlineV1 } from '../../i18n/stream-legacy-status'
+import { isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
+import PromptFailure from './PromptFailure'
 import { useEffect, useRef, useState } from 'react'
 import { CTextarea } from './CompositionInput'
 import { Save, Square, Check, RotateCcw, Loader2, ThumbsUp, ThumbsDown, Braces, ChevronDown, ChevronRight, X } from 'lucide-react'
@@ -15,6 +21,7 @@ interface AIStreamOutputProps {
   isFinalizing?: boolean
   /** 错误信息 */
   error: string | null
+  errorCause?: unknown
   /** 本次生成的 token 用量 */
   tokenUsage?: TokenUsage | null
   /** 停止生成 */
@@ -46,26 +53,28 @@ export default function AIStreamOutput({
   isStreaming,
   isFinalizing = false,
   error,
+  errorCause,
   onStop,
   onAccept,
   acceptMode = 'adopt',
   onRetry,
   onDismiss,
-  placeholder = '点击生成按钮，让 AI 为你创作...',
+  placeholder,
   moduleKey,
   tokenUsage,
   editable = false,
   onSaveDraft,
 }: AIStreamOutputProps) {
+  const { lang } = useTranslation(), t = streamUITranslator(lang)
   const acceptingRef = useRef(false)
   const [accepting, setAccepting] = useState(false)
-  const [acceptError, setAcceptError] = useState('')
+  const [acceptFailure, setAcceptFailure] = useState<{ cause: unknown } | null>(null)
   const [editableOutput, setEditableOutput] = useState(output)
   const draftRef = useRef(output)
   const savedDraftRef = useRef(output)
   const [savedDraft, setSavedDraft] = useState(output)
   const [savingDraft, setSavingDraft] = useState(false)
-  const [draftSaveError, setDraftSaveError] = useState('')
+  const [draftFailure, setDraftFailure] = useState<{ cause: unknown } | null>(null)
   const draftSaveRef = useRef<Promise<void> | null>(null)
   const saveCallbackRef = useRef(onSaveDraft)
   saveCallbackRef.current = onSaveDraft
@@ -84,12 +93,12 @@ export default function AIStreamOutput({
     if (draftSaveRef.current) return draftSaveRef.current
     const text = draftRef.current
     setSavingDraft(true)
-    setDraftSaveError('')
+    setDraftFailure(null)
     const operation = Promise.resolve().then(() => saveDraft(text)).then(() => {
       savedDraftRef.current = text
       setSavedDraft(text)
     }).catch(error => {
-      setDraftSaveError(error instanceof Error ? error.message : '候选修改未保存，输入已保留。')
+      setDraftFailure({ cause: error })
       throw error
     }).finally(() => { draftSaveRef.current = null; setSavingDraft(false) })
     draftSaveRef.current = operation
@@ -105,6 +114,9 @@ export default function AIStreamOutput({
   const displayedOutput = editable && !isStreaming && !isFinalizing ? editableOutput : output
   const hasOutput = displayedOutput.length > 0
   const [marked, setMarked] = useState<'good' | 'bad' | null>(null)
+  const [markFailure, setMarkFailure] = useState<{ cause: unknown } | null>(null)
+  const [marking, setMarking] = useState(false)
+  const markingRef = useRef(false)
   const [showRaw, setShowRaw] = useState(false)
 
   // 检测是否结构化输出（JSON）——这类内容是给程序解析的，不该让用户直接读原始 JSON
@@ -117,16 +129,20 @@ export default function AIStreamOutput({
     if (!onAccept || acceptingRef.current) return
     acceptingRef.current = true
     setAccepting(true)
-    setAcceptError('')
+    setAcceptFailure(null)
     try { await onAccept(displayedOutput) }
-    catch (cause) { setAcceptError(cause instanceof Error ? cause.message : '采纳失败，请重试。') }
+    catch (cause) { setAcceptFailure({ cause }) }
     finally { acceptingRef.current = false; setAccepting(false) }
   }
 
   /** 把当前输出存为模板的好/坏示例 */
   const handleMark = async (kind: 'good' | 'bad') => {
-    if (!moduleKey || !output.trim()) return
-    const tpl = usePromptStore.getState().getActive(moduleKey)
+    if (!moduleKey || !output.trim() || markingRef.current) return
+    markingRef.current = true; setMarking(true); setMarkFailure(null)
+    try {
+    const state = usePromptStore.getState()
+    const active = state.getActive(moduleKey, 'zh-CN')
+    const tpl = structuredClone(state.templates.find(row => active.id != null && row.id === active.id && row.moduleKey === moduleKey) ?? active)
     const example: PromptExample = {
       id: `ex-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       text: output.trim().slice(0, 2000), // 限制长度
@@ -141,46 +157,32 @@ export default function AIStreamOutput({
     }
     await usePromptStore.getState().saveTemplate({ ...tpl, examples: updated })
     setMarked(kind)
+    } catch (cause) { setMarkFailure({ cause }) }
+    finally { markingRef.current = false; setMarking(false) }
   }
 
-  // Phase 21.1: 生成中 token 估算（中文 ≈ 1.5 token/字，英文 ≈ 1.3 token/word）
-  const estimatedOutputTokens = isStreaming && !tokenUsage && displayedOutput.length > 0
-    ? Math.round(displayedOutput.length * 1.5)
-    : null
 
   return (
     <div className="border border-border rounded-lg overflow-hidden border-l-2 border-l-accent">
       {canSaveDraft && <div className="px-4 py-2 text-xs border-b border-border">
-        <p role="status">{savingDraft ? '正在保存候选修改…' : editableOutput === savedDraft ? '候选已保存，尚未采纳。' : '候选修改尚未保存；可先保存，再刷新或继续编辑。'}</p>
-        {draftSaveError && <p role="alert" className="mt-1 text-error">{draftSaveError}</p>}
+        <p role="status">{savingDraft ? t('savingDraft') : editableOutput === savedDraft ? t('savedDraft') : t('unsavedDraft')}</p>
+        {draftFailure && <MasterFailure cause={draftFailure.cause} message={isKnownAuthorSaveFailure(draftFailure.cause) ? undefined : t('draftFailed')} className="mt-1 text-error" />}
       </div>}
       {/* 输出区域 */}
       <div className={`${isStructured && acceptMode === 'preview' && !isStreaming ? '' : 'min-h-[200px]'} max-h-[500px] overflow-y-auto p-4 bg-accent-soft`}>
         {error ? (
-          <div className="text-error text-sm">
-            <p className="font-medium mb-1">⚠️ {error.includes('生成已停止') ? '生成已停止' : error.includes('未收到模型完成确认') ? '生成结果未确认' : '生成失败'}</p>
-            <p className="text-text-muted">{error}</p>
-            {hasOutput && <details open className="mt-3 text-text-primary"><summary>已收到的片段（未完成）</summary><div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{displayedOutput}</div></details>}
-            {error.includes('Failed to fetch') && (
-              <p className="mt-2 text-xs text-warning bg-warning/5 p-2 rounded">
-                💡 可能的解决方法：<br />
-                1. 检查网络连接是否正常<br />
-                2. 在「设置」中点击「切换到本地代理」按钮<br />
-                3. 确认 Base URL 是否正确
-              </p>
-            )}
-            {error.includes('API Key') && (
-              <p className="mt-2 text-xs text-warning bg-warning/5 p-2 rounded">
-                💡 请在「设置」中检查 API Key 是否正确填写
-              </p>
-            )}
-          </div>
+          <MasterFailure cause={errorCause ?? error} message={legacyStreamHeadlineV1(error) !== 'failed' ? t(legacyStreamHeadlineV1(error)) : isKnownAuthorSaveFailure(errorCause) ? undefined : t('failed')} className="text-error text-sm">
+            {hasOutput && <details open className="mt-3 text-text-primary"><summary>{t('partialOutput')}</summary><div data-i18n-origin="model-original" className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{displayedOutput}</div></details>}
+            {error.includes('Failed to fetch') && <p className="mt-2 text-xs text-warning">{t('networkHelp')}</p>}
+            {error.includes('API Key') && <p className="mt-2 text-xs text-warning">{t('keyHelp')}</p>}
+          </MasterFailure>
         ) : editable && output.length > 0 && !isStreaming && !isFinalizing ? (
           <CTextarea
-            aria-label="AI 候选可编辑内容"
+            data-i18n-origin="candidate-original"
+            aria-label={t('editorAria')}
             disabled={accepting || savingDraft}
             value={editableOutput}
-            onChange={event => { draftRef.current = event.target.value; setEditableOutput(event.target.value); setDraftSaveError('') }}
+            onChange={event => { draftRef.current = event.target.value; setEditableOutput(event.target.value); setDraftFailure(null) }}
             className="min-h-[260px] w-full resize-y rounded border border-border bg-bg-surface p-3 text-sm leading-7 text-text-primary outline-none focus:border-accent"
           />
         ) : isStructured ? (
@@ -190,21 +192,19 @@ export default function AIStreamOutput({
               <Braces className="w-4 h-4 text-accent shrink-0" />
               {isFinalizing ? (
                 <span className="flex items-center gap-1.5">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  正在校验并保存候选…
-                </span>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />{t('validating')}</span>
               ) : isStreaming ? (
                 <span className="flex items-center gap-1.5">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   {onAccept
-                    ? acceptMode === 'preview' ? 'AI 正在生成大纲候选…完成后可预览，再确认写入。' : 'AI 正在生成结构化内容…（完成后点「采纳」自动整理为可编辑内容）'
-                    : 'AI 正在生成结构化内容…（完成后将在下方生成可审查计划）'}
+                    ? acceptMode === 'preview' ? t('streamPreview') : t('streamAdopt')
+                    : t('streamReview')}
                 </span>
               ) : (
                 <span>
                   {onAccept
-                    ? acceptMode === 'preview' ? '候选已生成。先预览完整内容，再确认写入作品。' : '✓ 已生成结构化内容，点「采纳」自动整理填入对应栏目。'
-                    : '✓ 已生成结构化内容，系统已解析为下方可审查计划。'}
+                    ? acceptMode === 'preview' ? t('readyPreview') : t('readyAdopt')
+                    : t('readyReview')}
                 </span>
               )}
             </div>
@@ -213,14 +213,14 @@ export default function AIStreamOutput({
               className="flex items-center gap-1 text-xs text-text-muted hover:text-text-secondary transition-colors"
             >
               {showRaw ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-              {showRaw ? '收起原始数据' : '查看原始数据'}
+              {showRaw ? t('hideRaw') : t('showRaw')}
             </button>
             {showRaw && (
-              <pre className="text-xs text-text-muted bg-bg-base/50 rounded p-2 overflow-x-auto whitespace-pre-wrap max-h-60">{displayedOutput}</pre>
+              <pre data-i18n-origin="model-original" className="text-xs text-text-muted bg-bg-base/50 rounded p-2 overflow-x-auto whitespace-pre-wrap max-h-60">{displayedOutput}</pre>
             )}
           </div>
         ) : hasOutput ? (
-          <div className="text-text-primary text-sm leading-relaxed whitespace-pre-wrap">
+          <div data-i18n-origin="model-original" className="text-text-primary text-sm leading-relaxed whitespace-pre-wrap">
             {displayedOutput}
             {isStreaming && (
               <span className="inline-block w-1.5 h-4 bg-accent ml-0.5 animate-pulse" />
@@ -229,25 +229,23 @@ export default function AIStreamOutput({
         ) : isStreaming ? (
           <div className="flex items-center gap-2 text-text-muted text-sm">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>AI 思考中...</span>
+            <span>{t('thinking')}</span>
           </div>
         ) : (
-          <p className="text-text-muted text-sm">{placeholder}</p>
+          <p className="text-text-muted text-sm">{placeholder ?? t('placeholder')}</p>
         )}
       </div>
 
-      {acceptError && <p role="alert" className="p-3 text-sm text-error">{acceptError}</p>}
+      {acceptFailure && <MasterFailure cause={acceptFailure.cause} message={isKnownAuthorSaveFailure(acceptFailure.cause) ? undefined : t('acceptFailed')} className="p-3 text-sm text-error" />}
+      {markFailure && <div className="p-3 text-sm text-error"><p>{t('markFailed')}</p>{isKnownAuthorSaveFailure(markFailure.cause)
+        ? <MasterFailure cause={markFailure.cause} /> : <PromptFailure cause={markFailure.cause} kind="saveFailed" />}</div>}
       {/* 操作栏 */}
       <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-2 bg-bg-elevated border-t border-border">
         <span className="text-text-muted text-xs flex items-center gap-2">
-          {hasOutput && <span>{displayedOutput.length} 字</span>}
+          {hasOutput && <span>{t('characters', { count: displayedOutput.length })}</span>}
           {tokenUsage ? (
-            <span title={`输入 ${tokenUsage.inputTokens} + 输出 ${tokenUsage.outputTokens}`}>
-              Token: ↑{tokenUsage.inputTokens.toLocaleString()} ↓{tokenUsage.outputTokens.toLocaleString()}
-            </span>
-          ) : estimatedOutputTokens ? (
-            <span className="text-text-muted" title="基于字数估算，精确值在生成完成后显示">
-              ≈ 输出 ~{estimatedOutputTokens.toLocaleString()} tokens
+            <span title={t('tokenDetails', { input: tokenUsage.inputTokens, output: tokenUsage.outputTokens })}>
+              {t('tokenUsage', { input: tokenUsage.inputTokens, output: tokenUsage.outputTokens })}
             </span>
           ) : null}
         </span>
@@ -257,21 +255,17 @@ export default function AIStreamOutput({
               onClick={onStop}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-error/10 text-error rounded-md hover:bg-error/20 transition-colors"
             >
-              <Square className="w-3 h-3" />
-              停止
-            </button>
+              <Square className="w-3 h-3" />{t('stop')}</button>
           ) : isFinalizing ? (
             <span className="flex items-center gap-1.5 text-xs text-text-muted" role="status">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              正在建立可恢复候选…
-            </span>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />{t('finalizing')}</span>
           ) : (
             <>
               {canSaveDraft && output.length > 0 && !error && <button type="button"
                 disabled={accepting || savingDraft || editableOutput === savedDraft}
                 onClick={() => { void persistDraft().catch(() => undefined) }}
                 className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-50">
-                <Save className="w-3 h-3" />{savingDraft ? '保存中…' : '保存候选修改'}
+                <Save className="w-3 h-3" />{savingDraft ? t('saving') : t('saveDraft')}
               </button>}
               {onRetry && (output.length > 0 || hasOutput || error) && (
                 <button
@@ -279,17 +273,15 @@ export default function AIStreamOutput({
                   data-diagnostic-action="retry" onClick={onRetry}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-bg-hover text-text-secondary rounded-md hover:text-text-primary transition-colors"
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  重试
-                </button>
+                  <RotateCcw className="w-3 h-3" />{t('retry')}</button>
               )}
               {/* P15: 标记好/坏示例（仅在已有输出 + moduleKey 提供时） */}
               {hasOutput && !error && moduleKey && (
                 <>
                   <button
                     onClick={() => handleMark('good')}
-                    disabled={marked === 'good'}
-                    title="标为好示例 — 下次生成时 AI 会参考此风格"
+                    disabled={marking || marked === 'good'}
+                    title={t('goodTitle')}
                     className={`flex items-center gap-1.5 px-2 py-1.5 text-xs rounded-md transition-colors ${
                       marked === 'good'
                         ? 'bg-success/20 text-success'
@@ -297,12 +289,12 @@ export default function AIStreamOutput({
                     }`}
                   >
                     <ThumbsUp className="w-3 h-3" />
-                    {marked === 'good' ? '已标好' : '好示例'}
+                    {marked === 'good' ? t('markedGood') : t('good')}
                   </button>
                   <button
                     onClick={() => handleMark('bad')}
-                    disabled={marked === 'bad'}
-                    title="标为坏示例 — 下次生成时 AI 会避开此风格"
+                    disabled={marking || marked === 'bad'}
+                    title={t('badTitle')}
                     className={`flex items-center gap-1.5 px-2 py-1.5 text-xs rounded-md transition-colors ${
                       marked === 'bad'
                         ? 'bg-error/20 text-error'
@@ -310,7 +302,7 @@ export default function AIStreamOutput({
                     }`}
                   >
                     <ThumbsDown className="w-3 h-3" />
-                    {marked === 'bad' ? '已标坏' : '反例'}
+                    {marked === 'bad' ? t('markedBad') : t('bad')}
                   </button>
                 </>
               )}
@@ -321,7 +313,7 @@ export default function AIStreamOutput({
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-accent text-white rounded-md hover:bg-accent-hover transition-colors"
                 >
                   <Check className="w-3 h-3" />
-                  {accepting ? '正在处理…' : acceptMode === 'preview' ? '预览候选' : '采纳'}
+                  {accepting ? t('processing') : acceptMode === 'preview' ? t('preview') : t('adopt')}
                 </button>
               )}
               {/* G2：关闭/弃用——不满意可直接关掉，保留原文不写回 */}
@@ -329,12 +321,10 @@ export default function AIStreamOutput({
                 <button
                   disabled={accepting || savingDraft}
                   data-diagnostic-action="dismiss" onClick={onDismiss}
-                  title="关闭，保留原文不采纳"
+                  title={t('dismissTitle')}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-bg-hover text-text-muted rounded-md hover:text-text-primary transition-colors"
                 >
-                  <X className="w-3 h-3" />
-                  关闭
-                </button>
+                  <X className="w-3 h-3" />{t('dismiss')}</button>
               )}
             </>
           )}

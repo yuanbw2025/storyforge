@@ -117,7 +117,7 @@ function createFusionState() {
     inspiration: '',
     setInspiration: vi.fn(),
     userHint: '',
-    setUserHint: vi.fn(),
+    setUserHint: vi.fn(), selectDirectionChoice: vi.fn(), clearDirectionChoice: vi.fn(), directionChoice: null,
     result: null,
     mwResult: null,
     mwAdopted: false,
@@ -256,9 +256,9 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     expect(host.textContent).toContain('创作定位·方向未定')
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('button')].filter(button => button.textContent?.includes('采用此定位继续深化'))
     await act(async () => buttons[1].click())
-    expect(mocks.fusion.setAction).toHaveBeenCalledWith('position-defined')
-    expect(mocks.fusion.setUserHint).toHaveBeenCalledWith(expect.stringContaining('灵感方向选择=2'))
-    expect(mocks.fusion.setUserHint).toHaveBeenCalledWith(expect.stringContaining('3万字一次成稿，不写大阴谋。'))
+    expect(mocks.fusion.selectDirectionChoice).toHaveBeenCalledWith({ kind: 'position-open', index: 2, title: '关系与归客' })
+    expect(mocks.fusion.setUserHint).not.toHaveBeenCalled()
+    expect(mocks.fusion.userHint).toBe('3万字一次成稿，不写大阴谋。')
   })
 
 })

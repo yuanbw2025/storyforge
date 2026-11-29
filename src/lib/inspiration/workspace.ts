@@ -124,7 +124,7 @@ export function upsertInspirationFragment(
     item.text.replace(/\s+/g, '').toLocaleLowerCase() === normalized)
   if (duplicate) return current
   if (current.length >= MAX_INSPIRATION_FRAGMENTS) {
-    throw new Error(`素材库已达到 ${MAX_INSPIRATION_FRAGMENTS} 条上限；请先删除未被确认版本引用的片段。新输入和已有来源均已保留`)
+    throw new InspirationUIErrorV1('errorLibraryFull', { limit: MAX_INSPIRATION_FRAGMENTS })
   }
   return [...current, next]
 }
@@ -138,11 +138,11 @@ export function createInspirationVersion(input: {
 }): InspirationVersion {
   const fragmentIds = [...new Set(input.fragmentIds)]
   if (fragmentIds.length > MAX_INSPIRATION_FRAGMENTS) {
-    throw new Error(`每个确认版本最多引用 ${MAX_INSPIRATION_FRAGMENTS} 个片段，请明确选择来源后重试`)
+    throw new InspirationUIErrorV1('errorReferenceLimit', { limit: MAX_INSPIRATION_FRAGMENTS })
   }
   const resultJson = JSON.stringify(input.result)
   if (resultJson.length > MAX_INSPIRATION_RESULT_CHARS) {
-    throw new Error(`融合结果超过 ${MAX_INSPIRATION_RESULT_CHARS} 字符，未写入版本历史`)
+    throw new InspirationUIErrorV1('errorResultLimit', { limit: MAX_INSPIRATION_RESULT_CHARS })
   }
   return {
     id: createId('idea-version'),
@@ -251,3 +251,4 @@ export function diffInspirationResults(
     return previous === next ? [] : [{ path, before: previous, after: next }]
   }).slice(0, maxItems)
 }
+import { InspirationUIErrorV1 } from '../../i18n/inspiration-errors'

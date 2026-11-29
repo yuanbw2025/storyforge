@@ -362,13 +362,33 @@
       }
     },
     "domain:master-generation": {
-      "sourceHash": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11",
+      "sourceHash": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6",
       "translationSourceHashes": {
-        "en": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11",
-        "fr": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11",
-        "de": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11",
-        "it": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11",
-        "es": "968cf18eb168d1a26b8eaffb23be839f64d11f102928d963582d5249ee594c11"
+        "en": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6",
+        "fr": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6",
+        "de": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6",
+        "it": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6",
+        "es": "2e7bdd787a1db4f79b4c0fd056eec1ce6d3febb400b25cea607e1c3dc5dcb4d6"
+      }
+    },
+    "domain:inspiration-ui": {
+      "sourceHash": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280",
+      "translationSourceHashes": {
+        "en": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280",
+        "fr": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280",
+        "de": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280",
+        "it": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280",
+        "es": "89b089312ee493beb8393be802b0773de4fc897fa05d5565c370931cbbd88280"
+      }
+    },
+    "domain:stream-ui": {
+      "sourceHash": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e",
+      "translationSourceHashes": {
+        "en": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e",
+        "fr": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e",
+        "de": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e",
+        "it": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e",
+        "es": "4d4bdd271469855bc58dcd698d55f895146a7b2dabf3ce9a04317e0b2647647e"
       }
     }
   }

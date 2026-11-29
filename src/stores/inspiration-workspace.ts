@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { InspirationUIErrorV1 } from '../i18n/inspiration-errors'
 import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
 import { db } from '../lib/db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../lib/registry/adopt'
@@ -42,19 +43,19 @@ let observationSequence = 0
 
 async function readWorkspace(scope: WorkspaceScope): Promise<InspirationWorkspace | null> {
   const rows = await readOwnedRows<InspirationWorkspace>(scope, 'inspirationWorkspaces', { owner: 'work' })
-  if (rows.length > 1) throw new Error('当前作品存在多份灵感工作区，请先核验；原数据未修改')
+  if (rows.length > 1) throw new InspirationUIErrorV1('errorDuplicateWorkspace')
   return rows[0] ?? null
 }
 
 /** Readers may show legacy data defensively. A writer must not discard data it
  * could not read completely, including unknown properties on otherwise valid rows. */
-function writableArray<T extends object>(raw: string | undefined, parsed: T[], field: string): T[] {
+function writableArray<T extends object>(raw: string | undefined, parsed: T[], field: 'fragments' | 'versions'): T[] {
   let values: unknown
-  try { values = JSON.parse(raw ?? '[]') } catch { throw new Error(`灵感${field}数据无法完整读取，原数据未修改`) }
+  try { values = JSON.parse(raw ?? '[]') } catch { throw new InspirationUIErrorV1(field === 'fragments' ? 'errorMaterialUnreadable' : 'errorVersionsUnreadable') }
   if (!Array.isArray(values) || values.length !== parsed.length || values.some((value, index) =>
     !value || typeof value !== 'object' || Array.isArray(value) || Object.entries(parsed[index]).some(([key, expected]) =>
       JSON.stringify((value as Record<string, unknown>)[key]) !== JSON.stringify(expected)))) {
-    throw new Error(`灵感${field}数据无法完整读取，原数据未修改`)
+    throw new InspirationUIErrorV1(field === 'fragments' ? 'errorMaterialUnreadable' : 'errorVersionsUnreadable')
   }
   return values as T[]
 }
@@ -66,12 +67,15 @@ async function mutateWorkspace<T>(scope: WorkspaceScope, mutate: (content: Conte
     await resolveScopeLike(scope)
     const current = await readWorkspace(scope)
     const outcome = mutate({
-      fragments: writableArray(current?.fragments, parseInspirationFragments(current?.fragments), '素材'),
-      versions: writableArray(current?.versions, parseInspirationVersions(current?.versions), '版本'),
+      fragments: writableArray(current?.fragments, parseInspirationFragments(current?.fragments), 'fragments'),
+      versions: writableArray(current?.versions, parseInspirationVersions(current?.versions), 'versions'),
     })
     if (outcome.data) {
       const result = await adopt({ projectId: scope.projectId, scope, target: 'inspirationWorkspaces', mode: 'replace', data: outcome.data })
-      if (!result.written.length) throw new Error(`灵感工作区写回被拒绝：${result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'}`)
+      if (!result.written.length) {
+        const reason = result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'
+        throw new InspirationUIErrorV1('errorWriteRejected', { reason }, new Error(reason))
+      }
     }
     // Capture the observation inside the native transaction. Only publish after
     // commit; a later-observed row cannot be replaced by a late Promise result.
@@ -110,7 +114,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
     savePromptConfig: async (inputScope, input) => {
       const capturedScope = snapshotScope(inputScope), captured = structuredClone(input)
       if (captured.expected && (!Number.isSafeInteger(captured.expected.id) || captured.expected.id! < 1)) {
-        throw new Error('灵感模板配置缺少有效工作区身份；原数据未修改')
+        throw new InspirationUIErrorV1('errorConfigIdentity')
       }
       const scope = await prepare(capturedScope)
       const previous = parseInspirationPromptConfigV1(captured.expected?.promptConfig)
@@ -125,7 +129,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         const current = await readWorkspace(scope)
         if ((current?.id ?? null) !== (captured.expected?.id ?? null)
           || current?.promptConfig !== captured.expected?.promptConfig) {
-          throw new Error('灵感模板配置已变化，请重新读取后保存；原数据未修改')
+          throw new InspirationUIErrorV1('errorConfigChanged')
         }
         if (current?.id != null) {
           // Author config has its own revision. Never invalidate a candidate's content snapshot.
@@ -161,7 +165,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
       const scope = await prepare(inputScope)
       const result = await mutateWorkspace(scope, ({ fragments, versions }) => {
         if (versions.some(version => version.fragmentIds.includes(fragmentId))) {
-          throw new Error('该碎片已被确认版本引用，只能取消勾选，不能删除来源证据')
+          throw new InspirationUIErrorV1('errorReferencedFragment')
         }
         const next = fragments.filter(fragment => fragment.id !== fragmentId)
         return { value: undefined, ...(next.length === fragments.length ? {} : { data: { fragments: JSON.stringify(next) } }) }
@@ -172,8 +176,8 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
       const version = createInspirationVersion(input), scope = await prepare(inputScope)
       const result = await mutateWorkspace(scope, ({ fragments, versions }) => {
         const ids = new Set(fragments.map(fragment => fragment.id))
-        if (version.fragmentIds.some(id => !ids.has(id))) throw new Error('确认版本的来源片段不在当前作品中；原数据未修改')
-        if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new Error('确认版本的父版本已不存在或不属于当前作品；原数据未修改')
+        if (version.fragmentIds.some(id => !ids.has(id))) throw new InspirationUIErrorV1('errorMissingFragment')
+        if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new InspirationUIErrorV1('errorMissingParent')
         const next = repairInspirationVersionParents([...versions, version].slice(-MAX_INSPIRATION_VERSIONS))
         return { value: version, data: { versions: JSON.stringify(next) } }
       })

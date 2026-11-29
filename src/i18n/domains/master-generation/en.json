@@ -72,5 +72,7 @@
   "policyInspirationComplete": "Preserve the full core intent of the selected inspiration, then structure it into a candidate for confirmation.",
   "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Generate a preparation candidate from the selected material.",
   "inspirationReverseRequest": "inspirationMode={mode}. Create a structured candidate from the inspiration fragments selected by the author.",
-  "inspirationAuthorRequirements": "Additional requirements from the author: {hint}"
+  "inspirationAuthorRequirements": "Additional requirements from the author: {hint}",
+  "inspirationComparedDirectionRequest": "inspirationDirectionIndex={index}. Develop item {index}, “{title}”, from the latest confirmed direction comparison; preserve the author’s existing requirements.",
+  "inspirationPositionDirectionRequest": "inspirationDirectionIndex={index}. Develop item {index}, “{title}”, from the latest confirmed creative-direction comparison; preserve the author’s existing requirements."
 }

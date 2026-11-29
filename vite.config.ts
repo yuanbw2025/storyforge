@@ -132,6 +132,10 @@ function manualChunkFor(moduleId: string): string | undefined {
     || /\/src\/i18n\/domains\/work-kind\/[^/]+\.json$/.test(id)) return 'work-kind-text'
   if (id.endsWith('/src/i18n/local-save.ts')
     || /\/src\/i18n\/domains\/local-save\/[^/]+\.json$/.test(id)) return 'local-save-text'
+  if (/\/src\/i18n\/inspiration-(?:ui|errors|presentation)\.ts$/.test(id)
+    || /\/src\/i18n\/domains\/inspiration-ui\/[^/]+\.json$/.test(id)) return 'inspiration-ui-domain'
+  if (id.endsWith('/src/i18n/stream-ui.ts')
+    || /\/src\/i18n\/domains\/stream-ui\/[^/]+\.json$/.test(id)) return 'stream-ui-domain'
   // These presenters and error identities are passive leaves. Keep their
   // dictionaries out of the store/context closure; their base class belongs
   // to the pure core below so neither leaf imports an initializing store.

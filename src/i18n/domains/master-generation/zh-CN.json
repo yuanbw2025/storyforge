@@ -72,5 +72,7 @@
   "policyInspirationComplete": "完整保留已选灵感的核心意图，再将其结构化为可确认候选。",
   "inspirationPreparationRequest": "灵感准备任务={mode}。基于所选素材生成准备候选。",
   "inspirationReverseRequest": "灵感反推模式={mode}。基于作者选择的灵感碎片生成结构化灵感反推候选。",
-  "inspirationAuthorRequirements": "作者补充要求：{hint}"
+  "inspirationAuthorRequirements": "作者补充要求：{hint}",
+  "inspirationComparedDirectionRequest": "【准备方向选择】灵感方向选择={index}。从最近已确认方向比较中选择第{index}项“{title}”，沿此方向深化；保留作者原有要求。",
+  "inspirationPositionDirectionRequest": "【准备方向选择】灵感方向选择={index}。从最近已确认定位比较中选择第{index}项“{title}”，沿此方向深化；保留作者原有要求。"
 }

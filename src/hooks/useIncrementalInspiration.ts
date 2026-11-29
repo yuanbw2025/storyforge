@@ -8,6 +8,8 @@ import { INSPIRATION_PREPARATION_MODULES } from '../lib/inspiration/preparation-
 import { localizeInspirationPromptSelectionV1 } from '../lib/inspiration/prompt-selection-locale'
 import { usePromptStore } from '../stores/prompt'
 import type { PromptTemplate } from '../lib/types/prompt'
+import { InspirationUIErrorV1 } from '../i18n/inspiration-errors'
+import { legacyInspirationDirectionViewV1, parseInspirationDirectionChoiceV1, type InspirationDirectionChoiceV1 } from '../lib/inspiration/direction-choice'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInspirationWorkspaceStore } from '../stores/inspiration-workspace'
@@ -68,7 +70,42 @@ export function useIncrementalInspiration(
   }, [draftKey])
 
   const [inspiration, setInspiration] = useState('')
-  const [userHint, setUserHint] = useState('')
+  const [userHint, setUserHintState] = useState('')
+  const [savedDirectionChoice, setDirectionChoice] = useState<InspirationDirectionChoiceV1 | null>(null)
+  const [directionTouched, setDirectionTouched] = useState(false)
+  const legacyDirection = useMemo(() => legacyInspirationDirectionViewV1(userHint), [userHint])
+  const directionChoice = savedDirectionChoice ?? legacyDirection?.choice ?? null
+  const authoredHint = legacyDirection?.hint ?? userHint
+  const setUserHint = (text: string) => {
+    if (legacyDirection) { setDirectionChoice(directionChoice); setDirectionTouched(true) }
+    setUserHintState(text)
+  }
+  const persistDirectionChoice = (choice: InspirationDirectionChoiceV1 | null, nextAction = action) => {
+    if (!isCurrentView(viewKey)) return false
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(draftKey) || '{}')
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new InspirationUIErrorV1('errorDirectionDraft')
+      localStorage.setItem(draftKey, JSON.stringify({ ...saved, action: nextAction,
+        userHint: authoredHint, inspirationDirectionChoiceV1: choice }))
+      return true
+    } catch (cause) { setFusionError(cause, 'saveFailed'); return false }
+  }
+  const selectDirectionChoice = (input: InspirationDirectionChoiceV1) => {
+    const choice = parseInspirationDirectionChoiceV1(input)
+    if (!choice) return
+    const nextAction = choice.kind === 'position-open' ? 'position-defined' : 'deepen'
+    if (!persistDirectionChoice(choice, nextAction)) return
+    if (legacyDirection) setUserHintState(legacyDirection.hint)
+    setDirectionChoice(choice)
+    setDirectionTouched(true)
+    setActionState(nextAction)
+  }
+  const clearDirectionChoice = () => {
+    if (!persistDirectionChoice(null)) return
+    if (legacyDirection) setUserHintState(legacyDirection.hint)
+    setDirectionChoice(null)
+    setDirectionTouched(true)
+  }
   const [result, setResult] = useState<ReverseResult | null>(null)
   const [preparationResult, setPreparationResult] = useState<InspirationPreparationResult | null>(null)
   const [mwResult, setMwResult] = useState<ReverseMultiWorldResult | null>(null)
@@ -79,7 +116,12 @@ export function useIncrementalInspiration(
   const [selectedFragmentIds, setSelectedFragmentIds] = useState<Set<string>>(new Set())
   const [pendingDiff, setPendingDiff] = useState<InspirationResultDiff[] | null>(null)
   const [confirmingFusion, setConfirmingFusion] = useState(false)
-  const [fusionError, setFusionError] = useState('')
+  type FailureContext = 'loadFailed' | 'saveFailed' | 'generateFailed' | 'confirmFailed' | 'removeFailed'
+  const [failure, setFailure] = useState<{ cause: unknown; context: FailureContext } | null>(null)
+  const fusionFailure = failure?.cause
+  const fusionFailureContext = failure?.context
+  const fusionError = !failure ? '' : fusionFailure instanceof Error ? fusionFailure.message : String(fusionFailure)
+  const setFusionError = (cause: unknown, context: FailureContext = 'generateFailed') => setFailure(cause === '' ? null : { cause, context })
   const [preparing, setPreparing] = useState(false)
   const generation = useRef<symbol | null>(null)
 
@@ -101,9 +143,10 @@ export function useIncrementalInspiration(
     isStreaming: copilot.busy || preparing,
     output: '',
     error: copilot.error,
+    errorCause: copilot.errorCause,
     tokenUsage: undefined,
     stop: () => { generation.current = null; setPreparing(false); stopCopilot() },
-  }), [copilot.busy, copilot.error, stopCopilot, preparing])
+  }), [copilot.busy, copilot.error, copilot.errorCause, stopCopilot, preparing])
 
   const applyResult = (parsed: ReverseResult | ReverseMultiWorldResult | InspirationPreparationResult, targetMode = mode) => {
     if (isInspirationPreparationMode(targetMode)) {
@@ -136,9 +179,9 @@ export function useIncrementalInspiration(
       if (activePending.current) { acceptGeneratedResult(activePending.current.event.content); return }
       const latest = latestInspirationVersion(state.versions, mode)
       if (!latest) return
-      try { applyResult(JSON.parse(latest.resultJson), mode) } catch { setFusionError('已保存的灵感版本结构无法读取，原数据保留，请检查或导出备份。') }
+      try { applyResult(JSON.parse(latest.resultJson), mode) } catch { setFusionError(new InspirationUIErrorV1('errorSavedStructure')) }
     }).catch(error => {
-      if (active) setFusionError(error instanceof Error ? error.message : '灵感素材读取失败')
+      if (active) setFusionError(error, 'loadFailed')
     })
     return () => { active = false }
   // Store methods are stable Zustand actions; mode changes reload the matching latest version.
@@ -152,7 +195,9 @@ export function useIncrementalInspiration(
         const draft = JSON.parse(saved)
         if ((draft.action === 'full' || isInspirationPreparationMode(draft.action)) && !copilot.pendingCandidates.some(candidate => candidate.payload.skillId === 'inspiration.prepare')) setAction(draft.action)
         setInspiration(draft.inspiration || '')
-        setUserHint(draft.userHint || '')
+        setUserHintState(draft.userHint || '')
+        setDirectionChoice(parseInspirationDirectionChoiceV1(draft.inspirationDirectionChoiceV1))
+        setDirectionTouched(false)
         if (draft.result) applyResult(draft.result, 'single')
         if (draft.mwResult) {
           applyResult(draft.mwResult, 'multiworld')
@@ -171,19 +216,21 @@ export function useIncrementalInspiration(
       try {
         const saved = JSON.parse(localStorage.getItem(draftKey) || '{}')
         if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return
-        localStorage.setItem(draftKey, JSON.stringify({
+        const serialized = JSON.stringify({
           ...saved,
           inspiration,
           action,
           userHint,
+          ...(savedDirectionChoice || directionTouched ? { inspirationDirectionChoiceV1: savedDirectionChoice } : {}),
           result,
           mwResult,
           mwAdopted,
-        }))
+        })
+        if (localStorage.getItem(draftKey) !== serialized) localStorage.setItem(draftKey, serialized)
       } catch { /* ignore */ }
     }, 500)
     return () => clearTimeout(timer)
-  }, [draftKey, action, inspiration, userHint, result, mwResult, mwAdopted])
+  }, [draftKey, action, inspiration, userHint, savedDirectionChoice, directionTouched, result, mwResult, mwAdopted])
 
   const acceptGeneratedResult = (output: string) => {
     const latest = latestInspirationVersion(
@@ -200,7 +247,7 @@ export function useIncrementalInspiration(
       ? parseReverseMultiWorldOutput(output)
       : parseReverseOutput(output)
     if (!parsed) {
-      throw new Error('模型返回内容无法解析，请修正候选 JSON 或拒绝后重试')
+      throw new InspirationUIErrorV1('errorCandidateParse')
     }
     setFusionError('')
     applyResult(parsed)
@@ -214,7 +261,7 @@ export function useIncrementalInspiration(
       setFusionError('')
     } catch (error) {
       setPendingDiff(null)
-      setFusionError(error instanceof Error ? error.message : '灵感反推候选无法解析')
+      setFusionError(error)
     }
   // Candidate event content is the source of truth for generated and edited drafts.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -223,7 +270,7 @@ export function useIncrementalInspiration(
   const addCurrentFragment = async () => {
     const operationView = viewKey
     if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(`单条灵感最多 ${MAX_INSPIRATION_FRAGMENT_CHARS} 字，请拆成多个碎片`)
+      setFusionError(new InspirationUIErrorV1('errorFragmentTooLong', { limit: MAX_INSPIRATION_FRAGMENT_CHARS }))
       return null
     }
     try {
@@ -239,7 +286,7 @@ export function useIncrementalInspiration(
       }
       return fragment
     } catch (error) {
-      if (isCurrentView(operationView)) setFusionError(error instanceof Error ? error.message : '灵感碎片保存失败')
+      if (isCurrentView(operationView)) setFusionError(error, 'saveFailed')
       return null
     }
   }
@@ -249,7 +296,7 @@ export function useIncrementalInspiration(
     if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
     const operationView = viewKey
     if (inspiration.trim().length > MAX_INSPIRATION_FRAGMENT_CHARS) {
-      setFusionError(`单条灵感最多 ${MAX_INSPIRATION_FRAGMENT_CHARS} 字，请拆成多个碎片`)
+      setFusionError(new InspirationUIErrorV1('errorFragmentTooLong', { limit: MAX_INSPIRATION_FRAGMENT_CHARS }))
       return
     }
     const moduleKey = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_MODULES[mode]
@@ -257,6 +304,7 @@ export function useIncrementalInspiration(
     // Capture actual instructions before fragment persistence or catalog loading
     // can yield. Neither the active template nor language is read after this.
     const captured = createPromptExecutionRequestV1(structuredClone(promptExecution ?? { moduleKey }))
+    const capturedDirection = directionChoice ? structuredClone(directionChoice) : null
     let template: PromptTemplate | undefined, captureFailure: { cause: unknown } | undefined
     if (!captured.selection) {
       try { template = structuredClone(usePromptStore.getState().getActive(moduleKey, 'zh-CN')) }
@@ -282,7 +330,7 @@ export function useIncrementalInspiration(
       if (!current()) return
       setPreparationResult(null); setResult(null); setMwResult(null); setMwAdopted(false)
       setPendingDiff(null); setFusionError(''); onGenerationStarted()
-      const request = formatInspirationGenerationRequestV1({ mode, userHint, locale })
+      const request = formatInspirationGenerationRequestV1({ mode, userHint: authoredHint, directionChoice: capturedDirection, locale })
       await copilot.submitTargetedRequest(request, {
         agentId: 'inspiration',
         skillId: isInspirationPreparationMode(mode) ? 'inspiration.prepare' : 'inspiration.reverse',
@@ -291,7 +339,7 @@ export function useIncrementalInspiration(
         promptExecution: { ...captured, selection: { template: options.template, templateHash: options.templateHash } },
       }, locale)
     } catch (cause) {
-      if (current()) setFusionError(cause instanceof Error ? cause.message : String(cause))
+      if (current()) setFusionError(cause)
     } finally {
       if (generation.current === operation) {
         generation.current = null
@@ -315,12 +363,12 @@ export function useIncrementalInspiration(
         mode,
       )?.id ?? null
       if (after === before) {
-        throw new Error('候选尚未完成版本采纳，请检查主 Agent 错误后重试。')
+        throw new InspirationUIErrorV1('errorVersionNotAdopted')
       }
       setPendingDiff(null)
       setFusionError('')
     } catch (error) {
-      setFusionError(error instanceof Error ? error.message : '融合版本保存失败')
+      setFusionError(error, 'confirmFailed')
     } finally {
       setConfirmingFusion(false)
     }
@@ -330,7 +378,7 @@ export function useIncrementalInspiration(
     if (pendingCandidate) await copilot.rejectCandidate(pendingCandidate)
     const latest = latestInspirationVersion(useInspirationWorkspaceStore.getState().versions, mode)
     if (latest) {
-      try { applyResult(JSON.parse(latest.resultJson)) } catch { setPreparationResult(null); setResult(null); setMwResult(null); setFusionError('已保存的灵感版本无法读取，原数据保留。') }
+      try { applyResult(JSON.parse(latest.resultJson)) } catch { setPreparationResult(null); setResult(null); setMwResult(null); setFusionError(new InspirationUIErrorV1('errorSavedVersion')) }
     } else { setPreparationResult(null); setResult(null); setMwResult(null) }
     setPendingDiff(null)
   }
@@ -347,7 +395,7 @@ export function useIncrementalInspiration(
         return next
       })
     } catch (error) {
-      if (isCurrentView(operationView)) setFusionError(error instanceof Error ? error.message : '灵感碎片删除失败')
+      if (isCurrentView(operationView)) setFusionError(error, 'removeFailed')
     }
   }
 
@@ -360,8 +408,9 @@ export function useIncrementalInspiration(
     workspace,
     inspiration,
     setInspiration,
-    userHint,
+    userHint: authoredHint,
     setUserHint,
+    directionChoice, selectDirectionChoice, clearDirectionChoice,
     result,
     mwResult,
     mwAdopted,
@@ -377,6 +426,8 @@ export function useIncrementalInspiration(
     pendingDiff,
     confirmingFusion,
     fusionError,
+    fusionFailure,
+    fusionFailureContext,
     addCurrentFragment,
     generate,
     confirmFusion,

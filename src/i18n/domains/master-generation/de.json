@@ -72,5 +72,7 @@
   "policyInspirationComplete": "Bewahre die gesamte Kernabsicht der ausgewählten Ideen und strukturiere sie dann zu einem bestätigbaren Vorschlag.",
   "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Erstelle einen Vorbereitungsvorschlag aus dem ausgewählten Material.",
   "inspirationReverseRequest": "inspirationMode={mode}. Erstelle einen strukturierten Vorschlag aus den vom Autor ausgewählten Ideenfragmenten.",
-  "inspirationAuthorRequirements": "Zusätzliche Vorgaben des Autors: {hint}"
+  "inspirationAuthorRequirements": "Zusätzliche Vorgaben des Autors: {hint}",
+  "inspirationComparedDirectionRequest": "inspirationDirectionIndex={index}. Vertiefe Vorschlag {index}, „{title}“, aus dem zuletzt bestätigten Ideenvergleich; behalte die bisherigen Wünsche des Autors bei.",
+  "inspirationPositionDirectionRequest": "inspirationDirectionIndex={index}. Vertiefe Vorschlag {index}, „{title}“, aus dem zuletzt bestätigten Vergleich kreativer Ausrichtungen; behalte die bisherigen Wünsche des Autors bei."
 }

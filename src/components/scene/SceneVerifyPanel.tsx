@@ -6,6 +6,8 @@
  * 设定校验与情节灵感。
  */
 import { useState, useEffect, useRef } from 'react'
+import { useTranslation } from '../../i18n'
+import { streamUITranslator } from '../../i18n/stream-ui'
 import { ScanSearch, Sparkles, Loader2 } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { useAIStream } from '../../hooks/useAIStream'
@@ -23,6 +25,7 @@ interface Props {
 }
 
 export default function SceneVerifyPanel({ project }: Props) {
+  const { lang } = useTranslation(), streamText = streamUITranslator(lang)
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const ai = useAIStream(createAISessionKey(
     project.id!,
@@ -197,7 +200,7 @@ export default function SceneVerifyPanel({ project }: Props) {
           tokenUsage={ai.tokenUsage}
           onStop={ai.stop}
           onRetry={handleVerify}
-          placeholder="研究计划、资料分析与待核实事项会显示在这里..."
+          placeholder={streamText('researchPlaceholder')}
           moduleKey="scene.verify"
         />
       )}

@@ -1,12 +1,37 @@
 import type { PromptTemplate } from '../lib/types/prompt'
 import type { PromptSeed } from '../lib/ai/prompt-seed-type'
 import { builtinPromptContentSignature } from '../lib/ai/builtin-prompt-signature'
+import { canonicalContentSignature } from './content-signature'
 import { translate } from './core'
 import { isLangCode, type LangCode } from './catalog'
 import { assertPromptTranslation, parsePromptResource, type PromptTranslationResource } from './prompt-contract.mjs'
 import catalog from './prompts/catalog.json'
 
 interface Source { seed: PromptSeed; signature: string; hash: string }
+
+/** Example curation does not edit the built-in instructions. Every other
+ * content/control field must still match the compiled source exactly. */
+function instructionSignature(row: Partial<PromptTemplate>): string {
+  const { examples: _examples, ...body } = row
+  return builtinPromptContentSignature(body)
+}
+
+function projectExamples(row: PromptTemplate, source: PromptSeed, native: Partial<PromptTemplate>) {
+  if (row.examples === undefined) return undefined
+  const examples = structuredClone(row.examples)
+  for (const kind of ['good', 'bad'] as const) {
+    if (!examples[kind]) continue
+    examples[kind] = examples[kind].map(example => {
+      const index = source.examples?.[kind]?.findIndex(original =>
+        canonicalContentSignature(original) === canonicalContentSignature(example)) ?? -1
+      // Only an exact shipped example is translated. Added/edited author
+      // examples, including their notes, order and identity, remain verbatim.
+      return index >= 0 && native.examples?.[kind]?.[index]
+        ? structuredClone(native.examples[kind][index]) : example
+    })
+  }
+  return examples
+}
 const loaders = {
   en: () => import('./prompts/en.json'), fr: () => import('./prompts/fr.json'),
   de: () => import('./prompts/de.json'), it: () => import('./prompts/it.json'), es: () => import('./prompts/es.json'),
@@ -33,7 +58,7 @@ export function createBuiltinPromptLocalizer(options: {
     const result = new Map<string, Source>()
     for (const { seed, hash } of rows) {
       if (result.has(seed.assetId)) throw new Error('I18N_PROMPT_SOURCE_DUPLICATE')
-      result.set(seed.assetId, { seed, hash, signature: builtinPromptContentSignature(seed) })
+      result.set(seed.assetId, { seed, hash, signature: instructionSignature(seed) })
     }
     sources = result
     return result
@@ -64,16 +89,22 @@ export function createBuiltinPromptLocalizer(options: {
     if (locale === 'zh-CN' || row.scope === 'user') return row
     const resource = prepared.get(locale)
     if (!sources || !resource) throw new PromptTranslationError(locale)
-    const signature = builtinPromptContentSignature(row)
-    const source = row.assetId ? sources.get(row.assetId) : [...sources.values()].find(item => item.signature === signature)
+    const signature = instructionSignature(row)
+    const candidates = row.assetId ? [sources.get(row.assetId)].filter((item): item is Source => !!item)
+      : [...sources.values()].filter(item => item.signature === signature)
+    const source = candidates.length === 1 ? candidates[0] : undefined
     // Unknown prior rows and any authored edits remain their original content.
     if (!source || signature !== source.signature) return row
     const entry = resource.entries[source.seed.assetId]
     if (!entry) throw new PromptTranslationError(locale, source.seed.assetId)
     // Only source-compatible text is substituted; identity, timestamps, active
     // choice and parent lineage always come from the original row.
-    return { ...row, ...structuredClone(entry.template), id: row.id, scope: row.scope, parentId: row.parentId,
+    const result = { ...row, ...structuredClone(entry.template), id: row.id, scope: row.scope, parentId: row.parentId,
       isActive: row.isActive, createdAt: row.createdAt, updatedAt: row.updatedAt }
+    delete result.examples
+    const examples = projectExamples(row, source.seed, entry.template)
+    if (examples !== undefined) result.examples = examples
+    return result
   }
   return { prepare, resolve }
 }

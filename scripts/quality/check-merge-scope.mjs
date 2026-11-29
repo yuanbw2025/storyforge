@@ -261,6 +261,18 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-inspiration-request-snapshot.test.ts', 'tests/regression/R-I18N-inspiration-config-language.test.tsx', 'tests/regression/R-I18N-inspiration-click-language.test.tsx', 'tests/regression/R-I18N-history-language-click.test.tsx', 'tests/regression/R-SFQA059-inspiration-prompt-config-ui.test.tsx', 'tests/regression/R-SFQA059060-inspiration-hook.test.tsx', 'tests/regression/R-HARNESS34-inspiration-panel-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/inspiration-ui\/|inspiration-(?:ui|errors|presentation|export|request)\.)/.test(path)
+    || /^src\/components\/project\/Inspiration(?:Panel|FusionReview|SingleResult|MultiWorldResult|Failure)\.tsx$/.test(path)
+    || /^tests\/fixtures\/i18n\/inspiration-(?:direction|errors|export)-legacy-v1\.json$/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/hooks/useIncrementalInspiration.ts', 'src/lib/inspiration/direction-choice.ts', 'src/lib/inspiration/workspace.ts', 'src/stores/inspiration-workspace.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-inspiration-presentation.test.ts', 'tests/regression/R-I18N-inspiration-ui.test.tsx', 'tests/regression/R-I18N-inspiration-ui-source-contract.test.ts', 'tests/regression/R-I18N-inspiration-click-language.test.tsx', 'tests/regression/R-HARNESS34-inspiration-panel-ui.test.tsx', 'tests/regression/R-CM1-inspiration-workspace.test.ts', 'tests/regression/R-CM1-inspiration-fusion-ui.test.tsx', 'tests/regression/R-SFQA059060-inspiration-writes.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/stream-ui\/|stream-(?:ui|legacy-status)\.|builtin-prompts\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/shared/AIStreamOutput.tsx', 'src/components/scene/SceneVerifyPanel.tsx', 'src/lib/ai/builtin-prompt-signature.ts', 'src/stores/prompt.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-stream-ui.test.tsx', 'tests/regression/R-I18N-inspiration-ui-source-contract.test.ts', 'tests/regression/R-I18N-prompt-localization.test.ts', 'tests/regression/R-AI-CANDIDATE-DRAFT-SAVE.test.tsx', 'tests/regression/R-AI-STREAM-CANDIDATE-FINALIZATION.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')

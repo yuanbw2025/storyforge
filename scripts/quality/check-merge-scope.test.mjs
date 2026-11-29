@@ -634,3 +634,20 @@ test('inspiration resources and saved-template changes retain native projection,
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+
+test('inspiration UI changes retain native pages, legacy exports/errors and actual direction state with owner guards', () => {
+  for (const file of ['src/i18n/domains/inspiration-ui/de.json', 'src/i18n/inspiration-errors.ts', 'src/i18n/inspiration-ui.ts', 'src/i18n/inspiration-export.ts', 'src/i18n/inspiration-presentation.ts', 'src/i18n/inspiration-request.ts', 'src/components/project/InspirationPanel.tsx', 'src/components/project/InspirationFailure.tsx', 'src/components/project/InspirationFusionReview.tsx', 'src/components/project/InspirationSingleResult.tsx', 'src/components/project/InspirationMultiWorldResult.tsx', 'src/hooks/useIncrementalInspiration.ts', 'src/lib/inspiration/direction-choice.ts', 'src/lib/inspiration/workspace.ts', 'src/stores/inspiration-workspace.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/inspiration-direction-legacy-v1.json', 'tests/fixtures/i18n/inspiration-errors-legacy-v1.json', 'tests/fixtures/i18n/inspiration-export-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-inspiration-presentation.test.ts', 'R-I18N-inspiration-ui.test.tsx', 'R-I18N-inspiration-ui-source-contract.test.ts', 'R-I18N-inspiration-click-language.test.tsx', 'R-HARNESS34-inspiration-panel-ui.test.tsx', 'R-CM1-inspiration-workspace.test.ts', 'R-CM1-inspiration-fusion-ui.test.tsx', 'R-SFQA059060-inspiration-writes.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'))
+  }
+})
+
+test('stream resources and built-in resolution retain raw example writes, native instructions and candidate finalization', () => {
+  for (const file of ['src/i18n/domains/stream-ui/fr.json', 'src/i18n/stream-ui.ts', 'src/i18n/stream-legacy-status.ts', 'src/i18n/builtin-prompts.ts', 'src/lib/ai/builtin-prompt-signature.ts', 'src/stores/prompt.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/shared/AIStreamOutput.tsx', 'src/components/scene/SceneVerifyPanel.tsx']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-stream-ui.test.tsx', 'R-I18N-inspiration-ui-source-contract.test.ts', 'R-I18N-prompt-localization.test.ts', 'R-AI-CANDIDATE-DRAFT-SAVE.test.tsx', 'R-AI-STREAM-CANDIDATE-FINALIZATION.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'))
+  }
+})
