@@ -8015,6 +8015,36 @@
         "Other products/platforms/docs/media/units, real model/native/human/release;47/251 templates and7/53 selects unchanged. Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ],
       "targetedInitialSealedFiles": 150
+    },
+    {
+      "id": "master-system-messages-66",
+      "date": "2026-11-29",
+      "baseCommit": "fabc95ac350a1d75ec168878fb3275395190e377",
+      "sourceCommit": "d8df021ae6861f9b58f3c1d0dfb80877c79f0275",
+      "status": "targeted-verified-three-system-message-identities;remainingMaster/baseline/compiled-integration/whole-project-pending",
+      "scope": [
+        "Welcome/stop/planning-timeout messages use explicit versioned presentation identity, captured locale and content witness in existing AgentEvent.payload. Four new master-ui keys,356 total, all6 languages.",
+        "No new language setting/table/AI field/candidate payload/frozen plan/permissions. Author and unknown historical text retained; invalid marked metadata gets native warning plus exact folded original."
+      ],
+      "evidence": [
+        {
+          "command": "New strict presentation, actual registry lifecycle and real Hook tests",
+          "result": "43 distinct cases pass:13 pure contract +12 lifecycle bounds +18 Hook. Work6 real backup roundtrips; World6 original missing-Work backup refusals preserved with0 writes/Work.0 real model/network/audio/foreground windows."
+        },
+        {
+          "command": "Related native/save/history retry and passive-source checks; strict types/lint/resources/router",
+          "result": "4 files37 related cases; app/new-test strict types;8 TS/TSX zero warnings; resources;56 Node routing pass. No new app build/browser/full inventory. Source commit remains distinct from old65 compiled evidence."
+        },
+        {
+          "command": "Latest main documentation convergence",
+          "result": "Merged2 upstream commits /34 paired docs atfabc95ac3;2 conflict sections preserve both dated originals. Docs build passed; unchanged app source reuses65 build."
+        }
+      ],
+      "artifactId": "master-events-d8df021ae",
+      "remaining": [
+        "Only3 system-message patterns closed. All other owned messages/guards/candidate labels/issues/evidence, Harness/Prompt influence, full planner/review/repair/intent and other project products/platforms/docs/media/units pending.",
+        "Pure World backup remains rejected by existing active-Work prerequisite; no World backup acceptance claim. Old main baseline author-save pin needs fresh measurement/closure; no hash-only rebind.65 compiled evidence only binds8a906e1fd. Foreignreadyfalse,wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
