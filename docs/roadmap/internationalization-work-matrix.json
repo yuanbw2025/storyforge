@@ -7656,17 +7656,151 @@
         "Historycandidate/strictparser/adoption/scope/baseline/Agent errors andgenericplanner/review/repair;remainingASTcandidatesrequiresemanticclassification.",
         "Otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.Fullassets47/251(204remaining),selects7/53(46remaining).Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-candidate-errors-61",
+      "date": "2026-11-29",
+      "baseCommit": "0d3e8ee725e4da24aa4a0bd9a1f4ec817c6f43a9",
+      "coreCommit": "c39070225",
+      "sourceCommit": "21d8848d79edb9ff488a6a2021f04c30aad7782f",
+      "status": "complete-candidate-validation-and-adoption-error-scope;whole-project-pending",
+      "scope": [
+        "Nine history candidate/scope/baseline modules;103 old error nodes,101 new semantic messages;history-errors179 in all6locales.Original78entries unchanged.",
+        "Finite identity at current-language consumers;legacy messages/tags/name/enumerable/JSON shape unchanged.No schema/table/permission/owner/model-retry/Work-language change."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 0d3e8ee725e4da24aa4a0bd9a1f4ec817c6f43a9",
+          "result": "156files3000pass9existing skips+72Nodepass.Strict app/test types,zero-warning targeted lint,resources/manual pass."
+        },
+        {
+          "command": "Actual HistoryKeywordDrafts + native IndexedDB,6locales xWorld/Work",
+          "result": "12cases216views144screenshots.Conflict->language switch preserving input/focus/cursor->cancel/explicitreload->author explicit save.0ownedHan/overflow/errors/external/POST/AgentRun/formalKeyword.World0Work.Original58parser failures and12native transaction cases preserveauthor changes."
+        },
+        {
+          "command": "Full build/original budget and actual compiled public error APIs",
+          "result": "entry13.4/5.6gzip,largest594.3/165.5gzip,pdf2157.9/475.2gzip KiB.106357byte passive guard chunk;1068native displays/oldmessages+156tagged projections;0errors/external/model.447current narrative bindings,all observations/gaps/acceptance flags unchanged."
+        }
+      ],
+      "artifactId": "history-candidate-errors-21d8848d7",
+      "runtimeInitialSealedFiles": 389,
+      "inventory": {
+        "sourceCommit": "21d8848d79edb9ff488a6a2021f04c30aad7782f",
+        "exactGitPaths": true,
+        "count": 19460,
+        "pathSetSHA256": "b7d66285640e18ce9476e4e4757a0ef0fd1c784a43501620297fc139d19e370b",
+        "compressedSHA256": "f9fa4a9c85c841700d77233d7af41901015025aefb04c88639d9e8758e915a01",
+        "summary": {
+          "files": 19460,
+          "hanFiles": 12689,
+          "hanLines": 324929,
+          "localeFiles": 552,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26255,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2576,
+              "hanFiles": 2135,
+              "hanLines": 51912,
+              "localeFiles": 124,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 292,
+              "hanFiles": 42,
+              "hanLines": 3870,
+              "localeFiles": 59,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 378,
+              "hanFiles": 309,
+              "hanLines": 15792,
+              "localeFiles": 51,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15141,
+              "hanFiles": 9676,
+              "hanLines": 210401,
+              "localeFiles": 261,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8411,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "HistoryCopilot/text,durable/sharedadoption internal errors;private stored defaulttitle.GeneralMaster/planner/review/repair.",
+        "Otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.Fullassets47/251(204remaining),selects7/53(46remaining).Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "8d4d16f3705d8d1df4b7c15084b9c7d9e0475397",
-    "files": 19452,
-    "hanFiles": 12691,
-    "hanLines": 324814,
+    "commit": "21d8848d79edb9ff488a6a2021f04c30aad7782f",
+    "files": 19460,
+    "hanFiles": 12689,
+    "hanLines": 324929,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "318de7cc1bef79a27b5e4afaf8185496e44ce45c8acf030f052ae5287d5297de",
-    "artifactId": "history-guard-recovery-8d4d16f37"
+    "compressedSHA256": "f9fa4a9c85c841700d77233d7af41901015025aefb04c88639d9e8758e915a01",
+    "artifactId": "history-candidate-errors-21d8848d7"
   }
 }
