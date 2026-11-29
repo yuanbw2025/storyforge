@@ -1,4 +1,10 @@
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { characterHardSystemV1 } from '../../i18n/core-generation'
+import { usePromptStore } from '../../stores/prompt'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { buildCharacterPrompt } from '../ai/adapters/character-adapter'
 import { chat, resolveRequestConfig } from '../ai/client'
@@ -44,7 +50,6 @@ import {
 } from './context-policy'
 import type { AgentContextCompressionRuntimeV1 } from './context-compression'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillV1,
   type AgentSkillId,
 } from './skill-registry'
@@ -61,6 +66,9 @@ import {
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
 import {
+  freezePromptExecutionOptionsV1,
+  parsePromptExecutionOptionsV1,
+  resolvePromptExecutionInstructionLocaleV1,
   renderFrozenPromptExecutionV1,
   type PromptExecutionEvidenceV1,
   type PromptExecutionOptionsV1,
@@ -86,6 +94,7 @@ export interface CharacterRosterSnapshot {
 }
 
 export interface CharacterCopilotInput {
+  instructionLocale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   projectName: string
@@ -263,24 +272,8 @@ export function parseCharacterCandidateDraft(draft: string): CharacterCopilotCan
   })
 }
 
-function structuredOutputContract(): string {
-  const dimensionLines = CHARACTER_DIMENSIONS
-    .map(dimension => `  "${dimension.key}": "${dimension.label}，没有内容时为空字符串"`)
-    .join(',\n')
-  return `本次必须只输出一个完整 JSON 对象，不要输出 Markdown、解释或额外字段：
-{
-  "name": "姓名",
-  "roleWeight": "main | secondary | npc | extra",
-  "moralAxis": "good | neutral | evil",
-  "orderAxis": "lawful | neutral | chaotic",
-  "relationships": "与已有角色的关系描述；不创建关系边",
-${dimensionLines}
-}
-姓名与 shortDescription 必填。所有字段必须是字符串；三轴只能使用上面的英文枚举。`
-}
-
 function characterHardSystem(input: CharacterCopilotInput): string {
-  return `${input.inputGuidance}\n\n${structuredOutputContract()}\n\n权限与作用域：本轮只生成一名新角色候选；不得修改世界观、故事核心、故事线、大纲、物品或任何已有角色。正式上下文是只读约束，候选必须等待作者确认后才可采纳。`
+  return characterHardSystemV1(input.instructionLocale ?? 'zh-CN', input.inputGuidance, CHARACTER_DIMENSIONS)
 }
 
 function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
@@ -291,6 +284,7 @@ function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
     input.worldContext,
     input.characterContext,
     input.authorRequest,
+    { locale: input.instructionLocale ?? 'zh-CN' },
   )
   const contract = characterHardSystem(input)
   const systemIndex = messages.findIndex(message => message.role === 'system')
@@ -329,6 +323,7 @@ function candidateIssues(
 }
 
 export async function prepareCharacterCopilot(input: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -346,6 +341,14 @@ export async function prepareCharacterCopilot(input: {
   signal?: AbortSignal
   beforeModelDispatch?: () => Promise<void>
 }): Promise<PreparedCharacterCopilot> {
+  const suppliedPrompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution, 'character.generate') : undefined
+  const locale = resolvePromptExecutionInstructionLocaleV1(suppliedPrompt, input.locale)
+  const usesFrozenTemplate = Boolean(suppliedPrompt) || input.locale !== undefined || locale !== 'zh-CN'
+  const templateSnapshot = !suppliedPrompt && usesFrozenTemplate && usePromptStore.getState().loaded
+    ? structuredClone(usePromptStore.getState().getActive('character.generate', 'zh-CN')) : undefined
+  await prepareMasterGenerationLocale(locale)
+  await prepareBuiltinPromptLocale(locale)
+  const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
@@ -372,16 +375,13 @@ export async function prepareCharacterCopilot(input: {
   }
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
+    locale,
     modelConfig: config,
         skill,
         scope: scope!,
         worldGroupId,
         budgetTokens: Math.min(requireFixedBudgetValueV1(contextPolicy.maxInputTokens), skill.contextGateway!.maxRetrievedTokens),
-        query: [
-          '创建一名与现有世界、故事核心、故事线和角色关系兼容但不重复的新角色。',
-          '按任务选择相关种族、地点、力量体系和角色认知证据，不要围绕已有材料复述。',
-          authorRequest,
-        ].join('\n'),
+        query: t('characterGatewayQuery', { request: authorRequest }),
         additionalReadsEnabled: false,
         signal: input.signal,
       })
@@ -402,8 +402,9 @@ export async function prepareCharacterCopilot(input: {
     inputState,
   )
   contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, contextGatewayExecution)
-  const inputGuidance = buildAgentSkillInputGuidanceV1(skill, inputState)
+  const inputGuidance = buildCoreSkillInputGuidanceV1(skill, inputState, locale)
   const nodeInput: CharacterCopilotInput = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     projectName: work.title,
@@ -415,7 +416,7 @@ export async function prepareCharacterCopilot(input: {
     worldContext: [
       assembled.text,
       input.supplementalContext?.trim()
-        ? `【本轮上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+        ? t('characterSupplemental', { text: input.supplementalContext.trim() })
         : '',
     ].filter(Boolean).join('\n\n'),
     characterContext: '',
@@ -427,22 +428,28 @@ export async function prepareCharacterCopilot(input: {
     signal: input.signal,
     beforeModelDispatch: input.beforeModelDispatch,
   }
-  if (input.promptExecution) {
+  if (usesFrozenTemplate) {
+    if (!suppliedPrompt && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
+    const options = suppliedPrompt ?? await freezePromptExecutionOptionsV1({
+      request: { version: 1, moduleKey: 'character.generate' }, instructionLocale: locale,
+      template: resolveBuiltinPrompt(templateSnapshot ?? usePromptStore.getState().getActive('character.generate', 'zh-CN'), locale),
+    })
     const rendered = await renderFrozenPromptExecutionV1({
-      options: input.promptExecution,
+      locale,
+      options,
       context: {
         projectName: work.title,
         genres: nodeInput.genres,
-        worldContext: nodeInput.worldContext || '（暂无）',
-        existingCharacters: nodeInput.characterContext || '（暂无）',
-        characters: nodeInput.characterContext || '（暂无）',
+        worldContext: nodeInput.worldContext || t('emptyContext'),
+        existingCharacters: nodeInput.characterContext || t('emptyContext'),
+        characters: nodeInput.characterContext || t('emptyContext'),
         userHint: '',
       },
       hardSystem: characterHardSystem(nodeInput),
       authorInstruction: authorRequest,
       additionalUserMessages: [
-        `【Harness 登记的世界与故事上下文】\n${nodeInput.worldContext || '（暂无）'}`,
-        `【Harness 登记的已有角色】\n${nodeInput.characterContext || '（暂无）'}`,
+        t('characterContextWorld', { text: nodeInput.worldContext || t('emptyContext') }),
+        t('characterContextCharacters', { text: nodeInput.characterContext || t('emptyContext') }),
       ],
     })
     // B20a：模板未设输出上限时不得伪造固定 6k；只有作者显式上限进入派发，

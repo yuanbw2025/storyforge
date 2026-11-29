@@ -2,8 +2,11 @@ import type { ChatMessage } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import { composeFieldGenerationHint, type FieldGenerationMode } from '../field-generation-context'
+import type { LangCode } from '../../../i18n/catalog'
+import { masterGenerationTranslator } from '../../../i18n/master-generation'
 
 export interface RunOptions {
+  locale?: LangCode
   parameterValues?: Record<string, unknown>
   overrides?: { systemPrompt?: string; userPromptTemplate?: string }
 }
@@ -17,14 +20,16 @@ export function buildCharacterPrompt(
   userHint?: string,
   options?: RunOptions,
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('character.generate')
+  const locale = options?.locale ?? 'zh-CN'
+  const t = masterGenerationTranslator(locale)
+  const tpl = usePromptStore.getState().getActive('character.generate', locale)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres: genre,
-    worldContext: worldContext || '（暂无）',
-    existingCharacters: existingCharacters || '（暂无）',
+    worldContext: worldContext || t('emptyContext'),
+    existingCharacters: existingCharacters || t('emptyContext'),
     userHint,
-  }, options)
+  }, { ...options, locale })
   return messages
 }
 

@@ -509,7 +509,7 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       promptExecution: await freezePromptExecutionOptionsV1({
         request,
         template: activeTemplate(expectedModuleKey),
-        ...(expectedModuleKey.startsWith('history.') ? { instructionLocale } : {}),
+        instructionLocale,
       }),
     }
   }))
@@ -769,7 +769,7 @@ export async function createMasterAgentPlan(input: {
         authorLengthIntent:pinned.authorLengthIntent,
         worldviewFieldPromptV2:await freezeWorldviewFieldPromptV2(pinnedTemplateFor('worldview.dimension'),
           pinned.promptExecution ?? {version:1,moduleKey:'worldview.dimension'}) })
-      return {summary:'按作者要求生成一个世界基座字段；篇幅由真实字段和原稿安排。',tasks:[task],
+      return {summary:mt('pinnedWorldSummary'),tasks:[task],
         workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}}
     }
     if (pinned.authorLengthIntent !== undefined || pinned.targetField !== undefined) throw new Error('旧 Skill 不能借用世界基座 V2 任务字段。')
@@ -892,7 +892,7 @@ export async function createMasterAgentPlan(input: {
       }
       task.promptExecution = await freezePromptExecutionOptionsV1({
         request: pinned.promptExecution,
-        ...(expectedPromptModule.startsWith('history.') ? { instructionLocale } : {}),
+        instructionLocale,
         ...(pinned.promptExecution.selection === undefined
           ? { template: pinnedTemplateFor(expectedPromptModule) }
           : {}),
@@ -901,8 +901,8 @@ export async function createMasterAgentPlan(input: {
     if (expectedPromptModule?.startsWith('history.')) await prepareHistoryGenerationLocale(instructionLocale)
     return freezeMasterAgentPlanPromptsV1({
       summary: expectedPromptModule?.startsWith('history.') ? historyGenerationTranslator(instructionLocale)('masterPinnedSummary') : pinned.agentId === 'inspiration'
-        ? '按作者选择的灵感碎片生成结构化反推候选。'
-        : '按固定领域任务执行一次受治理候选生成。',
+        ? mt('pinnedInspirationSummary')
+        : mt('pinnedGenericSummary'),
       tasks: [task],
       workflow,
     }, input.projectId, instructionLocale, pinnedTemplateFor)
@@ -1490,7 +1490,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '故事核心 Skill',
+            callLabel: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('storyCallLabel'),
             // Accounting forecast from the prepared copilot (author-explicit
             // limit or capacity-derived budget) — never a dispatch cap. The
             // old non-null generationOverrides read silently became undefined
@@ -1721,7 +1721,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '角色领域 Agent',
+            callLabel: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('characterCallLabel'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1732,7 +1732,7 @@ async function executeSequentialMasterAgentPlan(
               agentId: task.agentId,
               skillId: skill.id as AgentSkillId,
               executionBinding,
-              label: '新角色',
+              label: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('characterCandidateLabel'),
               contextSources: prepared.contextSources,
               contextEvidence: prepared.contextEvidence,
               baseSnapshot: prepared.snapshot,

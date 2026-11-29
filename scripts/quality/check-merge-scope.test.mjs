@@ -602,3 +602,11 @@ test('complete core assets retain source, protocol, option and authored-copy che
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-master-core-templates.test.ts'), file)
   }
 })
+
+test('core generation and frozen language changes retain real six-language requests, old packets and durable candidates', () => {
+  for (const file of ['src/i18n/domains/master-generation/de.json', 'src/i18n/master-generation.ts', 'src/i18n/master-generation-catalogs.ts', 'src/i18n/core-generation.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/character-copilot.ts', 'src/lib/agent/story-core-copilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/context-policy.ts', 'src/lib/ai/adapters/character-adapter.ts', 'src/lib/character/character-dimensions.ts', 'src/lib/registry/field-registry.ts', 'tests/fixtures/i18n/core-runtime-legacy-v1.json', 'tests/fixtures/i18n/core-plan-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-core-host-language.test.ts', 'R-I18N-core-plan-language.test.ts', 'R-I18N-core-durable-language.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

@@ -241,6 +241,11 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-master-core-templates.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/master-generation\/|master-generation(?:-catalogs)?\.|core-generation\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/character-copilot.ts', 'src/lib/agent/story-core-copilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/context-policy.ts', 'src/lib/ai/adapters/character-adapter.ts', 'src/lib/character/character-dimensions.ts', 'src/lib/registry/field-registry.ts', 'tests/fixtures/i18n/core-runtime-legacy-v1.json', 'tests/fixtures/i18n/core-plan-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-core-host-language.test.ts', 'tests/regression/R-I18N-core-plan-language.test.ts', 'tests/regression/R-I18N-core-durable-language.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')

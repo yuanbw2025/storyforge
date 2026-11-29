@@ -1716,8 +1716,7 @@ export function assertMasterAgentRunContractExecutionBindingsV1(
     if (binding.version !== 1) fail(`主 Agent RunContract ${stepId} 当前只接受 V1 Skill 执行绑定`)
     const { stepId: _stepId, instructionLocale, promptExecution, ...skillBinding } = binding
     const task = plan.tasks.find(item => taskStepId(item.id) === stepId)
-    if (instructionLocale !== task?.promptExecution?.instructionLocale
-      || (instructionLocale !== undefined && !task?.promptExecution?.moduleKey.startsWith('history.'))) {
+    if (instructionLocale !== task?.promptExecution?.instructionLocale) {
       throw new Error('I18N_MASTER_FROZEN_LOCALE_BINDING_MISMATCH')
     }
     assertAgentSkillExecutionBindingV1(
