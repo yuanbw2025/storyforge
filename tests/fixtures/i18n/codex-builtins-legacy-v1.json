@@ -1,0 +1,772 @@
+{
+  "sourceCommit": "1e0ae946ff3b3280163bc48fdc0c76cb33fae898",
+  "sourcePath": "src/lib/types/codex.ts",
+  "seeds": [
+    {
+      "domain": "natural",
+      "builtInKey": "mineral",
+      "name": "矿物灵材",
+      "icon": "⛏️",
+      "fields": [
+        {
+          "key": "appearance",
+          "label": "外观",
+          "type": "longtext",
+          "placeholder": "形状 / 颜色 / 质感"
+        },
+        {
+          "key": "rank",
+          "label": "品级品阶",
+          "type": "select",
+          "options": [
+            "凡品",
+            "下品",
+            "中品",
+            "上品",
+            "极品",
+            "神品"
+          ]
+        },
+        {
+          "key": "effect",
+          "label": "功效作用",
+          "type": "longtext"
+        },
+        {
+          "key": "origin",
+          "label": "产地分布",
+          "type": "text"
+        },
+        {
+          "key": "rarity",
+          "label": "稀有度",
+          "type": "select",
+          "options": [
+            "常见",
+            "稀少",
+            "罕见",
+            "珍稀",
+            "绝世"
+          ]
+        },
+        {
+          "key": "craftInto",
+          "label": "可炼器物",
+          "type": "ref",
+          "refCategory": "artifact",
+          "refMulti": true
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "herb",
+      "name": "灵植草药",
+      "icon": "🌿",
+      "fields": [
+        {
+          "key": "form",
+          "label": "形态",
+          "type": "longtext"
+        },
+        {
+          "key": "effect",
+          "label": "药效",
+          "type": "longtext"
+        },
+        {
+          "key": "rank",
+          "label": "品级",
+          "type": "select",
+          "options": [
+            "凡品",
+            "下品",
+            "中品",
+            "上品",
+            "极品",
+            "神品"
+          ]
+        },
+        {
+          "key": "habitat",
+          "label": "生长环境",
+          "type": "text"
+        },
+        {
+          "key": "maturity",
+          "label": "成熟周期",
+          "type": "text"
+        },
+        {
+          "key": "difficulty",
+          "label": "采集难度",
+          "type": "select",
+          "options": [
+            "容易",
+            "一般",
+            "困难",
+            "极难"
+          ]
+        },
+        {
+          "key": "craftInto",
+          "label": "可炼丹药",
+          "type": "ref",
+          "refCategory": "artifact",
+          "refMulti": true
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "beast",
+      "name": "灵兽异兽",
+      "icon": "🐅",
+      "fields": [
+        {
+          "key": "kind",
+          "label": "类别",
+          "type": "select",
+          "options": [
+            "走兽",
+            "飞禽",
+            "水族",
+            "虫豸",
+            "异种"
+          ]
+        },
+        {
+          "key": "body",
+          "label": "体型外貌",
+          "type": "longtext"
+        },
+        {
+          "key": "habit",
+          "label": "习性性情",
+          "type": "longtext"
+        },
+        {
+          "key": "habitat",
+          "label": "栖息地",
+          "type": "text"
+        },
+        {
+          "key": "threat",
+          "label": "威胁等级",
+          "type": "select",
+          "options": [
+            "无害",
+            "低危",
+            "中危",
+            "高危",
+            "毁灭级"
+          ]
+        },
+        {
+          "key": "ability",
+          "label": "特殊能力",
+          "type": "longtext"
+        },
+        {
+          "key": "drops",
+          "label": "可产出材料",
+          "type": "ref",
+          "refCategory": "artifact",
+          "refMulti": true
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "race",
+      "name": "种族民族",
+      "icon": "🧬",
+      "fields": [
+        {
+          "key": "appearance",
+          "label": "外貌特征",
+          "type": "longtext"
+        },
+        {
+          "key": "talent",
+          "label": "种族天赋",
+          "type": "longtext"
+        },
+        {
+          "key": "lifespan",
+          "label": "平均寿命",
+          "type": "text"
+        },
+        {
+          "key": "population",
+          "label": "人口规模",
+          "type": "text"
+        },
+        {
+          "key": "settlement",
+          "label": "聚居地",
+          "type": "text"
+        },
+        {
+          "key": "custom",
+          "label": "文化习俗",
+          "type": "longtext"
+        },
+        {
+          "key": "faith",
+          "label": "信仰",
+          "type": "text"
+        },
+        {
+          "key": "relations",
+          "label": "与其他种族关系",
+          "type": "longtext"
+        },
+        {
+          "key": "representatives",
+          "label": "代表人物",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "faction",
+      "name": "势力",
+      "icon": "⚔️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类型",
+          "type": "select",
+          "options": [
+            "门派",
+            "朝廷",
+            "商会",
+            "部落",
+            "教派",
+            "世家",
+            "其他"
+          ]
+        },
+        {
+          "key": "territory",
+          "label": "势力范围",
+          "type": "text"
+        },
+        {
+          "key": "leader",
+          "label": "领导者",
+          "type": "text"
+        },
+        {
+          "key": "coreMembers",
+          "label": "核心成员",
+          "type": "longtext"
+        },
+        {
+          "key": "power",
+          "label": "实力等级",
+          "type": "text"
+        },
+        {
+          "key": "goal",
+          "label": "宗旨目标",
+          "type": "longtext"
+        },
+        {
+          "key": "relations",
+          "label": "敌友关系",
+          "type": "longtext"
+        },
+        {
+          "key": "banner",
+          "label": "标志旗帜",
+          "type": "text"
+        },
+        {
+          "key": "mapRegion",
+          "label": "绑定地图区域",
+          "type": "text"
+        },
+        {
+          "key": "color",
+          "label": "颜色",
+          "type": "text",
+          "placeholder": "如 #C17D5E"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "city",
+      "name": "城池重镇",
+      "icon": "🏰",
+      "fields": [
+        {
+          "key": "faction",
+          "label": "所属势力",
+          "type": "ref",
+          "refCategory": "faction",
+          "refMulti": false
+        },
+        {
+          "key": "locationNote",
+          "label": "位置备注（旧文本）",
+          "type": "text",
+          "placeholder": "结构化位置请使用上方「重要地点」关联"
+        },
+        {
+          "key": "scale",
+          "label": "规模人口",
+          "type": "text"
+        },
+        {
+          "key": "ruler",
+          "label": "统治者",
+          "type": "text"
+        },
+        {
+          "key": "economy",
+          "label": "经济特产",
+          "type": "longtext"
+        },
+        {
+          "key": "strategic",
+          "label": "战略地位",
+          "type": "longtext"
+        },
+        {
+          "key": "style",
+          "label": "城市风貌",
+          "type": "longtext"
+        },
+        {
+          "key": "landmark",
+          "label": "地标建筑",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "artifact",
+      "name": "人工器物",
+      "icon": "🗡️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类别",
+          "type": "select",
+          "options": [
+            "武器",
+            "防具",
+            "法器",
+            "丹药",
+            "功法秘籍",
+            "阵法",
+            "材料",
+            "其他"
+          ]
+        },
+        {
+          "key": "rank",
+          "label": "品级品阶",
+          "type": "select",
+          "options": [
+            "凡品",
+            "下品",
+            "中品",
+            "上品",
+            "极品",
+            "神品"
+          ]
+        },
+        {
+          "key": "appearance",
+          "label": "外观",
+          "type": "longtext"
+        },
+        {
+          "key": "effect",
+          "label": "能力效果",
+          "type": "longtext"
+        },
+        {
+          "key": "craft",
+          "label": "炼制方式",
+          "type": "longtext"
+        },
+        {
+          "key": "materials",
+          "label": "所需材料",
+          "type": "ref",
+          "refCategory": "mineral",
+          "refMulti": true
+        },
+        {
+          "key": "origin",
+          "label": "来历",
+          "type": "longtext"
+        },
+        {
+          "key": "owner",
+          "label": "当前持有者",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "natStructure",
+      "name": "世界结构",
+      "icon": "🌐",
+      "fields": [
+        {
+          "key": "type",
+          "label": "层级类型",
+          "type": "text",
+          "placeholder": "如 星球 / 大陆 / 位面 / 平行空间"
+        },
+        {
+          "key": "scope",
+          "label": "范围",
+          "type": "text"
+        },
+        {
+          "key": "feature",
+          "label": "特征说明",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "natDimension",
+      "name": "疆域版图",
+      "icon": "📐",
+      "fields": [
+        {
+          "key": "scale",
+          "label": "尺度范围",
+          "type": "text"
+        },
+        {
+          "key": "feature",
+          "label": "区域特征",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "natTerrain",
+      "name": "地貌",
+      "icon": "🗺️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类型",
+          "type": "select",
+          "options": [
+            "大陆",
+            "山脉",
+            "高原",
+            "平原",
+            "盆地",
+            "丘陵",
+            "峡谷",
+            "沙漠",
+            "森林",
+            "其他"
+          ]
+        },
+        {
+          "key": "location",
+          "label": "位置",
+          "type": "text"
+        },
+        {
+          "key": "feature",
+          "label": "地形特征",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "natWater",
+      "name": "山川水系",
+      "icon": "⛰️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类型",
+          "type": "select",
+          "options": [
+            "山脉",
+            "山峰",
+            "河流",
+            "湖泊",
+            "海洋",
+            "运河",
+            "瀑布",
+            "其他"
+          ]
+        },
+        {
+          "key": "scale",
+          "label": "规模",
+          "type": "text"
+        },
+        {
+          "key": "feature",
+          "label": "特征",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "natural",
+      "builtInKey": "natClimate",
+      "name": "气候带",
+      "icon": "🌦️",
+      "fields": [
+        {
+          "key": "region",
+          "label": "所在区域",
+          "type": "text"
+        },
+        {
+          "key": "type",
+          "label": "气候类型",
+          "type": "text",
+          "placeholder": "如 温带 / 苦寒 / 湿热"
+        },
+        {
+          "key": "hazard",
+          "label": "季节/自然灾害",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "humSociety",
+      "name": "政经文化",
+      "icon": "🏛️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类别",
+          "type": "select",
+          "options": [
+            "政体",
+            "货币",
+            "赋税",
+            "阶层制度",
+            "宗教信仰",
+            "风俗节庆",
+            "其他"
+          ]
+        },
+        {
+          "key": "detail",
+          "label": "说明",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "humPolitics",
+      "name": "政治制度",
+      "icon": "🏛️",
+      "fields": [
+        {
+          "key": "type",
+          "label": "制度类型",
+          "type": "select",
+          "options": [
+            "政体",
+            "官制",
+            "法律",
+            "军事",
+            "外交",
+            "阶层",
+            "其他"
+          ]
+        },
+        {
+          "key": "scope",
+          "label": "适用范围",
+          "type": "text"
+        },
+        {
+          "key": "authority",
+          "label": "权力主体",
+          "type": "text"
+        },
+        {
+          "key": "detail",
+          "label": "制度说明",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "humEconomy",
+      "name": "经济制度",
+      "icon": "💰",
+      "fields": [
+        {
+          "key": "type",
+          "label": "制度类型",
+          "type": "select",
+          "options": [
+            "货币",
+            "税赋",
+            "贸易",
+            "产业",
+            "资源分配",
+            "金融",
+            "其他"
+          ]
+        },
+        {
+          "key": "scope",
+          "label": "流通范围",
+          "type": "text"
+        },
+        {
+          "key": "actors",
+          "label": "主要参与者",
+          "type": "text"
+        },
+        {
+          "key": "detail",
+          "label": "制度说明",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "humCulture",
+      "name": "文化制度",
+      "icon": "🎭",
+      "fields": [
+        {
+          "key": "type",
+          "label": "文化类型",
+          "type": "select",
+          "options": [
+            "语言",
+            "宗教",
+            "教育",
+            "礼仪",
+            "节庆",
+            "艺术",
+            "习俗",
+            "其他"
+          ]
+        },
+        {
+          "key": "region",
+          "label": "流行区域/群体",
+          "type": "text"
+        },
+        {
+          "key": "taboo",
+          "label": "禁忌",
+          "type": "text"
+        },
+        {
+          "key": "detail",
+          "label": "文化说明",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "humanity",
+      "builtInKey": "humConflict",
+      "name": "矛盾冲突",
+      "icon": "🔥",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类型",
+          "type": "text",
+          "placeholder": "如 阶级 / 种族 / 信仰 / 资源"
+        },
+        {
+          "key": "sides",
+          "label": "对立方",
+          "type": "text"
+        },
+        {
+          "key": "tension",
+          "label": "张力/根源",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "origin",
+      "builtInKey": "originPower",
+      "name": "力量层级",
+      "icon": "⚡",
+      "fields": [
+        {
+          "key": "rank",
+          "label": "等级/层级",
+          "type": "text"
+        },
+        {
+          "key": "mark",
+          "label": "核心标志",
+          "type": "longtext"
+        },
+        {
+          "key": "condition",
+          "label": "晋升条件",
+          "type": "longtext"
+        }
+      ]
+    },
+    {
+      "domain": "origin",
+      "builtInKey": "originDeity",
+      "name": "神明信仰",
+      "icon": "🌟",
+      "fields": [
+        {
+          "key": "type",
+          "label": "类型",
+          "type": "select",
+          "options": [
+            "主神",
+            "次神",
+            "半神",
+            "国教",
+            "民间信仰",
+            "邪神",
+            "其他"
+          ]
+        },
+        {
+          "key": "title",
+          "label": "名号/职司",
+          "type": "text"
+        },
+        {
+          "key": "rule",
+          "label": "规则/禁忌",
+          "type": "longtext"
+        }
+      ]
+    }
+  ]
+}

@@ -700,3 +700,19 @@ test('world panel metadata and Codex labels keep native inputs, source-owned def
     assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
   }
 })
+
+test('Codex field translation preserves canonical schemas, drafts, original values and owner writes', () => {
+  for (const path of ['src/i18n/domains/codex-fields/es.json', 'src/i18n/domains/codex-ui/fr.json',
+    'src/i18n/codex-fields.ts', 'src/i18n/codex-ui.ts', 'src/i18n/catalog-source-hashes.json',
+    'src/lib/types/codex.ts', 'src/components/codex/CodexCategoryFieldsEditor.tsx',
+    'src/components/codex/CodexEntryDetail.tsx', 'src/components/codex/useCodexEntryDraft.ts',
+    'tests/fixtures/i18n/codex-builtins-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-codex-fields.test.ts', 'R-I18N-codex-fields-source-contract.test.ts',
+      'R-I18N-codex-fields-ui.test.tsx', 'R-AUDIT6-codex-views.test.tsx',
+      'R-LOCAL-SAVE-codex.test.tsx', 'R-MDREADER-051-codex.test.tsx', 'R-CULTIVATION-775-read-failure.test.tsx',
+      'R-HARNESS70-codex-panel-ui.test.tsx', 'R-CODEX-EXTRACTION-V2-panel.test.tsx'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

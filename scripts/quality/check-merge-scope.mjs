@@ -238,6 +238,17 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:codex-ui|codex-fields)\/|codex-(?:ui|fields)\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/types/codex.ts',
+      'src/components/codex/CodexCategoryFieldsEditor.tsx', 'src/components/codex/CodexEntryDetail.tsx',
+      'src/components/codex/useCodexEntryDraft.ts', 'tests/fixtures/i18n/codex-builtins-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-codex-fields.test.ts', 'tests/regression/R-I18N-codex-fields-source-contract.test.ts',
+      'tests/regression/R-I18N-codex-fields-ui.test.tsx', 'tests/regression/R-AUDIT6-codex-views.test.tsx',
+      'tests/regression/R-LOCAL-SAVE-codex.test.tsx', 'tests/regression/R-MDREADER-051-codex.test.tsx',
+      'tests/regression/R-CULTIVATION-775-read-failure.test.tsx',
+      'tests/regression/R-HARNESS70-codex-panel-ui.test.tsx', 'tests/regression/R-CODEX-EXTRACTION-V2-panel.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|codex-ui)\/|world-panel-presentation\.|codex-ui\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/world-field-generation.ts',
       'src/components/worldview/WorldviewOriginPanel.tsx', 'src/components/worldview/WorldviewOriginSidebar.tsx',
