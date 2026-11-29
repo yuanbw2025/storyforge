@@ -8149,6 +8149,44 @@
         "Full multilingual intent/chapter targeting,selected reference readers,semantic review/repair,adoption/rejection/downstream messages.",
         "Other products/platforms/players/docs/media/metrics and actual model/native/human/release checks. Foreignreadyfalse;overallgoalactive;no push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "core-generation-language-70",
+      "date": "2026-11-29",
+      "baseCommit": "f253bb43e008a9530dd67c5c61e3765667113045",
+      "sourceCommit": "1c8b43319ebb81596fdb8d0ed893c4a47fb7fa13",
+      "verificationCommit": "f996f55f607b65bc820f521adeeb5a0102c40060",
+      "status": "targeted-character-story-wire-requests-and-v1-bindings-verified;inspiration-ui-projection-and-whole-project-pending",
+      "scope": [
+        "Merged main020c98f38 traffic archive only;no product source differences. V1 governed PromptExecution freezes captured language for applicable nonhistory modules;legacy Chinese omission/hashes and strict task binding retained. No new Work preference/table/authority.",
+        "47 new master-generation messages,71 total in6 languages;old24 and other manifest rows unchanged. Full character JSON descriptions,7story fields/4operations,input policies,Gateway queries,context wrappers and captured labels.",
+        "Exact registered Skill policy ID/state/handling/canonical instruction required before translation. Explicit direct calls capture active template before resource/context waits;old omitted-language packets stay Chinese."
+      ],
+      "evidence": [
+        {
+          "command": "Independent pre-edit actual requests and plan/contract DTOs",
+          "result": "8actual prepare request/evidence samples and4full plans/contracts remain exact. Actual33-scenario probe includes25 foreign base-template requests with0owned Han after five exact authored leaves. Protocol fields/enums/required semantics unchanged."
+        },
+        {
+          "command": "Actual durable APIs with isolated synthetic transport",
+          "result": "6languages x character/story=12runs,final wire messages hash equals candidate evidence;source tables unchanged. Restore/switch twice without resend or adoption.12intercepted POSTs,no real model calls. Captured labels are not yet current-UI-language projection."
+        },
+        {
+          "command": "Directed regressions and permanent maintenance",
+          "result": "52files647cases pass. Existing-profile addition6cases pass with25 unchanged tests explicitly skipped/reused;AST nonimport prefix unchanged,current types/lint pass.61Node routing cases;10TS lint,strict app/test types and resource gate pass. Retained fixture failures corrected to actual fan-out review policy."
+        },
+        {
+          "command": "One production build and unchanged baseline receipts",
+          "result": "App/ui-preview/adventure template/PWA and original budget pass at1c8b43319;entry13.5/5.6gzip KiB,max594.5/165.6gzip KiB,PDF2157.9/475.2gzip KiB. Test-only addition did not rebuild.390/63/18pins unchanged,prior corpus reused.21changed source paths and47new keys ledgered. No browser/foreground/real-model/native/human acceptance."
+        }
+      ],
+      "artifactId": "core-generation-1c8b43319",
+      "remaining": [
+        "Inspiration live mode marker/frozen module,full reverse/preparation/workspace wrappers;native default task formatter and actual foreign field/chapter routing.",
+        "ChatCopilotPanel consumes persisted payload.label directly;new captured-language labels still need current-UI projection on switching.",
+        "World dimension full template,V2/non-PromptExecution language,semantic review/repair,adoption/rejection/downstream;other products/platforms/players/docs/media/metrics and actual model/native/human/release.",
+        "Complete templates51/251 and select parameters11/53 unchanged;200assets/42selects pending. Foreignreadyfalse;overallgoalactive;local commits only,no push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
