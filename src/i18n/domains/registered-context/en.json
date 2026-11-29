@@ -546,5 +546,6 @@
   "worldRulesGroupIdentity": "{label} [category IDs: {ids}]",
   "worldHistoryMixedScope": "World history sources cannot also carry a Work scope.",
   "worldHistorySourcesOnly": "World history may read only registered world and analysis baseline sources.",
-  "worldHistoryNoContinuity": "World history cannot read Work continuity."
+  "worldHistoryNoContinuity": "World history cannot read Work continuity.",
+  "labelHistoryAgentBaseline": "History Agent formal input baseline"
 }

@@ -546,5 +546,6 @@
   "worldRulesGroupIdentity": "{label} [分类标识：{ids}]",
   "worldHistoryMixedScope": "World 历史来源不能同时携带作品 scope。",
   "worldHistorySourcesOnly": "World 历史仅允许已登记的世界与分析基线来源。",
-  "worldHistoryNoContinuity": "World 历史不能读取作品连续性。"
+  "worldHistoryNoContinuity": "World 历史不能读取作品连续性。",
+  "labelHistoryAgentBaseline": "历史 Agent 正式输入基线"
 }

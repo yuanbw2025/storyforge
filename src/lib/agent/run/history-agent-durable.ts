@@ -1,3 +1,8 @@
+import { isLangCode, type LangCode } from '../../../i18n/catalog'
+import { prepareHistoryAnalysisLocale, historyAnalysisTranslator, HISTORY_ANALYSIS_SOURCE_HASH } from '../../../i18n/history-analysis'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt, PromptTranslationError } from '../../../i18n/builtin-prompts'
+import { LocalizedMessageError } from '../../../i18n/message-error'
+import { registeredContextSourceLabel } from '../../../i18n/registered-context'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
@@ -16,7 +21,7 @@ import {
 } from '../../history/agent-baseline'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
-import type { AIConfig, ChatMessage } from '../../types'
+import type { AIConfig, ChatMessage, PromptTemplate } from '../../types'
 import { readOwnedRows } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
@@ -42,6 +47,9 @@ export interface HistoryAgentRequestV1 {
   targetKind: HistoryAgentTargetKindV1
   targetId: number
   worldGroupId: number | null
+  /** Only new foreign runs carry these immutable instruction identities. */
+  instructionLocale?: Exclude<LangCode, 'zh-CN'>
+  instructionSourceHash?: string
 }
 
 export interface HistoryAgentCandidateV1 {
@@ -117,6 +125,11 @@ function sameValue(left: unknown, right: unknown): boolean {
   return canonicalStringify(left) === canonicalStringify(right)
 }
 
+/** Unavailable instructions are not evidence that author data or a run is stale. */
+function instructionUnavailable(error: unknown): boolean {
+  return error instanceof LocalizedMessageError || error instanceof PromptTranslationError
+}
+
 function stepId(mode: HistoryAgentModeV1): `world-origin:history-${HistoryAgentModeV1}` {
   return `world-origin:history-${mode}`
 }
@@ -177,9 +190,9 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
   }
 }
 
-function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assembleContext>>): string {
+function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assembleContext>>, locale: LangCode): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === 'historyAgentBaseline')
-  const segment = assembled.segments.find(item => item.label === '历史 Agent 正式输入基线')
+  const segment = assembled.segments.find(item => item.label === registeredContextSourceLabel('historyAgentBaseline', locale, ''))
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
     throw new Error('历史 Agent 正式 baseline 未无损进入 Context Gateway。')
   }
@@ -189,7 +202,14 @@ function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assemble
 async function prepareInput(
   scope: AgentRunOwnerScopeV1,
   request: HistoryAgentRequestV1,
+  capturedTemplate?: PromptTemplate,
 ): Promise<PreparedHistoryAgentInputV1> {
+  const locale = request.instructionLocale ?? 'zh-CN'
+  if (request.instructionSourceHash !== undefined && request.instructionSourceHash !== HISTORY_ANALYSIS_SOURCE_HASH) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
+  await Promise.all([prepareHistoryAnalysisLocale(locale), prepareBuiltinPromptLocale(locale)])
+  const t = historyAnalysisTranslator(locale)
+  const template = resolveBuiltinPrompt(capturedTemplate ?? readHistoryAgentPromptTemplateV1(request.mode), locale)
+  if (template.moduleKey !== `history.${request.mode}`) throw new Error(t('errorLanguageBinding'))
   const [baseline, assembled] = await Promise.all([
     readHistoryAgentBaselineV1({
       scope,
@@ -202,6 +222,7 @@ async function prepareInput(
       projectId: scope.projectId,
       ...(isWorkAgentRunScopeV1(scope) ? { scope } : { worldHistoryScope: scope }),
       worldGroupId: request.worldGroupId,
+      locale,
       historyAgentMode: request.mode,
       historyAgentTargetKind: request.targetKind,
       historyAgentTargetId: request.targetId,
@@ -209,14 +230,14 @@ async function prepareInput(
       inputBudgetMaxTokens: 40_000,
     }),
   ])
-  if (registeredBaselineSegment(assembled) !== formatHistoryAgentBaselineV1(baseline)) {
+  if (registeredBaselineSegment(assembled, locale) !== formatHistoryAgentBaselineV1(baseline, t)) {
     throw new Error('历史 Agent 登记 baseline 在读取期间变化；未调用模型，请重试。')
   }
-  const template = readHistoryAgentPromptTemplateV1(request.mode)
   const messages = buildHistoryAgentMessagesV1({
     mode: request.mode,
     registeredContext: assembled.text,
     template,
+    locale,
   })
   const modelInput = messages.map(message => message.content).join('\n')
   const missing = assembled.segments.find(segment => !modelInput.includes(segment.content))
@@ -228,7 +249,7 @@ async function prepareInput(
     originalOutputHash: await hashAdoptFieldValueV1(currentOutputValue(baseline)),
     assembled,
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
-    promptTemplateHash: await hashCanonicalValue(readHistoryAgentPromptTemplateSnapshotV1(request.mode, template)),
+    promptTemplateHash: await hashCanonicalValue(readHistoryAgentPromptTemplateSnapshotV1(request.mode, template, locale)),
     promptHash: await hashCanonicalValue(messages),
     messages,
   }
@@ -252,16 +273,17 @@ async function append(
 function contract(scope: AgentRunOwnerScopeV1, request: HistoryAgentRequestV1) {
   const skill = getAgentSkillV1(skillId(request.mode), 'world-origin')
   const target = targetBinding(request)
+  const t = historyAnalysisTranslator(request.instructionLocale ?? 'zh-CN')
   return {
     version: 1 as const,
-    objective: `为${request.targetKind === 'event' ? '历史事件' : '历史关键词'} ${request.targetId} 生成可确认的${request.mode === 'consult' ? '考据' : '头脑风暴'}结果`,
+    objective: t('contractObjective', { target: t(request.targetKind === 'event' ? 'kindEvent' : 'kindKeyword'), id: String(request.targetId), mode: t(request.mode === 'consult' ? 'contractConsult' : 'contractStorm') }),
     workflowKind: 'generate-verify-revise' as const,
     scope: { projectId: scope.projectId, ...(!isWorkAgentRunScopeV1(scope) ? { worldId: scope.worldId } : {}), worldGroupId: request.worldGroupId },
     permissions: {
       contextSourceKeys: [...HISTORY_AGENT_CONTEXT_SOURCE_KEYS_V1],
       writeTargets: [{ table: target.table, fields: [target.field], mode: 'author-confirmed' as const }],
     },
-    executionBindings: [{ stepId: stepId(request.mode), ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: stepId(request.mode), ...createAgentSkillExecutionBindingV1(skill), ...(request.instructionLocale ? { instructionLocale: request.instructionLocale } : {}) }],
     budget: {
       maxModelCalls: 1,
       maxToolCalls: 0,
@@ -299,7 +321,9 @@ function isHistoryAgentRun(contractJson: unknown, mode?: HistoryAgentModeV1): bo
 function assertRequest(value: unknown): asserts value is HistoryAgentRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('历史 Agent 请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['mode', 'targetKind', 'targetId', 'worldGroupId'], '历史 Agent 请求 ')
+  const language = Object.prototype.hasOwnProperty.call(row, 'instructionLocale')
+  exactKeys(row, ['mode', 'targetKind', 'targetId', 'worldGroupId', ...(language ? ['instructionLocale', 'instructionSourceHash'] : [])], '历史 Agent 请求 ')
+  if (language && (!isLangCode(row.instructionLocale) || row.instructionLocale === 'zh-CN' || !isHash(row.instructionSourceHash))) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
   if ((row.mode !== 'consult' && row.mode !== 'storm')
     || (row.targetKind !== 'event' && row.targetKind !== 'keyword')
     || !Number.isInteger(row.targetId) || (row.targetId as number) <= 0
@@ -352,7 +376,9 @@ async function parseCandidate(value: unknown): Promise<HistoryAgentCandidateV1> 
     || await hashAdoptFieldValueV1(currentOutputValue(row.baseline)) !== row.originalOutputHash) {
     throw new Error('历史 Agent 候选 baseline 不匹配。')
   }
-  const result = parseHistoryAgentResultStrictV1(row.request.mode, row.result)
+  const locale = row.request.instructionLocale ?? 'zh-CN'
+  await prepareHistoryAnalysisLocale(locale)
+  const result = parseHistoryAgentResultStrictV1(row.request.mode, row.result, locale)
   if (result !== row.result || await hashCanonicalValue({ result }) !== row.resultHash) {
     throw new Error('历史 Agent 结果或 hash 不匹配。')
   }
@@ -391,10 +417,12 @@ function assertCandidateScope(
   snapshot: AgentRunSnapshotV1,
   candidate: HistoryAgentCandidateV1,
 ): void {
+  const binding = snapshot.contract.version === 1 ? snapshot.contract.executionBindings?.[0] : undefined
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId
     || candidate.workId !== scope.workId || snapshot.run.projectId !== scope.projectId
     || (snapshot.run.worldGroupId ?? null) !== candidate.request.worldGroupId
-    || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(candidate.request.mode)
+    || binding?.stepId !== stepId(candidate.request.mode)
+    || (binding?.instructionLocale ?? 'zh-CN') !== (candidate.request.instructionLocale ?? 'zh-CN')
     || snapshot.contract.permissions.writeTargets.length !== 1) {
     throw new Error('历史 Agent 候选与当前 World/Work/世界组或运行权限不匹配。')
   }
@@ -430,7 +458,8 @@ async function pauseUnsafeRun(scope: AgentRunOwnerScopeV1, snapshot: AgentRunSna
 
 async function currentEvidence(scope: AgentRunOwnerScopeV1, candidate: HistoryAgentCandidateV1) {
   let prepared: PreparedHistoryAgentInputV1 | null = null
-  try { prepared = await prepareInput(scope, candidate.request) } catch { /* stale */ }
+  try { prepared = await prepareInput(scope, candidate.request) }
+  catch (error) { if (instructionUnavailable(error)) throw error /* Other legacy evidence failures remain stale. */ }
   const output = prepared ? currentOutput(prepared.baseline) : null
   return {
     prepared,
@@ -464,6 +493,9 @@ export async function generateHistoryAgentCandidateV1(input: {
   mode: HistoryAgentModeV1
   targetKind: HistoryAgentTargetKindV1
   targetId: number
+  locale?: LangCode
+  /** Captured active template, before the caller's save/scope await. */
+  template?: PromptTemplate
   aiConfig?: AIConfig
   runAI?: RunAI
   onDurableBoundary?: (
@@ -471,15 +503,20 @@ export async function generateHistoryAgentCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: HistoryAgentCandidateV1 }> {
+  input = { ...input, scope: { ...input.scope } }
+  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  if (!isLangCode(locale)) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
+  const capturedTemplate = structuredClone(input.template ?? readHistoryAgentPromptTemplateV1(input.mode))
   if (!input.runAI && !input.aiConfig) throw new Error('历史 Agent 缺少 AI 配置。')
   const request: HistoryAgentRequestV1 = {
     mode: input.mode,
     targetKind: input.targetKind,
     targetId: input.targetId,
     worldGroupId: input.worldGroupId,
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale, instructionSourceHash: HISTORY_ANALYSIS_SOURCE_HASH }),
   }
   assertRequest(request)
-  const prepared = await prepareInput(input.scope, request)
+  const prepared = await prepareInput(input.scope, request, capturedTemplate)
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -536,7 +573,7 @@ export async function generateHistoryAgentCandidateV1(input: {
   }
   let result: string
   try {
-    result = parseHistoryAgentResultStrictV1(input.mode, raw)
+    result = parseHistoryAgentResultStrictV1(input.mode, raw, locale)
   } catch (error) {
     snapshot = await append(input.scope, snapshot, 'step.failed', {
       stepId: currentStepId,
@@ -609,7 +646,8 @@ export async function readPendingHistoryAgentCandidateV1(input: {
       if (input.targetId != null && candidate.request.targetId !== input.targetId) continue
       snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
       if (snapshot.projection.state === 'awaiting_confirmation' && !intent) return { snapshot, candidate }
-    } catch {
+    } catch (error) {
+      if (instructionUnavailable(error)) throw error
       // Damaged or unrelated local runs remain auditable but are not offered.
     }
   }
@@ -643,7 +681,8 @@ export async function readRecoverableHistoryAgentRunV1(input: {
         candidate: state.candidate,
         adoptionPending: state.intent != null,
       }
-    } catch {
+    } catch (error) {
+      if (instructionUnavailable(error)) throw error
       return { snapshot, safeToResume: false }
     }
   }
@@ -844,7 +883,10 @@ export async function abandonHistoryAgentRunV1(input: {
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new Error('历史 Agent 运行不在可放弃状态。')
   }
-  const state = await latestState(input.scope, input.runId).catch(() => null)
+  const state = await latestState(input.scope, input.runId).catch(error => {
+    if (instructionUnavailable(error)) throw error
+    return null
+  })
   if (state?.intent || Object.values(snapshot.projection.steps).some(step => step.confirmation === 'adopt')) {
     throw new Error('历史 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
   }

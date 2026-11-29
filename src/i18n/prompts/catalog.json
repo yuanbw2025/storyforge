@@ -180,6 +180,14 @@
     "SF-CORE-history.event-refine": {
       "sourceHash": "1df9cc99847e6546ab36c2be769b02f4b3016baf614492c78134963ee433fa80",
       "moduleKey": "history.event-refine"
+    },
+    "SF-TOOLS-history.consult": {
+      "sourceHash": "1d9c76773c9f04a0c2a9193e97d633d029e27f109735837032ebd6c8c7cfffee",
+      "moduleKey": "history.consult"
+    },
+    "SF-TOOLS-history.storm": {
+      "sourceHash": "6fca7e15c5d2126db11338f68a87f5ce215a27103cd9837f47714d1bb7f75876",
+      "moduleKey": "history.storm"
     }
   }
 }

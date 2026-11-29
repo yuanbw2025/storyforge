@@ -1,8 +1,11 @@
 import { resolveWorldAuthoringOwnershipV1 } from '../../lib/workspace/ownership'
 import type { AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AIConfig } from '../../lib/types'
-import type { HistoryAIMode, HistoryAITarget } from '../../lib/history/ai-plan'
+import type { AIConfig, PromptTemplate } from '../../lib/types'
+import { readHistoryAgentPromptTemplateV1, type HistoryAIMode, type HistoryAITarget } from '../../lib/history/ai-plan'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import {
   abandonHistoryAgentRunV1,
   adoptHistoryAgentCandidateV1,
@@ -48,6 +51,11 @@ const emptyLane = (): HistoryAgentLaneState => ({
   message: null,
   unsafeRunId: null,
   adoptionPending: false,
+})
+
+type CapturedHistoryInstruction = { locale: LangCode; template: PromptTemplate }
+const captureHistoryInstruction = (mode: HistoryAIMode): CapturedHistoryInstruction => ({
+  locale: getLang(), template: structuredClone(readHistoryAgentPromptTemplateV1(mode)),
 })
 
 export function useHistoryAI(options: Options) {
@@ -175,6 +183,7 @@ export function useHistoryAI(options: Options) {
   const runRequest = useCallback(async (
     mode: HistoryAIMode,
     request: { targetKind: 'event' | 'keyword'; targetId: number },
+    captured?: CapturedHistoryInstruction,
   ) => {
     const current = lane(mode)
     if (current.busy || current.candidate || current.unsafeRunId != null || current.adoptionPending) return
@@ -185,6 +194,8 @@ export function useHistoryAI(options: Options) {
       ...historyAgentNotice('laneGenerating'),
     })
     try {
+      const instruction = captured ?? captureHistoryInstruction(mode)
+      await flushPendingEditsV1()
       const scope = await resolveCurrentScope()
       if (generationRef.current[mode] !== token) return
       const generated = await generateHistoryAgentCandidateV1({
@@ -194,6 +205,7 @@ export function useHistoryAI(options: Options) {
         targetKind: request.targetKind,
         targetId: request.targetId,
         aiConfig,
+        ...instruction,
       })
       if (generationRef.current[mode] !== token) return
       setLane(mode, {
@@ -275,12 +287,13 @@ export function useHistoryAI(options: Options) {
     }
     setLane(mode, { ...current, busy: true, ...historyAgentNotice('laneRejecting') })
     try {
+      const instruction = captureHistoryInstruction(mode)
       const scope = await resolveCurrentScope()
       if (generationRef.current[mode] !== token) return
       await rejectHistoryAgentCandidateV1({ scope, runId: current.runId })
       if (generationRef.current[mode] !== token) return
       setLane(mode, emptyLane())
-      await runRequest(mode, request)
+      await runRequest(mode, request, instruction)
     } catch (error) {
       if (generationRef.current[mode] !== token) return
       const message = historyLegacyUIDiagnosticV1(error)

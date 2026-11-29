@@ -64,11 +64,12 @@ it('keeps all eight exact compiled upstream assets, protocol fields and original
 })
 it('preserves every previous37localized asset andcatalog mapping while adding only the eight captured identities', () => {
   for (const [locale, resource] of Object.entries({ catalog, ...resources })) {
-    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id))
+    const laterAnalysisIds = ['SF-TOOLS-history.consult', 'SF-TOOLS-history.storm']
+    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id) && !laterAnalysisIds.includes(id))
     const expected = gold.previousEntryArrays[locale as keyof typeof gold.previousEntryArrays]
     expect(old).toHaveLength(expected.count)
     expect(createHash('sha256').update(JSON.stringify(old)).digest('hex')).toBe(expected.sha256)
-    expect(Object.keys(resource.entries)).toHaveLength(expected.count + 8)
+    expect(Object.keys(resource.entries)).toHaveLength(expected.count + 8 + laterAnalysisIds.length)
   }
 })
 it.each(SUPPORTED_LOCALES)('%s renders each complete request and preserves original author variable values', async locale => {

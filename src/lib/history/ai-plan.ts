@@ -2,14 +2,14 @@ import { renderPrompt } from '../ai/prompt-engine'
 import { usePromptStore } from '../../stores/prompt'
 import type {
   ChatMessage,
-  HistoricalEra,
   HistoricalKeyword,
-  HistoricalKeywordCategory,
   HistoricalTimelineEvent,
   PromptTemplate,
 } from '../types'
-import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../types/history'
-import { formatHistoricalYear } from './year'
+import { historyAnalysisTranslator } from '../../i18n/history-analysis'
+import { historyAnalysisEra, historyAnalysisCategory, historyAnalysisYear } from '../../i18n/history-analysis-source'
+import type { LangCode } from '../../i18n/catalog'
+import { resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 
 export type HistoryAIMode = 'consult' | 'storm'
 export type HistoryAITarget =
@@ -33,39 +33,36 @@ export function decodeHistoryAIOperation(operation: string | null): HistoryAIOpe
   return { kind, id }
 }
 
-export function buildHistoryManualContext(overview: string, eraSystem: string): string {
+export function buildHistoryManualContext(overview: string, eraSystem: string, locale: LangCode = 'zh-CN'): string {
+  const t = historyAnalysisTranslator(locale)
   return [
-    overview.trim() ? `【历史总述】${overview.trim()}` : '',
-    eraSystem.trim() ? `【纪年体系】${eraSystem.trim()}` : '',
+    overview.trim() ? t('manualOverview', { value: overview.trim() }) : '',
+    eraSystem.trim() ? t('manualCalendar', { value: eraSystem.trim() }) : '',
   ].filter(Boolean).join('\n')
 }
 
-function eventMeta(event: HistoricalTimelineEvent, mode: HistoryAIMode): string {
-  const eraLabel = HISTORICAL_ERA_LABELS[event.era as HistoricalEra] || event.era
-  const marker = mode === 'consult'
-    ? `- 是否标记为真实史实：${event.isHistorical ? '是' : '否（作者已声明为虚构 / 架空）'}`
-    : `- 作者标记：${event.isHistorical ? '基于真实史实' : '虚构 / 架空，发散自由度更高'}`
+function eventMeta(event: HistoricalTimelineEvent, mode: HistoryAIMode, locale: LangCode): string {
+  const t = historyAnalysisTranslator(locale)
   return [
-    `- 标题：${event.title}`,
-    `- 历史时期：${eraLabel}`,
-    `- 数字化年份：${event.year === null ? '未指定' : event.year} (${formatHistoricalYear(event.year)})`,
-    `- 时间描述：${event.date}`,
-    event.customTimeRange ? `- 具体时间范围/区间：${event.customTimeRange}` : '',
-    event.location ? `- 地理位置/范围：${event.location}` : '',
-    marker,
-    mode === 'consult' ? `- 现有史料来源：${event.source || '无'}` : '',
+    '- ' + t('title', { value: event.title }),
+    '- ' + t('era', { value: historyAnalysisEra(event.era, t) }),
+    '- ' + t('numericYear', { value: event.year === null ? t('unspecified') : String(event.year), display: historyAnalysisYear(event.year, t) }),
+    '- ' + t('date', { value: event.date }),
+    event.customTimeRange ? '- ' + t('helperRange', { value: event.customTimeRange }) : '',
+    event.location ? '- ' + t('helperLocation', { value: event.location }) : '',
+    mode === 'consult' ? t('helperConsultMarker', { value: t(event.isHistorical ? 'helperYes' : 'helperNo') }) : t('helperStormMarker', { value: t(event.isHistorical ? 'helperBased' : 'helperFiction') }),
+    mode === 'consult' ? '- ' + t('source', { value: event.source || t('none') }) : '',
   ].filter(Boolean).join('\n')
 }
 
-function keywordMeta(keyword: HistoricalKeyword): string {
-  const eraLabel = HISTORICAL_ERA_LABELS[keyword.era as HistoricalEra] || keyword.era
-  const categoryLabel = KEYWORD_CATEGORY_LABELS[keyword.category as HistoricalKeywordCategory] || keyword.category
+function keywordMeta(keyword: HistoricalKeyword, locale: LangCode): string {
+  const t = historyAnalysisTranslator(locale)
   return [
-    `- 关键词：${keyword.keyword}`,
-    `- 分类：${categoryLabel}`,
-    `- 适用历史时期：${eraLabel}`,
-    keyword.customTimeRange ? `- 具体时间范围/区间：${keyword.customTimeRange}` : '',
-    keyword.location ? `- 地理位置/范围：${keyword.location}` : '',
+    '- ' + t('keyword', { value: keyword.keyword }),
+    '- ' + t('category', { value: historyAnalysisCategory(keyword.category, t) }),
+    '- ' + t('applicableEra', { value: historyAnalysisEra(keyword.era, t) }),
+    keyword.customTimeRange ? '- ' + t('helperRange', { value: keyword.customTimeRange }) : '',
+    keyword.location ? '- ' + t('helperLocation', { value: keyword.location }) : '',
   ].filter(Boolean).join('\n')
 }
 
@@ -74,11 +71,14 @@ export function buildHistoryAIMessages(input: {
   target: HistoryAITarget
   worldContext: string
   template: PromptTemplate
+  locale?: LangCode
 }) {
-  const { mode, target, worldContext, template } = input
+  const { mode, target, worldContext } = input
+  const locale = input.locale ?? 'zh-CN', t = historyAnalysisTranslator(locale)
+  const template = resolveBuiltinPrompt(input.template, locale)
   const rendered = renderPrompt(template, {
-    itemMeta: target.kind === 'event' ? eventMeta(target.item, mode) : keywordMeta(target.item),
-    finalText: target.item.description || '（条目定稿暂未填写）',
+    itemMeta: target.kind === 'event' ? eventMeta(target.item, mode, locale) : keywordMeta(target.item, locale),
+    finalText: target.item.description || t('emptyFinal'),
     conceptNote: (target.item.conceptNote || '').trim(),
     ...(mode === 'consult'
       ? { consultPrompt: (target.item.consultPrompt || '').trim() }
@@ -88,24 +88,18 @@ export function buildHistoryAIMessages(input: {
   return rendered
 }
 
-const HISTORY_AGENT_STRICT_PROTOCOL_V1: Record<HistoryAIMode, string> = {
-  consult: `
-
-【HARNESS-73 严格输出协议】
-只输出 Markdown 正文，不得使用代码围栏、JSON、前后客套或复述输入。输出必须依次包含“前提识别”“可能存在的问题”“修改方案 / 折中方案”“时代质感补充”四个标题；不确定的史实必须标“待考”，不得伪造出处。`,
-  storm: `
-
-【HARNESS-73 严格输出协议】
-只输出 Markdown 正文，不得使用代码围栏、JSON、前后客套或复述输入。输出必须依次包含“场景画面”“人物与对白触点”“可写进小说的冲突灵感”“可选的史实补强”四个标题；不确定的史实必须标“待考”，不得伪造出处。`,
+function strictProtocol(mode: HistoryAIMode, locale: LangCode): string {
+  return historyAnalysisTranslator(locale)(mode === 'consult' ? 'protocolConsult' : 'protocolStorm')
 }
 
-export function readHistoryAgentPromptTemplateV1(mode: HistoryAIMode): PromptTemplate {
-  return usePromptStore.getState().getActive(mode === 'consult' ? 'history.consult' : 'history.storm')
+export function readHistoryAgentPromptTemplateV1(mode: HistoryAIMode, locale: LangCode = 'zh-CN'): PromptTemplate {
+  return usePromptStore.getState().getActive(mode === 'consult' ? 'history.consult' : 'history.storm', locale)
 }
 
 export function readHistoryAgentPromptTemplateSnapshotV1(
   mode: HistoryAIMode,
   template: PromptTemplate = readHistoryAgentPromptTemplateV1(mode),
+  locale: LangCode = 'zh-CN',
 ) {
   return {
     moduleKey: template.moduleKey,
@@ -115,7 +109,7 @@ export function readHistoryAgentPromptTemplateSnapshotV1(
     modelOverride: template.modelOverride ?? null,
     examples: template.examples ?? null,
     parameters: template.parameters ?? null,
-    strictProtocol: HISTORY_AGENT_STRICT_PROTOCOL_V1[mode],
+    strictProtocol: strictProtocol(mode, locale),
   }
 }
 
@@ -128,11 +122,13 @@ export function buildHistoryAgentMessagesV1(input: {
   mode: HistoryAIMode
   registeredContext: string
   template?: PromptTemplate
+  locale?: LangCode
 }): ChatMessage[] {
-  const template = input.template ?? readHistoryAgentPromptTemplateV1(input.mode)
+  const locale = input.locale ?? 'zh-CN', t = historyAnalysisTranslator(locale)
+  const template = resolveBuiltinPrompt(input.template ?? readHistoryAgentPromptTemplateV1(input.mode, locale), locale)
   const rendered = renderPrompt(template, {
-    itemMeta: '目标条目元信息见下方“历史 Agent 正式输入基线”。',
-    finalText: '条目定稿见下方“历史 Agent 正式输入基线”。',
+    itemMeta: t('metaPointer'),
+    finalText: t('finalPointer'),
     conceptNote: '',
     consultPrompt: '',
     stormPrompt: '',
@@ -142,27 +138,28 @@ export function buildHistoryAgentMessagesV1(input: {
   if (systemIndex >= 0) {
     rendered[systemIndex] = {
       ...rendered[systemIndex],
-      content: `${rendered[systemIndex].content}${HISTORY_AGENT_STRICT_PROTOCOL_V1[input.mode]}`,
+      content: `${rendered[systemIndex].content}${strictProtocol(input.mode, locale)}`,
     }
   } else {
-    rendered.unshift({ role: 'system', content: HISTORY_AGENT_STRICT_PROTOCOL_V1[input.mode].trim() })
+    rendered.unshift({ role: 'system', content: strictProtocol(input.mode, locale).trim() })
   }
   return rendered
 }
 
-export function parseHistoryAgentResultStrictV1(mode: HistoryAIMode, raw: string): string {
+export function parseHistoryAgentResultStrictV1(mode: HistoryAIMode, raw: string, locale: LangCode = 'zh-CN'): string {
+  const t = historyAnalysisTranslator(locale)
   const result = raw.trim()
   if (!result || result.length < 40 || result.length > 20_000 || result.includes('\u0000')) {
-    throw new Error('历史 Agent 输出为空、过短、过长或包含非法字符。')
+    throw new Error(t('errorResultBounds'))
   }
-  if (/^```[\s\S]*```$/.test(result)) throw new Error('历史 Agent 输出不得使用代码围栏。')
+  if (/^```[\s\S]*```$/.test(result)) throw new Error(t('errorFenced'))
   const required = mode === 'consult'
-    ? ['前提识别', '可能存在的问题', '修改方案 / 折中方案', '时代质感补充']
-    : ['场景画面', '人物与对白触点', '可写进小说的冲突灵感', '可选的史实补强']
+    ? [t('consultHeading1'), t('consultHeading2'), t('consultHeading3'), t('consultHeading4')]
+    : [t('stormHeading1'), t('stormHeading2'), t('stormHeading3'), t('stormHeading4')]
   let cursor = -1
   for (const heading of required) {
     const next = result.indexOf(heading, cursor + 1)
-    if (next < 0 || next < cursor) throw new Error(`历史 Agent 输出缺少或打乱“${heading}”标题。`)
+    if (next < 0 || next < cursor) throw new Error(t('errorHeading', { heading }))
     cursor = next
   }
   return result

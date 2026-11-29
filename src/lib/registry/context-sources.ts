@@ -3325,6 +3325,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       mode: input.historyAgentMode!,
       targetKind: input.historyAgentTargetKind!,
       targetId: input.historyAgentTargetId!,
+      locale: input.locale,
     }),
   },
   {

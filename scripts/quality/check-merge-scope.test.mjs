@@ -504,3 +504,11 @@ test('history UI resource-only edits and canonical era metadata retain actual ed
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('history analysis resources and frozen request edits retain legacy packets, strict native titles, durable recovery and actual retry/save callers', () => {
+  for (const file of ['src/i18n/domains/history-analysis/es.json', 'src/i18n/history-analysis-source.ts', 'src/i18n/history-analysis-catalogs.ts', 'src/i18n/history-analysis.ts', 'src/i18n/prompts/fr.json', 'src/i18n/domains/registered-context/de.json', 'src/lib/history/agent-baseline.ts', 'src/lib/history/ai-plan.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/history/useHistoryAI.ts', 'src/lib/registry/context-sources.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-analysis-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-analysis-instructions.test.ts', 'R-I18N-history-analysis-durable.test.ts', 'R-HARNESS73-history-agent-durable.test.ts', 'R-AUDIT6-history-ai-plan.test.ts', 'R-I18N-history-template-resources.test.ts', 'R-I18N-run-instruction-language.test.ts', 'R-I18N-history-agent-state.test.tsx', 'R-AUDIT6-history-ai-controller.test.tsx', 'R-SFQA125-history-retry.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

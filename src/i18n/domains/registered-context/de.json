@@ -546,5 +546,6 @@
   "worldRulesGroupIdentity": "{label} [Kategorie-IDs: {ids}]",
   "worldHistoryMixedScope": "Quellen zur Weltgeschichte dürfen nicht zugleich einen Werkbereich enthalten.",
   "worldHistorySourcesOnly": "Die Weltgeschichte darf nur registrierte Weltquellen und Analysegrundlagen lesen.",
-  "worldHistoryNoContinuity": "Die Weltgeschichte darf keine Werkkontinuität lesen."
+  "worldHistoryNoContinuity": "Die Weltgeschichte darf keine Werkkontinuität lesen.",
+  "labelHistoryAgentBaseline": "Formelle Eingabegrundlage des Geschichts-Agenten"
 }

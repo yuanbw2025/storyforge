@@ -25,6 +25,7 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
     case 'worldGroups': return t('labelWorldGroups')
     case 'worldRules': return t('labelWorldRules')
     case 'worldview': return t('labelWorldview')
+    case 'historyAgentBaseline': return t('labelHistoryAgentBaseline')
     case 'storyCore': return t('labelStoryCore')
     case 'currentFacts': return t('labelCurrentFacts')
     case 'characterFacts': return t('labelCharacterFacts')

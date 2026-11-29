@@ -546,5 +546,6 @@
   "worldRulesGroupIdentity": "{label} [ID de categorías: {ids}]",
   "worldHistoryMixedScope": "Las fuentes de historia de un mundo no pueden incluir también el ámbito de una obra.",
   "worldHistorySourcesOnly": "La historia de un mundo solo puede leer las fuentes registradas del mundo y de las bases de análisis.",
-  "worldHistoryNoContinuity": "La historia de un mundo no puede leer la continuidad de una obra."
+  "worldHistoryNoContinuity": "La historia de un mundo no puede leer la continuidad de una obra.",
+  "labelHistoryAgentBaseline": "Base formal de entrada del Agente histórico"
 }
