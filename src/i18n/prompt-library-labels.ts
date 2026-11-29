@@ -18,6 +18,8 @@ export const PROMPT_MODULE_LABELS = [
   { value: 'history.keyword-suggestions', fullLabel: 'moduleHistoryKeywordSuggestions' },
   { value: 'history.overview', fullLabel: 'moduleHistoryOverview' },
   { value: 'history.calendar', fullLabel: 'moduleHistoryCalendar' },
+  { value: 'history.consult', fullLabel: 'moduleHistoryConsult' },
+  { value: 'history.storm', fullLabel: 'moduleHistoryStorm' },
   { value: 'worldview.dimension', group: 'group_worldview', task: 'task_dimension' },
   { value: 'worldview.generate', group: 'group_worldview', task: 'task_generate', pending: true },
   { value: 'worldview.worldbuilding', group: 'group_worldview', task: 'task_stage' },

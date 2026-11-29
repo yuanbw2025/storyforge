@@ -345,5 +345,7 @@
   "moduleHistoryKeywordSuggestions": "历史关键词推荐",
   "moduleHistoryOverview": "历史 · 总述起草",
   "moduleHistoryCalendar": "历史 · 纪年体系",
-  "moduleHistoryKeywordRefine": "完善正式历史关键词"
+  "moduleHistoryKeywordRefine": "完善正式历史关键词",
+  "moduleHistoryConsult": "历史条目考据",
+  "moduleHistoryStorm": "历史条目头脑风暴"
 }

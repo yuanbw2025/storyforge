@@ -248,9 +248,9 @@ export function plan(paths, exists = existsSync) {
     }
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-analysis|registered-context)\/|history-analysis(?:-source|-catalogs)?\.|registered-context\.|prompts\/)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-analysis|registered-context|prompt-library)\/|history-analysis(?:-source|-catalogs)?\.|registered-context\.|prompt-library-labels\.|prompts\/)/.test(path)
     || ['src/lib/history/agent-baseline.ts', 'src/lib/history/ai-plan.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/components/history/useHistoryAI.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-analysis-legacy-v1.json'].includes(path))) {
-    units.push('tests/regression/R-I18N-history-analysis-instructions.test.ts', 'tests/regression/R-I18N-history-analysis-durable.test.ts', 'tests/regression/R-HARNESS73-history-agent-durable.test.ts', 'tests/regression/R-AUDIT6-history-ai-plan.test.ts', 'tests/regression/R-I18N-history-template-resources.test.ts', 'tests/regression/R-I18N-run-instruction-language.test.ts', 'tests/regression/R-I18N-history-agent-state.test.tsx', 'tests/regression/R-AUDIT6-history-ai-controller.test.tsx', 'tests/regression/R-SFQA125-history-retry.test.tsx')
+    units.push('tests/regression/R-I18N-history-analysis-instructions.test.ts', 'tests/regression/R-I18N-history-analysis-durable.test.ts', 'tests/regression/R-I18N-history-analysis-template-ui.test.tsx', 'tests/regression/R-HARNESS73-history-agent-durable.test.ts', 'tests/regression/R-AUDIT6-history-ai-plan.test.ts', 'tests/regression/R-I18N-history-template-resources.test.ts', 'tests/regression/R-I18N-run-instruction-language.test.ts', 'tests/regression/R-I18N-history-agent-state.test.tsx', 'tests/regression/R-AUDIT6-history-ai-controller.test.tsx', 'tests/regression/R-SFQA125-history-retry.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/history-ui\/|history-(?:ui(?:-failure)?|agent-ui)\.)/.test(path)

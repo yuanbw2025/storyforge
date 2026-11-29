@@ -21,7 +21,7 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
@@ -1898,6 +1898,11 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-host55-v1.json",
         "sha256": "6d713aae625e76d2d1ca8dbef5bec2f6e95a0285175e9940992c67520df4d125",
         "note": "Preserve the history-host55 receipt before adding locale to the registered History Agent baseline reader. Independently measured deterministic observations, gaps and acceptance flags remain unchanged in history-analysis59."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v1.json",
+        "sha256": "bd845bfc72b339c898bf96b252e6662d3e35215959bbb1c8fd24f45c48e38127",
+        "note": "Preserve the first analysis59 measurement made before the manifest pointer changed. Its outcome observations remain valid, but its input fingerprint does not bind the final manifest. Use the independently remeasured v2 receipt for the active input binding."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

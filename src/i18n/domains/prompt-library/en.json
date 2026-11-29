@@ -345,5 +345,7 @@
   "moduleHistoryKeywordSuggestions": "Suggest historical keywords",
   "moduleHistoryOverview": "History · Draft overview",
   "moduleHistoryCalendar": "History · Calendar system",
-  "moduleHistoryKeywordRefine": "Refine an adopted historical keyword"
+  "moduleHistoryKeywordRefine": "Refine an adopted historical keyword",
+  "moduleHistoryConsult": "History · Entry research",
+  "moduleHistoryStorm": "History · Entry brainstorming"
 }

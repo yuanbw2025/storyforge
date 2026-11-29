@@ -345,5 +345,7 @@
   "moduleHistoryKeywordSuggestions": "Suggérer des mots-clés historiques",
   "moduleHistoryOverview": "Histoire · Rédiger l’aperçu",
   "moduleHistoryCalendar": "Histoire · Système de calendrier",
-  "moduleHistoryKeywordRefine": "Affiner un mot-clé historique adopté"
+  "moduleHistoryKeywordRefine": "Affiner un mot-clé historique adopté",
+  "moduleHistoryConsult": "Histoire · Recherche sur une entrée",
+  "moduleHistoryStorm": "Histoire · Remue-méninges sur une entrée"
 }
