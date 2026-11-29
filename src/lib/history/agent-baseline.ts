@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from './guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import type {
   HistoricalKeyword,
@@ -95,7 +96,7 @@ function text(value: unknown): string {
 
 function ownerWorldId(row: Record<string, unknown>): number {
   const worldId = Number(row.worldId)
-  if (!Number.isInteger(worldId) || worldId <= 0) throw new Error('历史 Agent 目标缺少有效 World owner。')
+  if (!Number.isInteger(worldId) || worldId <= 0) throw new HistoryGuardErrorV1('analysisTargetOwner')
   return worldId
 }
 
@@ -177,7 +178,7 @@ export async function readHistoryAgentBaselineV1(input: {
   targetKind: HistoryAgentTargetKindV1
   targetId: number
 }): Promise<HistoryAgentBaselineV1> {
-  if (!Number.isInteger(input.targetId) || input.targetId <= 0) throw new Error('历史 Agent 目标 ID 无效。')
+  if (!Number.isInteger(input.targetId) || input.targetId <= 0) throw new HistoryGuardErrorV1('analysisTargetId')
   const [histories, targets] = await Promise.all([
     readOwnedRows<History>(input.scope, 'histories', { owner: 'world' }),
     input.targetKind === 'event'
@@ -186,7 +187,7 @@ export async function readHistoryAgentBaselineV1(input: {
   ])
   const history = histories.find(row => row.id != null && sameWorldGroup(row, input.worldGroupId)) ?? null
   const target = targets.find(row => row.id === input.targetId && sameWorldGroup(row, input.worldGroupId))
-  if (!target?.id) throw new Error('历史 Agent 目标不存在、不属于当前 World 或世界组不匹配。')
+  if (!target?.id) throw new HistoryGuardErrorV1('analysisTargetMissing')
   return {
     version: 1,
     mode: input.mode,

@@ -250,8 +250,9 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-errors|history-ui)\/|history-errors\.|history-ui-failure\.|author-save\.)/.test(path)
     || /^src\/lib\/history\/.*\.ts$/.test(path)
-    || ['src/lib/types/history.ts', 'src/stores/historical.ts', 'src/stores/_factories.ts', 'src/lib/registry/adopt.ts', 'src/components/history/HistoryPanel.tsx', 'src/components/history/HistoryFailure.tsx', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-errors-legacy-v1.json'].includes(path))) {
+    || ['src/lib/types/history.ts', 'src/stores/historical.ts', 'src/stores/_factories.ts', 'src/lib/registry/adopt.ts', 'src/components/history/HistoryPanel.tsx', 'src/components/history/HistoryFailure.tsx', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-errors-legacy-v1.json', 'tests/fixtures/i18n/history-candidate-errors-legacy-v1.json', 'tests/helpers/history-candidate-error-cases.ts', 'tests/helpers/history-error-assertions.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-history-guard-errors.test.ts', 'tests/regression/R-I18N-history-read-recovery.test.ts', 'tests/regression/R-I18N-history-panel-ui.test.tsx', 'tests/regression/R-LOCAL-SAVE-history.test.ts', 'tests/regression/R-SFQA061-M1-history-author-singleton.test.ts', 'tests/regression/R-SFQA003-world-history-scope.test.ts', 'tests/regression/R-BUG061-relative-history-date.test.ts')
+    units.push('tests/regression/R-I18N-history-candidate-errors.test.ts', 'tests/regression/R-I18N-history-candidate-transaction-errors.test.ts', 'tests/regression/R-I18N-history-candidate-source-contract.test.ts', 'tests/regression/R-I18N-history-event-candidate-ui.test.tsx', 'tests/regression/R-I18N-history-keyword-candidate-ui.test.tsx', 'tests/regression/R-I18N-history-text-candidate-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-analysis|registered-context|prompt-library)\/|history-analysis(?:-source|-catalogs)?\.|registered-context\.|prompt-library-labels\.|prompts\/)/.test(path)

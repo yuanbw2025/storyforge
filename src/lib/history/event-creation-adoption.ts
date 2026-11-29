@@ -1,3 +1,4 @@
+import { historyTaggedGuardErrorV1, type HistoryGuardKindV1 } from './guard-errors'
 import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -28,9 +29,9 @@ export interface AdoptHistoryEventCreationInputV1 {
   historyEventCreation: HistoryEventCreationSnapshotV1
   data: HistoryEventCandidatesV1
 }
-function fail(message: string): never { throw new Error(`[HistoryEvents] ${message}`) }
+function fail(kind: Exclude<HistoryGuardKindV1, 'recordInvalid'>): never { throw historyTaggedGuardErrorV1(kind, 'HistoryEvents') }
 function native(transaction: Transaction, table: Table): Table {
-  if (transaction.db !== db || !transaction.active || !transaction.storeNames.includes(table.name)) fail('原写入事务缺少历史作用域闭包。')
+  if (transaction.db !== db || !transaction.active || !transaction.storeNames.includes(table.name)) fail('eventWriteScopeTables')
   return transaction.table(table.name)
 }
 export function historyEventCreationTransactionTablesV1(): Table[] {
@@ -40,7 +41,7 @@ function copyScope(value: unknown): HistoryEventCreationScopeV1 {
   const row = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId', 'worldGroupId'], { key: 'eventScope' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1({ projectId: row.projectId, worldId: row.worldId, ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? { workId: row.workId } : {}) }))
   const selected = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
-  if (selected.kind !== 'partition') fail('事件生成需要原作品及明确分区。')
+  if (selected.kind !== 'partition') fail('eventOriginPartitionRequired')
   return { ...origin.scope, worldGroupId: selected.worldGroupId }
 }
 export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEventCreationSnapshotV1 {
@@ -48,20 +49,20 @@ export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEven
   const scope = copyScope(row.scope), request = parseHistoryEventCreationRequestV1(row.request)
   const baseline = historyAuthorRecordV1(row.baseline, ['histories', 'events'], { key: 'eventBaseline' })
   if (row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
-    || !Array.isArray(baseline.histories) || !Array.isArray(baseline.events) || baseline.histories.length > 1) fail('事件快照基线无效。')
+    || !Array.isArray(baseline.histories) || !Array.isArray(baseline.events) || baseline.histories.length > 1) fail('eventSnapshotBaseline')
   const copy = (rows: unknown[]) => rows.map(value => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) fail('历史原记录快照无效。')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail('eventSnapshotRecord')
     const row = structuredClone(value) as Record<string, unknown>
     if (!Number.isSafeInteger(row.id) || Number(row.id) < 1 || row.projectId !== scope.projectId || row.worldId !== scope.worldId
-      || row.workId != null || (row.worldGroupId ?? null) !== scope.worldGroupId) fail('历史原记录不属于冻结世界分区。')
+      || row.workId != null || (row.worldGroupId ?? null) !== scope.worldGroupId) fail('eventSnapshotOwner')
     return row
   })
   const result = { version: 1 as const, scope, request, baseline: { histories: copy(baseline.histories), events: copy(baseline.events) }, baselineHash: row.baselineHash }
   const identity = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
-  if (result.baseline.events.some(row => request.draftIds.includes(String(row[identity])))) fail('新事件身份不得复用已有原记录。')
-  if (request.mode === 'refine' && result.baseline.events.filter(row => row.id === request.targetId).length !== 1) fail('完善目标须为当前历史分区的唯一原事件，未发起生成。')
-  if (request.mode === 'bridge' && request.anchorIds!.some(id => result.baseline.events.filter(row => row.id === id).length !== 1)) fail('衔接起点和终点须属于当前作品的同一历史分区，未发起生成。')
-  if (request.mode === 'from-empty' && result.baseline.events.length) fail('原时间轴已有事件，请改为补充候选。')
+  if (result.baseline.events.some(row => request.draftIds.includes(String(row[identity])))) fail('eventSnapshotReusedIdentity')
+  if (request.mode === 'refine' && result.baseline.events.filter(row => row.id === request.targetId).length !== 1) fail('eventRefineOriginalRequired')
+  if (request.mode === 'bridge' && request.anchorIds!.some(id => result.baseline.events.filter(row => row.id === id).length !== 1)) fail('eventBridgeOriginalRequired')
+  if (request.mode === 'from-empty' && result.baseline.events.length) fail('eventFromEmptyHasEvents')
   return result
 }
 async function baselineInTransaction(scope: HistoryEventCreationScopeV1, transaction: Transaction, allocated: readonly string[] = []) {
@@ -69,15 +70,15 @@ async function baselineInTransaction(scope: HistoryEventCreationScopeV1, transac
   await assertHistoryAuthorScopeV1(scope, scope.worldGroupId, transaction)
   if (scope.worldGroupId !== null) {
     const group = await native(transaction, db.worldGroups).get(scope.worldGroupId)
-    if (!group || group.projectId !== scope.projectId || group.worldId !== scope.worldId) fail('历史分区不属于当前世界。')
+    if (!group || group.projectId !== scope.projectId || group.worldId !== scope.worldId) fail('eventPartitionForeign')
   }
   const owned = (row: Record<string, unknown>) => row.projectId === scope.projectId && row.worldId === scope.worldId && row.workId == null
   const histories = (await native(transaction, db.histories).where('projectId').equals(scope.projectId).toArray())
     .filter((row: Record<string, unknown>) => owned(row) && (row.worldGroupId ?? null) === scope.worldGroupId)
-  if (histories.length > 1) fail('历史分区有多条总述记录，请先核对原始数据。')
+  if (histories.length > 1) fail('eventOverviewNotUnique')
   const all = (await native(transaction, db.historicalTimelineEvents).where('projectId').equals(scope.projectId).toArray()).filter(owned) as Record<string, unknown>[]
   const field = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
-  if (all.some(row => allocated.includes(String(row[field])) && (row.worldGroupId ?? null) !== scope.worldGroupId)) fail('新事件身份已用于其他分区。')
+  if (all.some(row => allocated.includes(String(row[field])) && (row.worldGroupId ?? null) !== scope.worldGroupId)) fail('eventIdentityOtherPartition')
   const events = all.filter(row => (row.worldGroupId ?? null) === scope.worldGroupId && !allocated.includes(String(row[field])))
   return { baseline: { histories, events }, allocatedRows: all.filter(row => allocated.includes(String(row[field]))) }
 }
@@ -95,20 +96,20 @@ export async function readHistoryEventCreationSnapshotV1(scopeValue: HistoryEven
 export async function adoptHistoryEventCreationInTransactionV1(input: AdoptHistoryEventCreationInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
   historyAuthorRecordV1(input, ['target', 'mode', 'historyEventCreation', 'data'], { key: 'eventAdoption' })
   const snapshot = parseHistoryEventCreationSnapshotV1(input.historyEventCreation)
-  if (input.target !== 'historicalTimelineEvents' || input.mode !== (snapshot.request.mode === 'refine' ? 'replace' : 'add-many')) fail('事件候选必须使用本次固定的创建或原记录修改合同。')
+  if (input.target !== 'historicalTimelineEvents' || input.mode !== (snapshot.request.mode === 'refine' ? 'replace' : 'add-many')) fail('eventAdoptionContract')
   const candidate = copyHistoryEventCandidatesV1(input.data, snapshot.request)
   const selected = new Set(candidate.selectedIds ?? [])
   assertSelectedHistoryEventsCompleteV1(candidate, snapshot.request)
   const fields = new Set((FIELD_BY_TARGET.get(input.target) ?? []).map(field => field.field))
-  if (HISTORY_EVENT_CREATION_FIELDS_V1.some(field => !fields.has(field))) fail('事件创作字段尚未登记，不允许写入。')
+  if (HISTORY_EVENT_CREATION_FIELDS_V1.some(field => !fields.has(field))) fail('eventFieldsUnregistered')
   const tables = historyEventCreationTransactionTablesV1()
-  if (owner && (Dexie.currentTransaction !== owner.transaction || owner.transaction.mode !== 'readwrite')) fail('缺少原调用方写入事务。')
+  if (owner && (Dexie.currentTransaction !== owner.transaction || owner.transaction.mode !== 'readwrite')) fail('eventCallerTransactionMissing')
   const write = async (transaction: Transaction) => {
-    if (transaction.mode !== 'readwrite') fail('事件采纳必须使用原写入事务。')
+    if (transaction.mode !== 'readwrite') fail('eventWriteTransactionRequired')
     for (const table of tables) native(transaction, table)
-    if (await Dexie.waitFor(hashCanonicalValue(snapshot.baseline)) !== snapshot.baselineHash) fail('事件原稿摘要不匹配。')
+    if (await Dexie.waitFor(hashCanonicalValue(snapshot.baseline)) !== snapshot.baselineHash) fail('eventBaselineHashMismatch')
     const { baseline, allocatedRows } = await baselineInTransaction(snapshot.scope, transaction, snapshot.request.draftIds)
-    if (await Dexie.waitFor(hashCanonicalValue(baseline)) !== snapshot.baselineHash) fail('原历史或时间轴已变化，候选保留，请重新对照。')
+    if (await Dexie.waitFor(hashCanonicalValue(baseline)) !== snapshot.baselineHash) fail('eventTimelineChanged')
     const table = native(transaction, db.historicalTimelineEvents)
     const identity = REGISTRY_BY_NAME.get(input.target)!.resourceIdentity!.field
     const result: AdoptResult = { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
@@ -117,14 +118,14 @@ export async function adoptHistoryEventCreationInTransactionV1(input: AdoptHisto
       if (snapshot.request.mode === 'refine') {
         const original = baseline.events.find(row => row.id === snapshot.request.targetId)!
         const changes = Object.fromEntries(snapshot.request.fields!.map(field => [field, patch[field]]))
-        if (await table.update(original.id as number, { ...changes, updatedAt: Date.now() }) !== 1) fail('原事件未能完成保存，候选仍保留。')
+        if (await table.update(original.id as number, { ...changes, updatedAt: Date.now() }) !== 1) fail('eventOriginalSaveIncomplete')
         result.written.push({ id: original.id as number, fields: [...snapshot.request.fields!] })
         continue
       }
       const existing = allocatedRows.filter(row => row[identity] === draft.draftId)
-      if (existing.length > 1) fail('事件身份重复，未修改原时间轴。')
+      if (existing.length > 1) fail('eventSavedIdentityDuplicate')
       if (existing[0]) {
-        if (HISTORY_EVENT_CREATION_FIELDS_V1.some(field => existing[0][field] !== patch[field]) || existing[0].year !== null || existing[0].isHistorical !== false) fail('已加入的候选事件又被修改，不覆盖作者内容。')
+        if (HISTORY_EVENT_CREATION_FIELDS_V1.some(field => existing[0][field] !== patch[field]) || existing[0].year !== null || existing[0].isHistorical !== false) fail('eventSavedCandidateChanged')
         result.written.push({ id: existing[0].id as number, fields: [...HISTORY_EVENT_CREATION_FIELDS_V1] })
         continue
       }
@@ -144,9 +145,9 @@ export async function assertHistoryEventCreationFreshV1(value: HistoryEventCreat
   const snapshot = parseHistoryEventCreationSnapshotV1(value)
   await db.transaction('r', historyEventCreationTransactionTablesV1(), async () => {
     const { baseline, allocatedRows } = await baselineInTransaction(snapshot.scope, Dexie.currentTransaction!, snapshot.request.draftIds)
-    if (beforeDispatch && allocatedRows.length) fail('本次身份已有事件，未再次调用模型。')
+    if (beforeDispatch && allocatedRows.length) fail('eventAlreadyAllocated')
     if (await Dexie.waitFor(hashCanonicalValue(snapshot.baseline)) !== snapshot.baselineHash
-      || await Dexie.waitFor(hashCanonicalValue(baseline)) !== snapshot.baselineHash) fail('原历史或时间轴已变化，候选保留，请重新对照。')
+      || await Dexie.waitFor(hashCanonicalValue(baseline)) !== snapshot.baselineHash) fail('eventTimelineChanged')
   })
 }
 export async function historyEventCreationMatchesBusinessV1(value: HistoryEventCreationSnapshotV1, data: HistoryEventCandidatesV1): Promise<boolean> {

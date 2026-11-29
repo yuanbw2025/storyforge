@@ -1,0 +1,411 @@
+{
+  "source": "0d3e8ee725e4da24aa4a0bd9a1f4ec817c6f43a9",
+  "errors": [
+    {
+      "id": "event-count-zero",
+      "message": "每批事件数量须为1至1000的整数；已保存的时间轴不受此批次上限影响。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-count-fraction",
+      "message": "每批事件数量须为1至1000的整数；已保存的时间轴不受此批次上限影响。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-count-limit",
+      "message": "每批事件数量须为1至1000的整数；已保存的时间轴不受此批次上限影响。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-request-mode",
+      "message": "历史事件请求缺少有效的固定草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-request-duplicate-id",
+      "message": "历史事件请求缺少有效的固定草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-request-bridge",
+      "message": "衔接须明确选择两个不同的当前事件，其他模式不能携带衔接目标。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-request-refine",
+      "message": "完善事件须绑定一个原记录及本次字段；其他模式不能携带原记录修改权限。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-json",
+      "message": "事件候选需要完整 JSON；原响应保留，可修改后再确认。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-candidate-version",
+      "message": "事件候选数量或版本无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-candidate-identity",
+      "message": "事件候选不能更换或重复原草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-candidate-text",
+      "message": "事件候选须完整填写名称、时期、时间表达和过程。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-candidate-selection",
+      "message": "只能选择本次已有事件候选。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-none-selected",
+      "message": "请先选择要加入时间轴的事件。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-selected-incomplete",
+      "message": "请补全已选事件的名称、时期、时间表达和过程；未选草稿可以继续保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-hash",
+      "message": "[HistoryEvents] 事件快照基线无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-record",
+      "message": "[HistoryEvents] 历史原记录快照无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-owner",
+      "message": "[HistoryEvents] 历史原记录不属于冻结世界分区。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-reused-id",
+      "message": "[HistoryEvents] 新事件身份不得复用已有原记录。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-refine-target",
+      "message": "[HistoryEvents] 完善目标须为当前历史分区的唯一原事件，未发起生成。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-bridge-anchors",
+      "message": "[HistoryEvents] 衔接起点和终点须属于当前作品的同一历史分区，未发起生成。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-snapshot-from-empty",
+      "message": "[HistoryEvents] 原时间轴已有事件，请改为补充候选。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-set-version",
+      "message": "关键词草稿集版本无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-identity",
+      "message": "关键词草稿身份无效或重复。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-identity-duplicate",
+      "message": "关键词草稿身份无效或重复。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-category",
+      "message": "关键词草稿分类无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-text-state",
+      "message": "关键词草稿文字或选择状态无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-select-missing",
+      "message": "该关键词草稿不存在或已删除。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "draft-delete-missing",
+      "message": "该关键词草稿不存在。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-count",
+      "message": "每批建议数量须为1至1000的整数，不限制已保存的关键词数。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-request-identity",
+      "message": "关键词建议须绑定主机分配的独立草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-json",
+      "message": "关键词建议需要完整 JSON，原响应保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-version",
+      "message": "关键词建议数量或版本无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-identity",
+      "message": "关键词建议不能更换或重复原草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-fields",
+      "message": "关键词建议需完整名称、分类、时期及理由。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-selection",
+      "message": "只能选择本批已存在的关键词建议。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-snapshot",
+      "message": "关键词建议作用域或基线无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-reused-draft",
+      "message": "新建议不能复用作者已有草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-none-selected",
+      "message": "请先选择要加入待处理区的关键词建议。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-selected-name",
+      "message": "请补全已选建议的关键词名称。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-request-mode",
+      "message": "请选择本次关键词和字段范围。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-request-fields",
+      "message": "关键词内容必须绑定原草稿及明确字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-request-duplicate",
+      "message": "关键词生成目标不能重复。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-json",
+      "message": "关键词内容需要完整 JSON；原响应保留，可修改后再采纳。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-version",
+      "message": "关键词内容候选数量或版本无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-identity",
+      "message": "内容候选不能更换或重复草稿身份。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-fields",
+      "message": "字段候选必须是本次目标内的文字。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-selection-type",
+      "message": "请明确选择要采纳的字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-selection-field",
+      "message": "只能采纳当前候选中已返回的字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-snapshot",
+      "message": "关键词内容作用域或基线无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-none-selected",
+      "message": "请先选择要采纳到草稿的字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-request-target",
+      "message": "完善请求必须绑定原关键词及生成方式。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-request-fields",
+      "message": "请选择明确的关键词内容字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-json",
+      "message": "关键词完善需要完整 JSON；原响应保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-fields",
+      "message": "只能返回本次所选字段的文字。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-selected-field",
+      "message": "只能采纳当前候选已返回的字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-snapshot",
+      "message": "正式关键词快照无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-snapshot-owner",
+      "message": "关键词不属于原世界分区。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-none-selected",
+      "message": "请先选择要采纳的关键词字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    }
+  ]
+}

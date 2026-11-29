@@ -19,6 +19,15 @@ export class HistoryGuardErrorV1 extends Error {
   }
 }
 
+export type HistoryGuardDiagnosticTagV1 = 'HistoryEvents' | 'HistoryKeywordSuggestions' | 'HistoryKeywordContent' | 'HistoryKeywordRefine'
+/** Stable diagnostic tags belong to legacy Error.message, while the finite
+ * message identity renders native author-facing text without implementation tags. */
+export function historyTaggedGuardErrorV1(kind: Exclude<HistoryGuardKindV1, 'recordInvalid'>, tag: HistoryGuardDiagnosticTagV1): HistoryGuardErrorV1 {
+  const error = new HistoryGuardErrorV1(kind)
+  error.message = `[${tag}] ${error.message}`
+  return error
+}
+
 /** External free-form labels remain literal diagnostics. Owned callers pass a
  * finite label identity explicitly; arbitrary text is never classified by value. */
 export function historyRecordGuardErrorV1(label: string | HistoryRecordLabelV1): Error {

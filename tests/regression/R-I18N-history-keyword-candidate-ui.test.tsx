@@ -82,7 +82,7 @@ for (const state of states) {
       expect(section.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(current.event.content)
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordSuggestionsSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordSuggestionsV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordSuggestionSnapshot' : undefined)
+      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordSuggestionSnapshot' : undefined, state === 'invalid-content' ? 'suggestionCandidateJSON' : undefined)
     }
     const previous = clone.querySelector('section > details')!
     expect(previous.querySelector('summary')!.textContent).toBe(t(locale, 'previousSuggestions', { count: '1' }))
@@ -124,7 +124,7 @@ for (const state of states) {
       expect(section.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(current.event.content)
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordContentSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordContentV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordContentSnapshot' : undefined)
+      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordContentSnapshot' : undefined, state === 'invalid-content' ? 'contentCandidateJSON' : undefined)
     }
     const previous = clone.querySelector('section > details')!, past = previous.querySelector('details')!
     expect(previous.querySelector('summary')!.textContent).toBe(t(locale, 'previousEntryCandidates', { count: '1' }))
@@ -177,7 +177,7 @@ for (const state of states) {
       expect(dialog.textContent).toContain(t(locale, 'invalidKeywordCandidateHelp'))
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordRefineSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordRefineCandidateV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'savedKeywordSnapshot' : undefined)
+      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'savedKeywordSnapshot' : undefined, state === 'invalid-content' ? 'refineCandidateJSON' : undefined)
     }
     const clone = dialog.cloneNode(true) as HTMLElement
     expect(clone.querySelector('h3')!.textContent).toBe(heading); clone.querySelector('h3')!.replaceChildren()

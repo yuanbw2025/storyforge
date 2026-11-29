@@ -60,7 +60,7 @@ for (const state of ['new', 'refine', 'invalid-baseline', 'invalid-content'] as 
       expect(dialog.querySelector('fieldset')).toBeNull()
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot); else parseHistoryEventCandidatesV1(candidate.event.content, snapshot.request) } catch (error) { cause = error }
-      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'eventSnapshot' : undefined)
+      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'eventSnapshot' : undefined, state === 'invalid-content' ? 'eventCandidateJSON' : undefined)
     } else {
       const controls = [...dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=checkbox]),textarea')]
       expect(controls).toHaveLength(5)

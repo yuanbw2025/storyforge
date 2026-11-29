@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-candidate-errors61-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-errors60-v1.json",
+        "sha256": "1425461293cb8827f599d935381d62ff0fec5efeaee79c836306654985562441",
+        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v2.json",
+        "sha256": "1af7d146fbc08ea7ffad0e8ba73980aba4905085afd94176c4c1366f6af7600e",
+        "note": "Preserve the prior receipt before finite history candidate/parser/adoption errors. Independently remeasure current implementation inputs; corpus, observations, known gaps and acceptance flags remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v1.json",
         "sha256": "314c3c3ee8a5f85d5a793bfbf7d61f69b79ec34b33b6b1e7cc2863a667a534f1",
@@ -2018,8 +2028,16 @@
     "src/lib/export/registry-import.ts",
     "src/lib/export/runtime-export-integrity.ts",
     "src/lib/fact-ledger/setting-assertions.ts",
+    "src/lib/history/agent-baseline.ts",
+    "src/lib/history/authoring-scope.ts",
+    "src/lib/history/event-creation-adoption.ts",
+    "src/lib/history/event-creation-contract.ts",
     "src/lib/history/guard-errors.ts",
+    "src/lib/history/keyword-content.ts",
+    "src/lib/history/keyword-draft-creation.ts",
+    "src/lib/history/keyword-drafts.ts",
     "src/lib/history/keyword-refine.ts",
+    "src/lib/history/keyword-suggestions.ts",
     "src/lib/history/year-format.ts",
     "src/lib/history/year.ts",
     "src/lib/import/blob-text-source.ts",
