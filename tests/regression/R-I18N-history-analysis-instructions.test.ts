@@ -70,11 +70,12 @@ it.each(gold.rows)('$mode/$kind/$variant retains independently captured complete
 })
 it('adds exactly two source-bound complete assets, leaving every prior45translation and source asset byte-compatible', async () => {
   const ids = gold.templates.map(row => row.template.assetId)
+  const laterIds = ['SF-CORE-character.generate', 'SF-CORE-story.generate', 'SF-TOOLS-inspiration.reverse', 'SF-TOOLS-inspiration.reverse.multiworld']
   for (const [locale, resource] of Object.entries({ catalog, ...resources })) {
-    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id))
+    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id) && !laterIds.includes(id))
     const previous = gold.previousEntryArrays[locale as keyof typeof gold.previousEntryArrays]
     expect(old).toHaveLength(45); expect(createHash('sha256').update(JSON.stringify(old)).digest('hex')).toBe(previous.sha256)
-    expect(Object.keys(resource.entries)).toHaveLength(47)
+    expect(Object.keys(resource.entries)).toHaveLength(47 + laterIds.length)
   }
   for (const row of gold.templates) {
     const seed = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === row.template.assetId)!

@@ -64,7 +64,7 @@ it('keeps all eight exact compiled upstream assets, protocol fields and original
 })
 it('preserves every previous37localized asset andcatalog mapping while adding only the eight captured identities', () => {
   for (const [locale, resource] of Object.entries({ catalog, ...resources })) {
-    const laterAnalysisIds = ['SF-TOOLS-history.consult', 'SF-TOOLS-history.storm']
+    const laterAnalysisIds = ['SF-TOOLS-history.consult', 'SF-TOOLS-history.storm', 'SF-CORE-character.generate', 'SF-CORE-story.generate', 'SF-TOOLS-inspiration.reverse', 'SF-TOOLS-inspiration.reverse.multiworld']
     const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id) && !laterAnalysisIds.includes(id))
     const expected = gold.previousEntryArrays[locale as keyof typeof gold.previousEntryArrays]
     expect(old).toHaveLength(expected.count)

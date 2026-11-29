@@ -426,6 +426,7 @@ async function resolveScope(
     ),
     sourceBudgetScale: context.contextPolicy?.sourceBudgetScale,
     sourceTransformer: context.sourceTransformer,
+    ...(context.locale === undefined ? {} : { locale: context.locale }),
   }
 }
 

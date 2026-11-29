@@ -1,4 +1,7 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
+import type { LangCode } from '../../i18n/catalog'
+import { masterGenerationTranslator } from '../../i18n/master-generation'
+import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
 import Dexie from 'dexie'
@@ -203,17 +206,19 @@ export async function saveLongformPlanningSummaryV1(input: { projectId: number; 
   if (!summary || summary.length > 8000) throw new Error('请填写 1–8000 字的需求摘要。')
   return appendAgentEvent({ ...input, kind: 'message', role: 'user', content: summary, payload: { type: 'longform-planning-summary-v1', authorConfirmed: true } })
 }
-export function buildLongformPlanningDialogueV1(events: AgentEvent[]): string {
+export function buildLongformPlanningDialogueV1(events: AgentEvent[], locale?: LangCode): string {
+  const t = masterGenerationTranslator(locale ?? 'zh-CN')
   const summary = [...events].reverse().find(event => {
     if (event.kind !== 'message' || event.role !== 'user') return false
     try { const payload = JSON.parse(event.payload); return payload.type === 'longform-planning-summary-v1' && payload.authorConfirmed === true } catch { return false }
   })
   return events.filter(event => event.kind === 'message' && (!summary || event.sequence >= summary.sequence))
-    .map(event => `${event.id === summary?.id ? '作者确认的历史需求摘要' : event.role ?? 'assistant'}: ${event.content}`).join('\n')
+    .map(event => `${event.id === summary?.id ? t('confirmedHistorySummary') : event.role ?? 'assistant'}: ${locale === undefined ? event.content : masterMessageViewV1(locale, event).body}`).join('\n')
 }
 
 /** Pending drafts are conversation material, never confirmed project context. */
-export function buildPendingCandidateDiscussionV1(events: AgentEvent[]): string {
+export function buildPendingCandidateDiscussionV1(events: AgentEvent[], locale?: LangCode): string {
+  const t = masterGenerationTranslator(locale ?? 'zh-CN')
   const resolved = new Set(events.filter(event => event.kind === 'confirmation').map(event => {
     try { return JSON.parse(event.payload).candidateEventId as number } catch { return undefined }
   }))
@@ -222,6 +227,6 @@ export function buildPendingCandidateDiscussionV1(events: AgentEvent[]): string 
     .map(event => {
       const excerpt = event.content.slice(0, remaining)
       remaining = Math.max(0, remaining - excerpt.length)
-      return `【未采纳候选 #${event.id}，仅供讨论，不能视为正式设定】\n${excerpt}${excerpt.length < event.content.length ? '\n（超出会谈预算的部分未展开；不要推断未展示内容。）' : ''}`
+      return t('pendingCandidateHeader', { id: String(event.id) }) + excerpt + (excerpt.length < event.content.length ? t('pendingCandidateOmitted') : '')
     }).join('\n')
 }

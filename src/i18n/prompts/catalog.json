@@ -188,6 +188,22 @@
     "SF-TOOLS-history.storm": {
       "sourceHash": "6fca7e15c5d2126db11338f68a87f5ce215a27103cd9837f47714d1bb7f75876",
       "moduleKey": "history.storm"
+    },
+    "SF-CORE-character.generate": {
+      "sourceHash": "3c49df6b5d320c0f79d2ffbd75a5d5e1bfdcfa7d06ee6e15eeae962f484dfea9",
+      "moduleKey": "character.generate"
+    },
+    "SF-CORE-story.generate": {
+      "sourceHash": "f4d061a162a33ed498efcc427dc3c62117323062c5977d103544d3d416c66e36",
+      "moduleKey": "story.generate"
+    },
+    "SF-TOOLS-inspiration.reverse": {
+      "sourceHash": "b94c9e6092fda39731fbac72f41d3aabd117a797c90f412fc9bce9e4c068c2cc",
+      "moduleKey": "inspiration.reverse"
+    },
+    "SF-TOOLS-inspiration.reverse.multiworld": {
+      "sourceHash": "3eb4e5799dd291b54503c59b334edca8f498650431074bda20093a3b9053f430",
+      "moduleKey": "inspiration.reverse.multiworld"
     }
   }
 }
