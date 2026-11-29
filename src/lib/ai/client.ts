@@ -18,7 +18,7 @@ import { buildOpenAIEndpoint } from './openai-endpoint'
 import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
 import { resolveAIConfigForTask, type AITaskKind } from './task-routing'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from './completion-response'
-import { allowsSamplingTemperature, targetsOfficialProvider } from './provider-model-lifecycle'
+import { allowsSamplingTemperature, targetsOfficialProvider, usesKimiK3RequestParametersV1 } from './provider-model-lifecycle'
 import { supportsAgnesThinkingModeV1 } from './agnes-parameters'
 
 /** 调用元信息（用于消耗统计分类） */
@@ -85,7 +85,7 @@ export function describeResolvedAIRequestSettingsV1(
   const parameters: Record<string, unknown> = {}
   if (config.provider !== 'codex') {
     const body = JSON.parse(buildRequest(config, messages, stream, options).body) as Record<string, unknown>
-    for (const key of ['temperature', 'max_tokens', 'reasoning_effort', 'thinking', 'chat_template_kwargs']) {
+    for (const key of ['temperature', 'max_tokens', 'max_completion_tokens', 'reasoning_effort', 'thinking', 'chat_template_kwargs']) {
       if (body[key] !== undefined) parameters[key] = body[key]
     }
     if (body.response_format && typeof body.response_format === 'object'
@@ -287,6 +287,10 @@ function buildRequest(
     }
     // maxTokens > 0 才传，0 = 不限制（由模型自身决定）
     if (config.maxTokens && config.maxTokens > 0) body.max_tokens = config.maxTokens
+  } else if (usesKimiK3RequestParametersV1(config)) {
+    // K3 has fixed sampling and names the explicit output ceiling separately.
+    // Zero/unknown remains provider-managed; no author configuration is rewritten.
+    if (config.maxTokens && config.maxTokens > 0) body.max_completion_tokens = config.maxTokens
   } else if (config.provider === 'glm') {
     // 智谱 GLM：temperature 范围 (0, 1]，超出会报 1210
     if (config.temperature !== undefined) {
@@ -847,7 +851,7 @@ export async function freezeAIRequestAssessmentContextV2(
 }
 function sentParametersV2(wire: string): Record<string, unknown> {
   const body = JSON.parse(wire) as Record<string, unknown>
-  return Object.fromEntries(['model','temperature','max_tokens','thinking','reasoning_effort','chat_template_kwargs','responseFormat','receiptRetention']
+  return Object.fromEntries(['model','temperature','max_tokens','max_completion_tokens','thinking','reasoning_effort','chat_template_kwargs','responseFormat','receiptRetention']
     .filter(key => body[key] !== undefined).map(key => [key, structuredClone(body[key])]))
 }
 export function createAIRequestAssessorV2(context: FrozenRequestAssessmentContextV2) {
@@ -883,9 +887,11 @@ export function createAIRequestAssessorV2(context: FrozenRequestAssessmentContex
     }
     const decision = assessCompleteRequestCapacityV2({ capacity: state.capacity, measurement: measured, wireOutputTokens: state.native ? null : output, now: state.now })
     const parameters = sentParametersV2(wire)
+    const wireOutputTokens = typeof parameters.max_completion_tokens === 'number' ? parameters.max_completion_tokens
+      : typeof parameters.max_tokens === 'number' ? parameters.max_tokens : null
     return { ...decision, inputMeasurement: structuredClone(measured), wire,
-      wireOutputTokens: typeof parameters.max_tokens === 'number' ? parameters.max_tokens : null,
-      wireOutputBasis: typeof parameters.max_tokens === 'number' ? outputBasis : 'provider-managed', sentParameters: parameters }
+      wireOutputTokens,
+      wireOutputBasis: wireOutputTokens !== null ? outputBasis : 'provider-managed', sentParameters: parameters }
   } }
 }
 export async function prepareAIRequestV2(input: {

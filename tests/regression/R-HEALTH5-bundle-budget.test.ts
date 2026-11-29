@@ -67,6 +67,7 @@ describe('HEALTH-5 · 构建产物体积预算', () => {
       'src/lib/types/history.ts': [],
       'src/lib/types/prompt.ts': [],
       'src/lib/types/ai.ts': [],
+      'src/lib/product/world-requirement-adapters.ts': [],
       'src/lib/types/product-runtime.ts': ['./product-identity'],
       'src/lib/types/product-identity.ts': [],
     }
