@@ -248,6 +248,14 @@
     "SF-GENRE-suspense-worldview.dimension": {
       "sourceHash": "9d1abd057181b48e6de6a4b55fb00ea906eb5a38186396920f59952a5a902e94",
       "moduleKey": "worldview.dimension"
+    },
+    "SF-TOOLS-codex.extract": {
+      "sourceHash": "1057ce89bf176fee534805762fb0baab584c56d8922629433335c8f8c1ff1d46",
+      "moduleKey": "codex.extract"
+    },
+    "SF-TOOLS-codex.enrich": {
+      "sourceHash": "fc16109c316f285913b47b8a5bd67aa62043926af18f5ccb701373ae4cd31f1b",
+      "moduleKey": "codex.enrich"
     }
   }
 }

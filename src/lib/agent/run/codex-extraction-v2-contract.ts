@@ -7,6 +7,7 @@ import { parseModelCapacityFactsV2 } from '../../ai/model-capacity'
 import type { CodexRequestRefV1 } from '../../ai/codex-transport'
 import type { ExactRunArtifactKindV1 } from '../../types/memory-engineering'
 import { canonicalStringify, hashCanonicalValue } from './hash'
+import { parseCodexInstructionLanguageV1, type CodexInstructionLanguageV1 } from './codex-instruction-language'
 
 /** A failed new-start admission owns no paid response to auto-restore over
  * this page's author input. It grants neither a replacement nor a legacy send. */
@@ -38,6 +39,8 @@ export interface CodexExtractionRootV2 {
   lengthPlan: null
   /** Absent on immutable legacy Roots; never default during readback. */
   productionPolicy?: CodexProductionPolicyV1
+  /** New runs may freeze their instruction language. Never backfill old roots. */
+  instructionLanguage?: CodexInstructionLanguageV1
   rootHash: string
 }
 export interface CodexExtractionFrameV2 {
@@ -97,7 +100,9 @@ export function assertCodexExactObjectV2(value: unknown, keys: readonly string[]
     || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw new Error(`${label}字段不在闭集。`)
 }
 export async function assertCodexExtractionRootV2(root: CodexExtractionRootV2): Promise<void> {
-  assertCodexExactObjectV2(root, ['version','portable','scope','worldGroupId','categoryId','sourceCaptureHash','baselineCaptureHash','baselineStateHash','promptTemplateHash','supplementTags','lengthPlan','rootHash', ...(root.productionPolicy ? ['productionPolicy'] : [])], 'root')
+  const hasLanguage = Object.prototype.hasOwnProperty.call(root, 'instructionLanguage')
+  assertCodexExactObjectV2(root, ['version','portable','scope','worldGroupId','categoryId','sourceCaptureHash','baselineCaptureHash','baselineStateHash','promptTemplateHash','supplementTags','lengthPlan','rootHash', ...(root.productionPolicy ? ['productionPolicy'] : []), ...(hasLanguage ? ['instructionLanguage'] : [])], 'root')
+  if (hasLanguage) parseCodexInstructionLanguageV1(root.instructionLanguage)
   assertCodexExactObjectV2(root.scope, ['projectId','worldId','workId'], 'root.scope')
   if (root.productionPolicy) assertCodexProductionPolicyV1(root.productionPolicy)
   const { rootHash, ...body } = root
@@ -135,6 +140,7 @@ export async function createCodexExtractionRootV2(input: {
   promptTemplateHash: string
   supplementTags: boolean
   newProductionPolicy?: boolean
+  instructionLanguage?: CodexInstructionLanguageV1
 }): Promise<CodexExtractionRootV2> {
   await assertRegisteredCodexCaptureV2(input.source)
   await assertRegisteredCodexCaptureV2(input.baseline)
@@ -149,7 +155,8 @@ export async function createCodexExtractionRootV2(input: {
     sourceCaptureHash: input.source.captureHash, baselineCaptureHash: input.baseline.captureHash,
     baselineStateHash: requireCodexHashV2(input.baselineStateHash, 'baseline'),
     promptTemplateHash: requireCodexHashV2(input.promptTemplateHash, 'prompt'), supplementTags: input.supplementTags, lengthPlan: null,
-    ...(productionPolicy ? { productionPolicy } : {}) }
+    ...(productionPolicy ? { productionPolicy } : {}),
+    ...(input.instructionLanguage === undefined ? {} : { instructionLanguage: parseCodexInstructionLanguageV1(input.instructionLanguage) }) }
   return { ...body, rootHash: await hashCanonicalValue(body) }
 }
 export async function createCodexContextMaterialV2(input: {

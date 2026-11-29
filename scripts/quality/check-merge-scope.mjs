@@ -238,6 +238,21 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || ['src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-seeds-content-methods.ts',
+      'src/lib/creation/world-entry-content-skill.ts', 'tests/fixtures/i18n/codex-content-resources-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-codex-content-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => ['src/lib/agent/run/codex-instruction-language.ts',
+    'src/lib/agent/run/codex-extraction-v2-contract.ts',
+    'tests/fixtures/i18n/codex-root-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-codex-instruction-language.test.ts',
+      'tests/regression/R-CODEX-EXTRACTION-V2-budget-plan.test.ts',
+      'tests/regression/R-CODEX-EXTRACTION-V2-compatibility.test.ts',
+      'tests/regression/R-CODEX-EXTRACTION-V2-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:codex-ui|codex-fields)\/|codex-(?:ui|fields)\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/types/codex.ts',
       'src/components/codex/CodexCategoryFieldsEditor.tsx', 'src/components/codex/CodexEntryDetail.tsx',

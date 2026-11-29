@@ -716,3 +716,26 @@ test('Codex field translation preserves canonical schemas, drafts, original valu
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('Codex instruction metadata retains legacy roots and strict immutable language identity', () => {
+  for (const path of ['src/lib/agent/run/codex-instruction-language.ts',
+    'src/lib/agent/run/codex-extraction-v2-contract.ts', 'tests/fixtures/i18n/codex-root-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-codex-instruction-language.test.ts',
+      'R-CODEX-EXTRACTION-V2-budget-plan.test.ts', 'R-CODEX-EXTRACTION-V2-compatibility.test.ts',
+      'R-CODEX-EXTRACTION-V2-durable.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
+test('full Codex templates keep every category method, source control and author-original boundary', () => {
+  for (const path of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json',
+    'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds-tools.ts',
+    'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/creation/world-entry-content-skill.ts',
+    'tests/fixtures/i18n/codex-content-resources-v1.json']) {
+    const selected = plan([path], existsSync)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-codex-content-resources.test.ts'), path)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
