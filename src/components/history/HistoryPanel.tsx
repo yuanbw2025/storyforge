@@ -311,7 +311,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
       )}
 
       {/* Tabs */}
-      <nav className={`flex items-center gap-1 border-b border-border ${compact ? 'lf-world-history-tabs' : 'mb-6'}`}>
+      <nav className={`flex flex-wrap items-center gap-1 border-b border-border ${compact ? 'lf-world-history-tabs' : 'mb-6'}`}>
         <button
           onClick={() => afterSaved(() => setActiveTab('timeline'))}
           className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm border-b-2 -mb-px transition-colors ${
@@ -505,7 +505,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
           <div className={compact ? 'min-w-0 space-y-4' : 'lg:col-span-2 space-y-4'}>
             {/* 筛选与添加工具栏 */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-bg-surface border border-border rounded-xl p-3">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex min-w-0 max-w-full items-center gap-2 flex-wrap">
                 <div className="flex items-center gap-1 text-xs text-text-muted mr-1">
                   <Filter className="w-3.5 h-3.5" />
                   {t('filterLabel')}
@@ -513,7 +513,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 <select
                   value={filterCategory}
                   onChange={e => setFilterCategory(e.target.value as any)}
-                  className="px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
+                  className="min-w-0 max-w-full px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
                   <option value="all">{t('allCategories')}</option>
                   {historyCategoryOptions(lang).map(([k, v]) => (
@@ -523,7 +523,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 <select
                   value={filterEra}
                   onChange={e => setFilterEra(e.target.value as any)}
-                  className="px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
+                  className="min-w-0 max-w-full px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
                   <option value="all">{t('allPeriods')}</option>
                   {historyEraOptions(lang).map(([k, v]) => (
