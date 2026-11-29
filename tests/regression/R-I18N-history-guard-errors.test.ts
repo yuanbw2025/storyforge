@@ -37,7 +37,7 @@ describe('history guard source compatibility and native presentation', () => {
     const guards = Object.keys(source).filter(key => !key.startsWith('label_') && key !== 'recordInvalid') as Array<Exclude<HistoryGuardKindV1, 'recordInvalid'>>
     const labels = Object.keys(source).filter(key => key.startsWith('label_')).map(key => key.slice(6)) as HistoryRecordLabelKeyV1[]
     const errors = [...guards.map(kind => new HistoryGuardErrorV1(kind)), ...labels.map(key => historyRecordGuardErrorV1({ key }) as HistoryGuardErrorV1)]
-    expect(errors).toHaveLength(178)
+    expect(errors).toHaveLength(214)
     for (const error of errors) {
       const native = historyGuardFailureText(locale, error)
       expect(native.trim()).not.toBe('')

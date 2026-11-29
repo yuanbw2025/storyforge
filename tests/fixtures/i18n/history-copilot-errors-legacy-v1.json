@@ -1,0 +1,152 @@
+{
+  "sourceCommit": "989a8cf6e176d93fdceb50e483355d035e8b1a08",
+  "errors": [
+    {
+      "id": "text-request-options",
+      "message": "历史生成须选择总述或纪年及生成方式。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-snapshot-hash",
+      "message": "历史候选基线无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-json",
+      "message": "历史候选需要完整 JSON；原响应保留，可修改后再采纳。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-value",
+      "message": "历史候选只能包含本次字段的文字。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "joint-json",
+      "message": "联合历史候选需要完整 JSON；原响应保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "joint-values",
+      "message": "联合候选须完整返回总述和纪年，分别保留等待作者选择。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "joint-selection",
+      "message": "只能选择历史总述或纪年体系。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-candidate-owner",
+      "message": "历史候选不属于当前作品、世界或分区。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-baseline-hash",
+      "message": "历史候选基线哈希不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-no-fields",
+      "message": "请先选择要采用的历史字段。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "text-project",
+      "message": "历史生成项目不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "event-project",
+      "message": "历史事件生成项目不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "suggestion-project",
+      "message": "历史关键词推荐项目不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "content-project",
+      "message": "历史关键词条目创作项目不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "refine-project",
+      "message": "历史关键词条目创作项目不匹配。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-world-text-contract",
+      "message": "[adopt] World 历史只允许单例文字 replace",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-world-overview-readonly",
+      "message": "[adopt] 历史一览为只读",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-work-text-contract",
+      "message": "[adopt] 历史候选须固定原作品单例文字",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-work-text-baseline",
+      "message": "[adopt] 历史采纳基线无效",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-suggestion-channel",
+      "message": "[adopt] 关键词建议只可通过专用草稿确认入口，不得修改对话记录。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    {
+      "id": "adopt-world-analysis-fields",
+      "message": "World 只允许原历史记录的考据或风暴字段 CAS。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    }
+  ]
+}

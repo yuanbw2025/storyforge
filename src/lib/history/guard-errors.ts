@@ -19,7 +19,7 @@ export class HistoryGuardErrorV1 extends Error {
   }
 }
 
-export type HistoryGuardDiagnosticTagV1 = 'HistoryEvents' | 'HistoryKeywordSuggestions' | 'HistoryKeywordContent' | 'HistoryKeywordRefine'
+export type HistoryGuardDiagnosticTagV1 = 'HistoryEvents' | 'HistoryKeywordSuggestions' | 'HistoryKeywordContent' | 'HistoryKeywordRefine' | 'HistoryText' | 'adopt'
 /** Stable diagnostic tags belong to legacy Error.message, while the finite
  * message identity renders native author-facing text without implementation tags. */
 export function historyTaggedGuardErrorV1(kind: Exclude<HistoryGuardKindV1, 'recordInvalid'>, tag: HistoryGuardDiagnosticTagV1): HistoryGuardErrorV1 {

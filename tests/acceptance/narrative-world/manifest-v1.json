@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-candidate-errors61-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-copilot-errors62-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-candidate-errors61-v1.json",
+        "sha256": "92445ec4d1e3c74527143d29c094fc53e57166cd184a795a5c30ca31e9234a1a",
+        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-candidate-errors61-v1.json",
+        "sha256": "346f17b49ea1120694e68ff7f3f1a18d261e3bbd3429a57247b03a83128b53d1",
+        "note": "Preserve the candidate-errors61 receipt before native history Copilot and dedicated adoption errors. Independently remeasure unchanged corpus and deterministic observations, gaps and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-errors60-v1.json",
         "sha256": "1425461293cb8827f599d935381d62ff0fec5efeaee79c836306654985562441",
@@ -1991,7 +2001,12 @@
     "src/lib/agent/ai-entry-registry.json",
     "src/lib/agent/context-gateway-tools.ts",
     "src/lib/agent/execution-binding.ts",
+    "src/lib/agent/history-authoring-context.ts",
+    "src/lib/agent/history-events-copilot.ts",
+    "src/lib/agent/history-keyword-content-copilot.ts",
     "src/lib/agent/history-keyword-refine-copilot.ts",
+    "src/lib/agent/history-keyword-suggestions-copilot.ts",
+    "src/lib/agent/history-text-copilot.ts",
     "src/lib/agent/run/context-manifest.ts",
     "src/lib/agent/run/ledger-portability.ts",
     "src/lib/agent/run/owner-scope.ts",

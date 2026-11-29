@@ -59,7 +59,7 @@ for (const state of ['valid', 'invalid-baseline', 'invalid-content'] as const) {
       expect(dialog.querySelector('.worldview-exact-diff')).toBeNull()
       let originalError: unknown
       try { if (state === 'invalid-baseline') parseHistoryTextSnapshotV1(candidate.payload.baseSnapshot); else parseHistoryJointTextCandidateV1(candidate.event.content) } catch (cause) { originalError = cause }
-      assertHistoryParserFailureV1(dialog, locale, originalError, state === 'invalid-baseline' ? 'candidateSnapshot' : undefined)
+      assertHistoryParserFailureV1(dialog, locale, originalError, state === 'invalid-baseline' ? 'candidateSnapshot' : undefined, state === 'invalid-content' ? 'jointTextCandidateJSON' : undefined)
     } else {
       await settled(() => expect(dialog.querySelector('[data-i18n-original-text=text-diff]')).toBeTruthy())
       // Real textarea APIs expose LF; the test DOM may retain CRLF. The saved

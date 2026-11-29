@@ -528,3 +528,11 @@ test('history analysis resources and frozen request edits retain legacy packets,
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('history Copilot source and helper-only edits retain actual native admission, stale text adoption, raw drafts and registered packet guards', () => {
+  for (const file of ['src/i18n/domains/history-errors/de.json', 'src/lib/agent/history-text-copilot.ts', 'src/lib/agent/history-events-copilot.ts', 'src/lib/agent/history-keyword-content-copilot.ts', 'src/lib/agent/history-authoring-context.ts', 'src/lib/registry/adopt.ts', 'tests/helpers/history-copilot-error-cases.ts', 'tests/fixtures/i18n/history-copilot-errors-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-copilot-errors.test.ts', 'R-I18N-history-text-transaction-errors.test.ts', 'R-I18N-history-candidate-source-contract.test.ts', 'R-I18N-history-text-candidate-ui.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

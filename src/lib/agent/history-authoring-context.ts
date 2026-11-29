@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from '../history/guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
@@ -27,13 +28,13 @@ export async function prepareHistoryAuthoringContextV1(input: {
     input.includeKeywords ? readOwnedRows<HistoricalKeyword>(input.scope, 'historicalKeywords', { owner: 'world' }) : Promise.resolve([]),
   ])
   const histories = historyRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId)
-  if (histories.length > 1) throw new Error('该历史分区有多条总述记录，请先核对原始数据。')
+  if (histories.length > 1) throw new HistoryGuardErrorV1('contextOverviewNotUnique')
   const resources = await Promise.all([
     ...histories.map(row => canonRowResourceKeysV1('histories', { ...row })),
     ...eventRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId).map(row => canonRowResourceKeysV1('historicalTimelineEvents', { ...row })),
     ...keywordRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId).map(row => canonRowResourceKeysV1('historicalKeywords', { ...row })),
   ])
-  const mandatory = resources.map(item => { if (!item.record) throw new Error('历史来源缺少可验证身份，未调用模型。'); return item.record })
+  const mandatory = resources.map(item => { if (!item.record) throw new HistoryGuardErrorV1('contextUnverifiableIdentity'); return item.record })
   const contextGatewayExecution = await executeContextGatewayV1({ locale, skill: input.skill, modelConfig: input.config, scope: input.scope, worldGroupId: input.worldGroupId,
     query: t('query', { label: input.label, request: input.authorRequest }),
     mandatoryResourceKeys: mandatory, mandatoryFullResourceKeys: mandatory, targetResourceKeys: histories.length ? [mandatory[0]] : [],

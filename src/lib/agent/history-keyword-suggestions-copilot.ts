@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from '../history/guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import { hashCanonicalValue } from './run/hash'
 import type { LangCode } from '../../i18n/catalog'
@@ -27,7 +28,7 @@ interface CandidateInput {
 function verifiedCandidate(input: CandidateInput) {
   const snapshot = parseHistoryKeywordSuggestionsSnapshotV1(input.snapshot)
   if (snapshot.scope.projectId !== input.scope.projectId || snapshot.scope.worldId !== input.scope.worldId || snapshot.scope.workId !== input.scope.workId
-    || snapshot.worldGroupId !== input.worldGroupId) throw new Error('历史关键词建议不属于当前作品、世界或分区。')
+    || snapshot.worldGroupId !== input.worldGroupId) throw new HistoryGuardErrorV1('suggestionCandidateOwner')
   return { snapshot, candidate: parseHistoryKeywordSuggestionsV1(input.draft, snapshot.request) }
 }
 export async function assertHistoryKeywordSuggestionsReadyV1(input: CandidateInput) {
@@ -57,7 +58,7 @@ export async function prepareHistoryKeywordSuggestionsCopilotV1(input: {
   const appendConstraint = !languageAware ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
-  if (scope.projectId !== input.projectId) throw new Error('历史关键词推荐项目不匹配。')
+  if (scope.projectId !== input.projectId) throw new HistoryGuardErrorV1('suggestionProjectMismatch')
   await assertHistoryAuthorScopeV1(scope, input.worldGroupId)
   const snapshot = await readHistoryKeywordSuggestionsSnapshotV1({ scope, worldGroupId: input.worldGroupId }, request)
   const skill = resolveAgentSkillV1('world-origin', 'world-origin.history-keyword-suggestions')
@@ -76,7 +77,7 @@ export async function prepareHistoryKeywordSuggestionsCopilotV1(input: {
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    if (input.promptExecution.moduleKey !== 'history.keyword-suggestions') throw new Error('关键词建议模板与原任务不匹配。')
+    if (input.promptExecution.moduleKey !== 'history.keyword-suggestions') throw new HistoryGuardErrorV1('suggestionTemplateMismatch')
     const rendered = await renderFrozenPromptExecutionV1({ locale, options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest,
     }, hardSystem, authorInstruction: input.authorRequest,

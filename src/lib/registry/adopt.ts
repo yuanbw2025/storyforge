@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1, historyTaggedGuardErrorV1 } from '../history/guard-errors'
 import { adoptHistoryKeywordRefineV1, type AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'
 import { adoptHistoryKeywordContentV1, type AdoptHistoryKeywordContentInputV1 } from '../history/keyword-content'
 import { adoptHistoryKeywordSuggestionsV1, type AdoptHistoryKeywordSuggestionsInputV1 } from '../history/keyword-suggestions'
@@ -126,7 +127,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if ('historyKeywordRefine' in input) return adoptHistoryKeywordRefineV1(input, owner)
   if (isHistoryKeywordContentAdoptionV1(input)) return adoptHistoryKeywordContentV1(input, owner)
   if (isHistoryKeywordSuggestionsAdoptionV1(input)) return adoptHistoryKeywordSuggestionsV1(input, owner)
-  if (input.target === 'agentEvents') throw new Error('[adopt] 关键词建议只可通过专用草稿确认入口，不得修改对话记录。')
+  if (input.target === 'agentEvents') throw historyTaggedGuardErrorV1('adoptSuggestionOnly', 'adopt')
   if (isHistoryEventCreationAdoptionV1(input)) return adoptHistoryEventCreationInTransactionV1(input, owner)
   if (Object.prototype.hasOwnProperty.call(input, 'historyTextBaseline')) return adoptWorkHistoryTextV1(input as AdoptInput, owner)
   if (isPowerAuthoringAdoptionV1(input)) return adoptPowerAuthoringInTransactionV1(input, owner)
@@ -229,22 +230,22 @@ export function worldHistoryAdoptionTransactionTablesV1(): Table[] {
 
 async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
   historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], { key: 'adoption' })
-  if (input.target !== 'histories' || input.mode !== 'replace') throw new Error('[adopt] World 历史只允许单例文字 replace')
+  if (input.target !== 'histories' || input.mode !== 'replace') throw historyTaggedGuardErrorV1('adoptWorldTextContract', 'adopt')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.ownerScope })
   const selection = copyHistoryAuthorSelectionV1(input.selection)
-  if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
+  if (selection.kind !== 'partition') throw historyTaggedGuardErrorV1('adoptOverviewReadOnly', 'adopt')
   return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), input.expectedBaseline, owner)
 }
 
 async function adoptWorkHistoryTextV1(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
   historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], { key: 'workCandidateAdoption' })
-  if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw new Error('[adopt] 历史候选须固定原作品单例文字')
+  if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw historyTaggedGuardErrorV1('adoptWorkTextContract', 'adopt')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
+  if (selection.kind !== 'partition') throw historyTaggedGuardErrorV1('adoptOverviewReadOnly', 'adopt')
   const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], { key: 'adoptionBaseline' }) }
   if ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1))
-    || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw new Error('[adopt] 历史采纳基线无效')
+    || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw historyTaggedGuardErrorV1('adoptTextBaseline', 'adopt')
   return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), expected, owner)
 }
 
@@ -256,7 +257,7 @@ async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, se
   const result = emptyResult()
   const patch = normalizeAndValidate(data, FIELD_BY_TARGET.get('histories') ?? [], result, { preserveEmptyStrings: true, preserveAuthorText: !!expected })
   if (!patch) return result
-  if (expected && ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1)) || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string' || Object.keys(expected).some(key => !['recordId', 'overview', 'eraSystem'].includes(key)))) throw new Error('[adopt] 历史采纳基线无效')
+  if (expected && ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1)) || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string' || Object.keys(expected).some(key => !['recordId', 'overview', 'eraSystem'].includes(key)))) throw historyTaggedGuardErrorV1('adoptTextBaseline', 'adopt')
   const tables = [...worldHistoryAdoptionTransactionTablesV1(), ...(origin.kind === 'work' ? [db.works] : [])]
   assertCallerAdoptionTransaction(owner, tables)
   await runRegisteredAdoptionTransaction(owner, tables, async () => {
@@ -264,12 +265,12 @@ async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, se
       ? resolveScope({ projectId: origin.scope.projectId, scope: origin.scope }) : (await resolveWorldAuthoringOwnershipV1(origin.scope)).scope)
     const groupId = selection.worldGroupId
     if (groupId != null && !await awaitCallerAdoptionRead(owner, async () =>
-      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) throw new Error('[adopt] 历史分区不属于指定 World')
+      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) throw historyTaggedGuardErrorV1('adoptTextPartition', 'adopt')
     const matches = (await awaitCallerAdoptionRead(owner, () => readOwnedRows<History>(scope, 'histories', { owner: 'world' })))
       .filter(row => (row.worldGroupId ?? null) === groupId)
-    if (matches.length > 1) throw new Error('[adopt] 该历史分区有多条单例记录，请先核对原始数据')
+    if (matches.length > 1) throw historyTaggedGuardErrorV1('adoptOverviewNotUnique', 'adopt')
     if (expected && ((matches[0]?.id ?? null) !== expected.recordId || (matches[0]?.overview ?? '') !== expected.overview
-      || (matches[0]?.eraSystem ?? '') !== expected.eraSystem)) throw new Error('[HistoryText] 原历史内容已变化，候选保留，请重新对照。')
+      || (matches[0]?.eraSystem ?? '') !== expected.eraSystem)) throw historyTaggedGuardErrorV1('textOriginalChanged', 'HistoryText')
     await persistRegisteredSingletonPatchV1(tableSpec, matches[0], patch, result, owner, ts =>
       stampNewRecord(scope, 'histories', { ...HISTORY_TEXT_DEFAULTS_V1, ...patch,
         projectId: scope.projectId, worldGroupId: groupId, createdAt: ts, updatedAt: ts }, { owner: 'world' }), true)
@@ -594,7 +595,7 @@ async function adoptRegisteredRecordFieldsWithCas(
 
 /** Closed World analysis admission reuses the original registry/CAS writer. */
 async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  if (owner) throw new Error('World 考据与风暴沿用原字段 CAS 事务。')
+  if (owner) throw new HistoryGuardErrorV1('adoptWorldAnalysisTransaction')
   historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], { key: 'analysisAdoption' })
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
@@ -602,7 +603,7 @@ async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInput
   if (origin.scope.projectId !== input.projectId || selection.kind !== 'partition' || input.worldHistoryAnalysis !== true
     || !['historicalTimelineEvents', 'historicalKeywords'].includes(input.target) || input.mode !== 'replace'
     || !Number.isSafeInteger(input.recordId) || Number(input.recordId) < 1
-    || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new Error('World 只允许原历史记录的考据或风暴字段 CAS。')
+    || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new HistoryGuardErrorV1('adoptWorldAnalysisFields')
   historyAuthorRecordV1(input.data, [String(cas.field)], { key: 'analysisResult' })
   const tableSpec = REGISTRY_BY_NAME.get(input.target)!, fields = FIELD_BY_TARGET.get(input.target) ?? []
   return adoptRegisteredRecordFieldWithCas({ ...input, scope: origin.scope }, fields, tableSpec, emptyResult())
@@ -645,8 +646,8 @@ async function adoptRegisteredRecordFieldWithCas(
   await db.transaction('rw', [...adoptionTransactionTablesV1(input.target, patch), ...('worldHistoryAnalysis' in input ? [db.worldGroups] : [])], async () => {
     if ('worldHistoryAnalysis' in input) {
       const { project } = await resolveWorldAuthoringOwnershipV1(input.scope, Dexie.currentTransaction!)
-      if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('请选择具体历史分区。')
-      if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new Error('World 历史分区越界。')
+      if (project.enableMultiWorld && input.worldGroupId == null) throw new HistoryGuardErrorV1('adoptAnalysisPartitionRequired')
+      if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new HistoryGuardErrorV1('adoptAnalysisPartitionForeign')
     } else await resolveScope(input)
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !('worldHistoryAnalysis' in input ? await assertRecordInScope(input.scope, input.target, target, { owner: 'world' }) && (target.worldGroupId ?? null) === (input.worldGroupId ?? null) : await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom }))) {

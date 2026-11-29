@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from '../history/guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import { hashCanonicalValue } from './run/hash'
 import type { LangCode } from '../../i18n/catalog'
@@ -28,7 +29,7 @@ interface CandidateInput {
 function verifiedCandidate(input: CandidateInput) {
   const snapshot = parseHistoryEventCreationSnapshotV1(input.snapshot)
   if (snapshot.scope.projectId !== input.scope.projectId || snapshot.scope.worldId !== input.scope.worldId || snapshot.scope.workId !== input.scope.workId
-    || snapshot.scope.worldGroupId !== input.worldGroupId) throw new Error('历史事件候选不属于当前作品、世界或分区。')
+    || snapshot.scope.worldGroupId !== input.worldGroupId) throw new HistoryGuardErrorV1('eventCandidateOwner')
   return { snapshot, candidate: parseHistoryEventCandidatesV1(input.draft, snapshot.request) }
 }
 export async function assertHistoryEventCandidateReadyV1(input: CandidateInput) {
@@ -58,7 +59,7 @@ export async function prepareHistoryEventsCopilotV1(input: {
   const appendConstraint = !languageAware ? appendSimplifiedChineseOutputConstraint : (messages: ChatMessage[]) => appendLanguageOutputConstraint(messages, locale)
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   const request = input.request, scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
-  if (scope.projectId !== input.projectId) throw new Error('历史事件生成项目不匹配。')
+  if (scope.projectId !== input.projectId) throw new HistoryGuardErrorV1('eventProjectMismatch')
   await assertHistoryAuthorScopeV1(scope, input.worldGroupId)
   const snapshot = await readHistoryEventCreationSnapshotV1({ ...scope, worldGroupId: input.worldGroupId }, request)
   const refining = request.mode === 'refine'
@@ -83,7 +84,7 @@ export async function prepareHistoryEventsCopilotV1(input: {
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    if (input.promptExecution.moduleKey !== (refining ? 'history.event-refine' : 'history.timeline')) throw new Error('事件候选模板与原任务不匹配。')
+    if (input.promptExecution.moduleKey !== (refining ? 'history.event-refine' : 'history.timeline')) throw new HistoryGuardErrorV1('eventTemplateMismatch')
     const rendered = await renderFrozenPromptExecutionV1({ locale, options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest, generationMode: request.mode,
     }, hardSystem, authorInstruction: input.authorRequest,
