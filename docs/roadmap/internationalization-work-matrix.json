@@ -8111,6 +8111,44 @@
         "Adoption/rejection success and downstream messages,task/failure labels,shared candidate sync,plan default request and complete planner/review/repair/intent. Legacy chapter V1 Chinese guard; all remaining product/platform/player/docs/media/metrics work.",
         "Foreignreadyfalse;complete prompt coverage47/251 and groups7/53 unchanged. Full App/native/real-model/human/production compiled acceptance pending;overallgoalactive;no push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "master-planning-69",
+      "date": "2026-11-29",
+      "baseCommit": "5b7b2da9b15052cfb00f4862824e1927b9f6256d",
+      "sourceCommit": "3a1a715bbaa5004f753956ce5cc5ac9362cc077c",
+      "maintenanceCommit": "fc8d65b5f22785ff02752462f6a2d756ad87cecc",
+      "status": "targeted-planner-requests-and-full-template-resources-verified;specialist-bindings-and-whole-project-pending",
+      "scope": [
+        "24 new master-generation keys in six languages: complete planning/free-discussion frames, strict JSON example and original conversation/candidate slots. Six old Chinese messages and four original dialogue/excerpt scenarios retained.",
+        "25 new registered-context keys,574 total: actual workStatus read, existing next-step decision and chapter directory; captured host-only locale, author originals/counts and owner scope retained. Four pre-edit actual projections retained.",
+        "Four complete assets: character/story/single-world inspiration/multiworld inspiration;46 Han source leaves tracked,4 new native select parameters. All47 prior entries unchanged. Coverage51/251 assets and11/53 select parameters;200 assets/42 select parameters pending.",
+        "Unrecognized request domains cannot accept model-proposed tasks; explicit pinned selection retains its existing validation. Multilingual positive routing and exact chapter targets remain pending."
+      ],
+      "evidence": [
+        {
+          "command": "Focused complete requests and real registered reads; direct caller regressions",
+          "result": "43 files597 cases pass,including38 new cases. Six-language18 actual planner callbacks and24 status scenarios use synthetic data/stub model. Original inputs/data unchanged,0actual model/Run/formal write/foreground. First failures retained,final coherent run passed."
+        },
+        {
+          "command": "Resource/types/lint/permanent checks",
+          "result": "Six-language resource gate,app and focused strict test types,15 TS files zero-warning lint;60 Node routing cases pass. Two routing MJS files are repository-ignored by ESLint and are not counted as linted. Future domain/resource/source/fixture edits select these complete request and template regressions."
+        },
+        {
+          "command": "One production build and original bundle gate",
+          "result": "App/ui-preview/adventure template/PWA pass at application source3a1a715bb;entry13.5/5.6gzip KiB,max594.5/165.6gzip KiB,PDF2157.9/475.2gzip KiB. Thresholds unchanged;no browser/native/real-model/human acceptance claimed."
+        },
+        {
+          "command": "Read-only baseline pins and changed-source discovery",
+          "result": "Main390/domain63/IR18 pins current,existing measurement reused without rebinding or corpus rerun. Discovery38 application/resource/test paths;2 maintenance paths separately covered by routing checks. No new global inventory."
+        }
+      ],
+      "artifactId": "master-planning-3a1a715bb",
+      "remaining": [
+        "Nonhistory frozen PromptExecution locale binding and full character/story/inspiration hard wrappers/Gateway;world-dimension full template. Resources alone do not verify specialist requests.",
+        "Full multilingual intent/chapter targeting,selected reference readers,semantic review/repair,adoption/rejection/downstream messages.",
+        "Other products/platforms/players/docs/media/metrics and actual model/native/human/release checks. Foreignreadyfalse;overallgoalactive;no push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
