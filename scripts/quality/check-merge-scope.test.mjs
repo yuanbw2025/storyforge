@@ -777,3 +777,19 @@ test('power editing and original durable tasks retain one captured language, sta
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+
+test('world-rule native taxonomy, preview, drafts and original CAS writer stay connected to source and language changes', () => {
+  for (const path of ['src/i18n/domains/world-rules-ui/es.json', 'src/i18n/domains/registered-context/de.json',
+    'src/i18n/world-rules-ui.ts', 'src/i18n/catalog-source-hashes.json', 'src/lib/types/world-rules.ts',
+    'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/stores/world-rules.ts',
+    'src/components/worldview/WorldRulesPanel.tsx', 'src/components/worldview/WorldRulesNavigation.tsx',
+    'src/components/worldview/WorldRuleEntryEditor.tsx', 'tests/fixtures/i18n/world-rules-ui-source-v1.json',
+    'tests/fixtures/i18n/world-rules-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-world-rules-presentation.test.ts', 'R-I18N-world-rules-ui.test.tsx',
+      'R-I18N-world-rules-context.test.ts', 'R-SFQA121-world-rule-persistence.test.tsx', 'R-AUDIT6-world-rules-views.test.tsx'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

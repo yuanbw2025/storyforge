@@ -291,6 +291,17 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS32-worldview-panels-ui.test.tsx', 'tests/regression/R-AUDIT6-worldview-origin-sidebar.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-rules-ui|registered-context)\/|world-rules-ui\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/types/world-rules.ts',
+      'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts',
+      'src/stores/world-rules.ts', 'src/components/worldview/WorldRulesPanel.tsx',
+      'src/components/worldview/WorldRulesNavigation.tsx', 'src/components/worldview/WorldRuleEntryEditor.tsx',
+      'tests/fixtures/i18n/world-rules-ui-source-v1.json', 'tests/fixtures/i18n/world-rules-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-rules-presentation.test.ts', 'tests/regression/R-I18N-world-rules-ui.test.tsx',
+      'tests/regression/R-I18N-world-rules-context.test.ts', 'tests/regression/R-SFQA121-world-rule-persistence.test.tsx',
+      'tests/regression/R-AUDIT6-world-rules-views.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/power-authoring\/|power-authoring\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/cultivation/power-instruction-language.ts',
       'src/lib/cultivation/power-authoring-contract.ts', 'src/lib/cultivation/power-authoring-adoption.ts',

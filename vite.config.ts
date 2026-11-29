@@ -185,6 +185,10 @@ function manualChunkFor(moduleId: string): string | undefined {
   // keeping synchronous metadata/error rendering outside store/runtime cycles.
   if (/\/src\/i18n\/domains\/codex-generation\/[^/]+\.json$/.test(id)) return 'i18n-codex-generation'
   if (/\/src\/i18n\/domains\/power-authoring\/[^/]+\.json$/.test(id)) return 'i18n-power-authoring'
+  if (/\/src\/i18n\/domains\/world-rules-ui\/[^/]+\.json$/.test(id)) return 'i18n-world-rules-ui'
+  // Rule navigation shares these passive dictionaries with strict AI context
+  // preparation. Keep the data leaves out of store/transaction chunk cycles.
+  if (/\/src\/i18n\/domains\/registered-context\/(?!zh-CN\.json$)[^/]+\.json$/.test(id)) return 'i18n-registered-context-translations'
   // Prompt language resolution is passive: no React, stores or database work
   // runs during module evaluation. Keep it out of the shared store/context
   // cycle, while each foreign dictionary remains its own lazy language chunk.

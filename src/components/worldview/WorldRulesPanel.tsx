@@ -1,3 +1,7 @@
+import { estimateTokens } from '../../lib/ai/context-budget'
+import { useTranslation } from '../../i18n'
+import { worldRulesUiTranslator, worldRulesMessage, WorldRulesGuardErrorV1, worldRulesFailureText, worldRuleTreePresentation, worldRulesDisplayContextTranslator } from '../../i18n/world-rules-ui'
+import MasterFailure from '../agent/MasterFailure'
 /**
  * Phase 32.4 — 世界规则面板（真实与幻想）
  *
@@ -31,7 +35,8 @@ import {
 } from '../../lib/ai/world-rules-manifest'
 import type { Project } from '../../lib/types'
 import type { HistoricalTimelineEvent, HistoricalKeyword } from '../../lib/types/history'
-import { db } from '../../lib/db/schema'
+import { readOwnedRows } from '../../lib/workspace/scope'
+import { compareHistoricalDatesV1 } from '../../lib/history/year-format'
 import { useDialog } from '../shared/Dialog'
 import WorldRuleEntryEditor from './WorldRuleEntryEditor'
 import WorldRulesNavigation from './WorldRulesNavigation'
@@ -77,14 +82,16 @@ function getL2Nodes(
 // ── 主面板 ─────────────────────────────────────────────────────────
 
 export default function WorldRulesPanel({ project, initialProfileId, resizableInputs = false }: Props) {
+  const { lang } = useTranslation(), t = worldRulesUiTranslator(lang)
+  const displayTree = useMemo(() => worldRuleTreePresentation(lang), [lang])
   const compact = useWorldSettingsLayout()
   const dialog = useDialog()
   const {
-    profile, loading, loadProfile,
+    profile, loading, loadProfile, loadedScope,
     updateEntry, deleteEntry,
     updateGlobalNote,
     addCustomNode, deleteCustomNode,
-    filledCount, dirty, pendingSaves, saveError, _persist, discardDraft, localSaveEvidence,
+    filledCount, dirty, pendingSaves, saveError, failureCause, _persist, discardDraft, localSaveEvidence,
   } = useWorldRulesStore()
   const {
     groups: worldGroups,
@@ -95,11 +102,9 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   const [selectedL1, setSelectedL1] = useState<string>(WORLD_RULE_TREE[0].id)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [showPreview, setShowPreview] = useState(false)
-  const [previewText, setPreviewText] = useState('')
-  const [previewTokens, setPreviewTokens] = useState(0)
   const [worldTab, setWorldTab] = useState<number | null>(null)
-  const [actionError, setActionError] = useState('')
-  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState<unknown>(null)
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [discarded, setDiscarded] = useState(false)
   const authorScope = useContext(AuthorRecordSaveScopeV1)
   const [composing, setComposing] = useState(false)
@@ -108,23 +113,23 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   const activeLoad = useRef<symbol | null>(null)
   const reportError = useCallback((cause: unknown) => {
     actionSequence.current++
-    setActionError(cause instanceof Error ? cause.message : '规则操作失败，输入已保留。')
+    setActionError(cause)
   }, [])
   const runEdit = useCallback(async (operation: () => Promise<unknown>) => {
     const action = ++actionSequence.current
-    setActionError('')
+    setActionError(null)
     try {
-      if (composingRef.current) throw new Error('输入法仍在组合世界规则，请完成输入后再操作。')
+      if (composingRef.current) throw new WorldRulesGuardErrorV1('errorComposingAction')
       await operation()
-      if (action === actionSequence.current) setActionError('')
+      if (action === actionSequence.current) setActionError(null)
     } catch (cause) {
-      if (action === actionSequence.current) setActionError(cause instanceof Error ? cause.message : '规则操作失败，输入已保留。')
+      if (action === actionSequence.current) setActionError(cause)
     }
   }, [])
   useEffect(() => registerPendingDraftFlusherV1(() => {
-    if (composingRef.current) throw new Error('输入法仍在组合世界规则，请完成输入后再切换。')
+    if (composingRef.current) throw new WorldRulesGuardErrorV1('errorComposingSwitch')
     const state = useWorldRulesStore.getState()
-    if (state.dirty && state.pendingSaves === 0) throw new Error(state.saveError || '规则草稿尚未保存，输入已保留。')
+    if (state.dirty && state.pendingSaves === 0) throw state.failureCause ?? new WorldRulesGuardErrorV1('errorUnsavedDraft', state.saveError)
   }), [])
   useBeforeUnload(dirty || pendingSaves > 0 || composing)
   const loadRules = useCallback(async () => {
@@ -133,9 +138,9 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     activeLoad.current = request
     try {
       await loadProfile(project.id!, project.enableMultiWorld ? worldTab : null)
-      if (request === activeLoad.current) setLoadError('')
+      if (request === activeLoad.current) setLoadError(null)
     } catch (cause) {
-      if (request === activeLoad.current) setLoadError(cause instanceof Error ? cause.message : '规则加载失败，原输入已保留。')
+      if (request === activeLoad.current) setLoadError(cause)
       throw cause
     }
   }, [project.id, project.enableMultiWorld, worldTab, loadProfile])
@@ -173,18 +178,21 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   }, [loadRules])
 
   useEffect(() => {
+    let active = true
+    const scope = loadedScope && { ...loadedScope }
+    if (!scope) { setTimelineEvents([]); setKeywords([]); return }
     const loadExtras = async () => {
-      const events = await db.historicalTimelineEvents
-        .where('projectId').equals(project.id!)
-        .sortBy('year')
-      setTimelineEvents(events)
-      const kws = await db.historicalKeywords
-        .where('projectId').equals(project.id!)
-        .toArray()
+      const [events, kws] = await Promise.all([
+        readOwnedRows<HistoricalTimelineEvent>(scope, 'historicalTimelineEvents', { owner: 'world' }),
+        readOwnedRows<HistoricalKeyword>(scope, 'historicalKeywords', { owner: 'world' }),
+      ])
+      if (!active) return
+      setTimelineEvents(events.sort(compareHistoricalDatesV1))
       setKeywords(kws)
     }
-    loadExtras()
-  }, [project.id])
+    void loadExtras().catch(cause => { if (active) { setTimelineEvents([]); setKeywords([]); setLoadError(cause) } })
+    return () => { active = false }
+  }, [loadedScope])
 
   const scopedTimelineEvents = useMemo(() => {
     if (!project.enableMultiWorld) return timelineEvents
@@ -196,10 +204,15 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     return keywords.filter(k => (k.worldGroupId ?? null) === (worldTab ?? null))
   }, [project.enableMultiWorld, keywords, worldTab])
 
+  const previewText = useMemo(() => showPreview ? buildWorldRulesManifest(profile, {
+    timelineEvents: scopedTimelineEvents, keywords: scopedKeywords, translator: worldRulesDisplayContextTranslator(lang),
+  }) : '', [showPreview, profile, scopedTimelineEvents, scopedKeywords, lang])
+  const previewTokens = lang === 'zh-CN' ? estimateManifestTokens(previewText) : estimateTokens(previewText)
+
   // 所有 L1 节点（预定义 + 自定义顶级）
   const l1Nodes = useMemo(() => {
     const nodes: WorldRuleNavigationNode[] = []
-    for (const l1 of WORLD_RULE_TREE) {
+    for (const l1 of displayTree) {
       nodes.push({ id: l1.id, label: l1.label, icon: l1.icon, isCustom: false, hints: l1.hints })
     }
     // 自定义 L1（parentId = null）
@@ -211,13 +224,13 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
       }
     }
     return nodes
-  }, [profile])
+  }, [profile, displayTree])
 
   // 当前 L1 下的 L2 列表
   const l2Nodes = useMemo(() => {
-    const predefined = WORLD_RULE_TREE.find(l1 => l1.id === selectedL1)
+    const predefined = displayTree.find(l1 => l1.id === selectedL1)
     return getL2Nodes(selectedL1, predefined, profile?.customNodes || [])
-  }, [selectedL1, profile])
+  }, [selectedL1, profile, displayTree])
 
   // 当前选中节点的 entry
   const currentEntry = useMemo<WorldRuleEntry>(() => {
@@ -229,10 +242,10 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   const currentHints = useMemo<string[]>(() => {
     if (!selectedNode) return []
     // L1 级别
-    const l1 = WORLD_RULE_TREE.find(n => n.id === selectedNode)
+    const l1 = displayTree.find(n => n.id === selectedNode)
     if (l1?.hints) return l1.hints
     // L2 预定义
-    for (const l1Node of WORLD_RULE_TREE) {
+    for (const l1Node of displayTree) {
       const l2 = l1Node.children?.find(n => n.id === selectedNode)
       if (l2?.hints) return l2.hints
     }
@@ -240,16 +253,16 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     const custom = profile?.customNodes.find(n => n.id === selectedNode)
     if (custom?.hints) return custom.hints
     return []
-  }, [selectedNode, profile])
+  }, [selectedNode, profile, displayTree])
 
   // 当前选中节点的标签
   const currentLabel = useMemo<string>(() => {
     if (!selectedNode) return ''
     // L1
-    const l1 = WORLD_RULE_TREE.find(n => n.id === selectedNode)
+    const l1 = displayTree.find(n => n.id === selectedNode)
     if (l1) return `${l1.icon} ${l1.label}`
     // L2 预定义
-    for (const l1Node of WORLD_RULE_TREE) {
+    for (const l1Node of displayTree) {
       const l2 = l1Node.children?.find(n => n.id === selectedNode)
       if (l2) return `${l2.icon} ${l2.label}`
     }
@@ -257,7 +270,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     const custom = profile?.customNodes.find(n => n.id === selectedNode)
     if (custom) return `${custom.icon || '🔖'} ${custom.label}`
     return selectedNode
-  }, [selectedNode, profile])
+  }, [selectedNode, profile, displayTree])
 
   // 统计某个 L1 下已填节点数
   const countL1Filled = useCallback((l1Id: string): number => {
@@ -290,9 +303,9 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
 
   const handleDeleteCustomNode = useCallback(async (nodeId: string, label: string) => {
     const ok = await dialog.confirm({
-      title: `删除「${label}」及其设定？`,
-      message: '此操作不可恢复。',
-      confirmText: '删除',
+      title: worldRulesMessage('deleteNodeTitle', { label }),
+      message: worldRulesMessage('irreversible'),
+      confirmText: worldRulesMessage('delete'),
       tone: 'danger',
     })
     if (!ok) return
@@ -304,28 +317,16 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
 
   const handleClearEntry = useCallback(async (nodeId: string) => {
     const ok = await dialog.confirm({
-      title: '清空此节点的所有设定？',
-      message: '此操作不可恢复。',
-      confirmText: '清空',
+      title: worldRulesMessage('clearTitle'),
+      message: worldRulesMessage('irreversible'),
+      confirmText: worldRulesMessage('clear'),
       tone: 'danger',
     })
     if (ok) await runEdit(() => deleteEntry(nodeId))
   }, [deleteEntry, dialog, runEdit])
 
   // 预览清单
-  const handleTogglePreview = useCallback(async () => {
-    if (showPreview) {
-      setShowPreview(false)
-      return
-    }
-    const text = buildWorldRulesManifest(profile, {
-      timelineEvents: scopedTimelineEvents,
-      keywords: scopedKeywords,
-    })
-    setPreviewText(text)
-    setPreviewTokens(estimateManifestTokens(text))
-    setShowPreview(true)
-  }, [showPreview, profile, scopedTimelineEvents, scopedKeywords])
+  const handleTogglePreview = useCallback(() => setShowPreview(current => !current), [])
 
   const handleSwitchWorld = useCallback((worldGroupId: number) => {
     void runEdit(async () => {
@@ -368,24 +369,20 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   if (loading || !profile || profile.projectId !== project.id || (profile.worldGroupId ?? null) !== targetGroup) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 h-64">
-        <span role={actionError || saveError || loadError ? 'alert' : undefined} className="text-text-muted">
-          {actionError || saveError || loadError || (discarded ? '未保存输入已按你的选择放弃，可以切换页面。' : '加载中...')}
-        </span>
-        {loadError && !loading && <button type="button" className="text-accent underline" onClick={() => { void runEdit(loadRules) }}>
-          重试加载规则
-        </button>}
+        <div className="text-text-muted">{(actionError || saveError || loadError) ? <MasterFailure cause={actionError || failureCause || loadError || saveError} message={worldRulesFailureText(lang, actionError || failureCause || loadError || saveError, loadError ? 'errorLoad' : saveError ? 'errorSave' : 'errorAction')}/> : (discarded ? t('discarded') : t('loading'))}</div>
+        {!!loadError && !loading && <button type="button" className="text-accent underline" onClick={() => { void runEdit(loadRules) }}>{t('retryLoad')}</button>}
       </div>
     )
   }
 
   const noteLayout = inputAreaLayoutV1(resizableInputs, 'rules.note')
   const retrySave = () => {
-    if (composingRef.current) { reportError(new Error('输入法仍在组合世界规则，请完成输入后重试。')); return }
+    if (composingRef.current) { reportError(new WorldRulesGuardErrorV1('errorComposingRetry')); return }
     void runEdit(() => _persist())
   }
   const saveFeedback = authorScope ? <LocalSaveStatus status={saveError ? 'failed' : pendingSaves > 0 ? 'saving'
     : dirty || composing ? 'dirty' : matchesWorldRulesLocalSaveV1(profile, authorScope, localSaveEvidence) ? 'saved' : 'unconfirmed'}
-    error={saveError} retryLabel="重试保存规则" retry={retrySave} /> : null
+    failure={saveError ? { cause: failureCause ?? saveError } : undefined} retryLabel={t('retrySave')} retry={retrySave} /> : null
   const renderNote = (control?: AreaControlV1) => (
     <CTextarea
       ref={control?.ref}
@@ -394,7 +391,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
       onCompositionEndCapture={control?.compositionEnd}
       value={profile.globalNote || ''}
       onChange={event => { const note = event.target.value; void runEdit(() => updateGlobalNote(note)) }}
-      placeholder="例如：本作以唐代为蓝本但加入仙侠元素，凡是涉及朝堂制度的一律遵循史实，力量体系完全虚构。"
+      placeholder={t('notePlaceholder')}
       rows={3}
       className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-bg-base text-text-primary placeholder:text-text-muted/50 focus:ring-1 focus:ring-accent focus:border-accent resize-y"
     />
@@ -415,11 +412,8 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
       {!compact && <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <span>⚖️</span> 真实与幻想
-          </h2>
-          <p className="text-sm text-text-muted mt-1">
-            按维度声明现实参照与架空改造，生成时作为作者约束读取；这些声明不等于系统已完成史实核验。
-            <span className="ml-2 text-accent">{filled} 个维度已设定</span>
+            <span>⚖️</span>{t('pageTitle')}</h2>
+          <p className="text-sm text-text-muted mt-1">{t('pageHelp')}<span className="ml-2 text-accent">{t('filledCount', { count: filled })}</span>
           </p>
         </div>
         <button
@@ -427,28 +421,26 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-bg-elevated hover:bg-bg-hover text-text-secondary transition-colors"
         >
           {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          {showPreview ? '关闭预览' : 'AI 清单预览'}
+          {showPreview ? t('closePreview') : t('preview')}
         </button>
       </div>}
 
-      {(dirty || pendingSaves > 0 || actionError || saveError || loadError) && <div className="space-y-2 rounded border border-amber-500/30 p-3 text-xs">
-        {(dirty || pendingSaves > 0 || actionError || saveError) && <p role={actionError || saveError ? 'alert' : 'status'} className="text-amber-400">
-          {saveError || actionError || (pendingSaves ? '正在保存规则…' : '规则输入尚未保存。')}
-          {(saveError || actionError) && ' 原输入仍保留在本页，请重试或导出草稿。'}
-        </p>}
-        {loadError && <p role="alert" className="text-amber-400">{loadError}</p>}
+      {!!(dirty || pendingSaves > 0 || actionError || saveError || loadError) && <div className="space-y-2 rounded border border-amber-500/30 p-3 text-xs">
+        {!!(actionError || saveError) && <MasterFailure cause={actionError || failureCause || saveError} message={worldRulesFailureText(lang, actionError || failureCause || saveError, saveError ? 'errorSave' : 'errorAction')} className="text-amber-400"><p>{t('retainedHelp')}</p></MasterFailure>}
+        {!(actionError || saveError) && (dirty || pendingSaves > 0) && <p role="status" className="text-amber-400">{t(pendingSaves ? 'saving' : 'unsaved')}</p>}
+        {!!loadError && <MasterFailure cause={loadError} message={worldRulesFailureText(lang, loadError, 'errorLoad')} className="text-amber-400"/>}
         <div className="flex gap-3">
-          <button type="button" className="text-accent underline" onClick={exportDraft}>导出未保存规则草稿</button>
-          <button type="button" disabled={pendingSaves > 0 || composing} className="text-accent underline" onClick={retrySave}>重试保存规则</button>
-          {loadError && <button type="button" disabled={pendingSaves > 0} className="text-accent underline" onClick={() => {
+          <button type="button" className="text-accent underline" onClick={exportDraft}>{t('exportDraft')}</button>
+          <button type="button" disabled={pendingSaves > 0 || composing} className="text-accent underline" onClick={retrySave}>{t('retrySave')}</button>
+          {!!loadError && <button type="button" disabled={pendingSaves > 0} className="text-accent underline" onClick={() => {
             void runEdit(async () => {
               await flushPendingEditsV1()
               await loadRules()
             })
-          }}>重试加载规则</button>}
+          }}>{t('retryLoad')}</button>}
           <button type="button" disabled={pendingSaves > 0} className="text-text-muted underline" onClick={() => {
-            try { discardDraft(); actionSequence.current++; setActionError(''); setDiscarded(true) } catch (cause) { reportError(cause) }
-          }}>放弃未保存规则输入</button>
+            try { discardDraft(); actionSequence.current++; setActionError(null); setDiscarded(true) } catch (cause) { reportError(cause) }
+          }}>{t('discardDraft')}</button>
         </div>
       </div>}
 
@@ -498,16 +490,14 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
           onDeleteNode={() => { if (selectedNode) void handleDeleteCustomNode(selectedNode, currentLabel) }}
           onClearEntry={() => { if (selectedNode) void handleClearEntry(selectedNode) }}
           toolbarActions={compact && <button type="button" onClick={handleTogglePreview} className="text-xs text-accent underline">
-            {showPreview ? '关闭预览' : 'AI 清单预览'}
+            {showPreview ? t('closePreview') : t('preview')}
           </button>}
         />
       </div>
 
       {/* 全局补充说明 */}
       <div className="border border-border rounded-xl p-4 bg-bg-base">
-        <label className="block text-sm font-medium text-text-secondary mb-1.5">
-          📝 全局补充说明（对 AI 的额外约束，适用于所有维度）
-        </label>
+        <label className="block text-sm font-medium text-text-secondary mb-1.5">{t('noteLabel')}</label>
         {noteLayout ? <ResizableInputArea options={noteLayout}>{renderNote}</ResizableInputArea> : renderNote()}
         {saveFeedback}
       </div>
@@ -516,11 +506,9 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
       {showPreview && (
         <div className="border border-border rounded-xl p-4 bg-bg-elevated">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-text-secondary">
-              AI 清单预览
-            </h3>
+            <h3 className="text-sm font-semibold text-text-secondary">{t('preview')}</h3>
             <span className="text-xs text-text-muted">
-              约 {previewTokens.toLocaleString()} tokens（{previewText.length.toLocaleString()} 字符）
+              {t('previewMetrics', { tokens: previewTokens, characters: previewText.length })}
             </span>
           </div>
           {previewText ? (
@@ -528,7 +516,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
               {previewText}
             </pre>
           ) : (
-            <p className="text-sm text-text-muted italic">暂无设定内容。填写上方维度后，这里会显示注入 AI 的结构化清单。</p>
+            <p className="text-sm text-text-muted italic">{t('emptyPreview')}</p>
           )}
         </div>
       )}

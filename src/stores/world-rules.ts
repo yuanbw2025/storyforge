@@ -1,3 +1,4 @@
+import { WorldRulesGuardErrorV1 } from '../i18n/world-rules-ui'
 /**
  * 世界规则由 World 拥有，按 worldGroupId 区分同一世界的规则记录。
  */
@@ -31,7 +32,7 @@ export interface WorldRulesLocalSaveEvidenceV1 {
 async function nativeRuleEvidence(profile: WorldRulesProfile, scope: WorkspaceScope): Promise<WorldRulesLocalSaveEvidenceV1> {
   const identity = getTableSpec('worldRulesProfiles').resourceIdentity!, uid = Reflect.get(profile, identity.field)
   if (profile.id == null || !isPortableResourceUidV1(uid, identity.resourceKind)
-    || !await assertRecordInScope(scope, 'worldRulesProfiles', profile, { owner: 'world' })) throw new Error('规则记录身份或归属变化，尚未确认本机保存。')
+    || !await assertRecordInScope(scope, 'worldRulesProfiles', profile, { owner: 'world' })) throw new WorldRulesGuardErrorV1('errorIdentityUnconfirmed')
   return { scope: { ...scope }, recordId: profile.id, resourceUid: uid, worldGroupId: profile.worldGroupId ?? null,
     content: ruleContent(profile), updatedAt: profile.updatedAt }
 }
@@ -49,7 +50,7 @@ async function verifyWorldGroup(scope: WorkspaceScope, groupId?: number | null) 
   if (groupId == null) return
   const group = await db.worldGroups.get(groupId)
   if (!await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-    throw new Error('规则所属的世界组已删除或归属变化，请重新选择世界组。')
+    throw new WorldRulesGuardErrorV1('errorGroupChanged')
   }
 }
 
@@ -61,6 +62,8 @@ interface WorldRulesState {
   pendingSaves: number
   dirty: boolean
   saveError: string
+  /** Transient original cause for native rendering; never persisted with the profile. */
+  failureCause: unknown
   failureToken: PendingEditFailureTokenV1 | null
   localSaveEvidence: WorldRulesLocalSaveEvidenceV1 | null
 
@@ -103,12 +106,12 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
   loadedScope: null,
   pendingSaves: 0,
   dirty: false,
-  saveError: '',
+  saveError: '', failureCause: null,
   failureToken: null,
   localSaveEvidence: null,
 
   loadProfile: async (scopeInput: WorkspaceScopeLike, worldGroupId: number | null = null) => {
-    if (get().dirty || get().pendingSaves) throw new Error('当前规则草稿尚未保存，请先重试或导出并放弃未保存输入。')
+    if (get().dirty || get().pendingSaves) throw new WorldRulesGuardErrorV1('errorUnsavedSwitch')
     const request = ++profileReadRequest
     set({ loading: true })
     try {
@@ -138,14 +141,14 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
       if (request !== profileReadRequest) return
       const actual = profile?.id != null ? await db.worldRulesProfiles.get(profile.id) : undefined
       if (!profile || !actual || (actual.worldGroupId ?? null) !== targetWorldGroupId || ruleContent(actual) !== ruleContent(profile)
-        || Reflect.get(actual, getTableSpec('worldRulesProfiles').resourceIdentity!.field) !== Reflect.get(profile, getTableSpec('worldRulesProfiles').resourceIdentity!.field)) throw new Error('规则提交回读已变化，请重新读取。')
-      if (!await assertRecordInScope(scope, 'worldRulesProfiles', actual, { owner: 'world' })) throw new Error('规则记录归属已变化，请重新读取。')
+        || Reflect.get(actual, getTableSpec('worldRulesProfiles').resourceIdentity!.field) !== Reflect.get(profile, getTableSpec('worldRulesProfiles').resourceIdentity!.field)) throw new WorldRulesGuardErrorV1('errorReadbackChanged')
+      if (!await assertRecordInScope(scope, 'worldRulesProfiles', actual, { owner: 'world' })) throw new WorldRulesGuardErrorV1('errorOwnerChangedReload')
       const identity = getTableSpec('worldRulesProfiles').resourceIdentity!
       const evidence = isPortableResourceUidV1(Reflect.get(actual, identity.field), identity.resourceKind) ? await nativeRuleEvidence(actual, scope) : null
       if (request !== profileReadRequest) return
-      if (get().dirty || get().pendingSaves) throw new Error('规则加载期间又有作者输入，已保留原编辑目标和草稿。')
+      if (get().dirty || get().pendingSaves) throw new WorldRulesGuardErrorV1('errorInputDuringLoad')
       lastSavedContent = profile ? ruleContent(profile) : undefined
-      set({ profile: actual, loadedScope: scope, activeWorldGroupId: targetWorldGroupId, dirty: false, saveError: '', failureToken: null, localSaveEvidence: evidence })
+      set({ profile: actual, loadedScope: scope, activeWorldGroupId: targetWorldGroupId, dirty: false, saveError: '', failureCause: null, failureToken: null, localSaveEvidence: evidence })
     } finally {
       if (request === profileReadRequest) set({ loading: false })
     }
@@ -153,15 +156,15 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   _persist: async (profile = get().profile, frozenScope = get().loadedScope) => {
     if (!profile?.id || !frozenScope) {
-      const error = new Error('规则编辑目标尚未加载，输入未保存。')
-      set({ saveError: error.message, dirty: profile != null })
+      const error = new WorldRulesGuardErrorV1('errorTargetNotLoaded')
+      set({ saveError: error.message, failureCause: error, dirty: profile != null })
       throw error
     }
     const scope = { ...frozenScope }, id = profile.id
     const revision = ++profileEditRevision
     const identity = getTableSpec('worldRulesProfiles').resourceIdentity!
     const uid = Reflect.get(profile, identity.field)
-    set({ pendingSaves: get().pendingSaves + 1, dirty: true, saveError: '' })
+    set({ pendingSaves: get().pendingSaves + 1, dirty: true, saveError: '', failureCause: null })
     try {
       const snapshot = structuredClone(profile)
       await coordinatePendingEditV1({
@@ -170,52 +173,52 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
           const savedContent = await db.transaction('rw', scopeTransactionTables(db.worldRulesProfiles, db.worldGroups), async () => {
             await resolveScopeLike(scope)
             const current = await db.worldRulesProfiles.get(id)
-            if (!current) throw new Error('规则目标已删除，输入已保留；请导出草稿，不能自动重建已删除目标。')
+            if (!current) throw new WorldRulesGuardErrorV1('errorTargetDeleted')
             if (snapshot.projectId !== scope.projectId || !await assertRecordInScope(scope, 'worldRulesProfiles', current, { owner: 'world' })
               || (current.worldGroupId ?? null) !== (snapshot.worldGroupId ?? null)) {
-              throw new Error('规则目标的归属已变化，输入已保留，未写入其他世界。')
+              throw new WorldRulesGuardErrorV1('errorTargetOwnerChanged')
             }
             if (!isPortableResourceUidV1(uid, identity.resourceKind) || Reflect.get(current, identity.field) !== uid) {
-              throw new Error('规则目标的身份已变化，输入已保留，请检查原规则。')
+              throw new WorldRulesGuardErrorV1('errorTargetIdentityChanged')
             }
             await verifyWorldGroup(scope, snapshot.worldGroupId)
             if (ruleContent(current) !== lastSavedContent) {
-              throw new Error('其他页面已修改这份规则，本页输入已保留。请导出草稿，重新打开后核对修改。')
+              throw new WorldRulesGuardErrorV1('errorConcurrentEdit')
             }
             const patch = { entries: snapshot.entries, customNodes: snapshot.customNodes, globalNote: snapshot.globalNote, updatedAt: Date.now() }
-            if (await db.worldRulesProfiles.update(id, patch) !== 1) throw new Error('规则目标已删除或未更新，输入已保留。')
+            if (await db.worldRulesProfiles.update(id, patch) !== 1) throw new WorldRulesGuardErrorV1('errorNoRowUpdated')
             const saved = await db.worldRulesProfiles.get(id)
             if (!saved || ruleContent(saved) !== ruleContent(patch)) {
-              throw new Error('规则保存回读未通过，输入已保留，请重试。')
+              throw new WorldRulesGuardErrorV1('errorSaveReadback')
             }
             return ruleContent(saved)
           })
           lastSavedContent = savedContent
           const actual = await db.worldRulesProfiles.get(id)
           if (!actual || ruleContent(actual) !== savedContent || Reflect.get(actual, identity.field) !== uid
-            || (actual.worldGroupId ?? null) !== (snapshot.worldGroupId ?? null)) throw new Error('规则提交后原文尚未确认，输入已保留，请重试。')
+            || (actual.worldGroupId ?? null) !== (snapshot.worldGroupId ?? null)) throw new WorldRulesGuardErrorV1('errorCommitUnconfirmed')
           const evidence = await nativeRuleEvidence(actual, scope)
           if (revision === profileEditRevision && get().profile?.id === id && sameScope(get().loadedScope, scope)) set({ localSaveEvidence: evidence })
         },
       })
       if (revision === profileEditRevision && get().profile?.id === id && sameScope(get().loadedScope, scope)) {
-        set({ dirty: false, saveError: '', failureToken: null })
+        set({ dirty: false, saveError: '', failureCause: null, failureToken: null })
       }
     } catch (cause) {
       if (revision === profileEditRevision && get().profile?.id === id && sameScope(get().loadedScope, scope)) {
-        set({ dirty: true, saveError: cause instanceof Error ? cause.message : '规则保存失败，输入已保留。', failureToken: capturePendingEditFailureV1(cause) ?? null })
+        set({ dirty: true, saveError: cause instanceof Error ? cause.message : new WorldRulesGuardErrorV1('errorSave').message, failureCause: cause, failureToken: capturePendingEditFailureV1(cause) ?? null })
       }
       throw cause
     } finally { set({ pendingSaves: Math.max(0, get().pendingSaves - 1) }) }
   },
 
   discardDraft: () => {
-    if (get().pendingSaves) throw new Error('规则仍在保存，请等待保存结束后再处理草稿。')
+    if (get().pendingSaves) throw new WorldRulesGuardErrorV1('errorStillSaving')
     const token = get().failureToken
     if (token) acknowledgePendingEditFailureV1({ token, decision: 'abandon-command' })
     profileReadRequest++; profileEditRevision++
     lastSavedContent = undefined
-    set({ profile: null, loadedScope: null, dirty: false, saveError: '', failureToken: null, loading: false, localSaveEvidence: null })
+    set({ profile: null, loadedScope: null, dirty: false, saveError: '', failureCause: null, failureToken: null, loading: false, localSaveEvidence: null })
   },
 
   getEntry: (nodeId: string) => {
@@ -224,7 +227,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   updateEntry: async (nodeId, field, value) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
 
     const existing = profile.entries[nodeId] || createEmptyEntry()
     const updated = { ...existing, [field]: value }
@@ -244,7 +247,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   deleteEntry: async (nodeId) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
 
     const entries = { ...profile.entries }
     delete entries[nodeId]
@@ -255,7 +258,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   updateGlobalNote: async (note) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
     const next = { ...profile, globalNote: note }
     set({ profile: next, dirty: true })
     await _persist(next, loadedScope)
@@ -263,7 +266,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   addCustomNode: async (nodeData) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
 
     const id = `custom_${Date.now()}`
     const node: CustomWorldRuleNode = { ...nodeData, id }
@@ -276,7 +279,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   updateCustomNode: async (id, updates) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
 
     const customNodes = profile.customNodes.map(n =>
       n.id === id ? { ...n, ...updates } : n
@@ -288,7 +291,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
 
   deleteCustomNode: async (id) => {
     const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new Error('规则尚未加载，输入未保存。')
+    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
 
     // 删除节点本身 + 所有以它为 parent 的子节点
     const toDelete = new Set<string>([id])
