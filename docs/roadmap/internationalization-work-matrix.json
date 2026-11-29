@@ -7383,17 +7383,153 @@
         "History full baseline/consult-storm templates/strict native heading protocol/frozen durable locale and restored candidate verification;backend parser/adoption/service errors;generic planner/review/repair.",
         "Other products/clients/players/docs/media/units/real models/human/release;full assets45/251(206remaining),selects7/53(46remaining).Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-analysis-instructions-59",
+      "date": "2026-11-29",
+      "baseCommit": "539bc9eadaa547c11656f6163084c49564e52f86",
+      "sourceCommit": "43d1b064b3e236c7d15e6fc880e4ef147e502c75",
+      "coreCommit": "497e66c70be7b752abb9c0b799f2080ed847aa5c",
+      "manualCommit": "eba7983c7c72987a771592a506bbd1a33206ca91",
+      "status": "complete-history-analysis-instructions-and-frozen-language-scope-verified;backend-errors-and-whole-project-pending",
+      "scope": [
+        "2complete stock assets including appended historical-content methods;84analysis messages+1registered source label+2PromptEditor module options in all6locales.90closed-function nodes mapped;47/251fullassets,7/53selects.",
+        "Freeze global language+selected template before actual save/scope/retry awaits;foreign request locale/source hash and original execution binding match;old absence retains complete Chinese bytes/hashes/protocol.",
+        "Resource unreadability never creates stale/unsafe/cancel authority;preserve checkpoint/confirmation/field state;strict native ordered headings for generation/parse/restore/adoption;no new schema/table/owner/write/context/budget/retry/Work-language preference."
+      ],
+      "evidence": [
+        {
+          "command": "node scripts/quality/check-merge-scope.mjs 539bc9eadaa547c11656f6163084c49564e52f86",
+          "result": "237files4326pass10existing skips+70Nodepass.200direct+7new native complete-template editor cases.Strict types/18source-testfiles lint/resources/fullbuild/originalbudget pass.First scope stale generated manual and second manifest fingerprint suite-level failure retained;official generation and independently remeasured v2 correct final bindings."
+        },
+        {
+          "command": "Actual source Chromium isolated HistoryPanel, native IndexedDB and synthetic local HTTP transport",
+          "result": "12cases462views154screenshots48modelPOSTs48completedruns10foreignnetworkresourcefailures;0ownedHan/overflow/pageerrors/external/unexpectedPOST/flaky/skip.Only exact original text leaves allowed;0Work World.Core497e66c70bytes with28unchanged actual native sources/templates/tests and language versions bound to final43d1.7new actual template selector/clone/activation/cursor/switch/exchange cases cover added PromptEditor labels.Outer compatibility Work group store and World routes not accepted."
+        },
+        {
+          "command": "Actual current compiled public assembler/localizer/catalogs, host/text/freeze",
+          "result": "48analysiscontexts504fullmessages12completeassets;0ownedforeignHan/Workleak/DBmutation/network/models.96rootplans552historymessages18legacy108Work108zeroWorkWorld90implicitfrozenlocale1620/972originalchecks54/54finalhashes.Production analysisdurable private,source-browser separately verified,not claimed direct compiled public call.420current narrative inputs match;original host55/firstv1 receipts and corpus retained,all independent measured outcomes/gaps/acceptance flags unchanged in active v2."
+        }
+      ],
+      "artifactId": "history-analysis-43d1b064b",
+      "runtimeInitialSealedFiles": 386,
+      "inventory": {
+        "sourceCommit": "43d1b064b3e236c7d15e6fc880e4ef147e502c75",
+        "exactGitPaths": true,
+        "count": 19434,
+        "pathSetSHA256": "0afbf7aa02caa8e74ff5d9dcaa44294f998b1c34befea666e1f3a29ac765ab2a",
+        "compressedSHA256": "5d24461c71d13120b0c6c03a0515758cab96fb923f63aefc4fb262a459bd9864",
+        "summary": {
+          "files": 19434,
+          "hanFiles": 12683,
+          "hanLines": 324631,
+          "localeFiles": 536,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26221,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2574,
+              "hanFiles": 2142,
+              "hanLines": 52082,
+              "localeFiles": 123,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 285,
+              "hanFiles": 41,
+              "hanLines": 3687,
+              "localeFiles": 58,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 378,
+              "hanFiles": 309,
+              "hanLines": 15804,
+              "localeFiles": 51,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15124,
+              "hanFiles": 9664,
+              "hanLines": 210138,
+              "localeFiles": 247,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8411,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "History backend/type/parser/adoption/service errors;outer World/group compatibility Work routes;generic planner/review/repair.",
+        "Other products/native clients/standalone players/help-docs/media/counting/real models/human/release.Fullassets47/251(204remaining),selects7/53(46remaining).Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "435dda2727dcfd876469fe1b7bdd356fa005004c",
-    "files": 19417,
-    "hanFiles": 12675,
-    "hanLines": 324193,
+    "commit": "43d1b064b3e236c7d15e6fc880e4ef147e502c75",
+    "files": 19434,
+    "hanFiles": 12683,
+    "hanLines": 324631,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "ac455c8ffbf7ca22f48f83ce7231071b7caf2a7b154e3ce8b7f0da129fb68ed8",
-    "artifactId": "history-product-435dda272"
+    "compressedSHA256": "5d24461c71d13120b0c6c03a0515758cab96fb923f63aefc4fb262a459bd9864",
+    "artifactId": "history-analysis-43d1b064b"
   }
 }
