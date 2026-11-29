@@ -8539,14 +8539,49 @@
         },
         {
           "command": "Uncommitted actual UI diagnosis; unfinished generation/confirmation acceptance",
-          "result": "同一工作树保留未提交的词条主面板联调：128个新增六语界面消息、原始原因的精确折叠展示、动态弹窗/通知、原值选项和组合输入保护。六语言×普通/紧凑的12项实际手工分类/新建词条/删除确认已通过隔离数据库与真实Store、Dialog、Toast及详情。早期定位失败来自按钮空白和在写回结束前继续操作的夹具；按实际可交互状态等待修正。另12项生成/阻塞原件的六语联调尚未关闭：实际发现未准备模板时的冷启动拒绝，以及语言切换后按当前模板重算freshness导致原候选不能采纳。不能改用提前准备/切回中文或模拟生成来把这两类缺口计为通过。"
+          "result": "同一工作树保留未提交的词条主面板联调：128个新增六语界面消息、原始原因的精确折叠展示、动态弹窗/通知、原值选项和组合输入保护。六语言×普通/紧凑的12项实际手工分类/新建词条/删除确认已通过隔离数据库与真实Store、Dialog、Toast及详情。早期定位失败来自按钮空白和在写回结束前继续操作的夹具；按实际可交互状态等待修正。另12项生成/阻塞原件的六语联调尚未关闭：实际发现未准备模板时的冷启动拒绝，初步还把V2采纳失败归因于模板freshness。批次81已核实该次失败来自夹具在保存结束前点击确认，V2正式采纳原本不按当前模板重算；确有问题的是V2后续派发与V1继续/采纳核验。该阶段失败原件保留，后续见批次81的实际修复和验证。"
         }
       ],
       "artifact": "codex-resources-language-630304cc5",
       "remaining": [
         "后续须把发起语言与实际资源版本接入原V1/V2运行，完整翻译后拼接合同/注册基线与进度包装，按同一捕获语言准备模板、渲染和核对freshness；原始捕获/owner/协议选项值/未知结果不重发规则保持。然后关闭上述六语实际路径，再继续世界力量/规则、其它187份模板与40项select、其它产品/客户端/播放器/帮助/媒资/计量、外语意图和真实模型/人工/发行。8条原过期Skill记录未改日期；外语ready:false、全项目not-complete、总目标active，未push、主干合并、部署或发行。"
       ],
-      "delivery": "Local independent branch only. Uncommitted UI integration preserved. No push/main merge/deploy/release."
+      "delivery": "Local independent branch only. Uncommitted UI integration preserved. No push/main merge/deploy/release.",
+      "followUpBatch": "codex-runtime-ui-81",
+      "historicalDiagnosisCorrection": "更正批次80的初步定位：V2正式采纳本来使用冻结原件并跳过当前模板freshness重算，彼次失败来自夹具在草稿保存结束前点击确认；不是V2采纳被界面语言改坏。确需固定原语言的是V2后续派发核验、V1继续与采纳链路。原失败日志及历史快照保留，本批按真实可交互状态等待并补全上述链路，没有提前准备外语或切回中文掩盖缺口。"
+    },
+    {
+      "id": "codex-runtime-ui-81",
+      "date": "2026-11-30",
+      "baseCommit": "1fdd9b48e2fd7f074882f7144a9d414fd8b77e9a",
+      "sourceCommit": "93567cbf4431e584d2a2c82f3c1a07db2751f19a",
+      "verificationCommit": "93567cbf4431e584d2a2c82f3c1a07db2751f19a",
+      "status": "codex-panel-complete-instructions-and-recovery-engineering-verified;whole-project-and-real-model-acceptance-pending",
+      "scope": [
+        "词条主面板与完整运行链批次81（codex-runtime-ui-81）：基线1fdd9b48e，实现93567cbf4。CodexPanel普通/紧凑入口、分类/新建/删除、提取/补全、候选编辑/确认、错误/恢复、动态弹窗和通知接入同一语言选择；codex-ui从100增至229项，六语原100项逐值不变。新增codex-generation的32项六语言资源，覆盖V1/V2完整后拼接硬约束、JSON示例、登记基线、选项协议、进度/上下文包装、默认请求、运行目标和两类请求失败。完整模板仍64/251、Prompt select仍13/53，尚余187份/40项。",
+        "新发起V1/V2在异步准备前捕获当前语言，准备完整内置模板与注册说明，冻结实际语言资源版本；V1原plan及执行绑定、V2原root携带可选语言见证。继续/重新派发按原运行语言校验、渲染，不随界面改写；改动实际指令资源会使版本核验失败。旧载体缺省中文且不补字段，旧hash和原证据保留。独立改动前完整请求夹具逐字相等；旧生产者实际生成的V1数据库夹具在六语言下读取和正式确认均通过。没有增加作品语言设置、表、迁移、owner或写权限。",
+        "真实补全请求曾暴露Context Gateway仍发送中文内置分类名/fieldSchema。现复用原Canon显示投影，按编译源与属性见证呈现内置名称、字段/占位和选项含义；原canonical内容/descriptor/sourceRef/hash、作者自定义中文和导出保持。提取目标基线另行给出原select保存值及显示含义，明确禁止把显示标签当保存值。8个关键原基线读取、解析、transport schema、V1/V2采纳/审阅/草稿保存及V2继续执行函数体逐字不变，正式采纳仍由原路径负责。"
+      ],
+      "evidence": [
+        {
+          "command": "Actual six-language UI, generation/old candidate/recovery, canonical presentation and original lifecycle regressions",
+          "result": "19文件332个唯一用例通过，报告交叉重复不重复计数；同名参数化反例按原位置区分null/undefined。包含六语言×普通/紧凑真实组件12项、V2候选/IME/原选项保存与确认6项、未完整记录只读/无重发6项、V1补全切换后确认6项、V2收到回答前切换与无重发恢复6项；另验证V1中断后仅继续剩余分块、旧候选确认、全部请求后拼接和Canon原值/导出。实际Store/Dialog/Toast、隔离DB和截获合成模型传输边界有证据，零真实模型、前台窗口、原生设备或人工验收。"
+        },
+        {
+          "command": "Strict types/lint, ongoing source gates and complete build/bundle budget",
+          "result": "严格应用类型、关联新增测试类型、相关应用/测试与工程文件零警告lint、六语言资源和74项持续路由检查通过。新增/修改词条面板、完整指令/语言包、原运行/来源/Canon显示或旧夹具会选中语言切换、旧数据及原V1/V2回归。统一完整构建通过；包体门随后发现公共context-sources达630.8 KiB/184.3 KiB gzip，超过原600/180预算。把纯指令JSON作为无反向依赖的独立缓存分块后只重建App/PWA一次，预算通过：入口13.5/5.7 KiB，最大普通块594.7/165.6 KiB，PDF worker2157.9/475.2 KiB。没有提高门槛或重复构建播放器；App段32个归一化告警身份与上一构建相同，未新增，不能据此声称旧告警已修复。"
+        },
+        {
+          "command": "Independent unchanged-observation baseline measurement and old fixture compatibility",
+          "result": "开工指纹审查发现390项中注册来源文件变化、领域63项中Canon provider变化；先固定新指针和历史记录再独立测量，新manifest及比较器指针变化同样纳入新指纹；新codex81两份回执与旧观察/已知缺口/不支持项/验收标记逐值相同，随后普通比较及调用方通过。IR18项原指纹未变，复用原回执。新回执保留生成时HEAD=1fdd9b48e及实际输入指纹，最终输入逐项对应本批源码，不伪造测量提交。首次新夹具误将导出时间戳变化当成数据改写，固定仅Date的测试时钟后六语言检查通过；数字格式器把1000写成1,000的实际中文兼容差异已修正，协议数字使用原十进制字符串，旧gold不改。"
+        }
+      ],
+      "correctionToBatch80": "更正批次80的初步定位：V2正式采纳本来使用冻结原件并跳过当前模板freshness重算，彼次失败来自夹具在草稿保存结束前点击确认；不是V2采纳被界面语言改坏。确需固定原语言的是V2后续派发核验、V1继续与采纳链路。原失败日志及历史快照保留，本批按真实可交互状态等待并补全上述链路，没有提前准备外语或切回中文掩盖缺口。",
+      "artifact": "codex-runtime-ui-93567cbf4",
+      "remaining": [
+        "本批只关闭上述词条主面板与指令/恢复工程闭包。世界力量/规则、其它187份模板/40项select、其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图/否定/章节定位、真实模型/人工/发行继续施工；8条既有过期Skill未修改日期或重复空跑。外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "Local independent branch only; no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
