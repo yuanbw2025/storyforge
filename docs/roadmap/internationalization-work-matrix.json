@@ -8076,6 +8076,41 @@
         "Other Master messages/guards/labels/issues and full planner/review/repair/intent; legacy chapter V1 locale/output constraint migration; other products/platforms/docs/media/units.",
         "Component UI evidence only; no complete App/native/real-model/human acceptance. Full prompt coverage47/251,select groups7/53 unchanged. Foreignreadyfalse;wholegoalactive;no push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "master-runtime-messages-68",
+      "date": "2026-11-29",
+      "baseCommit": "86f4182f1d96bf67f61102cb6c6f485d44e13397",
+      "sourceCommit": "a60caf4d6e864460d6d4b91e8ec76b453142cd11",
+      "status": "targeted-runtime-messages-verified;production-compiled-integration-and-whole-project-pending",
+      "scope": [
+        "19 new master-ui keys,443 total; existing424 values and other manifest rows unchanged in6 languages. Six typed local guard identities preserve independent legacy Error bytes and original conditions.",
+        "15 owned message identities: initial3 unchanged;12 parameterized count/summary/diagnostic/usage messages. Strict parameters, original leaves and captured display locale; no owner/table/adoption/run authority changes.",
+        "Legacy budget formatter preserved. Actual observed usage null/zero distinction and all existing budget policy facts retained."
+      ],
+      "evidence": [
+        {
+          "command": "New runtime contracts,actual Hook refusals and expanded existing registry lifecycle tests",
+          "result": "26 new pure/DOM cases +12 new Hook cases pass;18 resolver refusals and6 existing World writer admission refusals;0Run/Work-on-World/model/formal write. Initial12 invalid test fixtures retained and repaired, only affected file rerun.15 identity Work6 roundtrips/World6 original backup refusals."
+        },
+        {
+          "command": "Semantic resource scope and conservative official direct import closure",
+          "result": "56 files1177 cases:6 current files84 reused +50 files1093 freshly passed. All424 old native values and other manifest rows deeply identical; full resource gate retained.58 routing +22 contract Node cases; app/test types;13 TS/TSX lint pass. This is a local composed receipt, not GitHub CI/main/release acceptance."
+        },
+        {
+          "command": "Headless actual message/failure components with currentCSS",
+          "result": "6 locales x2 widths12 views/screenshots,15 messages+6 known failures+1 identical-text unknown failure. Exact original leaves, same open/closed detail node and saved snapshot;0 owned foreign Han/overflow/DB/fetch/audio/external/POST/foreground."
+        },
+        {
+          "command": "Read-only baseline pin audit",
+          "result": "Main390/domain63/IR18 all current;67 measurement reused. No new production build/bundle/global inventory; new68 production compiled integration pending."
+        }
+      ],
+      "artifactId": "master-runtime-a60caf4d6",
+      "remaining": [
+        "Adoption/rejection success and downstream messages,task/failure labels,shared candidate sync,plan default request and complete planner/review/repair/intent. Legacy chapter V1 Chinese guard; all remaining product/platform/player/docs/media/metrics work.",
+        "Foreignreadyfalse;complete prompt coverage47/251 and groups7/53 unchanged. Full App/native/real-model/human/production compiled acceptance pending;overallgoalactive;no push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
