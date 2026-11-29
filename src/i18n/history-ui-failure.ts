@@ -16,9 +16,10 @@ const GUARD_KEYS: Record<HistoryUIGuardKindV1, HistoryUIKey> = {
 
 export type HistoryUIFailureKey = 'operationFailed' | 'candidateParseFailed' | 'agentRecoveryFailed' | 'agentGenerationFailed'
   | 'historyReadFailed' | 'chaptersReadFailed' | 'agentAdoptionFailed' | 'agentRejectionFailed' | 'agentRetryFailed' | 'agentAbandonFailed'
+  | 'eventsReadFailed' | 'keywordsReadFailed'
 export interface HistoryUIFailure { cause: unknown; fallback: HistoryUIFailureKey }
 /** Keep real causes until render, rather than guessing types from old strings.
- * Backend history errors not yet migrated remain explicit original diagnostics. */
+ * Unmigrated backend errors remain explicit original diagnostics. */
 export function historyUIFailureText(locale: LangCode, failure: HistoryUIFailure): string {
   if (failure.cause instanceof HistoryUIGuardErrorV1) return displayHistoryUI(locale, GUARD_KEYS[failure.cause.kind])
   if (failure.cause instanceof PendingEditFlushErrorV1) return displayLocalSave(locale, 'saveBarrierFailed', {

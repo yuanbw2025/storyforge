@@ -391,5 +391,9 @@
   "keywordHelpSummary": "历史细节风暴提示",
   "historyReadFailed": "历史资料无法读取。请检查原始诊断；当前界面不能确认已保存的历史状态。",
   "chaptersReadFailed": "关联章节无法读取。请检查原始诊断后重新读取。",
-  "refineExistingKeyword": "完善已有历史关键词"
+  "refineExistingKeyword": "完善已有历史关键词",
+  "eventsReadFailed": "历史时间轴读取失败。",
+  "keywordsReadFailed": "历史关键词读取失败。",
+  "readFailureHelp": "历史记录尚未读取成功。重新读取只检查已有记录，不会调用模型或改写内容。",
+  "retryRead": "重新读取"
 }

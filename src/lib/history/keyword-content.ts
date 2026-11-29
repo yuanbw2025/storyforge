@@ -20,13 +20,13 @@ export interface AdoptHistoryKeywordContentInputV1 { target: 'agentEvents'; mode
 const resourceKind = () => REGISTRY_BY_NAME.get('historicalKeywords')!.resourceIdentity!.resourceKind
 export const historyKeywordContentTransactionTablesV1 = () => [...historyKeywordDraftTransactionTablesV1(), db.historicalKeywords]
 function target(value: unknown): HistoryKeywordContentTargetV1 {
-  const row = historyAuthorRecordV1(value, ['draftId', 'fields'], '关键词内容目标')
+  const row = historyAuthorRecordV1(value, ['draftId', 'fields'], { key: 'keywordContentTarget' })
   if (!isPortableResourceUidV1(row.draftId, resourceKind()) || row.draftId !== row.draftId.trim() || !Array.isArray(row.fields) || !row.fields.length
     || new Set(row.fields).size !== row.fields.length || row.fields.some(field => typeof field !== 'string' || !Object.prototype.hasOwnProperty.call(HISTORY_KEYWORD_CONTENT_FIELDS_V1, field))) throw new Error('关键词内容必须绑定原草稿及明确字段。')
   return { draftId: row.draftId, fields: [...row.fields as HistoryKeywordContentFieldV1[]] }
 }
 export function parseHistoryKeywordContentRequestV1(value: unknown): HistoryKeywordContentRequestV1 {
-  const row = historyAuthorRecordV1(value, ['mode', 'targets'], '关键词内容请求')
+  const row = historyAuthorRecordV1(value, ['mode', 'targets'], { key: 'keywordContentRequest' })
   if (!['fill-empty', 'rewrite'].includes(String(row.mode)) || !Array.isArray(row.targets) || !row.targets.length || row.targets.length > 1000) throw new Error('请选择本次关键词和字段范围。')
   const targets = row.targets.map(target)
   if (new Set(targets.map(row => row.draftId)).size !== targets.length) throw new Error('关键词生成目标不能重复。')
@@ -34,13 +34,13 @@ export function parseHistoryKeywordContentRequestV1(value: unknown): HistoryKeyw
 }
 export function copyHistoryKeywordContentV1(value: unknown, request: HistoryKeywordContentRequestV1, authorEdit = true): HistoryKeywordContentV1 {
   request = parseHistoryKeywordContentRequestV1(request)
-  const root = historyAuthorRecordV1(value, ['version', 'patches', ...(authorEdit ? ['selectedTargets'] : [])], '关键词内容候选')
+  const root = historyAuthorRecordV1(value, ['version', 'patches', ...(authorEdit ? ['selectedTargets'] : [])], { key: 'keywordContentCandidate' })
   if (root.version !== 1 || !Array.isArray(root.patches) || !root.patches.length || root.patches.length > request.targets.length) throw new Error('关键词内容候选数量或版本无效。')
   const seen = new Set<string>()
   const patches = root.patches.map(value => {
-    const row = historyAuthorRecordV1(value, ['draftId', 'values'], '单条关键词候选'), wanted = request.targets.find(item => item.draftId === row.draftId)
+    const row = historyAuthorRecordV1(value, ['draftId', 'values'], { key: 'singleKeywordCandidate' }), wanted = request.targets.find(item => item.draftId === row.draftId)
     if (!wanted || seen.has(wanted.draftId)) throw new Error('内容候选不能更换或重复草稿身份。')
-    const values = historyAuthorRecordV1(row.values, wanted.fields, '本次字段候选'), fields = Object.keys(values)
+    const values = historyAuthorRecordV1(row.values, wanted.fields, { key: 'requestedFieldCandidate' }), fields = Object.keys(values)
     if (!fields.length || fields.some(field => typeof values[field] !== 'string' || !authorEdit && !(values[field] as string).trim())) throw new Error('字段候选必须是本次目标内的文字。')
     seen.add(wanted.draftId)
     return { draftId: wanted.draftId, values: { ...values } as HistoryKeywordContentPatchV1['values'] }
@@ -59,9 +59,9 @@ export function parseHistoryKeywordContentV1(raw: string, request: HistoryKeywor
   return copyHistoryKeywordContentV1(value, request, authorEdit)
 }
 export function parseHistoryKeywordContentSnapshotV1(value: unknown): HistoryKeywordContentSnapshotV1 {
-  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '关键词内容快照')
+  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], { key: 'keywordContentSnapshot' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope)), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
-  const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], '草稿基线')
+  const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], { key: 'draftBaseline' })
   if (row.version !== 1 || selection.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || !Number.isSafeInteger(baseline.revision) || Number(baseline.revision) < 1) throw new Error('关键词内容作用域或基线无效。')
   const request = parseHistoryKeywordContentRequestV1(row.request), drafts = copyHistoryKeywordDraftSetV1(baseline.value)
@@ -92,7 +92,7 @@ export function assertHistoryKeywordContentSelectedV1(value: HistoryKeywordConte
   if (!value.selectedTargets?.length) throw new Error('请先选择要采纳到草稿的字段。')
 }
 export async function adoptHistoryKeywordContentV1(input: AdoptHistoryKeywordContentInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordContent', 'data'], '内容采纳')
+  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordContent', 'data'], { key: 'contentAdoption' })
   if (input.target !== 'agentEvents' || input.mode !== 'add-many' || !ADOPTION_EXTENSIONS.some(row => row.id === 'history-keyword-suggestions-v1' && row.target === 'agentEvents')) throw new Error('关键词内容只能通过专用草稿采纳。')
   const snapshot = parseHistoryKeywordContentSnapshotV1(input.historyKeywordContent), candidate = copyHistoryKeywordContentV1(input.data, snapshot.request)
   assertHistoryKeywordContentSelectedV1(candidate)

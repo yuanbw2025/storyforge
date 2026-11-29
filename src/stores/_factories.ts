@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from '../lib/history/guard-errors'
 /**
  * Store 工厂集合
  * ------------------------------------------------------------
@@ -74,6 +75,7 @@ interface HistoryAuthorSaveV1 {
 export interface HistoryAuthorSingletonStateV1 {
   loadedHistoryAuthorOrigin: HistoryAuthorOriginV1 | null
   loadedHistoryAuthorSelection: HistoryAuthorSelectionV1 | null
+  historyLoadFailureV1: { origin: HistoryAuthorOriginV1; selection: HistoryAuthorSelectionV1; cause: unknown } | null
   loadForHistoryAuthorV1: (input: { origin: HistoryAuthorOriginV1; selection: HistoryAuthorSelectionV1 }) => Promise<void>
   saveForHistoryAuthorV1: HistoryAuthorSaveV1
 }
@@ -98,7 +100,7 @@ function historyRootTransactionV1(): Transaction | undefined {
 function historyRootCompletionV1(root: Transaction): Promise<void> {
   const completion = new Dexie.Promise<void>((resolve, reject) => {
     root.on('complete', resolve)
-    root.on('abort', () => reject(root.idbtrans.error ?? new Error('历史保存的原事务已回滚')))
+    root.on('abort', () => reject(root.idbtrans.error ?? new HistoryGuardErrorV1('transactionRolledBack')))
   })
   void completion.catch(() => undefined)
   return completion
@@ -110,10 +112,10 @@ function assertHistoryTransactionV1(transaction: Transaction, native: IDBTransac
   if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
     || root.db !== db || !root.active || root.idbtrans !== native || (write && transaction.mode !== 'readwrite')
     || tables.some(table => !transaction.storeNames.includes(table.name) || !native.objectStoreNames.contains(table.name))) {
-    throw new Error('历史保存或读取的原事务已失效或缺少作用域表')
+    throw new HistoryGuardErrorV1('transactionInvalid')
   }
   const current = Dexie.currentTransaction
-  if (current && (current.db !== db || current.idbtrans !== native)) throw new Error('历史保存或读取的原事务已变化')
+  if (current && (current.db !== db || current.idbtrans !== native)) throw new HistoryGuardErrorV1('transactionChanged')
 }
 
 function sameHistoryOriginV1(left: HistoryAuthorOriginV1, right: HistoryAuthorOriginV1): boolean {
@@ -139,7 +141,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
 ) {
   const { table, key, defaults } = options
   const historyAuthoring = options.historyAuthoring === true
-  if (historyAuthoring && (table !== 'histories' || key !== 'history')) throw new Error('历史作者接口只允许历史单例启用')
+  if (historyAuthoring && (table !== 'histories' || key !== 'history')) throw new HistoryGuardErrorV1('singletonOnly')
   // 必要的强转：TS 无法从字符串 key 静态推导出 `db[table]` 的元素类型，
   // 但运行时 Dexie 会保证 table 里存的是 T。调用方在 `table` 字段上受
   // `DbTableKey` 约束，不会传错表名；记录类型交给返回类型控制。
@@ -195,11 +197,11 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             .then(groups => groups.some(row => row.id === groupId))
         return group.then(valid => {
           check()
-          if (!valid) throw new Error('历史分区不属于指定 World')
+          if (!valid) throw new HistoryGuardErrorV1('singletonGroupOutsideWorld')
           return readOwnedRowsInTransactionV1<History>(transaction, scope, 'histories', { owner: 'world' }).then(rows => {
             check()
             const matches = rows.filter(row => (row.worldGroupId ?? null) === groupId)
-            if (matches.length > 1) throw new Error('该历史分区有多条单例记录，请先核对原始数据')
+            if (matches.length > 1) throw new HistoryGuardErrorV1('singletonNotUnique')
             return { scope, record: matches[0] ?? null }
           })
         })
@@ -208,7 +210,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     const readCommittedAuthor = (origin: HistoryAuthorOriginV1, selection: HistoryAuthorSelectionV1) =>
       db.transaction('r', authorTables(origin), () => {
         const transaction = Dexie.currentTransaction
-        if (!transaction) throw new Error('历史读取缺少原事务')
+        if (!transaction) throw new HistoryGuardErrorV1('readTransactionMissing')
         // Every helper returns the Dexie chain; no native async bridge can let
         // the original native transaction finish between owner and row reads.
         return readAuthorPartition(origin, selection, transaction).then(result => result.record)
@@ -219,7 +221,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     const publishAuthor = (request: number, origin: HistoryAuthorOriginV1, selection: HistoryAuthorSelectionV1, record: History | null) => {
       if (!ownsAuthorView(request, origin, selection)) return
       set({
-        [key]: record, loading: false, loadError: null,
+        [key]: record, loading: false, loadError: null, historyLoadFailureV1: null,
         loadedScope: origin.kind === 'work' ? { ...origin.scope } : null,
         activeWorldGroupId: selection.kind === 'partition' ? selection.worldGroupId : null,
         loadedHistoryAuthorOrigin: copyHistoryAuthorOriginV1(origin),
@@ -228,21 +230,24 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     }
     const failAuthorLoad = (request: number, error: unknown) => {
       if (request === loadRequest) set({ loading: false, loadedScope: null,
-        loadedHistoryAuthorOrigin: null, loadError: error instanceof Error ? error.message : String(error) } as unknown as Partial<State>)
+        loadedHistoryAuthorOrigin: null, loadError: error instanceof Error ? error.message : String(error),
+        historyLoadFailureV1: historyView?.request === request ? { origin: copyHistoryAuthorOriginV1(historyView.origin),
+          selection: copyHistoryAuthorSelectionV1(historyView.selection), cause: error } : null } as unknown as Partial<State>)
     }
     const authorActions: HistoryAuthorSingletonStateV1 = {
       loadedHistoryAuthorOrigin: null,
       loadedHistoryAuthorSelection: null,
+      historyLoadFailureV1: null,
       loadForHistoryAuthorV1: input => {
         try {
-          historyAuthorRecordV1(input, ['origin', 'selection'], '读取')
+          historyAuthorRecordV1(input, ['origin', 'selection'], { key: 'read' })
           const origin = copyHistoryAuthorOriginV1(input.origin)
           const selection = copyHistoryAuthorSelectionV1(input.selection)
           const prior = historyView
           const preserve = prior && sameHistoryOriginV1(prior.origin, origin) && sameHistorySelectionV1(prior.selection, selection)
           const request = ++loadRequest
           historyView = { request, origin, selection }
-          set({ loading: true, loadError: null, loadedScope: null, loadedHistoryAuthorOrigin: null,
+          set({ loading: true, loadError: null, historyLoadFailureV1: null, loadedScope: null, loadedHistoryAuthorOrigin: null,
             loadedHistoryAuthorSelection: copyHistoryAuthorSelectionV1(selection), ...(!preserve ? { [key]: null } : {}) } as unknown as Partial<State>)
           const root = historyRootTransactionV1()
           const completion = root ? historyRootCompletionV1(root) : null
@@ -257,22 +262,22 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
       },
       saveForHistoryAuthorV1: ((input: HistoryAuthorSaveInputV1 & { confirmation?: LocalSaveIntentV1 }) => {
         try {
-          historyAuthorRecordV1(input, ['origin', 'selection', 'patch', 'confirmation'], '保存')
+          historyAuthorRecordV1(input, ['origin', 'selection', 'patch', 'confirmation'], { key: 'save' })
           const origin = copyHistoryAuthorOriginV1(input.origin)
           const selection = copyHistoryAuthorSelectionV1(input.selection)
-          if (selection.kind !== 'partition') throw new Error('历史一览为只读，不能保存')
+          if (selection.kind !== 'partition') throw new HistoryGuardErrorV1('overviewReadOnly')
           const patch = copyHistoryTextPatchV1(input.patch)
           const confirmation = input.confirmation ? structuredClone(input.confirmation) : undefined
           const proof = confirmation ? historyTextSaveRequestV1(patch, confirmation) : undefined
           if (proof && (proof.identity.table !== 'histories' || origin.kind !== 'work'
             || proof.identity.projectId !== origin.scope.projectId || proof.identity.worldId !== origin.scope.worldId
             || proof.identity.workId !== origin.scope.workId || proof.identity.worldGroupId !== selection.worldGroupId))
-            throw new Error('历史保存字段或作用域凭据无效。')
+            throw new HistoryGuardErrorV1('singletonProofInvalid')
           const tables = authorTables(origin)
           const ambient = Dexie.currentTransaction
           if (ambient && (ambient.db !== db || ambient.mode !== 'readwrite' || !ambient.active
-            || tables.some(table => !ambient.storeNames.includes(table.name)))) throw new Error('历史保存缺少原写事务或完整作用域表')
-          if (proof && ambient) throw new Error('历史本机保存确认需要独立提交，不能确认未提交的外层事务。')
+            || tables.some(table => !ambient.storeNames.includes(table.name)))) throw new HistoryGuardErrorV1('writeTransactionIncomplete')
+          if (proof && ambient) throw new HistoryGuardErrorV1('singletonCommitIndependent')
           const native = ambient?.idbtrans
           const root = historyRootTransactionV1()
           const completion = root ? historyRootCompletionV1(root) : null
@@ -294,7 +299,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                   const ts = now()
                   const written = current?.id != null
                     ? history.update(current.id, { ...patch, updatedAt: ts }).then(count => {
-                      check(); if (!count) throw new Error('历史保存目标已不存在'); return current.id!
+                      check(); if (!count) throw new HistoryGuardErrorV1('singletonMissing'); return current.id!
                     })
                     : history.add(stampNewRecord(scope, 'histories', {
                       ...HISTORY_TEXT_DEFAULTS_V1, ...patch, projectId: scope.projectId, worldGroupId: selection.worldGroupId,
@@ -311,7 +316,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             if (ambient) return write(ambient)
             return db.transaction('rw', tables, () => {
               const transaction = Dexie.currentTransaction
-              if (!transaction) throw new Error('历史保存缺少原事务')
+              if (!transaction) throw new HistoryGuardErrorV1('writeTransactionMissing')
               return write(transaction)
             })
           }
@@ -348,7 +353,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const request = ++loadRequest
         loadingScope = null
         historyView = null
-        set({ loading: true, loadError: null, loadedScope: null, activeWorldGroupId: worldGroupId,
+        set({ loading: true, loadError: null, ...(historyAuthoring ? { historyLoadFailureV1: null } : {}), loadedScope: null, activeWorldGroupId: worldGroupId,
           ...(historyAuthoring ? { loadedHistoryAuthorOrigin: null, loadedHistoryAuthorSelection: null } : {}) } as Partial<State> as State)
         try {
           const scope = await resolveScopeLike(scopeInput)

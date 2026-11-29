@@ -30,15 +30,15 @@ export interface HistoryTextSnapshotV1 {
 }
 export const HISTORY_TEXT_LABELS_V1 = { overview: '历史总述', eraSystem: '纪年体系', joint: '历史总述与纪年联合起草' } as const
 export function parseHistoryTextRequestV1(value: unknown): HistoryTextRequestV1 {
-  const row = historyAuthorRecordV1(value, ['field', 'mode'], '生成请求')
+  const row = historyAuthorRecordV1(value, ['field', 'mode'], { key: 'generationRequest' })
   if (!['overview', 'eraSystem', 'joint'].includes(String(row.field)) || !['expand', 'rewrite', 'polish'].includes(String(row.mode))) throw new Error('历史生成须选择总述或纪年及生成方式。')
   return { field: row.field as HistoryTextRequestV1['field'], mode: row.mode as HistoryTextRequestV1['mode'] }
 }
 export function parseHistoryTextSnapshotV1(value: unknown): HistoryTextSnapshotV1 {
-  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '候选快照')
+  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], { key: 'candidateSnapshot' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope))
   copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
-  const baseline = historyAuthorRecordV1(row.baseline, ['recordId', 'overview', 'eraSystem'], '文字基线')
+  const baseline = historyAuthorRecordV1(row.baseline, ['recordId', 'overview', 'eraSystem'], { key: 'textBaseline' })
   if (row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || (baseline.recordId !== null && (!Number.isSafeInteger(baseline.recordId) || Number(baseline.recordId) < 1))
     || typeof baseline.overview !== 'string' || typeof baseline.eraSystem !== 'string') throw new Error('历史候选基线无效。')
@@ -48,7 +48,7 @@ export function parseHistoryTextSnapshotV1(value: unknown): HistoryTextSnapshotV
 export function parseHistoryTextCandidateV1(raw: string): { version: 1; value: string } {
   let input: unknown
   try { input = JSON.parse(raw) } catch { throw new Error('历史候选需要完整 JSON；原响应保留，可修改后再采纳。') }
-  const row = historyAuthorRecordV1(input, ['version', 'value'], '文字候选')
+  const row = historyAuthorRecordV1(input, ['version', 'value'], { key: 'textCandidate' })
   if (row.version !== 1 || typeof row.value !== 'string') throw new Error('历史候选只能包含本次字段的文字。')
   return { version: 1, value: row.value }
 }
@@ -56,8 +56,8 @@ export interface HistoryJointTextCandidateV1 { version: 1; values: { overview: s
 export function parseHistoryJointTextCandidateV1(raw: string, authorEdit = true): HistoryJointTextCandidateV1 {
   let value: unknown
   try { value = JSON.parse(raw) } catch { throw new Error('联合历史候选需要完整 JSON；原响应保留。') }
-  const row = historyAuthorRecordV1(value, ['version', 'values', ...(authorEdit ? ['selectedFields'] : [])], '联合历史候选')
-  const values = historyAuthorRecordV1(row.values, ['overview', 'eraSystem'], '联合字段')
+  const row = historyAuthorRecordV1(value, ['version', 'values', ...(authorEdit ? ['selectedFields'] : [])], { key: 'jointHistoryCandidate' })
+  const values = historyAuthorRecordV1(row.values, ['overview', 'eraSystem'], { key: 'jointFields' })
   if (row.version !== 1 || ['overview', 'eraSystem'].some(field => typeof values[field] !== 'string' || !authorEdit && !(values[field] as string).trim())) throw new Error('联合候选须完整返回总述和纪年，分别保留等待作者选择。')
   if (row.selectedFields !== undefined && (!Array.isArray(row.selectedFields) || new Set(row.selectedFields).size !== row.selectedFields.length || row.selectedFields.some(field => field !== 'overview' && field !== 'eraSystem'))) throw new Error('只能选择历史总述或纪年体系。')
   return { version: 1, values: { overview: values.overview as string, eraSystem: values.eraSystem as string }, ...(row.selectedFields === undefined ? {} : { selectedFields: [...row.selectedFields as HistoryTextFieldV1[]] }) }

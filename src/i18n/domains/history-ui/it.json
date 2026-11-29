@@ -391,5 +391,9 @@
   "keywordHelpSummary": "Suggerimenti per idee sui dettagli storici",
   "historyReadFailed": "Impossibile leggere i dati storici. Consulta la diagnosi originale; questa vista non può confermare lo stato salvato.",
   "chaptersReadFailed": "Impossibile leggere i capitoli collegati. Consulta la diagnosi originale prima di ricaricarli.",
-  "refineExistingKeyword": "Perfeziona una parola chiave storica esistente"
+  "refineExistingKeyword": "Perfeziona una parola chiave storica esistente",
+  "eventsReadFailed": "Impossibile caricare la cronologia storica.",
+  "keywordsReadFailed": "Impossibile caricare le parole chiave storiche.",
+  "readFailureHelp": "Non è stato possibile verificare il contenuto dell’elenco. Ricaricare legge solo i record esistenti, senza chiamare un modello o modificare il contenuto.",
+  "retryRead": "Ricarica i record"
 }

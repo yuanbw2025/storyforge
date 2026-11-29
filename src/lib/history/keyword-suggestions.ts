@@ -24,17 +24,17 @@ export function allocateHistoryKeywordSuggestionIdsV1(count: number): string[] {
   return Array.from({ length: count }, () => createPortableResourceUidV1(kind()))
 }
 export function parseHistoryKeywordSuggestionRequestV1(value: unknown): HistoryKeywordSuggestionRequestV1 {
-  const row = historyAuthorRecordV1(value, ['draftIds'], '关键词推荐请求')
+  const row = historyAuthorRecordV1(value, ['draftIds'], { key: 'keywordSuggestionRequest' })
   if (!Array.isArray(row.draftIds) || !row.draftIds.length || row.draftIds.length > 1000 || row.draftIds.some(id => !isPortableResourceUidV1(id, kind()) || id !== id.trim()) || new Set(row.draftIds).size !== row.draftIds.length) throw new Error('关键词建议须绑定主机分配的独立草稿身份。')
   return { draftIds: [...row.draftIds] }
 }
 export function copyHistoryKeywordSuggestionsV1(value: unknown, frozen: HistoryKeywordSuggestionRequestV1, authorEdit = true): HistoryKeywordSuggestionsV1 {
   const request = parseHistoryKeywordSuggestionRequestV1(frozen)
-  const row = historyAuthorRecordV1(value, ['version', 'suggestions', ...(authorEdit ? ['selectedIds'] : [])], '关键词建议')
+  const row = historyAuthorRecordV1(value, ['version', 'suggestions', ...(authorEdit ? ['selectedIds'] : [])], { key: 'keywordSuggestions' })
   if (row.version !== 1 || !Array.isArray(row.suggestions) || !row.suggestions.length || row.suggestions.length > request.draftIds.length) throw new Error('关键词建议数量或版本无效。')
   const seen = new Set<string>()
   const suggestions = row.suggestions.map(value => {
-    const item = historyAuthorRecordV1(value, ['draftId', 'keyword', 'category', 'era', 'reason'], '单项关键词建议')
+    const item = historyAuthorRecordV1(value, ['draftId', 'keyword', 'category', 'era', 'reason'], { key: 'singleKeywordSuggestion' })
     if (typeof item.draftId !== 'string' || !request.draftIds.includes(item.draftId) || seen.has(item.draftId)) throw new Error('关键词建议不能更换或重复原草稿身份。')
     if (typeof item.category !== 'string' || !Object.prototype.hasOwnProperty.call(KEYWORD_CATEGORY_LABELS, item.category)
       || ['keyword', 'era', 'reason'].some(field => typeof item[field] !== 'string' || !authorEdit && !(item[field] as string).trim())) throw new Error('关键词建议需完整名称、分类、时期及理由。')
@@ -50,10 +50,10 @@ export function parseHistoryKeywordSuggestionsV1(raw: string, request: HistoryKe
   return copyHistoryKeywordSuggestionsV1(value, request, authorEdit)
 }
 export function parseHistoryKeywordSuggestionsSnapshotV1(value: unknown): HistoryKeywordSuggestionsSnapshotV1 {
-  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '关键词建议快照')
+  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], { key: 'keywordSuggestionSnapshot' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope))
   const selected = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
-  const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], '原草稿基线')
+  const baseline = historyAuthorRecordV1(row.baseline, ['revision', 'value'], { key: 'originalDraftBaseline' })
   if (row.version !== 1 || selected.kind !== 'partition' || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || baseline.revision !== null && (!Number.isSafeInteger(baseline.revision) || Number(baseline.revision) < 1)) throw new Error('关键词建议作用域或基线无效。')
   const request = parseHistoryKeywordSuggestionRequestV1(row.request), drafts = copyHistoryKeywordDraftSetV1(baseline.value)
@@ -77,7 +77,7 @@ export function assertHistoryKeywordSuggestionsSelectedV1(value: HistoryKeywordS
 /** The registered extension may append a new author draft state only. It cannot
  * edit existing messages, create official keywords, or manufacture author intent. */
 export async function adoptHistoryKeywordSuggestionsV1(input: AdoptHistoryKeywordSuggestionsInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordSuggestions', 'data'], '建议转入草稿')
+  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordSuggestions', 'data'], { key: 'suggestionsToDraft' })
   if (input.target !== 'agentEvents' || input.mode !== 'add-many') throw new Error('关键词建议只允许转入作者草稿。')
   if (!ADOPTION_EXTENSIONS.some(extension => extension.id === 'history-keyword-suggestions-v1' && extension.target === 'agentEvents')) throw new Error('关键词草稿写入策略尚未登记，未修改任何记录。')
   const snapshot = parseHistoryKeywordSuggestionsSnapshotV1(input.historyKeywordSuggestions), candidate = copyHistoryKeywordSuggestionsV1(input.data, snapshot.request)

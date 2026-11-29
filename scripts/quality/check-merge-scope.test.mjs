@@ -505,6 +505,14 @@ test('history UI resource-only edits and canonical era metadata retain actual ed
   }
 })
 
+test('history guard resources and shared scope changes retain native failure identities, explicit read recovery, original author guards and lifecycle consumers', () => {
+  for (const file of ['src/i18n/domains/history-errors/es.json', 'src/i18n/history-errors.ts', 'src/i18n/author-save.ts', 'src/lib/history/guard-errors.ts', 'src/lib/types/history.ts', 'src/stores/historical.ts', 'src/stores/_factories.ts', 'src/lib/registry/adopt.ts', 'src/components/history/HistoryPanel.tsx', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-errors-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-guard-errors.test.ts', 'R-I18N-history-read-recovery.test.ts', 'R-I18N-history-panel-ui.test.tsx', 'R-LOCAL-SAVE-history.test.ts', 'R-SFQA061-M1-history-author-singleton.test.ts', 'R-SFQA003-world-history-scope.test.ts', 'R-BUG061-relative-history-date.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('history analysis resources and frozen request edits retain legacy packets, strict native titles, durable recovery and actual retry/save callers', () => {
   for (const file of ['src/i18n/domains/history-analysis/es.json', 'src/i18n/history-analysis-source.ts', 'src/i18n/history-analysis-catalogs.ts', 'src/i18n/history-analysis.ts', 'src/i18n/prompts/fr.json', 'src/i18n/domains/prompt-library/de.json', 'src/i18n/prompt-library-labels.ts', 'src/i18n/domains/registered-context/de.json', 'src/lib/history/agent-baseline.ts', 'src/lib/history/ai-plan.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/history/useHistoryAI.ts', 'src/lib/registry/context-sources.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-analysis-legacy-v1.json']) {
     const selected = plan([file], present)

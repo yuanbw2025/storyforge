@@ -391,5 +391,9 @@
   "keywordHelpSummary": "Consejos para ideas de detalles históricos",
   "historyReadFailed": "No se han podido leer los datos históricos. Consulta el diagnóstico original; esta vista no puede confirmar el estado guardado.",
   "chaptersReadFailed": "No se han podido leer los capítulos vinculados. Consulta el diagnóstico original antes de volver a cargarlos.",
-  "refineExistingKeyword": "Perfeccionar una palabra clave histórica existente"
+  "refineExistingKeyword": "Perfeccionar una palabra clave histórica existente",
+  "eventsReadFailed": "No se pudo cargar la cronología histórica.",
+  "keywordsReadFailed": "No se pudieron cargar las palabras clave históricas.",
+  "readFailureHelp": "No se pudo comprobar el contenido de la lista. Volver a cargar solo lee los registros existentes, sin llamar a un modelo ni modificar el contenido.",
+  "retryRead": "Volver a cargar registros"
 }

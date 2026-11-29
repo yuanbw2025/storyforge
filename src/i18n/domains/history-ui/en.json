@@ -391,5 +391,9 @@
   "keywordHelpSummary": "Historical detail brainstorming tips",
   "historyReadFailed": "History data could not be read. Check the original diagnostic; this view cannot confirm the saved history state.",
   "chaptersReadFailed": "Linked chapters could not be read. Check the original diagnostic before loading them again.",
-  "refineExistingKeyword": "Refine an existing historical keyword"
+  "refineExistingKeyword": "Refine an existing historical keyword",
+  "eventsReadFailed": "The history timeline could not be loaded.",
+  "keywordsReadFailed": "The historical keywords could not be loaded.",
+  "readFailureHelp": "The list could not be checked for content. Reloading only reads existing records; it does not call a model or change content.",
+  "retryRead": "Reload records"
 }

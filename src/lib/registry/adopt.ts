@@ -228,7 +228,7 @@ export function worldHistoryAdoptionTransactionTablesV1(): Table[] {
 }
 
 async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], '采纳')
+  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], { key: 'adoption' })
   if (input.target !== 'histories' || input.mode !== 'replace') throw new Error('[adopt] World 历史只允许单例文字 replace')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.ownerScope })
   const selection = copyHistoryAuthorSelectionV1(input.selection)
@@ -237,12 +237,12 @@ async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owne
 }
 
 async function adoptWorkHistoryTextV1(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], '作品候选采纳')
+  historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], { key: 'workCandidateAdoption' })
   if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw new Error('[adopt] 历史候选须固定原作品单例文字')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
   if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
-  const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], '采纳基线') }
+  const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], { key: 'adoptionBaseline' }) }
   if ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1))
     || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw new Error('[adopt] 历史采纳基线无效')
   return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), expected, owner)
@@ -595,15 +595,15 @@ async function adoptRegisteredRecordFieldsWithCas(
 /** Closed World analysis admission reuses the original registry/CAS writer. */
 async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
   if (owner) throw new Error('World 考据与风暴沿用原字段 CAS 事务。')
-  historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], '分析采纳')
+  historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], { key: 'analysisAdoption' })
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash'], '分析字段 CAS')
+  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash'], { key: 'analysisFieldCAS' })
   if (origin.scope.projectId !== input.projectId || selection.kind !== 'partition' || input.worldHistoryAnalysis !== true
     || !['historicalTimelineEvents', 'historicalKeywords'].includes(input.target) || input.mode !== 'replace'
     || !Number.isSafeInteger(input.recordId) || Number(input.recordId) < 1
     || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new Error('World 只允许原历史记录的考据或风暴字段 CAS。')
-  historyAuthorRecordV1(input.data, [String(cas.field)], '分析结果')
+  historyAuthorRecordV1(input.data, [String(cas.field)], { key: 'analysisResult' })
   const tableSpec = REGISTRY_BY_NAME.get(input.target)!, fields = FIELD_BY_TARGET.get(input.target) ?? []
   return adoptRegisteredRecordFieldWithCas({ ...input, scope: origin.scope }, fields, tableSpec, emptyResult())
 }

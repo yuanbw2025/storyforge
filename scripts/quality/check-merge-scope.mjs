@@ -248,6 +248,12 @@ export function plan(paths, exists = existsSync) {
     }
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-errors|history-ui)\/|history-errors\.|history-ui-failure\.|author-save\.)/.test(path)
+    || /^src\/lib\/history\/.*\.ts$/.test(path)
+    || ['src/lib/types/history.ts', 'src/stores/historical.ts', 'src/stores/_factories.ts', 'src/lib/registry/adopt.ts', 'src/components/history/HistoryPanel.tsx', 'src/components/history/HistoryFailure.tsx', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-errors-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-history-guard-errors.test.ts', 'tests/regression/R-I18N-history-read-recovery.test.ts', 'tests/regression/R-I18N-history-panel-ui.test.tsx', 'tests/regression/R-LOCAL-SAVE-history.test.ts', 'tests/regression/R-SFQA061-M1-history-author-singleton.test.ts', 'tests/regression/R-SFQA003-world-history-scope.test.ts', 'tests/regression/R-BUG061-relative-history-date.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:history-analysis|registered-context|prompt-library)\/|history-analysis(?:-source|-catalogs)?\.|registered-context\.|prompt-library-labels\.|prompts\/)/.test(path)
     || ['src/lib/history/agent-baseline.ts', 'src/lib/history/ai-plan.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/components/history/useHistoryAI.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/history-analysis-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-history-analysis-instructions.test.ts', 'tests/regression/R-I18N-history-analysis-durable.test.ts', 'tests/regression/R-I18N-history-analysis-template-ui.test.tsx', 'tests/regression/R-HARNESS73-history-agent-durable.test.ts', 'tests/regression/R-AUDIT6-history-ai-plan.test.ts', 'tests/regression/R-I18N-history-template-resources.test.ts', 'tests/regression/R-I18N-run-instruction-language.test.ts', 'tests/regression/R-I18N-history-agent-state.test.tsx', 'tests/regression/R-AUDIT6-history-ai-controller.test.tsx', 'tests/regression/R-SFQA125-history-retry.test.tsx')

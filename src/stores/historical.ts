@@ -1,3 +1,4 @@
+import { HistoryGuardErrorV1 } from '../lib/history/guard-errors'
 import { compareHistoricalDatesV1 } from '../lib/history/year'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 import { transactionTablesForReferenceCascade } from '../lib/registry/lifecycle'
@@ -22,6 +23,7 @@ interface HistoricalTextUpdateV1<T> {
   (id: number, patch: Partial<T>, scope?: WorldOwnerScopeLike): Promise<void>
   (id: number, patch: Partial<T>, scope: WorldOwnerScopeLike, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
+export interface HistoricalReadFailureV1 { scope: WorldOwnerScopeLike; cause: unknown }
 interface HistoricalStore {
   events: HistoricalTimelineEvent[]
   keywords: HistoricalKeyword[]
@@ -29,6 +31,8 @@ interface HistoricalStore {
   loadedEventsScope: WorldOwnerScope | null
   loadedKeywordsScope: WorldOwnerScope | null
   loadingKeywords: boolean
+  eventsReadFailure: HistoricalReadFailureV1 | null
+  keywordsReadFailure: HistoricalReadFailureV1 | null
 
   // ── 历史时间线事件 ──
   /** 加载某个项目的所有历史时间线事件（按数字化年份 year 升序排序） */
@@ -54,11 +58,11 @@ interface HistoricalStore {
 function confirmedTextUpdateV1(table: 'historicalTimelineEvents' | 'historicalKeywords', id: number,
   patch: Record<string, unknown>, scope: WorldOwnerScopeLike | undefined, confirmation?: LocalSaveIntentV1) {
   if (!confirmation) return undefined
-  if (Dexie.currentTransaction) throw new Error('历史本机保存确认需要独立提交。')
+  if (Dexie.currentTransaction) throw new HistoryGuardErrorV1('textCommitIndependent')
   const proof = historyTextSaveRequestV1(patch, confirmation)
   if (typeof scope !== 'object' || proof.identity.table !== table || !('recordId' in proof.identity)
     || proof.identity.recordId !== id || proof.identity.projectId !== scope.projectId || proof.identity.worldId !== scope.worldId)
-    throw new Error('历史保存记录或作用域凭据无效。')
+    throw new HistoryGuardErrorV1('textProofInvalid')
   return proof
 }
 
@@ -74,7 +78,7 @@ function assertEventIdentityUnchanged(event: HistoricalTimelineEvent, patch: Par
     // Dexie.update also accepts dot paths such as resourceUid.suffix.
     const field = key.split('.')[0]
     if (eventIdentityFields.has(field) && (key !== field || value !== Reflect.get(event, field))) {
-      throw new Error('历史事件的身份与归属不可通过编辑更改')
+      throw new HistoryGuardErrorV1('eventIdentityImmutable')
     }
   }
 }
@@ -88,14 +92,14 @@ async function publishEvents(scope: WorldOwnerScope, request: number, get: () =>
     const project = await db.projects.get(scope.projectId)
     if (request !== eventLoadSequence || !sameWorld(get().loadedEventsScope, scope)) return
     if (project?.activeWorldId !== scope.worldId) {
-      set({ events: [], loadedEventsScope: null, loading: false })
+      set({ events: [], loadedEventsScope: null, loading: false, eventsReadFailure: null })
       return
     }
-    set({ events, loading: false })
+    set({ events, loading: false, eventsReadFailure: null })
   } catch (error) {
     if (request === eventLoadSequence && sameWorld(get().loadedEventsScope, scope)) {
       console.error('[HistoricalStore] loadEvents failed:', error)
-      set({ events: [], loadedEventsScope: null, loading: false })
+      set({ events: [], loadedEventsScope: null, loading: false, eventsReadFailure: { scope: { ...scope }, cause: error } })
     }
   }
 }
@@ -123,12 +127,12 @@ async function publishKeywords(scope: WorldOwnerScope, request: number, get: () 
     const keywords = (await readOwnedRows<HistoricalKeyword>(scope, 'historicalKeywords', { owner: 'world' })).sort((a, b) => b.updatedAt - a.updatedAt)
     const project = await db.projects.get(scope.projectId)
     if (request !== keywordLoadSequence || !sameWorld(get().loadedKeywordsScope, scope)) return
-    if (project?.activeWorldId !== scope.worldId) { set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false }); return }
-    set({ keywords, loadingKeywords: false })
+    if (project?.activeWorldId !== scope.worldId) { set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false, keywordsReadFailure: null }); return }
+    set({ keywords, loadingKeywords: false, keywordsReadFailure: null })
   } catch (error) {
     if (request === keywordLoadSequence && sameWorld(get().loadedKeywordsScope, scope)) {
       console.error('[HistoricalStore] loadKeywords failed:', error)
-      set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false })
+      set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false, keywordsReadFailure: { scope: { ...scope }, cause: error } })
     }
   }
 }
@@ -148,7 +152,7 @@ async function refreshKeywords(scope: WorldOwnerScope, get: () => HistoricalStor
 }
 
 async function assertNewHistoryGroup(scope: WorldOwnerScope, groupId?: number | null) {
-  if (groupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' })) throw new Error('历史分区不属于指定 World。')
+  if (groupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' })) throw new HistoryGuardErrorV1('groupOutsideWorld')
 }
 
 export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
@@ -158,11 +162,14 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
   loadedEventsScope: null,
   loadedKeywordsScope: null,
   loadingKeywords: false,
+  eventsReadFailure: null,
+  keywordsReadFailure: null,
 
   // ── 历史时间线事件 ──
   loadEvents: async (scopeInput) => {
+    scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
     const request = ++eventLoadSequence
-    set({ events: [], loadedEventsScope: null, loading: true })
+    set({ events: [], loadedEventsScope: null, loading: true, eventsReadFailure: null })
     try {
       const scope = await resolveWorldOwnerScopeLike(scopeInput)
       if (request !== eventLoadSequence) return
@@ -171,7 +178,7 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     } catch (error) {
       if (request === eventLoadSequence) {
         console.error('[HistoricalStore] loadEvents failed:', error)
-        set({ events: [], loadedEventsScope: null, loading: false })
+        set({ events: [], loadedEventsScope: null, loading: false, eventsReadFailure: { scope: scopeInput, cause: error } })
       }
     }
   },
@@ -180,7 +187,7 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     event = { ...event }; scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
     const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalTimelineEvents, ...(event.worldGroupId != null ? [db.worldGroups] : [])), async () => {
       const scope = await resolveWorldOwnerScopeLike(scopeInput ?? event.projectId)
-      if (scope.projectId !== event.projectId) throw new Error('历史事件工作区与目标不一致。')
+      if (scope.projectId !== event.projectId) throw new HistoryGuardErrorV1('eventWorkspaceMismatch')
       await assertNewHistoryGroup(scope, event.worldGroupId)
       const now = Date.now()
       const row = stampNewRecord(scope, 'historicalTimelineEvents', { ...event, createdAt: now, updatedAt: now }, { owner: 'world' })
@@ -201,18 +208,18 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
       const table = transaction.table<HistoricalTimelineEvent, number>('historicalTimelineEvents')
       const event = await table.get(id)
       if (!event) {
-        if (selectedScope != null) throw new Error('历史事件已不存在，输入已保留')
+        if (selectedScope != null) throw new HistoryGuardErrorV1('eventMissing')
         return
       }
       const owner = await resolveWorldOwnerScopeLike(selectedScope ?? shown?.projectId ?? event.projectId)
       if (!await assertRecordInScope(owner, 'historicalTimelineEvents', event, { owner: 'world' })) {
-        if (selectedScope != null) throw new Error('历史事件不属于打开编辑时的世界，输入已保留')
+        if (selectedScope != null) throw new HistoryGuardErrorV1('eventEditWorldChanged')
         return
       }
       if (confirmation) await Dexie.waitFor(assertHistoryTextSaveExpectedV1(event, confirmation, transaction))
       const changes = { ...patch, updatedAt: Date.now() }
       assertEventIdentityUnchanged(event, changes)
-      if (await table.update(id, changes) !== 1) throw new Error('历史事件保存未完成，输入已保留')
+      if (await table.update(id, changes) !== 1) throw new HistoryGuardErrorV1('eventSaveIncomplete')
       if (confirmation && proof) await Dexie.waitFor(historyTextSaveAckV1(await table.get(id), confirmation, proof.raw))
       return owner
     })
@@ -237,8 +244,9 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
 
   // ── 历史关键词与细节 ──
   loadKeywords: async (scopeInput) => {
+    scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
     const request = ++keywordLoadSequence
-    set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: true })
+    set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: true, keywordsReadFailure: null })
     try {
       const scope = await resolveWorldOwnerScopeLike(scopeInput)
       if (request !== keywordLoadSequence) return
@@ -247,7 +255,7 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     } catch (err) {
       if (request === keywordLoadSequence) {
         console.error('[HistoricalStore] loadKeywords failed:', err)
-        set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false })
+        set({ keywords: [], loadedKeywordsScope: null, loadingKeywords: false, keywordsReadFailure: { scope: scopeInput, cause: err } })
       }
     }
   },
@@ -257,7 +265,7 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     keyword = { ...keyword }; scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
     const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords, ...(keyword.worldGroupId != null ? [db.worldGroups] : [])), async () => {
       const scope = await resolveWorldOwnerScopeLike(scopeInput ?? keyword.projectId)
-      if (scope.projectId !== keyword.projectId) throw new Error('历史关键词工作区与目标不一致。')
+      if (scope.projectId !== keyword.projectId) throw new HistoryGuardErrorV1('keywordWorkspaceMismatch')
       await assertNewHistoryGroup(scope, keyword.worldGroupId)
       const now = Date.now()
       const row = stampNewRecord(scope, 'historicalKeywords', { ...keyword, createdAt: now, updatedAt: now }, { owner: 'world' }) as HistoricalKeyword
@@ -281,19 +289,19 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
         const table = transaction.table<HistoricalKeyword, number>('historicalKeywords')
         const scope = await resolveWorldOwnerScopeLike(selectedScope)
         const current = await table.get(id)
-        if (!current) throw new Error('历史关键词已不存在，输入已保留')
+        if (!current) throw new HistoryGuardErrorV1('keywordMissing')
         if (!await assertRecordInScope(scope, 'historicalKeywords', current, { owner: 'world' })) {
-          throw new Error('历史关键词不属于打开编辑时的世界，输入已保留')
+          throw new HistoryGuardErrorV1('keywordEditWorldChanged')
         }
         const immutable = new Set(['id', 'projectId', 'worldId', 'workId', 'createdAt', getTableSpec('historicalKeywords').resourceIdentity?.field])
         for (const [key, value] of Object.entries(patch)) {
           if (immutable.has(key.split('.')[0]) && (key.includes('.') || value !== Reflect.get(current, key))) {
-            throw new Error('历史关键词的身份与归属不可通过编辑更改')
+            throw new HistoryGuardErrorV1('keywordIdentityImmutable')
           }
         }
         if (confirmation) await Dexie.waitFor(assertHistoryTextSaveExpectedV1(current, confirmation, transaction))
         const changes = { ...patch, updatedAt: Date.now() }
-        if (await table.update(id, changes) !== 1) throw new Error('历史关键词保存未完成，输入已保留')
+        if (await table.update(id, changes) !== 1) throw new HistoryGuardErrorV1('keywordSaveIncomplete')
         if (confirmation && proof) await Dexie.waitFor(historyTextSaveAckV1(await table.get(id), confirmation, proof.raw))
         return { changes, scope }
       })

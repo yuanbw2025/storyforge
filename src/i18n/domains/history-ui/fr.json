@@ -391,5 +391,9 @@
   "keywordHelpSummary": "Conseils d’idées de détails historiques",
   "historyReadFailed": "Impossible de lire les données historiques. Consultez le diagnostic original ; cette vue ne peut pas confirmer l’état enregistré.",
   "chaptersReadFailed": "Impossible de lire les chapitres liés. Consultez le diagnostic original avant de les recharger.",
-  "refineExistingKeyword": "Préciser un mot-clé historique existant"
+  "refineExistingKeyword": "Préciser un mot-clé historique existant",
+  "eventsReadFailed": "Le chargement de la chronologie historique a échoué.",
+  "keywordsReadFailed": "Le chargement des mots-clés historiques a échoué.",
+  "readFailureHelp": "Le contenu de la liste n’a pas pu être vérifié. Le rechargement lit uniquement les enregistrements existants, sans appel au modèle ni modification du contenu.",
+  "retryRead": "Relire les enregistrements"
 }

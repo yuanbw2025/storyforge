@@ -19,6 +19,10 @@ import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { displayHistoryUI as t, historyCategoryOptions, historyEraOptions } from '../../src/i18n/history-ui'
 import type { HistoryAuthorOriginV1 } from '../../src/lib/types/history'
+import { getTableSpec } from '../../src/lib/workspace/scope'
+import { createPortableResourceUidV1 } from '../../src/lib/context-gateway/resource-uid'
+import { HistoryGuardErrorV1 } from '../../src/lib/history/guard-errors'
+import { historyGuardFailureText } from '../../src/i18n/history-errors'
 
 // Complete mounted panel, real stores/services/isolated IndexedDB. No generation
 // request is made, and no model/network boundary is mocked as a successful run.
@@ -52,7 +56,7 @@ const originals = {
   event: 'Original 作者事件 {title}', keyword: 'Original 作者关键词 {keyword}', date: 'Original 相对时间',
   eventBody: 'Original 事件正文 👩🏽‍🚀', keywordBody: 'Original 关键词正文 e\u0301', overview: 'Original 历史总述 $&', calendar: 'Original 作者纪年',
 }
-function checkNative(locale: LangCode) {
+function checkNative(locale: LangCode, diagnostics: readonly string[] = []) {
   if (locale === 'zh-CN') return
   const clone = host.cloneNode(true) as HTMLElement, raw = new Set(Object.values(originals))
   const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT), leaves: Text[] = []
@@ -60,7 +64,13 @@ function checkNative(locale: LangCode) {
   // Each removed node is one exact saved author value, never an ancestor or a
   // partial match. System defaults and arbitrary diagnostics are not allowed.
   for (const leaf of leaves) leaf.data = ''
-  expect(leaves.length).toBeGreaterThan(0); expect(clone.textContent).not.toMatch(/\p{Script=Han}/u)
+  for (const node of clone.querySelectorAll('[data-i18n-original-diagnostic="history"]')) {
+    expect(diagnostics).toContain(node.textContent)
+    expect(node.childNodes).toHaveLength(1); expect(node.firstChild?.nodeType).toBe(Node.TEXT_NODE)
+    node.firstChild!.textContent = ''
+  }
+  if (!diagnostics.length) expect(leaves.length).toBeGreaterThan(0)
+  expect(clone.textContent).not.toMatch(/\p{Script=Han}/u)
   const allowed = new Set([t(locale, 'refineEventAria', { title: originals.event }), t(locale, 'refineKeywordAria', { title: originals.keyword })])
   for (const node of clone.querySelectorAll('[aria-label],[title],[placeholder]')) for (const key of ['aria-label', 'title', 'placeholder']) {
     const value = node.getAttribute(key) ?? ''
@@ -118,5 +128,90 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(own
   await act(async () => { await changeLanguage(locale) })
   expect(await db.historicalTimelineEvents.get(createdEvent.id!)).toEqual(createdEvent); expect(await db.historicalKeywords.get(createdKeyword.id!)).toEqual(createdKeyword)
   expect(await db.historicalTimelineEvents.get(eventId)).toEqual(originalEvent); expect(await db.historicalKeywords.get(keywordId)).toEqual(originalKeyword); expect(await db.agentRuns.count()).toBe(0)
+  if (owner === 'world') expect(await db.works.count()).toBe(0)
+})
+
+it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(owner => ({ locale, owner }))))('$locale/$owner shows read failures instead of false empty states and reloads only on explicit action', async ({ locale, owner }) => {
+  const f = await seedCurrentWorkspace('Original author workspace', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })
+  const scope = { projectId: f.scope.projectId, worldId: f.scope.worldId }
+  if (owner === 'world') { await db.projects.update(scope.projectId, { activeWorkId: null }); await db.works.delete(f.scope.workId) }
+  await useHistoricalStore.getState().addEvent({ projectId: scope.projectId, title: originals.event, year: null, date: originals.date, era: 'custom', description: originals.eventBody, isHistorical: false }, scope)
+  await useHistoricalStore.getState().addKeyword({ projectId: scope.projectId, keyword: originals.keyword, category: 'culture', era: 'custom', description: originals.keywordBody }, scope)
+  await changeLanguage(locale)
+  const original = sourceReads.readOwnedRows, cause = new DOMException('Exact 原始 read diagnostic 👩🏽‍🚀 {scope}', 'UnknownError')
+  let fail = true
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const reader = vi.spyOn(sourceReads, 'readOwnedRows').mockImplementation((...args) =>
+    fail && (args[1] === 'historicalTimelineEvents' || args[1] === 'historicalKeywords') ? Promise.reject(cause) : original(...args))
+  const eventLoad = vi.spyOn(useHistoricalStore.getState(), 'loadEvents'), keywordLoad = vi.spyOn(useHistoricalStore.getState(), 'loadKeywords')
+  const project = (await db.projects.get(scope.projectId))!
+  const originalRows = await Promise.all([db.histories.toArray(), db.historicalTimelineEvents.toArray(), db.historicalKeywords.toArray()])
+  await act(async () => root.render(<DialogProvider><ToastProvider><HistoryPanel project={project}/></ToastProvider></DialogProvider>))
+  await settled(() => expect(host.textContent).toContain(t(locale, 'eventsReadFailed')))
+  expect(host.textContent).not.toContain(t(locale, 'noTimelineEvents'))
+  expect(host.querySelector('[data-i18n-original-diagnostic="history"]')?.textContent).toBe(cause.message)
+  expect(host.querySelector('details')?.open).toBe(false)
+  checkNative(locale, [cause.message])
+  await click(t(locale, 'keywordsTab'))
+  await settled(() => expect(host.textContent).toContain(t(locale, 'keywordsReadFailed')))
+  expect(host.textContent).not.toContain(t(locale, 'noMatchingKeywords')); checkNative(locale, [cause.message])
+  // The existing copilot creates its channel/welcome on mount. Freeze the
+  // complete database after that actual initialization, before changing locale.
+  await vi.waitFor(async () => expect(await db.agentEvents.count()).toBe(1))
+  expect(await Promise.all([db.histories.toArray(), db.historicalTimelineEvents.toArray(), db.historicalKeywords.toArray()])).toEqual(originalRows)
+  const before = await snapshot()
+  const eventLoads = eventLoad.mock.calls.length, keywordLoads = keywordLoad.mock.calls.length
+  const count = reader.mock.calls.length, next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % 6]
+  await act(async () => { await changeLanguage(next) })
+  expect(host.textContent).toContain(t(next, 'keywordsReadFailed')); checkNative(next, [cause.message])
+  expect(reader.mock.calls).toHaveLength(count); expect(await snapshot()).toEqual(before)
+  fail = false
+  await click(t(next, 'retryRead')); await settled(() => expect(host.textContent).toContain(originals.keyword))
+  expect(keywordLoad.mock.calls).toHaveLength(keywordLoads + 1); expect(eventLoad.mock.calls).toHaveLength(eventLoads)
+  expect(useHistoricalStore.getState().keywordsReadFailure).toBeNull()
+  checkNative(next)
+  await click(t(next, 'timelineTab')); expect(host.textContent).toContain(t(next, 'eventsReadFailed'))
+  await click(t(next, 'retryRead')); await settled(() => expect(host.textContent).toContain(originals.event))
+  expect(eventLoad.mock.calls).toHaveLength(eventLoads + 1); expect(keywordLoad.mock.calls).toHaveLength(keywordLoads + 1)
+  expect(useHistoricalStore.getState().eventsReadFailure).toBeNull()
+  checkNative(next); expect(await snapshot()).toEqual(before)
+  expect(await db.agentRuns.count()).toBe(0)
+  if (owner === 'world') expect(await db.works.count()).toBe(0)
+})
+
+it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(owner => ({ locale, owner }))))('$locale/$owner keeps duplicate singleton data intact and translates the actual guard until explicit repaired reload', async ({ locale, owner }) => {
+  const f = await seedCurrentWorkspace('Original author workspace', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })
+  const scope = { projectId: f.scope.projectId, worldId: f.scope.worldId }
+  if (owner === 'world') { await db.projects.update(scope.projectId, { activeWorkId: null }); await db.works.delete(f.scope.workId) }
+  const origin: HistoryAuthorOriginV1 = owner === 'world' ? { version: 1, kind: 'world', scope } : { version: 1, kind: 'work', scope: f.scope }
+  await useHistoryStore.getState().saveForHistoryAuthorV1({ origin, selection: { kind: 'partition', worldGroupId: null }, patch: { overview: originals.overview, eraSystem: originals.calendar } })
+  const row = (await db.histories.toArray())[0], duplicate = { ...row, id: undefined, overview: 'Other 原始 singleton' }
+  const identity = getTableSpec('histories').resourceIdentity!
+  Reflect.set(duplicate, identity.field, createPortableResourceUidV1(identity.resourceKind))
+  const duplicateId = await db.histories.add(duplicate), originalRows = await db.histories.toArray()
+  await changeLanguage(locale)
+  const load = vi.spyOn(useHistoryStore.getState(), 'loadForHistoryAuthorV1')
+  const project = (await db.projects.get(scope.projectId))!
+  await act(async () => root.render(<DialogProvider><ToastProvider><HistoryPanel project={project}/></ToastProvider></DialogProvider>))
+  await click(t(locale, 'overviewTab'))
+  await settled(() => expect(useHistoryStore.getState().historyLoadFailureV1?.cause).toBeInstanceOf(HistoryGuardErrorV1))
+  const cause = useHistoryStore.getState().historyLoadFailureV1!.cause as HistoryGuardErrorV1
+  expect(useHistoryStore.getState().loadError).toBe(cause.message)
+  expect(cause.kind).toBe('singletonNotUnique')
+  expect(host.textContent).toContain(historyGuardFailureText(locale, cause))
+  expect(host.querySelector('[data-i18n-original-diagnostic="history"]')).toBeNull()
+  if (locale !== 'zh-CN') expect(host.textContent).not.toMatch(/\p{Script=Han}/u)
+  const calls = load.mock.calls.length, next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % 6]
+  await act(async () => { await changeLanguage(next) })
+  expect(load.mock.calls).toHaveLength(calls); expect(useHistoryStore.getState().historyLoadFailureV1?.cause).toBe(cause)
+  expect(host.textContent).toContain(historyGuardFailureText(next, cause)); expect(await db.histories.toArray()).toEqual(originalRows)
+  // Simulate an explicit data repair in this disposable fixture. The retry
+  // only rereads and must keep the remaining original record byte-for-byte.
+  await db.histories.delete(duplicateId)
+  const before = await db.histories.toArray()
+  await click(t(next, 'retryRead'))
+  await settled(() => expect(host.textContent).toContain(originals.overview))
+  expect(load.mock.calls).toHaveLength(calls + 1); expect(useHistoryStore.getState().loadError).toBeNull()
+  expect(await db.histories.toArray()).toEqual(before); expect(before).toEqual([row]); expect(await db.agentRuns.count()).toBe(0)
   if (owner === 'world') expect(await db.works.count()).toBe(0)
 })

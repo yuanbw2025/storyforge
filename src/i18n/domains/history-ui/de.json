@@ -391,5 +391,9 @@
   "keywordHelpSummary": "Tipps für historische Detailideen",
   "historyReadFailed": "Geschichtsdaten konnten nicht gelesen werden. Originaldiagnose prüfen; diese Ansicht kann den gespeicherten Zustand nicht bestätigen.",
   "chaptersReadFailed": "Verknüpfte Kapitel konnten nicht gelesen werden. Vor erneutem Laden die Originaldiagnose prüfen.",
-  "refineExistingKeyword": "Vorhandenes historisches Stichwort ausarbeiten"
+  "refineExistingKeyword": "Vorhandenes historisches Stichwort ausarbeiten",
+  "eventsReadFailed": "Die geschichtliche Zeitleiste konnte nicht geladen werden.",
+  "keywordsReadFailed": "Die historischen Stichwörter konnten nicht geladen werden.",
+  "readFailureHelp": "Der Inhalt der Liste konnte nicht geprüft werden. Erneutes Laden liest nur vorhandene Datensätze, ohne Modellaufruf oder Inhaltsänderung.",
+  "retryRead": "Datensätze erneut laden"
 }

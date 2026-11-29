@@ -132,6 +132,11 @@ function manualChunkFor(moduleId: string): string | undefined {
     || /\/src\/i18n\/domains\/work-kind\/[^/]+\.json$/.test(id)) return 'work-kind-text'
   if (id.endsWith('/src/i18n/local-save.ts')
     || /\/src\/i18n\/domains\/local-save\/[^/]+\.json$/.test(id)) return 'local-save-text'
+  // Error identity and its native renderers are passive leaves. Keep them
+  // together without pulling store/adoption initialization into this chunk.
+  if (id.endsWith('/src/lib/history/guard-errors.ts')
+    || id.endsWith('/src/i18n/history-errors.ts')
+    || /\/src\/i18n\/domains\/history-errors\/[^/]+\.json$/.test(id)) return 'history-guard-domain'
   // Canon aggregate renderers are passive: no DB, model or application state.
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'

@@ -36,7 +36,7 @@ export function allocateHistoryEventDraftIdsV1(count: number): string[] {
   return Array.from({ length: count }, () => createPortableResourceUidV1(resourceKind()))
 }
 export function parseHistoryEventCreationRequestV1(value: unknown): HistoryEventCreationRequestV1 {
-  const input = historyAuthorRecordV1(value, ['mode', 'draftIds', 'anchorIds', 'targetId', 'fields'], '事件生成请求')
+  const input = historyAuthorRecordV1(value, ['mode', 'draftIds', 'anchorIds', 'targetId', 'fields'], { key: 'eventGenerationRequest' })
   if ((input.mode !== 'from-empty' && input.mode !== 'supplement' && input.mode !== 'bridge' && input.mode !== 'refine') || !Array.isArray(input.draftIds) || !input.draftIds.length || input.draftIds.length > MAX_HISTORY_EVENT_CANDIDATES_V1
     || input.draftIds.some(id => !isPortableResourceUidV1(id, resourceKind()) || id !== id.trim()) || new Set(input.draftIds).size !== input.draftIds.length) throw new Error('历史事件请求缺少有效的固定草稿身份。')
   if (input.mode === 'bridge' ? !Array.isArray(input.anchorIds) || input.anchorIds.length !== 2 || input.anchorIds.some(id => !Number.isSafeInteger(id) || Number(id) < 1) || input.anchorIds[0] === input.anchorIds[1] : input.anchorIds !== undefined) throw new Error('衔接须明确选择两个不同的当前事件，其他模式不能携带衔接目标。')
@@ -52,11 +52,11 @@ export function parseHistoryEventCandidatesV1(raw: string, frozenRequest: Histor
 
 export function copyHistoryEventCandidatesV1(value: unknown, frozenRequest: HistoryEventCreationRequestV1, authorEdit = true): HistoryEventCandidatesV1 {
   const request = parseHistoryEventCreationRequestV1(frozenRequest)
-  const input = historyAuthorRecordV1(value, ['version', 'events', ...(authorEdit ? ['selectedIds'] : [])], '事件候选')
+  const input = historyAuthorRecordV1(value, ['version', 'events', ...(authorEdit ? ['selectedIds'] : [])], { key: 'eventCandidate' })
   if (input.version !== 1 || !Array.isArray(input.events) || !input.events.length || input.events.length > request.draftIds.length) throw new Error('事件候选数量或版本无效。')
   const allowed = new Set(request.draftIds), seen = new Set<string>()
   const events = input.events.map(value => {
-    const row = historyAuthorRecordV1(value, ['draftId', ...(request.mode === 'refine' && !authorEdit ? request.fields! : HISTORY_EVENT_CREATION_FIELDS_V1)], '单项事件')
+    const row = historyAuthorRecordV1(value, ['draftId', ...(request.mode === 'refine' && !authorEdit ? request.fields! : HISTORY_EVENT_CREATION_FIELDS_V1)], { key: 'singleEvent' })
     if (typeof row.draftId !== 'string' || !allowed.has(row.draftId) || seen.has(row.draftId)) throw new Error('事件候选不能更换或重复原草稿身份。')
     for (const field of request.mode === 'refine' ? request.fields! : HISTORY_EVENT_CREATION_FIELDS_V1) {
       if (typeof row[field] !== 'string' || !authorEdit && field !== 'impact' && !(row[field] as string).trim()) throw new Error('事件候选须完整填写名称、时期、时间表达和过程。')

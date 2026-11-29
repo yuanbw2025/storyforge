@@ -22,12 +22,12 @@ function fields(value: unknown): HistoryKeywordContentFieldV1[] {
   return [...value] as HistoryKeywordContentFieldV1[]
 }
 export function parseHistoryKeywordRefineRequestV1(value: unknown): HistoryKeywordRefineRequestV1 {
-  const row = historyAuthorRecordV1(value, ['keywordId', 'fields', 'mode'], '正式关键词完善请求')
+  const row = historyAuthorRecordV1(value, ['keywordId', 'fields', 'mode'], { key: 'savedKeywordRefineRequest' })
   if (!Number.isSafeInteger(row.keywordId) || Number(row.keywordId) < 1 || !['expand', 'rewrite', 'polish'].includes(String(row.mode))) throw new Error('完善请求必须绑定原关键词及生成方式。')
   return { keywordId: Number(row.keywordId), fields: fields(row.fields), mode: row.mode as HistoryKeywordRefineRequestV1['mode'] }
 }
 export function parseHistoryKeywordRefineSnapshotV1(value: unknown): HistoryKeywordRefineSnapshotV1 {
-  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], '正式关键词快照')
+  const row = historyAuthorRecordV1(value, ['version', 'scope', 'worldGroupId', 'request', 'baseline', 'baselineHash'], { key: 'savedKeywordSnapshot' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1(row.scope)), selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
   const request = parseHistoryKeywordRefineRequestV1(row.request)
   if (selection.kind !== 'partition' || row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
@@ -42,8 +42,8 @@ export function parseHistoryKeywordRefineCandidateV1(raw: string, request: Histo
   request = parseHistoryKeywordRefineRequestV1(request)
   let value: unknown
   try { value = JSON.parse(raw) } catch { throw new Error('关键词完善需要完整 JSON；原响应保留。') }
-  const row = historyAuthorRecordV1(value, ['version', 'values', ...(authorEdit ? ['selectedFields'] : [])], '正式关键词候选')
-  const values = historyAuthorRecordV1(row.values, request.fields, '所选字段候选')
+  const row = historyAuthorRecordV1(value, ['version', 'values', ...(authorEdit ? ['selectedFields'] : [])], { key: 'savedKeywordCandidate' })
+  const values = historyAuthorRecordV1(row.values, request.fields, { key: 'selectedFieldCandidate' })
   if (row.version !== 1 || !Object.keys(values).length || Object.values(values).some(value => typeof value !== 'string' || !authorEdit && !value.trim())) throw new Error('只能返回本次所选字段的文字。')
   const selected = row.selectedFields === undefined ? undefined : Array.isArray(row.selectedFields) && !row.selectedFields.length ? [] : fields(row.selectedFields)
   if (selected?.some(field => !Object.prototype.hasOwnProperty.call(values, field))) throw new Error('只能采纳当前候选已返回的字段。')
@@ -74,7 +74,7 @@ export function assertHistoryKeywordRefineSelectedV1(candidate: HistoryKeywordRe
   if (!candidate.selectedFields?.length) throw new Error('请先选择要采纳的关键词字段。')
 }
 export async function adoptHistoryKeywordRefineV1(input: AdoptHistoryKeywordRefineInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordRefine', 'data'], '正式关键词采纳')
+  historyAuthorRecordV1(input, ['target', 'mode', 'historyKeywordRefine', 'data'], { key: 'savedKeywordAdoption' })
   if (input.target !== 'historicalKeywords' || input.mode !== 'replace') throw new Error('关键词完善只可更新原条目。')
   const snapshot = parseHistoryKeywordRefineSnapshotV1(input.historyKeywordRefine), candidate = parseHistoryKeywordRefineCandidateV1(JSON.stringify(input.data), snapshot.request)
   assertHistoryKeywordRefineSelectedV1(candidate)

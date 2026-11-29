@@ -37,16 +37,16 @@ export function historyEventCreationTransactionTablesV1(): Table[] {
   return scopeTransactionTables(db.worldGroups, db.histories, db.historicalTimelineEvents)
 }
 function copyScope(value: unknown): HistoryEventCreationScopeV1 {
-  const row = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId', 'worldGroupId'], '事件作用域')
+  const row = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId', 'worldGroupId'], { key: 'eventScope' })
   const origin = historyAuthorOriginForScopeV1(copyHistoryAuthorScopeV1({ projectId: row.projectId, worldId: row.worldId, ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? { workId: row.workId } : {}) }))
   const selected = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: row.worldGroupId })
   if (selected.kind !== 'partition') fail('事件生成需要原作品及明确分区。')
   return { ...origin.scope, worldGroupId: selected.worldGroupId }
 }
 export function parseHistoryEventCreationSnapshotV1(value: unknown): HistoryEventCreationSnapshotV1 {
-  const row = historyAuthorRecordV1(value, ['version', 'scope', 'request', 'baseline', 'baselineHash'], '事件快照')
+  const row = historyAuthorRecordV1(value, ['version', 'scope', 'request', 'baseline', 'baselineHash'], { key: 'eventSnapshot' })
   const scope = copyScope(row.scope), request = parseHistoryEventCreationRequestV1(row.request)
-  const baseline = historyAuthorRecordV1(row.baseline, ['histories', 'events'], '事件基线')
+  const baseline = historyAuthorRecordV1(row.baseline, ['histories', 'events'], { key: 'eventBaseline' })
   if (row.version !== 1 || typeof row.baselineHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.baselineHash)
     || !Array.isArray(baseline.histories) || !Array.isArray(baseline.events) || baseline.histories.length > 1) fail('事件快照基线无效。')
   const copy = (rows: unknown[]) => rows.map(value => {
@@ -93,7 +93,7 @@ export async function readHistoryEventCreationSnapshotV1(scopeValue: HistoryEven
  * selected host-allocated rows; the separate refinement Skill may replace only
  * its frozen original row fields. Both share the original CAS/receipt owner. */
 export async function adoptHistoryEventCreationInTransactionV1(input: AdoptHistoryEventCreationInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'mode', 'historyEventCreation', 'data'], '事件采纳')
+  historyAuthorRecordV1(input, ['target', 'mode', 'historyEventCreation', 'data'], { key: 'eventAdoption' })
   const snapshot = parseHistoryEventCreationSnapshotV1(input.historyEventCreation)
   if (input.target !== 'historicalTimelineEvents' || input.mode !== (snapshot.request.mode === 'refine' ? 'replace' : 'add-many')) fail('事件候选必须使用本次固定的创建或原记录修改合同。')
   const candidate = copyHistoryEventCandidatesV1(input.data, snapshot.request)

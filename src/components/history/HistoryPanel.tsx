@@ -71,7 +71,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
   const canEdit = !isMW || worldTab !== 'all'
 
   // ── 历史总述 Store ──
-  const { history, loading: loadingHistory, loadError: historyLoadError, loadedHistoryAuthorOrigin, loadedHistoryAuthorSelection,
+  const { history, loading: loadingHistory, loadError: historyLoadError, historyLoadFailureV1, loadedHistoryAuthorOrigin, loadedHistoryAuthorSelection,
     loadForHistoryAuthorV1: loadHistory, saveForHistoryAuthorV1: saveHistory } = useHistoryStore()
   const historyOrigin = useMemo<HistoryAuthorOriginV1>(() => project.workspacePurpose === 'world-engine'
     ? { version: 1, kind: 'world', scope: { projectId: project.id!, worldId: project.activeWorldId! } }
@@ -81,12 +81,21 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
     ? { kind: 'partition', worldGroupId: scopeGroupId } : { kind: 'all' }, [canEdit, scopeGroupId])
   const historyViewKey = JSON.stringify([historyOrigin, historySelection])
   const historyReady = historyViewKey === JSON.stringify([loadedHistoryAuthorOrigin, loadedHistoryAuthorSelection])
+  const historyReadFailure: HistoryUIFailure | null = historyLoadFailureV1
+    ? historyViewKey === JSON.stringify([historyLoadFailureV1.origin, historyLoadFailureV1.selection])
+      ? { cause: historyLoadFailureV1.cause, fallback: 'historyReadFailed' } : null
+    : historyLoadError ? { cause: historyLoadError, fallback: 'historyReadFailed' } : null
 
   // ── 历史时间线与关键词 Store ──
   const {
     events, loading: loadingEvents, loadEvents, addEvent, updateEvent, deleteEvent,
-    keywords, loadingKeywords, loadKeywords, addKeyword, updateKeyword, deleteKeyword
+    keywords, loadingKeywords, loadKeywords, addKeyword, updateKeyword, deleteKeyword,
+    eventsReadFailure, keywordsReadFailure,
   } = useHistoricalStore()
+  const ownsReadFailure = (failure: typeof eventsReadFailure) => failure && typeof failure.scope === 'object'
+    && failure.scope.projectId === project.id && failure.scope.worldId === project.activeWorldId
+  const eventReadFailure = ownsReadFailure(eventsReadFailure) ? eventsReadFailure : null
+  const keywordReadFailure = ownsReadFailure(keywordsReadFailure) ? keywordsReadFailure : null
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const saveIdentities = useMemo<LocalSaveHistoryIdentityV1[]>(() => {
     if (!confirmedLocalSaves || historyOrigin.kind !== 'work') return []
@@ -164,8 +173,8 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
     activeWorkId: project.activeWorkId,
     worldGroupId: scopeGroupId,
     aiConfig,
-    reloadEvents: () => loadEvents(project.id!),
-    reloadKeywords: () => loadKeywords(project.id!),
+    reloadEvents: () => loadEvents({ projectId: project.id!, worldId: project.activeWorldId! }),
+    reloadKeywords: () => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! }),
     onError: toast.error,
     onFailure: notifyFailure,
   })
@@ -383,7 +392,11 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
       {/* Tab 内容：历史总述 */}
       {activeTab === 'overview' && (
         !canEdit ? <p className="text-sm text-text-muted">{t('chooseWorldForOverview')}</p>
-        : historyLoadError ? <HistoryFailure failure={{ cause: historyLoadError, fallback: 'historyReadFailed' }} className="text-sm text-error"/>
+        : historyReadFailure ? <div className="space-y-2 rounded-2xl border border-border p-4">
+          <HistoryFailure failure={historyReadFailure} className="text-sm text-error"/>
+          <p className="text-xs text-text-muted">{t('readFailureHelp')}</p>
+          <button className="text-xs text-accent" onClick={() => { void loadHistory({ origin: historyOrigin, selection: historySelection }).catch(() => undefined) }}>{t('retryRead')}</button>
+        </div>
         : loadingHistory || !historyReady ? <p role="status" className="text-sm text-text-muted">{t('loadingHistory')}</p>
         : <HistoryTextEntry project={project} worldGroupId={scopeGroupId} onAdopted={() => loadHistory({ origin: historyOrigin, selection: historySelection })} key={historyViewKey}><HistoryOverviewTab
           key={historyViewKey}
@@ -429,6 +442,12 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
               <div className="flex items-center justify-center py-12 text-text-muted">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
                 {t('loadingTimeline')}
+              </div>
+            ) : eventReadFailure ? (
+              <div className="space-y-2 rounded-2xl border border-border p-4">
+                <HistoryFailure failure={{ cause: eventReadFailure.cause, fallback: 'eventsReadFailed' }}/>
+                <p className="text-xs text-text-muted">{t('readFailureHelp')}</p>
+                <button className="text-xs text-accent" onClick={() => { void loadEvents({ projectId: project.id!, worldId: project.activeWorldId! }) }}>{t('retryRead')}</button>
               </div>
             ) : scopedEvents.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-bg-elevated/10 p-12 text-center">
@@ -549,6 +568,12 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
               <div className="flex items-center justify-center py-12 text-text-muted">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
                 {t('loadingKeywordLibrary')}
+              </div>
+            ) : keywordReadFailure ? (
+              <div className="space-y-2 rounded-2xl border border-border p-4">
+                <HistoryFailure failure={{ cause: keywordReadFailure.cause, fallback: 'keywordsReadFailed' }}/>
+                <p className="text-xs text-text-muted">{t('readFailureHelp')}</p>
+                <button className="text-xs text-accent" onClick={() => { void loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! }) }}>{t('retryRead')}</button>
               </div>
             ) : filteredKeywords.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-bg-elevated/10 p-12 text-center">

@@ -1,3 +1,5 @@
+import { HistoryGuardErrorV1 } from './guard-errors'
+
 export function formatHistoricalYear(year: number | null): string {
   if (year === null || !Number.isFinite(year)) return '年份未指定'
   if (year === 0) return '纪年原点'
@@ -8,7 +10,7 @@ export function formatHistoricalYear(year: number | null): string {
 export function parseHistoricalYearInputV1(value: string): number | null {
   if (!value.trim()) return null
   const year = Number(value)
-  if (!/^[+-]?\d+$/.test(value.trim()) || !Number.isSafeInteger(year)) throw new Error('请填写整数年份，或留空保留相对时间。')
+  if (!/^[+-]?\d+$/.test(value.trim()) || !Number.isSafeInteger(year)) throw new HistoryGuardErrorV1('yearIntegerRequired')
   return year
 }
 
