@@ -8617,6 +8617,38 @@
         "本批关闭上述力量编辑、完整定点请求及原候选恢复工程闭包；底层未知故障保留本地化主说明与主动展开的原始诊断，不把任意错误原文猜译成系统事实。世界规则导航/编辑/默认规则、其它187份完整模板/40项select、其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图/否定/章节定位、真实模型/视觉/人工/发行仍未完成。8条既有过期Skill记录保留，未改日期或反复空跑；零前台窗口、真实模型与原生设备验收。外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "Local independent branch only; no push/main merge/deploy/release."
+    },
+    {
+      "id": "world-rules-ui-83",
+      "date": "2026-11-30",
+      "baseCommit": "9c9dad2ebd95f79502e00324557fe5673940c022",
+      "sourceCommit": "fb255821ff673e94308a60aa834ea2ca334fd4f4",
+      "verificationCommit": "fb255821ff673e94308a60aa834ea2ca334fd4f4",
+      "status": "world-rule-editors-native-taxonomy-and-owner-scoped-preview-engineering-verified;whole-project-and-real-model-acceptance-pending",
+      "scope": [
+        "世界规则导航、编辑与预览批次83（world-rules-ui-83）：基线9c9dad2eb，实现fb255821f。WorldRulesPanel、WorldRulesNavigation、WorldRuleEntryEditor的普通/紧凑布局、默认分类/子类、全部提示、双文本框、冲突优先级、全局说明、预览/计量、增删/清空确认和错误恢复接入六语言。新增world-rules-ui每语言326项，其中259条编译提示；82个分类名称和3项优先级复用既有registered-context词表，不复制第二份源。作者自定义分类、提示、正文与导出保持原文，稳定ID、保存枚举和原类型默认值不变。只新增该域的源版本行，原资源manifest行与六份registered-context逐值未变。",
+        "预览现由当前草稿与显式语言派生，切换语言即时更新，正文/选区/焦点/组合输入、原编辑目标和打开的确认弹窗保持；不会触发保存、重载profile或模型调用。实际反例发现旧预览仅按projectId读取历史，会混入同工作区另一World的事件。现复用readOwnedRows，绑定规则已核验的loadedScope，取消过期异步读取，并复用正式历史日期排序器：有数值年份按原纪年排列，无年份按原插入顺序置后，不从作者日期文字臆造纪年。隔离反例保留先失败后通过的报告，最终覆盖同工作区不同World的年表和关键词。",
+        "原Store错误改为有明确消息键的领域错误，保留全部旧中文Error.message和拒绝条件；新增failureCause仅为瞬时显示状态，不进入表、profile或导出。错误主说明随当前语言显示，未知底层原因只在主动展开的原始诊断中保留。AST按明确规则仅消除该显示状态/导入，并把新错误构造还原到准确原文后，原读取/作用域/UID/CAS/事务/写回/重试/丢弃/保存证据的语法与字面值全部相等。原world-rules类型、清单生成器和正式上下文源码逐字未变，三注册表、schema、owner、权限和数据生命周期没有变化。"
+      ],
+      "evidence": [
+        {
+          "command": "Five targeted actual UI/source/context/persistence suites and continuous routing",
+          "result": "5文件126个唯一用例通过：新元数据/源见证17项、实际组件/Store/Dialog 25项、原世界规则上下文59项、可靠保存正反例21项、原视图4项。实际UI含六语言×普通/紧凑12项正文与优先级编辑/IME/焦点/选区/预览、六语言自定义分类组合输入/作者提示/打开弹窗切换、六语言保存失败/原诊断/完整草稿导出/显式重试及1项历史owner反例。分类输入的组合事件需在capture阶段监听，已修正并验证；单改语言包、编译元数据、三个组件、原Store/上下文或旧夹具均会选中相应持续检查，Node路由共76项通过。"
+        },
+        {
+          "command": "Preserved failed fixtures and actual preview-owner/IME counterexamples",
+          "result": "早期新增测试漏一处辅助函数闭括号，首次组件套件未启动；修正后才计实际结果。曾在挂载后spy替换loadProfile函数引用，夹具自身造成重新加载；改为挂载前安装spy并在切换前清空调用记录。Overview按钮含图标，选择器改按本地化标签匹配；保存状态断言等待原Store完成证据确认。原失败报告保留，未启动/失败/跳过项不计通过。严格类型还发现手写year比较未处理null，改为复用上述现有日期比较器；未提高类型目标或放宽断言。"
+        },
+        {
+          "command": "Strict types/lint/resources, one complete build and original budget; unchanged baseline pins",
+          "result": "严格应用与新增测试类型、相关应用/测试和工程零警告lint、六语言资源/源版本检查通过。只做一次完整Web/UI preview/独立播放器/PWA构建及原包体门：入口13.5/5.7 KiB，最大普通块594.7/165.6 KiB，PDF worker2157.9/475.2 KiB。新增界面字典和复用的外语注册字典仅做纯JSON独立缓存分块，未拆原写入逻辑或提高阈值。App段32个归一化旧告警身份与批次82相同，无新增。390/63/18项现行基线输入逐项未变，原回执直接复用，不重复测量或重绑。"
+        }
+      ],
+      "artifact": "world-rules-ui-fb255821f",
+      "remaining": [
+        "证据包world-rules-ui-fb255821f含74份校验文件，绑定18份源码与实际提交、改动前源、独立树/提示夹具、全部原始通过/失败报告、AST比较、构建/预算和基线指纹。仅关闭上述世界规则工程范围；完整模板仍64/251、Prompt select仍13/53，尚余187份/40项。其它产品/页面/客户端/播放器/帮助/媒资/计量、普通外语意图及真实模型/视觉/原生设备/人工/发行继续施工。8条既有过期Skill未改日期或反复空跑；全程零前台窗口与真实模型。外语公开ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "Local independent branch only; no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
