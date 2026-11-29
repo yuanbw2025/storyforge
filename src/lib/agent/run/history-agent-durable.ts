@@ -1,3 +1,5 @@
+import { HistoryGuardErrorV1, historyGuardWithLegacyMessageV1, type HistoryGuardKindV1 } from '../../history/guard-errors'
+import { HistoryAnalysisProtocolErrorV1 } from '../../history/analysis-errors'
 import { isLangCode, type LangCode } from '../../../i18n/catalog'
 import { prepareHistoryAnalysisLocale, historyAnalysisTranslator, HISTORY_ANALYSIS_SOURCE_HASH } from '../../../i18n/history-analysis'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt, PromptTranslationError } from '../../../i18n/builtin-prompts'
@@ -114,10 +116,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], kind: Extract<HistoryGuardKindV1, 'runtimeRequestFields' | 'runtimeBaselineFields' | 'runtimeCandidateFields' | 'runtimeIntentFields'>): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw new HistoryGuardErrorV1(kind)
   }
 }
 
@@ -194,7 +196,7 @@ function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assemble
   const evidence = assembled.sourceEvidence?.find(item => item.key === 'historyAgentBaseline')
   const segment = assembled.segments.find(item => item.label === registeredContextSourceLabel('historyAgentBaseline', locale, ''))
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
-    throw new Error('历史 Agent 正式 baseline 未无损进入 Context Gateway。')
+    throw new HistoryGuardErrorV1('runtimeBaselineDelivery')
   }
   return segment.content
 }
@@ -205,11 +207,11 @@ async function prepareInput(
   capturedTemplate?: PromptTemplate,
 ): Promise<PreparedHistoryAgentInputV1> {
   const locale = request.instructionLocale ?? 'zh-CN'
-  if (request.instructionSourceHash !== undefined && request.instructionSourceHash !== HISTORY_ANALYSIS_SOURCE_HASH) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
+  if (request.instructionSourceHash !== undefined && request.instructionSourceHash !== HISTORY_ANALYSIS_SOURCE_HASH) throw new HistoryAnalysisProtocolErrorV1('errorLanguageBinding', historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
   await Promise.all([prepareHistoryAnalysisLocale(locale), prepareBuiltinPromptLocale(locale)])
   const t = historyAnalysisTranslator(locale)
   const template = resolveBuiltinPrompt(capturedTemplate ?? readHistoryAgentPromptTemplateV1(request.mode), locale)
-  if (template.moduleKey !== `history.${request.mode}`) throw new Error(t('errorLanguageBinding'))
+  if (template.moduleKey !== `history.${request.mode}`) throw new HistoryAnalysisProtocolErrorV1('errorLanguageBinding', t('errorLanguageBinding'))
   const [baseline, assembled] = await Promise.all([
     readHistoryAgentBaselineV1({
       scope,
@@ -231,7 +233,7 @@ async function prepareInput(
     }),
   ])
   if (registeredBaselineSegment(assembled, locale) !== formatHistoryAgentBaselineV1(baseline, t)) {
-    throw new Error('历史 Agent 登记 baseline 在读取期间变化；未调用模型，请重试。')
+    throw new HistoryGuardErrorV1('runtimeBaselineChangedReading')
   }
   const messages = buildHistoryAgentMessagesV1({
     mode: request.mode,
@@ -241,7 +243,7 @@ async function prepareInput(
   })
   const modelInput = messages.map(message => message.content).join('\n')
   const missing = assembled.segments.find(segment => !modelInput.includes(segment.content))
-  if (missing) throw new Error(`历史 Agent 登记来源“${missing.label}”未实际进入模型 Prompt。`)
+  if (missing) throw historyGuardWithLegacyMessageV1('runtimeSourceMissing', `历史 Agent 登记来源“${missing.label}”未实际进入模型 Prompt。`)
   return {
     baseline,
     baselineHash: await hashCanonicalValue(baseline),
@@ -319,53 +321,53 @@ function isHistoryAgentRun(contractJson: unknown, mode?: HistoryAgentModeV1): bo
 }
 
 function assertRequest(value: unknown): asserts value is HistoryAgentRequestV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('历史 Agent 请求无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HistoryGuardErrorV1('runtimeRequestInvalid')
   const row = value as Record<string, unknown>
   const language = Object.prototype.hasOwnProperty.call(row, 'instructionLocale')
-  exactKeys(row, ['mode', 'targetKind', 'targetId', 'worldGroupId', ...(language ? ['instructionLocale', 'instructionSourceHash'] : [])], '历史 Agent 请求 ')
-  if (language && (!isLangCode(row.instructionLocale) || row.instructionLocale === 'zh-CN' || !isHash(row.instructionSourceHash))) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
+  exactKeys(row, ['mode', 'targetKind', 'targetId', 'worldGroupId', ...(language ? ['instructionLocale', 'instructionSourceHash'] : [])], 'runtimeRequestFields')
+  if (language && (!isLangCode(row.instructionLocale) || row.instructionLocale === 'zh-CN' || !isHash(row.instructionSourceHash))) throw new HistoryAnalysisProtocolErrorV1('errorLanguageBinding', historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
   if ((row.mode !== 'consult' && row.mode !== 'storm')
     || (row.targetKind !== 'event' && row.targetKind !== 'keyword')
     || !Number.isInteger(row.targetId) || (row.targetId as number) <= 0
     || (row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || (row.worldGroupId as number) <= 0))) {
-    throw new Error('历史 Agent 请求不完整。')
+    throw new HistoryGuardErrorV1('runtimeRequestIncomplete')
   }
 }
 
 function assertBaseline(value: unknown): asserts value is HistoryAgentBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('历史 Agent baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HistoryGuardErrorV1('runtimeBaselineInvalid')
   const row = value as Record<string, any>
-  exactKeys(row, ['version', 'mode', 'worldGroupId', 'history', 'target'], '历史 Agent baseline ')
+  exactKeys(row, ['version', 'mode', 'worldGroupId', 'history', 'target'], 'runtimeBaselineFields')
   if (row.version !== 1 || (row.mode !== 'consult' && row.mode !== 'storm')
     || !row.target || typeof row.target !== 'object' || Array.isArray(row.target)
     || (row.target.kind !== 'event' && row.target.kind !== 'keyword')
     || !row.target.item || typeof row.target.item !== 'object' || Array.isArray(row.target.item)
     || !Number.isInteger(row.target.item.id) || !Number.isInteger(row.target.item.projectId)) {
-    throw new Error('历史 Agent baseline 不完整。')
+    throw new HistoryGuardErrorV1('runtimeBaselineIncomplete')
   }
   if (typeof row.target.item.description !== 'string'
     || (row.target.item.aiConsult !== null && typeof row.target.item.aiConsult !== 'string')
     || (row.target.item.aiBrainstorm !== null && typeof row.target.item.aiBrainstorm !== 'string')) {
-    throw new Error('历史 Agent 目标 baseline 无效。')
+    throw new HistoryGuardErrorV1('runtimeTargetBaselineInvalid')
   }
 }
 
 async function parseCandidate(value: unknown): Promise<HistoryAgentCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('历史 Agent 候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HistoryGuardErrorV1('runtimeCheckpointInvalid')
   const row = value as Record<string, any>
   exactKeys(row, [
     'version', 'kind', 'portable', 'projectId', 'worldId', ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? ['workId'] : []), 'request', 'baseline',
     'baselineHash', 'sourceBaselineHash', 'originalOutputHash', 'contextManifestHash',
     'contextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash', 'result',
     'resultHash', 'candidateHash',
-  ], '历史 Agent 候选 ')
+  ], 'runtimeCandidateFields')
   if (row.version !== 1 || row.kind !== 'history-agent-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, ...(Object.prototype.hasOwnProperty.call(row, 'workId') ? [row.workId] : [])].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![
       row.baselineHash, row.sourceBaselineHash, row.originalOutputHash, row.contextManifestHash,
       row.contextInputHash, row.promptTemplateHash, row.promptHash, row.modelOutputHash,
       row.resultHash, row.candidateHash,
-    ].every(isHash)) throw new Error('历史 Agent 候选检查点不完整。')
+    ].every(isHash)) throw new HistoryGuardErrorV1('runtimeCheckpointIncomplete')
   assertRequest(row.request)
   assertBaseline(row.baseline)
   if (row.request.mode !== row.baseline.mode || row.request.targetKind !== row.baseline.target.kind
@@ -374,16 +376,16 @@ async function parseCandidate(value: unknown): Promise<HistoryAgentCandidateV1> 
     || await hashCanonicalValue(row.baseline) !== row.baselineHash
     || await hashCanonicalValue(sourceBaseline(row.baseline)) !== row.sourceBaselineHash
     || await hashAdoptFieldValueV1(currentOutputValue(row.baseline)) !== row.originalOutputHash) {
-    throw new Error('历史 Agent 候选 baseline 不匹配。')
+    throw new HistoryGuardErrorV1('runtimeCandidateBaselineMismatch')
   }
   const locale = row.request.instructionLocale ?? 'zh-CN'
   await prepareHistoryAnalysisLocale(locale)
   const result = parseHistoryAgentResultStrictV1(row.request.mode, row.result, locale)
   if (result !== row.result || await hashCanonicalValue({ result }) !== row.resultHash) {
-    throw new Error('历史 Agent 结果或 hash 不匹配。')
+    throw new HistoryGuardErrorV1('runtimeResultHashMismatch')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('历史 Agent 候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new HistoryGuardErrorV1('runtimeCandidateHashMismatch')
   return row as HistoryAgentCandidateV1
 }
 
@@ -394,13 +396,13 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'history-agent-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '历史 Agent 采纳意图 ')
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], 'runtimeIntentFields')
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) {
-      throw new Error('历史 Agent 采纳意图不完整。')
+      throw new HistoryGuardErrorV1('runtimeIntentIncomplete')
     }
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'history-agent-adoption-intent' as const, portable: false as const, candidate }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('历史 Agent 采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new HistoryGuardErrorV1('runtimeIntentHashMismatch')
     return { candidate, intent: row as HistoryAgentAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -408,7 +410,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: AgentRunOwnerScopeV1, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('历史 Agent 运行缺少可验证检查点。')
+  if (!checkpoint) throw new HistoryGuardErrorV1('runtimeCheckpointMissing')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -424,12 +426,12 @@ function assertCandidateScope(
     || binding?.stepId !== stepId(candidate.request.mode)
     || (binding?.instructionLocale ?? 'zh-CN') !== (candidate.request.instructionLocale ?? 'zh-CN')
     || snapshot.contract.permissions.writeTargets.length !== 1) {
-    throw new Error('历史 Agent 候选与当前 World/Work/世界组或运行权限不匹配。')
+    throw new HistoryGuardErrorV1('runtimeCandidateOwnerMismatch')
   }
   const expected = targetBinding(candidate.request)
   const actual = snapshot.contract.permissions.writeTargets[0]
   if (actual.table !== expected.table || !sameValue(actual.fields, [expected.field])) {
-    throw new Error('历史 Agent 候选与运行写权限不匹配。')
+    throw new HistoryGuardErrorV1('runtimeCandidateWriteMismatch')
   }
 }
 
@@ -440,7 +442,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[stepId(candidate.request.mode)]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('历史 Agent 候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new HistoryGuardErrorV1('runtimeCandidateEventUnrecoverable')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: stepId(candidate.request.mode),
     attempt: 1,
@@ -484,7 +486,7 @@ async function staleBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: 'history-agent-source-output-or-prompt-changed',
   })
-  throw Object.assign(new Error('历史条目、结果字段、登记上下文或 Prompt 已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new HistoryGuardErrorV1('runtimeInputsChanged'), { snapshot: next })
 }
 
 export async function generateHistoryAgentCandidateV1(input: {
@@ -505,9 +507,9 @@ export async function generateHistoryAgentCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: HistoryAgentCandidateV1 }> {
   input = { ...input, scope: { ...input.scope } }
   const locale = input.locale === undefined ? 'zh-CN' : input.locale
-  if (!isLangCode(locale)) throw new Error(historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
+  if (!isLangCode(locale)) throw new HistoryAnalysisProtocolErrorV1('errorLanguageBinding', historyAnalysisTranslator('zh-CN')('errorLanguageBinding'))
   const capturedTemplate = structuredClone(input.template ?? readHistoryAgentPromptTemplateV1(input.mode))
-  if (!input.runAI && !input.aiConfig) throw new Error('历史 Agent 缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new HistoryGuardErrorV1('runtimeConfigMissing')
   const request: HistoryAgentRequestV1 = {
     mode: input.mode,
     targetKind: input.targetKind,
@@ -720,7 +722,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'history-agent-terminal-evidence-stale',
       })
-      throw new Error('历史 Agent 完成回执已过期。')
+      throw new HistoryGuardErrorV1('runtimeReceiptStale')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -741,7 +743,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
-  if (!intent) throw new Error('历史 Agent 采纳缺少冻结意图。')
+  if (!intent) throw new HistoryGuardErrorV1('runtimeIntentMissing')
   if (snapshot.projection.steps[stepId(candidate.request.mode)]?.confirmation !== 'adopt') {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: stepId(candidate.request.mode),
@@ -761,13 +763,13 @@ export async function adoptHistoryAgentCandidateV1(input: {
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'history-agent-source-changed-after-confirmation')
-    throw new Error('历史 Agent 冻结后上游输入已变化，正式写入已停止。')
+    throw new HistoryGuardErrorV1('runtimeUpstreamChanged')
   }
   const binding = targetBinding(candidate.request)
   if (!evidence.postMatches) {
     if (!evidence.originalOutputFresh) {
       await pauseUnsafeRun(input.scope, snapshot, 'history-agent-output-field-diverged')
-      throw new Error('历史 Agent 目标结果字段已变化，正式写入已停止。')
+      throw new HistoryGuardErrorV1('runtimeOutputChanged')
     }
     const common = {
       projectId: input.scope.projectId,
@@ -788,7 +790,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
       evidence = await currentEvidence(input.scope, candidate)
       if (!evidence.postMatches) {
         await pauseUnsafeRun(input.scope, snapshot, 'history-agent-formal-write-rejected')
-        throw new Error(`历史 Agent 正式写入失败：${result.skipped[0]?.reason ?? '字段校验未通过'}。`)
+        throw historyGuardWithLegacyMessageV1('runtimeWriteRejected', `历史 Agent 正式写入失败：${result.skipped[0]?.reason ?? '字段校验未通过'}。`)
       }
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
@@ -825,7 +827,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh || !evidence.postMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'history-agent-terminal-evidence-stale')
-    throw new Error('历史 Agent 终验时正式状态或输入证据已变化。')
+    throw new HistoryGuardErrorV1('runtimeVerificationChanged')
   }
   const postStateHash = await hashCanonicalValue({
     table: binding.table,
@@ -865,7 +867,7 @@ export async function rejectHistoryAgentCandidateV1(input: {
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
-    throw new Error('历史 Agent 候选不在可拒绝状态。')
+    throw new HistoryGuardErrorV1('runtimeCandidateNotRejectable')
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: stepId(candidate.request.mode),
@@ -881,14 +883,14 @@ export async function abandonHistoryAgentRunV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('历史 Agent 运行不在可放弃状态。')
+    throw new HistoryGuardErrorV1('runtimeRunNotAbandonable')
   }
   const state = await latestState(input.scope, input.runId).catch(error => {
     if (instructionUnavailable(error)) throw error
     return null
   })
   if (state?.intent || Object.values(snapshot.projection.steps).some(step => step.confirmation === 'adopt')) {
-    throw new Error('历史 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
+    throw new HistoryGuardErrorV1('runtimeIntentAlreadyFrozen')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-history-agent-run' })
 }

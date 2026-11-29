@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-copilot-errors62-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-runtime63-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-copilot-errors62-v1.json",
+        "sha256": "d9d82dcb94d4e98bcf39b6b833b67815f17ef637318a6a2178faae54b5354d33",
+        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-copilot-errors62-v1.json",
+        "sha256": "06f109b9413a7112deac7ae4a3957c68ab8f08816cec896b99b45749e9a4c3dd",
+        "note": "Preserve the Copilot-errors62 receipt before history runtime/protocol error identities. Independently remeasure unchanged corpus, observations, known gaps and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-candidate-errors61-v1.json",
         "sha256": "92445ec4d1e3c74527143d29c094fc53e57166cd184a795a5c30ca31e9234a1a",
@@ -1995,7 +2005,16 @@
     "src/components/product/TextAdventureMediaReview.tsx",
     "src/components/product/WorldSharingPanel.tsx",
     "src/components/world-engine/NarrativeCompilationPanel.tsx",
+    "src/i18n/author-save.ts",
+    "src/i18n/domains/history-analysis/de.json",
+    "src/i18n/domains/history-analysis/en.json",
+    "src/i18n/domains/history-analysis/es.json",
+    "src/i18n/domains/history-analysis/fr.json",
+    "src/i18n/domains/history-analysis/it.json",
+    "src/i18n/domains/history-analysis/zh-CN.json",
     "src/i18n/domains/history-errors/zh-CN.json",
+    "src/i18n/history-analysis-catalogs.ts",
+    "src/i18n/history-analysis-errors.ts",
     "src/i18n/message-contract.mjs",
     "src/lib/adventure/production-artifacts-v2.ts",
     "src/lib/agent/ai-entry-registry.json",
@@ -2008,6 +2027,7 @@
     "src/lib/agent/history-keyword-suggestions-copilot.ts",
     "src/lib/agent/history-text-copilot.ts",
     "src/lib/agent/run/context-manifest.ts",
+    "src/lib/agent/run/history-agent-durable.ts",
     "src/lib/agent/run/ledger-portability.ts",
     "src/lib/agent/run/owner-scope.ts",
     "src/lib/agent/skill-registry.ts",
@@ -2044,6 +2064,8 @@
     "src/lib/export/runtime-export-integrity.ts",
     "src/lib/fact-ledger/setting-assertions.ts",
     "src/lib/history/agent-baseline.ts",
+    "src/lib/history/ai-plan.ts",
+    "src/lib/history/analysis-errors.ts",
     "src/lib/history/authoring-scope.ts",
     "src/lib/history/event-creation-adoption.ts",
     "src/lib/history/event-creation-contract.ts",

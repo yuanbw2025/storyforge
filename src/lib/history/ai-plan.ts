@@ -1,4 +1,5 @@
 import { renderPrompt } from '../ai/prompt-engine'
+import { HistoryAnalysisProtocolErrorV1, HISTORY_ANALYSIS_HEADING_KEYS_V1 } from './analysis-errors'
 import { usePromptStore } from '../../stores/prompt'
 import type {
   ChatMessage,
@@ -150,16 +151,16 @@ export function parseHistoryAgentResultStrictV1(mode: HistoryAIMode, raw: string
   const t = historyAnalysisTranslator(locale)
   const result = raw.trim()
   if (!result || result.length < 40 || result.length > 20_000 || result.includes('\u0000')) {
-    throw new Error(t('errorResultBounds'))
+    throw new HistoryAnalysisProtocolErrorV1('errorResultBounds', t('errorResultBounds'))
   }
-  if (/^```[\s\S]*```$/.test(result)) throw new Error(t('errorFenced'))
+  if (/^```[\s\S]*```$/.test(result)) throw new HistoryAnalysisProtocolErrorV1('errorFenced', t('errorFenced'))
   const required = mode === 'consult'
     ? [t('consultHeading1'), t('consultHeading2'), t('consultHeading3'), t('consultHeading4')]
     : [t('stormHeading1'), t('stormHeading2'), t('stormHeading3'), t('stormHeading4')]
   let cursor = -1
-  for (const heading of required) {
+  for (const [index, heading] of required.entries()) {
     const next = result.indexOf(heading, cursor + 1)
-    if (next < 0 || next < cursor) throw new Error(t('errorHeading', { heading }))
+    if (next < 0 || next < cursor) throw new HistoryAnalysisProtocolErrorV1('errorHeading', t('errorHeading', { heading }), HISTORY_ANALYSIS_HEADING_KEYS_V1[mode][index])
     cursor = next
   }
   return result

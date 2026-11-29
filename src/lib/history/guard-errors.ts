@@ -28,6 +28,15 @@ export function historyTaggedGuardErrorV1(kind: Exclude<HistoryGuardKindV1, 'rec
   return error
 }
 
+/** Explicit owned failures can retain the exact original diagnostic when it
+ * contains a source label or a nested validation reason. Native presentation
+ * uses the finite identity; arbitrary messages are never classified by text. */
+export function historyGuardWithLegacyMessageV1(kind: Exclude<HistoryGuardKindV1, 'recordInvalid'>, legacyMessage: string): HistoryGuardErrorV1 {
+  const error = new HistoryGuardErrorV1(kind)
+  error.message = legacyMessage
+  return error
+}
+
 /** External free-form labels remain literal diagnostics. Owned callers pass a
  * finite label identity explicitly; arbitrary text is never classified by value. */
 export function historyRecordGuardErrorV1(label: string | HistoryRecordLabelV1): Error {

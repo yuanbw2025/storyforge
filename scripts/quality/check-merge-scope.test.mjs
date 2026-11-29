@@ -536,3 +536,10 @@ test('history Copilot source and helper-only edits retain actual native admissio
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('history runtime identities and protocol-only resource/helper changes retain native errors and durable recovery consumers', () => {
+  for (const file of ['src/lib/history/analysis-errors.ts', 'src/i18n/history-analysis-errors.ts', 'src/i18n/domains/history-analysis/fr.json', 'src/lib/agent/run/history-agent-durable.ts', 'tests/helpers/history-protocol-error-cases.ts', 'tests/fixtures/i18n/history-protocol-errors-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-runtime-errors.test.ts', 'R-I18N-history-guard-errors.test.ts', 'R-I18N-history-analysis-durable.test.ts', 'R-HARNESS73-history-agent-durable.test.ts', 'R-AUDIT6-history-ai-controller.test.tsx', 'R-SFQA125-history-retry.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+  }
+})
