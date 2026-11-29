@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/core-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
+import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
@@ -144,5 +145,27 @@ it.each(SUPPORTED_LOCALES)('%s preserves the entire character JSON protocol and 
     for (const dependency of dependencies) expect(system).toContain(dependency)
     if (locale === 'zh-CN') expect(system).toContain(STORY_CORE_FIELD_LABELS[field])
     else expect(system).not.toMatch(/\p{Script=Han}/u)
+  }
+})
+
+it.each(SUPPORTED_LOCALES)('%s reads an existing character profile without leaking system Chinese or treating its authored text as instructions', async locale => {
+  await prepareBuiltinPromptLocale(locale)
+  for (const row of [coreRows.find(value => value.kind === 'character-selected')!, coreRows.find(value => value.kind === 'story-expand')!]) {
+    await restore(row)
+    const originalBackground = 'Original existing background 原文 {background}'
+    await db.characters.add(stampNewRecord(row.input.scope, 'characters', {
+      name: 'Rin', homeWorldGroupId: null, isCrossWorld: false, roleWeight: 'secondary',
+      moralAxis: 'neutral', orderAxis: 'lawful', shortDescription: 'A harbor librarian.',
+      identity: 'Librarian', appearance: 'An ink-stained coat', personality: 'Patient',
+      background: originalBackground, motivation: 'Preserve the tide records', abilities: 'Reads old navigation charts',
+      relationships: '', arc: '', createdAt: 1, updatedAt: 1,
+    }, { owner: 'world' }) as never)
+    const before = await tableSnapshot(), template = templates.find(value => value.moduleKey === row.module && value.isActive)!
+    const options = await freezePromptExecutionOptionsV1({ request: { version: 1, moduleKey: row.kind.startsWith('character') ? 'character.generate' : 'story.generate' },
+      instructionLocale: locale, template: resolveBuiltinPrompt(template, locale) })
+    const prepared = await prepareRow(row, options), text = prepared.prepared.messages.map(message => message.content).join('\n')
+    expect(text).toContain(originalBackground)
+    if (locale !== 'zh-CN') expect(ownText(text, row).split(originalBackground).join('')).not.toMatch(/\p{Script=Han}/u)
+    expect(await tableSnapshot()).toEqual(before)
   }
 })
