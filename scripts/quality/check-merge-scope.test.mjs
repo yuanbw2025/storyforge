@@ -687,3 +687,16 @@ test('world field UI resources and renderers retain native switching, exact raw 
     assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
   }
 })
+
+test('world panel metadata and Codex labels keep native inputs, source-owned defaults, scopes and failed-save retries', () => {
+  for(const path of ['src/i18n/domains/world-field-ui/es.json','src/i18n/domains/codex-ui/fr.json','src/i18n/world-panel-presentation.ts','src/i18n/codex-ui.ts',
+    'src/i18n/catalog-source-hashes.json','src/i18n/world-field-generation.ts','src/components/worldview/WorldviewOriginPanel.tsx',
+    'src/components/worldview/WorldviewOriginSidebar.tsx','src/components/worldview/WorldviewNaturalPanel.tsx','src/components/worldview/WorldviewHumanityPanel.tsx',
+    'src/components/codex/CodexSearchBar.tsx','src/lib/types/codex.ts','src/lib/codex/search.ts','tests/fixtures/i18n/world-panel-presentation-legacy-v1.json']){
+    const selected=plan([path],existsSync)
+    for(const suite of ['R-I18N-world-panels-presentation.test.ts','R-I18N-world-panels-source-contract.test.ts',
+      'R-I18N-world-panels-ui.test.tsx','R-I18N-codex-search-ui.test.tsx','R-HARNESS32-worldview-panels-ui.test.tsx','R-AUDIT6-worldview-origin-sidebar.test.tsx'])
+      assert.ok(selected.units.includes('tests/regression/'+suite),path+': '+suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
+  }
+})

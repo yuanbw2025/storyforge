@@ -238,6 +238,17 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|codex-ui)\/|world-panel-presentation\.|codex-ui\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/world-field-generation.ts',
+      'src/components/worldview/WorldviewOriginPanel.tsx', 'src/components/worldview/WorldviewOriginSidebar.tsx',
+      'src/components/worldview/WorldviewNaturalPanel.tsx', 'src/components/worldview/WorldviewHumanityPanel.tsx',
+      'src/components/codex/CodexSearchBar.tsx', 'src/lib/types/codex.ts', 'src/lib/codex/search.ts',
+      'tests/fixtures/i18n/world-panel-presentation-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-panels-presentation.test.ts', 'tests/regression/R-I18N-world-panels-source-contract.test.ts',
+      'tests/regression/R-I18N-world-panels-ui.test.tsx', 'tests/regression/R-I18N-codex-search-ui.test.tsx',
+      'tests/regression/R-HARNESS32-worldview-panels-ui.test.tsx', 'tests/regression/R-AUDIT6-worldview-origin-sidebar.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|world-field-generation)\/|world-field-ui(?:-catalogs)?\.)/.test(path)
     || ['src/i18n/world-field-generation.ts', 'src/i18n/world-field-generation-catalogs.ts', 'src/i18n/world-field-reason-witnesses.json', 'src/lib/ai/author-length-revision.ts', 'src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
       'src/components/worldview/WorldviewAgentControls.tsx', 'src/components/worldview/WorldviewFieldCandidateReview.tsx',
