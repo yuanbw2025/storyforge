@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterUiFailureText, characterUiFieldLabel } from '../../i18n/character-ui'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
 import type { LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { Fragment, useEffect, useState } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
@@ -22,10 +26,11 @@ const TABLE_DIMS: CharacterDimensionKey[] = ['location', 'storyRole', 'ending']
 /** 路人紧凑表格；表格未显示的维度均可展开查看和编辑。 */
 export default function CharacterExtraPanel({ project }: Props) {
   const { characters, loading, loadError, loadedScope, loadAll, addCharacter, updateCharacter, deleteCharacter } = useCharacterStore()
-  const [actionError, setActionError] = useState('')
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
+  const [actionError, setActionError] = useState<AuthorSaveFailure | null>(null)
   const guarded = async (action: () => void | Promise<unknown>) => {
-    try { await flushPendingEditsV1(); await action(); setActionError('') }
-    catch (cause) { setActionError(cause instanceof Error ? cause.message : '角色操作失败，输入已保留。') }
+    try { await flushPendingEditsV1(); await action(); setActionError(null) }
+    catch (cause) { setActionError({ cause }) }
   }
   const activeGroupId = useWorldGroupStore(state => state.activeGroupId)
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -43,7 +48,7 @@ export default function CharacterExtraPanel({ project }: Props) {
 
   const handleAdd = () => addCharacter({
     projectId: project.id!,
-    name: '路人',
+    name: t('newExtra'),
     roleWeight: 'extra',
     moralAxis: 'neutral',
     orderAxis: 'neutral',
@@ -58,24 +63,24 @@ export default function CharacterExtraPanel({ project }: Props) {
   return (
     <>
     <CharacterReadStatus projectId={project.id!} />
-    {actionError && <p role="alert" className="px-6 text-sm text-error">{actionError}</p>}
+    {actionError && <MasterFailure className="px-6 text-sm text-error" cause={actionError.cause} message={characterUiFailureText(lang, actionError.cause)} />}
     <div inert={loading || Boolean(loadError)} className="max-w-6xl p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-xl font-bold text-text-primary mb-1">🚶 路人</h2>
-          <p className="text-sm text-text-muted">一笔带过的角色 — 表格视图，记录最少必要信息；需要时可展开补全完整设定。</p>
+          <h2 className="text-xl font-bold text-text-primary mb-1">{t('extraTitle')}</h2>
+          <p className="text-sm text-text-muted">{t('extraHelp')}</p>
         </div>
         <button
           onClick={() => { void guarded(handleAdd) }}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover"
         >
-          <Plus className="w-4 h-4" /> 新增
+          <Plus className="w-4 h-4" /> {t('add')}
         </button>
       </div>
 
       {list.length === 0 ? (
         <div className="text-center py-12 text-text-muted text-sm">
-          还没有路人，点上方「新增」开始。
+          {t('emptyExtras')}
         </div>
       ) : (
         <div className="overflow-x-auto bg-bg-surface border border-border rounded-xl">
@@ -83,11 +88,11 @@ export default function CharacterExtraPanel({ project }: Props) {
             <thead>
               <tr className="border-b border-border text-xs text-text-secondary">
                 <th className="w-8"></th>
-                <th className="text-left px-3 py-2 font-medium">姓名</th>
-                <th className="text-left px-3 py-2 font-medium">出场时间</th>
-                <th className="text-left px-3 py-2 font-medium">常驻地点</th>
-                <th className="text-left px-3 py-2 font-medium">作用</th>
-                <th className="text-left px-3 py-2 font-medium">结局</th>
+                <th className="text-left px-3 py-2 font-medium">{t('name')}</th>
+                <th className="text-left px-3 py-2 font-medium">{t('appearanceTime')}</th>
+                <th className="text-left px-3 py-2 font-medium">{t('location')}</th>
+                <th className="text-left px-3 py-2 font-medium">{t('storyRoleShort')}</th>
+                <th className="text-left px-3 py-2 font-medium">{t('endingShort')}</th>
                 <th className="w-20"></th>
               </tr>
             </thead>
@@ -102,7 +107,7 @@ export default function CharacterExtraPanel({ project }: Props) {
                         <button
                           onClick={() => { void guarded(() => toggle(c.id!)) }}
                           className="p-0.5 text-text-muted hover:text-accent"
-                          title={isOpen ? '收起完整设定' : '展开完整设定'}
+                          title={t(isOpen ? 'collapseSettings' : 'expandSettings')}
                         >
                           {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                         </button>
@@ -112,7 +117,7 @@ export default function CharacterExtraPanel({ project }: Props) {
                           value={c.name}
                           character={c} field="name"
                           onCommit={(value, expected, confirmation) => update(c.id!, { name: value }, { name: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '姓名', rows: 2 }}
+                  dimension={{ label: characterUiFieldLabel(lang, 'name'), rows: 2 }}
                           className="w-full px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         />
                       </td>
@@ -121,8 +126,8 @@ export default function CharacterExtraPanel({ project }: Props) {
                           value={c.firstAppearance}
                           character={c} field="firstAppearance"
                           onCommit={(value, expected, confirmation) => update(c.id!, { firstAppearance: value }, { firstAppearance: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '首次出场', rows: 2 }}
-                          placeholder="如：第 3 卷"
+                  dimension={{ label: characterUiFieldLabel(lang, 'firstAppearance'), rows: 2 }}
+                          placeholder={t('appearanceExample')}
                           className="w-full px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         />
                       </td>
@@ -131,8 +136,8 @@ export default function CharacterExtraPanel({ project }: Props) {
                           value={c.location}
                           character={c} field="location"
                           onCommit={(value, expected, confirmation) => update(c.id!, { location: value }, { location: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '常驻地点', rows: 2 }}
-                          placeholder="如：第 12 章"
+                  dimension={{ label: characterUiFieldLabel(lang, 'location'), rows: 2 }}
+                          placeholder={t('locationExample')}
                           className="w-full px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         />
                       </td>
@@ -141,8 +146,8 @@ export default function CharacterExtraPanel({ project }: Props) {
                           value={c.storyRole}
                           character={c} field="storyRole"
                           onCommit={(value, expected, confirmation) => update(c.id!, { storyRole: value }, { storyRole: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '在故事中的作用', rows: 2 }}
-                          placeholder="如：路过的剑客 / 报信人"
+                  dimension={{ label: characterUiFieldLabel(lang, 'storyRole'), rows: 2 }}
+                          placeholder={t('roleExample')}
                           className="w-full px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         />
                       </td>
@@ -151,15 +156,15 @@ export default function CharacterExtraPanel({ project }: Props) {
                           value={c.ending}
                           character={c} field="ending"
                           onCommit={(value, expected, confirmation) => update(c.id!, { ending: value }, { ending: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '结局走向', rows: 2 }}
-                          placeholder="如：失踪 / 已死"
+                  dimension={{ label: characterUiFieldLabel(lang, 'ending'), rows: 2 }}
+                          placeholder={t('endingExample')}
                           className="w-full px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         />
                       </td>
                       <td className="px-2">
                         <div className="flex items-center gap-0.5">
                           {filled > 0 && !isOpen && (
-                            <span className="text-[10px] text-text-muted whitespace-nowrap" title="已有完整设定，点左侧箭头展开">{filled}项</span>
+                            <span className="text-[10px] text-text-muted whitespace-nowrap" title={t('filledSettingsHelp')}>{t('fieldCount', { count: filled })}</span>
                           )}
                           <CharacterSupplementAction
                             character={c}
@@ -178,7 +183,7 @@ export default function CharacterExtraPanel({ project }: Props) {
                           <button
                             onClick={() => { void guarded(() => deleteCharacter(c.id!)) }}
                             className="p-1 text-text-muted hover:text-error"
-                            title="删除"
+                            title={t('delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

@@ -31,5 +31,14 @@
   "saveIncomplete": "L’enregistrement n’a pas abouti.",
   "historyEventNotReady": "L’événement historique n’est pas encore prêt.",
   "historyKeywordNotReady": "Le mot-clé historique n’est pas encore prêt.",
-  "invalidHistoricalYear": "Saisissez une année entière ou laissez le champ vide pour conserver une date relative."
+  "invalidHistoricalYear": "Saisissez une année entière ou laissez le champ vide pour conserver une date relative.",
+  "ackUnreadable": "Le texte d’origine a un format invalide. Les données sont conservées ; restaurez-les d’abord.",
+  "ackComposing": "La saisie est encore en cours de composition. Terminez-la avant d’enregistrer.",
+  "ackChangedRecord": "La cible d’enregistrement d’origine a changé. Votre saisie est conservée.",
+  "ackMissingReceipt": "Aucune preuve de validation locale correspondant exactement au texte n’a été reçue. Votre saisie est conservée.",
+  "ackFailed": "L’enregistrement du texte a échoué. Votre saisie est conservée.",
+  "ackRetry": "Réessayer d’enregistrer {label}",
+  "ackSaving": "Enregistrement…",
+  "ackInvalidFormat": "Le format de {label} est invalide. Les données d’origine sont conservées ; la modification est suspendue jusqu’à leur restauration.",
+  "ackRetained": "Votre saisie est conservée."
 }

@@ -31,5 +31,14 @@
   "saveIncomplete": "保存未完成。",
   "historyEventNotReady": "历史事件尚未就绪",
   "historyKeywordNotReady": "历史关键词尚未就绪",
-  "invalidHistoricalYear": "请填写整数年份，或留空保留相对时间。"
+  "invalidHistoricalYear": "请填写整数年份，或留空保留相对时间。",
+  "ackUnreadable": "原文格式异常，已保留原数据，请先恢复。",
+  "ackComposing": "输入法仍在组合文字，请完成后保存。",
+  "ackChangedRecord": "原保存记录已变化，输入已保留。",
+  "ackMissingReceipt": "未收到相同原文的本机提交凭据，输入已保留。",
+  "ackFailed": "文字保存失败，输入已保留。",
+  "ackRetry": "重试保存{label}",
+  "ackSaving": "正在保存…",
+  "ackInvalidFormat": "{label}格式异常，原数据已保留；恢复前暂停此项编辑。",
+  "ackRetained": "输入已保留。"
 }

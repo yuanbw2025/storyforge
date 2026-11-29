@@ -31,5 +31,14 @@
   "saveIncomplete": "Das Speichern wurde nicht abgeschlossen.",
   "historyEventNotReady": "Das historische Ereignis ist noch nicht bereit.",
   "historyKeywordNotReady": "Das historische Stichwort ist noch nicht bereit.",
-  "invalidHistoricalYear": "Eine ganze Jahreszahl eingeben oder für eine relative Datumsangabe leer lassen."
+  "invalidHistoricalYear": "Eine ganze Jahreszahl eingeben oder für eine relative Datumsangabe leer lassen.",
+  "ackUnreadable": "Der Originaltext hat ein ungültiges Format. Die Originaldaten bleiben erhalten; stelle sie zuerst wieder her.",
+  "ackComposing": "Die Texteingabe wird noch zusammengesetzt. Schließe sie vor dem Speichern ab.",
+  "ackChangedRecord": "Das ursprüngliche Speicherziel wurde geändert. Deine Eingabe bleibt erhalten.",
+  "ackMissingReceipt": "Es liegt kein lokaler Commit-Nachweis für exakt diesen Text vor. Deine Eingabe bleibt erhalten.",
+  "ackFailed": "Der Text konnte nicht gespeichert werden. Deine Eingabe bleibt erhalten.",
+  "ackRetry": "{label} erneut speichern",
+  "ackSaving": "Wird gespeichert…",
+  "ackInvalidFormat": "{label} hat ein ungültiges Format. Die Originaldaten bleiben erhalten; die Bearbeitung ist bis zur Wiederherstellung gesperrt.",
+  "ackRetained": "Deine Eingabe bleibt erhalten."
 }

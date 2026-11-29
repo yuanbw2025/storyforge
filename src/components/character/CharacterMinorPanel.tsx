@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterUiFailureText, characterUiFieldLabel } from '../../i18n/character-ui'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
 import type { LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, User } from 'lucide-react'
@@ -18,10 +22,11 @@ interface Props {
 /** v3 §2.1 — 次要角色（小卡片网格视图） */
 export default function CharacterMinorPanel({ project }: Props) {
   const { characters, loading, loadError, loadedScope, loadAll, addCharacter, updateCharacter, deleteCharacter } = useCharacterStore()
-  const [actionError, setActionError] = useState('')
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
+  const [actionError, setActionError] = useState<AuthorSaveFailure | null>(null)
   const guarded = async (action: () => void | Promise<unknown>) => {
-    try { await flushPendingEditsV1(); await action(); setActionError('') }
-    catch (cause) { setActionError(cause instanceof Error ? cause.message : '角色操作失败，输入已保留。') }
+    try { await flushPendingEditsV1(); await action(); setActionError(null) }
+    catch (cause) { setActionError({ cause }) }
   }
   const activeGroupId = useWorldGroupStore(state => state.activeGroupId)
   const [editing, setEditing] = useState<number | null>(null)
@@ -33,7 +38,7 @@ export default function CharacterMinorPanel({ project }: Props) {
   const handleAdd = async () => {
     const id = await addCharacter({
       projectId: project.id!,
-      name: '新次要角色',
+      name: t('newSecondary'),
       roleWeight: 'secondary',
       moralAxis: 'neutral',
       orderAxis: 'neutral',
@@ -50,24 +55,24 @@ export default function CharacterMinorPanel({ project }: Props) {
   return (
     <>
     <CharacterReadStatus projectId={project.id!} />
-    {actionError && <p role="alert" className="px-6 text-sm text-error">{actionError}</p>}
+    {actionError && <MasterFailure className="px-6 text-sm text-error" cause={actionError.cause} message={characterUiFailureText(lang, actionError.cause)} />}
     <div inert={loading || Boolean(loadError)} className="max-w-5xl p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-xl font-bold text-text-primary mb-1">👥 次要角色</h2>
-          <p className="text-sm text-text-muted">配角群像 — 简要卡片视图，记录关键信息即可。</p>
+          <h2 className="text-xl font-bold text-text-primary mb-1">{t('secondaryTitle')}</h2>
+          <p className="text-sm text-text-muted">{t('secondaryHelp')}</p>
         </div>
         <button
           onClick={() => { void guarded(handleAdd) }}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover"
         >
-          <Plus className="w-4 h-4" /> 新增
+          <Plus className="w-4 h-4" /> {t('add')}
         </button>
       </div>
 
       {list.length === 0 ? (
         <div className="text-center py-12 text-text-muted text-sm">
-          还没有次要角色，点上方「新增」开始。
+          {t('emptySecondary')}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -84,7 +89,7 @@ export default function CharacterMinorPanel({ project }: Props) {
                   value={c.name}
                   character={c} field="name"
                   onCommit={(value, expected, confirmation) => update(c.id!, { name: value }, { name: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '姓名', rows: 2 }}
+                  dimension={{ label: characterUiFieldLabel(lang, 'name'), rows: 2 }}
                   className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-sm font-medium text-text-primary focus:outline-none focus:border-accent"
                 />
                 <CharacterSupplementAction
@@ -104,7 +109,7 @@ export default function CharacterMinorPanel({ project }: Props) {
                 <button
                   onClick={() => { void guarded(() => deleteCharacter(c.id!)) }}
                   className="p-1 text-text-muted hover:text-error"
-                  title="删除"
+                  title={t('delete')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -113,8 +118,8 @@ export default function CharacterMinorPanel({ project }: Props) {
                 value={c.shortDescription}
                 character={c} field="shortDescription"
                 onCommit={(value, expected, confirmation) => update(c.id!, { shortDescription: value }, { shortDescription: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '一句话简介', rows: 2 }}
-                placeholder="一句话简介..."
+                  dimension={{ label: characterUiFieldLabel(lang, 'shortDescription'), rows: 2 }}
+                placeholder={t('summaryPlaceholder')}
                 className="w-full px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary resize-none focus:outline-none focus:border-accent"
               />
               {(editing === c.id) ? (
@@ -124,7 +129,7 @@ export default function CharacterMinorPanel({ project }: Props) {
                     onClick={() => { void guarded(() => setEditing(null)) }}
                     className="text-xs text-accent hover:underline"
                   >
-                    收起
+                    {t('collapse')}
                   </button>
                 </div>
               ) : (
@@ -132,7 +137,7 @@ export default function CharacterMinorPanel({ project }: Props) {
                   onClick={() => setEditing(c.id!)}
                   className="mt-2 text-xs text-text-secondary hover:text-accent"
                 >
-                  展开完整设定 ▾
+                  {t('expandSettingsArrow')}
                 </button>
               )}
             </div>

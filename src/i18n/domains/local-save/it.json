@@ -31,5 +31,14 @@
   "saveIncomplete": "Il salvataggio non è stato completato.",
   "historyEventNotReady": "L’evento storico non è ancora pronto.",
   "historyKeywordNotReady": "La parola chiave storica non è ancora pronta.",
-  "invalidHistoricalYear": "Inserisci un anno intero o lascia vuoto per mantenere una data relativa."
+  "invalidHistoricalYear": "Inserisci un anno intero o lascia vuoto per mantenere una data relativa.",
+  "ackUnreadable": "Il testo originale ha un formato non valido. I dati originali sono conservati; ripristinali prima.",
+  "ackComposing": "La composizione del testo è ancora in corso. Completala prima di salvare.",
+  "ackChangedRecord": "La destinazione originale del salvataggio è cambiata. Il contenuto è conservato.",
+  "ackMissingReceipt": "Non è stata ricevuta una ricevuta di conferma locale corrispondente al testo esatto. Il contenuto è conservato.",
+  "ackFailed": "Il salvataggio del testo non è riuscito. Il contenuto è conservato.",
+  "ackRetry": "Riprova a salvare {label}",
+  "ackSaving": "Salvataggio…",
+  "ackInvalidFormat": "Il formato di {label} non è valido. I dati originali sono conservati; la modifica è sospesa fino al ripristino.",
+  "ackRetained": "Il contenuto è conservato."
 }

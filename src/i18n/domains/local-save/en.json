@@ -31,5 +31,14 @@
   "saveIncomplete": "Saving did not complete.",
   "historyEventNotReady": "The historical event is not ready yet.",
   "historyKeywordNotReady": "The historical keyword is not ready yet.",
-  "invalidHistoricalYear": "Enter an integer year, or leave it blank to keep a relative date."
+  "invalidHistoricalYear": "Enter an integer year, or leave it blank to keep a relative date.",
+  "ackUnreadable": "The original text has an invalid format. The original data is retained; restore it first.",
+  "ackComposing": "Text composition is still in progress. Finish composing before saving.",
+  "ackChangedRecord": "The original save target changed. Your input is retained.",
+  "ackMissingReceipt": "No local commit receipt matching the exact text was received. Your input is retained.",
+  "ackFailed": "Text saving failed. Your input is retained.",
+  "ackRetry": "Retry saving {label}",
+  "ackSaving": "Saving…",
+  "ackInvalidFormat": "{label} has an invalid format. The original data is retained; editing is paused until it is restored.",
+  "ackRetained": "Your input is retained."
 }

@@ -815,3 +815,22 @@ test('character native full requests and existing candidates remain connected to
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+test('all character panels and acknowledged fields keep six-language drafts, native errors and the original save boundaries connected', () => {
+  for (const path of ['src/i18n/domains/character-ui/it.json', 'src/i18n/domains/local-save/de.json',
+    'src/i18n/character-ui.ts', 'src/i18n/acknowledged-field.ts', 'src/i18n/catalog-source-hashes.json',
+    'src/components/shared/AcknowledgedTextField.tsx', 'src/stores/character.ts', 'src/lib/agent/character-copilot.ts',
+    'src/lib/character/character-axes.ts', 'src/lib/character/character-dimensions.ts', 'src/i18n/character-authoring.ts',
+    'src/lib/types/state-card.ts', 'src/i18n/state-card-source.ts',
+    ...['AxesPicker', 'DetailCard', 'DimensionFields', 'ExtraPanel', 'MinorPanel', 'NPCPanel', 'Panel', 'ReadStatus', 'StatusPanel', 'WorldAffiliations'].map(name => 'src/components/character/Character' + name + '.tsx'),
+    'tests/fixtures/i18n/character-panels-source-v1.json', 'tests/fixtures/i18n/character-panel-request-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-character-panels-ui.test.tsx', 'R-I18N-character-create-ui.test.tsx', 'R-I18N-character-panels-source-contract.test.ts',
+      'R-I18N-acknowledged-field-ui.test.tsx', 'R-I18N-core-durable-language.test.ts',
+      'R-HARNESS33-character-panel-ui.test.tsx', 'R-AUDIT6-character-detail-card.test.tsx',
+      'R-CF20260703-6-character-dimension-draft.test.tsx', 'R-R1-character-axes.test.ts',
+      'R-CHARACTER-author-save-boundary.test.ts', 'R-CHARACTER-state-card-owner.test.ts',
+      'R-MDREADER-051-acknowledged-descriptions.test.tsx', 'R-LOCAL-SAVE-record-text.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

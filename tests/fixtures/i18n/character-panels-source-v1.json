@@ -1,0 +1,114 @@
+{
+  "sourceCommit": "dafa7afc2a6fb167826680e9dfdd81d06ecfe565",
+  "sourceHashes": {
+    "src/lib/character/character-axes.ts": "ebd6bd4e38630e9a3d7366736cb4181d48db7d8fd8f0845b753a5a5a202fe0e9",
+    "src/lib/agent/character-copilot.ts": "607ce9dbd582b52f5d9765e81e1d0329732d40b2988a0ce0af8af66c8620b8d7"
+  },
+  "roles": {
+    "main": "主要",
+    "secondary": "次要",
+    "npc": "NPC",
+    "extra": "路人"
+  },
+  "morals": {
+    "good": "善良",
+    "neutral": "中立",
+    "evil": "邪恶"
+  },
+  "orders": {
+    "lawful": "守序",
+    "neutral": "中立",
+    "chaotic": "混乱"
+  },
+  "roleOrder": [
+    "main",
+    "secondary",
+    "npc",
+    "extra"
+  ],
+  "moralOrder": [
+    "good",
+    "neutral",
+    "evil"
+  ],
+  "orderOrder": [
+    "lawful",
+    "neutral",
+    "chaotic"
+  ],
+  "alignments": [
+    {
+      "order": "lawful",
+      "moral": "good",
+      "summary": "主要 · 守序善良"
+    },
+    {
+      "order": "lawful",
+      "moral": "neutral",
+      "summary": "主要 · 守序中立"
+    },
+    {
+      "order": "lawful",
+      "moral": "evil",
+      "summary": "主要 · 守序邪恶"
+    },
+    {
+      "order": "neutral",
+      "moral": "good",
+      "summary": "主要 · 中立善良"
+    },
+    {
+      "order": "neutral",
+      "moral": "neutral",
+      "summary": "主要 · 中立中立"
+    },
+    {
+      "order": "neutral",
+      "moral": "evil",
+      "summary": "主要 · 中立邪恶"
+    },
+    {
+      "order": "chaotic",
+      "moral": "good",
+      "summary": "主要 · 混乱善良"
+    },
+    {
+      "order": "chaotic",
+      "moral": "neutral",
+      "summary": "主要 · 混乱中立"
+    },
+    {
+      "order": "chaotic",
+      "moral": "evil",
+      "summary": "主要 · 混乱邪恶"
+    }
+  ],
+  "requests": [
+    {
+      "input": {},
+      "text": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。"
+    },
+    {
+      "input": {
+        "hint": "  原作者要求 é 😀\r\n第二行  "
+      },
+      "text": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：原作者要求 é 😀\r\n第二行"
+    },
+    {
+      "input": {
+        "hint": "Original author request",
+        "parameterValues": {
+          "original": "保持原值"
+        },
+        "systemOverride": "User system original",
+        "userOverride": "User message original"
+      },
+      "text": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：Original author request"
+    }
+  ],
+  "authorFieldIconClassifier": {
+    "path": "src/components/character/CharacterStatusPanel.tsx",
+    "function": "getFieldIcon",
+    "sha256": "d8f4cb543fa42f4c5e2a67682b6d708c630b4667118d28dc96b31f9ccdb1dce8"
+  }
+}

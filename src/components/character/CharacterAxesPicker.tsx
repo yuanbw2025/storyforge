@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterRoleLabel, characterMoralLabel, characterOrderLabel, characterAlignmentLabel } from '../../i18n/character-ui'
 import type {
   CharacterMoralAxis,
   CharacterOrderAxis,
@@ -5,11 +7,8 @@ import type {
 } from '../../lib/types'
 import {
   MORAL_AXES,
-  MORAL_AXIS_LABELS,
   ORDER_AXES,
-  ORDER_AXIS_LABELS,
   ROLE_WEIGHTS,
-  ROLE_WEIGHT_LABELS,
 } from '../../lib/character/character-axes'
 
 interface Props {
@@ -27,10 +26,11 @@ interface Props {
 export default function CharacterAxesPicker({
   roleWeight, moralAxis, orderAxis, onChange, compact = false,
 }: Props) {
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
       <div>
-        <p className="text-[11px] text-text-muted mb-1">戏份（必选）</p>
+        <p className="text-[11px] text-text-muted mb-1">{t('weightRequired')}</p>
         <div className="grid grid-cols-4 gap-1">
           {ROLE_WEIGHTS.map(weight => (
             <button
@@ -43,25 +43,25 @@ export default function CharacterAxesPicker({
                   : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
               }`}
             >
-              {ROLE_WEIGHT_LABELS[weight]}
+              {characterRoleLabel(lang, weight)}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <p className="text-[11px] text-text-muted mb-1">阵营九宫格（必选）</p>
+        <p className="text-[11px] text-text-muted mb-1">{t('alignmentRequired')}</p>
         <div className="grid grid-cols-[44px_repeat(3,minmax(0,1fr))] gap-1 items-stretch">
           <span />
           {MORAL_AXES.map(moral => (
             <span key={moral} className="text-[10px] text-center text-text-muted py-0.5">
-              {MORAL_AXIS_LABELS[moral]}
+              {characterMoralLabel(lang, moral)}
             </span>
           ))}
           {ORDER_AXES.map(order => (
             <div key={order} className="contents">
               <span className="text-[10px] text-text-muted flex items-center">
-                {ORDER_AXIS_LABELS[order]}
+                {characterOrderLabel(lang, order)}
               </span>
               {MORAL_AXES.map(moral => {
                 const selected = moralAxis === moral && orderAxis === order
@@ -76,9 +76,7 @@ export default function CharacterAxesPicker({
                         : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
                     }`}
                   >
-                    {order === 'neutral' && moral === 'neutral'
-                      ? '绝对中立'
-                      : `${ORDER_AXIS_LABELS[order]}${MORAL_AXIS_LABELS[moral]}`}
+                    {characterAlignmentLabel(lang, order, moral, true)}
                   </button>
                 )
               })}

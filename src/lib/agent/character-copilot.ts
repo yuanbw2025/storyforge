@@ -1,3 +1,4 @@
+import { characterUiTranslator, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
@@ -136,16 +137,16 @@ interface CharacterCopilotDependencies {
   saveCharacter?: (candidate: CharacterCopilotCandidate) => Promise<AdoptResult>
 }
 
-export class CharacterCopilotStaleError extends Error {
+export class CharacterCopilotStaleError extends CharacterUiGuardErrorV1 {
   constructor() {
-    super('角色主档已在候选生成后发生变化。为避免基于旧阵容写入，请重新生成候选。')
+    super('errorRosterChanged')
     this.name = 'CharacterCopilotStaleError'
   }
 }
 
-export class CharacterCopilotDuplicateError extends Error {
+export class CharacterCopilotDuplicateError extends CharacterUiGuardErrorV1 {
   constructor(name: string) {
-    super(`当前世界已经存在名为“${name}”的可见角色，请修改候选姓名或拒绝后重新生成。`)
+    super('errorDuplicate', { name })
     this.name = 'CharacterCopilotDuplicateError'
   }
 }
@@ -616,12 +617,9 @@ export function formatCharacterGenerationRequestV1(input: {
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
-}): string {
-  const parts = [
-    '生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。',
-  ]
+}, locale: LangCode = 'zh-CN'): string {
+  const t = characterUiTranslator(locale), parts = [t('generation_createBase')]
   const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求与本轮维度：${hint}`)
-  const request = parts.join('\n')
-  return request
+  if (hint) parts.push(t('generation_createHint', { hint }))
+  return parts.join('\n')
 }

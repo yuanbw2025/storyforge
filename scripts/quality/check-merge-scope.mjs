@@ -319,6 +319,21 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-CHARACTER-author-save-boundary.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:character-ui|local-save)\/|character-ui\.|acknowledged-field\.)/.test(path)
+    || /^src\/components\/character\/Character(?:AxesPicker|DetailCard|DimensionFields|ExtraPanel|MinorPanel|NPCPanel|Panel|ReadStatus|StatusPanel|WorldAffiliations)\.tsx$/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/shared/AcknowledgedTextField.tsx',
+      'src/stores/character.ts', 'src/lib/agent/character-copilot.ts', 'src/lib/character/character-axes.ts',
+      'src/lib/character/character-dimensions.ts', 'src/i18n/character-authoring.ts',
+      'src/lib/types/state-card.ts', 'src/i18n/state-card-source.ts',
+      'tests/fixtures/i18n/character-panels-source-v1.json', 'tests/fixtures/i18n/character-panel-request-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-character-panels-ui.test.tsx', 'tests/regression/R-I18N-character-create-ui.test.tsx', 'tests/regression/R-I18N-character-panels-source-contract.test.ts',
+      'tests/regression/R-I18N-acknowledged-field-ui.test.tsx', 'tests/regression/R-I18N-core-durable-language.test.ts',
+      'tests/regression/R-HARNESS33-character-panel-ui.test.tsx', 'tests/regression/R-AUDIT6-character-detail-card.test.tsx',
+      'tests/regression/R-CF20260703-6-character-dimension-draft.test.tsx', 'tests/regression/R-R1-character-axes.test.ts',
+      'tests/regression/R-CHARACTER-author-save-boundary.test.ts', 'tests/regression/R-CHARACTER-state-card-owner.test.ts',
+      'tests/regression/R-MDREADER-051-acknowledged-descriptions.test.tsx', 'tests/regression/R-LOCAL-SAVE-record-text.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/power-authoring\/|power-authoring\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/cultivation/power-instruction-language.ts',
       'src/lib/cultivation/power-authoring-contract.ts', 'src/lib/cultivation/power-authoring-adoption.ts',

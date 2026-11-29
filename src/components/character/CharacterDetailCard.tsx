@@ -1,12 +1,12 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterUiFailureText, characterRoleLabel, characterAlignmentLabel } from '../../i18n/character-ui'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
 import type { Character, Project, WorldGroup } from '../../lib/types'
-import {
-  MORAL_AXIS_LABELS,
-  ORDER_AXIS_LABELS,
-  ROLE_WEIGHT_LABELS,
-} from '../../lib/character/character-axes'
+
 import { InlineInput } from '../shared/InlineEdit'
 import CharacterAxesPicker from './CharacterAxesPicker'
 import CharacterDimensionFields, { CharacterDraftField } from './CharacterDimensionFields'
@@ -43,11 +43,12 @@ export default function CharacterDetailCard({
   onReload,
   onDelete,
 }: Props) {
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
   const localSave = useAuthorRecordSavesV1('characters', char)
   const [expanded, setExpanded] = useState(true)
-  const [patchError, setPatchError] = useState('')
+  const [patchError, setPatchError] = useState<AuthorSaveFailure | null>(null)
   const [patchSaving, setPatchSaving] = useState(false)
-  const [actionError, setActionError] = useState('')
+  const [actionError, setActionError] = useState<AuthorSaveFailure | null>(null)
   const pendingPatch = useRef<{ data: Partial<Character>; save: Props['onPatch'] } | null>(null)
   const inFlight = useRef<Promise<void> | null>(null)
   const flushPatch = useCallback((): Promise<void> => {
@@ -57,8 +58,8 @@ export default function CharacterDetailCard({
     setPatchSaving(true)
     const operation = Promise.resolve().then(() => pending.save(pending.data)).then(() => {
       if (pendingPatch.current === pending) pendingPatch.current = null
-      setPatchError('')
-    }).catch(cause => { setPatchError(cause instanceof Error ? cause.message : '角色关联保存失败。'); throw cause })
+      setPatchError(null)
+    }).catch(cause => { setPatchError({ cause }); throw cause })
       .finally(() => { inFlight.current = null; setPatchSaving(false) })
     inFlight.current = operation
     return operation
@@ -81,15 +82,15 @@ export default function CharacterDetailCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 text-xs text-text-muted mb-0.5">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-border bg-bg-elevated text-text-secondary">
-              {ROLE_WEIGHT_LABELS[char.roleWeight]}
+              {characterRoleLabel(lang, char.roleWeight)}
             </span>
             <span className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-border bg-bg-elevated text-text-secondary">
-              {ORDER_AXIS_LABELS[char.orderAxis]}{MORAL_AXIS_LABELS[char.moralAxis]}
+              {characterAlignmentLabel(lang, char.orderAxis, char.moralAxis)}
             </span>
 
             {multiWorld && (
               <select
-                aria-label="角色所属世界"
+                aria-label={t('worldMembership')}
                 disabled={patchSaving}
                 value={displayChar.isCrossWorld ? 'cross' : (displayChar.homeWorldGroupId ?? '')}
                 onChange={event => {
@@ -105,9 +106,9 @@ export default function CharacterDetailCard({
                       })
                 }}
                 className="px-1.5 py-0.5 bg-bg-elevated text-text-secondary text-[10px] rounded border border-border focus:outline-none focus:border-accent cursor-pointer"
-                title="角色所属世界"
+                title={t('worldMembership')}
               >
-                <option value="cross">🌐 跨世界</option>
+                <option value="cross">{t('crossWorld')}</option>
                 {worldGroups.map(group => (
                   <option key={group.id} value={group.id}>{group.icon || '🌐'} {group.name}</option>
                 ))}
@@ -116,21 +117,21 @@ export default function CharacterDetailCard({
           </div>
 
           <InlineInput
-            label="角色姓名"
+            label={t('nameAria')}
             localSave={localSave('name')}
             value={char.name}
             onChange={(value, confirmation) => confirmation ? onUpdateField('name', value, confirmation) : onUpdateField('name', value)}
             className="text-2xl font-bold font-serif text-text-primary"
           />
           <InlineInput
-            label="角色一句话简介"
+            label={t('summaryAria')}
             localSave={localSave('shortDescription')}
             value={char.shortDescription ?? ''}
             onChange={(value, confirmation) => confirmation ? onUpdateField('shortDescription', value, confirmation) : onUpdateField('shortDescription', value)}
             className={`text-sm mt-1 italic ${char.shortDescription ? 'text-text-secondary' : 'text-text-muted'}`}
             prefix={char.shortDescription ? '“' : undefined}
             suffix={char.shortDescription ? '”' : undefined}
-            placeholder="点击添加一句话简介…"
+            placeholder={t('summaryClick')}
           />
         </div>
 
@@ -148,26 +149,26 @@ export default function CharacterDetailCard({
             onDone={onReload}
           />
           <button
-            onClick={() => { void flushPendingEditsV1().then(() => { setExpanded(value => !value); setActionError('') }).catch(cause => setActionError(cause instanceof Error ? cause.message : '角色草稿尚未保存。')) }}
+            onClick={() => { void flushPendingEditsV1().then(() => { setExpanded(value => !value); setActionError(null) }).catch(cause => setActionError({ cause })) }}
             className="p-1.5 text-text-muted hover:text-text-primary rounded transition-colors"
-            aria-label={expanded ? '收起角色详情' : '展开角色详情'}
+            aria-label={t(expanded ? 'collapseDetails' : 'expandDetails')}
           >
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
           <button
             onClick={onDelete}
             className="p-1.5 text-text-muted hover:text-error rounded transition-colors"
-            aria-label="删除角色"
+            aria-label={t('deleteCharacter')}
           >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {actionError && <p role="alert" className="text-sm text-error">{actionError}</p>}
-      {patchError && <div role="alert" className="text-sm text-error">{patchError}；选择已保留。
-        <button type="button" className="ml-2 underline" onClick={() => { void flushPatch().catch(() => undefined) }}>重试保存角色关联</button>
-      </div>}
+      {actionError && <MasterFailure className="text-sm text-error" cause={actionError.cause} message={characterUiFailureText(lang, actionError.cause, 'errorUnsaved')} />}
+      {patchError && <MasterFailure className="text-sm text-error" cause={patchError.cause} message={characterUiFailureText(lang, patchError.cause, 'errorAffiliationSave')}><p>{t('selectionRetained')}</p>
+        <button type="button" className="ml-2 underline" onClick={() => { void flushPatch().catch(() => undefined) }}>{t('retryAffiliationSave')}</button>
+      </MasterFailure>}
       <fieldset disabled={patchSaving}>
       <CharacterAxesPicker
         roleWeight={displayChar.roleWeight}
@@ -202,13 +203,13 @@ export default function CharacterDetailCard({
             exclude={['shortDescription']}
           />
           <div className="flex gap-2">
-            <span className="w-20 flex-shrink-0 pt-1.5 text-xs text-text-muted">人物关系</span>
+            <span className="w-20 flex-shrink-0 pt-1.5 text-xs text-text-muted">{t('relationships')}</span>
             <div className="flex-1 min-w-0">
-              <CharacterDraftField markdownRead character={char} field="relationships" dimension={{ label: '人物关系', rows: 3 }}
+              <CharacterDraftField markdownRead character={char} field="relationships" dimension={{ label: t('relationships'), rows: 3 }}
                 value={char.relationships}
                 onCommit={(value, expected, confirmation) => confirmation ? onPatch({ relationships: value }, { relationships: expected as string }, confirmation)
                   : onPatch({ relationships: value }, { relationships: expected as string })}
-                placeholder="点击填写人物关系…"
+                placeholder={t('relationshipsClick')}
               />
             </div>
           </div>
