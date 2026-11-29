@@ -139,7 +139,9 @@ it.each(SUPPORTED_LOCALES)('%s keeps owner/identity/missing-record and singleton
     ['keywordEditWorldChanged', () => state.updateKeyword(f.keywordId, { description: 'must not save' }, foreign)],
     ['eventIdentityImmutable', () => state.updateEvent(f.eventId, { worldId: foreign.worldId } as never, f.scope)],
     ['keywordIdentityImmutable', () => state.updateKeyword(f.keywordId, { worldId: foreign.worldId } as never, f.scope)],
-    ['overviewReadOnly', () => useHistoryStore.getState().saveForHistoryAuthorV1({ origin: { version: 1, kind: 'world', scope: f.scope }, selection: { kind: 'all' }, patch: { overview: 'must not save' } })],
+    // Deliberately bypass the public partition-only type to verify runtime
+    // rejection of a malformed external call as well.
+    ['overviewReadOnly', () => useHistoryStore.getState().saveForHistoryAuthorV1({ origin: { version: 1, kind: 'world', scope: f.scope }, selection: { kind: 'all' } as never, patch: { overview: 'must not save' } })],
   ]
   const before = await snapshot()
   for (const [kind, run] of cases) {
