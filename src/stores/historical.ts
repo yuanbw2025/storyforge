@@ -1,5 +1,5 @@
 import { HistoryGuardErrorV1 } from '../lib/history/guard-errors'
-import { compareHistoricalDatesV1 } from '../lib/history/year'
+import { compareHistoricalDatesV1 } from '../lib/history/year-format'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 import { transactionTablesForReferenceCascade } from '../lib/registry/lifecycle'
 import { create } from 'zustand'

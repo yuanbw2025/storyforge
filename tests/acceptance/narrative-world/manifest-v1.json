@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-errors60-v1.json",
+        "sha256": "314c3c3ee8a5f85d5a793bfbf7d61f69b79ec34b33b6b1e7cc2863a667a534f1",
+        "note": "Preserve the first history-guard receipt before isolating the import-free shared date comparator from input-error identities. Independently re-measure final source bindings; deterministic observations and acceptance flags must remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-main54-v1.json",
         "sha256": "2c873f3b57156539c26f3813cbdf66260e8a1a5eea927cfa705421d509b6cb12",
@@ -2015,6 +2020,8 @@
     "src/lib/fact-ledger/setting-assertions.ts",
     "src/lib/history/guard-errors.ts",
     "src/lib/history/keyword-refine.ts",
+    "src/lib/history/year-format.ts",
+    "src/lib/history/year.ts",
     "src/lib/import/blob-text-source.ts",
     "src/lib/import/chunk-text-registry.ts",
     "src/lib/import/document-import-plan.ts",

@@ -1,3 +1,4 @@
+import { assertHistoryParserFailureV1 } from '../helpers/history-error-assertions'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -79,10 +80,9 @@ for (const state of states) {
       expect(reason.textContent).toBe(t(locale, 'suggestionReason', { reason: suggestion.reason })); reason.replaceChildren()
     } else {
       expect(section.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(current.event.content)
-      expect(section.querySelector('[role=alert] p')!.textContent).toBe(t(locale, 'candidateParseFailed'))
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordSuggestionsSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordSuggestionsV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      expect(section.querySelector('[data-i18n-original-diagnostic=history]')!.textContent).toBe((cause as Error).message)
+      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordSuggestionSnapshot' : undefined)
     }
     const previous = clone.querySelector('section > details')!
     expect(previous.querySelector('summary')!.textContent).toBe(t(locale, 'previousSuggestions', { count: '1' }))
@@ -122,10 +122,9 @@ for (const state of states) {
       }
     } else {
       expect(section.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(current.event.content)
-      expect(section.querySelector('[role=alert] p')!.textContent).toBe(t(locale, 'candidateParseFailed'))
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordContentSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordContentV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      expect(section.querySelector('[data-i18n-original-diagnostic=history]')!.textContent).toBe((cause as Error).message)
+      assertHistoryParserFailureV1(section, locale, cause, state === 'invalid-baseline' ? 'keywordContentSnapshot' : undefined)
     }
     const previous = clone.querySelector('section > details')!, past = previous.querySelector('details')!
     expect(previous.querySelector('summary')!.textContent).toBe(t(locale, 'previousEntryCandidates', { count: '1' }))
@@ -174,11 +173,11 @@ for (const state of states) {
         }
       }
     } else {
-      expect(dialog.querySelector('textarea')).toBeNull(); expect(dialog.querySelector('[role=alert] p')!.textContent).toBe(t(locale, 'candidateParseFailed'))
+      expect(dialog.querySelector('textarea')).toBeNull()
       expect(dialog.textContent).toContain(t(locale, 'invalidKeywordCandidateHelp'))
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryKeywordRefineSnapshotV1(current.payload.baseSnapshot); else parseHistoryKeywordRefineCandidateV1(current.event.content, snapshot.request) } catch (error) { cause = error }
-      expect(dialog.querySelector('[data-i18n-original-diagnostic=history]')!.textContent).toBe((cause as Error).message)
+      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'savedKeywordSnapshot' : undefined)
     }
     const clone = dialog.cloneNode(true) as HTMLElement
     expect(clone.querySelector('h3')!.textContent).toBe(heading); clone.querySelector('h3')!.replaceChildren()

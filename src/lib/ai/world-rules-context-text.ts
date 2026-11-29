@@ -1,4 +1,4 @@
-import { compareHistoricalDatesV1 } from '../history/year'
+import { compareHistoricalDatesV1 } from '../history/year-format'
 import type { WorldRulesProfile, WorldRuleEntry, ConflictPriority, CustomWorldRuleNode } from '../types/world-rules'
 import { WORLD_RULE_TREE, CONFLICT_PRIORITY_LABELS } from '../types/world-rules'
 import type { HistoricalTimelineEvent, HistoricalKeyword, HistoricalKeywordCategory } from '../types/history'

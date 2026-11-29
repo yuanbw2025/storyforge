@@ -109,5 +109,20 @@ describe('history guard source compatibility and native presentation', () => {
       visit(source)
       expect(found).toEqual([])
     }
+    const file = 'src/stores/_factories.ts', text = fs.readFileSync(file, 'utf8')
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+    const protectedNames = new Set(['historyRootCompletionV1', 'assertHistoryTransactionV1', 'readAuthorPartition', 'authorActions'])
+    const checked = new Set<string>(), found: string[] = []
+    const inspect = (node: ts.Node) => {
+      if (ts.isNewExpression(node) && node.expression.getText(source) === 'Error') found.push(node.getText(source))
+      ts.forEachChild(node, inspect)
+    }
+    const visit = (node: ts.Node) => {
+      const name = (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node)) && node.name?.getText(source)
+      if (name && protectedNames.has(name)) { checked.add(name); inspect(node) }
+      else ts.forEachChild(node, visit)
+    }
+    visit(source)
+    expect([...checked].sort()).toEqual([...protectedNames].sort()); expect(found).toEqual([])
   })
 })

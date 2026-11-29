@@ -1,4 +1,4 @@
-import { compareHistoricalDatesV1 } from '../history/year'
+import { compareHistoricalDatesV1 } from '../history/year-format'
 /**
  * Phase 32.3 — 世界规则清单生成器（World Rules Manifest）
  *

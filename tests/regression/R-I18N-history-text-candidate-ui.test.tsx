@@ -1,3 +1,4 @@
+import { assertHistoryParserFailureV1 } from '../helpers/history-error-assertions'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -56,11 +57,9 @@ for (const state of ['valid', 'invalid-baseline', 'invalid-content'] as const) {
       // outside the parser catch. It must now retain the raw response safely.
       expect(dialog.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(candidate.event.content)
       expect(dialog.querySelector('.worldview-exact-diff')).toBeNull()
-      expect(dialog.querySelector('[role=alert] p')!.textContent).toBe(t(locale, 'candidateParseFailed'))
-      const diagnostic = dialog.querySelector('[data-i18n-original-diagnostic=history]')!
       let originalError: unknown
       try { if (state === 'invalid-baseline') parseHistoryTextSnapshotV1(candidate.payload.baseSnapshot); else parseHistoryJointTextCandidateV1(candidate.event.content) } catch (cause) { originalError = cause }
-      expect(originalError).toBeInstanceOf(Error); expect(diagnostic.textContent).toBe((originalError as Error).message); expect(diagnostic.closest('details')!.open).toBe(false)
+      assertHistoryParserFailureV1(dialog, locale, originalError, state === 'invalid-baseline' ? 'candidateSnapshot' : undefined)
     } else {
       await settled(() => expect(dialog.querySelector('[data-i18n-original-text=text-diff]')).toBeTruthy())
       // Real textarea APIs expose LF; the test DOM may retain CRLF. The saved

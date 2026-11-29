@@ -1,3 +1,4 @@
+import { assertHistoryParserFailureV1 } from '../helpers/history-error-assertions'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -57,11 +58,9 @@ for (const state of ['new', 'refine', 'invalid-baseline', 'invalid-content'] as 
     if (state === 'invalid-baseline' || state === 'invalid-content') {
       expect(dialog.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe(candidate.event.content)
       expect(dialog.querySelector('fieldset')).toBeNull()
-      expect(dialog.querySelector('[role=alert] p')!.textContent).toBe(t(locale, 'candidateParseFailed'))
       let cause: unknown
       try { if (state === 'invalid-baseline') parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot); else parseHistoryEventCandidatesV1(candidate.event.content, snapshot.request) } catch (error) { cause = error }
-      const diagnostic = dialog.querySelector('[data-i18n-original-diagnostic=history]')!
-      expect(diagnostic.textContent).toBe((cause as Error).message); expect(diagnostic.closest('details')!.open).toBe(false)
+      assertHistoryParserFailureV1(dialog, locale, cause, state === 'invalid-baseline' ? 'eventSnapshot' : undefined)
     } else {
       const controls = [...dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=checkbox]),textarea')]
       expect(controls).toHaveLength(5)
