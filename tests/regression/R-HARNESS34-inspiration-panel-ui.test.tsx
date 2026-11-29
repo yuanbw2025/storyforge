@@ -177,7 +177,7 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     })
     const generate = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === INSPIRATION_PREPARATION_LABELS[mode])!
     await act(async () => generate.click())
-    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ moduleKey: INSPIRATION_PREPARATION_MODULES[mode], systemOverride: '本轮可见System修改', userOverride: '本轮可见User修改' }))
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ moduleKey: INSPIRATION_PREPARATION_MODULES[mode], systemOverride: '本轮可见System修改', userOverride: '本轮可见User修改' }), 'zh-CN')
     expect(usePromptStore.getState().getActive(INSPIRATION_PREPARATION_MODULES[mode]).systemPrompt).toBe(before)
   })
 
@@ -190,7 +190,7 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     expect(mocks.generate).toHaveBeenCalledOnce()
     expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({
       moduleKey: 'inspiration.reverse', selection: { templateHash: 'visible-selected-version' },
-    }))
+    }), 'zh-CN')
   })
 
   it('刷新恢复的候选可编辑、拒绝和确认', async () => {

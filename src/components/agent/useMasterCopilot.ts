@@ -2,7 +2,7 @@ import { getLang } from '../../i18n'
 import { ownedMasterMessageV1 } from '../../i18n/master-message-presentation'
 import { masterBudgetMessagePartsV1 } from '../../i18n/master-budget-messages'
 import { MasterUIErrorV1 } from '../../i18n/master-ui-errors'
-import type { LangCode } from '../../i18n/catalog'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 import { usePromptStore } from '../../stores/prompt'
 import { freezePromptExecutionOptionsV1 } from '../../lib/agent/prompt-execution'
@@ -682,8 +682,10 @@ export function useMasterCopilot(input: {
   const prepareTargetedRequest = useCallback((
     request: string,
     pinnedTask: PinnedMasterAgentTaskV1,
+    instructionLocale: LangCode = getLang(),
   ) => {
-    const instructionLocale = getLang(), frozenTask = structuredClone(pinnedTask)
+    if (!isLangCode(instructionLocale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+    const frozenTask = structuredClone(pinnedTask)
     const prompt = frozenTask.promptExecution, historyPrompt = prompt?.moduleKey.startsWith('history.')
     let template: PromptTemplate | undefined, captureFailure: { cause: unknown } | undefined
     if (historyPrompt && prompt?.selection === undefined) {
@@ -705,7 +707,8 @@ export function useMasterCopilot(input: {
   const submitTargetedRequest = useCallback((
     request: string,
     pinnedTask: PinnedMasterAgentTaskV1,
-  ) => prepareTargetedRequest(request, pinnedTask)(), [prepareTargetedRequest])
+    instructionLocale?: LangCode,
+  ) => prepareTargetedRequest(request, pinnedTask, instructionLocale)(), [prepareTargetedRequest])
 
   const resume = useCallback(async () => {
     if (busy || conversationId == null || !workspaceScope) return

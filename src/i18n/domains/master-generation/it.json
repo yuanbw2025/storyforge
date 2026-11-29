@@ -69,5 +69,8 @@
   "inspirationCallLabel": "Agent del dominio dell’ispirazione",
   "policyInspirationEmpty": "Non sviluppare dai frammenti senza una selezione dell’autore; chiedi prima di fornire o selezionare l’ispirazione.",
   "policyInspirationPartial": "Usa l’ispirazione selezionata come unico spunto fornito dall’autore e distingui chiaramente l’originale dalle integrazioni dedotte.",
-  "policyInspirationComplete": "Conserva integralmente l’intento centrale dell’ispirazione selezionata, quindi strutturalo in una proposta da confermare."
+  "policyInspirationComplete": "Conserva integralmente l’intento centrale dell’ispirazione selezionata, quindi strutturalo in una proposta da confermare.",
+  "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Crea una proposta preparatoria dal materiale selezionato.",
+  "inspirationReverseRequest": "inspirationMode={mode}. Crea una proposta strutturata dai frammenti di ispirazione selezionati dall’autore.",
+  "inspirationAuthorRequirements": "Richieste aggiuntive dell’autore: {hint}"
 }

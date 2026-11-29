@@ -69,5 +69,8 @@
   "inspirationCallLabel": "灵感领域 Agent",
   "policyInspirationEmpty": "没有作者选择的灵感碎片时不得反推；要求作者先提供或选择灵感。",
   "policyInspirationPartial": "以已选灵感为唯一作者种子，明确区分原始灵感与补全推断。",
-  "policyInspirationComplete": "完整保留已选灵感的核心意图，再将其结构化为可确认候选。"
+  "policyInspirationComplete": "完整保留已选灵感的核心意图，再将其结构化为可确认候选。",
+  "inspirationPreparationRequest": "灵感准备任务={mode}。基于所选素材生成准备候选。",
+  "inspirationReverseRequest": "灵感反推模式={mode}。基于作者选择的灵感碎片生成结构化灵感反推候选。",
+  "inspirationAuthorRequirements": "作者补充要求：{hint}"
 }

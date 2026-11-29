@@ -39,6 +39,24 @@ afterEach(async () => {
   setLang('zh-CN'); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); db.close()
   usePromptStore.setState({ templates: [], loaded: false })
 })
+it.each(SUPPORTED_LOCALES)('%s accepts the host language captured before an inspiration material-save barrier', async locale => {
+  const fixture = await seedCurrentWorkspace('Original author inspiration', { purpose: 'independent-work' })
+  project = (await db.projects.get(fixture.scope.projectId))!
+  await act(async () => root.render(createElement(Harness)))
+  const current = await ready(value => !value.loading && !value.busy)
+  const createPlan = vi.spyOn(orchestrator, 'createMasterAgentPlan').mockImplementation(async () => { throw new DOMException('Synthetic planner boundary', 'AbortError') })
+  setLang(locale === 'fr' ? 'es' : 'fr')
+  await act(async () => {
+    await current.submitTargetedRequest('inspirationMode=single\nOriginal author 原文', {
+      agentId: 'inspiration', skillId: 'inspiration.reverse', instruction: 'inspirationMode=single\nOriginal author 原文',
+      inspirationFragmentIds: ['retained-author-fragment'],
+    }, locale)
+  })
+  expect(createPlan).toHaveBeenCalledOnce()
+  expect(createPlan.mock.calls[0][0].instructionLocale).toBe(locale)
+  expect(createPlan.mock.calls[0][0].pinnedTask?.inspirationFragmentIds).toEqual(['retained-author-fragment'])
+  expect(await db.agentRuns.count()).toBe(0)
+})
 it.each(SUPPORTED_LOCALES.flatMap(locale => ['world', 'work'].map(owner => ({ locale, owner }))))('$locale/$owner captures the click language and task before pending edits flush, without restarting the mounted conversation', async ({ locale, owner }) => {
   const f = await seedCurrentWorkspace('Original author workspace', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })
   project = (await db.projects.get(f.scope.projectId))!

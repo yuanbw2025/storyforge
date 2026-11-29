@@ -1,0 +1,112 @@
+{
+  "sourceBase": "49539c65e02c52375c38a25b2fc310362c2d835d",
+  "source": "src/hooks/useIncrementalInspiration.ts",
+  "sourceSHA256": "dc9603d64c118c8fa4a8d7c96b63cb896caf470ded2f54a3866b541d0b4f82d7",
+  "cases": [
+    {
+      "mode": "single",
+      "userHint": "",
+      "output": "灵感反推模式=single。基于作者选择的灵感碎片生成结构化灵感反推候选。"
+    },
+    {
+      "mode": "single",
+      "userHint": "  ",
+      "output": "灵感反推模式=single。基于作者选择的灵感碎片生成结构化灵感反推候选。"
+    },
+    {
+      "mode": "single",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感反推模式=single。基于作者选择的灵感碎片生成结构化灵感反推候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "multiworld",
+      "userHint": "",
+      "output": "灵感反推模式=multiworld。基于作者选择的灵感碎片生成结构化灵感反推候选。"
+    },
+    {
+      "mode": "multiworld",
+      "userHint": "  ",
+      "output": "灵感反推模式=multiworld。基于作者选择的灵感碎片生成结构化灵感反推候选。"
+    },
+    {
+      "mode": "multiworld",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感反推模式=multiworld。基于作者选择的灵感碎片生成结构化灵感反推候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "organize",
+      "userHint": "",
+      "output": "灵感准备任务=organize。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "organize",
+      "userHint": "  ",
+      "output": "灵感准备任务=organize。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "organize",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感准备任务=organize。基于所选素材生成准备候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "compare",
+      "userHint": "",
+      "output": "灵感准备任务=compare。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "compare",
+      "userHint": "  ",
+      "output": "灵感准备任务=compare。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "compare",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感准备任务=compare。基于所选素材生成准备候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "deepen",
+      "userHint": "",
+      "output": "灵感准备任务=deepen。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "deepen",
+      "userHint": "  ",
+      "output": "灵感准备任务=deepen。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "deepen",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感准备任务=deepen。基于所选素材生成准备候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "position-open",
+      "userHint": "",
+      "output": "灵感准备任务=position-open。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "position-open",
+      "userHint": "  ",
+      "output": "灵感准备任务=position-open。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "position-open",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感准备任务=position-open。基于所选素材生成准备候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    },
+    {
+      "mode": "position-defined",
+      "userHint": "",
+      "output": "灵感准备任务=position-defined。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "position-defined",
+      "userHint": "  ",
+      "output": "灵感准备任务=position-defined。基于所选素材生成准备候选。"
+    },
+    {
+      "mode": "position-defined",
+      "userHint": "  Author 原文\r\n{hint} $& <x>  ",
+      "output": "灵感准备任务=position-defined。基于所选素材生成准备候选。\n作者补充要求：Author 原文\r\n{hint} $& <x>"
+    }
+  ]
+}

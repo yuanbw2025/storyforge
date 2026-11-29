@@ -69,5 +69,8 @@
   "inspirationCallLabel": "Agent del ámbito de inspiración",
   "policyInspirationEmpty": "No desarrolles a partir de fragmentos sin la selección del autor; pídele primero que aporte o seleccione la inspiración.",
   "policyInspirationPartial": "Usa la inspiración seleccionada como única semilla aportada por el autor y distingue claramente el original de las adiciones inferidas.",
-  "policyInspirationComplete": "Conserva íntegramente la intención central de la inspiración seleccionada y estructúrala después como propuesta que confirmar."
+  "policyInspirationComplete": "Conserva íntegramente la intención central de la inspiración seleccionada y estructúrala después como propuesta que confirmar.",
+  "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Crea una propuesta preparatoria a partir del material seleccionado.",
+  "inspirationReverseRequest": "inspirationMode={mode}. Crea una propuesta estructurada a partir de los fragmentos de inspiración seleccionados por el autor.",
+  "inspirationAuthorRequirements": "Requisitos adicionales del autor: {hint}"
 }

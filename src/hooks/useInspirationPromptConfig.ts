@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getLang, useTranslation } from '../i18n'
-import { resolveBuiltinPrompt } from '../i18n/builtin-prompts'
+import type { LangCode } from '../i18n/catalog'
+import { inspirationPromptSelectionViewV1, localizeInspirationPromptSelectionV1 } from '../lib/inspiration/prompt-selection-locale'
 import { displayPromptFailure, PromptUiError } from '../i18n/prompt-failure'
 import { createPromptExecutionRequestV1, freezePromptExecutionOptionsV1, type PromptTemplateSelectionV1 } from '../lib/agent/prompt-execution'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../lib/authoring/pending-edit-coordinator'
@@ -22,10 +23,11 @@ type View = {
 const asTemplate = (selection: PromptTemplateSelectionV1): PromptTemplate => ({
   ...selection.template, id: selection.template.id ?? undefined, isActive: false,
 })
-async function selectTemplate(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
+async function selectTemplate(template: PromptTemplate, locale: LangCode = getLang()): Promise<PromptTemplateSelectionV1> {
   if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new PromptUiError('selectCurrentModule')
-  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template: resolveBuiltinPrompt(template, getLang()) })
-  return { template: frozen.template, templateHash: frozen.templateHash }
+  const captured = structuredClone(template)
+  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template: captured })
+  return localizeInspirationPromptSelectionV1({ template: frozen.template, templateHash: frozen.templateHash }, locale)
 }
 function readDraftEnvelope(key: string): Record<string, unknown> {
   const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
@@ -74,7 +76,6 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const [view, setView] = useState<View | null>(null)
   const viewRef = useRef(view); viewRef.current = view
   const [failure, setFailure] = useState<unknown>()
-  const error = failure === undefined ? '' : displayPromptFailure(lang, 'configurationFailed', failure)
   const [saving, setSaving] = useState(false)
   const [retry, setRetry] = useState(0)
   session.notify = () => {
@@ -101,8 +102,9 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         ?? templates.find(t => t.moduleKey === module && t.scope === 'system')
       const template = activeUser || defaultTemplate
       const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
-        : template ? await selectTemplate(template) : null
+        : template ? await selectTemplate(template, lang) : null
       if (!selection) throw new PromptUiError('defaultTemplateUnavailable')
+      if (stored?.kind === 'bound') await localizeInspirationPromptSelectionV1(selection, lang)
       const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
       const draft = readTextDraft(draftKey, module)
       if (!active || !live() || session.writes) return
@@ -182,6 +184,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     } catch (cause) { setFailure(cause) }
   }
   const followDefault = async () => {
+    const locale = getLang()
     const value = currentView()
     const templates = usePromptStore.getState().templates
     const template = templates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
@@ -189,18 +192,19 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     if (!template) throw new PromptUiError('defaultTemplateUnavailable')
     const captured = structuredClone(template)
     let selection!: PromptTemplateSelectionV1
-    await saveChoice(async () => { selection = await selectTemplate(captured); return { kind: 'follow-default' } })
+    await saveChoice(async () => { selection = await selectTemplate(captured, locale); return { kind: 'follow-default' } })
     if (!live()) return
     writeTextDraft(draftKey, module!, null)
     publish({ ...value, selection, choice: { kind: 'follow-default' }, parameters: {}, draft: null })
   }
   const saveAs = async (name: string) => {
+    const locale = lang
     currentView()
     // This render's callback is captured before PromptRunPanel opens the name dialog.
     const value = view!
     const draft = value.draft
     if (draft && draft.baseTemplateHash !== value.selection.templateHash) throw new PromptUiError('unappliedDraft')
-    const source = asTemplate(value.selection)
+    const source = asTemplate(await localizeInspirationPromptSelectionV1(value.selection, locale))
     const now = Date.now()
     let created = false, selection!: PromptTemplateSelectionV1
     try {
@@ -215,7 +219,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         created = true
         const saved = usePromptStore.getState().templates.find(t => t.id === id)
         if (!saved) throw new PromptUiError('savedTemplateUnavailable')
-        selection = await selectTemplate(saved)
+        selection = await selectTemplate(saved, locale)
         return { kind: 'bound', ...selection }
       })
       if (!live()) return
@@ -235,10 +239,15 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     if (live()) setRetry(n => n + 1)
   }
   const resolved = view?.key === key && owned && !workspace.loading && templatesLoaded ? view : null
+  let templateView: PromptTemplateSelectionV1['template'] | undefined, presentationFailure: unknown
+  try { templateView = resolved ? inspirationPromptSelectionViewV1(resolved.selection, lang) : undefined }
+  catch (cause) { presentationFailure = cause }
+  const effectiveFailure = failure ?? presentationFailure
+  const error = effectiveFailure === undefined ? '' : displayPromptFailure(lang, 'configurationFailed', effectiveFailure)
   const unapplied = !!resolved?.draft && resolved.draft.baseTemplateHash !== resolved.selection.templateHash
   return {
     enabled: module !== null,
-    ready: !!resolved && !saving && !error && !unapplied,
+    ready: !!resolved && !!templateView && !saving && !error && !unapplied,
     error, saving, unapplied,
     parameters: resolved?.parameters ?? {},
     system: unapplied ? null : resolved?.draft?.system ?? null,
@@ -246,13 +255,14 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     editText, reuseDraft: () => setDraft(true), clearDraft: () => setDraft(false),
     onParamChange: (parameters: Record<string, unknown>) => { try { void bind(currentView(), parameters).catch(() => undefined) } catch (cause) { setFailure(cause) } },
     configuration: {
-      template: resolved ? asTemplate(resolved.selection) : null,
+      template: templateView ? asTemplate({ template: templateView, templateHash: resolved!.selection.templateHash }) : null,
       mode: resolved?.choice.kind ?? 'follow-default',
-      choices: templates.filter(t => t.moduleKey === module), loading: !resolved, saving, error, failure,
+      choices: templates.filter(t => t.moduleKey === module), loading: !resolved || !templateView, saving, error, failure: effectiveFailure,
       onSelect: async (template: PromptTemplate) => {
+        const locale = getLang()
         const value = currentView(), captured = structuredClone(template)
         await saveChoice(async () => {
-          const selection = await selectTemplate(captured)
+          const selection = await selectTemplate(captured, locale)
           const parameters = Object.fromEntries(Object.entries(value.parameters).filter(([p]) => selection.template.parameters?.some(item => item.key === p)))
           const choice: InspirationPromptChoiceV1 = { kind: 'bound', ...selection, parameterValues: parameters }
           publish({ ...value, selection, choice, parameters })
@@ -263,9 +273,10 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
       onSaveAs: saveAs,
       onRetry: retryRead,
       onTemperatureChange: async (temperature: number) => {
+        const locale = getLang()
         const value = currentView(), source = asTemplate(value.selection)
         await saveChoice(async () => {
-          const selection = await selectTemplate({ ...source, modelOverride: { ...source.modelOverride, temperature } })
+          const selection = await selectTemplate({ ...source, modelOverride: { ...source.modelOverride, temperature } }, locale)
           const draft = value.draft && value.draft.baseTemplateHash === value.selection.templateHash
             ? { ...value.draft, baseTemplateHash: selection.templateHash } : value.draft
           writeTextDraft(draftKey, module!, draft)
@@ -275,8 +286,11 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
         })
       },
     },
-    prepareRequest: async () => {
-      currentView()
+    prepareRequest: async (locale: LangCode = getLang()) => {
+      const initial = currentView()
+      const defaultTemplate = initial.choice.kind === 'follow-default' && !initial.draft
+        ? structuredClone(usePromptStore.getState().templates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
+          ?? usePromptStore.getState().templates.find(t => t.moduleKey === module && t.scope === 'system') ?? null) : null
       await flushPendingEditsV1()
       if (!live()) throw new PromptUiError('ownerChangedGenerate')
       if (session.failure) throw session.failure
@@ -287,12 +301,10 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
       } else if (!session.config?.modes[module!]) await saveChoice(value.choice)
       let selection = value.selection
       if (value.choice.kind === 'follow-default' && !value.draft) {
-        const currentTemplates = usePromptStore.getState().templates
-        const latest = currentTemplates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
-          ?? currentTemplates.find(t => t.moduleKey === module && t.scope === 'system')
-        if (!latest) throw new PromptUiError('defaultTemplateUnavailable')
-        selection = await selectTemplate(structuredClone(latest))
+        if (!defaultTemplate) throw new PromptUiError('defaultTemplateUnavailable')
+        selection = await selectTemplate(defaultTemplate, locale)
       }
+      selection = await localizeInspirationPromptSelectionV1(selection, locale)
       if (!live()) throw new PromptUiError('ownerChangedGenerate')
       return createPromptExecutionRequestV1({ moduleKey: module!, selection,
         parameterValues: value.parameters, systemOverride: value.draft?.system, userOverride: value.draft?.user })

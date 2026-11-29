@@ -341,6 +341,9 @@ function snapshotTemplate(
   })
 }
 
+/** The same deterministic codec for read-only views of saved selections. */
+export { snapshotTemplate as snapshotPromptTemplateV1 }
+
 /** Same snapshot codec as durable options; hash verification is deliberately asynchronous. */
 export function parsePromptTemplateSelectionV1(
   value: unknown,

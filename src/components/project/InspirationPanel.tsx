@@ -1,4 +1,5 @@
 import PromptRunPanel from '../shared/PromptRunPanel'
+import { getLang } from '../../i18n'
 import type { GovernedPromptModuleKeyV1 } from '../../lib/agent/prompt-execution'
 import { INSPIRATION_PREPARATION_MODULES } from '../../lib/inspiration/preparation-contract'
 import { INSPIRATION_PREPARATION_LABELS, isInspirationPreparationMode } from '../../lib/inspiration/preparation'
@@ -86,13 +87,14 @@ function InspirationPanelContent({ project }: Props) {
     if (preparationModuleKey) setPromptEdits(current => ({ ...current, [preparationModuleKey]: { ...(current[preparationModuleKey] ?? { parameters: {}, system: null, user: null }), ...patch } }))
   }
   const generateWithPrompt = async () => {
+    const locale = getLang()
     setPromptError('')
     try {
-      const request = reversePrompt.enabled ? await reversePrompt.prepareRequest() : preparationModuleKey ? {
+      const request = reversePrompt.enabled ? await reversePrompt.prepareRequest(locale) : preparationModuleKey ? {
         version: 1 as const, moduleKey: preparationModuleKey, parameterValues: promptEdit.parameters,
         systemOverride: promptEdit.system, userOverride: promptEdit.user,
       } : undefined
-      await handleGenerate(request)
+      await handleGenerate(request, locale)
     } catch (cause) { setPromptError(cause instanceof Error ? cause.message : String(cause)) }
   }
   const hasOtherPendingCandidates = copilot.pendingCandidates.some(candidate => (

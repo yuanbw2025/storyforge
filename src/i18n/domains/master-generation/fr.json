@@ -69,5 +69,8 @@
   "inspirationCallLabel": "Agent du domaine de l’inspiration",
   "policyInspirationEmpty": "Ne développez pas à rebours sans fragments sélectionnés par l’auteur ; demandez-lui d’abord de fournir ou sélectionner une inspiration.",
   "policyInspirationPartial": "Utilisez l’inspiration sélectionnée comme seule amorce fournie par l’auteur et distinguez clairement l’original des ajouts déduits.",
-  "policyInspirationComplete": "Préservez toute l’intention centrale de l’inspiration sélectionnée, puis structurez-la en proposition à confirmer."
+  "policyInspirationComplete": "Préservez toute l’intention centrale de l’inspiration sélectionnée, puis structurez-la en proposition à confirmer.",
+  "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Créez une proposition préparatoire à partir du matériau sélectionné.",
+  "inspirationReverseRequest": "inspirationMode={mode}. Créez une proposition structurée à partir des fragments d’inspiration sélectionnés par l’auteur.",
+  "inspirationAuthorRequirements": "Exigences supplémentaires de l’auteur : {hint}"
 }

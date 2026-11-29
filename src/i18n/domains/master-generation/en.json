@@ -69,5 +69,8 @@
   "inspirationCallLabel": "Inspiration domain Agent",
   "policyInspirationEmpty": "Do not reverse-develop without author-selected inspiration fragments; ask the author to supply or select inspiration first.",
   "policyInspirationPartial": "Use selected inspiration as the only author-provided seed and clearly distinguish original inspiration from inferred additions.",
-  "policyInspirationComplete": "Preserve the full core intent of the selected inspiration, then structure it into a candidate for confirmation."
+  "policyInspirationComplete": "Preserve the full core intent of the selected inspiration, then structure it into a candidate for confirmation.",
+  "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Generate a preparation candidate from the selected material.",
+  "inspirationReverseRequest": "inspirationMode={mode}. Create a structured candidate from the inspiration fragments selected by the author.",
+  "inspirationAuthorRequirements": "Additional requirements from the author: {hint}"
 }

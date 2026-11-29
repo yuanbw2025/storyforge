@@ -69,5 +69,8 @@
   "inspirationCallLabel": "Agent für den Bereich Inspiration",
   "policyInspirationEmpty": "Ohne vom Autor ausgewählte Ideenfragmente darf keine Ausarbeitung stattfinden. Bitte zuerst um Bereitstellung oder Auswahl von Ideen.",
   "policyInspirationPartial": "Verwende ausschließlich die ausgewählten Ideen als Ausgangsmaterial des Autors und trenne ursprüngliche Inspiration klar von erschlossenen Ergänzungen.",
-  "policyInspirationComplete": "Bewahre die gesamte Kernabsicht der ausgewählten Ideen und strukturiere sie dann zu einem bestätigbaren Vorschlag."
+  "policyInspirationComplete": "Bewahre die gesamte Kernabsicht der ausgewählten Ideen und strukturiere sie dann zu einem bestätigbaren Vorschlag.",
+  "inspirationPreparationRequest": "inspirationPreparationMode={mode}. Erstelle einen Vorbereitungsvorschlag aus dem ausgewählten Material.",
+  "inspirationReverseRequest": "inspirationMode={mode}. Erstelle einen strukturierten Vorschlag aus den vom Autor ausgewählten Ideenfragmenten.",
+  "inspirationAuthorRequirements": "Zusätzliche Vorgaben des Autors: {hint}"
 }

@@ -626,3 +626,11 @@ test('inspiration changes retain whole preparation assets,all seven captured req
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('inspiration resources and saved-template changes retain native projection, untouched authored drafts, actual click barriers and owner guards', () => {
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/domains/master-generation/de.json', 'src/i18n/inspiration-request.ts', 'src/i18n/builtin-prompts.ts', 'src/i18n/catalog-source-hashes.json', 'src/hooks/useInspirationPromptConfig.ts', 'src/hooks/useIncrementalInspiration.ts', 'src/lib/inspiration/prompt-selection-locale.ts', 'src/lib/agent/prompt-execution.ts', 'src/components/agent/useMasterCopilot.ts', 'src/components/project/InspirationPanel.tsx', 'tests/fixtures/i18n/inspiration-snapshot-legacy-v1.json', 'tests/fixtures/i18n/inspiration-ui-requests-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-inspiration-request-snapshot.test.ts', 'R-I18N-inspiration-config-language.test.tsx', 'R-I18N-inspiration-click-language.test.tsx', 'R-I18N-history-language-click.test.tsx', 'R-SFQA059-inspiration-prompt-config-ui.test.tsx', 'R-SFQA059060-inspiration-hook.test.tsx', 'R-HARNESS34-inspiration-panel-ui.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
