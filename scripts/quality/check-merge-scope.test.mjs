@@ -651,3 +651,13 @@ test('stream resources and built-in resolution retain raw example writes, native
     assert.ok(selected.typeConfigs.includes('tsconfig.json'))
   }
 })
+
+
+test('world-field resources retain six complete templates, all eighteen methods, stable choices and authored exchange', () => {
+  for (const file of ['src/i18n/prompts/en.json', 'src/i18n/prompts/de.json', 'src/i18n/prompts/catalog.json', 'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds.ts', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-genre-packs.ts', 'src/lib/ai/prompt-seeds-content-methods.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-template-exchange.ts', 'src/lib/creation/worldview-content-skill.ts', 'src/lib/types/prompt.ts', 'tests/fixtures/i18n/world-field-resources-v1.json']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-world-field-resources.test.ts'), file)
+    assert.ok(existsSync('tests/regression/R-I18N-world-field-resources.test.ts'))
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

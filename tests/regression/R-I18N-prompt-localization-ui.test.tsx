@@ -75,7 +75,7 @@ it.each(SUPPORTED_LOCALES)('sends the actual %s workflow template and binding wr
 
 it('shows a localized missing-resource failure and sends no model request', async () => {
   await changeLanguage('fr')
-  const missingId = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-worldview.dimension')!.assetId
+  const missingId = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-character.dimension')!.assetId
   await mount(<WorkflowRunner workflow={workflow(find(missingId))} onClose={() => {}} />)
   await start()
   await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: missingId })))

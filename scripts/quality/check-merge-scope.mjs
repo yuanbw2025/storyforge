@@ -232,6 +232,12 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-genre-packs|-content-methods)?|engine|parameter-labels|template-exchange)\.ts$/.test(path)
+    || ['src/lib/creation/worldview-content-skill.ts', 'src/lib/types/prompt.ts', 'tests/fixtures/i18n/world-field-resources-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-field-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:master-generation|registered-context)\/|master-generation(?:-catalogs)?\.|master-planner-messages\.|registered-context(?:-catalogs|-source)?\.)/.test(path)
     || ['src/lib/agent/orchestrator.ts', 'src/lib/agent/conversations.ts', 'src/lib/agent/read-sources.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/types.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-planner-legacy-v1.json', 'tests/fixtures/i18n/master-planning-dialogue-legacy-v1.json', 'tests/fixtures/i18n/master-work-status-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-master-planner-language.test.ts', 'tests/regression/R-I18N-master-planner-host.test.ts', 'tests/regression/R-I18N-master-work-status.test.ts')

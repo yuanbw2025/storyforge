@@ -224,6 +224,30 @@
     "SF-PREP-inspiration.prepare.position-defined": {
       "sourceHash": "05825ddab9154a40905f6353a323588084cb9e7565b1152f226b1f5ec3a97809",
       "moduleKey": "inspiration.prepare.position-defined"
+    },
+    "SF-CORE-worldview.dimension": {
+      "sourceHash": "2c551268ed177319551cdf1757731889285149826b29c3e8d005fab7cca3a171",
+      "moduleKey": "worldview.dimension"
+    },
+    "SF-GENRE-lishi-worldview.dimension": {
+      "sourceHash": "9f9b493a183443644928ddf11e81aed9aefc388a72092561692d7cdd9ada54eb",
+      "moduleKey": "worldview.dimension"
+    },
+    "SF-GENRE-xianxia-worldview.dimension": {
+      "sourceHash": "e2d8c71500df8df10d6a80a2d091f084de6c95894cd3a678d6484e71b8ec2c3b",
+      "moduleKey": "worldview.dimension"
+    },
+    "SF-GENRE-yanqing-worldview.dimension": {
+      "sourceHash": "f051eb03cfcf5a5e42b614772af635ce681876b207b77a5df6a8c830c6422c5f",
+      "moduleKey": "worldview.dimension"
+    },
+    "SF-GENRE-realism-worldview.dimension": {
+      "sourceHash": "8ef40e44a3c4b6f91d2071a3f0561747ad41032e5c0e7d5d2de9b0950e30b7fd",
+      "moduleKey": "worldview.dimension"
+    },
+    "SF-GENRE-suspense-worldview.dimension": {
+      "sourceHash": "9d1abd057181b48e6de6a4b55fb00ea906eb5a38186396920f59952a5a902e94",
+      "moduleKey": "worldview.dimension"
     }
   }
 }
