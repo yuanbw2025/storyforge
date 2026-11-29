@@ -238,6 +238,15 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|world-field-generation)\/|world-field-ui(?:-catalogs)?\.)/.test(path)
+    || ['src/i18n/world-field-generation.ts', 'src/i18n/world-field-generation-catalogs.ts', 'src/i18n/world-field-reason-witnesses.json', 'src/lib/ai/author-length-revision.ts', 'src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
+      'src/components/worldview/WorldviewAgentControls.tsx', 'src/components/worldview/WorldviewFieldCandidateReview.tsx',
+      'src/components/worldview/WorldviewOriginPanel.tsx', 'src/components/worldview/WorldviewNaturalPanel.tsx'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-field-ui-cold.test.ts', 'tests/regression/R-I18N-world-field-ui-reasons.test.ts', 'tests/regression/R-I18N-world-field-ui-source-contract.test.ts', 'tests/regression/R-WORLDVIEW-FIELD-V2-ui.test.tsx',
+      'tests/regression/R-RACE3-worldview-candidate-review.test.tsx', 'tests/regression/R-HARNESS32-worldview-panels-ui.test.tsx',
+      'tests/regression/R-I18N-language-state.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/world-field-generation\/|world-field-generation(?:-catalogs)?\.)/.test(path)
     || ['src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
       'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/skill-registry.ts',

@@ -7,6 +7,8 @@ import { resolveTaskLengthPlanV1 } from '../../src/lib/ai/author-length-intent'
 import { observeAuthorLengthV1 } from '../../src/lib/ai/author-length-revision'
 import type { MasterCopilotController, PendingMasterCandidate } from '../../src/components/agent/useMasterCopilot'
 import type { Project } from '../../src/lib/types'
+import { worldFieldUiTranslator } from '../../src/i18n/world-field-ui'
+import { formatNumber } from '../../src/i18n/format'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { changeLanguage, setLang } from '../../src/i18n'
 
@@ -135,13 +137,13 @@ describe('B02 actual ordinary controls and candidate edit UI',()=>{
       worldviewFieldV2:{version:'worldview-field-candidate-v2',rootRef:ref,draftRef:ref,roundRefs:[],lengthPlan:plan,lengthObservation:observation,disposition:'ready',reason:'字数自动'}}} as unknown as PendingMasterCandidate
     const update=vi.fn(),invalid=vi.fn()
     const view=await render(<WorldviewFieldCandidateReview candidate={candidate} busy={false} onUpdate={update} onInvalidEdit={invalid} />)
-    await waitFor(()=>expect(document.body.textContent).toMatch(/当前全文 16004 字/))
+    await waitFor(()=>expect(document.body.textContent).toMatch(new RegExp('当前全文 '+formatNumber('zh-CN',16004)+' 字')))
     const editor=control<HTMLTextAreaElement>('[aria-label="世界来源候选内容"]')
     expect(editor.value).toBe(value)
     const edited=value+'手改尾标';await setValue(editor,edited)
     expect(invalid).not.toHaveBeenCalled();expect(update.mock.calls[0][0]).toContain('手改尾标')
     await view.rerender(<WorldviewFieldCandidateReview candidate={{...candidate,event:{...candidate.event,content:update.mock.calls[0][0]}}} busy={false} onUpdate={update} onInvalidEdit={invalid} />)
-    await waitFor(()=>expect(document.body.textContent).toMatch(/当前全文 16008 字/))
+    await waitFor(()=>expect(document.body.textContent).toMatch(new RegExp('当前全文 '+formatNumber('zh-CN',16008)+' 字')))
     expect(document.body.textContent).toMatch(/自动参考，不设最高字数/)
   })
 })
@@ -150,13 +152,14 @@ it.each(SUPPORTED_LOCALES)('%s captures the click language before a parent callb
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
   try {
     await changeLanguage(locale)
+    const ui=worldFieldUiTranslator(locale)
     const copilot = controller(), hint = 'Author hint 原文 {hint}'
     await render(<WorldviewAgentControls field="worldOrigin" project={{id:1,enableMultiWorld:false} as Project} activeGroupId={null}
       copilot={copilot} hasOtherPendingCandidates={false}
       onRunningChange={running => { if (running) setLang(locale === 'fr' ? 'de' : 'fr') }}
       onAdopted={async()=>undefined} />)
-    await setValue(control<HTMLInputElement>('[placeholder="给 AI 的补充说明（可选）"]'), hint)
-    await click('AI 生成')
+    await setValue(control<HTMLInputElement>('[placeholder="'+ui('hint')+'"]'), hint)
+    await click(ui('generate'))
     expect(copilot.submitTargetedRequest).toHaveBeenCalledOnce()
     const [request, pinned, captured] = vi.mocked(copilot.submitTargetedRequest).mock.calls[0]
     expect(captured).toBe(locale)
@@ -167,5 +170,52 @@ it.each(SUPPORTED_LOCALES)('%s captures the click language before a parent callb
   } finally {
     await act(async () => setLang('zh-CN'))
     window.history.replaceState(null, '', '/'); vi.unstubAllEnvs()
+  }
+})
+
+it.each(SUPPORTED_LOCALES)('%s presents actual controls and candidate text natively while preserving author edits and saved explanations across a live switch', async locale => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  const original = '作者原稿保留', reason = '结果重复，停止自动循环并保留稿件。', hint = '尚未提交的作者说明'
+  const fetchGuard=vi.fn(()=>{throw new Error('NO_NETWORK_IN_WORLD_UI_PRESENTATION_TEST')})
+  vi.stubGlobal('fetch',fetchGuard)
+  try {
+    await changeLanguage(locale)
+    const plan=resolveTaskLengthPlanV1({taskKind:'setting-field',operation:'create',intent:null})
+    const observation=observeAuthorLengthV1({plan,text:original,representation:'plain-text',candidateKind:'complete-replacement',baseline:{text:'',representation:'plain-text'}})
+    const ref={artifactKind:'tool-result' as const,contentHash:'a'.repeat(64),byteLength:1}
+    const candidate={event:{id:7,content:JSON.stringify({field:'worldOrigin',value:original})},payload:{version:1,taskId:'target',agentId:'world-origin',skillId:'world-origin.worldview-field.v2',label:'旧系统标签',
+      contextSources:[],baseSnapshot:{},worldviewField:'worldOrigin',worldviewFieldOperation:'create',
+      worldviewFieldV2:{version:'worldview-field-candidate-v2',rootRef:ref,draftRef:ref,roundRefs:[],lengthPlan:plan,lengthObservation:observation,disposition:'needs-attention',reason}}} as unknown as PendingMasterCandidate
+    const before=JSON.stringify(candidate),copilot=controller()
+    copilot.pendingCandidates=[{...candidate,lifecycle:{version:1,runId:null,candidateEventId:7,stages:[]}}]
+    copilot.flushCandidateDraft=vi.fn(async()=>undefined)
+    await render(<WorldviewAgentControls field="worldOrigin" project={{id:1,enableMultiWorld:false} as Project} activeGroupId={null}
+      copilot={copilot} candidate={candidate} hasOtherPendingCandidates={false} onRunningChange={()=>undefined} onAdopted={async()=>undefined} />)
+    const ui=worldFieldUiTranslator(locale),input=control<HTMLInputElement>('[placeholder="'+ui('hint')+'"]')
+    await setValue(input,hint);input.focus();input.setSelectionRange(1,4)
+    expect(document.body.textContent).toContain(ui('savedReason_repeated'))
+    const saved=control<HTMLElement>('[data-i18n-original-diagnostic="world-field-outcome"]')
+    expect(saved.textContent).toBe(reason);expect(saved.closest('details')!.open).toBe(false)
+    function assertNative(code:typeof locale){
+      const clone=document.body.cloneNode(true) as HTMLElement
+      clone.querySelectorAll('textarea,[data-i18n-original-diagnostic]').forEach(node=>node.remove())
+      const walker=document.createTreeWalker(clone,NodeFilter.SHOW_TEXT)
+      for(let node=walker.nextNode();node;node=walker.nextNode())if(node.textContent===original)node.textContent=''
+      if(code!=='zh-CN'){
+        expect(clone.textContent).not.toMatch(/\p{Script=Han}/u)
+        for(const node of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const attr of ['aria-label','placeholder','title'])expect(node.getAttribute(attr)??'').not.toMatch(/\p{Script=Han}/u)
+      }
+    }
+    assertNative(locale)
+    const next=locale==='fr'?'de':'fr'
+    await act(async()=>{await changeLanguage(next)})
+    expect(document.querySelector('[placeholder="'+worldFieldUiTranslator(next)('hint')+'"]')).toBe(input)
+    expect(input.value).toBe(hint);expect(document.activeElement).toBe(input);expect([input.selectionStart,input.selectionEnd]).toEqual([1,4])
+    expect(saved.textContent).toBe(reason);expect(JSON.stringify(candidate)).toBe(before)
+    expect(copilot.submitTargetedRequest).not.toHaveBeenCalled();expect(fetchGuard).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain(worldFieldUiTranslator(next)('savedReason_repeated'))
+    assertNative(next)
+  } finally {
+    await act(async()=>setLang('zh-CN'));window.history.replaceState(null,'','/');vi.unstubAllGlobals();vi.unstubAllEnvs()
   }
 })

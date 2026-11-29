@@ -674,3 +674,16 @@ test('world field language changes retain complete old instructions, current/nat
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('world field UI resources and renderers retain native switching, exact raw leaves, candidate ownership and real panel paths', () => {
+  for (const path of ['src/i18n/domains/world-field-ui/fr.json', 'src/i18n/world-field-ui.ts', 'src/i18n/world-field-ui-catalogs.ts',
+    'src/i18n/world-field-generation.ts','src/i18n/world-field-generation-catalogs.ts','src/i18n/domains/world-field-generation/de.json','src/i18n/world-field-reason-witnesses.json','src/lib/ai/author-length-revision.ts','src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
+    'src/components/worldview/WorldviewAgentControls.tsx', 'src/components/worldview/WorldviewFieldCandidateReview.tsx',
+    'src/components/worldview/WorldviewOriginPanel.tsx', 'src/components/worldview/WorldviewNaturalPanel.tsx']) {
+    const selected=plan([path],existsSync)
+    for(const suite of ['R-I18N-world-field-ui-cold.test.ts','R-I18N-world-field-ui-reasons.test.ts','R-I18N-world-field-ui-source-contract.test.ts','R-WORLDVIEW-FIELD-V2-ui.test.tsx',
+      'R-RACE3-worldview-candidate-review.test.tsx','R-HARNESS32-worldview-panels-ui.test.tsx','R-I18N-language-state.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/'+suite),path+': '+suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
+  }
+})

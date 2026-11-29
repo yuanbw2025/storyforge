@@ -303,7 +303,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
                       await copilot.adoptCandidate(candidate)
                       await reloadCurrent()
                     }}
-                    buttonLabel="AI 生成分类明细"
+
                   />
                 </div>
               </div>

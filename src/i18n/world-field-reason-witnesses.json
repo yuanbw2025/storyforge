@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "producer": "world-origin.worldview-field.v2",
+  "rows": [
+    {
+      "key": "savedReason_cancelled",
+      "values": [
+        "作者已停止；保留可得原答。",
+        "The author stopped generation. Available original responses are retained.",
+        "L’auteur a arrêté la génération. Les réponses originales disponibles sont conservées.",
+        "Der Autor hat die Generierung gestoppt. Verfügbare Originalantworten bleiben erhalten.",
+        "L’autore ha interrotto la generazione. Le risposte originali disponibili sono conservate.",
+        "El autor detuvo la generación. Se conservan las respuestas originales disponibles."
+      ]
+    },
+    {
+      "key": "savedReason_stale",
+      "values": [
+        "来源或目标已变化；不继续派发。",
+        "The sources or target changed. No further requests will be dispatched.",
+        "Les sources ou la cible ont changé. Aucune autre requête ne sera envoyée.",
+        "Quellen oder Ziel haben sich geändert. Es werden keine weiteren Anfragen gesendet.",
+        "Le fonti o il destinatario sono cambiati. Non saranno inviate altre richieste.",
+        "Las fuentes o el destino han cambiado. No se enviarán más solicitudes."
+      ]
+    },
+    {
+      "key": "savedReason_consumption",
+      "values": [
+        "已达到作者明确消费约束。",
+        "The author’s explicit consumption limit has been reached.",
+        "La limite de consommation explicite de l’auteur a été atteinte.",
+        "Die ausdrücklich festgelegte Verbrauchsgrenze des Autors ist erreicht.",
+        "È stato raggiunto il limite di consumo esplicito dell’autore.",
+        "Se ha alcanzado el límite de consumo explícito del autor."
+      ]
+    },
+    {
+      "key": "savedReason_unreliable",
+      "values": [
+        "派发结果不可靠；不自动重发。",
+        "The dispatch outcome is unreliable. The request will not be resent automatically.",
+        "Le résultat de l’envoi n’est pas fiable. La requête ne sera pas renvoyée automatiquement.",
+        "Das Anfrageergebnis ist nicht zuverlässig. Die Anfrage wird nicht automatisch erneut gesendet.",
+        "L’esito dell’invio non è affidabile. La richiesta non sarà reinviata automaticamente.",
+        "El resultado del envío no es fiable. La solicitud no se reenviará automáticamente."
+      ]
+    },
+    {
+      "key": "savedReason_structure",
+      "values": [
+        "沿现有结构/来源修复通道处理，不能借长度校正重置次数。",
+        "Use the existing structure/source repair path. Length correction must not reset its attempt count.",
+        "Utilisez le parcours existant de réparation de structure et de sources. La correction de longueur ne doit pas réinitialiser le nombre de tentatives.",
+        "Verwenden Sie den bestehenden Reparaturweg für Struktur und Quellen. Eine Längenkorrektur darf den Versuchszähler nicht zurücksetzen.",
+        "Usa il percorso esistente di riparazione della struttura e delle fonti. La correzione della lunghezza non deve azzerare il numero di tentativi.",
+        "Usa la vía existente de reparación de estructura y fuentes. La corrección de longitud no debe reiniciar el número de intentos."
+      ]
+    },
+    {
+      "key": "savedReason_repeated",
+      "values": [
+        "结果重复，停止自动循环并保留稿件。",
+        "The result is repeated. The automatic loop has stopped and the draft is retained.",
+        "Le résultat se répète. La boucle automatique est arrêtée et le brouillon est conservé.",
+        "Das Ergebnis wiederholt sich. Die automatische Schleife wurde gestoppt und der Entwurf bleibt erhalten.",
+        "Il risultato si ripete. Il ciclo automatico è stato interrotto e la bozza è conservata.",
+        "El resultado se repite. Se ha detenido el ciclo automático y se conserva el borrador."
+      ]
+    },
+    {
+      "key": "savedReason_continueIncomplete",
+      "values": [
+        "按已验证完成范围继续未完成内容，不重放已接受片段。",
+        "Continue the unfinished content from the verified completion boundary, without replaying accepted passages.",
+        "Poursuivez le contenu inachevé depuis la limite de complétion vérifiée, sans reproduire les passages acceptés.",
+        "Setzen Sie den unfertigen Inhalt ab der bestätigten Abschlussgrenze fort, ohne akzeptierte Abschnitte zu wiederholen.",
+        "Continua il contenuto incompleto dal limite di completamento verificato, senza ripetere i passaggi accettati.",
+        "Continúa el contenido pendiente desde el límite de finalización verificado, sin repetir los pasajes aceptados."
+      ]
+    },
+    {
+      "key": "savedReason_incomplete",
+      "values": [
+        "不完整回答缺少可确认进展。",
+        "The incomplete response has no confirmable progress.",
+        "La réponse incomplète ne présente aucune progression vérifiable.",
+        "Die unvollständige Antwort enthält keinen bestätigbaren Fortschritt.",
+        "La risposta incompleta non presenta progressi confermabili.",
+        "La respuesta incompleta no presenta avances que se puedan confirmar."
+      ]
+    },
+    {
+      "key": "savedReason_contentUnchecked",
+      "values": [
+        "字数已满足，内容职责仍需核对。",
+        "The length requirement is satisfied; the content requirements still need checking.",
+        "La longueur demandée est atteinte ; les exigences de contenu restent à vérifier.",
+        "Die Längenvorgabe ist erfüllt; die inhaltlichen Anforderungen müssen noch geprüft werden.",
+        "La lunghezza richiesta è rispettata; i requisiti di contenuto devono ancora essere verificati.",
+        "Se cumple la longitud requerida; todavía deben comprobarse los requisitos de contenido."
+      ]
+    },
+    {
+      "key": "savedReason_noCloser",
+      "values": [
+        "与上一完整修订相比没有更接近目标。",
+        "This revision is no closer to the target than the previous complete revision.",
+        "Cette révision ne se rapproche pas davantage de la cible que la révision complète précédente.",
+        "Diese Fassung liegt dem Ziel nicht näher als die vorherige vollständige Überarbeitung.",
+        "Questa revisione non è più vicina all’obiettivo rispetto alla precedente revisione completa.",
+        "Esta revisión no se acerca más al objetivo que la revisión completa anterior."
+      ]
+    },
+    {
+      "key": "savedReason_continueTask",
+      "values": [
+        "按尚未完成的内容职责继续，不把参考字数当上限。",
+        "Continue the unfinished content requirements. Do not treat the reference length as a maximum.",
+        "Poursuivez les exigences de contenu inachevées. Ne prenez pas la longueur de référence pour un maximum.",
+        "Setzen Sie die noch offenen inhaltlichen Anforderungen fort. Der Längenrichtwert ist keine Höchstgrenze.",
+        "Prosegui con i requisiti di contenuto ancora incompleti. Non trattare la lunghezza di riferimento come limite massimo.",
+        "Continúa con los requisitos de contenido pendientes. No trates la longitud de referencia como un máximo."
+      ]
+    },
+    {
+      "key": "savedReason_noProgress",
+      "values": [
+        "没有可验证内容进展，保留已有稿件。",
+        "No content progress can be verified. The existing draft is retained.",
+        "Aucune progression du contenu ne peut être vérifiée. Le brouillon existant est conservé.",
+        "Es lässt sich kein inhaltlicher Fortschritt bestätigen. Der vorhandene Entwurf bleibt erhalten.",
+        "Non è possibile verificare progressi nel contenuto. La bozza esistente è conservata.",
+        "No se pueden verificar avances en el contenido. Se conserva el borrador existente."
+      ]
+    },
+    {
+      "key": "savedReason_stoppedLater",
+      "values": [
+        "作者已停止后续生成；最佳完整稿与全部原答保留，请检查后明确编辑或拒绝。",
+        "The author stopped further generation. The best complete draft and all original responses are retained. Review them, then explicitly edit or reject.",
+        "L’auteur a arrêté la suite de la génération. Le meilleur brouillon complet et toutes les réponses originales sont conservés. Vérifiez-les, puis modifiez ou refusez explicitement.",
+        "Der Autor hat die weitere Generierung gestoppt. Der beste vollständige Entwurf und alle Originalantworten bleiben erhalten. Prüfen Sie sie und bearbeiten oder verwerfen Sie den Entwurf ausdrücklich.",
+        "L’autore ha interrotto l’ulteriore generazione. La migliore bozza completa e tutte le risposte originali sono conservate. Verificale, poi modifica o rifiuta esplicitamente.",
+        "El autor detuvo la generación posterior. Se conservan el mejor borrador completo y todas las respuestas originales. Revísalos y después edita o rechaza explícitamente."
+      ]
+    },
+    {
+      "key": "savedReason_laterFailed",
+      "values": [
+        "后续请求或回答校验未完成；最佳完整稿与失败原件保留，没有自动重发。",
+        "A later request or response validation did not finish. The best complete draft and failed originals are retained; nothing was resent automatically.",
+        "Une requête ultérieure ou la validation de sa réponse n’a pas abouti. Le meilleur brouillon complet et les originaux en échec sont conservés ; aucun renvoi automatique n’a eu lieu.",
+        "Eine spätere Anfrage oder Antwortprüfung wurde nicht abgeschlossen. Der beste vollständige Entwurf und fehlgeschlagene Originale bleiben erhalten; es wurde nichts automatisch erneut gesendet.",
+        "Una richiesta successiva o la validazione della risposta non è stata completata. La migliore bozza completa e gli originali non riusciti sono conservati; nulla è stato reinviato automaticamente.",
+        "No se completó una solicitud posterior o la validación de su respuesta. Se conservan el mejor borrador completo y los originales fallidos; nada se ha reenviado automáticamente."
+      ]
+    },
+    {
+      "key": "savedReason_missingResponse",
+      "values": [
+        "后续请求缺少完整可靠原答；最佳完整稿与全部原件保留，不重新派发。",
+        "A later request lacks a complete, reliable original response. The best complete draft and all originals are retained; the request will not be dispatched again.",
+        "Une requête ultérieure ne dispose pas d’une réponse originale complète et fiable. Le meilleur brouillon complet et tous les originaux sont conservés ; la requête ne sera pas renvoyée.",
+        "Für eine spätere Anfrage fehlt eine vollständige, zuverlässige Originalantwort. Der beste vollständige Entwurf und alle Originale bleiben erhalten; die Anfrage wird nicht erneut gesendet.",
+        "Una richiesta successiva non ha una risposta originale completa e affidabile. La migliore bozza completa e tutti gli originali sono conservati; la richiesta non sarà inviata di nuovo.",
+        "Una solicitud posterior carece de una respuesta original completa y fiable. Se conservan el mejor borrador completo y todos los originales; la solicitud no volverá a enviarse."
+      ]
+    },
+    {
+      "key": "savedReason_revisionStopped",
+      "values": [
+        "修订已停止。",
+        "Revision has stopped.",
+        "La révision est arrêtée.",
+        "Die Überarbeitung wurde gestoppt.",
+        "La revisione è stata interrotta.",
+        "Se ha detenido la revisión."
+      ]
+    },
+    {
+      "key": "savedReason_newRevisionStopped",
+      "values": [
+        "新修订已停止。",
+        "The new revision has stopped.",
+        "La nouvelle révision est arrêtée.",
+        "Die neue Überarbeitung wurde gestoppt.",
+        "La nuova revisione è stata interrotta.",
+        "Se ha detenido la nueva revisión."
+      ]
+    },
+    {
+      "key": "savedReason_workChanged",
+      "values": [
+        "活动作品已切换，不发送新请求。",
+        "The active work changed. No new request will be sent.",
+        "L’œuvre active a changé. Aucune nouvelle requête ne sera envoyée.",
+        "Das aktive Werk wurde gewechselt. Es wird keine neue Anfrage gesendet.",
+        "L’opera attiva è cambiata. Non sarà inviata una nuova richiesta.",
+        "La obra activa ha cambiado. No se enviará ninguna solicitud nueva."
+      ]
+    },
+    {
+      "key": "savedReason_sourcesChanged",
+      "values": [
+        "已确认来源或目标已变化；原稿保留，不发送新请求。",
+        "Confirmed sources or the target changed. The original draft is retained; no new request will be sent.",
+        "Les sources confirmées ou la cible ont changé. Le brouillon original est conservé ; aucune nouvelle requête ne sera envoyée.",
+        "Bestätigte Quellen oder das Ziel haben sich geändert. Der Originalentwurf bleibt erhalten; es wird keine neue Anfrage gesendet.",
+        "Le fonti confermate o il destinatario sono cambiati. La bozza originale è conservata; non sarà inviata una nuova richiesta.",
+        "Las fuentes confirmadas o el destino han cambiado. Se conserva el borrador original; no se enviará ninguna solicitud nueva."
+      ]
+    },
+    {
+      "key": "savedReason_routeChanged",
+      "values": [
+        "模型路由已改变，不发送原请求。",
+        "The model route changed. The original request will not be sent.",
+        "Le routage du modèle a changé. La requête originale ne sera pas envoyée.",
+        "Die Modellroute wurde geändert. Die ursprüngliche Anfrage wird nicht gesendet.",
+        "Il percorso del modello è cambiato. La richiesta originale non sarà inviata.",
+        "La ruta del modelo ha cambiado. No se enviará la solicitud original."
+      ]
+    },
+    {
+      "key": "savedReason_resourceChanged",
+      "values": [
+        "I18N_WORLD_FIELD_INSTRUCTION_VERSION_CHANGED",
+        "Instruction resources changed. No new request will be sent under the saved version.",
+        "Les ressources d’instructions ont changé. Aucune nouvelle requête ne sera envoyée sous la version enregistrée.",
+        "Die Anweisungsressourcen wurden geändert. Unter der gespeicherten Version wird keine neue Anfrage gesendet.",
+        "Le risorse delle istruzioni sono cambiate. Non sarà inviata una nuova richiesta con la versione salvata.",
+        "Los recursos de instrucciones han cambiado. No se enviará ninguna solicitud nueva con la versión guardada.",
+        "生成指令资源版本已变化，不会按已保存的版本发送新请求。"
+      ]
+    },
+    {
+      "key": "savedReason_autoReady",
+      "values": [
+        "自动安排的内容职责已完成。",
+        "The automatically arranged content requirements are complete.",
+        "Les exigences de contenu organisées automatiquement sont remplies.",
+        "Die automatisch geplanten Inhaltsanforderungen sind erfüllt.",
+        "I requisiti di contenuto organizzati automaticamente sono soddisfatti.",
+        "Los requisitos de contenido organizados automáticamente están completos."
+      ]
+    },
+    {
+      "key": "savedReason_explicitReady",
+      "values": [
+        "字数和内容职责均已满足。",
+        "The length and content requirements are both satisfied.",
+        "Les exigences de longueur et de contenu sont remplies.",
+        "Umfangs- und Inhaltsanforderungen sind erfüllt.",
+        "I requisiti di lunghezza e contenuto sono soddisfatti.",
+        "Se cumplen los requisitos de extensión y contenido."
+      ]
+    },
+    {
+      "key": "savedReason_authorEdited",
+      "values": [
+        "作者已编辑；显示实测字数，采用仍由作者决定。",
+        "The author edited this draft. The measured length is shown; adoption remains the author’s decision.",
+        "L’auteur a modifié le brouillon. La longueur mesurée est affichée ; l’adoption reste sa décision.",
+        "Der Autor hat den Entwurf bearbeitet. Der gemessene Umfang wird angezeigt; die Übernahme entscheidet weiterhin der Autor.",
+        "L’autore ha modificato la bozza. È mostrata la lunghezza misurata; l’adozione resta una sua decisione.",
+        "El autor editó el borrador. Se muestra la extensión medida; la adopción sigue siendo decisión del autor."
+      ]
+    },
+    {
+      "key": "savedReason_templateChanged",
+      "values": [
+        "有效模板已变化；原稿保留，不发送新的付费修订。",
+        "The active template changed. The draft is retained; no new paid revision will be sent.",
+        "Le modèle actif a changé. Le brouillon est conservé ; aucune nouvelle révision payante ne sera envoyée.",
+        "Die aktive Vorlage wurde geändert. Der Entwurf bleibt erhalten; keine neue kostenpflichtige Überarbeitung wird gesendet.",
+        "Il modello attivo è cambiato. La bozza è conservata; non verrà inviata una nuova revisione a pagamento.",
+        "La plantilla activa cambió. Se conserva el borrador; no se enviará una nueva revisión de pago."
+      ]
+    }
+  ],
+  "preserved": [
+    "原文已逐字保留，增补内容待作者确认。{reason}",
+    "The original is preserved verbatim; additions await author confirmation. {reason}",
+    "L’original est conservé mot pour mot ; les ajouts attendent la confirmation de l’auteur. {reason}",
+    "Das Original ist wörtlich erhalten; Ergänzungen warten auf Autorenbestätigung. {reason}",
+    "L’originale è conservato integralmente; le aggiunte attendono conferma dell’autore. {reason}",
+    "El original se conserva íntegro; las adiciones esperan confirmación del autor. {reason}"
+  ],
+  "policy": "Append historical exact aliases when source explanations change. Never remove saved text or infer write authority from a match."
+}

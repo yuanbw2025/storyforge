@@ -1,3 +1,8 @@
+import { useTranslation } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { worldFieldUiTranslator, type WorldFieldUiKey } from '../../i18n/world-field-ui'
+import { masterCandidateLabelV1 } from '../../i18n/master-candidate-label'
+import MasterFailure from '../agent/MasterFailure'
 import { isWorkAgentRunScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CompositionEvent, type FormEvent, type UIEvent } from 'react'
 import { CTextarea } from '../shared/CompositionInput'
@@ -71,6 +76,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
   viewBinding?:WorldviewReviewViewV1;onEditorCompositionStateChange?:(state:WorldviewEditorCompositionV1)=>void
   onCommit?:()=>Promise<void>
 }) {
+  const { lang } = useTranslation(), t = worldFieldUiTranslator(lang), label = masterCandidateLabelV1(lang, candidate.payload)
   let parsed:WorldviewFieldCopilotCandidate|null=null
   try{parsed=parseWorldviewFieldCandidateDraft(candidate.event.content)}catch{/* Original raw repair route. */}
   const trusted=isWorldviewReviewViewV1(candidate,viewBinding)
@@ -81,7 +87,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
   const editorEpoch=useRef(0);if(!editorEpoch.current)editorEpoch.current=++nextEditorEpoch
   const editor=useRef<HTMLTextAreaElement|null>(null),current=useRef<{key:string;trusted:boolean}>({key,trusted});current.current={key,trusted}
   const [,redraw]=useState(0),[mode,setMode]=useState<'compare'|'edit'>(()=>candidate.payload.worldviewFieldOperation==='expand'||candidate.payload.worldviewFieldOperation==='polish'?'compare':'edit')
-  const [notice,setNotice]=useState(''),[baselineHash,setBaselineHash]=useState<{key:string;hash:string}|null>(null)
+  const [notice,setNotice]=useState<WorldFieldUiKey | ''>(''),[baselineHash,setBaselineHash]=useState<{key:string;hash:string}|null>(null)
   const selection=useRef<{start:number;end:number;direction:'forward'|'backward'|'none';top:number;left:number}|null>(null)
   const selectionActivity=useRef(0)
   const pendingRange=useRef<readonly[number,number]|null>(null),compositionOwner=useRef<EditSession|null>(null)
@@ -137,7 +143,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
   useEffect(()=>{activeSession.mounts++;return()=>{if(compositionDraftTimer.current!==null){clearTimeout(compositionDraftTimer.current);compositionDraftTimer.current=null}activeSession.mounts--;if(activeSession.compositionActive){activeSession.compositionActive=false;activeSession.tailPending=true;activeSession.pendingTail??=activeSession.raw}}},[activeSession])
   useEffect(()=>{
     let active=true
-    if(activeSession.frozen)void hashCanonicalValue(activeSession.frozen).then(hash=>{if(active)setBaselineHash({key:activeSession.key,hash})}).catch(()=>{if(active)setNotice('无法准备精确对照；原文和候选保留。')})
+    if(activeSession.frozen)void hashCanonicalValue(activeSession.frozen).then(hash=>{if(active)setBaselineHash({key:activeSession.key,hash})}).catch(()=>{if(active)setNotice('prepareFailed')})
     return()=>{active=false}
   },[activeSession])
   const notificationKey=viewBinding?.sessionKey,notificationEvent=viewBinding?.eventId
@@ -199,7 +205,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
       if(current.current.key!==activeSession.key||activeSession.compositionActive||activeSession.tailPending||selectionActivity.current!==activity)return
       if(range&&activeSession.kind==='field-value') {
         const map=worldviewLFMap(activeSession.raw)
-        if(map.domText!==element.value){setNotice('正文显示换行尚未同步，请直接在编辑框定位。');return}
+        if(map.domText!==element.value){setNotice('linebreakPending');return}
         element.focus({preventScroll:true});element.setSelectionRange(map.rawToDom(range[0],'before'),map.rawToDom(range[1],'after'));pendingRange.current=null
       }else if(previous){element.focus({preventScroll:true});element.setSelectionRange(previous.start,previous.end,previous.direction);element.scrollTop=previous.top;element.scrollLeft=previous.left}
     })
@@ -211,47 +217,47 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
   const editorVisible=mode==='edit'||!comparable||!source?.available||!displayFits||activeSession.kind==='unknown'
   const readOnly=!trusted||activeSession.kind==='unknown'||visibleDraft?.status==='discarding'
   return <div className="worldview-review-v2" data-review-session={trusted?viewBinding.sessionKey:undefined}>
-    {parsed?.temporaryAssumptions?.length?<div className="wv-review-notice"><strong>本轮临时假设（不会随正文自动写入 Canon）</strong><ul>{parsed.temporaryAssumptions.map((item,index)=><li key={index}>{item}</li>)}</ul></div>:null}
-    {comparable&&<div className="wv-review-tabs"><button type="button" aria-pressed={!editorVisible} disabled={!source?.available||!displayFits||activeSession.compositionActive||activeSession.tailPending} onClick={()=>switchMode('compare')}>对比</button><button type="button" aria-pressed={editorVisible} disabled={activeSession.compositionActive||activeSession.tailPending} onClick={()=>switchMode('edit')}>编辑候选</button></div>}
-    {!trusted&&<p className="wv-review-notice" role="status">候选归属尚未核实，当前只读；草稿已保留。</p>}
-    {trusted&&activeSession.baselineFailure==='review-session-capacity'&&<div className="wv-review-notice"><p>同时待处理的候选较多，请先完成或放弃其他编辑；本次保持只读，原串未丢弃。</p>{!visibleDraft&&<button type="button" onClick={()=>{unknown.current=null;redraw(value=>value+1)}}>重新准备对照</button>}</div>}
-    {trusted&&activeSession.kind==='unknown'&&activeSession.baselineFailure!=='review-session-capacity'&&<p className="wv-review-notice">当前草稿的编辑来源未确定，请先通过原入口放弃该修改；不会按正文或整份结构猜测写入。</p>}
-    {activeSession.violation&&<p className="wv-review-notice">同一候选的冻结原文发生变化，精确对照已停用。</p>}
-    {comparable&&(!source?.available||activeSession.violation)&&<p className="wv-review-notice">此候选暂不能精确对照，原文与编辑内容均保留。</p>}
-    {source?.available&&!displayFits&&<p className="wv-review-notice">当前内容超过精确对照的显示范围；完整草稿仍保留在编辑框，未截断或改写。</p>}
-    {source?.available&&source.legacyBoundaryTrim&&<p className="wv-review-notice">首尾空白将按现有采用规则去除。</p>}
-    {operation==='create'&&<p className="wv-review-notice">新建候选正文</p>}
-    {operation==='rewrite'&&<p className="wv-review-notice">重写以新版为主；旧版保留供随时回看。</p>}
-    {activeSession.kind==='raw-artifact'&&<p className="wv-review-notice">历史候选结构修复：编辑完整字段 artifact，保存确认前不会切换为正文编辑。</p>}
-    {isObject&&<p className="wv-review-notice">只编辑当前字段的 value 对象；外层 field 合同由 Harness 保管。</p>}
+    {parsed?.temporaryAssumptions?.length?<div className="wv-review-notice"><strong>{t('assumptions')}</strong><ul>{parsed.temporaryAssumptions.map((item,index)=><li key={index}>{item}</li>)}</ul></div>:null}
+    {comparable&&<div className="wv-review-tabs"><button type="button" aria-pressed={!editorVisible} disabled={!source?.available||!displayFits||activeSession.compositionActive||activeSession.tailPending} onClick={()=>switchMode('compare')}>{t('compare')}</button><button type="button" aria-pressed={editorVisible} disabled={activeSession.compositionActive||activeSession.tailPending} onClick={()=>switchMode('edit')}>{t('editCandidate')}</button></div>}
+    {!trusted&&<p className="wv-review-notice" role="status">{t('ownershipUnknown')}</p>}
+    {trusted&&activeSession.baselineFailure==='review-session-capacity'&&<div className="wv-review-notice"><p>{t('sessionCapacity')}</p>{!visibleDraft&&<button type="button" onClick={()=>{unknown.current=null;redraw(value=>value+1)}}>{t('prepareComparison')}</button>}</div>}
+    {trusted&&activeSession.kind==='unknown'&&activeSession.baselineFailure!=='review-session-capacity'&&<p className="wv-review-notice">{t('draftSourceUnknown')}</p>}
+    {activeSession.violation&&<p className="wv-review-notice">{t('baselineDrift')}</p>}
+    {comparable&&(!source?.available||activeSession.violation)&&<p className="wv-review-notice">{t('comparisonUnavailable')}</p>}
+    {source?.available&&!displayFits&&<p className="wv-review-notice">{t('displayLimit')}</p>}
+    {source?.available&&source.legacyBoundaryTrim&&<p className="wv-review-notice">{t('legacyTrim')}</p>}
+    {operation==='create'&&<p className="wv-review-notice">{t('newCandidate')}</p>}
+    {operation==='rewrite'&&<p className="wv-review-notice">{t('rewriteNotice')}</p>}
+    {activeSession.kind==='raw-artifact'&&<p className="wv-review-notice">{t('rawRepair')}</p>}
+    {isObject&&<p className="wv-review-notice">{t('objectEditing')}</p>}
     <div hidden={!editorVisible} aria-hidden={!editorVisible}>
       <CTextarea key={compositionOwner.current?.key??activeSession.key} ref={editor} inputAreaLayout={inputAreaLayoutV1(resizableInputs,worldviewInputAreaFieldV1(candidate.payload.worldviewField??parsed?.field??''),activeSession.layoutRole)}
-        aria-label={`${candidate.payload.label}${activeSession.kind==='raw-artifact'?'候选原始内容':'候选内容'}`} value={activeSession.raw} disabled={busy} readOnly={readOnly}
+        aria-label={t(activeSession.kind==='raw-artifact'?'rawCandidateAria':'candidateAria', {label})} value={activeSession.raw} disabled={busy} readOnly={readOnly}
         aria-invalid={visibleDraft?.status==='blocked'} {...events} className={`min-h-56 w-full resize-y ${isObject||activeSession.kind==='raw-artifact'?'font-mono':''}`}/>
     </div>
     {trusted&&activeSession.kind==='raw-artifact'&&!visibleDraft&&typeof parsed?.value==='string'&&<button type="button" disabled={activeSession.compositionActive||activeSession.tailPending||busy} onClick={()=>{
       if(!allowed()||activeSession.compositionActive||activeSession.tailPending)return
       activeSession.kind='field-value';activeSession.raw=savedEditorValue(candidate,parsed);activeSession.issued=null;selection.current=null;setMode('edit');redraw(value=>value+1)
-    }}>修复已确认，编辑正文</button>}
-    {comparable&&source?.available&&<p className="wv-review-notice">精确文字对照不是事实校验，仍需作者确认。</p>}
+    }}>{t('repairConfirmed')}</button>}
+    {comparable&&source?.available&&<p className="wv-review-notice">{t('notFactCheck')}</p>}
     {source?.available&&!activeSession.violation&&!editorVisible&&baselineHash?.key===key&&<><WorldviewTextDiff left={source.left} right={source.right} identityKey={key} baselineHash={baselineHash.hash} rightRevision={session.revision} sourceKind={activeSession.kind==='raw-artifact'?'raw-artifact':'field-value'}
       onEditRange={activeSession.kind==='field-value'?(start,end)=>{if(activeSession.compositionActive||activeSession.tailPending)return;pendingRange.current=[start,end];setMode('edit')}:undefined}/></>}
-    {operation==='rewrite'&&session.frozen&&<details><summary>查看重写前原文</summary><pre style={{whiteSpace:'pre-wrap'}}>{session.frozen.raw}</pre></details>}
-    {activeSession.pendingTail!==null&&!activeSession.compositionActive&&compositionOwner.current!==activeSession&&<div className="wv-review-notice"><p>此候选保留了切换时尚未发送的输入尾部，请核实后恢复。</p><button type="button" disabled={!trusted||busy||activeSession.kind==='unknown'} onClick={()=>{
+    {operation==='rewrite'&&session.frozen&&<details><summary>{t('showOriginal')}</summary><pre style={{whiteSpace:'pre-wrap'}}>{session.frozen.raw}</pre></details>}
+    {activeSession.pendingTail!==null&&!activeSession.compositionActive&&compositionOwner.current!==activeSession&&<div className="wv-review-notice"><p>{t('retainedInput')}</p><button type="button" disabled={!trusted||busy||activeSession.kind==='unknown'} onClick={()=>{
       if(!allowed()||activeSession.pendingTail===null)return
       compositionOwner.current=activeSession;input(activeSession.pendingTail)
-    }}>恢复未发送输入</button></div>}
-    {notice&&<p className="wv-review-notice" role="status">{notice}</p>}
+    }}>{t('restoreInput')}</button></div>}
+    {notice&&<p className="wv-review-notice" role="status">{t(notice)}</p>}
   </div>
 }
 
 // Current main V2 renderer. 054-V2-BRIDGE（DSH-054-V2显示桥授权.json）把同一冻结
 // 原文的精确对照接入本渲染器；保守块对照保留为不可比较/拒绝路径的回退。
-const STATUS_LABELS: Record<WorldviewTextBlockStatusV1, string> = {
-  unchanged: '原块保留',
-  'possibly-rewritten': '可能改写',
-  removed: '原块未出现',
-  added: '新增块',
+const STATUS_LABELS: Record<WorldviewTextBlockStatusV1, WorldFieldUiKey> = {
+  unchanged: 'status_unchanged',
+  'possibly-rewritten': 'status_possiblyRewritten',
+  removed: 'status_removed',
+  added: 'status_added',
 }
 
 function baselineValue(candidate: PendingMasterCandidate, field: string): unknown {
@@ -280,6 +286,7 @@ function WorldviewFieldCandidateReviewMainV2({
   onCommit?: () => Promise<void>
   resizableInputs?: boolean
 }) {
+  const { lang } = useTranslation(), t = worldFieldUiTranslator(lang), label = masterCandidateLabelV1(lang, candidate.payload)
   const isV2 = candidate.payload.skillId === 'world-origin.worldview-field.v2'
   const parseDraft = useMemo(() => isV2
     ? (draft: string) => parseWorldviewFieldCandidateDraftV2(draft, { preserveText: true })
@@ -416,19 +423,18 @@ function WorldviewFieldCandidateReviewMainV2({
       const measured = observeAuthorLengthV1({plan:candidate.payload.worldviewFieldV2.lengthPlan,
         text:worldviewTargetTextV2(checked.value),representation:'plain-text',candidateKind:'complete-replacement',
         baseline:{text:worldviewTargetTextV2(frozenBaseline.values[checked.field]),representation:'plain-text'}})
-      lengthNotice = <p role="status" className="text-xs text-text-secondary">当前全文 {measured.finalWords} 字，净新增 {measured.additionalWords} 字；
-        本次计入 {measured.measuredWords} 字（{measured.status === 'automatic' ? '自动参考，不设最高字数' : measured.status === 'within' ? '在作者范围内' : '尚未达到作者范围'}）。</p>
-    } catch { lengthNotice = <p role="status" className="text-xs text-warning">编辑中的对象未完成，保留原计数；修正结构后更新。</p> }
+      lengthNotice = <p role="status" className="text-xs text-text-secondary">{t('lengthMeasured', {final:formatNumber(lang,measured.finalWords),additional:formatNumber(lang,measured.additionalWords),measured:formatNumber(lang,measured.measuredWords),status:t(measured.status === 'automatic' ? 'length_automatic' : measured.status === 'within' ? 'length_within' : 'length_outside')})}</p>
+    } catch { lengthNotice = <p role="status" className="text-xs text-warning">{t('objectIncomplete')}</p> }
   }
-  const evidenceNotice = <>{lengthNotice}{baselineError && <p role="alert" className="text-xs text-error">{baselineError}</p>}</>
+  const evidenceNotice = <>{lengthNotice}{baselineError && <MasterFailure error={baselineError} message={t('baselineReadFailed')} className="text-xs text-error" />}</>
   if (!parsed) {
     return (
       <div className="space-y-2">
         {evidenceNotice}
-        <p className="text-xs text-error">历史候选无法解析为字段 artifact；请修复结构后再采纳。</p>
+        <p className="text-xs text-error">{t('invalidArtifact')}</p>
         <CTextarea
           inputAreaLayout={inputAreaLayoutV1(resizableInputs, layoutField, 'raw')}
-          aria-label={`${candidate.payload.label}候选原始内容`}
+          aria-label={t('rawCandidateAria', {label})}
           value={visibleDraft?.rawValue ?? candidate.event.content}
           disabled={busy}
           aria-invalid={visibleDraft?.status === 'blocked'}
@@ -443,9 +449,9 @@ function WorldviewFieldCandidateReviewMainV2({
     return (
       <div className="space-y-1">
         {evidenceNotice}
-        <p className="text-[10px] text-text-muted">只编辑当前字段的 value 对象；外层 field 合同由 Harness 保管。</p>
+        <p className="text-[10px] text-text-muted">{t('objectEditing')}</p>
         <CTextarea
-          aria-label={`${candidate.payload.label}候选内容`}
+          aria-label={t('candidateAria', {label})}
           inputAreaLayout={inputAreaLayoutV1(resizableInputs, layoutField, 'json')}
           value={draftValue}
           disabled={busy}
@@ -500,7 +506,7 @@ function WorldviewFieldCandidateReviewMainV2({
     <CTextarea
       ref={rightRef}
       inputAreaLayout={inputAreaLayoutV1(resizableInputs, layoutField, 'candidate')}
-      aria-label={`${candidate.payload.label}候选内容`}
+      aria-label={t('candidateAria', {label})}
       value={draftValue}
       disabled={busy}
       onScroll={event => sync('right', event)}
@@ -523,7 +529,7 @@ function WorldviewFieldCandidateReviewMainV2({
       {evidenceNotice}
       {parsed.temporaryAssumptions?.length ? (
         <div className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs">
-          <p className="font-medium text-warning">本轮临时假设（不会随正文自动写入 Canon）</p>
+          <p className="font-medium text-warning">{t('assumptions')}</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-text-secondary">
             {parsed.temporaryAssumptions.map(item => <li key={item}>{item}</li>)}
           </ul>
@@ -532,26 +538,26 @@ function WorldviewFieldCandidateReviewMainV2({
 
       {operation === 'create' ? (
         <div>
-          <p className="mb-1 text-[10px] text-text-muted">新建候选正文</p>
+          <p className="mb-1 text-[10px] text-text-muted">{t('newCandidate')}</p>
           {editor}
         </div>
       ) : operation === 'rewrite' ? (
         <div className="space-y-2">
-          <p className="text-[10px] text-text-muted">重写以新版为主；旧版保留供随时回看。</p>
+          <p className="text-[10px] text-text-muted">{t('rewriteNotice')}</p>
           {editor}
           <details className="rounded border border-border bg-bg-base px-3 py-2">
-            <summary className="cursor-pointer text-xs text-text-secondary">查看重写前原文</summary>
-            <pre className="mt-2 whitespace-pre-wrap text-xs leading-5 text-text-muted">{original || '（原字段为空）'}</pre>
+            <summary className="cursor-pointer text-xs text-text-secondary">{t('showOriginal')}</summary>
+            <pre className="mt-2 whitespace-pre-wrap text-xs leading-5 text-text-muted">{original || t('emptyOriginal')}</pre>
           </details>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <label className="space-y-1">
-            <span className="text-[10px] text-text-muted">原文（只读）</span>
+            <span className="text-[10px] text-text-muted">{t('originalReadOnly')}</span>
             <CTextarea
               ref={leftRef}
               inputAreaLayout={inputAreaLayoutV1(resizableInputs, layoutField, 'original')}
-              aria-label={`${candidate.payload.label}原文`}
+              aria-label={t('originalAria', {label})}
               value={original}
               readOnly
               onScroll={event => sync('left', event)}
@@ -559,7 +565,7 @@ function WorldviewFieldCandidateReviewMainV2({
             />
           </label>
           <label className="space-y-1">
-            <span className="text-[10px] text-text-muted">{operation === 'polish' ? '润色后' : '扩写后'}（可编辑）</span>
+            <span className="text-[10px] text-text-muted">{t(operation === 'polish' ? 'polishedEditable' : 'expandedEditable')}</span>
             {editor}
           </label>
         </div>
@@ -570,40 +576,38 @@ function WorldviewFieldCandidateReviewMainV2({
           rightRevision={diffRevision} sourceKind="field-value" onEditRange={applyDiffRange}/>
       ) : (
         <div className="rounded border border-border bg-bg-base p-3">
-          {frozenBaseline && <p role="status" className="mb-2 text-[10px] text-text-muted">此候选暂不能精确对照，已保留保守块对照；原文与草稿均未改写。</p>}
+          {frozenBaseline && <p role="status" className="mb-2 text-[10px] text-text-muted">{t('conservativeFallback')}</p>}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-medium text-text-primary">文本块对照</p>
+              <p className="text-xs font-medium text-text-primary">{t('blockComparison')}</p>
               <p className="text-[10px] text-text-muted">
-                这是保守的结构/相似度提示，不是事实校验。算法 {WORLDVIEW_TEXT_COMPARISON_VERSION_V1}
+                {t('comparisonAlgorithm', {version:WORLDVIEW_TEXT_COMPARISON_VERSION_V1})}
               </p>
             </div>
             <div className="flex items-center gap-3 text-[10px] text-text-secondary">
               <label className="flex items-center gap-1">
                 <input type="checkbox" checked={syncScroll} onChange={event => setSyncScroll(event.target.checked)} />
-                同步滚动
-              </label>
+                {t('syncScroll')}</label>
               <label className="flex items-center gap-1">
                 <input type="checkbox" checked={showChangesOnly} onChange={event => setShowChangesOnly(event.target.checked)} />
-                只看变化
-              </label>
+                {t('changesOnly')}</label>
             </div>
           </div>
           <div className="mt-2 space-y-2">
             {rows.length ? rows.map(row => (
               <div key={row.id} className="grid grid-cols-1 gap-2 rounded border border-border/70 p-2 lg:grid-cols-2">
                 <div>
-                  <span className="text-[10px] text-text-muted">{STATUS_LABELS[row.status]}</span>
+                  <span className="text-[10px] text-text-muted">{t(STATUS_LABELS[row.status])}</span>
                   <p className="mt-1 whitespace-pre-wrap text-xs text-text-secondary">{row.original || '—'}</p>
                 </div>
                 <div>
                   <span className="text-[10px] text-text-muted">
-                    候选{row.similarity == null ? '' : ` · 相似度 ${Math.round(row.similarity * 100)}%`}
+                    {row.similarity == null ? t('candidate') : t('similarity', {percent:formatNumber(lang,Math.round(row.similarity * 100))})}
                   </span>
                   <p className="mt-1 whitespace-pre-wrap text-xs text-text-primary">{row.candidate || '—'}</p>
                 </div>
               </div>
-            )) : <p className="text-xs text-text-muted">没有可显示的变化。</p>}
+            )) : <p className="text-xs text-text-muted">{t('noChanges')}</p>}
           </div>
         </div>
       ))}

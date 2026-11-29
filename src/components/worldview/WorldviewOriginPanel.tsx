@@ -463,7 +463,7 @@ function DivineFieldEditor({
         hasOtherPendingCandidates={hasOtherPendingCandidates}
         onRunningChange={onRunningChange}
         onAdopted={onAdopted}
-        buttonLabel="AI 生成信仰体系"
+
       />
     </div>
   )
