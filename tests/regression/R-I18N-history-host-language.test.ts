@@ -102,6 +102,22 @@ it.each(SUPPORTED_LOCALES)('%s captures the UI language, original task and scope
   await verifyPromptExecutionOptionsV1(actual.tasks[0].promptExecution!)
 })
 
+it.each(SUPPORTED_LOCALES)('%s captures the active template before the initial resource await instead of using a later activation', async locale => {
+  const row = rows[0]
+  if (!('promptExecution' in row.input)) throw Error('SELECTED_FIXTURE_REQUIRED')
+  const template = parsePromptExecutionOptionsV1(row.input.promptExecution).template
+  const a = { ...template, id: 424241, scope: 'user' as const, isActive: true, name: 'Original author template A 原文', systemPrompt: 'Original author system A 原文' }
+  const b = { ...a, id: 424242, isActive: false, name: 'Original author template B 原文', systemPrompt: 'Original author system B 原文' }
+  usePromptStore.setState({ templates: [a, b], loaded: true })
+  const pending = createMasterAgentPlan(planInput(row, locale))
+  usePromptStore.setState({ templates: [{ ...a, isActive: false }, { ...b, isActive: true }] })
+  const plan = await pending, options = plan.tasks[0].promptExecution!
+  expect(options.template.id).toBe(a.id)
+  expect(options.template.name).toBe(a.name); expect(options.template.systemPrompt).toBe(a.systemPrompt)
+  expect(options.instructionLocale).toBe(locale === 'zh-CN' ? undefined : locale)
+  await verifyPromptExecutionOptionsV1(options)
+})
+
 it.each(SUPPORTED_LOCALES)('%s binds step language to the frozen plan while retaining strict Skill keys and rejecting add/remove/change conflicts', async locale => {
   const plan = await createMasterAgentPlan(planInput(rows[0], locale)), contract = parseAgentRunContractV1(buildMasterAgentRunContractV1({ scope, worldGroupId: null, plan, budgetEvidence: new AgentTeamBudgetTracker('balanced').snapshot() }))
   expect(() => assertMasterAgentRunContractExecutionBindingsV1(contract, plan)).not.toThrow()

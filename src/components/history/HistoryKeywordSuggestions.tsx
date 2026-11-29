@@ -32,13 +32,14 @@ export default function HistoryKeywordSuggestions({ project, worldGroupId, disab
   const run = async () => {
     setError('')
     try {
-      await flushPendingEditsV1()
-      await copilot.submitTargetedRequest('推荐历史关键词，先让我选择，再加入独立草稿。',{
+      const submit = copilot.prepareTargetedRequest('推荐历史关键词，先让我选择，再加入独立草稿。',{
         id:`history-keywords-${crypto.randomUUID()}`,agentId:'world-origin',skillId:'world-origin.history-keyword-suggestions',instruction:hint || '依据已确认世界与历史推荐不同维度的关键词，先保留建议，不写正式设定或我的个人意见。',
         historyKeywordSuggestionRequest:{draftIds:allocateHistoryKeywordSuggestionIdsV1(count)},
         promptExecution:{version:1,moduleKey:'history.keyword-suggestions',parameterValues,...(systemOverride===null?{}:{systemOverride}),...(userOverride===null?{}:{userOverride})},
       })
-    } catch(cause) {setError(cause instanceof Error ? cause.message : String(cause))}
+      await flushPendingEditsV1()
+      await submit()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
   }
   const blocked = disabled || copilot.busy || copilot.loading
   const otherPending = copilot.pendingCandidates.some(row=>row!==candidate)

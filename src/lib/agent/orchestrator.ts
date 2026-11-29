@@ -1,6 +1,7 @@
 import { getLang } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
-import { prepareBuiltinPromptLocale } from '../../i18n/builtin-prompts'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import type { PromptTemplate } from '../types/prompt'
 import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
 import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { prepareHistoryKeywordRefineCopilotV1, adoptRestoredHistoryKeywordRefineCandidateV1 } from './history-keyword-refine-copilot'
@@ -477,7 +478,9 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode): Promise<MasterAgentPlan> {
+async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
+  activeTemplate: (moduleKey: GovernedPromptModuleKeyV1) => PromptTemplate = moduleKey => usePromptStore.getState().getActive(moduleKey, instructionLocale),
+): Promise<MasterAgentPlan> {
   const tasks = await Promise.all(plan.tasks.map(async originalTask => {
     let task = originalTask
     if (task.agentId === 'inspiration' && resolveAgentSkillV1(task.agentId, task.skillId).id === 'inspiration.reverse'
@@ -503,7 +506,7 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       ...task,
       promptExecution: await freezePromptExecutionOptionsV1({
         request,
-        template: usePromptStore.getState().getActive(expectedModuleKey, instructionLocale),
+        template: activeTemplate(expectedModuleKey),
         ...(expectedModuleKey.startsWith('history.') ? { instructionLocale } : {}),
       }),
     }
@@ -719,6 +722,23 @@ export async function createMasterAgentPlan(input: {
   const instructionLocale = resolvePromptExecutionInstructionLocaleV1(undefined, input.instructionLocale === undefined ? getLang() : input.instructionLocale)
   input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
     ...(input.pinnedTask ? { pinnedTask: structuredClone(input.pinnedTask) } : {}) }
+  let pinnedTemplate: { moduleKey: GovernedPromptModuleKeyV1; template: PromptTemplate } | undefined
+  let pinnedTemplateFailure: { cause: unknown } | undefined
+  if (input.pinnedTask && input.pinnedTask.promptExecution?.selection === undefined) {
+    try {
+      const skillId = input.pinnedTask.skillId ?? selectAgentSkillIdV1(input.pinnedTask.agentId, input.request.trim())
+      const moduleKey = input.pinnedTask.promptExecution?.moduleKey
+        ?? (skillId === 'world-origin.worldview-field.v2' ? 'worldview.dimension' : governedPromptModuleForTaskV1({ ...input.pinnedTask, skillId }))
+      // Freeze the active identity/body before resources yield. Builtins are
+      // resolved into the captured language later; author templates stay literal.
+      if (moduleKey) pinnedTemplate = { moduleKey, template: structuredClone(usePromptStore.getState().getActive(moduleKey, 'zh-CN')) }
+    } catch (cause) { pinnedTemplateFailure = { cause } }
+  }
+  const pinnedTemplateFor = (moduleKey: GovernedPromptModuleKeyV1) => {
+    if (pinnedTemplateFailure) throw pinnedTemplateFailure.cause
+    return pinnedTemplate?.moduleKey === moduleKey ? resolveBuiltinPrompt(pinnedTemplate.template, instructionLocale)
+      : usePromptStore.getState().getActive(moduleKey, instructionLocale)
+  }
   await prepareBuiltinPromptLocale(instructionLocale)
   if (input.freeDiscussion && input.pinnedTask) throw new Error('自由讨论不能同时绑定执行任务。')
   const request = input.request.trim()
@@ -737,7 +757,7 @@ export async function createMasterAgentPlan(input: {
       const task = await parseWorldviewFieldTaskV2({ id:pinned.id ?? 'world-origin-targeted', agentId:'world-origin',
         skillId:pinnedSkillId, instruction:pinned.instruction.trim(), dependsOn:[], targetField:pinned.targetField,
         authorLengthIntent:pinned.authorLengthIntent,
-        worldviewFieldPromptV2:await freezeWorldviewFieldPromptV2(usePromptStore.getState().getActive('worldview.dimension'),
+        worldviewFieldPromptV2:await freezeWorldviewFieldPromptV2(pinnedTemplateFor('worldview.dimension'),
           pinned.promptExecution ?? {version:1,moduleKey:'worldview.dimension'}) })
       return {summary:'按作者要求生成一个世界基座字段；篇幅由真实字段和原稿安排。',tasks:[task],
         workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}}
@@ -864,7 +884,7 @@ export async function createMasterAgentPlan(input: {
         request: pinned.promptExecution,
         ...(expectedPromptModule.startsWith('history.') ? { instructionLocale } : {}),
         ...(pinned.promptExecution.selection === undefined
-          ? { template: usePromptStore.getState().getActive(expectedPromptModule, instructionLocale) }
+          ? { template: pinnedTemplateFor(expectedPromptModule) }
           : {}),
       })
     }
@@ -875,7 +895,7 @@ export async function createMasterAgentPlan(input: {
         : '按固定领域任务执行一次受治理候选生成。',
       tasks: [task],
       workflow,
-    }, input.projectId, instructionLocale)
+    }, input.projectId, instructionLocale, pinnedTemplateFor)
   }
   if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史入口必须绑定具体历史任务。')
   const planningOnly = input.freeDiscussion || input.planningOnly || /(?:先|只)(?:聊|讨论|梳理|确认)|(?:暂时|先)?(?:不要|别|不)(?:生成|创作|执行|开始)/.test(request)

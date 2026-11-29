@@ -57,13 +57,20 @@ export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEven
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
   }
   const edit = (draftId: string, patch: Partial<HistoryEventDraftV1>) => update(current => ({ ...current, events: current.events.map(row => row.draftId === draftId ? { ...row, ...patch } : row) }))
-  const run = () => copilot.submitTargetedRequest('为当前历史起草新事件，先保留候选，等待作者选择。', {
+  const run = async () => {
+    setError('')
+    try {
+      const submit = copilot.prepareTargetedRequest('为当前历史起草新事件，先保留候选，等待作者选择。', {
     id: `history-events-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: effectiveMode === 'refine' ? 'world-origin.history-event-refine' : 'world-origin.history-events',
     instruction: `${effectiveMode === 'refine' ? '只完善指定原事件的选定字段，保持未选字段及其他事件。' : hasEvents ? '补充已有时间轴，不改已有事件。' : '从零构思时间轴或补充新事件。'}${hint || '保持已确认的世界和历史边界；新增设想标为待确认。'}`,
     historyEventRequest: { mode: effectiveMode, draftIds: allocateHistoryEventDraftIdsV1(effectiveMode === 'refine' ? 1 : count), ...(effectiveMode === 'bridge' ? { anchorIds } : {}), ...(effectiveMode === 'refine' ? { targetId, fields } : {}) },
     promptExecution: { version: 1, moduleKey: effectiveMode === 'refine' ? 'history.event-refine' : 'history.timeline', parameterValues,
       ...(systemOverride === null ? {} : { systemOverride }), ...(userOverride === null ? {} : { userOverride }) },
   })
+      await flushPendingEditsV1()
+      await submit()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+  }
   const otherPending = copilot.pendingCandidates.some(item => item !== candidate)
   return <Context.Provider value={requestedId => { void guarded(() => { if (requestedId !== undefined) { if (!events.some(row => row.id === requestedId)) throw new Error('该事件不属于当前历史分区。'); setMode('refine'); setTargetId(requestedId) } setOpen(true) }) }}>
     {candidate && <div role="status" className="mb-3 flex flex-wrap items-center gap-2 text-xs">时间轴有待确认候选。<button className="text-accent underline" onClick={() => { void guarded(() => setOpen(true)) }}>{candidate.payload.skillId === 'world-origin.history-event-refine' ? '继续编辑：完善已有历史事件' : '继续编辑：历史事件候选'}</button></div>}
@@ -82,7 +89,7 @@ export default function HistoryEventAuthoringV1({ project, worldGroupId, hasEven
         <PromptRunPanel moduleKey={effectiveMode === 'refine' ? 'history.event-refine' : 'history.timeline'} parameterValues={parameterValues} onParamChange={setParameterValues} systemOverride={systemOverride} onSystemOverrideChange={setSystemOverride} userOverride={userOverride} onUserOverrideChange={setUserOverride}/>
         {otherPending && <p className="text-xs text-text-muted">还有其他待确认候选，请先处理后再生成。</p>}
         <div className="flex justify-end gap-3">{copilot.busy && <button onClick={copilot.stop} className="text-xs">停止生成</button>}{copilot.recoveryAvailable && <button disabled={copilot.busy} onClick={() => { void guarded(copilot.resume) }} className="text-xs text-accent">恢复原生成</button>}
-          <button disabled={copilot.busy || copilot.loading || otherPending || effectiveMode === 'refine' && (!fields.length || !events.some(row => row.id === targetId)) || effectiveMode === 'bridge' && (!anchorIds[0] || !anchorIds[1] || anchorIds[0] === anchorIds[1])} onClick={() => { void guarded(run) }} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40">{copilot.busy ? '生成中…' : '生成事件候选'}</button></div>
+          <button disabled={copilot.busy || copilot.loading || otherPending || effectiveMode === 'refine' && (!fields.length || !events.some(row => row.id === targetId)) || effectiveMode === 'bridge' && (!anchorIds[0] || !anchorIds[1] || anchorIds[0] === anchorIds[1])} onClick={() => { void run() }} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40">{copilot.busy ? '生成中…' : '生成事件候选'}</button></div>
       </div> : <>
         <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope} draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy} onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
           {data ? <div className="space-y-3">{data.events.map((row, index) => <fieldset key={row.draftId} disabled={copilot.busy} className="rounded border border-border p-3">

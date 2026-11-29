@@ -1,4 +1,9 @@
 import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { usePromptStore } from '../../stores/prompt'
+import { freezePromptExecutionOptionsV1 } from '../../lib/agent/prompt-execution'
+import type { PromptTemplate } from '../../lib/types/prompt'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
@@ -464,10 +469,10 @@ export function useMasterCopilot(input: {
 
   const submitRequest = useCallback(async (
     requestOverride?: string,
-    options?: { pinnedTask?: PinnedMasterAgentTaskV1; planningOnly?: boolean; freeDiscussion?: boolean; discussionSource?: 'none' | 'worldview' | 'characters' | 'story-core'; confirmedPlan?: MasterAgentPlan },
+    options?: { pinnedTask?: PinnedMasterAgentTaskV1; planningOnly?: boolean; freeDiscussion?: boolean; discussionSource?: 'none' | 'worldview' | 'characters' | 'story-core'; confirmedPlan?: MasterAgentPlan; instructionLocale?: LangCode },
   ) => {
     options = options ? structuredClone(options) : undefined
-    const instructionLocale = getLang()
+    const instructionLocale = options?.instructionLocale === undefined ? getLang() : options.instructionLocale
     const request = (requestOverride ?? authorRequest).trim()
     if (!request || busy || conversationId == null) return
     if (pendingCandidates.length && !options?.planningOnly) return
@@ -655,10 +660,36 @@ export function useMasterCopilot(input: {
   const confirmPlan = useCallback(() => pendingPlan ? submitRequest('确认开始上述计划。', { confirmedPlan: pendingPlan }) : Promise.resolve(), [pendingPlan, submitRequest])
   const submit = useCallback(() => submitRequest(), [submitRequest])
 
+  /** Freeze the actual click before an outer editor/save barrier yields. The
+   * returned action stays local to this UI operation and performs no work until
+   * the original guarded callback invokes it. */
+  const prepareTargetedRequest = useCallback((
+    request: string,
+    pinnedTask: PinnedMasterAgentTaskV1,
+  ) => {
+    const instructionLocale = getLang(), frozenTask = structuredClone(pinnedTask)
+    const prompt = frozenTask.promptExecution, historyPrompt = prompt?.moduleKey.startsWith('history.')
+    let template: PromptTemplate | undefined, captureFailure: { cause: unknown } | undefined
+    if (historyPrompt && prompt?.selection === undefined) {
+      try { template = structuredClone(usePromptStore.getState().getActive(prompt!.moduleKey, 'zh-CN')) }
+      catch (cause) { captureFailure = { cause } }
+    }
+    return async () => {
+      let task = frozenTask
+      if (historyPrompt && prompt) {
+        if (captureFailure) throw captureFailure.cause
+        await prepareBuiltinPromptLocale(instructionLocale)
+        const options = await freezePromptExecutionOptionsV1({ request: prompt, instructionLocale,
+          ...(template ? { template: resolveBuiltinPrompt(template, instructionLocale) } : {}) })
+        task = { ...frozenTask, promptExecution: { ...prompt, selection: { template: options.template, templateHash: options.templateHash } } }
+      }
+      return submitRequest(request, { pinnedTask: task, instructionLocale })
+    }
+  }, [submitRequest])
   const submitTargetedRequest = useCallback((
     request: string,
     pinnedTask: PinnedMasterAgentTaskV1,
-  ) => submitRequest(request, { pinnedTask }), [submitRequest])
+  ) => prepareTargetedRequest(request, pinnedTask)(), [prepareTargetedRequest])
 
   const resume = useCallback(async () => {
     if (busy || conversationId == null || !workspaceScope) return
@@ -1116,6 +1147,7 @@ export function useMasterCopilot(input: {
     pendingPlan,
     confirmPlan,
     submitRequest,
+    prepareTargetedRequest,
     submitTargetedRequest,
     resume,
     stop,

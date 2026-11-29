@@ -30,17 +30,19 @@ export default function HistoryKeywordContent({ project, worldGroupId, value, ac
     if(!targets.length||targets.some(target=>!value.drafts.find(row=>row.draftId===target.draftId)?.keyword.trim())){setError('请选择有效草稿和字段；补全模式只生成空白字段。');return}
     setPreview({mode,targets})
   }
-  const run=async()=>{
-    if(!preview)return
+  const run = async () => {
+    if (!preview) return
     setError('')
-    try{
-      await flushPendingEditsV1()
-      const request=preview;setPreview(null)
-      await copilot.submitTargetedRequest('生成已确认范围内的关键词草稿字段，返回候选供我选择。',{
+    try {
+      const request = preview
+      const submit = copilot.prepareTargetedRequest('生成已确认范围内的关键词草稿字段，返回候选供我选择。',{
         id:`history-content-${crypto.randomUUID()}`,agentId:'world-origin',skillId:'world-origin.history-keyword-content',instruction:hint||'保留我已填的事实与意图，只起草本次选择的草稿字段，新增前提标为待确认设想。',historyKeywordContentRequest:request,
         promptExecution:{version:1,moduleKey:'history.keyword-content',parameterValues,...(systemOverride===null?{}:{systemOverride}),...(userOverride===null?{}:{userOverride})},
       })
-    }catch(cause){setError(cause instanceof Error?cause.message:String(cause))}
+      await flushPendingEditsV1()
+      setPreview(null)
+      await submit()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
   }
   const change=(edit:(current:HistoryKeywordContentV1)=>HistoryKeywordContentV1)=>{
     if(!candidate)return

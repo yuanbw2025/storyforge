@@ -42,6 +42,18 @@ export default function HistoryKeywordRefineAuthoring({ project, worldGroupId, o
     } catch (cause) { setError(String(cause)) }
   }
   const blocked = copilot.busy || copilot.loading, otherPending = copilot.pendingCandidates.some(row => row !== candidate)
+  const generate = async () => {
+    if (id === null) return
+    setError('')
+    try {
+      const submit = copilot.prepareTargetedRequest('完善原历史关键词所选字段，等待作者确认。', {
+            id: `history-keyword-refine-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: 'world-origin.history-keyword-refine', instruction: hint || '保留已确认约束，只完善本次原条目的所选字段。',
+            historyKeywordRefineRequest: { keywordId: id, fields, mode }, promptExecution: { version: 1, moduleKey: 'history.keyword-refine', parameterValues, ...(systemOverride === null ? {} : { systemOverride }), ...(userOverride === null ? {} : { userOverride }) },
+          })
+      await flushPendingEditsV1()
+      await submit()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+  }
   return <Context.Provider value={open}>
     {!!pending.length && <div role="status" className="mb-3 flex flex-wrap gap-2 text-xs">正式关键词有待确认候选。{pending.map(row => <button key={row.event.id} className="text-accent underline" onClick={() => open(row.payload.historyKeywordRefineRequest!.keywordId)}>继续编辑：{row.payload.label}</button>)}</div>}
     {(error || copilot.error) && id === null && <p role="alert" className="text-xs text-error">{error || copilot.error}</p>}
@@ -58,10 +70,7 @@ export default function HistoryKeywordRefineAuthoring({ project, worldGroupId, o
         <PromptRunPanel moduleKey="history.keyword-refine" parameterValues={parameterValues} onParamChange={setParameterValues} systemOverride={systemOverride} onSystemOverrideChange={setSystemOverride} userOverride={userOverride} onUserOverrideChange={setUserOverride}/>
         {otherPending && <p className="mt-2 text-xs text-text-muted">还有其他待确认候选，请先处理后再生成。</p>}
         <div className="mt-3 flex justify-end gap-3">{copilot.busy && <button onClick={copilot.stop}>停止生成</button>}{copilot.recoveryAvailable && <button disabled={copilot.busy} onClick={() => { void guarded(copilot.resume) }}>恢复原生成</button>}
-          <button disabled={blocked || otherPending || !fields.length} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40" onClick={() => { void guarded(() => copilot.submitTargetedRequest('完善原历史关键词所选字段，等待作者确认。', {
-            id: `history-keyword-refine-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: 'world-origin.history-keyword-refine', instruction: hint || '保留已确认约束，只完善本次原条目的所选字段。',
-            historyKeywordRefineRequest: { keywordId: id, fields, mode }, promptExecution: { version: 1, moduleKey: 'history.keyword-refine', parameterValues, ...(systemOverride === null ? {} : { systemOverride }), ...(userOverride === null ? {} : { userOverride }) },
-          })) }}>生成字段候选</button>
+          <button disabled={blocked || otherPending || !fields.length} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40" onClick={() => { void generate() }}>生成字段候选</button>
         </div>
       </> : data && snapshot ? <>
         <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope} draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy} onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
