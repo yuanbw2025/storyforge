@@ -1,0 +1,49 @@
+import fs from 'node:fs'
+import ts from 'typescript'
+import { expect, it } from 'vitest'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { displayMasterUI } from '../../src/i18n/master-ui'
+import { COMPANION_POSES, companionPoseLabel } from '../../src/components/agent/CompanionPortrait'
+
+const files = [
+  'src/components/agent/ChatCopilotPanel.tsx',
+  'src/components/agent/CandidateDraftEditor.tsx',
+  'src/components/agent/CreativeArtifactSummary.tsx',
+  'src/components/agent/CopilotGenerationStatus.tsx',
+  'src/components/agent/LegacySettingHistory.tsx',
+  'src/components/agent/MasterFailure.tsx',
+  'src/components/agent/CompanionSettings.tsx',
+  'src/components/agent/useCompanionVoice.ts',
+  'src/stores/companion.ts',
+  'src/lib/longform-voice/contract.ts',
+  'src/lib/longform-voice/session.ts',
+  'src/components/longform/LongformAgentProgress.tsx',
+  'src/lib/agent/longform-progress.ts',
+  'src/lib/agent/legacy-setting-history.ts',
+]
+it('keeps maintained shell text in resources and owned backend failures behind finite identities', () => {
+  for (const file of files) {
+    const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+    const violations: string[] = []
+    const record = (node: ts.Node) => violations.push(`${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}: ${node.getText(source)}`)
+    const visit = (node: ts.Node) => {
+      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) && /\p{Script=Han}/u.test(node.text)) record(node)
+      if (ts.isJsxText(node) && /[A-Za-z]/.test(node.text)) record(node)
+      if (ts.isJsxAttribute(node) && ['title', 'placeholder', 'aria-label'].includes(node.name.getText(source)) && node.initializer && ts.isStringLiteral(node.initializer) && /\p{Letter}/u.test(node.initializer.text)) record(node)
+      if (ts.isNewExpression(node) && node.expression.getText(source) === 'Error') record(node)
+      ts.forEachChild(node, visit)
+    }
+    visit(source); expect(violations, file).toEqual([])
+  }
+})
+it('projects all six canonical portrait states without changing source labels, pose identities or image coordinates', () => {
+  for (const [pose, value] of Object.entries(COMPANION_POSES)) {
+    const key = pose as keyof typeof COMPANION_POSES
+    expect(displayMasterUI('zh-CN', `pose_${key}`)).toBe(value.label)
+    for (const locale of SUPPORTED_LOCALES) {
+      const native = companionPoseLabel(locale, key)
+      expect(native.trim()).not.toBe('')
+      if (locale !== 'zh-CN') expect(native).not.toMatch(/\p{Script=Han}/u)
+    }
+  }
+})

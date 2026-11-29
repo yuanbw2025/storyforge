@@ -4,11 +4,14 @@ import type { Chapter, DetailedOutline, OutlineNode, WorkspaceScope } from '../t
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
 import { htmlToPlainText, countWords } from '../utils/html'
+import { MasterUIErrorV1 } from '../../i18n/master-ui-errors'
+import { longformNextRequestSpecV1 } from './longform-next-request'
+import { longformNextRequestTextV1 } from '../../i18n/longform-next-request'
 
 /** Read actual saved production state; candidate/run completion is never book completion. */
 export async function readLongformProgressV1(scope: WorkspaceScope, worldGroupId: number | null) {
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('当前作品归属已变化。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new MasterUIErrorV1('longformOwnerChanged')
   const [nodes, chapters, details, characters, stories, worlds] = await Promise.all([
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
@@ -30,11 +33,6 @@ export async function readLongformProgressV1(scope: WorkspaceScope, worldGroupId
   const storyReady = stories.some(row => row.logline?.trim() || row.concept?.trim() || row.centralConflict?.trim())
   const worldReady = worlds.some(row => (row.worldGroupId ?? null) === worldGroupId && (row.worldOrigin?.trim() || row.worldStructure?.trim()))
   const volumes = nodes.filter(row => row.type === 'volume' && (row.worldGroupId ?? null) === worldGroupId)
-  const missing = rows.find(row => !row.written)
-  const nextRequest = missing
-    ? `我想先写第${missing.ordinal}章《${missing.title}》的正文。沿用已有内容，未确定的地方先作为候选，不要求补齐其他设定。`
-    : rows.length
-      ? '现有章节均已有正文。请与我讨论下一步：挑选章节续写、修订，或核对结局与导出；先不要新增或覆盖内容。'
-      : '我想自由选择从一个场景、一个人物或一条设定开始。请结合已有内容，帮我确定这次最想写的一小步，不要求按顺序填完资料。'
+  const nextRequest = longformNextRequestTextV1('zh-CN', longformNextRequestSpecV1(rows))
   return { work, rows, characterCount, worldReady, storyReady, volumes: volumes.length, written: rows.filter(row => row.written).length, detailed: rows.filter(row => row.hasDetails).length, words: rows.reduce((sum, row) => sum + row.words, 0), nextRequest }
 }

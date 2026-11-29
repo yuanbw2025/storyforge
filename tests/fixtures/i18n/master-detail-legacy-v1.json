@@ -1,0 +1,46 @@
+{
+  "sourceBase": "763017a6de51ca116402a664ee692fac780ac7f9",
+  "files": {
+    "src/lib/agent/longform-progress.ts": {
+      "sha256": "3da5d182ed8f74d361caab302168cdc851dd1296e5e284e339af7c7f0d99ee0d",
+      "errors": [
+        "当前作品归属已变化。"
+      ],
+      "nextRequestExpression": "missing\n    ? `我想先写第${missing.ordinal}章《${missing.title}》的正文。沿用已有内容，未确定的地方先作为候选，不要求补齐其他设定。`\n    : rows.length\n      ? '现有章节均已有正文。请与我讨论下一步：挑选章节续写、修订，或核对结局与导出；先不要新增或覆盖内容。'\n      : '我想自由选择从一个场景、一个人物或一条设定开始。请结合已有内容，帮我确定这次最想写的一小步，不要求按顺序填完资料。'"
+    },
+    "src/lib/agent/legacy-setting-history.ts": {
+      "sha256": "482e3b066e7494beddc0a67ae4d05347067eb2f7bd58bdc011248899cfc40334",
+      "errors": [
+        "旧历史格式无法识别；请导出原文件保留，不会覆盖原数据。",
+        "作品已切换，请重新确认历史归属。",
+        "作品已切换，请重新确认历史归属。"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "rows": [],
+      "expected": "我想自由选择从一个场景、一个人物或一条设定开始。请结合已有内容，帮我确定这次最想写的一小步，不要求按顺序填完资料。"
+    },
+    {
+      "rows": [
+        {
+          "written": false,
+          "ordinal": 2,
+          "title": "Original 原文 · {title}"
+        }
+      ],
+      "expected": "我想先写第2章《Original 原文 · {title}》的正文。沿用已有内容，未确定的地方先作为候选，不要求补齐其他设定。"
+    },
+    {
+      "rows": [
+        {
+          "written": true,
+          "ordinal": 2,
+          "title": "Original 原文 · {title}"
+        }
+      ],
+      "expected": "现有章节均已有正文。请与我讨论下一步：挑选章节续写、修订，或核对结局与导出；先不要新增或覆盖内容。"
+    }
+  ]
+}

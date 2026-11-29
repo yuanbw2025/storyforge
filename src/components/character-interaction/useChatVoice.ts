@@ -2,6 +2,8 @@ import {useEffect, useRef, useState} from 'react'
 import {VoiceSession, type VoiceSnapshot} from '../../lib/longform-voice/session'
 import {DEFAULT_COMPANION, VOICE_MAX_TEXT} from '../../lib/longform-voice/contract'
 import {CHAT_VOICE_PREFERENCES_KEY, chatRoleVoiceV1, readChatVoicePreferencesV1, saveChatVoicePreferenceV1} from '../../lib/character-interaction/voice-preferences'
+import {getLang, useTranslation} from '../../i18n'
+import {voiceFailureTextV1} from '../../i18n/voice-errors'
 
 export interface ChatVoiceMessage {
   messageId: string; speakerKey: string; role: string; text: string
@@ -15,6 +17,7 @@ export function useChatVoice(input: {
   ownerKey: string; voiceScopeKey: string; enabled: boolean; busy: boolean; playerKey: string
   messages: readonly ChatVoiceMessage[]; onConfirmTranscript(text: string): boolean
 }) {
+  const {lang} = useTranslation()
   const current = useRef(input); current.current = input
   const owner = useRef<{key: string; session: VoiceSession; speakingId: string | null; speakingText: string | null} | null>(null)
   const [loaded, setLoaded] = useState<{key: string; state: VoiceSnapshot; speakingId: string | null}>({key: '', state: idle(), speakingId: null})
@@ -38,6 +41,7 @@ export function useChatVoice(input: {
     document.addEventListener('visibilitychange', hidden)
     return () => {entry.session.dispose(); if (owner.current === entry) owner.current = null; document.removeEventListener('visibilitychange', hidden)}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- immutable owner key includes save, source and conversation audience
+  useEffect(() => {owner.current?.session.cancelActive()}, [lang])
   useEffect(() => {
     const sync = () => setVoices(window.speechSynthesis?.getVoices() ?? [])
     sync(); window.speechSynthesis?.addEventListener('voiceschanged', sync)
@@ -61,7 +65,7 @@ export function useChatVoice(input: {
   useEffect(() => {owner.current?.session.setVolume(volume)}, [volume, identity])
   const state = loaded.key === identity ? loaded.state : idle()
   const transcript = pending?.key === identity ? pending.text : ''
-  const error = localError?.key === identity ? localError.text : state.error
+  const error = localError?.key === identity ? localError.text : state.error ? voiceFailureTextV1(lang, state.errorCause ?? state.error) : ''
   function ready() {return input.enabled && !input.busy && owner.current?.key === identity ? owner.current : null}
   function clearError() {setLocalError(null)}
   function stop() {owner.current?.session.cancel(); setPending(null); clearError()}
@@ -74,12 +78,12 @@ export function useChatVoice(input: {
     const selectedVoice = chatRoleVoiceV1(device.preferences, input.voiceScopeKey, message.speakerKey)
     if (selectedVoice && !voices.some(voice => voice.voiceURI === selectedVoice)) {entry.session.cancel(); setLocalError({key: identity, text: '此设备已找不到所选音色，请重新选择。'}); return}
     clearError(); entry.speakingId = messageId; entry.speakingText = message.text
-    void entry.session.speak(message.text, {...DEFAULT_COMPANION, browserVoice: selectedVoice})
+    void entry.session.speak(message.text, {...DEFAULT_COMPANION, browserVoice: selectedVoice}, getLang())
   }
   function listen() {
     const entry = ready(); if (!entry || transcript) return
     clearError(); entry.speakingId = null
-    void entry.session.listen({...DEFAULT_COMPANION})
+    void entry.session.listen({...DEFAULT_COMPANION}, getLang())
   }
   function confirmTranscript() {
     if (!ready() || !transcript) return

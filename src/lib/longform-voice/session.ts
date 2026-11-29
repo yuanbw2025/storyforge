@@ -1,10 +1,12 @@
+import { VoiceErrorV1, voiceFailureCauseV1 } from '../../i18n/voice-errors'
+import { LOCALE_CATALOG, type LangCode } from '../../i18n/catalog'
 import {
   assertVoiceTransport, speechText, voiceEndpoint, VOICE_MAX_BYTES, VOICE_MAX_RECORDING_MS,
   type CompanionPreferences, type VoiceService,
 } from './contract'
 
 export type VoicePhase = 'idle' | 'requesting' | 'listening' | 'transcribing' | 'preparing' | 'speaking'
-export interface VoiceSnapshot { phase: VoicePhase; preview: string; error: string; paused?: boolean }
+export interface VoiceSnapshot { phase: VoicePhase; preview: string; error: string; errorCause?: unknown; paused?: boolean }
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
 interface Recognition {
   lang: string; continuous: boolean; interimResults: boolean
@@ -20,14 +22,8 @@ export function browserRecognition(): RecognitionConstructor | undefined {
   return host.SpeechRecognition ?? host.webkitSpeechRecognition
 }
 export function voiceError(error: unknown): string {
-  if (error instanceof TypeError) return '无法连接语音服务，请检查地址、网络与服务端跨域配置。也可以继续打字。'
-  if (error instanceof DOMException) {
-    if (error.name === 'NotAllowedError') return '麦克风或播放权限未开放。请检查浏览器权限，也可以继续打字。'
-    if (error.name === 'NotFoundError') return '没有找到所选音频设备。请重新选择，或使用系统默认设备。'
-    if (error.name === 'NotReadableError') return '麦克风正在被占用，或无法读取。请检查设备后重试。'
-    if (error.name === 'OverconstrainedError') return '所选麦克风已不可用，请切换到系统默认设备。'
-  }
-  return error instanceof Error ? error.message : '语音操作未完成，请重试或继续打字。'
+  const failure = voiceFailureCauseV1(error)
+  return failure instanceof Error ? failure.message : new VoiceErrorV1('failed').message
 }
 
 /** One cancellable turn. No DB, model context, Agent execution or adoption capability. */
@@ -45,6 +41,7 @@ export class VoiceSession {
   private controller?: AbortController
   private timer?: ReturnType<typeof setTimeout>
   private snapshot: VoiceSnapshot = { phase: 'idle', preview: '', error: '' }
+  private locale: LangCode = 'zh-CN'
   private disposed = false
   private volume = 1
   private pausedRemainingMs = 0
@@ -56,11 +53,12 @@ export class VoiceSession {
     private readonly transcript: (text: string) => void,
     private readonly boundary: 'longform' | 'character-chat' = 'longform',
   ) {
-    if (boundary !== 'longform' && boundary !== 'character-chat') throw new Error('未登记的语音产品边界')
+    if (boundary !== 'longform' && boundary !== 'character-chat') throw new VoiceErrorV1("boundary")
   }
 
   private update(patch: Partial<VoiceSnapshot>) {
     this.snapshot = { ...this.snapshot, ...patch }
+    if (patch.error === '') delete this.snapshot.errorCause
     if (!this.disposed) this.changed(this.snapshot)
   }
   private current(generation: number) { return !this.disposed && generation === this.generation }
@@ -75,7 +73,7 @@ export class VoiceSession {
     VoiceSession.active = this
   }
   setVolume(volume: number) {
-    if (!Number.isFinite(volume) || volume < 0 || volume > 1) throw new Error('音量必须在 0 到 1 之间。')
+    if (!Number.isFinite(volume) || volume < 0 || volume > 1) throw new VoiceErrorV1("volume")
     this.volume = volume
     if (this.audio) this.audio.volume = volume
     if (this.utterance) this.utterance.volume = volume
@@ -147,36 +145,41 @@ export class VoiceSession {
     this.update({ phase: 'idle', preview: '', error: '', paused: false })
   }
   dispose() { this.disposed = true; this.cancel() }
+  cancelActive() { if (this.snapshot.phase !== 'idle') this.cancel() }
+  private setFailure(cause: unknown) {
+    this.update({ error: voiceError(cause), errorCause: voiceFailureCauseV1(cause) })
+  }
   private fail(error: unknown, generation: number) {
     if (!this.current(generation)) return
     this.cancel()
-    this.update({ error: voiceError(error) })
+    this.setFailure(error)
   }
   private accept(text: string, generation: number) {
     if (!this.current(generation)) return
     this.cancel()
-    if (text.trim().length > 2000) this.update({ error: '识别文字超过单次输入的 2000 字限制，请分成短句录入。' })
+    if (text.trim().length > 2000) this.setFailure(new VoiceErrorV1('transcriptLimit'))
     else if (text.trim()) this.transcript(text.trim())
-    else this.update({ error: '没有识别到文字。可以再说一次，或直接打字。' })
+    else this.setFailure(new VoiceErrorV1('noTranscript'))
   }
 
-  async listen(config: CompanionPreferences): Promise<void> {
+  async listen(config: CompanionPreferences, locale: LangCode = 'zh-CN'): Promise<void> {
     this.cancel()
     if (this.disposed) return
+    this.locale = locale
     this.activate()
     const generation = this.generation
     if (this.boundary === 'character-chat') assertVoiceTransport('chat.voice.input', 'src/lib/longform-voice/session.ts')
     else assertVoiceTransport('longform.voice.input', 'src/lib/longform-voice/session.ts')
     this.update({ phase: 'requesting' })
-    this.deadline(30_000, () => this.fail(new Error('等待麦克风权限超时；需要时请再次点击说话。'), generation))
+    this.deadline(30_000, () => this.fail(new VoiceErrorV1("microphoneTimeout"), generation))
     try {
-      if (this.boundary === 'character-chat' && config.inputMode !== 'browser') throw new Error('角色聊天当前仅支持浏览器语音输入，请继续打字或选择浏览器识别。')
+      if (this.boundary === 'character-chat' && config.inputMode !== 'browser') throw new VoiceErrorV1("chatBrowserInputOnly")
       if (config.inputMode === 'browser') {
         const Constructor = browserRecognition()
-        if (!Constructor) throw new Error(this.boundary === 'character-chat' ? '此浏览器不支持语音识别，可以继续打字。' : '此浏览器不支持语音识别。可在助手设置中配置语音服务，或继续打字。')
+        if (!Constructor) throw new VoiceErrorV1(this.boundary === 'character-chat' ? "chatRecognitionUnsupported" : "recognitionUnsupported")
         const recognition = new Constructor()
         this.recognition = recognition
-        recognition.lang = 'zh-CN'
+        recognition.lang = LOCALE_CATALOG.find(item => item.code === locale)!.speechLocale
         recognition.continuous = false
         recognition.interimResults = true
         let finalText = ''
@@ -191,12 +194,11 @@ export class VoiceSession {
           finalText = results.filter((result) => result.isFinal).map((result) => result[0].transcript).join('')
           this.update({ preview: results.map((result) => result[0].transcript).join('') })
         }
-        recognition.onerror = ({ error }) => this.fail(new Error(
-          error === 'not-allowed' || error === 'service-not-allowed'
-            ? '语音识别权限未开放，请检查浏览器权限。'
-            : error === 'no-speech' ? '没有听到语音，请靠近麦克风再试。'
-              : error === 'network' ? (this.boundary === 'character-chat' ? '浏览器识别服务连接失败。请检查网络，或继续打字。' : '浏览器识别服务连接失败。可切换模型服务或继续打字。')
-                : '浏览器语音识别中断，请重试或继续打字。',
+        recognition.onerror = ({ error }) => this.fail(new VoiceErrorV1(
+          error === 'not-allowed' || error === 'service-not-allowed' ? 'recognitionPermission'
+            : error === 'no-speech' ? 'noSpeech'
+              : error === 'network' ? this.boundary === 'character-chat' ? 'chatRecognitionNetwork' : 'recognitionNetwork'
+                : 'recognitionInterrupted',
         ), generation)
         recognition.onend = () => this.accept(finalText, generation)
         recognition.start()
@@ -204,7 +206,7 @@ export class VoiceSession {
       }
       voiceEndpoint(config.input, 'transcriptions')
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-        throw new Error('此环境不支持录音，请使用 HTTPS 页面或支持录音的浏览器。')
+        throw new VoiceErrorV1("recordingUnsupported")
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true,
@@ -220,10 +222,10 @@ export class VoiceSession {
       recorder.ondataavailable = ({ data }) => {
         if (!this.current(generation)) return
         size += data.size
-        if (size > VOICE_MAX_BYTES) { this.fail(new Error('录音超过 8 MB，请缩短后再试。'), generation); return }
+        if (size > VOICE_MAX_BYTES) { this.fail(new VoiceErrorV1("recordingSize"), generation); return }
         if (data.size) chunks.push(data)
       }
-      recorder.onerror = () => this.fail(new Error('录音中断，请检查麦克风后重试。'), generation)
+      recorder.onerror = () => this.fail(new VoiceErrorV1("recordingInterrupted"), generation)
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop())
         if (!this.current(generation)) return
@@ -239,14 +241,14 @@ export class VoiceSession {
     if (this.snapshot.phase !== 'listening') return
     this.update({ phase: 'transcribing' })
     const generation = this.generation
-    this.deadline(15_000, () => this.fail(new Error('语音识别未及时结束，已停止；请重试。'), generation))
+    this.deadline(15_000, () => this.fail(new VoiceErrorV1("recognitionTimeout"), generation))
     this.recognition?.stop()
     if (this.recorder?.state === 'recording') this.recorder.stop()
   }
   private async request(config: VoiceService, operation: 'transcriptions' | 'speech', body: BodyInit, generation: number): Promise<Response> {
     const controller = new AbortController()
     this.controller = controller
-    this.deadline(90_000, () => this.fail(new Error('语音服务等待超过 90 秒，已停止；不会自动重发。'), generation))
+    this.deadline(90_000, () => this.fail(new VoiceErrorV1("serviceTimeout"), generation))
     const response = await fetch(voiceEndpoint(config, operation), {
       method: 'POST', body, signal: controller.signal, credentials: 'omit', redirect: 'error',
       headers: {
@@ -254,32 +256,32 @@ export class VoiceSession {
         ...(operation === 'speech' ? { 'Content-Type': 'application/json' } : {}),
       },
     })
-    if (!response.ok) throw new Error(`语音服务返回 HTTP ${response.status}。${[401, 403].includes(response.status) ? '请检查独立语音密钥与权限。' : response.status === 429 ? '请检查服务额度或稍后重试。' : '请检查模型、地址和服务状态。'}不会自动重发。`)
+    if (!response.ok) throw new VoiceErrorV1([401, 403].includes(response.status) ? 'httpPermission' : response.status === 429 ? 'httpQuota' : 'httpService', { status: String(response.status) })
     return response
   }
   private async transcribe(blob: Blob, config: VoiceService, generation: number) {
     try {
-      if (!blob.size) throw new Error('没有录到音频，请检查输入设备。')
+      if (!blob.size) throw new VoiceErrorV1("noRecording")
       this.update({ phase: 'transcribing' })
       const form = new FormData()
       const ext = blob.type.includes('mp4') ? 'mp4' : blob.type.includes('ogg') ? 'ogg' : 'webm'
       form.set('file', blob, 'recording.' + ext)
       form.set('model', config.model.trim())
-      form.set('language', 'zh')
+      form.set('language', this.locale.split('-')[0])
       form.set('response_format', 'json')
       const response = await this.request(config, 'transcriptions', form, generation)
       const encoded = await this.readResponse(response, 64 * 1024)
       let result: unknown
-      try { result = JSON.parse(await encoded.text()) } catch { throw new Error('语音服务没有返回有效文字。请检查兼容接口配置。') }
-      if (!result || typeof result !== 'object' || !('text' in result) || typeof result.text !== 'string') throw new Error('语音服务没有返回有效文字。请检查兼容接口配置。')
+      try { result = JSON.parse(await encoded.text()) } catch { throw new VoiceErrorV1("invalidTranscript") }
+      if (!result || typeof result !== 'object' || !('text' in result) || typeof result.text !== 'string') throw new VoiceErrorV1("invalidTranscript")
       this.accept(result.text, generation)
     } catch (error) { this.fail(error, generation) }
   }
 
   private async readResponse(response: Response, limit: number): Promise<Blob> {
-    if (Number(response.headers.get('content-length')) > limit) throw new Error('语音服务响应过大，已停止。')
+    if (Number(response.headers.get('content-length')) > limit) throw new VoiceErrorV1("responseSize")
     const reader = response.body?.getReader()
-    if (!reader) throw new Error('语音服务没有返回内容。')
+    if (!reader) throw new VoiceErrorV1("emptyResponse")
     const chunks: ArrayBuffer[] = []
     let size = 0
     try {
@@ -287,14 +289,14 @@ export class VoiceSession {
         const { done, value } = await reader.read()
         if (done) break
         size += value.byteLength
-        if (size > limit) { await reader.cancel(); throw new Error('语音服务响应过大，已停止。') }
+        if (size > limit) { await reader.cancel(); throw new VoiceErrorV1("responseSize") }
         chunks.push(new Uint8Array(value).buffer)
       }
     } finally { reader.releaseLock() }
     return new Blob(chunks, { type: response.headers.get('content-type') || '' })
   }
 
-  async speak(text: string, config: CompanionPreferences): Promise<void> {
+  async speak(text: string, config: CompanionPreferences, locale: LangCode = 'zh-CN'): Promise<void> {
     this.cancel()
     if (this.disposed) return
     this.activate()
@@ -302,28 +304,28 @@ export class VoiceSession {
     if (this.boundary === 'character-chat') assertVoiceTransport('chat.voice.output', 'src/lib/longform-voice/session.ts')
     else assertVoiceTransport('longform.voice.output', 'src/lib/longform-voice/session.ts')
     const input = speechText(text)
-    if (!input) { this.update({ error: '这条消息没有可朗读的文字。' }); return }
+    if (!input) { this.setFailure(new VoiceErrorV1('noReadableText')); return }
     this.update({ phase: 'preparing' })
     try {
-      if (this.boundary === 'character-chat' && config.outputMode !== 'browser') throw new Error('角色聊天当前仅支持浏览器朗读，请选择设备音色。')
+      if (this.boundary === 'character-chat' && config.outputMode !== 'browser') throw new VoiceErrorV1("chatBrowserOutputOnly")
       if (config.outputMode === 'browser') {
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) throw new Error(this.boundary === 'character-chat' ? '此浏览器不支持朗读，可以继续阅读文字。' : '此浏览器不支持朗读。可在助手设置中配置语音合成服务。')
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) throw new VoiceErrorV1(this.boundary === 'character-chat' ? "chatSpeechUnsupported" : "speechUnsupported")
         const chunks = input.match(/[^。！？\n]{1,150}[。！？\n]?/g) ?? [input]
         const voice = window.speechSynthesis.getVoices().find((item) => item.voiceURI === config.browserVoice)
-        if (this.boundary === 'character-chat' && config.browserVoice && !voice) throw new Error('此设备已找不到所选音色，请重新选择。')
+        if (this.boundary === 'character-chat' && config.browserVoice && !voice) throw new VoiceErrorV1("voiceMissing")
         const next = (index: number) => {
           if (!this.current(generation)) return
           if (this.snapshot.paused) {this.resumeContinuation = () => next(index); return}
           if (index >= chunks.length) { this.cancel(); return }
           const utterance = new SpeechSynthesisUtterance(chunks[index])
           this.utterance = utterance
-          utterance.lang = 'zh-CN'
+          utterance.lang = LOCALE_CATALOG.find(item => item.code === locale)!.speechLocale
           utterance.volume = this.volume
           if (voice) utterance.voice = voice
           utterance.onstart = () => { if (this.current(generation)) this.update({ phase: 'speaking' }) }
           utterance.onend = () => next(index + 1)
-          utterance.onerror = () => this.fail(new Error('朗读未完成，请点击朗读重试，或检查系统音色。'), generation)
-          this.deadline(60_000, () => this.fail(new Error('浏览器朗读未及时响应，已停止。'), generation))
+          utterance.onerror = () => this.fail(new VoiceErrorV1("speechInterrupted"), generation)
+          this.deadline(60_000, () => this.fail(new VoiceErrorV1("speechTimeout"), generation))
           window.speechSynthesis.speak(utterance)
         }
         next(0)
@@ -334,19 +336,19 @@ export class VoiceSession {
       }), generation)
       const blob = await this.readResponse(response, VOICE_MAX_BYTES)
       if (!this.current(generation)) return
-      if (!blob.size || blob.size > VOICE_MAX_BYTES || !/^(audio\/|application\/octet-stream)/i.test(blob.type)) throw new Error('语音服务返回了无效或过大的音频。')
+      if (!blob.size || blob.size > VOICE_MAX_BYTES || !/^(audio\/|application\/octet-stream)/i.test(blob.type)) throw new VoiceErrorV1("invalidAudio")
       this.objectUrl = URL.createObjectURL(blob)
       const audio = new Audio(this.objectUrl)
       this.audio = audio
       audio.volume = this.volume
       if (config.outputDeviceId) {
         const sink = audio as HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> }
-        if (!sink.setSinkId) throw new Error('此浏览器不支持指定输出设备，请在助手设置中切换到系统默认。')
+        if (!sink.setSinkId) throw new VoiceErrorV1("outputDeviceUnsupported")
         await sink.setSinkId(config.outputDeviceId)
       }
       if (!this.current(generation)) return
       audio.onended = () => { if (this.current(generation)) this.cancel() }
-      audio.onerror = () => this.fail(new Error('音频无法播放，请检查语音服务格式。'), generation)
+      audio.onerror = () => this.fail(new VoiceErrorV1("playbackFormat"), generation)
       await audio.play()
       if (!this.current(generation)) return
       this.update({ phase: 'speaking' })

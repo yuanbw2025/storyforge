@@ -1,3 +1,4 @@
+import { VoiceErrorV1 } from '../../i18n/voice-errors'
 export { assertVoiceTransport } from '../agent/limited-ai-transport'
 
 export interface VoiceService {
@@ -30,13 +31,13 @@ export const VOICE_MAX_RECORDING_MS = 60_000
 
 export function voiceEndpoint(config: VoiceService, operation: 'transcriptions' | 'speech'): string {
   let url: URL
-  try { url = new URL(config.baseUrl.trim()) } catch { throw new Error('请在助手设置中填写语音服务地址。') }
+  try { url = new URL(config.baseUrl.trim()) } catch { throw new VoiceErrorV1("serviceAddressMissing") }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
   if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) || url.username || url.password || url.search || url.hash) {
-    throw new Error('语音服务地址须为 HTTPS 或本机 HTTP，不能包含密钥、查询参数或片段。')
+    throw new VoiceErrorV1("serviceAddressInvalid")
   }
-  if (!config.model.trim()) throw new Error('请填写语音模型名称。')
-  if (operation === 'speech' && !config.voice.trim()) throw new Error('请填写服务支持的音色 ID。')
+  if (!config.model.trim()) throw new VoiceErrorV1("modelMissing")
+  if (operation === 'speech' && !config.voice.trim()) throw new VoiceErrorV1("serviceVoiceMissing")
   return url.href.replace(/\/+$/, '') + '/audio/' + operation
 }
 
