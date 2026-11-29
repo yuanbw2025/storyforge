@@ -1454,7 +1454,7 @@ export const AGENT_SKILLS = [
     },
     maxOutputTokens: null,
     writeTargets: [{ table: 'worldviews', fields: WORLDVIEW_GENERATABLE_FIELD_SPECS.map(spec => spec.field) }],
-    // Source/contract review date only; this inert proposal has not run tests.
+    // Source review date; regression results do not claim real-model quality.
     lastVerifiedAt: '2026-11-22', regressionTests: ['R-WORLDVIEW-FIELD-V2'],
   },
   {
@@ -1612,7 +1612,7 @@ export const AGENT_SKILLS = [
     defaultForAgent: true,
     label: '世界基座单字段生成',
     owner: 'world-foundation-agent',
-    promptVersion: 'worldview-field-copilot-v3',
+    promptVersion: 'worldview-field-copilot-v4',
     executionMode: 'worldview-field',
     contextTaskKind: 'agent-world-origin',
     readToolNames: [],

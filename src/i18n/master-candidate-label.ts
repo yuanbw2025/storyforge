@@ -2,11 +2,15 @@ import type { LangCode } from './catalog'
 import type { MasterCandidatePayload } from '../lib/agent/orchestrator'
 import { masterUITranslator } from './master-ui'
 import { storyCoreFieldLabelV1 } from './story-core-presentation'
+import { worldFieldLabelV1 } from './world-field-generation'
 
 /** Project only known target identities. Never translate authored values, parse
  * labels as authority, or mutate the saved candidate. Other producers retain
  * their original labels until their own target presentation is migrated. */
-export function masterCandidateLabelV1(locale: LangCode, payload: Pick<MasterCandidatePayload, 'skillId' | 'label' | 'storyCoreField'>): string {
+export function masterCandidateLabelV1(locale: LangCode, payload: Pick<MasterCandidatePayload, 'skillId' | 'label' | 'storyCoreField' | 'worldviewField'>): string {
+  if (['world-origin.worldview-field', 'world-origin.worldview-field.v2'].includes(payload.skillId ?? '') && payload.worldviewField) {
+    return worldFieldLabelV1(locale, payload.worldviewField)
+  }
   if (payload.skillId === 'world-origin.story-core' && payload.storyCoreField) {
     return storyCoreFieldLabelV1(locale, payload.storyCoreField)
   }

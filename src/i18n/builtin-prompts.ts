@@ -7,11 +7,18 @@ import { isLangCode, type LangCode } from './catalog'
 import { assertPromptTranslation, parsePromptResource, type PromptTranslationResource } from './prompt-contract.mjs'
 import catalog from './prompts/catalog.json'
 
-interface Source { seed: PromptSeed; signature: string; hash: string }
+interface Source { seed: PromptSeed; signature: string; legacySignature: string; hash: string }
 
-/** Example curation does not edit the built-in instructions. Every other
- * content/control field must still match the compiled source exactly. */
+/** Example curation, display metadata and model settings do not edit built-in
+ * instructions. The instruction body and generation controls must still match
+ * the registered asset source exactly; authored metadata is projected separately. */
 function instructionSignature(row: Partial<PromptTemplate>): string {
+  const { examples: _examples, name: _name, description: _description, modelOverride: _model, ...body } = row
+  return builtinPromptContentSignature(body)
+}
+/** Rows without a registered asset identity still need the original metadata
+ * witness. Do not infer ownership from an unknown author's copied body. */
+function legacyInstructionSignature(row: Partial<PromptTemplate>): string {
   const { examples: _examples, ...body } = row
   return builtinPromptContentSignature(body)
 }
@@ -58,7 +65,7 @@ export function createBuiltinPromptLocalizer(options: {
     const result = new Map<string, Source>()
     for (const { seed, hash } of rows) {
       if (result.has(seed.assetId)) throw new Error('I18N_PROMPT_SOURCE_DUPLICATE')
-      result.set(seed.assetId, { seed, hash, signature: instructionSignature(seed) })
+      result.set(seed.assetId, { seed, hash, signature: instructionSignature(seed), legacySignature: legacyInstructionSignature(seed) })
     }
     sources = result
     return result
@@ -91,7 +98,7 @@ export function createBuiltinPromptLocalizer(options: {
     if (!sources || !resource) throw new PromptTranslationError(locale)
     const signature = instructionSignature(row)
     const candidates = row.assetId ? [sources.get(row.assetId)].filter((item): item is Source => !!item)
-      : [...sources.values()].filter(item => item.signature === signature)
+      : [...sources.values()].filter(item => item.legacySignature === legacyInstructionSignature(row))
     const source = candidates.length === 1 ? candidates[0] : undefined
     // Unknown prior rows and any authored edits remain their original content.
     if (!source || signature !== source.signature) return row
@@ -100,7 +107,11 @@ export function createBuiltinPromptLocalizer(options: {
     // Only source-compatible text is substituted; identity, timestamps, active
     // choice and parent lineage always come from the original row.
     const result = { ...row, ...structuredClone(entry.template), id: row.id, scope: row.scope, parentId: row.parentId,
+      name: row.name === source.seed.name ? entry.template.name : row.name,
+      description: row.description === source.seed.description ? entry.template.description : row.description,
       isActive: row.isActive, createdAt: row.createdAt, updatedAt: row.updatedAt }
+    delete result.modelOverride
+    if (row.modelOverride !== undefined) result.modelOverride = structuredClone(row.modelOverride)
     delete result.examples
     const examples = projectExamples(row, source.seed, entry.template)
     if (examples !== undefined) result.examples = examples

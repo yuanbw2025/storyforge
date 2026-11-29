@@ -661,3 +661,16 @@ test('world-field resources retain six complete templates, all eighteen methods,
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+
+test('world field language changes retain complete old instructions, current/native V1/V2 transport, resource version and owner/recovery guards', () => {
+  for (const file of ['src/i18n/domains/world-field-generation/fr.json', 'src/i18n/world-field-generation.ts', 'src/i18n/world-field-generation-catalogs.ts', 'src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts', 'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/world-field-template.ts', 'src/lib/agent/worldview-field-copilot.ts', 'src/lib/agent/worldview-field-v2-contract.ts', 'src/lib/agent/worldview-expansion-runtime.ts', 'src/lib/agent/run/worldview-field-v2-durable.ts', 'src/lib/agent/run/master-worldview-v2.ts', 'src/components/worldview/WorldviewAgentControls.tsx', 'tests/fixtures/i18n/world-field-instructions-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-world-field-instructions.test.ts', 'R-I18N-world-field-runtime.test.ts', 'R-HARNESS32-worldview-field-agent.test.ts', 'R-WORLDVIEW-FIELD-V2.test.ts', 'R-WORLDVIEW-FIELD-V2-ui.test.tsx']) {
+      const path = 'tests/regression/' + suite
+      assert.ok(selected.units.includes(path), file + ': ' + path)
+      assert.ok(existsSync(path), path)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

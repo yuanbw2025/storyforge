@@ -238,6 +238,16 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/world-field-generation\/|world-field-generation(?:-catalogs)?\.)/.test(path)
+    || ['src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
+      'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/skill-registry.ts',
+      'src/lib/agent/world-field-template.ts', 'src/lib/agent/worldview-field-copilot.ts', 'src/lib/agent/worldview-field-v2-contract.ts',
+      'src/lib/agent/worldview-expansion-runtime.ts', 'src/lib/agent/run/worldview-field-v2-durable.ts', 'src/lib/agent/run/master-worldview-v2.ts',
+      'src/components/worldview/WorldviewAgentControls.tsx', 'tests/fixtures/i18n/world-field-instructions-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-field-instructions.test.ts', 'tests/regression/R-I18N-world-field-runtime.test.ts',
+      'tests/regression/R-HARNESS32-worldview-field-agent.test.ts', 'tests/regression/R-WORLDVIEW-FIELD-V2.test.ts', 'tests/regression/R-WORLDVIEW-FIELD-V2-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:master-generation|registered-context)\/|master-generation(?:-catalogs)?\.|master-planner-messages\.|registered-context(?:-catalogs|-source)?\.)/.test(path)
     || ['src/lib/agent/orchestrator.ts', 'src/lib/agent/conversations.ts', 'src/lib/agent/read-sources.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/types.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-planner-legacy-v1.json', 'tests/fixtures/i18n/master-planning-dialogue-legacy-v1.json', 'tests/fixtures/i18n/master-work-status-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-master-planner-language.test.ts', 'tests/regression/R-I18N-master-planner-host.test.ts', 'tests/regression/R-I18N-master-work-status.test.ts')

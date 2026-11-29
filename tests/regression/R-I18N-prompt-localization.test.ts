@@ -74,10 +74,24 @@ describe('actual source-bound prompt language resources', () => {
   it('preserves custom/provenance templates and modified built-ins exactly in every language', async () => {
     for (const locale of SUPPORTED_LOCALES) {
       await prepareBuiltinPromptLocale(locale)
-      for (const original of [row({ scope: 'user', systemPrompt: '作者原文，不得自动翻译' }), row({ systemPrompt: source.systemPrompt + '\n作者改动' }), row({ name: '作者重新命名' })]) {
+      for (const original of [row({ scope: 'user', systemPrompt: '作者原文，不得自动翻译' }), row({ systemPrompt: source.systemPrompt + '\n作者改动' })]) {
         expect(resolveBuiltinPrompt(original, locale)).toBe(original)
       }
     }
+  })
+
+  it.each(SUPPORTED_LOCALES)('keeps source-owned instructions native with author-owned display names, descriptions and model settings in %s', async locale => {
+    await prepareBuiltinPromptLocale(locale)
+    const metadata = { name: 'Author name 原文', description: 'Author description 原文', modelOverride: { temperature: 0.25 } }
+    const original = row(metadata), before = structuredClone(original), native = resolveBuiltinPrompt(original, locale)
+    const expected = locale === 'zh-CN' ? source.systemPrompt : resource(locale).entries[source.assetId].template.systemPrompt
+    expect(native.systemPrompt).toBe(expected)
+    expect(native).toMatchObject(metadata)
+    expect(original).toEqual(before)
+    const legacy = { ...original, assetId: undefined }
+    expect(resolveBuiltinPrompt(legacy, locale)).toBe(legacy)
+    const edited = { ...original, systemPrompt: original.systemPrompt + '\nAuthor instruction 原文' }
+    expect(resolveBuiltinPrompt(edited, locale)).toBe(edited)
   })
 
   it.each(SUPPORTED_LOCALES)('keeps built-in instructions native after author example curation in %s', async locale => {

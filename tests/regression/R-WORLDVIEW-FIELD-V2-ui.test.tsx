@@ -7,6 +7,8 @@ import { resolveTaskLengthPlanV1 } from '../../src/lib/ai/author-length-intent'
 import { observeAuthorLengthV1 } from '../../src/lib/ai/author-length-revision'
 import type { MasterCopilotController, PendingMasterCandidate } from '../../src/components/agent/useMasterCopilot'
 import type { Project } from '../../src/lib/types'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { changeLanguage, setLang } from '../../src/i18n'
 
 // UI contract tests only. Durable ownership/actual-wire/adoption are exercised
 // independently by R-WORLDVIEW-FIELD-V2; this read stub does not prove them.
@@ -142,4 +144,28 @@ describe('B02 actual ordinary controls and candidate edit UI',()=>{
     await waitFor(()=>expect(document.body.textContent).toMatch(/当前全文 16008 字/))
     expect(document.body.textContent).toMatch(/自动参考，不设最高字数/)
   })
+})
+
+it.each(SUPPORTED_LOCALES)('%s captures the click language before a parent callback changes display language', async locale => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  try {
+    await changeLanguage(locale)
+    const copilot = controller(), hint = 'Author hint 原文 {hint}'
+    await render(<WorldviewAgentControls field="worldOrigin" project={{id:1,enableMultiWorld:false} as Project} activeGroupId={null}
+      copilot={copilot} hasOtherPendingCandidates={false}
+      onRunningChange={running => { if (running) setLang(locale === 'fr' ? 'de' : 'fr') }}
+      onAdopted={async()=>undefined} />)
+    await setValue(control<HTMLInputElement>('[placeholder="给 AI 的补充说明（可选）"]'), hint)
+    await click('AI 生成')
+    expect(copilot.submitTargetedRequest).toHaveBeenCalledOnce()
+    const [request, pinned, captured] = vi.mocked(copilot.submitTargetedRequest).mock.calls[0]
+    expect(captured).toBe(locale)
+    expect(pinned.instruction).toBe(request)
+    expect(pinned.targetField).toBe('worldOrigin')
+    expect(request).toContain(hint)
+    if (locale !== 'zh-CN') expect(request.split(hint).join('')).not.toMatch(/\p{Script=Han}/u)
+  } finally {
+    await act(async () => setLang('zh-CN'))
+    window.history.replaceState(null, '', '/'); vi.unstubAllEnvs()
+  }
 })

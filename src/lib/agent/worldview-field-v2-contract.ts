@@ -9,6 +9,8 @@ import { WORLDVIEW_GENERATABLE_FIELD_SPECS } from '../registry/field-registry'
 import { createAuthorLengthIntentV1, parseAuthorLengthIntentV1, parseTaskLengthPlanV1, resolveTaskLengthPlanV1 } from '../ai/author-length-intent'
 import { hashCanonicalValue, canonicalStringify } from './run/hash'
 import { countWords } from '../utils/html'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareWorldFieldGenerationLocale } from '../../i18n/world-field-generation'
 
 export const WORLDVIEW_FIELD_SKILL_V2 = 'world-origin.worldview-field.v2' as const
 export const WORLDVIEW_FIELD_ENTRY_V2 = 'world.worldview-field.v2' as const
@@ -27,6 +29,9 @@ export interface WorldviewFieldPromptV2 {
   templateHash: string
   request: PromptExecutionRequestV1
   requestHash: string
+  /** Optional immutable instruction identity. Absent legacy carriers remain
+   * absent and retain their original instruction contract. */
+  instructionLanguage?: { version: 1; locale: LangCode; resourceVersion: string }
 }
 export interface WorldviewFieldTaskV2 {
   id: string
@@ -106,13 +111,25 @@ export function parseWorldviewExactRefV2(value: unknown): WorldviewExactRefV2 {
     || row.stepId !== undefined && (!row.stepId || !Number.isSafeInteger(row.attempt) || row.attempt! < 1)) throw new Error('准确工件引用无效。')
   return structuredClone(row)
 }
-export async function freezeWorldviewFieldPromptV2(template: PromptTemplate, request: PromptExecutionRequestV1): Promise<WorldviewFieldPromptV2> {
+export async function worldFieldInstructionResourceVersionV1(locale: LangCode): Promise<string> {
+  if (!isLangCode(locale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+  await prepareWorldFieldGenerationLocale(locale)
+  const [{ WORLD_FIELD_GENERATION_CATALOGS }, { PROSE_GENERATION_CATALOGS }] = await Promise.all([
+    import('../../i18n/world-field-generation-catalogs'), import('../../i18n/prose-generation-catalogs'),
+  ])
+  return hashCanonicalValue({ format: 'world-field-instructions-v1',
+    worldField: WORLD_FIELD_GENERATION_CATALOGS[locale], length: PROSE_GENERATION_CATALOGS[locale] })
+}
+export async function freezeWorldviewFieldPromptV2(template: PromptTemplate, request: PromptExecutionRequestV1, instructionLocale?: LangCode): Promise<WorldviewFieldPromptV2> {
   const frozen = structuredClone(template), normalized = parseWorldviewPromptRequestV2(request)
   if (frozen.moduleKey !== 'worldview.dimension' || typeof frozen.systemPrompt !== 'string' || typeof frozen.userPromptTemplate !== 'string') throw new Error('世界基座模板身份无效。')
   const parameters = new Set((frozen.parameters ?? []).map(item => item.key))
   if (Object.keys(normalized.parameterValues ?? {}).some(key => !parameters.has(key))) throw new Error('参数未在本轮有效模板中声明。')
   return { version: 'worldview-field-prompt-v2', template: frozen, templateHash: await hashCanonicalValue(frozen),
-    request: normalized, requestHash: await hashCanonicalValue(normalized) }
+    request: normalized, requestHash: await hashCanonicalValue(normalized),
+    ...(instructionLocale === undefined ? {} : { instructionLanguage: {
+      version: 1 as const, locale: instructionLocale, resourceVersion: await worldFieldInstructionResourceVersionV1(instructionLocale),
+    } }) }
 }
 function parseWorldviewPromptRequestV2(value: unknown): PromptExecutionRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('世界基座 Prompt 请求无效。')
@@ -138,8 +155,18 @@ export async function parseWorldviewFieldTaskV2(value: unknown): Promise<Worldvi
     || !WORLDVIEW_GENERATABLE_FIELD_SPECS.some(spec => spec.field === task.targetField)) throw new Error('世界基座新任务身份或目标无效。')
   if (task.authorLengthIntent !== null) parseAuthorLengthIntentV1(task.authorLengthIntent)
   const prompt = task.worldviewFieldPromptV2
-  assertWorldviewExactKeysV2(prompt, ['version','template','templateHash','request','requestHash'], 'worldview prompt v2')
+  assertWorldviewExactKeysV2(prompt, ['version','template','templateHash','request','requestHash',
+    ...(prompt && Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage') ? ['instructionLanguage'] : [])], 'worldview prompt v2')
+  if (Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage')) {
+    const language = prompt.instructionLanguage
+    assertWorldviewExactKeysV2(language, ['version','locale','resourceVersion'], 'worldview instruction language')
+    if (language.version !== 1 || !isLangCode(language.locale) || typeof language.resourceVersion !== 'string'
+      || !/^[a-f0-9]{64}$/.test(language.resourceVersion)) throw new Error('I18N_WORLD_FIELD_INSTRUCTION_IDENTITY_INVALID')
+  }
   const expected = await freezeWorldviewFieldPromptV2(prompt.template, prompt.request)
+  // Historical identities remain readable even when resources change. Only a
+  // newly rendered request checks the current resource version.
+  if (prompt.instructionLanguage) expected.instructionLanguage = structuredClone(prompt.instructionLanguage)
   if (canonicalStringify(expected) !== canonicalStringify(prompt)) throw new Error('世界基座冻结模板或请求 hash 无效。')
   return structuredClone(task)
 }

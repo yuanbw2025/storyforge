@@ -1,4 +1,9 @@
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { prepareMasterGenerationLocale } from '../../i18n/master-generation'
+import { prepareWorldFieldGenerationLocale, WorldFieldGenerationErrorV1, worldFieldGenerationTranslator, worldFieldHardSystemV1, worldFieldLabelV1, worldFieldRequestV1 } from '../../i18n/world-field-generation'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import { worldviewContentTemplateVariablesV1 } from '../creation/worldview-content-skill'
@@ -23,6 +28,7 @@ import {
 } from '../registry/field-registry'
 import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage, DivineDesign, NaturalResources, Worldview, PowerSystem } from '../types'
+import type { PromptTemplate } from '../types/prompt'
 import type { WorkspaceScope } from '../types/world-ownership'
 import {
   readOwnedRows,
@@ -43,7 +49,6 @@ import {
 } from './context-policy'
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillInputStateV1,
   resolveAgentSkillV1,
   type AgentSkillId,
@@ -51,6 +56,7 @@ import {
 import { parseStructuredOutputV1, parseStructuredOutputV2 } from './structured-output-pipeline'
 import {
   renderFrozenPromptExecutionV1,
+  resolvePromptExecutionInstructionLocaleV1,
   type PromptExecutionEvidenceV1,
   type PromptExecutionOptionsV1,
 } from './prompt-execution'
@@ -108,6 +114,8 @@ export interface WorldviewFieldCopilotSnapshot {
 }
 
 export interface WorldviewFieldCopilotInput {
+  instructionLocale?: LangCode
+  capturedTemplate?: PromptTemplate
   projectId: number
   projectName: string
   scope?: WorkspaceScope
@@ -165,19 +173,6 @@ export const WORLDVIEW_AGENT_FIELD_LABELS = Object.fromEntries(
 export const WORLDVIEW_AGENT_FIELD_CAPABILITIES = new Map(
   WORLDVIEW_GENERATABLE_FIELD_SPECS.map(spec => [spec.field, spec.aiGeneration]),
 ) as ReadonlyMap<WorldviewAgentField, typeof WORLDVIEW_GENERATABLE_FIELD_SPECS[number]['aiGeneration']>
-
-const MODE_INSTRUCTIONS: Record<WorldviewFieldOperationV1, string> = {
-  create: '目标字段为空：创建一份可直接审阅的新设定，不得用“暂无资料”或待办占位交付。',
-  expand: '保留目标字段当前已有事实和方向，在其基础上补足因果、约束与具体性。',
-  rewrite: '允许重写目标字段，但必须遵守其他已确认字段和正式上下文，不得顺手改写它们。',
-  polish: '只优化目标字段的表达、逻辑顺序和可读性，除非作者明确要求，不新增重大设定。',
-}
-
-const FOUNDATION_STATE_INSTRUCTIONS: Record<WorldviewFoundationState, string> = {
-  empty: '世界基座字段均为空。只依据作者要求创建目标字段；若有下游内容，只把它当作反推证据，不得冒充已确认的上游设定。',
-  partial: '世界基座只填写了一部分。锁定所有已填字段，只补充当前目标字段；可以利用故事核心、角色、故事线和大纲反推缺失联系。',
-  complete: '世界基座字段已经完整。目标字段的生成必须严格服从其他已确认字段，只允许执行作者指定的扩写、重写或润色。',
-}
 
 export class WorldviewFieldCopilotStaleError extends Error {
   constructor() {
@@ -287,7 +282,7 @@ function assertAuthorRequest(value: string): string {
 }
 
 export function resolveWorldviewAgentFieldV1(request: string): WorldviewAgentField {
-  const explicit = /目标字段\s*=\s*([A-Za-z][A-Za-z0-9]*)\b/.exec(request)?.[1]
+  const explicit = /(?:目标字段|\btargetField)\s*=\s*([A-Za-z][A-Za-z0-9]*)\b/.exec(request)?.[1]
   if (explicit && WORLDVIEW_AGENT_FIELDS.includes(explicit as WorldviewAgentField)) {
     return explicit as WorldviewAgentField
   }
@@ -641,68 +636,33 @@ function candidateIssues(
   return issues
 }
 
-function outputContract(field: WorldviewAgentField): string {
-  return field === 'divineDesign'
-    ? '{"field":"divineDesign","value":{"hasDivinity":true,"divineRank":"信仰层级","divineNames":"名号与职司","divineRules":"规则、仪式与禁忌"}}'
-    : field === 'naturalResources'
-      ? '{"field":"naturalResources","value":{"rareCreatures":"珍禽异兽与牲畜","herbs":"灵药与作物","minerals":"矿物与金属","others":"其他特产"},"temporaryAssumptions":["尚未成为正式设定的假设"]}'
-    : field === 'races'
-      ? '{"field":"races","value":"候选正文","temporaryAssumptions":["本轮为补齐空白而采用、尚未成为正式设定的假设"]}'
-    : `{"field":"${field}","value":"候选正文","temporaryAssumptions":["尚未成为正式设定的假设"]}`
-}
-
-function worldviewFieldHardSystem(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string): string {
+function worldviewFieldHardSystem(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string, locale: LangCode = 'zh-CN'): string {
   const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(input.targetField)
-  if (!capability) throw new Error(`世界基座字段 ${input.targetField} 缺少可生成能力声明。`)
-  const dependencies = capability.directDependencies
-    .map(field => `${field}（${WORLDVIEW_AGENT_FIELD_LABELS[field as WorldviewAgentField] ?? field}）`)
-    .join('、')
-  const raceRequirement = input.targetField === 'races'
-    ? `8. 种族与民族正文必须给出可用于故事的具体新设定，至少覆盖：身份/来源、群体差异、生活或组织方式、群体关系或张力。不得输出占位话术、状态说明或概念解释。${
-        input.snapshot.foundationState === 'empty'
-          ? '当前无正式世界内容，可自主创造；采用的临时假设放入 temporaryAssumptions，它们不属于 Canon。'
-          : '已有内容只决定兼容边界，不应让正文围绕同一已知信息打转；要补充真正的新结构。'
-      }`
-    : ''
-  return `你是 StoryForge 世界基座 Agent，当前执行 worldview-field Skill。你只为作者生成一个世界基座字段的可确认候选。
-
-硬性要求：
-1. 本轮目标字段是 ${input.targetField}（${WORLDVIEW_AGENT_FIELD_LABELS[input.targetField]}），只允许生成这个字段。
-2. ${MODE_INSTRUCTIONS[input.mode]}
-3. ${FOUNDATION_STATE_INSTRUCTIONS[input.snapshot.foundationState]}
-4. 世界观、规则、事实、故事核心和其他已确认内容属于正式约束；角色、故事线和大纲属于下游证据，只能在上游缺失时用于反推，不能覆盖已确认的上游设定。
-5. 不得输出对其他字段的顺带修改，也不得把推断冒充已经写入的数据。
-6. 项目名“${input.projectName}”只是低权重灵感，不是世界事实、主题命令或中心概念；除非作者明确要求，不得围绕标题释义或反复复述标题。
-${dependencies ? `7. 当前字段的直接依赖是 ${dependencies}。已填写依赖是约束；缺失依赖只能形成 temporaryAssumptions，不得顺写其它字段。发现潜在冲突时保留目标候选并明确写入临时假设，交给作者重规划。` : '7. 当前字段没有字段级直接依赖；仍须遵守正式上下文。'}
-${raceRequirement}
-
-${input.targetField === 'races' ? '9' : '8'}. 只输出严格 JSON 对象，不输出 Markdown、解释或额外字段：
-${responseContract ?? outputContract(input.targetField)}`
+  if (!capability) throw new WorldFieldGenerationErrorV1('error_capability', { field: input.targetField })
+  return worldFieldHardSystemV1(locale, { field: input.targetField, mode: input.mode,
+    foundationState: input.snapshot.foundationState, projectName: input.projectName,
+    directDependencies: capability.directDependencies, responseContract })
 }
 
 function buildWorldviewFieldMessages(input: WorldviewFieldCopilotInput): ChatMessage[] {
   if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const locale = input.instructionLocale ?? 'zh-CN', t = worldFieldGenerationTranslator(locale)
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
-    : ''
-  const template = usePromptStore.getState().getActive('worldview.dimension')
+    ? '\n\n' + t('supplemental', { text: input.supplementalContext.trim() }) : ''
+  const template = input.capturedTemplate ?? usePromptStore.getState().getActive('worldview.dimension', locale)
   const rendered = renderPrompt(template, {
     ...worldviewContentTemplateVariablesV1(input.targetField),
-    projectName: input.projectName, dimension: WORLDVIEW_AGENT_FIELD_LABELS[input.targetField],
+    projectName: input.projectName, dimension: worldFieldLabelV1(locale, input.targetField),
     worldContext: input.assembled.text || '', existingWorldview: input.assembled.text || '', userHint: input.authorRequest,
-  }).messages
+  }, { locale }).messages
   const system = rendered.filter(message => message.role === 'system').map(message => message.content).join('\n\n')
-  return [{
-    role: 'system',
-    content: [system, worldviewFieldHardSystem(input)].filter(Boolean).join('\n\n'),
-  }, {
-    role: 'user',
-    content: [
+  return [{ role: 'system', content: [system, worldviewFieldHardSystem(input, undefined, locale)].filter(Boolean).join('\n\n') }, {
+    role: 'user', content: [
       ...rendered.filter(message => message.role !== 'system').map(message => message.content),
       input.inputGuidance,
-      `【作者要求】\n${input.authorRequest}${supplemental}`,
-      `【低权重灵感：作品名】\n${input.projectName}`,
-      `【正式上下文】\n${input.assembled.text || '（当前没有已填写的正式设定）'}`,
+      t('author_block', { text: input.authorRequest }) + supplemental,
+      t('title_block', { text: input.projectName }),
+      t('formal_block', { text: input.assembled.text || t('empty_setting') }),
     ].join('\n\n'),
   }]
 }
@@ -781,6 +741,7 @@ export function worldviewFieldCandidateMatchesRowV1(
 
 export async function prepareWorldviewFieldCopilot(
   input: {
+    instructionLocale?: LangCode
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -798,6 +759,13 @@ export async function prepareWorldviewFieldCopilot(
   dependencies: WorldviewFieldCopilotDependencies = {},
 ): Promise<PreparedWorldviewFieldCopilot> {
   const request = assertAuthorRequest(input.authorRequest)
+  const locale = resolvePromptExecutionInstructionLocaleV1(input.promptExecution, input.instructionLocale)
+  const rawTemplate = input.promptExecution ? undefined : structuredClone(usePromptStore.getState().getActive('worldview.dimension', 'zh-CN'))
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}),
+    ...(input.promptExecution ? { promptExecution: structuredClone(input.promptExecution) } : {}) }
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareMasterGenerationLocale(locale)])
+  const t = worldFieldGenerationTranslator(locale)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.worldview-field')
   if (skill.executionMode !== 'worldview-field') {
     throw new Error('世界基座字段 Copilot 只接受 world-origin.worldview-field Skill。')
@@ -863,13 +831,14 @@ export async function prepareWorldviewFieldCopilot(
   })
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
+        locale,
     modelConfig: config,
         skill,
         scope: scope!,
         worldGroupId,
         budgetTokens: Math.min(requireFixedBudgetValueV1(contextPolicy.maxInputTokens), skill.contextGateway!.maxRetrievedTokens),
         query: [
-          `${WORLDVIEW_AGENT_FIELD_LABELS[targetField]} ${resolveWorldviewFieldModeV1(request)}`,
+          worldFieldLabelV1(locale, targetField) + ' ' + resolveWorldviewFieldModeV1(request),
           request,
         ].join('\n'),
         mandatoryResourceKeys: [...(targetResourceKey ? [targetResourceKey] : []), ...powerDetailKeys],
@@ -885,6 +854,7 @@ export async function prepareWorldviewFieldCopilot(
   const assembled = contextGatewayExecution
     ? assembleContextGatewayPacketV1(contextGatewayExecution, requireFixedBudgetValueV1(contextPolicy.maxInputTokens))
     : await assembleContext({
+        locale,
         projectId: input.projectId,
         scope,
         worldGroupId,
@@ -911,13 +881,15 @@ export async function prepareWorldviewFieldCopilot(
     )
   }
   const nodeInput: WorldviewFieldCopilotInput = {
+    instructionLocale: locale,
+    ...(rawTemplate ? { capturedTemplate: resolveBuiltinPrompt(rawTemplate, locale) } : {}),
     projectId: input.projectId,
     projectName: work.title,
     scope,
     worldGroupId,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: buildCoreSkillInputGuidanceV1(skill, inputState, locale),
     targetField,
     mode: resolveWorldviewFieldOperationV1({
       requestedMode,
@@ -937,22 +909,22 @@ export async function prepareWorldviewFieldCopilot(
         ...worldviewContentTemplateVariablesV1(targetField),
         projectName: work.title,
         genres: work.genres.join('/'),
-        dimension: WORLDVIEW_AGENT_FIELD_LABELS[targetField],
-        worldContext: assembled.text || '（当前没有已填写的正式设定）',
+        dimension: worldFieldLabelV1(locale, targetField),
+        worldContext: assembled.text || t('empty_setting'),
         existingWorldview: assembled.text || '',
         currentValue: JSON.stringify(snapshot.values[targetField]),
         generationMode: nodeInput.mode,
         userHint: '',
       },
-      hardSystem: worldviewFieldHardSystem(nodeInput),
+      hardSystem: worldviewFieldHardSystem(nodeInput, undefined, locale),
       authorInstruction: request,
       additionalUserMessages: [
         nodeInput.inputGuidance,
         ...(nodeInput.supplementalContext.trim()
-          ? [`【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${nodeInput.supplementalContext.trim()}`]
+          ? [t('supplemental', { text: nodeInput.supplementalContext.trim() })]
           : []),
-        `【低权重灵感：作品名】\n${work.title}`,
-        `【Harness 登记的正式上下文】\n${assembled.text || '（当前没有已填写的正式设定）'}`,
+        t('title_block', { text: work.title }),
+        t('registered_block', { text: assembled.text || t('empty_setting') }),
       ],
     })
     const generationOverrides = {
@@ -987,7 +959,7 @@ export async function prepareWorldviewFieldCopilot(
     contextEvidence,
     snapshot,
     targetField,
-    label: WORLDVIEW_AGENT_FIELD_LABELS[targetField],
+    label: worldFieldLabelV1(locale, targetField),
     modelIdentity: { provider: config.provider, model: config.model },
     promptExecutionEvidence: nodeInput.promptExecutionEvidence,
     contextGatewayExecution,
@@ -1078,26 +1050,18 @@ export function createWorldviewFieldCopilotNode(
 export function formatWorldviewFieldGenerationRequestV1(input: {
   field: WorldviewAgentField
   mode: FieldGenerationMode
+  locale?: LangCode
   hint?: string
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
 }): string {
-  const parts = [
-    `生成世界基座字段。目标字段=${input.field}；生成模式=${input.mode}。`,
-  ]
-  const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
-  const request = parts.join('\n')
-  return request
+  return worldFieldRequestV1(input)
 }
 
 /** V2 ordinary author input has no application character quota. Legacy V1 stays unchanged. */
 export function formatWorldviewFieldGenerationRequestV2(input: Parameters<typeof formatWorldviewFieldGenerationRequestV1>[0]): string {
-  const parts = [`生成世界基座字段。目标字段=${input.field}；生成模式=${input.mode}。`]
-  const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
-  return parts.join('\n')
+  return worldFieldRequestV1(input)
 }
 
 /** New explicit complete reader. Old readers/snapshots/hashes are untouched. */
@@ -1108,8 +1072,8 @@ export async function readWorldviewFieldSnapshotV2(projectId: number, worldGroup
   if (matching.length > 1) throw new Error('目标世界基线不唯一；不生成或覆盖。')
   return snapshotOf(matching[0] ?? null)
 }
-export function worldviewFieldHardSystemV2(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string): string {
-  return worldviewFieldHardSystem(input, responseContract)
+export function worldviewFieldHardSystemV2(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string, locale: LangCode = 'zh-CN'): string {
+  return worldviewFieldHardSystem(input, responseContract, locale)
 }
 export async function adoptRestoredWorldviewFieldCandidateV2(input: {
   projectId: number; scope: WorkspaceScope; worldGroupId: number | null

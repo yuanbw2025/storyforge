@@ -4,6 +4,7 @@ import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/bui
 import type { PromptTemplate } from '../types/prompt'
 import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { worldFieldGenerationTranslator } from '../../i18n/world-field-generation'
 import { masterUITranslator } from '../../i18n/master-ui'
 import { buildMasterPlannerMessagesV1 } from '../../i18n/master-planner-messages'
 import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
@@ -771,7 +772,8 @@ export async function createMasterAgentPlan(input: {
         skillId:pinnedSkillId, instruction:pinned.instruction.trim(), dependsOn:[], targetField:pinned.targetField,
         authorLengthIntent:pinned.authorLengthIntent,
         worldviewFieldPromptV2:await freezeWorldviewFieldPromptV2(pinnedTemplateFor('worldview.dimension'),
-          pinned.promptExecution ?? {version:1,moduleKey:'worldview.dimension'}) })
+          pinned.promptExecution ?? {version:1,moduleKey:'worldview.dimension'},
+          instructionLocale === 'zh-CN' ? undefined : instructionLocale) })
       return {summary:mt('pinnedWorldSummary'),tasks:[task],
         workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}}
     }
@@ -1412,7 +1414,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '世界基座字段 Skill',
+            callLabel: worldFieldGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('call_label'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = JSON.stringify(result.output, null, 2)

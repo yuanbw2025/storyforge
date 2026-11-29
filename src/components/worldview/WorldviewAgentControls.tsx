@@ -1,4 +1,5 @@
 import AuthorLengthControl, { AuthorLengthProgress } from '../shared/AuthorLengthControl'
+import { getLang } from '../../i18n'
 import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveAuthorLengthIntentV1, authorLengthInstructionNoticeKeyV1,
   type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -173,12 +174,14 @@ export default function WorldviewAgentControls({
   catch (error) { lengthError = error instanceof Error ? error.message : '篇幅要求无效。' }
 
   const handleGenerate = async () => {
+    const locale = getLang()
     onRunningChange(true)
     try {
       const request = formatWorldviewFieldGenerationRequestV2({
         field,
         mode,
         hint,
+        locale,
       })
       await copilot.submitTargetedRequest(request, {
         agentId: 'world-origin',
@@ -194,7 +197,7 @@ export default function WorldviewAgentControls({
           ...(systemOverride === null ? {} : { systemOverride }),
           ...(userOverride === null ? {} : { userOverride }),
         },
-      })
+      }, locale)
     } finally {
       onRunningChange(false)
     }

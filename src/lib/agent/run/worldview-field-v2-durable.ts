@@ -1,7 +1,9 @@
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { useAIConfigStore } from '../../../stores/ai-config'
-import { usePromptStore } from '../../../stores/prompt'
+import { prepareWorldFieldGenerationLocale, worldFieldGenerationTranslator, worldFieldLabelV1, worldFieldLengthRevisionV1 } from '../../../i18n/world-field-generation'
+import { describeProseLengthPlan } from '../../../i18n/prose-generation'
+import { assertWorldFieldTemplateCurrentV1, worldFieldRenderingTemplateV1 } from '../world-field-template'
 import { worldviewContentTemplateVariablesV1 } from '../../creation/worldview-content-skill'
 import { renderPrompt } from '../../ai/prompt-engine'
 import { estimateTokens } from '../../ai/context-budget'
@@ -25,11 +27,10 @@ import { readOwnedRows } from '../../workspace/scope'
 import { adoptionTransactionTablesV1 } from '../../registry/adopt'
 import { recordAgentRunArtifactV1, readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
-import { observeAuthorLengthV1, planAuthorLengthRevisionV1, authorLengthRevisionInstructionV1 } from '../../ai/author-length-revision'
-import { describeTaskLengthPlanV1 } from '../../ai/author-length-intent'
+import { observeAuthorLengthV1, planAuthorLengthRevisionV1 } from '../../ai/author-length-revision'
 import { WORLDVIEW_FIELD_SKILL_V2, WORLDVIEW_FIELD_ENTRY_V2, WORLDVIEW_FULL_SOURCE_KEYS_V2,
   parseWorldviewFieldTaskV2, parseWorldviewExactRefV2, assertWorldviewRootV2, assertWorldviewExactKeysV2,
-  worldviewTargetTextV2, resolveWorldviewLengthPlanV2,
+  worldviewTargetTextV2, resolveWorldviewLengthPlanV2, worldFieldInstructionResourceVersionV1,
   type WorldviewFieldRootV2, type WorldviewFieldPlanV2, type WorldviewFieldRoundV2,
   type WorldviewFieldCandidateMetadataV2, type WorldviewExactRefV2 } from '../worldview-field-v2-contract'
 import type { MasterAgentPlan, MasterCandidatePayload } from '../orchestrator'
@@ -252,7 +253,7 @@ async function assertFresh(root: WorldviewFieldRootV2, sourceCaptures: Awaited<R
       scope: root.scope, worldGroupId: root.worldGroupId, manualSourceText: root.task.instruction } })
     if (fresh.captureHash !== sourceCaptures[index].captureHash) throw new Error('已确认来源或目标已变化；原稿保留，不发送新请求。')
   }
-  if (checkTemplate && await hashCanonicalValue(usePromptStore.getState().getActive('worldview.dimension')) !== root.task.worldviewFieldPromptV2.templateHash) throw new Error('有效模板已变化；原稿保留，不发送新的付费修订。')
+  if (checkTemplate) await assertWorldFieldTemplateCurrentV1(root.task.worldviewFieldPromptV2)
 }
 async function makeMaterial(captures: Awaited<ReturnType<typeof captureRegisteredContextSourceV2>>[]): Promise<ContextMaterialAllocationV2> {
   const hashes = captures.map(item => item.captureHash)
@@ -266,31 +267,29 @@ async function prepareRound(root: WorldviewFieldRootV2, baseline: WorldviewField
   priorDraft?: { text: string; round: WorldviewFieldRoundV2 }, remainingExplicitOutput?: number) {
   const material = await makeMaterial(captures), assembled = await assembleCapturedWorldviewContextV2(captures)
   const request = root.task.worldviewFieldPromptV2.request
-  const template = root.task.worldviewFieldPromptV2.template
-  const spec = WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item => item.field === root.task.targetField)!
+  const prompt = root.task.worldviewFieldPromptV2, locale = prompt.instructionLanguage?.locale ?? 'zh-CN'
+  await prepareWorldFieldGenerationLocale(locale)
+  if (prompt.instructionLanguage && prompt.instructionLanguage.resourceVersion !== await worldFieldInstructionResourceVersionV1(locale)) {
+    throw new Error('I18N_WORLD_FIELD_INSTRUCTION_VERSION_CHANGED')
+  }
+  const t = worldFieldGenerationTranslator(locale)
+  const renderTemplate = await worldFieldRenderingTemplateV1(prompt)
   const frozenParams = { ...(request.parameterValues ?? {}) }
-  // Only actual own-key parameters are explicit input. Seed defaults never
-  // become a frozen author length or wire-output constraint.
-  // The built-in detail-level→character bands are program defaults, not an
-  // author length choice. Preserve the frozen original, change only this new
-  // system-template rendering. User templates/overrides are never rewritten.
-  const renderTemplate = template.scope === 'system' ? {...template,systemPrompt:template.systemPrompt.replace(
-    '（简略=300 字内 / 中等=300-800 字 / 详尽=800-1500 字）','（控制细节覆盖，字数依本次篇幅计划安排）')} : template
   const rendered = renderPrompt(renderTemplate, { ...worldviewContentTemplateVariablesV1(root.task.targetField), projectName: JSON.parse(captures[2].rawText).work.title,
-    dimension: spec.aiGeneration.label, userHint: '', genres: JSON.parse(captures[2].rawText).work.genres,
-    worldContext: '', existingWorldview: '', currentValue: '' }, { parameterValues: frozenParams, contentPolicy: 'task-content-unbounded-v2',
+    dimension: worldFieldLabelV1(locale, root.task.targetField), userHint: '', genres: JSON.parse(captures[2].rawText).work.genres,
+    worldContext: '', existingWorldview: '', currentValue: '' }, { parameterValues: frozenParams, contentPolicy: 'task-content-unbounded-v2', locale,
     overrides: { ...(request.systemOverride == null ? {} : { systemPrompt: request.systemOverride }),
       ...(request.userOverride == null ? {} : { userPromptTemplate: request.userOverride }) } })
   const hard = worldviewFieldHardSystemV2({ targetField: root.task.targetField, snapshot: baseline,
     mode: root.operation, projectName: JSON.parse(captures[2].rawText).work.title },
-    root.expansionPolicy ? await worldviewExpansionOutputContractV1(root, baseline) : undefined)
+    root.expansionPolicy ? await worldviewExpansionOutputContractV1(root, baseline) : undefined, locale)
   const messages: ChatMessage[] = [{ role: 'system', content: [
     ...rendered.messages.filter(message => message.role === 'system').map(message => message.content), hard,
-    `【本次生效篇幅计划】${describeTaskLengthPlanV1(root.lengthPlan)}。本计划优先于系统模板预设的字数建议；自动参考没有最高字数。`,
-    '正式材料只在下方的完整来源包出现一次。空资料别名不是来源缺失。作者自定义模板/说明仍保留，事实权限与字段结构不得越界。',
+    t('effective_length', { plan: describeProseLengthPlan(locale, root.lengthPlan) }),
+    t('material_once'),
   ].join('\n\n') }, ...rendered.messages.filter(message => message.role !== 'system'),
-    { role: 'user', content: `【实际登记完整来源】\n${assembled.text}` }]
-  if (priorDraft) messages.push({ role: 'user', content: `${authorLengthRevisionInstructionV1(root.lengthPlan, priorDraft.round.observation)}\n【前轮完整候选】\n${priorDraft.text}${root.expansionPolicy ? '\n本轮仍基于同一冻结原文返回完整的增补 edits 集合；前轮增补未成为正式原文，不重复叠加前轮结果。' : ''}` })
+    { role: 'user', content: t('full_sources', { text: assembled.text }) }]
+  if (priorDraft) messages.push({ role: 'user', content: worldFieldLengthRevisionV1(locale, root.lengthPlan, priorDraft.round.observation) + '\n' + t('previous_candidate', { text: priorDraft.text }) + (root.expansionPolicy ? '\n' + t('same_expansion') : '') })
   const temperature = request.temperature ?? rendered.modelOverride?.temperature
   // Sampling overrides belong to the routed configuration, never to the
   // request-options schema. Keep this exact override in every route guard.
@@ -322,7 +321,7 @@ async function contractFor(root: WorldviewFieldRootV2, plan: WorldviewFieldPlanV
     outputForecastTokens: plan.forecast.outputTokens,
     writeTargets: [{ table: 'worldviews', fields: [root.task.targetField], mode: 'author-confirmed' }] })
   const request = root.task.worldviewFieldPromptV2.request
-  return { version: 3 as const, executionBoundary: 'formal' as const, objective: `世界基座单字段 ${root.task.targetField}；Root ${root.rootHash}`,
+  return { version: 3 as const, executionBoundary: 'formal' as const, objective: worldFieldGenerationTranslator(root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')('contract_objective', { field: root.task.targetField, root: root.rootHash }),
     workflowKind: 'direct-generation' as const, scope: { projectId: root.scope.projectId, worldGroupId: root.worldGroupId },
     permissions: { contextSourceKeys: binding.contextSourceKeys, writeTargets: binding.writeTargets },
     runtimeBindingHash: await hashCanonicalValue({ rootHash: root.rootHash, planHash: plan.planHash, materialAllocationHash: plan.material.allocationHash }),
@@ -585,12 +584,14 @@ async function continueWorldviewV2(input: {
 async function persistCandidate(cursor: CursorV2,root:WorldviewFieldRootV2,state:StateV2,round:WorldviewFieldRoundV2,
   disposition:WorldviewFieldCandidateMetadataV2['disposition'],reason:string):Promise<void> {
   const draft=await exactText(cursor.snapshot,round.draftRef)
+  const locale=root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN', t=worldFieldGenerationTranslator(locale)
+  if(locale!=='zh-CN' && disposition==='ready') reason=t(root.lengthPlan.mode==='explicit'?'reason_explicitReady':'reason_autoReady')
   const metadata:WorldviewFieldCandidateMetadataV2={version:'worldview-field-candidate-v2',rootRef:state.rootRef,draftRef:round.draftRef,
     roundRefs:[...state.roundRefs],lengthPlan:root.lengthPlan,lengthObservation:round.observation,disposition,
-    reason:root.expansionPolicy ? `原文已逐字保留，增补内容待作者确认。${reason}` : reason}
+    reason:root.expansionPolicy ? t('reason_preserved',{reason}) : reason}
   const selectedCall=JSON.parse(await exactText(cursor.snapshot,round.callRef)) as {contextManifestHash:string}
   const payload:MasterCandidatePayload={version:1,taskId:root.task.id,agentId:'world-origin',skillId:WORLDVIEW_FIELD_SKILL_V2,
-    label:WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item=>item.field===root.task.targetField)!.aiGeneration.label,
+    label:worldFieldLabelV1(root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN',root.task.targetField),
     contextSources:[...WORLDVIEW_FULL_SOURCE_KEYS_V2],contextManifestHash:selectedCall.contextManifestHash,baseSnapshot:{rootRef:state.rootRef},worldviewField:root.task.targetField,
     worldviewFieldOperation:root.operation,workspaceScope:root.scope,runId:cursor.snapshot.run.id,runGeneration:cursor.snapshot.projection.generation,
     runStepId:stepId(root),worldviewFieldV2:metadata}
@@ -608,6 +609,7 @@ async function persistCandidate(cursor: CursorV2,root:WorldviewFieldRootV2,state
 }
 export async function restoreWorldviewFieldMasterV2(scope:WorkspaceScope,runId:number) {
   const read=await readState(scope,runId)
+  await prepareWorldFieldGenerationLocale(read.root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')
   const rows=(await readOwnedRows<AgentEvent>(scope,'agentEvents',{owner:'work'})).filter(row=>row.durableRunId===runId&&row.kind==='candidate')
   const candidates:MasterAgentDurableCandidateV1[]=[]
   for(const event of rows) {
@@ -634,7 +636,7 @@ export async function restoreWorldviewFieldMasterV2(scope:WorkspaceScope,runId:n
       ||read.snapshot.projection.steps[payload.runStepId]?.candidateHash!==candidateHash) throw new Error('世界基座候选身份/原稿/计数已变化。')
     candidates.push({event,payload,draft:event.content})
   }
-  return {...read,candidates,plan:{summary:'世界基座单字段完整生成。',tasks:[read.root.task],workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}} as MasterAgentPlan,
+  return {...read,candidates,plan:{summary:worldFieldGenerationTranslator(read.root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')('restored_summary'),tasks:[read.root.task],workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}} as MasterAgentPlan,
     outputs:Object.fromEntries(candidates.map(item=>[item.payload.taskId,item.draft])),budgetEvidence:await budgetEvidenceFor(read.snapshot)}
 }
 async function budgetEvidenceFor(snapshot:AgentRunSnapshotV1):Promise<WorldviewTaskBudgetEvidenceV2> {
@@ -742,7 +744,7 @@ export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceSco
   const cursor=new CursorV2(input.scope,read.snapshot)
   const draftRef=await cursor.record('tool-result',input.draft)
   const {candidateHash:_old,...body}=previous.payload
-  const payload={...body,worldviewFieldV2:{...body.worldviewFieldV2!,draftRef,lengthObservation:observation,disposition:'author-edited' as const,reason:'作者已编辑；显示实测字数，采用仍由作者决定。'}}
+  const payload={...body,worldviewFieldV2:{...body.worldviewFieldV2!,draftRef,lengthObservation:observation,disposition:'author-edited' as const,reason:worldFieldGenerationTranslator(read.root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')('reason_authorEdited')}}
   const candidateHash=await hashCanonicalValue({draft:input.draft,payload})
   const encoded=JSON.stringify({...payload,candidateHash})
   await cursor.write(async expected=>withAgentRunMutationLockV1(expected.run.id,()=>db.transaction('rw',
