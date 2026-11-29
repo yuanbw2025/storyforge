@@ -8231,6 +8231,57 @@
         "200remaining full templates/42select parameters,other products/platforms/players/docs/media/metrics,real model/native/human/release.Foreign ready:false;goal incomplete."
       ],
       "delivery": "Local independent branch commit only;no push/main merge/deploy/release."
+    },
+    {
+      "id": "inspiration-generation-72",
+      "date": "2026-11-29",
+      "baseCommit": "8ab4c04e635be6f05d45339aa1d60d2b632968c0",
+      "sourceCommit": "d22b0a9a46929f098a25d621849e68e8f366623e",
+      "verificationCommit": "d22b0a9a46929f098a25d621849e68e8f366623e",
+      "status": "five-complete-preparation-assets-and-seven-mode-native-requests-verified;inspiration-ui-and-whole-project-pending",
+      "scope": [
+        "灵感完整指令批次72（`inspiration-generation-72`）：基线`8ab4c04e6`，实现`d22b0a9a4`。五种准备动作（整理、比较、深化、方向未定定位、方向明确定位）的完整模板新增五种外语版本，保留原八段内容方法、来源边界、作者选择、数量/能力限制、阅读承诺和严格JSON；未用短标题或一句输出指令替代正文。模板身份、变量、激活及原中文种子不变，全部旧51条资源逐项哈希一致。当前完整资产56/251、select参数11/53，仍余195条/42项。旧四资产回归的历史47条记录仅补充经原哈希验证的身份清单，允许以后新增资产；原count/hash和原四资产不变，不因总数增长误报旧内容被改写。",
+        "七种生成动作（五准备、单世界、多世界）现在在任何等待前捕获语言及活动模板，沿原PromptExecution冻结、注册工具/Context Sources读取和候选保存；语言切换不替换已有请求。新增8项master-generation、7项registered-context和2项master-ui消息，原有消息逐值不变，现分别71/581/481项。工作区标题、无标签碎片默认名、上版/比较/增量包装、真实Skill输入策略、完整输出合同、追加素材和调用标签均随捕获语言；准备/反推候选在主副驾按稳定Skill身份重译，保存的label/原稿不变。支持旧中文与稳定ASCII动作/方向标记，只作用于已授权的固定动作，普通外语意图/否定/章节定位准入尚未完成。",
+        "修正独立确认的旧合同冲突：多世界硬指令要求primaryWorldIndex，既有严格解析器却以未声明字段拒绝；修改前已分别执行合法/非法JSON留证。新硬指令与原解析器共用三项根键，未扩张schema或写权限。反推Prompt版本提升为inspiration-copilot-v4，旧v3绑定保持原记录并明确拒绝套用当前生成，不能无声使用新指令继续旧合同。旧主计划DTO不变；旧完整RunContract只允许反推binding的promptVersion这一明示变化，其余逐值不变。旧八组完整prepare中只有多世界该条错误字段列表及其wire hash改变；其余七组、五组独立准备请求及五组融合文本逐字保留。没有改写历史证据来制造全兼容。"
+      ],
+      "evidence": [
+        {
+          "command": "Complete compiled assets and independent compatibility",
+          "result": "5new whole assets in5foreign languages,56/251total;11/53select parameters unchanged.Prior51resources exact;old47hashes/counts retained with explicit validated identities.5old preparation requests/5fusion texts exact;oneoldmultiworldguard corrected without rewriting old gold."
+        },
+        {
+          "command": "Actual prepare and durable APIs",
+          "result": "6languages x7modes=42complete prepares and42finalv4durable flows with synthetic intercepted POST;wire hash equals saved evidence,restore/switch no resend/formal author write.Exact selected fragments/history/direction retained,unknown material excluded."
+        },
+        {
+          "command": "Directed regressions and corrections",
+          "result": "Final composition28files266cases:25unchanged files250cases plus3version-related files16cases.Initial6bad test packets rejected,then valid auto-freeze passed;illegal version suffix rejected,corrected to-v4.No guard weakened.Failures retained."
+        },
+        {
+          "command": "Types,resources and maintenance",
+          "result": "Strict related test types,19TS/TSX lint,full6language resources and63Node route checks pass.Only final2version literal values changed after focused type pass;current application build type pass.Original fields/owners/policies/limits remain."
+        },
+        {
+          "command": "One production build",
+          "result": "App/ui-preview/independent adventure/PWA build and original bundle budget pass at source commit;no browser/foreground/native/real model/human/release acceptance."
+        },
+        {
+          "command": "Independent main baseline and unchanged related receipts",
+          "result": "Final manifest/history fixed before independent72-v1 measurement25cases and ordinary comparison25cases.All390pins exact,only3codepins plusmanifest differ;allobservations/issues/gaps/unsupported/acceptanceflags unchanged.Domain63/IR18pins exact,reusedwithoutrebind."
+        },
+        {
+          "command": "Global checks and existing freshness failures",
+          "result": "Authority/roadmap/agent-context/AI-entry-registry pass.Full agent-freshness fails8unchanged Skills46daysold,limit45.Exact AST proof:only inspiration.reverse object changed;checker and8failing objects identical to base.No date refresh or guard bypass.No full CI success claim."
+        }
+      ],
+      "artifact": "inspiration-generation-d22b0a9a4",
+      "remaining": [
+        "InspirationPanel/Hook/default requests/recovery/current-language views and other candidate target families.",
+        "195full templates/42select parameters,worlddimension/V2/non-PromptExecution,node root locale,ordinary multilingual positive/negative intent and chapter targeting,semantic review/repair/adoption/rejection.",
+        "Other products/clients/players/docs/media/metrics,real model/native/human/release.Foreignreadyfalse;goal not complete.",
+        "Reverify8pre-existing stale Skill evidence records with their owning products before full goal completion;see freshness-existing-issues.json."
+      ],
+      "delivery": "Local independent branch only;no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
