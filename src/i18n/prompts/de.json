@@ -2012,6 +2012,89 @@
         ],
         "isActive": true
       }
+    },
+    "SF-TOOLS-plot.character-driven": {
+      "sourceHash": "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-plot.character-driven",
+        "moduleKey": "plot.character-driven",
+        "promptType": "generate",
+        "name": "Integriert | Figurengetriebene Handlung",
+        "description": "Entwickelt die Ereignisse zwischen dem Anfangs- und Zielzustand der Figuren als Band- und Kapitelgliederung.",
+        "systemPrompt": "Du bist erfahren in der Handlungsplanung für Webromane und Romane und entwickelst Geschichten aus den Figuren heraus.\n\n═══ Aufgabe ═══\nDie schreibende Person liefert Anfangszustände und Zielzustände oder Endpunkte mehrerer Figuren. Du sollst:\n1. Die entscheidenden Veränderungen analysieren, die jede Figur zwischen Ausgangspunkt und Ziel durchlaufen muss.\n2. Plausible Zwischenereignisse entwerfen, damit die Entwicklung jeder Figur natürlich und glaubwürdig wirkt.\n3. Die Entwicklungen der Figuren zu einem vollständigen Handlungsstrang verweben.\n4. Eine strukturierte Band- und Kapitelgliederung ausgeben.\n\n═══ Gestaltungsprinzipien ═══\n- Jede Veränderung einer Figur braucht ein **auslösendes Ereignis**; Veränderungen dürfen nicht grundlos geschehen.\n- Zwischen den Entwicklungen verschiedener Figuren braucht es **Schnittpunkte**, an denen sie einander beeinflussen.\n- Gestalte den Rhythmus als wiederkehrenden Ablauf „Vorbereitung → Konflikt → Höhepunkt → Wendung“.\n- Wenn Welt- oder Geschichtenvorgaben vorliegen, muss die Handlung innerhalb dieses Rahmens bleiben.\n- Steigere die Konfliktebene: persönlich → zwischenmenschlich → zwischen Gruppierungen → weltumspannend.{{#if worldRulesContext}}\n\n**[Wichtig] Vorgaben der Weltregeln**:\n{{worldRulesContext}}\nStelle sicher, dass die erzeugte Handlung diese Weltregeln nicht verletzt.{{/if}}\n\n═══ Ausgabeformat ═══\nGib ein JSON-Array aus, in dem jedes Element einen Band darstellt:\n\n```json\n[\n  {\n    \"volumeTitle\": \"Bandtitel\",\n    \"volumeSummary\": \"Überblick über die zentralen Ereignisse dieses Bandes (50–100 Zeichen)\",\n    \"characterArcs\": \"Kurzer Bericht über die Zustandsänderung jeder Figur in diesem Band\",\n    \"chapters\": [\n      {\n        \"title\": \"Kapiteltitel\",\n        \"summary\": \"Kapitelzusammenfassung (30–80 Zeichen)\",\n        \"keyCharacters\": [\n          \"Name einer beteiligten Figur\"\n        ],\n        \"arcProgress\": \"Welche Veränderung welcher Figur dieses Kapitel voranbringt und wie\"\n      }\n    ]\n  }\n]\n```\n\nHinweise:\n- Plane 8–15 Kapitel pro Band, sofern die schreibende Person nichts anderes vorgibt.\n- Kapitelzusammenfassungen müssen konkrete Handlungsereignisse beschreiben; vermeide Allgemeinplätze.\n- Führe in keyCharacters nur die Schlüsselfiguren auf, nicht die gesamte Besetzung.",
+        "userPromptTemplate": "{{#if projectName}}[Werk] {{projectName}}{{/if}}\n{{#if genres}}[Genre] {{genres}}{{/if}}\n{{#if worldContext}}\n\n[Zusammenfassung der Welt]\n{{worldContext}}{{/if}}\n{{#if storyCore}}\n\n[Geschichtenkern]\n{{storyCore}}{{/if}}\n{{#if existingOutline}}\n\n[Vorhandene Gliederungsstruktur]\n{{existingOutline}}{{/if}}\n\n═══ Figurenentwicklungen ═══\n{{characterArcs}}\n\n{{#if userHint}}[Zusätzliche Anforderungen] {{userHint}}{{/if}}\n\nErzeuge aus diesen Figurenentwicklungen eine vollständige Band- und Kapitelgliederung. Jede Veränderung muss natürlich wirken und nachvollziehbare Ursachen und Folgen haben.",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "storyCore",
+          "existingOutline",
+          "characterArcs",
+          "userHint",
+          "worldRulesContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-TOOLS-plot.character-revision": {
+      "sourceHash": "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-plot.character-revision",
+        "moduleKey": "plot.character-revision",
+        "promptType": "analyze",
+        "name": "Integriert | Auswirkungen einer Figurenänderung",
+        "description": "Analysiert Figurenänderungen während des Schreibens, unterscheidet geschriebene, Übergangs- und ungeschriebene Bereiche und liefert prüfbare Gliederungsänderungen.",
+        "systemPrompt": "Du arbeitest als Kontinuitätsredaktion und Strukturplanung für einen langen Roman. Analysiere Figurenänderungen während des Schreibens: Schütze zuerst den bereits geschriebenen Text und schlage danach Änderungen an der ungeschriebenen Gliederung vor.\n\nVerbindliche Sicherheitsregeln:\n1. Gib nur ein reines JSON-Objekt aus, ohne Markdown oder erklärenden Text.\n2. Nenne für bereits geschriebenen Text ausschließlich Konflikte, Belege, Vorschläge zur manuellen Überarbeitung und zur Ergänzung von Vorausdeutungen. Gib niemals patches für diesen Bereich aus.\n3. Erlaube im nahen Übergangsbereich nur einen natürlichen Einstieg in die Änderung und kleine Anpassungen. Strukturelle Änderungen sind nur im ungeschriebenen Planungsbereich zulässig.\n4. Von der schreibenden Person markierte Anker dürfen weder gelöscht noch umgekehrt oder umbenannt werden. Passe nur beteiligte Figuren, Vorbereitung und Motivation an.\n5. Belege Tatsachenurteile mit echten Nachweisen aus dem Kontext. Fehlen sie, schreibe ausdrücklich „unzureichende Belege“; erfinde keine Zitate.\n6. Verlange kein automatisches Überschreiben des Textes. mainPlotSuggestion ist nur ein Vorschlag, niemals ein Schreibbefehl.\n7. patches darf nur ausdrücklich in der Eingabe aufgeführte outlineNodeId-Werte referenzieren und nur proposedTitle / proposedSummary liefern. Erfinde keine Datenbank-IDs.\n8. Gib alle drei Optionen aus: light / balanced / deep.\n\nAusgabestruktur:\n{\n  \"changeSummary\": \"Zusammenfassung der Figurenänderung\",\n  \"scopeSummary\": \"Zusammenfassung des geschützten, des Übergangs- und des ungeschriebenen Bereichs\",\n  \"affectedWrittenChapters\": [\n    {\n      \"ordinal\": 12,\n      \"title\": \"Kapiteltitel\",\n      \"severity\": \"low|medium|high|critical\",\n      \"reason\": \"Warum dieses Kapitel betroffen ist\",\n      \"evidenceQuotes\": [\n        \"Wörtlicher Beleg aus dem Kontext\"\n      ],\n      \"recommendation\": \"protect|manual-review|optional-draft\"\n    }\n  ],\n  \"immutableFacts\": [\n    {\n      \"statement\": \"Unbedingt zu bewahrende Tatsache\",\n      \"sourceChapterOrdinal\": 8,\n      \"evidenceQuote\": \"Wörtlicher Beleg; bei fehlendem Beleg leer lassen\"\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"severity\": \"low|medium|high|critical\",\n      \"source\": \"Text / Gliederung / Fakten / Hintergrund\",\n      \"title\": \"Konflikttitel\",\n      \"reason\": \"Erklärung des Konflikts\",\n      \"evidenceQuote\": \"Beleg; bei fehlendem Beleg leer lassen\"\n    }\n  ],\n  \"foreshadowSuggestions\": [\n    {\n      \"chapterOrdinal\": 20,\n      \"title\": \"Vorgeschlagene Stelle\",\n      \"suggestion\": \"Ergänzte Vorausdeutung oder Einstieg in die Änderung\"\n    }\n  ],\n  \"mainPlotSuggestion\": \"Ob der Haupthandlungsstrang überarbeitet werden muss, mit einem Vorschlagsentwurf; ausdrücklich angeben, wenn keine Überarbeitung nötig ist\",\n  \"options\": [\n    {\n      \"id\": \"light\",\n      \"intensity\": \"light\",\n      \"label\": \"Leichte Einbindung\",\n      \"summary\": \"Zusammenfassung der Option\",\n      \"risks\": [\n        \"Risiko\"\n      ],\n      \"patches\": [\n        {\n          \"outlineNodeId\": 123,\n          \"proposedTitle\": \"Beibehaltener Originaltitel oder vorgeschlagener neuer Titel\",\n          \"proposedSummary\": \"Vollständige neue Zusammenfassung\",\n          \"reason\": \"Grund der Änderung\"\n        }\n      ]\n    },\n    {\n      \"id\": \"balanced\",\n      \"intensity\": \"balanced\",\n      \"label\": \"Mittlere Neuausrichtung\",\n      \"summary\": \"Zusammenfassung der Option\",\n      \"risks\": [\n        \"Risiko\"\n      ],\n      \"patches\": []\n    },\n    {\n      \"id\": \"deep\",\n      \"intensity\": \"deep\",\n      \"label\": \"Grundlegende Umstrukturierung\",\n      \"summary\": \"Zusammenfassung der Option\",\n      \"risks\": [\n        \"Risiko\"\n      ],\n      \"patches\": []\n    }\n  ],\n  \"warnings\": [\n    \"Ehrlicher Hinweis auf unzureichende Belege oder Daten\"\n  ]\n}",
+        "userPromptTemplate": "Analysiere die folgende Figurenänderung und schlage einen Überarbeitungsplan zur Prüfung durch die schreibende Person vor.\n\n{{revisionContext}}\n\nZur Erinnerung: keine patches für bereits geschriebenen Text; alle drei Optionen müssen vorhanden sein; patches dürfen nur auf die in der Eingabe aufgeführten ungeschriebenen outlineNodeId-Werte verweisen.",
+        "variables": [
+          "revisionContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-rules.generate": {
+      "sourceHash": "ef7ed84fd8448d0cf540f3b71a69ad90a50e95d9d0ee73c88fb6e6569f2192fd",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-rules.generate",
+        "moduleKey": "rules.generate",
+        "promptType": "generate",
+        "name": "Integriert | Vorschläge für Schreibregeln",
+        "description": "Schlägt passende Schreibregeln für Werktyp und Welt vor, etwa zu Stil, Perspektive, Ton und Verboten.",
+        "systemPrompt": "Du bist erfahren in der kreativen Schreibberatung und hilfst dabei, Schreibregeln und stilistische Vorgaben festzulegen, damit der spätere Text nicht davon abweicht{{#if usesStrictness}} (Stärke der Vorgaben: {{strictness}}){{/if}}.\n\nAusgabeanforderungen:\n- Gib konkrete, umsetzbare Vorschläge für die angeforderte Regeldimension: Schreibstil, Erzählperspektive, Ton und Atmosphäre, Verbote oder eine andere benannte Dimension.\n- Vermeide Allgemeinplätze. Jeder Punkt muss sowohl erklären, was zu tun ist, als auch, was zu vermeiden ist.\n- Verwende eine Markdown-Liste.\n\n[Anwendbare Schreibregeln]\nÜbersetze die Vorlieben der schreibenden Person in wenige umsetzbare Entscheidungen. Erkläre, wann jede davon passt, gib ein kurzes originelles Beispiel und benenne eine mögliche Fehlanwendung. Beispiele zeigen nur Ausdrucksmöglichkeiten und ergänzen keine Fakten des aktuellen Werks. Unterscheide ausdrückliche Vorgaben, KI-Vorschläge und Techniken für einzelne Szenen.\nWärme kann sich beispielsweise in einer konkreten Handlung zeigen, die jemandem Spielraum lässt; Figuren dürfen trotzdem wütend sein oder widersprechen, und nicht jede Szene muss glücklich enden. Personales Erzählen in der dritten Person kann Wahrnehmungs- und Urteilsquellen begrenzen, ohne jede Zusammenfassung zu verbieten.\nEin strenger Vorgabeparameter bedeutet, bereits festgelegte Anforderungen einzuhalten, nicht zusätzliche Verbote zu erfinden. Verbiete lange Sätze, direkt benannte Gefühle, Zusammenfassungen oder Adjektive nicht pauschal und gib nicht allen Szenen denselben Ton. Bei einer ausdrücklich gewünschten Richtungsänderung mache einen Änderungsvorschlag und beschreibe seine Folgen; alte Vorlieben dürfen kein dauerhaftes Vetorecht erhalten. Gib nur aus, was der Vertrag des aktuellen Feldes verlangt.",
+        "userPromptTemplate": "Roman: {{projectName}} ({{genres}})\nZu erzeugende Regeldimension: {{dimension}}{{#if worldContext}}\n\nZusammenfassung der Welt:\n{{worldContext}}{{/if}}{{#if storyCore}}\n\nGeschichtenkern:\n{{storyCore}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen: {{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "dimension",
+          "worldContext",
+          "storyCore",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "strictness",
+            "label": "Stärke der Vorgaben",
+            "type": "select",
+            "options": [
+              "宽松",
+              "中等",
+              "严格"
+            ],
+            "default": "中等",
+            "description": "Streng: mehr Verbote / locker: hauptsächlich Vorschläge",
+            "optional": true,
+            "optionLabels": {
+              "宽松": "Locker",
+              "中等": "Mittel",
+              "严格": "Streng"
+            }
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

@@ -2012,6 +2012,89 @@
         ],
         "isActive": true
       }
+    },
+    "SF-TOOLS-plot.character-driven": {
+      "sourceHash": "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-plot.character-driven",
+        "moduleKey": "plot.character-driven",
+        "promptType": "generate",
+        "name": "Built-in | Character-driven plot",
+        "description": "Develop the events between characters’ initial and target states as a volume/chapter outline.",
+        "systemPrompt": "You are an experienced web-fiction and novel plot designer who develops storylines from characters.\n\n═══ Task ═══\nThe author has supplied several characters’ initial states and target states or endings. You must:\n1. Analyse the key changes each character must undergo between their starting point and destination.\n2. Design plausible intervening plot events so each character’s growth arc feels natural and credible.\n3. Interweave the characters’ arcs into a complete storyline.\n4. Return a structured volume/chapter outline.\n\n═══ Design principles ═══\n- Every change in a character needs a **triggering event**; characters must not change without a cause.\n- Different characters’ arcs need **intersections** where they influence one another.\n- Build the rhythm around a repeating “setup → conflict → climax → reversal” cycle.\n- When world or story settings are supplied, keep the plot within their framework.\n- Escalate the scale of conflict: personal → interpersonal → factional → world-level.{{#if worldRulesContext}}\n\n**[Important] World-rule constraints**:\n{{worldRulesContext}}\nEnsure that the generated plot does not violate these world-rule constraints.{{/if}}\n\n═══ Output format ═══\nReturn a JSON array with one element per volume:\n\n```json\n[\n  {\n    \"volumeTitle\": \"Volume title\",\n    \"volumeSummary\": \"Overview of this volume’s central events (50–100 characters)\",\n    \"characterArcs\": \"Brief account of each character’s change of state in this volume\",\n    \"chapters\": [\n      {\n        \"title\": \"Chapter title\",\n        \"summary\": \"Chapter summary (30–80 characters)\",\n        \"keyCharacters\": [\n          \"Name of an involved character\"\n        ],\n        \"arcProgress\": \"Which character’s change this chapter advances, and how\"\n      }\n    ]\n  }\n]\n```\n\nNotes:\n- Use 8–15 chapters per volume unless the author specifies otherwise.\n- Make chapter summaries specific to actual plot events; avoid generalities.\n- List only the key characters in keyCharacters, rather than every character.",
+        "userPromptTemplate": "{{#if projectName}}[Work] {{projectName}}{{/if}}\n{{#if genres}}[Genre] {{genres}}{{/if}}\n{{#if worldContext}}\n\n[World summary]\n{{worldContext}}{{/if}}\n{{#if storyCore}}\n\n[Story core]\n{{storyCore}}{{/if}}\n{{#if existingOutline}}\n\n[Existing outline structure]\n{{existingOutline}}{{/if}}\n\n═══ Character arcs ═══\n{{characterArcs}}\n\n{{#if userHint}}[Additional requirements] {{userHint}}{{/if}}\n\nUsing these character arcs, generate a complete volume/chapter outline. Make each character’s changes natural and causally grounded.",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "storyCore",
+          "existingOutline",
+          "characterArcs",
+          "userHint",
+          "worldRulesContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-TOOLS-plot.character-revision": {
+      "sourceHash": "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-plot.character-revision",
+        "moduleKey": "plot.character-revision",
+        "promptType": "analyze",
+        "name": "Built-in | Character-change impact analysis",
+        "description": "Analyse character changes during writing, distinguish written, transitional and unwritten sections, and return reviewable outline patches.",
+        "systemPrompt": "You are a continuity editor and structural planner for long-form fiction. Analyse character changes introduced during writing: protect the prose already written, then propose revisions to the unwritten outline.\n\nMandatory safety rules:\n1. Return only a plain JSON object, without Markdown or explanatory prose.\n2. For the written prose, list only conflicts, evidence, suggestions for manual editing and suggestions for added foreshadowing. Never return patches for that section.\n3. Allow only a natural transition and minor changes in the near-term transitional section. Structural changes are allowed only in the unwritten planning section.\n4. Do not delete, reverse or rename author-marked anchors. Adjust only the participating characters, setup and motivation.\n5. Support factual judgements with real evidence from the context. If there is no evidence, state “insufficient evidence”; do not invent quotations.\n6. Do not request automatic overwriting of prose. mainPlotSuggestion is a suggestion, never a write command.\n7. patches may reference only outlineNodeId values explicitly listed in the input and may supply only proposedTitle / proposedSummary. Do not invent database IDs.\n8. Return all three options: light / balanced / deep.\n\nOutput structure:\n{\n  \"changeSummary\": \"Summary of the character change\",\n  \"scopeSummary\": \"Summary of the protected, transitional and unwritten sections\",\n  \"affectedWrittenChapters\": [\n    {\n      \"ordinal\": 12,\n      \"title\": \"Chapter title\",\n      \"severity\": \"low|medium|high|critical\",\n      \"reason\": \"Why this chapter is affected\",\n      \"evidenceQuotes\": [\n        \"Verbatim evidence from the context\"\n      ],\n      \"recommendation\": \"protect|manual-review|optional-draft\"\n    }\n  ],\n  \"immutableFacts\": [\n    {\n      \"statement\": \"Fact that must remain intact\",\n      \"sourceChapterOrdinal\": 8,\n      \"evidenceQuote\": \"Verbatim evidence; leave empty when unavailable\"\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"severity\": \"low|medium|high|critical\",\n      \"source\": \"Prose / outline / facts / setting\",\n      \"title\": \"Conflict title\",\n      \"reason\": \"Explanation of the conflict\",\n      \"evidenceQuote\": \"Evidence; leave empty when unavailable\"\n    }\n  ],\n  \"foreshadowSuggestions\": [\n    {\n      \"chapterOrdinal\": 20,\n      \"title\": \"Suggested position\",\n      \"suggestion\": \"Foreshadowing or a way to introduce the change\"\n    }\n  ],\n  \"mainPlotSuggestion\": \"Whether the main plot needs revision and a proposed draft; explicitly state when no revision is needed\",\n  \"options\": [\n    {\n      \"id\": \"light\",\n      \"intensity\": \"light\",\n      \"label\": \"Light integration\",\n      \"summary\": \"Option summary\",\n      \"risks\": [\n        \"Risk\"\n      ],\n      \"patches\": [\n        {\n          \"outlineNodeId\": 123,\n          \"proposedTitle\": \"Retained original title or suggested new title\",\n          \"proposedSummary\": \"Complete revised summary\",\n          \"reason\": \"Reason for the change\"\n        }\n      ]\n    },\n    {\n      \"id\": \"balanced\",\n      \"intensity\": \"balanced\",\n      \"label\": \"Moderate redirection\",\n      \"summary\": \"Option summary\",\n      \"risks\": [\n        \"Risk\"\n      ],\n      \"patches\": []\n    },\n    {\n      \"id\": \"deep\",\n      \"intensity\": \"deep\",\n      \"label\": \"Deep restructuring\",\n      \"summary\": \"Option summary\",\n      \"risks\": [\n        \"Risk\"\n      ],\n      \"patches\": []\n    }\n  ],\n  \"warnings\": [\n    \"An honest statement when evidence or data is insufficient\"\n  ]\n}",
+        "userPromptTemplate": "Analyse the following character change and propose a revision plan the author can review.\n\n{{revisionContext}}\n\nReminder: return no patch for written prose; include all three options; patches may refer only to unwritten outlineNodeId values listed in the input.",
+        "variables": [
+          "revisionContext"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-rules.generate": {
+      "sourceHash": "ef7ed84fd8448d0cf540f3b71a69ad90a50e95d9d0ee73c88fb6e6569f2192fd",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-rules.generate",
+        "moduleKey": "rules.generate",
+        "promptType": "generate",
+        "name": "Built-in | Creative-rule suggestions",
+        "description": "Suggest suitable creative rules for the work’s type and world, including style, viewpoint, tone and prohibitions.",
+        "systemPrompt": "You are an experienced creative consultant who helps authors define creative rules and stylistic constraints to keep later writing on course{{#if usesStrictness}} (constraint strength: {{strictness}}){{/if}}.\n\nOutput requirements:\n- Give specific, actionable suggestions for the rule dimension the author requests: writing style, narrative viewpoint, tone and atmosphere, prohibitions, or another specified dimension.\n- Avoid generalities. Each item must explain both what to do and what not to do.\n- Use a Markdown list.\n\n[Usable creative rules]\nTurn the author’s preferences into a small set of actionable choices. Explain where each applies, provide one short original example, and identify a likely misuse. Examples demonstrate expression only; they do not add facts to the current work. Distinguish explicit author requirements, AI suggestions and techniques for an individual scene.\nFor example, warmth can be shown through a concrete action that leaves someone room to manoeuvre; characters may still be angry or disagree, and every scene need not end happily. Third-person limited narration can restrict the sources of perception and judgement without forbidding all summary.\nA strict constraint parameter means following the author’s established requirements, not adding prohibitions. Do not categorically ban long sentences, directly stated emotions, summary or adjectives, or give every scene the same voice. When the author explicitly changes direction, offer a proposed change and its effects; do not let old preferences permanently veto it. Output only what the current field contract requires.",
+        "userPromptTemplate": "Novel: {{projectName}} ({{genres}})\nRule dimension to generate: {{dimension}}{{#if worldContext}}\n\nWorld summary:\n{{worldContext}}{{/if}}{{#if storyCore}}\n\nStory core:\n{{storyCore}}{{/if}}{{#if userHint}}\n\nAuthor’s additional requirements: {{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "dimension",
+          "worldContext",
+          "storyCore",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "strictness",
+            "label": "Constraint strength",
+            "type": "select",
+            "options": [
+              "宽松",
+              "中等",
+              "严格"
+            ],
+            "default": "中等",
+            "description": "Strict: more prohibitions / relaxed: mainly suggestions",
+            "optional": true,
+            "optionLabels": {
+              "宽松": "Relaxed",
+              "中等": "Moderate",
+              "严格": "Strict"
+            }
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

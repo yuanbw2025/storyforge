@@ -256,6 +256,18 @@
     "SF-TOOLS-codex.enrich": {
       "sourceHash": "fc16109c316f285913b47b8a5bd67aa62043926af18f5ccb701373ae4cd31f1b",
       "moduleKey": "codex.enrich"
+    },
+    "SF-TOOLS-plot.character-driven": {
+      "sourceHash": "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2",
+      "moduleKey": "plot.character-driven"
+    },
+    "SF-TOOLS-plot.character-revision": {
+      "sourceHash": "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55",
+      "moduleKey": "plot.character-revision"
+    },
+    "SF-CORE-rules.generate": {
+      "sourceHash": "ef7ed84fd8448d0cf540f3b71a69ad90a50e95d9d0ee73c88fb6e6569f2192fd",
+      "moduleKey": "rules.generate"
     }
   }
 }

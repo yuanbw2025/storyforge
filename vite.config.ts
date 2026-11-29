@@ -5,6 +5,7 @@ import { localCodexPlugin } from './scripts/local-codex/bridge.mjs'
 import { localTtsPlugin } from './scripts/ttrpg-local-tts/product-bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
+import { promptResourceChunksPlugin, promptResourceChunkName } from './scripts/i18n/prompt-resource-chunks.mjs'
 
 function resolveBuildSha(): string {
   const envSha = process.env.STORYFORGE_ANDROID_SOURCE_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
@@ -66,6 +67,8 @@ const TTRPG_REPLAY_CHUNK_MODULES = {
 
 function manualChunkFor(moduleId: string): string | undefined {
   const id = moduleId.replaceAll('\\', '/')
+  const promptResourceChunk = promptResourceChunkName(id)
+  if (promptResourceChunk) return promptResourceChunk
   // pnpm resolves a package through `.pnpm/.../node_modules/<package>` and
   // therefore produces more than one `node_modules` segment. The actual
   // package identity is always after the final segment; using the first one
@@ -290,6 +293,7 @@ export default defineConfig(({ mode }) => {
     __STORYFORGE_BUILD_SHA__: JSON.stringify(resolveBuildSha()),
   },
   plugins: [
+    promptResourceChunksPlugin(),
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
     ...(showcase ? [{

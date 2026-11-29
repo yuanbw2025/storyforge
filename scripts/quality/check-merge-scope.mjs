@@ -62,6 +62,10 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => /^src\/i18n\/prompts\//.test(path)
+    || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || path === 'vite.config.ts')) {
+    nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')
+  }
   if (paths.some(path => /^src\/i18n\/(?:catalog-source-(?:hashes\.json|contract\.)|content-signature\.)/.test(path)
     || /^scripts\/i18n\/(?:check-resources|catalog-source-contract)/.test(path))) {
     nodeTests.add('scripts/i18n/catalog-source-contract.test.mjs')
@@ -236,6 +240,16 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-genre-packs|-content-methods)?|engine|parameter-labels|template-exchange)\.ts$/.test(path)
     || ['src/lib/creation/worldview-content-skill.ts', 'src/lib/types/prompt.ts', 'tests/fixtures/i18n/world-field-resources-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-world-field-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/prompt-(?:seeds(?:-core|-tools|-content-methods)?|engine|parameter-labels|template-exchange)\.ts$/.test(path)
+    || ['src/lib/creation/preparation-content-skill.ts', 'src/lib/types/prompt.ts',
+      'tests/fixtures/i18n/outline-rules-resources-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-rules-resources.test.ts',
+      'tests/regression/R-HARNESS35-character-driven-agent.test.ts',
+      'tests/regression/R-HARNESS36-character-revision-agent.test.ts',
+      'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)

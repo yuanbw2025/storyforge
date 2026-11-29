@@ -834,3 +834,25 @@ test('all character panels and acknowledged fields keep six-language drafts, nat
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+test('character plot/revision and creative-rule full resources remain connected to compiled methods, stable choices and original Skill contracts', () => {
+  for (const file of ['src/i18n/prompts/catalog.json', ...['en', 'fr', 'de', 'it', 'es'].map(locale => 'src/i18n/prompts/' + locale + '.json'),
+    'src/i18n/builtin-prompts.ts', 'src/i18n/prompt-contract.mjs', 'src/lib/ai/prompt-seeds.ts',
+    'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-seeds-content-methods.ts',
+    'src/lib/ai/prompt-engine.ts', 'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-template-exchange.ts',
+    'src/lib/creation/preparation-content-skill.ts', 'src/lib/types/prompt.ts',
+    'tests/fixtures/i18n/outline-rules-resources-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-outline-rules-resources.test.ts', 'R-HARNESS35-character-driven-agent.test.ts',
+      'R-HARNESS36-character-revision-agent.test.ts', 'R-HARNESS39-creative-rules-agent.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+      assert.ok(existsSync('tests/regression/' + suite), suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+test('prompt resource growth keeps actual production data round-trips and original script size gates selected', () => {
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'vite.config.ts',
+    'scripts/i18n/prompt-resource-chunks.mjs', 'scripts/i18n/prompt-resource-chunks.d.mts', 'scripts/i18n/prompt-resource-chunks.test.mjs']) {
+    assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/prompt-resource-chunks.test.mjs'), file)
+  }
+})
