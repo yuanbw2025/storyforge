@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-runtime63-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-master-integration67-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-runtime63-v1.json",
+        "sha256": "a3d0bb6a5b33ec6968f40da00b421989c8df4f41964a5e60b2f59c094ec232f4",
+        "note": "Preserve runtime63 before passive domain-error presentation dependency added in65. Integration67 independently remeasures unchanged corpus, observations, known gaps and all acceptance flags; new runtime dependency is included in source closure."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-copilot-errors62-v1.json",
         "sha256": "d9d82dcb94d4e98bcf39b6b833b67815f17ef637318a6a2178faae54b5354d33",
@@ -2006,6 +2011,7 @@
     "src/components/product/WorldSharingPanel.tsx",
     "src/components/world-engine/NarrativeCompilationPanel.tsx",
     "src/i18n/author-save.ts",
+    "src/i18n/domain-error.ts",
     "src/i18n/domains/history-analysis/de.json",
     "src/i18n/domains/history-analysis/en.json",
     "src/i18n/domains/history-analysis/es.json",
