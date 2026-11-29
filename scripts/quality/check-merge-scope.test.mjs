@@ -568,6 +568,13 @@ test('Voice dictionaries and settings retain six-language capture, cancellation,
   }
 })
 
+test('frozen evidence changes select read-only projection and legacy byte compatibility checks', () => {
+  for (const file of ['src/i18n/master-evidence.ts', 'src/i18n/prompt-evidence.ts', 'src/i18n/prompt-library-labels.ts', 'src/i18n/domains/master-ui/fr.json', 'src/i18n/domains/prose-generation/es.json', 'src/i18n/domains/prompt-library/it.json', 'src/components/agent/HarnessEvidencePanel.tsx', 'src/components/shared/PromptInfluenceInfo.tsx', 'src/lib/agent/harness-evidence.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-harness-evidence-legacy-v1.json', 'vite.config.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-master-evidence.test.tsx', 'R-I18N-master-shell-source-contract.test.ts', 'R-WEH0G-harness-evidence-ui.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+  }
+})
+
 test('Owned Master message changes retain native projection, real persistence bounds and captured stop/timeout Hook paths', () => {
   for (const file of ['src/i18n/master-message-presentation.ts', 'src/i18n/domains/master-ui/it.json', 'src/components/agent/useMasterCopilot.ts', 'src/components/agent/ChatCopilotPanel.tsx', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/master-system-messages-legacy-v1.json', 'vite.config.ts']) {
     const selected = plan([file], present)

@@ -34,20 +34,34 @@ export interface HarnessLifecycleEvidenceV1 {
   stages: HarnessLifecycleStageEvidenceV1[]
 }
 
-const LABELS: Record<HarnessLifecycleStageIdV1, string> = {
+export const HARNESS_LIFECYCLE_STAGE_LABELS_V1: Readonly<Record<HarnessLifecycleStageIdV1, string>> = Object.freeze({
   'author-edits-saved': '作者编辑已保存',
   'context-frozen': '上下文已冻结',
   'candidate-persisted': '候选已持久化',
   adoptable: '候选可采纳',
   'terminal-verified': '终态已验证',
-}
+})
+
+/** Canonical V1 evidence bytes. Display resources may evolve independently;
+ * these existing record values remain the compatibility witness. */
+export const HARNESS_LIFECYCLE_DETAIL_TEXTS_V1 = Object.freeze({
+  stageRevisionFrozen: '内容修订向量已冻结', stageLegacyNoSave: '旧候选没有保存屏障证据',
+  stageManifestBound: 'Context Manifest 已绑定', stageLegacyNoManifest: '旧候选没有 Context Manifest',
+  stageCandidateEvent: '候选事件 #', stageMissingCandidate: '缺少候选事件或候选哈希',
+  stageWaitingAuthor: '等待作者确认', stageMissingEvidence: '缺少完整前置证据',
+  stageReceiptAfterAdoption: '采纳后由确定性终态验证器签发回执',
+  stageAdoptionCommitted: '作者确认且正式采纳已提交',
+  stageReceiptIssued: '确定性终验已签发回执', stageWaitingCandidates: '等待本轮其余候选完成确认',
+  stageBlockedCodes: '终验阻断：', stageReliabilityBlocked: '创作可靠性门禁尚未通过',
+} as const)
+export const HARNESS_LIFECYCLE_CODE_SEPARATOR_V1 = '、'
 
 function stage(
   id: HarnessLifecycleStageIdV1,
   status: HarnessLifecycleStageStatusV1,
   detail: string,
 ): HarnessLifecycleStageEvidenceV1 {
-  return { id, label: LABELS[id], status, detail }
+  return { id, label: HARNESS_LIFECYCLE_STAGE_LABELS_V1[id], status, detail }
 }
 
 export function buildPendingHarnessLifecycleEvidenceV1(input: {
@@ -77,24 +91,24 @@ export function buildPendingHarnessLifecycleEvidenceV1(input: {
       stage(
         'author-edits-saved',
         saved ? 'passed' : 'unavailable',
-        saved ? '内容修订向量已冻结' : '旧候选没有保存屏障证据',
+        saved ? HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageRevisionFrozen : HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageLegacyNoSave,
       ),
       stage(
         'context-frozen',
         contextFrozen ? 'passed' : 'unavailable',
-        contextFrozen ? 'Context Manifest 已绑定' : '旧候选没有 Context Manifest',
+        contextFrozen ? HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageManifestBound : HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageLegacyNoManifest,
       ),
       stage(
         'candidate-persisted',
         persisted ? 'passed' : 'unavailable',
-        persisted ? `候选事件 #${input.candidateEventId}` : '缺少候选事件或候选哈希',
+        persisted ? `${HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageCandidateEvent}${input.candidateEventId}` : HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageMissingCandidate,
       ),
       stage(
         'adoptable',
         adoptable ? 'passed' : input.blockedReason ? 'blocked' : 'unavailable',
-        input.blockedReason ?? (adoptable ? '等待作者确认' : '缺少完整前置证据'),
+        input.blockedReason ?? (adoptable ? HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageWaitingAuthor : HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageMissingEvidence),
       ),
-      stage('terminal-verified', 'pending', '采纳后由确定性终态验证器签发回执'),
+      stage('terminal-verified', 'pending', HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageReceiptAfterAdoption),
     ],
   }
 }
@@ -112,7 +126,7 @@ export function buildSettledHarnessLifecycleEvidenceV1(input: {
     ...(input.terminalReceiptHash ? { terminalReceiptHash: input.terminalReceiptHash } : {}),
     stages: input.pending.stages.map(item => (
       item.id === 'adoptable'
-        ? stage('adoptable', 'passed', '作者确认且正式采纳已提交')
+        ? stage('adoptable', 'passed', HARNESS_LIFECYCLE_DETAIL_TEXTS_V1.stageAdoptionCommitted)
         : item.id === 'terminal-verified'
           ? stage('terminal-verified', input.terminal, input.terminalDetail)
           : item

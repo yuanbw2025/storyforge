@@ -1,5 +1,7 @@
 import type { PromptModuleKey } from '../lib/types/prompt'
 import type { PromptUiKey } from './prompt-library'
+import { displayPromptUi } from './prompt-library'
+import type { LangCode } from './catalog'
 
 /** Stable module identities and existing order; only labels are localized. */
 export const PROMPT_MODULE_LABELS = [
@@ -69,6 +71,15 @@ export const PROMPT_MODULE_LABELS = [
   { value: 'style.learn', group: 'module_style', task: 'task_styleLearn' },
   { value: 'style.calibrate', group: 'module_style', task: 'task_styleCalibrate' }
 ] as const satisfies readonly ({ value: PromptModuleKey; group: PromptUiKey; task: PromptUiKey; pending?: boolean } | { value: PromptModuleKey; fullLabel: PromptUiKey })[]
+
+/** Evidence describes an already selected module, not its availability in an
+ * editor menu. Machine module IDs and the original frozen name stay intact. */
+export function displayPromptModulePurposeV1(locale: LangCode, moduleKey: string): string {
+  const item = PROMPT_MODULE_LABELS.find(item => item.value === moduleKey)
+  if (!item) return moduleKey
+  const t = (key: PromptUiKey, params?: Readonly<Record<string, string | number>>) => displayPromptUi(locale, key, params)
+  return 'fullLabel' in item ? t(item.fullLabel) : t('moduleLabel', { group: t(item.group), task: t(item.task) })
+}
 
 export const PROMPT_GROUP_LABELS: Record<string, { label: PromptUiKey; emoji: string; order: number }> = {
   "style": { "label": "module_style", "emoji": "📁", "order": 99 },

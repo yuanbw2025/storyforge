@@ -135,11 +135,15 @@ function manualChunkFor(moduleId: string): string | undefined {
   // These presenters and error identities are passive leaves. Keep their
   // dictionaries out of the store/context closure; their base class belongs
   // to the pure core below so neither leaf imports an initializing store.
-  if (/\/src\/i18n\/(?:master-ui|master-ui-errors|master-candidate-fields|master-message-presentation|longform-next-request)\.ts$/.test(id)
+  if (/\/src\/i18n\/(?:master-ui|master-ui-errors|master-candidate-fields|master-message-presentation|master-evidence|longform-next-request)\.ts$/.test(id)
+    || id.endsWith('/src/lib/agent/harness-evidence.ts')
     || id.endsWith('/src/lib/agent/longform-next-request.ts')
     || /\/src\/i18n\/domains\/master-ui\/[^/]+\.json$/.test(id)) return 'master-ui-domain'
   if (id.endsWith('/src/i18n/voice-errors.ts')
     || /\/src\/i18n\/domains\/voice-errors\/[^/]+\.json$/.test(id)) return 'voice-error-domain'
+  if (/\/src\/i18n\/prompt-library(?:-labels)?\.ts$/.test(id)
+    || /\/src\/i18n\/domains\/prompt-library\/[^/]+\.json$/.test(id)) return 'prompt-library-text'
+  if (id.endsWith('/src/i18n/prompt-evidence.ts')) return 'prompt-evidence-text'
   if (/\/src\/i18n\/history-analysis-(?:errors|catalogs)\.ts$/.test(id)
     || id.endsWith('/src/lib/history/analysis-errors.ts')
     || /\/src\/i18n\/domains\/history-analysis\/[^/]+\.json$/.test(id)) return 'history-analysis-text'
