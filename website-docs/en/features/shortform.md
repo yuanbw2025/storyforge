@@ -1,9 +1,14 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-11-25
+lastVerified: 2026-11-29
 ---
 # Short fiction
+
+## November 29: Short-fiction drafts and readback
+
+A background refresh of the same revision no longer replaces the author’s in-progress draft with an older record. Switching works or actual revisions still rechecks the corresponding identity. Save edits before generating, adopting or changing stages, retaining input on failure (#759).
+
 
 ## November 25: complete short-fiction candidates
 

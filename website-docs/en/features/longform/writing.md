@@ -1,5 +1,12 @@
 # Longform: outlines, scene beats, and prose
 
+## November 29: Confirm prose, note and summary persistence
+
+Automatic drafts, manual prose saves and status saves verify the current chapter and actual update. Missing/cross-work chapters or zero-row updates no longer report success. New input and composition tails entered while waiting remain; failures keep the draft for explicit retry. Volume/chapter summaries, outline previews, author notes, scene outlines and story arcs/stages also show actual field persistence; wait before closing (#732/#740/#743/#758/#767).
+
+Character/outline/scene long descriptions, work synopsis, creative rules and world candidates expand safe Markdown reading with original source editors. Names, numbers, enums and JSON do not automatically become Markdown. A normal same-field rerender no longer cancels the first edit click; double-click selection protection remains. Dense long-chapter input avoids unnecessary index allocation; measured performance is not acceptance on every device (#699/#701/#702/#703/#725/#810).
+
+
 ## November 27 follow-up: long prose instructions and automatic output
 
 The prose copilot accepts complete long instructions without requiring the tail to be removed for an old fixed length cap. New requests do not reuse old API output caps from global, preset or per-call configurations. Output follows verified service capability; the service decides when that capability is unknown. To control manuscript length, use the task's length target and inspect the actual draft; a target does not guarantee completion in one response.

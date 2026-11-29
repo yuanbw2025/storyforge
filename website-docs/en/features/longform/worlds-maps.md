@@ -1,5 +1,14 @@
 # Multiple worlds, locations, and maps
 
+## November 29: Targeted power rules and growth-path creation
+
+Open World origin → Power system and select the Rule-details record first; identical names do not default to the first record. Overview, rule details, growth paths and legacy level text keep separate provenance. Paths are not children of the selected rule record. Stage diagrams retain stable identities, prerequisite edges, branches and joins (#751/#754/#798).
+
+Field AI actions fix the target for drafting/refinement. Whole-path planning also produces editable candidates, recoverable after saving/reload before explicit adoption. Only authorized fields change; changing page selection cannot redirect an old candidate to another record. Changed sources, deleted targets or failed writes retain candidates and reject overwriting. Review reference impact and confirm before deleting a path rather than rebuilding to bypass errors (#784/#792/#798).
+
+New V2 Expand inserts additions at frozen original line anchors, preserving existing paragraphs, whitespace, CRLF and object switches. Review the complete candidate before adoption. Author edits remain possible; historical tasks recover with their original codec (#706). Geography, places, world groups/relations, rules and deity/resource leaves show save status from actual field commits/readback, with local retry. World-rule errors are no longer displaced by unrelated notices (#707/#709/#745/#749/#756/#763/#809). Ordinary worldview writes, such as toggling deities, reacquire actual field evidence so subsequent child fields remain editable through the original save flow, retaining conflict/cross-world protection (#738).
+
+
 ## November 27 follow-up: Markdown for more setting descriptions
 
 World-origin, humanity and world-engine long fields, plus resource, story-core, power/cultivation descriptions, character relations and reference key points now use safe Markdown reading with explicit source editing. Codex detailed descriptions and custom fields declared as `longtext` also support reading/editing source. Names, single-line introductions, numbers, enums and JSON retain their original inputs. Reading or switching to source does not call AI. Based on #688/#693/#694.

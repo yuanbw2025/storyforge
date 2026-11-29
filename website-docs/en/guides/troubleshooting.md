@@ -1,5 +1,12 @@
 # Troubleshooting
 
+## November 29: Handling failed saves and desktop faults
+
+For Unsaved/Save failed, keep the source and page, finish composition, explicitly retry and wait for Saved locally. Blocked navigation protects drafts; do not clear site data to bypass it. Use Edit source from reading mode; selection/double-click is not necessarily editing.
+
+Windows native diagnostics waits briefly for tiny renderer/main clock differences while retaining existing consent, redacted fields, withdrawal and exit handling (#813). This does not establish one cause or a fix for all crashes/missing historical trails. One legal bridge-edge floating-point substep stall in shared built-in 3D navigation is fixed (#867); continue reporting other intermittent stalls with their actual scene.
+
+
 ## November 23: ordinary feedback remains available
 
 Settings removes Creative reliability experience feedback and its scoring/save/export/clear controls. No rescoring or history clearing is required: existing local score records remain untouched and are not read/rewritten when opening settings. Bug reports, feature suggestions, formal quality checks and Harness retain their separate entries/boundaries. Continue providing diagnostics, versions and reproduction steps below. Based on #579.

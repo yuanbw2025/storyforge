@@ -1,5 +1,12 @@
 # AI generation, candidate confirmation, and recovery
 
+## November 29: Distinguish saved candidates from formal adoption
+
+Copilot, worldview, story-core, character and specialized candidates now show Unsaved/Saving/Failed/Candidate saved locally, not adopted from actual records. Reading mode is not proof of formal writes. Source edits wait for real candidate persistence; finish composition before deciding. Adopt/Reject preserves the click target and executes the original decision flow. World-candidate JSON repair retains the original queue and field checks (#702/#715/#730/#755/#764).
+
+Recover unknown outcomes from the original task without calling again merely to read results. Proven service capacity, actual usage and frozen receipts are checked separately; correcting old test quotas does not establish better model quality. Changed sources, scope or field preimages retain candidates for review before adoption.
+
+
 ## November 25: complete transport and bounded recovery
 
 Desktop/Android bridges advertising the new capability can assemble large bodies internally while sending one complete model POST. Older bridges use their existing path; segments do not authorize multiple model requests. Cancellation, incomplete segments or hash mismatch prevent dispatch. Real network/device/service limits can still fail. For unknown results inspect tasks/original responses before clicking again. This describes merged implementation; real-device/provider large-request performance remains a separate acceptance task. Based on #618.

@@ -1,5 +1,18 @@
 # Longform: settings, characters, and story design
 
+## November 29: History overview, timeline and independent keyword drafts
+
+In Worlds and settings → Historical timeline, select the current world/partition. Overview is read-only; even a single multiworld partition is selected explicitly instead of carrying the previous work's selection. Overview, calendar, event final text/impact/creative intent and keyword long text support safe Markdown and source editing. Return to reading only after actual persistence; failures retain input (#698/#739/#803).
+
+Draft overview/calendar separately and expand each Current template to adjust the method. More history drafting → Jointly draft overview and calendar produces two candidates in one request, both initially unselected. Edit/adopt independently: selecting only overview leaves the calendar unchanged, and calendars do not automatically convert timeline events. Reload recovers original candidates; changed sources require review (#808/#811/#837).
+
+Draft timeline events from scratch or supplement existing history, then edit/select individual candidates to add. Bridge two events requires distinct start/end records and adds selected new events without changing endpoints. AI refine this event fixes the original record and updates only selected fields. Blank numeric years mean unspecified; explicit zero means the origin. Relative/fictional dates retain text without inferred years or ordering (#812/#817/#839/#842).
+
+Recommend keywords first allows multiple suggestions to enter Organize keyword drafts. Recommendation reasons do not become your creative opinions automatically. Each draft has independent name, category, period, time, place, content and creative direction. Deselecting retains text; deletion can be undone; identical names do not merge. Batch/single-field generation first enters selected fields into drafts, then explicitly create selected formal keywords. Existing keywords can separately refine content, direction, time range, place and brainstorming, leaving unselected fields unchanged (#823/#825/#830/#835/#853).
+
+Tab cycles inside candidate dialogs. Esc saves before closing and is ignored during Chinese composition. Draft persistence and formal adoption have separate feedback. Retry failed saves instead of repeatedly generating. See [world engine](/en/features/world-engine) for the independent World entry; these slices do not establish full history-program acceptance.
+
+
 ## November 27 follow-up: generate and adopt a work cover
 
 In settings, select a saved official Agnes connection under Work cover image connection; the current recipe uses `agnes-image-2.1-flash`. In the longform library, expand AI cover on the work card, enter a prompt (up to 8,000 characters), inspect What information will be sent, then select Generate. Only the current work title, synopsis, genres and this prompt are sent, without reading or sending chapter prose. A successful text connection test does not prove image permission; generation may incur charges. Manual image upload remains available.

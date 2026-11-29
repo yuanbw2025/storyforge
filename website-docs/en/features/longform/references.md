@@ -1,5 +1,12 @@
 # Project references, work analysis, and retrieval
 
+## November 29: Read large reference sources on demand
+
+Direct reference uploads and document-to-reference imports store originals in chunks. Shallow/deep analysis reads the currently needed chunks and continues from the same version after reload. Reading/saving offers progress and cancellation; cancellation or leaving starts no new model request. Corrupt sources, wrong scope and storage failures stop with evidence retained instead of all being reported as author cancellation. Importing a large file does not establish that a model analyzed every word (#737/#769/#770/#844/#857).
+
+Check the analysis version, original and current work separately. Failed reference-note saves retain input; changing reference, filter, detail tab or deleting waits for persistence. Invalid original fingerprints/inconsistent sources prevent analysis; recovery reuses candidates without resending. Keep originals separately; see [import](/en/guides/import) for backup boundaries (#724/#744/#854).
+
+
 ## November 21: complete reference material and layered continuation
 
 Close reading, synthesis, character consolidation and original application retain complete source entries instead of hiding later evidence by early-block counts, short-string limits or similar sentence openings. Synthesis states its read scope. Old reports are not rewritten automatically; review candidates before choosing the active version. Based on #521.

@@ -1,5 +1,14 @@
 # Saving, backup, and recovery
 
+## November 29: Actual persistence, original copies and retired categories
+
+Local Saved requires the original record/field transaction and readback. Failures in prose, work information, creative rules, story core, character/outline, history, power/geography, reference notes, foreshadowing, state cards and notes retain corresponding drafts with explicit retry. Old receipts cannot mark newer input/composition tails as saved. Wait for current persistence before navigation/reload. Candidate persistence still differs from formal adoption (050 series: #707/#709/#712/#715/#727/#729/#731/#732/#739/#740/#742–#746/#749–#754/#756/#758/#761–#764/#767/#768/#773/#779/#793).
+
+Mainline #860 removes only old trees exactly matching retired history definitions, field schema and World ownership through the existing reference lifecycle. Startup handles this first; backup restoration handles it atomically only in the new workspace. Modified, reused, foreign or ambiguous trees are retained with reasons. Formal history and frozen world bytes remain; input backups/original workspaces are unchanged. This does not clear every item named history.
+
+Current database v16/backup v20 remain. Project JSON backups exclude import-original copies: keep disk originals separately. See [versions](/en/updates/compatibility) for import/rollback and formal-package scope.
+
+
 ## November 27 follow-up: cover-generation results and complete recovery
 
 AI covers now connect work-card generation, unadopted previews, explicit adoption and local recovery of saved responses. Full backups preserve images, candidates and provenance through existing lifecycles without a new database/backup version. After import, inspect the current work, old cover and recoverable results before adoption; do not generate again to recover an existing image. Wrong identities and missing/replaced evidence remain rejected. Retain original files and errors. Based on #685; see [work covers](/en/features/longform/planning).

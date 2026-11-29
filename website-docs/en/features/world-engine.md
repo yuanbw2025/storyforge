@@ -1,9 +1,16 @@
 ---
 productId: world-engine
 status: released
-lastVerified: 2026-11-23
+lastVerified: 2026-11-29
 ---
 # World engine
+
+## November 29: World history without borrowing a longform identity
+
+A world draft's history page can independently read formal sources for its World/partition, save keyword author drafts, draft overview/calendar/events/keywords, and perform research/brainstorming, recovery and field-level adoption. Check world/partition before starting an action; overview stays read-only. Runs/candidates bind the real World without borrowing a longform Work, chapter, runtime instance or sealed version, or reading Work-private sources (#803/#865/#866/#869/#870/#871).
+
+New content first becomes drafts/candidates and changes selected history fields only after explicit adoption. Changed sources, cross-partition or mixed identities reject writes. Recovery does not resend; backup import rebinds identities through the registered lifecycle without treating old terminal receipts as current validation. See [history operations](/en/features/longform/planning). Independent World AI extensions postdate fixed v4.0.9 and do not establish full 061 or upper-product runtime completion.
+
 
 ## November 23: compiling long sealed-world sources
 

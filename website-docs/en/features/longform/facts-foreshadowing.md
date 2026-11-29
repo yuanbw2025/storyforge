@@ -1,5 +1,10 @@
 # Foreshadowing, facts, knowledge, and states
 
+## November 29: Retain failed foreshadowing, note and state-card drafts
+
+Foreshadowing names/descriptions/notes, note content and state-card persistence require the current work, record and actual field write. Changing items, filters/views, collapsing or deleting first waits for draft barriers. Failures stay in the original edit session for explicit retry. Foreshadowing descriptions/notes support safe Markdown; reading is not proof that a candidate was formally adopted (#746/#750/#761).
+
+
 ## November 25: story-timeline regeneration output
 
 Impact-driven story-timeline regeneration uses the registered Skill output limit without halving it again. Existing candidate, source and downstream checks remain; a larger output window does not replace author review of facts and chronology. Based on #643.
