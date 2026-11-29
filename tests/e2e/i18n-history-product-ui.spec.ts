@@ -80,11 +80,11 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
         f.ui.displayHistoryUI(locale, 'refineKeywordAria', { title: f.original.keyword }), f.ui.displayHistoryUI(locale, 'selectDraftAria', { index: '1', keyword: f.original.draftTitle }),
       ])
       const attributes = [...clone.querySelectorAll('[aria-label],[title],[placeholder]')].flatMap(node => ['aria-label', 'title', 'placeholder'].map(key => node.getAttribute(key) ?? '')).filter(value => !allowed.has(value))
-      const result = { state, width, locale, ownedHan: locale === 'zh-CN' ? false : /\p{Script=Han}/u.test(clone.textContent ?? '') || attributes.some(value => /\p{Script=Han}/u.test(value)), overflow: document.documentElement.scrollWidth > innerWidth + 1, documentWidth: document.documentElement.scrollWidth, overflowElements: [...host.querySelectorAll('*')].flatMap(node => { const rect = node.getBoundingClientRect(); return rect.right > innerWidth + 1 || rect.left < -1 ? [{ tag: node.tagName, class: node.getAttribute('class')?.slice(0, 140), left: rect.left, right: rect.right, width: rect.width }] : [] }).slice(0, 18), originalLeaves: leaves.length }
+      const result = { state, width, locale, ownedHan: locale === 'zh-CN' ? false : /\p{Script=Han}/u.test(clone.textContent ?? '') || attributes.some(value => /\p{Script=Han}/u.test(value)), overflow: document.documentElement.scrollWidth > innerWidth + 1 || [...host.querySelectorAll<HTMLElement>('[role=dialog]')].some(node => node.scrollWidth > node.clientWidth + 1), dialogWidths: [...host.querySelectorAll<HTMLElement>('[role=dialog]')].map(node => [node.clientWidth, node.scrollWidth]), documentWidth: document.documentElement.scrollWidth, overflowElements: [...host.querySelectorAll('*')].flatMap(node => { const rect = node.getBoundingClientRect(); return rect.right > innerWidth + 1 || rect.left < -1 ? [{ tag: node.tagName, class: node.getAttribute('class')?.slice(0, 140), left: rect.left, right: rect.right, width: rect.width }] : [] }).slice(0, 18), originalLeaves: leaves.length }
       f.views.push(result); return result
     }, { state, width })
     expect(result.ownedHan, `${locale}/${owner}/${state}/${width} owned text`).toBe(false)
-    expect(result.overflow, `${locale}/${owner}/${state}/${width} document width ${JSON.stringify(result.overflowElements)}`).toBe(false)
+    expect(result.overflow, `${locale}/${owner}/${state}/${width} document/dialog width ${JSON.stringify([result.dialogWidths, result.overflowElements])}`).toBe(false)
     if (width === 320 || width === 1440 && state === 'overview') await page.screenshot({ path: info.outputPath(`${state}-${width}.png`), fullPage: false })
   }
   for (const width of [1440, 1024, 390, 320]) {

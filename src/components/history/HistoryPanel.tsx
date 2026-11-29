@@ -406,12 +406,12 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
         <div className={compact ? 'grid min-w-0 grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-6'}>
           {/* 左侧/中侧：时间轴列表 */}
           <div className={compact ? 'min-w-0 space-y-4' : 'lg:col-span-2 space-y-4'}>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-medium text-text-secondary">
                 {t('timelineEventCount', { count: formatNumber(lang, scopedEvents.length) })}
                 {isMW && worldTab === 'all' && <span className="ml-1 text-text-muted">{t('allWorldsReadOnly')}</span>}
               </h3>
-              <div className="flex items-center gap-3"><HistoryEventAIButtonV1 />
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3"><HistoryEventAIButtonV1 />
               {canEdit && !compact && (
                 <button
                   onClick={handleAddEvent}
