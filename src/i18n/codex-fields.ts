@@ -1,6 +1,8 @@
 import type { LangCode } from './catalog'
 import { displayTranslation, resolveCatalogMessage } from './core'
-import { BUILTIN_CATEGORIES, type CodexCategory, type CodexFieldDef } from '../lib/types/codex'
+import { BUILTIN_CATEGORIES, codexCategoryFormatIssueV1, parseFieldSchema, type CodexCategory, type CodexFieldDef } from '../lib/types/codex'
+import { CODEX_UI_CATALOGS } from './codex-ui'
+import { messageCatalogSourceHash } from './catalog-source-contract.mjs'
 import zh from './domains/codex-fields/zh-CN.json'
 import en from './domains/codex-fields/en.json'
 import fr from './domains/codex-fields/fr.json'
@@ -9,6 +11,11 @@ import it from './domains/codex-fields/it.json'
 import es from './domains/codex-fields/es.json'
 
 export const CODEX_FIELD_CATALOGS = { 'zh-CN': zh, en, fr, de, it, es }
+export const CODEX_FIELD_PRESENTATION_VERSION = messageCatalogSourceHash({
+  fields: zh,
+  categories: Object.fromEntries(Object.entries(CODEX_UI_CATALOGS['zh-CN']).filter(([key]) => key.startsWith('category_'))),
+  schemaLabel: CODEX_UI_CATALOGS['zh-CN'].schemaPresentation,
+})
 type FieldMessageKey = keyof typeof zh
 
 /** Presentation only. Schema keys, option values and author edits remain canonical.
@@ -35,4 +42,17 @@ export function codexFieldPresentation(
         ? translate(`option_${index}`) : value
     },
   }
+}
+
+/** A translated, read-only description for the native Canon presentation.
+ * It never becomes a stored fieldSchema or the extraction output schema.
+ * The target extraction baseline separately supplies canonical option values. */
+export function renderCodexFieldSchemaPresentation(locale: LangCode, category: Pick<CodexCategory, 'builtInKey' | 'fieldSchema'>): string {
+  if (codexCategoryFormatIssueV1(category)) return category.fieldSchema
+  return JSON.stringify(parseFieldSchema(category.fieldSchema).map(field => {
+    const display = codexFieldPresentation(locale, category, field)
+    return { ...field, label: display.label,
+      ...(field.placeholder === undefined ? {} : { placeholder: display.placeholder }),
+      ...(field.options === undefined ? {} : { options: field.options.map(display.optionLabel) }) }
+  }))
 }

@@ -739,3 +739,22 @@ test('full Codex templates keep every category method, source control and author
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('Codex panel and complete requests retain captured language, legacy checkpoints and canonical presentation', () => {
+  for (const path of ['src/i18n/domains/codex-generation/de.json', 'src/i18n/domains/codex-ui/en.json',
+    'src/i18n/codex-generation.ts', 'src/i18n/codex-panel-ui.ts', 'src/i18n/codex-fields.ts', 'src/i18n/canon-context.ts',
+    'src/components/codex/CodexPanel.tsx', 'src/lib/codex/extraction.ts', 'src/lib/ai/codex-context.ts',
+    'src/lib/ai/adapters/structured-extract-adapter.ts', 'src/lib/registry/context-sources.ts',
+    'src/lib/context-gateway/canon-provider.ts', 'src/lib/agent/run/codex-instruction-language.ts',
+    'src/lib/agent/run/codex-extraction-request.ts', 'src/lib/agent/run/codex-extraction-durable.ts',
+    'src/lib/agent/run/codex-extraction-v2-runtime.ts', 'src/lib/agent/run/codex-extraction-v2-contract.ts',
+    'tests/fixtures/i18n/codex-request-legacy-v1.json', 'tests/fixtures/i18n/codex-run-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-codex-generation.test.ts', 'R-I18N-codex-panel-contract.test.ts',
+      'R-I18N-codex-panel-ui.test.tsx', 'R-I18N-codex-canon-presentation.test.ts', 'R-I18N-canon-presentation.test.ts',
+      'R-HARNESS70-codex-extraction-durable.test.ts', 'R-HARNESS70-codex-panel-ui.test.tsx',
+      'R-CODEX-EXTRACTION-V2-panel.test.tsx', 'R-CODEX-EXTRACTION-V2-durable.test.ts'])
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

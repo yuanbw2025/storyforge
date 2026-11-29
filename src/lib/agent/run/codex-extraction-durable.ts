@@ -1,3 +1,7 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { codexGenerationTranslator } from '../../../i18n/codex-generation'
+import { captureCodexInstructionLanguageV1, parseCodexInstructionLanguageV1, assertCurrentCodexInstructionLanguageV1, type CodexInstructionLanguageV1 } from './codex-instruction-language'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, type ChatRequestOptions, type ChatResult } from '../../ai/client'
 import { AIError } from '../../types'
@@ -23,6 +27,7 @@ import type { AssembleContextResult, ContextPacketV1 } from '../../registry/type
 import { readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import {
   formatCodexExtractionBaselineV1,
+  codexExtractionCategoryDisplayNameV1,
   readCodexExtractionBaselineV1,
   type CodexExtractionBaselineV1,
   type CodexExtractionEntryV1,
@@ -80,6 +85,7 @@ interface CodexExtractionChunkV1 {
 }
 
 interface CodexExtractionPlanV1 {
+  instructionLanguage?: CodexInstructionLanguageV1
   version: 1
   kind: 'codex-extraction-plan'
   portable: false
@@ -285,11 +291,14 @@ function normalizeRequest(request: CodexExtractionRequestV1): NormalizedCodexCan
   return { ...request, operation, sourceText, authorRequest, supplementTags: request.supplementTags === true }
 }
 
-async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtractionRequestV1): Promise<PreparedSourcesV1> {
+async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtractionRequestV1, instructionLanguage?: CodexInstructionLanguageV1): Promise<PreparedSourcesV1> {
+  if (instructionLanguage) await assertCurrentCodexInstructionLanguageV1(instructionLanguage)
+  const locale = instructionLanguage?.locale ?? 'zh-CN', t = codexGenerationTranslator(locale)
   const request = normalizeRequest(rawRequest)
   const baseline = await readCodexExtractionBaselineV1({
     scope, categoryId: request.categoryId, worldGroupId: request.worldGroupId,
   })
+  const categoryName = instructionLanguage ? codexExtractionCategoryDisplayNameV1(locale, baseline.category) : baseline.category.name
   if (codexCategoryFormatIssueV1(baseline.category) || baseline.entries.some(entry => codexEntryFormatIssueV1(entry))) throw new Error('词条格式异常，原始数据已保留；请先恢复有效数据再生成。')
   if (!isPortableResourceUidV1(baseline.category.ragDocumentId, 'codex-category')
     || baseline.entries.some(entry => !isPortableResourceUidV1(entry.ragDocumentId, 'codex-entry'))) {
@@ -304,10 +313,10 @@ async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtraction
     'world-origin',
   )
   const gatewayExecution = await executeContextGatewayV1({
-    skill, scope, worldGroupId: request.worldGroupId,
+    skill, scope, worldGroupId: request.worldGroupId, locale,
     query: request.operation === 'extract'
-      ? `从作者原文抽取 ${baseline.category.name}，只使用目标分类 schema 与同类既有词条做登记约束。`
-      : `${request.authorRequest}\n为 ${baseline.category.name} 补全新的 Codex 候选；检索相关世界、故事、角色与故事线。`,
+      ? t('queryExtract', { name: categoryName })
+      : t('queryEnrich', { request: request.authorRequest, name: categoryName }),
     budgetTokens: skill.contextGateway!.maxRetrievedTokens,
     mandatoryResourceKeys,
     mandatoryFullResourceKeys: mandatoryResourceKeys,
@@ -315,14 +324,14 @@ async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtraction
     additionalReadsEnabled: false,
   })
   const baselineContext = await exactAssembly(
-    formatCodexExtractionBaselineV1(baseline),
-    'Context Gateway 冻结的 Codex 分类与既有词条基线',
+    formatCodexExtractionBaselineV1(baseline, instructionLanguage?.locale),
+    t('baselineAssemblyLabel'),
     8_000,
   )
   const sourceContext = request.operation === 'extract'
     ? await assembleContext({
         projectId: scope.projectId, scope,
-        sourceKeys: ['manualText'], manualSourceText: request.sourceText,
+        sourceKeys: ['manualText'], manualSourceText: request.sourceText, locale,
         inputBudgetMaxTokens: 100_000,
       })
     : assembleContextGatewayPacketV1(gatewayExecution, skill.contextGateway!.maxRetrievedTokens)
@@ -340,8 +349,8 @@ async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtraction
   const promptTemplateHash = await hashCanonicalValue({
     protocolVersion: 'codex-candidate-evidence-v2',
     template: request.operation === 'extract'
-      ? readCodexExtractPromptTemplateSnapshotV1()
-      : readCodexEnrichPromptTemplateSnapshotV1(),
+      ? readCodexExtractPromptTemplateSnapshotV1(locale)
+      : readCodexEnrichPromptTemplateSnapshotV1(locale),
   })
   return {
     promptTemplateHash,
@@ -364,6 +373,7 @@ async function createPlan(input: {
   request: NormalizedCodexCandidateRequestV1
   prepared: PreparedSourcesV1
   requestBinding?: CodexExtractionRequestBindingV1
+  instructionLanguage?: CodexInstructionLanguageV1
 }): Promise<{ snapshot: AgentRunSnapshotV1; plan: CodexExtractionPlanV1 }> {
   let snapshot = input.snapshot
   const baselineManifest = await createContextManifestFromAssemblyV1({
@@ -398,6 +408,7 @@ async function createPlan(input: {
     runId: snapshot.run.id,
     projectId: input.scope.projectId, worldId: input.scope.worldId, workId: input.scope.workId,
     request: normalizeRequest(input.request),
+    ...(input.instructionLanguage ? { instructionLanguage: parseCodexInstructionLanguageV1(input.instructionLanguage) } : {}),
     promptTemplateHash: input.prepared.promptTemplateHash,
     baselineContextManifestHash: baselineManifest.manifestHash,
     baselineContextHash: input.prepared.baselineContextHash,
@@ -415,10 +426,8 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contractObjective(categoryId: number, operation: 'extract' | 'enrich' = 'extract'): string {
-  return operation === 'extract'
-    ? `从作者指定内容拆分分类 #${categoryId} 下可确认的 Codex 词条`
-    : `根据已登记世界 Canon 为分类 #${categoryId} 生成可确认的 AI 新建词条建议`
+function contractObjective(categoryId: number, operation: 'extract' | 'enrich' = 'extract', locale: LangCode = 'zh-CN'): string {
+  return codexGenerationTranslator(locale)(operation === 'extract' ? 'objectiveV1Extract' : 'objectiveV1Enrich', { category: categoryId })
 }
 
 function contract(
@@ -428,6 +437,7 @@ function contract(
   maxModelCalls: number,
   operation: 'extract' | 'enrich',
   requestBinding?: CodexExtractionRequestBindingV1,
+  instructionLanguage?: CodexInstructionLanguageV1,
 ) {
   const skill = getAgentSkillV1(
     operation === 'extract' ? 'world-origin.codex-extract' : 'world-origin.codex-enrich',
@@ -435,7 +445,7 @@ function contract(
   )
   return {
     version: 1 as const,
-    objective: contractObjective(categoryId, operation),
+    objective: contractObjective(categoryId, operation, instructionLanguage?.locale),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: scope.projectId, worldGroupId },
     permissions: {
@@ -444,7 +454,7 @@ function contract(
         table: target.table, fields: [...target.fields], mode: 'author-confirmed' as const,
       })),
     },
-    executionBindings: [{ stepId: CODEX_EXTRACTION_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: CODEX_EXTRACTION_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill), ...(instructionLanguage ? { instructionLocale: instructionLanguage.locale } : {}) }],
     ...(requestBinding ? { runtimeBindingHash: requestBinding.bindingHash } : {}),
     budget: {
       ...(requestBinding?.settings.requested.maxTokens === 0 ? { serviceCapacityOnly: true } : {}),
@@ -480,7 +490,9 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
     'sourceContextManifestHash', 'sourceContextHash', 'sourceTextHash',
     'gatewaySelectorHash', 'gatewayTraceHash', 'gatewayPacket', 'baseline', 'baselineHash',
     'chunks', 'planHash', ...(Object.prototype.hasOwnProperty.call(row, 'requestBinding') ? ['requestBinding'] : []),
+    ...(Object.prototype.hasOwnProperty.call(row, 'instructionLanguage') ? ['instructionLanguage'] : []),
   ], 'Codex 提取计划 ')
+  if (Object.prototype.hasOwnProperty.call(row, 'instructionLanguage')) parseCodexInstructionLanguageV1(row.instructionLanguage)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.runId) || row.runId <= 0
@@ -726,7 +738,7 @@ async function verifyCurrentPlan(scope: WorkspaceScope, plan: CodexExtractionPla
   }
   let current: PreparedSourcesV1
   try {
-    current = await prepareSources(scope, plan.request)
+    current = await prepareSources(scope, plan.request, plan.instructionLanguage)
   } catch {
     throw new Error('Codex 来源、分类、schema、既有词条或提示词模板已变化，请重新提取。')
   }
@@ -753,6 +765,11 @@ async function pauseUnsafeRun(scope: WorkspaceScope, snapshot: AgentRunSnapshotV
 function assertCodexPlanRunBinding(snapshot: AgentRunSnapshotV1, plan: CodexExtractionPlanV1) {
   if (plan.requestBinding && (plan.runId !== snapshot.run.id || snapshot.contract.runtimeBindingHash !== plan.requestBinding.bindingHash)) {
     throw new Error('词条拆分的模型绑定与原 RunContract 不一致。')
+  }
+  if (plan.instructionLanguage) {
+    const skillId = plan.request.operation === 'extract' ? 'world-origin.codex-extract' : 'world-origin.codex-enrich'
+    const binding = snapshot.contract.executionBindings?.find(binding => binding.skillId === skillId)
+    if (binding?.version !== 1 || binding.instructionLocale !== plan.instructionLanguage.locale) throw new Error('CODEX_INSTRUCTION_RUN_BINDING_MISMATCH')
   }
 }
 
@@ -784,12 +801,14 @@ async function continueExtraction(input: {
           sourceText: chunkText,
           baselineContext: input.prepared.baselineContext.text,
           categoryBuiltInKey: progress.plan.baseline.category.builtInKey,
+          instructionLocale: progress.plan.instructionLanguage?.locale ?? 'zh-CN',
           discoveredNames,
           supplementTags: progress.plan.request.supplementTags,
         })
       : buildCodexEnrichPromptFromRegisteredContextV1({
           baselineContext: input.prepared.baselineContext.text,
           categoryBuiltInKey: progress.plan.baseline.category.builtInKey,
+          instructionLocale: progress.plan.instructionLanguage?.locale ?? 'zh-CN',
           worldContext: chunkText,
           authorRequest: progress.plan.request.authorRequest,
           supplementTags: progress.plan.request.supplementTags,
@@ -940,20 +959,22 @@ export async function generateCodexExtractionCandidateV1(input: {
   runAI?: RunAI
   onDurableBoundary?: (boundary: CodexExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
+  const locale = getLang()
   const request = normalizeRequest(input.request)
-  const prepared = await prepareSources(input.scope, request)
+  const instructionLanguage = await captureCodexInstructionLanguageV1(locale)
+  const prepared = await prepareSources(input.scope, request, instructionLanguage)
   if (!input.aiConfig && !input.runAI) throw new Error('词条拆分缺少 AI 配置。')
   const frozenRequest = input.aiConfig ? await prepareCodexExtractionRequestV1({ config: input.aiConfig,
     fields: prepared.baseline.category.fields, policy: request }) : undefined
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: request.worldGroupId,
     contract: contract(
-      input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding,
+      input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding, instructionLanguage,
     ),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CODEX_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1 })
-  const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding })
+  const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding, instructionLanguage })
   snapshot = created.snapshot
   const progressBody = {
     version: 1 as const, kind: 'codex-extraction-progress' as const, portable: false as const,
@@ -1049,9 +1070,10 @@ export async function readRecoverableCodexExtractionV1(input: {
       // A crash before the first plan checkpoint is not resumable. The frozen
       // category id in the objective still lets the correct panel expose an
       // explicit abandon action without guessing from the active UI state.
-      if (input.categoryId != null && snapshot.contract.objective !== contractObjective(
-        input.categoryId, input.operation ?? (snapshot.contract.objective.includes('AI 新建') ? 'enrich' : 'extract'),
-      )) continue
+      const binding = snapshot.contract.executionBindings?.find(binding => ['world-origin.codex-extract', 'world-origin.codex-enrich'].includes(binding.skillId))
+      const operation = input.operation ?? (binding?.skillId === 'world-origin.codex-enrich' ? 'enrich' : 'extract')
+      if (input.categoryId != null && snapshot.contract.objective !== contractObjective(input.categoryId, operation,
+        binding?.version === 1 ? binding.instructionLocale : undefined)) continue
       if (Object.prototype.hasOwnProperty.call(input, 'worldGroupId')
         && snapshot.contract.scope.worldGroupId !== (input.worldGroupId ?? null)) continue
       return {
@@ -1205,7 +1227,7 @@ async function adoptionFreshness(input: {
 }> {
   let current: PreparedSourcesV1 | null = null
   try {
-    current = await prepareSources(input.scope, input.candidate.plan.request)
+    current = await prepareSources(input.scope, input.candidate.plan.request, input.candidate.plan.instructionLanguage)
   } catch { /* stale */ }
   if (!current) return { fresh: false, baseline: null, selectedRows: [] }
   const candidateUpstreamRefs = input.candidate.plan.gatewayPacket.sourceRefs.filter(ref => (

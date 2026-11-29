@@ -1,4 +1,6 @@
 import { registeredContextTranslator } from '../../i18n/registered-context'
+import { codexCategoryDisplayName, codexUiTranslator } from '../../i18n/codex-ui'
+import { codexFieldPresentation, renderCodexFieldSchemaPresentation } from '../../i18n/codex-fields'
 import type { RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type { DossierPresentationV1 } from '../memory/consistency-dossier-text'
 import { formatCanonWrittenBoundaryV1, formatCanonContinuityV1, formatCanonWorldLinkV1 } from './canon-aggregate-text'
@@ -40,7 +42,7 @@ import type {
   TableSpec,
 } from '../registry/types'
 import type { RagDocumentPolicy, RagFieldPolicy } from '../types/rag-library'
-import { parseEntryFields, parseFieldSchema } from '../types/codex'
+import { BUILTIN_CATEGORIES, parseEntryFields, parseFieldSchema } from '../types/codex'
 import { normalizeDetailedScenes } from '../types/detailed-outline'
 import { parseStages } from '../types/story-arc'
 import { isRagSelectionEnabledV1, ragSourceFieldPolicyKeysV1 } from '../retrieval/rag-policy'
@@ -112,6 +114,11 @@ interface FieldProjectionV1 {
   displayLabel?: string
   displayContent?: string
   sourceFields: Array<{ key: string; exact: string }>
+}
+
+function codexCategoryPresentationIdentity(row: ResourceRow) {
+  return { name: typeof row.name === 'string' ? row.name : '',
+    builtInKey: BUILTIN_CATEGORIES.find(seed => seed.builtInKey === row.builtInKey)?.builtInKey }
 }
 
 interface ProjectedResourceV1 {
@@ -376,6 +383,11 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: Nativ
       key: definition.key,
       label: labelForField(definition.field, definition.key),
       ...(native ? { displayLabel: nativeFieldLabel(spec, definition.field, definition.key, native) } : {}),
+      ...(native && spec.name === 'codexCategories' && definition.key === 'name'
+        ? { displayContent: codexCategoryDisplayName(native.locale, codexCategoryPresentationIdentity(row)) } : {}),
+      ...(native && spec.name === 'codexCategories' && definition.key === 'fieldSchema' && typeof row.fieldSchema === 'string'
+        ? { displayLabel: codexUiTranslator(native.locale)('schemaPresentation'),
+          displayContent: renderCodexFieldSchemaPresentation(native.locale, { ...codexCategoryPresentationIdentity(row), fieldSchema: row.fieldSchema }) } : {}),
       exact,
       presented: presentedValue(spec.name, definition.key, exact),
       sourceFields: [{ key: definition.key, exact }],
@@ -395,6 +407,8 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: Nativ
         projected.push({
           key: `custom.${definition.key}`,
           label: definition.label || definition.key,
+          ...(native ? { displayLabel: codexFieldPresentation(native.locale, category, definition).label,
+            displayContent: codexFieldPresentation(native.locale, category, definition).optionLabel(exact.trim()) } : {}),
           exact,
           presented: exact.trim(),
           sourceFields: [{ key: 'fields', exact: fieldsExact }],
@@ -445,7 +459,8 @@ function rowTitle(spec: ResourceSpec, row: ResourceRow, native?: NativeCanonPres
   for (const key of ['title', 'name', 'entityName', 'subjectName', 'itemName', 'key']) {
     if (!isRagSelectionEnabledV1(row.ragPolicy, [key])) continue
     const value = row[key]
-    if (typeof value === 'string' && value.trim()) return value.trim()
+    if (typeof value === 'string' && value.trim()) return native && spec.name === 'codexCategories' && key === 'name'
+      ? codexCategoryDisplayName(native.locale, codexCategoryPresentationIdentity(row)).trim() : value.trim()
   }
   // Singleton worldview rows intentionally have no author-facing name. Preserve
   // the established library label instead of rendering the source label twice.

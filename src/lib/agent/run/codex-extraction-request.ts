@@ -1,3 +1,4 @@
+import { CodexGenerationErrorV1 } from '../../../i18n/codex-generation'
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2 } from '../../types/agent-run'
 import { freezeAIRequestAssessmentContextV2, prepareAIRequestV2 } from '../../ai/client'
 import { codexEntryTransportOptionsV2 } from '../../ai/adapters/structured-extract-adapter'
@@ -33,11 +34,11 @@ export interface FrozenCodexExtractionRequestV1 {
   binding: CodexExtractionRequestBindingV1
   assertCurrent: () => void
 }
-export class CodexExtractionRequestChangedErrorV1 extends Error {
-  constructor() { super('词条拆分的模型路由或请求配置已变化；请明确开始新的提取，原请求不会重发。'); this.name = 'CodexExtractionRequestChangedErrorV1' }
+export class CodexExtractionRequestChangedErrorV1 extends CodexGenerationErrorV1 {
+  constructor() { super('errorRequestChanged'); this.name = 'CodexExtractionRequestChangedErrorV1' }
 }
-export class CodexExtractionRequestBudgetErrorV1 extends Error {
-  constructor() { super('完整词条拆分输入超出本轮冻结预算；已停止，未裁剪或发送。请缩短来源后明确开始新的提取。'); this.name = 'CodexExtractionRequestBudgetErrorV1' }
+export class CodexExtractionRequestBudgetErrorV1 extends CodexGenerationErrorV1 {
+  constructor() { super('errorRequestBudget'); this.name = 'CodexExtractionRequestBudgetErrorV1' }
 }
 const category = (policy: Policy) => policy.operation === 'extract' ? 'codex.extract' : 'codex.enrich'
 function guardBody(resolution: AIRequestConfigResolution) {

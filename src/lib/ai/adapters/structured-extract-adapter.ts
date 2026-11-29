@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { CODEX_ENTRY_LIMITS_V1 as CODEX_LIMITS, codexGenerationTranslator } from '../../../i18n/codex-generation'
 import { codexContentTemplateVariablesV1 } from '../../creation/world-entry-content-skill'
 import type { AIConfig, ChatMessage, LocationTag } from '../../types'
 import type { ChatRequestOptions } from '../client'
@@ -7,6 +9,9 @@ import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import { parseJsonArray, splitExtractionText } from '../structured-extraction'
 import { wholeJSONContainerTextV1 } from '../whole-json-container'
+
+// Protocol limits retain their original decimal spelling in every language.
+const CODEX_LIMIT_MESSAGE_VALUES = Object.fromEntries(Object.entries(CODEX_LIMITS).map(([key, value]) => [key, String(value)]))
 
 export interface ExtractedCodexEntry {
   name: string
@@ -32,12 +37,14 @@ export interface ExtractedLocation {
 export function buildCodexExtractPrompt(input: {
   categoryName: string
   categoryBuiltInKey?: string | null
+  instructionLocale?: LangCode
   sourceText: string
   fieldSchema: CodexFieldDef[]
   existingNames: string[]
   supplementTags: boolean
 }): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('codex.extract')
+  const locale = input.instructionLocale ?? 'zh-CN', t = codexGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('codex.extract', locale)
   const rendered = renderPrompt(template, {
     ...codexContentTemplateVariablesV1(input.categoryBuiltInKey),
     categoryName: input.categoryName,
@@ -47,8 +54,8 @@ export function buildCodexExtractPrompt(input: {
       type: field.type,
       options: field.options ?? [],
     })), null, 2),
-    existingEntries: input.existingNames.join('、') || '无',
-    supplementTags: input.supplementTags ? '是' : '否',
+    existingEntries: input.existingNames.join(locale === 'zh-CN' ? '、' : ', ') || t('none'),
+    supplementTags: input.supplementTags ? t('yes') : t('no'),
     sourceText: input.sourceText,
   }).messages
   return rendered
@@ -77,8 +84,6 @@ export function parseCodexEntries(raw: string, allowedFieldKeys: string[]): Extr
 }
 
 /** HARNESS-70: durable Codex extraction rejects repairable/ambiguous model output. */
-const CODEX_LIMITS = Object.freeze({ entries: 200, name: 120, icon: 16, summary: 1000, description: 8000, tags: 5, evidenceQuotes: 5, quote: 500, importance: 5, fieldValue: 2000, tag: 60 })
-const codexLimitContract = `长度合同（字符数按 JavaScript string.length）：单次最多 ${CODEX_LIMITS.entries} 项；name 非空且最多 ${CODEX_LIMITS.name}，icon 最多 ${CODEX_LIMITS.icon}，summary 非空且最多 ${CODEX_LIMITS.summary}，description 非空且最多 ${CODEX_LIMITS.description}；tags 必须是字符串数组且最多 ${CODEX_LIMITS.tags} 项，每项非空且最多 ${CODEX_LIMITS.tag}，忽略大小写后不可重复；importance 必须是 0～${CODEX_LIMITS.importance} 的整数；evidenceQuotes 最多 ${CODEX_LIMITS.evidenceQuotes} 项，每条非空且最多 ${CODEX_LIMITS.quote}。fields 是对象，可为 {}；只填写已有依据的登记 key，值为非空且最多 ${CODEX_LIMITS.fieldValue} 字符的字符串；select 必须逐字取登记选项，number 必须是有限数字字符串。词条 name 忽略大小写后不可重复。输出须为 JSON 数组，不带解释文字。`
 
 /** Array-root schema support is verified for this specific provider/model.
  * Other providers keep their existing transport; never retry a rejected schema
@@ -217,26 +222,28 @@ export function buildCodexExtractPromptFromRegisteredContextV1(input: {
   sourceText: string
   baselineContext: string
   categoryBuiltInKey?: string | null
+  instructionLocale?: LangCode
   discoveredNames: readonly string[]
   supplementTags: boolean
 }): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('codex.extract')
+  const locale = input.instructionLocale ?? 'zh-CN', t = codexGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('codex.extract', locale)
   const rendered = renderPrompt(template, {
     ...codexContentTemplateVariablesV1(input.categoryBuiltInKey),
     categoryName: input.baselineContext,
-    fieldSchema: '严格使用上述登记基线中的字段 schema；select 必须取登记选项，number 必须是有限数值字符串，ref 字段的 key 必须从输出 fields 对象完全省略，不得填空字符串、null 或 []；关联由作者采纳后设置。不得添加其它 key。',
-    existingEntries: input.discoveredNames.join('、') || '登记基线之外，本轮前置分块尚无新候选。',
-    supplementTags: input.supplementTags ? '是' : '否',
+    fieldSchema: t('schemaV1'),
+    existingEntries: input.discoveredNames.join(locale === 'zh-CN' ? '、' : ', ') || t('emptyDiscovered'),
+    supplementTags: input.supplementTags ? t('yes') : t('no'),
     sourceText: input.sourceText,
   }).messages
   return [{
     role: 'system',
-    content: '不可覆盖的 Harness 输出合同：每项必须且只能包含 name/icon/summary/description/fields/tags/importance/evidenceQuotes/provenance；evidenceQuotes 须为原文逐字引文，provenance="verbatim-extraction"。fields 只允许登记为 AI 可填写的字段；ref 字段 key 必须完全省略。信息不足时返回 []，不得创造。' + codexLimitContract,
+    content: t('hardExtract') + t('limits', CODEX_LIMIT_MESSAGE_VALUES),
   }, ...rendered]
 }
 
-export function readCodexExtractPromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('codex.extract')
+export function readCodexExtractPromptTemplateSnapshotV1(locale: LangCode = 'zh-CN') {
+  const template = usePromptStore.getState().getActive('codex.extract', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,
@@ -251,26 +258,28 @@ export function readCodexExtractPromptTemplateSnapshotV1() {
 export function buildCodexEnrichPromptFromRegisteredContextV1(input: {
   baselineContext: string
   categoryBuiltInKey?: string | null
+  instructionLocale?: LangCode
   worldContext: string
   authorRequest: string
   supplementTags: boolean
 }): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('codex.enrich')
+  const locale = input.instructionLocale ?? 'zh-CN', t = codexGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('codex.enrich', locale)
   const rendered = renderPrompt(template, {
     ...codexContentTemplateVariablesV1(input.categoryBuiltInKey),
     baselineContext: input.baselineContext,
     worldContext: input.worldContext,
     authorRequest: input.authorRequest,
-    supplementTags: input.supplementTags ? '是' : '否',
+    supplementTags: input.supplementTags ? t('yes') : t('no'),
   }).messages
   return [{
     role: 'system',
-    content: '不可覆盖的 Harness 输出合同：每项必须且只能包含 name/icon/summary/description/fields/tags/importance/evidenceQuotes/provenance；evidenceQuotes=[]，provenance="ai-created-suggestion"。fields 只允许登记为 AI 可填写的字段，ref 字段 key 必须完全省略，不得输出空字符串、null 或数组。' + codexLimitContract,
+    content: t('hardEnrich') + t('limits', CODEX_LIMIT_MESSAGE_VALUES),
   }, ...rendered]
 }
 
-export function readCodexEnrichPromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('codex.enrich')
+export function readCodexEnrichPromptTemplateSnapshotV1(locale: LangCode = 'zh-CN') {
+  const template = usePromptStore.getState().getActive('codex.enrich', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,
@@ -510,28 +519,30 @@ export function buildCodexExtractPromptFromRegisteredContextV2(input: {
   sourceText: string
   baselineContext: string
   categoryBuiltInKey?: string | null
+  instructionLocale?: LangCode
   supplementTags: boolean
   progressContext?: string
   productionPolicy?: boolean
 }): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('codex.extract')
+  const locale = input.instructionLocale ?? 'zh-CN', t = codexGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('codex.extract', locale)
   const messages = renderPrompt(template, {
     ...codexContentTemplateVariablesV1(input.categoryBuiltInKey),
     categoryName: input.baselineContext,
-    fieldSchema: '按完整登记基线的字段闭集填写；ref字段省略，select取登记选项，number是有限数值字符串。',
-    existingEntries: input.progressContext ?? '已有同类名称以完整登记基线为准；不得重复输出。',
-    supplementTags: input.supplementTags ? '是' : '否', sourceText: input.sourceText,
+    fieldSchema: t('schemaV2'),
+    existingEntries: input.progressContext ?? t('defaultNames'),
+    supplementTags: input.supplementTags ? t('yes') : t('no'), sourceText: input.sourceText,
   }).messages
   if (input.productionPolicy) {
     const system = messages.filter(message => message.role === 'system').map(message => message.content)
-    if (input.progressContext) system.push('【本次实际发送的同Root已验证草稿，非Canon】\n' + input.progressContext)
-    system.push('本次新Root原文单元/草稿聚合策略：已有Canon禁止重建或覆盖；同Root已验证草稿不是Canon。summary可一句概括，description按来源完整整理事实、条件、例外和禁例，不以概括代替详细整理，不设默认篇幅或字数配额，不增加来源外内容。后文同名新事实须继续输出，name使用本段逐字名称，或本次实际发送且可追溯到原文的已验证草稿原名；指代不清返回空数组并保留原答供核对。新事实引文仍只能来自本段原文。text/longtext字段保留各段完整表述和条件，不以字符串不同断言语义冲突；number/select单值不同时保原答等待作者处理，禁止覆盖。标签与引文没有软件条数或长度配额。')
-    system.push('【当前提取输出合同】每项必须包含 name/icon/summary/description/fields/tags/importance/provenance，可选 evidenceQuotes。provenance 必须是字符串 "verbatim-extraction"，不是引文对象或数组；引文放 evidenceQuotes 字符串数组。不得添加 category 或其它未登记顶层字段。description 完整整理该实体在原文所有位置的事实，逐一保留数值、日期、触发和失效条件、用途、权限、例外及禁例；分类自定义字段容纳不下的事实仍放 description，不用标签、引文或概括代替。fields 的选项不是来源事实，无依据省略该 key，不补默认等级或稀有度。')
-    system.push('输出严格JSON数组；字段与类型、provenance和importance约束保持。每条所给引文必须逐字来自当前待拆分原文；名称必须来自当前原文或本次实际发送的同Root已验证草稿。不要借用登记Canon或其它运行名称。tags关闭时必须[]，开启时按内容需要；引文可为空或省略，无软件长度/数量配额。信息不足不编造，不以省略尾部冒充覆盖完成。')
-    system.push("【输出数据结构】输出数组元素形状为 {\"name\":\"逐字实体名\",\"icon\":\"\",\"summary\":\"简明概括\",\"description\":\"完整事实与全部条件、例外、禁例\",\"fields\":{},\"tags\":[],\"importance\":0,\"evidenceQuotes\":[],\"provenance\":\"verbatim-extraction\"}。name、summary、description为非空字符串，icon为字符串，fields为仅含登记非ref键的对象且值为有来源依据的字符串，tags及可选evidenceQuotes为字符串数组，importance为0至5整数。示例只说明结构，不是内容，不得照抄示例名称或描述。")
+    if (input.progressContext) system.push(t('progressLead') + input.progressContext)
+    system.push(t('productionPolicy'))
+    system.push(t('productionOutput'))
+    system.push(t('productionStrict'))
+    system.push(t('productionExample'))
     // Keep the author instructions and complete production contract together
     // in the leading system message; original user material stays unchanged.
     return [{ role: 'system', content: system.join('\n\n') }, ...messages.filter(message => message.role !== 'system')]
   }
-  return [...messages, { role: 'system', content: '本次为 task-request-v2 原文提取合同：输出严格JSON数组；每项含name/icon/summary/description/fields/tags/importance/provenance，可选evidenceQuotes字符串数组。名称及提供的每条引文必须逐字位于本次实际发送的待拆分原文。provenance固定verbatim-extraction。fields仅登记非ref字段；importance为0～5整数。tags关闭时为[]，开启时没有应用层最少或最多数量。引文可为空或省略。没有应用层name/描述/字段/标签/引文长度或条数配额；模板中历史软件配额不作为本次上限，作者的内容目标仍须遵守。基线或此前草稿不是原文证据，信息不足返回[]，不编造、不省略原文尾部来冒充覆盖完成。' }]
+  return [...messages, { role: 'system', content: t('legacyV2') }]
 }

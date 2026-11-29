@@ -3304,6 +3304,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       scope: input.scope!,
       categoryId: input.codexCategoryId!,
       worldGroupId: input.worldGroupId ?? null,
+      locale: input.locale,
     }),
   },
   {
@@ -3772,7 +3773,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 6000, // 放宽:容下更多设定词条
     requiresWorldGroupId: true,
-    read: input => buildCodexContext(input.projectId, input.worldGroupId, {}, input.scope),
+    read: input => buildCodexContext(input.projectId, input.worldGroupId, { locale: input.locale }, input.scope),
   },
   {
     key: 'characters',

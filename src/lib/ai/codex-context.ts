@@ -11,12 +11,17 @@
  */
 import { readOwnedRows, resolveScope } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
+import type { LangCode } from '../../i18n/catalog'
+import { codexGenerationTranslator } from '../../i18n/codex-generation'
+import { codexCategoryDisplayName } from '../../i18n/codex-ui'
+import { codexFieldPresentation } from '../../i18n/codex-fields'
 import {
   codexEntryInWorld, parseEntryFields, parseFieldSchema,
   type CodexCategory, type CodexEntry,
 } from '../types/codex'
 
 interface BuildOptions {
+  locale?: LangCode
   /** 总长度预算（字符），默认 2500 */
   maxChars?: number
   /** 每个分类最多展示的词条数，默认 30 */
@@ -38,6 +43,7 @@ export async function buildCodexContext(
   const maxChars = opts.maxChars ?? 2500
   const maxPerCategory = opts.maxPerCategory ?? 30
   const maxFields = opts.maxFieldsPerEntry ?? 3
+  const locale = opts.locale ?? 'zh-CN', t = codexGenerationTranslator(locale)
 
   const resolved = scope ?? await resolveScope({ projectId })
   const [allCats, allEntries] = await Promise.all([
@@ -63,7 +69,7 @@ export async function buildCodexContext(
   }
   if (entriesByCat.size === 0) return ''
 
-  const blocks: string[] = ['【设定词条】（作者设定，写作时须遵守，勿自创冲突设定）']
+  const blocks: string[] = [t('contextTitle')]
 
   for (const cat of cats) {
     // 按重要度降序优先(高星地点等先占预算、截断时先保住),同星级再按 order
@@ -75,13 +81,13 @@ export async function buildCodexContext(
     // 选取适合内联的字段（非 ref，有 label）
     const inlineDefs = schema.filter(d => d.type !== 'ref').slice(0, maxFields)
 
-    const lines: string[] = [`[${cat.icon || ''} ${cat.name}]`]
+    const lines: string[] = [`[${cat.icon || ''} ${codexCategoryDisplayName(locale, cat)}]`]
     for (const entry of list.slice(0, maxPerCategory)) {
       const fields = parseEntryFields(entry.fields)
       const attrs = inlineDefs
         .map(d => {
           const v = (fields[d.key] || '').trim()
-          return v ? `${d.label}:${v.slice(0, 40)}` : ''
+          return v ? `${codexFieldPresentation(locale, cat, d).label}:${codexFieldPresentation(locale, cat, d).optionLabel(v).slice(0, 40)}` : ''
         })
         .filter(Boolean)
       const stars = (entry.importance ?? 0) > 0 ? '★'.repeat(Math.min(5, entry.importance!)) + ' ' : ''
@@ -93,5 +99,5 @@ export async function buildCodexContext(
 
   if (blocks.length <= 1) return ''
   const text = blocks.join('\n')
-  return text.length > maxChars ? text.slice(0, maxChars) + '\n…（词条较多，已截断）' : text
+  return text.length > maxChars ? text.slice(0, maxChars) + t('contextTruncated') : text
 }

@@ -264,6 +264,22 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS70-codex-panel-ui.test.tsx', 'tests/regression/R-CODEX-EXTRACTION-V2-panel.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:codex-generation|codex-ui|codex-fields)\/|codex-(?:generation|panel-ui|ui|fields)\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/canon-context.ts',
+      'src/components/codex/CodexPanel.tsx', 'src/lib/codex/extraction.ts', 'src/lib/ai/codex-context.ts',
+      'src/lib/ai/adapters/structured-extract-adapter.ts', 'src/lib/registry/context-sources.ts',
+      'src/lib/context-gateway/canon-provider.ts', 'src/lib/agent/run/codex-instruction-language.ts',
+      'src/lib/agent/run/codex-extraction-request.ts', 'src/lib/agent/run/codex-extraction-durable.ts',
+      'src/lib/agent/run/codex-extraction-v2-runtime.ts', 'src/lib/agent/run/codex-extraction-v2-contract.ts',
+      'tests/fixtures/i18n/codex-request-legacy-v1.json', 'tests/fixtures/i18n/codex-run-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-codex-generation.test.ts',
+      'tests/regression/R-I18N-codex-panel-contract.test.ts', 'tests/regression/R-I18N-codex-panel-ui.test.tsx',
+      'tests/regression/R-I18N-codex-canon-presentation.test.ts', 'tests/regression/R-I18N-canon-presentation.test.ts',
+      'tests/regression/R-HARNESS70-codex-extraction-durable.test.ts',
+      'tests/regression/R-HARNESS70-codex-panel-ui.test.tsx', 'tests/regression/R-CODEX-EXTRACTION-V2-panel.test.tsx',
+      'tests/regression/R-CODEX-EXTRACTION-V2-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:world-field-ui|codex-ui)\/|world-panel-presentation\.|codex-ui\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/world-field-generation.ts',
       'src/components/worldview/WorldviewOriginPanel.tsx', 'src/components/worldview/WorldviewOriginSidebar.tsx',

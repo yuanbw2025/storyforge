@@ -1,3 +1,7 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { codexGenerationTranslator } from '../../../i18n/codex-generation'
+import { captureCodexInstructionLanguageV1, assertCurrentCodexInstructionLanguageV1 } from './codex-instruction-language'
 import { assertCodexProductionPolicyV1, consolidateCodexDraftsV1, readSentCodexProgressNamesV1 } from './codex-extraction-v2-source-units'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -349,27 +353,29 @@ function projectCodexFragmentsV2(materials: RuntimeMaterialsV2, fragments: reado
 
 async function captureMaterialsV2(scope: WorkspaceScope, request: {
   categoryId: number; worldGroupId: number | null; sourceText: string; supplementTags: boolean
-}): Promise<RuntimeMaterialsV2> {
+}, locale: LangCode): Promise<RuntimeMaterialsV2> {
+  const instructionLanguage = await captureCodexInstructionLanguageV1(locale)
   const frozenScope = { ...scope }, frozenRequest = structuredClone(request)
   const context = { projectId: frozenScope.projectId, scope: frozenScope, worldGroupId: frozenRequest.worldGroupId,
-    codexCategoryId: frozenRequest.categoryId, manualSourceText: frozenRequest.sourceText }
+    codexCategoryId: frozenRequest.categoryId, manualSourceText: frozenRequest.sourceText, locale }
   const source = await captureRegisteredContextSourceV2({ sourceKey: 'manualText', context })
   const baseline = await captureRegisteredContextSourceV2({ sourceKey: 'codexExtractionBaseline', context })
   const baselineState = await readCodexExtractionBaselineV1({ scope: frozenScope, categoryId: frozenRequest.categoryId, worldGroupId: frozenRequest.worldGroupId })
-  if (formatCodexExtractionBaselineV1(baselineState) !== baseline.rawText) throw new Error('捕获期间分类基线发生变化。')
+  if (formatCodexExtractionBaselineV1(baselineState, locale) !== baseline.rawText) throw new Error('捕获期间分类基线发生变化。')
   const root = await createCodexExtractionRootV2({ source, baseline,
     baselineStateHash: await hashCanonicalValue(baselineState),
-    promptTemplateHash: await hashCanonicalValue({ protocol: 'codex-extract-v5', template: readCodexExtractPromptTemplateSnapshotV1() }),
-    supplementTags: frozenRequest.supplementTags, newProductionPolicy: true })
+    promptTemplateHash: await hashCanonicalValue({ protocol: 'codex-extract-v5', template: readCodexExtractPromptTemplateSnapshotV1(locale) }),
+    supplementTags: frozenRequest.supplementTags, newProductionPolicy: true, instructionLanguage })
   return { root, source, baseline, baselineState }
 }
 async function assertFreshMaterialsV2(materials: RuntimeMaterialsV2, requireCurrentTemplate = true): Promise<void> {
   await assertCodexExtractionRootV2(materials.root)
+  if (requireCurrentTemplate && materials.root.instructionLanguage) await assertCurrentCodexInstructionLanguageV1(materials.root.instructionLanguage)
   if (materials.root.productionPolicy) assertCodexProductionPolicyV1(materials.root.productionPolicy, materials.source.rawText)
   const current = await readCodexExtractionBaselineV1({ scope: materials.root.scope,
     categoryId: materials.root.categoryId, worldGroupId: materials.root.worldGroupId })
   if (await hashCanonicalValue(current) !== materials.root.baselineStateHash
-    || requireCurrentTemplate && await hashCanonicalValue({ protocol: materials.root.productionPolicy ? 'codex-extract-v5' : 'codex-extract-v4', template: readCodexExtractPromptTemplateSnapshotV1() }) !== materials.root.promptTemplateHash) throw new Error('来源分类或模板已变化；保留已有原答，不继续发送。')
+    || requireCurrentTemplate && await hashCanonicalValue({ protocol: materials.root.productionPolicy ? 'codex-extract-v5' : 'codex-extract-v4', template: readCodexExtractPromptTemplateSnapshotV1(materials.root.instructionLanguage?.locale ?? 'zh-CN') }) !== materials.root.promptTemplateHash) throw new Error('来源分类或模板已变化；保留已有原答，不继续发送。')
 }
 async function prepareFrontierV2(input: {
   materials: RuntimeMaterialsV2; config: AIConfig; pending: Array<{ startChar: number; endChar: number }>
@@ -391,7 +397,7 @@ async function prepareFrontierV2(input: {
     const local = await buildCodexExtractionPlanV2({ root: materials.root, sourceText: materials.source.rawText.slice(range.startChar, range.endChar), sourceOffset: range.startChar,
       material, assessmentContext: request.assessmentContext, options: request.options,
       render: chunk => buildCodexExtractPromptFromRegisteredContextV2({ sourceText: chunk.text, baselineContext: materials.baseline.rawText,
-        categoryBuiltInKey: materials.baselineState.category.builtInKey, supplementTags: materials.root.supplementTags, productionPolicy: !!materials.root.productionPolicy,
+        categoryBuiltInKey: materials.baselineState.category.builtInKey, instructionLocale: materials.root.instructionLanguage?.locale ?? 'zh-CN', supplementTags: materials.root.supplementTags, productionPolicy: !!materials.root.productionPolicy,
         ...(progress ? { progressContext: progress.rawText } : {}) }),
       prepareRange: messages => request.prepare(messages) })
     for (const row of local.prepared) {
@@ -418,7 +424,7 @@ async function contractForFrontierV2(materials: RuntimeMaterialsV2, frontier: Pi
     optionalContextActivations: frontier.progress ? [{ sourceKey: 'codexExtractionProgressV2', reasonCode: 'explicit-runtime-boundary', boundaryHash: frontier.progress.captureHash }] : [],
     writeTargets: skill.writeTargets.map(target => ({ table: target.table, fields: target.fields, mode: 'author-confirmed' })) })
   return { version: 3 as const, executionBoundary: 'formal' as const,
-    objective: `Codex V2 原文提取 category:${materials.root.categoryId}`,
+    objective: codexGenerationTranslator(materials.root.instructionLanguage?.locale ?? 'zh-CN')('objectiveV2', { category: materials.root.categoryId }),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: materials.root.scope.projectId, worldGroupId: materials.root.worldGroupId },
     permissions: { contextSourceKeys: binding.contextSourceKeys, writeTargets: binding.writeTargets },
@@ -470,7 +476,7 @@ export async function generateCodexExtractionCandidateV2(input: CodexExtractionG
 }> {
   input.signal?.throwIfAborted()
   if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new CodexExtractionAdmissionUnavailableV2('当前浏览器无法确认跨页面执行占用；输入已保留，不创建提取运行，请使用支持安全执行的浏览器。')
-  const frozen = { ...input, scope: { ...input.scope }, request: structuredClone(input.request), aiConfig: structuredClone(input.aiConfig) }
+  const frozen = { ...input, instructionLocale: getLang(), scope: { ...input.scope }, request: structuredClone(input.request), aiConfig: structuredClone(input.aiConfig) }
   const scope = frozen.scope, target = frozen.request
   const key = `storyforge:codex-extraction-start-v2:${db.name}:${scope.projectId}:${scope.worldId}:${scope.workId}:${target.categoryId}:${target.worldGroupId ?? 'null'}`
   const admitted = await navigator.locks.request(key, { ifAvailable: true, mode: 'exclusive' }, lock => {
@@ -481,11 +487,11 @@ export async function generateCodexExtractionCandidateV2(input: CodexExtractionG
   return continueCodexExtractionV2(admitted)
 }
 
-async function admitCodexExtractionV2(input: CodexExtractionGenerationInputV2): Promise<CodexExtractionContinuationInputV2> {
+async function admitCodexExtractionV2(input: CodexExtractionGenerationInputV2 & { instructionLocale: LangCode }): Promise<CodexExtractionContinuationInputV2> {
   const scope = Object.freeze({ ...input.scope }), request = structuredClone(input.request), config = structuredClone(input.aiConfig)
   input.signal?.throwIfAborted()
   await assertCodexExtractionStartTargetUnblockedV2(scope, request)
-  const materials = await captureMaterialsV2(scope, request)
+  const materials = await captureMaterialsV2(scope, request, input.instructionLocale)
   const frontier = await prepareFrontierV2({ materials, config, pending: [{ startChar: 0, endChar: materials.source.rawText.length }],
     completed: [], previousPlanHash: null, predecessorHashes: [] })
   input.signal?.throwIfAborted()

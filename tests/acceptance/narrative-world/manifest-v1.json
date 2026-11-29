@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-field76-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-codex81-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-field76-v1.json",
+        "sha256": "86157574a707073d1bbc76545e168f0b295a829aed690076ce5bacaf45f6832f",
+        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-i18n-history-runtime63-v1.json",
+        "sha256": "4405c18730a81186257ee7b5c385f22b0ebd20513268bd4546c22a10fd106ef5",
+        "note": "Preserve the prior receipt before Codex instruction locale and native metadata projection. Independently measure the final manifest and changed source closure; original observations, gaps, unsupported outcomes and acceptance flags remain authoritative."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-inspiration72-v1.json",
         "sha256": "0ab1371f51c903fedda7d33f49b82ca4c9d03039af6ac560b940eec1592f5691",
