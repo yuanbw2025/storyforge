@@ -1,5 +1,12 @@
 # Models and APIs
 
+## November 29: New Kimi defaults and legacy-model notices
+
+New Kimi connections default to `kimi-k3`; saved legacy models, addresses, credentials, presets and routes are not migrated automatically. Notices apply only to registered official endpoints/same-origin proxies, without assuming private compatible addresses share that lifecycle. K3 follows its fixed sampling protocol without sending the retained temperature. Explicit output constraints use the appropriate parameter; unknown independent output capability does not invent a cap. Reasoning/prose remain separate, with actual usage and request receipts checked (#882).
+
+Legacy DeepSeek notices for official/registered Volcano endpoints are updated too, without automatic model changes or hidden retries. For authentication, balance or 400/404 errors, check the original connection and notice rather than repeatedly generating. Actual service availability and content quality still require verification (#735).
+
+
 ## November 27 follow-up: complete sources and unknown capacity
 
 New tasks assemble all selected registered materials without silently clipping them by old per-source/role quotas or source proportions. Proven model capacity governs physical-window checks. Unknown capacity no longer pretends to be a 4k/8k window: a complete request may be attempted, but the service may still reject it. Actual overflow determines semantic compression; entering a larger number cannot bypass service limits.

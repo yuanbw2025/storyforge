@@ -1,5 +1,10 @@
 # Using Prompts and creative methods
 
+## November 29: History templates and failed genre-pack switching
+
+Adjust overview, calendar and joint-history methods in their Current template panels. Actual templates/overrides enter frozen requests; changing defaults later does not rewrite old candidates. Templates do not grant extra sources or write fields (#811/#837). If a genre-pack batch switch encounters deleted/moved templates, it reports an incomplete switch with some templates possibly switched. Inspect actual activation before continuing instead of assuming all or none changed (#716).
+
+
 ## November 27 follow-up: long prompts and safe source reading
 
 Shared long-content paths no longer truncate prompt examples/candidates with old count and text caps. Complete selected materials still require source permissions, structure and real service-capability checks; new requests ignore old API output caps under #695, while content-length targets in creative tasks remain. Setting, reference and Codex long text can be read as safe Markdown, with explicit source editing. Preserve full constraints, steps and output formats when editing existing prompts/methods; formatting is not permission to abbreviate them. Reading sends no model request, and failed saves retain drafts. Based on #681/#688/#693/#694; see [settings](/en/features/longform/worlds-maps) for applicable fields.

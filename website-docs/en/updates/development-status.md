@@ -1,5 +1,18 @@
 # Pending development and branch audit
 
+## November 29: Local development, source deduplication and pending scope
+
+Reviewed 137 mainline merges from successful baseline `22764e67` through `2d342326`. The initial full inventory has 298 branches, 37 worktrees including detached, and 41 heads outside main ancestry. After correcting a transient Git observation during this task's checkout, nine other worktrees have uncommitted status. Deduplicate ancestry, stable patches, net differences and implementation rather than counting commits as features.
+
+- History #698, power #784/#792/#798, import #737/#777/#800/#801/#846/#848/#854/#857 and World history #865–#871 are merged. Old sources are not whole undelivered features. The 032 source has zero net files across 14 commits outside main; preserve its three dirty import changes. Deduplicate template sources, Markdown prototypes and save slices against merged implementation. Complete 037, physical IMEs and all-device long-text acceptance remain incomplete; the session-to-view entity-completion parameter gap remains.
+- `feat/i18n-implementation-20261127`: 198 non-equivalent patches, 767 net files and ten dirty Master UI/language-resource entries. No upstream; 205 commits absent from remote include historical integration and are not 205 features. Observed language catalogs and runtime/history error localization remain unmerged, not all languages enabled on the website. `feat/internationalization-20261127` separately retains three unpushed planning commits.
+- `feat/workshop-marketplace-20261116`: five committed writing-academy/modern-webfiction library and handoff records, without an open PR. The previous six dirty planning entries are now committed, not still six uncommitted files. Hosted preview/pending two-site publication records remain; no academy delivery on main/the official site is claimed.
+- `feat/world-atlas-skill`: two independent world-setting/atlas Skill packaging and label-documentation commits outside product main, not a new application map entry. `feat/luniang-3d-20261118` retains four local commits; dirty art entries changed from 6,308 to 430 without establishing art/content acceptance. Private materials are not published.
+- Existing dirty feedback 6, old extraction 9, old release 5, tool metadata 2, old budgets 31 and history/backup contracts 30 remain. Historical producer, power/target contracts, validation variants and zero-net chat planning keep their original review scope without automatic adoption.
+
+[#574](https://github.com/yuanbw2025/storyforge/pull/574) remains open and deduplicated against consumers such as #645; [#675](https://github.com/yuanbw2025/storyforge/pull/675) only archives traffic. See [compatibility](/en/updates/compatibility) for formal v4.0.9 versus later mainline. This task only changes the knowledge base, without committing, pushing, merging or cleaning that development. Full paths, commits and patch evidence stay private. Older dated entries below are historical snapshots.
+
+
 ## November 27, 2026 follow-up · covers/capacity merged; new local work needs review
 
 Reviewed successful baseline `0a447f38` through `27d3dffc`. The initial inventory contains **218 local branches, 47 worktrees (including detached), 36 heads outside main ancestry and 10 worktrees with uncommitted status**. Stable patches, net file differences, PRs and actual consumers are deduplicated rather than counting commits as features. Original branch/worktree states are preserved.
