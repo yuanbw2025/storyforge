@@ -7790,17 +7790,151 @@
         "HistoryCopilot/text,durable/sharedadoption internal errors;private stored defaulttitle.GeneralMaster/planner/review/repair.",
         "Otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.Fullassets47/251(204remaining),selects7/53(46remaining).Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "history-copilot-errors-62",
+      "date": "2026-11-29",
+      "baseCommit": "989a8cf6e176d93fdceb50e483355d035e8b1a08",
+      "sourceCommit": "9cc5ef12fd7426adc68b899f4ed5b683f4965eec",
+      "coreCommit": "e30aa36cc",
+      "status": "complete-copilot-and-dedicated-adoption-error-scope;whole-project-pending",
+      "scope": [
+        "Five Copilots/common source reading and dedicated history adoption branches.46 old nodes,36 new semantic messages+1existing identity;215error keys in6locales;original179entries unchanged.",
+        "Legacy diagnostics/tags/name/enumerable/JSON shape preserved;current-language native display.No owner/schema/permission/model-retry/Work-language change."
+      ],
+      "evidence": [
+        {
+          "command": "CI=1 node scripts/quality/check-merge-scope.mjs 989a8cf6e176d93fdceb50e483355d035e8b1a08",
+          "result": "212files3941pass9existing skips+73Nodepass.Original CI20s budget,no code/threshold changes.Original local5s broad run hit one TTRPG timeout;isolated13cases pass atoriginal5s.Duplicate invocations cancelled;old logs retained,not accepted as passes."
+        },
+        {
+          "command": "Actual parser/admission and native text adoption with registered source reading",
+          "result": "21independent before errors preserved;12sixlocaleWorld/Work stale text readiness/adoption cases retain exactauthor/candidate/database bytes.18actualnativecandidate UI cases keeprawresponse/disabledadoption/inputnodes;no model/network;World0Work.7whole-file policy comparisons+4mutants are external construction evidence;permanentchecksguardbehaviorandbareerrors."
+        },
+        {
+          "command": "Full app/UI-preview/adventure/PWA build;original budgets;compiled public error APIs",
+          "result": "entry13.4/5.6gzip,largest594.3/165.5gzip,pdf2157.9/475.2gzip KiB.1284native displays+204legacy-tag checks;0errors/external/model.458currentnarrativebindings;alloldobservations/gaps/acceptanceflagsunchanged.No extra browser UI run in62."
+        }
+      ],
+      "artifactId": "history-copilot-errors-9cc5ef12f",
+      "runtimeInitialSealedFiles": 120,
+      "inventory": {
+        "sourceCommit": "9cc5ef12fd7426adc68b899f4ed5b683f4965eec",
+        "exactGitPaths": true,
+        "count": 19466,
+        "pathSetSHA256": "140005c6b32d4dce53418eb94a641f2e7ba3ad50aa1518c9078760e1552da981",
+        "compressedSHA256": "caabaee3bcbfabfac6e93b1c2e90a01b79058d8daa0f2d82fffe3ae11b1a44f4",
+        "summary": {
+          "files": 19466,
+          "hanFiles": 12688,
+          "hanLines": 324990,
+          "localeFiles": 555,
+          "pathHanFiles": 138,
+          "manualReviewFiles": 598,
+          "readErrors": 0,
+          "areas": {
+            "root-and-other": {
+              "files": 45,
+              "hanFiles": 24,
+              "hanLines": 2752,
+              "localeFiles": 4,
+              "reviewFiles": 0
+            },
+            "github-and-distribution": {
+              "files": 24,
+              "hanFiles": 16,
+              "hanLines": 344,
+              "localeFiles": 0,
+              "reviewFiles": 0
+            },
+            "native-clients": {
+              "files": 115,
+              "hanFiles": 16,
+              "hanLines": 67,
+              "localeFiles": 1,
+              "reviewFiles": 28
+            },
+            "engineering-documents": {
+              "files": 98,
+              "hanFiles": 90,
+              "hanLines": 26271,
+              "localeFiles": 7,
+              "reviewFiles": 6
+            },
+            "assets-examples-packages": {
+              "files": 122,
+              "hanFiles": 50,
+              "hanLines": 792,
+              "localeFiles": 6,
+              "reviewFiles": 69
+            },
+            "tooling-services": {
+              "files": 223,
+              "hanFiles": 88,
+              "hanLines": 1449,
+              "localeFiles": 31,
+              "reviewFiles": 0
+            },
+            "website-and-preview": {
+              "files": 125,
+              "hanFiles": 65,
+              "hanLines": 2884,
+              "localeFiles": 4,
+              "reviewFiles": 55
+            },
+            "application": {
+              "files": 2576,
+              "hanFiles": 2135,
+              "hanLines": 51912,
+              "localeFiles": 124,
+              "reviewFiles": 15
+            },
+            "language-resources": {
+              "files": 292,
+              "hanFiles": 42,
+              "hanLines": 3906,
+              "localeFiles": 59,
+              "reviewFiles": 0
+            },
+            "ai-context-governance": {
+              "files": 378,
+              "hanFiles": 304,
+              "hanLines": 15746,
+              "localeFiles": 51,
+              "reviewFiles": 0
+            },
+            "tests-and-fixtures": {
+              "files": 15147,
+              "hanFiles": 9680,
+              "hanLines": 210456,
+              "localeFiles": 264,
+              "reviewFiles": 373
+            },
+            "public-knowledge-base": {
+              "files": 321,
+              "hanFiles": 178,
+              "hanLines": 8411,
+              "localeFiles": 4,
+              "reviewFiles": 52
+            }
+          }
+        }
+      },
+      "remaining": [
+        "Historydurable/strict-result/internalerrors;genericMasterstringflattening/planner/review/repair;storedsystemtitlesandgenericsharedadoption.",
+        "Otherproducts/nativeclients/players/docs/help/media/units/realmodels/human/release.Fullassets47/251,selects7/53.Foreignreadyfalse;wholegoalnotcomplete.No push/mainmerge/deploy/release."
+      ]
     }
   ],
   "latestDiscovery": {
-    "commit": "21d8848d79edb9ff488a6a2021f04c30aad7782f",
-    "files": 19460,
-    "hanFiles": 12689,
-    "hanLines": 324929,
+    "commit": "9cc5ef12fd7426adc68b899f4ed5b683f4965eec",
+    "files": 19466,
+    "hanFiles": 12688,
+    "hanLines": 324990,
     "manualReviewFiles": 598,
     "readErrors": 0,
     "semanticReview": "pending",
-    "compressedSHA256": "f9fa4a9c85c841700d77233d7af41901015025aefb04c88639d9e8758e915a01",
-    "artifactId": "history-candidate-errors-21d8848d7"
+    "compressedSHA256": "caabaee3bcbfabfac6e93b1c2e90a01b79058d8daa0f2d82fffe3ae11b1a44f4",
+    "artifactId": "history-copilot-errors-9cc5ef12f"
   }
 }
