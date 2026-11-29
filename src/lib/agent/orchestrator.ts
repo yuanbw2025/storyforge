@@ -19,7 +19,7 @@ import type { HistoryEventCreationSnapshotV1 } from '../history/event-creation-a
 import { prepareHistoryTextCopilotV1, parseHistoryTextOutputV1, parseHistoryTextRequestV1, adoptRestoredHistoryTextCandidateV1, type HistoryTextRequestV1, type HistoryTextSnapshotV1 } from './history-text-copilot'
 import { preparePowerAuthoringCopilotV1, parsePowerAuthoringCandidateV1, parsePowerAuthoringRequestV1, adoptRestoredPowerAuthoringCandidateV1, type PowerAuthoringRequestV1, type PowerAuthoringCopilotSnapshotV1 } from './power-authoring-copilot'
 import { requireFixedBudgetValueV1 } from './finite-budget'
-import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest } from '../inspiration/preparation'
+import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest, inspirationReverseModeFromRequest } from '../inspiration/preparation'
 import { INSPIRATION_PREPARATION_LABELS, isInspirationPreparationMode } from '../inspiration/preparation'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { useDetailedOutlineStore } from '../../stores/detailed-outline'
@@ -466,7 +466,7 @@ function governedPromptModuleForTaskV1(
   const skill = resolveAgentSkillV1(task.agentId, task.skillId)
   if (skill.id === 'inspiration.prepare') return INSPIRATION_PREPARATION_MODULES[inspirationPreparationModeFromRequest(task.instruction)]
   if (skill.id === 'inspiration.reverse') {
-    const mode = /灵感反推模式=(single|multiworld)\b/.exec(task.instruction)?.[1]
+    const mode = inspirationReverseModeFromRequest(task.instruction)
     if (mode) return mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   }
   if (skill.executionMode === 'history-keyword-refine') return 'history.keyword-refine'
@@ -487,10 +487,12 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
   const tasks = await Promise.all(plan.tasks.map(async originalTask => {
     let task = originalTask
     if (task.agentId === 'inspiration' && resolveAgentSkillV1(task.agentId, task.skillId).id === 'inspiration.reverse'
-      && !/灵感反推模式=(single|multiworld)\b/.test(task.instruction)) {
+      && !inspirationReverseModeFromRequest(task.instruction)) {
       const project = await db.projects.get(projectId)
       if (!project) throw new Error('项目不存在。')
-      task = { ...task, instruction: `灵感反推模式=${project.enableMultiWorld ? 'multiworld' : 'single'}。\n${task.instruction}` }
+      task = { ...task, instruction: masterGenerationTranslator(instructionLocale)('inspirationModePrefix', {
+        mode: project.enableMultiWorld ? 'multiworld' : 'single', instruction: task.instruction,
+      }) }
     }
     const expectedModuleKey = governedPromptModuleForTaskV1(task)
     if (!expectedModuleKey) {
@@ -1793,7 +1795,7 @@ async function executeSequentialMasterAgentPlan(
           node: prepared.node,
           prepared: prepared.prepared,
           budget,
-          callLabel: '灵感领域 Agent',
+          callLabel: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('inspirationCallLabel'),
           maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
         })
         const draft = JSON.stringify(result.output, null, 2)
@@ -1804,7 +1806,7 @@ async function executeSequentialMasterAgentPlan(
             agentId: task.agentId,
             skillId: skill.id as AgentSkillId,
             executionBinding,
-            label: skill.id === 'inspiration.prepare' ? '灵感准备版本' : '灵感反推版本',
+            label: masterUITranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')(skill.id === 'inspiration.prepare' ? 'inspirationPreparationCandidate' : 'inspirationReverseCandidate'),
             promptExecutionEvidence: task.promptExecution ? prepared.promptExecutionEvidence : undefined,
             contextSources: prepared.contextSources,
             contextEvidence: prepared.contextEvidence,

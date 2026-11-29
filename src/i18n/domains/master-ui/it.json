@@ -537,5 +537,7 @@
   "storyAuthorHint": "Richieste dell’autore: {hint}",
   "settingsReadIncomplete": "Il caricamento delle impostazioni è incompleto. Il contenuto esistente è invariato. Ricarica prima di continuare a modificare.",
   "settingsReadRetry": "Ricarica le impostazioni",
-  "settingsReadGuard": "Protezione della lettura delle impostazioni"
+  "settingsReadGuard": "Protezione della lettura delle impostazioni",
+  "inspirationPreparationCandidate": "Versione preparatoria dell’ispirazione",
+  "inspirationReverseCandidate": "Versione sviluppata dall’ispirazione"
 }

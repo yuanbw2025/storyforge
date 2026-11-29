@@ -61,5 +61,13 @@
   "policyStoryPartial": "Mantieni fissi mondo e campi del nucleo narrativo esistenti, completando soltanto il campo di destinazione. Personaggi, linee narrative o scalette possono ricostruire collegamenti mancanti, senza sovrascrivere altri campi compilati né scrivere deduzioni in campi diversi.",
   "policyStoryComplete": "Genera il campo seguendo rigorosamente mondo e nucleo narrativo compilati, usando personaggi, linee narrative e scalette per verificarne la compatibilità a valle. Le evidenze a valle non possono sovrascrivere contenuti confermati a monte.",
   "characterCallLabel": "Agent dei personaggi",
-  "storyCallLabel": "Skill del nucleo narrativo"
+  "storyCallLabel": "Skill del nucleo narrativo",
+  "inspirationPreparationHard": "[Contratto di output della proposta preparatoria] Azione attuale: {mode}. Restituisci un oggetto JSON con esattamente summary, authorMaterial, proposals e openQuestions alla radice. Ogni elemento di proposals contiene solo title/content. Organizzazione: 0–1 elementi; confronto e posizionamento aperto: 2–4; approfondimento: 1–4 punti compatibili; posizionamento definito: esattamente 1. Solo la conferma dell’autore permette il salvataggio come versione preparatoria del Work corrente. Non dichiarare scritture in mondo, personaggi o metadati dell’opera.",
+  "inspirationReverseHard": "[Contratto di output dello sviluppo completo dai frammenti] Restituisci un oggetto JSON con queste chiavi alla radice: {fields}. Le proposte richiedono revisione e conferma dell’autore. Non dichiarare che siano già state scritte nel mondo, nei personaggi o nel nucleo narrativo.",
+  "inspirationRegisteredMaterial": "[Materiale completo letto dalle fonti registrate]\n{context}",
+  "inspirationModePrefix": "inspirationMode={mode}.\n{instruction}",
+  "inspirationCallLabel": "Agent del dominio dell’ispirazione",
+  "policyInspirationEmpty": "Non sviluppare dai frammenti senza una selezione dell’autore; chiedi prima di fornire o selezionare l’ispirazione.",
+  "policyInspirationPartial": "Usa l’ispirazione selezionata come unico spunto fornito dall’autore e distingui chiaramente l’originale dalle integrazioni dedotte.",
+  "policyInspirationComplete": "Conserva integralmente l’intento centrale dell’ispirazione selezionata, quindi strutturalo in una proposta da confermare."
 }

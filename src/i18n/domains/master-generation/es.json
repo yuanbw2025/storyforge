@@ -61,5 +61,13 @@
   "policyStoryPartial": "Mantén fijos el mundo y los campos del núcleo narrativo existentes y completa solo el campo de destino. Los personajes, las líneas narrativas o los esquemas pueden ayudar a deducir conexiones ausentes, sin sobrescribir otros campos completados ni escribir deducciones en campos distintos.",
   "policyStoryComplete": "Genera el campo siguiendo estrictamente el mundo y el núcleo narrativo completados, y comprueba la compatibilidad posterior con personajes, líneas narrativas y esquemas. Las evidencias posteriores no pueden sobrescribir el contenido previo confirmado.",
   "characterCallLabel": "Agent de personajes",
-  "storyCallLabel": "Skill del núcleo narrativo"
+  "storyCallLabel": "Skill del núcleo narrativo",
+  "inspirationPreparationHard": "[Contrato de salida de la propuesta preparatoria] Acción actual: {mode}. Devuelve un objeto JSON con exactamente summary, authorMaterial, proposals y openQuestions en la raíz. Cada elemento de proposals contiene solo title/content. Organización: 0–1 elementos; comparación y posicionamiento abierto: 2–4; profundización: 1–4 puntos compatibles; posicionamiento definido: exactamente 1. Solo la confirmación del autor permite guardar una versión preparatoria del Work actual. No afirmes haber escrito en mundo, personajes ni metadatos de la obra.",
+  "inspirationReverseHard": "[Contrato de salida del desarrollo completo desde fragmentos] Devuelve un objeto JSON con estas claves en la raíz: {fields}. Las propuestas requieren revisión y confirmación del autor. No afirmes que ya se hayan escrito en mundo, personajes o núcleo narrativo.",
+  "inspirationRegisteredMaterial": "[Material completo leído de las fuentes registradas]\n{context}",
+  "inspirationModePrefix": "inspirationMode={mode}.\n{instruction}",
+  "inspirationCallLabel": "Agent del ámbito de inspiración",
+  "policyInspirationEmpty": "No desarrolles a partir de fragmentos sin la selección del autor; pídele primero que aporte o seleccione la inspiración.",
+  "policyInspirationPartial": "Usa la inspiración seleccionada como única semilla aportada por el autor y distingue claramente el original de las adiciones inferidas.",
+  "policyInspirationComplete": "Conserva íntegramente la intención central de la inspiración seleccionada y estructúrala después como propuesta que confirmar."
 }

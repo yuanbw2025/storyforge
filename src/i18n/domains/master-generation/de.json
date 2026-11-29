@@ -61,5 +61,13 @@
   "policyStoryPartial": "Halte vorhandene Weltangaben und Felder des Erzählkerns fest und ergänze nur das Zielfeld. Figuren, Handlungsstränge oder Gliederungen können fehlende Verbindungen erschließen; überschreibe dabei keine anderen ausgefüllten Felder und schreibe die Ableitungen nicht in andere Felder.",
   "policyStoryComplete": "Erstelle das Zielfeld streng anhand der ausgefüllten Weltangaben und des Erzählkerns. Prüfe mit vorhandenen Figuren, Handlungssträngen und Gliederungen die nachgelagerte Vereinbarkeit. Nachgelagerte Belege dürfen bestätigten vorgelagerten Inhalt nicht überschreiben.",
   "characterCallLabel": "Figuren-Agent",
-  "storyCallLabel": "Skill für den Erzählkern"
+  "storyCallLabel": "Skill für den Erzählkern",
+  "inspirationPreparationHard": "[Ausgabevertrag für den Vorbereitungsvorschlag] Aktuelle Handlung: {mode}. Gib ein JSON-Objekt mit genau summary, authorMaterial, proposals und openQuestions auf oberster Ebene aus. Jeder proposals-Eintrag enthält nur title/content. Ordnen: 0–1 Einträge; Vergleich und offene Positionierung: 2–4; Vertiefen: 1–4 vereinbare Punkte; festgelegte Positionierung: genau 1. Erst die Bestätigung des Autors erlaubt das Speichern als Vorbereitungsversion des aktuellen Work. Behaupte keinen Eintrag in Welt, Figuren oder Werkmetadaten.",
+  "inspirationReverseHard": "[Ausgabevertrag für die vollständige Ausarbeitung aus Fragmenten] Gib ein JSON-Objekt mit diesen Schlüsseln auf oberster Ebene aus: {fields}. Vorschläge erfordern Bearbeitung und Bestätigung durch den Autor. Behaupte nicht, sie seien bereits in Welt, Figuren oder Erzählkern eingetragen.",
+  "inspirationRegisteredMaterial": "[Vollständiges Material aus registrierten Quellen]\n{context}",
+  "inspirationModePrefix": "inspirationMode={mode}.\n{instruction}",
+  "inspirationCallLabel": "Agent für den Bereich Inspiration",
+  "policyInspirationEmpty": "Ohne vom Autor ausgewählte Ideenfragmente darf keine Ausarbeitung stattfinden. Bitte zuerst um Bereitstellung oder Auswahl von Ideen.",
+  "policyInspirationPartial": "Verwende ausschließlich die ausgewählten Ideen als Ausgangsmaterial des Autors und trenne ursprüngliche Inspiration klar von erschlossenen Ergänzungen.",
+  "policyInspirationComplete": "Bewahre die gesamte Kernabsicht der ausgewählten Ideen und strukturiere sie dann zu einem bestätigbaren Vorschlag."
 }

@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "drafting",
   "workStatusStateOngoing": "ongoing",
   "workStatusStatePaused": "paused",
-  "workStatusStateCompleted": "completed"
+  "workStatusStateCompleted": "completed",
+  "labelInspirationWorkspace": "增量灵感工作区",
+  "inspirationFusionHeader": "【本次参与融合的灵感碎片】",
+  "inspirationFragmentLabel": "碎片 {index}",
+  "inspirationPreviousPreparation": "\n【上一版已确认准备材料（不等于正式世界/人物事实）】",
+  "inspirationPreviousFramework": "\n【上一版已确认框架】",
+  "inspirationIncrementalInstruction": "\n【增量融合要求】保留未被新碎片否定的有效内容；明确吸收新增内容并解决冲突。不要简单覆盖，也不要重复堆砌。输出仍须严格遵守原 JSON 结构。",
+  "inspirationComparisonHeader": "\n【最近已确认的方向比较·版本{id}】以下仍是备选方向，只能采用作者本轮明确选择的方向，不自动全部混合："
 }

@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "Bozza",
   "workStatusStateOngoing": "In corso",
   "workStatusStatePaused": "In pausa",
-  "workStatusStateCompleted": "Completata"
+  "workStatusStateCompleted": "Completata",
+  "labelInspirationWorkspace": "Spazio di ispirazione incrementale",
+  "inspirationFusionHeader": "[Frammenti di ispirazione selezionati per questa fusione]",
+  "inspirationFragmentLabel": "Frammento {index}",
+  "inspirationPreviousPreparation": "\n[Materiale preparatorio già confermato, non fatti formali su mondo o personaggi]",
+  "inspirationPreviousFramework": "\n[Struttura già confermata]",
+  "inspirationIncrementalInstruction": "\n[Requisiti della fusione incrementale] Conserva i contenuti validi non contraddetti dai nuovi frammenti. Integra esplicitamente le aggiunte e risolvi i conflitti, senza semplice sovrascrittura o accumulo di ripetizioni. Mantieni rigorosamente la struttura JSON originale.",
+  "inspirationComparisonHeader": "\n[Ultimo confronto di direzioni confermato · versione {id}] Restano alternative. Usa solo la direzione scelta esplicitamente dall’autore per questa fase, senza mescolarle automaticamente tutte:"
 }

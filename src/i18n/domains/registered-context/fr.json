@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "Brouillon",
   "workStatusStateOngoing": "En cours",
   "workStatusStatePaused": "En pause",
-  "workStatusStateCompleted": "Terminée"
+  "workStatusStateCompleted": "Terminée",
+  "labelInspirationWorkspace": "Espace d’inspiration incrémentale",
+  "inspirationFusionHeader": "[Fragments sélectionnés pour cette fusion]",
+  "inspirationFragmentLabel": "Fragment {index}",
+  "inspirationPreviousPreparation": "\n[Préparation précédemment confirmée, sans valeur de faits officiels sur le monde ou les personnages]",
+  "inspirationPreviousFramework": "\n[Structure précédemment confirmée]",
+  "inspirationIncrementalInstruction": "\n[Consignes de fusion incrémentale] Conservez le contenu valide que les nouveaux fragments ne contredisent pas. Intégrez explicitement les ajouts et résolvez les conflits, sans écrasement simple ni accumulation de répétitions. Respectez strictement la structure JSON initiale.",
+  "inspirationComparisonHeader": "\n[Dernière comparaison de directions confirmée · version {id}] Ces directions restent des alternatives. N’utilisez que celle explicitement choisie par l’auteur pour cette étape ; ne les mélangez pas automatiquement toutes :"
 }

@@ -251,6 +251,11 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-story-core-presentation.test.ts', 'tests/regression/R-I18N-story-core-ui.test.tsx', 'tests/regression/R-HARNESS31-story-core-panel-ui.test.tsx', 'tests/regression/R-HARNESS31-story-core-agent.test.ts', 'tests/regression/R-LOCAL-SAVE-story-core.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|domains\/(?:master-generation|registered-context|master-ui)\/|master-candidate-label\.|registered-context\.)/.test(path)
+    || ['src/lib/agent/inspiration-copilot.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/inspiration/preparation.ts', 'src/lib/inspiration/workspace.ts', 'src/lib/registry/context-sources.ts', 'src/lib/ai/inspiration-reverse.ts', 'src/lib/ai/prompt-seeds-preparation.ts', 'src/i18n/catalog-source-hashes.json', 'tests/helpers/inspiration-i18n-fixture.ts', 'tests/fixtures/i18n/inspiration-preparation-resources-v1.json', 'tests/fixtures/i18n/inspiration-preparation-runtime-legacy-v1.json', 'tests/fixtures/i18n/inspiration-fusion-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-inspiration-preparation-resources.test.ts', 'tests/regression/R-I18N-inspiration-generation.test.ts', 'tests/regression/R-I18N-inspiration-durable-language.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')

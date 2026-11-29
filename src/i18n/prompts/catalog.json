@@ -204,6 +204,26 @@
     "SF-TOOLS-inspiration.reverse.multiworld": {
       "sourceHash": "3eb4e5799dd291b54503c59b334edca8f498650431074bda20093a3b9053f430",
       "moduleKey": "inspiration.reverse.multiworld"
+    },
+    "SF-PREP-inspiration.prepare.organize": {
+      "sourceHash": "0181f9ab3c053f54b2a7239d40fa60c88417773c2c7979bc3f9c856209eff851",
+      "moduleKey": "inspiration.prepare.organize"
+    },
+    "SF-PREP-inspiration.prepare.compare": {
+      "sourceHash": "ca8c49ea32a369486c6dea23f06ac4f16696fee7c43e67897ef2e3ad5a2dd0a8",
+      "moduleKey": "inspiration.prepare.compare"
+    },
+    "SF-PREP-inspiration.prepare.deepen": {
+      "sourceHash": "56455bb30d15248b9f41bc8ab1a29dac5a196780e205f8636c4245527f365e31",
+      "moduleKey": "inspiration.prepare.deepen"
+    },
+    "SF-PREP-inspiration.prepare.position-open": {
+      "sourceHash": "e9bef93f4a3ff337341d4eb3497f6f06fd7e3d961d91b3d9402caec7481f2074",
+      "moduleKey": "inspiration.prepare.position-open"
+    },
+    "SF-PREP-inspiration.prepare.position-defined": {
+      "sourceHash": "05825ddab9154a40905f6353a323588084cb9e7565b1152f226b1f5ec3a97809",
+      "moduleKey": "inspiration.prepare.position-defined"
     }
   }
 }

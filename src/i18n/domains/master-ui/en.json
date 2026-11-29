@@ -537,5 +537,7 @@
   "storyAuthorHint": "Author’s requirements: {hint}",
   "settingsReadIncomplete": "Settings could not be fully loaded. Existing content is unchanged. Reload before continuing to edit.",
   "settingsReadRetry": "Reload settings",
-  "settingsReadGuard": "Settings read protection"
+  "settingsReadGuard": "Settings read protection",
+  "inspirationPreparationCandidate": "Inspiration preparation version",
+  "inspirationReverseCandidate": "Reverse-developed inspiration version"
 }

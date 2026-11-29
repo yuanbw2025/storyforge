@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "Borrador",
   "workStatusStateOngoing": "En curso",
   "workStatusStatePaused": "En pausa",
-  "workStatusStateCompleted": "Completada"
+  "workStatusStateCompleted": "Completada",
+  "labelInspirationWorkspace": "Espacio de inspiración incremental",
+  "inspirationFusionHeader": "[Fragmentos de inspiración seleccionados para esta fusión]",
+  "inspirationFragmentLabel": "Fragmento {index}",
+  "inspirationPreviousPreparation": "\n[Material preparatorio ya confirmado, no hechos formales del mundo ni de los personajes]",
+  "inspirationPreviousFramework": "\n[Estructura ya confirmada]",
+  "inspirationIncrementalInstruction": "\n[Requisitos de fusión incremental] Conserva el contenido válido que no contradigan los nuevos fragmentos. Incorpora expresamente lo añadido y resuelve conflictos, sin sobrescribir sin más ni acumular repeticiones. Respeta estrictamente la estructura JSON original.",
+  "inspirationComparisonHeader": "\n[Última comparación de direcciones confirmada · versión {id}] Siguen siendo alternativas. Usa solo la dirección elegida expresamente por el autor para esta fase; no las mezcles automáticamente todas:"
 }

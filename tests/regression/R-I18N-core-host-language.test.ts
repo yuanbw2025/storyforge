@@ -53,14 +53,21 @@ afterEach(() => {
   usePromptStore.setState({ templates: [], loaded: false }); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks()
 })
 
-it('retains eight independent pre-edit requests, evidence hashes and author snapshots when old packets omit language after a UI switch', async () => {
+it('preserves eight legacy request snapshots after switching, with only the contradictory multiworld root-key instruction corrected', async () => {
   for (const row of gold.cases) {
     await restore(row); setLang('es')
     const before = await tableSnapshot(), options = row.input.promptExecution ? parsePromptExecutionOptionsV1(row.input.promptExecution) : undefined
     const prepared = await prepareRow(row, options)
-    expect(prepared.prepared.messages).toEqual(row.messages)
+    // The old multiworld hard wrapper required an extra key rejected by the
+    // existing parser. Only that contradictory root-key list is corrected.
+    const messages = row.kind === 'inspiration-multi' ? row.messages.map(message => ({ ...message,
+      content: message.content.replace('worlds、primaryWorldIndex、storyCore、characters', 'storyCore、worlds、characters'),
+    })) : row.messages
+    expect(prepared.prepared.messages).toEqual(messages)
     expect(prepared.snapshot).toEqual(row.snapshot)
-    expect(prepared.promptExecutionEvidence ?? null).toEqual(row.promptExecutionEvidence)
+    const evidence = row.kind === 'inspiration-multi' && row.promptExecutionEvidence
+      ? { ...row.promptExecutionEvidence, renderedPromptHash: await hashCanonicalValue(messages) } : row.promptExecutionEvidence
+    expect(prepared.promptExecutionEvidence ?? null).toEqual(evidence)
     expect(await tableSnapshot()).toEqual(before)
   }
 })

@@ -618,3 +618,11 @@ test('story field presentation changes retain native clicks, stable targets, old
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('inspiration changes retain whole preparation assets,all seven captured requests and actual durable transport checks', () => {
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/domains/master-generation/de.json', 'src/i18n/domains/registered-context/es.json', 'src/i18n/domains/master-ui/it.json', 'src/i18n/master-candidate-label.ts', 'src/i18n/registered-context.ts', 'src/lib/agent/inspiration-copilot.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/inspiration/preparation.ts', 'src/lib/inspiration/workspace.ts', 'src/lib/registry/context-sources.ts', 'src/lib/ai/inspiration-reverse.ts', 'src/lib/ai/prompt-seeds-preparation.ts', 'src/i18n/catalog-source-hashes.json', 'tests/helpers/inspiration-i18n-fixture.ts', 'tests/fixtures/i18n/inspiration-preparation-resources-v1.json', 'tests/fixtures/i18n/inspiration-preparation-runtime-legacy-v1.json', 'tests/fixtures/i18n/inspiration-fusion-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-inspiration-preparation-resources.test.ts', 'R-I18N-inspiration-generation.test.ts', 'R-I18N-inspiration-durable-language.test.ts']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})

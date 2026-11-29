@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "Drafting",
   "workStatusStateOngoing": "In progress",
   "workStatusStatePaused": "Paused",
-  "workStatusStateCompleted": "Completed"
+  "workStatusStateCompleted": "Completed",
+  "labelInspirationWorkspace": "Incremental inspiration workspace",
+  "inspirationFusionHeader": "[Inspiration fragments selected for this fusion]",
+  "inspirationFragmentLabel": "Fragment {index}",
+  "inspirationPreviousPreparation": "\n[Previously confirmed preparation material, not formal world or character facts]",
+  "inspirationPreviousFramework": "\n[Previously confirmed framework]",
+  "inspirationIncrementalInstruction": "\n[Incremental fusion requirements] Retain valid content not contradicted by new fragments. Incorporate additions explicitly and resolve conflicts. Do not simply overwrite or pile up repetitions. Keep the original JSON structure strictly.",
+  "inspirationComparisonHeader": "\n[Latest confirmed direction comparison · version {id}] These remain alternatives. Use only the direction explicitly chosen by the author for this round; do not automatically mix them all:"
 }

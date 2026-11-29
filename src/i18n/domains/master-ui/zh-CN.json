@@ -537,5 +537,7 @@
   "storyAuthorHint": "作者要求：{hint}",
   "settingsReadIncomplete": "设定读取未完成。已有内容未被改写，请重新读取后继续编辑。",
   "settingsReadRetry": "重新读取设定",
-  "settingsReadGuard": "设定读取保护"
+  "settingsReadGuard": "设定读取保护",
+  "inspirationPreparationCandidate": "灵感准备版本",
+  "inspirationReverseCandidate": "灵感反推版本"
 }

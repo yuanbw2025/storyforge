@@ -1,4 +1,9 @@
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { resolvePromptExecutionInstructionLocaleV1 } from './prompt-execution'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import { hashCanonicalValue } from './run/hash'
 import { usePromptStore } from '../../stores/prompt'
 import { INSPIRATION_PREPARATION_MODULES } from '../inspiration/preparation-contract'
@@ -50,7 +55,6 @@ import {
 } from './context-compression'
 import { executeAgentTool } from './tool-registry'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillInputStateV1,
   resolveAgentSkillV1,
   type AgentSkillId,
@@ -73,6 +77,7 @@ export interface InspirationWorkspaceSnapshot {
 }
 
 export interface InspirationCopilotInput {
+  instructionLocale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   projectName: string
@@ -199,9 +204,7 @@ export function parseInspirationCandidateDraft(
   mode: InspirationResultMode,
 ): InspirationCopilotResult {
   if (isInspirationPreparationMode(mode)) return parseInspirationPreparationDraft(draft, mode)
-  const fields = mode === 'multiworld'
-    ? ['storyCore', 'worlds', 'characters']
-    : ['worldview', 'history', 'storyCore', 'characters']
+  const fields = inspirationReverseRootFieldsV1(mode)
   return parseStructuredOutputV1({
     raw: draft,
     contract: {
@@ -223,11 +226,17 @@ export function parseInspirationCandidateDraft(
   })
 }
 
+/** The prompt and deterministic parser use the same existing root contract. */
+export function inspirationReverseRootFieldsV1(mode: 'single' | 'multiworld'): string[] {
+  return mode === 'multiworld' ? ['storyCore', 'worlds', 'characters'] : ['worldview', 'history', 'storyCore', 'characters']
+}
+
 /**
  * 只把作者明确选择的灵感碎片交给正式 Agent read tool，再冻结候选写回快照。
  * 用户本轮要求是手动输入，不作为项目事实写库。
  */
 export async function prepareInspirationCopilot(input: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   selectedFragmentIds: string[]
@@ -239,11 +248,19 @@ export async function prepareInspirationCopilot(input: {
   promptExecution?: PromptExecutionOptionsV1
   signal?: AbortSignal
 }, dependencies: InspirationCopilotDependencies = {}): Promise<PreparedInspirationCopilot> {
+  const suppliedPrompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution) : undefined
+  const locale = resolvePromptExecutionInstructionLocaleV1(suppliedPrompt, input.locale)
+  const preparationMode = input.skillId === 'inspiration.prepare' ? inspirationPreparationModeFromRequest(input.authorRequest) : undefined
+  const moduleKeys = preparationMode ? [INSPIRATION_PREPARATION_MODULES[preparationMode]] as const
+    : ['inspiration.reverse', 'inspiration.reverse.multiworld'] as const
+  // Capture the active raw template before any resource or database wait.
+  const templateSnapshots = !suppliedPrompt ? new Map(moduleKeys.map(key => [key, structuredClone(usePromptStore.getState().getActive(key, 'zh-CN'))])) : undefined
+  await prepareMasterGenerationLocale(locale)
+  await prepareBuiltinPromptLocale(locale)
+  const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
-  const mode: InspirationResultMode = input.skillId === 'inspiration.prepare'
-    ? inspirationPreparationModeFromRequest(input.authorRequest)
-    : project.enableMultiWorld ? 'multiworld' : 'single'
+  const mode: InspirationResultMode = preparationMode ?? (project.enableMultiWorld ? 'multiworld' : 'single')
   const readScope = await resolveReadScopeLike(input.scope ?? input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
@@ -294,6 +311,7 @@ export async function prepareInspirationCopilot(input: {
       model: config.model,
       contextPolicy,
       sourceTransformer: compression?.sourceTransformer,
+      ...(locale === 'zh-CN' ? {} : { locale }),
     },
     { fragmentIds: selectedFragmentIds, mode, ...(directionIndex != null ? { directionIndex } : {}) },
   )
@@ -316,8 +334,9 @@ export async function prepareInspirationCopilot(input: {
     evidenceFromContextResult(contextProfile, context.meta),
     inputState,
   )
-  const inputGuidance = buildAgentSkillInputGuidanceV1(skill, inputState)
+  const inputGuidance = buildCoreSkillInputGuidanceV1(skill, inputState, locale)
   const nodeInput: InspirationCopilotInput = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     projectName: work.title,
@@ -333,19 +352,21 @@ export async function prepareInspirationCopilot(input: {
     routingCategory,
     signal: input.signal,
   }
-  if (isInspirationPreparationMode(mode) || input.promptExecution) {
+  if (isInspirationPreparationMode(mode) || suppliedPrompt || input.locale !== undefined || locale !== 'zh-CN') {
     const moduleKey = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_MODULES[mode] : mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
-    const options = input.promptExecution
-      ? parsePromptExecutionOptionsV1(input.promptExecution, moduleKey)
-      : await freezePromptExecutionOptionsV1({ request: { version: 1, moduleKey }, template: usePromptStore.getState().getActive(moduleKey) })
+    const options = suppliedPrompt
+      ? parsePromptExecutionOptionsV1(suppliedPrompt, moduleKey)
+      : await freezePromptExecutionOptionsV1({ request: { version: 1, moduleKey }, instructionLocale: locale,
+        template: resolveBuiltinPrompt(templateSnapshots!.get(moduleKey)!, locale) })
     const rendered = await renderFrozenPromptExecutionV1({
       options,
       context: { inspiration: nodeInput.contextText, userHint: authorRequest, projectName: work.title, genres: work.genres.join('/') },
-      hardSystem: isInspirationPreparationMode(mode) ? `【准备候选输出合同】当前动作${mode}。只输出单个JSON对象，顶层键必须为summary、authorMaterial、proposals、openQuestions。proposals每项只有title/content；整理0—1项，比较及未定定位2—4项，深化1—4项兼容要点，明确定位恰好1项。准备结果只可经作者确认保存当前Work的准备版本，不能宣称写入世界、人物或作品元信息。` : `【完整反推输出合同】只输出单个JSON对象，顶层键为${mode === 'multiworld' ? 'worlds、primaryWorldIndex、storyCore、characters' : 'worldview、history、storyCore、characters'}。候选须经作者编辑确认，不能宣称已经写入世界、人物或故事核心。`,
+      hardSystem: isInspirationPreparationMode(mode) ? t('inspirationPreparationHard', { mode })
+        : t('inspirationReverseHard', { fields: inspirationReverseRootFieldsV1(mode).join(t('inputSeparator')) }),
       authorInstruction: authorRequest,
     })
     if (!rendered.messages.some(message => message.content.includes(nodeInput.contextText))) {
-      rendered.messages.push({ role: 'user', content: `【登记读取的完整素材】\n${nodeInput.contextText}` })
+      rendered.messages.push({ role: 'user', content: t('inspirationRegisteredMaterial', { context: nodeInput.contextText }) })
       rendered.evidence.renderedPromptHash = await hashCanonicalValue(rendered.messages)
     }
     // B20a: the registered Skill limit is a governance ceiling for the author's
@@ -411,19 +432,21 @@ export function createInspirationCopilotNode(
     kind: isInspirationPreparationMode(input.mode) ? 'inspiration.prepare' : input.mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse',
     editableInput: true,
     assembleInput: current => current.frozenPromptMessages?.map(message => ({ ...message })) ?? (isInspirationPreparationMode(current.mode)
-      ? buildInspirationPreparationPrompt(current.mode, current.contextText, current.authorRequest)
+      ? buildInspirationPreparationPrompt(current.mode, current.contextText, current.authorRequest, current.instructionLocale ?? 'zh-CN')
       : current.mode === 'multiworld'
       ? buildInspirationReverseMultiWorldPrompt(
           current.projectName,
           current.genres,
           current.contextText,
           current.authorRequest,
+          current.instructionLocale ?? 'zh-CN',
         )
       : buildInspirationReversePrompt(
           current.projectName,
           current.genres,
           current.contextText,
           current.authorRequest,
+          current.instructionLocale ?? 'zh-CN',
         )),
     run: async messages => {
       return parseInspirationCandidateDraft(await runAI(messages), input.mode)

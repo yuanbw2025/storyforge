@@ -537,5 +537,7 @@
   "storyAuthorHint": "Vorgaben des Autors: {hint}",
   "settingsReadIncomplete": "Die Einstellungen wurden nicht vollständig geladen. Vorhandene Inhalte sind unverändert. Lade sie erneut, bevor du weiter bearbeitest.",
   "settingsReadRetry": "Einstellungen erneut laden",
-  "settingsReadGuard": "Leseschutz für Einstellungen"
+  "settingsReadGuard": "Leseschutz für Einstellungen",
+  "inspirationPreparationCandidate": "Vorbereitungsversion der Ideen",
+  "inspirationReverseCandidate": "Aus Ideen entwickelte Version"
 }

@@ -47,7 +47,7 @@ it.each(SUPPORTED_LOCALES)('%s keeps every registered story target and operation
     }
   }
   expect(masterCandidateLabelV1(locale, { skillId: 'character.create', label: '新角色' })).toBe(displayMasterUI(locale, 'characterCandidateLabel'))
-  expect(masterCandidateLabelV1(locale, { skillId: 'inspiration.reverse', storyCoreField: 'theme', label: 'Unknown 原文' })).toBe('Unknown 原文')
+  expect(masterCandidateLabelV1(locale, { skillId: 'inspiration.review', storyCoreField: 'theme', label: 'Unknown 原文' })).toBe('Unknown 原文')
   expect(masterCandidateLabelV1(locale, { skillId: 'world-origin.story-core', label: 'Unknown 原文' })).toBe('Unknown 原文')
 })
 

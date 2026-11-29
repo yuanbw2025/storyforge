@@ -537,5 +537,7 @@
   "storyAuthorHint": "Exigences de l’auteur : {hint}",
   "settingsReadIncomplete": "Le chargement des paramètres est incomplet. Le contenu existant est inchangé. Rechargez avant de poursuivre la modification.",
   "settingsReadRetry": "Recharger les paramètres",
-  "settingsReadGuard": "Protection de lecture des paramètres"
+  "settingsReadGuard": "Protection de lecture des paramètres",
+  "inspirationPreparationCandidate": "Version préparatoire de l’inspiration",
+  "inspirationReverseCandidate": "Version développée depuis l’inspiration"
 }

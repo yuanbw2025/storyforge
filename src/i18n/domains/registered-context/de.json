@@ -572,5 +572,12 @@
   "workStatusStateDrafting": "Entwurf",
   "workStatusStateOngoing": "In Arbeit",
   "workStatusStatePaused": "Pausiert",
-  "workStatusStateCompleted": "Abgeschlossen"
+  "workStatusStateCompleted": "Abgeschlossen",
+  "labelInspirationWorkspace": "Arbeitsbereich für schrittweise Ideenentwicklung",
+  "inspirationFusionHeader": "[Für diese Zusammenführung ausgewählte Ideenfragmente]",
+  "inspirationFragmentLabel": "Fragment {index}",
+  "inspirationPreviousPreparation": "\n[Zuvor bestätigtes Vorbereitungsmaterial, keine formalen Welt- oder Figurenfakten]",
+  "inspirationPreviousFramework": "\n[Zuvor bestätigtes Grundgerüst]",
+  "inspirationIncrementalInstruction": "\n[Vorgaben für die schrittweise Zusammenführung] Bewahre gültige Inhalte, denen neue Fragmente nicht widersprechen. Baue Neues ausdrücklich ein und löse Konflikte. Überschreibe nicht einfach und häufe keine Wiederholungen an. Halte die ursprüngliche JSON-Struktur strikt ein.",
+  "inspirationComparisonHeader": "\n[Letzter bestätigter Richtungsvergleich · Version {id}] Dies bleiben Alternativen. Nutze nur die vom Autor für diesen Durchgang ausdrücklich gewählte Richtung und vermische nicht automatisch alle:"
 }

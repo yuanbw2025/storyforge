@@ -11,5 +11,7 @@ export function masterCandidateLabelV1(locale: LangCode, payload: Pick<MasterCan
     return storyCoreFieldLabelV1(locale, payload.storyCoreField)
   }
   if (payload.skillId === 'character.create') return masterUITranslator(locale)('characterCandidateLabel')
+  if (payload.skillId === 'inspiration.prepare') return masterUITranslator(locale)('inspirationPreparationCandidate')
+  if (payload.skillId === 'inspiration.reverse') return masterUITranslator(locale)('inspirationReverseCandidate')
   return payload.label
 }

@@ -61,5 +61,13 @@
   "policyStoryPartial": "锁定已有世界观或故事核心字段，只补足当前目标字段；可用角色、故事线或大纲反推缺失联系，但不得覆盖作者已填写的其他字段，也不得把反推内容写入非目标字段。",
   "policyStoryComplete": "严格依据已填写世界观与故事核心生成目标字段，并用现有角色、故事线和大纲检查下游兼容性；下游证据不能覆盖已确认上游。",
   "characterCallLabel": "角色领域 Agent",
-  "storyCallLabel": "故事核心 Skill"
+  "storyCallLabel": "故事核心 Skill",
+  "inspirationPreparationHard": "【准备候选输出合同】当前动作{mode}。只输出单个JSON对象，顶层键必须为summary、authorMaterial、proposals、openQuestions。proposals每项只有title/content；整理0—1项，比较及未定定位2—4项，深化1—4项兼容要点，明确定位恰好1项。准备结果只可经作者确认保存当前Work的准备版本，不能宣称写入世界、人物或作品元信息。",
+  "inspirationReverseHard": "【完整反推输出合同】只输出单个JSON对象，顶层键为{fields}。候选须经作者编辑确认，不能宣称已经写入世界、人物或故事核心。",
+  "inspirationRegisteredMaterial": "【登记读取的完整素材】\n{context}",
+  "inspirationModePrefix": "灵感反推模式={mode}。\n{instruction}",
+  "inspirationCallLabel": "灵感领域 Agent",
+  "policyInspirationEmpty": "没有作者选择的灵感碎片时不得反推；要求作者先提供或选择灵感。",
+  "policyInspirationPartial": "以已选灵感为唯一作者种子，明确区分原始灵感与补全推断。",
+  "policyInspirationComplete": "完整保留已选灵感的核心意图，再将其结构化为可确认候选。"
 }

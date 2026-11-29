@@ -1491,6 +1491,7 @@ async function readInspirationWorkspaceContext(
   mode: import('../types/inspiration-workspace').InspirationResultMode = 'single',
   scope?: WorkspaceScope,
   directionIndex?: number,
+  locale?: import('../../i18n/catalog').LangCode,
 ): Promise<string> {
   if (!selectedIds?.length) return ''
   const resolved = scope ?? await resolveScope({ projectId })
@@ -1508,6 +1509,7 @@ async function readInspirationWorkspaceContext(
     comparison = { ...comparison, resultJson: JSON.stringify({ ...parsed, proposals: [selected] }) }
   }
   return buildInspirationFusionInput({
+    locale,
     fragments,
     selectedIds: new Set(selectedIds),
     previousVersion: latestInspirationVersion(versions, mode),
@@ -4006,6 +4008,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       input.inspirationMode,
       input.scope,
       input.inspirationDirectionIndex,
+      input.locale,
     ),
   },
   {

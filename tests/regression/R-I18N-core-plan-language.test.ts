@@ -20,7 +20,7 @@ beforeEach(() => {
 })
 afterEach(() => { expect(fetch).not.toHaveBeenCalled(); db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); usePromptStore.setState({ templates: [], loaded: false }); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
-it.each(SUPPORTED_LOCALES)('%s freezes all four core module languages in actual host plans and durable bindings, preserving complete old Chinese DTOs', async locale => {
+it.each(SUPPORTED_LOCALES)('%s freezes all four core module languages while preserving old plans and versioning the corrected inspiration contract', async locale => {
   for (const row of gold.cases) {
     await db.delete(); await db.open()
     for (const [name, records] of Object.entries(row.tables)) if (records) await db.table(name).bulkAdd(structuredClone(records))
@@ -40,7 +40,13 @@ it.each(SUPPORTED_LOCALES)('%s freezes all four core module languages in actual 
     const contract = parseAgentRunContractV1(buildMasterAgentRunContractV1({ scope: row.input.scope, worldGroupId: null,
       plan, budgetEvidence: new AgentTeamBudgetTracker('balanced').snapshot() }))
     expect(() => assertMasterAgentRunContractExecutionBindingsV1(contract, plan)).not.toThrow()
-    if (locale === 'zh-CN') { expect(plan).toEqual(row.plan); expect(contract).toEqual(row.contract) }
+    if (locale === 'zh-CN') {
+      expect(plan).toEqual(row.plan)
+      const expected = structuredClone(row.contract)
+      for (const binding of expected.executionBindings ?? []) if (binding.skillId === 'inspiration.reverse') binding.promptVersion = 'inspiration-copilot-v4'
+      expect(contract).toEqual(expected)
+      if (row.kind.startsWith('inspiration')) expect(() => assertMasterAgentRunContractExecutionBindingsV1(parseAgentRunContractV1(row.contract), plan)).toThrow('版本不一致')
+    }
     else expect(plan.summary).not.toMatch(/\p{Script=Han}/u)
     const changedOptions = structuredClone(options)
     changedOptions.instructionLocale = locale === 'fr' ? 'de' : 'fr'

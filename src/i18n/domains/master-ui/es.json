@@ -537,5 +537,7 @@
   "storyAuthorHint": "Requisitos del autor: {hint}",
   "settingsReadIncomplete": "La carga de los ajustes está incompleta. El contenido existente sigue intacto. Vuelve a cargar antes de continuar editando.",
   "settingsReadRetry": "Volver a cargar los ajustes",
-  "settingsReadGuard": "Protección de lectura de ajustes"
+  "settingsReadGuard": "Protección de lectura de ajustes",
+  "inspirationPreparationCandidate": "Versión preparatoria de inspiración",
+  "inspirationReverseCandidate": "Versión desarrollada desde la inspiración"
 }

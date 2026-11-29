@@ -8,7 +8,7 @@ import { parseHistoryTextRequestV1, parseHistoryTextSnapshotV1 } from '../histor
 import { parsePowerAuthoringRequestV1, parsePowerAuthoringSnapshotV1 } from '../power-authoring-copilot'
 import { usePromptStore } from '../../../stores/prompt'
 import { freezePromptExecutionOptionsV1 } from '../prompt-execution'
-import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest } from '../../inspiration/preparation'
+import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest, inspirationReverseModeFromRequest } from '../../inspiration/preparation'
 import Dexie from 'dexie'
 import type {
   AgentEvent,
@@ -548,7 +548,7 @@ function promptModuleForPlanTaskV1(
   const skill = resolveAgentSkillV1(agentId, skillId)
   if (skill.id === 'inspiration.prepare') return INSPIRATION_PREPARATION_MODULES[inspirationPreparationModeFromRequest(instruction)]
   if (skill.id === 'inspiration.reverse') {
-    const mode = /灵感反推模式=(single|multiworld)\b/.exec(instruction)?.[1]
+    const mode = inspirationReverseModeFromRequest(instruction)
     if (mode) return mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   }
   if (skill.executionMode === 'history-keyword-refine') return 'history.keyword-refine'

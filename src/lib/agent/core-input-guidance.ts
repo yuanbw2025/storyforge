@@ -8,6 +8,8 @@ import type { AgentContextInputStateEvidenceV1 } from './context-policy'
 const POLICY_KEYS = {
   'character.create': { empty: 'policyCharacterEmpty', partial: 'policyCharacterPartial', complete: 'policyCharacterComplete' },
   'world-origin.story-core': { empty: 'policyStoryEmpty', partial: 'policyStoryPartial', complete: 'policyStoryComplete' },
+  'inspiration.reverse': { empty: 'policyInspirationEmpty', partial: 'policyInspirationPartial', complete: 'policyInspirationComplete' },
+  'inspiration.prepare': { empty: 'policyInspirationEmpty', partial: 'policyInspirationPartial', complete: 'policyInspirationComplete' },
 } as const satisfies Record<string, Record<'empty' | 'partial' | 'complete', MasterGenerationKey>>
 
 /** Presentation must match the real registered policy. Translations never

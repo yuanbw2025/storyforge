@@ -61,5 +61,13 @@
   "policyStoryPartial": "Figez l’univers et les champs du noyau narratif existants, et complétez seulement le champ cible. Utilisez au besoin personnages, lignes narratives ou plans pour relier les éléments manquants, sans écraser les autres champs renseignés ni y écrire les déductions.",
   "policyStoryComplete": "Générez le champ cible strictement à partir de l’univers et du noyau narratif renseignés, en vérifiant la compatibilité avec personnages, lignes narratives et plans. Les éléments en aval ne peuvent pas écraser le contenu confirmé en amont.",
   "characterCallLabel": "Agent de personnages",
-  "storyCallLabel": "Skill du noyau narratif"
+  "storyCallLabel": "Skill du noyau narratif",
+  "inspirationPreparationHard": "[Contrat de sortie de la proposition préparatoire] Action actuelle : {mode}. Produisez un seul objet JSON avec exactement summary, authorMaterial, proposals et openQuestions à la racine. Chaque élément de proposals a seulement title/content. Organisation : 0 à 1 élément ; comparaison et positionnement indécis : 2 à 4 ; approfondissement : 1 à 4 points compatibles ; positionnement défini : exactement 1. Seule la confirmation de l’auteur permet d’enregistrer une version préparatoire du Work courant. Ne prétendez pas avoir écrit dans le monde, les personnages ou les métadonnées de l’œuvre.",
+  "inspirationReverseHard": "[Contrat de sortie du développement à partir des fragments] Produisez un seul objet JSON avec ces clés à la racine : {fields}. Les propositions demandent la révision et la confirmation de l’auteur. Ne prétendez pas les avoir déjà écrites dans le monde, les personnages ou le noyau narratif.",
+  "inspirationRegisteredMaterial": "[Matériau complet lu dans les sources enregistrées]\n{context}",
+  "inspirationModePrefix": "inspirationMode={mode}.\n{instruction}",
+  "inspirationCallLabel": "Agent du domaine de l’inspiration",
+  "policyInspirationEmpty": "Ne développez pas à rebours sans fragments sélectionnés par l’auteur ; demandez-lui d’abord de fournir ou sélectionner une inspiration.",
+  "policyInspirationPartial": "Utilisez l’inspiration sélectionnée comme seule amorce fournie par l’auteur et distinguez clairement l’original des ajouts déduits.",
+  "policyInspirationComplete": "Préservez toute l’intention centrale de l’inspiration sélectionnée, puis structurez-la en proposition à confirmer."
 }

@@ -61,5 +61,13 @@
   "policyStoryPartial": "Keep existing worldbuilding and story-core fields fixed and complete only the target field. Characters, storylines or outlines may help infer missing connections, but do not overwrite other author-filled fields or write inferred content to nontarget fields.",
   "policyStoryComplete": "Generate the target field strictly from existing worldbuilding and the story core, using characters, storylines and outlines to check downstream compatibility. Downstream evidence cannot overwrite confirmed upstream content.",
   "characterCallLabel": "Character Agent",
-  "storyCallLabel": "Story-core Skill"
+  "storyCallLabel": "Story-core Skill",
+  "inspirationPreparationHard": "[Preparation candidate output contract] Current action: {mode}. Output one JSON object with exactly summary, authorMaterial, proposals and openQuestions as root keys. Each proposals item has only title/content. Organize: 0–1 items; compare and positioning with an undecided direction: 2–4; deepen: 1–4 compatible points; positioning with a defined direction: exactly 1. Only author confirmation may save preparation as a preparation version of the current Work. Do not claim it has been written into the world, characters or work metadata.",
+  "inspirationReverseHard": "[Complete reverse-development output contract] Output one JSON object with these root keys: {fields}. Candidates require the author’s editing and confirmation. Do not claim they have already been written into the world, characters or story core.",
+  "inspirationRegisteredMaterial": "[Complete material read from registered sources]\n{context}",
+  "inspirationModePrefix": "inspirationMode={mode}.\n{instruction}",
+  "inspirationCallLabel": "Inspiration domain Agent",
+  "policyInspirationEmpty": "Do not reverse-develop without author-selected inspiration fragments; ask the author to supply or select inspiration first.",
+  "policyInspirationPartial": "Use selected inspiration as the only author-provided seed and clearly distinguish original inspiration from inferred additions.",
+  "policyInspirationComplete": "Preserve the full core intent of the selected inspiration, then structure it into a candidate for confirmation."
 }

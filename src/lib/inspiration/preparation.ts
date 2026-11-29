@@ -1,6 +1,7 @@
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import type { ChatMessage } from '../types'
+import type { LangCode } from '../../i18n/catalog'
 import { parseStructuredOutputV1 } from '../agent/structured-output-pipeline'
 
 import { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_MODULES, type InspirationPreparationMode } from './preparation-contract'
@@ -15,13 +16,16 @@ export function isInspirationPreparationMode(mode: unknown): mode is Inspiration
   return INSPIRATION_PREPARATION_MODES.includes(mode as InspirationPreparationMode)
 }
 export function inspirationPreparationModeFromRequest(request: string): InspirationPreparationMode {
-  const mode = /灵感准备任务\s*=\s*(organize|compare|deepen|position-open|position-defined)\b/.exec(request)?.[1]
+  const mode = /(?:灵感准备任务|\binspirationPreparationMode)\s*=\s*(organize|compare|deepen|position-open|position-defined)\b/.exec(request)?.[1]
   if (!isInspirationPreparationMode(mode)) throw new Error('灵感准备缺少明确动作，请选择整理、比较、深化或创作定位。')
   return mode
 }
+export function inspirationReverseModeFromRequest(request: string): 'single' | 'multiworld' | undefined {
+  return /(?:灵感反推模式|\binspirationMode)\s*=\s*(single|multiworld)\b/.exec(request)?.[1] as 'single' | 'multiworld' | undefined
+}
 /** The last explicit selection is the author's current choice. */
 export function inspirationDirectionIndexFromRequest(request: string): number | undefined {
-  const matches = [...request.matchAll(/灵感方向选择\s*=\s*([^\s。；，,;]*)/g)]
+  const matches = [...request.matchAll(/(?:灵感方向选择|\binspirationDirectionIndex)\s*=\s*([^\s。；，,;]*)/g)]
   const match = matches[matches.length - 1]
   if (!match) return undefined
   if (!/^[1-4]$/.test(match[1])) throw new Error('方向序号须为1—4的整数，请重新选择明确的比较方向。')
@@ -47,7 +51,7 @@ export function parseInspirationPreparationDraft(raw: string, mode: InspirationP
     return { summary: readText(source.summary, 8000), authorMaterial: readText(source.authorMaterial, 8000), proposals, openQuestions: source.openQuestions.map(q => readText(q, 600)) }
   } })
 }
-export function buildInspirationPreparationPrompt(mode: InspirationPreparationMode, context: string, request: string): ChatMessage[] {
-  const template = usePromptStore.getState().getActive(INSPIRATION_PREPARATION_MODULES[mode])
-  return renderPrompt(template, { inspiration: context, userHint: request }).messages
+export function buildInspirationPreparationPrompt(mode: InspirationPreparationMode, context: string, request: string, locale: LangCode = 'zh-CN'): ChatMessage[] {
+  const template = usePromptStore.getState().getActive(INSPIRATION_PREPARATION_MODULES[mode], locale)
+  return renderPrompt(template, { inspiration: context, userHint: request }, { locale }).messages
 }
