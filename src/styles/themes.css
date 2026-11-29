@@ -469,7 +469,7 @@
 
 /* 熔炉余烬 */
 :root[data-theme='ember'], .theme-sample[data-theme-swatch='ember'] {
-  --shell-art: url('../assets/themes/ember-066/coal-photo.webp');
+  --shell-art: url('../assets/themes/ember-066/ember-veins.svg');
   color-scheme: dark;
   --sample-ink: #f5e6d3;
   --accent-foreground: #26120b;
@@ -500,7 +500,7 @@
   --editor-ink-muted: #d0b69c;
   --shell-base: #1a0f0a;
   --shell-wash: #1a0f0a61;
-  --main-background: #211611e8;
+  --main-background: #1a100c38;
   --hero-background: linear-gradient(90deg, #1a0f0ad9, #1a0f0a0d 90%);
   --preview-background: var(--shell-background);
   --preview-main-background: var(--main-background);
@@ -514,15 +514,15 @@
   --skin-on-accent: #26120b;
   --skin-selected: #633b28;
   --skin-selected-ink: #ffe5c4;
-  --skin-paper: #302019;
-  --skin-elevated: #302019;
+  --skin-paper: #21140db8;
+  --skin-elevated: #241711f2;
   --skin-note: #3a291e;
   --skin-soft: #3a291e;
   --skin-border: #634c38;
   --skin-shadow: #00000018;
   --surface-blur: none;
   --navigation-blur: none;
-  --shell-background: linear-gradient(180deg, #1a0f0a 15%, #1a0f0ac4 60%, #1a0f0a12) center / auto no-repeat, var(--shell-art) center bottom / 100% auto no-repeat #1a0f0a;
+  --shell-background: var(--shell-art) center / cover no-repeat #1a100c;
   --success: #83cba2;
   --warning: #e7bc6b;
   --error: #f19d91;
@@ -543,14 +543,18 @@
   --editor-mark-ink: #38404a;
 }
 
-/* Ember materials decorate existing surfaces only: no extra layers, geometry or text styling. */
+/* Paint only. The shared vector underlay stays sharp at any screen density;
+   translucent surface fills reveal it without fading text or controls. */
 :root[data-theme='ember'] .longform-app > .lf-top {
-  background-color: #1a0f0a;
-  background-image: linear-gradient(90deg, #1a0f0a 0%, #1a0f0a 18%, #1a0f0ad6 29%, #1a0f0a6e 55%, #1a0f0a47),
+  background-color: #1a0f0a80;
+  background-image: linear-gradient(90deg, #1a0f0a 0%, #1a0f0af2 20%, #1a0f0ab8 45%, #1a0f0a66),
+    linear-gradient(180deg, #1a0f0a80, #1a0f0a26 50%, #1a0f0ab8),
     url('../assets/themes/ember-066/coal-photo.webp');
-  background-size: auto, 85% auto;
-  background-position: center, right 54%;
-  background-repeat: no-repeat;
+  /* 502 x 195 source at half size supplies two source pixels per CSS pixel.
+     Never stretch the small photograph across the viewport. */
+  background-size: auto, auto, 251px 97.5px;
+  background-position: center, center, right 54%;
+  background-repeat: no-repeat, no-repeat, repeat-x;
 }
 
 :root[data-theme='ember'] .longform-app > .lf-sidebar {
@@ -565,41 +569,26 @@
 }
 
 :root[data-theme='ember'] .longform-app > .lf-main {
-  background-image: radial-gradient(ellipse at 93% 100%, #9a220b40, transparent 46%);
+  background-image: radial-gradient(ellipse at 95% 70%, #b53a101a, transparent 55%);
 }
 
 :root[data-theme='ember'] .longform-app .lf-body > .lf-steps {
-  background-image: linear-gradient(180deg, #302019e3 10%, #302019d1 68%, #30201994),
-    url('../assets/themes/ember-066/fire-engraving.webp'),
-    url('../assets/themes/ember-066/coal-photo.webp');
-  background-position: center, 55% 15%, center bottom;
-  background-size: auto, 700px 512px, auto 210px;
-  background-repeat: no-repeat, repeat, no-repeat;
+  background-color: transparent;
+  background-image: linear-gradient(110deg, #21140de0, #21140d99);
 }
 
-/* Compose the preview's engraving and coal on the host background, without pseudo-elements
-   or changing the host's positioning, stacking context, border or clipping. */
+/* Keep one continuous underlay instead of covering it with independent solid
+   panels or stretching a second coal photograph over each surface. */
 :root[data-theme='ember'] .longform-app .lf-content [data-workspace-ready] > main {
-  background-color: var(--bg-surface);
-  background-image: linear-gradient(#3020190f, #3020190f),
-    url('../assets/themes/ember-066/coal-bed.webp'),
-    linear-gradient(#30201938, #30201938),
-    url('../assets/themes/ember-066/fire-engraving.webp'),
-    linear-gradient(#30201994, #30201994),
-    url('../assets/themes/ember-066/carbon-texture.webp');
-  background-size: auto, min(100%, 1200px) auto, auto, 1040px 760px, auto, 480px 240px;
-  background-position: center, right bottom, center, right top, center, left top;
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat, repeat;
+  background-color: transparent;
+  background-image: linear-gradient(110deg, #21140d99, #21140d26);
 }
 
-/* Existing cards (including settings and other products) retain their color-typed tokens. */
-:root[data-theme='ember'] :is(.lf-paper, .theme-selector) {
-  background-image: linear-gradient(#302019d9, #302019d9),
-    url('../assets/themes/ember-066/fire-engraving.webp'),
-    url('../assets/themes/ember-066/carbon-texture.webp');
-  background-size: auto, 1040px 760px, 480px 240px;
-  background-position: center, right top, left top;
-  background-repeat: no-repeat, repeat, repeat;
+/* The reading side stays darker; more of the shared fire shows through the
+   outer edge. Elevated menus and theme swatches keep their opaque tokens. */
+:root[data-theme='ember'] .longform-app .lf-content :is(.lf-paper, .theme-selector, .bg-bg-surface) {
+  background-color: transparent;
+  background-image: linear-gradient(110deg, #21140de0, #21140d85);
 }
 
 /* Keep writing controls legible; native toggles, sliders, colors, files and buttons are excluded. */
