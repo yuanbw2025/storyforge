@@ -114,7 +114,9 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/lib\/character-interaction\/(?:action-output-contract|action-choice-contract|narrative-action-prompt|inquiry-prompt|narrative-replanning|action-instructions|visual-design)\.ts$/.test(id)) {
     return 'character-chat-passive-contracts'
   }
-  if (/\/src\/lib\/(?:ai-town\/contracts|avg\/settings-v2|ttrpg\/authoring-settings|character-interaction\/opening-reference-prompt|product-production\/(?:task-evidence|browser-performance|media-quality-policy|first-interactive-resources))\.ts$/.test(id)) {
+  // World requirement policies have type-only dependencies: keep the same
+  // synchronous adapters with the other passive product input policies.
+  if (/\/src\/lib\/(?:product\/world-requirement-adapters|ai-town\/contracts|avg\/settings-v2|ttrpg\/authoring-settings|character-interaction\/opening-reference-prompt|product-production\/(?:task-evidence|browser-performance|media-quality-policy|first-interactive-resources))\.ts$/.test(id)) {
     return 'product-production-evidence-policies'
   }
   if (/\/src\/lib\/ttrpg\/(?:production-compiler|scenario-authoring|continuity-state)\.ts$/.test(id)) return 'ttrpg-production-compilers'
