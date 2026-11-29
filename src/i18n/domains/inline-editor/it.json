@@ -1,0 +1,12 @@
+{
+  "invalidValue": "Il formato di questo campo non è valido: è richiesto del testo. I dati originali sono conservati e non sono stati sovrascritti.",
+  "viewOriginalValue": "Visualizza il contenuto originale del campo",
+  "unprintableValue": "Il valore originale non può essere visualizzato direttamente. Esporta un backup completo prima di ripristinare il campo non valido.",
+  "retainedDraft": "Il testo non salvato è conservato in questa pagina:",
+  "backupBeforeRepair": "Esporta un backup completo prima di ripristinare il campo non valido.",
+  "saving": "Salvataggio…",
+  "notSaved": "Non salvato: {reason} Il testo inserito è conservato.",
+  "retrySave": "Riprova a salvare",
+  "clickToEdit": "Fai clic per modificare…",
+  "retryNamed": "Riprova a salvare {label}"
+}

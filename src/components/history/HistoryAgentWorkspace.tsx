@@ -1,4 +1,7 @@
 import { Loader2, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
+import { useTranslation } from '../../i18n'
+import { historyUITranslator } from '../../i18n/history-ui'
+import HistoryFailure from './HistoryFailure'
 import type { HistoryAgentLaneState } from './useHistoryAI'
 
 export type HistoryAgentViewState = HistoryAgentLaneState
@@ -49,6 +52,7 @@ export default function HistoryAgentWorkspace({
   onClearConsult,
   onClearStorm,
 }: Props) {
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
   const consultBlocked = consultAI.busy || consultAI.candidate != null || consultAI.unsafeRunId != null
   const stormBlocked = stormAI.busy || stormAI.candidate != null || stormAI.unsafeRunId != null
 
@@ -63,7 +67,7 @@ export default function HistoryAgentWorkspace({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-500/10 text-blue-400 text-xs font-medium rounded-lg hover:bg-blue-500/20 transition-colors disabled:opacity-50"
           >
             {consultAI.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
-            AI 历史考据
+            {t('aiHistoryResearch')}
           </button>
           <button
             type="button"
@@ -72,7 +76,7 @@ export default function HistoryAgentWorkspace({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-500/10 text-purple-400 text-xs font-medium rounded-lg hover:bg-purple-500/20 transition-colors disabled:opacity-50"
           >
             {stormAI.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-            AI 头脑风暴
+            {t('aiBrainstorm')}
           </button>
         </div>
 
@@ -111,7 +115,7 @@ export default function HistoryAgentWorkspace({
       {savedConsult && !consultActive && (
         <SavedAgentResult
           mode="consult"
-          label="AI 历史考据结果"
+          label={t('savedResearchResult')}
           text={savedConsult}
           canEdit={canEdit}
           onClear={onClearConsult}
@@ -145,18 +149,19 @@ function CandidateResult({
   onReject: () => void
   onRetry: () => void
 }) {
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
   const isConsult = mode === 'consult'
   const Icon = isConsult ? ShieldCheck : Sparkles
   return (
     <div className={`mt-3 rounded-lg border p-3 ${isConsult ? 'border-blue-400/30' : 'border-purple-400/30'} bg-bg-base`}>
       <div className={`mb-2 flex items-center gap-1 text-[10px] font-medium ${isConsult ? 'text-blue-400' : 'text-purple-400'}`}>
         <Icon className="h-3 w-3" />
-        {isConsult ? '历史考据持久候选' : '头脑风暴持久候选'}
+        {isConsult ? t('durableResearchCandidate') : t('durableStormCandidate')}
       </div>
-      <div className="max-h-80 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-text-secondary">
+      <div data-i18n-original-text="history-agent-candidate" className="max-h-80 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-text-secondary">
         {state.candidate?.result}
       </div>
-      {state.message && <p className="mt-2 text-[10px] text-text-muted">{state.message}</p>}
+      <HistoryLaneFeedback state={state}/>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -164,7 +169,7 @@ function CandidateResult({
           disabled={state.busy}
           className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
         >
-          {state.busy ? '处理中…' : state.adoptionPending ? '继续确认与终验' : '确认写入'}
+          {state.busy ? t('processing') : state.adoptionPending ? t('continueFinalAdoption') : t('confirmResultWrite')}
         </button>
         {!state.adoptionPending && (
           <>
@@ -174,7 +179,7 @@ function CandidateResult({
               disabled={state.busy}
               className="rounded-md border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-50"
             >
-              拒绝候选
+              {t('rejectCandidate')}
             </button>
             <button
               type="button"
@@ -182,7 +187,7 @@ function CandidateResult({
               disabled={state.busy}
               className="rounded-md border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-50"
             >
-              拒绝并重试
+              {t('rejectAndRetry')}
             </button>
           </>
         )}
@@ -206,6 +211,7 @@ function SavedAgentResult({
   maxHeight?: '60' | '80'
   onClear: () => void
 }) {
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
   const isConsult = mode === 'consult'
   const Icon = isConsult ? ShieldCheck : Sparkles
   return (
@@ -217,13 +223,23 @@ function SavedAgentResult({
         </span>
         {canEdit && (
           <button type="button" onClick={onClear} className="text-[10px] text-text-muted hover:text-red-400">
-            清除
+            {t('clearResult')}
           </button>
         )}
       </div>
-      <div className={`text-xs text-text-secondary leading-relaxed whitespace-pre-wrap prose prose-invert ${maxHeight === '80' ? 'max-h-80' : 'max-h-60'} overflow-y-auto`}>
+      <div data-i18n-original-text="history-agent-saved" className={`text-xs text-text-secondary leading-relaxed whitespace-pre-wrap prose prose-invert ${maxHeight === '80' ? 'max-h-80' : 'max-h-60'} overflow-y-auto`}>
         {text}
       </div>
     </div>
   )
+}
+
+function HistoryLaneFeedback({ state }: { state: HistoryAgentLaneState }) {
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
+  const { notice, failure, message } = state
+  return <>
+    {notice && <p className="mt-2 text-[10px] text-text-muted">{t(notice)}</p>}
+    {failure ? <HistoryFailure failure={failure} className="mt-2 text-xs text-error"/>
+      : !notice && message && <HistoryFailure failure={{ cause: message, fallback: 'operationFailed' }} className="mt-2 text-xs text-error"/>}
+  </>
 }

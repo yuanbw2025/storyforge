@@ -23,5 +23,13 @@
   "guardStillSaving": "Questo salvataggio è ancora in corso. La relativa ricevuta dell’errore non può essere chiusa.",
   "guardChangedReceipt": "La ricevuta dell’errore è cambiata. Il nuovo errore di salvataggio non può essere ignorato.",
   "guardProductionReset": "PendingEditCoordinator non può essere reimpostato in produzione.",
-  "saveReasonSeparator": "; "
+  "saveReasonSeparator": "; ",
+  "inlineUnreadable": "Il formato del campo originale non è valido. Il testo inserito è conservato; ripristina il campo prima di salvare.",
+  "inlineComposing": "La composizione del testo è ancora in corso. Completa l’inserimento prima di salvare.",
+  "inlineMissingWitness": "La conferma del database per il campo attuale non è ancora disponibile. La bozza è conservata; ricarica il campo.",
+  "inlineMismatchedWitness": "Nessuna conferma di salvataggio locale corrisponde alla modifica attuale. La bozza è conservata.",
+  "saveIncomplete": "Il salvataggio non è stato completato.",
+  "historyEventNotReady": "L’evento storico non è ancora pronto.",
+  "historyKeywordNotReady": "La parola chiave storica non è ancora pronta.",
+  "invalidHistoricalYear": "Inserisci un anno intero o lascia vuoto per mantenere una data relativa."
 }

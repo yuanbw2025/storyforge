@@ -32,7 +32,10 @@ describe.each([['single line', InlineInput], ['multiple lines', InlineTextarea]]
     await ui.edit('尚未保存的中文设定')
     await act(async () => { await expect(flushPendingEditsV1()).rejects.toThrow('隔离写入失败') })
     expect((ui.host.querySelector('input,textarea') as HTMLInputElement | null)?.value).toBe('尚未保存的中文设定')
-    expect(ui.host.querySelector('[role=alert]')?.textContent).toContain('隔离写入失败')
+    expect(ui.host.querySelector('[role=alert]')?.textContent).toContain('保存未完成')
+    const diagnostic = ui.host.querySelector('[data-i18n-original-diagnostic="inline-editor"]')!
+    expect(diagnostic.textContent).toBe('隔离写入失败')
+    expect(diagnostic.closest('details')?.open).toBe(false)
     await act(async () => { await flushPendingEditsV1() })
     expect(ui.host.querySelector('input,textarea')).toBeNull()
     expect(save.mock.calls.map(call => call[0])).toEqual(['尚未保存的中文设定', '尚未保存的中文设定'])

@@ -23,5 +23,13 @@
   "guardStillSaving": "Cet enregistrement est toujours en cours. Son reçu d’échec ne peut pas être clos.",
   "guardChangedReceipt": "Le reçu d’échec a changé. La nouvelle erreur d’enregistrement ne peut pas être ignorée.",
   "guardProductionReset": "PendingEditCoordinator ne peut pas être réinitialisé en production.",
-  "saveReasonSeparator": " ; "
+  "saveReasonSeparator": " ; ",
+  "inlineUnreadable": "Le format du champ original est invalide. Votre saisie est conservée ; restaurez le champ avant d’enregistrer.",
+  "inlineComposing": "La composition du texte est toujours en cours. Terminez la saisie avant d’enregistrer.",
+  "inlineMissingWitness": "La confirmation de la base de données pour le champ actuel n’est pas encore disponible. Votre brouillon est conservé ; rechargez le champ.",
+  "inlineMismatchedWitness": "Aucune confirmation d’enregistrement local ne correspond à la modification actuelle. Votre brouillon est conservé.",
+  "saveIncomplete": "L’enregistrement n’a pas abouti.",
+  "historyEventNotReady": "L’événement historique n’est pas encore prêt.",
+  "historyKeywordNotReady": "Le mot-clé historique n’est pas encore prêt.",
+  "invalidHistoricalYear": "Saisissez une année entière ou laissez le champ vide pour conserver une date relative."
 }

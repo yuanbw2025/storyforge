@@ -23,5 +23,13 @@
   "guardStillSaving": "Este guardado sigue en curso. No se puede cerrar su comprobante de error.",
   "guardChangedReceipt": "El comprobante de error ha cambiado. No se puede descartar el nuevo error de guardado.",
   "guardProductionReset": "PendingEditCoordinator no se puede restablecer en producción.",
-  "saveReasonSeparator": "; "
+  "saveReasonSeparator": "; ",
+  "inlineUnreadable": "El campo original tiene un formato no válido. La entrada se conserva; restaura el campo antes de guardar.",
+  "inlineComposing": "La composición del texto sigue en curso. Termina de introducirlo antes de guardar.",
+  "inlineMissingWitness": "La confirmación de la base de datos para el campo actual aún no está disponible. El borrador se conserva; vuelve a cargar el campo.",
+  "inlineMismatchedWitness": "Ninguna confirmación de guardado local coincide con la edición actual. El borrador se conserva.",
+  "saveIncomplete": "El guardado no se ha completado.",
+  "historyEventNotReady": "El evento histórico aún no está listo.",
+  "historyKeywordNotReady": "La palabra clave histórica aún no está lista.",
+  "invalidHistoricalYear": "Introduce un año entero o deja el campo vacío para conservar una fecha relativa."
 }

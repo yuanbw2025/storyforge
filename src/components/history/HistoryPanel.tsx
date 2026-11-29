@@ -13,7 +13,6 @@ import { useChapterStore } from '../../stores/chapter'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { Project, HistoricalTimelineEvent, HistoricalEra, HistoricalKeyword, HistoricalKeywordCategory } from '../../lib/types'
-import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../../lib/types/history'
 import type { HistoryAuthorOriginV1, HistoryAuthorSelectionV1 } from '../../lib/types/history'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
@@ -24,6 +23,12 @@ import HistoryTimelineEventCard from './HistoryTimelineEventCard'
 import { useHistoryAI } from './useHistoryAI'
 import { useWorldSettingsLayout, WorldSettingsToolbar } from '../longform/WorldSettingsLayout'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { getLang, useTranslation } from '../../i18n'
+import { displayHistoryUI, historyUITranslator, historyCategoryOptions, historyEraOptions } from '../../i18n/history-ui'
+import HistoryFailure from './HistoryFailure'
+import { formatNumber } from '../../i18n/format'
+import { AuthorSaveGuardErrorV1 } from '../../lib/authoring/save-errors'
+import { historyUIFailureText, historyUIOriginalDiagnostic, type HistoryUIFailure } from '../../i18n/history-ui-failure'
 
 import { readHistoryTextWitnessesV1 } from '../../lib/authoring/history-local-save-evidence'
 import { localSaveIdentityKeyV1, type LocalSaveHistoryIdentityV1, type LocalSaveWitnessV1, type LocalSaveContractV1 } from '../../lib/authoring/local-save-evidence'
@@ -37,13 +42,16 @@ interface Props {
 type TabKey = 'overview' | 'timeline' | 'keywords'
 
 export default function HistoryPanel({ project, resizableInputs = false, confirmedLocalSaves = false }: Props) {
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
   const compact = useWorldSettingsLayout()
   const dialog = useDialog()
   const toast = useToast()
-  const readError = useRef(toast.error)
-  readError.current = toast.error
+  const notifyFailure = (failure: HistoryUIFailure) => toast.error({ render: () => historyUIFailureText(getLang(), failure), diagnostic: historyUIOriginalDiagnostic(failure) })
+  const report = (cause: unknown) => notifyFailure({ cause, fallback: 'operationFailed' })
+  const readError = useRef(notifyFailure)
+  readError.current = notifyFailure
   const afterSaved = (action: () => void) => {
-    void flushPendingEditsV1().then(action).catch(error => toast.error(error instanceof Error ? error.message : '历史编辑尚未保存，输入已保留。'))
+    void flushPendingEditsV1().then(action).catch(report)
   }
   const [activeTab, setActiveTab] = useState<TabKey>('timeline')
 
@@ -112,31 +120,31 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
 
   const handleDeleteEvent = async (id: number) => {
     const ok = await dialog.confirm({
-      title: '删除该历史事件？',
-      message: '此操作不可恢复。',
-      confirmText: '删除',
+      title: () => displayHistoryUI(getLang(), 'deleteEventTitle'),
+      message: () => displayHistoryUI(getLang(), 'irreversibleDelete'),
+      confirmText: () => displayHistoryUI(getLang(), 'confirmDelete'),
       tone: 'danger',
     })
     if (!ok) return
     try {
       await deleteEvent(id)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '删除历史事件失败，请重试。')
+      report(error)
     }
   }
 
   const handleDeleteKeyword = async (id: number) => {
     const ok = await dialog.confirm({
-      title: '删除该关键词？',
-      message: '此操作不可恢复。',
-      confirmText: '删除',
+      title: () => displayHistoryUI(getLang(), 'deleteKeywordTitle'),
+      message: () => displayHistoryUI(getLang(), 'irreversibleDelete'),
+      confirmText: () => displayHistoryUI(getLang(), 'confirmDelete'),
       tone: 'danger',
     })
     if (!ok) return
     try {
       await deleteKeyword(id)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '删除关键词失败，请重试。')
+      report(error)
     }
   }
 
@@ -159,6 +167,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
     reloadEvents: () => loadEvents(project.id!),
     reloadKeywords: () => loadKeywords(project.id!),
     onError: toast.error,
+    onFailure: notifyFailure,
   })
 
   // 事件/关键词/章节按项目整体加载（一次），在组件内按世界过滤
@@ -167,7 +176,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
     void loadEvents(world)
     void loadKeywords(world)
     if (project.activeWorkId != null) {
-      void loadChapters({ ...world, workId: project.activeWorkId }).catch(error => readError.current(error instanceof Error ? error.message : '章节读取失败'))
+      void loadChapters({ ...world, workId: project.activeWorkId }).catch(cause => readError.current({ cause, fallback: 'chaptersReadFailed' }))
     }
   }, [project.id, project.activeWorldId, project.activeWorkId, loadEvents, loadKeywords, loadChapters])
 
@@ -190,36 +199,38 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
   const handleAddEvent = async () => {
     if (!canEdit) return
     try {
+      const text = historyUITranslator(getLang())
       await flushPendingEditsV1()
       const newId = await addEvent({
         projectId: project.id!,
         era: 'custom',
         year: null,
-        date: '时间待定',
-        title: '新历史事件',
-        description: '描述该事件的发生过程...',
+        date: text('eventDatePending'),
+        title: text('newEventTitle'),
+        description: text('newEventDescription'),
         isHistorical: false,
         ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
       }, { projectId: project.id!, worldId: project.activeWorldId! })
       setExpandedId(newId)
-    } catch (cause) { toast.error(cause instanceof Error ? cause.message : '添加历史事件失败') }
+    } catch (cause) { report(cause) }
   }
 
   // ── 关键词操作 ──
   const handleAddKeyword = async () => {
     if (!canEdit) return
     try {
+      const text = historyUITranslator(getLang())
       await flushPendingEditsV1()
       const newId = await addKeyword({
         projectId: project.id!,
-        keyword: '新历史关键词',
+        keyword: text('newKeywordTitle'),
         category: 'technology',
         era: 'custom',
-        description: '输入该关键词的基础概念或您想借鉴的方面...',
+        description: text('newKeywordDescription'),
         ...(scopeGroupId != null ? { worldGroupId: scopeGroupId } : {}),
       }, { projectId: project.id!, worldId: project.activeWorldId! })
       setExpandedKeywordId(newId)
-    } catch (cause) { toast.error(cause instanceof Error ? cause.message : '添加历史关键词失败') }
+    } catch (cause) { report(cause) }
   }
 
   const handleAIConsult = (event: HistoricalTimelineEvent) => { void historyAI.run('consult', { kind: 'event', item: event }) }
@@ -256,17 +267,17 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-text-primary">📜 历史年表与时间线</h1>
+              <h1 className="text-xl font-semibold text-text-primary">{t('historyPageTitle')}</h1>
               <p className="text-xs text-text-muted mt-0.5">
-                管理真实历史背景或架空历史事件，支持 AI 历史考证与细节头脑风暴。
+                {t('historyPageDescription')}
               </p>
             </div>
           </div>
         </div>
       </header>}
-      {compact && <WorldSettingsToolbar title={{ timeline: '📜 历史时间轴', keywords: '历史细节风暴', overview: '历史总述与纪年' }[activeTab]}
-        actions={canEdit && (activeTab === 'timeline' ? <button type="button" onClick={handleAddEvent} className="text-xs text-accent underline">添加事件</button>
-          : activeTab === 'keywords' ? <button type="button" onClick={handleAddKeyword} className="text-xs text-accent underline">添加关键词</button> : null)}
+      {compact && <WorldSettingsToolbar title={{ timeline: t('timelineToolbarTitle'), keywords: t('keywordsTab'), overview: t('overviewTab') }[activeTab]}
+        actions={canEdit && (activeTab === 'timeline' ? <button type="button" onClick={handleAddEvent} className="text-xs text-accent underline">{t('addEvent')}</button>
+          : activeTab === 'keywords' ? <button type="button" onClick={handleAddKeyword} className="text-xs text-accent underline">{t('addKeyword')}</button> : null)}
       />}
 
       {/* 多世界：世界标签 */}
@@ -292,9 +303,9 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 ? 'bg-accent text-white border-accent'
                 : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
             }`}
-            title="并排查看所有世界的历史，只读"
+            title={t('allWorldHistoryHelp')}
           >
-            📋 一览
+            {t('allWorldsTab')}
           </button>
         </div>
       )}
@@ -310,7 +321,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
           }`}
         >
           <Clock className="w-4 h-4" />
-          历史时间轴
+          {t('timelineTab')}
         </button>
         <button
           onClick={() => afterSaved(() => setActiveTab('keywords'))}
@@ -321,7 +332,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
           }`}
         >
           <Tag className="w-4 h-4" />
-          历史细节风暴
+          {t('keywordsTab')}
         </button>
         <button
           onClick={() => afterSaved(() => setActiveTab('overview'))}
@@ -332,22 +343,22 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          历史总述与纪年
+          {t('overviewTab')}
         </button>
       </nav>
 
       {historyAI.recoveryError && (
-        <div role="alert" className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-text-secondary">
-          <p>{historyAI.recoveryError}</p>
+        <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-text-secondary">
+          <HistoryFailure failure={historyAI.recoveryFailure ?? { cause: historyAI.recoveryError, fallback: 'agentRecoveryFailed' }}/>
           <button type="button" onClick={historyAI.retryRecovery} className="mt-2 rounded-md border border-border px-2.5 py-1 text-[11px]">
-            重新检查历史候选
+            {t('checkHistoryCandidates')}
           </button>
         </div>
       )}
 
       {(historyAI.consult.unsafeRunId != null || historyAI.storm.unsafeRunId != null) && (
         <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-text-secondary">
-          <p>检测到停在模型结果不可判定窗口的历史 Agent 运行。系统不会自动重试，以免重复计费或产生冲突候选。</p>
+          <p>{t('unsafeHistoryRunHelp')}</p>
           <div className="mt-2 flex gap-2">
             {historyAI.consult.unsafeRunId != null && (
               <button
@@ -355,7 +366,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 disabled={historyAI.consult.busy}
                 onClick={() => { void historyAI.abandonUnsafe('consult') }}
                 className="rounded-md border border-border px-2.5 py-1 text-[11px] disabled:opacity-50"
-              >放弃旧考据运行</button>
+              >{t('abandonResearchRun')}</button>
             )}
             {historyAI.storm.unsafeRunId != null && (
               <button
@@ -363,7 +374,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                 disabled={historyAI.storm.busy}
                 onClick={() => { void historyAI.abandonUnsafe('storm') }}
                 className="rounded-md border border-border px-2.5 py-1 text-[11px] disabled:opacity-50"
-              >放弃旧风暴运行</button>
+              >{t('abandonStormRun')}</button>
             )}
           </div>
         </div>
@@ -371,9 +382,9 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
 
       {/* Tab 内容：历史总述 */}
       {activeTab === 'overview' && (
-        !canEdit ? <p className="text-sm text-text-muted">请切换到具体世界查看和编辑历史总述与纪年体系。</p>
-        : historyLoadError ? <p role="alert" className="text-sm text-error">历史读取失败：{historyLoadError}</p>
-        : loadingHistory || !historyReady ? <p role="status" className="text-sm text-text-muted">正在读取历史…</p>
+        !canEdit ? <p className="text-sm text-text-muted">{t('chooseWorldForOverview')}</p>
+        : historyLoadError ? <HistoryFailure failure={{ cause: historyLoadError, fallback: 'historyReadFailed' }} className="text-sm text-error"/>
+        : loadingHistory || !historyReady ? <p role="status" className="text-sm text-text-muted">{t('loadingHistory')}</p>
         : <HistoryTextEntry project={project} worldGroupId={scopeGroupId} onAdopted={() => loadHistory({ origin: historyOrigin, selection: historySelection })} key={historyViewKey}><HistoryOverviewTab
           key={historyViewKey}
           resizableInputs={resizableInputs}
@@ -389,7 +400,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
         /></HistoryTextEntry>
       )}
 
-      {/* Tab 内容：历史时间轴 */}
+      {/* Timeline tab content */}
       {activeTab === 'timeline' && (
         <HistoryEventEntry key={historyViewKey} project={project} worldGroupId={scopeGroupId} canEdit={canEdit} hasEvents={scopedEvents.length > 0} events={scopedEvents} onAdopted={() => loadEvents({ projectId: project.id!, worldId: project.activeWorldId! })}>
         <div className={compact ? 'grid min-w-0 grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-6'}>
@@ -397,8 +408,8 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
           <div className={compact ? 'min-w-0 space-y-4' : 'lg:col-span-2 space-y-4'}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-text-secondary">
-                时间轴事件 ({scopedEvents.length})
-                {isMW && worldTab === 'all' && <span className="ml-1 text-text-muted">· 一览（只读）</span>}
+                {t('timelineEventCount', { count: formatNumber(lang, scopedEvents.length) })}
+                {isMW && worldTab === 'all' && <span className="ml-1 text-text-muted">{t('allWorldsReadOnly')}</span>}
               </h3>
               <div className="flex items-center gap-3"><HistoryEventAIButtonV1 />
               {canEdit && !compact && (
@@ -407,29 +418,29 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs rounded-lg hover:opacity-90 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  添加事件
+                  {t('addEvent')}
                 </button>
               )}
               </div>
             </div>
 
-            {scopedEvents.some(event => event.year === null) && <p className="text-xs text-text-muted">未填数字年份的事件按添加顺序列在后面；具体时间文字保留，不自动推断先后关系。</p>}
+            {scopedEvents.some(event => event.year === null) && <p className="text-xs text-text-muted">{t('unplacedEventsHelp')}</p>}
             {loadingEvents ? (
               <div className="flex items-center justify-center py-12 text-text-muted">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                加载时间线中...
+                {t('loadingTimeline')}
               </div>
             ) : scopedEvents.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-bg-elevated/10 p-12 text-center">
                 <Clock className="w-8 h-8 text-text-muted mx-auto mb-3 opacity-40" />
-                <h4 className="text-sm font-medium text-text-primary mb-1">暂无时间线事件</h4>
-                <p className="text-xs text-text-muted mb-4">添加真实历史事件或虚构事件，构建完整的小说时间轴。</p>
+                <h4 className="text-sm font-medium text-text-primary mb-1">{t('noTimelineEvents')}</h4>
+                <p className="text-xs text-text-muted mb-4">{t('timelineEmptyHelp')}</p>
                 {canEdit && !compact && <button
                   onClick={handleAddEvent}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-xs rounded-lg hover:opacity-90"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  添加第一个事件
+                  {t('addFirstEvent')}
                 </button>}
               </div>
             ) : (
@@ -440,7 +451,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                     ? groups.find(candidate => candidate.id === event.worldGroupId)
                     : undefined
                   const worldBadge = isMW && worldTab === 'all' && event.worldGroupId != null
-                    ? { icon: group?.icon || '🌐', name: group?.name || '未知世界' }
+                    ? { icon: group?.icon || '🌐', name: group?.name || t('unknownWorld') }
                     : undefined
                   return (
                     <HistoryTimelineEventCard
@@ -458,7 +469,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                       stormAI={historyAI.storm}
                       onToggle={() => afterSaved(() => setExpandedId(expanded ? null : event.id || null))}
                       onChange={(patch, confirmation) => {
-                        if (!event.id) return Promise.reject(new Error('历史事件尚未就绪'))
+                        if (!event.id) return Promise.reject(new AuthorSaveGuardErrorV1('historyEventNotReady'))
                         return confirmation ? updateEvent(event.id, patch, { projectId: project.id!, worldId: project.activeWorldId! }, confirmation)
                           : updateEvent(event.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
                       }}
@@ -480,14 +491,14 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
             )}
           </div>
 
-          {compact ? <details className="text-xs text-text-muted"><summary>历史考证与细节提示</summary><TimelineHistoryHelp /></details> : <TimelineHistoryHelp />}
+          {compact ? <details className="text-xs text-text-muted"><summary>{t('timelineHelpSummary')}</summary><TimelineHistoryHelp /></details> : <TimelineHistoryHelp />}
         </div>
         </HistoryEventEntry>
       )}
 
       {keywordDraftsOpen && canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <HistoryKeywordDrafts key={historyViewKey} project={project} worldGroupId={scopeGroupId} keywords={scopedKeywords} onCreated={() => loadKeywords({ projectId: project.id!, worldId: project.activeWorldId! })} onOpen={id => { setActiveTab('keywords'); setFilterCategory('all'); setFilterEra('all'); setExpandedKeywordId(id) }} onClose={() => setKeywordDraftsOpen(false)}/>}
 
-      {/* Tab 内容：历史细节风暴 */}
+      {/* Keyword tab content */}
       {activeTab === 'keywords' && (
         <div className={compact ? 'grid min-w-0 grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-6'}>
           {/* 左侧/中侧：关键词列表 */}
@@ -497,15 +508,15 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex items-center gap-1 text-xs text-text-muted mr-1">
                   <Filter className="w-3.5 h-3.5" />
-                  筛选：
+                  {t('filterLabel')}
                 </div>
                 <select
                   value={filterCategory}
                   onChange={e => setFilterCategory(e.target.value as any)}
                   className="px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
-                  <option value="all">所有分类</option>
-                  {Object.entries(KEYWORD_CATEGORY_LABELS).map(([k, v]) => (
+                  <option value="all">{t('allCategories')}</option>
+                  {historyCategoryOptions(lang).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
                   ))}
                 </select>
@@ -514,21 +525,21 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                   onChange={e => setFilterEra(e.target.value as any)}
                   className="px-2 py-1 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
-                  <option value="all">所有时期</option>
-                  {Object.entries(HISTORICAL_ERA_LABELS).map(([k, v]) => (
+                  <option value="all">{t('allPeriods')}</option>
+                  {historyEraOptions(lang).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
                   ))}
                 </select>
               </div>
 
-              <div className="flex items-center gap-3">{canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <button className="text-xs text-accent" onClick={() => afterSaved(() => setKeywordDraftsOpen(true))}>整理关键词草稿</button>}
+              <div className="flex items-center gap-3">{canEdit && (project.workspacePurpose === 'world-engine' || project.activeWorkId != null) && <button className="text-xs text-accent" onClick={() => afterSaved(() => setKeywordDraftsOpen(true))}>{t('organizeKeywordDrafts')}</button>}
               {canEdit && !compact && (
                 <button
                   onClick={handleAddKeyword}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs rounded-lg hover:opacity-90 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  添加关键词
+                  {t('addKeyword')}
                 </button>
               )}
               </div>
@@ -537,20 +548,20 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
             {loadingKeywords ? (
               <div className="flex items-center justify-center py-12 text-text-muted">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                加载细节库中...
+                {t('loadingKeywordLibrary')}
               </div>
             ) : filteredKeywords.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-bg-elevated/10 p-12 text-center">
                 <Tag className="w-8 h-8 text-text-muted mx-auto mb-3 opacity-40" />
-                <h4 className="text-sm font-medium text-text-primary mb-1">暂无匹配的关键词</h4>
-                <p className="text-xs text-text-muted mb-4">添加您想考证或头脑风暴的关键词（如“织布机”、“科举”），让 AI 帮您补充细节。</p>
+                <h4 className="text-sm font-medium text-text-primary mb-1">{t('noMatchingKeywords')}</h4>
+                <p className="text-xs text-text-muted mb-4">{t('keywordEmptyHelp')}</p>
                 {!compact && keywords.length === 0 && (
                   <button
                     onClick={handleAddKeyword}
                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-xs rounded-lg hover:opacity-90"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    添加第一个关键词
+                    {t('addFirstKeyword')}
                   </button>
                 )}
               </div>
@@ -573,7 +584,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
                       stormAI={historyAI.storm}
                       onToggle={() => afterSaved(() => setExpandedKeywordId(expanded ? null : keyword.id || null))}
                       onChange={(patch, confirmation) => {
-                        if (!keyword.id) return Promise.reject(new Error('历史关键词尚未就绪'))
+                        if (!keyword.id) return Promise.reject(new AuthorSaveGuardErrorV1('historyKeywordNotReady'))
                         return confirmation ? updateKeyword(keyword.id, patch, { projectId: project.id!, worldId: project.activeWorldId! }, confirmation)
                           : updateKeyword(keyword.id, patch, { projectId: project.id!, worldId: project.activeWorldId! })
                       }}
@@ -595,7 +606,7 @@ export default function HistoryPanel({ project, resizableInputs = false, confirm
             )}
           </div>
 
-          {compact ? <details className="text-xs text-text-muted"><summary>历史细节风暴提示</summary><KeywordHistoryHelp /></details> : <KeywordHistoryHelp />}
+          {compact ? <details className="text-xs text-text-muted"><summary>{t('keywordHelpSummary')}</summary><KeywordHistoryHelp /></details> : <KeywordHistoryHelp />}
         </div>
       )}
     </div>

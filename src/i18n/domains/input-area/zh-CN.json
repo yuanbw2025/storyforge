@@ -1,0 +1,10 @@
+{
+  "resetAuto": "恢复自适应",
+  "resizeLabel": "调整输入区大小",
+  "resizeHelp": "拖动角柄调整宽高；也可用方向键或点击打开尺寸按钮",
+  "resizeButton": "调整 ↘",
+  "narrower": "窄一点",
+  "wider": "宽一点",
+  "shorter": "矮一点",
+  "taller": "高一点"
+}

@@ -1,0 +1,10 @@
+{
+  "resetAuto": "Rétablir la taille automatique",
+  "resizeLabel": "Redimensionner la zone de saisie",
+  "resizeHelp": "Faites glisser la poignée du coin pour ajuster la largeur et la hauteur. Vous pouvez aussi utiliser les touches fléchées ou cliquer pour afficher les boutons de taille.",
+  "resizeButton": "Redimensionner ↘",
+  "narrower": "Moins large",
+  "wider": "Plus large",
+  "shorter": "Moins haute",
+  "taller": "Plus haute"
+}

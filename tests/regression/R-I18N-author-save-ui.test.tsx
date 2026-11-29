@@ -116,6 +116,11 @@ const guards: [AuthorSaveGuardKindV1, string][] = [
   ['productionReset', '生产环境不能重置 PendingEditCoordinator'],
   ['candidateComposing', '候选输入法仍在组合文字，请完成输入后再保存或采纳。'],
   ['candidateUnsaved', '候选编辑尚未保存，请显式重试或核对输入。'],
+  ['historyEventNotReady', '历史事件尚未就绪'], ['historyKeywordNotReady', '历史关键词尚未就绪'], ['invalidHistoricalYear', '请填写整数年份，或留空保留相对时间。'],
+  ['inlineUnreadable', '原始字段格式异常，已保留输入；请先恢复字段后再保存。'],
+  ['inlineComposing', '输入法仍在组合文字，请完成输入后再保存。'],
+  ['inlineMissingWitness', '尚未取得当前字段的数据库凭据，已保留草稿；请重新读取。'],
+  ['inlineMismatchedWitness', '没有匹配当前编辑的本机保存凭据，已保留草稿。'],
 ]
 it.each(guards)('%s keeps its original Error contract and explicit native identity in every locale', (kind, legacy) => {
   const error = new AuthorSaveGuardErrorV1(kind)

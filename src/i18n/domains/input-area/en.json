@@ -1,0 +1,10 @@
+{
+  "resetAuto": "Restore automatic sizing",
+  "resizeLabel": "Resize input area",
+  "resizeHelp": "Drag the corner handle to change width and height. You can also use the arrow keys or click to open the size buttons.",
+  "resizeButton": "Resize ↘",
+  "narrower": "Narrower",
+  "wider": "Wider",
+  "shorter": "Shorter",
+  "taller": "Taller"
+}

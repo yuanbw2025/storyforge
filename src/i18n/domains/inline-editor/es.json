@@ -1,0 +1,12 @@
+{
+  "invalidValue": "Este campo tiene un formato no válido; se requiere texto. Los datos originales se conservan y no se han sobrescrito.",
+  "viewOriginalValue": "Ver el contenido original del campo",
+  "unprintableValue": "El valor original no se puede mostrar directamente. Exporta una copia de seguridad completa antes de restaurar el campo no válido.",
+  "retainedDraft": "La entrada sin guardar se conserva en esta página:",
+  "backupBeforeRepair": "Exporta una copia de seguridad completa antes de restaurar el campo no válido.",
+  "saving": "Guardando…",
+  "notSaved": "Sin guardar: {reason} La entrada se conserva.",
+  "retrySave": "Reintentar el guardado",
+  "clickToEdit": "Haz clic para editar…",
+  "retryNamed": "Reintentar guardar {label}"
+}

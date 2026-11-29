@@ -474,6 +474,7 @@ test('history host language, resource-only edits and persisted contracts check a
     const selected = plan([file], present)
     for (const suite of ['R-I18N-history-host-language', 'R-I18N-history-durable-language', 'R-HARNESS24-bounded-replan']) assert.ok(selected.units.includes(`tests/regression/${suite}.test.ts`), `${file}: ${suite}`)
     assert.ok(selected.units.includes('tests/regression/R-I18N-history-language-click.test.tsx'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-history-text-buttons.test.tsx'), file)
     assert.ok(selected.units.includes('tests/regression/R-I18N-history-click-contract.test.ts'), file)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
@@ -488,9 +489,18 @@ test('exact text comparison resource and renderer edits retain native UI, origin
 })
 
 test('save resources and shared save barriers keep native failure identities, IME, durable proof, original diagnostics and explicit recovery checked', () => {
-  for (const file of ['src/i18n/domains/local-save/fr.json', 'src/i18n/local-save.ts', 'src/i18n/author-save.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts']) {
+  for (const file of ['src/i18n/domains/local-save/fr.json', 'src/i18n/domains/inline-editor/es.json', 'src/i18n/domains/input-area/de.json', 'src/i18n/inline-editor.ts', 'src/i18n/input-area.ts', 'src/i18n/local-save.ts', 'src/i18n/author-save.ts', 'src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts']) {
     const selected = plan([file], present)
     for (const suite of ['R-I18N-shared-review-contract.test.ts', 'R-I18N-author-save-ui.test.tsx', 'R-I18N-markdown-ui.test.tsx', 'R-LOCAL-SAVE-candidates.test.tsx', 'R-LOCAL-SAVE-components.test.tsx', 'R-WEH0C-authoring-barrier.test.ts', 'R-STAB-pending-command-recovery.test.ts', 'R-050-work-info-save-feedback.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    for (const suite of ['R-I18N-inline-editor-ui.test.tsx', 'R-INLINE-SAVE-RECOVERY.test.tsx', 'R-INLINE-READ-RECOVERY.test.tsx', 'R-INPUT-AREA-components.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
+test('history UI resource-only edits and canonical era metadata retain actual editor buffers, IDs, native empty states and prior shared controls', () => {
+  for (const file of ['src/i18n/domains/history-ui/es.json', 'src/i18n/history-ui.ts', 'src/i18n/history-ui-failure.ts', 'src/i18n/history-agent-ui.ts', 'src/lib/history/ui-errors.ts', 'src/components/history/HistoryFailure.tsx', 'src/components/history/HistoryEraInput.tsx', 'src/components/history/HistoryOverviewTab.tsx', 'src/components/history/HistoryPanel.tsx', 'src/lib/types/history.ts', 'src/i18n/catalog-source-hashes.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-history-ui.test.tsx', 'R-I18N-inline-editor-ui.test.tsx', 'R-I18N-shared-review-contract.test.ts', 'R-I18N-history-text-buttons.test.tsx', 'R-I18N-history-text-candidate-ui.test.tsx', 'R-I18N-history-event-candidate-ui.test.tsx', 'R-I18N-history-keyword-candidate-ui.test.tsx', 'R-I18N-history-drafts-ui.test.tsx', 'R-I18N-history-agent-ui.test.tsx', 'R-I18N-history-agent-state.test.tsx', 'R-I18N-history-cards-ui.test.tsx', 'R-I18N-history-panel-ui.test.tsx', 'R-AUDIT6-history-ai-controller.test.tsx', 'R-SFQA125-history-retry.test.tsx', 'R-I18N-history-product-buttons.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })

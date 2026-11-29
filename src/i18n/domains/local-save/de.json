@@ -23,5 +23,13 @@
   "guardStillSaving": "Dieser Speichervorgang läuft noch. Sein Fehlerbeleg kann nicht abgeschlossen werden.",
   "guardChangedReceipt": "Der Fehlerbeleg hat sich geändert. Der neue Speicherfehler darf nicht verworfen werden.",
   "guardProductionReset": "PendingEditCoordinator kann in der Produktionsumgebung nicht zurückgesetzt werden.",
-  "saveReasonSeparator": "; "
+  "saveReasonSeparator": "; ",
+  "inlineUnreadable": "Das ursprüngliche Feld hat ein ungültiges Format. Ihre Eingabe bleibt erhalten; stellen Sie das Feld vor dem Speichern wieder her.",
+  "inlineComposing": "Die Texteingabe über die Eingabemethode läuft noch. Schließen Sie die Eingabe vor dem Speichern ab.",
+  "inlineMissingWitness": "Die Datenbankbestätigung für das aktuelle Feld ist noch nicht verfügbar. Ihr Entwurf bleibt erhalten; laden Sie das Feld erneut.",
+  "inlineMismatchedWitness": "Keine lokale Speicherbestätigung passt zur aktuellen Änderung. Ihr Entwurf bleibt erhalten.",
+  "saveIncomplete": "Das Speichern wurde nicht abgeschlossen.",
+  "historyEventNotReady": "Das historische Ereignis ist noch nicht bereit.",
+  "historyKeywordNotReady": "Das historische Stichwort ist noch nicht bereit.",
+  "invalidHistoricalYear": "Eine ganze Jahreszahl eingeben oder für eine relative Datumsangabe leer lassen."
 }

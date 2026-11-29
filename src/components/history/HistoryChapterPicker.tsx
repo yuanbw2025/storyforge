@@ -1,4 +1,6 @@
 import type { Chapter } from '../../lib/types'
+import { useTranslation } from '../../i18n'
+import { displayHistoryUI } from '../../i18n/history-ui'
 
 interface Props {
   chapters: Chapter[]
@@ -13,10 +15,11 @@ export default function HistoryChapterPicker({
   spacious = false,
   onChange,
 }: Props) {
+  const { lang } = useTranslation()
   return (
     <div className={`flex flex-wrap gap-1 p-1.5 bg-bg-base border border-border rounded-lg ${spacious ? 'min-h-[40px] max-h-24' : 'min-h-[32px] max-h-20'} overflow-y-auto`}>
       {chapters.length === 0 ? (
-        <span className="text-[10px] text-text-muted">暂无章节可关联</span>
+        <span className="text-[10px] text-text-muted">{displayHistoryUI(lang, 'noChapters')}</span>
       ) : (
         chapters.map(chapter => {
           const chapterId = chapter.id!

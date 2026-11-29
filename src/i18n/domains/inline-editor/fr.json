@@ -1,0 +1,12 @@
+{
+  "invalidValue": "Le format de ce champ est invalide : du texte est attendu. Les données originales sont conservées et n’ont pas été écrasées.",
+  "viewOriginalValue": "Voir le contenu original du champ",
+  "unprintableValue": "La valeur originale ne peut pas être affichée directement. Exportez une sauvegarde complète avant de restaurer le champ invalide.",
+  "retainedDraft": "La saisie non enregistrée est conservée sur cette page :",
+  "backupBeforeRepair": "Exportez une sauvegarde complète avant de restaurer le champ invalide.",
+  "saving": "Enregistrement…",
+  "notSaved": "Non enregistré : {reason} Votre saisie est conservée.",
+  "retrySave": "Réessayer l’enregistrement",
+  "clickToEdit": "Cliquer pour modifier…",
+  "retryNamed": "Réessayer d’enregistrer {label}"
+}

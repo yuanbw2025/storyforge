@@ -1,0 +1,12 @@
+{
+  "invalidValue": "This field has an invalid format; text is required. The original data is retained and has not been overwritten.",
+  "viewOriginalValue": "View original field content",
+  "unprintableValue": "The original value cannot be displayed directly. Export a complete backup before restoring the invalid field.",
+  "retainedDraft": "Unsaved input is retained on this page:",
+  "backupBeforeRepair": "Export a complete backup before restoring the invalid field.",
+  "saving": "Saving…",
+  "notSaved": "Not saved: {reason} Your input is retained.",
+  "retrySave": "Retry saving",
+  "clickToEdit": "Click to edit…",
+  "retryNamed": "Retry saving {label}"
+}

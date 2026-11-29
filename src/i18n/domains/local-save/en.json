@@ -23,5 +23,13 @@
   "guardStillSaving": "This save is still running. Its failure receipt cannot be closed.",
   "guardChangedReceipt": "The failure receipt has changed. The new save error cannot be dismissed.",
   "guardProductionReset": "PendingEditCoordinator cannot be reset in production.",
-  "saveReasonSeparator": "; "
+  "saveReasonSeparator": "; ",
+  "inlineUnreadable": "The original field has an invalid format. Your input is retained; restore the field before saving.",
+  "inlineComposing": "Text composition is still in progress. Finish entering the text before saving.",
+  "inlineMissingWitness": "Database confirmation for the current field is not yet available. Your draft is retained; reload the field.",
+  "inlineMismatchedWitness": "No local save confirmation matches the current edit. Your draft is retained.",
+  "saveIncomplete": "Saving did not complete.",
+  "historyEventNotReady": "The historical event is not ready yet.",
+  "historyKeywordNotReady": "The historical keyword is not ready yet.",
+  "invalidHistoricalYear": "Enter an integer year, or leave it blank to keep a relative date."
 }

@@ -23,5 +23,13 @@
   "guardStillSaving": "该保存仍在执行，不能结束失败回执。",
   "guardChangedReceipt": "失败回执已变化，不能忽略新的保存错误。",
   "guardProductionReset": "生产环境不能重置 PendingEditCoordinator",
-  "saveReasonSeparator": "；"
+  "saveReasonSeparator": "；",
+  "inlineUnreadable": "原始字段格式异常，已保留输入；请先恢复字段后再保存。",
+  "inlineComposing": "输入法仍在组合文字，请完成输入后再保存。",
+  "inlineMissingWitness": "尚未取得当前字段的数据库凭据，已保留草稿；请重新读取。",
+  "inlineMismatchedWitness": "没有匹配当前编辑的本机保存凭据，已保留草稿。",
+  "saveIncomplete": "保存未完成。",
+  "historyEventNotReady": "历史事件尚未就绪",
+  "historyKeywordNotReady": "历史关键词尚未就绪",
+  "invalidHistoricalYear": "请填写整数年份，或留空保留相对时间。"
 }

@@ -231,9 +231,10 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-prompt-parameter-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/local-save\/|local-save\.|author-save\.)/.test(path)
-    || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:local-save|inline-editor|input-area)\/|local-save\.|author-save\.|inline-editor\.|input-area\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/longform/WorldSettingsLayout.tsx', 'src/components/shared/InlineEdit.tsx', 'src/components/shared/ResizableInputArea.tsx', 'src/lib/authoring/pending-edit-coordinator.ts', 'src/lib/authoring/save-errors.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-markdown-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts')
+    units.push('tests/regression/R-I18N-inline-editor-ui.test.tsx', 'tests/regression/R-INLINE-SAVE-RECOVERY.test.tsx', 'tests/regression/R-INLINE-READ-RECOVERY.test.tsx', 'tests/regression/R-INPUT-AREA-components.test.tsx')
     for (const suite of ['R-LOCAL-SAVE-candidates.test.tsx', 'R-LOCAL-SAVE-components.test.tsx', 'R-WEH0C-authoring-barrier.test.ts', 'R-STAB-pending-command-recovery.test.ts', 'R-050-work-info-save-feedback.test.tsx']) units.push(`tests/regression/${suite}`)
     typeConfigs.push('tsconfig.json')
   }
@@ -247,12 +248,19 @@ export function plan(paths, exists = existsSync) {
     }
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/history-ui\/|history-(?:ui(?:-failure)?|agent-ui)\.)/.test(path)
+    || /^src\/components\/history\/.*\.tsx?$/.test(path)
+    || path === 'src/i18n/catalog-source-hashes.json' || path === 'src/lib/types/history.ts' || path === 'src/lib/history/ui-errors.ts')) {
+    units.push('tests/regression/R-I18N-history-ui.test.tsx', 'tests/regression/R-I18N-inline-editor-ui.test.tsx', 'tests/regression/R-I18N-shared-review-contract.test.ts', 'tests/regression/R-I18N-history-text-buttons.test.tsx', 'tests/regression/R-I18N-history-text-candidate-ui.test.tsx', 'tests/regression/R-I18N-history-event-candidate-ui.test.tsx', 'tests/regression/R-I18N-history-keyword-candidate-ui.test.tsx', 'tests/regression/R-I18N-history-drafts-ui.test.tsx', 'tests/regression/R-I18N-history-agent-ui.test.tsx', 'tests/regression/R-I18N-history-agent-state.test.tsx', 'tests/regression/R-I18N-history-cards-ui.test.tsx', 'tests/regression/R-I18N-history-panel-ui.test.tsx', 'tests/regression/R-AUDIT6-history-ai-controller.test.tsx', 'tests/regression/R-SFQA125-history-retry.test.tsx', 'tests/regression/R-I18N-history-product-buttons.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/history-generation\/|history-generation(?:-catalogs)?\.)/.test(path)
     || /^src\/components\/history\/.*\.tsx?$/.test(path)
     || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/components/agent/useMasterCopilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/agent/run/master-worldview-v2.ts', 'src/lib/agent/run/contract.ts', 'src/lib/agent/run/ledger-portability.ts', 'src/lib/export/json-export.ts', 'tests/fixtures/i18n/history-replan-source-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-history-host-language.test.ts', 'tests/regression/R-I18N-history-durable-language.test.ts', 'tests/regression/R-HARNESS24-bounded-replan.test.ts')
     units.push('tests/regression/R-I18N-history-language-click.test.tsx')
+    units.push('tests/regression/R-I18N-history-text-buttons.test.tsx', 'tests/regression/R-I18N-history-product-buttons.test.tsx')
     units.push('tests/regression/R-I18N-history-click-contract.test.ts')
     typeConfigs.push('tsconfig.json')
   }

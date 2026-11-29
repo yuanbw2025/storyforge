@@ -1,0 +1,10 @@
+{
+  "resetAuto": "Ripristina le dimensioni automatiche",
+  "resizeLabel": "Ridimensiona l’area di inserimento",
+  "resizeHelp": "Trascina la maniglia nell’angolo per cambiare larghezza e altezza. Puoi anche usare i tasti freccia o fare clic per aprire i pulsanti delle dimensioni.",
+  "resizeButton": "Ridimensiona ↘",
+  "narrower": "Più stretta",
+  "wider": "Più larga",
+  "shorter": "Più bassa",
+  "taller": "Più alta"
+}
