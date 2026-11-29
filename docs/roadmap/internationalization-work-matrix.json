@@ -8282,6 +8282,42 @@
         "Reverify8pre-existing stale Skill evidence records with their owning products before full goal completion;see freshness-existing-issues.json."
       ],
       "delivery": "Local independent branch only;no push/main merge/deploy/release."
+    },
+    {
+      "id": "inspiration-selection-73",
+      "date": "2026-11-29",
+      "baseCommit": "49539c65e02c52375c38a25b2fc310362c2d835d",
+      "sourceCommit": "0064106f221e80ba64db31bad8d62126e7ec20ad",
+      "verificationCommit": "0064106f221e80ba64db31bad8d62126e7ec20ad",
+      "status": "saved-built-in-projection-and-seven-mode-click-language-verified;whole-inspiration-ui-and-project-pending",
+      "scope": [
+        "灵感选择与点击语言批次73（inspiration-selection-73）：基线49539c65e，实现0064106f2。修正两处已独立复现的边界：Work中保存的外语内置快照丢失assetId后，旧解析器会继续显示上次语言；生成按钮保存新碎片或等待配置保存后，旧宿主会重新读取当时语言/活动模板。新增两个独立旧实现夹具：七动作三种提示共21条原中文请求，以及两模块六语言共12份真实快照；其中8种非中文、非法文原版原来无法转为法文。",
+        "已存选择先按原codec和hash验证，仅对单/多世界灵感两个模块、正文及控制结构与已登记代码原版精确相等的system快照建立来源见证。视图/新请求投影完整原版正文与仍未修改的名称说明；原id、scope、时间、作者模型设置和新增作者例子保留。用户克隆、作者改过的正文/控制结构及自定名称说明保留原值，不以中文名称或语言猜来源。只缓存代码原版，不缓存Work或新增语言设置；投影不写DB/草稿。已有durable运行/恢复不经过投影，原请求、快照和回执hash保持。界面切换不重挂载编辑器，作者覆盖值、焦点和选区保持。",
+        "实际按钮在任何配置保存前捕获语言；生成Hook在素材保存前捕获原始模板、请求、参数、覆盖值和动作，随后用既有PromptExecution codec冻结本次版本。宿主新增可选的可信捕获语言参数，省略时保留旧点击规则；不从模型内容取得语言授权。三条六语言默认请求资源使master-generation从71增至74项，原71项在每种语言逐值不变，仅更新该manifest行；中文21条逐字兼容，外语使用既有有限ASCII动作标记。保存等待期间换语言/模板/补充内容不替换已点击请求；准备阶段重复点击仅提交一次，取消不提交或隐式重试。另存版本使用打开命名框时可见的完整原版及作者覆盖，命名期间切换语言不会换稿。原owner/CAS/候选采纳和三注册表不变。"
+      ],
+      "evidence": [
+        {
+          "command": "Native view and exact old contracts",
+          "result": "12independent old snapshots,72source/target projections,21old formatter outputs;3new messages x6languages,all old71exact.Original frozen wire/hash/user clones/edits/IDs/settings unchanged."
+        },
+        {
+          "command": "Actual hooks and current-language editor",
+          "result": "42actual seven-mode Hook requests,36real host boundary cases;live editor/drafts/naming dialog,duplicate-click and cancellation checks.Composed10files114passed cases with exact per-case report provenance and retained failures;not an aggregate worker-run success claim."
+        },
+        {
+          "command": "Static and ongoing gates",
+          "result": "Strict related tests types,13TS/TSX composed zero-warning lint,6language resource checks,64Node route cases pass.Resource-only modifications continue selecting native request/snapshot/owner/UI checks."
+        },
+        {
+          "command": "One build and unchanged baselines",
+          "result": "One production/UI-preview/independent player/PWA build114.46seconds,original bundle budget passed.All390/63/18existing hashes exact,reused without remeasurement or rebind.No foreground/browser/native/real-model/human/release evidence."
+        }
+      ],
+      "artifact": "inspiration-selection-0064106f2",
+      "remaining": [
+        "本批完成默认请求、已存内置模板视图和点击/命名等待边界，未完成整份灵感页面。页面说明、素材/版本/准备/反推结果、导出、错误/恢复、共享流输出和方向选择交互仍待下一闭包；完整资产仍56/251、select参数11/53，尚余195条/42项。其他产品/客户端/播放器/文档媒资/计量、完整外语意图与章节定位、世界维度/V2/节点根、语义评审/修复及真实模型/人工/发行仍按总目标施工。8条原有过期Skill证据保留待对应产品实测，不重复空跑、不改日期。外语ready:false，总目标未完成；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "Local independent branch only;no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
