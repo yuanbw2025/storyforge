@@ -467,5 +467,39 @@
       "one": "{count} Quelle",
       "other": "{count} Quellen"
     }
-  }
+  },
+  "conversationNotReady": "Das Gespräch ist noch nicht bereit. Bitte versuche es gleich noch einmal.",
+  "workspaceIdentityMissing": "Dieses Werk ist noch nicht vollständig eingerichtet. Inhalte können derzeit nicht erzeugt werden.",
+  "candidateEditsUnconfirmed": "Dieser Vorschlag enthält unbestätigte Feldänderungen. Korrigiere oder verwirf sie zuerst.",
+  "savedCandidateMissing": "Der gespeicherte Vorschlag wurde nicht gefunden. Deine aktuelle Eingabe bleibt erhalten.",
+  "candidateMissingAfterSync": "Der zu bestätigende Vorschlag wurde nach der Synchronisierung nicht gefunden. Prüfe die aktuelle Vorschlagsliste.",
+  "candidateHarnessMissing": "Dieser Vorschlag ist dem aktuellen Lauf nicht mehr zugeordnet und wurde aus der Bestätigungsliste entfernt.",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} Ich erledige {count} Fachaufgabe im Hintergrund.",
+      "other": "{summary} Ich erledige {count} Fachaufgaben im Hintergrund."
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "In dieser Phase wurde {count} Vorschlag erstellt. Prüfe und bearbeite ihn und entscheide, ob du ihn übernimmst.",
+      "other": "In dieser Phase wurden {count} Vorschläge erstellt. Prüfe und bearbeite sie und entscheide, ob du sie übernimmst."
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "Dieser Lauf wurde am Prüfpunkt fortgesetzt und hat {count} Vorschlag erstellt. Prüfe und bestätige ihn.",
+      "other": "Dieser Lauf wurde am Prüfpunkt fortgesetzt und hat {count} Vorschläge erstellt. Prüfe und bestätige sie."
+    }
+  },
+  "systemRunIncomplete": "Dieser Lauf wurde nicht abgeschlossen: {diagnostic}",
+  "systemResumeFailed": "Dieser Lauf konnte nicht fortgesetzt werden: {diagnostic}",
+  "systemBudgetUsed": "Ungefährer Tokenverbrauch: {used}.",
+  "systemBudgetLimit": "Ungefährer Tokenverbrauch: {used} / {limit}.",
+  "systemBudgetCalls": "Modellaufrufe: {calls}. Rückgaben zur Korrektur nach Prüfung der Erzählfakten: {retries}.",
+  "systemBudgetReportedBoth": "Modellaufrufe: {calls}. Gemeldete Eingabe: {input} Token; gemeldete Ausgabe: {output} Token.",
+  "systemBudgetMissingInput": "Modellaufrufe: {calls}. Der Eingabeverbrauch wurde nicht gemeldet; gemeldete Ausgabe: {output} Token.",
+  "systemBudgetMissingOutput": "Modellaufrufe: {calls}. Gemeldete Eingabe: {input} Token; der Ausgabeverbrauch wurde nicht gemeldet.",
+  "systemBudgetMissingBoth": "Modellaufrufe: {calls}. Eingabe- und Ausgabeverbrauch wurden nicht gemeldet.",
+  "systemOriginalDiagnostic": "Aufklappen, um die ursprüngliche Diagnose anzuzeigen."
 }

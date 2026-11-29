@@ -248,6 +248,11 @@ export function plan(paths, exists = existsSync) {
     }
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/master-ui\/|master-(?:ui|ui-errors|message-presentation|budget-messages)\.)/.test(path)
+    || ['src/components/agent/MasterMessageText.tsx', 'src/components/agent/ChatCopilotPanel.tsx', 'src/components/agent/useMasterCopilot.ts', 'tests/helpers/master-message-cases.ts', 'tests/fixtures/i18n/master-runtime-guards-legacy-v1.json', 'src/i18n/catalog-source-hashes.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-runtime.test.tsx', 'tests/regression/R-I18N-master-runtime-hook.test.tsx', 'tests/regression/R-I18N-master-message-presentation.test.ts', 'tests/regression/R-I18N-master-message-roundtrip.test.ts', 'tests/regression/R-I18N-master-system-message-hook.test.tsx', 'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-AGENT1-chat-copilot-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:master-ui|prompt-library|prose-generation)\/|master-(?:ui|evidence)\.|prompt-(?:evidence|library-labels)\.)/.test(path)
     || ['src/components/agent/HarnessEvidencePanel.tsx', 'src/components/shared/PromptInfluenceInfo.tsx', 'src/lib/agent/harness-evidence.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-harness-evidence-legacy-v1.json', 'vite.config.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-master-evidence.test.tsx', 'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-WEH0G-harness-evidence-ui.test.tsx')

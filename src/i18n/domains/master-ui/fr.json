@@ -467,5 +467,39 @@
       "one": "{count} source",
       "other": "{count} sources"
     }
-  }
+  },
+  "conversationNotReady": "La conversation n’est pas encore prête. Réessayez dans un instant.",
+  "workspaceIdentityMissing": "L’initialisation de cette œuvre n’est pas terminée ; la génération de contenu est indisponible.",
+  "candidateEditsUnconfirmed": "Cette proposition contient des modifications de champs non confirmées. Corrigez-les ou abandonnez-les d’abord.",
+  "savedCandidateMissing": "La proposition enregistrée est introuvable. Votre saisie actuelle a été conservée.",
+  "candidateMissingAfterSync": "La proposition à confirmer est introuvable après synchronisation. Vérifiez la liste actuelle des propositions.",
+  "candidateHarnessMissing": "Cette proposition n’est plus liée à l’exécution actuelle et a été retirée de la liste à confirmer.",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} Je vais réaliser {count} tâche spécialisée en arrière-plan.",
+      "other": "{summary} Je vais réaliser {count} tâches spécialisées en arrière-plan."
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "Cette étape a produit {count} proposition. Vérifiez-la, modifiez-la et décidez de l’adopter ou non.",
+      "other": "Cette étape a produit {count} propositions. Vérifiez-les, modifiez-les et décidez de les adopter ou non."
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "Cette exécution a repris depuis son point de contrôle et a produit {count} proposition. Vérifiez-la et confirmez-la.",
+      "other": "Cette exécution a repris depuis son point de contrôle et a produit {count} propositions. Vérifiez-les et confirmez-les."
+    }
+  },
+  "systemRunIncomplete": "Cette exécution n’a pas abouti : {diagnostic}",
+  "systemResumeFailed": "Cette exécution n’a pas pu reprendre : {diagnostic}",
+  "systemBudgetUsed": "Utilisation approximative de jetons : {used}.",
+  "systemBudgetLimit": "Utilisation approximative de jetons : {used} / {limit}.",
+  "systemBudgetCalls": "Appels au modèle : {calls}. Retours pour correction après vérification des faits du récit : {retries}.",
+  "systemBudgetReportedBoth": "Appels au modèle : {calls}. Entrée signalée : {input} jetons ; sortie signalée : {output} jetons.",
+  "systemBudgetMissingInput": "Appels au modèle : {calls}. L’utilisation de jetons en entrée n’a pas été signalée ; sortie signalée : {output} jetons.",
+  "systemBudgetMissingOutput": "Appels au modèle : {calls}. Entrée signalée : {input} jetons ; l’utilisation de jetons en sortie n’a pas été signalée.",
+  "systemBudgetMissingBoth": "Appels au modèle : {calls}. L’utilisation de jetons en entrée et en sortie n’a pas été signalée.",
+  "systemOriginalDiagnostic": "Développez pour consulter le diagnostic original."
 }

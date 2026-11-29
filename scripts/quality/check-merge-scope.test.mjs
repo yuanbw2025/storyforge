@@ -568,6 +568,13 @@ test('Voice dictionaries and settings retain six-language capture, cancellation,
   }
 })
 
+test('parameterized runtime messages retain original leaves, typed guards, actual Hook refusals and registry roundtrips', () => {
+  for (const file of ['src/i18n/master-message-presentation.ts', 'src/i18n/master-budget-messages.ts', 'src/i18n/master-ui-errors.ts', 'src/i18n/domains/master-ui/de.json', 'src/components/agent/MasterMessageText.tsx', 'src/components/agent/useMasterCopilot.ts', 'src/components/agent/ChatCopilotPanel.tsx', 'tests/helpers/master-message-cases.ts', 'tests/fixtures/i18n/master-runtime-guards-legacy-v1.json', 'src/i18n/catalog-source-hashes.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-master-runtime.test.tsx', 'R-I18N-master-runtime-hook.test.tsx', 'R-I18N-master-message-presentation.test.ts', 'R-I18N-master-message-roundtrip.test.ts', 'R-AGENT1-chat-copilot-ui.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+  }
+})
+
 test('frozen evidence changes select read-only projection and legacy byte compatibility checks', () => {
   for (const file of ['src/i18n/master-evidence.ts', 'src/i18n/prompt-evidence.ts', 'src/i18n/prompt-library-labels.ts', 'src/i18n/domains/master-ui/fr.json', 'src/i18n/domains/prose-generation/es.json', 'src/i18n/domains/prompt-library/it.json', 'src/components/agent/HarnessEvidencePanel.tsx', 'src/components/shared/PromptInfluenceInfo.tsx', 'src/lib/agent/harness-evidence.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/ai/adapters/prompt-guards.ts', 'src/lib/ai/adapters/chapter-adapter.ts', 'src/i18n/catalog-source-hashes.json', 'tests/fixtures/i18n/master-harness-evidence-legacy-v1.json', 'vite.config.ts']) {
     const selected = plan([file], present)

@@ -10,7 +10,7 @@ function event(locale: typeof SUPPORTED_LOCALES[number], key: typeof MASTER_SYST
   return { kind: 'message', role: 'assistant', content: value.content, payload: JSON.stringify(value.payload) }
 }
 it.each(SUPPORTED_LOCALES)('%s captures native system text, preserves existing payloads, and projects at all six display languages without rewriting saved data', locale => {
-  for (const key of MASTER_SYSTEM_MESSAGE_KEYS_V1) {
+  for (const key of Object.keys(legacy.messages) as Array<keyof typeof legacy.messages>) {
     const source = event(locale, key), original = JSON.stringify(source)
     expect(source.content).toBe(displayMasterUI(locale, key))
     expect(JSON.parse(source.payload)).toMatchObject({ kind: 'existing-host-kind', untouched: { original: 'Author 原文 {value}' } })

@@ -467,5 +467,39 @@
       "one": "{count} fonte",
       "other": "{count} fonti"
     }
-  }
+  },
+  "conversationNotReady": "La conversazione non è ancora pronta. Riprova tra poco.",
+  "workspaceIdentityMissing": "L’inizializzazione dell’opera non è terminata, quindi la generazione di contenuti non è disponibile.",
+  "candidateEditsUnconfirmed": "Questa proposta contiene modifiche ai campi non confermate. Correggile o scartale prima.",
+  "savedCandidateMissing": "La proposta salvata non è stata trovata. Il testo attuale è stato mantenuto.",
+  "candidateMissingAfterSync": "La proposta in attesa di conferma non è stata trovata dopo la sincronizzazione. Controlla l’elenco attuale delle proposte.",
+  "candidateHarnessMissing": "Questa proposta non è più collegata all’esecuzione attuale ed è stata rimossa dall’elenco da confermare.",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} Completerò {count} attività specialistica in background.",
+      "other": "{summary} Completerò {count} attività specialistiche in background."
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "Questa fase ha prodotto {count} proposta. Esaminala, modificala e decidi se adottarla.",
+      "other": "Questa fase ha prodotto {count} proposte. Esaminale, modificale e decidi se adottarle."
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "L’esecuzione è ripresa dal punto di controllo e ha prodotto {count} proposta. Esaminala e confermala.",
+      "other": "L’esecuzione è ripresa dal punto di controllo e ha prodotto {count} proposte. Esaminale e confermale."
+    }
+  },
+  "systemRunIncomplete": "Questa esecuzione non è stata completata: {diagnostic}",
+  "systemResumeFailed": "Non è stato possibile riprendere questa esecuzione: {diagnostic}",
+  "systemBudgetUsed": "Token utilizzati, circa: {used}.",
+  "systemBudgetLimit": "Token utilizzati, circa: {used} / {limit}.",
+  "systemBudgetCalls": "Chiamate al modello: {calls}. Richieste di correzione dopo la verifica dei fatti narrativi: {retries}.",
+  "systemBudgetReportedBoth": "Chiamate al modello: {calls}. Input dichiarato: {input} token; output dichiarato: {output} token.",
+  "systemBudgetMissingInput": "Chiamate al modello: {calls}. L’utilizzo dei token in input non è stato dichiarato; output dichiarato: {output} token.",
+  "systemBudgetMissingOutput": "Chiamate al modello: {calls}. Input dichiarato: {input} token; l’utilizzo dei token in output non è stato dichiarato.",
+  "systemBudgetMissingBoth": "Chiamate al modello: {calls}. L’utilizzo dei token in input e in output non è stato dichiarato.",
+  "systemOriginalDiagnostic": "Espandi per visualizzare la diagnosi originale."
 }

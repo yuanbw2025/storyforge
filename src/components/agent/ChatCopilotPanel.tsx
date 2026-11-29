@@ -2,6 +2,7 @@ import { useTranslation } from '../../i18n'
 import { masterUITranslator, masterDomainLabels } from '../../i18n/master-ui'
 import { formatNumber } from '../../i18n/format'
 import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
+import MasterMessageText from './MasterMessageText'
 import './agent-workspace.css'
 import CodexPanel from '../codex/CodexPanel'
 import LongformAgentProgress from '../longform/LongformAgentProgress'
@@ -224,9 +225,7 @@ export default function ChatCopilotPanel({
                   key={message.id}
                   className={`agent-message ${message.role === 'user' ? 'agent-message-user' : ''}`}
                 >
-                  {messageView.diagnostic !== undefined
-                    ? <MasterFailure cause={messageView.diagnostic} message={messageView.body} />
-                    : <p data-i18n-stored-agent-event={messageView.original ? 'unclassified' : undefined} className="whitespace-pre-wrap break-words">{messageView.body}</p>}
+                  <MasterMessageText view={messageView} />
                   {message.role === 'assistant' && payload.kind !== 'harness-lifecycle' && (
                     <button type="button" className="mt-2 flex items-center gap-1 text-[11px] text-text-muted hover:text-accent" onClick={() => voice.speak(messageView.body)} aria-label={t('speakReply')} title={t('speakLimit')}><Volume2 size={13} />{t('speak')}</button>
                   )}

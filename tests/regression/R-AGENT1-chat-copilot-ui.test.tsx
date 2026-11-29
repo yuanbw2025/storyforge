@@ -75,7 +75,7 @@ vi.mock('../../src/components/agent/useMasterCopilot', () => ({
 
 import ChatCopilotPanel from '../../src/components/agent/ChatCopilotPanel'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const originalPreferences = { agentTeamBudgetProfile: useAIConfigStore.getState().agentTeamBudgetProfile, creativeQualityMode: useAIConfigStore.getState().creativeQualityMode }
 

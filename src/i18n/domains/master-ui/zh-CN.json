@@ -467,5 +467,39 @@
       "one": "{count} 个来源",
       "other": "{count} 个来源"
     }
-  }
+  },
+  "conversationNotReady": "对话尚未就绪，请稍后重试。",
+  "workspaceIdentityMissing": "作品尚未完成初始化，暂时无法生成内容。",
+  "candidateEditsUnconfirmed": "此候选在字段面板还有未确认的编辑，请先修正或放弃该修改。",
+  "savedCandidateMissing": "找不到已保存的候选，当前输入已保留。",
+  "candidateMissingAfterSync": "同步后找不到待确认的候选，请检查当前候选列表。",
+  "candidateHarnessMissing": "该候选不再关联当前运行，已从待确认列表移除。",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} 我会在后台完成 {count} 个领域任务。",
+      "other": "{summary} 我会在后台完成 {count} 个领域任务。"
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "本阶段已生成 {count} 份候选。请检查、编辑并决定是否采纳。",
+      "other": "本阶段已生成 {count} 份候选。请检查、编辑并决定是否采纳。"
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "已从中断处恢复本轮执行，当前生成了 {count} 份候选。请检查并确认。",
+      "other": "已从中断处恢复本轮执行，当前生成了 {count} 份候选。请检查并确认。"
+    }
+  },
+  "systemRunIncomplete": "本轮没有完成：{diagnostic}",
+  "systemResumeFailed": "恢复本轮失败：{diagnostic}",
+  "systemBudgetUsed": "本轮团队约使用 {used} tokens，",
+  "systemBudgetLimit": "本轮团队约使用 {used} / {limit} tokens，",
+  "systemBudgetCalls": "{calls} 次调用，Canon 受控打回 {retries} 次。",
+  "systemBudgetReportedBoth": "本轮 {calls} 次调用；实际输入 {input} tokens，实际输出 {output} tokens。",
+  "systemBudgetMissingInput": "本轮 {calls} 次调用；实际输入 服务未报告 tokens，实际输出 {output} tokens。",
+  "systemBudgetMissingOutput": "本轮 {calls} 次调用；实际输入 {input} tokens，实际输出 服务未报告 tokens。",
+  "systemBudgetMissingBoth": "本轮 {calls} 次调用；实际输入 服务未报告 tokens，实际输出 服务未报告 tokens。",
+  "systemOriginalDiagnostic": "展开查看原始诊断。"
 }

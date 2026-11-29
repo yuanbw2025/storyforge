@@ -467,5 +467,39 @@
       "one": "{count} source",
       "other": "{count} sources"
     }
-  }
+  },
+  "conversationNotReady": "The conversation is not ready yet. Please try again shortly.",
+  "workspaceIdentityMissing": "This work has not finished initializing, so content generation is unavailable.",
+  "candidateEditsUnconfirmed": "This candidate has unconfirmed field edits. Correct or discard them first.",
+  "savedCandidateMissing": "The saved candidate could not be found. Your current input has been kept.",
+  "candidateMissingAfterSync": "The candidate awaiting confirmation was not found after synchronization. Check the current candidate list.",
+  "candidateHarnessMissing": "This candidate is no longer linked to the current run and has been removed from the confirmation queue.",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} I’ll complete {count} specialist task in the background.",
+      "other": "{summary} I’ll complete {count} specialist tasks in the background."
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "This stage produced {count} candidate. Review, edit and decide whether to adopt it.",
+      "other": "This stage produced {count} candidates. Review, edit and decide whether to adopt them."
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "This run resumed from its checkpoint and has produced {count} candidate. Review and confirm it.",
+      "other": "This run resumed from its checkpoint and has produced {count} candidates. Review and confirm them."
+    }
+  },
+  "systemRunIncomplete": "This run did not finish: {diagnostic}",
+  "systemResumeFailed": "This run could not be resumed: {diagnostic}",
+  "systemBudgetUsed": "Approximate token usage: {used}.",
+  "systemBudgetLimit": "Approximate token usage: {used} / {limit}.",
+  "systemBudgetCalls": "Model calls: {calls}. Story fact checks returned for correction: {retries}.",
+  "systemBudgetReportedBoth": "Model calls: {calls}. Reported input: {input} tokens; reported output: {output} tokens.",
+  "systemBudgetMissingInput": "Model calls: {calls}. Input token usage was not reported; reported output: {output} tokens.",
+  "systemBudgetMissingOutput": "Model calls: {calls}. Reported input: {input} tokens; output token usage was not reported.",
+  "systemBudgetMissingBoth": "Model calls: {calls}. Input and output token usage were not reported.",
+  "systemOriginalDiagnostic": "Expand to view the original diagnostic."
 }

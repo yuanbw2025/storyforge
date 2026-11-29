@@ -8,8 +8,19 @@ import { displayTranslation } from './core'
 import type { AgentEvent } from '../lib/types/agent-session'
 
 /** Host-owned display identities, never candidate/run/adoption authority. */
-export const MASTER_SYSTEM_MESSAGE_KEYS_V1 = ['systemWelcome', 'systemStopped', 'systemPlanningTimeout'] as const satisfies readonly MasterUIKey[]
+export const MASTER_SYSTEM_MESSAGE_KEYS_V1 = [
+  'systemWelcome', 'systemStopped', 'systemPlanningTimeout',
+  'systemPlanExecuting', 'systemCandidatesReady', 'systemResumed', 'systemRunIncomplete', 'systemResumeFailed',
+  'systemBudgetUsed', 'systemBudgetLimit', 'systemBudgetCalls', 'systemBudgetReportedBoth', 'systemBudgetMissingInput', 'systemBudgetMissingOutput', 'systemBudgetMissingBoth',
+] as const satisfies readonly MasterUIKey[]
 export type MasterSystemMessageKeyV1 = typeof MASTER_SYSTEM_MESSAGE_KEYS_V1[number]
+const PARAMETER_SCHEMAS = {
+  systemWelcome: {}, systemStopped: {}, systemPlanningTimeout: {},
+  systemPlanExecuting: { summary: 'original', count: 'count' }, systemCandidatesReady: { count: 'count' }, systemResumed: { count: 'count' },
+  systemRunIncomplete: { diagnostic: 'original' }, systemResumeFailed: { diagnostic: 'original' },
+  systemBudgetUsed: { used: 'quantity' }, systemBudgetLimit: { used: 'quantity', limit: 'quantity' }, systemBudgetCalls: { calls: 'count', retries: 'count' },
+  systemBudgetReportedBoth: { calls: 'count', input: 'quantity', output: 'quantity' }, systemBudgetMissingInput: { calls: 'count', output: 'quantity' }, systemBudgetMissingOutput: { calls: 'count', input: 'quantity' }, systemBudgetMissingBoth: { calls: 'count' },
+} as const satisfies Record<MasterSystemMessageKeyV1, Record<string, 'original' | 'count' | 'quantity'>>
 export interface MasterSystemMessagePartV1 { key: MasterSystemMessageKeyV1; params: MessageParams }
 interface EnvelopeV1 { version: 1; locale: LangCode; parts: MasterSystemMessagePartV1[]; witness: string }
 export interface MasterSystemMessageProjectionV1 { text: string; chunks: MessagePart[][] }
@@ -21,9 +32,13 @@ function parts(value: unknown): MasterSystemMessagePartV1[] | undefined {
   const result: MasterSystemMessagePartV1[] = []
   for (const part of value) {
     if (!record(part) || !exact(part, ['key', 'params']) || !MASTER_SYSTEM_MESSAGE_KEYS_V1.some(key => key === part.key) || !record(part.params)) return
-    // These initial identities have no parameters. Admit later parameterized
-    // messages explicitly alongside their resource contract, never by payload.
-    if (Object.keys(part.params).length !== 0) return
+    const schema: Record<string, 'original' | 'count' | 'quantity'> = PARAMETER_SCHEMAS[part.key as MasterSystemMessageKeyV1]
+    if (!exact(part.params, Object.keys(schema))) return
+    for (const [name, type] of Object.entries(schema)) {
+      const value = part.params[name]
+      if (type === 'original') { if (typeof value !== 'string' || value.length > 1_000_000) return }
+      else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER || (type === 'count' && !Number.isSafeInteger(value))) return
+    }
     result.push({ key: part.key as MasterSystemMessageKeyV1, params: { ...part.params } as MessageParams })
   }
   return result
@@ -57,7 +72,7 @@ export function projectOwnedMasterMessageV1(event: Pick<AgentEvent, 'kind' | 'ro
   return render(locale, envelope.parts)
 }
 
-export function masterMessageViewV1(locale: LangCode, event: Pick<AgentEvent, 'kind' | 'role' | 'content' | 'payload'>): { body: string; original: boolean; diagnostic?: string } {
+export function masterMessageViewV1(locale: LangCode, event: Pick<AgentEvent, 'kind' | 'role' | 'content' | 'payload'>): { body: string; original: boolean; diagnostic?: string; chunks?: MessagePart[][] } {
   let owned = false
   if (event.kind === 'message' && event.role !== 'user') {
     try { const payload: unknown = JSON.parse(event.payload); owned = record(payload) && Object.prototype.hasOwnProperty.call(payload, 'ownedText') } catch { /* Unrecognized original history. */ }
@@ -65,7 +80,8 @@ export function masterMessageViewV1(locale: LangCode, event: Pick<AgentEvent, 'k
   let projected: MasterSystemMessageProjectionV1 | undefined
   const body = displayTranslation(locale, () => {
     projected = projectOwnedMasterMessageV1(event, locale)
-    return projected?.text ?? (owned ? displayMasterUI(locale, 'systemMessageUnreadable') : event.content)
+    return projected ? projected.chunks.map(chunk => chunk.map(part => part.kind === 'parameter' && part.name === 'diagnostic' ? displayMasterUI(locale, 'systemOriginalDiagnostic') : part.text).join('')).join(' ') : owned ? displayMasterUI(locale, 'systemMessageUnreadable') : event.content
   }, { strict: import.meta.env.DEV })
-  return { body, original: !owned, ...(owned && !projected ? { diagnostic: event.content } : {}) }
+  const hasOriginalParameters = projected?.chunks.some(chunk => chunk.some(part => part.kind === 'parameter' && ['summary', 'diagnostic'].includes(part.name)))
+  return { body, original: !owned, ...(owned && !projected ? { diagnostic: event.content } : {}), ...(hasOriginalParameters ? { chunks: projected!.chunks } : {}) }
 }

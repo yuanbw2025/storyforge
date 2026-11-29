@@ -467,5 +467,39 @@
       "one": "{count} fuente",
       "other": "{count} fuentes"
     }
-  }
+  },
+  "conversationNotReady": "La conversación aún no está lista. Vuelve a intentarlo en un momento.",
+  "workspaceIdentityMissing": "Esta obra aún no se ha inicializado por completo, por lo que no se puede generar contenido.",
+  "candidateEditsUnconfirmed": "Esta propuesta contiene cambios sin confirmar en sus campos. Corrígelos o descártalos primero.",
+  "savedCandidateMissing": "No se ha encontrado la propuesta guardada. Se ha conservado el texto actual.",
+  "candidateMissingAfterSync": "No se ha encontrado la propuesta pendiente de confirmación tras la sincronización. Revisa la lista actual de propuestas.",
+  "candidateHarnessMissing": "Esta propuesta ya no está vinculada a la ejecución actual y se ha retirado de la lista de confirmación.",
+  "systemPlanExecuting": {
+    "$plural": {
+      "one": "{summary} Completaré {count} tarea especializada en segundo plano.",
+      "other": "{summary} Completaré {count} tareas especializadas en segundo plano."
+    }
+  },
+  "systemCandidatesReady": {
+    "$plural": {
+      "one": "Esta fase ha generado {count} propuesta. Revísala, edítala y decide si la adoptas.",
+      "other": "Esta fase ha generado {count} propuestas. Revísalas, edítalas y decide si las adoptas."
+    }
+  },
+  "systemResumed": {
+    "$plural": {
+      "one": "La ejecución se ha reanudado desde su punto de control y ha generado {count} propuesta. Revísala y confírmala.",
+      "other": "La ejecución se ha reanudado desde su punto de control y ha generado {count} propuestas. Revísalas y confírmalas."
+    }
+  },
+  "systemRunIncomplete": "Esta ejecución no se ha completado: {diagnostic}",
+  "systemResumeFailed": "No se ha podido reanudar esta ejecución: {diagnostic}",
+  "systemBudgetUsed": "Uso aproximado de tokens: {used}.",
+  "systemBudgetLimit": "Uso aproximado de tokens: {used} / {limit}.",
+  "systemBudgetCalls": "Llamadas al modelo: {calls}. Devoluciones para corregir tras comprobar los hechos del relato: {retries}.",
+  "systemBudgetReportedBoth": "Llamadas al modelo: {calls}. Entrada informada: {input} tokens; salida informada: {output} tokens.",
+  "systemBudgetMissingInput": "Llamadas al modelo: {calls}. No se ha informado del uso de tokens de entrada; salida informada: {output} tokens.",
+  "systemBudgetMissingOutput": "Llamadas al modelo: {calls}. Entrada informada: {input} tokens; no se ha informado del uso de tokens de salida.",
+  "systemBudgetMissingBoth": "Llamadas al modelo: {calls}. No se ha informado del uso de tokens de entrada ni de salida.",
+  "systemOriginalDiagnostic": "Despliega para ver el diagnóstico original."
 }

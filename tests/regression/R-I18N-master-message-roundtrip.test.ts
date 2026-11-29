@@ -6,6 +6,7 @@ import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { MASTER_SYSTEM_MESSAGE_KEYS_V1, ownedMasterMessageV1, masterMessageViewV1 } from '../../src/i18n/master-message-presentation'
 import type { AgentAuthorChannelScopeV1 } from '../../src/lib/agent/conversation-channel'
+import { MASTER_MESSAGE_FIXTURE_PARAMS } from '../helpers/master-message-cases'
 
 beforeAll(async () => { await Promise.all([import('../../src/lib/export/registry-import'), import('../../src/lib/export/runtime-export-integrity'), import('../../src/lib/world-engine/source-receipt'), import('../../src/lib/work-cover/backup')]) })
 beforeEach(async () => {
@@ -23,7 +24,7 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(own
     expect(priorWorldFailure).toMatchObject({ code: 'WORKSPACE_ROOTS_MISSING' })
   }
   const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, worldGroupId: null, scope, purpose: owner === 'world' ? WORLD_HISTORY_MASTER_PURPOSE_V1 : 'master-authoring' })
-  for (const key of MASTER_SYSTEM_MESSAGE_KEYS_V1) await appendAgentEvent({ projectId: scope.projectId, conversationId: conversation.id!, kind: 'message', role: 'assistant', scope, ...ownedMasterMessageV1(locale, [{ key, params: {} }]) })
+  for (const key of MASTER_SYSTEM_MESSAGE_KEYS_V1) await appendAgentEvent({ projectId: scope.projectId, conversationId: conversation.id!, kind: 'message', role: 'assistant', scope, ...ownedMasterMessageV1(locale, [{ key, params: MASTER_MESSAGE_FIXTURE_PARAMS[key] }]) })
   // Imported author text cannot gain system identity, even with a copied envelope.
   const sample = ownedMasterMessageV1(locale, [{ key: 'systemWelcome', params: {} }])
   await appendAgentEvent({ projectId: scope.projectId, conversationId: conversation.id!, kind: 'message', role: 'user', content: 'Exact author 原文\r\n{value}  ', payload: sample.payload, scope })
@@ -47,8 +48,12 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(own
   }
   const stored = JSON.stringify(restored)
   for (const target of SUPPORTED_LOCALES) {
-    for (let i = 0; i < 3; i++) expect(masterMessageViewV1(target, restored[i])).toEqual({ body: ownedMasterMessageV1(target, [{ key: MASTER_SYSTEM_MESSAGE_KEYS_V1[i], params: {} }]).content, original: false })
-    expect(masterMessageViewV1(target, restored[3])).toEqual({ body: 'Exact author 原文\r\n{value}  ', original: true })
+    for (let i = 0; i < MASTER_SYSTEM_MESSAGE_KEYS_V1.length; i++) {
+      const key = MASTER_SYSTEM_MESSAGE_KEYS_V1[i]
+      const native = ownedMasterMessageV1(target, [{ key, params: MASTER_MESSAGE_FIXTURE_PARAMS[key] }])
+      expect(masterMessageViewV1(target, restored[i])).toEqual(masterMessageViewV1(target, { kind: 'message', role: 'assistant', content: native.content, payload: JSON.stringify(native.payload) }))
+    }
+    expect(masterMessageViewV1(target, restored[MASTER_SYSTEM_MESSAGE_KEYS_V1.length])).toEqual({ body: 'Exact author 原文\r\n{value}  ', original: true })
   }
   expect(JSON.stringify(await readAgentEvents(readConversationId, readScope))).toBe(stored)
   const foreign = await seedCurrentWorkspace('Other isolated workspace')
