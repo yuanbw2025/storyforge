@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -8316,6 +8316,43 @@
       "artifact": "inspiration-selection-0064106f2",
       "remaining": [
         "本批完成默认请求、已存内置模板视图和点击/命名等待边界，未完成整份灵感页面。页面说明、素材/版本/准备/反推结果、导出、错误/恢复、共享流输出和方向选择交互仍待下一闭包；完整资产仍56/251、select参数11/53，尚余195条/42项。其他产品/客户端/播放器/文档媒资/计量、完整外语意图与章节定位、世界维度/V2/节点根、语义评审/修复及真实模型/人工/发行仍按总目标施工。8条原有过期Skill证据保留待对应产品实测，不重复空跑、不改日期。外语ready:false，总目标未完成；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "Local independent branch only;no push/main merge/deploy/release."
+    },
+    {
+      "id": "inspiration-ui-74",
+      "date": "2026-11-30",
+      "baseCommit": "90272a079757a27ea33553e4597e00bd12ca3065",
+      "sourceCommit": "9814ea10ee300259f29f3609ce297ef41c304863",
+      "verificationCommit": "9814ea10ee300259f29f3609ce297ef41c304863",
+      "status": "native-inspiration-page-and-shared-feedback-closure-verified;whole-project-pending",
+      "scope": [
+        "灵感页面与共享生成反馈批次74（inspiration-ui-74）：基线90272a079，实现9814ea10e。灵感输入、任务选择、素材/版本、准备结果、单/多世界结果、角色轴、默认日期、导出、错误与恢复按钮接入六语言；共享AIStreamOutput的流式/结构化/候选保存/采纳/重试/示例及无障碍文字同步。新增inspiration-ui153项、stream-ui44项；master-generation由74增至76项，六语言原74项逐值不变，其他旧manifest行不变。场景考证仅迁移共享输出占位，完整产品仍待施工。五个正式采纳函数体与基线逐字相同；没有新增表、schema、字段写权限、作品语言偏好或来源读取。",
+        "方向选择改为现有owner作用域v2本地草稿内的可选有限对象，普通作者要求不再追加中文系统句。显式选择/清除立即保存，快刷新保留；损坏/未知草稿及未知兄弟字段保留，写入失败不切动作。仅完整匹配两种旧中文生成包装且序号一致、标记唯一时提供只读视图；24条独立旧包装夹具覆盖引号/换行和全部序号，未识别作者文字不删除。新请求使用当前语言完整选择说明及既有ASCII方向标记，任意标题/要求不能覆盖显式选择；点击前捕获并克隆，等待时改语言或对象不换稿。原21条无选择中文请求、历史冻结包与hash保持。",
+        "已知17类工作区/素材/版本/候选错误使用有限身份和渲染时语言，原中文.message逐字兼容，数字限制及旧Error JSON行为保持；真正底层原因放在默认折叠的原始诊断叶。14份修改前实际导出保持原字段、顺序、空行和作者/模型原文；唯一明示展示变化是多世界规范类型从primary转为各语言世界类型名，中文为主世界。共享输出删除仅针对中文的1.5倍Token显示估计，实际API用量保留；原长度算法及2000字符例子上限未改，完整多语言字词计量仍待办。",
+        "新增真实示例保存检查发现五种外语回退：添加作者好例使整份内置模板失去原版见证，指令回到中文。通用解析现在只把示例策展与其他正文/控制字段分开；其他全部内容仍须与编译源精确相等并通过原哈希/宏/控制校验，无assetId时要求唯一见证。精确未改的内置示例才投影译文，作者新增/修改的示例及备注、删除、顺序保持原文；用户模板和改过的指令不翻译。标记按钮捕获原DB模板，只更新例子，不把翻译后的正文写回。既有durable运行不经过这次新选择投影。"
+      ],
+      "evidence": [
+        {
+          "command": "Source ownership and composed regressions",
+          "result": "235old Han leaves,52source files,14pre-edit exports,24old direction wrappers,17old domain conditions;18files293cases composed by exact completed case provenance.Skips never counted as passes.All old74generation messages x6 unchanged;5formal adoption bodies byte-identical."
+        },
+        {
+          "command": "Ongoing/static gates",
+          "result": "Strict focused types,27application/test TS/TSX plus3tooling zero-warning lint,resources and76Node checks passed.Resource-only updates retain native UI/actual hook/raw example persistence/owner/frozen checks."
+        },
+        {
+          "command": "Headless real components with synthetic versions",
+          "result": "36views,18narrow screenshots,2direct screenshot reviews;real Panel/Hook/store/config/shared components.No overflow/owned Han/page error/external request/POST.Original values/focus/selection/DB/draft unchanged.Zero foreground windows/model/audio.Native/full App/generation/adoption/human acceptance not claimed."
+        },
+        {
+          "command": "One build and unchanged baselines",
+          "result": "Production/UI-preview/independent player/PWA built once;unchanged bundle gate passed.Entry13.5/5.6gzip,largest594.6/165.6gzip,PDF2157.9/475.2gzip KiB.All390/63/18pins identical;reused,no remeasurement/rebinding."
+        }
+      ],
+      "artifact": "inspiration-ui-9814ea10e",
+      "remaining": [
+        "本批完成上述灵感页面与共享反馈显示闭包，不等于完整灵感生成链或全项目完成。完整资产56/251、select参数11/53，仍余195条/42项；其他产品/客户端/播放器/文档媒资/计量、普通外语意图与否定/章节定位、世界维度/V2/节点根、语义评审/修复及真实模型/人工/发行继续施工。8条既有过期Skill证据待对应产品实际复核，未改日期。外语ready:false、总目标active/not-complete；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "Local independent branch only;no push/main merge/deploy/release."
     }
