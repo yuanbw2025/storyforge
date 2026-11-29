@@ -390,5 +390,9 @@
   "companionServiceKey": "Chiave del servizio di {kind} (facoltativa, solo questa scheda)",
   "companionShowcaseHelp": "L’anteprima del sito non si connette a modelli o servizi esterni. Scarica StoryForge e configuralo in locale per scrivere con l’IA.",
   "companionStorage": "Spazio di archiviazione o permessi del browser insufficienti. Queste impostazioni valgono solo per la pagina attuale.",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "Dimmi cosa vuoi realizzare. Comprenderò il tuo obiettivo, coinvolgerò gli agenti specializzati necessari e ti presenterò i risultati insieme per la tua conferma.",
+  "systemStopped": "Questa fase è stata fermata. La conversazione e le proposte salvate restano disponibili. Il modello non è stato richiamato automaticamente.",
+  "systemPlanningTimeout": "Il modello non ha terminato la risposta entro 90 secondi. L’attesa è stata fermata senza un nuovo tentativo automatico. La richiesta è salvata nella conversazione; controlla la connessione al modello nelle impostazioni generali prima di inviarla di nuovo.",
+  "systemMessageUnreadable": "Impossibile verificare le informazioni di visualizzazione di questo messaggio di sistema. Il record originale è conservato qui sotto per la verifica."
 }

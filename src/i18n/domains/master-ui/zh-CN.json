@@ -390,5 +390,9 @@
   "companionServiceKey": "{kind}服务密钥（可选，仅当前标签页）",
   "companionShowcaseHelp": "官网体验版不连接模型或外部服务。请下载 StoryForge，在本机配置后使用 AI 创作。",
   "companionStorage": "浏览器存储空间或权限不足，本次设置仅在当前页面有效。",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "直接告诉我你想完成什么。我会理解目标、调用需要的领域 Agent，并把结果统一交给你确认。",
+  "systemStopped": "本轮已停止。已保存的对话和候选仍保留，未自动重新调用模型。",
+  "systemPlanningTimeout": "模型在 90 秒内没有完成回复，本次等待已停止，未自动重试。你的要求已保存在对话中；可以检查通用设置中的模型连接，再重新发送。",
+  "systemMessageUnreadable": "这条系统消息的显示信息无法验证。原始记录已保留，可展开核对。"
 }

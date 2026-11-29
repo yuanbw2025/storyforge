@@ -390,5 +390,9 @@
   "companionServiceKey": "{kind} service key (optional, this tab only)",
   "companionShowcaseHelp": "The website preview does not connect to models or external services. Download StoryForge and configure it locally to use AI writing.",
   "companionStorage": "Browser storage or permission is insufficient. These settings apply only to the current page.",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "Tell me what you want to accomplish. I’ll understand your goal, call the domain agents needed, and bring the results together for your confirmation.",
+  "systemStopped": "This turn has stopped. Saved conversation and candidates are retained. The model was not called again automatically.",
+  "systemPlanningTimeout": "The model did not finish replying within 90 seconds. Waiting has stopped without an automatic retry. Your request is saved in the conversation; check the model connection in General settings before sending it again.",
+  "systemMessageUnreadable": "The display information for this system message could not be verified. The original record is retained below for review."
 }

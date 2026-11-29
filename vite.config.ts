@@ -135,7 +135,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   // These presenters and error identities are passive leaves. Keep their
   // dictionaries out of the store/context closure; their base class belongs
   // to the pure core below so neither leaf imports an initializing store.
-  if (/\/src\/i18n\/(?:master-ui|master-ui-errors|master-candidate-fields|longform-next-request)\.ts$/.test(id)
+  if (/\/src\/i18n\/(?:master-ui|master-ui-errors|master-candidate-fields|master-message-presentation|longform-next-request)\.ts$/.test(id)
     || id.endsWith('/src/lib/agent/longform-next-request.ts')
     || /\/src\/i18n\/domains\/master-ui\/[^/]+\.json$/.test(id)) return 'master-ui-domain'
   if (id.endsWith('/src/i18n/voice-errors.ts')

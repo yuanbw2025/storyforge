@@ -1,4 +1,6 @@
 import { getLang } from '../../i18n'
+import { ownedMasterMessageV1 } from '../../i18n/master-message-presentation'
+import { MasterUIErrorV1 } from '../../i18n/master-ui-errors'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 import { usePromptStore } from '../../stores/prompt'
@@ -382,7 +384,7 @@ export function useMasterCopilot(input: {
           conversationId: conversation.id!,
           kind: 'message',
           role: 'assistant',
-          content: '直接告诉我你想完成什么。我会理解目标、调用需要的领域 Agent，并把结果统一交给你确认。',
+          ...ownedMasterMessageV1(getLang(), [{ key: 'systemWelcome', params: {} }]),
           scope: workspaceScope,
         })
         rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(conversation.id!, workspaceScope))
@@ -604,11 +606,12 @@ export function useMasterCopilot(input: {
       })
     } catch (error) {
       if (controller.signal.aborted) {
-        const message = planningTimedOut
-          ? '模型在 90 秒内没有完成回复，本次等待已停止，未自动重试。你的要求已保存在对话中；可以检查通用设置中的模型连接，再重新发送。'
-          : '本轮已停止。已保存的对话和候选仍保留，未自动重新调用模型。'
-        if (planningTimedOut && activeCandidateScope.current === scopeKey) setError(message)
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', content: message, scope: workspaceScope })
+        const message = ownedMasterMessageV1(instructionLocale, [{ key: planningTimedOut ? 'systemPlanningTimeout' : 'systemStopped', params: {} }])
+        if (planningTimedOut && activeCandidateScope.current === scopeKey) {
+          const cause = new MasterUIErrorV1('systemPlanningTimeout')
+          setError({ message: cause.message, cause })
+        }
+        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', ...message, scope: workspaceScope })
       } else {
         const failure = await classifiedFailurePayload(error)
         if (activeCandidateScope.current === scopeKey) setError({ message: failure.message, cause: error })

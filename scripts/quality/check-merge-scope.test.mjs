@@ -567,3 +567,10 @@ test('Voice dictionaries and settings retain six-language capture, cancellation,
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
 })
+
+test('Owned Master message changes retain native projection, real persistence bounds and captured stop/timeout Hook paths', () => {
+  for (const file of ['src/i18n/master-message-presentation.ts', 'src/i18n/domains/master-ui/it.json', 'src/components/agent/useMasterCopilot.ts', 'src/components/agent/ChatCopilotPanel.tsx', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/master-system-messages-legacy-v1.json', 'vite.config.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-master-message-presentation.test.ts', 'R-I18N-master-message-roundtrip.test.ts', 'R-I18N-master-system-message-hook.test.tsx']) assert.ok(selected.units.includes(`tests/regression/${suite}`), `${file}: ${suite}`)
+  }
+})

@@ -390,5 +390,9 @@
   "companionServiceKey": "Clé du service de {kind} (facultative, cet onglet uniquement)",
   "companionShowcaseHelp": "L’aperçu du site ne se connecte pas aux modèles ni aux services externes. Téléchargez StoryForge et configurez-le localement pour écrire avec l’IA.",
   "companionStorage": "L’espace de stockage ou les permissions du navigateur sont insuffisants. Ces réglages ne s’appliquent qu’à cette page.",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "Dites-moi ce que vous souhaitez accomplir. Je comprendrai votre objectif, ferai appel aux agents spécialisés nécessaires et vous présenterai les résultats pour confirmation.",
+  "systemStopped": "Cette étape est arrêtée. La conversation et les propositions enregistrées sont conservées. Le modèle n’a pas été rappelé automatiquement.",
+  "systemPlanningTimeout": "Le modèle n’a pas terminé sa réponse en 90 secondes. L’attente est arrêtée, sans nouvel essai automatique. Votre demande est enregistrée dans la conversation ; vérifiez la connexion au modèle dans les réglages généraux avant de la renvoyer.",
+  "systemMessageUnreadable": "Les informations d’affichage de ce message système n’ont pas pu être vérifiées. L’enregistrement original est conservé ci-dessous pour consultation."
 }

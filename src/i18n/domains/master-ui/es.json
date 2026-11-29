@@ -390,5 +390,9 @@
   "companionServiceKey": "Clave del servicio de {kind} (opcional, solo esta pestaña)",
   "companionShowcaseHelp": "La vista previa del sitio no se conecta a modelos ni servicios externos. Descarga StoryForge y configúralo localmente para escribir con IA.",
   "companionStorage": "No hay suficiente almacenamiento o permisos del navegador. Estos ajustes solo se aplican a la página actual.",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "Dime qué quieres conseguir. Comprenderé tu objetivo, recurriré a los agentes especializados necesarios y te presentaré los resultados juntos para que los confirmes.",
+  "systemStopped": "Esta fase se ha detenido. Se conservan la conversación y las propuestas guardadas. No se ha vuelto a llamar al modelo automáticamente.",
+  "systemPlanningTimeout": "El modelo no ha terminado de responder en 90 segundos. Se ha detenido la espera sin reintento automático. Tu solicitud está guardada en la conversación; revisa la conexión al modelo en los ajustes generales antes de volver a enviarla.",
+  "systemMessageUnreadable": "No se ha podido verificar la información de visualización de este mensaje del sistema. El registro original se conserva debajo para revisarlo."
 }

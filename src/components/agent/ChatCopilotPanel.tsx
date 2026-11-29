@@ -1,6 +1,7 @@
 import { useTranslation } from '../../i18n'
 import { masterUITranslator, masterDomainLabels } from '../../i18n/master-ui'
 import { formatNumber } from '../../i18n/format'
+import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
 import './agent-workspace.css'
 import CodexPanel from '../codex/CodexPanel'
 import LongformAgentProgress from '../longform/LongformAgentProgress'
@@ -213,6 +214,7 @@ export default function ChatCopilotPanel({
                 {t('restoringConversation')}</p>
             )}
             {messages.map((message) => {
+              const messageView = masterMessageViewV1(lang, message)
               const payload = parseAgentEventPayload<{
                 kind?: string
                 lifecycle?: HarnessLifecycleEvidenceV1
@@ -222,9 +224,11 @@ export default function ChatCopilotPanel({
                   key={message.id}
                   className={`agent-message ${message.role === 'user' ? 'agent-message-user' : ''}`}
                 >
-                  <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                  {messageView.diagnostic !== undefined
+                    ? <MasterFailure cause={messageView.diagnostic} message={messageView.body} />
+                    : <p data-i18n-stored-agent-event={messageView.original ? 'unclassified' : undefined} className="whitespace-pre-wrap break-words">{messageView.body}</p>}
                   {message.role === 'assistant' && payload.kind !== 'harness-lifecycle' && (
-                    <button type="button" className="mt-2 flex items-center gap-1 text-[11px] text-text-muted hover:text-accent" onClick={() => voice.speak(message.content)} aria-label={t('speakReply')} title={t('speakLimit')}><Volume2 size={13} />{t('speak')}</button>
+                    <button type="button" className="mt-2 flex items-center gap-1 text-[11px] text-text-muted hover:text-accent" onClick={() => voice.speak(messageView.body)} aria-label={t('speakReply')} title={t('speakLimit')}><Volume2 size={13} />{t('speak')}</button>
                   )}
                   {message.role === 'assistant' && payload.kind === 'free-discussion' && <button type="button" disabled={copilot.busy} onClick={() => { setExtractSource(message.content); setMobilePane('draft') }} className="mt-2 text-xs text-accent">{t('extractSettings')}</button>}
                   {payload.kind === 'harness-lifecycle' && payload.lifecycle && (

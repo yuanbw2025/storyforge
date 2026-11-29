@@ -248,9 +248,10 @@ export function plan(paths, exists = existsSync) {
     }
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/master-ui\/|master-(?:ui|ui-errors|candidate-fields)\.|longform-next-request\.|domain-error\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/master-ui\/|master-(?:ui|ui-errors|candidate-fields|message-presentation)\.|longform-next-request\.|domain-error\.)/.test(path)
     || /^src\/components\/agent\/(?:ChatCopilotPanel|CandidateDraftEditor|CreativeArtifactSummary|CopilotGenerationStatus|LegacySettingHistory|MasterFailure|CompanionPortrait|CompanionSettings)\.tsx$/.test(path)
-    || ['src/components/longform/LongformAgentProgress.tsx', 'src/lib/agent/longform-progress.ts', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/agent/creative-run-preview.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json', 'vite.config.ts'].includes(path))) {
+    || ['src/components/agent/useMasterCopilot.ts', 'src/components/longform/LongformAgentProgress.tsx', 'src/lib/agent/longform-progress.ts', 'src/lib/agent/longform-next-request.ts', 'src/lib/agent/legacy-setting-history.ts', 'src/lib/agent/creative-run-preview.ts', 'src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'tests/fixtures/i18n/master-detail-legacy-v1.json', 'tests/fixtures/i18n/master-system-messages-legacy-v1.json', 'vite.config.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-message-presentation.test.ts', 'tests/regression/R-I18N-master-message-roundtrip.test.ts', 'tests/regression/R-I18N-master-system-message-hook.test.tsx')
     units.push('tests/regression/R-I18N-master-details.test.tsx', 'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-I18N-domain-error.test.ts', 'tests/regression/R-I18N-master-error-cause.test.tsx', 'tests/regression/R-INPUT-AREA-consumers.test.tsx', 'tests/regression/R-MDREADER-051-candidates.test.tsx', 'tests/regression/R-EDITOR7-save-and-history.test.tsx', 'tests/regression/R-LONGFORM-agent-experience.test.ts', 'tests/regression/R-LONGFORM-agent-post-adoption.test.ts')
     typeConfigs.push('tsconfig.json')
   }

@@ -390,5 +390,9 @@
   "companionServiceKey": "Dienstschlüssel für {kind} (optional, nur dieser Tab)",
   "companionShowcaseHelp": "Die Website-Vorschau verbindet sich nicht mit Modellen oder externen Diensten. Lade StoryForge herunter und konfiguriere es lokal für KI-Schreiben.",
   "companionStorage": "Browserspeicher oder Berechtigungen reichen nicht aus. Diese Einstellungen gelten nur auf der aktuellen Seite.",
-  "companionServiceAddressPlaceholder": "http://localhost:8000/v1"
+  "companionServiceAddressPlaceholder": "http://localhost:8000/v1",
+  "systemWelcome": "Sag mir, was du erreichen möchtest. Ich erfasse dein Ziel, rufe die benötigten Fachagenten auf und lege dir die Ergebnisse gemeinsam zur Bestätigung vor.",
+  "systemStopped": "Dieser Durchgang wurde gestoppt. Gespeichertes Gespräch und Vorschläge bleiben erhalten. Das Modell wurde nicht automatisch erneut aufgerufen.",
+  "systemPlanningTimeout": "Das Modell hat seine Antwort nicht innerhalb von 90 Sekunden beendet. Das Warten wurde ohne automatische Wiederholung gestoppt. Deine Anfrage bleibt im Gespräch gespeichert; prüfe die Modellverbindung in den allgemeinen Einstellungen, bevor du sie erneut sendest.",
+  "systemMessageUnreadable": "Die Anzeigeinformationen dieser Systemnachricht konnten nicht geprüft werden. Der Originaleintrag bleibt unten zur Prüfung erhalten."
 }
