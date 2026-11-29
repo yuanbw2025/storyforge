@@ -8187,6 +8187,50 @@
         "World dimension full template,V2/non-PromptExecution language,semantic review/repair,adoption/rejection/downstream;other products/platforms/players/docs/media/metrics and actual model/native/human/release.",
         "Complete templates51/251 and select parameters11/53 unchanged;200assets/42selects pending. Foreignreadyfalse;overallgoalactive;local commits only,no push/mainmerge/deploy/release."
       ]
+    },
+    {
+      "id": "story-core-presentation-71",
+      "date": "2026-11-29",
+      "baseCommit": "1677fbbec2386a9e14c53ccf1de77d359681433a",
+      "sourceCommit": "59aad303b020d850f16193710f6b4e3842ea1676",
+      "verificationCommit": "59aad303b020d850f16193710f6b4e3842ea1676",
+      "status": "targeted-story-core-ui-defaults-and-two-candidate-targets-verified;other-targets-inspiration-and-whole-project-pending",
+      "scope": [
+        "故事核心页面与默认请求批次71（`story-core-presentation-71`）：基线`1677fbbec`，实现与检查`59aad303b`。七字段的名称、说明、导航、占位、待确认状态、生成/拒绝/采纳及无障碍文案跟随当前语言；共享文字操作和设定读取保护也接入六语言。读取失败仍禁止编辑和生成，原始诊断仅在默认折叠的精确叶显示。字段ID、保存目标、原表/owner、候选/采纳和读取恢复语义不变。",
+        "新增28项六语言消息。七个故事目标标签和新角色标签共8项从master-generation迁到master-ui作为显示与生成的共同来源，六语言原值逐项精确保留；其余原443项UI及63项生成资源不变。当前master-ui479项、master-generation63项，只有两个manifest行更新。完整模板仍51/251、select参数11/53，不把展示文案计作完整资产完成率。",
+        "默认故事请求按本次语言渲染，外语使用稳定`targetField`/`generationMode`标记；解析器保留旧中文标记，字段和操作身份不改。独立捕获的63组旧格式化输出（含空/省略/特殊字符提示）逐字相等。作者提示、模板覆盖和参数保持原值，参数与覆盖不拼入控制文本。显式固定Skill继续沿原入口；普通外语正反向意图/章节定位尚未闭合，没有放宽准入。节点根尚未统一冻结语言，其省略locale的旧调用仍是开放项。",
+        "StoryCore与主副驾的故事核心/新建角色候选标题和写入位置按稳定Skill/字段身份重译，保存的label、正文和原始事件不变，不通过中文字面猜权限；其余候选目标族继续迁移。六语言126组实际组件点击覆盖七字段×三操作，切换保留编辑器/焦点/选区/提示/覆盖值，不额外读取或写入；18次完整prepare使用原生默认请求，仅扣除精确作者原文叶，未将整个默认指令豁免。候选显示及读取失败/重试检查无网络、正式写回、真实模型、浏览器或前台窗口。"
+      ],
+      "evidence": [
+        {
+          "command": "Independent compatibility",
+          "result": "63 pre-edit formatter outputs exact;8 moved labels exact in6languages;443UI and remaining63 generation messages unchanged.28new messages,UI479/generation63.Only2manifest rows changed."
+        },
+        {
+          "command": "Actual components and full preparers",
+          "result": "126native clicks and18full preparations;live switch retains editor/focus/selection/hints/overrides,without extra read/write/send.Only precise authored leaves excluded.Native known story/character captions do not mutate records."
+        },
+        {
+          "command": "Directed regression composition",
+          "result": "Initial79files:961pass/1stale aria locator fail.Fixed existing locator and fixture typing;only4files33cases rerun pass,75unchanged files929cases reused.Final79files962cases."
+        },
+        {
+          "command": "Maintenance and types",
+          "result": "62Node permanent routes,strict test types,16TS/TSX lint and6language resource gate pass.Passive presenter/source contracts covered."
+        },
+        {
+          "command": "Production and baseline reuse",
+          "result": "One app/ui-preview/adventure/PWA build and original budget pass at source commit.390/63/18hash pins exact;prior receipts reused.No foreground/browser/real model/native/human/release checks."
+        }
+      ],
+      "artifact": "story-core-presentation-59aad303b",
+      "remaining": [
+        "Inspiration single/multi-world mode,preparation templates,full hard instructions/workspace wrappers and defaults.",
+        "Other candidate target families;node root frozen language;ordinary multilingual positive/negative intent and chapter targeting.",
+        "World dimensions,V2/non-PromptExecution language,semantic review/repair/adoption/rejection/downstream messages.",
+        "200remaining full templates/42select parameters,other products/platforms/players/docs/media/metrics,real model/native/human/release.Foreign ready:false;goal incomplete."
+      ],
+      "delivery": "Local independent branch commit only;no push/main merge/deploy/release."
     }
   ],
   "latestDiscovery": {
