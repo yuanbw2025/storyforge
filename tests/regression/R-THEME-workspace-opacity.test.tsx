@@ -2,7 +2,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ThemeSelector from '../../src/components/settings/ThemeSelector'
-import { applyStoryForgeTheme, getThemeWorkspaceOpacity, setThemeWorkspaceOpacity } from '../../src/lib/theme'
+import { applyStoryForgeTheme, getThemeWorkspaceOpacity, setThemeWorkspaceOpacity, supportsThemeWorkspaceOpacity, THEME_OPTIONS } from '../../src/lib/theme'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const key = 'storyforge-workspace-opacity-v1'
@@ -26,16 +26,16 @@ afterEach(async () => {
 
 describe('device workspace surface opacity', () => {
   it('restores independent theme values and resets only the active preference', () => {
-    expect(getThemeWorkspaceOpacity()).toBe(60)
-    setThemeWorkspaceOpacity(100)
+    expect(getThemeWorkspaceOpacity()).toBe(100)
+    setThemeWorkspaceOpacity(64)
     applyStoryForgeTheme('storyforge')
-    expect(getThemeWorkspaceOpacity()).toBe(0)
+    expect(getThemeWorkspaceOpacity()).toBe(100)
     setThemeWorkspaceOpacity(83)
     applyStoryForgeTheme('ember')
-    expect(getThemeWorkspaceOpacity()).toBe(100)
-    expect(document.documentElement.style.getPropertyValue('--workspace-panel-opacity')).toBe('100%')
+    expect(getThemeWorkspaceOpacity()).toBe(64)
+    expect(document.documentElement.style.getPropertyValue('--workspace-panel-opacity')).toBe('64%')
     setThemeWorkspaceOpacity(null)
-    expect(getThemeWorkspaceOpacity()).toBe(60)
+    expect(getThemeWorkspaceOpacity()).toBe(100)
     applyStoryForgeTheme('storyforge')
     expect(getThemeWorkspaceOpacity()).toBe(83)
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ storyforge: 83 })
@@ -45,7 +45,7 @@ describe('device workspace surface opacity', () => {
     for (const saved of ['broken', 'null', '[]', '{"ember":"20%"}', '{"ember":null}']) {
       localStorage.setItem(key, saved)
       applyStoryForgeTheme('ember')
-      expect(getThemeWorkspaceOpacity()).toBe(60)
+      expect(getThemeWorkspaceOpacity()).toBe(100)
     }
     localStorage.setItem(key, '{"ember":120,"storyforge":-4}')
     applyStoryForgeTheme('ember')
@@ -75,7 +75,8 @@ describe('device workspace surface opacity', () => {
     applyStoryForgeTheme('storyforge')
     setThemeWorkspaceOpacity(75)
     applyStoryForgeTheme('river-mountains')
-    expect(getThemeWorkspaceOpacity()).toBe(0)
+    expect(getThemeWorkspaceOpacity()).toBe(100)
+    setThemeWorkspaceOpacity(0)
     expect(document.documentElement.getAttribute('data-workspace-ink')).toBe('light')
     setThemeWorkspaceOpacity(30)
     applyStoryForgeTheme('storyforge')
@@ -83,7 +84,7 @@ describe('device workspace surface opacity', () => {
     applyStoryForgeTheme('river-mountains')
     expect(getThemeWorkspaceOpacity()).toBe(30)
     setThemeWorkspaceOpacity(null)
-    expect(getThemeWorkspaceOpacity()).toBe(0)
+    expect(getThemeWorkspaceOpacity()).toBe(100)
     expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ storyforge: 75 })
   })
 
@@ -111,6 +112,19 @@ describe('device workspace surface opacity', () => {
     expect(getThemeWorkspaceOpacity()).toBe(92)
   })
 
+  it('starts and resets every adjustable theme at 100% while preserving explicit zero preferences', () => {
+    for (const theme of THEME_OPTIONS.filter(theme => supportsThemeWorkspaceOpacity(theme.id))) {
+      applyStoryForgeTheme(theme.id)
+      expect(getThemeWorkspaceOpacity(), theme.name).toBe(100)
+      setThemeWorkspaceOpacity(0)
+      applyStoryForgeTheme('paper-ink')
+      applyStoryForgeTheme(theme.id)
+      expect(getThemeWorkspaceOpacity(), theme.name).toBe(0)
+      setThemeWorkspaceOpacity(null)
+      expect(getThemeWorkspaceOpacity(), theme.name).toBe(100)
+    }
+  })
+
   it('continues working live if device storage refuses writes', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage unavailable') })
     expect(() => applyStoryForgeTheme('ember')).not.toThrow()
@@ -124,17 +138,17 @@ describe('device workspace surface opacity', () => {
     root = createRoot(host)
     await act(async () => root!.render(createElement(ThemeSelector)))
     const slider = host.querySelector<HTMLInputElement>('input[type=range]')!
-    expect(slider.value).toBe('60')
+    expect(slider.value).toBe('100')
     await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider, '100')
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider, '73')
       slider.dispatchEvent(new Event('input', { bubbles: true }))
       slider.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    expect(host.querySelector('output')!.textContent).toBe('100%')
-    expect(document.documentElement.getAttribute('data-workspace-opacity')).toBe('100')
+    expect(host.querySelector('output')!.textContent).toBe('73%')
+    expect(document.documentElement.getAttribute('data-workspace-opacity')).toBe('73')
     await act(async () => host!.querySelector<HTMLButtonElement>('.theme-opacity-reset')!.click())
-    expect(slider.value).toBe('60')
+    expect(slider.value).toBe('100')
     await act(async () => host!.querySelector<HTMLButtonElement>('[aria-label="青绿山水"]')!.click())
-    expect(slider.value).toBe('0')
+    expect(slider.value).toBe('100')
   })
 })
