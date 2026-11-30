@@ -8,6 +8,8 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
+import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-errors'
+import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
 
 const mocks = vi.hoisted(() => ({
   copilot: {
@@ -376,4 +378,26 @@ it.each(SUPPORTED_LOCALES)('%s re-labels a restored creative-rule candidate and 
   await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})))
   const apply=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('confirmWrite'))!
   await act(async()=>apply.click());expect(mocks.copilot.adoptCandidate).toHaveBeenCalledWith(candidate)
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders a concrete structured-save failure without retrying, losing author text or replacing focus', async locale => {
+  preview(locale); const host = await renderPanel(), u = outlineRulesUiTranslator(locale)
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === u('placeholder_protagonistIntent'))!
+  const raw = 'AUTHOR 原文 {elements} $& é 😀'
+  await act(async () => setValue(editor, raw))
+  const error = new OutlineRulesGuardErrorV1('ruleChanged')
+  mocks.rulesStore.save.mockRejectedValueOnce(error)
+  const save = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('saveElements'))!
+  await act(async () => save.click())
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(locale, error))
+  editor.focus(); editor.setSelectionRange(2, 5)
+  const calls = mocks.rulesStore.save.mock.calls.length, next = nextLanguage(locale)
+  await act(async () => setLang(next))
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.selectionStart).toBe(2); expect(editor.value).toBe(raw)
+  expect(mocks.rulesStore.save).toHaveBeenCalledTimes(calls)
+  await act(async () => save.click())
+  expect(mocks.rulesStore.save).toHaveBeenLastCalledWith(expect.objectContaining({ systemFictionElements: expect.objectContaining({ protagonistIntent: raw }) }), expect.objectContaining({ projectId: 1, worldId: 11, workId: 12 }))
+  expect(mocks.copilot.submitTargetedRequest).not.toHaveBeenCalled()
 })

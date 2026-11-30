@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-ui88-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-guards89-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-ui88-v1.json",
+        "sha256": "c23dc854edffb33aab0cd41cf7f24e21174c08917f1ba69ee010827e60214a8d",
+        "note": "Preserve UI88 before native stored-plan and structured creative-rule guards. Independently remeasure unchanged corpus and deterministic observations after pinning the new guard source/display resources; retain gaps, unsupported outcomes and non-model/non-human acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v2.json",
         "sha256": "7964080dc042baacb7da5118703052de9bfe715e6ee9630ec42086414fb58e75",
@@ -2074,6 +2079,12 @@
     "src/i18n/domains/history-analysis/it.json",
     "src/i18n/domains/history-analysis/zh-CN.json",
     "src/i18n/domains/history-errors/zh-CN.json",
+    "src/i18n/domains/outline-rules-errors/de.json",
+    "src/i18n/domains/outline-rules-errors/en.json",
+    "src/i18n/domains/outline-rules-errors/es.json",
+    "src/i18n/domains/outline-rules-errors/fr.json",
+    "src/i18n/domains/outline-rules-errors/it.json",
+    "src/i18n/domains/outline-rules-errors/zh-CN.json",
     "src/i18n/domains/outline-rules-generation/de.json",
     "src/i18n/domains/outline-rules-generation/en.json",
     "src/i18n/domains/outline-rules-generation/es.json",
@@ -2083,6 +2094,7 @@
     "src/i18n/history-analysis-catalogs.ts",
     "src/i18n/history-analysis-errors.ts",
     "src/i18n/message-contract.mjs",
+    "src/i18n/outline-rules-errors.ts",
     "src/i18n/outline-rules-generation-source.ts",
     "src/i18n/outline-rules-generation.ts",
     "src/i18n/registered-context-source.ts",
@@ -2106,6 +2118,9 @@
     "src/lib/ai/chapter-memory/canonical-chapter-sequence.ts",
     "src/lib/ai/chapter-memory/text-normalization.ts",
     "src/lib/ai/context-builder.ts",
+    "src/lib/authoring/character-driven-input-save.ts",
+    "src/lib/authoring/creative-rules-local-save-evidence.ts",
+    "src/lib/authoring/outline-rules-errors.ts",
     "src/lib/character/character-axes.ts",
     "src/lib/character/character-dimensions.ts",
     "src/lib/consistency/impact-analysis.ts",
@@ -2201,6 +2216,7 @@
     "src/lib/registry/types.ts",
     "src/lib/retrieval/narrative-target-state.ts",
     "src/lib/retrieval/rag-policy.ts",
+    "src/lib/types/character-driven-plan.ts",
     "src/lib/types/history.ts",
     "src/lib/types/import-session.ts",
     "src/lib/types/narrative-blueprint.ts",

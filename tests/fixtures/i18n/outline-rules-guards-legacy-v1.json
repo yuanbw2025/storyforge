@@ -1,0 +1,340 @@
+{
+  "base": "6e02872a023044d220520ad9118c81598e08de28",
+  "files": {
+    "src/lib/types/character-driven-plan.ts": "8c07842b52f1da4888fc089e22e28d99b72ac84cceb3028794b26df10adeec4b",
+    "src/lib/prose/system-fiction-contract.ts": "a454ecd398a2b6e28078fc7c2093e40cd49e35cd6a1730e399c9c7f36cbb151b",
+    "src/lib/authoring/character-driven-input-save.ts": "157e5c7dd6c0eb1c48f11634331f9ea21c54389e0a0497ab2ebc35f4e7798dea",
+    "src/lib/authoring/creative-rules-local-save-evidence.ts": "49b5f144bf64cc40876f9874cbd24a0a435314032bee04c85bb7ced4e6ee8820",
+    "src/i18n/author-save.ts": "ecb309148b830b3c36b0cc27ce4f7e70b3e050bd43c2f28e29214227fbdb39b1",
+    "src/i18n/catalog-source-hashes.json": "66ecab9aa9f4d61820776b17b6adc421e862bbc7dd855ea8c750ed8d6d15fc7b",
+    "vite.config.ts": "50d3cfb8a3a0782a3d0844f40cae22d8954d7a3a2009c6fbac7dd49e4cd17bb8",
+    "scripts/quality/check-merge-scope.mjs": "2758355bee86cdc17f3f289412a0903f490373819bca467bff9fe8f3a63f62ff",
+    "scripts/quality/check-merge-scope.test.mjs": "335bd86f42d7cd32a81ad076769c46bbed1bc1b86e16b04dbac7c668dfab5878"
+  },
+  "errors": {
+    "arcs.type": {
+      "message": "角色驱动方案 arcs 必须是当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.type": {
+      "message": "角色驱动方案 generatedVolumes 必须是当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.json": {
+      "message": "角色驱动方案 arcs 不是有效的当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.json": {
+      "message": "角色驱动方案 generatedVolumes 不是有效的当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.jsonObject": {
+      "message": "角色驱动方案 arcs 不是有效的当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.jsonObject": {
+      "message": "角色驱动方案 generatedVolumes 不是有效的当前 JSON 数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.object": {
+      "message": "角色驱动方案 arcs[0] 必须是对象。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.missing": {
+      "message": "角色驱动方案 arcs[0] 缺少当前字段：characterId、name、role、initialState、targetState。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.unknown": {
+      "message": "角色驱动方案 arcs[0] 包含非当前字段：rogue。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.characterId": {
+      "message": "角色驱动方案 arcs[0].characterId 必须是正整数或 null。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.nameType": {
+      "message": "角色驱动方案 arcs[0].name 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.nameEmpty": {
+      "message": "角色驱动方案 arcs[0].name 不能为空。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.role": {
+      "message": "角色驱动方案 arcs[0].role 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.initialState": {
+      "message": "角色驱动方案 arcs[0].initialState 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "arcs.targetState": {
+      "message": "角色驱动方案 arcs[0].targetState 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.object": {
+      "message": "角色驱动方案 generatedVolumes[0] 必须是对象。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.missing": {
+      "message": "角色驱动方案 generatedVolumes[0] 缺少当前字段：volumeTitle、volumeSummary、characterArcs、chapters。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.unknown": {
+      "message": "角色驱动方案 generatedVolumes[0] 包含非当前字段：rogue。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.chapters": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters 必须是数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.titleType": {
+      "message": "角色驱动方案 generatedVolumes[0].volumeTitle 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.titleEmpty": {
+      "message": "角色驱动方案 generatedVolumes[0].volumeTitle 不能为空。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.summary": {
+      "message": "角色驱动方案 generatedVolumes[0].volumeSummary 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "volumes.characterArcs": {
+      "message": "角色驱动方案 generatedVolumes[0].characterArcs 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.object": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0] 必须是对象。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.missing": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0] 缺少当前字段：title、summary、keyCharacters、arcProgress。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.unknown": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0] 包含非当前字段：rogue。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.keyCharacters": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].keyCharacters 必须是数组。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.keyCharacterType": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].keyCharacters[0] 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.keyCharacterEmpty": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].keyCharacters[0] 不能为空。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.titleType": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].title 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.titleEmpty": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].title 不能为空。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.summary": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].summary 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "chapters.arcProgress": {
+      "message": "角色驱动方案 generatedVolumes[0].chapters[0].arcProgress 必须是字符串。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.object": {
+      "message": "系统文元素必须是当前版本的对象",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.unknown": {
+      "message": "系统文元素包含未登记字段",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.version": {
+      "message": "系统文元素版本不受支持，原数据未被更改",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.enabled": {
+      "message": "系统文元素启用状态必须是布尔值",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.total": {
+      "message": "系统文元素内容过长，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.protagonistIntent.type": {
+      "message": "主角处境与目标必须是文本，允许留空",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.protagonistIntent.length": {
+      "message": "主角处境与目标超过 8000 字符，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.systemMechanism.type": {
+      "message": "系统机制必须是文本，允许留空",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.systemMechanism.length": {
+      "message": "系统机制超过 8000 字符，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.rewardGrowth.type": {
+      "message": "奖励与成长必须是文本，允许留空",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.rewardGrowth.length": {
+      "message": "奖励与成长超过 8000 字符，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.limitsCosts.type": {
+      "message": "限制与代价必须是文本，允许留空",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.limitsCosts.length": {
+      "message": "限制与代价超过 8000 字符，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.oppositionRelations.type": {
+      "message": "对抗力量与人物关系必须是文本，允许留空",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "system.oppositionRelations.length": {
+      "message": "对抗力量与人物关系超过 8000 字符，请拆分到具体章场资料",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "plan.identity": {
+      "message": "原角色驱动方案身份或作品归属已变化，输入已保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "plan.changed": {
+      "message": "方案输入已被其他页面修改，当前草稿已保留，请核对原方案。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "plan.readback": {
+      "message": "未读到相同方案身份与输入原文，当前草稿已保留。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "rules.proof": {
+      "message": "创作规则字段格式异常，不能确认本机保存。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "rules.request": {
+      "message": "本机保存字段或作用域凭据无效。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    },
+    "rules.identity": {
+      "message": "创作规则记录身份不完整，不能确认本机保存。",
+      "name": "Error",
+      "keys": [],
+      "json": "{}"
+    }
+  }
+}

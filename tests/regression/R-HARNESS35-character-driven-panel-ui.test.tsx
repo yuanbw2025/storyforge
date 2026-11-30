@@ -7,6 +7,8 @@ import { outlineRulesUiTranslator } from '../../src/i18n/outline-rules-ui'
 import { outlineRulesGenerationTranslator } from '../../src/i18n/outline-rules-generation'
 import runtime from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
 import type { Project } from '../../src/lib/types'
+import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-errors'
+import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
 
 const mocks = vi.hoisted(() => ({
   planStore: {} as any,
@@ -292,4 +294,46 @@ it.each(SUPPORTED_LOCALES)('%s translates restored candidate metadata while reta
     for(const raw of [plan.name,'林舟','主角','逃避故乡与旧案','主动承担守护故乡的责任','必须服务既有主线'])own=own.split(raw).join('')
     expect(own).not.toMatch(/\p{Script=Han}/u)
   }
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders a concrete input-save conflict without retrying or replacing the dirty draft', async locale => {
+  preview(locale); const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === u('startPlaceholder'))!
+  const raw = 'AUTHOR 原文 {arc} $& é 😀'
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(editor, raw)
+    editor.dispatchEvent(new Event('input', { bubbles: true })); editor.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const error = new OutlineRulesGuardErrorV1('planChanged')
+  mocks.saveInputs.mockRejectedValueOnce(error)
+  const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('generatePlot'))!
+  await act(async () => button.click())
+  expect(host.textContent).toContain(outlineRulesGuardFailureTextV1(locale, error))
+  expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  editor.focus(); editor.setSelectionRange(2, 5)
+  const calls = mocks.saveInputs.mock.calls.length, next = nextLanguage(locale)
+  await act(async () => setLang(next))
+  expect(host.textContent).toContain(outlineRulesGuardFailureTextV1(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.selectionStart).toBe(2); expect(editor.value).toBe(raw)
+  expect(mocks.saveInputs).toHaveBeenCalledTimes(calls); expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s preserves an invalid saved candidate and translates its exact read failure instead of crashing or repairing the record', async locale => {
+  preview(locale); const raw = '{AUTHOR 原文 é 😀 $&'
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: raw }]
+  const { host, root } = await renderPanel()
+  const error = new OutlineRulesGuardErrorV1('invalidJsonArray', { label: { key: 'drivenPlan', path: ' generatedVolumes' } })
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(locale, error))
+  const original = host.querySelector<HTMLTextAreaElement>('textarea[readonly]')!
+  expect(original.value).toBe(raw)
+  const next = nextLanguage(locale); await act(async () => setLang(next))
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(next, error))
+  expect(host.querySelector('textarea[readonly]')).toBe(original); expect(original.value).toBe(raw)
+  expect(mocks.planStore.plans[0].generatedVolumes).toBe(raw)
+  expect(mocks.saveInputs).not.toHaveBeenCalled(); expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: '[]' }]
+  await act(async () => root.render(createElement(CharacterDrivenPlotPanel, { project, worldGroupId: null })))
+  expect(host.querySelector('[role="alert"]')).toBeNull(); expect(host.querySelector('textarea[readonly]')).toBeNull()
+  expect(mocks.saveInputs).not.toHaveBeenCalled(); expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
 })

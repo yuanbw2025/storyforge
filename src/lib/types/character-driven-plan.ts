@@ -1,3 +1,5 @@
+import { OutlineRulesGuardErrorV1, outlineRulesGuardLabelV1, outlineRulesGuardPathV1, type OutlineRulesGuardLabelV1 } from '../authoring/outline-rules-errors'
+
 export type CharacterDrivenPlanStatus = 'draft' | 'generated' | 'adopted'
 
 /** 方案中的角色快照。characterId 是软引用；角色删除后仍保留其余字段。 */
@@ -46,51 +48,51 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null
 }
 
-function parseCurrentArray(value: unknown, label: string): unknown[] {
+function parseCurrentArray(value: unknown, label: OutlineRulesGuardLabelV1): unknown[] {
   if (Array.isArray(value)) return value
-  if (typeof value !== 'string') throw new Error(`${label} 必须是当前 JSON 数组。`)
+  if (typeof value !== 'string') throw new OutlineRulesGuardErrorV1('jsonArray', { label })
   try {
     const parsed: unknown = JSON.parse(value)
-    if (!Array.isArray(parsed)) throw new Error(`${label} 必须是当前 JSON 数组。`)
+    if (!Array.isArray(parsed)) throw new OutlineRulesGuardErrorV1('jsonArray', { label })
     return parsed
   } catch {
-    throw new Error(`${label} 不是有效的当前 JSON 数组。`)
+    throw new OutlineRulesGuardErrorV1('invalidJsonArray', { label })
   }
 }
 
 function assertExactKeys(
   row: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: OutlineRulesGuardLabelV1,
 ): void {
   const expected = new Set(keys)
   const missing = keys.filter(key => !Object.prototype.hasOwnProperty.call(row, key))
   const unknown = Object.keys(row).filter(key => !expected.has(key))
-  if (missing.length) throw new Error(`${label} 缺少当前字段：${missing.join('、')}。`)
-  if (unknown.length) throw new Error(`${label} 包含非当前字段：${unknown.join('、')}。`)
+  if (missing.length) throw new OutlineRulesGuardErrorV1('missingCurrentFields', { label, fields: missing })
+  if (unknown.length) throw new OutlineRulesGuardErrorV1('unknownCurrentFields', { label, fields: unknown })
 }
 
-function requireString(value: unknown, label: string, options: { nonEmpty?: boolean } = {}): string {
-  if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
-  if (options.nonEmpty && !value.trim()) throw new Error(`${label} 不能为空。`)
+function requireString(value: unknown, label: OutlineRulesGuardLabelV1, options: { nonEmpty?: boolean } = {}): string {
+  if (typeof value !== 'string') throw new OutlineRulesGuardErrorV1('string', { label })
+  if (options.nonEmpty && !value.trim()) throw new OutlineRulesGuardErrorV1('nonempty', { label })
   return value
 }
 
 export function parseCharacterDrivenPlanArcs(value: unknown): CharacterDrivenPlanArc[] {
-  return parseCurrentArray(value, '角色驱动方案 arcs').map((item, index) => {
+  return parseCurrentArray(value, outlineRulesGuardLabelV1('drivenPlan', ' arcs')).map((item, index) => {
     const row = asRecord(item)
-    const label = `角色驱动方案 arcs[${index}]`
-    if (!row) throw new Error(`${label} 必须是对象。`)
+    const label = outlineRulesGuardLabelV1('drivenPlan', ` arcs[${index}]`)
+    if (!row) throw new OutlineRulesGuardErrorV1('object', { label })
     assertExactKeys(row, ['characterId', 'name', 'role', 'initialState', 'targetState'], label)
     if (row.characterId !== null && (!Number.isInteger(row.characterId) || Number(row.characterId) <= 0)) {
-      throw new Error(`${label}.characterId 必须是正整数或 null。`)
+      throw new OutlineRulesGuardErrorV1('positiveOrNull', { label })
     }
     return {
       characterId: row.characterId as number | null,
-      name: requireString(row.name, `${label}.name`, { nonEmpty: true }),
-      role: requireString(row.role, `${label}.role`),
-      initialState: requireString(row.initialState, `${label}.initialState`),
-      targetState: requireString(row.targetState, `${label}.targetState`),
+      name: requireString(row.name, outlineRulesGuardPathV1(label, '.name'), { nonEmpty: true }),
+      role: requireString(row.role, outlineRulesGuardPathV1(label, '.role')),
+      initialState: requireString(row.initialState, outlineRulesGuardPathV1(label, '.initialState')),
+      targetState: requireString(row.targetState, outlineRulesGuardPathV1(label, '.targetState')),
     }
   })
 }
@@ -100,31 +102,31 @@ export function stringifyCharacterDrivenPlanArcs(arcs: CharacterDrivenPlanArc[])
 }
 
 export function parseCharacterDrivenPlotVolumes(value: unknown): CharacterDrivenPlotVolume[] {
-  return parseCurrentArray(value, '角色驱动方案 generatedVolumes').map((item, volumeIndex) => {
+  return parseCurrentArray(value, outlineRulesGuardLabelV1('drivenPlan', ' generatedVolumes')).map((item, volumeIndex) => {
     const row = asRecord(item)
-    const label = `角色驱动方案 generatedVolumes[${volumeIndex}]`
-    if (!row) throw new Error(`${label} 必须是对象。`)
+    const label = outlineRulesGuardLabelV1('drivenPlan', ` generatedVolumes[${volumeIndex}]`)
+    if (!row) throw new OutlineRulesGuardErrorV1('object', { label })
     assertExactKeys(row, ['volumeTitle', 'volumeSummary', 'characterArcs', 'chapters'], label)
-    if (!Array.isArray(row.chapters)) throw new Error(`${label}.chapters 必须是数组。`)
+    if (!Array.isArray(row.chapters)) throw new OutlineRulesGuardErrorV1('array', { label: outlineRulesGuardPathV1(label, '.chapters') })
     const chapters = row.chapters.map((chapter, chapterIndex) => {
       const ch = asRecord(chapter)
-      const chapterLabel = `${label}.chapters[${chapterIndex}]`
-      if (!ch) throw new Error(`${chapterLabel} 必须是对象。`)
+      const chapterLabel = outlineRulesGuardPathV1(label, `.chapters[${chapterIndex}]`)
+      if (!ch) throw new OutlineRulesGuardErrorV1('object', { label: chapterLabel })
       assertExactKeys(ch, ['title', 'summary', 'keyCharacters', 'arcProgress'], chapterLabel)
-      if (!Array.isArray(ch.keyCharacters)) throw new Error(`${chapterLabel}.keyCharacters 必须是数组。`)
+      if (!Array.isArray(ch.keyCharacters)) throw new OutlineRulesGuardErrorV1('array', { label: outlineRulesGuardPathV1(chapterLabel, '.keyCharacters') })
       return {
-        title: requireString(ch.title, `${chapterLabel}.title`, { nonEmpty: true }),
-        summary: requireString(ch.summary, `${chapterLabel}.summary`),
+        title: requireString(ch.title, outlineRulesGuardPathV1(chapterLabel, '.title'), { nonEmpty: true }),
+        summary: requireString(ch.summary, outlineRulesGuardPathV1(chapterLabel, '.summary')),
         keyCharacters: ch.keyCharacters.map((name, index) => (
-          requireString(name, `${chapterLabel}.keyCharacters[${index}]`, { nonEmpty: true })
+          requireString(name, outlineRulesGuardPathV1(chapterLabel, `.keyCharacters[${index}]`), { nonEmpty: true })
         )),
-        arcProgress: requireString(ch.arcProgress, `${chapterLabel}.arcProgress`),
+        arcProgress: requireString(ch.arcProgress, outlineRulesGuardPathV1(chapterLabel, '.arcProgress')),
       }
     })
     return {
-      volumeTitle: requireString(row.volumeTitle, `${label}.volumeTitle`, { nonEmpty: true }),
-      volumeSummary: requireString(row.volumeSummary, `${label}.volumeSummary`),
-      characterArcs: requireString(row.characterArcs, `${label}.characterArcs`),
+      volumeTitle: requireString(row.volumeTitle, outlineRulesGuardPathV1(label, '.volumeTitle'), { nonEmpty: true }),
+      volumeSummary: requireString(row.volumeSummary, outlineRulesGuardPathV1(label, '.volumeSummary')),
+      characterArcs: requireString(row.characterArcs, outlineRulesGuardPathV1(label, '.characterArcs')),
       chapters,
     }
   })

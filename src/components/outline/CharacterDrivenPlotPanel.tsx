@@ -103,6 +103,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
 
   const [mode, setMode] = useState<'planning' | 'revision'>('planning')
   const [parsedVolumes, setParsedVolumes] = useState<PlotVolume[] | null>(null)
+  const [volumeReadFailure, setVolumeReadFailure] = useState<OutlineRulesUiFailure | null>(null)
   const [selectedVolumes, setSelectedVolumes] = useState<Set<number>>(new Set())
   const [expandedVolumes, setExpandedVolumes] = useState<Set<number>>(new Set())
   const [importing, setImporting] = useState(false)
@@ -128,15 +129,24 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   const selectedPlanGeneratedVolumes = currentPlan?.generatedVolumes ?? null
   const selectedPlanStatus = currentPlan?.status ?? null
   useEffect(() => {
+    setVolumeReadFailure(null)
     if (selectedPlanGeneratedVolumes == null) {
       setParsedVolumes(null)
       return
     }
-    const nextVolumes = parseCharacterDrivenPlotVolumes(selectedPlanGeneratedVolumes)
-    setParsedVolumes(nextVolumes.length ? nextVolumes : null)
-    setSelectedVolumes(new Set(nextVolumes.map((_, index) => index)))
-    setExpandedVolumes(new Set(nextVolumes.map((_, index) => index)))
-    setImportDone(selectedPlanStatus === 'adopted')
+    try {
+      const nextVolumes = parseCharacterDrivenPlotVolumes(selectedPlanGeneratedVolumes)
+      setParsedVolumes(nextVolumes.length ? nextVolumes : null)
+      setSelectedVolumes(new Set(nextVolumes.map((_, index) => index)))
+      setExpandedVolumes(new Set(nextVolumes.map((_, index) => index)))
+      setImportDone(selectedPlanStatus === 'adopted')
+    } catch (cause) {
+      setParsedVolumes(null)
+      setSelectedVolumes(new Set())
+      setExpandedVolumes(new Set())
+      setImportDone(false)
+      setVolumeReadFailure({ cause, fallback: 'errorRead' })
+    }
   }, [selectedPlanGeneratedVolumes, selectedPlanId, selectedPlanStatus])
 
   const persistInputs = () => { void inputDraft.flush().catch(() => undefined) }
@@ -393,6 +403,10 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        {volumeReadFailure && <>
+          <MasterFailure cause={volumeReadFailure.cause} message={outlineRulesUiFailureText(lang, volumeReadFailure.cause, volumeReadFailure.fallback)} />
+          <textarea aria-label={u('drivenCandidate')} readOnly value={selectedPlanGeneratedVolumes ?? ''} className="w-full min-h-24 font-mono text-xs" />
+        </>}
         {(operationFailure || inputDraft.readError) && <MasterFailure className="text-xs text-error" cause={operationFailure?.cause ?? inputDraft.readErrorCause ?? inputDraft.readError} message={outlineRulesUiFailureText(lang, operationFailure?.cause ?? inputDraft.readErrorCause, operationFailure?.fallback ?? 'errorRead')} />}
         {inputDraft.readError && <textarea aria-label={u('rawPlan')} readOnly value={currentPlan.arcs} className="w-full min-h-24 font-mono text-xs" />}
         <fieldset disabled={!inputDraft.sourceReady} className="min-w-0 border-0 p-0 space-y-6" aria-label={u('planInputs')}>

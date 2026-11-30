@@ -891,3 +891,20 @@ test('native plot and creative-rule UI changes retain live language, IME, failur
     assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
   }
 })
+test('outline/rules guard translations retain exact legacy diagnostics, live errors and actual save/Agent boundaries', () => {
+  for (const path of ['src/i18n/domains/outline-rules-errors/fr.json', 'src/i18n/outline-rules-errors.ts', 'src/i18n/author-save.ts',
+    'src/lib/authoring/outline-rules-errors.ts', 'src/lib/types/character-driven-plan.ts',
+    'src/lib/authoring/character-driven-input-save.ts', 'src/lib/authoring/creative-rules-local-save-evidence.ts', 'src/lib/prose/system-fiction-contract.ts',
+    'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/useCharacterDrivenInputDraft.ts', 'src/components/rules/CreativeRulesPanel.tsx',
+    'tests/helpers/outline-rules-guard-cases.ts', 'tests/fixtures/i18n/outline-rules-guards-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-rules-guards.test.ts', 'R-HARNESS35-character-driven-panel-ui.test.tsx',
+      'R-HARNESS39-creative-rules-panel-ui.test.tsx', 'R-LOCAL-SAVE-character-driven-inputs.test.ts', 'R-LOCAL-SAVE-creative-rules.test.ts',
+      'R-CF9C-character-driven-workspace.test.ts', 'R-I18N-outline-rules-runtime.test.ts', 'R-I18N-outline-rules-context.test.ts',
+      'R-HARNESS35-character-driven-agent.test.ts', 'R-HARNESS36-character-revision-agent.test.ts', 'R-HARNESS39-creative-rules-agent.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+      assert.ok(existsSync('tests/regression/' + suite), suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

@@ -1,3 +1,4 @@
+import { OutlineRulesGuardErrorV1, outlineRulesGuardLabelV1 } from '../authoring/outline-rules-errors'
 import type { SystemFictionElementsV1 } from '../types/creative-rules'
 import type { LangCode } from '../../i18n/catalog'
 import { outlineRulesGenerationTranslator, OUTLINE_RULES_GENERATION_CATALOGS, OutlineRulesInstructionErrorV1, type OutlineRulesGenerationKey } from '../../i18n/outline-rules-generation-source'
@@ -18,17 +19,17 @@ export function createSystemFictionElementsV1(): SystemFictionElementsV1 {
 
 /** 严格版本/键/类型验证；保留作者空白与原文，不猜测字段或自动升级未知版本。 */
 export function parseSystemFictionElementsV1(value: unknown): SystemFictionElementsV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('系统文元素必须是当前版本的对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new OutlineRulesGuardErrorV1('systemObject')
   const row = value as Record<string, unknown>
   const keys = new Set<string>(['version', 'enabled', ...SYSTEM_FICTION_ELEMENT_FIELDS.map(field => field.key)])
-  if (Object.keys(row).some(key => !keys.has(key))) throw new Error('系统文元素包含未登记字段')
-  if (row.version !== 1) throw new Error('系统文元素版本不受支持，原数据未被更改')
-  if (typeof row.enabled !== 'boolean') throw new Error('系统文元素启用状态必须是布尔值')
-  for (const { key, label } of SYSTEM_FICTION_ELEMENT_FIELDS) {
-    if (typeof row[key] !== 'string') throw new Error(`${label}必须是文本，允许留空`)
-    if ((row[key] as string).length > 8_000) throw new Error(`${label}超过 8000 字符，请拆分到具体章场资料`)
+  if (Object.keys(row).some(key => !keys.has(key))) throw new OutlineRulesGuardErrorV1('systemFields')
+  if (row.version !== 1) throw new OutlineRulesGuardErrorV1('systemVersion')
+  if (typeof row.enabled !== 'boolean') throw new OutlineRulesGuardErrorV1('systemEnabled')
+  for (const { key } of SYSTEM_FICTION_ELEMENT_FIELDS) {
+    if (typeof row[key] !== 'string') throw new OutlineRulesGuardErrorV1('systemText', { label: outlineRulesGuardLabelV1(key) })
+    if ((row[key] as string).length > 8_000) throw new OutlineRulesGuardErrorV1('systemFieldLength', { label: outlineRulesGuardLabelV1(key) })
   }
-  if (JSON.stringify(row).length > 40_000) throw new Error('系统文元素内容过长，请拆分到具体章场资料')
+  if (JSON.stringify(row).length > 40_000) throw new OutlineRulesGuardErrorV1('systemTotalLength')
   return { version: 1, enabled: row.enabled, ...Object.fromEntries(SYSTEM_FICTION_ELEMENT_FIELDS.map(({ key }) => [key, row[key]])) } as SystemFictionElementsV1
 }
 
