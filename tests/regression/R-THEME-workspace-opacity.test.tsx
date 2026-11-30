@@ -97,6 +97,20 @@ describe('device workspace surface opacity', () => {
     expect(getThemeWorkspaceOpacity()).toBe(85)
   })
 
+  it.each(['inkwash', 'rain-study', 'forest-dawn'] as const)('preserves %s opacity independently across theme switches', theme => {
+    applyStoryForgeTheme(theme)
+    const initial = getThemeWorkspaceOpacity()
+    setThemeWorkspaceOpacity(17)
+    applyStoryForgeTheme('storyforge')
+    setThemeWorkspaceOpacity(92)
+    applyStoryForgeTheme(theme)
+    expect(getThemeWorkspaceOpacity()).toBe(17)
+    setThemeWorkspaceOpacity(null)
+    expect(getThemeWorkspaceOpacity()).toBe(initial)
+    applyStoryForgeTheme('storyforge')
+    expect(getThemeWorkspaceOpacity()).toBe(92)
+  })
+
   it('continues working live if device storage refuses writes', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage unavailable') })
     expect(() => applyStoryForgeTheme('ember')).not.toThrow()
