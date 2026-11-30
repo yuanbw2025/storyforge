@@ -271,8 +271,7 @@
       ],
       "openIssues": [
         "node-detail-103: native official detail requests and run-language lifecycle are verified, but node UI/persisted diagnostics and detailed parser/type/durable/adoption fallback scene titles still need captured-language/native-identity projection; request tests do not establish all displays native.",
-        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
-        "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open."
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open."
       ]
     },
     {
@@ -321,7 +320,7 @@
         }
       ],
       "openIssues": [
-        "Remaining 50 stock select definitions, production word/character/time semantics, search/sort/speech and language-dependent validation remain pending."
+        "All53 stock select display maps are covered; production word/character/time semantics, search/sort/speech and language-dependent validation remain pending."
       ]
     },
     {
@@ -365,7 +364,7 @@
         }
       ],
       "openIssues": [
-        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
+        "Exact new-source reviews, compact copy origins and bundled font OFL sidecars are verified; scoped source checks do not establish whole-product, native, model, human or release acceptance."
       ]
     },
     {
@@ -476,13 +475,8 @@
         }
       ],
       "openIssues": [
-        "Formal-node product UI/defaults and Codex extraction are not covered by the bounded workflow UI closure.",
         "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
-        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
-        "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "新默认图名称/简介与连续复制来源已完成112/111的工程覆盖；仍须审查旧无来源内容、RAG/概览节点和其余完整生成链。",
-        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open.",
-        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open."
       ]
     },
     {
@@ -880,7 +874,7 @@
         }
       ],
       "openIssues": [
-        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open."
       ]
     },
     {
@@ -968,11 +962,7 @@
         }
       ],
       "openIssues": [
-        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
-        "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "新默认图名称/简介与连续复制来源已完成112/111的工程覆盖；仍须审查旧无来源内容、RAG/概览节点和其余完整生成链。",
-        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open.",
-        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open."
       ]
     },
     {
@@ -1065,7 +1055,7 @@
         }
       ],
       "openIssues": [
-        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open."
       ]
     },
     {
@@ -9793,6 +9783,45 @@
         "Earlier8EOFblank lines and broad inherited test type closure diagnostics retained."
       ],
       "artifact": "flow-text-6ef910a51",
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "node-execution-113",
+      "date": "2026-12-01",
+      "baseCommit": "11f995cdf7155d401843c63ad1184a363b4951e1",
+      "sourceCommit": "b57edb1244e2b87d5a04849dd095d4858c0077dd",
+      "verificationCommit": "b57edb1244e2b87d5a04849dd095d4858c0077dd",
+      "status": "native-node-execution-wrappers-and-captured-run-language-verified;remaining-domain-internals-and-project-surfaces-pending",
+      "scope": [
+        "28six-language messages for full free/experimental request wrappers, candidate numbering/separators, input/author-prompt/default/target wrappers and content-validation messages. Author system instructions, Unicode, IDs and composition macros remain exact.",
+        "Optional closed instructionLanguage in the existing execution plan binds only wrapper/catalogue resources; old omission stays legacy. Actual changed bytes block resume before row mutation and the next model/candidate dispatch. No new table/schema/migration, AI read/write permission or work-language setting.",
+        "Explicit native language reaches world/story/character/supplement/outline/review domain preparation; original sourceNode and field producer/CAS remain intact. Existing frozen author Prompt snapshots and detail resource contracts remain authoritative."
+      ],
+      "evidence": [
+        {
+          "command": "Affected CI route and actual changed-export direct callers, followed by current source measurement/readback",
+          "result": "377files/6794passed assertions (6761distinct file/fullName pairs),53new;138Node checks;699current main pins and424historical receipts. All outcomes/gaps/acceptance flags unchanged. Domain64/IR19 pins unchanged and original receipts reused."
+        },
+        {
+          "command": "Native actual registered HTTP packets, IDB, cold resume, resource drift, author originality, types/lint/resources and AI entry/manual gates",
+          "result": "Six-language free two-candidate, experimental, world/story/character/volume/review/supplement requests pass; current UI changes do not change the run locale. Original Canon and pending author data stay protected."
+        },
+        {
+          "command": "One player and one App/PWA build; passive JSON/Prompt chunks, exact archive bytes, Worker/warning/budget readback",
+          "result": "6x28native execution messages in13727byte passive chunk; both5x251Prompt assets agree. ZIP20185498bytes source/embedded SHA agree; original fonts/OFL,498408byteWorker and38warning identities unchanged; original budgets pass."
+        }
+      ],
+      "remaining": [
+        "node-execution-113: native wrappers and captured language for world/story/character/supplement/outline/review are verified with actual registered mock requests; full story-arc/prose/relation/chapter organization/fact internals and repair/version closure, Canon/RAG/overview context fingerprints, remaining defaults/diagnostics and other products/clients/help/media/counting plus real all-language acceptance remain open.",
+        "Earlier8EOFblank lines and broad inherited test type closure diagnostics remain recorded."
+      ],
+      "artifact": "node-execution-b57edb124",
       "delivery": {
         "localBranch": true,
         "pushed": false,
