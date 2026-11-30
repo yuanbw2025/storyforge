@@ -84,6 +84,27 @@ it('reads all three PowerSystem descriptions while the name keeps its literal in
   expect(host.querySelectorAll('h1')).toHaveLength(3); expect(host.textContent).toContain('# 只是名称')
   expect(await db.powerSystems.toArray()).toEqual(before)
 })
+it('reads the natural resource overview as Markdown without rewriting source and saves edits through the existing writer', async () => {
+  const { project, scope } = await seedCurrentWorkspace(); await useWorldviewStore.getState().loadAll(scope)
+  await useWorldviewStore.getState().saveWorldview({ projectId: scope.projectId, naturalResourceOverview: raw,
+    naturalResources: { minerals: '未修改的矿石' } }, scope)
+  const before = await db.worldviews.toArray(), host = await mount(<WorldviewNaturalPanel project={project} />)
+  await settle(() => [...host.querySelectorAll('button')].some(button => button.textContent?.includes('自然资源')))
+  await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent?.includes('自然资源'))!.click())
+  await settle(() => host.querySelector('[data-markdown-read-view] h1')?.textContent === '作者原文')
+  expect(host.querySelector('[data-markdown-read-view] strong')?.textContent).toBe('事实')
+  await click(host, '查看源码'); expect(host.querySelector('[data-markdown-source]')?.textContent).toBe(raw)
+  expect(await db.worldviews.toArray()).toEqual(before)
+  await click(host, '返回阅读'); await click(host, '编辑源码')
+  expect(host.querySelector('textarea')?.value).toBe(raw)
+  const edited = '# 资源概况\n\n**矿石**分布在北境。  '
+  await edit(host, edited)
+  await act(async () => { await flushPendingEditsV1() })
+  expect(host.querySelector('[data-markdown-read-view] h1')?.textContent).toBe('资源概况')
+  const saved = (await db.worldviews.toArray())[0]
+  expect(saved.naturalResourceOverview).toBe(edited)
+  expect(saved.naturalResources?.minerals).toBe('未修改的矿石')
+})
 it('reads nested NaturalResources and preserves unedited leaves during the existing domain save', async () => {
   const { project, scope } = await seedCurrentWorkspace(); await useWorldviewStore.getState().loadAll(scope)
   await useWorldviewStore.getState().saveWorldview({ projectId: scope.projectId, naturalResources: { herbs: raw, minerals: '未修改的矿石' } }, scope)

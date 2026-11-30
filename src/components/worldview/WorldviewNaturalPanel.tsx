@@ -241,6 +241,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
               resizableInputs={resizableInputs}
               field={{ key: 'naturalResourceOverview', emoji: '🌿', label: '自然资源', desc: '矿产 / 灵材 / 动植物等自然产出的总体分布、丰饶程度与特点' }}
               value={values.naturalResourceOverview ?? ''}
+              markdownRead
               onChange={v => {
                 setValues(prev => ({ ...prev, naturalResourceOverview: v }))
                 return save({ naturalResourceOverview: v })
