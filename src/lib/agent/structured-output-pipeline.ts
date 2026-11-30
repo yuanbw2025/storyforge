@@ -1,5 +1,7 @@
 import type { ChatMessage } from '../types'
 import { jsonrepair } from 'jsonrepair'
+import type { LangCode } from '../../i18n/catalog'
+import { captureStructuredOutputRepairV1, structuredOutputRepairTextV1, structuredOutputRepairIssueTextV1, type StructuredOutputRepairSnapshotV1, type StructuredRepairIssueV1 } from '../../i18n/structured-output-repair-source'
 
 export type StructuredOutputStatusV1 =
   | 'ready'
@@ -752,9 +754,19 @@ export function readStructuredOutputEvidenceV1(value: unknown): StructuredOutput
     : null
 }
 
+/** A domain may wrap a parsed result in its candidate DTO. Carry the same
+ * transient evidence to that wrapper without changing either portable value. */
+export function carryStructuredOutputEvidenceV1<T extends object>(source: unknown, candidate: T): T {
+  const value = readStructuredOutputEvidenceV1(source)
+  if (value) evidenceByOutput.set(candidate, value)
+  return candidate
+}
+
 export function buildStructuredOutputRepairMessagesV1(input: {
   evidence: StructuredOutputAttemptEvidenceV1
   extraIssues?: Array<{ code: string; message: string; path?: string }>
+  language?: LangCode | StructuredOutputRepairSnapshotV1
+  issueMessage?: (issue: StructuredRepairIssueV1) => string | undefined
 }): ChatMessage[] {
   const issues = [
     ...input.evidence.issues.map(item => ({ code: item.code, path: item.path, message: item.message })),
@@ -765,6 +777,18 @@ export function buildStructuredOutputRepairMessagesV1(input: {
     })),
   ]
   const shape = input.evidence.contractShape
+  if (input.language !== undefined) {
+    const snapshot = typeof input.language === 'string' ? captureStructuredOutputRepairV1(input.language) : input.language
+    const t = (key: keyof typeof snapshot.messages, params?: Parameters<typeof structuredOutputRepairTextV1>[2]) => structuredOutputRepairTextV1(snapshot, key, params)
+    return [{ role: 'system', content: [t('systemRole'), t('systemPreserve'), t('schema', { schema: input.evidence.schemaId, target: input.evidence.target }),
+      t('root', { root: shape.root }),
+      ...(shape.root === 'object' && shape.allowedRootFields ? [t('allowedFields', { fields: shape.allowedRootFields.join(t('fieldSeparator')) })] : []),
+      ...(shape.root === 'object' && shape.requiredRootFields.length ? [t('requiredFields', { fields: shape.requiredRootFields.join(t('fieldSeparator')) })] : []),
+      t('jsonOnly'),
+    ].join('\n') }, { role: 'user', content: [t('issuesHeading'), JSON.stringify(issues.map(item => ({ ...item,
+      message: snapshot.locale === 'zh-CN' ? item.message : input.issueMessage?.(item) ?? structuredOutputRepairIssueTextV1(snapshot, item, shape.root),
+    }))), t('previousHeading'), input.evidence.originalText].join('\n') }]
+  }
   const shapeRules = [
     `JSON 根类型必须是 ${shape.root === 'object' ? 'object' : 'array'}。`,
     ...(shape.root === 'object' && shape.allowedRootFields

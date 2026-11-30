@@ -945,3 +945,21 @@ test('host defaults and POV resource edits retain captured language, old native 
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('repair instructions and diagnostics select native transport, frozen candidates and bounded retries', () => {
+  for (const path of ['src/i18n/domains/structured-output-repair/fr.json', 'src/i18n/structured-output-repair-source.ts',
+    'src/i18n/structured-output-repair.ts', 'src/i18n/outline-rules-repair.ts', 'src/lib/agent/structured-output-pipeline.ts',
+    'src/lib/agent/team-execution.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/canon-validator.ts',
+    'src/lib/agent/outline-rules-errors.ts', 'src/lib/agent/character-revision-copilot.ts',
+    'src/i18n/domains/outline-rules-copilot-errors/de.json', 'src/i18n/domains/outline-rules-errors/en.json',
+    'src/i18n/domains/consistency-findings/es.json', 'tests/fixtures/i18n/structured-repair-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-structured-repair.test.ts', 'R-WEH0E-structured-output-pipeline.test.ts',
+      'R-WEH0E-structured-output-execution.test.ts', 'R-AGENT4-team-budget-canon-retry.test.ts',
+      'R-I18N-outline-rules-runtime.test.ts', 'R-I18N-outline-rules-content.test.ts',
+      'R-I18N-outline-rules-copilot-errors.test.ts', 'R-I18N-outline-rules-error-recovery.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

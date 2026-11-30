@@ -1,0 +1,173 @@
+{
+  "base": "3cf2516a9",
+  "captures": [
+    {
+      "evidence": {
+        "version": 1,
+        "schemaId": "repair-independent.v1",
+        "target": "work.value",
+        "contractShape": {
+          "root": "object",
+          "allowedRootFields": [
+            "field",
+            "value"
+          ],
+          "requiredRootFields": [
+            "field",
+            "value"
+          ]
+        },
+        "status": "manual-repair",
+        "originalText": "原文 {keep} $& é\r\n  ",
+        "normalizedText": "same",
+        "normalizationSteps": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "structured-output-invalid-type",
+            "path": "$.value",
+            "category": "schema",
+            "message": "字段 value 必须是字符串。",
+            "repairable": true,
+            "fingerprint": "00000001"
+          }
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是严格结构修复器。只修复列出的结构、字段和目标错误，不重新创作。\n保留上一次输出中的合法内容、事实、名称与顺序；不得添加未要求的新内容。\n输出必须符合 schema=repair-independent.v1，target=work.value。\nJSON 根类型必须是 object。\n根对象只允许直接包含这些字段：field、value。不得增加外层包装字段。\n根对象必须包含这些字段：field、value。\n只输出一个完整 JSON 根，不要解释，不要 Markdown。"
+        },
+        {
+          "role": "user",
+          "content": "【只允许修复的问题】\n[{\"code\":\"structured-output-invalid-type\",\"path\":\"$.value\",\"message\":\"字段 value 必须是字符串。\"}]\n【上一次原始输出】\n原文 {keep} $& é\r\n  "
+        }
+      ]
+    },
+    {
+      "evidence": {
+        "version": 1,
+        "schemaId": "repair-independent.v1",
+        "target": "work.value",
+        "contractShape": {
+          "root": "array",
+          "allowedRootFields": null,
+          "requiredRootFields": []
+        },
+        "status": "manual-repair",
+        "originalText": "原文 {keep} $& é\r\n  ",
+        "normalizedText": "same",
+        "normalizationSteps": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "structured-output-invalid-type",
+            "path": "$.value",
+            "category": "schema",
+            "message": "字段 value 必须是字符串。",
+            "repairable": true,
+            "fingerprint": "00000001"
+          }
+        ]
+      },
+      "extraIssues": [
+        {
+          "code": "extra",
+          "message": "外部原始诊断"
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是严格结构修复器。只修复列出的结构、字段和目标错误，不重新创作。\n保留上一次输出中的合法内容、事实、名称与顺序；不得添加未要求的新内容。\n输出必须符合 schema=repair-independent.v1，target=work.value。\nJSON 根类型必须是 array。\n只输出一个完整 JSON 根，不要解释，不要 Markdown。"
+        },
+        {
+          "role": "user",
+          "content": "【只允许修复的问题】\n[{\"code\":\"structured-output-invalid-type\",\"path\":\"$.value\",\"message\":\"字段 value 必须是字符串。\"},{\"code\":\"extra\",\"path\":\"$\",\"message\":\"外部原始诊断\"}]\n【上一次原始输出】\n原文 {keep} $& é\r\n  "
+        }
+      ]
+    },
+    {
+      "evidence": {
+        "version": 1,
+        "schemaId": "repair-independent.v1",
+        "target": "work.value",
+        "contractShape": {
+          "root": "object",
+          "allowedRootFields": [],
+          "requiredRootFields": []
+        },
+        "status": "manual-repair",
+        "originalText": "原文 {keep} $& é\r\n  ",
+        "normalizedText": "same",
+        "normalizationSteps": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "structured-output-invalid-type",
+            "path": "$.value",
+            "category": "schema",
+            "message": "字段 value 必须是字符串。",
+            "repairable": true,
+            "fingerprint": "00000001"
+          }
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是严格结构修复器。只修复列出的结构、字段和目标错误，不重新创作。\n保留上一次输出中的合法内容、事实、名称与顺序；不得添加未要求的新内容。\n输出必须符合 schema=repair-independent.v1，target=work.value。\nJSON 根类型必须是 object。\n根对象只允许直接包含这些字段：。不得增加外层包装字段。\n只输出一个完整 JSON 根，不要解释，不要 Markdown。"
+        },
+        {
+          "role": "user",
+          "content": "【只允许修复的问题】\n[{\"code\":\"structured-output-invalid-type\",\"path\":\"$.value\",\"message\":\"字段 value 必须是字符串。\"}]\n【上一次原始输出】\n原文 {keep} $& é\r\n  "
+        }
+      ]
+    },
+    {
+      "evidence": {
+        "version": 1,
+        "schemaId": "repair-independent.v1",
+        "target": "work.value",
+        "contractShape": {
+          "root": "object",
+          "allowedRootFields": null,
+          "requiredRootFields": [
+            "value"
+          ]
+        },
+        "status": "manual-repair",
+        "originalText": "原文 {keep} $& é\r\n  ",
+        "normalizedText": "same",
+        "normalizationSteps": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "structured-output-invalid-type",
+            "path": "$.value",
+            "category": "schema",
+            "message": "字段 value 必须是字符串。",
+            "repairable": true,
+            "fingerprint": "00000001"
+          }
+        ]
+      },
+      "extraIssues": [
+        {
+          "code": "extra",
+          "message": "外部原始诊断"
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是严格结构修复器。只修复列出的结构、字段和目标错误，不重新创作。\n保留上一次输出中的合法内容、事实、名称与顺序；不得添加未要求的新内容。\n输出必须符合 schema=repair-independent.v1，target=work.value。\nJSON 根类型必须是 object。\n根对象必须包含这些字段：value。\n只输出一个完整 JSON 根，不要解释，不要 Markdown。"
+        },
+        {
+          "role": "user",
+          "content": "【只允许修复的问题】\n[{\"code\":\"structured-output-invalid-type\",\"path\":\"$.value\",\"message\":\"字段 value 必须是字符串。\"},{\"code\":\"extra\",\"path\":\"$\",\"message\":\"外部原始诊断\"}]\n【上一次原始输出】\n原文 {keep} $& é\r\n  "
+        }
+      ]
+    }
+  ]
+}

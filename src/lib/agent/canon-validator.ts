@@ -1,6 +1,10 @@
 import type { GenerationGateIssue } from '../generation/generation-node'
 import { checkHeldItemAcquisition, readProjectHeldItems } from '../consistency/held-items'
 import type { DomainAgentId } from './orchestrator'
+import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
+
+const gateFindings = new WeakMap<GenerationGateIssue, ConsistencyFinding>()
+export function readCanonGateFindingV1(issue: GenerationGateIssue): ConsistencyFinding | undefined { return gateFindings.get(issue) }
 
 /**
  * 当前可对领域候选直接做出的零 token 硬判决。
@@ -27,8 +31,9 @@ export async function validateDomainCandidateCanon(input: {
     heldItems,
     [],
     heldItems.map(item => item.heldByName),
-  ).map((finding, index) => ({
-    code: `held-item:${index}`,
-    message: `${finding.reason} 引文：“${finding.quote}”`,
-  }))
+  ).map((finding, index) => {
+    const issue = { code: `held-item:${index}`, message: `${finding.reason} 引文：“${finding.quote}”` }
+    gateFindings.set(issue, finding)
+    return issue
+  })
 }

@@ -61,6 +61,7 @@ import {
 } from './skill-registry'
 import { OutlineRulesCopilotErrorV1, parseOutlineRulesStructuredOutputV1, outlineCopilotGateIssueV1, outlineCopilotLabelV1, outlineCopilotPathV1, type OutlineCopilotLabelInputV1 } from './outline-rules-errors'
 import { captureOutlineRulesContentV1, type OutlineRulesContentSnapshotV1 } from '../../i18n/outline-rules-content-source'
+import { carryStructuredOutputEvidenceV1 } from './structured-output-pipeline'
 
 const CHANGE_TYPES = ['add-character', 'revise-arc', 'revise-ending', 'remove-or-demote'] as const
 const STRATEGIES = ['light', 'balanced', 'deep'] as const
@@ -838,16 +839,13 @@ export function createCharacterRevisionCopilotNodeV1(
     assembleInput: buildMessages,
     run: async messages => {
       if (beforeDispatch) await beforeDispatch()
-      return {
-      version: 1,
-      plan: parseCharacterRevisionPlanDraftV1(
+      const plan = parseCharacterRevisionPlanDraftV1(
         await runAI(messages),
         input.snapshot.revision,
         input.snapshot.request,
         content,
-      ),
-      decision: null,
-      }
+      )
+      return carryStructuredOutputEvidenceV1(plan, { version: 1 as const, plan, decision: null })
     },
     gate: output => {
       const issues = candidateIssues(output)

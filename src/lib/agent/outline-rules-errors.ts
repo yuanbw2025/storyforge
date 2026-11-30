@@ -84,6 +84,7 @@ export function parseOutlineRulesStructuredOutputV1<T>(input: { raw: string; con
 export function outlineCopilotStructuredCauseV1(error: StructuredOutputPipelineErrorV1): unknown { return structuredCauses.get(error) }
 
 const gateCauses = new WeakMap<GenerationGateIssue, Error>()
+export function outlineCopilotGateCauseV1(issue: GenerationGateIssue): Error | undefined { return gateCauses.get(issue) }
 export function outlineCopilotGateIssueV1(code: string, cause: Error): GenerationGateIssue {
   const issue = { code, message: cause.message }; gateCauses.set(issue, cause); return issue
 }

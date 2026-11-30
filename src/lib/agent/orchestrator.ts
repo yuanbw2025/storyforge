@@ -173,6 +173,7 @@ import type { AgentSkillExecutionBindingV1 } from '../types/agent-run'
 import { executeAgentTool } from './tool-registry'
 import { validateDomainCandidateCanon } from './canon-validator'
 import { runBudgetedGenerationNode } from './team-execution'
+import { outlineRulesRepairIssueTextV1 } from '../../i18n/outline-rules-repair'
 import {
   AgentTeamBudgetExceededError,
   AgentTeamBudgetTracker,
@@ -1274,6 +1275,8 @@ async function executeSequentialMasterAgentPlan(
   const authorConfirmedTaskIds = new Set(input.authorConfirmedTaskIds ?? [])
   for (let taskIndex = 0; taskIndex < orderedTasks.length; taskIndex += 1) {
     const task = orderedTasks[taskIndex]
+    const instructionLocale = masterTaskInstructionLocaleV1(task)
+    const repairIssueMessage = instructionLocale === undefined ? undefined : (issue: Parameters<typeof outlineRulesRepairIssueTextV1>[1], error?: Parameters<typeof outlineRulesRepairIssueTextV1>[2]) => outlineRulesRepairIssueTextV1(instructionLocale, issue, error)
     if (outputs.has(task.id)) continue
     if (
       stagedAuthorConfirmed
@@ -1333,7 +1336,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parseHistoryTextOutputV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
             prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterTextCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1351,7 +1354,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parseHistoryEventCandidatesV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
             prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterEventsCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1369,7 +1372,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parseHistoryKeywordSuggestionsV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
             prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterSuggestionsCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1387,7 +1390,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parseHistoryKeywordContentV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
             prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterContentCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1405,7 +1408,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parseHistoryKeywordRefineCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot.request, false) },
             prepared: prepared.prepared, budget, callLabel: historyGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('masterContentCall'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1443,7 +1446,7 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1492,7 +1495,7 @@ async function executeSequentialMasterAgentPlan(
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.contextGatewayExecution, assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node,
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node,
             run: async messages => parsePowerAuthoringCandidateV1((await observed.runRaw(messages)).output, prepared.snapshot, false) },
             prepared: prepared.prepared, budget, callLabel: powerTranslator(task.powerAuthoringRequest.instructionLanguage?.locale ?? 'zh-CN')('generation_callLabel'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1524,7 +1527,7 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1583,7 +1586,7 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1636,7 +1639,7 @@ async function executeSequentialMasterAgentPlan(
             assembled: prepared.input.assembled,
             renderedRequest: prepared.prepared.messages,
           })
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1694,7 +1697,7 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1757,7 +1760,7 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1828,7 +1831,7 @@ async function executeSequentialMasterAgentPlan(
           signal: input.signal,
         })
         await attachMasterTaskRequestContextV1(prepared, task)
-        const result = await runBudgetedGenerationNode({
+        const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
           node: prepared.node,
           prepared: prepared.prepared,
           budget,
@@ -1868,7 +1871,7 @@ async function executeSequentialMasterAgentPlan(
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
           const startedAt = Date.now()
-          const result = await runBudgetedGenerationNode({ node: { ...prepared.node, run: async messages => (await observed.runRaw(messages)).output }, prepared: prepared.prepared, budget, callLabel: '场景细纲 Agent', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node, run: async messages => (await observed.runRaw(messages)).output }, prepared: prepared.prepared, budget, callLabel: '场景细纲 Agent', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = result.output
           const creativeArtifact = await createDetailedOutlineCreativeArtifactV1({ raw: draft, operation: 'enhanced', narrativeBrief: prepared.narrativeBrief, qualityMode: useAIConfigStore.getState().creativeQualityMode, modelIdentity: prepared.modelIdentity, inputText: prepared.prepared.messages.map(message => message.content).join('\n'), durationMs: Date.now() - startedAt })
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding, label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot, workspaceScope: scope, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity, creativeArtifact, narrativeBrief: prepared.narrativeBrief }, draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.assembled.contextGatewayExecution, assembled: prepared.assembled, renderedRequest: prepared.prepared.messages, rawResponse: draft } })
@@ -1891,7 +1894,7 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1939,7 +1942,7 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
@@ -1987,7 +1990,7 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
-          const result = await runBudgetedGenerationNode({
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
