@@ -85,6 +85,38 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['scripts/i18n/source-reviews.json', 'tests/fixtures/i18n/source-copy-dispositions-v1.json'].includes(path))) {
+    units.push(
+      "tests/regression/R-I18N-prompt-identities.test.ts",
+      "tests/regression/R-I18N-prompt-localization.test.ts",
+      "tests/regression/R-I18N-workflow-identities.test.ts",
+      "tests/regression/R-I18N-prompt-library-ui.test.tsx",
+      "tests/regression/R-I18N-master-evidence.test.tsx",
+      "tests/regression/R-I18N-acquisition-text.test.ts",
+      "tests/regression/R-I18N-world-field-ui-reasons.test.ts",
+      "tests/regression/R-I18N-history-ui.test.tsx",
+      "tests/regression/R-I18N-author-save-ui.test.tsx",
+      "tests/regression/R-I18N-history-guard-errors.test.ts",
+      "tests/regression/R-I18N-master-runtime.test.tsx",
+      "tests/regression/R-I18N-history-analysis-instructions.test.ts",
+      "tests/regression/R-I18N-review-panel.test.tsx",
+      "tests/registry/i18n.test.ts",
+      "tests/regression/R-I18N-language-ui.test.tsx",
+      "tests/regression/R-I18N-outline-rules-runtime.test.ts",
+      "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
+      "tests/regression/R-I18N-world-group-ui.test.tsx",
+      "tests/regression/R-I18N-stream-ui.test.tsx",
+      "tests/regression/R-I18N-world-group-requests.test.ts",
+      "tests/regression/R-I18N-written-progress.test.ts",
+      "tests/regression/R-I18N-outline-copilot.test.ts",
+      "tests/regression/R-I18N-power-ui.test.tsx",
+      "tests/regression/R-I18N-world-field-instructions.test.ts",
+      "tests/regression/R-I18N-world-field-runtime.test.ts",
+      "tests/regression/R-I18N-inspiration-ui.test.tsx",
+      "tests/regression/R-I18N-inspiration-generation.test.ts",
+      "tests/regression/R-I18N-outline-workshop.test.tsx",
+    )
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/theme-ui\/|theme-ui\.)/.test(path)
     || /^src\/assets\/(?:themes|fonts)\//.test(path)
     || ['src/lib/theme.ts', 'src/components/settings/ThemeSelector.tsx', 'src/components/settings/theme-selector.css',

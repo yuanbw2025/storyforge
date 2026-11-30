@@ -10,6 +10,8 @@ export interface AuthoringSystemTextRefV1 {
   valueHash: string
   params?: Record<string, string | number>
   argumentRefs?: Record<string, AuthoringSystemTextRefV1>
+  /** Consecutive copy-title wrappers, stored without recursive growth. */
+  repeatCount?: number
 }
 export interface AuthoringNodeSystemTextV1 {
   version: 1
@@ -23,7 +25,7 @@ export function parseAuthoringSystemTextRefV1(value: unknown, depth = 0): Author
   if (depth > 16 || !record(value) || value.version !== 1 || !['node-catalog', 'node-defaults'].includes(String(value.domain))
     || typeof value.key !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(value.key) || !isLangCode(value.locale)
     || !digest(value.sourceHash) || !digest(value.valueHash)
-    || Object.keys(value).some(key => !['version', 'domain', 'key', 'locale', 'sourceHash', 'valueHash', 'params', 'argumentRefs'].includes(key))) return invalid()
+    || Object.keys(value).some(key => !['version', 'domain', 'key', 'locale', 'sourceHash', 'valueHash', 'params', 'argumentRefs', 'repeatCount'].includes(key))) return invalid()
   if (value.params !== undefined && (!record(value.params) || Object.keys(value.params).length > 8
     || Object.entries(value.params).some(([key, item]) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(key)
       || !(typeof item === 'string' || typeof item === 'number' && Number.isFinite(item))))) return invalid()
@@ -34,6 +36,10 @@ export function parseAuthoringSystemTextRefV1(value: unknown, depth = 0): Author
       parseAuthoringSystemTextRefV1(ref, depth + 1)
     }
   }
+  if (value.repeatCount !== undefined && (value.domain !== 'node-defaults' || value.key !== 'copyTitle'
+    || !Number.isSafeInteger(value.repeatCount) || (value.repeatCount as number) < 1
+    || !record(value.params) || Object.keys(value.params).join('|') !== 'title' || typeof value.params.title !== 'string'
+    || value.argumentRefs !== undefined && Object.keys(value.argumentRefs as object).some(key => key !== 'title'))) return invalid()
   return value as unknown as AuthoringSystemTextRefV1
 }
 export function parseAuthoringNodeSystemTextV1(value: unknown): AuthoringNodeSystemTextV1 {

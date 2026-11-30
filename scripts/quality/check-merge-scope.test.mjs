@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('exact source-copy reviews retain every declared native verifier rather than accepting proof hashes alone', () => {
+  const proof = JSON.parse(readFileSync('tests/fixtures/i18n/source-copy-dispositions-v1.json', 'utf8'))
+  for (const path of ['scripts/i18n/source-reviews.json', 'tests/fixtures/i18n/source-copy-dispositions-v1.json']) {
+    const selected = plan([path], present)
+    for (const row of proof.records) for (const verifier of row.verification) assert.ok(selected.units.includes(verifier), `${path}: ${verifier}`)
+  }
+})
+
 test('theme resources, controls, backgrounds and fonts retain native language switching and device preferences in scope', () => {
   for (const file of ['src/i18n/domains/theme-ui/fr.json', 'src/i18n/theme-ui.ts', 'src/lib/theme.ts',
     'src/components/settings/ThemeSelector.tsx', 'src/styles/theme-fonts.css', 'src/styles/ink-themes.css',

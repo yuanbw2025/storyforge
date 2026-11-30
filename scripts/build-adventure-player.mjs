@@ -15,6 +15,15 @@ async function collect(dir, prefix = '') {
 }
 await collect('dist-adventure-player')
 zip.file('LICENSE.runtime.txt', await fs.readFile('LICENSE'))
+// Self-hosted theme fonts are source assets, outside the npm notices below.
+// Include their original licenses only when the corresponding font is bundled.
+for (const name of (await fs.readdir('src/assets/fonts')).sort()) {
+  if (!name.endsWith('.woff2')) continue
+  const stem = name.slice(0, -'.woff2'.length)
+  if (!zip.filter(relative => relative.startsWith(`assets/${stem}-`) && relative.endsWith('.woff2')).length) continue
+  const license = `${stem}-OFL.txt`
+  zip.file(`font-notices/${license}`, await fs.readFile(path.join('src/assets/fonts', license)))
+}
 // Copy notices from the actual bundled packages, rather than copying application
 // source, author material or every dependency from the development installation.
 const packageRoots = new Set()

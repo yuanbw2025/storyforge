@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-copy111-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
+        "sha256": "62f7a1afeaa9d0a3e1da205183eb2921ed8cd2a16fe6484349e0ee3d8b905b22",
+        "note": "Preserve main110 before exact source-copy review evidence, compact consecutive-copy provenance and portable theme-font notices. Corpus, original historical receipt bytes and acceptance boundaries remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
         "sha256": "b69e7f2b247759a9564b375e84004211cc096b43c706b908ef41fd4801c5f28a",

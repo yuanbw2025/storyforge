@@ -35,6 +35,11 @@ function makeRef(domain: AuthoringSystemTextRefV1['domain'], key: string, locale
   return { version: 1, domain, key, locale, sourceHash: messageCatalogSourceHash(sourceText(domain, key)), valueHash: messageCatalogSourceHash(value),
     ...(params ? { params: structuredClone(params) } : {}), ...(argumentRefs ? { argumentRefs: structuredClone(argumentRefs) } : {}) }
 }
+function repeatedCopyTitle(locale: LangCode, title: string, count: number): string {
+  let value = title
+  for (let index = 0; index < count; index++) value = nodeDefaultsTranslator(locale)('copyTitle', { title: value })
+  return value
+}
 /** An explicit author edit wins even when its new text resembles a default. */
 export function authoringSystemTextValueV1(value: string, ref: AuthoringSystemTextRefV1 | undefined, locale: LangCode): string {
   const cache = new WeakMap<AuthoringSystemTextRefV1, Map<LangCode, string>>()
@@ -42,6 +47,9 @@ export function authoringSystemTextValueV1(value: string, ref: AuthoringSystemTe
     if (!source || messageCatalogSourceHash(original) !== source.valueHash) return original
     try { parseAuthoringSystemTextRefV1(source) } catch { throw new NodeDefaultTextErrorV1('errorInvalid') }
     if (messageCatalogSourceHash(sourceText(source.domain, source.key)) !== source.sourceHash) throw new NodeDefaultTextErrorV1('errorChanged')
+    // Every current copy pattern adds visible characters. A forged count must
+    // not cause work beyond the already supplied title's length.
+    if (source.repeatCount !== undefined && source.repeatCount > original.length) throw new NodeDefaultTextErrorV1('errorInvalid')
     if (target === source.locale) return original
     const cached = cache.get(source)?.get(target)
     if (cached !== undefined) return cached
@@ -52,8 +60,11 @@ export function authoringSystemTextValueV1(value: string, ref: AuthoringSystemTe
     }
     // A caller-supplied digest alone cannot claim arbitrary author text as a
     // software default. Verify the actual source-language recipe as well.
-    if (resolveCatalogMessage(catalogs[source.domain], source.locale, source.key, parameters(source.locale)) !== original) return original
-    const result = resolveCatalogMessage(catalogs[source.domain], target, source.key, parameters(target))
+    const render = (language: LangCode) => source.repeatCount === undefined
+      ? resolveCatalogMessage(catalogs[source.domain], language, source.key, parameters(language))
+      : repeatedCopyTitle(language, String(parameters(language).title), source.repeatCount)
+    if (render(source.locale) !== original) return original
+    const result = render(target)
     const translations = cache.get(source) ?? new Map<LangCode, string>()
     translations.set(target, result); cache.set(source, translations)
     return result
@@ -113,10 +124,30 @@ export function newAuthoringGroupTextV1(locale: LangCode) {
   return { title, systemTextV1: makeRef('node-defaults', 'groupGeneric', locale, title) }
 }
 export function copiedAuthoringNodeTitleV1(node: AuthoringNodeInstance, locale: LangCode) {
-  const params = { title: node.title }, argumentRefs = node.systemTextV1?.title && messageCatalogSourceHash(node.title) === node.systemTextV1.title.valueHash
-    ? { title: node.systemTextV1.title } : undefined
+  let title = node.title, source = node.systemTextV1?.title, count = 1
+  if (source && messageCatalogSourceHash(title) !== source.valueHash) source = undefined
+  // Flatten only complete, source-owned copy recipes. Legacy nested copies
+  // remain readable; an author edit or an unrecognized recipe stops unwrapping.
+  while (source?.domain === 'node-defaults' && source.key === 'copyTitle') {
+    try { parseAuthoringSystemTextRefV1(source) } catch { throw new NodeDefaultTextErrorV1('errorInvalid') }
+    if (source.sourceHash !== messageCatalogSourceHash(sourceText('node-defaults', 'copyTitle'))) throw new NodeDefaultTextErrorV1('errorChanged')
+    const repeats = source.repeatCount ?? 1
+    if (repeats > title.length) throw new NodeDefaultTextErrorV1('errorInvalid')
+    if (!source.params || Object.keys(source.params).join('|') !== 'title' || typeof source.params.title !== 'string'
+      || Object.keys(source.argumentRefs ?? {}).some(key => key !== 'title')) break
+    const argument = source.params.title, argumentRef = source.argumentRefs?.title
+    const native = authoringSystemTextValueV1(argument, argumentRef, source.locale)
+    if (repeatedCopyTitle(source.locale, native, repeats) !== title) break
+    count += repeats
+    title = argument; source = argumentRef
+    if (source && messageCatalogSourceHash(title) !== source.valueHash) { source = undefined; break }
+  }
+  const params = { title }, argumentRefs = source ? { title: source } : undefined
   const ref = makeRef('node-defaults', 'copyTitle', locale, '', params, argumentRefs)
-  const value = resolveCatalogMessage(NODE_DEFAULT_MESSAGES, locale, 'copyTitle', { title: authoringNodeTitleV1(node, locale) })
+  if (count > 1) ref.repeatCount = count
+  // Check the newly constructed shape before the caller can mutate a graph.
+  try { parseAuthoringSystemTextRefV1(ref) } catch { throw new NodeDefaultTextErrorV1('errorInvalid') }
+  const value = repeatedCopyTitle(locale, authoringSystemTextValueV1(title, source, locale), count)
   ref.valueHash = messageCatalogSourceHash(value)
   return { title: value, systemTextV1: { ...node.systemTextV1, version: 1 as const, title: ref } }
 }
