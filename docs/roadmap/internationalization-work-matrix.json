@@ -468,6 +468,11 @@
           "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
           "batch": "source-copy-111",
           "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
+        },
+        {
+          "commit": "6ef910a518a242fb06743b36cd4e25562f83ea23",
+          "batch": "flow-text-112",
+          "result": "Source-owned new flow headers switch in six locales; composition and real portable owner lifecycle verified. Passive labels remain separated from formal generation. Full migration pending."
         }
       ],
       "openIssues": [
@@ -475,8 +480,9 @@
         "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
         "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
         "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题深度边界已在111关闭；图名称/简介仍待补齐。",
-        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
+        "新默认图名称/简介与连续复制来源已完成112/111的工程覆盖；仍须审查旧无来源内容、RAG/概览节点和其余完整生成链。",
+        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open.",
+        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
       ]
     },
     {
@@ -874,7 +880,7 @@
         }
       ],
       "openIssues": [
-        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
+        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
       ]
     },
     {
@@ -954,13 +960,19 @@
           "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
           "batch": "source-copy-111",
           "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
+        },
+        {
+          "commit": "6ef910a518a242fb06743b36cd4e25562f83ea23",
+          "batch": "flow-text-112",
+          "result": "Source-owned new flow headers switch in six locales; composition and real portable owner lifecycle verified. Passive labels remain separated from formal generation. Full migration pending."
         }
       ],
       "openIssues": [
         "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
         "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题深度边界已在111关闭；图名称/简介仍待补齐。",
-        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
+        "新默认图名称/简介与连续复制来源已完成112/111的工程覆盖；仍须审查旧无来源内容、RAG/概览节点和其余完整生成链。",
+        "source-copy-111: scoped source gate/copy/font notices pass; new default flow headers verified112; other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open.",
+        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
       ]
     },
     {
@@ -1036,7 +1048,7 @@
       ],
       "prerequisiteRule": "04、各产品及平台",
       "acceptance": "第 15 节正反例、媒体/文档/所有剩余项闭环；旧数据及证据不损坏",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -1045,8 +1057,16 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        {
+          "commit": "6ef910a518a242fb06743b36cd4e25562f83ea23",
+          "batch": "flow-text-112",
+          "result": "Source-owned new flow headers switch in six locales; composition and real portable owner lifecycle verified. Passive labels remain separated from formal generation. Full migration pending."
+        }
+      ],
+      "openIssues": [
+        "flow-text-112: new default headers and source portability pass; full other Node requests/context/repair, RAG/overview/history, remaining products/clients/help/media/counting and actual all-language acceptance remain open."
+      ]
     },
     {
       "id": "I18N-31",
@@ -9733,6 +9753,46 @@
         "Earlier8EOFblank lines and broader inherited test type closure diagnostics retained."
       ],
       "artifact": "source-copy-9cc9ef5e2",
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "flow-text-112",
+      "date": "2026-12-01",
+      "baseCommit": "c0c6970b107bbf3552ed1bae6d34dbb25f6b07cb",
+      "sourceCommit": "6ef910a518a242fb06743b36cd4e25562f83ea23",
+      "verificationCommit": "6ef910a518a242fb06743b36cd4e25562f83ea23",
+      "status": "source-owned-new-flow-headers-switch-in-six-locales-and-remain-portable;full-Node-instructions-and-other-products-pending",
+      "scope": [
+        "Optional NodeFlow.systemTextV1 binds software name/description to existing node-workspace resources; no second language setting, new table/index or DB migration. Only nodeFlows import validation changes in PROJECT_TABLES.",
+        "Blank, chain, overview, six official flows and replacement templates preserve creation language/provenance; UI list, name, description hints, dialogs and notices project current locale without DB writes. Author input detaches origin, including identical input; composition blocks save until completion.",
+        "Pure node/character/world label modules retain8exact bodies and existing APIs; passive dependency guard strengthened without removing formal generation prepare/version/budget/adoption gates."
+      ],
+      "evidence": [
+        {
+          "command": "Actual merged-source targeted Vitest and independently measured corpus receipts",
+          "result": "1432uniqueVitest/108files,19new;688primary,64domain and19IR current pins; all original outcomes/gaps/acceptance flags unchanged;423historical receipts preserved."
+        },
+        {
+          "command": "Six-language UI/creation/composition/delayed click/full project lifecycle and persistent routing",
+          "result": "Native default projections, author Unicode/markup, same-value ownership, no-write switches, captured creation, malformed-import rollback and remapped Work owners pass.105Node routing checks, strict app/new-test types, lint, resources/table/manual/AI-entry checks pass."
+        },
+        {
+          "command": "One player and one App/PWA build, passive-resource and archive readback",
+          "result": "6x391workspace messages and both5x251Prompt resources agree; ZIP20185569bytes source/embedded SHA and original fonts/OFL agree. Worker498408bytes includes new guard, no dynamic import/React hook markers;38warnings and original budgets pass."
+        }
+      ],
+      "remaining": [
+        "Full other Node instructions/context/repair, captured language and detailed fallback names; RAG/overview node labels and unprovenanced historical content.",
+        "Other products/clients/player/help/media/counting and real six-language browser/model/native/human/release acceptance.",
+        "Earlier8EOFblank lines and broad inherited test type closure diagnostics retained."
+      ],
+      "artifact": "flow-text-6ef910a51",
       "delivery": {
         "localBranch": true,
         "pushed": false,
