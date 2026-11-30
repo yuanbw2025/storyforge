@@ -87,12 +87,80 @@ export const THEME_OPTIONS = [
   }
 ] as const
 export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
+
+/** Device-only surface preferences; they never enter Work/World backups. */
+const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
+const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = { storyforge: 75, ember: 60 }
+export const MIN_WORKSPACE_OPACITY = 50
+
+export function supportsThemeWorkspaceOpacity(theme: StoryForgeTheme) {
+  return WORKSPACE_OPACITY_DEFAULTS[theme] !== undefined
+}
+
+function readWorkspaceOpacityPreferences(): Partial<Record<StoryForgeTheme, number>> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(WORKSPACE_OPACITY_KEY) ?? '{}')
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+    const values: Partial<Record<StoryForgeTheme, number>> = {}
+    for (const theme of THEME_OPTIONS) {
+      const value = (saved as Record<string, unknown>)[theme.id]
+      if (supportsThemeWorkspaceOpacity(theme.id) && typeof value === 'number' && Number.isFinite(value)) {
+        values[theme.id] = Math.max(MIN_WORKSPACE_OPACITY, Math.min(100, Math.round(value)))
+      }
+    }
+    return values
+  } catch { return {} }
+}
+
+function restoreWorkspaceOpacity(theme: StoryForgeTheme) {
+  if (!supportsThemeWorkspaceOpacity(theme)) {
+    document.documentElement.removeAttribute('data-workspace-opacity')
+    document.documentElement.style.removeProperty('--workspace-panel-opacity')
+    return
+  }
+  const value = readWorkspaceOpacityPreferences()[theme] ?? WORKSPACE_OPACITY_DEFAULTS[theme]!
+  document.documentElement.setAttribute('data-workspace-opacity', String(value))
+  document.documentElement.style.setProperty('--workspace-panel-opacity', `${value}%`)
+}
+
+export function getThemeWorkspaceOpacity(): number {
+  const current = getStoryForgeTheme()
+  const value = document.documentElement.getAttribute('data-workspace-opacity')
+  return value === null ? WORKSPACE_OPACITY_DEFAULTS[current] ?? 100 : Number(value)
+}
+
+export function setThemeWorkspaceOpacity(value: number | null) {
+  const theme = getStoryForgeTheme()
+  if (!supportsThemeWorkspaceOpacity(theme) || (value !== null && !Number.isFinite(value))) return
+  const preferences = readWorkspaceOpacityPreferences()
+  const next = value === null ? WORKSPACE_OPACITY_DEFAULTS[theme]! : Math.max(MIN_WORKSPACE_OPACITY, Math.min(100, Math.round(value)))
+  if (value === null) delete preferences[theme]
+  else preferences[theme] = next
+  try {
+    if (Object.keys(preferences).length) localStorage.setItem(WORKSPACE_OPACITY_KEY, JSON.stringify(preferences))
+    else localStorage.removeItem(WORKSPACE_OPACITY_KEY)
+  } catch { /* Keep the live control usable when device storage is unavailable. */ }
+  document.documentElement.setAttribute('data-workspace-opacity', String(next))
+  document.documentElement.style.setProperty('--workspace-panel-opacity', `${next}%`)
+  window.dispatchEvent(new Event('workspaceopacitychange'))
+}
+
+export function subscribeThemeWorkspaceOpacity(onChange: () => void) {
+  window.addEventListener('themechange', onChange)
+  window.addEventListener('workspaceopacitychange', onChange)
+  return () => {
+    window.removeEventListener('themechange', onChange)
+    window.removeEventListener('workspaceopacitychange', onChange)
+  }
+}
+
 export function resolveStoryForgeTheme(savedTheme: string | null): StoryForgeTheme {
   return THEME_OPTIONS.find(theme => theme.id === savedTheme)?.id ?? DEFAULT_THEME
 }
 export function applyStoryForgeTheme(theme: StoryForgeTheme) {
-  localStorage.setItem('storyforge-theme', theme)
+  try { localStorage.setItem('storyforge-theme', theme) } catch { /* Appearance still works for this session. */ }
   document.documentElement.setAttribute('data-theme', theme)
+  restoreWorkspaceOpacity(theme)
   window.dispatchEvent(new Event('themechange'))
 }
 
