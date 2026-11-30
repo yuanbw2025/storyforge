@@ -9011,6 +9011,38 @@
         "其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "outline-request-95",
+      "date": "2026-11-30",
+      "baseCommit": "0956da021b62d5d78101896408143fb74fce92c4",
+      "sourceCommit": "5e9f446e632cc07b9d3d4660e44c232f7e374ccf",
+      "verificationCommit": "5e9f446e632cc07b9d3d4660e44c232f7e374ccf",
+      "status": "six-language-manual-outline-requests-stream-dispatch-and-formal-recovery-adoption-verified;master-batch-and-whole-project-pending",
+      "scope": [
+        "手动卷章请求批次95（outline-request-95）：基线0956da021，实现5e9f446e6。共享产品能力研发，outline-request领域六语言各33项覆盖三适配器的完整固定约束、默认值、数量、同级章节包装、已写正文优先、目标错误与输出gate；卷纲、补单卷、章纲、补单章四种实际手动入口接入。完整内置资产仍72/251、select17/53，尚余179份/36项。",
+        "在异步等待前捕获实际源模板与同一应用语言；准备、确认、透明修改及直接重试沿原节点传递快照，界面切换不改写已准备请求。发送前核对模板/资源，普通StreamResult增加可选派发前guard，在容量准备后、每次原有获准HTTP尝试前执行；Codex沿原guard。本文只认临时准备快照及原trace中真实请求证据，不把裸类型头当作新的正式PromptExecution模块准入。作者原文/模板/选项原值、原数量计算、Work/World/媒资owner、三注册表、schema及原正式候选/采纳合同不变。"
+      ],
+      "evidence": [
+        {
+          "command": "Four native manual targets, actual stream and formal cold recovery/adoption",
+          "result": "14文件206个唯一Vitest用例通过，新增73项（核心55项、controller18项）。六语言四种手动入口均核验最终请求；实际合成HTTP验证完整messages及晚到资源变化时零派发。另六语言逐一完成真实本地Gateway→原请求节点→登记的合成HTTP→正式durable候选→冷重载→作者确认采纳：各只传输一次，确认前不写章节，采纳后标题/摘要及父节点/Work归属保持。12份改前独立完整请求逐字兼容。均为隔离IndexedDB/jsdom与合成模型响应，无真实模型、浏览器或前台窗口。"
+        },
+        {
+          "command": "Strict scope gates and original source invariants",
+          "result": "107项Node检查（89项持续路由、18项资源）通过。最终build中的应用/preview严格类型、受影响测试原ES2020严格类型、应用/工程零警告lint、资源及AI入口/手册通过。首轮及严格检查发现合成夹具把节点ID当记录、WorldGroup缺description；仅修夹具，不放宽解析或类型。原测试.at改等价索引、React测试global补明确类型。正式入口保持单一字面量，派发参数改为明确可选参数。27份核心源码、3个计划查找函数、原数量计算及原55行资源版本逐字不变；原Copilot/NarrativeBrief与五份完整Prompt文件尚未改动。"
+        },
+        {
+          "command": "One final App/PWA build and independently pinned observations",
+          "result": "App/PWA只构建一次，App Vite41.75秒，沿原build另含adventure-player阶段。实际35872字节纯语言块逐值还原六份33项词典；叙事Worker维持494539字节和原SHA-256。入口13.8/5.8 KiB、最大普通块595.2/165.8 KiB、PDF worker2157.9/475.2 KiB，原门限通过；37项既有告警身份不变。保留中间receipt后，对最终源码独立重测outline-request95-v1；503项实际指纹匹配，除input/run外全部观察、gap/unsupported与验收标记和memory94相同，领域63/IR18指纹不变复用。"
+        }
+      ],
+      "artifact": "outline-request-5e9f446e6",
+      "remaining": [
+        "证据包outline-request-5e9f446e6含98份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定26份提交文件、改前源/12份原请求、全部中间/最终检查、实际语言块/Worker及新旧基线；文档另行补封。关闭上述手动请求、传输和正式候选恢复/采纳工程范围。Master大纲Copilot的输入说明/NarrativeBrief/修复、分块/批量生成、整份OutlinePanel及其它详细错误仍待迁移；下一步继续这些包装及场景/伏笔实际请求。",
+        "其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
