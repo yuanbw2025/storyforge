@@ -1,6 +1,6 @@
 # StoryForge 全项目国际化施工方案
 
-> 版本：1.96.0 · 日期：2026-11-30 · 权威层级：L2 · 总任务：BASE-I18N-01
+> 版本：1.97.0 · 日期：2026-11-30 · 权威层级：L2 · 总任务：BASE-I18N-01
 > 状态：共享语言基础已开始实施，核心资源/切换/检查有分支测试；完整产品、逐处审查与全语言验收未完成。
 > 目标语言：`zh-CN`、`en`、`fr`、`de`、`it`、`es`。
 
@@ -1519,3 +1519,17 @@ App/PWA通过一次npx vite build，Vite41.42秒；本批没有重复构建未�
 证据包outline-workshop-9829ca603含79份工程校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定20份提交文件、改前源码/10份原请求、全部中间/最终检查、实际资源块/Worker和新旧基线；文档另行补封。本批关闭五阶段完整请求与捕获/预览/派发guard工程范围。ChapterOutlineWorkshop固定界面、PromptPreviewGate内部文案、质量检查finding/错误和采纳失败详细显示仍有中文，不能把请求接入称为整个工坊完成；下一步先处理这些实际显示入口。Master/官方节点细纲语言、伏笔/分块、详细parser/type/durable及历史消息继续。
 
 其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图及真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。
+
+章节工坊、质量反馈与共享消息预览批次100（workshop-ui-100）：基线c977501d0，实现58facc762。属于长篇/节点共享产品能力研发；outline-workshop-ui六语言各65项，覆盖工坊固定文案/步骤说明、身份与前序确认错误、质量反馈、有限采纳失败和共享PromptPreviewGate。两个原有自定义返回按钮改用step/cancel稳定动作，未增用户设置。切换保留当前阶段、候选与预览修改、焦点/输入法和运行状态；未知原始诊断默认折叠，不能直接成为外语主提示或触发自动模型重试。
+
+质量判定、机器code、原引文和作者/模型原文不变。新鲜产生的consistency/canon/evidence问题、模型缺省类别和采纳失败以显式临时WeakMap/WeakSet凭据投影；不新增可序列化字段。consistency理由复用既有来源版本核验及多语言formatter。克隆、改过或未知原消息不按字面猜身份；只有真实缺省类别显示本地化Other，明确提供的“其它”等内容保留为原文叶子。原采纳result/reason、adopt调用、Work/World/媒资owner、S1/S2/S3、schema/表、三注册表和权限不变。
+
+11文件194个不同Vitest用例通过，新增44项；按文件/用例身份汇总最后实际执行结果，pending不计通过。改前独立捕获纯evaluator输出和5条原确认失败。六语言验证原五阶段组件、已知失败及读失败明确恢复、quality原文精确叶子、误知/证据缺失、未知来源不猜译、六类采纳失败及真实共享预览编辑/焦点/IME保留。前序真实指令/预览/传输guard回归继续通过。永久AST门含英文可见字、硬编码placeholder和原始Error.message JSX三个负例。采用happy-dom/隔离IndexedDB和合成hook；不是实际外语HTTP或真实模型验收，无外部网络、浏览器或前台窗口。
+
+45份核心源码与61条旧资源版本逐字不变。仅去掉显式显示凭据wrapper、还原两个自有Error身份后，15个workshop原声明AST一致；标准化错误显示状态及原身份后，9个实际UI生命周期回调一致。采纳body仅包裹原失败返回，正式adopt参数不变；共享预览6个逻辑声明一致，ChapterEditor整文件仅一个返回标签prop变化。最初6个预览用例因图标前导空白导致textContent精确匹配失败，只修selector；旧合成fact夹具的valueType/缺locked按既有类型修正，初始输入及两份改前capture保留。首轮源码证明没识别解构draft，修复证明查找器后通过，未放宽生产合同。112项Node检查（94路由、18资源）、原ES2020应用/preview/测试严格类型、应用/工程零告警lint、资源及官方AI入口/手册检查通过。AI仍84绑定/86调用，手册仅五处行号和基准提交变化。
+
+一次npx vite build通过，Vite43.23秒，未重复独立adventure播放器构建，不称完整发行CI。实际24417字节纯数据块逐值还原六语言各65项；叙事IIFE Worker494574字节与99完全相同，无动态import。原体积门通过：入口13.8/5.8KiB、最大普通块595.2/165.8KiB、PDF worker2157.9/475.2KiB；38项原告警身份相同、无新增。最终实际依赖与pointer/history固定后独立测量workshop-ui100-v1，600项当前指纹匹配；除input/run外全部观察、gap/unsupported及验收标记与99相同，领域63/IR18指纹不变复用。
+
+证据包workshop-ui-58facc762含88份工程校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定27份提交文件、改前源码/质量输出、中间与最终检查、实际资源块/Worker和新旧基线；文档另行补封。本批关闭上述固定UI、临时自有失败和质量显示工程范围，不代表完整工坊或产品完成。实际18源复查发现activeNarrativeBlueprint、powerSystem及其cultivation builder、cultivationProgress、historical、locations仍走未传locale的旧读取器。前批使用ASCII合成上下文验证wrapper，不能证明这些真实来源及完整messages全已本地化；下一步优先补这些共享读取器及真实登记装配，然后继续Master/官方节点细纲语言、伏笔/分块、详细parser/type/durable与历史投影。
+
+完整内置模板仍72/251、select17/53，尚余179份/36项。其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图及真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。
