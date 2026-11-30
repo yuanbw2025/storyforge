@@ -1,3 +1,5 @@
+import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
+import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { buildCharacterRevisionSnapshot } from '../../src/lib/story-planning/character-revision'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -329,4 +331,21 @@ it.each(SUPPORTED_LOCALES)('%s translates successful copy notices after the even
   expect(host.textContent).toContain(outlineRulesUiTranslator(next)('copied'))
   expect(JSON.stringify(candidate)).toBe(original)
   expect(mocks.updateCandidate).not.toHaveBeenCalled();expect(mocks.adoptCandidate).not.toHaveBeenCalled();expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure without replaying work or replacing the active editor', async locale => {
+  preview(locale)
+  const error = new OutlineRulesCopilotErrorV1('revisionStale')
+
+  const host = await renderPanel(baseCopilot({ error: error.message, errorCause: error }))
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === outlineRulesUiTranslator(locale)('changePlaceholder'))!
+  expect(host.textContent).toContain(authorSaveFailureText(locale, error))
+  editor.focus(); editor.setSelectionRange(0, 0)
+  const value = editor.value
+  const calls = [mocks.submitTargetedRequest.mock.calls.length, vi.mocked(buildCharacterRevisionSnapshot).mock.calls.length]
+  const next = nextLanguage(locale); await act(async () => setLang(next))
+  expect(host.textContent).toContain(authorSaveFailureText(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.value).toBe(value)
+  expect([mocks.submitTargetedRequest.mock.calls.length, vi.mocked(buildCharacterRevisionSnapshot).mock.calls.length]).toEqual(calls)
 })

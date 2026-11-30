@@ -59,7 +59,7 @@ import {
   resolveAgentSkillV1,
   type AgentSkillId,
 } from './skill-registry'
-import { parseStructuredOutputV1 } from './structured-output-pipeline'
+import { OutlineRulesCopilotErrorV1, parseOutlineRulesStructuredOutputV1, outlineCopilotGateIssueV1, outlineCopilotLabelV1, outlineCopilotPathV1, type OutlineCopilotLabelInputV1 } from './outline-rules-errors'
 
 const CHANGE_TYPES = ['add-character', 'revise-arc', 'revise-ending', 'remove-or-demote'] as const
 const STRATEGIES = ['light', 'balanced', 'deep'] as const
@@ -127,55 +127,55 @@ interface CharacterRevisionCopilotDependenciesV1 {
   readCurrent?: () => Promise<CharacterRevisionCopilotSnapshotV1>
 }
 
-export class CharacterRevisionCopilotStaleError extends Error {
+export class CharacterRevisionCopilotStaleError extends OutlineRulesCopilotErrorV1 {
   constructor() {
-    super('角色重规划所依据的大纲、正文进度、目标角色或方案已经变化。为避免覆盖作者的新内容，请重新分析。')
+    super('revisionStale')
     this.name = 'CharacterRevisionCopilotStaleError'
   }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} 必须是对象。`)
+function record(value: unknown, label: OutlineCopilotLabelInputV1): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new OutlineRulesCopilotErrorV1('object', { label })
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: OutlineCopilotLabelInputV1): void {
   const allowed = new Set(keys)
   const missing = keys.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowed.has(key))
-  if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
-  if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
+  if (missing.length) throw new OutlineRulesCopilotErrorV1('missingFields', { label, fields: missing })
+  if (unknown.length) throw new OutlineRulesCopilotErrorV1('unknownFields', { label, fields: unknown })
 }
 
-function text(value: unknown, label: string, max = MAX_TEXT_CHARS, allowEmpty = false): string {
-  if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
+function text(value: unknown, label: OutlineCopilotLabelInputV1, max = MAX_TEXT_CHARS, allowEmpty = false): string {
+  if (typeof value !== 'string') throw new OutlineRulesCopilotErrorV1('string', { label })
   const result = value.trim()
-  if (!allowEmpty && !result) throw new Error(`${label} 不能为空。`)
-  if (result.length > max) throw new Error(`${label} 超过 ${max} 字符。`)
+  if (!allowEmpty && !result) throw new OutlineRulesCopilotErrorV1('empty', { label })
+  if (result.length > max) throw new OutlineRulesCopilotErrorV1('maxChars', { label, max })
   return result
 }
 
-function integer(value: unknown, label: string, min: number, max: number): number {
+function integer(value: unknown, label: OutlineCopilotLabelInputV1, min: number, max: number): number {
   if (!Number.isInteger(value) || Number(value) < min || Number(value) > max) {
-    throw new Error(`${label} 必须是 ${min}-${max} 的整数。`)
+    throw new OutlineRulesCopilotErrorV1('integer', { label, min, max })
   }
   return Number(value)
 }
 
-function nullableId(value: unknown, label: string): number | null {
+function nullableId(value: unknown, label: OutlineCopilotLabelInputV1): number | null {
   if (value === null) return null
   return integer(value, label, 1, Number.MAX_SAFE_INTEGER)
 }
 
-function array(value: unknown, label: string, max = MAX_ARRAY_ITEMS): unknown[] {
-  if (!Array.isArray(value) || value.length > max) throw new Error(`${label} 必须是最多 ${max} 项的数组。`)
+function array(value: unknown, label: OutlineCopilotLabelInputV1, max = MAX_ARRAY_ITEMS): unknown[] {
+  if (!Array.isArray(value) || value.length > max) throw new OutlineRulesCopilotErrorV1('arrayMax', { label, max })
   return value
 }
 
-function stringArray(value: unknown, label: string, max = MAX_ARRAY_ITEMS): string[] {
+function stringArray(value: unknown, label: OutlineCopilotLabelInputV1, max = MAX_ARRAY_ITEMS): string[] {
   return array(value, label, max).map((item, index) => text(
     item,
-    `${label}[${index}]`,
+    outlineCopilotPathV1(label, `[${index}]`),
     MAX_TEXT_CHARS,
     true,
   )).filter(Boolean)
@@ -184,14 +184,14 @@ function stringArray(value: unknown, label: string, max = MAX_ARRAY_ITEMS): stri
 function enumValue<T extends string>(
   value: unknown,
   allowed: readonly T[],
-  label: string,
+  label: OutlineCopilotLabelInputV1,
 ): T {
-  if (!allowed.includes(value as T)) throw new Error(`${label} 不在允许范围内。`)
+  if (!allowed.includes(value as T)) throw new OutlineRulesCopilotErrorV1('enum', { label })
   return value as T
 }
 
 export function parseCharacterRevisionTaskInputV1(value: unknown): CharacterRevisionTaskInputV1 {
-  const source = record(value, '角色重规划任务输入')
+  const source = record(value, outlineCopilotLabelV1('revisionTask'))
   exactKeys(source, [
     'planId',
     'changeType',
@@ -203,7 +203,7 @@ export function parseCharacterRevisionTaskInputV1(value: unknown): CharacterRevi
     'strategy',
     'anchorNodeIds',
     'extraRequirements',
-  ], '角色重规划任务输入')
+  ], outlineCopilotLabelV1('revisionTask'))
   const anchorNodeIds = [...new Set(array(source.anchorNodeIds, 'anchorNodeIds', 100).map(
     (item, index) => integer(item, `anchorNodeIds[${index}]`, 1, Number.MAX_SAFE_INTEGER),
   ))]
@@ -232,7 +232,7 @@ function assertPlanShape(root: Record<string, unknown>): void {
     'mainPlotSuggestion',
     'options',
     'warnings',
-  ], '角色重规划候选')
+  ], outlineCopilotLabelV1('revisionCandidate'))
   text(root.changeSummary, 'changeSummary')
   text(root.scopeSummary, 'scopeSummary')
   text(root.mainPlotSuggestion, 'mainPlotSuggestion', MAX_TEXT_CHARS, true)
@@ -273,17 +273,17 @@ function assertPlanShape(root: Record<string, unknown>): void {
     text(row.suggestion, `foreshadowSuggestions[${index}].suggestion`)
   })
   const options = array(root.options, 'options', 3)
-  if (options.length !== 3) throw new Error('角色重规划候选必须包含 light、balanced、deep 三档方案。')
+  if (options.length !== 3) throw new OutlineRulesCopilotErrorV1('revisionTiers')
   const intensities = new Set<CharacterRevisionStrategy>()
   const ids = new Set<string>()
   options.forEach((item, index) => {
     const row = record(item, `options[${index}]`)
     exactKeys(row, ['id', 'intensity', 'label', 'summary', 'risks', 'patches'], `options[${index}]`)
     const id = text(row.id, `options[${index}].id`, 120)
-    if (ids.has(id)) throw new Error('角色重规划候选的 option id 不得重复。')
+    if (ids.has(id)) throw new OutlineRulesCopilotErrorV1('revisionOptionDuplicate')
     ids.add(id)
     const intensity = enumValue(row.intensity, STRATEGIES, `options[${index}].intensity`)
-    if (intensities.has(intensity)) throw new Error('角色重规划候选的三档 intensity 不得重复。')
+    if (intensities.has(intensity)) throw new OutlineRulesCopilotErrorV1('revisionIntensityDuplicate')
     intensities.add(intensity)
     text(row.label, `options[${index}].label`, MAX_SHORT_TEXT_CHARS)
     text(row.summary, `options[${index}].summary`)
@@ -298,7 +298,7 @@ function assertPlanShape(root: Record<string, unknown>): void {
     })
   })
   if (STRATEGIES.some(value => !intensities.has(value))) {
-    throw new Error('角色重规划候选缺少 light、balanced 或 deep 方案。')
+    throw new OutlineRulesCopilotErrorV1('revisionTierMissing')
   }
 }
 
@@ -307,7 +307,7 @@ export function parseCharacterRevisionPlanDraftV1(
   snapshot: CharacterRevisionSnapshot,
   request: CharacterRevisionTaskInputV1,
 ): CharacterRevisionPlan {
-  return parseStructuredOutputV1({
+  return parseOutlineRulesStructuredOutputV1({
     raw: draft,
     contract: {
       version: 1,
@@ -323,13 +323,13 @@ export function parseCharacterRevisionPlanDraftV1(
         'changeSummary', 'scopeSummary', 'affectedWrittenChapters', 'immutableFacts',
         'conflicts', 'foreshadowSuggestions', 'mainPlotSuggestion', 'options', 'warnings',
       ],
-      unknownRootFieldMessage: '角色重规划候选包含不允许的字段。',
+      unknownRootFieldMessage: new OutlineRulesCopilotErrorV1('revisionUnknownRoot').message,
     },
     parse: value => {
-      const root = record(value, '角色重规划候选')
+      const root = record(value, outlineCopilotLabelV1('revisionCandidate'))
       assertPlanShape(root)
       const parsed = parseCharacterRevisionOutput(JSON.stringify(root), snapshot, request)
-      if (!parsed || parsed.options.length !== 3) throw new Error('角色重规划候选无法解析为三档安全方案。')
+      if (!parsed || parsed.options.length !== 3) throw new OutlineRulesCopilotErrorV1('revisionUnsafe')
       return parsed
     },
   })
@@ -364,7 +364,7 @@ export function parseCharacterRevisionCandidateDraftV1(
   draft: string,
   snapshot: CharacterRevisionCopilotSnapshotV1,
 ): CharacterRevisionCandidateV1 {
-  return parseStructuredOutputV1({
+  return parseOutlineRulesStructuredOutputV1({
     raw: draft,
     contract: {
       version: 1,
@@ -374,25 +374,25 @@ export function parseCharacterRevisionCandidateDraftV1(
       maxChars: MAX_CANDIDATE_CHARS,
       allowedRootFields: ['version', 'plan', 'decision'],
       requiredRootFields: ['version', 'plan', 'decision'],
-      unknownRootFieldMessage: '角色重规划持久候选包含不允许的字段。',
+      unknownRootFieldMessage: new OutlineRulesCopilotErrorV1('revisionPersistentUnknown').message,
     },
     parse: value => {
-      const root = record(value, '角色重规划持久候选')
-      exactKeys(root, ['version', 'plan', 'decision'], '角色重规划持久候选')
-      if (root.version !== 1) throw new Error('角色重规划持久候选版本不受支持。')
+      const root = record(value, outlineCopilotLabelV1('revisionPersistent'))
+      exactKeys(root, ['version', 'plan', 'decision'], outlineCopilotLabelV1('revisionPersistent'))
+      if (root.version !== 1) throw new OutlineRulesCopilotErrorV1('revisionVersion')
       const plan = parseCharacterRevisionPlanDraftV1(JSON.stringify(root.plan), snapshot.revision, snapshot.request)
       if (root.decision === null) return { version: 1, plan, decision: null }
-      const decision = record(root.decision, '角色重规划作者选择')
-      exactKeys(decision, ['optionId', 'outlineNodeIds'], '角色重规划作者选择')
-      const optionId = text(decision.optionId, '角色重规划作者选择.optionId', 120)
+      const decision = record(root.decision, outlineCopilotLabelV1('revisionDecision'))
+      exactKeys(decision, ['optionId', 'outlineNodeIds'], outlineCopilotLabelV1('revisionDecision'))
+      const optionId = text(decision.optionId, outlineCopilotLabelV1('revisionDecision', {}, '.optionId'), 120)
       const option = plan.options.find(item => item.id === optionId)
-      if (!option) throw new Error('角色重规划作者选择引用了未知方案。')
+      if (!option) throw new OutlineRulesCopilotErrorV1('revisionUnknownOption')
       const allowed = new Set(option.patches.map(patch => patch.outlineNodeId))
-      const outlineNodeIds = [...new Set(array(decision.outlineNodeIds, '角色重规划作者选择.outlineNodeIds', 100).map(
-        (item, index) => integer(item, `角色重规划作者选择.outlineNodeIds[${index}]`, 1, Number.MAX_SAFE_INTEGER),
+      const outlineNodeIds = [...new Set(array(decision.outlineNodeIds, outlineCopilotLabelV1('revisionDecision', {}, '.outlineNodeIds'), 100).map(
+        (item, index) => integer(item, outlineCopilotLabelV1('revisionDecision', {}, `.outlineNodeIds[${index}]`), 1, Number.MAX_SAFE_INTEGER),
       ))]
-      if (!outlineNodeIds.length) throw new Error('角色重规划作者选择至少需要一个可应用 patch。')
-      if (outlineNodeIds.some(id => !allowed.has(id))) throw new Error('角色重规划作者选择包含当前方案之外的 patch。')
+      if (!outlineNodeIds.length) throw new OutlineRulesCopilotErrorV1('revisionEmptyDecision')
+      if (outlineNodeIds.some(id => !allowed.has(id))) throw new OutlineRulesCopilotErrorV1('revisionForeignPatch')
       return { version: 1, plan, decision: { optionId, outlineNodeIds } }
     },
   })
@@ -404,11 +404,11 @@ export function decideCharacterRevisionCandidateV1(
   outlineNodeIds: number[],
 ): CharacterRevisionCandidateV1 {
   const option = candidate.plan.options.find(item => item.id === optionId)
-  if (!option) throw new Error('请选择有效的角色重规划方案。')
+  if (!option) throw new OutlineRulesCopilotErrorV1('revisionChooseOption')
   const allowed = new Set(option.patches.map(patch => patch.outlineNodeId))
   const selected = [...new Set(outlineNodeIds)]
   if (!selected.length || selected.some(id => !allowed.has(id))) {
-    throw new Error('请选择当前方案中至少一个可应用 patch。')
+    throw new OutlineRulesCopilotErrorV1('revisionChoosePatch')
   }
   return { ...candidate, decision: { optionId, outlineNodeIds: selected } }
 }
@@ -432,12 +432,12 @@ async function readSnapshot(input: {
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const revision = await buildCharacterRevisionSnapshot(scope)
-  if (!revision.plannedChapterCount) throw new Error('当前作品没有可重规划的章节大纲。')
+  if (!revision.plannedChapterCount) throw new OutlineRulesCopilotErrorV1('revisionNoOutline')
   let plan: CharacterDrivenPlan | null = null
   if (input.request.planId != null) {
     const row = await db.characterDrivenPlans.get(input.request.planId) as CharacterDrivenPlan | undefined
     if (!row || !await assertRecordInScope(readScope, 'characterDrivenPlans', row, { owner: 'work' })) {
-      throw new Error('本次选择的角色驱动方案不存在或不属于当前作品。')
+      throw new OutlineRulesCopilotErrorV1('revisionPlanMissing')
     }
     plan = row
   }
@@ -445,7 +445,7 @@ async function readSnapshot(input: {
   if (input.request.characterId != null) {
     const rows = await readOwnedRows<Character>(readScope, 'characters', { owner: 'world' })
     character = rows.find(item => item.id === input.request.characterId) ?? null
-    if (!character) throw new Error('本次选择的目标角色不存在或不属于当前世界。')
+    if (!character) throw new OutlineRulesCopilotErrorV1('revisionCharacterMissing')
   }
   const request = parseCharacterRevisionTaskInputV1({
     ...input.request,
@@ -456,7 +456,7 @@ async function readSnapshot(input: {
     .filter(chapter => chapter.ordinal > request.protectedThroughOrdinal && !chapter.written)
     .map(chapter => chapter.outlineNodeId))
   if (request.anchorNodeIds.some(id => !futureNodeIds.has(id))) {
-    throw new Error('锚点必须属于当前作品保护区之后的未写章节。')
+    throw new OutlineRulesCopilotErrorV1('revisionAnchorScope')
   }
   const planSnapshot = plan == null ? null : {
     id: plan.id,
@@ -497,25 +497,22 @@ function buildMessages(input: CharacterRevisionCopilotInputV1): ChatMessage[] {
 function candidateIssues(candidate: CharacterRevisionCandidateV1): GenerationGateIssue[] {
   const issues: GenerationGateIssue[] = []
   if (candidate.plan.options.length !== 3) {
-    issues.push({ code: 'character-revision-options', message: '角色重规划候选没有完整三档方案。' })
+    issues.push(outlineCopilotGateIssueV1('character-revision-options', new OutlineRulesCopilotErrorV1('revisionOptionsIncomplete')))
   }
   const writable = candidate.plan.options.reduce((sum, option) => sum + option.patches.length, 0)
   if (writable === 0) {
-    issues.push({
-      code: 'character-revision-no-safe-patch',
-      message: '三档方案都没有通过安全边界的未来大纲 patch；请缩小要求或改为人工处理。',
-    })
+    issues.push(outlineCopilotGateIssueV1('character-revision-no-safe-patch', new OutlineRulesCopilotErrorV1('revisionNoSafePatch')))
   }
   return issues
 }
 
 function selectedPatches(candidate: CharacterRevisionCandidateV1) {
-  if (!candidate.decision) throw new Error('请先选择一档方案和至少一个大纲 patch。')
+  if (!candidate.decision) throw new OutlineRulesCopilotErrorV1('revisionSelectionNeeded')
   const option = candidate.plan.options.find(item => item.id === candidate.decision!.optionId)
-  if (!option) throw new Error('作者选择的角色重规划方案已经无效。')
+  if (!option) throw new OutlineRulesCopilotErrorV1('revisionSelectionInvalid')
   const selected = new Set(candidate.decision.outlineNodeIds)
   const patches = option.patches.filter(patch => selected.has(patch.outlineNodeId))
-  if (patches.length !== selected.size || !patches.length) throw new Error('作者选择的角色重规划 patch 已经无效。')
+  if (patches.length !== selected.size || !patches.length) throw new OutlineRulesCopilotErrorV1('revisionPatchInvalid')
   return patches
 }
 
@@ -566,7 +563,7 @@ async function applyCandidate(input: {
     const current = currentByNode.get(patch.outlineNodeId)
     if (!current || current.written || current.ordinal <= protectedThrough) throw new CharacterRevisionCopilotStaleError()
     if (anchors.has(patch.outlineNodeId) && patch.proposedTitle !== current.title) {
-      throw new Error('角色重规划候选试图改名受保护锚点。')
+      throw new OutlineRulesCopilotErrorV1('revisionAnchorRename')
     }
     if (current.title === patch.proposedTitle && current.summary === patch.proposedSummary) {
       alreadyAppliedOutlineNodeIds.push(patch.outlineNodeId)
@@ -622,7 +619,7 @@ async function applyCandidate(input: {
       data: { title: patch.proposedTitle, summary: patch.proposedSummary },
     })
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
-      throw new Error(`大纲节点 #${patch.outlineNodeId} 未能通过统一写回层。`)
+      throw new OutlineRulesCopilotErrorV1('revisionNodeWrite', { id: patch.outlineNodeId })
     }
     appliedOutlineNodeIds.push(patch.outlineNodeId)
   }
@@ -641,7 +638,7 @@ async function applyCandidate(input: {
       mode: 'replace',
       data: { title: patch.proposedTitle },
     })
-    if (chapterResult.written.length !== 1) throw new Error(`章节 #${current.chapterId} 标题同步失败。`)
+    if (chapterResult.written.length !== 1) throw new OutlineRulesCopilotErrorV1('revisionChapterSync', { id: current.chapterId })
   }
   return { appliedOutlineNodeIds, alreadyAppliedOutlineNodeIds }
 }
@@ -715,17 +712,17 @@ export async function prepareCharacterRevisionCopilotV1(
   const prompt = captureOutlineRulesPromptV1('plot.character-revision', input)
   input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}), ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}) }
   const locale = prompt.locale, t = outlineRulesGenerationTranslator(locale)
-  const authorRequest = text(input.authorRequest, '角色重规划作者目标', 1_000)
+  const authorRequest = text(input.authorRequest, outlineCopilotLabelV1('revisionGoal'), 1_000)
   const request = parseCharacterRevisionTaskInputV1(input.request)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.character-revision')
   if (skill.executionMode !== 'character-revision') {
-    throw new Error('角色中途重规划 Copilot 只接受 outline.character-revision Skill。')
+    throw new OutlineRulesCopilotErrorV1('revisionSkill')
   }
   await prepareCapturedOutlineRulesPromptV1(prompt)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new OutlineRulesCopilotErrorV1('projectMissing')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择当前世界，才能分析角色变更。')
+    throw new OutlineRulesCopilotErrorV1('revisionWorld')
   }
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope

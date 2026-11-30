@@ -510,6 +510,16 @@
         "it": "91c5b78954db8defcb8f7bc85e8dd0f27fc21411465ff519fd99ee91bcd9540c",
         "es": "91c5b78954db8defcb8f7bc85e8dd0f27fc21411465ff519fd99ee91bcd9540c"
       }
+    },
+    "domain:outline-rules-copilot-errors": {
+      "sourceHash": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d",
+      "translationSourceHashes": {
+        "en": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d",
+        "fr": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d",
+        "de": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d",
+        "it": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d",
+        "es": "5786880ceb1bd9f4f1c359944c8f79e22a4df1056b2371b3070adb24b209314d"
+      }
     }
   }
 }

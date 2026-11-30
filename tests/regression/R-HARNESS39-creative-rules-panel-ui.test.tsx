@@ -1,3 +1,5 @@
+import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
+import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { formatCreativeRulesGenerationRequestV1 } from '../../src/lib/agent/creative-rules-copilot'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -18,6 +20,7 @@ const mocks = vi.hoisted(() => ({
     busy: false,
     recoveryAvailable: false,
     error: null as string | null,
+    errorCause: null as unknown,
     submitTargetedRequest: vi.fn(async (..._args: unknown[]) => undefined),
     updateCandidate: vi.fn(async () => undefined),
     flushCandidateDraft: vi.fn(async () => undefined),
@@ -141,7 +144,7 @@ beforeEach(() => {
   mocks.copilot.loading = false
   mocks.copilot.busy = false
   mocks.copilot.recoveryAvailable = false
-  mocks.copilot.error = null
+  mocks.copilot.error = null; mocks.copilot.errorCause = null
   mocks.copilot.adoptCandidate.mockResolvedValue(true)
   mocks.rulesStore.creativeRules = { ...mocks.rulesStore.creativeRules, projectId: 1, workId: 12, systemFictionElements: undefined }
   mocks.rulesStore.save.mockResolvedValue(undefined)
@@ -400,4 +403,21 @@ it.each(SUPPORTED_LOCALES)('%s re-renders a concrete structured-save failure wit
   await act(async () => save.click())
   expect(mocks.rulesStore.save).toHaveBeenLastCalledWith(expect.objectContaining({ systemFictionElements: expect.objectContaining({ protagonistIntent: raw }) }), expect.objectContaining({ projectId: 1, worldId: 11, workId: 12 }))
   expect(mocks.copilot.submitTargetedRequest).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure without replaying work or replacing the active editor', async locale => {
+  preview(locale)
+  const error = new OutlineRulesCopilotErrorV1('rulesStale')
+  mocks.copilot.error = error.message; mocks.copilot.errorCause = error
+  const host = await renderPanel()
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === outlineRulesUiTranslator(locale)('placeholder_protagonistIntent'))!
+  expect(host.textContent).toContain(authorSaveFailureText(locale, error))
+  editor.focus(); editor.setSelectionRange(0, 0)
+  const value = editor.value
+  const calls = [mocks.rulesStore.save.mock.calls.length, mocks.copilot.submitTargetedRequest.mock.calls.length]
+  const next = nextLanguage(locale); await act(async () => setLang(next))
+  expect(host.textContent).toContain(authorSaveFailureText(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.value).toBe(value)
+  expect([mocks.rulesStore.save.mock.calls.length, mocks.copilot.submitTargetedRequest.mock.calls.length]).toEqual(calls)
 })

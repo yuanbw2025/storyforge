@@ -42,7 +42,7 @@ import {
   resolveAgentSkillV1,
   type AgentSkillId,
 } from './skill-registry'
-import { parseStructuredOutputV1 } from './structured-output-pipeline'
+import { OutlineRulesCopilotErrorV1, OutlineRulesCopilotGateErrorV1, parseOutlineRulesStructuredOutputV1, outlineCopilotGateIssueV1 } from './outline-rules-errors'
 import type { SystemFictionElementsV1 } from '../types/creative-rules'
 import { createSystemFictionElementsV1, parseSystemFictionElementsV1 } from '../prose/system-fiction-contract'
 
@@ -103,9 +103,9 @@ interface CreativeRulesCopilotDependenciesV1 {
   adoptOutput?: (candidate: CreativeRulesCopilotCandidateV1) => Promise<AdoptResult>
 }
 
-export class CreativeRulesCopilotStaleError extends Error {
+export class CreativeRulesCopilotStaleError extends OutlineRulesCopilotErrorV1 {
   constructor() {
-    super('创作规则已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。')
+    super('rulesStale')
     this.name = 'CreativeRulesCopilotStaleError'
   }
 }
@@ -153,7 +153,7 @@ async function readSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的创作规则要求。')
+  if (request.length < 2) throw new OutlineRulesCopilotErrorV1('rulesRequestMin')
 
   return request
 }
@@ -170,14 +170,14 @@ export function resolveCreativeRulesFieldV1(request: string): CreativeRulesField
     ['specialRequirements', /特殊创作要求|特殊要求/],
   ]
   const matched = aliases.find(([, pattern]) => pattern.test(request))?.[0]
-  if (!matched) throw new Error('创作规则任务缺少明确的目标字段。')
+  if (!matched) throw new OutlineRulesCopilotErrorV1('rulesTarget')
   return matched
 }
 
 export function parseCreativeRulesCandidateDraftV1(
   draft: string,
 ): CreativeRulesCopilotCandidateV1 {
-  return parseStructuredOutputV1({
+  return parseOutlineRulesStructuredOutputV1({
     raw: draft,
     contract: {
       version: 1,
@@ -187,18 +187,18 @@ export function parseCreativeRulesCandidateDraftV1(
       maxChars: 45_000,
       allowedRootFields: ['field', 'value'],
       requiredRootFields: ['field', 'value'],
-      unknownRootFieldMessage: '创作规则候选只能包含 field 和 value。',
-      missingRootFieldMessage: '创作规则候选只能包含 field 和 value。',
+      unknownRootFieldMessage: new OutlineRulesCopilotErrorV1('rulesFields').message,
+      missingRootFieldMessage: new OutlineRulesCopilotErrorV1('rulesFields').message,
     },
     parse: value => {
       const source = value as Record<string, unknown>
       if (!CREATIVE_RULES_FIELDS.includes(source.field as CreativeRulesField)) {
-        throw new Error('创作规则候选 field 不在允许范围。')
+        throw new OutlineRulesCopilotErrorV1('rulesField')
       }
       const field = source.field as CreativeRulesField
       if (field === 'systemFictionElements') return { field, value: parseSystemFictionElementsV1(source.value) }
       if (typeof source.value !== 'string' || source.value.trim().length < 2) {
-        throw new Error(`创作规则候选 ${field}.value 至少需要 2 个字符。`)
+        throw new OutlineRulesCopilotErrorV1('rulesValue', { field })
       }
       const fieldValue = source.value.trim()
 
@@ -215,21 +215,15 @@ function candidateIssues(
   try {
     parsed = parseCreativeRulesCandidateDraftV1(JSON.stringify(candidate))
   } catch (error) {
-    return [{
-      code: 'creative-rules-invalid-structure',
-      message: error instanceof Error ? error.message : '创作规则候选结构无效。',
-    }]
+    return [outlineCopilotGateIssueV1('creative-rules-invalid-structure', error instanceof Error ? error : new OutlineRulesCopilotErrorV1('rulesInvalid'))]
   }
   const issues: GenerationGateIssue[] = []
   if (parsed.field !== input.targetField) {
-    issues.push({
-      code: 'creative-rules-field-mismatch',
-      message: `本轮只允许修改 ${input.targetField}，候选却请求修改 ${parsed.field}。`,
-    })
+    issues.push(outlineCopilotGateIssueV1('creative-rules-field-mismatch', new OutlineRulesCopilotErrorV1('rulesMismatch', { expected: input.targetField, actual: parsed.field })))
   }
   const candidateValue = parsed.field === 'systemFictionElements' ? JSON.stringify(parsed.value) : parsed.value
   if (candidateValue === input.snapshot.values[input.targetField].trim()) {
-    issues.push({ code: 'creative-rules-unchanged', message: '候选与目标字段当前内容完全相同。' })
+    issues.push(outlineCopilotGateIssueV1('creative-rules-unchanged', new OutlineRulesCopilotErrorV1('rulesUnchanged')))
   }
   return issues
 }
@@ -286,7 +280,7 @@ async function adoptCandidate(input: {
         targetField: input.targetField,
         snapshot: current,
       })
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      if (issues.length) throw new OutlineRulesCopilotGateErrorV1(issues)
       const result = await adopt({
         projectId: input.projectId,
         scope,
@@ -301,7 +295,7 @@ async function adoptCandidate(input: {
         || result.fkErrors.length
         || result.skipped.length
         || !result.written[0]?.fields.includes(input.targetField)
-      ) throw new Error('创作规则候选没有完整通过字段注册表校验，已回滚。')
+      ) throw new OutlineRulesCopilotErrorV1('rulesWrite')
       return result
     },
   )
@@ -353,19 +347,19 @@ export async function prepareCreativeRulesCopilotV1(
   const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.creative-rules')
   if (skill.executionMode !== 'creative-rules') {
-    throw new Error('创作规则 Copilot 只接受 world-origin.creative-rules Skill。')
+    throw new OutlineRulesCopilotErrorV1('rulesSkill')
   }
   await prepareCapturedOutlineRulesPromptV1(prompt)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new OutlineRulesCopilotErrorV1('projectMissing')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成创作规则。')
+    throw new OutlineRulesCopilotErrorV1('rulesWorld')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new OutlineRulesCopilotErrorV1('workMissing')
   const before = await readSnapshot(input.projectId, scope)
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.creative-rules'
   const config = input.configOverride ?? resolveRequestConfig(
@@ -491,7 +485,7 @@ export function createCreativeRulesCopilotNodeV1(
       if (current.serialized !== input.snapshot.serialized) throw new CreativeRulesCopilotStaleError()
       const candidate = parseCreativeRulesCandidateDraftV1(JSON.stringify(output))
       const issues = candidateIssues(candidate, input)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      if (issues.length) throw new OutlineRulesCopilotGateErrorV1(issues)
       return adoptOutput(candidate)
     },
   }

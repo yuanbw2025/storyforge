@@ -1,3 +1,5 @@
+import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
+import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -336,4 +338,21 @@ it.each(SUPPORTED_LOCALES)('%s preserves an invalid saved candidate and translat
   await act(async () => root.render(createElement(CharacterDrivenPlotPanel, { project, worldGroupId: null })))
   expect(host.querySelector('[role="alert"]')).toBeNull(); expect(host.querySelector('textarea[readonly]')).toBeNull()
   expect(mocks.saveInputs).not.toHaveBeenCalled(); expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure without replaying work or replacing the active editor', async locale => {
+  preview(locale)
+  const error = new OutlineRulesCopilotErrorV1('drivenStale')
+  mocks.copilot.error = error.message; mocks.copilot.errorCause = error
+  const { host } = await renderPanel()
+  const editor = host.querySelector<HTMLTextAreaElement>('textarea')!
+  expect(host.textContent).toContain(authorSaveFailureText(locale, error))
+  editor.focus(); editor.setSelectionRange(0, 0)
+  const value = editor.value
+  const calls = [mocks.saveInputs.mock.calls.length, mocks.submitTargetedRequest.mock.calls.length]
+  const next = nextLanguage(locale); await act(async () => setLang(next))
+  expect(host.textContent).toContain(authorSaveFailureText(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.value).toBe(value)
+  expect([mocks.saveInputs.mock.calls.length, mocks.submitTargetedRequest.mock.calls.length]).toEqual(calls)
 })

@@ -908,3 +908,21 @@ test('outline/rules guard translations retain exact legacy diagnostics, live err
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+test('all three Copilot error catalogs retain actual parser evidence, adoption recovery, frozen instructions and live failure UI', () => {
+  for (const path of ['src/i18n/domains/outline-rules-copilot-errors/de.json', 'src/i18n/outline-rules-copilot-errors.ts', 'src/i18n/author-save.ts',
+    'src/lib/agent/outline-rules-errors.ts', 'src/lib/agent/structured-output-pipeline.ts', 'src/lib/generation/generation-node.ts',
+    'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',
+    'src/lib/agent/run/master-durable.ts', 'src/lib/agent/run/master-adoption.ts',
+    'tests/helpers/outline-rules-copilot-error-cases.ts', 'tests/fixtures/i18n/outline-rules-copilot-errors-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-rules-copilot-errors.test.ts', 'R-I18N-outline-rules-error-recovery.test.ts',
+      'R-I18N-outline-rules-runtime.test.ts', 'R-I18N-outline-rules-context.test.ts', 'R-HARNESS35-character-driven-agent.test.ts',
+      'R-HARNESS36-character-revision-agent.test.ts', 'R-HARNESS39-creative-rules-agent.test.ts',
+      'R-HARNESS35-character-driven-panel-ui.test.tsx', 'R-HARNESS36-character-revision-panel-ui.test.tsx', 'R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'R-SFQA064-character-revision-recovery.test.ts', 'R-CF12-character-revision.test.ts', 'R-I18N-outline-rules-guards.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+      assert.ok(existsSync('tests/regression/' + suite), suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

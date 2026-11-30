@@ -252,6 +252,19 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/outline-rules-copilot-errors\/|outline-rules-copilot-errors\.|author-save\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/outline-rules-errors.ts', 'src/lib/agent/structured-output-pipeline.ts', 'src/lib/generation/generation-node.ts',
+      'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',
+      'src/lib/agent/run/master-durable.ts', 'src/lib/agent/run/master-adoption.ts', 'src/lib/agent/orchestrator.ts',
+      'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/CharacterRevisionPanel.tsx', 'src/components/rules/CreativeRulesPanel.tsx',
+      'tests/helpers/outline-rules-copilot-error-cases.ts', 'tests/fixtures/i18n/outline-rules-copilot-errors-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-rules-copilot-errors.test.ts', 'tests/regression/R-I18N-outline-rules-error-recovery.test.ts',
+      'tests/regression/R-I18N-outline-rules-runtime.test.ts', 'tests/regression/R-I18N-outline-rules-context.test.ts',
+      'tests/regression/R-HARNESS35-character-driven-agent.test.ts', 'tests/regression/R-HARNESS36-character-revision-agent.test.ts', 'tests/regression/R-HARNESS39-creative-rules-agent.test.ts',
+      'tests/regression/R-HARNESS35-character-driven-panel-ui.test.tsx', 'tests/regression/R-HARNESS36-character-revision-panel-ui.test.tsx', 'tests/regression/R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'tests/regression/R-SFQA064-character-revision-recovery.test.ts', 'tests/regression/R-CF12-character-revision.test.ts', 'tests/regression/R-I18N-outline-rules-guards.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/outline-rules-errors\/|outline-rules-errors\.|author-save\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/authoring/outline-rules-errors.ts', 'src/lib/types/character-driven-plan.ts',
       'src/lib/authoring/character-driven-input-save.ts', 'src/lib/authoring/creative-rules-local-save-evidence.ts', 'src/lib/prose/system-fiction-contract.ts',
