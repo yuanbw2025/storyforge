@@ -113,3 +113,22 @@ for (const [baseUrl, official] of [['https://api.moonshot.cn/v1', true], ['https
     expect(calls.generation).toBe(0)
   })
 }
+
+for (const [baseUrl, official] of [['https://api.anthropic.com/v1', true], ['https://private.invalid/v1', false]] as const) {
+  test(`Claude4.5退役提示只适用准确官方目标且重载保留型号：${official}`, async ({ page }) => {
+    registerBrowserFixtureAIConfigV1(page, { provider: 'claude', model: 'claude-sonnet-4-5', baseUrl,
+      apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 0 }, { once: true })
+    await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'isolated-issue886'))
+    const calls = await mockTransport(page)
+    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
+    await expect(manual).toHaveValue('claude-sonnet-4-5')
+    const notice = page.getByRole('alert').filter({ hasText: '2026-11-30' })
+    if (official) await expect(notice).toBeVisible()
+    else await expect(notice).toHaveCount(0)
+    await reloadWithBrowserFixtureAIConfigV1(page)
+    await expect(manual).toHaveValue('claude-sonnet-4-5')
+    expect(calls.models).toBe(0)
+    expect(calls.generation).toBe(0)
+  })
+}
