@@ -65,6 +65,31 @@
   --preview-main-background: radial-gradient(ellipse at 80% 0%, #edf3e5, transparent 55%), linear-gradient(140deg, #dbe9e0, #e9efe4 65%, #dbe7de);
 }
 
+/* The green landscape is one continuous scene; pale paper reveals the mist
+   and water instead of covering the entire work area with a separate gradient. */
+:root[data-theme='storyforge'], .theme-sample[data-theme-swatch='storyforge'] {
+  --shell-background: var(--shell-art) center / cover no-repeat #153e37;
+  --main-background: #edf3e533;
+  --hero-background: linear-gradient(90deg, #edf3e5a6, #edf3e526);
+  --preview-background: var(--shell-background);
+  --preview-main-background: var(--main-background);
+  --skin-paper: #faf8f1bf;
+  --skin-elevated: #fffef9f2;
+  --skin-note: #e5ecdebf;
+  --skin-ink: #244842;
+  --skin-muted: #365e50;
+  --text-secondary: #365e50;
+  --text-muted: #456a59;
+}
+
+:root[data-theme='storyforge'] .longform-app > .lf-top {
+  background-image: linear-gradient(90deg, #153e37a6, #153e374d);
+}
+
+:root[data-theme='storyforge'] .longform-app > .lf-sidebar {
+  background-image: linear-gradient(180deg, #153e3799, #153e3726);
+}
+
 :root[data-theme='inkwash'], .theme-sample[data-theme-swatch='inkwash'] {
   color-scheme: light;
   --sample-ink: #353d38;
@@ -590,6 +615,37 @@
 .theme-sample[data-theme-swatch='ember'] .theme-sample-paper {
   background-color: #20140ed9;
   background-image: none;
+}
+
+/* This opt-in currently belongs to the two scene themes. Use background alpha,
+   never element opacity, so drag updates do not fade text or reconfigure editors. */
+:root[data-workspace-opacity] {
+  --workspace-panel-fill: color-mix(in srgb, var(--bg-surface) var(--workspace-panel-opacity), transparent);
+  --skin-paper: var(--workspace-panel-fill);
+  --skin-note: color-mix(in srgb, var(--bg-hover) var(--workspace-panel-opacity), transparent);
+  --main-background: color-mix(in srgb, var(--bg-base) calc(var(--workspace-panel-opacity) * .25), transparent);
+  --preview-main-background: var(--main-background);
+}
+
+:root[data-workspace-opacity] .longform-app .lf-content [data-workspace-ready] > main {
+  background-color: color-mix(in srgb, var(--bg-surface) calc(var(--workspace-panel-opacity) * .25), transparent);
+  background-image: none;
+}
+
+:root[data-workspace-opacity] .longform-app > .lf-main > :is(.lf-heading, .home-breadcrumb) {
+  background-color: var(--workspace-panel-fill);
+  background-image: none;
+}
+
+:root[data-workspace-opacity] .longform-app :is(.lf-steps, .lf-paper, .theme-selector, .lf-main .bg-bg-surface:not(button):not([role='dialog']):not([role='menu']):not([role='listbox'])) {
+  background-color: var(--workspace-panel-fill);
+  background-image: none;
+}
+
+/* An opaque host also occludes the root scene between cards. Remove only
+   decorative surface images: work covers, theme swatches and product art remain. */
+:root[data-workspace-opacity='100'] .longform-app > .lf-main {
+  background: var(--bg-base);
 }
 
 /* 银蓝书房 */
