@@ -4,7 +4,7 @@ export const THEME_OPTIONS = [
   {
     "id": "storyforge",
     "name": "青绿山水",
-    "description": "青绿山景，奶油纸面。",
+    "description": "完整山水全景，可调纸面底板。",
     "group": "浅色"
   },
   {
@@ -90,8 +90,8 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 
 /** Device-only surface preferences; they never enter Work/World backups. */
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
-const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = { storyforge: 75, ember: 60 }
-export const MIN_WORKSPACE_OPACITY = 50
+const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = { storyforge: 0, ember: 60 }
+export const MIN_WORKSPACE_OPACITY = 0
 
 export function supportsThemeWorkspaceOpacity(theme: StoryForgeTheme) {
   return WORKSPACE_OPACITY_DEFAULTS[theme] !== undefined
@@ -115,12 +115,19 @@ function readWorkspaceOpacityPreferences(): Partial<Record<StoryForgeTheme, numb
 function restoreWorkspaceOpacity(theme: StoryForgeTheme) {
   if (!supportsThemeWorkspaceOpacity(theme)) {
     document.documentElement.removeAttribute('data-workspace-opacity')
+    document.documentElement.removeAttribute('data-workspace-ink')
     document.documentElement.style.removeProperty('--workspace-panel-opacity')
     return
   }
   const value = readWorkspaceOpacityPreferences()[theme] ?? WORKSPACE_OPACITY_DEFAULTS[theme]!
+  applyWorkspaceOpacityStyles(theme, value)
+}
+
+function applyWorkspaceOpacityStyles(theme: StoryForgeTheme, value: number) {
   document.documentElement.setAttribute('data-workspace-opacity', String(value))
   document.documentElement.style.setProperty('--workspace-panel-opacity', `${value}%`)
+  if (theme === 'storyforge' && value < 50) document.documentElement.setAttribute('data-workspace-ink', 'light')
+  else document.documentElement.removeAttribute('data-workspace-ink')
 }
 
 export function getThemeWorkspaceOpacity(): number {
@@ -140,8 +147,7 @@ export function setThemeWorkspaceOpacity(value: number | null) {
     if (Object.keys(preferences).length) localStorage.setItem(WORKSPACE_OPACITY_KEY, JSON.stringify(preferences))
     else localStorage.removeItem(WORKSPACE_OPACITY_KEY)
   } catch { /* Keep the live control usable when device storage is unavailable. */ }
-  document.documentElement.setAttribute('data-workspace-opacity', String(next))
-  document.documentElement.style.setProperty('--workspace-panel-opacity', `${next}%`)
+  applyWorkspaceOpacityStyles(theme, next)
   window.dispatchEvent(new Event('workspaceopacitychange'))
 }
 

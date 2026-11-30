@@ -65,9 +65,9 @@
   --preview-main-background: radial-gradient(ellipse at 80% 0%, #edf3e5, transparent 55%), linear-gradient(140deg, #dbe9e0, #e9efe4 65%, #dbe7de);
 }
 
-/* The green landscape is one continuous scene; pale paper reveals the mist
-   and water instead of covering the entire work area with a separate gradient. */
+/* A complete landscape also contains terrain and water behind the work area. */
 :root[data-theme='storyforge'], .theme-sample[data-theme-swatch='storyforge'] {
+  --shell-art: url('../assets/themes/jade-landscape.jpg');
   --shell-background: var(--shell-art) center / cover no-repeat #153e37;
   --main-background: #edf3e533;
   --hero-background: linear-gradient(90deg, #edf3e5a6, #edf3e526);
@@ -624,6 +624,7 @@
   --skin-paper: var(--workspace-panel-fill);
   --skin-note: color-mix(in srgb, var(--bg-hover) var(--workspace-panel-opacity), transparent);
   --main-background: color-mix(in srgb, var(--bg-base) calc(var(--workspace-panel-opacity) * .25), transparent);
+  --hero-background: linear-gradient(var(--workspace-panel-fill), var(--workspace-panel-fill));
   --preview-main-background: var(--main-background);
 }
 
@@ -652,6 +653,53 @@
    decorative surface images: work covers, theme swatches and product art remain. */
 :root[data-workspace-opacity='100'] .longform-app > .lf-main {
   background: var(--bg-base);
+}
+
+/* Zero means no decorative veil on the work area, including nested surfaces.
+   Native input/editor surfaces, theme swatches and product artwork are separate. */
+:root[data-workspace-opacity='0'] .longform-app > .lf-main,
+:root[data-workspace-opacity='0'] .longform-app .lf-content [data-workspace-ready] > main,
+:root[data-workspace-opacity='0'] .longform-app :is(.lf-heading, .home-breadcrumb, .home-hero, .lf-subtabs, .lf-steps, .lf-paper, .theme-selector, .lf-main .bg-bg-surface:not(button):not([role='dialog']):not([role='menu']):not([role='listbox'])),
+:root[data-workspace-opacity='0'] .longform-app .lf-content [data-workspace-ready] > main > :first-child {
+  background-color: transparent;
+  background-image: none;
+  backdrop-filter: none;
+}
+
+/* Scene text uses light ink when the green paper is absent. An individual
+   control with its own opaque paper retains dark ink, without adding a page veil. */
+:root[data-theme='storyforge'][data-workspace-ink='light'] .lf-main {
+  --text-primary: #f4f3e4;
+  --text-secondary: #e5eddf;
+  --text-muted: #dbe7d4;
+  --skin-ink: #f4f3e4;
+  --skin-muted: #e5eddf;
+  color: var(--text-primary);
+  text-shadow: 0 1px 3px #071b17, 0 0 1px #071b17;
+}
+
+:root[data-theme='storyforge'][data-workspace-ink='light'] .lf-main :is(
+  input, textarea, select, .theme-option, .theme-opacity-reset,
+  .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft,
+  .lf-steps [aria-current], .lf-subtabs [aria-current],
+  [role='dialog'], [role='menu'], [role='listbox']
+) {
+  --text-primary: #244842;
+  --text-secondary: #365e50;
+  --text-muted: #456a59;
+  --skin-ink: #244842;
+  --skin-muted: #365e50;
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+/* A mobile step drawer is an overlay control, not the decorative work surface. */
+:root[data-workspace-opacity] .longform-app.lf-step-menu-open .lf-steps {
+  --skin-ink: var(--editor-ink-primary);
+  --skin-muted: var(--editor-ink-muted);
+  background: var(--bg-surface);
+  color: var(--skin-ink);
+  text-shadow: none;
 }
 
 /* 银蓝书房 */
