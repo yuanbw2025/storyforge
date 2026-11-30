@@ -54,7 +54,7 @@ export function qualityAuthoringGenerationOverridesV1(node: AuthoringNodeInstanc
 }
 
 export async function executeQualityAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
-  const locale = getLang()
+  const locale = input.instructionLanguage?.locale ?? getLang()
   await prepareProseGenerationLocale(locale)
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const mode = qualityAuthoringModeV1(input.node.config.mode)
@@ -80,7 +80,7 @@ export async function isQualityAuthoringReportCurrentV1(input: { projectId: numb
 }
 
 export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
-  const locale = getLang()
+  const locale = input.instructionLanguage?.locale ?? getLang()
   await prepareProseGenerationLocale(locale)
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const mode = qualityAuthoringModeV1(input.node.config.mode)

@@ -85,6 +85,16 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/node-execution\/|node-execution\.)/.test(path)
+    || ['src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+      'src/lib/node-authoring/prompt-control.ts', 'src/lib/node-authoring/quality-execution.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-execution-requests.test.ts', 'tests/regression/R-I18N-node-default-requests.test.ts',
+      'tests/regression/R-FLOW3B-domain-node-execution.test.ts', 'tests/regression/R-I18N-quality-requests.test.ts',
+      'tests/regression/R-I18N-character-generation.test.ts', 'tests/regression/R-I18N-outline-copilot.test.ts',
+      'tests/regression/R-SFQA051-node-resume-freshness.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts',
+      'tests/regression/R-LFQ9-node-quality.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => ['src/i18n/character-authoring-source.ts', 'src/i18n/world-field-labels.ts', 'src/i18n/master-candidate-label.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-I18N-master-details.test.tsx',
       'tests/regression/R-I18N-world-field-ui-cold.test.ts', 'tests/regression/R-I18N-world-field-instructions.test.ts',

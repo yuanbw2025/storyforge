@@ -1,4 +1,9 @@
 import { authoringNodeRequestV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
+import { nodeExecutionTranslatorV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
+import { authoringTemplatePresentation } from '../../i18n/node-catalog'
+import { captureCharacterInstructionLanguageV1 } from '../../i18n/character-authoring'
+import { prepareWorldFieldGenerationLocale } from '../../i18n/world-field-generation'
+import type { LangCode } from '../../i18n/catalog'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
@@ -122,6 +127,7 @@ export interface DomainExecutionInput {
   assertResumeSourcesCurrent?: () => Promise<void>
   detailInstructionLanguage?: DetailInstructionLanguageV1
   systemTextLanguage?: NodeSystemTextLanguageV1
+  instructionLanguage?: NodeExecutionInstructionLanguageV1
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -141,11 +147,19 @@ function inputControl(inputs: AuthoringInputEnvelope[], semantic: string): strin
   return inputs.find(input => input.semantic === semantic)?.content.trim() ?? ''
 }
 
-function nonControlInput(inputs: AuthoringInputEnvelope[]): string {
+function nonControlInput(inputs: AuthoringInputEnvelope[], locale: LangCode = 'zh-CN'): string {
+  const t = nodeExecutionTranslatorV1(locale)
   return inputs
     .filter(input => input.state !== 'control' && input.content.trim())
-    .map(input => `【${input.targetPortId}｜${input.semantic}】\n${input.content.trim()}`)
+    .map(input => t('inputSection', { port: input.targetPortId, semantic: input.semantic, content: input.content.trim() }))
     .join('\n\n')
+}
+
+const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? 'zh-CN'
+const executionText = (input: DomainExecutionInput) => nodeExecutionTranslatorV1(executionLocale(input))
+function executionLabel(input: DomainExecutionInput): string {
+  return input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).label
+    : AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? registeredSingleField(input)
 }
 
 function requestFor(node: AuthoringNodeInstance, fallback: string): string {
@@ -191,6 +205,7 @@ async function domainBinding(input: DomainExecutionInput) {
 }
 
 async function executeWorldviewField(input: DomainExecutionInput, sourceNode: AuthoringNodeInstance): Promise<DomainExecutionResult> {
+  if (input.instructionLanguage) await prepareWorldFieldGenerationLocale(input.instructionLanguage.locale)
   const count = generationCount(input.node, input.inputs)
   if (input.nodeRunId == null) throw new Error('正式世界观节点需要真实 NodeRun；未发送模型请求。')
   let producer: ReturnType<typeof createNodeFieldProducerV1> | undefined
@@ -201,15 +216,17 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
   }
   const field = targetField as WorldviewAgentField
   const prepared = await prepareWorldviewFieldCopilot({
+    ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
     authorRequest: formatWorldviewFieldGenerationRequestV1({
+      ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
       field,
       mode: 'expand',
-      hint: requestFor(input.node, `生成${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+      hint: requestFor(input.node, executionText(input)('generateField', { label: executionLabel(input) })),
     }),
-    supplementalContext: nonControlInput(input.inputs),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
@@ -262,15 +279,17 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
   }
   const field = targetField as StoryCoreField
   const prepared = await prepareStoryCoreCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
     authorRequest: formatStoryCoreGenerationRequestV1({
+      ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
       field,
       mode: 'expand',
-      hint: requestFor(input.node, `生成${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+      hint: requestFor(input.node, executionText(input)('generateField', { label: executionLabel(input) })),
     }),
-    supplementalContext: nonControlInput(input.inputs),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
@@ -329,8 +348,9 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    request: { characterId, dimensions: [dimension as CharacterDimensionKey], useEvidence: true },
-    authorRequest: requestFor(input.node, `补全角色的${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+    request: { characterId, dimensions: [dimension as CharacterDimensionKey], useEvidence: true,
+      ...(input.instructionLanguage ? { instructionLanguage: await captureCharacterInstructionLanguageV1(input.instructionLanguage.locale) } : {}) },
+    authorRequest: requestFor(input.node, executionText(input)('supplementField', { label: executionLabel(input) })),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
@@ -362,8 +382,8 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestFor(input.node, '根据现有世界、故事和角色规划故事线。'),
-    supplementalContext: nonControlInput(input.inputs),
+    authorRequest: requestFor(input.node, executionText(input)('arcRequest')),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 32_000)),
     configOverride: input.aiConfig,
@@ -474,13 +494,14 @@ function targetTitle(
 
 async function executeCharacter(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
+  const supplementalContext = nonControlInput(input.inputs, executionLocale(input))
   const budget = contextBudget(input.node, input.inputs, 28_500)
   const prepared = await prepareCharacterCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestFor(input.node, '根据当前世界资料创建一个结构完整的新角色。'),
+    authorRequest: requestFor(input.node, executionText(input)('characterRequest')),
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(budget),
@@ -515,19 +536,19 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
 
 async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
+  const supplementalContext = nonControlInput(input.inputs, executionLocale(input)), t = executionText(input)
   const template = AUTHORING_NODE_BY_ID.get(input.node.templateId)
   const mode: OutlineCopilotMode = input.node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
   const configuredVolume = configText(input.node, 'volumeTitle')
   const request = requestFor(
     input.node,
-    mode === 'volumes' ? '根据当前世界和故事核心规划卷纲。' : '根据所属卷规划章节大纲。',
+    t(mode === 'volumes' ? 'volumeRequest' : 'chapterRequest'),
   )
   const modeHint = mode === 'volumes' && !/卷纲|卷级|分卷|全书大纲|规划.{0,6}卷/.test(request)
-    ? `${request} 请输出卷纲。`
+    ? t('volumeModeHint', { request })
     : request
   const requestWithTarget = configuredVolume && !modeHint.includes(configuredVolume)
-    ? `${modeHint} 目标卷：《${configuredVolume}》`
+    ? t('volumeTarget', { request: modeHint, title: configuredVolume })
     : modeHint
   const parameterValues = {
     ...(mode === 'volumes'
@@ -535,6 +556,7 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
       : { chaptersPerVolume: Number(inputControl(input.inputs, 'control.chapter-count')) || '' }),
   }
   const prepared = await prepareOutlineCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale, skillId: mode === 'volumes' ? 'outline.volumes' as const : 'outline.chapters' as const } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
@@ -721,11 +743,12 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
 async function executeProse(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
   const configuredTitle = configText(input.node, 'chapterTitle')
-  const baseRequest = requestFor(input.node, '根据当前章纲生成正文。')
+  const t = executionText(input)
+  const baseRequest = requestFor(input.node, t('proseRequest'))
   const request = configuredTitle && !baseRequest.includes(configuredTitle)
-    ? `${baseRequest} 目标章节：《${configuredTitle}》`
+    ? t('chapterTarget', { request: baseRequest, title: configuredTitle })
     : baseRequest
-  const supplementalContext = nonControlInput(input.inputs)
+  const supplementalContext = nonControlInput(input.inputs, executionLocale(input))
   const prepared = await prepareProseCopilot({
     projectId: input.projectId,
     scope,
@@ -894,6 +917,14 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
 
 /** 领域节点专用执行器；返回 null 时由通用 FLOW-3 执行器处理。 */
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
+  if (input.instructionLanguage !== undefined) {
+    const language = parseNodeExecutionInstructionLanguageV1(input.instructionLanguage), previous = input.assertResumeSourcesCurrent
+    if ([input.systemTextLanguage, input.detailInstructionLanguage].some(value => value !== undefined && value.locale !== language.locale)) throw new NodeExecutionInstructionErrorV1('errorInvalid')
+    assertNodeExecutionInstructionsCurrentV1(language)
+    input = { ...input, instructionLanguage: language, node: structuredClone(input.node), inputs: structuredClone(input.inputs),
+      aiConfig: { ...input.aiConfig }, ...(input.scope ? { scope: { ...input.scope } } : {}),
+      assertResumeSourcesCurrent: async () => { assertNodeExecutionInstructionsCurrentV1(language); await previous?.() } }
+  }
   if (input.detailInstructionLanguage !== undefined) {
     if (input.node.templateId !== 'outline.plan') throw new DetailGenerationChangedErrorV1()
     input = { ...input, detailInstructionLanguage: parseDetailInstructionLanguageV1(input.detailInstructionLanguage) }
@@ -923,7 +954,8 @@ export async function executeDomainNode(input: DomainExecutionInput): Promise<Do
         request: configText(input.node, 'request') || t('nodePromptDefault'), prompt,
       }) } } }
     } else {
-      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: `${configText(input.node, 'request') || AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description || ''}\n\n【作者选择的提示词】\n${prompt}` } } }
+      const description = input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).description : AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description ?? ''
+      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: executionText(input)('authorPrompt', { request: configText(input.node, 'request') || description, prompt }) } } }
     }
   }
   if (input.node.templateId.startsWith('world.')) return executeWorldviewField(input, sourceNode)

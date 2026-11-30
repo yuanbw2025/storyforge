@@ -1,4 +1,6 @@
 import { authoringConfigSignatureInputV1 } from './system-text-contract'
+import { nodeExecutionTranslatorV1, captureNodeExecutionInstructionLanguageV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
+import { authoringTemplatePresentation } from '../../i18n/node-catalog'
 import { authoringNodeTitleV1, authoringNodeRequestV1, captureNodeSystemTextLanguageV1, parseNodeSystemTextLanguageV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
 import { getLang } from '../../i18n'
@@ -97,6 +99,8 @@ export interface AuthoringExecutionPlan {
   detailInstructionLanguage?: DetailInstructionLanguageV1
   /** Frozen language only for provenance-bound software defaults. */
   systemTextLanguage?: NodeSystemTextLanguageV1
+  /** Frozen system wrappers for newly started runs; omitted in old plans. */
+  instructionLanguage?: NodeExecutionInstructionLanguageV1
 }
 
 function stringConfig(node: AuthoringNodeInstance, key: string, fallback = ''): string {
@@ -145,10 +149,11 @@ function incomingFor(
     .sort((left, right) => right.tokens - left.tokens)
 }
 
-function composeInputs(inputs: AuthoringInputEnvelope[]): string {
+function composeInputs(inputs: AuthoringInputEnvelope[], locale: LangCode = 'zh-CN'): string {
+  const t = nodeExecutionTranslatorV1(locale)
   return inputs
     .filter(input => input.content.trim())
-    .map(input => `【${input.targetPortId}｜${input.semantic}】\n${input.content}`)
+    .map(input => t('inputSection', { port: input.targetPortId, semantic: input.semantic, content: input.content }))
     .join('\n\n')
 }
 
@@ -284,10 +289,14 @@ export function parseAuthoringExecutionPlan(value: string | null | undefined): A
       && (parsed.estimatedMaxAiCalls ?? -1) >= estimatedAiCalls
       ? parsed.estimatedMaxAiCalls!
       : estimatedAiCalls
+    const instructionLanguage = parsed.instructionLanguage === undefined ? undefined : parseNodeExecutionInstructionLanguageV1(parsed.instructionLanguage)
+    if (instructionLanguage && [parsed.systemTextLanguage, parsed.detailInstructionLanguage]
+      .some(language => language !== undefined && language.locale !== instructionLanguage.locale)) throw new NodeExecutionInstructionErrorV1('errorInvalid')
     return {
       ...(parsed as AuthoringExecutionPlan),
       ...(parsed.detailInstructionLanguage === undefined ? {} : { detailInstructionLanguage: parseDetailInstructionLanguageV1(parsed.detailInstructionLanguage) }),
       ...(parsed.systemTextLanguage === undefined ? {} : { systemTextLanguage: parseNodeSystemTextLanguageV1(parsed.systemTextLanguage) }),
+      ...(instructionLanguage ? { instructionLanguage } : {}),
       estimatedAiCalls,
       estimatedMaxAiCalls,
     }
@@ -343,6 +352,7 @@ async function executeNode(input: {
   assertResumeSourcesCurrent?: () => Promise<void>
   detailInstructionLanguage?: DetailInstructionLanguageV1
   systemTextLanguage?: NodeSystemTextLanguageV1
+  instructionLanguage?: NodeExecutionInstructionLanguageV1
 }): Promise<{
   output: string
   variants?: string[]
@@ -353,6 +363,15 @@ async function executeNode(input: {
   domain?: AuthoringCandidateDomain
   creativeArtifacts?: AuthoringCandidate['creativeArtifacts']
 }> {
+  const locale = input.instructionLanguage?.locale ?? 'zh-CN', t = nodeExecutionTranslatorV1(locale)
+  if (input.instructionLanguage) {
+    const language = parseNodeExecutionInstructionLanguageV1(input.instructionLanguage), previous = input.assertResumeSourcesCurrent
+    assertNodeExecutionInstructionsCurrentV1(language)
+    input = { ...input, instructionLanguage: language, assertResumeSourcesCurrent: async () => {
+      assertNodeExecutionInstructionsCurrentV1(language)
+      await previous?.()
+    } }
+  }
   await assertAuthoringWorkProductEntryV1(input.scope)
   const template = AUTHORING_NODE_BY_ID.get(input.node.templateId)
   if (!template) throw new Error(`节点模板不存在：${input.node.templateId}`)
@@ -374,7 +393,7 @@ async function executeNode(input: {
       semantic: node.outputs[0]?.semantic ?? template.outputs[0]?.semantic ?? 'any',
     }
   }
-  if (node.templateId === 'control.prompt') return renderAuthoringPromptControl(input)
+  if (node.templateId === 'control.prompt') return renderAuthoringPromptControl({ ...input, ...(input.instructionLanguage ? { instructionLocale: locale } : {}) })
   if (node.templateId === 'input.manual-text') {
     return { output: stringConfig(node, 'text'), semantic: 'text' }
   }
@@ -408,7 +427,7 @@ async function executeNode(input: {
       return {
         output: templateText.trim()
           ? inputs.reduce((text, item) => text.split(`{{${item.targetPortId}}}`).join(item.content), templateText)
-          : composeInputs(inputs),
+          : composeInputs(inputs, locale),
         semantic: 'text',
       }
     }
@@ -421,8 +440,10 @@ async function executeNode(input: {
     for (let index = 0; index < generationCount; index += 1) {
       if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
       const result = await chat([
-        { role: 'system', content: stringConfig(node, 'systemPrompt', '你是 StoryForge 的创作节点，只能使用作者提供的材料。') },
-        { role: 'user', content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【作者指令】\n${instruction}\n\n【节点输入】\n${composeInputs(inputs) || '（无上游输入）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}` },
+        { role: 'system', content: stringConfig(node, 'systemPrompt', t('freeSystem')) },
+        { role: 'user', content: (promptTemplate ? t('promptSupplement', { prompt: promptTemplate }) : '')
+          + t('freeUser', { instruction, content: composeInputs(inputs, locale) || t('noUpstream') })
+          + (generationCount > 1 ? t('candidateOrdinal', { index: index + 1, count: generationCount }) : '') },
       ], aiConfig, {
       category: 'node.creation',
       projectId: input.projectId,
@@ -435,7 +456,7 @@ async function executeNode(input: {
         ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
       variants.push(result.trim())
     }
-    return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, semantic: 'candidate' }
+    return { output: variants.join(t('candidateSeparator')), variants, semantic: 'candidate' }
   }
   if (template.capability === 'generate-field' || template.capability === 'generate-collection') {
     const actionBinding = authoringDomainActionBindingV1(template)
@@ -458,13 +479,15 @@ async function executeNode(input: {
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
       ...(node.templateId === 'outline.plan' && input.detailInstructionLanguage ? { detailInstructionLanguage: input.detailInstructionLanguage } : {}),
       ...(input.systemTextLanguage ? { systemTextLanguage: input.systemTextLanguage } : {}),
+      ...(input.instructionLanguage ? { instructionLanguage: input.instructionLanguage } : {}),
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
       throw new Error(`节点 ${template.label} 已登记正式领域动作，但执行器没有返回领域候选；已阻止回退到通用生成。`)
     }
     const sourceKeys = template.reads?.sourceKeys ?? []
-    const upstream = composeInputs(inputs.filter(item => item.state !== 'control'))
+    const presentation = input.instructionLanguage ? authoringTemplatePresentation(locale, template.id) : template
+    const upstream = composeInputs(inputs.filter(item => item.state !== 'control'), locale)
     const binding = !upstream && sourceKeys.length
       ? await readAuthoringCanonBinding({
           node,
@@ -489,11 +512,13 @@ async function executeNode(input: {
       const result = await chat([
         {
           role: 'system',
-          content: `你是 StoryForge 的“${template.label}”节点。严格依据输入材料完成任务，不要把未提供的事实当作 Canon。输出应适合${template.label}，不要输出解释。`,
+          content: t('genericSystem', { label: presentation.label }),
         },
         {
           role: 'user',
-          content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【节点任务】\n${template.description}\n\n【参数】\n${controlNotes || '使用节点默认参数'}\n\n【输入材料】\n${assembled || '（暂无材料，请先根据任务建立草稿）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}`,
+          content: (promptTemplate ? t('promptSupplement', { prompt: promptTemplate }) : '')
+            + t('genericUser', { description: presentation.description, parameters: controlNotes || t('defaultParameters'), content: assembled || t('noMaterial') })
+            + (generationCount > 1 ? t('candidateOrdinal', { index: index + 1, count: generationCount }) : ''),
         },
       ], aiConfig, {
       category: template.promptModuleKey ?? 'node.creation',
@@ -508,7 +533,7 @@ async function executeNode(input: {
       variants.push(result.trim())
     }
     return {
-      output: variants.join('\n\n--- 候选分隔 ---\n\n'),
+      output: variants.join(t('candidateSeparator')),
       variants,
       sourceKeys,
       sourceHash: binding?.sourceHash,
@@ -517,24 +542,24 @@ async function executeNode(input: {
     }
   }
   if (template.capability === 'validate') {
-    const output = composeInputs(inputs)
+    const output = composeInputs(inputs, locale)
     const required = stringConfig(node, 'requiredTerms').split(/[\n,，]/).map(item => item.trim()).filter(Boolean)
     const forbidden = stringConfig(node, 'forbiddenTerms').split(/[\n,，]/).map(item => item.trim()).filter(Boolean)
     const issues = [
-      ...(!output.trim() ? ['输入内容为空。'] : []),
-      ...required.filter(term => !output.includes(term)).map(term => `缺少必含内容：${term}`),
-      ...forbidden.filter(term => output.includes(term)).map(term => `包含禁用内容：${term}`),
+      ...(!output.trim() ? [t('validationEmpty')] : []),
+      ...required.filter(term => !output.includes(term)).map(term => t('validationRequired', { term })),
+      ...forbidden.filter(term => output.includes(term)).map(term => t('validationForbidden', { term })),
     ]
-    if (issues.length) throw new Error(issues.join('；'))
+    if (issues.length) throw new Error(issues.join(t('issueSeparator')))
     return { output, semantic: 'candidate' }
   }
   if (template.capability === 'adopt') {
-    return { output: composeInputs(inputs), semantic: inputs[0]?.semantic ?? 'candidate' }
+    return { output: composeInputs(inputs, locale), semantic: inputs[0]?.semantic ?? 'candidate' }
   }
   if (template.class === 'control') {
     return { output: String(node.config.value ?? node.config.presetId ?? ''), semantic: template.outputs[0]?.semantic ?? 'control.count' }
   }
-  return { output: composeInputs(inputs), semantic: template.outputs[0]?.semantic ?? 'any' }
+  return { output: composeInputs(inputs, locale), semantic: template.outputs[0]?.semantic ?? 'any' }
 }
 
 /**
@@ -1280,6 +1305,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       .filter((node): node is AuthoringNodeInstance => Boolean(node))
     if (!ordered.length) throw new Error('该运行没有待恢复节点。')
     plan = { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) }
+    if (plan.instructionLanguage) assertNodeExecutionInstructionsCurrentV1(plan.instructionLanguage)
     if (plan.systemTextLanguage) assertNodeSystemTextLanguageCurrentV1(plan.systemTextLanguage)
     if (plan.detailInstructionLanguage && ordered.some(node => node.templateId === 'outline.plan')) {
       try { await assertCurrentEnhancedDetailInstructionLanguageV1(plan.detailInstructionLanguage) }
@@ -1370,6 +1396,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     if (ordered.some(node => node.templateId === 'outline.plan')) {
       plan = { ...plan, detailInstructionLanguage: await captureEnhancedDetailInstructionLanguageV1(locale) }
     }
+    plan = { ...plan, instructionLanguage: captureNodeExecutionInstructionLanguageV1(locale) }
     const row = stampNewRecord(scope, 'nodeRuns', {
       projectId: input.flow.projectId,
       flowId: input.flow.id,
@@ -1451,6 +1478,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
         ...(node.templateId === 'outline.plan' && plan.detailInstructionLanguage ? { detailInstructionLanguage: plan.detailInstructionLanguage } : {}),
         ...(plan.systemTextLanguage ? { systemTextLanguage: plan.systemTextLanguage } : {}),
+        ...(plan.instructionLanguage ? { instructionLanguage: plan.instructionLanguage } : {}),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,

@@ -133,7 +133,8 @@ describe('I18N · complete quality request contracts', () => {
       }
       find(source)
       expect(body, name).toBeDefined()
-      expect(body!.statements[0].getText(source), name).toMatch(/^const locale = (?:input\.locale \?\? )?getLang\(\)/)
+      if (file === 'src/lib/node-authoring/quality-execution.ts') expect(body!.statements[0].getText(source), name).toBe('const locale = input.instructionLanguage?.locale ?? getLang()')
+      else expect(body!.statements[0].getText(source), name).toMatch(/^const locale = (?:input\.locale \?\? )?getLang\(\)/)
     }
   })
 

@@ -8,6 +8,19 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('node execution wrapper resources retain full request, domain, cold resume and candidate authority checks', () => {
+  for (const file of ['src/i18n/node-execution.ts', 'src/i18n/domains/node-execution/fr.json',
+    'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+    'src/lib/node-authoring/prompt-control.ts', 'src/lib/node-authoring/quality-execution.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-execution-requests.test.ts', 'R-I18N-node-default-requests.test.ts',
+      'R-FLOW3B-domain-node-execution.test.ts', 'R-I18N-quality-requests.test.ts',
+      'R-I18N-character-generation.test.ts', 'R-I18N-outline-copilot.test.ts',
+      'R-SFQA051-node-resume-freshness.test.ts', 'R-NODE2-candidate-recovery.test.ts', 'R-LFQ9-node-quality.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'))
+  }
+})
+
 test('passive candidate label dependencies retain cold language display and the strict generation path', () => {
   for (const file of ['src/i18n/character-authoring-source.ts', 'src/i18n/world-field-labels.ts', 'src/i18n/master-candidate-label.ts']) {
     const selected = plan([file], present)

@@ -16,13 +16,14 @@ export async function renderAuthoringPromptControl(input: {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
+  instructionLocale?: LangCode
 }) {
   const snapshot = input.node.config.promptSnapshot as PromptTemplate | undefined
   const frozenLocale = input.node.config.promptLocale
   if (snapshot && frozenLocale !== undefined && !isLangCode(frozenLocale)) throw new Error(translate(getLang(), 'promptLibrary.frozenLocaleInvalid'))
   // Old snapshots retain the original Chinese wrapper contract. New selections
   // freeze the one application language alongside their actual prompt body.
-  const locale: LangCode = !snapshot ? getLang() : isLangCode(frozenLocale) ? frozenLocale : 'zh-CN'
+  const locale: LangCode = !snapshot ? input.instructionLocale ?? getLang() : isLangCode(frozenLocale) ? frozenLocale : 'zh-CN'
   const id = Number(input.node.config.templateId)
   const original = snapshot ?? (Number.isInteger(id) && id > 0 ? await db.promptTemplates.get(id) : undefined)
   if (!snapshot) await prepareBuiltinPromptLocale(locale)

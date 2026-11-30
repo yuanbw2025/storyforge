@@ -445,20 +445,20 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:509` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
-| `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:817`<br/>`src/lib/node-authoring/domain-execution.ts:876` |
+| `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:840`<br/>`src/lib/node-authoring/domain-execution.ts:899` |
 | `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1971` |
 | `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1949` |
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1938` |
 | `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:596` |
 | `cultivation.progress` | `src/lib/agent/run/cultivation-progress-extraction-durable.ts:559` |
-| `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:681` |
+| `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:703` |
 | `emotion.beat` | `src/lib/agent/run/emotion-beat-durable.ts:396` |
 | `foreshadow.suggest` | `src/lib/agent/run/foreshadow-suggestions-durable.ts:577` |
 | `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:231` |
 | `geography.world-map` | `src/lib/agent/run/world-map-config-durable.ts:458` |
 | `inventory.extract` | `src/lib/agent/run/inventory-extraction-durable.ts:946` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:619` |
-| `node.creation` | `src/lib/node-authoring/executor.ts:423` |
+| `node.creation` | `src/lib/node-authoring/executor.ts:442` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:200`<br/>`src/lib/outline/generation-node.ts:65` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:667` |
 | `outline.volume` | `src/lib/outline/generation-node.ts:64` |
@@ -505,7 +505,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/evals/creative-reliability/browser.ts:89 · chat`
 - `src/lib/generation/workflow-generation-node.ts:22 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:378 · chat`
-- `src/lib/node-authoring/executor.ts:489 · chat`
+- `src/lib/node-authoring/executor.ts:512 · chat`
 - `src/lib/open-world/evolution-harness.ts:282 · chat`
 - `src/lib/open-world/harness.ts:180 · chat`
 - `src/lib/product-production/authoring-consultation.ts:175 · chat`
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `6f4239c8d`
+生成时间基准:commit `11f995cdf`
