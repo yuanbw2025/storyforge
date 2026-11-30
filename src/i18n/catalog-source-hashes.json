@@ -600,6 +600,16 @@
         "it": "261987c4af834f1758f4780c82f154c66ba1c81d4b789ed8450a13e1854d425b",
         "es": "261987c4af834f1758f4780c82f154c66ba1c81d4b789ed8450a13e1854d425b"
       }
+    },
+    "domain:outline-workshop": {
+      "sourceHash": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084",
+      "translationSourceHashes": {
+        "en": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084",
+        "fr": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084",
+        "de": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084",
+        "it": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084",
+        "es": "8cfc1d33b4ec50f0c3cb2f9425eb8774a8784672c972be177af21331e3951084"
+      }
     }
   }
 }

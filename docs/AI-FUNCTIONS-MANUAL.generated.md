@@ -462,13 +462,13 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:200`<br/>`src/lib/outline/generation-node.ts:65` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:667` |
 | `outline.volume` | `src/lib/outline/generation-node.ts:64` |
-| `outline.workshop.collision` | `src/lib/outline/workshop.ts:452` |
-| `outline.workshop.motivation` | `src/lib/outline/workshop.ts:447` |
-| `outline.workshop.scan` | `src/lib/outline/workshop.ts:442` |
-| `outline.workshop.scenes` | `src/lib/outline/workshop.ts:461` |
+| `outline.workshop.collision` | `src/lib/outline/workshop.ts:334` |
+| `outline.workshop.motivation` | `src/lib/outline/workshop.ts:329` |
+| `outline.workshop.scan` | `src/lib/outline/workshop.ts:324` |
+| `outline.workshop.scenes` | `src/lib/outline/workshop.ts:343` |
 | `prompt.examples` | `src/components/settings/prompt/PromptExamplesEditor.tsx:103` |
 | `relation.extract` | `src/lib/agent/run/character-relationship-durable.ts:299` |
-| `review.outline-workshop` | `src/lib/outline/workshop.ts:457` |
+| `review.outline-workshop` | `src/lib/outline/workshop.ts:339` |
 | `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:131` |
 | `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:302` |
 | `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:135` |
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `9fe0be11b`
+生成时间基准:commit `370ee5d70`

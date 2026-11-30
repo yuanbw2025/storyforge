@@ -1,3 +1,7 @@
+import { getLang } from '../../i18n'
+import { captureOutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop'
+import { outlineWorkshopTranslatorV1, type OutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop-source'
+import type { LangCode } from '../../i18n/catalog'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -66,10 +70,19 @@ interface Props {
 type Attempts = Partial<Record<OutlineWorkshopStage, string[]>>
 
 interface WorkshopEvidence {
+  locale: LangCode
   assembled: AssembleContextResult
   heldItems: HeldItemProjection[]
   cognition: CognitionAuditSnapshot
   canonFacts: TemporalFact[]
+}
+
+interface PreparedWorkshop {
+  prepared: PreparedGenerationNode
+  node: ReturnType<typeof createOutlineWorkshopNode>
+  stage: OutlineWorkshopStage
+  evidence: WorkshopEvidence
+  generatedDraft: string
 }
 
 export default function ChapterOutlineWorkshop({
@@ -95,7 +108,7 @@ export default function ChapterOutlineWorkshop({
   const [attempts, setAttempts] = useState<Attempts>({})
   const [running, setRunning] = useState(false)
   const [transparentMode, setTransparentMode] = useState(false)
-  const [promptPreview, setPromptPreview] = useState<PreparedGenerationNode | null>(null)
+  const [promptPreview, setPromptPreview] = useState<PreparedWorkshop | null>(null)
   const [lastInputTokens, setLastInputTokens] = useState(0)
   const [quality, setQuality] = useState<WorkshopQualityEvaluation | null>(null)
   const [adopting, setAdopting] = useState(false)
@@ -105,6 +118,44 @@ export default function ChapterOutlineWorkshop({
       .find(entry => entry.outlineNode.id === chapter.id)?.worldGroupId ?? null
   ), [chapter.id, nodes])
 
+  const readEvidence = useCallback(async (locale: LangCode): Promise<WorkshopEvidence> => {
+    if (chapter.id == null || project.id == null) throw new Error('章节身份缺失。')
+    const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
+      assembleContext({
+        locale,
+        projectId: project.id,
+        worldGroupId,
+        outlineNodeId: chapter.id,
+        modelConfig: aiConfig, provider: aiConfig.provider,
+        model: aiConfig.model,
+        sourceKeys: [
+          'chapterOutline',
+          'storyCore',
+          'activeNarrativeBlueprint',
+          'characterDrivenPlan',
+          'characters',
+          'foreshadows',
+          'storyArcs',
+          'storylineProgress',
+          'worldview',
+          'powerSystem',
+          'cultivationProgress',
+          'creativeRules',
+          'worldRules',
+          'historical',
+          'locations',
+          'canonAssertions',
+          'characterKnowledge',
+          'heldItems',
+        ],
+      }),
+      readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id),
+      readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id),
+      readCanonAssertions(project.id, worldGroupId),
+    ])
+    return { assembled, heldItems, cognition, canonFacts, locale }
+  }, [aiConfig, chapter.id, project.id, worldGroupId])
+
   const initialize = useCallback(async () => {
     if (chapter.id == null || project.id == null) return
     const requestId = requestRef.current + 1
@@ -113,47 +164,16 @@ export default function ChapterOutlineWorkshop({
     setError('')
     setEvidence(null)
     try {
-      const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
-        assembleContext({
-          projectId: project.id,
-          worldGroupId,
-          outlineNodeId: chapter.id,
-          modelConfig: aiConfig, provider: aiConfig.provider,
-          model: aiConfig.model,
-          sourceKeys: [
-            'chapterOutline',
-            'storyCore',
-            'activeNarrativeBlueprint',
-            'characterDrivenPlan',
-            'characters',
-            'foreshadows',
-            'storyArcs',
-            'storylineProgress',
-            'worldview',
-            'powerSystem',
-            'cultivationProgress',
-            'creativeRules',
-            'worldRules',
-            'historical',
-            'locations',
-            'canonAssertions',
-            'characterKnowledge',
-            'heldItems',
-          ],
-        }),
-        readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id),
-        readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id),
-        readCanonAssertions(project.id, worldGroupId),
-      ])
+      const loaded = await readEvidence(getLang())
       if (requestRef.current !== requestId) return
-      setEvidence({ assembled, heldItems, cognition, canonFacts })
+      setEvidence(loaded)
     } catch (reason) {
       if (requestRef.current !== requestId) return
       setError(reason instanceof Error ? reason.message : '未知错误')
     } finally {
       if (requestRef.current === requestId) setInitializing(false)
     }
-  }, [aiConfig, chapter.id, project.id, worldGroupId])
+  }, [chapter.id, project.id, readEvidence])
 
   useEffect(() => {
     void initialize()
@@ -173,8 +193,9 @@ export default function ChapterOutlineWorkshop({
   const evaluate = useCallback((
     raw: string,
     draftText = generatedDraft,
+    validationEvidence = evidence,
   ): WorkshopQualityEvaluation => {
-    if (!evidence) return {
+    if (!validationEvidence) return {
       gate: {
         status: 'blocked',
         issues: [{ code: 'evidence-missing', message: '校验证据尚未准备完成。' }],
@@ -184,44 +205,45 @@ export default function ChapterOutlineWorkshop({
     return evaluateWorkshopQuality({
       raw,
       generatedDraft: draftText,
-      heldItems: evidence.heldItems,
+      heldItems: validationEvidence.heldItems,
       knownCharacterNames: characters.map(character => character.name),
-      cognition: evidence.cognition,
-      canonFacts: evidence.canonFacts,
+      cognition: validationEvidence.cognition,
+      canonFacts: validationEvidence.canonFacts,
     })
   }, [characters, evidence, generatedDraft])
 
-  const buildNode = useCallback((stage: OutlineWorkshopStage) => {
+  const buildNode = useCallback((stage: OutlineWorkshopStage, instructions?: OutlineWorkshopInstructionsV1, validationEvidence = evidence) => {
     if (project.id == null || chapter.id == null) throw new Error('章节身份缺失。')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
       chapterIdentity: chapter.id,
       ai,
+      instructions,
       qualityGate: stage === 'quality'
-        ? output => evaluate(output).gate
+        ? output => evaluate(output, generatedDraft, validationEvidence).gate
         : undefined,
     })
-  }, [ai, chapter.id, evaluate, project.id])
+  }, [ai, chapter.id, evaluate, project.id, evidence, generatedDraft])
 
   const runPrepared = useCallback(async (
-    prepared: PreparedGenerationNode,
-    messages = prepared.messages,
+    snapshot: PreparedWorkshop,
+    messages = snapshot.prepared.messages,
   ) => {
     const runId = runRef.current + 1
     runRef.current = runId
-    const runningStage = activeStage
+    const runningStage = snapshot.stage
     setPromptPreview(null)
     setRunning(true)
     setDraft('')
     setQuality(null)
     setError('')
     ai.reset()
-    ai.setOperation(`outline.workshop.${activeStage}`)
+    ai.setOperation(`outline.workshop.${runningStage}`)
     try {
       const result = await runGenerationNode(
-        buildNode(runningStage),
-        prepared,
+        snapshot.node,
+        snapshot.prepared,
         { messages },
       )
       if (runRef.current !== runId) return
@@ -233,38 +255,45 @@ export default function ChapterOutlineWorkshop({
           result.output,
         ].filter((value, index, values) => value.trim() && values.indexOf(value) === index),
       }))
-      if (runningStage === 'quality') setQuality(evaluate(result.output))
+      if (runningStage === 'quality') setQuality(evaluate(result.output, snapshot.generatedDraft, snapshot.evidence))
     } catch (reason) {
       if (runRef.current !== runId) return
       setError(reason instanceof Error ? reason.message : '节点执行失败')
     } finally {
       if (runRef.current === runId) setRunning(false)
     }
-  }, [activeStage, ai, buildNode, evaluate])
+  }, [ai, evaluate])
 
-  const generateCurrent = () => {
-    if (!evidence || chapter.id == null) return
+  const generateCurrent = async () => {
+    if (!evidence || chapter.id == null || running) return
+    const locale = getLang(), stage = activeStage, capturedArtifacts = { ...artifacts }
+    const preparationId = ++runRef.current
+    setRunning(true)
+    setPromptPreview(null)
+    setError('')
     try {
-      const node = buildNode(activeStage)
+      const instructions = await captureOutlineWorkshopInstructionsV1(locale)
+      const loaded = evidence.locale === locale ? evidence : await readEvidence(locale)
+      if (runRef.current !== preparationId) return
+      setEvidence(loaded)
+      const t = outlineWorkshopTranslatorV1(instructions)
+      const node = buildNode(stage, instructions, loaded)
       const prepared = prepareGenerationNode(node, {
         chapterTitle: chapter.title,
         chapterSummary: chapter.summary || '',
-        assembled: evidence.assembled,
-        artifacts,
-        cognitionCatalog: formatCognitionCatalog(evidence.cognition.catalog),
-        canonCatalog: formatWorkshopCanonCatalog(evidence.canonFacts),
+        assembled: loaded.assembled,
+        artifacts: capturedArtifacts,
+        cognitionCatalog: formatCognitionCatalog(loaded.cognition.catalog, { heading: t('cognitionHeading') }),
+        canonCatalog: formatWorkshopCanonCatalog(loaded.canonFacts, t('canonHeading')),
       })
-      setLastInputTokens(prepared.messages.reduce(
-        (sum, message) => sum + estimateTokens(message.content),
-        0,
-      ))
-      if (transparentMode) {
-        setPromptPreview(prepared)
-        return
-      }
-      void runPrepared(prepared)
+      const snapshot: PreparedWorkshop = { prepared, node, stage, evidence: loaded, generatedDraft }
+      setLastInputTokens(prepared.messages.reduce((sum, message) => sum + estimateTokens(message.content), 0))
+      if (transparentMode) setPromptPreview(snapshot)
+      else await runPrepared(snapshot)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法准备当前节点')
+      if (runRef.current === preparationId) setError(reason instanceof Error ? reason.message : '无法准备当前节点')
+    } finally {
+      if (runRef.current === preparationId) setRunning(false)
     }
   }
 
@@ -405,7 +434,7 @@ export default function ChapterOutlineWorkshop({
 
           {promptPreview ? (
             <PromptPreviewGate
-              messages={promptPreview.messages}
+              messages={promptPreview.prepared.messages}
               backLabel="返回当前步骤"
               onBack={() => setPromptPreview(null)}
               onConfirm={messages => { void runPrepared(promptPreview, messages) }}
@@ -506,7 +535,7 @@ export default function ChapterOutlineWorkshop({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <button
                   type="button"
-                  onClick={generateCurrent}
+                  onClick={() => { void generateCurrent() }}
                   disabled={running || adopting}
                   className="flex items-center gap-1 rounded border border-accent/30 px-2.5 py-1 text-xs text-accent hover:bg-accent/10 disabled:opacity-40"
                 >

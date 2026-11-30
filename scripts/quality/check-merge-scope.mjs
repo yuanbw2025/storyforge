@@ -258,6 +258,16 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/outline-workshop\/|outline-workshop(?:-source|-catalogs)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/message-domain.ts', 'src/i18n/registered-context.ts',
+      'src/lib/outline/workshop.ts', 'src/components/outline/ChapterOutlineWorkshop.tsx',
+      'src/lib/generation/generation-node.ts', 'src/lib/outline/adopt-workshop.ts',
+      'src/lib/knowledge-ledger/knowledge-ledger.ts', 'src/components/shared/PromptPreviewGate.tsx',
+      'tests/fixtures/i18n/outline-workshop-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-workshop.test.tsx', 'tests/regression/R-PIPELINE2-workshop.test.ts',
+      'tests/regression/R-PIPELINE2-workshop-ui.test.tsx', 'tests/regression/R-PIPELINE2-workshop-adopt.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/detail-ui\/|detail-ui(?:-source)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts',
       'src/components/outline/ScenePanel.tsx', 'src/components/outline/DetailedOutlinePanel.tsx',

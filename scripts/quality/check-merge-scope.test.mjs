@@ -1064,3 +1064,17 @@ test('scene UI and store edits retain six-language drafts, failure identity, bat
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('workshop resources and callers retain all five native requests, actual previews and original gates/adoption', () => {
+  for (const path of ['src/i18n/domains/outline-workshop/fr.json', 'src/i18n/outline-workshop.ts',
+    'src/i18n/outline-workshop-source.ts', 'src/i18n/outline-workshop-catalogs.ts', 'src/i18n/catalog-source-hashes.json',
+    'src/i18n/message-domain.ts', 'src/i18n/registered-context.ts', 'src/lib/outline/workshop.ts',
+    'src/components/outline/ChapterOutlineWorkshop.tsx', 'src/lib/generation/generation-node.ts',
+    'src/lib/outline/adopt-workshop.ts', 'src/lib/knowledge-ledger/knowledge-ledger.ts',
+    'src/components/shared/PromptPreviewGate.tsx', 'tests/fixtures/i18n/outline-workshop-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-workshop.test.tsx', 'R-PIPELINE2-workshop.test.ts',
+      'R-PIPELINE2-workshop-ui.test.tsx', 'R-PIPELINE2-workshop-adopt.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
