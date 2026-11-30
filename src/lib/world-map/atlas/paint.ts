@@ -566,6 +566,7 @@ export function drawLabels(
   const labeledNames = new Set<string>()
   const order = {
     realm: 0,
+    land: 2,
     city: 1,
     fortress: 1,
     landmark: 1,
@@ -601,7 +602,7 @@ export function drawLabels(
     if (fortress && !layers.fortresses) continue
     const city = f.kind === 'city' || fortress,
       landmark = f.kind === 'landmark',
-      area = f.kind === 'region' || realm,
+      area = f.kind === 'region' || f.kind === 'land' || realm,
       water = f.kind === 'sea' || f.kind === 'water'
     if (f.kind === 'water' && !layers.waterBodies) continue
     if (landmark && layers.burgIcons) {

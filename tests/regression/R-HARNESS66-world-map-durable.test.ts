@@ -150,7 +150,7 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
   it('绘本推测几何沿同一候选确认流程采纳，原参考布局权限不授予模型', async () => {
     const fixture=await seed()
     const generated=await generateWorldMapConfigCandidateV1({
-      scope:fixture.scope,worldGroupId:fixture.worldGroupId,worldNodeId:fixture.worldNodeId,atlasDraft:true,
+      scope:fixture.scope,worldGroupId:fixture.worldGroupId,worldNodeId:fixture.worldNodeId,atlasDraft:true,groundedAtlas:false,
       runAI:async()=>JSON.stringify({mapName:'潮钟界',features:[['land','陆地',0,'0,0 120,0 100,80'],['city','旧潮港',1,'88,40']]}),
     })
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
@@ -166,7 +166,7 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     const geography = (await db.geographies.where('projectId').equals(fixture.projectId).toArray())[0]
     await db.geographies.update(geography.id!, { overview: geography.overview + '。另有独立空间雾海层。' })
     const generated = await generateWorldMapConfigCandidateV1({
-      scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true,
+      scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true, groundedAtlas: false,
       runAI: async () => JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界', planes: [
         { name: '潮钟界', features: [['land','西陆',0,'0,0 1200,0 1200,700 0,700'],['city','旧潮港',0,'850,300']] },
         { name: '雾海层', features: [['realm','雾海层',0,'0,0 1200,0 1200,700 0,700']] },
@@ -183,6 +183,51 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(JSON.parse(restoredNode.mapConfigJSON!).atlasScene).toEqual(saved.atlasScene)
   })
 
+  it('地理核对未通过的 AI 候选不能由采纳服务绕过核对写入', async () => {
+    const fixture = await seed()
+    const generated = await generateWorldMapConfigCandidateV1({
+      scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true, groundedAtlas: true,
+      runAI: async () => JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界',
+        sourcePlan: { places: [['潮钟界','西陆','continent','','西陆与东海隔潮河相望']], relations: [], landscapes: [], aliases: [] },
+        planes: [{ name: '潮钟界', features: [['land','',0,'0,0 1200,0 1200,700 0,700']] }],
+      }),
+    })
+    expect(generated.candidate.mapConfig.atlasQuality?.issues.some(i => i.severity === 'error')).toBe(true)
+    await expect(adoptWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: generated.snapshot.run.id })).rejects.toThrow(/地理约束/)
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('实际图集生成默认要求来源清单，冻结同一连接完成布局和原文复核两次调用', async () => {
+    const fixture = await seed()
+    const config = { provider: 'agnes' as const, model: 'agnes-2.5-flash', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }
+    vi.spyOn(modelCapacity, 'prepareModelCapacityV1').mockImplementation(async value => value)
+    const dispatch = vi.spyOn(aiClient, 'chat').mockResolvedValue(JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界',
+      sourcePlan: { places: [['潮钟界','旧潮港','city','','旧潮港']], relations: [], landscapes: [], aliases: [] },
+      planes: [{ name: '潮钟界', features: [['land','',0,'0,0 1200,0 1200,700 0,700'],['city','旧潮港',0,'300,300']] }],
+    }))
+    const generated = await generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true, aiConfig: config })
+    expect(dispatch).toHaveBeenCalledTimes(2)
+    expect(dispatch.mock.calls[0][5]).toEqual({ responseFormat: 'json_object', thinkingMode: 'disabled' })
+    expect(dispatch.mock.calls[1][0][1].content).toContain('待复核布局')
+    expect(dispatch.mock.calls[1][6]).toBe(dispatch.mock.calls[0][6])
+    expect(generated.snapshot.contract.budget.maxModelCalls).toBe(2)
+    expect(generated.candidate.mapConfig.atlasSourcePlan?.places).toHaveLength(1)
+    expect(generated.candidate.mapConfig.atlasQuality?.issues).toEqual([])
+  })
+
+  it('原文复核请求失败时保留初稿检查点，停止而不重发、不覆盖正式地图', async () => {
+    const fixture = await seed()
+    const runAI = vi.fn().mockResolvedValueOnce('{"draft":"保留原始返回"}').mockRejectedValueOnce(Error('review-outcome-unknown'))
+    await expect(generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId, atlasDraft: true, runAI })).rejects.toThrow('review-outcome-unknown')
+    expect(runAI).toHaveBeenCalledTimes(2)
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+    const recoverable = await readRecoverableWorldMapConfigRunV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId })
+    expect(recoverable?.snapshot.projection.state).toBe('paused')
+    expect(recoverable?.safeToResume).toBe(false)
+    expect(recoverable?.snapshot.events.filter(e => e.type === 'checkpoint.created')).toHaveLength(1)
+  })
+
   it.each(['agnes-2.5-flash', 'agnes-3.0-flash'])('图集请求按实际路由的 %s 选择参数，且冻结同一连接', async model => {
     const fixture = await seed()
     const requested = { provider: 'custom' as const, model: 'other', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }
@@ -194,7 +239,7 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     }))
     const generated = await generateWorldMapConfigCandidateV1({
       scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId,
-      atlasDraft: true, aiConfig: requested,
+      atlasDraft: true, groundedAtlas: false, aiConfig: requested,
     })
     expect(dispatch).toHaveBeenCalledTimes(1)
     expect(dispatch.mock.calls[0][5]).toEqual({ responseFormat: 'json_object',

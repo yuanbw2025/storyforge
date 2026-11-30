@@ -19,6 +19,7 @@ import AtlasPaintControls from './AtlasPaintControls'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { atlasPlaneOwnerKey, parseAtlasScene } from '../../lib/world-map/atlas/scene'
+import AtlasQualitySummary from './AtlasQualitySummary'
 
 interface Props {
   config: MapGenConfig
@@ -385,6 +386,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           </label>
         )}
       </div>
+      <div className="px-4 py-2 border-b border-border"><AtlasQualitySummary quality={config.atlasQuality} plane={plane?.name}/></div>
       {geometry && <AtlasPaintControls key={viewOwnerKey} geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={viewOwnerKey}
         seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
       {schematicOnly && <p role="status" className="px-4 py-2 text-sm text-text-muted">

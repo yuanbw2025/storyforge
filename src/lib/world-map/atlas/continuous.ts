@@ -88,16 +88,16 @@ export function continuousTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
       crags += reliefNoise(a * frequency, b * frequency) * amplitude
       amplitude *= 0.5; frequency *= 2.1
     }
-    field[k] = (layers.terrain ? noise(u * 0.04, v * 0.04) * 1.8 + reliefNoise(u * 0.22, v * 0.22) * 0.4 : 0)
+    field[k] = (layers.terrain ? noise(u * 0.012, v * 0.012) * 0.38 + reliefNoise(u * 0.07, v * 0.07) * 0.08 : 0)
       + Math.pow(ridge[k], 0.8) * (22 + 28 * crags) * (1 - valley[k] * 0.85)
   }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, u = x / ratio, v = y / ratio
     // Lowlands stay quiet so watersheds, settlements and authored biomes read first.
     const fertility = noise(u * 0.012 + 11, v * 0.012) * 0.65 + noise(u * 0.045, v * 0.045) * 0.35
-    let red = layers.terrain ? 184 - fertility * 27 : 224
-    let green = layers.terrain ? 178 - fertility * 15 : 215
-    let blue = layers.terrain ? 112 - fertility * 12 : 179
+    let red = layers.terrain ? 212 - fertility * 24 : 224
+    let green = layers.terrain ? 201 - fertility * 20 : 215
+    let blue = layers.terrain ? 148 - fertility * 16 : 179
     let t = desert[k] * 0.95
     red += (218 - red) * t; green += (174 - green) * t; blue += (105 - blue) * t
     t = wet[k] * 0.82
@@ -114,7 +114,7 @@ export function continuousTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     const dy = (field[Math.min(h - 1, y + 1) * w + x] - field[Math.max(0, y - 1) * w + x]) * ratio
     const normal = Math.sqrt(dx * dx + dy * dy + 2.6)
     const light = (-dx * 0.62 - dy * 0.54 + 1.3) / normal
-    const shade = clamp(light * 0.6 + 0.49, 0.35, 1.22)
+    const shade = clamp(light * 0.6 + 0.49, 0.46, 1.22)
     const grain = (noise(u * 1.7, v * 1.7) - 0.5) * 5
     pixels.data[k * 4] = clamp(red * shade + grain, 0, 255)
     pixels.data[k * 4 + 1] = clamp(green * shade + grain, 0, 255)

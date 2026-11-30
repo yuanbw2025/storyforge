@@ -23,6 +23,7 @@ import type { Project, WorkspaceScope } from '../../lib/types'
 import type { MapGenConfig } from '../../lib/world-map/engine'
 import WorldTreeSidebar from './WorldTreeSidebar'
 import { withAtlasReference } from '../../lib/world-map/atlas/scene'
+import AtlasQualitySummary from './AtlasQualitySummary'
 
 // Voronoi 地图引擎组件懒加载
 const WorldMapVoronoi = lazy(() => import('./WorldMapVoronoi'))
@@ -133,6 +134,7 @@ export default function WorldMapPanel({ project }: Props) {
         worldNodeId: targetWorldNodeId,
         aiConfig,
         atlasDraft: viewMode === 'atlas',
+        groundedAtlas: viewMode === 'atlas',
       })
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
         setCandidate(generated.candidate)
@@ -303,7 +305,7 @@ export default function WorldMapPanel({ project }: Props) {
             {busy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                记录可恢复运行...
+                正在生成并对照原文复核地图…
               </>
             ) : voronoiConfig ? (
               <>
@@ -341,10 +343,11 @@ export default function WorldMapPanel({ project }: Props) {
             {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? '世界大地图 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
           </div>
           <div className="text-xs text-text-muted mb-2">
-            命名实体 {candidate.mapConfig.spatialEntities?.length ?? 0} 个，空间关系 {candidate.mapConfig.spatialRelations?.length ?? 0} 条。确认前主地图和正式数据保持不变。
+            命名实体 {candidate.mapConfig.spatialEntities?.length ?? 0} 个，空间关系 {candidate.mapConfig.atlasSourcePlan?.relations.length ?? candidate.mapConfig.spatialRelations?.length ?? 0} 条。确认前主地图和正式数据保持不变。
           </div>
+          <div className="mb-2"><AtlasQualitySummary quality={candidate.mapConfig.atlasQuality}/></div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => { void handleAcceptCandidate() }} disabled={busy}
+            <button type="button" onClick={() => { void handleAcceptCandidate() }} disabled={busy || candidate.mapConfig.atlasQuality?.issues.some(issue => issue.severity === 'error')}
               className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50">
               <Check className="h-3 w-3" />确认使用此地图
             </button>
