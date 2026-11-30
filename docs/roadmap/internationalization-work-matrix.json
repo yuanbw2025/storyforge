@@ -257,10 +257,16 @@
           "commit": "13e511ea2322adec153fa76383adcb18af6ec00e",
           "batch": "node-click-107",
           "result": "Actual UI pending-save language race fixed for existing migrated detail contract;96Vitest/7files,111Node, strict types/lint, browser/native hash identity and fresh zero-dependency CI resource checker pass.650NW pins current; full node actions/UI and whole-project model/platform acceptance remain pending."
+        },
+        {
+          "commit": "43da43962aa3b7145d4b2ff844f05e7f0c1a8722",
+          "batch": "node-workspace-108",
+          "result": "233 own Node UI runtime Han occurrences migrated;391messages/6locales;181source labels/6template display entries bound;75uniqueVitest/10files+112Node, strict types/lint, one App/PWA build and659input pins pass. Official graph/internal defaults, detailed fallback names and whole-project model/platform/human acceptance remain pending."
         }
       ],
       "openIssues": [
-        "node-detail-103: native official detail requests and run-language lifecycle are verified, but node UI/persisted diagnostics and detailed parser/type/durable/adoption fallback scene titles still need captured-language/native-identity projection; request tests do not establish all displays native."
+        "node-detail-103: native official detail requests and run-language lifecycle are verified, but node UI/persisted diagnostics and detailed parser/type/durable/adoption fallback scene titles still need captured-language/native-identity projection; request tests do not establish all displays native.",
+        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open."
       ]
     },
     {
@@ -434,11 +440,17 @@
           "commit": "13e511ea2322adec153fa76383adcb18af6ec00e",
           "batch": "node-click-107",
           "result": "Actual UI pending-save language race fixed for existing migrated detail contract;96Vitest/7files,111Node, strict types/lint, browser/native hash identity and fresh zero-dependency CI resource checker pass.650NW pins current; full node actions/UI and whole-project model/platform acceptance remain pending."
+        },
+        {
+          "commit": "43da43962aa3b7145d4b2ff844f05e7f0c1a8722",
+          "batch": "node-workspace-108",
+          "result": "233 own Node UI runtime Han occurrences migrated;391messages/6locales;181source labels/6template display entries bound;75uniqueVitest/10files+112Node, strict types/lint, one App/PWA build and659input pins pass. Official graph/internal defaults, detailed fallback names and whole-project model/platform/human acceptance remain pending."
         }
       ],
       "openIssues": [
         "Formal-node product UI/defaults and Codex extraction are not covered by the bounded workflow UI closure.",
-        "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending."
+        "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
+        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open."
       ]
     },
     {
@@ -883,9 +895,16 @@
           "commit": "13e511ea2322adec153fa76383adcb18af6ec00e",
           "batch": "node-click-107",
           "result": "Actual UI pending-save language race fixed for existing migrated detail contract;96Vitest/7files,111Node, strict types/lint, browser/native hash identity and fresh zero-dependency CI resource checker pass.650NW pins current; full node actions/UI and whole-project model/platform acceptance remain pending."
+        },
+        {
+          "commit": "43da43962aa3b7145d4b2ff844f05e7f0c1a8722",
+          "batch": "node-workspace-108",
+          "result": "233 own Node UI runtime Han occurrences migrated;391messages/6locales;181source labels/6template display entries bound;75uniqueVitest/10files+112Node, strict types/lint, one App/PWA build and659input pins pass. Official graph/internal defaults, detailed fallback names and whole-project model/platform/human acceptance remain pending."
         }
       ],
-      "openIssues": []
+      "openIssues": [
+        "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open."
+      ]
     },
     {
       "id": "I18N-28",
@@ -9492,6 +9511,44 @@
       "artifact": "node-click-13e511ea2",
       "remaining": [
         "仓库外证据包node-click-13e511ea2保存改前源码、原干净依赖加载失败、平台哈希/真实资源引导、六份实际client messages、UI等待场景、类型/测试与构建/基线记录。没有真实外部模型、浏览器前台、原生/视觉或母语人工验收。施工中磁盘满导致新快照写入失败，已对本任务25份旧盘点报告作APFS原位透明无损压缩，逐份验证原路径、内容SHA与权限不变，释放约1.7GiB后重新完整捕获快照；源码、作者数据和封存证据未清理。内置模板仍251/251、select53/53；继续完整节点UI/默认内容与其余产品、客户端、播放器UI、帮助/媒资/计量及真实路径。外语ready:false、全项目not-complete、总目标active，未push、合并、部署或发行。"
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "node-workspace-108",
+      "date": "2026-12-01",
+      "baseCommit": "9372f96e6a97ee4328993e585ef1b8ffb4bcec35",
+      "sourceCommit": "43da43962aa3b7145d4b2ff844f05e7f0c1a8722",
+      "verificationCommit": "43da43962aa3b7145d4b2ff844f05e7f0c1a8722",
+      "status": "native-node-workspace-controls-status-and-errors;source-and-template-selector-metadata-covered;system-graph-defaults-and-other-project-surfaces-pending",
+      "scope": [
+        "节点工作区显示与失败恢复批次108（node-workspace-108）：基线9372f96e6，实现43da43962。属于共享与节点产品能力研发；不改变具体作品生产授权、S1/S2/S3、World/Work或媒资owner。新node-workspace领域有391项六语言消息：覆盖三个UI组件原233处运行时Han节点、181个实际登记资料来源标签及6个官方模板的名称/说明。原文位置/列号、原文件SHA、语义key和当前文件SHA逐处入外部台账；三组件自身运行时Han剩余0，不外推为所有嵌套组件或项目全覆盖。",
+        "画布/检查器、收藏/端口/连接、工具栏/窄屏导航、运行/候选/版本对照、保存/删除/重跑/采纳/恢复、审修选题和可访问文字接入当前语言。资料选择只投影已有key/label；未知或改动未同步标签会拒绝，181个reader/权限/预算/顺序及原sourceKeys值不改。官方模板只投影目录元信息，build引用及机器ID不变。新空白图名称在点击时捕获应用语言，即使等待实际pending-edit barrier时切换语言，仍保存点击时的名称及原Work owner。官方图内部节点名/组名/默认生成要求、概览绑定标题和历史默认名来源仍待迁移，不能把目录翻译当作这些内容完成。",
+        "失败状态保存稳定语义key与原始cause，主提示按当前语言重译；底层原因仅在明确标识、默认折叠的原始诊断pre叶子显示，文字不会解析为HTML。Toast和已打开确认框使用瞬时显示回调，切换不重新保存、不重发请求、不改变确认目标。单字段采纳只增加瞬时presentation/diagnostic，保留原message字节与原ledger读取及全部权限/状态分支，不写入NodeRun或正式采纳证据；executor另外41个顶层函数逐字不变。旧63条资源源版本逐值不变，没有新表/schema/注册源/Field/Adoption/AI入口。"
+      ],
+      "evidence": [
+        {
+          "command": "Scoped real component/native resource and original caller verification",
+          "result": "75项不同Vitest用例/10文件通过，新增7项实际完整组件或元数据合同。六语言真实组件切换核对全部实际schema表行、作者带Han/花括号/markup/组合字符/emoji、输入DOM与焦点、180个资料复选框及原选值；保存失败草稿与原诊断保留，语言变化不触发重试；删除确认框原地切换并取消后0删除；审修两个真实读失败边界同语显示。点击等待的英文正式细纲请求与原领域采纳/拒绝/恢复调用方继续通过。新空白图英文点击后在真实保存屏障切法文，只创建1图、名称为英文且Work owner有效。112项Node（100路由+12资源/源版本合同）、原ES2020应用/preview/受影响测试及定向工程严格类型、应用/工程零告警lint通过。初次全应用类型仅报两处新unused变量，移除后最终原配置通过；未降低类型或检查门。"
+        },
+        {
+          "command": "One actual App/PWA build and passive resource/Worker/ZIP readback",
+          "result": "一次App/PWA构建39.06秒，实际AST无执行回读201440字节的纯数据块，六语言各391项与资源逐字一致。原体积门通过：入口13.8/5.8KiB、最大普通块595.2/165.8KiB、PDF2157.9/475.2KiB。Worker仍497165字节及原SHA，无动态import；38项原构建告警身份完全不变；源/嵌入播放器ZIP仍6654006字节及104的原SHA。本轮改动为不在独立播放器入口的节点UI与瞬时查看元信息，旧资源源版本行不变；未重复播放器构建，不称客户端/播放器/视觉发行验收。"
+        },
+        {
+          "command": "Final source fingerprints and bounded new-owned-copy translation assistance",
+          "result": "pointer/history与9项依赖固定后记录node-workspace108-v1，659项当前指纹匹配；新增最后一项夹具后只为实际改变的测试指纹重测，先前未封板记录另存外部。除input/run外的全部观察、统计、gap/unsupported和验收标记与107一致。领域63/IR18当前哈希核实不变后直接复用，未重跑。23次现有免费开发翻译辅助覆盖1408项新语言文本，4份已知返回格式/引号/key拼写问题本地对源核正，不重发已派发请求；无未知结果、隐藏重试或剩余队列。术语与关键确认/范围文字另收正，辅助翻译和自动残留检查不等于独立母语人工验收。"
+        }
+      ],
+      "artifact": "node-workspace-43da43962",
+      "remaining": [
+        "外部证据包node-workspace-43da43962只封入白名单源码快照、逐处台账、脱敏辅助摘要、测试/类型/lint、实际构建及指纹回读；不封私有profile、端点、凭据或供应商原始响应。未打开前台窗口，没有外部产品模型、原生/视觉或独立人工验收。内置模板251/251、select53/53仍保持；继续官方默认内容/历史来源投影、详细parser与采纳默认值、其余动作和产品/客户端/播放器UI/帮助/媒资/计量及全部语言真实路径。外语ready:false、全项目not-complete、总目标active，未push、合并、部署或发行。"
       ],
       "delivery": {
         "localBranch": true,
