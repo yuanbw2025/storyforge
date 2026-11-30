@@ -1,4 +1,4 @@
-:root[data-theme='warm-xuan'], .theme-sample[data-theme-swatch='warm-xuan'] {
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai']), .theme-sample:is([data-theme-swatch='warm-xuan'], [data-theme-swatch='warm-xuan-wenkai']) {
   --ink-shell: #f4eddc;
   --ink-paper: #fffcf4;
   --ink-elevated: #fffdf7;
@@ -118,8 +118,8 @@
 }
 
 /* Approved ink palettes. Application, dialogs, editors and swatches share these tokens. */
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']),
-.theme-sample:is([data-theme-swatch='warm-xuan'], [data-theme-swatch='celadon-ink'], [data-theme-swatch='fountain-blue'], [data-theme-swatch='sepia-paper'], [data-theme-swatch='jade-stones'], [data-theme-swatch='cinnabar-ink'], [data-theme-swatch='qinglan-lake']) {
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']),
+.theme-sample:is([data-theme-swatch='warm-xuan'], [data-theme-swatch='warm-xuan-wenkai'], [data-theme-swatch='celadon-ink'], [data-theme-swatch='fountain-blue'], [data-theme-swatch='sepia-paper'], [data-theme-swatch='jade-stones'], [data-theme-swatch='cinnabar-ink'], [data-theme-swatch='qinglan-lake']) {
   color-scheme: light;
   --bg-base: var(--ink-shell);
   --bg-surface: var(--ink-paper);
@@ -175,21 +175,21 @@
   --editor-ink-strong: var(--ink-ink);
   --editor-ink-muted: var(--ink-muted);
 }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main { text-shadow: none; }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) :is(.lf-modes, .lf-subtabs, .lf-steps) :is([aria-current], [aria-selected='true']) {
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main { text-shadow: none; }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) :is(.lf-modes, .lf-subtabs, .lf-steps) :is([aria-current], [aria-selected='true']) {
   background: var(--ink-selected);
   color: var(--ink-selected-ink);
 }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book {
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book {
   background: linear-gradient(105deg, var(--ink-ink), var(--ink-accent));
   color: var(--ink-elevated);
   border-color: var(--ink-line);
   box-shadow: 3px 4px 9px #25251e16;
 }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book :is(small,span) { color: var(--ink-elevated); opacity: .8; }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [stroke]:not([stroke='none']) { stroke: var(--ink-accent); }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [fill]:not([fill='none']) { fill: var(--ink-accent); }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book :is(small,span) { color: var(--ink-elevated); opacity: .8; }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [stroke]:not([stroke='none']) { stroke: var(--ink-accent); }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [fill]:not([fill='none']) { fill: var(--ink-accent); }
 
 /* Pale ink scenes retain dark glyphs; only their edges get paper-colored support. */
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']):not([data-workspace-opacity="100"]) .lf-main { text-shadow: 0 1px 2px var(--ink-elevated), 0 0 1px var(--ink-elevated); }
-:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main :is(input, textarea, select, .theme-option, .theme-opacity-reset, .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft, [role="dialog"], [role="menu"], [role="listbox"]) { text-shadow: none; }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']):not([data-workspace-opacity="100"]) .lf-main { text-shadow: 0 1px 2px var(--ink-elevated), 0 0 1px var(--ink-elevated); }
+:root:is([data-theme='warm-xuan'], [data-theme='warm-xuan-wenkai'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main :is(input, textarea, select, .theme-option, .theme-opacity-reset, .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft, [role="dialog"], [role="menu"], [role="listbox"]) { text-shadow: none; }

@@ -44,6 +44,12 @@ export const THEME_OPTIONS = [
     "group": "浅色"
   },
   {
+    "id": "warm-xuan-wenkai",
+    "name": "暖宣文楷",
+    "description": "霞鹜文楷 TC、暖白宣纸与淡墨山影。",
+    "group": "浅色"
+  },
+  {
     "id": "celadon-ink",
     "name": "青瓷墨韵",
     "description": "青瓷纸色、松烟青墨与水色晕染。",
@@ -152,7 +158,7 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
 const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = {
   storyforge: 100, 'river-mountains': 100, inkwash: 100, 'rain-study': 100, 'forest-dawn': 100, ember: 100,
-  'warm-xuan': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
+  'warm-xuan': 100, 'warm-xuan-wenkai': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
   'jade-stones': 100, 'cinnabar-ink': 100, 'qinglan-lake': 100,
 }
 export const MIN_WORKSPACE_OPACITY = 0
