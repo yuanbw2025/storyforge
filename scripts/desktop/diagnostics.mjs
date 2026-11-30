@@ -50,7 +50,18 @@ export function desktopDiagnostics(directory, build) {
     } catch { return { running: false, errors: /** @type {Row[]} */ ([]), context: { enabled: false, trail: /** @type {Step[]} */ ([]) } } }
   }
   /** @param {ReturnType<typeof read>} value */
-  const write = value => { try { mkdirSync(directory, { recursive: true, mode: 0o700 }); writeFileSync(path + '.tmp', JSON.stringify(value), { mode: 0o600 }); renameSync(path + '.tmp', path) } catch { /* Best effort diagnostics. */ } }
+  const write = value => {
+    try {
+      mkdirSync(directory, { recursive: true, mode: 0o700 })
+      writeFileSync(path + '.tmp', JSON.stringify(value), { mode: 0o600 })
+      renameSync(path + '.tmp', path)
+      return null
+    } catch (error) {
+      // Return only a closed technical code, never a filesystem path or message.
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined
+      return typeof code === 'string' && ['EPERM', 'EACCES', 'EBUSY'].includes(code) ? code : 'OTHER'
+    }
+  }
   /** @param {string} name @param {unknown} [process] */
   const record = (name, process) => {
     if (!names.has(name)) return
@@ -67,14 +78,23 @@ export function desktopDiagnostics(directory, build) {
       const generation = ++contextGeneration
       const item = value && typeof value === 'object' ? /** @type {Record<string, unknown>} */ (value) : {}
       const enabled = item.enabled === true
-      const apply = () => {
+      /** @param {number} [attempt] @returns {void | Promise<void>} */
+      const apply = (attempt = 0) => {
         if (generation !== contextGeneration) return
         const current = read()
         // Keep the original validator: never persist future timestamps, widen
         // its age/allowlist limits, or rewrite the renderer's original times.
         current.context = { enabled, trail: enabled ? trail(item.trail, Date.now()) : [] }
         if (!enabled) current.errors = current.errors.map(row => { const copy = { ...row }; delete copy.details; return copy })
-        write(current)
+        const failure = write(current)
+        const delays = [25, 75, 150, 250]
+        // Windows may temporarily lock the destination during atomic rename.
+        // Retry for at most 500ms without blocking the renderer/main event loop.
+        // Every attempt re-reads current errors and revalidates the original
+        // trail; newer snapshots, revocation and session changes supersede it.
+        if (failure && failure !== 'OTHER' && attempt < delays.length) {
+          return new Promise(resolve => setTimeout(resolve, delays[attempt])).then(() => apply(attempt + 1))
+        }
       }
       let latest = -Infinity
       if (enabled && Array.isArray(item.trail)) for (const row of item.trail.slice(-20)) {
@@ -88,7 +108,7 @@ export function desktopDiagnostics(directory, build) {
       // the same strict validator. This is not a future-time tolerance or a
       // claim about OS timer precision; scheduling may run later than requested.
       const budget = 16, ahead = latest - Date.now()
-      if (!(ahead > 0 && ahead <= budget)) { apply(); return }
+      if (!(ahead > 0 && ahead <= budget)) return apply()
       const deadline = processPerformance.now() + budget
       return (async () => {
         while (generation === contextGeneration && processPerformance.now() < deadline) {
@@ -96,7 +116,7 @@ export function desktopDiagnostics(directory, build) {
           if (remaining <= 0 || remaining > budget) break
           await new Promise(resolve => setTimeout(resolve, Math.min(remaining, Math.max(1, deadline - processPerformance.now()))))
         }
-        apply()
+        return apply()
       })()
     },
     record,
