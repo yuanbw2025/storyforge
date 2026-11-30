@@ -19,6 +19,11 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ['src/i18n/catalog-source-contract.mjs'],
+    // This contract runs in both browsers and the dependency-free Node gate.
+    languageOptions: { globals: { TextEncoder: 'readonly' } },
+  },
+  {
     files: ['services/feedback/*.mjs', 'website-docs/.vitepress/check-feedback-followup.mjs'],
     languageOptions: { globals: globals.nodeBuiltin },
   },

@@ -21,9 +21,13 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
+        "sha256": "0c10e3a01984a3067f0ca557c6d603af8dc84af35ee2a33ad6adc51589277262"
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
         "sha256": "98f9a7d5895f206340b9a71d93c72d7c70f30e2c63923d0310e7419453e044aa"
@@ -2736,7 +2740,10 @@
     "tests/regression/R-I18N-node-catalog.test.ts",
     "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
     "src/lib/node-authoring/catalog.ts",
-    "src/lib/node-authoring/contracts.ts"
+    "src/lib/node-authoring/contracts.ts",
+    "src/i18n/catalog-sha256.node.mjs",
+    "src/i18n/catalog-sha256.browser.mjs",
+    "tests/regression/R-I18N-node-run-click-language.test.tsx"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

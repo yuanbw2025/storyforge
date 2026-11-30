@@ -1,6 +1,6 @@
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
 import { getLang } from '../../i18n'
-import type { LangCode } from '../../i18n/catalog'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { captureEnhancedDetailInstructionLanguageV1, assertCurrentEnhancedDetailInstructionLanguageV1 } from '../../i18n/detail-generation'
 import { parseDetailInstructionLanguageV1, DetailGenerationChangedErrorV1, DetailNodeErrorV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 import Dexie from 'dexie'
@@ -1194,6 +1194,9 @@ export async function persistAdoptedAuthoringCandidate(input: {
 
 export async function runAuthoringGraph(input: {
   flow: NodeFlow
+  /** The UI may capture its single app language before saving pending edits.
+   * Resuming an existing run still uses that run's original frozen plan. */
+  instructionLocale?: LangCode
   targetNodeId?: string | null
   /** Resume updates the same run only after graph, owner and reused-input verification. */
   resumeRunId?: number
@@ -1204,7 +1207,8 @@ export async function runAuthoringGraph(input: {
   onUpdate?: (update: AuthoringRunUpdate) => void
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  const locale = getLang()
+  const locale = input.instructionLocale === undefined ? getLang() : input.instructionLocale
+  if (!isLangCode(locale)) throw new Error('I18N_NODE_RUN_LOCALE_INVALID')
   return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input, locale))
 }
 

@@ -1,10 +1,37 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { build } from 'esbuild'
+import { sha256 as browserSha256 } from '../../src/i18n/catalog-sha256.browser.mjs'
+import { sha256 as nodeSha256 } from '../../src/i18n/catalog-sha256.node.mjs'
 import { canonicalContentSignature } from '../../src/i18n/content-signature.mjs'
 import { messageCatalogSourceHash, validateCatalogSourceHashes } from '../../src/i18n/catalog-source-contract.mjs'
 
 const codes = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+
+test('Node bootstrap and browser hash routes preserve exact bytes and all current source-catalogue identities', async () => {
+  const root = new URL('../../src/i18n/', import.meta.url)
+  const samples = [null, {}, { text: '原文 é 😀 {{literal}}\n\u2028\u2029' }, JSON.parse('{"__proto__":"own","constructor":"own","nested":[1,false,null]}')]
+  for (const directory of fs.readdirSync(new URL('domains/', root), { withFileTypes: true }).filter(row => row.isDirectory())) samples.push(JSON.parse(fs.readFileSync(new URL('domains/' + directory.name + '/zh-CN.json', root), 'utf8')))
+  for (const file of ['locales/zh-CN.json', 'preview/zh-CN.json']) samples.push(JSON.parse(fs.readFileSync(new URL(file, root), 'utf8')))
+  samples.push(JSON.parse(fs.readFileSync(new URL('emergency.json', root), 'utf8'))['zh-CN'])
+  const vectors = [new Uint8Array(), new Uint8Array(new Uint8Array([1, 2, 3, 4, 5]).buffer, 1, 3), ...samples.map(value => new TextEncoder().encode(canonicalContentSignature(value)))]
+  for (const bytes of vectors) {
+    const expected = createHash('sha256').update(bytes).digest('hex')
+    assert.equal(Buffer.from(nodeSha256(bytes)).toString('hex'), expected)
+    assert.equal(Buffer.from(browserSha256(bytes)).toString('hex'), expected)
+  }
+  const bundled = await build({ entryPoints: [fileURLToPath(new URL('../../src/i18n/catalog-source-contract.mjs', import.meta.url))],
+    bundle: true, platform: 'browser', format: 'esm', target: 'es2020', write: false, metafile: true, logLevel: 'silent' })
+  const inputs = Object.keys(bundled.metafile.inputs).map(file => file.replace(/\\/g, '/'))
+  assert.ok(inputs.some(file => file.endsWith('/catalog-sha256.browser.mjs')))
+  assert.equal(inputs.some(file => file.endsWith('/catalog-sha256.node.mjs')), false)
+  const compiled = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'))
+  for (const sample of samples) assert.equal(compiled.messageCatalogSourceHash(sample), messageCatalogSourceHash(sample))
+  assert.equal(Buffer.from(nodeSha256(new Uint8Array())).toString('hex'), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+})
 /** @typedef {Record<string, Record<string, {title:string}>>} Catalogs */
 /** @returns {Catalogs} */
 const resources = () => ({ core: Object.fromEntries(codes.map(locale => [locale, { title: locale === 'zh-CN' ? '源文 {name}' : 'Source {name}' }])) })

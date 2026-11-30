@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
@@ -83,6 +84,26 @@ it('retains both independent original default/control requests when language met
   expect(requests).toEqual(gold.requests); expect(await business()).toBe(before)
 })
 
+it.each(SUPPORTED_LOCALES)('%s accepts the app language captured before the UI save barrier rather than the later global choice', async locale => {
+  const flow = await flowFixture(), stop = new AbortController()
+  setLang(different(locale))
+  const paused = await runAuthoringGraph({ flow, instructionLocale: locale, signal: stop.signal,
+    onUpdate: update => { if (update.candidates.chapter) stop.abort('paused') } })
+  expect(paused.run.status).toBe('paused')
+  expect(parseAuthoringExecutionPlan(paused.run.executionPlanJson)?.detailInstructionLanguage).toEqual(await captureEnhancedDetailInstructionLanguageV1(locale))
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('refuses invalid captured language before creating a run or reserving any request', async () => {
+  const flow = await flowFixture(), before = await db.nodeRuns.toArray(), data = await business()
+  for (const value of [null, 'en-US', 'unknown', 0, {}]) {
+    await expect(runAuthoringGraph({ flow, instructionLocale: value as LangCode })).rejects.toThrow('I18N_NODE_RUN_LOCALE_INVALID')
+    expect(await db.nodeRuns.toArray()).toEqual(before)
+    expect(await business()).toBe(data)
+  }
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 it.each(SUPPORTED_LOCALES)('%s freezes a real valid official graph before waits and keeps it through cold pause/resume and author adoption', async locale => {
   const flow = await flowFixture(), paused = await pause(flow, locale), original = parseAuthoringExecutionPlan(paused.run.executionPlanJson)!.detailInstructionLanguage!
   db.close(); await db.open(); setLang(different(locale))
@@ -91,7 +112,13 @@ it.each(SUPPORTED_LOCALES)('%s freezes a real valid official graph before waits 
   expect(parseAuthoringExecutionPlan(completed.run.executionPlanJson)!.detailInstructionLanguage).toEqual(original)
   expect(requests).toHaveLength(1); expect(requests[0].some(m => m.content === detailGenerationTranslatorV1(locale)('enhancedSystem'))).toBe(true)
   if (locale !== 'zh-CN') expect(requests[0].map(m => m.content).join('\n')).not.toMatch(/\p{Script=Han}/u)
-  fs.writeFileSync('/tmp/storyforge-i18n-20261127/node-detail103/http-native-' + locale + '.json', JSON.stringify(requests[0], null, 2) + '\n')
+  const reportDirectory = process.env.STORYFORGE_I18N_NODE_REQUEST_REPORT_DIR
+  if (reportDirectory) {
+    const directory = path.resolve(reportDirectory)
+    if (directory === process.cwd() || directory.startsWith(process.cwd() + path.sep)) throw new Error('I18N_REQUEST_REPORT_MUST_BE_EXTERNAL')
+    fs.mkdirSync(directory, { recursive: true })
+    fs.writeFileSync(path.join(directory, 'http-native-' + locale + '.json'), JSON.stringify(requests[0], null, 2) + '\n')
+  }
   expect(await db.detailedOutlines.count()).toBe(0)
   const result = await adoptAuthoringCandidate({ flow, scope, nodeId: 'detail', runId: completed.run.id!, output: completed.candidates.detail.output })
   expect(result.written.length).toBeGreaterThan(0)

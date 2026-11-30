@@ -1,4 +1,4 @@
-import { sha256 } from '@noble/hashes/sha2.js'
+import { sha256 } from '#catalog-sha256'
 import { canonicalContentSignature } from './content-signature.mjs'
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */

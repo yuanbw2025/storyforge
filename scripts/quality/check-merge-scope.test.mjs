@@ -13,7 +13,7 @@ test('node catalogue views retain six-locale controls, real graph drafts and the
     'src/lib/node-authoring/catalog.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
     'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'tests/fixtures/i18n/node-catalog-legacy-v1.json']) {
     const selected = plan([file], present)
-    for (const suite of ['R-I18N-node-catalog.test.ts', 'R-I18N-node-catalog-ui.test.tsx', 'R-FLOW3A-domain-node-contract.test.ts',
+    for (const suite of ['R-I18N-node-catalog.test.ts', 'R-I18N-node-catalog-ui.test.tsx', 'R-I18N-node-run-click-language.test.tsx', 'R-FLOW3A-domain-node-contract.test.ts',
       'R-FLOW3B-domain-node-execution.test.ts', 'R-FLOW3C-domain-node-sync.test.ts', 'R-SFQA057-node-domain-adoption-ui.test.tsx']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
   }
@@ -39,7 +39,7 @@ test('official detail node instructions retain captured language, cold resume, u
     'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/bindings.ts', 'src/lib/node-authoring/freshness.ts',
     'tests/fixtures/i18n/node-detail-legacy-v1.json']) {
     const selected = plan([path], present)
-    for (const suite of ['R-I18N-node-detail-language.test.ts', 'R-SFQA051-node-resume-freshness.test.ts',
+    for (const suite of ['R-I18N-node-detail-language.test.ts', 'R-I18N-node-run-click-language.test.tsx', 'R-SFQA051-node-resume-freshness.test.ts',
       'R-FLOW3A-domain-node-contract.test.ts', 'R-FLOW3B-domain-node-execution.test.ts', 'R-FLOW3C-domain-node-sync.test.ts',
       'R-SFQA057-node-domain-adoption-ui.test.tsx', 'R-I18N-master-detail-language.test.ts', 'R-I18N-detail-scene.test.tsx']) {
       assert.ok(selected.units.includes(`tests/regression/${suite}`), `${path}: ${suite}`)
@@ -119,7 +119,7 @@ test('chapter fixed instructions and resources exercise captured locale, origina
 })
 
 test('source version contracts and canonical bytes retain hash, resource and template/workflow consumers', () => {
-  for (const file of ['src/i18n/catalog-source-hashes.json', 'src/i18n/catalog-source-contract.mjs', 'src/i18n/catalog-source-contract.d.mts', 'src/i18n/content-signature.ts', 'src/i18n/content-signature.mjs', 'src/i18n/content-signature.d.mts', 'scripts/i18n/check-resources.mjs']) {
+  for (const file of ['src/i18n/catalog-source-hashes.json', 'src/i18n/catalog-source-contract.mjs', 'src/i18n/catalog-source-contract.d.mts', 'src/i18n/catalog-sha256.node.mjs', 'src/i18n/catalog-sha256.browser.mjs', 'package.json', 'package-lock.json', 'src/i18n/content-signature.ts', 'src/i18n/content-signature.mjs', 'src/i18n/content-signature.d.mts', 'scripts/i18n/check-resources.mjs']) {
     const selected = plan([file], present)
     assert.ok(selected.nodeTests.includes('scripts/i18n/catalog-source-contract.test.mjs'), file)
     assert.ok(selected.nodeTests.includes('scripts/i18n/check-resources.test.mjs'), file)

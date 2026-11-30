@@ -4,6 +4,13 @@
   "version": "4.0.9",
   "license": "MIT",
   "type": "module",
+  "imports": {
+    "#catalog-sha256": {
+      "browser": "./src/i18n/catalog-sha256.browser.mjs",
+      "node": "./src/i18n/catalog-sha256.node.mjs",
+      "default": "./src/i18n/catalog-sha256.browser.mjs"
+    }
+  },
   "scripts": {
     "predev": "node scripts/check-dev-checkout.mjs",
     "dev": "vite",

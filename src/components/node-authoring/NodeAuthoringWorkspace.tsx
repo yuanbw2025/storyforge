@@ -887,6 +887,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
       assertCurrentProductEntryV1('authoring.nodes')
       const result = await runAuthoringGraph({
         flow: saved,
+        ...(mode === 'resume' ? {} : { instructionLocale: lang }),
         ...(targetNodeId ? { targetNodeId } : {}),
         ...(mode === 'resume' && run?.id ? { resumeRunId: run.id } : {}),
         ...(mode === 'stale' && run?.id ? { baseRunId: run.id, runNodeIds: staleNodeIds } : {}),

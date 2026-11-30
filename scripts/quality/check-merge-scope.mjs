@@ -70,8 +70,8 @@ export function plan(paths, exists = existsSync) {
     || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) {
     nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')
   }
-  if (paths.some(path => /^src\/i18n\/(?:catalog-source-(?:hashes\.json|contract\.)|content-signature\.)/.test(path)
-    || /^scripts\/i18n\/(?:check-resources|catalog-source-contract)/.test(path))) {
+  if (paths.some(path => /^src\/i18n\/(?:catalog-source-(?:hashes\.json|contract\.)|catalog-sha256\.|content-signature\.)/.test(path)
+    || /^scripts\/i18n\/(?:check-resources|catalog-source-contract)/.test(path) || ['package.json', 'package-lock.json'].includes(path))) {
     nodeTests.add('scripts/i18n/catalog-source-contract.test.mjs')
     nodeTests.add('scripts/i18n/check-resources.test.mjs')
   }
@@ -89,6 +89,7 @@ export function plan(paths, exists = existsSync) {
     || ['src/lib/node-authoring/catalog.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
       'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'tests/fixtures/i18n/node-catalog-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-node-catalog.test.ts', 'tests/regression/R-I18N-node-catalog-ui.test.tsx',
+      'tests/regression/R-I18N-node-run-click-language.test.tsx',
       'tests/regression/R-FLOW3A-domain-node-contract.test.ts', 'tests/regression/R-FLOW3B-domain-node-execution.test.ts',
       'tests/regression/R-FLOW3C-domain-node-sync.test.ts', 'tests/regression/R-SFQA057-node-domain-adoption-ui.test.tsx')
     typeConfigs.push('tsconfig.json')
@@ -325,7 +326,7 @@ export function plan(paths, exists = existsSync) {
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
       'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/bindings.ts', 'src/lib/node-authoring/freshness.ts',
       'tests/fixtures/i18n/node-detail-legacy-v1.json'].includes(path))) {
-    units.push('tests/regression/R-I18N-node-detail-language.test.ts', 'tests/regression/R-SFQA051-node-resume-freshness.test.ts',
+    units.push('tests/regression/R-I18N-node-detail-language.test.ts', 'tests/regression/R-I18N-node-run-click-language.test.tsx', 'tests/regression/R-SFQA051-node-resume-freshness.test.ts',
       'tests/regression/R-FLOW3A-domain-node-contract.test.ts', 'tests/regression/R-FLOW3B-domain-node-execution.test.ts',
       'tests/regression/R-FLOW3C-domain-node-sync.test.ts', 'tests/regression/R-SFQA057-node-domain-adoption-ui.test.tsx',
       'tests/regression/R-I18N-master-detail-language.test.ts', 'tests/regression/R-I18N-detail-scene.test.tsx')

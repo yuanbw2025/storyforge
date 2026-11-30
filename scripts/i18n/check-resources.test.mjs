@@ -3,10 +3,28 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { checkResources, parseResourceJSON } from './check-resources.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+
+test('the actual six-language CI checker bootstraps on a fresh checkout with no installed dependencies', () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-clean-checkout-'))
+  try {
+    fs.cpSync(path.join(root, 'src/i18n'), path.join(fixtureRoot, 'src/i18n'), { recursive: true,
+      filter: source => fs.lstatSync(source).isDirectory() || /\.(?:json|mjs)$/.test(source) })
+    for (const file of ['package.json', 'scripts/i18n/check-resources.mjs', 'src/lib/ai/builtin-prompt-identities.json',
+      'src/lib/ai/builtin-workflow-identities.json', 'docs/roadmap/internationalization-work-matrix.json']) {
+      const target = path.join(fixtureRoot, file)
+      fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(path.join(root, file), target)
+    }
+    assert.equal(fs.existsSync(path.join(fixtureRoot, 'node_modules')), false)
+    const output = execFileSync(process.execPath, ['scripts/i18n/check-resources.mjs'], { cwd: fixtureRoot,
+      env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, encoding: 'utf8', timeout: 15_000 })
+    assert.match(output, /i18n resources passed: 6 locales/)
+  } finally { fs.rmSync(fixtureRoot, { recursive: true, force: true }) }
+})
 
 test('duplicate/escaped resource keys cannot silently replace a message', () => {
   assert.throws(() => parseResourceJSON('{"save":"a","save":"b"}', 'test'), /Duplicate/)
