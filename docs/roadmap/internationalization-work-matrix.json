@@ -858,6 +858,11 @@
           "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
           "batch": "shared-candidate-review-56",
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
+        },
+        {
+          "commit": "f8196b16cea36e48cb832c16a49b1939fc7fcb8b",
+          "batch": "source-gate-105",
+          "result": "Mandatory PR merge-tree incremental new-copy scan with exact source/evidence reviews;116Node tests, original strict scoped tooling types and lint,633NW pins and25independent comparisons verified. Existing backlog, dynamic text and actual full-product language detection remain pending."
         }
       ],
       "openIssues": []
@@ -9350,6 +9355,40 @@
       "artifact": "prompt-coverage-8694f6458",
       "remaining": [
         "仓库外证据包prompt-coverage-8694f6458绑定本批源码、修改前资源、最终原子资源/语义/机器控制审查、回归/类型/失败记录、实际构建资源/ZIP和新旧基线核对；凭据、端点、私有profile和原始供应商响应不封入或入Git。下一步继续节点/历史显示、详细parser/type/durable与采纳默认场景名、其它固定请求/Context包装、产品页面/客户端/播放器UI/帮助/媒资/计量以及新增修改的全来源残留门。I18N-05仍in-progress，外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、合并、部署或发行。"
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "source-gate-105",
+      "date": "2026-12-01",
+      "baseCommit": "0dc7cf2835f1e5535dc4b835fa4225067f9cd678",
+      "sourceCommit": "f8196b16cea36e48cb832c16a49b1939fc7fcb8b",
+      "verificationCommit": "f8196b16cea36e48cb832c16a49b1939fc7fcb8b",
+      "status": "incremental-source-copy-gate-integrated-on-every-pr;whole-source-existing-backlog-and-real-product-acceptance-pending",
+      "scope": [
+        "新增源码检查批次105（source-gate-105）：基线0dc7cf283，实现f8196b16c。属于工程底座研发；每次PR在真实merge tree上无条件执行check-changed-source，沿用同次六语言资源检查。无需新增界面功能也执行，产品目录之外的客户端、播放器、公共资源、工具运行端和公开文档均按路径归属检查。src及嵌入播放器JS/TS需要AST时由同一归属策略触发依赖安装；工程文档/测试也记入差异表，但不冒充产品文案。",
+        "代码扫描用项目TypeScript AST读取字符串、模板片段、JSX正文和常见可见属性/错误提示，不执行源代码；涵盖解码后的Unicode中文及常见非中文自然语言。非代码继续复用全量盘点的直接/Unicode/HTML/URI转义Han检测，绑定完整行；按文件和出现次数比较，新增复制不能借旧值通过。源语言/外文词典沿用严格六语言资源门。二进制/编码未知的新改动明确要求审查，源码及证据的普通/断裂符号链接拒绝读取。",
+        "scripts/i18n/source-reviews.json初始为空；稳定协议、作者原文、已本地化公开材料或无文字媒资的必要保留须绑定精确文件内容SHA、字面量SHA、允许次数、具体原因及当前证据SHA，失效证据不放行。不得用该记录豁免产品文案的六语言同步。检查是增量防回归门：不能证明旧残留清零，动态拼接/间接文案及非代码中的非Han自然语言继续按强制影响检查与实际六语言路径核对。"
+      ],
+      "evidence": [
+        {
+          "command": "Source gate and continuous scope routing, strict affected-tooling types and lint",
+          "result": "18项新增来源门和98项持续路由测试通过，共116项；真实隔离Git仓库验证提交树不受脏工作区替换、修改/新建/删除/未跟踪文件、不可解析base、准确次数与内容、过期证明、二进制与断裂链接。四个改动工程文件按原严格tooling配置定向类型和工程零告警lint通过。首轮类型发现新变量ts缺显式联合类型，补JSDoc后通过；没有放宽配置。新测试初次语法检查发现多余括号，运行前修复。"
+        },
+        {
+          "command": "Actual source disposition, independent fingerprint and behavior comparisons",
+          "result": "真实工作区及提交树检查无未审新增；633项NW指纹独立测量与核对，25项独立比较通过，除input/run外全部观察与104一致；领域63/IR18哈希核实不变后复用。没有应用运行时、三注册表、表/schema、用户数据或AI请求变化，因此不重复应用构建、浏览器、模型或原生测试。模板仍251/251、select53/53；I18N-27仍in-progress，静态门不是全项目验收。"
+        }
+      ],
+      "artifact": "source-gate-f8196b16c",
+      "remaining": [
+        "仓库外证据包source-gate-f8196b16c保存本批源码、严格配置/测试/lint及中间失败记录、完整差异归属和基线核对。Guide当前模板/select数字同步到104实际结果，原历史批次保持原证据。继续节点UI/默认内容/失败身份和其它产品/客户端/帮助/媒资/计量；外语ready:false、全项目not-complete、总目标active，未push、合并、部署或发行。"
       ],
       "delivery": {
         "localBranch": true,
