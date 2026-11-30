@@ -1,7 +1,11 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
 import { chat, resolveRequestConfig } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, outlineRulesInputGuidance } from '../../i18n/outline-rules-generation'
+import { captureOutlineRulesPromptV1, prepareCapturedOutlineRulesPromptV1, freezeOutlineRulesPromptV1, outlineRulesDispatchGuardV1, type OutlineRulesPromptRuntimeV1 } from './outline-rules-prompt'
+import type { PromptExecutionOptionsV1, PromptExecutionEvidenceV1 } from './prompt-execution'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
 import type {
@@ -57,7 +61,7 @@ export interface CharacterDrivenCopilotSnapshotV1 {
   arcCharacters: CharacterDrivenArcIdentityV1[]
 }
 
-export interface CharacterDrivenCopilotInputV1 {
+export interface CharacterDrivenCopilotInputV1 extends OutlineRulesPromptRuntimeV1 {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -76,6 +80,7 @@ export interface CharacterDrivenCopilotInputV1 {
 }
 
 export interface PreparedCharacterDrivenCopilotV1 {
+  promptExecutionEvidence?: PromptExecutionEvidenceV1
   node: GenerationNode<
     CharacterDrivenCopilotInputV1,
     CharacterDrivenPlotVolume[],
@@ -295,7 +300,9 @@ async function readSnapshot(
 }
 
 function buildMessages(input: CharacterDrivenCopilotInputV1): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('plot.character-driven')
+  if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const locale = input.instructionLocale ?? 'zh-CN', t = outlineRulesGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('plot.character-driven', locale)
   const rendered = renderPrompt(template, {
     projectName: input.projectName,
     genres: input.genres,
@@ -305,19 +312,13 @@ function buildMessages(input: CharacterDrivenCopilotInputV1): ChatMessage[] {
     characterArcs: input.planContext,
     userHint: '',
     worldRulesContext: '',
-  }).messages
+  }, { locale }).messages
   const constrained = appendUserConstraint(rendered, [
     input.inputGuidance,
-    `【本轮操作要求】\n${input.authorRequest}`,
-    '【角色驱动编排硬约束】',
-    '1. 已确认的故事核心、主线、支线、世界规则和已有大纲都是边界；不得另起主线或静默改写上游。',
-    '2. 所有作者指定角色都必须进入至少一章，并在 arcProgress 中写清触发事件、状态变化及其对本卷主线的作用。',
-    '3. keyCharacters 只能使用正式上下文或本次角色弧方案中已经出现的角色名，不得临时发明角色。',
-    '4. 规划中的未来事件不等于角色已经知情；摘要必须通过目击、调查、告知等剧情动作释放信息，不得让角色预知后续安排或其它未接触剧情线。',
-    '5. 若角色终点与既有主线冲突，在 volumeSummary/characterArcs 中明确冲突和建议，不得擅改既有主线。',
-    '6. 只输出严格 JSON 数组，不输出 Markdown、解释或额外字段；字段必须严格为 volumeTitle、volumeSummary、characterArcs、chapters，以及章节内 title、summary、keyCharacters、arcProgress。',
+    t('driven_request', { request: input.authorRequest }),
+    t('driven_hard'),
   ].join('\n'))
-  return appendSimplifiedChineseOutputConstraint(constrained)
+  return appendLanguageOutputConstraint(constrained, locale)
 }
 
 async function adoptCandidate(input: {
@@ -376,6 +377,8 @@ export function characterDrivenCandidateMatchesPlanV1(
 
 export async function prepareCharacterDrivenCopilotV1(
   input: {
+    locale?: LangCode
+    promptExecution?: PromptExecutionOptionsV1
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -391,11 +394,15 @@ export async function prepareCharacterDrivenCopilotV1(
   },
   dependencies: CharacterDrivenCopilotDependenciesV1 = {},
 ): Promise<PreparedCharacterDrivenCopilotV1> {
+  const prompt = captureOutlineRulesPromptV1('plot.character-driven', input)
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}), ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}) }
+  const locale = prompt.locale, t = outlineRulesGenerationTranslator(locale)
   const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.character-driven')
   if (skill.executionMode !== 'character-driven') {
     throw new Error('角色驱动 Copilot 只接受 outline.character-driven Skill。')
   }
+  await prepareCapturedOutlineRulesPromptV1(prompt)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
@@ -428,6 +435,7 @@ export async function prepareCharacterDrivenCopilotV1(
   const planContext = await executeAgentTool(
     'read_character_driven_plan',
     {
+      locale,
       projectId: input.projectId,
       scope,
       worldGroupId: input.worldGroupId,
@@ -442,6 +450,7 @@ export async function prepareCharacterDrivenCopilotV1(
     throw new Error(planContext.error || '当前角色驱动方案没有可用输入。')
   }
   const assembled = await assembleContext({
+    locale,
     projectId: input.projectId,
     scope,
     worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
@@ -461,12 +470,13 @@ export async function prepareCharacterDrivenCopilotV1(
     inputState,
   )
   const nodeInput: CharacterDrivenCopilotInputV1 = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
     planId: input.planId,
     authorRequest: request,
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: outlineRulesInputGuidance(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState)),
     planContext: planContext.content,
     assembled,
     snapshot,
@@ -477,6 +487,11 @@ export async function prepareCharacterDrivenCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
+  Object.assign(nodeInput, await freezeOutlineRulesPromptV1(prompt, {
+    context: { projectName: nodeInput.projectName, genres: nodeInput.genres, worldContext: nodeInput.assembled.text, storyCore: '', existingOutline: '', characterArcs: nodeInput.planContext, userHint: '', worldRulesContext: '' },
+    hardSystem: [nodeInput.inputGuidance, t('driven_hard')].join('\n'), authorInstruction: request,
+    generationOverrides: input.generationOverrides, defaultTemperature: 0.55,
+  }))
   const node = createCharacterDrivenCopilotNodeV1(nodeInput, dependencies)
   return {
     node,
@@ -485,7 +500,8 @@ export async function prepareCharacterDrivenCopilotV1(
     contextSources: contextEvidence.included,
     contextEvidence,
     snapshot,
-    label: '角色驱动卷章方案',
+    label: t('labelDriven'),
+    ...(nodeInput.promptExecutionEvidence ? { promptExecutionEvidence: nodeInput.promptExecutionEvidence } : {}),
   }
 }
 
@@ -493,6 +509,7 @@ export function createCharacterDrivenCopilotNodeV1(
   input: CharacterDrivenCopilotInputV1,
   dependencies: CharacterDrivenCopilotDependenciesV1 = {},
 ): PreparedCharacterDrivenCopilotV1['node'] {
+  const beforeDispatch = outlineRulesDispatchGuardV1('plot.character-driven', input)
   const readCurrent = dependencies.readCurrent
     ?? (() => readSnapshot(input.projectId, input.scope, input.planId))
   const saveCandidate = dependencies.saveCandidate ?? (volumes => adoptCandidate({
@@ -515,13 +532,16 @@ export function createCharacterDrivenCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.55,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal))
+  }, input.signal, ...(beforeDispatch ? [{ beforeModelDispatch: beforeDispatch }] as const : [] as const)))
   return {
     id: `agent.outline.character-driven:${input.projectId}:${input.planId}:${input.snapshot.serialized.length}`,
     kind: 'outline.character-driven',
     editableInput: true,
     assembleInput: buildMessages,
-    run: async messages => parseCharacterDrivenCandidateDraftV1(await runAI(messages)),
+    run: async messages => {
+      if (beforeDispatch) await beforeDispatch()
+      return parseCharacterDrivenCandidateDraftV1(await runAI(messages))
+    },
     gate: output => {
       const issues = candidateIssues(output, input.snapshot)
       return { status: issues.length ? 'blocked' : 'pass', issues }

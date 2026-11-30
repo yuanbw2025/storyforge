@@ -31,6 +31,8 @@ import ScopedWorldAuthoringBoundary from '../world-group/ScopedWorldAuthoringBou
 import { LocalSaveStatus } from '../shared/InlineEdit'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useCharacterDrivenInputDraft } from './useCharacterDrivenInputDraft'
+import { useTranslation } from '../../i18n'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 
 type CharacterArcInput = CharacterDrivenPlanArc
 type PlotVolume = CharacterDrivenPlotVolume
@@ -60,6 +62,7 @@ export default function CharacterDrivenPlotPanel({ project, worldGroupId }: Prop
   </ScopedWorldAuthoringBoundary>
 }
 function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
+  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang)
   const confirmed = useContext(AuthorRecordSaveScopeV1) !== null
   const { characters: liveCharacters, loadedScope: characterScope, loadAll: loadChars } = useCharacterStore()
   const retainedCharacters = useRef<Character[]>([])
@@ -184,15 +187,17 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   // 开始生成
   const handleGenerate = async () => {
     if (!currentPlan?.id || arcs.length === 0 || arcs.some(a => !a.initialState.trim() || !a.targetState.trim())) return
+    const locale = lang, instruction = t('defaultDriven'), planId = currentPlan.id
     await inputDraft.flush(false, true)
     await copilot.submitTargetedRequest(
-      '依据当前角色驱动方案的起始状态、目标状态和作者要求，编排与既有主线一致的卷章方案。',
+      instruction,
       {
         agentId: 'outline',
         skillId: 'outline.character-driven',
-        instruction: '依据当前角色驱动方案的起始状态、目标状态和作者要求，编排与既有主线一致的卷章方案。',
-        characterDrivenPlanId: currentPlan.id,
+        instruction,
+        characterDrivenPlanId: planId,
       },
+      locale,
     )
   }
 

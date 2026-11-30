@@ -162,6 +162,7 @@ describe('R-HARNESS35 · 角色驱动面板接入 outline.character-driven Skill
         skillId: 'outline.character-driven',
         characterDrivenPlanId: 42,
       }),
+      'zh-CN',
     )
   })
 
@@ -187,6 +188,7 @@ describe('R-HARNESS35 · 角色驱动面板接入 outline.character-driven Skill
         label: '角色驱动卷章方案',
         contextSources: ['characterDrivenPlan', 'storyCore'],
         contextEvidence: {
+          profile: 'balanced',
           included: ['characterDrivenPlan', 'storyCore'],
           trimmed: [],
           estimatedInputTokens: 420,

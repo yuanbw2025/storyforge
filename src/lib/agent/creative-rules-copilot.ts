@@ -1,6 +1,10 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
-import { appendSimplifiedChineseOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, outlineRulesInputGuidance, explicitCreativeRuleFieldFromRequestV1, type OutlineRulesGenerationKey } from '../../i18n/outline-rules-generation'
+import { captureOutlineRulesPromptV1, prepareCapturedOutlineRulesPromptV1, freezeOutlineRulesPromptV1, outlineRulesDispatchGuardV1, type OutlineRulesPromptRuntimeV1 } from './outline-rules-prompt'
+import type { PromptExecutionOptionsV1, PromptExecutionEvidenceV1 } from './prompt-execution'
 import { chat, resolveRequestConfig } from '../ai/client'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
@@ -62,7 +66,7 @@ export interface CreativeRulesCopilotSnapshotV1 {
   values: Record<CreativeRulesField, string>
 }
 
-interface CreativeRulesCopilotInputV1 {
+interface CreativeRulesCopilotInputV1 extends OutlineRulesPromptRuntimeV1 {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -81,6 +85,7 @@ interface CreativeRulesCopilotInputV1 {
 }
 
 export interface PreparedCreativeRulesCopilotV1 {
+  promptExecutionEvidence?: PromptExecutionEvidenceV1
   node: GenerationNode<CreativeRulesCopilotInputV1, CreativeRulesCopilotCandidateV1, AdoptResult>
   prepared: PreparedGenerationNode
   input: CreativeRulesCopilotInputV1
@@ -97,15 +102,6 @@ interface CreativeRulesCopilotDependenciesV1 {
   readCurrent?: () => Promise<CreativeRulesCopilotSnapshotV1>
   adoptOutput?: (candidate: CreativeRulesCopilotCandidateV1) => Promise<AdoptResult>
 }
-
-const FIELD_LABELS: Record<CreativeRulesField, string> = {
-  writingStyle: '写作风格',
-  atmosphere: '基调和氛围',
-  specialRequirements: '特殊创作要求',
-  systemFictionElements: '系统文元素',
-}
-
-
 
 export class CreativeRulesCopilotStaleError extends Error {
   constructor() {
@@ -163,7 +159,7 @@ function assertAuthorRequest(value: string): string {
 }
 
 export function resolveCreativeRulesFieldV1(request: string): CreativeRulesField {
-  const explicit = /目标字段\s*=\s*(writingStyle|atmosphere|specialRequirements|systemFictionElements)\b/i.exec(request)?.[1]
+  const explicit = explicitCreativeRuleFieldFromRequestV1(request)
   if (explicit) {
     return CREATIVE_RULES_FIELDS.find(field => field.toLowerCase() === explicit.toLowerCase())!
   }
@@ -238,31 +234,38 @@ function candidateIssues(
   return issues
 }
 
+function creativeRulesConstraints(input: CreativeRulesCopilotInputV1, includeCurrent = true): string[] {
+  const t = outlineRulesGenerationTranslator(input.instructionLocale ?? 'zh-CN')
+  const example = JSON.stringify({ field: input.targetField, value: input.targetField === 'systemFictionElements' ? createSystemFictionElementsV1() : t('candidateText') })
+  return [t('rules_heading'), t('rules_target', { field: input.targetField, label: t(('field_' + input.targetField) as OutlineRulesGenerationKey) }),
+    t('rules_boundaries'), t('rules_specific'),
+    input.targetField === 'systemFictionElements'
+      ? t('rules_schemaElements', { example }) + (includeCurrent ? t('rules_currentElements', { current: input.snapshot.values.systemFictionElements || t('notSet') }) : '')
+      : t('rules_schemaText', { example }),
+  ]
+}
+
 function buildMessages(input: CreativeRulesCopilotInputV1): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('rules.generate')
+  if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const locale = input.instructionLocale ?? 'zh-CN', t = outlineRulesGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('rules.generate', locale)
   const rendered = renderPrompt(template, {
     projectName: input.projectName,
     genres: input.genres,
-    dimension: FIELD_LABELS[input.targetField],
+    dimension: t(('field_' + input.targetField) as OutlineRulesGenerationKey),
     worldContext: '',
     storyCore: '',
     userHint: '',
-  }).messages
+  }, { locale }).messages
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+    ? t('rules_supplemental', { text: input.supplementalContext.trim() })
     : ''
-  return appendSimplifiedChineseOutputConstraint(appendUserConstraint(rendered, [
+  return appendLanguageOutputConstraint(appendUserConstraint(rendered, [
     input.inputGuidance,
-    `【作者要求】\n${input.authorRequest}${supplemental}`,
-    `【正式上下文】\n${input.assembled.text || '（当前没有已填写的正式设定）'}`,
-    '【创作规则候选硬约束】',
-    `1. 本轮目标字段是 ${input.targetField}（${FIELD_LABELS[input.targetField]}），只允许建议这个字段。`,
-    '2. 世界观、故事核心和其它已确认创作规则都是约束；缺失内容可以做最小建议，但不得声称已经成为 Canon。',
-    '3. 建议必须具体、可执行，同时写清应做什么和应避免什么；不得顺手改写其它规则字段。',
-    input.targetField === 'systemFictionElements'
-      ? `4. 只输出严格 JSON 对象：{"field":"systemFictionElements","value":${JSON.stringify(createSystemFictionElementsV1())}}。value 为当前版本对象，五项允许留白，不改已确认事实。默认 enabled=false；作者确认后自行启用。不要附解释或其它字段。当前元素（仅供本字段编辑参考）：${input.snapshot.values.systemFictionElements || '未设置'}。`
-      : `4. 只输出严格 JSON 对象，不输出 Markdown 围栏、解释或额外字段：{"field":"${input.targetField}","value":"候选正文"}`,
-  ].join('\n\n')))
+    t('rules_author', { request: input.authorRequest, supplemental }),
+    t('rules_context', { text: input.assembled.text || t('emptyContext') }),
+    ...creativeRulesConstraints(input),
+  ].join('\n\n')), locale)
 }
 
 async function adoptCandidate(input: {
@@ -327,6 +330,8 @@ export function creativeRulesCandidateMatchesRowV1(
 
 export async function prepareCreativeRulesCopilotV1(
   input: {
+    locale?: LangCode
+    promptExecution?: PromptExecutionOptionsV1
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -342,11 +347,15 @@ export async function prepareCreativeRulesCopilotV1(
   },
   dependencies: CreativeRulesCopilotDependenciesV1 = {},
 ): Promise<PreparedCreativeRulesCopilotV1> {
+  const prompt = captureOutlineRulesPromptV1('rules.generate', input)
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}), ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}) }
+  const locale = prompt.locale, t = outlineRulesGenerationTranslator(locale)
   const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.creative-rules')
   if (skill.executionMode !== 'creative-rules') {
     throw new Error('创作规则 Copilot 只接受 world-origin.creative-rules Skill。')
   }
+  await prepareCapturedOutlineRulesPromptV1(prompt)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
@@ -377,6 +386,7 @@ export async function prepareCreativeRulesCopilotV1(
       })
     : undefined
   const assembled = await assembleContext({
+    locale,
     projectId: input.projectId,
     scope,
     worldGroupId,
@@ -396,12 +406,13 @@ export async function prepareCreativeRulesCopilotV1(
   )
   const targetField = resolveCreativeRulesFieldV1(request)
   const nodeInput: CreativeRulesCopilotInputV1 = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     worldGroupId,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: outlineRulesInputGuidance(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState)),
     targetField,
     assembled,
     snapshot,
@@ -412,6 +423,14 @@ export async function prepareCreativeRulesCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
+  Object.assign(nodeInput, await freezeOutlineRulesPromptV1(prompt, {
+    context: { projectName: nodeInput.projectName, genres: nodeInput.genres, dimension: t(('field_' + targetField) as OutlineRulesGenerationKey), worldContext: '', storyCore: '', userHint: '' },
+    hardSystem: [nodeInput.inputGuidance, ...creativeRulesConstraints(nodeInput, false)].join('\n\n'), authorInstruction: request,
+    additionalUserMessages: [t('rules_context', { text: assembled.text || t('emptyContext') }),
+      ...(nodeInput.supplementalContext.trim() ? [t('rules_supplemental', { text: nodeInput.supplementalContext.trim() })] : []),
+      ...(targetField === 'systemFictionElements' ? [t('rules_currentElements', { current: snapshot.values.systemFictionElements || t('notSet') })] : [])],
+    generationOverrides: input.generationOverrides, defaultTemperature: 0.45,
+  }))
   const node = createCreativeRulesCopilotNodeV1(nodeInput, dependencies)
   return {
     node,
@@ -421,7 +440,8 @@ export async function prepareCreativeRulesCopilotV1(
     contextEvidence,
     snapshot,
     targetField,
-    label: FIELD_LABELS[targetField],
+    label: t(('field_' + targetField) as OutlineRulesGenerationKey),
+    ...(nodeInput.promptExecutionEvidence ? { promptExecutionEvidence: nodeInput.promptExecutionEvidence } : {}),
     modelIdentity: { provider: config.provider, model: config.model },
   }
 }
@@ -430,6 +450,7 @@ export function createCreativeRulesCopilotNodeV1(
   input: CreativeRulesCopilotInputV1,
   dependencies: CreativeRulesCopilotDependenciesV1 = {},
 ): PreparedCreativeRulesCopilotV1['node'] {
+  const beforeDispatch = outlineRulesDispatchGuardV1('rules.generate', input)
   const readCurrent = dependencies.readCurrent ?? (() => readSnapshot(input.projectId, input.scope))
   const adoptOutput = dependencies.adoptOutput ?? (candidate => adoptCandidate({
     projectId: input.projectId,
@@ -451,13 +472,16 @@ export function createCreativeRulesCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.45,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal))
+  }, input.signal, ...(beforeDispatch ? [{ beforeModelDispatch: beforeDispatch }] as const : [] as const)))
   return {
     id: `agent.world-foundation.creative-rules:${input.projectId}:${input.targetField}:${input.snapshot.updatedAt ?? 0}`,
     kind: 'world-foundation.creative-rules',
     editableInput: true,
     assembleInput: buildMessages,
-    run: async messages => parseCreativeRulesCandidateDraftV1(await runAI(messages)),
+    run: async messages => {
+      if (beforeDispatch) await beforeDispatch()
+      return parseCreativeRulesCandidateDraftV1(await runAI(messages))
+    },
     gate: output => {
       const issues = candidateIssues(output, input)
       return { status: issues.length ? 'blocked' : 'pass', issues }
@@ -475,6 +499,7 @@ export function createCreativeRulesCopilotNodeV1(
 
 export function formatCreativeRulesGenerationRequestV1(input: {
   field: CreativeRulesField
-}): string {
-  return `生成创作规则字段。目标字段=${input.field}。`
+}, locale: LangCode = 'zh-CN'): string {
+  const t = outlineRulesGenerationTranslator(locale)
+  return t('requestRules', { marker: t('requestMarker'), field: input.field })
 }

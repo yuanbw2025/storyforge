@@ -3,6 +3,7 @@ import type { LangCode } from './catalog'
 import type { RegisteredContextTranslator } from './registered-context-source'
 import source from './domains/registered-context/zh-CN.json'
 import manifest from './catalog-source-hashes.json'
+import { outlineRulesGenerationTranslator } from './outline-rules-generation-source'
 
 const DOMAIN = 'domain:registered-context'
 export const REGISTERED_CONTEXT_SOURCE_HASH = manifest.catalogs[DOMAIN].sourceHash
@@ -22,6 +23,11 @@ export const registeredContextTranslator: (locale: LangCode) => RegisteredContex
 export function registeredContextSourceLabel(key: string, locale: LangCode, fallback: string): string {
   const t = registeredContextTranslator(locale)
   switch (key) {
+    case 'characters': return outlineRulesGenerationTranslator(locale)('sourceLabelCharacters')
+    case 'targetCharacter': return outlineRulesGenerationTranslator(locale)('sourceLabelTarget')
+    case 'manualText': return outlineRulesGenerationTranslator(locale)('sourceLabelManual')
+    case 'characterDrivenPlan': return outlineRulesGenerationTranslator(locale)('sourceLabelPlan')
+    case 'creativeRules': return outlineRulesGenerationTranslator(locale)('sourceLabelRules')
     case 'inspirationWorkspace': return t('labelInspirationWorkspace')
     case 'workStatus': return t('labelWorkStatus')
     case 'worldGroups': return t('labelWorldGroups')

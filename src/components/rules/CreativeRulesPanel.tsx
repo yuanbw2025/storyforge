@@ -2,6 +2,8 @@ import { CTextarea } from '../shared/CompositionInput'
 import { InlineTextarea, LocalSaveStatus } from '../shared/InlineEdit'
 import CandidateMarkdownField from '../agent/CandidateMarkdownField'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
+import { useTranslation } from '../../i18n'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Check, Loader2, Microscope, Plus, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
 import { useCreativeRulesStore } from '../../stores/project-singletons'
@@ -48,6 +50,7 @@ export default function CreativeRulesPanel({ project, initialRulesId, confirmedL
 }
 
 function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves = false }: Props) {
+  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang)
   const activeWork = useActiveWork(project)
   const { creativeRules: cachedRules, loadAll, save } = useCreativeRulesStore()
   const scope = useMemo<WorkspaceScope | null>(() => (
@@ -232,15 +235,16 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     || (project.enableMultiWorld === true && activeGroupId == null)
 
   const generateField = async (target: CreativeRulesField) => {
-    const instruction = formatCreativeRulesGenerationRequestV1({ field: target })
+    const locale = lang, instruction = formatCreativeRulesGenerationRequestV1({ field: target }, locale)
     await copilot.submitTargetedRequest(
-      `${instruction} 为“${activeWork?.title ?? '当前作品'}”提供可执行建议。`,
+      t('defaultRulesWork', { instruction, work: activeWork?.title ?? t('currentWork') }),
       {
         id: `creative-rules-${target}`,
         agentId: 'world-origin',
         skillId: 'world-origin.creative-rules',
         instruction,
       },
+      locale,
     )
   }
 

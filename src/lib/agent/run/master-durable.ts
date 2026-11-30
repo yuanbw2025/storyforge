@@ -560,6 +560,9 @@ function promptModuleForPlanTaskV1(
   if (skill.executionMode === 'history-text') return historyTextRequest?.field === 'joint' ? 'history.overview-calendar' : historyTextRequest?.field === 'eraSystem' ? 'history.calendar' : 'history.overview'
   if (skill.executionMode === 'worldview-field') return 'worldview.dimension'
   if (skill.executionMode === 'story-core') return 'story.generate'
+  if (skill.executionMode === 'character-driven') return 'plot.character-driven'
+  if (skill.executionMode === 'character-revision') return 'plot.character-revision'
+  if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
   return null
 }

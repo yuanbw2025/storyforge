@@ -437,8 +437,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:983` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1101` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1009` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1127` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
@@ -473,7 +473,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:302` |
 | `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:135` |
 | `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:311` |
-| `scene.verify` | `src/components/scene/SceneVerifyPanel.tsx:99` |
+| `scene.verify` | `src/components/scene/SceneVerifyPanel.tsx:102` |
 | `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:690`<br/>`src/lib/agent/run/story-timeline-extraction-durable.ts:761` |
 | `style.learn` | `src/lib/agent/run/style-learning-durable.ts:494` |
 | `world-group.expand` | `src/lib/agent/run/worldview-expand-durable.ts:526` |
@@ -482,21 +482,21 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 ### 动态 category 调用
 
 - `src/lib/adventure/harness.ts:427 · chat`
-- `src/lib/agent/character-lifecycle-copilot.ts:449 · chat`
+- `src/lib/agent/character-lifecycle-copilot.ts:446 · chat`
 - `src/lib/agent/context-compression.ts:379 · chat`
-- `src/lib/agent/inspiration-copilot.ts:394 · chat`
+- `src/lib/agent/inspiration-copilot.ts:415 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
 - `src/lib/agent/outline-copilot.ts:521 · chat`
 - `src/lib/agent/outline-copilot.ts:756 · chat`
 - `src/lib/agent/prose-copilot.ts:725 · chat`
 - `src/lib/agent/prose-copilot.ts:982 · chat`
-- `src/lib/agent/run/codex-extraction-durable.ts:832 · chat`
-- `src/lib/agent/run/history-agent-durable.ts:553 · chat`
+- `src/lib/agent/run/codex-extraction-durable.ts:851 · chat`
+- `src/lib/agent/run/history-agent-durable.ts:555 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:588 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:213 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1718 · chat`
-- `src/lib/agent/story-core-copilot.ts:606 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1045 · chat`
+- `src/lib/agent/story-core-copilot.ts:614 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1017 · chat`
 - `src/lib/character-interaction/harness.ts:933 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
 - `src/lib/character-interaction/situation-harness.ts:190 · chat`
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `497e66c70`
+生成时间基准:commit `e78f8c4e2`

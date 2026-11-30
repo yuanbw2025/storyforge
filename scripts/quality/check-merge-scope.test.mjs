@@ -856,3 +856,23 @@ test('prompt resource growth keeps actual production data round-trips and origin
     assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/prompt-resource-chunks.test.mjs'), file)
   }
 })
+
+test('outline/rules runtime resources retain actual native messages, old durable restoration, adoption and directly affected UI checks', () => {
+  for (const path of ['src/i18n/domains/outline-rules-generation/fr.json','src/i18n/outline-rules-generation.ts','src/i18n/outline-rules-generation-source.ts',
+    'src/lib/agent/outline-rules-prompt.ts','src/lib/agent/prompt-execution.ts','src/lib/agent/orchestrator.ts',
+    'src/lib/agent/run/master-durable.ts','src/lib/registry/context-sources.ts','src/lib/ai/context-builder.ts',
+    'src/lib/prose/system-fiction-contract.ts','src/lib/story-planning/character-revision.ts',
+    'src/components/outline/CharacterDrivenPlotPanel.tsx','src/components/outline/CharacterRevisionPanel.tsx','src/components/rules/CreativeRulesPanel.tsx',
+    'src/i18n/domains/character-authoring/en.json','src/i18n/domains/character-ui/de.json',
+    'tests/fixtures/i18n/outline-rules-runtime-legacy-v1.json','tests/fixtures/i18n/outline-rules-context-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-rules-runtime.test.ts','R-I18N-outline-rules-context.test.ts',
+      'R-HARNESS35-character-driven-agent.test.ts','R-HARNESS36-character-revision-agent.test.ts','R-HARNESS39-creative-rules-agent.test.ts',
+      'R-HARNESS35-character-driven-panel-ui.test.tsx','R-HARNESS36-character-revision-panel-ui.test.tsx','R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'R-CF12-character-revision.test.ts','R-SFQA064-character-revision-recovery.test.ts','R-WEH0F-prompt-execution.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+      assert.ok(existsSync('tests/regression/' + suite), suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

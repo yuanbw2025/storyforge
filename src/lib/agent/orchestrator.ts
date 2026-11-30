@@ -1,4 +1,5 @@
 import { captureCharacterInstructionLanguageV1, assertCurrentCharacterInstructionLanguageV1, characterAuthoringTranslator } from '../../i18n/character-authoring'
+import { captureOutlineRulesInstructionVersionV1, assertCurrentOutlineRulesInstructionVersionV1, outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import { capturePowerInstructionLanguageV1, assertCurrentPowerInstructionLanguageV1, powerTranslator } from '../../i18n/power-authoring'
 import { getLang } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
@@ -224,6 +225,7 @@ import type { StructuredOutputRunEvidenceV1 } from './structured-output-pipeline
 import { usePromptStore } from '../../stores/prompt'
 import {
   freezePromptExecutionOptionsV1,
+  requiresPromptInstructionResourceV1,
   parsePromptExecutionOptionsV1,
   resolvePromptExecutionInstructionLocaleV1,
   promptExecutionRequestForModuleV1,
@@ -480,6 +482,9 @@ function governedPromptModuleForTaskV1(
   if (skill.executionMode === 'history-text') return task.historyTextRequest?.field === 'joint' ? 'history.overview-calendar' : task.historyTextRequest?.field === 'eraSystem' ? 'history.calendar' : 'history.overview'
   if (skill.executionMode === 'worldview-field') return 'worldview.dimension'
   if (skill.executionMode === 'story-core') return 'story.generate'
+  if (skill.executionMode === 'character-driven') return 'plot.character-driven'
+  if (skill.executionMode === 'character-revision') return 'plot.character-revision'
+  if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (task.agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
   return null
 }
@@ -527,6 +532,10 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
     if (task.promptExecution) {
       const frozen = parsePromptExecutionOptionsV1(task.promptExecution, expectedModuleKey)
       await verifyPromptExecutionOptionsV1(frozen)
+      if (requiresPromptInstructionResourceV1(expectedModuleKey)) {
+        resolvePromptExecutionInstructionLocaleV1(frozen, instructionLocale)
+        await assertCurrentOutlineRulesInstructionVersionV1(expectedModuleKey, instructionLocale, frozen.instructionResourceVersion!)
+      }
       return { ...task, promptExecution: frozen }
     }
     const request = promptExecutionRequestForModuleV1(expectedModuleKey)
@@ -536,6 +545,7 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         request,
         template: activeTemplate(expectedModuleKey),
         instructionLocale,
+        ...(requiresPromptInstructionResourceV1(expectedModuleKey) ? { instructionResourceVersion: await captureOutlineRulesInstructionVersionV1(expectedModuleKey, instructionLocale) } : {}),
       }),
     }
   }))
@@ -920,6 +930,7 @@ export async function createMasterAgentPlan(input: {
       task.promptExecution = await freezePromptExecutionOptionsV1({
         request: pinned.promptExecution,
         instructionLocale,
+        ...(requiresPromptInstructionResourceV1(expectedPromptModule) ? { instructionResourceVersion: await captureOutlineRulesInstructionVersionV1(expectedPromptModule, instructionLocale) } : {}),
         ...(pinned.promptExecution.selection === undefined
           ? { template: pinnedTemplateFor(expectedPromptModule) }
           : {}),
@@ -1559,6 +1570,7 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'creative-rules') {
           const prepared = await prepareCreativeRulesCopilotV1({
+            ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -1575,7 +1587,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '创作规则 Skill',
+            callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callRules'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = JSON.stringify(result.output, null, 2)
@@ -1591,6 +1603,7 @@ async function executeSequentialMasterAgentPlan(
               contextEvidence: prepared.contextEvidence,
               baseSnapshot: prepared.snapshot,
               creativeRulesField: prepared.targetField,
+              ...(prepared.promptExecutionEvidence ? { promptExecutionEvidence: prepared.promptExecutionEvidence } : {}),
               workspaceScope: scope,
               dependsOnTaskIds: task.dependsOn,
               generator: prepared.modelIdentity,
@@ -1913,6 +1926,7 @@ async function executeSequentialMasterAgentPlan(
             throw new Error('角色中途重规划任务缺少固定变更请求。')
           }
           const prepared = await prepareCharacterRevisionCopilotV1({
+            ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -1929,7 +1943,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '角色变更影响与中途重规划 Skill',
+            callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callRevision'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
           const draft = serializeCharacterRevisionCandidateV1(result.output)
@@ -1946,6 +1960,7 @@ async function executeSequentialMasterAgentPlan(
               baseSnapshot: prepared.snapshot,
               workspaceScope: scope,
               characterRevisionRequest: task.characterRevisionRequest,
+              ...(prepared.promptExecutionEvidence ? { promptExecutionEvidence: prepared.promptExecutionEvidence } : {}),
               dependsOnTaskIds: task.dependsOn,
               structuredOutputEvidence: result.structuredOutputEvidence,
             },
@@ -1959,6 +1974,7 @@ async function executeSequentialMasterAgentPlan(
             throw new Error('角色驱动规划任务缺少固定方案 ID。')
           }
           const prepared = await prepareCharacterDrivenCopilotV1({
+            ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -1975,7 +1991,7 @@ async function executeSequentialMasterAgentPlan(
             node: prepared.node,
             prepared: prepared.prepared,
             budget,
-            callLabel: '角色驱动卷章编排 Skill',
+            callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callDriven'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
             validate: output => validateDomainCandidateCanon({
               agentId: task.agentId,
@@ -1998,6 +2014,7 @@ async function executeSequentialMasterAgentPlan(
               baseSnapshot: prepared.snapshot,
               workspaceScope: scope,
               characterDrivenPlanId: prepared.snapshot.planId,
+              ...(prepared.promptExecutionEvidence ? { promptExecutionEvidence: prepared.promptExecutionEvidence } : {}),
               dependsOnTaskIds: task.dependsOn,
               structuredOutputEvidence: result.structuredOutputEvidence,
             },

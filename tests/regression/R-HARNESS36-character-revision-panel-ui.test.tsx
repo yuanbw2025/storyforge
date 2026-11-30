@@ -238,6 +238,7 @@ describe('R-HARNESS36 · 中途重规划面板接入 outline.character-revision 
           strategy: 'balanced',
         }),
       }),
+      'zh-CN',
     )
   })
 

@@ -2,6 +2,8 @@ import { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-c
 import { selectReferenceMethods } from '../reference-analysis/context-selection'
 import type { Worldview, StoryCore, PowerSystem, Character, CreativeRules } from '../types'
 import { formatSystemFictionElementsV1 } from '../prose/system-fiction-contract'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, outlineRulesPovLabel, outlineRulesCharacterDimensionLabel, outlineRulesCharacterAxes } from '../../i18n/outline-rules-generation-source'
 import type { HistoricalKeyword, HistoricalKeywordCategory } from '../types/history'
 import { KEYWORD_CATEGORY_LABELS } from '../types/history'
 import { DIMENSION_LABELS, ANALYSIS_DIMENSIONS } from '../types/reference'
@@ -37,26 +39,27 @@ const POV_LABELS: Record<string, string> = {
  * 此前创作规则面板填写的内容从不进入任何生成 prompt（仅 citedIds + 题材预设被用），
  * 导致作者填的写作规范喂不进 AI。此函数补齐该缺口。
  */
-export function buildCreativeRulesContext(rules: CreativeRules | null): string {
+export function buildCreativeRulesContext(rules: CreativeRules | null, locale: LangCode = 'zh-CN'): string {
   if (!rules) return ''
   const parts: string[] = []
-  if (rules.writingStyle) parts.push(`写作风格：${rules.writingStyle}`)
+  const t = outlineRulesGenerationTranslator(locale)
+  if (rules.writingStyle) parts.push(t('ctxStyle', { value: rules.writingStyle }))
   const pov = rules.narrativePOV
-  if (pov) parts.push(`叙事视角：${POV_LABELS[pov] || pov}`)
-  if (rules.atmosphere) parts.push(`基调氛围：${rules.atmosphere}`)
-  if (rules.specialRequirements) parts.push(`特殊要求：${rules.specialRequirements}`)
+  if (pov) parts.push(t('ctxPov', { value: locale === 'zh-CN' ? POV_LABELS[pov] || pov : outlineRulesPovLabel(locale, pov) }))
+  if (rules.atmosphere) parts.push(t('ctxAtmosphere', { value: rules.atmosphere }))
+  if (rules.specialRequirements) parts.push(t('ctxSpecial', { value: rules.specialRequirements }))
   try {
     const proh: string[] = JSON.parse(rules.prohibitions || '[]')
-    if (proh.length) parts.push(`禁止事项：${proh.join('；')}`)
+    if (proh.length) parts.push(t('ctxProhibitions', { value: proh.join(t('listSeparator')) }))
   } catch { /* ignore */ }
   try {
     const cons: string[] = JSON.parse(rules.consistencyRules || '[]')
-    if (cons.length) parts.push(`一致性规则：${cons.join('；')}`)
+    if (cons.length) parts.push(t('ctxConsistency', { value: cons.join(t('listSeparator')) }))
   } catch { /* ignore */ }
-  const systemFiction = formatSystemFictionElementsV1(rules.systemFictionElements)
+  const systemFiction = formatSystemFictionElementsV1(rules.systemFictionElements, locale)
   if (systemFiction) parts.push(systemFiction)
   if (!parts.length) return ''
-  return `【创作规则】（务必遵守）\n${parts.join('\n')}`
+  return t('ctxRulesHeader', { body: parts.join('\n') })
 }
 
 // ── 单一事实源：世界观/故事核心/力量体系的字段格式化（单世界与多世界共用，杜绝漂移） ──
@@ -107,8 +110,9 @@ export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps
  * - 次要角色：一句话描述+关系
  * - NPC/路人：仅名字、戏份与九宫格阵营
  */
-export function buildCharacterContext(characters: Character[]): string {
+export function buildCharacterContext(characters: Character[], locale: LangCode = 'zh-CN'): string {
   if (!characters.length) return ''
+  const t = outlineRulesGenerationTranslator(locale)
   const normalizedCharacters = characters.map(character => ({
     ...character,
     ...normalizeCharacterAxes(character as unknown as Record<string, unknown>),
@@ -118,58 +122,59 @@ export function buildCharacterContext(characters: Character[]): string {
   const supporting = normalizedCharacters.filter(c => c.roleWeight === 'secondary')
   const others = normalizedCharacters.filter(c => c.roleWeight === 'npc' || c.roleWeight === 'extra')
   const axes = (c: Character) =>
-    `${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${ORDER_AXIS_LABELS[c.orderAxis]}${MORAL_AXIS_LABELS[c.moralAxis]}`
+    locale === 'zh-CN' ? `${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${ORDER_AXIS_LABELS[c.orderAxis]}${MORAL_AXIS_LABELS[c.moralAxis]}` : outlineRulesCharacterAxes(locale, c)
 
   const parts: string[] = []
 
   if (core.length) {
-    parts.push('【核心角色（完整信息）】')
+    parts.push(t('charactersCoreHeader'))
     for (const c of core) {
       // 核心角色:从 CHARACTER_DIMENSIONS 单源遍历注入所有已填维度(含 A 扩充的 13 维),
       // 让设计的 价值观/恐惧/目标/弱点… 真正进入生成上下文。relationships 非维度,单列保留。
       // 放开字段硬截断,完整注入(源级 token 软上限仍兜底)。
       const details = [
-        `${c.name}（${axes(c)}）`,
+        t('characterIdentity', { name: c.name, axes: axes(c) }),
         ...CHARACTER_DIMENSIONS.map(d => {
           const v = (c[d.key] as string | undefined)?.trim()
-          return v ? `${d.label}：${v}` : ''
+          return v ? t('characterField', { label: locale === 'zh-CN' ? d.label : outlineRulesCharacterDimensionLabel(locale, d.key), value: v }) : ''
         }),
-        c.relationships?.trim() ? `人物关系：${c.relationships.trim()}` : '',
-      ].filter(Boolean).join('；')
+        c.relationships?.trim() ? t('characterRelationship', { value: c.relationships.trim() }) : '',
+      ].filter(Boolean).join(t('characterDetailsSeparator'))
       parts.push(details)
     }
   }
 
   if (supporting.length) {
-    parts.push('【次要角色（一句话+关系）】')
+    parts.push(t('charactersSupportingHeader'))
     for (const c of supporting) {
-      parts.push(`${c.name}：${c.shortDescription || '（无描述）'}${c.relationships ? `，关系：${c.relationships.slice(0, 80)}` : ''}`)
+      parts.push(t('supportingCharacter', { name: c.name, description: c.shortDescription || t('characterNoDescription'), relationship: c.relationships ? t('supportingRelationship', { value: c.relationships.slice(0, 80) }) : '' }))
     }
   }
 
   if (others.length) {
-    parts.push('【其他角色（仅名字）】')
-    parts.push(others.map(c => `${c.name}（${axes(c)}）`).join('、'))
+    parts.push(t('charactersOthersHeader'))
+    parts.push(others.map(c => t('characterIdentity', { name: c.name, axes: axes(c) })).join(t('characterOthersSeparator')))
   }
 
   return parts.join('\n')
 }
 
 /** Full single-character source for targeted edits; unlike roster context it never downshifts NPC fields. */
-export function buildTargetCharacterContext(character: Character | null): string {
+export function buildTargetCharacterContext(character: Character | null, locale: LangCode = 'zh-CN'): string {
   if (!character) return ''
+  const t = outlineRulesGenerationTranslator(locale)
   const normalized = {
     ...character,
     ...normalizeCharacterAxes(character as unknown as Record<string, unknown>),
   } as Character
-  const axes = `${ROLE_WEIGHT_LABELS[normalized.roleWeight]} · ${ORDER_AXIS_LABELS[normalized.orderAxis]}${MORAL_AXIS_LABELS[normalized.moralAxis]}`
+  const axes = locale === 'zh-CN' ? `${ROLE_WEIGHT_LABELS[normalized.roleWeight]} · ${ORDER_AXIS_LABELS[normalized.orderAxis]}${MORAL_AXIS_LABELS[normalized.moralAxis]}` : outlineRulesCharacterAxes(locale, normalized)
   return [
-    `【本次目标角色】${normalized.name}（${axes}）`,
+    t('targetCharacterHeader', { name: normalized.name, axes }),
     ...CHARACTER_DIMENSIONS.map(dimension => {
       const value = (normalized[dimension.key] as string | undefined)?.trim()
-      return value ? `${dimension.label}：${value}` : `${dimension.label}：（未填写）`
+      return t('characterField', { label: locale === 'zh-CN' ? dimension.label : outlineRulesCharacterDimensionLabel(locale, dimension.key), value: value || t('unfilledDimension') })
     }),
-    normalized.relationships?.trim() ? `人物关系：${normalized.relationships.trim()}` : '人物关系：（未填写）',
+    t('characterRelationship', { value: normalized.relationships?.trim() || t('unfilledDimension') }),
   ].join('\n')
 }
 

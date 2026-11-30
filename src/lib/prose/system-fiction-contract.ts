@@ -1,4 +1,6 @@
 import type { SystemFictionElementsV1 } from '../types/creative-rules'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, OUTLINE_RULES_GENERATION_CATALOGS, OutlineRulesInstructionErrorV1, type OutlineRulesGenerationKey } from '../../i18n/outline-rules-generation-source'
 
 export const SYSTEM_FICTION_ELEMENT_FIELDS = [
   { key: 'protagonistIntent', label: '主角处境与目标', placeholder: '主角想争取什么，为什么现在行动？已有角色资料继续保留。' },
@@ -30,15 +32,20 @@ export function parseSystemFictionElementsV1(value: unknown): SystemFictionEleme
   return { version: 1, enabled: row.enabled, ...Object.fromEntries(SYSTEM_FICTION_ELEMENT_FIELDS.map(({ key }) => [key, row[key]])) } as SystemFictionElementsV1
 }
 
-export function formatSystemFictionElementsV1(value: unknown): string {
+export function formatSystemFictionElementsV1(value: unknown, locale: LangCode = 'zh-CN'): string {
   if (value === undefined) return ''
   const elements = parseSystemFictionElementsV1(value)
   if (!elements.enabled) return ''
-  const fields = SYSTEM_FICTION_ELEMENT_FIELDS.flatMap(({ key, label }) => elements[key].trim() ? [`${label}：${elements[key]}`] : [])
+  const t = outlineRulesGenerationTranslator(locale)
+  const fields = SYSTEM_FICTION_ELEMENT_FIELDS.flatMap(({ key, label }) => {
+    const messageKey = ('system_' + key) as OutlineRulesGenerationKey
+    if (OUTLINE_RULES_GENERATION_CATALOGS['zh-CN'][messageKey] !== label) throw new OutlineRulesInstructionErrorV1(locale)
+    return elements[key].trim() ? [t('systemField', { label: t(messageKey), value: elements[key] })] : []
+  })
   return [
-    '【系统文作者要求 v1】',
-    '以下是作者确认的写作意图和机制约束；成长回报属于规划，不代表已兑现。已确认正文与事实有冲突时必须报告，不自动改写历史。',
+    t('systemHeader'),
+    t('systemBoundary'),
     ...fields,
-    '按作者设定选择签到、日常、成长或强主角写法，不自动添加惩罚、固定面板或同一种胜利过程。',
+    t('systemChoice'),
   ].join('\n')
 }

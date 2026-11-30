@@ -252,6 +252,25 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-generation|character-authoring|character-ui|registered-context|prose-generation)\/|outline-rules-generation(?:-source)?\.|character-authoring\.|character-ui\.|registered-context\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/outline-rules-prompt.ts',
+      'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',
+      'src/lib/agent/prompt-execution.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+      'src/lib/ai/context-builder.ts', 'src/lib/prose/system-fiction-contract.ts', 'src/lib/story-planning/character-revision.ts',
+      'src/lib/registry/context-sources.ts', 'src/lib/character/character-dimensions.ts', 'src/lib/character/character-axes.ts',
+      'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/CharacterRevisionPanel.tsx', 'src/components/rules/CreativeRulesPanel.tsx',
+      'tests/fixtures/i18n/outline-rules-language-fixture.ts', 'tests/fixtures/i18n/outline-rules-runtime-legacy-v1.json',
+      'tests/fixtures/i18n/outline-rules-context-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-rules-runtime.test.ts', 'tests/regression/R-I18N-outline-rules-context.test.ts',
+      'tests/regression/R-HARNESS35-character-driven-agent.test.ts', 'tests/regression/R-HARNESS36-character-revision-agent.test.ts',
+      'tests/regression/R-HARNESS39-creative-rules-agent.test.ts', 'tests/regression/R-HARNESS35-character-driven-panel-ui.test.tsx',
+      'tests/regression/R-HARNESS36-character-revision-panel-ui.test.tsx', 'tests/regression/R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'tests/regression/R-CF12-character-revision.test.ts', 'tests/regression/R-CF9C-character-driven-workspace.test.ts',
+      'tests/regression/R-SFQA064-character-revision-recovery.test.ts', 'tests/regression/R-LOCAL-SAVE-character-driven-inputs.test.ts',
+      'tests/regression/R-LOCAL-SAVE-creative-rules.test.ts', 'tests/regression/R-WEH0F-prompt-execution.test.ts',
+      'tests/regression/R-I18N-core-plan-language.test.ts', 'tests/regression/R-I18N-frozen-prompt-locale.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
     || ['src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-seeds-content-methods.ts',
       'src/lib/creation/world-entry-content-skill.ts', 'tests/fixtures/i18n/codex-content-resources-v1.json'].includes(path))) {

@@ -31,6 +31,9 @@ export type GovernedPromptModuleKeyV1 =
   | 'history.keyword-suggestions'
   | 'story.generate'
   | 'character.generate'
+  | 'plot.character-driven'
+  | 'plot.character-revision'
+  | 'rules.generate'
   | InspirationPreparationPromptModuleKey
   | 'inspiration.reverse'
   | 'inspiration.reverse.multiworld'
@@ -73,6 +76,8 @@ export interface PromptTemplateSnapshotV1 {
 export interface PromptExecutionOptionsV1 extends Omit<PromptExecutionRequestV1, 'selection'> {
   /** Trusted task metadata, frozen by the host and bound in overridesHash. */
   instructionLocale?: LangCode
+  /** Actual ancillary instruction bytes for the three outline/rules modules. */
+  instructionResourceVersion?: string
   template: PromptTemplateSnapshotV1
   templateHash: string
   parameterValuesHash: string
@@ -113,7 +118,21 @@ const GOVERNED_MODULES = new Set<PromptModuleKey>([
   'worldview.dimension', 'history.overview', 'history.calendar', 'history.timeline', 'history.keyword-suggestions', 'history.keyword-content', 'history.keyword-refine', 'history.overview-calendar', 'history.event-refine',
   'story.generate',
   'character.generate',
+  'plot.character-driven', 'plot.character-revision', 'rules.generate',
 ])
+
+export function requiresPromptInstructionResourceV1(moduleKey: GovernedPromptModuleKeyV1): moduleKey is 'plot.character-driven' | 'plot.character-revision' | 'rules.generate' {
+  return moduleKey === 'plot.character-driven' || moduleKey === 'plot.character-revision' || moduleKey === 'rules.generate'
+}
+
+function instructionResourceVersion(value: unknown, moduleKey: GovernedPromptModuleKeyV1, present: boolean): string | undefined {
+  if (!requiresPromptInstructionResourceV1(moduleKey)) {
+    if (present) fail('该模块不接受额外指令资源版本')
+    return undefined
+  }
+  if (!isHash(value)) fail('指令资源版本缺失或无效')
+  return value
+}
 
 function fail(message: string): never {
   throw new Error(`Prompt 执行契约无效：${message}`)
@@ -393,11 +412,12 @@ export function createPromptExecutionRequestV1(input: Omit<PromptExecutionReques
 }
 
 /** Preserve the exact legacy override hash when no task locale was frozen. */
-function promptExecutionOverrideState(options: Pick<PromptExecutionOptionsV1, 'systemOverride' | 'userOverride' | 'instructionLocale'>) {
+function promptExecutionOverrideState(options: Pick<PromptExecutionOptionsV1, 'systemOverride' | 'userOverride' | 'instructionLocale' | 'instructionResourceVersion'>) {
   return {
     systemOverride: options.systemOverride ?? null,
     userOverride: options.userOverride ?? null,
     ...(options.instructionLocale === undefined ? {} : { instructionLocale: options.instructionLocale }),
+    ...(options.instructionResourceVersion === undefined ? {} : { instructionResourceVersion: options.instructionResourceVersion }),
   }
 }
 
@@ -406,22 +426,26 @@ export async function freezePromptExecutionOptionsV1(input: {
   template?: PromptTemplate
   /** Captured by the trusted task boundary, never taken from a model request. */
   instructionLocale?: LangCode
+  instructionResourceVersion?: string
 }): Promise<PromptExecutionOptionsV1> {
   const localeInput = input.instructionLocale
   if (localeInput !== undefined && !isLangCode(localeInput)) throw new Error('I18N_UNSUPPORTED_LOCALE')
-  // Chinese remains the original wire/hash contract; new foreign runs carry metadata.
+  // Existing modules retain their original Chinese hashes. The newly governed
+  // outline/rules modules additionally bind their actual instruction resources.
   const instructionLocale = localeInput === 'zh-CN' ? undefined : localeInput
   const { selection, ...request } = createPromptExecutionRequestV1(input.request)
+  const resourceVersion = instructionResourceVersion(input.instructionResourceVersion, request.moduleKey, Object.prototype.hasOwnProperty.call(input, 'instructionResourceVersion'))
   if (selection) await verifyPromptTemplateSelectionV1(selection)
   const template = selection?.template
     ?? (input.template ? snapshotTemplate(input.template, request.moduleKey) : fail('缺少冻结模板'))
   const parameterValues = request.parameterValues ?? {}
   assertDeclaredParameters(template, parameterValues)
-  const overrides = promptExecutionOverrideState({ ...request, instructionLocale })
+  const overrides = promptExecutionOverrideState({ ...request, instructionLocale, ...(resourceVersion === undefined ? {} : { instructionResourceVersion: resourceVersion }) })
   return {
     ...request,
     template,
     ...(instructionLocale === undefined ? {} : { instructionLocale }),
+    ...(resourceVersion === undefined ? {} : { instructionResourceVersion: resourceVersion }),
     templateHash: await hashCanonicalValue(template),
     parameterValuesHash: await hashCanonicalValue(parameterValues),
     overridesHash: await hashCanonicalValue(overrides),
@@ -440,7 +464,7 @@ export function parsePromptExecutionOptionsV1(
   if (!isRecord(value) || value.version !== 1) fail('options 版本无效')
   const allowed = new Set([
     'version', 'moduleKey', 'parameterValues', 'systemOverride', 'userOverride',
-    'temperature', 'maxTokens', 'template', 'templateHash', 'parameterValuesHash', 'overridesHash', 'instructionLocale',
+    'temperature', 'maxTokens', 'template', 'templateHash', 'parameterValuesHash', 'overridesHash', 'instructionLocale', 'instructionResourceVersion',
   ])
   if (Object.keys(value).some(key => !allowed.has(key))) fail('options 包含未声明字段')
   if (value.instructionLocale !== undefined && !isLangCode(value.instructionLocale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
@@ -453,6 +477,7 @@ export function parsePromptExecutionOptionsV1(
     ...(value.maxTokens === undefined ? {} : { maxTokens: value.maxTokens as number }),
   })
   if (expectedModuleKey && request.moduleKey !== expectedModuleKey) fail('options moduleKey 与 Skill 不一致')
+  const resourceVersion = instructionResourceVersion(value.instructionResourceVersion, request.moduleKey, Object.prototype.hasOwnProperty.call(value, 'instructionResourceVersion'))
   if (!isRecord(value.template)) fail('template 快照缺失')
   const template = snapshotTemplate(value.template as unknown as PromptTemplate, request.moduleKey)
   if (!isHash(value.templateHash) || !isHash(value.parameterValuesHash) || !isHash(value.overridesHash)) {
@@ -462,6 +487,7 @@ export function parsePromptExecutionOptionsV1(
     ...request,
     template,
     ...(value.instructionLocale === undefined ? {} : { instructionLocale: value.instructionLocale }),
+    ...(resourceVersion === undefined ? {} : { instructionResourceVersion: resourceVersion }),
     templateHash: value.templateHash,
     parameterValuesHash: value.parameterValuesHash,
     overridesHash: value.overridesHash,

@@ -8,6 +8,8 @@ import {
 } from '../workspace/scope'
 import type { Chapter, OutlineNode } from '../types'
 import type { WorkspaceScope } from '../types/world-ownership'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation-source'
 
 export type CharacterRevisionChangeType =
   | 'add-character'
@@ -147,7 +149,9 @@ function strategy(value: unknown, index: number): CharacterRevisionStrategy {
   return (['light', 'balanced', 'deep'] as const)[Math.min(index, 2)]
 }
 
-function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>): string {
+const defaultVolumeTitlesV1 = new WeakSet<CharacterRevisionChapterSnapshot>()
+
+function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>, onDefault?: () => void): string {
   let current: OutlineNode | undefined = node
   const visited = new Set<number>()
   while (current) {
@@ -156,6 +160,7 @@ function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>)
     visited.add(current.parentId)
     current = nodesById.get(current.parentId)
   }
+  onDefault?.()
   return '未分卷'
 }
 
@@ -171,18 +176,23 @@ export async function buildCharacterRevisionSnapshot(scopeInput: WorkspaceScopeL
   const snapshots = walk.chapters.map(item => {
     const chapter = bestChapterByOutline.get(item.outlineNode.id!)
     const body = normalizeChapterText(chapter?.content || '')
-    return {
+    let defaultVolume = false
+    const snapshot: CharacterRevisionChapterSnapshot = {
       outlineNodeId: item.outlineNode.id!,
       chapterId: chapter?.id ?? null,
       ordinal: item.ordinal,
       title: item.outlineNode.title,
       summary: item.outlineNode.summary,
-      volumeTitle: findVolumeTitle(item.outlineNode, walk.nodeById),
+      volumeTitle: findVolumeTitle(item.outlineNode, walk.nodeById, () => { defaultVolume = true }),
       worldGroupId: item.worldGroupId,
       written: body.length > 0,
       wordCount: Math.max(chapter?.wordCount ?? 0, body.length),
       outlineUpdatedAt: item.outlineNode.updatedAt,
     }
+    // Presentation provenance stays outside serialized snapshots and their
+    // recovery hashes. An authored volume named like the fallback stays raw.
+    if (defaultVolume) defaultVolumeTitlesV1.add(snapshot)
+    return snapshot
   })
   const written = snapshots.filter(chapter => chapter.written)
   const lastWritten = written.reduce<CharacterRevisionChapterSnapshot | null>(
@@ -219,7 +229,9 @@ export function effectiveProtectedThrough(
 export function formatCharacterRevisionScope(
   snapshot: CharacterRevisionSnapshot,
   input: CharacterRevisionScopeInput,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const t = outlineRulesGenerationTranslator(locale)
   const protectedThrough = effectiveProtectedThrough(snapshot, input.protectedThroughOrdinal)
   const transitionEnd = Math.min(
     snapshot.plannedChapterCount,
@@ -227,35 +239,36 @@ export function formatCharacterRevisionScope(
   )
   const anchors = new Set(input.anchorNodeIds)
   const lines = [
-    '【角色变更请求与确定性施工边界】',
-    `变更类型：${input.changeType}`,
-    `目标角色：${input.characterName || '未指定'}`,
-    `变更内容：${input.changeDescription.trim()}`,
-    `策略偏好：${input.strategy}`,
-    `硬保护区：第 1-${protectedThrough || 0} 章；禁止输出可应用 patch`,
-    `近期过渡区：第 ${protectedThrough + 1}-${transitionEnd} 章；只允许小修和自然切入`,
-    `未写规划区：第 ${transitionEnd + 1}-${snapshot.plannedChapterCount} 章；允许按所选强度重规划`,
-    `项目进度：${snapshot.writtenChapterCount} 章有正文 / ${snapshot.plannedChapterCount} 章有大纲`,
-    `章节记忆：${snapshot.hasChapterMemory ? '存在' : '缺失；只能依据正文短摘/大纲做有限分析'}`,
+    t('scopeHeader'),
+    t('scopeChangeType', { value: input.changeType }),
+    t('scopeCharacter', { value: input.characterName || t('unspecified') }),
+    t('scopeDescription', { value: input.changeDescription.trim() }),
+    t('scopeStrategy', { value: input.strategy }),
+    t('scopeProtected', { end: String(protectedThrough || 0) }),
+    t('scopeTransition', { start: String(protectedThrough + 1), end: String(transitionEnd) }),
+    t('scopeFuture', { start: String(transitionEnd + 1), end: String(snapshot.plannedChapterCount) }),
+    t('scopeProgress', { written: String(snapshot.writtenChapterCount), planned: String(snapshot.plannedChapterCount) }),
+    t('scopeMemory', { value: t(snapshot.hasChapterMemory ? 'memoryPresent' : 'memoryMissing') }),
   ]
-  if (input.extraRequirements.trim()) lines.push(`作者附加要求：${input.extraRequirements.trim()}`)
-  lines.push('【规范章序与可引用 outlineNodeId】')
+  if (input.extraRequirements.trim()) lines.push(t('scopeExtra', { value: input.extraRequirements.trim() }))
+  lines.push(t('scopeNodes'))
   for (const chapter of snapshot.chapters) {
     const region = chapter.ordinal <= protectedThrough
-      ? '已写保护区'
-      : chapter.ordinal <= transitionEnd ? '近期过渡区' : '未写规划区'
+      ? t('regionProtected')
+      : chapter.ordinal <= transitionEnd ? t('regionTransition') : t('regionFuture')
     const flags = [
       region,
-      chapter.written ? '有正文-绝不可写回' : '无正文',
-      anchors.has(chapter.outlineNodeId) ? '必保留锚点' : '',
-    ].filter(Boolean).join('｜')
+      t(chapter.written ? 'flagWritten' : 'flagUnwritten'),
+      anchors.has(chapter.outlineNodeId) ? t('flagAnchor') : '',
+    ].filter(Boolean).join(t('flagSeparator'))
     lines.push(
-      `- 第${chapter.ordinal}章 [node:${chapter.outlineNodeId}] ${chapter.volumeTitle} / ${chapter.title}（${flags}）`
-      + `${chapter.summary ? `：${chapter.summary}` : ''}`,
+      t('scopeChapter', { ordinal: String(chapter.ordinal), id: String(chapter.outlineNodeId),
+        volume: locale !== 'zh-CN' && defaultVolumeTitlesV1.has(chapter) ? t('notInVolume') : chapter.volumeTitle, title: chapter.title, flags,
+        summary: chapter.summary ? t('scopeSummary', { value: chapter.summary }) : '' }),
     )
   }
   if (snapshot.anomalies.length) {
-    lines.push(`章序异常（谨慎处理）：${snapshot.anomalies.join('；')}`)
+    lines.push(t('scopeAnomalies', { value: snapshot.anomalies.join(t('listSeparator')) }))
   }
   return lines.join('\n')
 }

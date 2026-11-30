@@ -4,6 +4,7 @@ import { translateRegisteredContextSource, type RegisteredContextTranslator } fr
 import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext, formatOutlineAnalysisContext, formatWrittenAnalysisExcerpt, formatWrittenProgressEntry, formatWrittenProgressContext } from '../outline/planning-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation-source'
 import type { WorldOwnerScope } from '../types/world-ownership'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
 import { isCanonFactV1 } from '../fact-ledger/canon-eligibility'
@@ -1449,7 +1450,7 @@ async function readCharacters(projectId: number, worldGroupId?: number | null, s
 async function readTargetCharacter(input: AssembleContextInput): Promise<string> {
   if (input.characterId == null) return ''
   const characters = await readCharacters(input.projectId, input.worldGroupId, input.scope)
-  return buildTargetCharacterContext(characters.find(character => character.id === input.characterId) ?? null)
+  return buildTargetCharacterContext(characters.find(character => character.id === input.characterId) ?? null, input.locale)
 }
 
 async function readForeshadows(projectId: number, chapterId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
@@ -1522,6 +1523,7 @@ export async function readActiveCharacterDrivenPlanContext(
   projectId: number,
   scope?: WorkspaceScope,
   explicitPlanId?: number,
+  locale: LangCode = 'zh-CN',
 ): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const work = resolved.workId > 0 ? await db.works.get(resolved.workId) : null
@@ -1538,17 +1540,16 @@ export async function readActiveCharacterDrivenPlanContext(
   const byId = new Map(characters.flatMap(character =>
     character.id == null ? [] : [[character.id, character] as const],
   ))
-  const lines = [
-    `【${explicitPlanId == null ? '当前生效的' : '本次选定的'}角色驱动方案】${plan.name}（v${plan.version}，${plan.status}）`,
-  ]
-  if (plan.userHint.trim()) lines.push(`作者要求：${plan.userHint.trim()}`)
+  const t = outlineRulesGenerationTranslator(locale)
+  const lines = [t('planHeader', { selection: t(explicitPlanId == null ? 'planActive' : 'planSelected'), name: plan.name, version: String(plan.version), status: String(plan.status) })]
+  if (plan.userHint.trim()) lines.push(t('planHint', { text: plan.userHint.trim() }))
   for (const arc of arcs) {
     const current = arc.characterId == null ? null : byId.get(arc.characterId)
     const identity = current
-      ? `${current.name}${current.name !== arc.name ? `（方案快照名：${arc.name}）` : ''}`
-      : `${arc.name}（原角色已删除，仅保留方案快照）`
+      ? `${current.name}${current.name !== arc.name ? t('planSnapshotAlias', { name: arc.name }) : ''}`
+      : `${arc.name}${t('planDeleted')}`
     lines.push(
-      `- ${identity}｜${arc.role || '未标注身份'}：${arc.initialState || '未填写'} → ${arc.targetState || '未填写'}`,
+      t('planArc', { identity, role: arc.role || t('roleUnspecified'), initial: arc.initialState || t('unfilled'), target: arc.targetState || t('unfilled') }),
     )
   }
   // 显式 planId 用于重新生成：只读取作者输入，避免旧生成结果污染新候选。
@@ -1556,10 +1557,10 @@ export async function readActiveCharacterDrivenPlanContext(
   if (explicitPlanId == null) {
     const volumes = parseCharacterDrivenPlotVolumes(plan.generatedVolumes)
     for (const volume of volumes) {
-      lines.push(`卷：${volume.volumeTitle}｜${volume.volumeSummary}`)
-      if (volume.characterArcs) lines.push(`  弧光：${volume.characterArcs}`)
+      lines.push(t('planVolume', { title: volume.volumeTitle, summary: volume.volumeSummary }))
+      if (volume.characterArcs) lines.push('  ' + t('planArcs', { text: volume.characterArcs }))
       for (const chapter of volume.chapters) {
-        lines.push(`  - ${chapter.title}：${chapter.summary}${chapter.arcProgress ? `；弧光推进：${chapter.arcProgress}` : ''}`)
+        lines.push('  ' + t('planChapter', { title: chapter.title, summary: chapter.summary, progress: chapter.arcProgress ? t('planProgress', { text: chapter.arcProgress }) : '' }))
       }
     }
   }
@@ -3746,6 +3747,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       input.projectId,
       input.scope,
       input.characterDrivenPlanId,
+      input.locale,
     ),
   },
   {
@@ -3783,7 +3785,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 8000, // 放宽:容下完整角色档案(核心角色不再被砍残)
     requiresWorldGroupId: true,
     ownerFrom: 'world',
-    read: async input => buildCharacterContext(await readCharacters(input.projectId, input.worldGroupId, input.scope)),
+    read: async input => buildCharacterContext(await readCharacters(input.projectId, input.worldGroupId, input.scope), input.locale),
   },
   {
     key: 'targetCharacter',
@@ -3804,7 +3806,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1000,
     ownerFrom: 'work',
-    read: async input => buildCreativeRulesContext((await readOwnedRows<any>(input.scope!, 'creativeRules', { owner: 'work' }))[0] ?? null),
+    read: async input => buildCreativeRulesContext((await readOwnedRows<any>(input.scope!, 'creativeRules', { owner: 'work' }))[0] ?? null, input.locale),
   },
   {
     key: 'worldRules',

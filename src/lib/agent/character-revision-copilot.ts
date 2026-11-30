@@ -2,7 +2,11 @@ import Dexie from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
 import { chat, resolveRequestConfig } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, outlineRulesInputGuidance } from '../../i18n/outline-rules-generation'
+import { captureOutlineRulesPromptV1, prepareCapturedOutlineRulesPromptV1, freezeOutlineRulesPromptV1, outlineRulesDispatchGuardV1, type OutlineRulesPromptRuntimeV1 } from './outline-rules-prompt'
+import type { PromptExecutionOptionsV1, PromptExecutionEvidenceV1 } from './prompt-execution'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
 import type {
@@ -89,7 +93,7 @@ export interface CharacterRevisionCopilotSnapshotV1 {
   recoveryEvidenceHash?: string
 }
 
-interface CharacterRevisionCopilotInputV1 {
+interface CharacterRevisionCopilotInputV1 extends OutlineRulesPromptRuntimeV1 {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -104,6 +108,7 @@ interface CharacterRevisionCopilotInputV1 {
 }
 
 export interface PreparedCharacterRevisionCopilotV1 {
+  promptExecutionEvidence?: PromptExecutionEvidenceV1
   node: GenerationNode<
     CharacterRevisionCopilotInputV1,
     CharacterRevisionCandidateV1,
@@ -408,12 +413,13 @@ export function decideCharacterRevisionCandidateV1(
   return { ...candidate, decision: { optionId, outlineNodeIds: selected } }
 }
 
-function formatPlan(plan: CharacterDrivenPlan | null): string {
-  if (!plan) return '【本次所选角色驱动方案】无；仅依据角色卡、正式上下文与作者变更说明分析。'
-  const lines = [`【本次所选角色驱动方案】${plan.name}（v${plan.version}，${plan.status}）`]
-  if (plan.userHint.trim()) lines.push(`作者要求：${plan.userHint.trim()}`)
+function formatPlan(plan: CharacterDrivenPlan | null, locale: LangCode = 'zh-CN'): string {
+  const t = outlineRulesGenerationTranslator(locale)
+  if (!plan) return t('revisionPlanNone')
+  const lines = [t('revisionPlanHeader', { name: plan.name, version: String(plan.version), status: String(plan.status) })]
+  if (plan.userHint.trim()) lines.push(t('planHint', { text: plan.userHint.trim() }))
   for (const arc of parseCharacterDrivenPlanArcs(plan.arcs)) {
-    lines.push(`- ${arc.name}｜${arc.role || '未标注身份'}：${arc.initialState || '未填写'} → ${arc.targetState || '未填写'}`)
+    lines.push(t('planArc', { identity: arc.name, role: arc.role || t('roleUnspecified'), initial: arc.initialState || t('unfilled'), target: arc.targetState || t('unfilled') }))
   }
   return lines.join('\n')
 }
@@ -422,7 +428,7 @@ async function readSnapshot(input: {
   projectId: number
   scope?: WorkspaceScope
   request: CharacterRevisionTaskInputV1
-}): Promise<{ snapshot: CharacterRevisionCopilotSnapshotV1; manualSourceText: string }> {
+}, locale: LangCode = 'zh-CN'): Promise<{ snapshot: CharacterRevisionCopilotSnapshotV1; manualSourceText: string }> {
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const revision = await buildCharacterRevisionSnapshot(scope)
@@ -472,18 +478,20 @@ async function readSnapshot(input: {
   })
   return {
     snapshot: { serialized, revision, request, planId: plan?.id ?? null },
-    manualSourceText: [formatPlan(plan), formatCharacterRevisionScope(revision, request)].join('\n\n'),
+    manualSourceText: [formatPlan(plan, locale), formatCharacterRevisionScope(revision, request, locale)].join('\n\n'),
   }
 }
 
 function buildMessages(input: CharacterRevisionCopilotInputV1): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('plot.character-revision')
-  const rendered = renderPrompt(template, { revisionContext: input.assembled.text }).messages
-  return appendSimplifiedChineseOutputConstraint(appendUserConstraint(rendered, [
+  if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const locale = input.instructionLocale ?? 'zh-CN', t = outlineRulesGenerationTranslator(locale)
+  const template = usePromptStore.getState().getActive('plot.character-revision', locale)
+  const rendered = renderPrompt(template, { revisionContext: input.assembled.text }, { locale }).messages
+  return appendLanguageOutputConstraint(appendUserConstraint(rendered, [
     input.inputGuidance,
-    `【本轮作者目标】\n${input.authorRequest}`,
-    '【执行约束】只输出模板规定的严格 JSON 对象；不得增加字段。三档 intensity 必须各出现一次。已写区、保护区和未知节点的 patch 会被代码拒绝；没有逐字证据时必须明确写证据不足。主线建议、冲突和伏笔仅供作者查看，本轮唯一可写结果是作者最终勾选的未来大纲 patch。',
-  ].join('\n\n')))
+    t('revision_request', { request: input.authorRequest }),
+    t('revision_hard'),
+  ].join('\n\n')), locale)
 }
 
 function candidateIssues(candidate: CharacterRevisionCandidateV1): GenerationGateIssue[] {
@@ -687,6 +695,8 @@ export async function characterRevisionCandidateMatchesBusinessStateV1(input: {
 
 export async function prepareCharacterRevisionCopilotV1(
   input: {
+    locale?: LangCode
+    promptExecution?: PromptExecutionOptionsV1
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -702,12 +712,16 @@ export async function prepareCharacterRevisionCopilotV1(
   },
   dependencies: CharacterRevisionCopilotDependenciesV1 = {},
 ): Promise<PreparedCharacterRevisionCopilotV1> {
+  const prompt = captureOutlineRulesPromptV1('plot.character-revision', input)
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}), ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}) }
+  const locale = prompt.locale, t = outlineRulesGenerationTranslator(locale)
   const authorRequest = text(input.authorRequest, '角色重规划作者目标', 1_000)
   const request = parseCharacterRevisionTaskInputV1(input.request)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.character-revision')
   if (skill.executionMode !== 'character-revision') {
     throw new Error('角色中途重规划 Copilot 只接受 outline.character-revision Skill。')
   }
+  await prepareCapturedOutlineRulesPromptV1(prompt)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
@@ -715,7 +729,7 @@ export async function prepareCharacterRevisionCopilotV1(
   }
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
-  const before = await readSnapshot({ projectId: input.projectId, scope, request })
+  const before = await readSnapshot({ projectId: input.projectId, scope, request }, locale)
   const routingCategory = input.routingCategory ?? 'agent.outline.character-revision'
   const config = input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -737,6 +751,7 @@ export async function prepareCharacterRevisionCopilotV1(
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const frozenRecoveryEvidence = await recoveryEvidenceHash(scope, worldGroupId, before.snapshot.revision)
   const assembled = await assembleContext({
+    locale,
     projectId: input.projectId,
     scope,
     worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
@@ -750,7 +765,7 @@ export async function prepareCharacterRevisionCopilotV1(
     sourceBudgetScale: contextPolicy.sourceBudgetScale,
     sourceTransformer: compression?.sourceTransformer,
   })
-  const after = await readSnapshot({ projectId: input.projectId, scope, request: before.snapshot.request })
+  const after = await readSnapshot({ projectId: input.projectId, scope, request: before.snapshot.request }, locale)
   const verifiedRecoveryEvidence = await recoveryEvidenceHash(scope, worldGroupId, after.snapshot.revision)
   if (before.snapshot.serialized !== after.snapshot.serialized || frozenRecoveryEvidence !== verifiedRecoveryEvidence) {
     throw new CharacterRevisionCopilotStaleError()
@@ -762,11 +777,12 @@ export async function prepareCharacterRevisionCopilotV1(
     inputState,
   )
   const nodeInput: CharacterRevisionCopilotInputV1 = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     worldGroupId: project.enableMultiWorld ? input.worldGroupId : null,
     authorRequest,
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: outlineRulesInputGuidance(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState)),
     assembled,
     snapshot: after.snapshot,
     config,
@@ -774,6 +790,10 @@ export async function prepareCharacterRevisionCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
+  Object.assign(nodeInput, await freezeOutlineRulesPromptV1(prompt, {
+    context: { revisionContext: nodeInput.assembled.text }, hardSystem: [nodeInput.inputGuidance, t('revision_hard')].join('\n\n'),
+    authorInstruction: authorRequest, generationOverrides: input.generationOverrides, defaultTemperature: 0.25,
+  }))
   const node = createCharacterRevisionCopilotNodeV1(nodeInput, dependencies)
   return {
     node,
@@ -782,7 +802,8 @@ export async function prepareCharacterRevisionCopilotV1(
     contextSources: contextEvidence.included,
     contextEvidence,
     snapshot: after.snapshot,
-    label: '角色变更影响与未来大纲修订',
+    label: t('labelRevision'),
+    ...(nodeInput.promptExecutionEvidence ? { promptExecutionEvidence: nodeInput.promptExecutionEvidence } : {}),
   }
 }
 
@@ -790,6 +811,7 @@ export function createCharacterRevisionCopilotNodeV1(
   input: CharacterRevisionCopilotInputV1,
   dependencies: CharacterRevisionCopilotDependenciesV1 = {},
 ): PreparedCharacterRevisionCopilotV1['node'] {
+  const beforeDispatch = outlineRulesDispatchGuardV1('plot.character-revision', input)
   const readCurrent = dependencies.readCurrent ?? (async () => (
     await readSnapshot({ projectId: input.projectId, scope: input.scope, request: input.snapshot.request })
   ).snapshot)
@@ -806,13 +828,15 @@ export function createCharacterRevisionCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.25,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal))
+  }, input.signal, ...(beforeDispatch ? [{ beforeModelDispatch: beforeDispatch }] as const : [] as const)))
   return {
     id: `agent.outline.character-revision:${input.projectId}:${input.snapshot.serialized.length}`,
     kind: 'outline.character-revision',
     editableInput: true,
     assembleInput: buildMessages,
-    run: async messages => ({
+    run: async messages => {
+      if (beforeDispatch) await beforeDispatch()
+      return {
       version: 1,
       plan: parseCharacterRevisionPlanDraftV1(
         await runAI(messages),
@@ -820,7 +844,8 @@ export function createCharacterRevisionCopilotNodeV1(
         input.snapshot.request,
       ),
       decision: null,
-    }),
+      }
+    },
     gate: output => {
       const issues = candidateIssues(output)
       return { status: issues.length ? 'blocked' : 'pass', issues }

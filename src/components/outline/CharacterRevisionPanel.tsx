@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from '../../i18n'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import {
   Anchor,
   FileSearch,
@@ -57,6 +59,7 @@ export default function CharacterRevisionPanel({
   copilot,
   onSwitchToPlanning,
 }: Props) {
+  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang)
   const characters = useCharacterStore(state => state.characters)
   const loadOutline = useOutlineStore(state => state.loadAll)
   const dialog = useDialog()
@@ -189,17 +192,19 @@ export default function CharacterRevisionPanel({
     setSelectedPatchIds(new Set())
     try {
       const requestedScope = currentScope()
+      const locale = lang, instruction = t('defaultRevision')
       await copilot.submitTargetedRequest(
-        '分析当前角色变更对已写事实、角色状态、故事线和未来大纲的影响，并生成三档可审查方案。',
+        instruction,
         {
           agentId: 'outline',
           skillId: 'outline.character-revision',
-          instruction: '分析当前角色变更对已写事实、角色状态、故事线和未来大纲的影响，并生成三档可审查方案。',
+          instruction,
           characterRevisionRequest: {
             planId: plan?.id ?? null,
             ...requestedScope,
           },
         },
+        locale,
       )
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : '影响分析准备失败')
