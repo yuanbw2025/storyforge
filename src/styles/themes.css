@@ -657,13 +657,6 @@
   background-image: linear-gradient(110deg, #1c120b80, #1c120b1a);
 }
 
-/* The reading side stays darker; more of the shared fire shows through the
-   outer edge. Elevated menus and theme swatches keep their opaque tokens. */
-:root[data-theme='ember'] .longform-app .lf-content :is(.lf-paper, .theme-selector, .bg-bg-surface):not(:where([role='dialog'], .open-world-game-shell, .open-world-game-shell *)) {
-  background-color: transparent;
-  background-image: linear-gradient(110deg, #1c120bd1, #1c120b80);
-}
-
 /* Keep writing controls legible; native toggles, sliders, colors, files and buttons are excluded. */
 :root[data-theme='ember'] :is(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']):not([type='hidden']),
@@ -705,10 +698,10 @@
   background-image: none;
 }
 
-/* The formal game runtime owns its surfaces, including high-contrast cards. */
+/* Change paper alpha only: cards may own product artwork. The formal game
+   runtime owns its surfaces, including high-contrast cards. */
 :root[data-workspace-opacity] .longform-app :is(.lf-steps, .lf-paper:not([role='dialog']), .theme-selector, .lf-main .bg-bg-surface:not(button):not([role='dialog']):not([role='menu']):not([role='listbox'])):not(:where(.open-world-game-shell, .open-world-game-shell *)) {
   background-color: var(--workspace-panel-fill);
-  background-image: none;
 }
 
 /* An opaque host also occludes the root scene between cards. Remove only
@@ -724,8 +717,15 @@
 :root[data-workspace-opacity='0'] .longform-app :is(.lf-heading, .home-breadcrumb, .home-hero, .lf-subtabs, .lf-steps, .lf-paper:not([role='dialog']), .theme-selector, .lf-main .bg-bg-surface:not(button):not([role='dialog']):not([role='menu']):not([role='listbox'])):not(:where(.open-world-game-shell, .open-world-game-shell *)),
 :root[data-workspace-opacity='0'] .longform-app .lf-content [data-workspace-ready] > main > :first-child {
   background-color: transparent;
-  background-image: none;
   backdrop-filter: none;
+}
+
+/* Only shell decoration is cleared. Product cards retain their own images. */
+:root[data-workspace-opacity='0'] .longform-app > .lf-main,
+:root[data-workspace-opacity='0'] .longform-app .lf-content [data-workspace-ready] > main,
+:root[data-workspace-opacity='0'] .longform-app :is(.lf-heading, .home-breadcrumb, .home-hero, .lf-subtabs, .lf-steps, .theme-selector),
+:root[data-workspace-opacity='0'] .longform-app .lf-content [data-workspace-ready] > main > :first-child {
+  background-image: none;
 }
 
 /* Scene text uses light ink when the green paper is absent. An individual
