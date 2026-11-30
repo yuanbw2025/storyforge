@@ -545,6 +545,7 @@ function promptModuleForPlanTaskV1(
   skillId: AgentSkillId | undefined,
   instruction: string,
   historyTextRequest?: MasterAgentTask['historyTextRequest'],
+  promptExecution?: unknown,
 ): GovernedPromptModuleKeyV1 | null {
   const skill = resolveAgentSkillV1(agentId, skillId)
   if (skill.id === 'inspiration.prepare') return INSPIRATION_PREPARATION_MODULES[inspirationPreparationModeFromRequest(instruction)]
@@ -564,6 +565,9 @@ function promptModuleForPlanTaskV1(
   if (skill.executionMode === 'character-revision') return 'plot.character-revision'
   if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
+  if (agentId === 'outline' && skill.executionMode === 'volumes') return 'outline.volume'
+  if (agentId === 'outline' && skill.executionMode === 'chapters') return 'outline.chapter'
+  if (agentId === 'outline' && skill.executionMode === 'auto' && isRecord(promptExecution) && (promptExecution.moduleKey === 'outline.volume' || promptExecution.moduleKey === 'outline.chapter')) return promptExecution.moduleKey
   return null
 }
 
@@ -681,7 +685,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       skillId,
       '主 Agent 计划任务 ' + id,
     )
-    const expectedPromptModule = promptModuleForPlanTaskV1(agentId, skillId, instruction, historyTextRequest)
+    const expectedPromptModule = promptModuleForPlanTaskV1(agentId, skillId, instruction, historyTextRequest, item.promptExecution)
     const promptExecution = item.promptExecution === undefined
       ? undefined
       : expectedPromptModule

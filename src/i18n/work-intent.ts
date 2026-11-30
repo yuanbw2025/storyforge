@@ -45,19 +45,37 @@ export async function prepareWorkIntentLocale(locale: LangCode): Promise<void> {
 }
 export const workIntentTranslator = service.translator
 
-function genreList(genres: readonly string[], locale: LangCode, t: ReturnType<typeof workIntentTranslator>): string {
+export interface WorkGenrePresentationV1 {
+  locale: LangCode
+  optionLabels: Record<string, string>
+  metadataLabels: Record<string, string>
+  separator: string
+}
+export function captureWorkGenrePresentationV1(locale: LangCode): WorkGenrePresentationV1 {
+  assertWorkIntentPresetSources()
+  const t = service.translator(locale)
+  return { locale, optionLabels: Object.fromEntries(GENRE_OPTIONS.map(option => [option.value, t(`workGenre_${option.value}`)])),
+    metadataLabels: Object.fromEntries(GENRE_METADATA.map(meta => [meta.id, t(`genreLabel_${meta.id}`)])), separator: t('listSeparator') }
+}
+function projectedLabel(labels: Record<string, string>, key: string): string {
+  const value = labels[key]
+  if (typeof value !== 'string' || !value) throw new Error('I18N_WORK_GENRE_SNAPSHOT_MISSING:' + key)
+  return value
+}
+function genreList(genres: readonly string[], locale: LangCode, t: ReturnType<typeof workIntentTranslator>, projection?: WorkGenrePresentationV1): string {
   const native = locale !== 'zh-CN'
   return genres.map(id => {
     const option = native ? GENRE_OPTIONS.find(option => option.value === id) : undefined
-    if (option) return t(`workGenre_${option.value}`)
+    if (option) return projection ? projectedLabel(projection.optionLabels, option.value) : t(`workGenre_${option.value}`)
     const meta = native ? getGenreMetadata(id.trim()) : undefined
-    return meta ? t(`genreLabel_${meta.id}`) : id
-  }).join(t('listSeparator'))
+    return meta ? projection ? projectedLabel(projection.metadataLabels, meta.id) : t(`genreLabel_${meta.id}`) : id
+  }).join(projection?.separator ?? t('listSeparator'))
 }
 /** Reuse the exact owned-preset/alias projection; unknown author values remain raw. */
-export function formatWorkIntentGenres(genres: readonly string[], locale: LangCode = 'zh-CN'): string {
+export function formatWorkIntentGenres(genres: readonly string[], locale: LangCode = 'zh-CN', projection?: WorkGenrePresentationV1): string {
   assertWorkIntentPresetSources()
-  return genreList(genres, locale, service.translator(locale))
+  if (projection && projection.locale !== locale) throw new Error('I18N_WORK_GENRE_SNAPSHOT_LOCALE_MISMATCH')
+  return genreList(genres, locale, service.translator(locale), projection)
 }
 
 export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { content: string; summary: string; title: string } {

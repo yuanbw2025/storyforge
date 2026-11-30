@@ -258,6 +258,22 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:narrative-brief|outline-copilot|work-intent)\/|(?:narrative-brief|outline-copilot)(?:-source)?\.|work-intent(?:-catalogs)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/outline-rules-generation.ts', 'src/lib/agent/narrative-brief.ts',
+      'src/lib/agent/outline-copilot.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/orchestrator.ts',
+      'src/lib/agent/creative-execution.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/outline/prompt-instructions.ts',
+      'src/lib/outline/generation-plan.ts', 'src/lib/ai/genre-metadata.ts', 'src/lib/types/project.ts',
+      'tests/fixtures/i18n/outline-copilot-legacy-v1.json', 'tests/fixtures/i18n/outline-durable-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-copilot.test.ts', 'tests/regression/R-CREL7-narrative-brief.test.ts',
+      'tests/regression/R-AGENT1-chat-copilot-outline.test.ts', 'tests/regression/R-AGENT1-chat-copilot-prose.test.ts',
+      'tests/regression/R-SFQA064-master-outline-recovery.test.ts', 'tests/regression/R-WEH0F-prompt-execution.test.ts',
+      'tests/regression/R-I18N-outline-rules-runtime.test.ts', 'tests/regression/R-I18N-outline-rules-content.test.ts',
+      'tests/regression/R-I18N-structured-repair.test.ts', 'tests/regression/R-I18N-outline-request.test.ts',
+      'tests/regression/R-CREL8-detailed-outline-reliability.test.ts', 'tests/regression/R-CREL1-creative-artifact-contract.test.ts',
+      'tests/regression/R-PROD-pre-dispatch-abort-usage.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts',
+      'tests/regression/R-I18N-work-intent.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/outline-request\/|outline-request(?:-source)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/outline/prompt-instructions.ts', 'src/lib/ai/adapters/outline-adapter.ts',
       'src/lib/outline/generation-plan.ts', 'src/lib/outline/generation-node.ts', 'src/lib/outline/generation-request.ts',

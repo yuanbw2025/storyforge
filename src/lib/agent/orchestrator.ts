@@ -1,3 +1,4 @@
+import { OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
 import { captureCharacterInstructionLanguageV1, assertCurrentCharacterInstructionLanguageV1, characterAuthoringTranslator } from '../../i18n/character-authoring'
 import { captureOutlineRulesInstructionVersionV1, assertCurrentOutlineRulesInstructionVersionV1, outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import { capturePowerInstructionLanguageV1, assertCurrentPowerInstructionLanguageV1, powerTranslator } from '../../i18n/power-authoring'
@@ -80,6 +81,7 @@ import {
   adoptRestoredOutlineCandidate,
   parseOutlineCandidateDraft,
   prepareOutlineCopilot,
+  resolveOutlineCopilotModeV1,
   runOutlineCreativeReliabilityV1,
   type OutlineCopilotMode,
   type OutlineCopilotSnapshot,
@@ -414,11 +416,13 @@ function observeMasterRawModelV1<T extends { output: string }>(
   const assertSaved = () => { if (evidenceFailure) throw evidenceFailure.error }
   return {
     assertSaved,
-    runRaw: async (messages: ChatMessage[]): Promise<T> => {
+    runRaw: async (messages: ChatMessage[], suppliedResult?: ChatResult): Promise<T> => {
       assertSaved()
       const index = ++callIndex
       await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages }))
-      const result: ChatResult = {}
+      // Keep the caller's dispatch receipt so an unsent cancellation releases
+      // its reservation and retains the original admission callback.
+      const result: ChatResult = suppliedResult ?? {}
       let returned: T
       try { returned = await runRaw(messages, result) } catch (error) {
         await observe(() => trace?.modelCallUnavailable?.(task, { callIndex: index, result, error }))
@@ -467,7 +471,7 @@ export interface MasterAgentReplanFailureV1 {
 }
 
 function governedPromptModuleForTaskV1(
-  task: Pick<MasterAgentTask, 'agentId' | 'skillId' | 'instruction' | 'historyTextRequest'>,
+  task: Pick<MasterAgentTask, 'agentId' | 'skillId' | 'instruction' | 'historyTextRequest'> & { promptExecution?: Pick<PromptExecutionOptionsV1, 'moduleKey'> },
 ): GovernedPromptModuleKeyV1 | null {
   const skill = resolveAgentSkillV1(task.agentId, task.skillId)
   if (skill.id === 'inspiration.prepare') return INSPIRATION_PREPARATION_MODULES[inspirationPreparationModeFromRequest(task.instruction)]
@@ -487,6 +491,9 @@ function governedPromptModuleForTaskV1(
   if (skill.executionMode === 'character-revision') return 'plot.character-revision'
   if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (task.agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
+  if (task.agentId === 'outline' && skill.executionMode === 'volumes') return 'outline.volume'
+  if (task.agentId === 'outline' && skill.executionMode === 'chapters') return 'outline.chapter'
+  if (task.agentId === 'outline' && skill.executionMode === 'auto' && (task.promptExecution?.moduleKey === 'outline.volume' || task.promptExecution?.moduleKey === 'outline.chapter')) return task.promptExecution.moduleKey
   return null
 }
 
@@ -496,6 +503,7 @@ export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promp
 }
 
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
+  target: { scope?: AgentRunOwnerScopeV1; worldGroupId: number | null },
   activeTemplate: (moduleKey: GovernedPromptModuleKeyV1) => PromptTemplate = moduleKey => usePromptStore.getState().getActive(moduleKey, instructionLocale),
 ): Promise<MasterAgentPlan> {
   const tasks = await Promise.all(plan.tasks.map(async originalTask => {
@@ -508,7 +516,16 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         mode: project.enableMultiWorld ? 'multiworld' : 'single', instruction: task.instruction,
       }) }
     }
-    const expectedModuleKey = governedPromptModuleForTaskV1(task)
+    let expectedModuleKey = governedPromptModuleForTaskV1(task)
+    if (!expectedModuleKey && task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'auto') {
+      if (target.scope && !isWorkAgentRunScopeV1(target.scope)) throw new OutlineCopilotTargetErrorV1('workRequired')
+      const scope = await resolveScope({ projectId, scope: target.scope })
+      const nodes = await readOwnedRows<import('../types').OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+      const project = await db.projects.get(projectId)
+      const worldGroupId = project?.enableMultiWorld ? target.worldGroupId : null
+      const volumes = nodes.filter(node => node.type === 'volume' && node.parentId === null && (node.worldGroupId ?? null) === worldGroupId)
+      expectedModuleKey = resolveOutlineCopilotModeV1(task.instruction, volumes, 'auto', instructionLocale) === 'volumes' ? 'outline.volume' : 'outline.chapter'
+    }
     if (!expectedModuleKey) {
       if (task.powerAuthoringRequest) {
         const original = task.powerAuthoringRequest.instructionLanguage
@@ -767,6 +784,7 @@ export async function createMasterAgentPlan(input: {
   const instructionLocale = resolvePromptExecutionInstructionLocaleV1(undefined, input.instructionLocale === undefined ? getLang() : input.instructionLocale)
   input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
     ...(input.pinnedTask ? { pinnedTask: structuredClone(input.pinnedTask) } : {}) }
+  let pinnedOutlineTemplates: Partial<Record<'outline.volume' | 'outline.chapter', PromptTemplate>> | undefined
   let pinnedTemplate: { moduleKey: GovernedPromptModuleKeyV1; template: PromptTemplate } | undefined
   let pinnedTemplateFailure: { cause: unknown } | undefined
   if (input.pinnedTask && input.pinnedTask.promptExecution?.selection === undefined) {
@@ -774,6 +792,10 @@ export async function createMasterAgentPlan(input: {
       const skillId = input.pinnedTask.skillId ?? selectAgentSkillIdV1(input.pinnedTask.agentId, input.request.trim())
       const moduleKey = input.pinnedTask.promptExecution?.moduleKey
         ?? (skillId === 'world-origin.worldview-field.v2' ? 'worldview.dimension' : governedPromptModuleForTaskV1({ ...input.pinnedTask, skillId }))
+      if (input.pinnedTask.agentId === 'outline' && resolveAgentSkillV1('outline', skillId).executionMode === 'auto') {
+        pinnedOutlineTemplates = { 'outline.volume': structuredClone(usePromptStore.getState().getActive('outline.volume', 'zh-CN')),
+          'outline.chapter': structuredClone(usePromptStore.getState().getActive('outline.chapter', 'zh-CN')) }
+      }
       // Freeze the active identity/body before resources yield. Builtins are
       // resolved into the captured language later; author templates stay literal.
       if (moduleKey) pinnedTemplate = { moduleKey, template: structuredClone(usePromptStore.getState().getActive(moduleKey, 'zh-CN')) }
@@ -781,6 +803,7 @@ export async function createMasterAgentPlan(input: {
   }
   const pinnedTemplateFor = (moduleKey: GovernedPromptModuleKeyV1) => {
     if (pinnedTemplateFailure) throw pinnedTemplateFailure.cause
+    if ((moduleKey === 'outline.volume' || moduleKey === 'outline.chapter') && pinnedOutlineTemplates?.[moduleKey]) return resolveBuiltinPrompt(pinnedOutlineTemplates[moduleKey]!, instructionLocale)
     return pinnedTemplate?.moduleKey === moduleKey ? resolveBuiltinPrompt(pinnedTemplate.template, instructionLocale)
       : usePromptStore.getState().getActive(moduleKey, instructionLocale)
   }
@@ -923,7 +946,7 @@ export async function createMasterAgentPlan(input: {
         : {}),
       ...(storyArcMutationRequest !== undefined ? { storyArcMutationRequest } : {}),
     }
-    const expectedPromptModule = governedPromptModuleForTaskV1(task)
+    const expectedPromptModule = governedPromptModuleForTaskV1({ ...task, ...(pinned.promptExecution ? { promptExecution: pinned.promptExecution } : {}) })
     if (pinned.promptExecution !== undefined) {
       if (!expectedPromptModule || pinned.promptExecution.moduleKey !== expectedPromptModule) {
         throw new Error('固定任务的 Prompt 模块与 Agent Skill 不一致。')
@@ -944,12 +967,12 @@ export async function createMasterAgentPlan(input: {
         : mt('pinnedGenericSummary'),
       tasks: [task],
       workflow,
-    }, input.projectId, instructionLocale, pinnedTemplateFor)
+    }, input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId }, pinnedTemplateFor)
   }
   if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史入口必须绑定具体历史任务。')
   const planningOnly = input.freeDiscussion || input.planningOnly || /(?:先|只)(?:聊|讨论|梳理|确认)|(?:暂时|先)?(?:不要|别|不)(?:生成|创作|执行|开始)/.test(request)
   if (!planningOnly && getMasterWorkflowV1(workflow).planner === 'skip') {
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow, instructionLocale), { ...input, scope: input.scope }), input.projectId, instructionLocale)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow, instructionLocale), { ...input, scope: input.scope }), input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId })
   }
   const config = resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -1043,7 +1066,7 @@ export async function createMasterAgentPlan(input: {
     }
     const sanitized = sanitizePlan(raw, request, workflow, instructionLocale)
     const proposal = planningOnly ? await prepareLongformStartProposalV1(sanitized, planningScope, input.worldGroupId) : sanitized
-    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId, instructionLocale)
+    const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId })
     return planningOnly ? { ...plan, phase: 'proposal' } : plan
   } catch (error) {
     if (reservation && !settled) input.budget!.settleFailedCall(reservation)
@@ -1051,7 +1074,7 @@ export async function createMasterAgentPlan(input: {
     if (input.signal?.aborted) throw error
     if (planningOnly) throw error
     console.warn('[master-agent] 计划模型失败，使用确定性路由降级：', error)
-    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow, instructionLocale), { ...input, scope: input.scope }), input.projectId, instructionLocale)
+    return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow, instructionLocale), { ...input, scope: input.scope }), input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId })
   }
 }
 
@@ -2096,6 +2119,8 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else {
           const prepared = await prepareOutlineCopilot({
+            ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
+            ...(masterTaskInstructionLocaleV1(task) === undefined ? {} : { locale: masterTaskInstructionLocaleV1(task) }),
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -2143,6 +2168,7 @@ async function executeSequentialMasterAgentPlan(
               workspaceScope: scope,
               outlineMode: prepared.mode,
               outlineParentId: prepared.parentVolumeId,
+              ...(prepared.promptExecutionEvidence ? { promptExecutionEvidence: prepared.promptExecutionEvidence } : {}),
               dependsOnTaskIds: task.dependsOn,
               creativeArtifact: result.artifact,
               narrativeBrief: prepared.input.narrativeBrief,

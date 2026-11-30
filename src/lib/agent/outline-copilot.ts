@@ -1,3 +1,11 @@
+import type { LangCode } from '../../i18n/catalog'
+import { outlineCopilotTranslatorV1, OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
+import { captureOutlineCopilotResourcesV1, outlineCopilotVersionForResourcesV1, outlineCopilotInputGuidanceV1, type OutlineCopilotResourcesV1 } from '../../i18n/outline-copilot'
+import { OutlineRequestChangedErrorV1 } from '../../i18n/outline-request-source'
+import { usePromptStore } from '../../stores/prompt'
+import { resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { outlineRequestInstructionsFromFrozenV1, assertOutlineRequestInstructionsCurrentV1, type OutlineRequestInstructionsV1 } from '../outline/prompt-instructions'
+import { parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, freezePromptExecutionOptionsV1, captureRenderedPromptExecutionEvidenceV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 import { affirmativeAuthorActionsV1, parseAuthorOrdinalV1 } from './author-intent'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -85,6 +93,10 @@ export interface OutlineCopilotSnapshot {
 }
 
 export interface OutlineCopilotInput {
+  instructionLocale?: LangCode
+  instructions?: OutlineRequestInstructionsV1
+  instructionResources?: OutlineCopilotResourcesV1
+  templateOverrides?: { systemPrompt?: string; userPromptTemplate?: string }
   project: Project
   work: Work
   scope?: WorkspaceScope
@@ -107,6 +119,7 @@ export interface OutlineCopilotInput {
 }
 
 export interface PreparedOutlineCopilot {
+  promptExecutionEvidence?: PromptExecutionEvidenceV1
   node: GenerationNode<
     OutlineCopilotInput,
     GeneratedOutlineItem[],
@@ -218,34 +231,43 @@ function assertAuthorRequest(value: string): string {
   return request
 }
 
-function determineMode(
+export function resolveOutlineCopilotModeV1(
   request: string,
   volumes: OutlineNode[],
   executionMode: AgentSkillExecutionModeV1 = 'auto',
+  locale?: LangCode,
 ): OutlineCopilotMode {
   if (executionMode === 'volumes' || executionMode === 'chapters') return executionMode
   if (!volumes.length) return 'volumes'
   if (/卷纲|卷级|分卷|全书大纲|新增.{0,6}卷|规划.{0,6}卷/.test(request)) return 'volumes'
+  if (locale !== undefined && /chapter[ -]outlines?|outlin(?:e|ing).{0,12}chapters?|plans? (?:de |des )?chapitres?|Kapitel(?:entwurf|gliederung)|scalett[ae] (?:dei |di )?capitoli|esquemas? (?:de |del? )?cap[ií]tulos?/iu.test(request)) return 'chapters'
+  if (locale !== undefined && /volume[ -]outlines?|outlin(?:e|ing).{0,20}volumes?|plans? (?:de |des )?tomes?|Band(?:entwurf|gliederung)|Bände.{0,16}plan|scalett[ae] (?:dei |di )?volumi|esquemas? (?:de |del? )?vol[uú]m(?:en|enes)/iu.test(request)) return 'volumes'
   return 'chapters'
 }
 
-function chooseTargetVolume(request: string, volumes: OutlineNode[]): OutlineNode | null {
+function chooseTargetVolume(request: string, volumes: OutlineNode[], locale?: LangCode): OutlineNode | null {
+  const fail = (key: ConstructorParameters<typeof OutlineCopilotTargetErrorV1>[0], params?: ConstructorParameters<typeof OutlineCopilotTargetErrorV1>[1]): never => {
+    if (locale !== undefined) throw new OutlineCopilotTargetErrorV1(key, params)
+    throw new Error(outlineCopilotTranslatorV1('zh-CN')(key, params))
+  }
   if (!volumes.length) return null
   const targetRequest = affirmativeAuthorActionsV1(request)
   const quotedTitle = targetRequest.match(/《([^》]+)》\s*(?:卷)?(?:的)?(?:章纲|章节)/)?.[1]
     ?? targetRequest.match(/第[零〇一二两三四五六七八九十百千\d]+卷\s*《([^》]+)》/)?.[1]
+    ?? (locale === undefined ? undefined : targetRequest.match(/(?:volume|tome|band|volumen)\s*(?:intitulé|named|intitolato|titulado)?\s*[:：]?\s*["“«《]([^"”»》]+)["”»》]/iu)?.[1])
   const named = volumes.filter(volume => (
     quotedTitle
       ? volume.title.trim() === quotedTitle.trim()
       : volume.title.trim().length > 0 && targetRequest.includes(volume.title.trim())
   ))
-  if (quotedTitle && !named.length) throw new Error(`未找到指定卷《${quotedTitle}》，请核对卷名；没有写入其他卷。`)
-  if (named.length > 1) throw new Error('要求中出现了多个卷名，请明确本次章纲写入哪一卷。')
+  if (quotedTitle && !named.length) fail('targetMissingTitle', { title: quotedTitle })
+  if (named.length > 1) fail('targetAmbiguous')
   const ordinalMatch = targetRequest.match(/第\s*([零〇一二两三四五六七八九十百千\d]+)\s*卷/)
+    ?? (locale === undefined ? null : targetRequest.match(/(?:volume|tome|band|volumen)\s*(?:#|n[°º]|nr\.?)?\s*(\d+(?:\.\d+)?)/iu))
   const ordinal = ordinalMatch ? parseAuthorOrdinalV1(ordinalMatch[1]) : null
   const numbered = ordinal == null ? undefined : volumes[ordinal - 1]
-  if (ordinalMatch && !numbered) throw new Error(`未找到指定的第${ordinalMatch[1]}卷，请选择已有卷；没有写入其他卷。`)
-  if (numbered && named[0] && numbered.id !== named[0].id) throw new Error('卷序号与卷名指向不同位置，请明确一个目标卷。')
+  if (ordinalMatch && !numbered) fail('targetMissingOrdinal', { ordinal: ordinalMatch[1] })
+  if (numbered && named[0] && numbered.id !== named[0].id) fail('targetMismatch')
   return numbered ?? named[0] ?? volumes[volumes.length - 1] ?? null
 }
 
@@ -326,9 +348,8 @@ function generationRequest(input: OutlineCopilotInput): OutlineGenerationRequest
 }
 
 function buildOutlineMessages(input: OutlineCopilotInput) {
-  const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
-    : ''
+  const t = outlineCopilotTranslatorV1(input.instructionLocale ?? 'zh-CN', input.instructionResources?.messages)
+  const supplemental = input.supplementalContext.trim() ? t('upstream', { text: input.supplementalContext.trim() }) : ''
   const plan = buildOutlineGenerationPlan({
     request: generationRequest(input),
     work: input.work,
@@ -338,19 +359,19 @@ function buildOutlineMessages(input: OutlineCopilotInput) {
     hint: [
       input.inputGuidance,
       input.authorRequest + supplemental,
-      formatNarrativeBriefForPromptV1(input.narrativeBrief),
+      formatNarrativeBriefForPromptV1(input.narrativeBrief, input.instructionLocale ?? 'zh-CN', input.instructionResources?.brief),
     ].join('\n\n'),
-    options: { parameterValues: input.parameterValues },
+    options: { parameterValues: input.parameterValues, ...(input.instructions ? { instructions: input.instructions, overrides: input.templateOverrides } : {}) },
   })
   if (plan.status === 'skip') throw new Error(plan.reason)
   if (input.snapshot.maxItems === 1) {
     // Template defaults describe a whole book/volume. A scoped author request
     // must not inherit their default counts, summary length or story expansion.
     const system = plan.messages.find(message => message.role === 'system')
-    const constraint = '本次为作者指定的局部创作，只输出 1 个 JSON 元素。作者要求的范围、摘要长度和已有事实优先于模板中的全书规模、默认卷章数、4-6 句摘要、完整弧光或卷末钩子要求；不得为凑足模板而扩写后续情节。'
+    const constraint = t('scoped')
     if (system) system.content += '\n\n' + constraint
     else plan.messages.unshift({ role: 'system', content: constraint })
-    plan.messages.push({ role: 'user', content: '【本次范围，请以作者原话为准】\n' + input.authorRequest })
+    plan.messages.push({ role: 'user', content: t('authorScope', { text: input.authorRequest }) })
   }
   return plan.messages
 }
@@ -408,6 +429,8 @@ export async function adoptRestoredOutlineCandidate(input: {
 }
 
 export async function prepareOutlineCopilot(input: {
+  locale?: LangCode
+  promptExecution?: PromptExecutionOptionsV1
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -424,6 +447,20 @@ export async function prepareOutlineCopilot(input: {
   inheritedAssumptions?: readonly CreativeAssumptionV1[]
   signal?: AbortSignal
 }, dependencies: OutlineCopilotDependencies = {}): Promise<PreparedOutlineCopilot> {
+  const suppliedPrompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution) : undefined
+  if (suppliedPrompt && suppliedPrompt.moduleKey !== 'outline.volume' && suppliedPrompt.moduleKey !== 'outline.chapter') throw new OutlineRequestChangedErrorV1()
+  const locale = resolvePromptExecutionInstructionLocaleV1(suppliedPrompt, input.locale)
+  const languageAware = input.locale !== undefined || suppliedPrompt !== undefined
+  if (suppliedPrompt && (input.parameterValues !== undefined || input.generationOverrides !== undefined)) throw new OutlineRequestChangedErrorV1()
+  if (languageAware) input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.parameterValues ? { parameterValues: structuredClone(input.parameterValues) } : {}),
+    ...(input.configOverride ? { configOverride: structuredClone(input.configOverride) } : {}),
+    ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}) }
+  const templateSnapshots = languageAware && !suppliedPrompt ? {
+    'outline.volume': structuredClone(usePromptStore.getState().getActive('outline.volume', 'zh-CN')),
+    'outline.chapter': structuredClone(usePromptStore.getState().getActive('outline.chapter', 'zh-CN')),
+  } : undefined
+  const instructionResources = languageAware ? await captureOutlineCopilotResourcesV1(locale) : undefined
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
@@ -443,10 +480,22 @@ export async function prepareOutlineCopilot(input: {
   const volumes = nodes
     .filter(node => node.type === 'volume' && node.parentId === null)
     .sort((left, right) => left.order - right.order)
-  const mode = determineMode(request, volumes, skill.executionMode)
-  const targetVolume = mode === 'chapters' ? chooseTargetVolume(request, volumes) : null
-  if (mode === 'chapters' && !targetVolume?.id) throw new Error('当前世界没有可展开的卷纲。')
+  const mode = suppliedPrompt ? suppliedPrompt.moduleKey === 'outline.volume' ? 'volumes' : 'chapters' : resolveOutlineCopilotModeV1(request, volumes, skill.executionMode, languageAware ? locale : undefined)
+  if (suppliedPrompt && (skill.executionMode === 'volumes' || skill.executionMode === 'chapters') && mode !== skill.executionMode) throw new OutlineRequestChangedErrorV1()
+  const targetVolume = mode === 'chapters' ? chooseTargetVolume(request, volumes, languageAware ? locale : undefined) : null
+  if (mode === 'chapters' && !targetVolume?.id) {
+    if (languageAware) throw new OutlineCopilotTargetErrorV1('targetNoVolumes')
+    throw new Error('当前世界没有可展开的卷纲。')
+  }
 
+  const moduleKey = mode === 'volumes' ? 'outline.volume' : 'outline.chapter'
+  const resourceVersion = instructionResources ? await outlineCopilotVersionForResourcesV1(moduleKey, instructionResources) : undefined
+  if (suppliedPrompt && suppliedPrompt.instructionResourceVersion !== resourceVersion) throw new OutlineRequestChangedErrorV1()
+  const frozen = suppliedPrompt ?? (instructionResources ? await freezePromptExecutionOptionsV1({
+    request: { version: 1, moduleKey, ...(input.parameterValues ? { parameterValues: structuredClone(input.parameterValues) } : {}), ...input.generationOverrides },
+    template: resolveBuiltinPrompt(templateSnapshots![moduleKey], locale), instructionLocale: locale, instructionResourceVersion: resourceVersion,
+  }) : undefined)
+  const instructions = frozen ? await outlineRequestInstructionsFromFrozenV1(frozen, instructionResources) : undefined
   const parentVolumeId = targetVolume?.id ?? null
   const before = snapshotOf(allNodes, worldGroupId, mode, parentVolumeId)
   const defaultCategory = mode === 'volumes' ? 'outline.volume' : 'outline.chapter'
@@ -457,6 +506,7 @@ export async function prepareOutlineCopilot(input: {
   ).config
   const contextProfile = input.contextProfile ?? 'full'
   const assembled = await prepareOutlineGatewayAssemblyV1({
+    ...(languageAware ? { locale } : {}),
     skillId: skill.id,
     projectId: input.projectId,
     scope,
@@ -471,7 +521,7 @@ export async function prepareOutlineCopilot(input: {
   })
   const currentNodes = await readOwnedRows<OutlineNode>(readScope, 'outlineNodes', { owner: 'work' })
   const snapshot = snapshotOf(currentNodes, worldGroupId, mode, parentVolumeId)
-  if (/只(?:拟定|创建|生成|规划)\s*(?:1|一)\s*个?\s*(?:卷|章)/.test(request)) snapshot.maxItems = 1
+  if (/只(?:拟定|创建|生成|规划)\s*(?:1|一)\s*个?\s*(?:卷|章)/.test(request) || languageAware && /(?:only|just|seulement|uniquement|nur|solo|soltanto|solamente|únicamente)\s+(?:(?:generate|create|plan|outline|créer|générer|planifier|erstellen|planen|creare|generare|pianificare|crear|generar|planificar)\s+)?(?:1|one|un|une|uno|ein(?:en|e)?)\s+(?:volume|chapter|tome|chapitre|Band|Kapitel|capitolo|volumen|capítulo)\b/iu.test(request)) snapshot.maxItems = 1
   if (before.serialized !== snapshot.serialized) throw new OutlineCopilotStaleError()
 
   const inputState = projectContextGatewayInputStateV1(
@@ -487,13 +537,16 @@ export async function prepareOutlineCopilot(input: {
     skill,
     assembled.contextGatewayExecution,
   )
-  const inputGuidance = buildAgentSkillInputGuidanceV1(skill, inputState)
+  const inputGuidance = languageAware ? outlineCopilotInputGuidanceV1(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState), instructionResources!.messages) : buildAgentSkillInputGuidanceV1(skill, inputState)
   const narrativeBrief = buildNarrativeBriefV1({
+    ...(instructionResources ? { locale, messages: instructionResources.brief, gateway: assembled.contextGatewayExecution } : {}),
     authorRequest: request,
     assembled,
     inheritedAssumptions: input.inheritedAssumptions,
   })
   const nodeInput: OutlineCopilotInput = {
+    ...(instructionResources ? { instructionLocale: locale, instructions, instructionResources } : {}),
+    ...(frozen ? { templateOverrides: { ...(frozen.systemOverride == null ? {} : { systemPrompt: frozen.systemOverride }), ...(frozen.userOverride == null ? {} : { userPromptTemplate: frozen.userOverride }) } } : {}),
     project,
     work,
     scope,
@@ -509,12 +562,17 @@ export async function prepareOutlineCopilot(input: {
     narrativeBrief,
     snapshot,
     config,
-    parameterValues: input.parameterValues,
-    generationOverrides: input.generationOverrides,
+    parameterValues: frozen ? frozen.parameterValues : input.parameterValues,
+    generationOverrides: frozen ? { ...(frozen.temperature === undefined ? {} : { temperature: frozen.temperature }), ...(frozen.maxTokens === undefined ? {} : { maxTokens: frozen.maxTokens }) } : input.generationOverrides,
     routingCategory,
     signal: input.signal,
   }
   const runRaw = async (messages: ChatMessage[], result: ChatResult = {}): Promise<CreativeRawModelResultV1> => {
+    if (instructions) {
+      if (dependencies.runAI) await assertOutlineRequestInstructionsCurrentV1(instructions)
+      const previous = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await assertOutlineRequestInstructionsCurrentV1(instructions); await previous?.() }
+    }
     const startedAt = Date.now()
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
@@ -544,9 +602,13 @@ export async function prepareOutlineCopilot(input: {
     ...dependencies,
     runAI: async messages => (await runRaw(messages)).output,
   })
+  const prepared = prepareGenerationNode(node, nodeInput)
+  const promptExecutionEvidence = frozen ? await captureRenderedPromptExecutionEvidenceV1({ options: frozen, messages: prepared.messages,
+    effectiveTemperature: nodeInput.generationOverrides?.temperature, effectiveMaxTokens: nodeInput.generationOverrides?.maxTokens }) : undefined
   return {
+    ...(promptExecutionEvidence ? { promptExecutionEvidence } : {}),
     node,
-    prepared: prepareGenerationNode(node, nodeInput),
+    prepared,
     contextSources: assembled.included,
     snapshot,
     mode,
@@ -556,9 +618,8 @@ export async function prepareOutlineCopilot(input: {
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution: assembled.contextGatewayExecution,
     runRaw,
-    label: mode === 'volumes'
-      ? '卷级大纲'
-      : `《${targetVolume!.title}》章节大纲`,
+    label: mode === 'volumes' ? outlineCopilotTranslatorV1(locale, instructionResources?.messages)('labelVolumes')
+      : outlineCopilotTranslatorV1(locale, instructionResources?.messages)('labelChapters', { title: targetVolume!.title }),
   }
 }
 
@@ -622,23 +683,20 @@ function buildOutlineRepairMessagesV1(
   raw: string,
   issues: readonly import('./creative-reliability').CreativeArtifactIssueV1[],
   mode: OutlineCopilotMode,
+  locale: LangCode = 'zh-CN', resources?: OutlineCopilotResourcesV1,
 ): ChatMessage[] {
+  const t = outlineCopilotTranslatorV1(locale, resources?.messages)
   return [{
     role: 'system',
     content: [
-      '你是大纲 JSON 结构修复器，只修列出的确定性问题，不重新设计情节。',
-      '保留原有标题、摘要、顺序、因果和事实；不得引入新人物、新设定或新剧情。',
-      mode === 'volumes'
-        ? '返回卷纲 JSON 数组，每项只保留 title 和 summary。'
-        : '返回章纲 JSON 数组，每项只保留 title 和 summary。',
-      '只输出 JSON，不要解释，不要 Markdown。',
+      t('repairSystem'), t('repairPreserve'), t(mode === 'volumes' ? 'repairVolumes' : 'repairChapters'), t('repairJSON'),
     ].join('\n'),
   }, {
     role: 'user',
     content: [
-      '【只允许修复的问题】',
+      t('repairProblems'),
       JSON.stringify(issues.map(issue => ({ code: issue.code, path: issue.path }))),
-      '【上一次原始输出】',
+      t('repairOriginal'),
       raw,
     ].join('\n'),
   }]
@@ -651,19 +709,27 @@ export async function runOutlineCreativeReliabilityV1(input: {
   assertBeforeModelCall?: () => Promise<void>
   validate?: (output: GeneratedOutlineItem[]) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
 }): Promise<CreativeExecutionResultV1<GeneratedOutlineItem[]>> {
+  const instructions = input.prepared.input.instructions
+  const assertBeforeModelCall = instructions ? async () => {
+    await assertOutlineRequestInstructionsCurrentV1(instructions)
+    await input.assertBeforeModelCall?.()
+  } : input.assertBeforeModelCall
   return runCreativeExecutionV1({
     initialMessages: input.prepared.prepared.messages,
     runRaw: input.prepared.runRaw,
-    assertBeforeModelCall: input.assertBeforeModelCall,
+    assertBeforeModelCall,
     parse: raw => parseOutlineCreativeOutcomeV1(raw, input.prepared),
     buildRepairMessages: (raw, issues) => buildOutlineRepairMessagesV1(
       raw,
       issues,
-      input.prepared.mode,
+      input.prepared.mode, input.prepared.input.instructionLocale, input.prepared.input.instructionResources,
     ),
     validate: input.validate,
     budget: input.budget,
-    callLabel: '大纲领域 Agent',
+    callLabel: outlineCopilotTranslatorV1(input.prepared.input.instructionLocale ?? 'zh-CN', input.prepared.input.instructionResources?.messages)('callLabel'),
+    ...(input.prepared.input.instructionResources ? { repairCallLabel: outlineCopilotTranslatorV1(input.prepared.input.instructionLocale ?? 'zh-CN', input.prepared.input.instructionResources.messages)('repairCallLabel', {
+      label: outlineCopilotTranslatorV1(input.prepared.input.instructionLocale ?? 'zh-CN', input.prepared.input.instructionResources.messages)('callLabel'),
+    }) } : {}),
     // Accounting forecast for the team-budget reservation only — derived from
     // the task's structured output shape, never a dispatch or content cap.
     maxOutputTokens: input.prepared.input.generationOverrides?.maxTokens

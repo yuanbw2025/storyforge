@@ -1010,3 +1010,20 @@ test('outline request translations keep actual prepared UI requests, native stre
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('native outline and brief resources retain frozen Master contracts, real repair/stop receipts and original downstream callers', () => {
+  for (const path of ['src/i18n/domains/narrative-brief/es.json', 'src/i18n/domains/outline-copilot/de.json',
+    'src/i18n/domains/work-intent/fr.json', 'src/i18n/work-intent.ts', 'src/lib/ai/genre-metadata.ts', 'src/lib/types/project.ts',
+    'src/i18n/narrative-brief-source.ts', 'src/i18n/narrative-brief.ts', 'src/i18n/outline-copilot-source.ts', 'src/i18n/outline-copilot.ts',
+    'src/lib/agent/narrative-brief.ts', 'src/lib/agent/outline-copilot.ts', 'src/lib/agent/prompt-execution.ts',
+    'src/lib/agent/orchestrator.ts', 'src/lib/agent/creative-execution.ts', 'src/lib/agent/run/master-durable.ts',
+    'src/lib/outline/prompt-instructions.ts', 'tests/fixtures/i18n/outline-copilot-legacy-v1.json', 'tests/fixtures/i18n/outline-durable-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-copilot.test.ts', 'R-CREL7-narrative-brief.test.ts', 'R-AGENT1-chat-copilot-outline.test.ts',
+      'R-AGENT1-chat-copilot-prose.test.ts', 'R-SFQA064-master-outline-recovery.test.ts', 'R-WEH0F-prompt-execution.test.ts',
+      'R-I18N-outline-rules-runtime.test.ts', 'R-I18N-outline-rules-content.test.ts', 'R-I18N-structured-repair.test.ts',
+      'R-I18N-outline-request.test.ts', 'R-CREL8-detailed-outline-reliability.test.ts', 'R-CREL1-creative-artifact-contract.test.ts',
+      'R-PROD-pre-dispatch-abort-usage.test.ts', 'R-NODE2-candidate-recovery.test.ts', 'R-I18N-work-intent.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

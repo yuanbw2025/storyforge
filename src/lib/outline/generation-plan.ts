@@ -1,5 +1,6 @@
 import type { ChatMessage, OutlineNode, Work } from '../types'
 import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
+import { formatWorkIntentGenres } from '../../i18n/work-intent'
 import type { OutlineRequestInstructionsV1 } from './prompt-instructions'
 import {
   buildChapterOutlinePrompt,
@@ -104,7 +105,7 @@ export function buildOutlineGenerationPlan(input: {
       category: 'outline.volume',
       messages: buildVolumeOutlinePrompt(
         work.title,
-        work.genres.join(t('genreSeparator')),
+        options.instructions ? formatWorkIntentGenres(work.genres, options.instructions.locale, options.instructions.genrePresentation) : work.genres.join(t('genreSeparator')),
         assembled.text,
         contextPart(assembled, 'storyCore'),
         work.targetWordCount,

@@ -1,3 +1,7 @@
+import { sha256 } from '@noble/hashes/sha2.js'
+import type { LangCode } from '../../i18n/catalog'
+import { NARRATIVE_BRIEF_CATALOGS, narrativeBriefTranslatorV1, type NarrativeBriefMessagesV1 } from '../../i18n/narrative-brief-source'
+import type { ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import type { AssembleContextResult } from '../registry/types'
 import {
   parseCreativeAssumptionV1,
@@ -32,7 +36,7 @@ export interface NarrativeBriefV1 {
   assumptions: CreativeAssumptionV1[]
 }
 
-const OPEN_PREFIX = '待本轮候选提出：'
+const OPEN_PREFIX = NARRATIVE_BRIEF_CATALOGS['zh-CN'].openPrefix
 const MAX_FIELD_CHARS = 2_000
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,12 +131,25 @@ function firstContentLine(text: string): string {
     ?.slice(0, MAX_FIELD_CHARS) ?? ''
 }
 
-function open(label: string): string {
-  return `${OPEN_PREFIX}${label}`
-}
-
-function isOpen(value: string): boolean {
-  return value.startsWith(OPEN_PREFIX)
+/** Read only an exact field already present in the model's delivered packet.
+ * Translated display labels never identify a source or grant a new read. */
+function deliveredGatewayField(input: {
+  assembled: AssembleContextResult
+  gateway?: Pick<ContextGatewayExecutionV1, 'contextPacket' | 'sourceSnapshots'>
+}, table: string, field: string): string {
+  const gateway = input.gateway
+  if (!gateway?.contextPacket.content || !input.assembled.text.includes(gateway.contextPacket.content)) return ''
+  for (const snapshot of gateway.sourceSnapshots ?? []) {
+    if (typeof snapshot.content !== 'string' || !snapshot.resourceKey?.endsWith(':field:' + field) || snapshot.sourceRefs?.length !== 1) continue
+    const ref = snapshot.sourceRefs[0]
+    if (ref.table !== table || ref.field !== field || !gateway.contextPacket.content.includes(snapshot.content)) continue
+    const admitted = gateway.contextPacket.sourceRefs.some(value => value.table === ref.table && value.recordId === ref.recordId
+      && value.field === ref.field && value.revision === ref.revision && value.contentHash === ref.contentHash
+      && value.anchor?.start === ref.anchor?.start && value.anchor?.end === ref.anchor?.end && value.anchor?.quoteHash === ref.anchor?.quoteHash)
+    const contentHash = Array.from(sha256(new TextEncoder().encode(snapshot.content)), byte => byte.toString(16).padStart(2, '0')).join('')
+    if (admitted && contentHash === ref.contentHash) return snapshot.content.trim().slice(0, MAX_FIELD_CHARS)
+  }
+  return ''
 }
 
 /**
@@ -143,8 +160,15 @@ function isOpen(value: string): boolean {
 export function buildNarrativeBriefV1(input: {
   authorRequest: string
   assembled: AssembleContextResult
+  locale?: LangCode
+  messages?: NarrativeBriefMessagesV1
+  gateway?: Pick<ContextGatewayExecutionV1, 'contextPacket' | 'sourceSnapshots'>
   inheritedAssumptions?: readonly CreativeAssumptionV1[]
 }): NarrativeBriefV1 {
+  const locale = input.locale ?? 'zh-CN', t = narrativeBriefTranslatorV1(locale, input.messages)
+  const field = (table: string, name: string) => input.locale === undefined ? '' : deliveredGatewayField(input, table, name)
+  const opened = new Set<NarrativeBriefFieldKeyV1>()
+  const open = (key: NarrativeBriefFieldKeyV1) => { opened.add(key); return t('openPrefix') + t(`open_${key}`) }
   const storyCore = sourceText(input.assembled, 'storyCore')
     || gatewayResourceText(input.assembled, ['story-core-field'])
   const characters = sourceText(input.assembled, 'characters')
@@ -158,47 +182,38 @@ export function buildNarrativeBriefV1(input: {
   const worldview = sourceText(input.assembled, 'worldview')
     || gatewayResourceText(input.assembled, ['world', 'worldview-field', 'world-link'])
 
-  const desire = labeledValue(characters, ['目标(短/长期)', '动机/欲望'])
-  const centralConflict = labeledValue(storyCore, ['核心冲突'])
+  const desire = field('characters', 'motivation') || labeledValue(characters, ['目标(短/长期)', '动机/欲望'])
+  const centralConflict = field('storyCores', 'centralConflict') || labeledValue(storyCore, ['核心冲突'])
     || labeledValue(worldview, ['矛盾冲突'])
   const stakes = labeledValue(storyCore, ['代价', '风险'])
-  const choice = /决定|选择|是否|抉择/.test(centralConflict) ? centralConflict : ''
-  const entry = firstContentLine(chapterOutline)
+  const choice = (input.locale === undefined ? /决定|选择|是否|抉择/ : /决定|选择|是否|抉择|\b(?:decid\w*|choos\w*|choice|whether|décid\w*|choisi\w*|choix|entscheid\w*|scelt\w*|scegli\w*|eleg\w*|elecci[oó]n)\b/iu).test(centralConflict) ? centralConflict : ''
+  const entry = field('outlineNodes', 'summary') || firstContentLine(chapterOutline)
     || firstContentLine(detailedOutline)
     || firstContentLine(storyArcs)
   const mustHonor = [
-    labeledValue(storyCore, ['一句话故事']),
+    field('storyCores', 'logline') || labeledValue(storyCore, ['一句话故事']),
     centralConflict,
-    labeledValue(worldview, ['世界来源', '世界规则', '规则']),
+    field('worldviews', 'worldOrigin') || labeledValue(worldview, ['世界来源', '世界规则', '规则']),
   ].filter(Boolean)
   const values: Pick<NarrativeBriefV1, NarrativeBriefFieldKeyV1> = {
-    protagonistDesire: desire || open('一个可以通过行动追求的主角欲望'),
-    obstacle: centralConflict || open('阻止主角立刻达成目标的具体阻力'),
-    stakes: stakes || open('失败、拖延或错误选择会造成的具体代价'),
-    requiredChoice: choice || open('主角必须作出的不可回避选择'),
-    entryState: entry || open('场景开始时人物、关系或局势的可验证状态'),
-    exitChange: open('本轮结束时至少一项人物、关系、资源或局势变化'),
-    nextPressure: open('迫使故事继续向前的下一步压力'),
-  }
-  const freedomLabels: Record<NarrativeBriefFieldKeyV1, string> = {
-    protagonistDesire: '主角欲望',
-    obstacle: '具体阻力',
-    stakes: '失败代价',
-    requiredChoice: '关键选择',
-    entryState: '进入状态',
-    exitChange: '退出变化',
-    nextPressure: '下一步压力',
+    protagonistDesire: desire || open('protagonistDesire'),
+    obstacle: centralConflict || open('obstacle'),
+    stakes: stakes || open('stakes'),
+    requiredChoice: choice || open('requiredChoice'),
+    entryState: entry || open('entryState'),
+    exitChange: open('exitChange'),
+    nextPressure: open('nextPressure'),
   }
   const creativeFreedom = NARRATIVE_BRIEF_FIELD_KEYS
-    .filter(key => isOpen(values[key]))
-    .map(key => `可在不冲突的前提下提议${freedomLabels[key]}；它在作者采纳前不是 Canon。`)
+    .filter(key => input.locale === undefined ? values[key].startsWith(OPEN_PREFIX) : opened.has(key))
+    .map(key => t('freedomRule', { label: t(`label_${key}`) }))
 
   return parseNarrativeBriefV1({
     version: 1,
-    creativeGoal: input.authorRequest.trim() || '推进当前故事任务',
+    creativeGoal: input.authorRequest.trim() || t('defaultGoal'),
     ...values,
     mustHonor: [...new Set(mustHonor)],
-    mustNotReveal: ['不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。'],
+    mustNotReveal: [t('notRevealRule')],
     creativeFreedom,
     assumptions: mergeProvisionalAssumptionsV1(input.inheritedAssumptions ?? []),
   })
@@ -217,23 +232,13 @@ export function mergeProvisionalAssumptionsV1(
   return [...byText.values()].slice(0, 100)
 }
 
-export function formatNarrativeBriefForPromptV1(brief: NarrativeBriefV1): string {
-  return [
-    '【本轮叙事任务（运行时合同，不是新增 Canon）】',
-    `创作目标：${brief.creativeGoal}`,
-    `主角欲望：${brief.protagonistDesire}`,
-    `具体阻力：${brief.obstacle}`,
-    `失败代价：${brief.stakes}`,
-    `关键选择：${brief.requiredChoice}`,
-    `进入状态：${brief.entryState}`,
-    `退出变化：${brief.exitChange}`,
-    `下一步压力：${brief.nextPressure}`,
-    brief.mustHonor.length ? `必须遵守：\n- ${brief.mustHonor.join('\n- ')}` : '',
-    brief.mustNotReveal.length ? `不得泄露：\n- ${brief.mustNotReveal.join('\n- ')}` : '',
-    brief.assumptions.length
-      ? `上游临时假设（作者采纳前不是正式设定）：\n- ${brief.assumptions.map(item => item.text).join('\n- ')}`
-      : '',
-    brief.creativeFreedom.length ? `开放创作空间：\n- ${brief.creativeFreedom.join('\n- ')}` : '',
-    '开放项必须转化为行动、阻力、选择和状态变化，不要用世界观介绍代替故事推进。',
+export function formatNarrativeBriefForPromptV1(brief: NarrativeBriefV1, locale: LangCode = 'zh-CN', messages?: NarrativeBriefMessagesV1): string {
+  const t = narrativeBriefTranslatorV1(locale, messages)
+  return [t('header'), t('creativeGoal', { value: brief.creativeGoal }),
+    ...NARRATIVE_BRIEF_FIELD_KEYS.map(key => t(key, { value: brief[key] })),
+    brief.mustHonor.length ? t('mustHonor', { value: brief.mustHonor.join('\n- ') }) : '',
+    brief.mustNotReveal.length ? t('mustNotReveal', { value: brief.mustNotReveal.join('\n- ') }) : '',
+    brief.assumptions.length ? t('assumptions', { value: brief.assumptions.map(item => item.text).join('\n- ') }) : '',
+    brief.creativeFreedom.length ? t('freedom', { value: brief.creativeFreedom.join('\n- ') }) : '', t('close'),
   ].filter(Boolean).join('\n')
 }

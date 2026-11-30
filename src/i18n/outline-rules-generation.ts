@@ -6,11 +6,12 @@ import manifest from './catalog-source-hashes.json'
 import { prepareOutlineRulesContentLocaleV1, captureOutlineRulesContentV1 } from './outline-rules-content'
 import { prepareStructuredOutputRepairLocaleV1 } from './structured-output-repair'
 import { outlineRulesRepairResourcesV1 } from './outline-rules-repair'
+import { captureOutlineCopilotInstructionVersionV1 } from './outline-copilot'
 
 import { OUTLINE_RULES_GENERATION_CATALOGS, outlineRulesGenerationTranslator, OutlineRulesInstructionErrorV1, outlineRulesCharacterMessageResources, type OutlineRulesGenerationKey } from './outline-rules-generation-source'
 export { OUTLINE_RULES_GENERATION_CATALOGS, outlineRulesGenerationTranslator, OutlineRulesInstructionErrorV1, outlineRulesPovLabel, type OutlineRulesGenerationKey } from './outline-rules-generation-source'
 const zh = OUTLINE_RULES_GENERATION_CATALOGS['zh-CN']
-export type OutlineRulesPromptModuleV1 = 'plot.character-driven' | 'plot.character-revision' | 'rules.generate'
+export type OutlineRulesPromptModuleV1 = 'plot.character-driven' | 'plot.character-revision' | 'rules.generate' | 'outline.volume' | 'outline.chapter'
 const DOMAIN = 'domain:outline-rules-generation'
 const service = createMessageDomainLocaleService(DOMAIN, zh, { version: 1, catalogs: { [DOMAIN]: manifest.catalogs[DOMAIN] } }, async () => OUTLINE_RULES_GENERATION_CATALOGS)
 export async function prepareOutlineRulesGenerationLocale(locale: LangCode): Promise<void> {
@@ -19,6 +20,7 @@ export async function prepareOutlineRulesGenerationLocale(locale: LangCode): Pro
   ])
 }
 export async function captureOutlineRulesInstructionVersionV1(moduleKey: OutlineRulesPromptModuleV1, locale: LangCode): Promise<string> {
+  if (moduleKey === 'outline.volume' || moduleKey === 'outline.chapter') return captureOutlineCopilotInstructionVersionV1(moduleKey, locale)
   await prepareOutlineRulesGenerationLocale(locale)
   const [{ hashCanonicalValue }, { createSystemFictionElementsV1, SYSTEM_FICTION_ELEMENT_FIELDS }] = await Promise.all([
     import('../lib/agent/run/hash'), import('../lib/prose/system-fiction-contract'),

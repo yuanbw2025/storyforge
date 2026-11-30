@@ -437,8 +437,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1010` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1128` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1033` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1151` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
@@ -486,8 +486,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/context-compression.ts:379 · chat`
 - `src/lib/agent/inspiration-copilot.ts:415 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
-- `src/lib/agent/outline-copilot.ts:521 · chat`
-- `src/lib/agent/outline-copilot.ts:756 · chat`
+- `src/lib/agent/outline-copilot.ts:579 · chat`
+- `src/lib/agent/outline-copilot.ts:822 · chat`
 - `src/lib/agent/prose-copilot.ts:725 · chat`
 - `src/lib/agent/prose-copilot.ts:982 · chat`
 - `src/lib/agent/run/codex-extraction-durable.ts:851 · chat`
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `0956da021`
+生成时间基准:commit `48fbabac8`

@@ -34,6 +34,8 @@ export type GovernedPromptModuleKeyV1 =
   | 'plot.character-driven'
   | 'plot.character-revision'
   | 'rules.generate'
+  | 'outline.volume'
+  | 'outline.chapter'
   | InspirationPreparationPromptModuleKey
   | 'inspiration.reverse'
   | 'inspiration.reverse.multiworld'
@@ -76,7 +78,7 @@ export interface PromptTemplateSnapshotV1 {
 export interface PromptExecutionOptionsV1 extends Omit<PromptExecutionRequestV1, 'selection'> {
   /** Trusted task metadata, frozen by the host and bound in overridesHash. */
   instructionLocale?: LangCode
-  /** Actual ancillary instruction bytes for the three outline/rules modules. */
+  /** Actual ancillary instruction bytes for the admitted outline/rules modules. */
   instructionResourceVersion?: string
   template: PromptTemplateSnapshotV1
   templateHash: string
@@ -118,11 +120,11 @@ const GOVERNED_MODULES = new Set<PromptModuleKey>([
   'worldview.dimension', 'history.overview', 'history.calendar', 'history.timeline', 'history.keyword-suggestions', 'history.keyword-content', 'history.keyword-refine', 'history.overview-calendar', 'history.event-refine',
   'story.generate',
   'character.generate',
-  'plot.character-driven', 'plot.character-revision', 'rules.generate',
+  'plot.character-driven', 'plot.character-revision', 'rules.generate', 'outline.volume', 'outline.chapter',
 ])
 
-export function requiresPromptInstructionResourceV1(moduleKey: GovernedPromptModuleKeyV1): moduleKey is 'plot.character-driven' | 'plot.character-revision' | 'rules.generate' {
-  return moduleKey === 'plot.character-driven' || moduleKey === 'plot.character-revision' || moduleKey === 'rules.generate'
+export function requiresPromptInstructionResourceV1(moduleKey: GovernedPromptModuleKeyV1): moduleKey is 'plot.character-driven' | 'plot.character-revision' | 'rules.generate' | 'outline.volume' | 'outline.chapter' {
+  return moduleKey === 'plot.character-driven' || moduleKey === 'plot.character-revision' || moduleKey === 'rules.generate' || moduleKey === 'outline.volume' || moduleKey === 'outline.chapter'
 }
 
 function instructionResourceVersion(value: unknown, moduleKey: GovernedPromptModuleKeyV1, present: boolean): string | undefined {
@@ -506,6 +508,34 @@ export async function verifyPromptExecutionOptionsV1(options: PromptExecutionOpt
   ) fail('冻结内容与 hash 不一致')
 }
 
+/** Bind the actual request produced by a module-specific renderer to the
+ * same verified frozen template/parameter contract used by ordinary prompts. */
+export async function captureRenderedPromptExecutionEvidenceV1(input: {
+  options: PromptExecutionOptionsV1
+  messages: ChatMessage[]
+  effectiveTemperature?: number | null
+  effectiveMaxTokens?: number | null
+}): Promise<PromptExecutionEvidenceV1> {
+  const options = parsePromptExecutionOptionsV1(input.options, input.options.moduleKey)
+  await verifyPromptExecutionOptionsV1(options)
+  const { messages, effectiveTemperature, effectiveMaxTokens } = input
+  const evidence: PromptExecutionEvidenceV1 = {
+    version: 1,
+    moduleKey: options.moduleKey,
+    templateId: options.template.id,
+    templateName: options.template.name,
+    templateScope: options.template.scope,
+    templateUpdatedAt: options.template.updatedAt,
+    templateHash: options.templateHash,
+    parameterValuesHash: options.parameterValuesHash,
+    overridesHash: options.overridesHash,
+    renderedPromptHash: await hashCanonicalValue(messages),
+    effectiveTemperature: effectiveTemperature ?? null,
+    effectiveMaxTokens: effectiveMaxTokens ?? null,
+  }
+  return evidence
+}
+
 export async function renderFrozenPromptExecutionV1(input: {
   /** Must match a frozen locale when present; otherwise omission preserves legacy requests. */
   locale?: LangCode
@@ -557,20 +587,7 @@ export async function renderFrozenPromptExecutionV1(input: {
   ]
   const effectiveTemperature = options.temperature ?? rendered.modelOverride?.temperature
   const effectiveMaxTokens = options.maxTokens ?? rendered.modelOverride?.maxTokens
-  const evidence: PromptExecutionEvidenceV1 = {
-    version: 1,
-    moduleKey: options.moduleKey,
-    templateId: options.template.id,
-    templateName: options.template.name,
-    templateScope: options.template.scope,
-    templateUpdatedAt: options.template.updatedAt,
-    templateHash: options.templateHash,
-    parameterValuesHash: options.parameterValuesHash,
-    overridesHash: options.overridesHash,
-    renderedPromptHash: await hashCanonicalValue(messages),
-    effectiveTemperature: effectiveTemperature ?? null,
-    effectiveMaxTokens: effectiveMaxTokens ?? null,
-  }
+  const evidence = await captureRenderedPromptExecutionEvidenceV1({ options, messages, effectiveTemperature, effectiveMaxTokens })
   return {
     messages,
     evidence,
