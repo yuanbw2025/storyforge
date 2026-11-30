@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../i18n'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import { captureOutlineRequestInstructionsV1, type OutlineRequestInstructionsV1 } from '../../lib/outline/prompt-instructions'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { RunOptions } from '../../lib/ai/adapters/outline-adapter'
@@ -62,6 +65,7 @@ interface Options {
     worldGroupId: number | null,
     outlineNodeId?: number | null,
     priorOutlineCandidateText?: string,
+    instructionLocale?: LangCode,
   ) => Promise<AssembleContextResult>
   openPromptPanel: () => void
   clearPreview: () => void
@@ -121,7 +125,7 @@ export function useOutlineGenerationController({
         ? 'outline.volume'
         : activeModuleKey
 
-  const buildNode = useCallback((request: OutlineGenerationRequest) => (
+  const buildNode = useCallback((request: OutlineGenerationRequest, instructions?: OutlineRequestInstructionsV1) => (
     work ? createOutlineGenerationNode({
       request,
       project,
@@ -129,7 +133,7 @@ export function useOutlineGenerationController({
       nodes,
       volumes,
       hint,
-      runOptions,
+      runOptions: instructions ? { ...runOptions, instructions } : runOptions,
       ai,
     }) : null
   ), [ai, hint, nodes, project, runOptions, volumes, work])
@@ -145,7 +149,7 @@ export function useOutlineGenerationController({
     try {
       return {
         prepared: (() => {
-          const node = buildNode(pendingRequest)
+          const node = buildNode(pendingRequest, preparedContext.instructions)
           if (!node) throw new Error('当前作品尚未加载。')
           return prepareGenerationNode(node, preparedContext.assembled)
         })(),
@@ -165,15 +169,19 @@ export function useOutlineGenerationController({
     preparedSnapshot?: PreparedGenerationNode | null,
     messageOverride?: ChatMessage[],
     contentRevisionSnapshot?: WorkspaceContentRevisionVectorV1,
+    instructionSnapshot?: OutlineRequestInstructionsV1,
   ) => {
+    const instructionPreparation = instructionSnapshot ? Promise.resolve(instructionSnapshot) : captureOutlineRequestInstructionsV1(outlineGenerationModuleKey(request), getLang())
+    let instructions: OutlineRequestInstructionsV1
     if (restorationRef.current) restorationRef.current.applied = true
     try {
+      instructions = await instructionPreparation
       await flushPendingEditsV1()
     } catch (error) {
       onError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式生成。')
       return
     }
-    const targetError = outlineGenerationTargetError(request, nodes, volumes)
+    const targetError = outlineGenerationTargetError(request, nodes, volumes, instructions)
     if (targetError) {
       ai.reset()
       onError(targetError)
@@ -205,12 +213,12 @@ export function useOutlineGenerationController({
         worldGroupId: targetWorldGroupId,
       })
       const assembled = contextSnapshot
-        ?? await assembleContext(request, targetWorldGroupId, targetVolume?.id)
+        ?? await assembleContext(request, targetWorldGroupId, targetVolume?.id, undefined, instructions.locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: targetWorldGroupId,
       })
-      const node = buildNode(request)
+      const node = buildNode(request, instructions)
       if (!node) throw new Error('当前作品尚未加载。')
       const prepared = preparedSnapshot ?? prepareGenerationNode(node, assembled)
       generationTrace = await createOutlineGenerationTraceV1({
@@ -247,7 +255,7 @@ export function useOutlineGenerationController({
     } catch (error) {
       if (error instanceof OutlineGenerationSkipError) {
         ai.reset()
-        if (error.message.includes('无需继续生成')) onInfo(error.message)
+        if (error.informational || error.message.includes('无需继续生成')) onInfo(error.message)
         else onError(error.message)
         return
       }
@@ -266,8 +274,10 @@ export function useOutlineGenerationController({
       const suffix = terminationError
         ? `；终止证据也未能写入：${terminationError instanceof Error ? terminationError.message : '未知错误'}`
         : ''
-      if (currentOwnerRef.current === ownerKey) setExecutionError(`准备大纲生成时出错：${primary}${suffix}。`)
-      onError(`准备大纲生成时出错：${primary}${suffix}。`)
+      const message = isKnownAuthorSaveFailure(error) && !terminationError
+        ? authorSaveFailureText(getLang(), error) : `准备大纲生成时出错：${primary}${suffix}。`
+      if (currentOwnerRef.current === ownerKey) setExecutionError(message)
+      onError(message)
     }
   }, [activeCandidate, ai, assembleContext, buildNode, clearPreview, executionBoundary, nodes, onError, onInfo, ownerKey, project.id, volumes])
 
@@ -323,6 +333,7 @@ export function useOutlineGenerationController({
   }, [ai.isStreaming, executionBoundary, ownerKey, project.id, work?.id, work?.worldId])
 
   const prepare = useCallback(async (request: OutlineGenerationRequest) => {
+    const instructionPreparation = captureOutlineRequestInstructionsV1(outlineGenerationModuleKey(request), getLang())
     const requestId = contextRequestRef.current + 1
     contextRequestRef.current = requestId
     const operation = encodeGenerationOperation(request)
@@ -337,6 +348,7 @@ export function useOutlineGenerationController({
     clearPreview()
 
     try {
+      const instructions = await instructionPreparation
       await flushPendingEditsV1()
       const targetVolume = findGenerationTargetVolume(request, nodes, volumes)
       const targetWorldGroupId = targetVolume?.worldGroupId ?? null
@@ -349,16 +361,18 @@ export function useOutlineGenerationController({
         request,
         targetWorldGroupId,
         targetVolume?.id,
+        undefined,
+        instructions.locale,
       )
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: targetWorldGroupId,
       })
       if (contextRequestRef.current !== requestId) return
-      setPreparedContext({ operation, assembled, contentRevision })
+      setPreparedContext({ operation, assembled, contentRevision, instructions })
     } catch (error) {
       if (contextRequestRef.current !== requestId) return
-      setContextError(error instanceof Error ? error.message : '未知错误')
+      setContextError(isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : error instanceof Error ? error.message : '未知错误')
     } finally {
       if (contextRequestRef.current === requestId) setContextLoading(false)
     }
@@ -396,6 +410,7 @@ export function useOutlineGenerationController({
       preparedNodeResult.prepared,
       undefined,
       preparedContext!.contentRevision,
+      preparedContext!.instructions,
     )
   }, [
     contextError,
@@ -424,6 +439,7 @@ export function useOutlineGenerationController({
       preparedNodeResult.prepared,
       messages,
       preparedContext!.contentRevision,
+      preparedContext!.instructions,
     )
   }, [
     execute,

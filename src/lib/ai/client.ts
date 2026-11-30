@@ -130,6 +130,9 @@ export interface StreamResult {
   usage?: TokenUsage
   finishReason?: string
   completion?: 'complete' | 'cancelled' | 'failed' | 'unknown'
+  /** Local per-call admission for ordinary streaming requests, after capacity
+   * preparation and immediately before each permitted transport attempt. */
+  beforeModelDispatch?: () => Promise<void>
 }
 
 /** 可变容器，chat 写入非流式调用返回的真实 token 用量。 */
@@ -480,6 +483,7 @@ export async function* streamChat(
     let response: Response | null = null
     const MAX_RETRIES = meta?.transportRetryPolicy === 'none' ? 0 : 2
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      if (result?.beforeModelDispatch) await assertModelDispatchGuardV1(result, signal)
       response = await fetch(req.url, {
         method: 'POST',
         headers: req.headers,

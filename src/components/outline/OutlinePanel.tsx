@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../i18n'
+import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
 import { adoptOutlineReview, freezeOutlineReviewTarget, type OutlineReviewTarget } from '../../lib/outline/review-adoption'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
@@ -216,14 +218,17 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     worldGroupId: number | null,
     _outlineNodeId?: number | null,
     priorOutlineCandidateText?: string,
+    instructionLocale: LangCode = getLang(),
   ) => {
+    const t = outlineRequestTranslatorV1(instructionLocale)
     return await prepareOutlineGatewayAssemblyV1({
+      locale: instructionLocale,
       projectId: project.id!,
       worldGroupId,
       request,
       authorRequest: hint.trim() || (request.kind === 'volumes' || request.kind === 'single-volume'
-        ? '依据当前 Canon 规划未写未来卷纲。'
-        : '依据当前 Canon 把目标卷拆分为未写未来章纲。'),
+        ? t('defaultVolumeRequest')
+        : t('defaultChapterRequest')),
       config: aiConfig,
       priorOutlineCandidateText,
     })

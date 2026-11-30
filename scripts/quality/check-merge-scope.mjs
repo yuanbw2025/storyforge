@@ -258,6 +258,20 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/outline-request\/|outline-request(?:-source)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/outline/prompt-instructions.ts', 'src/lib/ai/adapters/outline-adapter.ts',
+      'src/lib/outline/generation-plan.ts', 'src/lib/outline/generation-node.ts', 'src/lib/outline/generation-request.ts',
+      'src/components/outline/useOutlineGenerationController.ts', 'src/components/outline/OutlinePanel.tsx',
+      'src/lib/ai/client.ts', 'tests/fixtures/i18n/outline-request-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-request.test.ts', 'tests/regression/R-AUDIT6-outline-generation-controller.test.tsx',
+      'tests/regression/R-AUDIT6-outline-generation-plan.test.ts', 'tests/regression/R-AUDIT6-outline-generation-request.test.tsx',
+      'tests/regression/R-JUN17-B-outline-flow.test.ts', 'tests/regression/R-CF20260702-language-guard.test.ts',
+      'tests/regression/R-CF20260703-2-volume-prompt-params.test.ts', 'tests/regression/R-CF3-mainline-constraint.test.ts',
+      'tests/regression/R-FB12-chapter-outline-volume-scope.test.ts', 'tests/regression/R-HARNESS1-outline-durable-adapter.test.ts',
+      'tests/regression/R-PIPELINE2-outline-boundary.test.ts', 'tests/regression/R-SFQA142-http-stream-observed-usage.test.ts',
+      'tests/regression/R-PROD-pre-dispatch-abort-usage.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/chapter-memory\/|chapter-memory(?:-source)?\.)/.test(path)
     || /^src\/lib\/ai\/chapter-memory\/(?:instructions|run-chapter-memory|plan-reconciliation)\.ts$/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/chapter-memory-adapter.ts',

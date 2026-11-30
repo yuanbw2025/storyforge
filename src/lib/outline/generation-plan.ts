@@ -1,4 +1,6 @@
 import type { ChatMessage, OutlineNode, Work } from '../types'
+import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
+import type { OutlineRequestInstructionsV1 } from './prompt-instructions'
 import {
   buildChapterOutlinePrompt,
   buildSingleChapterOutlinePrompt,
@@ -14,6 +16,7 @@ export type OutlineGenerationPlan = {
   messages: ChatMessage[]
 } | {
   status: 'skip'
+  reasonCode?: 'volume-count-satisfied'
   reason: string
 }
 
@@ -49,12 +52,12 @@ export function outlineGenerationTargetError(
   request: OutlineGenerationRequest,
   nodes: OutlineNode[],
   volumes: OutlineNode[],
+  instructions?: Pick<OutlineRequestInstructionsV1, 'locale' | 'messages'>,
 ): string | null {
   if (request.kind === 'volumes') return null
   if (findGenerationTargetVolume(request, nodes, volumes)) return null
-  return request.kind === 'single-volume'
-    ? '要补全的卷不存在，请重新选择。'
-    : '要生成章纲的卷不存在，请重新选择。'
+  const t = outlineRequestTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
+  return t(request.kind === 'single-volume' ? 'missingVolume' : 'missingChapterVolume')
 }
 
 export function buildOutlineGenerationPlan(input: {
@@ -66,8 +69,10 @@ export function buildOutlineGenerationPlan(input: {
   hint: string
   options: RunOptions
 }): OutlineGenerationPlan {
-  const { request, work, nodes, volumes, assembled, hint, options } = input
-  const targetError = outlineGenerationTargetError(request, nodes, volumes)
+  const { request, work, nodes, volumes, assembled, hint } = input
+  const options = input.options.instructions ? { ...input.options, hasWrittenProgress: input.options.hasWrittenProgress || input.assembled.included.includes('writtenChapterProgress') } : input.options
+  const t = outlineRequestTranslatorV1(options.instructions?.locale ?? 'zh-CN', options.instructions?.messages)
+  const targetError = outlineGenerationTargetError(request, nodes, volumes, options.instructions)
   if (targetError) return { status: 'skip', reason: targetError }
 
   if (request.kind === 'volumes' || request.kind === 'single-volume') {
@@ -82,7 +87,8 @@ export function buildOutlineGenerationPlan(input: {
     ) {
       return {
         status: 'skip',
-        reason: `当前已有 ${volumes.length} 卷，已达到你设定的 ${Math.floor(explicitCount)} 卷，无需继续生成。`,
+        ...(options.instructions ? { reasonCode: 'volume-count-satisfied' as const } : {}),
+        reason: t('countSatisfied', { existing: volumes.length, total: Math.floor(explicitCount) }),
       }
     }
     const targetVolume = request.kind === 'single-volume'
@@ -98,7 +104,7 @@ export function buildOutlineGenerationPlan(input: {
       category: 'outline.volume',
       messages: buildVolumeOutlinePrompt(
         work.title,
-        work.genres.join('、'),
+        work.genres.join(t('genreSeparator')),
         assembled.text,
         contextPart(assembled, 'storyCore'),
         work.targetWordCount,
@@ -118,7 +124,7 @@ export function buildOutlineGenerationPlan(input: {
   const volume = request.kind === 'chapters'
     ? volumes.find(item => item.id === request.volumeId) ?? null
     : findVolumeForOutlineChapter(nodes, request.chapterId)
-  if (!volume) return { status: 'skip', reason: '要生成章纲的卷不存在，请重新选择。' }
+  if (!volume) return { status: 'skip', reason: t('missingChapterVolume') }
 
   const volumeIndex = volumes.findIndex(item => item.id === volume.id)
   const previousSummary = volumeIndex > 0 ? volumes[volumeIndex - 1].summary : ''
@@ -126,12 +132,12 @@ export function buildOutlineGenerationPlan(input: {
   const worldRulesContext = contextPart(assembled, 'worldRules')
   if (request.kind === 'single-chapter') {
     const chapter = nodes.find(node => node.id === request.chapterId && node.type === 'chapter')
-    if (!chapter) return { status: 'skip', reason: '要生成章纲的章节不存在，请重新选择。' }
+    if (!chapter) return { status: 'skip', reason: t('missingChapter') }
     const siblings = nodes
       .filter(node => node.type === 'chapter' && node.parentId === chapter.parentId && node.id !== chapter.id)
       .sort((a, b) => a.order - b.order)
     const siblingContext = siblings.length
-      ? `同级已有章节：\n${siblings.map(item => `- ${item.title}${item.summary ? `：${item.summary}` : ''}`).join('\n')}`
+      ? `${t('siblingsHeader')}${siblings.map(item => `- ${item.title}${item.summary ? t('siblingSummary') + item.summary : ''}`).join('\n')}`
       : ''
     return {
       status: 'ready',

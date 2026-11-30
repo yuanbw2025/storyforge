@@ -993,3 +993,20 @@ test('chapter memory language edits retain canonical plan hashes, native dispatc
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('outline request translations keep actual prepared UI requests, native stream dispatch and original constraints connected', () => {
+  for (const path of ['src/i18n/domains/outline-request/fr.json', 'src/i18n/outline-request-source.ts', 'src/i18n/outline-request.ts',
+    'src/lib/outline/prompt-instructions.ts', 'src/lib/ai/adapters/outline-adapter.ts', 'src/lib/outline/generation-plan.ts',
+    'src/lib/outline/generation-node.ts', 'src/lib/outline/generation-request.ts', 'src/components/outline/useOutlineGenerationController.ts',
+    'src/components/outline/OutlinePanel.tsx', 'src/lib/ai/client.ts', 'tests/fixtures/i18n/outline-request-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-request.test.ts', 'R-AUDIT6-outline-generation-controller.test.tsx',
+      'R-AUDIT6-outline-generation-plan.test.ts', 'R-AUDIT6-outline-generation-request.test.tsx',
+      'R-JUN17-B-outline-flow.test.ts', 'R-CF20260702-language-guard.test.ts', 'R-CF20260703-2-volume-prompt-params.test.ts',
+      'R-CF3-mainline-constraint.test.ts', 'R-FB12-chapter-outline-volume-scope.test.ts', 'R-HARNESS1-outline-durable-adapter.test.ts',
+      'R-PIPELINE2-outline-boundary.test.ts', 'R-SFQA142-http-stream-observed-usage.test.ts', 'R-PROD-pre-dispatch-abort-usage.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
