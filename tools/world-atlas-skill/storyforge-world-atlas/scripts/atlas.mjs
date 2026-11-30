@@ -183,7 +183,7 @@ async function main() {
   const { command, flags: f } = args(process.argv.slice(2));
   if (command === "help") {
     console.log(
-      "StoryForge 世界设定与地图 Skill v0.1\n命令：doctor | validate --input world.json | create --input candidate.json --project 新目录 | revise --input candidate.json --project 目录 --base-hash HASH --accept | export --project 目录 --out 新目录 [--style all|sketch|illustrated|painted] [--symbols watercolor|ink] [--text-scale 1] [--layers layers.json] [--mode auto|native] | reference --project 目录 --style painted --out 新目录 | enhance --project 目录 --reference reference.json --image result.png --out 新目录 | adopt-paint --project 目录 --input 增强底图.json --accept",
+      "StoryForge 世界设定与地图 Skill v0.2\n命令：doctor | validate --input world.json | create --input candidate.json --project 新目录 | revise --input candidate.json --project 目录 --base-hash HASH --accept | export --project 目录 --out 新目录 [--style all|sketch|illustrated|painted] [--symbols watercolor|ink] [--text-scale 1] [--layers layers.json] [--mode auto|native] | reference --project 目录 --style painted --out 新目录 | enhance --project 目录 --reference reference.json --image result.png --out 新目录 | adopt-paint --project 目录 --input 增强底图.json --accept",
     );
     return;
   }
@@ -202,7 +202,7 @@ async function main() {
     console.log(
       JSON.stringify(
         {
-          version: "0.1.0",
+          version: "0.2.0",
           node: process.version,
           browser: findBrowser() || null,
           filesVerified: manifest.files.length,

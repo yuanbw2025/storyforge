@@ -41,42 +41,36 @@ export function atlasMaterialMask(g: AtlasGeometry, seed: string, kind: Material
     const i = y * w + x
     if (x < w - 1) distance[i] = Math.min(distance[i], distance[i + 1] + 1)
     if (y < h - 1) distance[i] = Math.min(distance[i], distance[i + w] + 1)
-    pixels.data[i * 4 + 3] *= Math.min(1, distance[i] / 4)
+    const t = Math.min(1, distance[i] / (kind === 'ridge' ? 18 : 13))
+    pixels.data[i * 4 + 3] *= t * t * (3 - 2 * t)
   }
   c.putImageData(pixels, 0, 0)
   entries.set(key, mask)
   return mask
 }
 
-/** Raw image material is used only inside declared feature footprints. Lowland
- * colour comes from a heavily reduced, blurred wash, not unbounded model objects. */
+/** Painting replaces the native symbols inside authored terrain footprints.
+ * A high-pass-only overlay discarded modeled slopes and retained old symbols.
+ * Lowland color remains a reduced wash; geographic paths and layers stay canonical. */
 export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLImageElement,
   style: AtlasViewStyle, layers: AtlasLayers, sheet?: HTMLImageElement) {
-  const canvas = drawTerrain(g, seed, sheet, { ...layers,
+  const canvas = drawTerrain(g, seed, sheet, { ...layers, mountains: false, forests: false,
     rivers: false, roads: false, borders: false, provinces: false, walls: false, passages: false, rifts: false }, undefined, style)
   const c = canvas.getContext('2d')!, sx = canvas.width / g.width, sy = canvas.height / g.height
   c.setTransform(sx, 0, 0, sy, 0, 0)
   const { land, outsideWaters, fillRule } = atlasSurfacePaths(g, seed, layers.waterBodies)
-  const material = document.createElement('canvas'), background = document.createElement('canvas')
+  const material = document.createElement('canvas')
   const materialScale = Math.min(1.5, 1600 / g.width, 1000 / g.height)
-  material.width = background.width = Math.ceil(g.width * materialScale)
-  material.height = background.height = Math.ceil(g.height * materialScale)
-  const mc = material.getContext('2d')!, bc = background.getContext('2d')!
+  material.width = Math.ceil(g.width * materialScale)
+  material.height = Math.ceil(g.height * materialScale)
+  const mc = material.getContext('2d')!
   mc.drawImage(image, 0, 0, material.width, material.height)
-  bc.filter = 'blur(18px)'; bc.drawImage(image, 0, 0, background.width, background.height)
-  const detail = mc.getImageData(0, 0, material.width, material.height), blurred = bc.getImageData(0, 0, background.width, background.height)
-  // Transfer local paint detail around a neutral midpoint. Removing the model's
-  // broad background colour avoids circular green/brown patches at mask edges.
-  for (let i = 0; i < detail.data.length; i += 4) for (let k = 0; k < 3; k++) {
-    detail.data[i + k] = Math.max(0, Math.min(255, 128 + (detail.data[i + k] - blurred.data[i + k]) * 2.4))
-  }
-  mc.putImageData(detail, 0, 0)
   c.save(); c.clip(land, fillRule); for (const outside of outsideWaters) c.clip(outside, 'nonzero')
   if (layers.terrain) {
     // Repeated reduction removes object silhouettes before colour blending.
     const wash = document.createElement('canvas'); wash.width = 24; wash.height = Math.max(1, Math.round(24 * g.height / g.width))
     wash.getContext('2d')!.drawImage(image, 0, 0, wash.width, wash.height)
-    c.save(); c.globalAlpha = style === 'sketch' ? 0.07 : 0.18
+    c.save(); c.globalAlpha = style === 'sketch' ? 0.07 : 0.42
     c.filter = style === 'sketch' ? 'blur(24px) grayscale(1)' : 'blur(24px)'
     c.drawImage(wash, 0, 0, g.width, g.height); c.restore()
   }
@@ -88,7 +82,7 @@ export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLIma
     const pc = piece.getContext('2d')!
     pc.drawImage(material, 0, 0, piece.width, piece.height)
     pc.globalCompositeOperation = 'destination-in'; pc.drawImage(mask, 0, 0)
-    c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = kind === 'wood' ? 0.9 : kind === 'ridge' ? 1 : 0.75
+    c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = style === 'sketch' ? 0.9 : 1
     c.drawImage(piece, 0, 0, g.width, g.height); c.restore()
   }
   const stroke = (path: Path2D, color: string, width: number) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(path) }

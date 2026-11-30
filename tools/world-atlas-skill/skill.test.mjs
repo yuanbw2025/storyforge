@@ -21,13 +21,13 @@ before(async () => {
 after(async () => {
   await rm(temp, { recursive: true, force: true });
 });
-test("three original worlds validate their declared relationships and portable identity", async () => {
-  for (const name of ["yunxi", "tidal", "copper"]) {
+test("four original worlds validate their declared relationships and portable identity", async () => {
+  for (const name of ["yunxi", "tidal", "copper", "zhechao"]) {
     const w = JSON.parse(
       await readFile(join(skill, "assets/examples", name + ".json"), "utf8"),
     );
     const v = model.validateWorld(w);
-    assert.equal(v.world.worldId, name);
+    assert.equal(v.world.worldId, name === "zhechao" ? "zhechao-realms" : name);
     assert.deepEqual(v.warnings, []);
     assert.equal(v.geometry.features.length, w.map.features.length);
   }

@@ -208,7 +208,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     c.rect(0, 0, geometry.width, geometry.height)
     c.clip()
     c.drawImage(terrain, 0, 0, geometry.width, geometry.height)
-    drawLabels(c, geometry, cam.zoom, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, screenScale: k, textScale,
+    drawLabels(c, geometry, cam.zoom, !!sheet, { layers, sheet, kmPerPixel, screenScale: k, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
   }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
   const exportMap = () => {
@@ -219,7 +219,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     const c = out.getContext('2d')!
     c.drawImage(terrain, 0, 0)
     c.scale(out.width / geometry.width, out.height / geometry.height)
-    drawLabels(c, geometry, 1, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
+    drawLabels(c, geometry, 1, !!sheet, { layers, sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
     out.toBlob((blob) => {
       if (!blob) return

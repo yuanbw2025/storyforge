@@ -99,7 +99,7 @@ export async function buildSkill(output) {
   await writeFile(
     join(target, "package-manifest.json"),
     JSON.stringify(
-      { format: "storyforge.skill-package", version: "0.1.0", files: rows },
+      { format: "storyforge.skill-package", version: "0.2.0", files: rows },
       null,
       2,
     ),

@@ -21,7 +21,7 @@ const run = (...args) =>
     }),
   );
 const receipt = {
-  version: "0.1.0",
+  version: "0.2.0",
   platform: process.platform,
   node: process.version,
   hostTextOrigin:
@@ -32,7 +32,7 @@ const receipt = {
   worlds: [],
 };
 receipt.checks.doctor = run("doctor").filesVerified > 10;
-for (const name of ["yunxi", "tidal", "copper"]) {
+for (const name of ["yunxi", "tidal", "copper", "zhechao"]) {
   const project = join(out, name + "-工程"),
     exports = join(out, name + "-导出");
   const created = run(
@@ -43,11 +43,17 @@ for (const name of ["yunxi", "tidal", "copper"]) {
     project,
   );
   run("export", "--project", project, "--out", exports, "--style", "all");
+  const world = JSON.parse(await readFile(join(project, "world.json"), "utf8"));
+  const scale = Math.min(3, 4096 / Math.max(world.map.width, world.map.height));
+  const pngSize = [
+    Math.round(world.map.width * scale),
+    Math.round(world.map.height * scale),
+  ];
   const hashes = [];
   for (const file of ["简笔.png", "绘本.png", "连续绘画.png"]) {
     const b = await readFile(join(exports, file));
-    assert.equal(b.readUInt32BE(16), 3600);
-    assert.equal(b.readUInt32BE(20), 2100);
+    assert.equal(b.readUInt32BE(16), pngSize[0]);
+    assert.equal(b.readUInt32BE(20), pngSize[1]);
     hashes.push(digest(b));
   }
   assert.equal(new Set(hashes).size, 3);
@@ -55,7 +61,7 @@ for (const name of ["yunxi", "tidal", "copper"]) {
     name,
     hash: created.hash,
     styles: 3,
-    pngSize: [3600, 2100],
+    pngSize,
   });
 }
 receipt.checks.coldStandaloneExport = true;

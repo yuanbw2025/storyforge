@@ -122,7 +122,7 @@ async function main() {
     c.scale(out.width / geometry.width, out.height / geometry.height);
     drawLabels(c, geometry, 1, style !== "sketch", {
       layers: chosenLayers,
-      sheet: style === "painted" && !active ? undefined : sheet,
+      sheet,
       kmPerPixel: job.world.map.kmPerPixel,
       fullDetail: true,
       screenScale: out.width / geometry.width,

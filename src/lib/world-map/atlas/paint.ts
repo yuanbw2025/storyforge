@@ -641,7 +641,7 @@ export function drawLabels(
       (!city && !landmark && !area && !water && f.rank > 0 && zoom < 1.45)))
       continue
     const nominalSize =
-      (water ? 17 : area ? 13 : city ? (f.rank === 0 ? 11 : 9) : landmark ? 9 : 8) /
+      (water ? 18 : area ? 17 : city ? (f.rank === 0 ? 13 : 11) : landmark ? 10 : 10) /
       Math.pow(zoom, 0.65) * (options.textScale ?? 1)
     const minimumPixels = (area || water ? 16 : city ? 14 : 12) * (options.textScale ?? 1)
     const size = Math.max(nominalSize, minimumPixels / (options.screenScale ?? Infinity))

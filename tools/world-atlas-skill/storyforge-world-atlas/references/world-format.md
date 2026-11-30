@@ -1,6 +1,6 @@
 # 可移植世界工程 v1
 
-根对象只允许以下字段。不要输出 Markdown 围栏或 JSON 注释。完整原创样例在 assets/examples，可从最接近的一个开始修改；样例不是必须复制的世界设定。
+根对象只允许以下字段。不要输出 Markdown 围栏或 JSON 注释。完整原创示例为 assets/examples/zhechao.json，其余三个是最小功能样本；可从最接近的一个开始修改；样例不是必须复制的世界设定。
 
 ```json
 {
