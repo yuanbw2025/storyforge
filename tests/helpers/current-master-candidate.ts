@@ -48,6 +48,7 @@ export async function seedCurrentMasterCandidate(
       if (!scope || !budget || !trace?.taskStarted || !trace.candidateReady) {
         throw new Error('Current Master fixture requires its actual scope, budget and durable candidate trace.')
       }
+      if (typeof scope.workId !== 'number') throw new Error('Fixture requires a Work owner')
       const task = options.plan.tasks[0]
       await trace.taskStarted(task)
       const reservation = budget.reserveCall({
@@ -58,7 +59,7 @@ export async function seedCurrentMasterCandidate(
       budget.settleCall(reservation, draft)
       const currentWorld = currentWorldOriginCandidateFixtureV1(draft)
       const gateway = await prepareRequiredMasterGatewayFixtureV1({
-        scope,
+        scope: { ...scope, workId: scope.workId },
         worldGroupId: options.worldGroupId,
         executionTrace: trace,
       }, task, currentWorld.draft)

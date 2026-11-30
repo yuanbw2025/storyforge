@@ -78,11 +78,12 @@ function generationDependency(scope: WorkspaceScope) {
   return {
     execute: async (options: Parameters<NonNullable<MasterAgentDurableDependenciesV1['execute']>>[0]) => {
       if (!options.scope || !options.budget) throw new Error('版本绑定夹具需要明确的作品作用域与预算。')
+      if (typeof options.scope.workId !== 'number') throw new Error('Fixture requires a Work owner')
       const task = options.plan.tasks[0]
       const currentWorld = currentWorldOriginCandidateFixtureV1('世界由周期性潮汐塑造。')
       await options.executionTrace?.taskStarted?.(task)
       const gateway = await prepareRequiredMasterGatewayFixtureV1({
-        scope: options.scope,
+        scope: { ...options.scope, workId: options.scope.workId },
         worldGroupId: options.worldGroupId,
         executionTrace: options.executionTrace!,
       }, task, currentWorld.draft)

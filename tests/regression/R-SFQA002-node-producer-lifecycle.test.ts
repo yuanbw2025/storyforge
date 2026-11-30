@@ -135,7 +135,7 @@ describe('SFQA002 D5 real Node producer association', () => {
     const f = await fixture(); const input = await inputFor(f)
     if (target === 'project') { const foreign = await fixture('foreign'); input.scope = foreign.scope; input.contract = contract(foreign.scope) }
     else { const workId = await db.works.add(currentWorkFixtureRecordV1({ projectId: f.scope.projectId, worldId: f.scope.worldId, title: 'sibling' })) as number
-      if (target === 'work') { input.scope = { ...f.scope, workId }; input.contract = contract(input.scope) }
+      if (target === 'work') { input.scope = { ...f.scope, workId }; input.contract = contract({ ...f.scope, workId }) }
       else { await db.nodeFlows.update(f.flowId, stampNewRecord({ ...f.scope, workId }, 'nodeFlows', { updatedAt: Date.now() }, { owner: 'work' })); input.nodeProducer!.expectedFlowHash = await hashCanonicalValue(await db.nodeFlows.get(f.flowId)) }
     }
     const before = await allRows(); await expect(createAgentRunV1(input)).rejects.toThrow(/node.producer|节点/i); expect(await allRows()).toEqual(before)

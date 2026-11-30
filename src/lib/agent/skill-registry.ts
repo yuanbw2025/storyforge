@@ -1397,7 +1397,7 @@ export const AGENT_SKILLS = [
       adoptionExtension: ADOPTION_EXTENSIONS.find(extension => extension.target === spec.name
         && extension.entrypoints.includes('src/lib/world-engine/narrative-domain-authoring.ts'))!.id,
     })),
-    lastVerifiedAt: '2026-10-14', regressionTests: ['R-NW-1C-adoption', 'R-NW-1C-candidate-protocol'],
+    lastVerifiedAt: '2026-11-30', regressionTests: ['R-NW-1C-adoption', 'R-NW-1C-candidate-protocol'],
   },
   {
     version: 1, id: 'extensions.generate', agentId: 'prose', defaultForAgent: false,
@@ -3827,7 +3827,7 @@ export const AGENT_SKILLS = [
       complete: {handling: 'grounded-transform', instruction: '仅依据共同来源检查正文忠实性、玩家可见性和隐私推断，不改写或自动采用记忆。'},
     }},
     contextCompression: compressionPolicy(['chatMemoryReview']), maxOutputTokens: 2000, writeTargets: [],
-    lastVerifiedAt: '2026-10-15', regressionTests: ['R-CHAT-04-memory-review-contract'],
+    lastVerifiedAt: '2026-11-30', regressionTests: ['R-CHAT-04-memory-review-contract'],
   },
   {
     version: 1,
@@ -4355,7 +4355,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgOpenGmOracleInput', 'ttrpgOpenGmContext']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenGmOracleInput', 'ttrpgOpenGmContext'],
       allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-10-14',
+    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-11-30',
     regressionTests: ['R-TTRPGOPEN4-fact-normalize'],
   },
   {
@@ -4425,7 +4425,7 @@ export const AGENT_SKILLS = [
       complete: {handling: 'grounded-transform', instruction: '只依当前所选证据与作者问题提出字段候选，区分原文与创作提议。作者逐项确认，不改身份、知情范围或运行权限，不开始制作。'},
     }}, contextCompression: compressionPolicy(['chat.consultation']), maxOutputTokens: 6000,
     writeTargets: [{table: 'chatAuthoringDrafts', fields: ['settingsJson']}],
-    lastVerifiedAt: '2026-10-14', regressionTests: ['R-CHAT-02-consultation'],
+    lastVerifiedAt: '2026-11-30', regressionTests: ['R-CHAT-02-consultation'],
   },
   {
     version: 1, id: 'chat.role-profile.v1', agentId: 'outline', defaultForAgent: false,
@@ -4438,7 +4438,7 @@ export const AGENT_SKILLS = [
       complete: {handling: 'grounded-transform', instruction: '仅整理指定角色已知资料，每项有本人逐字依据；保留主体、否定、条件和时态。只生成候选，作者核对后采纳；不改世界或知情范围。'},
     }}, contextCompression: compressionPolicy(['chat.source-review']), maxOutputTokens: 6000,
     writeTargets: [{table: 'chatAuthoringDrafts', fields: ['roleProfilesJson']}],
-    lastVerifiedAt: '2026-10-14', regressionTests: ['R-CHAT-01-role-profile-harness'],
+    lastVerifiedAt: '2026-11-30', regressionTests: ['R-CHAT-01-role-profile-harness'],
   },
   {
     version: 1,
@@ -4490,7 +4490,7 @@ export const AGENT_SKILLS = [
       partial: {handling: 'require-upstream', instruction: '选中的原文未完整交付时停止，缩小本次作者选择后再开始，不截断证据。'},
       complete: {handling: 'grounded-transform', instruction: '仅解释S2作者所选原文，保留逐字引用并提示不确定性；指定角色视角时只读取已保存确认允许的片段，不交付作者权限元数据。不替换来源，不修改资料用途、知情范围或发现权限。'},
     }}, contextCompression: compressionPolicy(['chat.source-review']),
-    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-10-14', regressionTests: ['R-CHAT-01-source-suggestions', 'R-CHAT-01-source-review-perspective'],
+    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-11-30', regressionTests: ['R-CHAT-01-source-suggestions', 'R-CHAT-01-source-review-perspective'],
   },
   {
     version: 1,
@@ -5895,7 +5895,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-14',
+    lastVerifiedAt: '2026-11-30',
     regressionTests: ['R-TTRPGOPEN2-production-plan'],
   },
   {
@@ -5916,7 +5916,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-14',
+    lastVerifiedAt: '2026-11-30',
     regressionTests: ['R-TTRPGOPEN2-production-plan'],
   },
   {
@@ -5937,7 +5937,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-14',
+    lastVerifiedAt: '2026-11-30',
     regressionTests: ['R-TTRPGOPEN2-production-plan'],
   },
   {
