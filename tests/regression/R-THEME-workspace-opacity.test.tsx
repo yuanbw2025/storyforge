@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ThemeSelector from '../../src/components/settings/ThemeSelector'
 import { applyStoryForgeTheme, getThemeWorkspaceOpacity, setThemeWorkspaceOpacity } from '../../src/lib/theme'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const key = 'storyforge-workspace-opacity-v1'
 let root: ReturnType<typeof createRoot> | undefined
 let host: HTMLDivElement | undefined
