@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
+        "sha256": "ecc37c8549df80ce2c97a4eb1158b5e81ec23703cf210e717ebb13aec9bb9144",
+        "note": "Preserve node-detail103 before completing all251 builtin templates and all53 select maps in six languages, source-bound empty-system validation and shared player resource chunking. Independently measure final actual inputs; corpus and acceptance boundaries unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
         "sha256": "d936e9addd153cbb0201c0abad15a295fc212e81f053f4fae4d7b4fbac3b23eb",
@@ -2694,7 +2699,18 @@
     "tests/regression/R-STORY1-story-intent-projection.test.ts",
     "tests/regression/R-WORLD-D-phase-d-closure.test.ts",
     "tests/setup.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "scripts/quality/check-merge-scope.mjs",
+    "scripts/quality/check-merge-scope.test.mjs",
+    "src/i18n/prompt-contract.mjs",
+    "tests/regression/R-I18N-history-analysis-instructions.test.ts",
+    "tests/regression/R-I18N-narrative-template-resources.test.ts",
+    "tests/regression/R-I18N-prompt-localization-ui.test.tsx",
+    "tests/regression/R-I18N-prompt-localization.test.ts",
+    "vite.adventure-player.config.ts",
+    "scripts/i18n/prompt-resource-chunks.mjs",
+    "scripts/i18n/prompt-resource-chunks.d.mts",
+    "scripts/i18n/prompt-resource-chunks.test.mjs"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

@@ -20,6 +20,7 @@ import type { ChatMessage, PromptWorkflow, PromptWorkflowStep, PromptTemplate } 
 import { changeLanguage, setLang, translate, useTranslation } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
+import * as builtinPrompts from '../../src/i18n/builtin-prompts'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
 const transport = vi.hoisted(() => ({ start: vi.fn(async (_messages: ChatMessage[]) => 'SYNTHETIC_DRAFT') }))
@@ -76,6 +77,11 @@ it.each(SUPPORTED_LOCALES)('sends the actual %s workflow template and binding wr
 it('shows a localized missing-resource failure and sends no model request', async () => {
   await changeLanguage('fr')
   const missingId = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-character.dimension')!.assetId
+  const resolve = builtinPrompts.resolveBuiltinPrompt
+  vi.spyOn(builtinPrompts, 'resolveBuiltinPrompt').mockImplementation((row, locale) => {
+    if (locale === 'fr' && row.assetId === missingId) throw new builtinPrompts.PromptTranslationError(locale, missingId)
+    return resolve(row, locale)
+  })
   await mount(<WorkflowRunner workflow={workflow(find(missingId))} onClose={() => {}} />)
   await start()
   await vi.waitFor(() => expect(host.textContent).toContain(translate('fr', 'promptLibrary.translationUnavailable', { id: missingId })))

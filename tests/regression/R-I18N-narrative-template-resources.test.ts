@@ -59,7 +59,7 @@ it('binds five whole translations to independent compiled originals and preserve
     const previous = gold.previousResources[name as keyof typeof gold.previousResources]
     const retained = Object.entries(resource.entries).filter(([id]) => previous.assetIds.includes(id))
     expect(retained).toHaveLength(previous.count); expect(hash(retained)).toBe(previous.sha256)
-    expect(Object.keys(resource.entries)).toHaveLength(previous.count + 5)
+    expect(Object.keys(resource.entries)).toEqual(expect.arrayContaining([...previous.assetIds, ...gold.templates.map(row => row.seed.assetId)]))
   }
 })
 it.each(SUPPORTED_LOCALES)('%s assembles full native template requests and all absent branches while preserving original author values and rows', async locale => {

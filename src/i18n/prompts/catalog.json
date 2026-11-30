@@ -288,6 +288,722 @@
     "SF-CORE-foreshadow.generate": {
       "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
       "moduleKey": "foreshadow.generate"
+    },
+    "SF-CORE-character.dimension": {
+      "sourceHash": "35bdc8c909897d205e2a77e01ccab7df943d38caed0ee1bcf52cfa3ae73ac019",
+      "moduleKey": "character.dimension"
+    },
+    "SF-CORE-chapter.de-ai": {
+      "sourceHash": "be33e65e0f2c564d21f342fa4811be7613e86c5bff57b50cbf488c1ac47b02a8",
+      "moduleKey": "chapter.de-ai"
+    },
+    "SF-CORE-relation.extract": {
+      "sourceHash": "f9ebbf1089c9777b1a0f17b39fdbff6ea39b13f6558dc54c3931912ae11dbdf2",
+      "moduleKey": "relation.extract"
+    },
+    "SF-CORE-geography.concept-map": {
+      "sourceHash": "b3ba0447008c264cfc1642e178a6b8651de62de91011cfbe7113f95175f6548b",
+      "moduleKey": "geography.concept-map"
+    },
+    "SF-CORE-geography.image-map-prompt": {
+      "sourceHash": "eddf0ee2bcad2c17258391dcb4869711b1103a5d1771dd19c7f06dc35fa9b2f7",
+      "moduleKey": "geography.image-map-prompt"
+    },
+    "SF-TOOLS-import.parse-character": {
+      "sourceHash": "54c2de2077b1dec74941f0755edb0d31e83b7d3ca54ee8611c2ae7d340100da7",
+      "moduleKey": "import.parse-character"
+    },
+    "SF-TOOLS-import.parse-worldview": {
+      "sourceHash": "85b167800b21b744b445e9abd0b58368d84cead92de5ee3fc820b5535f6d8389",
+      "moduleKey": "import.parse-worldview"
+    },
+    "SF-TOOLS-import.parse-outline": {
+      "sourceHash": "7b2f9c66a0e13508649304afba051c792b3f18493e5f5b899bea30e059822f89",
+      "moduleKey": "import.parse-outline"
+    },
+    "SF-TOOLS-import.parse-all": {
+      "sourceHash": "98aeb4f1643a92e5fc52d77b739d57aaa7125a7121daeddaf4951e21dcc10256",
+      "moduleKey": "import.parse-all"
+    },
+    "SF-TOOLS-import.parse-chunk": {
+      "sourceHash": "0cf6b99b55416950c96b43f90b3e478581b9e5748062c5583155bad04bf4aca6",
+      "moduleKey": "import.parse-chunk"
+    },
+    "SF-TOOLS-import.merge-characters": {
+      "sourceHash": "50564cf357f4451c4bdc148ebbb48dadc4de5ef4ae5ed9aae40eb9cf4e67fb4b",
+      "moduleKey": "import.merge-characters"
+    },
+    "SF-TOOLS-location.extract": {
+      "sourceHash": "eb1cc004cd97437fcbe26a66452bcb92f75dc49e45f17b14a48e263cad9d0fc3",
+      "moduleKey": "location.extract"
+    },
+    "SF-TOOLS-inventory.extract": {
+      "sourceHash": "d6e81c499dc8ccd335140d15e7879e35bccaf073dc070949634b2d87c9d657f9",
+      "moduleKey": "inventory.extract"
+    },
+    "SF-TOOLS-story-timeline.extract": {
+      "sourceHash": "f47998df82ab1b2b68f51a1fc468865324461df734b05b7405fafc47090f3ebf",
+      "moduleKey": "story-timeline.extract"
+    },
+    "SF-TOOLS-scene.verify": {
+      "sourceHash": "ed84173e05714ae43d3dab209edb3dee06daaad4e2605b182c214b4bee71b5d5",
+      "moduleKey": "scene.verify"
+    },
+    "SF-TOOLS-style.learn": {
+      "sourceHash": "a95339ce6fe5e19b537a68d47245dd5fa1426652d0140b7019dcf42566c92bef",
+      "moduleKey": "style.learn"
+    },
+    "SF-TOOLS-style.calibrate": {
+      "sourceHash": "876fc745c7df85faabf73deb016dba8dd70f3635feb14c6fbe927548c9c7c89f",
+      "moduleKey": "style.calibrate"
+    },
+    "SF-GENRE-lishi-chapter.content": {
+      "sourceHash": "a27db57429b0d37e8538c3fe131cc30518f7cda63b14cc90e3d795ddbfbfe017",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-lishi-outline.volume": {
+      "sourceHash": "24ae4c94bd7b8863807c31049bee0a824f6b04bd6a4c4c50dfb73642d595a88d",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-lishi-character.generate": {
+      "sourceHash": "d537a462e6f10851113921c7b5c77e35a16b9e680cf5b4f80ced92ff5f0e8f50",
+      "moduleKey": "character.generate"
+    },
+    "SF-GENRE-lishi-story.generate": {
+      "sourceHash": "c74496422132d809ae5cea46564cacb4b06754edfbeedb3045c1946430106100",
+      "moduleKey": "story.generate"
+    },
+    "SF-GENRE-xianxia-chapter.content": {
+      "sourceHash": "b53234f2fd4b28ff9c1e858e3a984cb64c3cf1b3b5d5f4f6692536d790dccd56",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-xianxia-outline.volume": {
+      "sourceHash": "1d77d280cdf8f9f4175876a656291351f44fca6e6c575d52794678bdcc9004c1",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-xianxia-character.generate": {
+      "sourceHash": "94ca9e71e1c117ecc8c52f63122294dae35d2f2eab8a30fc7187a01f62d87856",
+      "moduleKey": "character.generate"
+    },
+    "SF-GENRE-xianxia-story.generate": {
+      "sourceHash": "76be19c65dce6366360955253497e74074452ea75b7fa77f942cb6b4974c3b25",
+      "moduleKey": "story.generate"
+    },
+    "SF-GENRE-yanqing-chapter.content": {
+      "sourceHash": "d4e5fe660f8c57e6d39003a5346416f535bb21816074b5eb91cf124bffca8c94",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-yanqing-outline.volume": {
+      "sourceHash": "eb2687b942d8121c2d73ca0d4ef70f7557a1aa3e696743ca3787e20221a06c11",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-yanqing-character.generate": {
+      "sourceHash": "7315b39fefc6626e246ae3af0a5fa4dda707867a54024eb5541e887e11f245b3",
+      "moduleKey": "character.generate"
+    },
+    "SF-GENRE-yanqing-story.generate": {
+      "sourceHash": "d0953e38563a471d4037e27c7bd215a479c7a095ba04e59626bad78017123e7f",
+      "moduleKey": "story.generate"
+    },
+    "SF-GENRE-realism-chapter.content": {
+      "sourceHash": "166ab33b6aa1feede56df27c4cfa25cbde1e31c810eb217f2df4169260a5e974",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-realism-outline.volume": {
+      "sourceHash": "303328f83b0511b1a69d37e53a2a99b4763fa4c1898faa6c9df75b806dd6c0d6",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-realism-character.generate": {
+      "sourceHash": "10418b3c7bace5f3eb051e803db178524456eeb529c68fb352931364b1648c82",
+      "moduleKey": "character.generate"
+    },
+    "SF-GENRE-realism-story.generate": {
+      "sourceHash": "aa2d02e7c2e1e060b22269f185b856cae616006113b7ee52c90906c46158e32e",
+      "moduleKey": "story.generate"
+    },
+    "SF-GENRE-suspense-chapter.content": {
+      "sourceHash": "5bf2e4e8e9baa2ccfab94a6359b5502543535ac657184a2f2fe92b41572a1697",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-suspense-outline.volume": {
+      "sourceHash": "e7bfa7a5da71d0b9d6b87919a7a8ae59456de9a57a09c76092ba52fe975b5d1e",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-suspense-character.generate": {
+      "sourceHash": "6b5d343636f67ccd73ed360d60fb024742809d56f40878780cae7281bf9a86ff",
+      "moduleKey": "character.generate"
+    },
+    "SF-GENRE-suspense-story.generate": {
+      "sourceHash": "02f487ec15beaccea822349fc281c21d4f1c3d33627d068d5aff7b1a742815c1",
+      "moduleKey": "story.generate"
+    },
+    "SF-GENRE-suspense-foreshadow.generate": {
+      "sourceHash": "2114e2bafba60a569424b7ead7a309256ea1508cdbf9532c83b359cb3d6578a8",
+      "moduleKey": "foreshadow.generate"
+    },
+    "SF-GENRE-lishi-chapter.continue": {
+      "sourceHash": "216d55e6f8c411a932a3e49ac7122dcaa15eac47161b96abe9d9a46d21724159",
+      "moduleKey": "chapter.continue"
+    },
+    "SF-GENRE-xianxia-chapter.continue": {
+      "sourceHash": "9fb8368bc8ae7e059d3945d06e132849ec1732f39322357beed1ee0e491d96aa",
+      "moduleKey": "chapter.continue"
+    },
+    "SF-GENRE-yanqing-chapter.continue": {
+      "sourceHash": "abea8a6db026f28a6afa7800909c08f83503db9ef221ae8d0d8739b786468ac9",
+      "moduleKey": "chapter.continue"
+    },
+    "SF-GENRE-realism-chapter.continue": {
+      "sourceHash": "953abc381413dc05e680127bfdb20e1b90af0a282253697dbef24090caaf4f70",
+      "moduleKey": "chapter.continue"
+    },
+    "SF-GENRE-suspense-chapter.continue": {
+      "sourceHash": "8c14dcfc0d9d6739c11ab5b4009ef63dd6c3bef82c896d1fa99624d974c2bf53",
+      "moduleKey": "chapter.continue"
+    },
+    "SF-GENRE-EXTENDED-xuanhuan-chapter.content": {
+      "sourceHash": "36d7265d9633f51450e13159041e26bf56be61b035145a59864341880d164e50",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-xuanhuan-outline.volume": {
+      "sourceHash": "4856e2908525161c1faf76d89be46334dff9f9c308126c91bc1844dafe461780",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-EXTENDED-wuxia-chapter.content": {
+      "sourceHash": "7f795195762642f592fbb5b4fe7fd1b2d5ffe07594db9fab955f0b2fd205206c",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-dushi-chapter.content": {
+      "sourceHash": "31b458ff3a2ca7e4e68f9c4b295e7f2339fff37d885e974bcea73681625b9eaf",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-lishi-chapter.content": {
+      "sourceHash": "d4d10feed7d48adebec389ceb88cc9fc108e3693e992f0ead6caa70f1cc60007",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-lishi-outline.volume": {
+      "sourceHash": "e5cda37a33b36fc2d6064a84d556d2ee9172727b6643a574eb17299e5aa542e3",
+      "moduleKey": "outline.volume"
+    },
+    "SF-GENRE-EXTENDED-scifi-chapter.content": {
+      "sourceHash": "26a385d92197a12139a433f94dab520e5fdceb52096e9dfb6ede3bcb68186498",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-moshi-chapter.content": {
+      "sourceHash": "bd82fc51c15b365486183ab5c244edbe293c355806b3288220d6df8ea09d2956",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-chuanyue-chapter.content": {
+      "sourceHash": "4a4b5a8f9965caa4824475e75d2da280562320bee117c795d5ec5e47169bb886",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-chongsheng-chapter.content": {
+      "sourceHash": "542c3f40196c4818620619336679ed75349d74c71b0877169730e4adbb3814d5",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-xitong-chapter.content": {
+      "sourceHash": "c06ee67a5c7c0f13ba456e9d48979ba030d146aab12733aba609db32b9e1c816",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-wuxian-chapter.content": {
+      "sourceHash": "7e0f47c3ebed2ed2d0738c32ebb3235c0b9df3737e26a8bd706b36965baa6941",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-cyberpunk-chapter.content": {
+      "sourceHash": "9340541ce2efe057e94d95e72a4a0002a818220614e6c078c08ba581e00e7160",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-cthulhu-chapter.content": {
+      "sourceHash": "3aa5c73597db39dbb3d2e4f97dce8aa665c78a838d3e5bc4bc20447ac53bc8f5",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-zhongtian-chapter.content": {
+      "sourceHash": "58e22c81f567f49eae6ded3ca1b5df3d73494c6e50bb4d116446742b2ecfcf50",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-zhengba-chapter.content": {
+      "sourceHash": "7edc5e217ca0659c5cc2491ec554f4d0c6060bcdefa7468975d71faf1862a4a3",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-xifan-chapter.content": {
+      "sourceHash": "59e56d6df3ba32a0a07a6a1675a90812fbc70dedef9d9c0ced3ba156092091f0",
+      "moduleKey": "chapter.content"
+    },
+    "SF-GENRE-EXTENDED-youxi-chapter.content": {
+      "sourceHash": "e217dc67d977a8c91c1bdc2d82c3c9e054a577df01e910734224a61f3b56fdb0",
+      "moduleKey": "chapter.content"
+    },
+    "P00-A": {
+      "sourceHash": "b653464de028e720b894e3cc5b803efd7af3be2751e0bd3a1c3207d25f3bd0ff",
+      "moduleKey": "story.brief"
+    },
+    "P01-A": {
+      "sourceHash": "535d3ccb275810b7a2f63591913ce36caedb9dc6cc7f5828ddbbdebc16105c9d",
+      "moduleKey": "story.ideation"
+    },
+    "P02-A": {
+      "sourceHash": "d38705a0adc3a3b60544367f31cd1832b6691fcda423b2f4780dae69a856d3ed",
+      "moduleKey": "story.positioning"
+    },
+    "P03-A": {
+      "sourceHash": "11e7538ac5b6e7b6c0c9438abbc85e704597ea6f46d4393ab782638e8d039ba4",
+      "moduleKey": "story.core"
+    },
+    "P04-A": {
+      "sourceHash": "50672ade11ede0e435048730157aab7be974affb80dda24886cca0eb3b775de3",
+      "moduleKey": "research.method"
+    },
+    "P04-B": {
+      "sourceHash": "61f9fd5d287b40fccb97d12eb50a093c0e9d7952c5177c1bce6e8e23f3010835",
+      "moduleKey": "research.method"
+    },
+    "P04-C": {
+      "sourceHash": "38a67008ea8415343dd83da198d25d2872b9bcfecec003757674b6cfee6e5306",
+      "moduleKey": "research.method"
+    },
+    "P05-A": {
+      "sourceHash": "b931753c0db68372034e67dd7346200f27e2287a2408d62be0446545489da49b",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "P05-B": {
+      "sourceHash": "041089313ec926bdbbde75b40b70efcbb3cf69344a13c467eb5e6cb12cb5b4bf",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "P05-C": {
+      "sourceHash": "330fbd3b6df854eaab9988d2f5d88123ac93585e7e03eb217e46147a98259e20",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "P05-D": {
+      "sourceHash": "15396fecfeea92cd7d92e0754a1376562a9a8534afc0216c3f32897df8e9f4cb",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "P06-A": {
+      "sourceHash": "0e3e75f113c49b6aa6c890e54d2c796ab76c7b21025f26e60a651c350ce15529",
+      "moduleKey": "character.design"
+    },
+    "P06-B": {
+      "sourceHash": "af3e3a7683ba8ffec66caa46ca815a3805da02b1bd3be729cd39a4456d10d1d1",
+      "moduleKey": "character.design"
+    },
+    "P06-C": {
+      "sourceHash": "7bd8636496ee49916d54978d03a1a332aa5b689243a8a30621b35c8580e42113",
+      "moduleKey": "character.design"
+    },
+    "P06-D": {
+      "sourceHash": "1818a7ce30f5f72b9e9451a34c462ae02485fa0d9cbd7c2ee730ec40d7b7cefd",
+      "moduleKey": "character.design"
+    },
+    "P07-A": {
+      "sourceHash": "fceb05ca91cd783894309b96276522f07d5396cf9a1e324393769f34129e842f",
+      "moduleKey": "outline.plot"
+    },
+    "P07-B": {
+      "sourceHash": "8a40b744f1663e9ac2b3c1371dd51573a7d8c0a17764bd19e074ea53451ba0ab",
+      "moduleKey": "outline.plot"
+    },
+    "P07-C": {
+      "sourceHash": "c2b233efb1bdcd617b3d547780b85d09084bd31755adffcf730a537bd58fe6de",
+      "moduleKey": "outline.plot"
+    },
+    "P07-D": {
+      "sourceHash": "5aab04d6af2e405892ace94213d814857181f73fada1d694b38d561db3104313",
+      "moduleKey": "outline.plot"
+    },
+    "P08-A": {
+      "sourceHash": "de82b7b7557475f498230bf149b7fa0556cafd671741710594b2f31fab0cc77c",
+      "moduleKey": "outline.structure"
+    },
+    "P09L-A": {
+      "sourceHash": "1cd4c6de0bcd883c62d863e2530d360df3d2faa70cdee36ff8a58b92a62c6175",
+      "moduleKey": "outline.long-form"
+    },
+    "P09L-B": {
+      "sourceHash": "e8369db7e7597ec591c7d118a432413e02b1c92394ee741d3034f83cc26c8567",
+      "moduleKey": "outline.long-form"
+    },
+    "P09L-C": {
+      "sourceHash": "2709f4ea74ac85ed65381dfaacff30a66ebb6fc12e0dd553efbb49ca5405be60",
+      "moduleKey": "outline.long-form"
+    },
+    "P09L-D": {
+      "sourceHash": "33b58018b137052db8755e27f545901a531e2951b639f62da1f9370ea066788a",
+      "moduleKey": "outline.long-form"
+    },
+    "P09S-A": {
+      "sourceHash": "6ad44e49e5cbd1614d5a6d2febc7148211fb936163ca20e6b14db615c5bc7fb4",
+      "moduleKey": "outline.short-story"
+    },
+    "P09S-B": {
+      "sourceHash": "dd139f7988678502ea56f84ee93d46a2d80f07af6c7d81ac14b69fbeaa5c4f9f",
+      "moduleKey": "outline.short-story"
+    },
+    "P09S-C": {
+      "sourceHash": "5a1f56f38d43b09110c6cbe819e1cac9e385b792b06c58e4a60f5955de416291",
+      "moduleKey": "outline.short-story"
+    },
+    "P09S-D": {
+      "sourceHash": "68f138c00e117b255550694094b39bac8b8b7ba6baeef19816dfa27f7491dcd3",
+      "moduleKey": "outline.short-story"
+    },
+    "P09R-A": {
+      "sourceHash": "c44a57fefe9352bfb1e73a5b8267c850faebb64ee10ad66aa85dd9457ba7f884",
+      "moduleKey": "outline.serialization"
+    },
+    "P09R-B": {
+      "sourceHash": "5edc6aa2e0ea34372df4f48c8bb4886623d96409a71b98e6d0cc3b60116ec5b1",
+      "moduleKey": "outline.serialization"
+    },
+    "P09R-C": {
+      "sourceHash": "628227e3bf1a1dc06930bf9c68ab3d01df37ba3a148dc1f0218a000438309efb",
+      "moduleKey": "outline.serialization"
+    },
+    "P09R-D": {
+      "sourceHash": "9ece4dfe02ecc0edaf39e6743a9bb023634bd46438d361f15af0510976be1757",
+      "moduleKey": "outline.serialization"
+    },
+    "P10-A": {
+      "sourceHash": "161d26c904fcc99381728bdd9b9dea33659fed87b76d9006874b2c1d516878d2",
+      "moduleKey": "detail.chapter-planning"
+    },
+    "P10-B": {
+      "sourceHash": "52f0a5c51ef46a62dd71e997207fc474dea2541cd4e7ca7433add191aefd8198",
+      "moduleKey": "detail.chapter-planning"
+    },
+    "P10-C": {
+      "sourceHash": "3d4f40c3ffad6ca6d49495abd5e54c4653894fc608eaceaa1b2736ca6e7bc5c6",
+      "moduleKey": "detail.chapter-planning"
+    },
+    "P10-D": {
+      "sourceHash": "861d5ea48d694463e81fac45e1661b6eb9411c837f21a110ce07435e306e0120",
+      "moduleKey": "detail.chapter-planning"
+    },
+    "P10-E": {
+      "sourceHash": "75cbffa09843f7ec2d08d9a6ca32b8e8c8060e138ded0d2e82923fb3465ea925",
+      "moduleKey": "detail.chapter-planning"
+    },
+    "P11-A": {
+      "sourceHash": "6dad16419d27a3d0d5ccecd9589cf827ce96ff21650d084cfbbaa05e41c2e0fc",
+      "moduleKey": "chapter.drafting"
+    },
+    "P11-B": {
+      "sourceHash": "fdf50e25ba0c447a88f096fd609b6c17cac5916d944783ee14feb2c87c60e731",
+      "moduleKey": "chapter.drafting"
+    },
+    "P11-C": {
+      "sourceHash": "880b7897f0ee292efb4b77652a517c1f8c91919ecda9fb2ad08c07d9fd4b9ec0",
+      "moduleKey": "chapter.drafting"
+    },
+    "P11-D": {
+      "sourceHash": "e9e3b49821c8f5eb149e9eda8d80db07519ff3dc639198cafb7923f44091f017",
+      "moduleKey": "chapter.drafting"
+    },
+    "P11-E": {
+      "sourceHash": "273fc038539487523ae4c7f157d10901e44a6867d930add3198ce19e7be4c18f",
+      "moduleKey": "chapter.drafting"
+    },
+    "P11-F": {
+      "sourceHash": "dfd33441893f57dcd13c6b95622dafa85fcb3c73e74fbe6d7befd0051a4efa87",
+      "moduleKey": "chapter.drafting"
+    },
+    "P12-A": {
+      "sourceHash": "ddf0959ed864996d7fd4b117133ecbb94a2f5f8ab1dce4837ce00a699425b370",
+      "moduleKey": "chapter.continuity"
+    },
+    "P12-B": {
+      "sourceHash": "fd4eef2d770b2df64422a5606499879d8df2be359dd25a9a21c7e2ac7c74eb97",
+      "moduleKey": "chapter.continuity"
+    },
+    "P12-C": {
+      "sourceHash": "dcba646737676b7510354ab29d1451186b88d072eb7fcf6a1489eb11099ad91b",
+      "moduleKey": "chapter.continuity"
+    },
+    "P12-D": {
+      "sourceHash": "f14849efb6b8c3bc5c040450abec100e4dd5d62a7abfb27d40590680519ab500",
+      "moduleKey": "chapter.continuity"
+    },
+    "P12-E": {
+      "sourceHash": "ab383bdebc0ff67e92ce52b8e361abd4ce3455f12370d512a071fcbc9354a75a",
+      "moduleKey": "chapter.continuity"
+    },
+    "P12-F": {
+      "sourceHash": "3cfb5f12d3e62ad5eb016a77582d329a888033d948b997a8402a4970f2d6e5b7",
+      "moduleKey": "chapter.continuity"
+    },
+    "P13-A": {
+      "sourceHash": "36441fb158a4c09920fbd3f1180d73adb99b48cc463fe43424ad8b7e7ff193d0",
+      "moduleKey": "review.developmental"
+    },
+    "P13-B": {
+      "sourceHash": "0c0c64c36cca67bf5a7be6d14403759515dc950ec045ca6d3dee3adc65515269",
+      "moduleKey": "review.developmental"
+    },
+    "P13-C": {
+      "sourceHash": "d9d3cdbcd50eed21b0aa1f25594882edc3199ac838aae1feb6c136ded5991e17",
+      "moduleKey": "review.developmental"
+    },
+    "P13-D": {
+      "sourceHash": "20f92e25dfceb6671a544c48bdc4402460bd4f382856237983cee52ca0c4e642",
+      "moduleKey": "review.developmental"
+    },
+    "P13-E": {
+      "sourceHash": "4f85ebca10a292392d2835023ebd4e3ce328db2178e8daa8468018c6163a854f",
+      "moduleKey": "review.developmental"
+    },
+    "P14-A": {
+      "sourceHash": "eb8b95cdedd3165363d80f8c027c16641bc11521659b650d25599cbf55d46adb",
+      "moduleKey": "review.line-editing"
+    },
+    "P14-B": {
+      "sourceHash": "418e17c730321060554470670fb0c593d905c00f1a2232a192e1b85eb559773d",
+      "moduleKey": "review.line-editing"
+    },
+    "P14-C": {
+      "sourceHash": "d2f4b0d0986ef94ddced30b44a78615ce6e5dd7234b51a7d8e3b5476a9856ab9",
+      "moduleKey": "review.line-editing"
+    },
+    "P14-D": {
+      "sourceHash": "fb3d6d3ae039eaa4eabc7ffffd8f0fc54ef4878a8a68bb2bb09add591b69c84e",
+      "moduleKey": "review.line-editing"
+    },
+    "P14-E": {
+      "sourceHash": "db3de36f30a196579836bbff732821c032101c6bdb65a7e9fa9eb72dd6e20495",
+      "moduleKey": "review.line-editing"
+    },
+    "P14-F": {
+      "sourceHash": "d63e1e62e9f118d6d682a61de200b4852de21c5b20177ae077ca9ae816553483",
+      "moduleKey": "review.line-editing"
+    },
+    "P15-A": {
+      "sourceHash": "eacdf992f8851834dcd293c8bbb49f7dd0b0af929972c850ece84545f18ede56",
+      "moduleKey": "review.reader-validation"
+    },
+    "P15-B": {
+      "sourceHash": "c8f1ae865ee89dc2c477994e4c1f5e2c0282a1b608e821c2a3cc42e8a0582df8",
+      "moduleKey": "review.reader-validation"
+    },
+    "P15-C": {
+      "sourceHash": "cb6484746fc584d09007969d3a77f152f7c1eb143b6d64e93242c6e928e3b9da",
+      "moduleKey": "review.reader-validation"
+    },
+    "P15-D": {
+      "sourceHash": "6771468d623c18790e758daefb5ce021e7435b369ba438eb71a614680fa50e07",
+      "moduleKey": "review.reader-validation"
+    },
+    "P15-E": {
+      "sourceHash": "156fd39ddfe786cd5b5dc48373391685cd48214a3f049c5647acfc362575a797",
+      "moduleKey": "review.reader-validation"
+    },
+    "P16-A": {
+      "sourceHash": "4c789624c1f926d49c7718be09406b3066e5627220df1460a1b883cfa79da692",
+      "moduleKey": "story.packaging"
+    },
+    "P16-B": {
+      "sourceHash": "e202603b5e4c18a0ae608e16550cfeb18457cd529a288559885a6cfa2e190337",
+      "moduleKey": "story.packaging"
+    },
+    "P16-C": {
+      "sourceHash": "e6cb63f671269684831e0807ff34c6aa90d316341bc6cd3b4ae67637f447663f",
+      "moduleKey": "story.packaging"
+    },
+    "P16-D": {
+      "sourceHash": "2263679ceb0a5a027f7a2a57c6cfa2ef3b706e695dedaec3ff05569c082109c6",
+      "moduleKey": "story.packaging"
+    },
+    "P16-E": {
+      "sourceHash": "d2fbab525e2bba7e9ede207412a1c974a31a5d6fab3fc4efef3e4ba1e55a1a76",
+      "moduleKey": "story.packaging"
+    },
+    "P17-A": {
+      "sourceHash": "6542a195dc83afd444258aecb3f801b5401ef82f5127c760814273658c536e8c",
+      "moduleKey": "prompt.operations"
+    },
+    "P17-B": {
+      "sourceHash": "7ffd55a0ad25d7264c033e9507b5d91930aed3350ed934c5c1c88e4803763858",
+      "moduleKey": "prompt.operations"
+    },
+    "P17-C": {
+      "sourceHash": "ea6a5922970c2fa5d6762ffdebccee43fd6c062f369da7774b07441d449a43c7",
+      "moduleKey": "prompt.operations"
+    },
+    "P17-D": {
+      "sourceHash": "f7c1f8778cb08ecbca0a032a4d615bb3a563662fed513dfc1443b880abb68481",
+      "moduleKey": "prompt.operations"
+    },
+    "P17-E": {
+      "sourceHash": "c5649493ee9c4a25cce54212a237e7bf52a29a631cc4c0149c93ce802cd17f8c",
+      "moduleKey": "prompt.operations"
+    },
+    "G-MYSTERY-A": {
+      "sourceHash": "d477bd306154964adaca5721ca07107c085728f8e498542f87cb1121d58bd324",
+      "moduleKey": "outline.plot"
+    },
+    "G-MYSTERY-B": {
+      "sourceHash": "b17ec6942eb98bfa663f50369eea73bde91a0e335a9c7b3cb20e1d997b697505",
+      "moduleKey": "outline.plot"
+    },
+    "G-MYSTERY-C": {
+      "sourceHash": "c3d6ddb483f20dba5fe6812c8f16a9dc0d96ad9d62062df43fdae60ec8ef1ee7",
+      "moduleKey": "outline.plot"
+    },
+    "G-MYSTERY-D": {
+      "sourceHash": "325c2ca1769746767c245e61b12ad5942f887d80c1698ca892de60357b74d64b",
+      "moduleKey": "outline.plot"
+    },
+    "G-MYSTERY-E": {
+      "sourceHash": "3313902b373f081c39087b8100fc2424df4af847b4bc4a35adc3dc8dfa947a55",
+      "moduleKey": "outline.plot"
+    },
+    "G-HISTORY-A": {
+      "sourceHash": "b53132c8df425964fe0759aa168a1207b8773503a99cbef3884f22597db8878f",
+      "moduleKey": "research.method"
+    },
+    "G-HISTORY-B": {
+      "sourceHash": "88d1d6365052e9135c99dd865d049cd6109aa420da5fffe33c2f426f98db2844",
+      "moduleKey": "research.method"
+    },
+    "G-HISTORY-C": {
+      "sourceHash": "a95bdd80875107f48797d6fa55020600d628cef6742e2a7d4acfad2095f02b51",
+      "moduleKey": "research.method"
+    },
+    "G-HISTORY-D": {
+      "sourceHash": "df8379d6b58e343eadc461a6b4bedb30ec5b1661b394c9536de5115523ae14f8",
+      "moduleKey": "research.method"
+    },
+    "G-COMEDY-A": {
+      "sourceHash": "e94d413e482be26bb6448d11d9f22ecd8f8c892bf04c6c789a8e8534547bf899",
+      "moduleKey": "outline.plot"
+    },
+    "G-COMEDY-B": {
+      "sourceHash": "8e6db113e54c7046288e43efbb6d880be099eadf19597ef98051e322dbc521d3",
+      "moduleKey": "outline.plot"
+    },
+    "G-COMEDY-C": {
+      "sourceHash": "79f411c14e40dc77b7a4b6cb53fb72a1ad1e8ac0e3407c64c417d67b30052572",
+      "moduleKey": "outline.plot"
+    },
+    "G-COMEDY-D": {
+      "sourceHash": "333daf2af794d160f5724a1c678876594ba9a8d416de91ae71e5b043feca859b",
+      "moduleKey": "outline.plot"
+    },
+    "G-FANTASY-A": {
+      "sourceHash": "082535a7ddd65a7b9006ed78c4d4b14c5e4d3eab481e817184891081ece8ec56",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-FANTASY-B": {
+      "sourceHash": "98f2a38d1f65526b81dc00d8226fc14f0fc893b9637e572fd674e7cb9ac49205",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-FANTASY-C": {
+      "sourceHash": "914d6dcb9c8e2da4f371e6a931ef57d22c2051a1d1e57edd2ca49b1e6f0e5054",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-FANTASY-D": {
+      "sourceHash": "d20d9a304eaef88e804e466eb0c8ab1fcdd8e4951033cde474cfd0d703e72c5e",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-HORROR-A": {
+      "sourceHash": "0475459c5850927a1215bac7af2a98da58d425796ea05911068c2c07995fd8f9",
+      "moduleKey": "outline.plot"
+    },
+    "G-HORROR-B": {
+      "sourceHash": "8f821ad0f934fbfcf7bbc9b09f5de128094277d6fe733400a4085d143a92b5a4",
+      "moduleKey": "outline.plot"
+    },
+    "G-HORROR-C": {
+      "sourceHash": "f8bd897073ab8208b8b559a4cf422c714b4f1038a032c638d602ead2180edbc4",
+      "moduleKey": "outline.plot"
+    },
+    "G-HORROR-D": {
+      "sourceHash": "b2fa4ee07c4831a01abefcc21d371ce5a78ffdb660718f59717eef008107dd1d",
+      "moduleKey": "outline.plot"
+    },
+    "G-PROGRESSION-A": {
+      "sourceHash": "4e679c12fd67a511a080d5453a766d496c805093c71565713bbeeb4ad79e967f",
+      "moduleKey": "outline.plot"
+    },
+    "G-PROGRESSION-B": {
+      "sourceHash": "728674d7f5e213fe171c5be027eb8011a9576349dd7e52a02c10bed96a58f3ce",
+      "moduleKey": "outline.plot"
+    },
+    "G-PROGRESSION-C": {
+      "sourceHash": "890bb0379180f258236a38a9b8192a95c9c3020fe7becf5724ffea65986e30af",
+      "moduleKey": "outline.plot"
+    },
+    "G-PROGRESSION-D": {
+      "sourceHash": "1f171b5b24e5c6d19fa344baa0bb75d53c9fec68c87b1d68c488d71557a23633",
+      "moduleKey": "outline.plot"
+    },
+    "G-PROGRESSION-E": {
+      "sourceHash": "0de382af73717460ff999d4265df0ced02e340d873fea94c9f4dc5df6e6994a7",
+      "moduleKey": "outline.plot"
+    },
+    "G-ROMANCE-A": {
+      "sourceHash": "39bdf7ee2b9dc6e534a275773a2d0dd09b0136b8ab32c993b8afb7f189773591",
+      "moduleKey": "character.design"
+    },
+    "G-ROMANCE-B": {
+      "sourceHash": "f48104172f1aec7614013aeaa1bfce31161c53a6a2d471ca70c990d366825612",
+      "moduleKey": "character.design"
+    },
+    "G-ROMANCE-C": {
+      "sourceHash": "c5fc0953c364c3f5f6e06fac5c6b830d05efa8c8e54e7a1a89cbf6817b392fc2",
+      "moduleKey": "character.design"
+    },
+    "G-ROMANCE-D": {
+      "sourceHash": "11090381edb024a6cb6254c9710255b32fbe0a08d1d43b2401aad1245bf9596f",
+      "moduleKey": "character.design"
+    },
+    "G-ROMANCE-E": {
+      "sourceHash": "2f1d29dbf2b2beb08b61062ea424ced0a6c6e0e9dc37ed041ffddcb4e7fe3b8e",
+      "moduleKey": "character.design"
+    },
+    "G-LITERARY-A": {
+      "sourceHash": "78c171aedc04707a5089deccac47642e6adb4cc6670a33e577b7c96ab47143a5",
+      "moduleKey": "story.core"
+    },
+    "G-LITERARY-B": {
+      "sourceHash": "6652bfe7b63b797340593e443eaaf0acd64e0b3a108b3faf2b9ff20983156399",
+      "moduleKey": "story.core"
+    },
+    "G-LITERARY-C": {
+      "sourceHash": "4d57544a295e0f430fba6522924ed713db28565e57a78e52e5ed846981043a25",
+      "moduleKey": "story.core"
+    },
+    "G-LITERARY-D": {
+      "sourceHash": "941ed573d504afcfb1c4a8ab33bf8d42db21b6a3b2b2e8ad21baffeb1858e67e",
+      "moduleKey": "story.core"
+    },
+    "G-SCIFI-A": {
+      "sourceHash": "fb921138bf43bd39d6b3b8d902506d0a19ebfeb0ae06b6b18991be4a468bfeb6",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-SCIFI-B": {
+      "sourceHash": "2f98a223e7b3456a93de30c378cb4abd2ca3c3e8d090f7a1e1d0d06fcdea1f57",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-SCIFI-C": {
+      "sourceHash": "f8a8599ecda506205f2c6fc299732af7be79df8655e7ea264aaf1943dfb3ec1a",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-SCIFI-D": {
+      "sourceHash": "2eaaa13429f3057bbe07b6fe96a17bdcb9035280ce17dc0b81f6fff6bec3bdd0",
+      "moduleKey": "worldview.worldbuilding"
+    },
+    "G-ENSEMBLE-A": {
+      "sourceHash": "fe8315bba683396965d88000976b650d305e3106fa0928a5c38ba32b8233e446",
+      "moduleKey": "character.design"
+    },
+    "G-ENSEMBLE-B": {
+      "sourceHash": "e1e58389be5393843a49bd030cadd290de0eb8579542c730420e8e320d78324b",
+      "moduleKey": "character.design"
+    },
+    "G-ENSEMBLE-C": {
+      "sourceHash": "644307e10ee09187e0ca264bddc929474e842854aa9342a4a4c9825fad105fe3",
+      "moduleKey": "character.design"
+    },
+    "G-ENSEMBLE-D": {
+      "sourceHash": "e7c301415c0a6148915edac03620efdfc93cffc3aedbf94cc4937dcb86b2bcad",
+      "moduleKey": "character.design"
     }
   }
 }

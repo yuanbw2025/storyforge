@@ -880,7 +880,7 @@ test('character plot/revision and creative-rule full resources remain connected 
   }
 })
 test('prompt resource growth keeps actual production data round-trips and original script size gates selected', () => {
-  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'vite.config.ts',
+  for (const file of ['src/i18n/prompts/fr.json', 'src/i18n/prompts/catalog.json', 'vite.config.ts', 'vite.adventure-player.config.ts',
     'scripts/i18n/prompt-resource-chunks.mjs', 'scripts/i18n/prompt-resource-chunks.d.mts', 'scripts/i18n/prompt-resource-chunks.test.mjs']) {
     assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/prompt-resource-chunks.test.mjs'), file)
   }

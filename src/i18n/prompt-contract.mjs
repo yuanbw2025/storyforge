@@ -3,7 +3,7 @@ const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const fail = code => { throw new Error(code) }
 const keys = value => Object.keys(value).sort().join('|')
 
-/** Text may change; machine keys, defaults, bindings, examples and execution policy may not. */
+/** Text may change; blankness, machine keys, defaults, bindings, examples and execution policy may not. */
 function textPath(path) {
   return /^(name|description|systemPrompt|userPromptTemplate)$/.test(path)
     || /^variableBindings\.\d+\.(label|description|placeholder)$/.test(path)
@@ -28,7 +28,7 @@ export function assertPromptParameterLabels(parameter) {
 export function promptControlShape(value, path = '') {
   if (textPath(path)) {
     if (typeof value !== 'string') fail('I18N_PROMPT_TEXT_INVALID')
-    return '#text'
+    return value.trim() ? '#text' : '#empty-text'
   }
   if (Array.isArray(value)) return value.map((item, i) => promptControlShape(item, `${path}.${i}`))
   if (record(value)) {
@@ -77,7 +77,9 @@ export function parsePromptResource(value, catalog, locale) {
       || entry.template.assetId !== id || entry.template.moduleKey !== source.moduleKey
       || entry.template.scope !== 'system') fail('I18N_PROMPT_RESOURCE_IDENTITY')
     for (const key of ['name', 'description', 'systemPrompt', 'userPromptTemplate']) {
-      if (typeof entry.template[key] !== 'string' || !entry.template[key].trim()) fail('I18N_PROMPT_TEXT_INVALID')
+      // Some shipped prompts intentionally send only a user message. The
+      // source-bound control shape below prevents deleting or inventing a system.
+      if (typeof entry.template[key] !== 'string' || (key !== 'systemPrompt' && !entry.template[key].trim())) fail('I18N_PROMPT_TEXT_INVALID')
     }
     inspect(entry.template, locale, '', canonicalParameterPaths(entry.template))
     promptControlShape(entry.template)

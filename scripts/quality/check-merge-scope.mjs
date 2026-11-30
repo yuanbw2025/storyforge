@@ -63,7 +63,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
   if (paths.some(path => /^src\/i18n\/prompts\//.test(path)
-    || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || path === 'vite.config.ts')) {
+    || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) {
     nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')
   }
   if (paths.some(path => /^src\/i18n\/(?:catalog-source-(?:hashes\.json|contract\.)|content-signature\.)/.test(path)

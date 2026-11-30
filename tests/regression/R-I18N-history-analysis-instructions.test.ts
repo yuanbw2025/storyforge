@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/history-analysis-legacy-v1.json'
+import laterCapture from '../fixtures/i18n/narrative-template-resources-v1.json'
 import { buildHistoryAgentMessagesV1, buildHistoryAIMessages, buildHistoryManualContext, parseHistoryAgentResultStrictV1, readHistoryAgentPromptTemplateSnapshotV1, type HistoryAITarget } from '../../src/lib/history/ai-plan'
 import { formatHistoryAgentBaselineV1, type HistoryAgentBaselineV1 } from '../../src/lib/history/agent-baseline'
 import { prepareHistoryAnalysisLocale, historyAnalysisTranslator } from '../../src/i18n/history-analysis'
@@ -68,14 +69,16 @@ it.each(gold.rows)('$mode/$kind/$variant retains independently captured complete
   expect(buildHistoryAIMessages({ mode, target: baseline.target as unknown as HistoryAITarget, worldContext: row.registeredContext, template })).toEqual(row.helperMessages)
   expect(buildHistoryAgentMessagesV1({ mode, registeredContext: row.registeredContext, template })).toEqual(row.registeredMessages)
 })
-it('adds exactly two source-bound complete assets, leaving every prior45translation and source asset byte-compatible', async () => {
+it('retains captured history assets and prior translations while the complete library grows', async () => {
   const ids = gold.templates.map(row => row.template.assetId)
-  const laterIds = ['SF-CORE-character.generate', 'SF-CORE-story.generate', 'SF-TOOLS-inspiration.reverse', 'SF-TOOLS-inspiration.reverse.multiworld']
+  // The earlier receipt has the array hash but no IDs. A later frozen capture
+  // lists that original prefix independently of today's catalogue additions.
+  const previousIds = laterCapture.previousResources.catalog.assetIds.slice(0, gold.previousEntryArrays.catalog.count)
   for (const [locale, resource] of Object.entries({ catalog, ...resources })) {
-    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id) && !laterIds.includes(id))
+    const old = Object.entries(resource.entries).filter(([id]) => previousIds.includes(id))
     const previous = gold.previousEntryArrays[locale as keyof typeof gold.previousEntryArrays]
-    expect(old).toHaveLength(45); expect(createHash('sha256').update(JSON.stringify(old)).digest('hex')).toBe(previous.sha256)
-    expect(Object.keys(resource.entries)).toHaveLength(47 + laterIds.length)
+    expect(old).toHaveLength(previous.count); expect(createHash('sha256').update(JSON.stringify(old)).digest('hex')).toBe(previous.sha256)
+    expect(Object.keys(resource.entries)).toEqual(expect.arrayContaining([...previousIds, ...ids]))
   }
   for (const row of gold.templates) {
     const seed = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === row.template.assetId)!

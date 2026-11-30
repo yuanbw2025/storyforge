@@ -25,6 +25,43 @@ const resource = (locale = 'en') => JSON.parse(readFileSync(`src/i18n/prompts/${
 const sourceRows = async () => Promise.all(seeds.map(async seed => ({ seed, hash: await builtinPromptContentHash(seed) })))
 
 describe('actual source-bound prompt language resources', () => {
+  it.each(SUPPORTED_LOCALES)('covers every shipped asset and renders every %s system-owned body and select choice', async locale => {
+    const ids = seeds.map(seed => seed.assetId)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(Object.keys(catalog.entries).sort()).toEqual([...ids].sort())
+    await prepareBuiltinPromptLocale(locale)
+    const before = structuredClone(seeds)
+    for (const seed of seeds) {
+      const template = resolveBuiltinPrompt({ ...structuredClone(seed), createdAt: 1, updatedAt: 1 }, locale)
+      expect(template.variables).toEqual(seed.variables)
+      expect(template.parameters?.map(({ optionLabels: _labels, label: _label, description: _description, ...controls }) => controls))
+        .toEqual(seed.parameters?.map(({ optionLabels: _labels, label: _label, description: _description, ...controls }) => controls))
+      const text = `${template.systemPrompt}\n${template.userPromptTemplate}`
+      const context = Object.fromEntries([...text.matchAll(/{{\s*(?:#if\s+)?([A-Za-z0-9_]+)\s*}}/g)]
+        .map(match => [match[1], `AUTHOR_${match[1]}`]))
+      const requests = [renderPrompt(template, context, { locale })]
+      for (const parameter of template.parameters ?? []) {
+        if (parameter.type !== 'select') continue
+        expect(template.parameters?.find(item => item.key === parameter.key)?.options).toEqual(parameter.options)
+        if (locale !== 'zh-CN') expect(Object.keys(parameter.optionLabels ?? {}).sort()).toEqual([...(parameter.options ?? [])].sort())
+        for (const option of parameter.options ?? []) {
+          const result = renderPrompt(template, context, { locale, parameterValues: { [parameter.key]: option } })
+          if (text.includes(`{{${parameter.key}}}`)) {
+            const label = parameter.optionLabels?.[option] ?? option
+            expect(result.messages.some(message => message.content.includes(label)), `${seed.assetId}:${parameter.key}:${option}`).toBe(true)
+          }
+          requests.push(result)
+        }
+      }
+      for (const result of requests) {
+        const sent = result.messages.map(message => message.content).join('\n')
+        expect(sent, seed.assetId).not.toContain('{{')
+        if (locale !== 'zh-CN') expect(sent, seed.assetId).not.toMatch(/\p{Script=Han}/u)
+      }
+    }
+    expect(seeds).toEqual(before)
+  })
+
   it.each(SUPPORTED_LOCALES)('preserves numeric, flag and protocol preview fields in %s', locale => {
     const preview = getPromptPreviewVars(locale)
     expect(Object.keys(preview).sort()).toEqual(Object.keys(PREVIEW_VARS).sort())
@@ -128,10 +165,22 @@ describe('actual source-bound prompt language resources', () => {
     }
   })
 
-  it('blocks a missing translation instead of using a Chinese/default template', async () => {
-    await prepareBuiltinPromptLocale('fr')
-    const missing = { ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-character.dimension')!, createdAt: 1, updatedAt: 1 }
-    expect(() => resolveBuiltinPrompt(missing, 'fr')).toThrow(translate('fr', 'promptLibrary.translationUnavailable', { id: missing.assetId }))
+  it('rejects an incomplete locale atomically and recovers without changing another prepared language', async () => {
+    const data = resource('fr')
+    const missingId = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-character.dimension')!.assetId
+    delete data.entries[missingId]
+    let broken = true
+    const localizer = createBuiltinPromptLocalizer({ loadSources: sourceRows,
+      loadLocale: async locale => locale === 'fr' && broken ? data : resource(locale) })
+    await localizer.prepare('en')
+    const english = localizer.resolve(row(), 'en')
+    await expect(localizer.prepare('fr')).rejects.toThrow(translate('fr', 'promptLibrary.translationLoadFailed'))
+    expect(() => localizer.resolve(row(), 'fr')).toThrow(translate('fr', 'promptLibrary.translationLoadFailed'))
+    expect(localizer.resolve(row(), 'en')).toEqual(english)
+    broken = false
+    await localizer.prepare('fr')
+    const original = { ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === missingId)!, createdAt: 1, updatedAt: 1 }
+    expect(localizer.resolve(original, 'fr').systemPrompt).toBe(resource('fr').entries[missingId].template.systemPrompt)
   })
 
   it.each(SUPPORTED_LOCALES)('preserves example text and localizes both example wrappers in %s', locale => {
@@ -186,6 +235,26 @@ describe('actual source-bound prompt language resources', () => {
     expect(() => assertPromptTranslation(source, entry, '0'.repeat(64))).toThrow('I18N_PROMPT_SOURCE_STALE')
     data.entries[source.assetId].template.systemPrompt += '\u4e2d\u6587'
     expect(() => parsePromptResource(data, catalog, 'en')).toThrow('I18N_PROMPT_UNTRANSLATED_TEXT')
+  })
+
+  it('retains the shipped user-only prompt and rejects deleted or injected system instructions before installation', async () => {
+    const userOnly = SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === 'SF-CORE-geography.image-map-prompt')!
+    expect(userOnly.systemPrompt).toBe('')
+    const data = resource('en')
+    expect(() => parsePromptResource(data, catalog, 'en')).not.toThrow()
+    const native = data.entries[userOnly.assetId]
+    const sourceHash = await builtinPromptContentHash(userOnly)
+    expect(() => assertPromptTranslation(userOnly, native, sourceHash)).not.toThrow()
+    const context = Object.fromEntries(userOnly.variables.map(key => [key, 'AUTHOR_MAP']))
+    expect(renderPrompt(native.template, context, { locale: 'en' }).messages.every(message => message.role !== 'system')).toBe(true)
+    const injected = structuredClone(native)
+    injected.template.systemPrompt = 'UNAUTHORIZED_SYSTEM_INSTRUCTION'
+    expect(() => assertPromptTranslation(userOnly, injected, sourceHash)).toThrow('I18N_PROMPT_CONTROL_CHANGED')
+
+    data.entries[source.assetId].template.systemPrompt = ''
+    const localizer = createBuiltinPromptLocalizer({ loadSources: sourceRows, loadLocale: async () => data })
+    await expect(localizer.prepare('en')).rejects.toThrow(translate('en', 'promptLibrary.translationLoadFailed'))
+    expect(() => localizer.resolve(row(), 'en')).toThrow(translate('en', 'promptLibrary.translationLoadFailed'))
   })
 
   it('prepares atomically, shares pending loads and can retry without poisoning earlier resources', async () => {
