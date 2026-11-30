@@ -80,6 +80,14 @@ describe('031-F physical complete-request feasibility', () => {
       options: { jsonSchema: { name: 'fixture', schema: { description: '原生结构开销'.repeat(1500) } } }, maxInputTokens: 100_000, maxOutputTokens: 16_384 }).fits).toBe(false)
   })
 
+  it('freezes verified Agnes JSON options without clipping source or assuming unknown models support them', () => {
+    const input = { template, provider: 'agnes' as const, model: 'agnes-2.5-flash', sourceText: '原文中含有"引号"，必须保留。', knownContext: '已确认来源', categories: [], chunkIndex: 0, totalChunks: 1 }
+    const frame = buildDocumentParseFrameV1(input)
+    expect(frame.options).toEqual({ responseFormat: 'json_object', thinkingMode: 'disabled' })
+    expect(frame.messages[1].content).toContain(input.sourceText)
+    expect(buildDocumentParseFrameV1({ ...input, model: 'unverified-model' }).options).toBeUndefined()
+  })
+
   it('retains exact provider options and complete context in the one shared frame builder', () => {
     for (const provider of ['deepseek', 'custom', 'openai'] as const) {
       const actual = buildDocumentParseFrameV1({ template, provider, sourceText: 'ORIGINAL', knownContext: 'PRIOR', categories: [], chunkIndex: 2, totalChunks: 9 })

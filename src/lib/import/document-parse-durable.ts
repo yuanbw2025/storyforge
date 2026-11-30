@@ -188,7 +188,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   // Freeze the complete current frame, not a source-only/planner estimate. Any
   // catalog/template/prior-context overhead is accounted before reserving an attempt.
   const { messages, options: providerOptions } = buildDocumentParseFrameV1({
-    template: usePromptStore.getState().getActive('import.parse-chunk'), provider: resolved.config.provider,
+    template: usePromptStore.getState().getActive('import.parse-chunk'), provider: resolved.config.provider, model: resolved.config.model,
     chunkIndex: input.chunkIndex, totalChunks: session.totalChunks, sourceText: text, categories,
     knownContext: DOCUMENT_PARSE_KNOWN_CONTEXT_V1,
   })

@@ -3,6 +3,7 @@ import { renderPrompt } from '../ai/prompt-engine'
 import { estimateChatRequestOptionsTokens, type ChatRequestOptions } from '../ai/client'
 import { trimMessagesToFit } from '../ai/context-budget'
 import { freezeModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
+import { supportsVerifiedJsonObjectResponseForModelV1 } from '../ai/provider-capabilities'
 import { formatCodexImportCatalog, type CodexImportCategoryOption } from './codex-classification'
 
 export const DOCUMENT_PARSE_KNOWN_CONTEXT_V1 = '无：仅阅读本块已确认原文。'
@@ -12,6 +13,7 @@ export const DOCUMENT_PARSE_KNOWN_CONTEXT_V1 = '无：仅阅读本块已确认�
 export function buildDocumentParseFrameV1(input: {
   template: PromptTemplate
   provider: AIConfig['provider']
+  model?: string
   sourceText: string
   chunkIndex: number
   totalChunks: number
@@ -25,6 +27,8 @@ export function buildDocumentParseFrameV1(input: {
   })
   const options: ChatRequestOptions | undefined = input.provider === 'deepseek'
     ? { responseFormat: 'json_object', thinkingMode: 'disabled' }
+    : input.provider === 'agnes' && supportsVerifiedJsonObjectResponseForModelV1({ provider: input.provider, model: input.model ?? '' })
+      ? { responseFormat: 'json_object', ...(input.model === 'agnes-2.5-flash' ? { thinkingMode: 'disabled' as const } : {}) }
     : input.provider === 'custom' ? { responseFormat: 'json_object' } : undefined
   return { messages, options }
 }

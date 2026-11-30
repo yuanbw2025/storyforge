@@ -24,7 +24,7 @@ export async function planNewDocumentImportV1(input: {
   const categories = input.importTarget === 'project' ? await loadCodexImportCategoryOptions(scope, { initialize: false }) : []
   const template = structuredClone(usePromptStore.getState().getActive('import.parse-chunk'))
   const plans = planAdaptiveDocumentParseChunksV1(input.text, (chunk, totalChunks) => {
-    const frame = buildDocumentParseFrameV1({ template, provider: resolved.config.provider, sourceText: chunk.text,
+    const frame = buildDocumentParseFrameV1({ template, provider: resolved.config.provider, model: resolved.config.model, sourceText: chunk.text,
       chunkIndex: chunk.index, totalChunks, categories, knownContext: DOCUMENT_PARSE_KNOWN_CONTEXT_V1 })
     if (chunk.text.length && !frame.messages.some(message => message.content.includes(chunk.text)))
       throw new Error('文档解析模板没有完整包含本块原文；未创建解析任务。')
