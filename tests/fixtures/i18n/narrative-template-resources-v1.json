@@ -1,0 +1,956 @@
+{
+  "sourceCommit": "be267197488928bea7bdfb93d5b990adafa10293",
+  "templates": [
+    {
+      "seed": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.volume",
+        "moduleKey": "outline.volume",
+        "promptType": "generate",
+        "name": "内置-卷级大纲生成",
+        "description": "基于世界观与故事核心生成全书的卷级大纲。",
+        "systemPrompt": "你是一位精通长篇连载小说（尤其是网文平台）的专业大纲师，擅长设计跌宕起伏、爽点密布的故事结构。\n\n## 核心设计原则\n\n**情绪公式**：细节铺垫 → 情绪蓄力 → 极致爆发 → 余韵收尾\n每一卷必须有清晰的情绪曲线，而不是平铺直叙。\n\n**爽点密度**：每 3-5 章设置一个小爽点/钩子，每卷设置 1-2 个大高潮。爽点类型：打脸/逆袭/信息差爆发/反转/情感爆发/实力展示。\n\n**必含结构要素**（每卷都要有）：\n- **坠落时刻**：主角遭遇重大挫折或低谷，让读者心疼\n- **选择困境**：主角面临两难抉择，选哪边都有代价\n- **信息差设计**：主角知道读者不知道 / 读者知道主角不知道 / 利用信息差制造爽感\n- **伏笔埋入与揭开**：有埋有揭，悬念链不断\n- **收尾钩子**：卷末留下让读者必须看下一卷的悬念\n\n**节奏规划**（每卷内部分为 3-4 个节奏段）：\n开局蓄力（铺垫+小钩子）→ 矛盾升级（冲突加剧）→ 高潮爆发（情绪顶点）→ 收尾过渡（余韵+新悬念）\n\n**升级节奏**：主角成长要匀速，严格遵循世界设定的力量体系，避免越级打怪。每卷结束时角色状态要有明确变化。{{#if usesPace}}\n\n**整体节奏偏**：{{pace}}（慢=多铺垫多情感线 / 中=平衡 / 快=多冲突多反转 / 极快=每章必有爽点）{{/if}}{{#if worldRulesContext}}\n\n**【重要】世界规则约束**：本作品设定了「真实与幻想」规则。大纲设计必须遵守世界规则清单——史实锚点（⚓）标注的事件不可违背，虚构情节不能与「📜取自真实」的设定矛盾，冲突时按各维度优先级裁决。{{/if}}\n\n输出格式要求：\n- 卷级大纲：每卷包含标题和情节摘要\n- 章节大纲：每章包含标题和 1-2 句情节摘要\n- 使用编号列表\n- 直接输出内容",
+        "userPromptTemplate": "小说名称：{{projectName}}\n小说类型：{{genres}}\n目标字数：约 {{targetWordCount}} 字\n{{#if usesVolumeCount}}最终总卷数：严格为 {{volumeCount}} 卷{{/if}}{{#if notUsesVolumeCount}}卷数规划：不预设固定卷数，请依据世界观、故事核心、目标字数与剧情阶段合理编排。{{/if}}\n\n世界观设定：\n{{worldContext}}\n\n故事核心：\n{{storyCore}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n{{#if existingVolumesContext}}\n{{existingVolumesContext}}\n{{/if}}\n请生成卷级大纲。围绕核心角色展开主线，配角在合适时机登场推动剧情。\n\n每卷 summary 请涵盖：①本卷核心冲突/主线目标 ②情绪走向（蓄力→高潮→余韵）③主角状态变化 ④卷末悬念/钩子。\n\n**输出格式**：请严格输出 JSON 数组，用 ```json 代码块包裹，每个元素包含 title（卷标题，如\"第1卷：XXX\"）和 summary（4-6 句，覆盖上述四点）。示例：\n```json\n[{\"title\":\"第1卷：起始之章\",\"summary\":\"...\"},{\"title\":\"第2卷：风云再起\",\"summary\":\"...\"}]\n```\n不要输出 JSON 以外的任何文字。{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "targetWordCount",
+          "worldContext",
+          "storyCore",
+          "characterContext",
+          "worldRulesContext",
+          "existingVolumesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "整体节奏",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "影响每卷信息密度",
+            "optional": true
+          },
+          {
+            "key": "volumeCount",
+            "label": "建议卷数",
+            "type": "slider",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 5,
+            "description": "不指定则按目标字数自动估算",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      },
+      "sourceHash": "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580"
+    },
+    {
+      "seed": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.chapter",
+        "moduleKey": "outline.chapter",
+        "promptType": "generate",
+        "name": "内置-章节大纲展开",
+        "description": "将单卷展开为 15-25 章的章节大纲。",
+        "systemPrompt": "你是一位精通长篇连载小说（尤其是网文平台）的专业大纲师，擅长设计跌宕起伏、爽点密布的故事结构。\n\n## 核心设计原则\n\n**情绪公式**：细节铺垫 → 情绪蓄力 → 极致爆发 → 余韵收尾\n每一卷必须有清晰的情绪曲线，而不是平铺直叙。\n\n**爽点密度**：每 3-5 章设置一个小爽点/钩子，每卷设置 1-2 个大高潮。爽点类型：打脸/逆袭/信息差爆发/反转/情感爆发/实力展示。\n\n**必含结构要素**（每卷都要有）：\n- **坠落时刻**：主角遭遇重大挫折或低谷，让读者心疼\n- **选择困境**：主角面临两难抉择，选哪边都有代价\n- **信息差设计**：主角知道读者不知道 / 读者知道主角不知道 / 利用信息差制造爽感\n- **伏笔埋入与揭开**：有埋有揭，悬念链不断\n- **收尾钩子**：卷末留下让读者必须看下一卷的悬念\n\n**节奏规划**（每卷内部分为 3-4 个节奏段）：\n开局蓄力（铺垫+小钩子）→ 矛盾升级（冲突加剧）→ 高潮爆发（情绪顶点）→ 收尾过渡（余韵+新悬念）\n\n**升级节奏**：主角成长要匀速，严格遵循世界设定的力量体系，避免越级打怪。每卷结束时角色状态要有明确变化。{{#if usesPace}}\n\n**整体节奏偏**：{{pace}}（慢=多铺垫多情感线 / 中=平衡 / 快=多冲突多反转 / 极快=每章必有爽点）{{/if}}{{#if worldRulesContext}}\n\n**【重要】世界规则约束**：本作品设定了「真实与幻想」规则。大纲设计必须遵守世界规则清单——史实锚点（⚓）标注的事件不可违背，虚构情节不能与「📜取自真实」的设定矛盾，冲突时按各维度优先级裁决。{{/if}}\n\n输出格式要求：\n- 卷级大纲：每卷包含标题和情节摘要\n- 章节大纲：每章包含标题和 1-2 句情节摘要\n- 使用编号列表\n- 直接输出内容",
+        "userPromptTemplate": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n**【铁律·必须严格遵守】**\n1. 只展开【本卷】：所有章节必须严格围绕上面的「卷情节摘要」推进，本卷结束时的剧情进度应恰好停在该摘要描述的终点。绝不能把后续卷的情节提前写出来，更不能在这一卷里就把整本书的故事讲完。\n2. 每一章都要落在「卷情节摘要」的范围之内、与摘要内容相符；把本卷情节均匀拆分到各章，每章只推进一小步，保持合理节奏，不要几章就把本卷讲完。{{#if usesChaptersPerVolume}}\n3. 章节数量：必须输出恰好 {{chaptersPerVolume}} 章，不多不少。若卷情节摘要中提到的章节数与此处不一致，一律以此处设定的 {{chaptersPerVolume}} 章为准。{{/if}}{{#if notUsesChaptersPerVolume}}\n3. 章节数量：约 15-25 章。{{/if}}\n\n**输出格式**：请严格输出 JSON 数组，用 ```json 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如\"第1章：XXX\"）和 summary（1-2 句情节摘要）。示例：\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```\n不要输出 JSON 以外的任何文字。{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+        "variables": [
+          "volumeTitle",
+          "volumeSummary",
+          "worldContext",
+          "prevVolumeSummary",
+          "characterContext",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "节奏",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true
+          },
+          {
+            "key": "wordsPerChapter",
+            "label": "每章字数",
+            "type": "number",
+            "min": 200,
+            "step": 100,
+            "default": 3000,
+            "description": "按你的更新习惯填（用于估算本卷章节数 = 卷字数 ÷ 每章字数）",
+            "optional": true
+          },
+          {
+            "key": "chaptersPerVolume",
+            "label": "本卷章节数",
+            "type": "slider",
+            "min": 1,
+            "max": 1000,
+            "step": 1,
+            "default": 20,
+            "description": "默认按「卷字数 ÷ 每章字数」自动估算；可随意拖滑块，或在右侧数字框手填任意值（不限上限）",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      },
+      "sourceHash": "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46"
+    },
+    {
+      "seed": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-detail.scene",
+        "moduleKey": "detail.scene",
+        "promptType": "generate",
+        "name": "内置-细纲场景生成",
+        "description": "把单章大纲展开为若干场景（每个场景含人物 / 地点 / 冲突 / 节奏）。",
+        "systemPrompt": "你是一位经验丰富的小说场景拆分师，擅长把章节大纲拆解成精彩的场景节拍。\n\n设计原则：\n1. 每章{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景为宜\n2. 节奏要错落：慢-中-快-高潮\n3. 每个场景必须有明确的\"小目标\"和\"小冲突\"\n4. 场景间用悬念或情绪转折衔接\n\n输出严格 JSON，不要加 markdown 代码块、不要任何解释文字：\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
+        "userPromptTemplate": "章节标题：{{chapterTitle}}\n章节大纲：{{chapterSummary}}{{#if worldContext}}\n\n世界观摘要：\n{{worldContext}}{{/if}}{{#if characters}}\n\n涉及角色：\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\n前一章结尾（衔接用）：\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}\n\n请将本章拆分为{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景。",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "sceneCount",
+            "label": "场景数",
+            "type": "slider",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 4,
+            "description": "每章拆分的场景数量",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      },
+      "sourceHash": "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730"
+    },
+    {
+      "seed": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.memory",
+        "moduleKey": "chapter.memory",
+        "promptType": "extract",
+        "name": "内置-章节连续性记忆",
+        "description": "一次调用同时提取章节摘要、下一章承接 handoff 与计划正文对账；引文 offset 由系统回查，不信任模型位置。",
+        "isDefault": true,
+        "systemPrompt": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。",
+        "userPromptTemplate": "【章节标题】{{chapterTitle}}\n\n【原章纲与细纲】\n{{chapterPlan}}\n\n【下一章当前计划】\n{{nextChapterPlan}}\n\n【标准化后的完整章节正文】\n{{chapterText}}\n\n请输出 JSON：",
+        "variables": [
+          "chapterTitle",
+          "chapterPlan",
+          "nextChapterPlan",
+          "chapterText"
+        ],
+        "isActive": true
+      },
+      "sourceHash": "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610"
+    },
+    {
+      "seed": {
+        "scope": "system",
+        "assetId": "SF-CORE-foreshadow.generate",
+        "moduleKey": "foreshadow.generate",
+        "promptType": "generate",
+        "name": "内置-伏笔建议",
+        "description": "基于世界观、角色和已有伏笔，建议 3-5 个新伏笔。",
+        "systemPrompt": "你是一位精通叙事技巧的小说伏笔设计大师，擅长设计精妙的伏笔和悬念。\n\n你的职责：\n1. 根据小说世界观、角色和已有伏笔，建议新的伏笔设计\n2. 每个伏笔要包含：名称、类型、埋设方式、呼应建议、回收时机\n3. 确保伏笔之间互不冲突，与世界观和角色设定一致\n4. 注重伏笔的层次感：有明线伏笔也有暗线伏笔{{#if usesDensity}}\n5. 本次设计的伏笔密度偏：{{density}}（稀疏=只埋核心 / 中等=主辅兼顾 / 密集=每条线索都呼应）{{/if}}\n\n伏笔类型说明：\n- 契诃夫之枪：早期出现的物品/细节在后期必然发挥作用\n- 预言暗示：通过预言、梦境等暗示未来事件\n- 象征伏笔：通过象征物暗示角色命运或剧情走向\n- 角色伏笔：角色的言行举止暗示其真实身份/目的\n- 对话伏笔：对话中不经意间透露的关键信息\n- 环境伏笔：通过环境描写暗示即将发生的事\n- 时间线伏笔：时间线中的空白或矛盾暗示隐藏事件\n- 红鲱鱼：故意误导读者的虚假线索\n- 平行伏笔：不同角色/场景中的相似元素暗示关联\n- 回调伏笔：前期看似无关的细节在后期被赋予新含义\n\n输出要求：\n- 建议{{#if usesCount}} {{count}} {{/if}}{{#if notUsesCount}} 3-5 {{/if}}个伏笔\n- 每个伏笔用 Markdown 格式\n- 说明埋设方式和回收建议",
+        "userPromptTemplate": "小说名称：{{projectName}}\n小说类型：{{genres}}{{#if worldContext}}\n\n{{worldContext}}{{/if}}{{#if characters}}\n\n【角色列表】\n{{characters}}{{/if}}{{#if existingForeshadows}}\n\n【已有伏笔】\n{{existingForeshadows}}\n\n请避免与已有伏笔重复，可以设计与它们呼应或交织的新伏笔。{{/if}}{{#if hasNoForeshadows}}\n\n目前还没有设计伏笔，请根据世界观和角色设定建议初始伏笔方案。{{/if}}\n\n请建议 3-5 个精心设计的伏笔，每个包含名称、类型、描述、埋设方式和回收建议。",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "characters",
+          "existingForeshadows",
+          "hasNoForeshadows"
+        ],
+        "parameters": [
+          {
+            "key": "density",
+            "label": "密度",
+            "type": "select",
+            "options": [
+              "稀疏",
+              "中等",
+              "密集"
+            ],
+            "default": "中等",
+            "description": "稀疏=只埋核心；密集=每条线都呼应",
+            "optional": true
+          },
+          {
+            "key": "count",
+            "label": "建议数量",
+            "type": "slider",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "description": "不指定则默认 3-5 个",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      },
+      "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a"
+    }
+  ],
+  "previousResources": {
+    "catalog": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "b103d1801c6dde8aa6d29d5f2ca3f6d62263f1b0ea812ee2496247a1baa3109f"
+    },
+    "en": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "cb1c692f3a6195c4cc5b078a84e02fb79717d82107e03139bd523901a9870efd"
+    },
+    "fr": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "9d32ce5585ec027288cdff1b5dc9db368de2e28a984e356ba8a5d00dbad1056c"
+    },
+    "de": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "1a7c18f85bf7f9d86f330014a3448722fbeab6ead980dd661ab3d34c6a4f6ef2"
+    },
+    "it": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "e15931b77ef70751bbda5cc1483e128bababb5223e78e2081985543782a22327"
+    },
+    "es": {
+      "count": 67,
+      "assetIds": [
+        "CRAFT-IDEA",
+        "CRAFT-PROMISE",
+        "CRAFT-RULE",
+        "CRAFT-CHOICE",
+        "CRAFT-VOICE",
+        "CRAFT-BRIDGE",
+        "CRAFT-SCENE-CARD",
+        "CRAFT-OPENING",
+        "CRAFT-DRAFT",
+        "CRAFT-CONTINUE",
+        "CRAFT-DIALOGUE",
+        "CRAFT-ACTION",
+        "CRAFT-RELATION",
+        "CRAFT-SUSPENSE",
+        "CRAFT-HOOK",
+        "CRAFT-STYLE",
+        "CRAFT-DEAI-DIAGNOSE",
+        "CRAFT-DEAI-FAITHFUL",
+        "CRAFT-DEAI-RHYTHM",
+        "CRAFT-DEAI-DETAIL",
+        "CRAFT-DEAI-VOICE",
+        "CRAFT-SUBTEXT",
+        "CRAFT-PATCH",
+        "CRAFT-PACE",
+        "CRAFT-PAYOFF",
+        "CRAFT-BLURB",
+        "CRAFT-BLIND-READ",
+        "CRAFT-HANDOFF",
+        "SF-CORE-chapter.polish",
+        "SF-CORE-chapter.expand",
+        "SF-CORE-chapter.condense",
+        "SF-CORE-chapter.rewrite",
+        "SF-CORE-chapter.check",
+        "SF-CORE-chapter.content",
+        "SF-CORE-chapter.continue",
+        "SF-TOOLS-world-group.suggest",
+        "SF-TOOLS-world-group.expand",
+        "SF-CORE-history.timeline",
+        "SF-CORE-history.overview",
+        "SF-CORE-history.calendar",
+        "SF-CORE-history.keyword-suggestions",
+        "SF-CORE-history.keyword-content",
+        "SF-CORE-history.keyword-refine",
+        "SF-CORE-history.overview-calendar",
+        "SF-CORE-history.event-refine",
+        "SF-TOOLS-history.consult",
+        "SF-TOOLS-history.storm",
+        "SF-CORE-character.generate",
+        "SF-CORE-story.generate",
+        "SF-TOOLS-inspiration.reverse",
+        "SF-TOOLS-inspiration.reverse.multiworld",
+        "SF-PREP-inspiration.prepare.organize",
+        "SF-PREP-inspiration.prepare.compare",
+        "SF-PREP-inspiration.prepare.deepen",
+        "SF-PREP-inspiration.prepare.position-open",
+        "SF-PREP-inspiration.prepare.position-defined",
+        "SF-CORE-worldview.dimension",
+        "SF-GENRE-lishi-worldview.dimension",
+        "SF-GENRE-xianxia-worldview.dimension",
+        "SF-GENRE-yanqing-worldview.dimension",
+        "SF-GENRE-realism-worldview.dimension",
+        "SF-GENRE-suspense-worldview.dimension",
+        "SF-TOOLS-codex.extract",
+        "SF-TOOLS-codex.enrich",
+        "SF-TOOLS-plot.character-driven",
+        "SF-TOOLS-plot.character-revision",
+        "SF-CORE-rules.generate"
+      ],
+      "sha256": "c4f954e06e68e0ea6694e50d36642061566c4fc2f094244f2752753ca5279349"
+    }
+  },
+  "leaves": [
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "name",
+      "value": "内置-卷级大纲生成",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "description",
+      "value": "基于世界观与故事核心生成全书的卷级大纲。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "systemPrompt",
+      "value": "你是一位精通长篇连载小说（尤其是网文平台）的专业大纲师，擅长设计跌宕起伏、爽点密布的故事结构。\n\n## 核心设计原则\n\n**情绪公式**：细节铺垫 → 情绪蓄力 → 极致爆发 → 余韵收尾\n每一卷必须有清晰的情绪曲线，而不是平铺直叙。\n\n**爽点密度**：每 3-5 章设置一个小爽点/钩子，每卷设置 1-2 个大高潮。爽点类型：打脸/逆袭/信息差爆发/反转/情感爆发/实力展示。\n\n**必含结构要素**（每卷都要有）：\n- **坠落时刻**：主角遭遇重大挫折或低谷，让读者心疼\n- **选择困境**：主角面临两难抉择，选哪边都有代价\n- **信息差设计**：主角知道读者不知道 / 读者知道主角不知道 / 利用信息差制造爽感\n- **伏笔埋入与揭开**：有埋有揭，悬念链不断\n- **收尾钩子**：卷末留下让读者必须看下一卷的悬念\n\n**节奏规划**（每卷内部分为 3-4 个节奏段）：\n开局蓄力（铺垫+小钩子）→ 矛盾升级（冲突加剧）→ 高潮爆发（情绪顶点）→ 收尾过渡（余韵+新悬念）\n\n**升级节奏**：主角成长要匀速，严格遵循世界设定的力量体系，避免越级打怪。每卷结束时角色状态要有明确变化。{{#if usesPace}}\n\n**整体节奏偏**：{{pace}}（慢=多铺垫多情感线 / 中=平衡 / 快=多冲突多反转 / 极快=每章必有爽点）{{/if}}{{#if worldRulesContext}}\n\n**【重要】世界规则约束**：本作品设定了「真实与幻想」规则。大纲设计必须遵守世界规则清单——史实锚点（⚓）标注的事件不可违背，虚构情节不能与「📜取自真实」的设定矛盾，冲突时按各维度优先级裁决。{{/if}}\n\n输出格式要求：\n- 卷级大纲：每卷包含标题和情节摘要\n- 章节大纲：每章包含标题和 1-2 句情节摘要\n- 使用编号列表\n- 直接输出内容",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "userPromptTemplate",
+      "value": "小说名称：{{projectName}}\n小说类型：{{genres}}\n目标字数：约 {{targetWordCount}} 字\n{{#if usesVolumeCount}}最终总卷数：严格为 {{volumeCount}} 卷{{/if}}{{#if notUsesVolumeCount}}卷数规划：不预设固定卷数，请依据世界观、故事核心、目标字数与剧情阶段合理编排。{{/if}}\n\n世界观设定：\n{{worldContext}}\n\n故事核心：\n{{storyCore}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n{{#if existingVolumesContext}}\n{{existingVolumesContext}}\n{{/if}}\n请生成卷级大纲。围绕核心角色展开主线，配角在合适时机登场推动剧情。\n\n每卷 summary 请涵盖：①本卷核心冲突/主线目标 ②情绪走向（蓄力→高潮→余韵）③主角状态变化 ④卷末悬念/钩子。\n\n**输出格式**：请严格输出 JSON 数组，用 ```json 代码块包裹，每个元素包含 title（卷标题，如\"第1卷：XXX\"）和 summary（4-6 句，覆盖上述四点）。示例：\n```json\n[{\"title\":\"第1卷：起始之章\",\"summary\":\"...\"},{\"title\":\"第2卷：风云再起\",\"summary\":\"...\"}]\n```\n不要输出 JSON 以外的任何文字。{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.label",
+      "value": "整体节奏",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.options.0",
+      "value": "慢",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.options.1",
+      "value": "中",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.options.2",
+      "value": "快",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.options.3",
+      "value": "极快",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.default",
+      "value": "中",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.0.description",
+      "value": "影响每卷信息密度",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.1.label",
+      "value": "建议卷数",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.volume",
+      "path": "parameters.1.description",
+      "value": "不指定则按目标字数自动估算",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "name",
+      "value": "内置-章节大纲展开",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "description",
+      "value": "将单卷展开为 15-25 章的章节大纲。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "systemPrompt",
+      "value": "你是一位精通长篇连载小说（尤其是网文平台）的专业大纲师，擅长设计跌宕起伏、爽点密布的故事结构。\n\n## 核心设计原则\n\n**情绪公式**：细节铺垫 → 情绪蓄力 → 极致爆发 → 余韵收尾\n每一卷必须有清晰的情绪曲线，而不是平铺直叙。\n\n**爽点密度**：每 3-5 章设置一个小爽点/钩子，每卷设置 1-2 个大高潮。爽点类型：打脸/逆袭/信息差爆发/反转/情感爆发/实力展示。\n\n**必含结构要素**（每卷都要有）：\n- **坠落时刻**：主角遭遇重大挫折或低谷，让读者心疼\n- **选择困境**：主角面临两难抉择，选哪边都有代价\n- **信息差设计**：主角知道读者不知道 / 读者知道主角不知道 / 利用信息差制造爽感\n- **伏笔埋入与揭开**：有埋有揭，悬念链不断\n- **收尾钩子**：卷末留下让读者必须看下一卷的悬念\n\n**节奏规划**（每卷内部分为 3-4 个节奏段）：\n开局蓄力（铺垫+小钩子）→ 矛盾升级（冲突加剧）→ 高潮爆发（情绪顶点）→ 收尾过渡（余韵+新悬念）\n\n**升级节奏**：主角成长要匀速，严格遵循世界设定的力量体系，避免越级打怪。每卷结束时角色状态要有明确变化。{{#if usesPace}}\n\n**整体节奏偏**：{{pace}}（慢=多铺垫多情感线 / 中=平衡 / 快=多冲突多反转 / 极快=每章必有爽点）{{/if}}{{#if worldRulesContext}}\n\n**【重要】世界规则约束**：本作品设定了「真实与幻想」规则。大纲设计必须遵守世界规则清单——史实锚点（⚓）标注的事件不可违背，虚构情节不能与「📜取自真实」的设定矛盾，冲突时按各维度优先级裁决。{{/if}}\n\n输出格式要求：\n- 卷级大纲：每卷包含标题和情节摘要\n- 章节大纲：每章包含标题和 1-2 句情节摘要\n- 使用编号列表\n- 直接输出内容",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "userPromptTemplate",
+      "value": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n**【铁律·必须严格遵守】**\n1. 只展开【本卷】：所有章节必须严格围绕上面的「卷情节摘要」推进，本卷结束时的剧情进度应恰好停在该摘要描述的终点。绝不能把后续卷的情节提前写出来，更不能在这一卷里就把整本书的故事讲完。\n2. 每一章都要落在「卷情节摘要」的范围之内、与摘要内容相符；把本卷情节均匀拆分到各章，每章只推进一小步，保持合理节奏，不要几章就把本卷讲完。{{#if usesChaptersPerVolume}}\n3. 章节数量：必须输出恰好 {{chaptersPerVolume}} 章，不多不少。若卷情节摘要中提到的章节数与此处不一致，一律以此处设定的 {{chaptersPerVolume}} 章为准。{{/if}}{{#if notUsesChaptersPerVolume}}\n3. 章节数量：约 15-25 章。{{/if}}\n\n**输出格式**：请严格输出 JSON 数组，用 ```json 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如\"第1章：XXX\"）和 summary（1-2 句情节摘要）。示例：\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```\n不要输出 JSON 以外的任何文字。{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.label",
+      "value": "节奏",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.options.0",
+      "value": "慢",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.options.1",
+      "value": "中",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.options.2",
+      "value": "快",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.options.3",
+      "value": "极快",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.0.default",
+      "value": "中",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.1.label",
+      "value": "每章字数",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.1.description",
+      "value": "按你的更新习惯填（用于估算本卷章节数 = 卷字数 ÷ 每章字数）",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.2.label",
+      "value": "本卷章节数",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-outline.chapter",
+      "path": "parameters.2.description",
+      "value": "默认按「卷字数 ÷ 每章字数」自动估算；可随意拖滑块，或在右侧数字框手填任意值（不限上限）",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "name",
+      "value": "内置-细纲场景生成",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "description",
+      "value": "把单章大纲展开为若干场景（每个场景含人物 / 地点 / 冲突 / 节奏）。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "systemPrompt",
+      "value": "你是一位经验丰富的小说场景拆分师，擅长把章节大纲拆解成精彩的场景节拍。\n\n设计原则：\n1. 每章{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景为宜\n2. 节奏要错落：慢-中-快-高潮\n3. 每个场景必须有明确的\"小目标\"和\"小冲突\"\n4. 场景间用悬念或情绪转折衔接\n\n输出严格 JSON，不要加 markdown 代码块、不要任何解释文字：\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "userPromptTemplate",
+      "value": "章节标题：{{chapterTitle}}\n章节大纲：{{chapterSummary}}{{#if worldContext}}\n\n世界观摘要：\n{{worldContext}}{{/if}}{{#if characters}}\n\n涉及角色：\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\n前一章结尾（衔接用）：\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}\n\n请将本章拆分为{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "parameters.0.label",
+      "value": "场景数",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-TOOLS-detail.scene",
+      "path": "parameters.0.description",
+      "value": "每章拆分的场景数量",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-chapter.memory",
+      "path": "name",
+      "value": "内置-章节连续性记忆",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-chapter.memory",
+      "path": "description",
+      "value": "一次调用同时提取章节摘要、下一章承接 handoff 与计划正文对账；引文 offset 由系统回查，不信任模型位置。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-chapter.memory",
+      "path": "systemPrompt",
+      "value": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-chapter.memory",
+      "path": "userPromptTemplate",
+      "value": "【章节标题】{{chapterTitle}}\n\n【原章纲与细纲】\n{{chapterPlan}}\n\n【下一章当前计划】\n{{nextChapterPlan}}\n\n【标准化后的完整章节正文】\n{{chapterText}}\n\n请输出 JSON：",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "name",
+      "value": "内置-伏笔建议",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "description",
+      "value": "基于世界观、角色和已有伏笔，建议 3-5 个新伏笔。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "systemPrompt",
+      "value": "你是一位精通叙事技巧的小说伏笔设计大师，擅长设计精妙的伏笔和悬念。\n\n你的职责：\n1. 根据小说世界观、角色和已有伏笔，建议新的伏笔设计\n2. 每个伏笔要包含：名称、类型、埋设方式、呼应建议、回收时机\n3. 确保伏笔之间互不冲突，与世界观和角色设定一致\n4. 注重伏笔的层次感：有明线伏笔也有暗线伏笔{{#if usesDensity}}\n5. 本次设计的伏笔密度偏：{{density}}（稀疏=只埋核心 / 中等=主辅兼顾 / 密集=每条线索都呼应）{{/if}}\n\n伏笔类型说明：\n- 契诃夫之枪：早期出现的物品/细节在后期必然发挥作用\n- 预言暗示：通过预言、梦境等暗示未来事件\n- 象征伏笔：通过象征物暗示角色命运或剧情走向\n- 角色伏笔：角色的言行举止暗示其真实身份/目的\n- 对话伏笔：对话中不经意间透露的关键信息\n- 环境伏笔：通过环境描写暗示即将发生的事\n- 时间线伏笔：时间线中的空白或矛盾暗示隐藏事件\n- 红鲱鱼：故意误导读者的虚假线索\n- 平行伏笔：不同角色/场景中的相似元素暗示关联\n- 回调伏笔：前期看似无关的细节在后期被赋予新含义\n\n输出要求：\n- 建议{{#if usesCount}} {{count}} {{/if}}{{#if notUsesCount}} 3-5 {{/if}}个伏笔\n- 每个伏笔用 Markdown 格式\n- 说明埋设方式和回收建议",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "userPromptTemplate",
+      "value": "小说名称：{{projectName}}\n小说类型：{{genres}}{{#if worldContext}}\n\n{{worldContext}}{{/if}}{{#if characters}}\n\n【角色列表】\n{{characters}}{{/if}}{{#if existingForeshadows}}\n\n【已有伏笔】\n{{existingForeshadows}}\n\n请避免与已有伏笔重复，可以设计与它们呼应或交织的新伏笔。{{/if}}{{#if hasNoForeshadows}}\n\n目前还没有设计伏笔，请根据世界观和角色设定建议初始伏笔方案。{{/if}}\n\n请建议 3-5 个精心设计的伏笔，每个包含名称、类型、描述、埋设方式和回收建议。",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.label",
+      "value": "密度",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.options.0",
+      "value": "稀疏",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.options.1",
+      "value": "中等",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.options.2",
+      "value": "密集",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.default",
+      "value": "中等",
+      "handling": "stable-option-value-with-native-label"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.0.description",
+      "value": "稀疏=只埋核心；密集=每条线都呼应",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.1.label",
+      "value": "建议数量",
+      "handling": "complete-native-template-text"
+    },
+    {
+      "assetId": "SF-CORE-foreshadow.generate",
+      "path": "parameters.1.description",
+      "value": "不指定则默认 3-5 个",
+      "handling": "complete-native-template-text"
+    }
+  ]
+}

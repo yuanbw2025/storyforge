@@ -2095,6 +2095,238 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-outline.volume": {
+      "sourceHash": "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.volume",
+        "moduleKey": "outline.volume",
+        "promptType": "generate",
+        "name": "Intégré · Plan par volume",
+        "description": "Générer le plan des volumes du livre à partir du monde et du noyau narratif.",
+        "systemPrompt": "Vous êtes un spécialiste des plans de longs romans publiés en feuilleton, notamment sur les plateformes de fiction en ligne. Vous concevez des structures mouvementées, riches en moments gratifiants.\n\n## Principes de conception\n\n**Progression émotionnelle** : préparation par les détails → montée émotionnelle → explosion culminante → retombée durable.\nChaque volume doit suivre une courbe émotionnelle claire, sans simple succession plate d’événements.\n\n**Densité des moments gratifiants** : prévoir un petit aboutissement ou une accroche tous les 3-5 chapitres, et 1-2 grands climax par volume. Types possibles : réhabilitation, renversement de fortune, révélation d’un avantage d’information, retournement, explosion émotionnelle ou démonstration de puissance.\n\n**Éléments obligatoires** dans chaque volume :\n- **Point bas** : le protagoniste subit un revers majeur qui suscite l’empathie.\n- **Choix difficile** : chaque issue du dilemme a un coût.\n- **Asymétrie d’information** : le protagoniste sait ce que le lectorat ignore, ou inversement ; exploiter cet écart pour créer un aboutissement gratifiant.\n- **Préparation et révélation** : semer puis révéler les éléments annonciateurs, sans rompre la chaîne du suspense.\n- **Accroche finale** : terminer par une question qui donne envie de lire le volume suivant.\n\n**Rythme** : répartir chaque volume en 3-4 phases :\nPréparation initiale (mise en place et petites accroches) → aggravation des conflits → climax émotionnel → transition finale (retombées et nouveau suspense).\n\n**Progression du protagoniste** : maintenir une croissance régulière, respecter strictement le système de puissance du monde et éviter les victoires sur des adversaires d’un niveau supérieur à celui établi. L’état des personnages doit avoir clairement changé à la fin du volume.{{#if usesPace}}\n\n**Rythme général** : {{pace}} (lent = davantage de préparation et de fils émotionnels ; moyen = équilibré ; rapide = davantage de conflits et de retournements ; très rapide = un moment gratifiant par chapitre).{{/if}}{{#if worldRulesContext}}\n\n**[Important] Contraintes du monde** : cette œuvre applique des règles de réel et d’imaginaire. Respecter la liste des règles : ne pas contredire les événements marqués comme ancrages historiques (⚓), ni opposer les événements fictifs aux éléments « 📜 tirés du réel ». Arbitrer les conflits selon la priorité de chaque dimension.{{/if}}\n\nExigences de sortie :\n- Plan par volume : un titre et un résumé de l’intrigue par volume.\n- Plan par chapitre : un titre et un résumé de 1-2 phrases par chapitre.\n- Utiliser des listes numérotées.\n- Fournir directement le contenu.",
+        "userPromptTemplate": "Titre du roman : {{projectName}}\nGenres : {{genres}}\nLongueur cible : environ {{targetWordCount}} caractères\n{{#if usesVolumeCount}}Nombre final de volumes : exactement {{volumeCount}}{{/if}}{{#if notUsesVolumeCount}}Planification des volumes : ne pas fixer leur nombre à l’avance. Les répartir selon le monde, le noyau narratif, la longueur cible et les étapes de l’intrigue.{{/if}}\n\nUnivers :\n{{worldContext}}\n\nNoyau narratif :\n{{storyCore}}\n{{#if characterContext}}\nPersonnages existants :\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n{{#if existingVolumesContext}}\n{{existingVolumesContext}}\n{{/if}}\nGénérer le plan des volumes. Développer l’intrigue principale autour des personnages centraux et faire intervenir les personnages secondaires au moment opportun pour faire avancer l’histoire.\n\nLe summary de chaque volume doit couvrir : ① conflit central ou objectif principal ; ② progression émotionnelle (montée → climax → retombées) ; ③ évolution du protagoniste ; ④ suspense ou accroche finale.\n\n**Format de sortie** : renvoyer strictement un tableau JSON dans un bloc ```json. Chaque élément contient title (titre du volume, par exemple \"Volume 1 : XXX\") et summary (4-6 phrases couvrant les quatre points ci-dessus). Exemple :\n```json\n[{\"title\":\"Volume 1 : Le commencement\",\"summary\":\"...\"},{\"title\":\"Volume 2 : La tempête revient\",\"summary\":\"...\"}]\n```\nNe fournir aucun texte hors du JSON.{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "targetWordCount",
+          "worldContext",
+          "storyCore",
+          "characterContext",
+          "worldRulesContext",
+          "existingVolumesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Rythme général",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Influence la densité d’information de chaque volume",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lent",
+              "中": "Moyen",
+              "快": "Rapide",
+              "极快": "Très rapide"
+            }
+          },
+          {
+            "key": "volumeCount",
+            "label": "Nombre de volumes suggéré",
+            "type": "slider",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 5,
+            "description": "Sans réglage, estimation automatique selon la longueur cible",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-outline.chapter": {
+      "sourceHash": "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.chapter",
+        "moduleKey": "outline.chapter",
+        "promptType": "generate",
+        "name": "Intégré · Développement du plan par chapitre",
+        "description": "Développer un volume en un plan de 15-25 chapitres.",
+        "systemPrompt": "Vous êtes un spécialiste des plans de longs romans publiés en feuilleton, notamment sur les plateformes de fiction en ligne. Vous concevez des structures mouvementées, riches en moments gratifiants.\n\n## Principes de conception\n\n**Progression émotionnelle** : préparation par les détails → montée émotionnelle → explosion culminante → retombée durable.\nChaque volume doit suivre une courbe émotionnelle claire, sans simple succession plate d’événements.\n\n**Densité des moments gratifiants** : prévoir un petit aboutissement ou une accroche tous les 3-5 chapitres, et 1-2 grands climax par volume. Types possibles : réhabilitation, renversement de fortune, révélation d’un avantage d’information, retournement, explosion émotionnelle ou démonstration de puissance.\n\n**Éléments obligatoires** dans chaque volume :\n- **Point bas** : le protagoniste subit un revers majeur qui suscite l’empathie.\n- **Choix difficile** : chaque issue du dilemme a un coût.\n- **Asymétrie d’information** : le protagoniste sait ce que le lectorat ignore, ou inversement ; exploiter cet écart pour créer un aboutissement gratifiant.\n- **Préparation et révélation** : semer puis révéler les éléments annonciateurs, sans rompre la chaîne du suspense.\n- **Accroche finale** : terminer par une question qui donne envie de lire le volume suivant.\n\n**Rythme** : répartir chaque volume en 3-4 phases :\nPréparation initiale (mise en place et petites accroches) → aggravation des conflits → climax émotionnel → transition finale (retombées et nouveau suspense).\n\n**Progression du protagoniste** : maintenir une croissance régulière, respecter strictement le système de puissance du monde et éviter les victoires sur des adversaires d’un niveau supérieur à celui établi. L’état des personnages doit avoir clairement changé à la fin du volume.{{#if usesPace}}\n\n**Rythme général** : {{pace}} (lent = davantage de préparation et de fils émotionnels ; moyen = équilibré ; rapide = davantage de conflits et de retournements ; très rapide = un moment gratifiant par chapitre).{{/if}}{{#if worldRulesContext}}\n\n**[Important] Contraintes du monde** : cette œuvre applique des règles de réel et d’imaginaire. Respecter la liste des règles : ne pas contredire les événements marqués comme ancrages historiques (⚓), ni opposer les événements fictifs aux éléments « 📜 tirés du réel ». Arbitrer les conflits selon la priorité de chaque dimension.{{/if}}\n\nExigences de sortie :\n- Plan par volume : un titre et un résumé de l’intrigue par volume.\n- Plan par chapitre : un titre et un résumé de 1-2 phrases par chapitre.\n- Utiliser des listes numérotées.\n- Fournir directement le contenu.",
+        "userPromptTemplate": "Développer le volume suivant en un plan par chapitre.\n\nTitre du volume : {{volumeTitle}}\nRésumé de l’intrigue du volume : {{volumeSummary}}\n\nRésumé du monde :\n{{worldContext}}\n\nRésumé du volume précédent (pour la continuité) :\n{{prevVolumeSummary}}\n{{#if characterContext}}\nPersonnages existants :\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n**[Règles impératives]**\n1. Développer uniquement ce volume. Tous les chapitres suivent strictement le résumé de son intrigue ci-dessus. Le volume doit s’arrêter exactement au point final décrit dans ce résumé. Ne jamais anticiper les événements des volumes suivants ni terminer tout le roman dans ce volume.\n2. Chaque chapitre reste dans le périmètre du résumé et lui correspond. Répartir l’intrigue régulièrement entre les chapitres, chacun avançant d’un petit pas à un rythme raisonnable ; ne pas achever le volume en quelques chapitres.{{#if usesChaptersPerVolume}}\n3. Nombre de chapitres : exactement {{chaptersPerVolume}}, ni plus ni moins. Si le résumé indique un autre nombre, le réglage de {{chaptersPerVolume}} chapitres prévaut.{{/if}}{{#if notUsesChaptersPerVolume}}\n3. Nombre de chapitres : environ 15-25.{{/if}}\n\n**Format de sortie** : renvoyer strictement un tableau JSON dans un bloc ```json{{#if usesChaptersPerVolume}} (le tableau doit contenir exactement {{chaptersPerVolume}} éléments){{/if}}. Chaque élément contient title (titre du chapitre, par exemple \"Chapitre 1 : XXX\") et summary (résumé de 1-2 phrases). Exemple :\n```json\n[{\"title\":\"Chapitre 1 : Premiers pas\",\"summary\":\"...\"},{\"title\":\"Chapitre 2 : Courants cachés\",\"summary\":\"...\"}]\n```\nNe fournir aucun texte hors du JSON.{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}",
+        "variables": [
+          "volumeTitle",
+          "volumeSummary",
+          "worldContext",
+          "prevVolumeSummary",
+          "characterContext",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Rythme",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Lent",
+              "中": "Moyen",
+              "快": "Rapide",
+              "极快": "Très rapide"
+            }
+          },
+          {
+            "key": "wordsPerChapter",
+            "label": "Caractères par chapitre",
+            "type": "number",
+            "min": 200,
+            "step": 100,
+            "default": 3000,
+            "description": "Indiquer votre longueur habituelle de publication ; estimation : chapitres par volume = longueur du volume ÷ caractères par chapitre",
+            "optional": true
+          },
+          {
+            "key": "chaptersPerVolume",
+            "label": "Chapitres de ce volume",
+            "type": "slider",
+            "min": 1,
+            "max": 1000,
+            "step": 1,
+            "default": 20,
+            "description": "Estimation initiale selon longueur du volume ÷ caractères par chapitre. Utiliser le curseur ou saisir une valeur sans limite supérieure dans le champ numérique à droite.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-TOOLS-detail.scene": {
+      "sourceHash": "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-detail.scene",
+        "moduleKey": "detail.scene",
+        "promptType": "generate",
+        "name": "Intégré · Plan des scènes",
+        "description": "Développer un plan de chapitre en scènes avec personnages, lieu, conflit et rythme.",
+        "systemPrompt": "Vous êtes un spécialiste expérimenté du découpage de romans en scènes et en temps narratifs prenants.\n\nPrincipes :\n1. Prévoir{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}scènes par chapitre.\n2. Varier le rythme : lent → moyen → rapide → climax.\n3. Chaque scène doit avoir un petit objectif et un conflit explicites.\n4. Relier les scènes par le suspense ou un tournant émotionnel.\n\nRenvoyer du JSON strict, sans bloc Markdown ni explication :\n{\n  \"scenes\": [\n    {\n      \"title\": \"Titre de la scène\",\n      \"summary\": \"Résumé de la scène en une phrase\",\n      \"location\": \"Lieu de l’action\",\n      \"conflict\": \"Conflit central\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace ne peut valoir que slow / medium / fast / climax ; estimatedWords est un entier.",
+        "userPromptTemplate": "Titre du chapitre : {{chapterTitle}}\nPlan du chapitre : {{chapterSummary}}{{#if worldContext}}\n\nRésumé du monde :\n{{worldContext}}{{/if}}{{#if characters}}\n\nPersonnages concernés :\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nFin du chapitre précédent (pour la continuité) :\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}\n\nDécouper ce chapitre en{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}scènes.",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "sceneCount",
+            "label": "Nombre de scènes",
+            "type": "slider",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 4,
+            "description": "Nombre de scènes composant chaque chapitre",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.memory": {
+      "sourceHash": "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.memory",
+        "moduleKey": "chapter.memory",
+        "promptType": "extract",
+        "name": "Intégré · Mémoire de continuité du chapitre",
+        "description": "Extraire en un appel le résumé, la transmission au chapitre suivant et la confrontation du plan au texte. Le système retrouve les positions des citations sans se fier à celles du modèle.",
+        "isDefault": true,
+        "systemPrompt": "Vous extrayez la mémoire de continuité des chapitres d’un long roman. Utilisez uniquement le texte fourni, sans le prolonger, prédire la suite ou intégrer d’autres chapitres.\n\nRenvoyez un objet JSON unique, sans bloc Markdown ni explication :\n{\n  \"summary\": \"Résumé objectif couvrant les informations clés réellement survenues dans tout le chapitre ; longueur adaptée naturellement à sa densité\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"Lieu final ; chaîne vide si inconnu\",\n      \"storyTime\": \"Temps de l’histoire à la fin ; chaîne vide si inconnu\",\n      \"activeCharacters\": [\n        \"Personnages présents à la fin\"\n      ],\n      \"lastAction\": \"Dernière action importante réellement survenue ; chaîne vide si inconnue\"\n    },\n    \"stateChanges\": [\n      \"Changements d’état explicites dans ce chapitre\"\n    ],\n    \"knowledgeChanges\": [\n      \"Connaissances acquises ou perdues par les personnages dans ce chapitre\"\n    ],\n    \"commitments\": [\n      \"Engagements, ordres, échéances ou contraintes explicitement obligatoires\"\n    ],\n    \"openLoops\": [\n      \"Questions non résolues à la fin à reprendre au chapitre suivant\"\n    ],\n    \"immediateNextIntent\": \"Intention suivante explicite à la fin ; chaîne vide si inconnue\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"Courte citation copiée mot pour mot du texte\",\n        \"prefix\": \"Court repère avant la citation pour distinguer les passages répétés ; peut être vide\",\n        \"suffix\": \"Court repère après la citation pour distinguer les passages répétés ; peut être vide\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [\n      {\n        \"text\": \"Objectif accompli\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Citation mot pour mot du texte\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"unfinishedGoals\": [\n      {\n        \"text\": \"Objectif du plan initial restant inachevé\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Citation mot pour mot du texte\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"deviations\": [\n      {\n        \"text\": \"Écart du déroulement réel par rapport au plan initial\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Citation mot pour mot du texte\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"newConstraints\": [\n      {\n        \"text\": \"Nouvelle contrainte établie par le texte et à respecter ensuite\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Citation mot pour mot du texte\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"nextChapterImpacts\": [\n      {\n        \"text\": \"Conflit avec le plan du chapitre suivant ou effet sur celui-ci\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Citation mot pour mot du texte\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"proposedOutlineSummary\": \"Résumé candidat du plan de chapitre fondé sur le texte réel ; chaîne vide si aucune mise à jour n’est nécessaire\"\n  }\n}\n\nRègles :\n1. summary et handoff doivent provenir de la même lecture.\n2. finalScene, lastAction, openLoops et immediateNextIntent reflètent la fin réelle du texte.\n3. stateChanges, knowledgeChanges et commitments couvrent tout le chapitre.\n4. evidenceQuotes copie le texte mot pour mot, sans citation inventée. Ne pas fournir d’offset.\n5. planReconciliation compare le plan initial au texte réel. Chaque entrée exige au moins une citation exacte ; omettre les entrées sans preuve.\n6. Les événements réellement survenus priment sur les plans périmés. Ne pas décider des mises à jour pour l’auteur ; fournir uniquement des propositions.\n7. Utiliser une chaîne vide ou un tableau vide pour les champs sans fondement. Ne pas deviner.",
+        "userPromptTemplate": "[Titre du chapitre] {{chapterTitle}}\n\n[Plan initial du chapitre et des scènes]\n{{chapterPlan}}\n\n[Plan actuel du chapitre suivant]\n{{nextChapterPlan}}\n\n[Texte intégral normalisé du chapitre]\n{{chapterText}}\n\nRenvoyer le JSON :",
+        "variables": [
+          "chapterTitle",
+          "chapterPlan",
+          "nextChapterPlan",
+          "chapterText"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-foreshadow.generate": {
+      "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-foreshadow.generate",
+        "moduleKey": "foreshadow.generate",
+        "promptType": "generate",
+        "name": "Intégré · Suggestions de préparation narrative",
+        "description": "Proposer 3-5 nouveaux éléments annonciateurs à partir du monde, des personnages et des éléments déjà préparés.",
+        "systemPrompt": "Vous êtes spécialiste de la préparation narrative et concevez des indices subtils et du suspense.\n\nResponsabilités :\n1. Proposer de nouveaux éléments annonciateurs selon le monde, les personnages et les préparations existantes.\n2. Chaque élément doit avoir un nom, un type, une méthode d’introduction, des échos suggérés et un moment de résolution.\n3. Assurer leur compatibilité entre eux, avec le monde et avec les personnages.\n4. Créer plusieurs niveaux : des fils visibles et d’autres dissimulés.{{#if usesDensity}}\n5. Densité pour cette demande : {{density}} (faible = éléments centraux seulement ; modérée = principaux et secondaires ; forte = un écho pour chaque indice).{{/if}}\n\nTypes de préparation :\n- Fusil de Tchekhov : un objet ou détail précoce doit jouer un rôle ultérieur.\n- Présage : une prophétie ou un rêve suggère un événement futur.\n- Symbole : un objet symbolique suggère le destin d’un personnage ou la direction de l’intrigue.\n- Personnage : des paroles ou comportements suggèrent une identité ou un but véritables.\n- Dialogue : une information cruciale apparaît incidemment dans la conversation.\n- Environnement : la description des lieux annonce un événement.\n- Chronologie : un manque ou une contradiction suggère un événement caché.\n- Fausse piste : un indice trompe volontairement le lectorat.\n- Parallèle : des éléments semblables entre personnages ou scènes suggèrent un lien.\n- Rappel : un détail d’abord apparemment sans rapport prend plus tard un sens nouveau.\n\nExigences de sortie :\n- Proposer{{#if usesCount}} {{count}} {{/if}}{{#if notUsesCount}} 3-5 {{/if}}éléments.\n- Présenter chaque élément en Markdown.\n- Expliquer son introduction et sa résolution.",
+        "userPromptTemplate": "Titre du roman : {{projectName}}\nGenres : {{genres}}{{#if worldContext}}\n\n{{worldContext}}{{/if}}{{#if characters}}\n\n[Personnages]\n{{characters}}{{/if}}{{#if existingForeshadows}}\n\n[Préparations existantes]\n{{existingForeshadows}}\n\nÉviter les doublons. Les nouveaux éléments peuvent faire écho aux éléments existants ou s’y entrelacer.{{/if}}{{#if hasNoForeshadows}}\n\nAucune préparation narrative n’est encore prévue. Proposer des premiers éléments à partir du monde et des personnages.{{/if}}\n\nProposer 3-5 éléments soigneusement conçus, chacun avec nom, type, description, introduction et suggestions de résolution.",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "characters",
+          "existingForeshadows",
+          "hasNoForeshadows"
+        ],
+        "parameters": [
+          {
+            "key": "density",
+            "label": "Densité",
+            "type": "select",
+            "options": [
+              "稀疏",
+              "中等",
+              "密集"
+            ],
+            "default": "中等",
+            "description": "Faible = préparation essentielle ; forte = un écho pour chaque fil",
+            "optional": true,
+            "optionLabels": {
+              "稀疏": "Faible",
+              "中等": "Modérée",
+              "密集": "Forte"
+            }
+          },
+          {
+            "key": "count",
+            "label": "Nombre suggéré",
+            "type": "slider",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "description": "Sans réglage : 3-5 par défaut",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

@@ -268,6 +268,26 @@
     "SF-CORE-rules.generate": {
       "sourceHash": "ef7ed84fd8448d0cf540f3b71a69ad90a50e95d9d0ee73c88fb6e6569f2192fd",
       "moduleKey": "rules.generate"
+    },
+    "SF-CORE-outline.volume": {
+      "sourceHash": "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580",
+      "moduleKey": "outline.volume"
+    },
+    "SF-CORE-outline.chapter": {
+      "sourceHash": "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46",
+      "moduleKey": "outline.chapter"
+    },
+    "SF-TOOLS-detail.scene": {
+      "sourceHash": "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730",
+      "moduleKey": "detail.scene"
+    },
+    "SF-CORE-chapter.memory": {
+      "sourceHash": "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610",
+      "moduleKey": "chapter.memory"
+    },
+    "SF-CORE-foreshadow.generate": {
+      "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
+      "moduleKey": "foreshadow.generate"
     }
   }
 }

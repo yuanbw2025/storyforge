@@ -2095,6 +2095,238 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-outline.volume": {
+      "sourceHash": "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.volume",
+        "moduleKey": "outline.volume",
+        "promptType": "generate",
+        "name": "Integriert · Bandgliederung",
+        "description": "Eine Bandgliederung für das ganze Buch aus Welt und Handlungskern erstellen.",
+        "systemPrompt": "Sie sind auf die Planung langer Fortsetzungsromane spezialisiert, insbesondere für Onlineplattformen. Sie entwerfen ereignisreiche Handlungen mit vielen befriedigenden Höhepunkten.\n\n## Grundprinzipien\n\n**Emotionaler Verlauf**: Vorbereitung durch Details → emotionale Steigerung → stärkste Entladung → nachwirkender Abschluss.\nJeder Band braucht einen klaren emotionalen Bogen statt einer gleichförmigen Ereignisfolge.\n\n**Dichte der Erfolgsmomente**: alle 3-5 Kapitel ein kleiner Erfolgsmoment oder Aufhänger, pro Band 1-2 große Höhepunkte. Mögliche Formen: Genugtuung, Aufstieg aus einer Niederlage, aufgedeckter Informationsvorsprung, Wendung, emotionaler Ausbruch oder Demonstration von Stärke.\n\n**Pflichtelemente** in jedem Band:\n- **Tiefpunkt**: Ein schwerer Rückschlag des Protagonisten weckt Mitgefühl.\n- **Dilemma**: Beide Entscheidungen haben ihren Preis.\n- **Informationsgefälle**: Der Protagonist weiß etwas, das das Publikum nicht weiß, oder umgekehrt; dieses Gefälle erzeugt einen befriedigenden Moment.\n- **Vorbereitung und Auflösung**: Vorausdeutungen werden angelegt und aufgelöst, die Spannungskette bleibt erhalten.\n- **Schlussaufhänger**: Eine offene Frage macht den nächsten Band unverzichtbar.\n\n**Rhythmus**: jeden Band in 3-4 Phasen gliedern:\nAnfänglicher Aufbau (Vorbereitung und kleine Aufhänger) → Konfliktsteigerung → emotionaler Höhepunkt → Übergang (Nachwirkung und neue Spannung).\n\n**Entwicklung**: Der Protagonist wächst gleichmäßig. Das Kräftesystem der Welt ist strikt einzuhalten; Siege über Gegner jenseits der festgelegten Stufe sind zu vermeiden. Der Zustand der Figuren muss sich bis zum Bandende klar verändert haben.{{#if usesPace}}\n\n**Gesamttempo**: {{pace}} (langsam = mehr Vorbereitung und emotionale Handlungsfäden; mittel = ausgewogen; schnell = mehr Konflikte und Wendungen; sehr schnell = ein Erfolgsmoment pro Kapitel).{{/if}}{{#if worldRulesContext}}\n\n**[Wichtig] Weltregeln**: Dieses Werk verwendet Regeln für Realität und Fantasie. Die Liste der Weltregeln ist verbindlich: Historische Ankerereignisse (⚓) dürfen nicht verletzt werden; fiktive Ereignisse dürfen Einstellungen mit dem Hinweis „📜 aus der Realität übernommen“ nicht widersprechen. Konflikte nach der Priorität jeder Dimension entscheiden.{{/if}}\n\nAusgabeanforderungen:\n- Bandgliederung: Titel und Handlungszusammenfassung für jeden Band.\n- Kapitelgliederung: Titel und 1-2 Sätze Handlung für jedes Kapitel.\n- Nummerierte Listen verwenden.\n- Den Inhalt direkt ausgeben.",
+        "userPromptTemplate": "Romantitel: {{projectName}}\nGenres: {{genres}}\nZiellänge: etwa {{targetWordCount}} Zeichen\n{{#if usesVolumeCount}}Endgültige Bandzahl: genau {{volumeCount}}{{/if}}{{#if notUsesVolumeCount}}Bandplanung: keine feste Zahl voraussetzen. Die Bände anhand von Welt, Handlungskern, Ziellänge und Handlungsphasen planen.{{/if}}\n\nWelt:\n{{worldContext}}\n\nHandlungskern:\n{{storyCore}}\n{{#if characterContext}}\nVorhandene Figuren:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n{{#if existingVolumesContext}}\n{{existingVolumesContext}}\n{{/if}}\nEine Bandgliederung erstellen. Die Haupthandlung um die zentralen Figuren entwickeln; Nebenfiguren zu passenden Zeitpunkten auftreten lassen, um die Handlung voranzutreiben.\n\nDas summary jedes Bandes muss enthalten: ① zentralen Konflikt oder Hauptziel; ② emotionalen Verlauf (Steigerung → Höhepunkt → Nachwirkung); ③ Zustandsänderung des Protagonisten; ④ Spannung oder Aufhänger am Ende.\n\n**Ausgabeformat**: ausschließlich ein JSON-Array in einem ```json-Codeblock. Jedes Element enthält title (Bandtitel, etwa \"Band 1: XXX\") und summary (4-6 Sätze zu den vier Punkten). Beispiel:\n```json\n[{\"title\":\"Band 1: Der Anfang\",\"summary\":\"...\"},{\"title\":\"Band 2: Neue Stürme\",\"summary\":\"...\"}]\n```\nKeinen Text außerhalb des JSON ausgeben.{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "targetWordCount",
+          "worldContext",
+          "storyCore",
+          "characterContext",
+          "worldRulesContext",
+          "existingVolumesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Gesamttempo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Beeinflusst die Informationsdichte pro Band",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Langsam",
+              "中": "Mittel",
+              "快": "Schnell",
+              "极快": "Sehr schnell"
+            }
+          },
+          {
+            "key": "volumeCount",
+            "label": "Vorgeschlagene Bandzahl",
+            "type": "slider",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 5,
+            "description": "Ohne Angabe automatisch anhand der Ziellänge schätzen",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-outline.chapter": {
+      "sourceHash": "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.chapter",
+        "moduleKey": "outline.chapter",
+        "promptType": "generate",
+        "name": "Integriert · Kapitelgliederung",
+        "description": "Einen Band zu einer Gliederung mit 15-25 Kapiteln ausarbeiten.",
+        "systemPrompt": "Sie sind auf die Planung langer Fortsetzungsromane spezialisiert, insbesondere für Onlineplattformen. Sie entwerfen ereignisreiche Handlungen mit vielen befriedigenden Höhepunkten.\n\n## Grundprinzipien\n\n**Emotionaler Verlauf**: Vorbereitung durch Details → emotionale Steigerung → stärkste Entladung → nachwirkender Abschluss.\nJeder Band braucht einen klaren emotionalen Bogen statt einer gleichförmigen Ereignisfolge.\n\n**Dichte der Erfolgsmomente**: alle 3-5 Kapitel ein kleiner Erfolgsmoment oder Aufhänger, pro Band 1-2 große Höhepunkte. Mögliche Formen: Genugtuung, Aufstieg aus einer Niederlage, aufgedeckter Informationsvorsprung, Wendung, emotionaler Ausbruch oder Demonstration von Stärke.\n\n**Pflichtelemente** in jedem Band:\n- **Tiefpunkt**: Ein schwerer Rückschlag des Protagonisten weckt Mitgefühl.\n- **Dilemma**: Beide Entscheidungen haben ihren Preis.\n- **Informationsgefälle**: Der Protagonist weiß etwas, das das Publikum nicht weiß, oder umgekehrt; dieses Gefälle erzeugt einen befriedigenden Moment.\n- **Vorbereitung und Auflösung**: Vorausdeutungen werden angelegt und aufgelöst, die Spannungskette bleibt erhalten.\n- **Schlussaufhänger**: Eine offene Frage macht den nächsten Band unverzichtbar.\n\n**Rhythmus**: jeden Band in 3-4 Phasen gliedern:\nAnfänglicher Aufbau (Vorbereitung und kleine Aufhänger) → Konfliktsteigerung → emotionaler Höhepunkt → Übergang (Nachwirkung und neue Spannung).\n\n**Entwicklung**: Der Protagonist wächst gleichmäßig. Das Kräftesystem der Welt ist strikt einzuhalten; Siege über Gegner jenseits der festgelegten Stufe sind zu vermeiden. Der Zustand der Figuren muss sich bis zum Bandende klar verändert haben.{{#if usesPace}}\n\n**Gesamttempo**: {{pace}} (langsam = mehr Vorbereitung und emotionale Handlungsfäden; mittel = ausgewogen; schnell = mehr Konflikte und Wendungen; sehr schnell = ein Erfolgsmoment pro Kapitel).{{/if}}{{#if worldRulesContext}}\n\n**[Wichtig] Weltregeln**: Dieses Werk verwendet Regeln für Realität und Fantasie. Die Liste der Weltregeln ist verbindlich: Historische Ankerereignisse (⚓) dürfen nicht verletzt werden; fiktive Ereignisse dürfen Einstellungen mit dem Hinweis „📜 aus der Realität übernommen“ nicht widersprechen. Konflikte nach der Priorität jeder Dimension entscheiden.{{/if}}\n\nAusgabeanforderungen:\n- Bandgliederung: Titel und Handlungszusammenfassung für jeden Band.\n- Kapitelgliederung: Titel und 1-2 Sätze Handlung für jedes Kapitel.\n- Nummerierte Listen verwenden.\n- Den Inhalt direkt ausgeben.",
+        "userPromptTemplate": "Den folgenden Band zu einer Kapitelgliederung ausarbeiten.\n\nBandtitel: {{volumeTitle}}\nHandlungszusammenfassung des Bandes: {{volumeSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nZusammenfassung des vorherigen Bandes (für die Kontinuität):\n{{prevVolumeSummary}}\n{{#if characterContext}}\nVorhandene Figuren:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n**[Verbindliche Regeln]**\n1. Nur diesen Band ausarbeiten. Alle Kapitel müssen der obigen Bandzusammenfassung folgen. Die Handlung muss genau an deren Endpunkt stoppen. Keine Ereignisse späterer Bände vorziehen und nicht die gesamte Romanhandlung in diesem Band abschließen.\n2. Jedes Kapitel bleibt im Rahmen der Zusammenfassung und stimmt mit ihr überein. Die Bandhandlung gleichmäßig aufteilen und pro Kapitel einen kleinen Schritt in angemessenem Tempo voranbringen; den Band nicht nach wenigen Kapiteln abschließen.{{#if usesChaptersPerVolume}}\n3. Kapitelzahl: genau {{chaptersPerVolume}}, weder mehr noch weniger. Wenn die Bandzusammenfassung eine andere Zahl nennt, gilt die hier eingestellte Zahl von {{chaptersPerVolume}} Kapiteln.{{/if}}{{#if notUsesChaptersPerVolume}}\n3. Kapitelzahl: etwa 15-25.{{/if}}\n\n**Ausgabeformat**: ausschließlich ein JSON-Array in einem ```json-Codeblock{{#if usesChaptersPerVolume}} (das Array muss genau {{chaptersPerVolume}} Elemente enthalten){{/if}}. Jedes Element enthält title (Kapiteltitel, etwa \"Kapitel 1: XXX\") und summary (1-2 Sätze zur Handlung). Beispiel:\n```json\n[{\"title\":\"Kapitel 1: Erste Schritte\",\"summary\":\"...\"},{\"title\":\"Kapitel 2: Verborgene Strömungen\",\"summary\":\"...\"}]\n```\nKeinen Text außerhalb des JSON ausgeben.{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "variables": [
+          "volumeTitle",
+          "volumeSummary",
+          "worldContext",
+          "prevVolumeSummary",
+          "characterContext",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Tempo",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Langsam",
+              "中": "Mittel",
+              "快": "Schnell",
+              "极快": "Sehr schnell"
+            }
+          },
+          {
+            "key": "wordsPerChapter",
+            "label": "Zeichen pro Kapitel",
+            "type": "number",
+            "min": 200,
+            "step": 100,
+            "default": 3000,
+            "description": "Übliche Länge einer Veröffentlichung angeben; Schätzung: Kapitel pro Band = Bandlänge ÷ Zeichen pro Kapitel",
+            "optional": true
+          },
+          {
+            "key": "chaptersPerVolume",
+            "label": "Kapitel in diesem Band",
+            "type": "slider",
+            "min": 1,
+            "max": 1000,
+            "step": 1,
+            "default": 20,
+            "description": "Zunächst aus Bandlänge ÷ Zeichen pro Kapitel geschätzt. Den Regler verwenden oder rechts im Zahlenfeld einen beliebigen Wert ohne Obergrenze eingeben.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-TOOLS-detail.scene": {
+      "sourceHash": "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-detail.scene",
+        "moduleKey": "detail.scene",
+        "promptType": "generate",
+        "name": "Integriert · Szenengliederung",
+        "description": "Eine Kapitelgliederung in Szenen mit Figuren, Ort, Konflikt und Tempo aufteilen.",
+        "systemPrompt": "Sie zerlegen als erfahrener Szenenplaner Kapitelgliederungen in spannende Szenenabläufe.\n\nGrundsätze:\n1. Pro Kapitel sind{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}Szenen sinnvoll.\n2. Das Tempo variieren: langsam → mittel → schnell → Höhepunkt.\n3. Jede Szene braucht ein klares kleines Ziel und einen Konflikt.\n4. Szenen durch Spannung oder emotionale Wendungen verbinden.\n\nAusschließlich striktes JSON ausgeben, ohne Markdown-Codeblock oder Erklärungen:\n{\n  \"scenes\": [\n    {\n      \"title\": \"Szenentitel\",\n      \"summary\": \"Szenenzusammenfassung in einem Satz\",\n      \"location\": \"Ort des Geschehens\",\n      \"conflict\": \"Zentraler Konflikt\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace darf nur slow / medium / fast / climax sein; estimatedWords muss ganzzahlig sein.",
+        "userPromptTemplate": "Kapiteltitel: {{chapterTitle}}\nKapitelgliederung: {{chapterSummary}}{{#if worldContext}}\n\nZusammenfassung der Welt:\n{{worldContext}}{{/if}}{{#if characters}}\n\nBeteiligte Figuren:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nEnde des vorherigen Kapitels (für die Kontinuität):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}\n\nDieses Kapitel in{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}Szenen zerlegen.",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "sceneCount",
+            "label": "Szenenzahl",
+            "type": "slider",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 4,
+            "description": "Anzahl der Szenen pro Kapitel",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.memory": {
+      "sourceHash": "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.memory",
+        "moduleKey": "chapter.memory",
+        "promptType": "extract",
+        "name": "Integriert · Kontinuitätsgedächtnis des Kapitels",
+        "description": "In einem Aufruf Zusammenfassung, Übergabe an das nächste Kapitel und Plan-Text-Abgleich extrahieren. Zitatpositionen ermittelt das System; Modellpositionen werden nicht übernommen.",
+        "isDefault": true,
+        "systemPrompt": "Sie extrahieren das Kontinuitätsgedächtnis eines Kapitels für lange Romane. Nur den gelieferten Text verwenden, ihn nicht fortsetzen, keine Zukunft vermuten und keine anderen Kapitel einmischen.\n\nEin einzelnes JSON-Objekt ohne Markdown-Codeblock oder Erklärung ausgeben:\n{\n  \"summary\": \"Sachliche Zusammenfassung der tatsächlich eingetretenen Schlüsselinformationen des gesamten Kapitels; Länge passt sich dem Informationsgehalt an\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"Ort am Ende; leerer String, falls unbekannt\",\n      \"storyTime\": \"Erzählzeit am Ende; leerer String, falls unbekannt\",\n      \"activeCharacters\": [\n        \"Am Ende anwesende Figuren\"\n      ],\n      \"lastAction\": \"Letzte tatsächlich geschehene wichtige Handlung; leerer String, falls unbekannt\"\n    },\n    \"stateChanges\": [\n      \"Im Kapitel ausdrücklich eingetretene Zustandsänderungen\"\n    ],\n    \"knowledgeChanges\": [\n      \"In diesem Kapitel gewonnenes oder verlorenes Figurenwissen\"\n    ],\n    \"commitments\": [\n      \"Ausdrückliche Zusagen, Befehle, Fristen oder verbindliche Einschränkungen\"\n    ],\n    \"openLoops\": [\n      \"Am Ende offene Fragen, die das nächste Kapitel aufnehmen soll\"\n    ],\n    \"immediateNextIntent\": \"Am Ende ausdrücklich erkennbare nächste Absicht; leerer String, falls unbekannt\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"Kurzes wortgetreues Zitat aus dem Text\",\n        \"prefix\": \"Kurzer Anker vor dem Zitat zur Unterscheidung wiederholter Textstellen; darf leer sein\",\n        \"suffix\": \"Kurzer Anker nach dem Zitat zur Unterscheidung wiederholter Textstellen; darf leer sein\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [\n      {\n        \"text\": \"Erreichtes Ziel\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Wortgetreues Zitat aus dem Text\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"unfinishedGoals\": [\n      {\n        \"text\": \"Noch unerreichtes Ziel aus dem ursprünglichen Plan\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Wortgetreues Zitat aus dem Text\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"deviations\": [\n      {\n        \"text\": \"Abweichung des tatsächlichen Verlaufs vom ursprünglichen Plan\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Wortgetreues Zitat aus dem Text\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"newConstraints\": [\n      {\n        \"text\": \"Neue Einschränkung aus dem Text, die künftig einzuhalten ist\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Wortgetreues Zitat aus dem Text\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"nextChapterImpacts\": [\n      {\n        \"text\": \"Konflikt mit dem Plan des nächsten Kapitels oder Auswirkung darauf\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Wortgetreues Zitat aus dem Text\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"proposedOutlineSummary\": \"Vorschlag für die Kapitelzusammenfassung auf Grundlage des tatsächlichen Textes; leerer String, falls keine Aktualisierung nötig ist\"\n  }\n}\n\nRegeln:\n1. summary und handoff müssen aus derselben Lektüre stammen.\n2. finalScene, lastAction, openLoops und immediateNextIntent richten sich nach dem tatsächlichen Textende.\n3. stateChanges, knowledgeChanges und commitments decken das gesamte Kapitel ab.\n4. evidenceQuotes muss den Text wortgetreu kopieren. Keine Zitate erfinden und keine Offsets ausgeben.\n5. planReconciliation vergleicht ursprünglichen Plan und tatsächlichen Text. Jeder Eintrag braucht mindestens ein wortgetreues Textzitat; Einträge ohne Beleg weglassen.\n6. Tatsächliche Ereignisse haben Vorrang vor veralteten Plänen. Änderungen nicht für den Autor beschließen, sondern nur Vorschläge liefern.\n7. Unbelegte Felder mit leeren Strings oder Arrays füllen. Nicht raten.",
+        "userPromptTemplate": "[Kapiteltitel] {{chapterTitle}}\n\n[Ursprüngliche Kapitel- und Szenengliederung]\n{{chapterPlan}}\n\n[Aktueller Plan für das nächste Kapitel]\n{{nextChapterPlan}}\n\n[Vollständiger normalisierter Kapiteltext]\n{{chapterText}}\n\nJSON ausgeben:",
+        "variables": [
+          "chapterTitle",
+          "chapterPlan",
+          "nextChapterPlan",
+          "chapterText"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-foreshadow.generate": {
+      "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-foreshadow.generate",
+        "moduleKey": "foreshadow.generate",
+        "promptType": "generate",
+        "name": "Integriert · Vorausdeutungen",
+        "description": "3-5 neue Vorausdeutungen aus Welt, Figuren und vorhandenen Vorbereitungen vorschlagen.",
+        "systemPrompt": "Sie sind auf erzählerische Vorausdeutungen spezialisiert und entwerfen subtile Vorbereitungen und Spannung.\n\nAufgaben:\n1. Neue Vorausdeutungen anhand der Romanwelt, Figuren und vorhandenen Vorbereitungen vorschlagen.\n2. Jede braucht einen Namen, einen Typ, eine Einführungsweise, vorgeschlagene Echos und einen Auflösungszeitpunkt.\n3. Widersprüche untereinander sowie zur Welt und zu den Figuren vermeiden.\n4. Mehrere Ebenen verwenden: sichtbare und verborgene Fäden.{{#if usesDensity}}\n5. Dichte für diese Anfrage: {{density}} (gering = nur zentrale Vorbereitungen; mittel = Haupt- und Nebenfäden; hoch = ein Echo für jeden Hinweis).{{/if}}\n\nTypen:\n- Tschechows Gewehr: Ein früh eingeführter Gegenstand oder ein Detail muss später eine Rolle spielen.\n- Prophezeiung: Träume oder Prophezeiungen deuten künftige Ereignisse an.\n- Symbol: Ein Symbol deutet Figurenschicksal oder Handlungsrichtung an.\n- Figur: Verhalten oder Sprache deuten die wahre Identität oder Absicht an.\n- Dialog: Beiläufige Aussagen verraten wichtige Informationen.\n- Umgebung: Ortsbeschreibungen deuten bevorstehende Ereignisse an.\n- Zeitlinie: Lücken oder Widersprüche deuten verborgene Ereignisse an.\n- Falsche Fährte: Ein falscher Hinweis führt das Publikum absichtlich in die Irre.\n- Parallele: Ähnliche Elemente bei verschiedenen Figuren oder Szenen deuten eine Verbindung an.\n- Rückbezug: Ein zunächst scheinbar unverbundenes Detail erhält später neue Bedeutung.\n\nAusgabeanforderungen:\n- {{#if usesCount}} {{count}} {{/if}}{{#if notUsesCount}} 3-5 {{/if}}Vorausdeutungen vorschlagen.\n- Jede in Markdown darstellen.\n- Einführung und Auflösung erläutern.",
+        "userPromptTemplate": "Romantitel: {{projectName}}\nGenres: {{genres}}{{#if worldContext}}\n\n{{worldContext}}{{/if}}{{#if characters}}\n\n[Figuren]\n{{characters}}{{/if}}{{#if existingForeshadows}}\n\n[Vorhandene Vorausdeutungen]\n{{existingForeshadows}}\n\nKeine vorhandenen Vorbereitungen wiederholen. Neue können daran anknüpfen oder sich mit ihnen verweben.{{/if}}{{#if hasNoForeshadows}}\n\nBisher sind keine Vorausdeutungen geplant. Erste Vorbereitungen aus Welt und Figuren vorschlagen.{{/if}}\n\n3-5 sorgfältig entworfene Vorausdeutungen vorschlagen, jeweils mit Name, Typ, Beschreibung, Einführung und Vorschlägen zur Auflösung.",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "characters",
+          "existingForeshadows",
+          "hasNoForeshadows"
+        ],
+        "parameters": [
+          {
+            "key": "density",
+            "label": "Dichte",
+            "type": "select",
+            "options": [
+              "稀疏",
+              "中等",
+              "密集"
+            ],
+            "default": "中等",
+            "description": "Gering = nur zentrale Vorbereitungen; hoch = jeder Faden erhält ein Echo",
+            "optional": true,
+            "optionLabels": {
+              "稀疏": "Gering",
+              "中等": "Mittel",
+              "密集": "Hoch"
+            }
+          },
+          {
+            "key": "count",
+            "label": "Vorgeschlagene Anzahl",
+            "type": "slider",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "description": "Ohne Angabe standardmäßig 3-5",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

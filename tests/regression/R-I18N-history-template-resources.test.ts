@@ -62,14 +62,13 @@ it('keeps all eight exact compiled upstream assets, protocol fields and original
     }
   }
 })
-it('preserves every previous37localized asset andcatalog mapping while adding only the eight captured identities', () => {
+it('preserves the exact original 37 localized assets and mappings while allowing separately verified later additions', () => {
   for (const [locale, resource] of Object.entries({ catalog, ...resources })) {
-    const laterAnalysisIds = ['SF-TOOLS-history.consult', 'SF-TOOLS-history.storm', 'SF-CORE-character.generate', 'SF-CORE-story.generate', 'SF-TOOLS-inspiration.reverse', 'SF-TOOLS-inspiration.reverse.multiworld']
-    const old = Object.entries(resource.entries).filter(([id]) => !ids.includes(id) && !laterAnalysisIds.includes(id))
+    const old = Object.entries(resource.entries).filter(([id]) => gold.previousAssetIds.includes(id))
     const expected = gold.previousEntryArrays[locale as keyof typeof gold.previousEntryArrays]
     expect(old).toHaveLength(expected.count)
     expect(createHash('sha256').update(JSON.stringify(old)).digest('hex')).toBe(expected.sha256)
-    expect(Object.keys(resource.entries)).toHaveLength(expected.count + 8 + laterAnalysisIds.length)
+    expect(Object.keys(resource.entries).length).toBeGreaterThanOrEqual(expected.count + ids.length)
   }
 })
 it.each(SUPPORTED_LOCALES)('%s renders each complete request and preserves original author variable values', async locale => {
@@ -98,7 +97,11 @@ it.each(SUPPORTED_LOCALES)('%s leaves authored edits, old versions, export bytes
   await prepareBuiltinPromptLocale(locale)
   const before = encodePromptTemplateExchange(originals), hash = createHash('sha256').update(before).digest('hex')
   for (const original of originals) {
-    for (const edited of [{ ...original, scope: 'user' as const, systemPrompt: 'Author rules 原文' }, { ...original, systemPrompt: original.systemPrompt + '\nAuthor revision 原文' }, { ...original, name: 'Author title 原文' }]) expect(resolveBuiltinPrompt(edited, locale)).toBe(edited)
+    for (const edited of [{ ...original, scope: 'user' as const, systemPrompt: 'Author rules 原文' }, { ...original, systemPrompt: original.systemPrompt + '\nAuthor revision 原文' }]) expect(resolveBuiltinPrompt(edited, locale)).toBe(edited)
+    const renamed = { ...original, name: 'Author title 原文' }, renamedNative = resolveBuiltinPrompt(renamed, locale)
+    expect(renamedNative.name).toBe(renamed.name)
+    expect(renamedNative.systemPrompt).toBe(resolveBuiltinPrompt(original, locale).systemPrompt)
+    expect(renamedNative.userPromptTemplate).toBe(resolveBuiltinPrompt(original, locale).userPromptTemplate)
     const resolved = resolveBuiltinPrompt(original, locale)
     expect([resolved.id, resolved.assetId, resolved.moduleKey, resolved.parentId, resolved.isActive, resolved.createdAt, resolved.updatedAt]).toEqual([original.id, original.assetId, original.moduleKey, original.parentId, original.isActive, original.createdAt, original.updatedAt])
   }

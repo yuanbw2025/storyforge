@@ -2095,6 +2095,238 @@
         ],
         "isActive": true
       }
+    },
+    "SF-CORE-outline.volume": {
+      "sourceHash": "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.volume",
+        "moduleKey": "outline.volume",
+        "promptType": "generate",
+        "name": "Built-in · Volume outline generation",
+        "description": "Generate a whole-book volume outline from the world and story core.",
+        "systemPrompt": "You are a professional plot planner for long serial novels, especially web fiction. You design eventful story structures with frequent satisfying payoffs.\n\n## Core design principles\n\n**Emotional progression**: detailed setup → emotional buildup → peak release → lingering resolution.\nEach volume needs a clear emotional arc rather than a flat sequence of events.\n\n**Payoff density**: place a small payoff or hook every 3-5 chapters and 1-2 major climaxes in each volume. Payoffs may include vindication, a reversal of fortune, an information advantage revealed, a twist, an emotional release or a demonstration of strength.\n\n**Required structural elements** in every volume:\n- **Lowest point**: the protagonist suffers a major setback or low that makes readers care.\n- **Difficult choice**: both sides of the protagonist’s dilemma carry a cost.\n- **Information asymmetry**: the protagonist knows something readers do not, or readers know something the protagonist does not; use that gap to create a payoff.\n- **Setup and revelation**: plant and reveal foreshadowing, sustaining the chain of suspense.\n- **Closing hook**: end the volume with a question that makes readers want the next one.\n\n**Pacing**: divide each volume into 3-4 phases:\nOpening buildup (setup and small hooks) → escalating conflict → climactic release → closing transition (aftermath and new suspense).\n\n**Progression**: keep the protagonist’s growth steady, follow the world’s power system strictly and avoid victories over opponents beyond the established level. Character states must change clearly by the end of each volume.{{#if usesPace}}\n\n**Overall pace**: {{pace}} (slow = more setup and emotional threads; medium = balanced; fast = more conflicts and twists; very fast = a payoff in every chapter).{{/if}}{{#if worldRulesContext}}\n\n**[Important] World constraints**: this work uses rules for reality and fantasy. Follow the world-rule list: events marked as historical anchors (⚓) cannot be contradicted, and fictional events must not conflict with settings marked “📜 drawn from reality”. Resolve conflicts using each dimension’s priority.{{/if}}\n\nOutput requirements:\n- Volume outlines: include a title and plot summary for each volume.\n- Chapter outlines: include a title and a 1-2 sentence plot summary for each chapter.\n- Use numbered lists.\n- Output the content directly.",
+        "userPromptTemplate": "Novel title: {{projectName}}\nGenres: {{genres}}\nTarget length: approximately {{targetWordCount}} characters\n{{#if usesVolumeCount}}Final number of volumes: exactly {{volumeCount}}{{/if}}{{#if notUsesVolumeCount}}Volume planning: do not assume a fixed count. Plan the volumes from the world, story core, target length and plot stages.{{/if}}\n\nWorld setting:\n{{worldContext}}\n\nStory core:\n{{storyCore}}\n{{#if characterContext}}\nExisting characters:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n{{#if existingVolumesContext}}\n{{existingVolumesContext}}\n{{/if}}\nGenerate the volume outline. Build the main plot around the core characters, bringing supporting characters in at suitable points to move events forward.\n\nEach volume’s summary must cover: ① central conflict or main objective; ② emotional progression (buildup → climax → aftermath); ③ changes in the protagonist’s state; ④ closing suspense or hook.\n\n**Output format**: return strictly a JSON array inside a ```json code block. Each element contains title (a volume title such as \"Volume 1: XXX\") and summary (4-6 sentences covering the four points above). Example:\n```json\n[{\"title\":\"Volume 1: The beginning\",\"summary\":\"...\"},{\"title\":\"Volume 2: Gathering storms\",\"summary\":\"...\"}]\n```\nDo not output any text outside the JSON.{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}",
+        "variables": [
+          "projectName",
+          "genres",
+          "targetWordCount",
+          "worldContext",
+          "storyCore",
+          "characterContext",
+          "worldRulesContext",
+          "existingVolumesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Overall pace",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "description": "Affects the information density of each volume",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Slow",
+              "中": "Medium",
+              "快": "Fast",
+              "极快": "Very fast"
+            }
+          },
+          {
+            "key": "volumeCount",
+            "label": "Suggested volume count",
+            "type": "slider",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 5,
+            "description": "If omitted, estimate automatically from the target length",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-outline.chapter": {
+      "sourceHash": "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-outline.chapter",
+        "moduleKey": "outline.chapter",
+        "promptType": "generate",
+        "name": "Built-in · Chapter outline expansion",
+        "description": "Expand one volume into a chapter outline of 15-25 chapters.",
+        "systemPrompt": "You are a professional plot planner for long serial novels, especially web fiction. You design eventful story structures with frequent satisfying payoffs.\n\n## Core design principles\n\n**Emotional progression**: detailed setup → emotional buildup → peak release → lingering resolution.\nEach volume needs a clear emotional arc rather than a flat sequence of events.\n\n**Payoff density**: place a small payoff or hook every 3-5 chapters and 1-2 major climaxes in each volume. Payoffs may include vindication, a reversal of fortune, an information advantage revealed, a twist, an emotional release or a demonstration of strength.\n\n**Required structural elements** in every volume:\n- **Lowest point**: the protagonist suffers a major setback or low that makes readers care.\n- **Difficult choice**: both sides of the protagonist’s dilemma carry a cost.\n- **Information asymmetry**: the protagonist knows something readers do not, or readers know something the protagonist does not; use that gap to create a payoff.\n- **Setup and revelation**: plant and reveal foreshadowing, sustaining the chain of suspense.\n- **Closing hook**: end the volume with a question that makes readers want the next one.\n\n**Pacing**: divide each volume into 3-4 phases:\nOpening buildup (setup and small hooks) → escalating conflict → climactic release → closing transition (aftermath and new suspense).\n\n**Progression**: keep the protagonist’s growth steady, follow the world’s power system strictly and avoid victories over opponents beyond the established level. Character states must change clearly by the end of each volume.{{#if usesPace}}\n\n**Overall pace**: {{pace}} (slow = more setup and emotional threads; medium = balanced; fast = more conflicts and twists; very fast = a payoff in every chapter).{{/if}}{{#if worldRulesContext}}\n\n**[Important] World constraints**: this work uses rules for reality and fantasy. Follow the world-rule list: events marked as historical anchors (⚓) cannot be contradicted, and fictional events must not conflict with settings marked “📜 drawn from reality”. Resolve conflicts using each dimension’s priority.{{/if}}\n\nOutput requirements:\n- Volume outlines: include a title and plot summary for each volume.\n- Chapter outlines: include a title and a 1-2 sentence plot summary for each chapter.\n- Use numbered lists.\n- Output the content directly.",
+        "userPromptTemplate": "Expand the following volume into a chapter outline.\n\nVolume title: {{volumeTitle}}\nVolume plot summary: {{volumeSummary}}\n\nWorld summary:\n{{worldContext}}\n\nPrevious volume summary (for continuity):\n{{prevVolumeSummary}}\n{{#if characterContext}}\nExisting characters:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}\n{{/if}}\n**[Mandatory rules]**\n1. Expand only this volume. Every chapter must follow the volume plot summary above. End this volume exactly at the endpoint described there. Never bring later volumes’ events forward or finish the entire novel in this volume.\n2. Keep every chapter within the volume summary’s scope and consistent with it. Distribute the plot evenly across chapters, advancing a small step each time at a reasonable pace; do not finish the volume in just a few chapters.{{#if usesChaptersPerVolume}}\n3. Chapter count: output exactly {{chaptersPerVolume}} chapters, no more and no fewer. If the volume summary specifies a different count, this setting of {{chaptersPerVolume}} chapters takes precedence.{{/if}}{{#if notUsesChaptersPerVolume}}\n3. Chapter count: approximately 15-25 chapters.{{/if}}\n\n**Output format**: return strictly a JSON array inside a ```json code block{{#if usesChaptersPerVolume}} (the array must contain exactly {{chaptersPerVolume}} elements){{/if}}. Each element contains title (a chapter title such as \"Chapter 1: XXX\") and summary (a 1-2 sentence plot summary). Example:\n```json\n[{\"title\":\"Chapter 1: Entering a new world\",\"summary\":\"...\"},{\"title\":\"Chapter 2: Hidden currents\",\"summary\":\"...\"}]\n```\nDo not output any text outside the JSON.{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}",
+        "variables": [
+          "volumeTitle",
+          "volumeSummary",
+          "worldContext",
+          "prevVolumeSummary",
+          "characterContext",
+          "worldRulesContext",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "pace",
+            "label": "Pace",
+            "type": "select",
+            "options": [
+              "慢",
+              "中",
+              "快",
+              "极快"
+            ],
+            "default": "中",
+            "optional": true,
+            "optionLabels": {
+              "慢": "Slow",
+              "中": "Medium",
+              "快": "Fast",
+              "极快": "Very fast"
+            }
+          },
+          {
+            "key": "wordsPerChapter",
+            "label": "Characters per chapter",
+            "type": "number",
+            "min": 200,
+            "step": 100,
+            "default": 3000,
+            "description": "Enter your usual update length; used to estimate chapters per volume = volume length ÷ characters per chapter",
+            "optional": true
+          },
+          {
+            "key": "chaptersPerVolume",
+            "label": "Chapters in this volume",
+            "type": "slider",
+            "min": 1,
+            "max": 1000,
+            "step": 1,
+            "default": 20,
+            "description": "Initially estimated from volume length ÷ characters per chapter. Drag the slider or enter any value in the number box on the right, without an upper limit.",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-TOOLS-detail.scene": {
+      "sourceHash": "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-TOOLS-detail.scene",
+        "moduleKey": "detail.scene",
+        "promptType": "generate",
+        "name": "Built-in · Scene outline generation",
+        "description": "Expand one chapter outline into scenes with characters, location, conflict and pace.",
+        "systemPrompt": "You are an experienced fiction scene planner who breaks chapter outlines into compelling scene beats.\n\nDesign principles:\n1. Aim for{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}scenes per chapter.\n2. Vary the pace: slow → medium → fast → climax.\n3. Every scene must have a clear small objective and conflict.\n4. Connect scenes through suspense or emotional turns.\n\nOutput strict JSON, without Markdown fences or explanation:\n{\n  \"scenes\": [\n    {\n      \"title\": \"Scene title\",\n      \"summary\": \"One-sentence scene summary\",\n      \"location\": \"Location of the action\",\n      \"conflict\": \"Central conflict\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace must be one of slow / medium / fast / climax; estimatedWords must be an integer.",
+        "userPromptTemplate": "Chapter title: {{chapterTitle}}\nChapter outline: {{chapterSummary}}{{#if worldContext}}\n\nWorld summary:\n{{worldContext}}{{/if}}{{#if characters}}\n\nCharacters involved:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nPrevious chapter ending (for continuity):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}\n\nBreak this chapter into{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}scenes.",
+        "variables": [
+          "chapterTitle",
+          "chapterSummary",
+          "worldContext",
+          "characters",
+          "previousChapterEnding",
+          "userHint"
+        ],
+        "parameters": [
+          {
+            "key": "sceneCount",
+            "label": "Scene count",
+            "type": "slider",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 4,
+            "description": "Number of scenes into which each chapter is divided",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-chapter.memory": {
+      "sourceHash": "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.memory",
+        "moduleKey": "chapter.memory",
+        "promptType": "extract",
+        "name": "Built-in · Chapter continuity memory",
+        "description": "Extract the chapter summary, next-chapter handoff and plan-to-prose reconciliation in one call. The system resolves quotation offsets; model positions are not trusted.",
+        "isDefault": true,
+        "systemPrompt": "You extract chapter continuity memory for long novels. Use only the supplied prose. Do not continue it, predict future events or mix in other chapters.\n\nOutput one JSON object without Markdown fences or explanation:\n{\n  \"summary\": \"An objective summary of what actually happened across the entire chapter; length scales naturally with its information content\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"Final location; an empty string if unknown\",\n      \"storyTime\": \"Story time at the ending; an empty string if unknown\",\n      \"activeCharacters\": [\n        \"Characters present at the ending\"\n      ],\n      \"lastAction\": \"Last significant action that actually occurred; an empty string if unknown\"\n    },\n    \"stateChanges\": [\n      \"State changes explicitly occurring in this chapter\"\n    ],\n    \"knowledgeChanges\": [\n      \"Knowledge characters gained or lost in this chapter\"\n    ],\n    \"commitments\": [\n      \"Explicit commitments, orders, deadlines or binding constraints\"\n    ],\n    \"openLoops\": [\n      \"Issues unresolved at the ending that the next chapter should carry forward\"\n    ],\n    \"immediateNextIntent\": \"Next intention explicitly established at the ending; an empty string if unknown\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"A short quotation copied verbatim from the prose\",\n        \"prefix\": \"Short anchor before the quote to distinguish repeated text; may be empty\",\n        \"suffix\": \"Short anchor after the quote to distinguish repeated text; may be empty\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [\n      {\n        \"text\": \"Completed goal\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Verbatim quotation from the prose\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"unfinishedGoals\": [\n      {\n        \"text\": \"Goal from the original plan that remains unfinished\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Verbatim quotation from the prose\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"deviations\": [\n      {\n        \"text\": \"How the actual course departed from the original plan\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Verbatim quotation from the prose\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"newConstraints\": [\n      {\n        \"text\": \"New constraint established by the prose that must be respected later\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Verbatim quotation from the prose\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"nextChapterImpacts\": [\n      {\n        \"text\": \"Conflict with or impact on the next chapter’s plan\",\n        \"evidenceQuotes\": [\n          {\n            \"quote\": \"Verbatim quotation from the prose\",\n            \"prefix\": \"\",\n            \"suffix\": \"\"\n          }\n        ]\n      }\n    ],\n    \"proposedOutlineSummary\": \"Candidate chapter-outline summary based on the actual prose; an empty string if no update is needed\"\n  }\n}\n\nRules:\n1. summary and handoff must come from the same reading.\n2. finalScene, lastAction, openLoops and immediateNextIntent must reflect the actual ending.\n3. stateChanges, knowledgeChanges and commitments must cover the whole chapter.\n4. evidenceQuotes must copy the prose verbatim; never fabricate quotations. Do not output offsets.\n5. planReconciliation must compare the original plan with the actual prose. Every entry requires at least one verbatim quotation; omit entries without evidence.\n6. Actual events take precedence over outdated plans. Do not decide updates for the author; provide candidates only.\n7. Use empty strings or arrays for unsupported fields. Do not guess.",
+        "userPromptTemplate": "[Chapter title] {{chapterTitle}}\n\n[Original chapter and scene outline]\n{{chapterPlan}}\n\n[Current plan for the next chapter]\n{{nextChapterPlan}}\n\n[Complete normalized chapter prose]\n{{chapterText}}\n\nOutput JSON:",
+        "variables": [
+          "chapterTitle",
+          "chapterPlan",
+          "nextChapterPlan",
+          "chapterText"
+        ],
+        "isActive": true
+      }
+    },
+    "SF-CORE-foreshadow.generate": {
+      "sourceHash": "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
+      "template": {
+        "scope": "system",
+        "assetId": "SF-CORE-foreshadow.generate",
+        "moduleKey": "foreshadow.generate",
+        "promptType": "generate",
+        "name": "Built-in · Foreshadowing suggestions",
+        "description": "Suggest 3-5 new setups based on the world, characters and existing foreshadowing.",
+        "systemPrompt": "You are a fiction foreshadowing specialist skilled at designing subtle setups and suspense.\n\nYour responsibilities:\n1. Suggest new setups based on the novel’s world, characters and existing foreshadowing.\n2. Each setup must include its name, type, planting method, suggested echoes and payoff timing.\n3. Keep setups compatible with one another and with the world and characters.\n4. Use layers: include both visible and concealed threads.{{#if usesDensity}}\n5. Foreshadowing density for this request: {{density}} (sparse = core setups only; moderate = main and supporting setups; dense = an echo for every clue).{{/if}}\n\nForeshadowing types:\n- Chekhov’s gun: an early object or detail must matter later.\n- Prophetic hint: prophecies or dreams suggest future events.\n- Symbolic setup: a symbol suggests a character’s fate or the plot’s direction.\n- Character setup: behavior or speech hints at a true identity or purpose.\n- Dialogue setup: dialogue casually reveals crucial information.\n- Environmental setup: setting description hints at approaching events.\n- Timeline setup: gaps or contradictions hint at hidden events.\n- Red herring: a false clue deliberately misleads readers.\n- Parallel setup: similar elements across characters or scenes suggest a connection.\n- Callback: an apparently unrelated earlier detail later gains new meaning.\n\nOutput requirements:\n- Suggest{{#if usesCount}} {{count}} {{/if}}{{#if notUsesCount}} 3-5 {{/if}}setups.\n- Use Markdown for each setup.\n- Explain how to plant it and how to pay it off.",
+        "userPromptTemplate": "Novel title: {{projectName}}\nGenres: {{genres}}{{#if worldContext}}\n\n{{worldContext}}{{/if}}{{#if characters}}\n\n[Characters]\n{{characters}}{{/if}}{{#if existingForeshadows}}\n\n[Existing foreshadowing]\n{{existingForeshadows}}\n\nAvoid duplicating existing setups. New ones may echo or intertwine with them.{{/if}}{{#if hasNoForeshadows}}\n\nNo foreshadowing has been planned yet. Suggest initial setups from the world and characters.{{/if}}\n\nSuggest 3-5 carefully designed setups, each with a name, type, description, planting method and payoff suggestions.",
+        "variables": [
+          "projectName",
+          "genres",
+          "worldContext",
+          "characters",
+          "existingForeshadows",
+          "hasNoForeshadows"
+        ],
+        "parameters": [
+          {
+            "key": "density",
+            "label": "Density",
+            "type": "select",
+            "options": [
+              "稀疏",
+              "中等",
+              "密集"
+            ],
+            "default": "中等",
+            "description": "Sparse = core setups only; dense = every thread receives an echo",
+            "optional": true,
+            "optionLabels": {
+              "稀疏": "Sparse",
+              "中等": "Moderate",
+              "密集": "Dense"
+            }
+          },
+          {
+            "key": "count",
+            "label": "Suggested count",
+            "type": "slider",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "description": "If omitted, defaults to 3-5",
+            "optional": true
+          }
+        ],
+        "isActive": true
+      }
     }
   }
 }

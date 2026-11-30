@@ -963,3 +963,16 @@ test('repair instructions and diagnostics select native transport, frozen candid
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('native volume/chapter/scene/memory/foreshadow assets retain complete resource and downstream parser checks', () => {
+  for (const path of ['src/i18n/prompts/en.json', 'src/i18n/prompts/catalog.json', 'src/i18n/builtin-prompts.ts',
+    'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-engine.ts',
+    'src/lib/ai/prompt-parameter-labels.ts', 'src/lib/ai/prompt-variable-bindings.ts', 'src/lib/ai/prompt-template-exchange.ts',
+    'src/lib/ai/adapters/outline-adapter.ts', 'src/lib/ai/adapters/detail-scene-adapter.ts',
+    'src/lib/ai/adapters/chapter-memory-adapter.ts', 'src/lib/ai/adapters/foreshadow-adapter.ts',
+    'src/stores/prompt.ts', 'tests/fixtures/i18n/narrative-template-resources-v1.json']) {
+    const selected = plan([path], existsSync)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-narrative-template-resources.test.ts'), path)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

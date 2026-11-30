@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-structured-repair92-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-narrative-template93-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-structured-repair92-v1.json",
+        "sha256": "71eb12c0736f39c104d24075bc0334384f9dc2137cbcd7e81945bedebb1ca419",
+        "note": "Preserve repair92 before adding complete volume/chapter/scene/memory/foreshadow templates. Independently remeasure the final native template resources and manifest; preserve source seeds, corpus, deterministic results, gaps, unsupported outcomes and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v2.json",
         "sha256": "7e2352daa363908cbc3a348e4374b78ffac084cfd440a41fdfe50e803e44e63c",
@@ -2140,6 +2145,12 @@
     "src/i18n/outline-rules-generation-source.ts",
     "src/i18n/outline-rules-generation.ts",
     "src/i18n/outline-rules-repair.ts",
+    "src/i18n/prompts/catalog.json",
+    "src/i18n/prompts/de.json",
+    "src/i18n/prompts/en.json",
+    "src/i18n/prompts/es.json",
+    "src/i18n/prompts/fr.json",
+    "src/i18n/prompts/it.json",
     "src/i18n/registered-context-source.ts",
     "src/i18n/registered-context.ts",
     "src/i18n/structured-output-repair-source.ts",

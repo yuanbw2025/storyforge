@@ -252,6 +252,12 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:prompts\/|builtin-prompts\.|prompt-contract\.)/.test(path)
+    || /^src\/lib\/ai\/(?:prompt-(?:seeds(?:-core|-tools)?|engine|parameter-labels|template-exchange|variable-bindings)|adapters\/(?:outline|detail-scene|chapter-memory|foreshadow)-adapter)\.ts$/.test(path)
+    || ['src/lib/types/prompt.ts', 'src/stores/prompt.ts', 'tests/fixtures/i18n/narrative-template-resources-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/structured-output-repair\/|structured-output-repair(?:-source)?\.|outline-rules-repair\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/structured-output-pipeline.ts', 'src/lib/agent/team-execution.ts',
       'src/lib/agent/orchestrator.ts', 'src/lib/agent/canon-validator.ts', 'src/lib/agent/outline-rules-errors.ts',
