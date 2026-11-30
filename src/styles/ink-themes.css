@@ -1,0 +1,195 @@
+:root[data-theme='warm-xuan'], .theme-sample[data-theme-swatch='warm-xuan'] {
+  --ink-shell: #f4eddc;
+  --ink-paper: #fffcf4;
+  --ink-elevated: #fffdf7;
+  --ink-soft: #eee2cf;
+  --ink-ink: #39392f;
+  --ink-muted: #686457;
+  --ink-accent: #985c48;
+  --ink-line: #cfc3ad;
+  --ink-note: #f4ead9;
+  --ink-selected: #ead8ca;
+  --ink-selected-ink: #694936;
+  --ink-main: #fbf6e599;
+  --ink-backdrop: linear-gradient(#faf4e7aa,#faf4e74d),url("../assets/themes/inkwash-complete.jpg") center / cover no-repeat #f4eddc;
+  --ink-art: url("../assets/themes/inkwash-complete.jpg");
+}
+
+:root[data-theme='celadon-ink'], .theme-sample[data-theme-swatch='celadon-ink'] {
+  --ink-shell: #e3eee8;
+  --ink-paper: #f8fcf5;
+  --ink-elevated: #fbfff8;
+  --ink-soft: #dcebe0;
+  --ink-ink: #294c45;
+  --ink-muted: #547267;
+  --ink-accent: #396c5d;
+  --ink-line: #b9ccbd;
+  --ink-note: #e8f0dd;
+  --ink-selected: #cfe2d5;
+  --ink-selected-ink: #254f43;
+  --ink-main: #eff6e7a8;
+  --ink-backdrop: linear-gradient(110deg,#d8e9e2df,#f3f8ecba 62%,#bdd6cad9),url("../assets/themes/inkwash-complete.jpg") right center / cover no-repeat #e3eee8;
+  --ink-art: url("../assets/themes/inkwash-complete.jpg");
+}
+
+:root[data-theme='fountain-blue'], .theme-sample[data-theme-swatch='fountain-blue'] {
+  --ink-shell: #ecf0f3;
+  --ink-paper: #fffef8;
+  --ink-elevated: #fffef9;
+  --ink-soft: #e0e8ee;
+  --ink-ink: #263e52;
+  --ink-muted: #5d7080;
+  --ink-accent: #365a78;
+  --ink-line: #bdcbd6;
+  --ink-note: #eef2f2;
+  --ink-selected: #365a78;
+  --ink-selected-ink: #fffef9;
+  --ink-main: #fafbf2ed;
+  --ink-backdrop: url("../assets/themes/ink-forms/blue-ink-wash.svg") center / cover no-repeat,linear-gradient(115deg,#fffdf4,#f2f6f7 80%,#edf2f4);
+  --ink-art: url("../assets/themes/ink-forms/blue-ink-wash.svg");
+}
+
+:root[data-theme='sepia-paper'], .theme-sample[data-theme-swatch='sepia-paper'] {
+  --ink-shell: #efe2cd;
+  --ink-paper: #fff7e8;
+  --ink-elevated: #fffbf1;
+  --ink-soft: #ead8be;
+  --ink-ink: #554337;
+  --ink-muted: #7b6753;
+  --ink-accent: #865b3c;
+  --ink-line: #ccb597;
+  --ink-note: #f3e5cd;
+  --ink-selected: #e4ccb0;
+  --ink-selected-ink: #62442d;
+  --ink-main: #faf0daba;
+  --ink-backdrop: url("../assets/themes/ink-forms/sepia-ink-wash.svg") center / cover no-repeat,radial-gradient(ellipse at 97% 0%,#c49d6333,transparent 55%),linear-gradient(110deg,#f5ead6,#faf4e8 65%,#f1dfc2);
+  --ink-art: url("../assets/themes/ink-forms/sepia-ink-wash.svg");
+}
+
+:root[data-theme='jade-stones'], .theme-sample[data-theme-swatch='jade-stones'] {
+  --ink-shell: #eaf2e9;
+  --ink-paper: #fafdf8;
+  --ink-elevated: #fefff9;
+  --ink-soft: #deebda;
+  --ink-ink: #234b3c;
+  --ink-muted: #52725e;
+  --ink-accent: #2e6a4b;
+  --ink-line: #b6cdbb;
+  --ink-note: #e5eee2;
+  --ink-selected: #d4e6d9;
+  --ink-selected-ink: #24503b;
+  --ink-main: #f2f8edcc;
+  --ink-art: url("../assets/themes/ink-forms/jade-stones.jpg");
+  --ink-backdrop: var(--shell-art) center / cover no-repeat #eaf2e9;
+}
+
+:root[data-theme='cinnabar-ink'], .theme-sample[data-theme-swatch='cinnabar-ink'] {
+  --ink-shell: #f1eee8;
+  --ink-paper: #fffaf4;
+  --ink-elevated: #fffdf9;
+  --ink-soft: #f0ddd5;
+  --ink-ink: #31312f;
+  --ink-muted: #68615c;
+  --ink-accent: #9c392d;
+  --ink-line: #d2c4bb;
+  --ink-note: #f4e8df;
+  --ink-selected: #ebd4cd;
+  --ink-selected-ink: #772f28;
+  --ink-main: #faf7efcc;
+  --ink-art: url("../assets/themes/ink-forms/cinnabar-ink.jpg");
+  --ink-backdrop: var(--shell-art) center / cover no-repeat #f1eee8;
+}
+
+:root[data-theme='qinglan-lake'], .theme-sample[data-theme-swatch='qinglan-lake'] {
+  --ink-shell: #e9efdf;
+  --ink-paper: #f8faef;
+  --ink-elevated: #fffdf2;
+  --ink-soft: #e0ead9;
+  --ink-ink: #36554b;
+  --ink-muted: #5c7669;
+  --ink-accent: #4d7866;
+  --ink-line: #bbceba;
+  --ink-note: #e6efde;
+  --ink-selected: #d7e5d2;
+  --ink-selected-ink: #36554b;
+  --ink-main: #f2f7e9cc;
+  --ink-art: url("../assets/themes/ink-forms/qinglan-lake.jpg");
+  --ink-backdrop: var(--shell-art) center / cover no-repeat #e9efdf;
+}
+
+/* Approved ink palettes. Application, dialogs, editors and swatches share these tokens. */
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']),
+.theme-sample:is([data-theme-swatch='warm-xuan'], [data-theme-swatch='celadon-ink'], [data-theme-swatch='fountain-blue'], [data-theme-swatch='sepia-paper'], [data-theme-swatch='jade-stones'], [data-theme-swatch='cinnabar-ink'], [data-theme-swatch='qinglan-lake']) {
+  color-scheme: light;
+  --bg-base: var(--ink-shell);
+  --bg-surface: var(--ink-paper);
+  --bg-elevated: var(--ink-elevated);
+  --bg-hover: var(--ink-soft);
+  --text-primary: var(--ink-ink);
+  --text-secondary: var(--ink-muted);
+  --text-muted: var(--ink-muted);
+  --accent: var(--ink-accent);
+  --accent-hover: var(--ink-ink);
+  --accent-foreground: var(--ink-elevated);
+  --accent-muted: var(--ink-line);
+  --accent-soft: var(--ink-soft);
+  --border: var(--ink-line);
+  --border-hover: var(--ink-accent);
+  --border-subtle: var(--ink-line);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shell-art: var(--ink-art);
+  --sample-ink: var(--ink-ink);
+  --shell-background: var(--ink-backdrop);
+  --shell-base: var(--ink-shell);
+  --shell-wash: transparent;
+  --main-background: var(--ink-main);
+  --hero-background: transparent;
+  --preview-background: var(--ink-backdrop);
+  --preview-main-background: var(--ink-main);
+  --skin-shell-ink: var(--ink-ink);
+  --skin-shell-muted: var(--ink-muted);
+  --skin-shell-border: var(--ink-line);
+  --skin-shell-card: var(--ink-paper);
+  --skin-ink: var(--ink-ink);
+  --skin-muted: var(--ink-muted);
+  --skin-accent: var(--ink-accent);
+  --skin-on-accent: var(--ink-elevated);
+  --skin-selected: var(--ink-selected);
+  --skin-selected-ink: var(--ink-selected-ink);
+  --skin-paper: var(--ink-paper);
+  --skin-elevated: var(--ink-elevated);
+  --skin-note: var(--ink-note);
+  --skin-soft: var(--ink-soft);
+  --skin-border: var(--ink-line);
+  --skin-shadow: transparent;
+  --surface-blur: none;
+  --navigation-blur: none;
+  --editor-page-bg: var(--ink-elevated);
+  --editor-solid-bg: var(--ink-elevated);
+  --editor-ruled-line: var(--ink-line);
+  --editor-selection-bg: var(--ink-soft);
+  --editor-selection-text: var(--ink-ink);
+  --editor-ink-primary: var(--ink-ink);
+  --editor-ink-strong: var(--ink-ink);
+  --editor-ink-muted: var(--ink-muted);
+}
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main { text-shadow: none; }
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) :is(.lf-modes, .lf-subtabs, .lf-steps) :is([aria-current], [aria-selected='true']) {
+  background: var(--ink-selected);
+  color: var(--ink-selected-ink);
+}
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book {
+  background: linear-gradient(105deg, var(--ink-ink), var(--ink-accent));
+  color: var(--ink-elevated);
+  border-color: var(--ink-line);
+  box-shadow: 3px 4px 9px #25251e16;
+}
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .home-book :is(small,span) { color: var(--ink-elevated); opacity: .8; }
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [stroke]:not([stroke='none']) { stroke: var(--ink-accent); }
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-brand svg [fill]:not([fill='none']) { fill: var(--ink-accent); }
+
+/* Pale ink scenes retain dark glyphs; only their edges get paper-colored support. */
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']):not([data-workspace-opacity="100"]) .lf-main { text-shadow: 0 1px 2px var(--ink-elevated), 0 0 1px var(--ink-elevated); }
+:root:is([data-theme='warm-xuan'], [data-theme='celadon-ink'], [data-theme='fountain-blue'], [data-theme='sepia-paper'], [data-theme='jade-stones'], [data-theme='cinnabar-ink'], [data-theme='qinglan-lake']) .lf-main :is(input, textarea, select, .theme-option, .theme-opacity-reset, .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft, [role="dialog"], [role="menu"], [role="listbox"]) { text-shadow: none; }

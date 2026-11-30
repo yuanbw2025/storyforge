@@ -38,6 +38,48 @@ export const THEME_OPTIONS = [
     "group": "混合"
   },
   {
+    "id": "warm-xuan",
+    "name": "暖宣淡墨",
+    "description": "暖白宣纸、淡墨山影与朱砂点色。",
+    "group": "浅色"
+  },
+  {
+    "id": "celadon-ink",
+    "name": "青瓷墨韵",
+    "description": "青瓷纸色、松烟青墨与水色晕染。",
+    "group": "浅色"
+  },
+  {
+    "id": "fountain-blue",
+    "name": "蓝黑钢笔",
+    "description": "象牙纸、蓝黑墨水与笔洗墨晕。",
+    "group": "浅色"
+  },
+  {
+    "id": "sepia-paper",
+    "name": "棕墨旧笺",
+    "description": "浅麦色纸、胡桃棕墨与羽化墨痕。",
+    "group": "浅色"
+  },
+  {
+    "id": "jade-stones",
+    "name": "青墨石径",
+    "description": "青绿石径、水痕与轻盈泼墨。",
+    "group": "浅色"
+  },
+  {
+    "id": "cinnabar-ink",
+    "name": "朱砂墨境",
+    "description": "纸白墨山、朱砂花枝与湖面倒影。",
+    "group": "浅色"
+  },
+  {
+    "id": "qinglan-lake",
+    "name": "青岚烟水",
+    "description": "淡彩青山、浅碧湖水与薄雾。",
+    "group": "浅色"
+  },
+  {
     "id": "mist",
     "name": "雾青桃陶",
     "description": "浅雾青与桃陶按钮",
@@ -109,7 +151,9 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 /** Device-only surface preferences; they never enter Work/World backups. */
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
 const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = {
-  storyforge: 0, 'river-mountains': 0, inkwash: 0, 'rain-study': 35, 'forest-dawn': 0, ember: 60,
+  storyforge: 100, 'river-mountains': 100, inkwash: 100, 'rain-study': 100, 'forest-dawn': 100, ember: 100,
+  'warm-xuan': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
+  'jade-stones': 100, 'cinnabar-ink': 100, 'qinglan-lake': 100,
 }
 export const MIN_WORKSPACE_OPACITY = 0
 

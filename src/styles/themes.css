@@ -1,3 +1,5 @@
+@import './ink-themes.css';
+
 /* Shared palette: application, portal dialogs, editors and isolated product previews. */
 :root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains'], [data-theme-swatch='forest-dawn']) {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
