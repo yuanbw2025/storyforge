@@ -1,9 +1,9 @@
-import { characterAuthoringTranslator, characterStatusLabel } from './character-authoring'
+import { characterAuthoringTranslator, characterStatusLabel } from './character-authoring-source'
 import type { LangCode } from './catalog'
 import type { MasterCandidatePayload } from '../lib/agent/orchestrator'
 import { masterUITranslator } from './master-ui'
 import { storyCoreFieldLabelV1 } from './story-core-presentation'
-import { worldFieldLabelV1 } from './world-field-generation'
+import { worldFieldLabelV1 } from './world-field-labels'
 
 /** Project only known target identities. Never translate authored values, parse
  * labels as authority, or mutate the saved candidate. Other producers retain

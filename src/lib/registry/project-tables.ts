@@ -1,3 +1,4 @@
+import { assertNodeFlowTextPortableRowV1 } from '../node-authoring/flow-text-contract'
 import { parseInspirationPromptConfigV1 } from '../inspiration/prompt-config'
 import { assertWorkCoverPortableRowV1 } from '../work-cover/contracts'
 /**
@@ -1426,6 +1427,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
       { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
     ],
     defaults: { graphJson: '{"version":1,"nodes":[],"edges":[],"viewport":{"x":0,"y":0,"zoom":1}}' },
+    validateImportRow: assertNodeFlowTextPortableRowV1,
     note: '领域节点模式的项目级可视编排文档；与分步骤长篇共享正式读写契约' },
 
   { table: db.nodeRuns, name: 'nodeRuns', owner: 'project', exportable: true,

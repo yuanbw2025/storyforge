@@ -85,6 +85,23 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/i18n/character-authoring-source.ts', 'src/i18n/world-field-labels.ts', 'src/i18n/master-candidate-label.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-I18N-master-details.test.tsx',
+      'tests/regression/R-I18N-world-field-ui-cold.test.ts', 'tests/regression/R-I18N-world-field-instructions.test.ts',
+      'tests/regression/R-I18N-world-field-runtime.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/node-workspace\/|node-flow-text\.|node-workspace(?:-source)?\.)/.test(path)
+    || ['src/lib/node-authoring/flow-text-contract.ts', 'src/lib/types/node-flow.ts', 'src/stores/node-flow.ts',
+      'src/lib/registry/project-tables.ts', 'src/components/node-authoring/NodeAuthoringWorkspace.tsx',
+      'tests/fixtures/i18n/node-flow-text-source-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-flow-text.test.ts', 'tests/regression/R-I18N-node-flow-text-ui.test.tsx',
+      'tests/regression/R-I18N-node-flow-text-lifecycle.test.ts', 'tests/regression/R-I18N-node-workspace.test.tsx',
+      'tests/regression/R-I18N-node-defaults-ui.test.tsx', 'tests/regression/R-I18N-node-defaults-lifecycle.test.ts',
+      'tests/regression/R-FLOW3B-domain-node-execution.test.ts', 'tests/regression/R-FLOW3E-productivity.test.ts',
+      'tests/registry/project-tables.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => ['scripts/i18n/source-reviews.json', 'tests/fixtures/i18n/source-copy-dispositions-v1.json'].includes(path))) {
     units.push(
       "tests/regression/R-I18N-prompt-identities.test.ts",
@@ -138,7 +155,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-SFQA051-node-resume-freshness.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/node-workspace\/|node-workspace\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/node-workspace\/|node-workspace(?:-source)?\.)/.test(path)
     || ['src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'src/components/node-authoring/NodeWorkspaceFailureView.tsx',
       'src/components/node-authoring/QualityNodeActions.tsx', 'src/components/node-authoring/RevisionNodeSelection.tsx',
       'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/templates.ts', 'src/lib/registry/context-sources.ts'].includes(path))) {
@@ -526,7 +543,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-CF9C-character-driven-workspace.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-generation|character-authoring|character-ui|registered-context|prose-generation)\/|outline-rules-generation(?:-source)?\.|character-authoring\.|character-ui\.|registered-context\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-generation|character-authoring|character-ui|registered-context|prose-generation)\/|outline-rules-generation(?:-source)?\.|character-authoring(?:-source)?\.|character-ui\.|registered-context\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/outline-rules-prompt.ts',
       'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',
       'src/lib/agent/prompt-execution.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
@@ -609,7 +626,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-AUDIT6-world-rules-views.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:character-authoring|prose-generation|registered-context)\/|character-authoring\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:character-authoring|prose-generation|registered-context)\/|character-authoring(?:-source)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
       'src/i18n/prose-generation.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-source.ts',
       'src/lib/agent/skill-registry.ts', 'src/lib/ai/adapters/prompt-guards.ts',
@@ -664,7 +681,7 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-I18N-language-state.test.ts')
     typeConfigs.push('tsconfig.json')
   }
-  if (paths.some(path => /^src\/i18n\/(?:domains\/world-field-generation\/|world-field-generation(?:-catalogs)?\.)/.test(path)
+  if (paths.some(path => /^src\/i18n\/(?:domains\/world-field-generation\/|(?:world-field-generation(?:-catalogs)?|world-field-labels)\.)/.test(path)
     || ['src/i18n/index.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/master-candidate-label.ts',
       'src/lib/agent/core-input-guidance.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/skill-registry.ts',
       'src/lib/agent/world-field-template.ts', 'src/lib/agent/worldview-field-copilot.ts', 'src/lib/agent/worldview-field-v2-contract.ts',

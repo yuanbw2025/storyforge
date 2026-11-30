@@ -8,6 +8,26 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('passive candidate label dependencies retain cold language display and the strict generation path', () => {
+  for (const file of ['src/i18n/character-authoring-source.ts', 'src/i18n/world-field-labels.ts', 'src/i18n/master-candidate-label.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-master-shell-source-contract.test.ts', 'R-I18N-master-details.test.tsx', 'R-I18N-world-field-ui-cold.test.ts', 'R-I18N-world-field-instructions.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+  }
+})
+
+test('flow header origins retain native creation, switching, composition, portable owners and the original formal Node paths', () => {
+  for (const file of ['src/i18n/node-flow-text.ts', 'src/i18n/node-workspace-source.ts', 'src/i18n/node-workspace.ts',
+    'src/i18n/domains/node-workspace/fr.json', 'src/lib/node-authoring/flow-text-contract.ts', 'src/lib/types/node-flow.ts',
+    'src/stores/node-flow.ts', 'src/lib/registry/project-tables.ts', 'tests/fixtures/i18n/node-flow-text-source-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-flow-text.test.ts', 'R-I18N-node-flow-text-ui.test.tsx', 'R-I18N-node-flow-text-lifecycle.test.ts',
+      'R-I18N-node-workspace.test.tsx', 'R-I18N-node-defaults-ui.test.tsx', 'R-I18N-node-defaults-lifecycle.test.ts',
+      'R-FLOW3B-domain-node-execution.test.ts', 'R-FLOW3E-productivity.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    assert.ok(selected.units.includes('tests/registry/project-tables.test.ts'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('exact source-copy reviews retain every declared native verifier rather than accepting proof hashes alone', () => {
   const proof = JSON.parse(readFileSync('tests/fixtures/i18n/source-copy-dispositions-v1.json', 'utf8'))
   for (const path of ['scripts/i18n/source-reviews.json', 'tests/fixtures/i18n/source-copy-dispositions-v1.json']) {

@@ -1,9 +1,13 @@
+import type { NodeFlowSystemTextV1 } from '../node-authoring/flow-text-contract'
+
 export interface NodeFlow {
   id?: number
   projectId: number
   worldGroupId?: number | null
   name: string
   description: string
+  /** Software-default origins only; author edits detach the corresponding field. */
+  systemTextV1?: NodeFlowSystemTextV1
   graphJson: string
   createdAt: number
   updatedAt: number

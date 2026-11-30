@@ -1,4 +1,6 @@
 import type { LangCode } from '../../i18n/catalog'
+import { newBlankNodeFlowTextV1, newChainNodeFlowTextV1, newOverviewNodeFlowTextV1, newOfficialNodeFlowTextV1, nodeFlowTextFieldV1, editNodeFlowTextV1 } from '../../i18n/node-flow-text'
+import { AuthorSaveGuardErrorV1 } from '../../lib/authoring/save-errors'
 import { authoringNodeTitleV1, authoringNodeRequestV1, authoringSystemTextValueV1, withNewCatalogNodeTitleV1 } from '../../i18n/node-defaults'
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import PromptControlEditor from './PromptControlEditor'
@@ -96,7 +98,7 @@ import { useActiveWork } from '../../hooks/useActiveWork'
 import { useNavigate } from 'react-router'
 import { isLongformMarkdownAdmissionV1, resolveNodeAuthoringChapterHandoffV1 } from '../../lib/authoring/longform-markdown-admission'
 import { useTranslation } from '../../i18n'
-import { NodeWorkspaceErrorV1, nodeWorkspaceTranslator, nodeWorkspaceText, nodeWorkspaceNotice, nodeWorkspaceFailure, nodeSourceLabel, nodeOfficialTemplatePresentation, type NodeWorkspaceFailure } from '../../i18n/node-workspace'
+import { NodeWorkspaceErrorV1, nodeWorkspaceTranslator, nodeWorkspaceText, nodeWorkspaceNotice, nodeWorkspaceFailure, nodeWorkspaceFlowText, nodeSourceLabel, nodeOfficialTemplatePresentation, type NodeWorkspaceFailure } from '../../i18n/node-workspace'
 import NodeWorkspaceFailureView from './NodeWorkspaceFailureView'
 import { authoringCatalogPresentation, authoringTemplatePresentation, authoringPortPresentationLabel, nodeCatalogTranslator } from '../../i18n/node-catalog'
 
@@ -580,6 +582,8 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const loading = useNodeFlowStore(state => state.loading)
   const [selectedFlowId, setSelectedFlowId] = useState<number | null>(null)
   const [draft, setDraft] = useState<NodeFlow | null>(null)
+  const [nameCompositionLocale, setNameCompositionLocale] = useState<LangCode | null>(null)
+  const nameComposing = useRef(false)
   const [graph, setGraph] = useState<AuthoringNodeGraph>(emptyAuthoringGraph())
   const [savedGraph, setSavedGraph] = useState<AuthoringNodeGraph>(emptyAuthoringGraph())
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
@@ -622,6 +626,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (selectedFlowId == null) { setDraft(null); setGraph(emptyAuthoringGraph()); setSavedGraph(emptyAuthoringGraph()); return }
     const flow = flows.find(item => item.id === selectedFlowId)
     if (!flow) return
+    nameComposing.current = false; setNameCompositionLocale(null)
     try { const parsed = parseAuthoringGraph(flow.graphJson); setDraft(flow); setGraph(parsed); setSavedGraph(structuredClone(parsed)); setSelectedNodeId(null); setSelectedNodeIds([]); setDirty(false); dirtyRef.current = false; void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId) } catch (error) { toast.error(nodeWorkspaceFailure(error, 'errorRead')) }
   // A store refresh must not replace an in-progress local graph edit.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -661,6 +666,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const save = useCallback(async (notify = false): Promise<NodeFlow | null> => {
     const current = currentRef.current
     if (!current.draft) return null
+    if (nameComposing.current) throw new AuthorSaveGuardErrorV1('inlineComposing')
     if (!dirtyRef.current && !notify) return { ...current.draft, graphJson: JSON.stringify(current.graph) }
     assertCurrentProductEntryV1('authoring.nodes')
     const next = { ...current.draft, graphJson: JSON.stringify(current.graph), updatedAt: Date.now() }
@@ -701,10 +707,10 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     while (dirtyRef.current || pendingRevisions.current.size > 0)
   }), [save, flushCandidates])
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty || nameCompositionLocale !== null) return
     const timer = window.setTimeout(() => { void save().catch(() => undefined) }, 700)
     return () => window.clearTimeout(timer)
-  }, [dirty, graph, draft?.name, draft?.description, save])
+  }, [dirty, graph, draft?.name, draft?.description, nameCompositionLocale, save])
   useEffect(() => {
     const timer = window.setTimeout(() => { void flushCandidates().catch(() => undefined) }, 350)
     return () => window.clearTimeout(timer)
@@ -730,16 +736,17 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   }
   const changeGraph = (next: AuthoringNodeGraph) => { if (!canAuthor || isRunning || adoptingRef.current) return; setGraph(next); setDirty(true); dirtyRef.current = true }
   const changeViewport = (next: AuthoringNodeGraph) => { if (canAuthor) changeGraph(next); else setGraph(current => ({ ...current, viewport: next.viewport })) }
-  const createFlow = async () => { if (!canAuthor || abortRef.current || adoptingRef.current) return; try { await flushPendingEditsV1(); const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, { name: nw('untitledFlow') }); setSelectedFlowId(id) } catch (cause) { toast.error(nodeWorkspaceFailure(cause, 'errorCreate')) } }
+  const changeFlowName = (value: string) => { if (!draft || !canAuthor) return; setDraft(editNodeFlowTextV1(draft, 'name', value)); setDirty(true); dirtyRef.current = true }
+  const createFlow = async () => { if (!canAuthor || abortRef.current || adoptingRef.current) return; try { const text = newBlankNodeFlowTextV1(lang); await flushPendingEditsV1(); const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, text); setSelectedFlowId(id) } catch (cause) { toast.error(nodeWorkspaceFailure(cause, 'errorCreate')) } }
   const createOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
     if (!canAuthor) return
-    const template = officialTemplates.find(item => item.id === templateId)
+    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)
     if (!template || abortRef.current || adoptingRef.current) return
     try {
+      const text = newOfficialNodeFlowTextV1(lang, template)
       await flushPendingEditsV1()
       const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
-        name: template.name,
-        description: template.description,
+        ...text,
         graph: buildOfficialAuthoringTemplate(templateId, {
           locale: lang,
           targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
@@ -748,7 +755,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
         }),
       })
       setSelectedFlowId(id)
-      toast.success(nodeWorkspaceNotice('templateCreated', { name: template.name }))
+      toast.success({ render: nodeWorkspaceFlowText('templateCreated', text) })
     } catch (error) {
       toast.error(nodeWorkspaceFailure(error, 'errorTemplate'))
     }
@@ -760,8 +767,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
       await flushPendingEditsV1()
       const overview = await buildAuthoringOverviewGraph({ projectId, worldGroupId: props.worldGroupId })
       const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
-        name: nw('overviewName'),
-        description: nw('overviewDescription', { count: overview.entryCount }),
+        ...newOverviewNodeFlowTextV1(lang, overview.entryCount),
         graph: overview.graph,
       })
       setSelectedFlowId(id)
@@ -777,8 +783,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
       await flushPendingEditsV1()
       const { graph } = buildAuthoringCreationChainGraph({ locale: lang })
       const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
-        name: nw('creationChainName'),
-        description: nw('creationChainDescription'),
+        ...newChainNodeFlowTextV1(lang),
         graph,
       })
       setSelectedFlowId(id)
@@ -791,7 +796,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!canAuthor) return
     if (!draft?.id || abortRef.current || adoptingRef.current) return
     const confirmed = await dialog.confirm({
-      title: nodeWorkspaceText('deleteFlowTitle', { name: draft.name }),
+      title: nodeWorkspaceFlowText('deleteFlowTitle', draft),
       message: nodeWorkspaceText('deleteFlowWarning'),
       confirmText: nodeWorkspaceText('deleteAction'),
       tone: 'danger',
@@ -833,11 +838,11 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
         ? activeWork.targetWordCount
         : undefined,
     })
-    const template = officialTemplates.find(item => item.id === templateId)!
+    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)!
     changeGraph(nextGraph)
     setSelectedNodeId(nextGraph.nodes[0]?.id ?? null)
     setSelectedNodeIds(nextGraph.nodes[0] ? [nextGraph.nodes[0].id] : [])
-    if (draft) setDraft({ ...draft, name: template.name, description: template.description })
+    if (draft) setDraft({ ...draft, ...newOfficialNodeFlowTextV1(lang, template) })
     setShowTemplates(false)
   }
   const beginConnection = (nodeId: string, portId: string, direction: 'input' | 'output') => {
@@ -1074,12 +1079,12 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   }
   return <div data-node-pane={mobilePane} className="node-workspace flex h-[760px] min-h-[560px] max-h-[calc(100vh-180px)] flex-col overflow-hidden bg-bg-base">
     {!canAuthor && <p role="status" className="border-b border-border p-3 text-sm text-text-secondary">{nw('readOnlyBanner')}</p>}
-    <header className="node-workspace-header flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-bg-surface px-3"><Workflow className="h-4 w-4 text-accent" /><input disabled={!canAuthor} aria-label={nw('flowName')} value={draft.name} onChange={event => { setDraft({ ...draft, name: event.target.value }); setDirty(true); dirtyRef.current = true }} className="node-flow-name w-56 rounded border border-transparent bg-transparent px-2 py-1 text-sm font-medium text-text-primary hover:border-border focus:border-accent focus:outline-none" /><span className="text-[10px] text-text-muted">{saving ? nw('saving') : dirty ? nw('unsaved') : nw('saved')}</span><div className="ml-auto flex items-center gap-2"><button type="button" disabled={!canAuthor} onClick={() => void save(true).catch(() => undefined)} className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"><Save className="h-3.5 w-3.5" />{nw('save')}</button>{isRunning ? <><button type="button" onClick={pauseRun} title={nw('pauseRun')} aria-label={nw('pauseRun')} className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1.5 text-xs text-amber-800"><Pause className="h-3.5 w-3.5" />{nw('pause')}</button><button type="button" onClick={cancelRun} title={nw('cancelRun')} aria-label={nw('cancelRun')} className="inline-flex items-center gap-1 rounded bg-error/10 px-2 py-1.5 text-xs text-error"><CircleStop className="h-3.5 w-3.5" />{nw('cancel')}</button></> : run?.status === 'running' ? <button type="button" onClick={() => void recoverRun()} className="rounded bg-accent px-3 py-1.5 text-xs text-white">{nw('recoverResults')}</button> : run?.status === 'paused' || run?.status === 'failed' ? <>{recoverableFieldPrefix && <button type="button" onClick={() => void recoverRun()} className="rounded bg-accent px-3 py-1.5 text-xs text-white">{nw('recoverResults')}</button>}<button type="button" disabled={!canAuthor} onClick={() => void runGraph(undefined, 'resume')} className="inline-flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"><RotateCcw className="h-3.5 w-3.5" />{nw('resumeRun')}</button></> : <button type="button" disabled={!canAuthor} onClick={() => void runGraph()} className="inline-flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"><Play className="h-3.5 w-3.5" />{nw('runAll')}</button>}</div></header>
+    <header className="node-workspace-header flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-bg-surface px-3"><Workflow className="h-4 w-4 text-accent" /><input disabled={!canAuthor} aria-label={nw('flowName')} title={nodeFlowTextFieldV1(draft, 'description', lang) || undefined} aria-description={nodeFlowTextFieldV1(draft, 'description', lang) || undefined} value={nodeFlowTextFieldV1(draft, 'name', nameCompositionLocale ?? lang)} onCompositionStart={() => { nameComposing.current = true; setNameCompositionLocale(lang) }} onCompositionEnd={event => { nameComposing.current = false; setNameCompositionLocale(null); changeFlowName(event.currentTarget.value) }} onInput={event => changeFlowName(event.currentTarget.value)} className="node-flow-name w-56 rounded border border-transparent bg-transparent px-2 py-1 text-sm font-medium text-text-primary hover:border-border focus:border-accent focus:outline-none" /><span className="text-[10px] text-text-muted">{saving ? nw('saving') : dirty ? nw('unsaved') : nw('saved')}</span><div className="ml-auto flex items-center gap-2"><button type="button" disabled={!canAuthor} onClick={() => void save(true).catch(() => undefined)} className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"><Save className="h-3.5 w-3.5" />{nw('save')}</button>{isRunning ? <><button type="button" onClick={pauseRun} title={nw('pauseRun')} aria-label={nw('pauseRun')} className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1.5 text-xs text-amber-800"><Pause className="h-3.5 w-3.5" />{nw('pause')}</button><button type="button" onClick={cancelRun} title={nw('cancelRun')} aria-label={nw('cancelRun')} className="inline-flex items-center gap-1 rounded bg-error/10 px-2 py-1.5 text-xs text-error"><CircleStop className="h-3.5 w-3.5" />{nw('cancel')}</button></> : run?.status === 'running' ? <button type="button" onClick={() => void recoverRun()} className="rounded bg-accent px-3 py-1.5 text-xs text-white">{nw('recoverResults')}</button> : run?.status === 'paused' || run?.status === 'failed' ? <>{recoverableFieldPrefix && <button type="button" onClick={() => void recoverRun()} className="rounded bg-accent px-3 py-1.5 text-xs text-white">{nw('recoverResults')}</button>}<button type="button" disabled={!canAuthor} onClick={() => void runGraph(undefined, 'resume')} className="inline-flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"><RotateCcw className="h-3.5 w-3.5" />{nw('resumeRun')}</button></> : <button type="button" disabled={!canAuthor} onClick={() => void runGraph()} className="inline-flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"><Play className="h-3.5 w-3.5" />{nw('runAll')}</button>}</div></header>
     <section className="flex flex-wrap items-center gap-1 border-b border-border bg-bg-surface px-3 py-1.5 text-[10px] text-text-muted"><button type="button" disabled={!canAuthor} title={nw('selectTemplate')} aria-label={nw('selectTemplate')} onClick={() => setShowTemplates(value => !value)} className="inline-flex items-center gap-1 rounded px-2 py-1 text-text-secondary hover:bg-bg-hover"><LayoutTemplate className="h-3 w-3" />{nw('templates')}</button><button type="button" disabled={!canAuthor} title={nw('autoLayout')} aria-label={nw('autoLayout')} onClick={() => changeGraph(autoLayoutAuthoringGraph(graph))} className="inline-flex items-center gap-1 rounded px-2 py-1 text-text-secondary hover:bg-bg-hover"><LayoutDashboard className="h-3 w-3" />{nw('autoLayout')}</button><button type="button" disabled={!canAuthor} title={nw('copySelection')} aria-label={nw('copySelection')} onClick={copySelection} className="inline-flex items-center gap-1 rounded px-2 py-1 text-text-secondary hover:bg-bg-hover"><Copy className="h-3 w-3" />{nw('copy')}</button><button type="button" disabled={!canAuthor} title={nw('alignHorizontal')} aria-label={nw('alignHorizontal')} onClick={() => alignSelection('y')} className="rounded p-1 text-text-secondary hover:bg-bg-hover"><AlignCenterHorizontal className="h-3 w-3" /></button><button type="button" disabled={!canAuthor} title={nw('alignVertical')} aria-label={nw('alignVertical')} onClick={() => alignSelection('x')} className="rounded p-1 text-text-secondary hover:bg-bg-hover"><AlignCenterVertical className="h-3 w-3" /></button><button type="button" disabled={!canAuthor} title={nw('group')} aria-label={nw('group')} onClick={groupSelection} className="inline-flex items-center gap-1 rounded px-2 py-1 text-text-secondary hover:bg-bg-hover"><Users className="h-3 w-3" />{nw('group')}</button><div className="ml-auto flex items-center gap-1"><button type="button" aria-label={nw('zoomOut')} onClick={() => changeViewport({ ...graph, viewport: { ...graph.viewport, zoom: Math.max(0.3, Number((graph.viewport.zoom - 0.1).toFixed(1))) } })} className="rounded border border-border px-2 py-1">−</button><button type="button" aria-label={nw('resetZoom')} onClick={() => changeViewport({ ...graph, viewport: { ...graph.viewport, zoom: 1 } })} className="px-2">{Math.round(graph.viewport.zoom * 100)}%</button><button type="button" aria-label={nw('zoomIn')} onClick={() => changeViewport({ ...graph, viewport: { ...graph.viewport, zoom: Math.min(2, Number((graph.viewport.zoom + 0.1).toFixed(1))) } })} className="rounded border border-border px-2 py-1">+</button></div><span>{nw('graphCounts', { selected: selectedNodeIds.length, nodes: graph.nodes.length, edges: graph.edges.length, changes: graphDiff.nodesChanged + graphDiff.nodesAdded + graphDiff.nodesRemoved + graphDiff.edgesAdded + graphDiff.edgesRemoved })}</span>{showTemplates && <div className="absolute z-30 mt-32 grid w-80 gap-1 rounded border border-border bg-bg-surface p-2 shadow-xl sm:grid-cols-2">{officialTemplates.map(template => <button key={template.id} type="button" onClick={() => void applyOfficialTemplate(template.id)} className="rounded p-2 text-left hover:bg-bg-hover"><span className="block text-[10px] font-semibold text-text-primary">{template.name}</span><span className="mt-0.5 block text-[9px] text-text-muted">{template.description}</span></button>)}</div>}</section>
     {run?.status === 'running' && !isRunning && <p role="status" className="border-b border-border p-3 text-sm text-warning">{nw('interruptedRun')}</p>}
     {saveError && <div className="p-3 text-sm text-error">{<NodeWorkspaceFailureView failure={saveError} />}<button type="button" onClick={() => void flushPendingEditsV1().catch(() => undefined)} className="ml-3 underline">{nw('retrySave')}</button></div>}
     <nav aria-label={nw('workspaceViews')} className="node-pane-nav">{[['library', nw('library')], ['canvas', nw('canvas')], ['inspector', nw('inspector')], ['results', nw('results')]].map(([key, label]) => <button key={key} type="button" aria-pressed={mobilePane === key} onClick={() => { setMobilePane(key); if (key === 'results') setShowRuns(true) }}>{label}</button>)}</nav>
-    <div className="node-workspace-body flex min-h-0 flex-1"><div className="node-library flex w-60 shrink-0 flex-col border-r border-border bg-bg-surface"><div className="border-b border-border p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[10px] font-semibold tracking-wide text-text-muted">{nw('myGraphs')}</span><div className="flex items-center gap-1"><button type="button" disabled={!canAuthor} title={nw('deleteCurrentGraph')} aria-label={nw('deleteCurrentGraph')} onClick={() => void removeFlow()} className="rounded p-1 text-text-muted hover:bg-error/10 hover:text-error"><Trash2 className="h-3.5 w-3.5" /></button><button type="button" disabled={!canAuthor} title={nw('createOverview')} aria-label={nw('createOverview')} onClick={() => void createOverview()} className="rounded p-1 text-text-muted hover:bg-bg-hover"><LayoutTemplate className="h-3.5 w-3.5" /></button><button type="button" disabled={!canAuthor} title={nw('newGraph')} aria-label={nw('newGraph')} onClick={() => void createFlow()} className="rounded p-1 text-accent hover:bg-accent/10"><Plus className="h-3.5 w-3.5" /></button></div></div>{flows.map(flow => <button key={flow.id} type="button" onClick={() => void switchFlow(flow.id!)} className={`mb-1 w-full truncate rounded px-2 py-1.5 text-left text-[11px] ${flow.id === selectedFlowId ? 'bg-accent/15 text-accent' : 'text-text-secondary hover:bg-bg-hover'}`}>{flow.name}</button>)}</div><NodeLibrary readOnly={!canAuthor} graph={graph} onAdd={template => addTemplate(template)} onSelectNode={selectNode} /></div><div className="node-canvas relative flex min-w-0 flex-1"><AuthoringCanvas readOnly={!canAuthor} graph={graph} selectedNodeId={selectedNodeId} selectedNodeIds={selectedNodeSet} candidates={candidates} freshness={freshness} onSelectNode={selectNode} onSelectionChange={selectMany} onToggleFavorite={toggleFavorite} onChange={changeGraph} onBeginConnection={beginConnection} onCanvasConnection={openConnectionMenu} onAddTemplate={addTemplate} onCancelConnection={() => { setConnection(null); setMenu(null) }} onRemoveNode={removeNode} />{menu && <SmartConnectionMenu key={`${connection?.nodeId}:${connection?.portId}:${menu.x}:${menu.y}`} anchor={connection} position={menu} graph={graph} onPick={pickConnectionTemplate} onClose={() => { setConnection(null); setMenu(null) }} />}</div><div className="node-inspector"><NodeInspector readOnly={!canAuthor} qualityInputs={selectedNodeId ? snapshots[selectedNodeId]?.inputs ?? [] : []} qualityReady={Boolean(selectedNodeId && candidates[selectedNodeId]?.domain?.kind === 'quality-review' && freshness[selectedNodeId]?.status === 'fresh')} node={selectedNode} graph={graph} projectId={projectId} worldGroupId={props.worldGroupId} onChange={changeGraph} onRemove={() => selectedNode && removeNode(selectedNode.id)} onRun={nodeId => void runGraph(nodeId)} /></div></div>
+    <div className="node-workspace-body flex min-h-0 flex-1"><div className="node-library flex w-60 shrink-0 flex-col border-r border-border bg-bg-surface"><div className="border-b border-border p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[10px] font-semibold tracking-wide text-text-muted">{nw('myGraphs')}</span><div className="flex items-center gap-1"><button type="button" disabled={!canAuthor} title={nw('deleteCurrentGraph')} aria-label={nw('deleteCurrentGraph')} onClick={() => void removeFlow()} className="rounded p-1 text-text-muted hover:bg-error/10 hover:text-error"><Trash2 className="h-3.5 w-3.5" /></button><button type="button" disabled={!canAuthor} title={nw('createOverview')} aria-label={nw('createOverview')} onClick={() => void createOverview()} className="rounded p-1 text-text-muted hover:bg-bg-hover"><LayoutTemplate className="h-3.5 w-3.5" /></button><button type="button" disabled={!canAuthor} title={nw('newGraph')} aria-label={nw('newGraph')} onClick={() => void createFlow()} className="rounded p-1 text-accent hover:bg-accent/10"><Plus className="h-3.5 w-3.5" /></button></div></div>{flows.map(flow => <button key={flow.id} type="button" onClick={() => void switchFlow(flow.id!)} className={`mb-1 w-full truncate rounded px-2 py-1.5 text-left text-[11px] ${flow.id === selectedFlowId ? 'bg-accent/15 text-accent' : 'text-text-secondary hover:bg-bg-hover'}`} title={nodeFlowTextFieldV1(flow, 'description', lang) || undefined}>{nodeFlowTextFieldV1(flow, 'name', lang)}</button>)}</div><NodeLibrary readOnly={!canAuthor} graph={graph} onAdd={template => addTemplate(template)} onSelectNode={selectNode} /></div><div className="node-canvas relative flex min-w-0 flex-1"><AuthoringCanvas readOnly={!canAuthor} graph={graph} selectedNodeId={selectedNodeId} selectedNodeIds={selectedNodeSet} candidates={candidates} freshness={freshness} onSelectNode={selectNode} onSelectionChange={selectMany} onToggleFavorite={toggleFavorite} onChange={changeGraph} onBeginConnection={beginConnection} onCanvasConnection={openConnectionMenu} onAddTemplate={addTemplate} onCancelConnection={() => { setConnection(null); setMenu(null) }} onRemoveNode={removeNode} />{menu && <SmartConnectionMenu key={`${connection?.nodeId}:${connection?.portId}:${menu.x}:${menu.y}`} anchor={connection} position={menu} graph={graph} onPick={pickConnectionTemplate} onClose={() => { setConnection(null); setMenu(null) }} />}</div><div className="node-inspector"><NodeInspector readOnly={!canAuthor} qualityInputs={selectedNodeId ? snapshots[selectedNodeId]?.inputs ?? [] : []} qualityReady={Boolean(selectedNodeId && candidates[selectedNodeId]?.domain?.kind === 'quality-review' && freshness[selectedNodeId]?.status === 'fresh')} node={selectedNode} graph={graph} projectId={projectId} worldGroupId={props.worldGroupId} onChange={changeGraph} onRemove={() => selectedNode && removeNode(selectedNode.id)} onRun={nodeId => void runGraph(nodeId)} /></div></div>
     <section className="node-results shrink-0 border-t border-border bg-bg-surface">
       <button type="button" onClick={() => setShowRuns(value => !value)} className="flex h-9 w-full items-center gap-2 px-4 text-left text-[11px] text-text-secondary hover:bg-bg-hover">
         <History className="h-3.5 w-3.5" />

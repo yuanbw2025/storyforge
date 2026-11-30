@@ -21,9 +21,24 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-copy111-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-flow-text112-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/ir-contract-20261129-i18n-main54-v1.json",
+        "sha256": "1112dbc93fe1cc23ca5a214c1bd923a69223c1e820f0787ff5d02d23fbe60938",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261130-i18n-codex81-v1.json",
+        "sha256": "fa5a322219d98f6b74be57e2f12989565edc5cafcc14b475d5a1ba2396ad6c5d",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-copy111-v1.json",
+        "sha256": "f5a870f106d4ce8a59dcfe4dd9d84242227e215065489547ab1c77a0bfaacde2",
+        "note": "Preserve original receipt before optional NodeFlow header origins and their registered import validation; independently remeasure actual final sources and compare all outcomes."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
         "sha256": "62f7a1afeaa9d0a3e1da205183eb2921ed8cd2a16fe6484349e0ee3d8b905b22",
@@ -2805,7 +2820,18 @@
     "src/i18n/domains/node-defaults/fr.json",
     "src/i18n/domains/node-defaults/de.json",
     "src/i18n/domains/node-defaults/it.json",
-    "src/i18n/domains/node-defaults/es.json"
+    "src/i18n/domains/node-defaults/es.json",
+    "src/lib/node-authoring/flow-text-contract.ts",
+    "src/lib/types/node-flow.ts",
+    "src/i18n/node-flow-text.ts",
+    "src/i18n/node-workspace-source.ts",
+    "src/stores/node-flow.ts",
+    "tests/regression/R-I18N-node-flow-text.test.ts",
+    "tests/regression/R-I18N-node-flow-text-ui.test.tsx",
+    "tests/regression/R-I18N-node-flow-text-lifecycle.test.ts",
+    "tests/fixtures/i18n/node-flow-text-source-v1.json",
+    "src/i18n/character-authoring-source.ts",
+    "src/i18n/world-field-labels.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",
