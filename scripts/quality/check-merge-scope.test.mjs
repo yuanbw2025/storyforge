@@ -876,3 +876,18 @@ test('outline/rules runtime resources retain actual native messages, old durable
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+test('native plot and creative-rule UI changes retain live language, IME, failure recovery and original plan persistence checks',()=>{
+  for(const path of ['src/i18n/domains/outline-rules-ui/es.json','src/i18n/outline-rules-ui.ts','src/i18n/outline-rules-ui-source.ts',
+    'src/i18n/domains/outline-rules-generation/en.json','src/stores/character-driven-plan.ts','src/lib/prose/system-fiction-contract.ts',
+    'src/components/outline/CharacterDrivenPlotPanel.tsx','src/components/outline/CharacterRevisionPanel.tsx','src/components/outline/CharacterRevisionResult.tsx',
+    'src/components/outline/useCharacterDrivenInputDraft.ts','src/components/rules/CreativeRulesPanel.tsx','src/components/rules/SystemFictionElementsEditor.tsx',
+    'src/components/shared/MarkdownDraftField.tsx','tests/fixtures/i18n/outline-rules-ui-source-v1.json']){
+    const selected=plan([path],existsSync)
+    for(const suite of ['R-I18N-outline-rules-ui.test.tsx','R-HARNESS35-character-driven-panel-ui.test.tsx','R-HARNESS36-character-revision-panel-ui.test.tsx',
+      'R-HARNESS39-creative-rules-panel-ui.test.tsx','R-LOCAL-SAVE-character-driven-inputs.test.ts','R-LOCAL-SAVE-creative-rules.test.ts','R-CF9C-character-driven-workspace.test.ts']){
+      assert.ok(selected.units.includes('tests/regression/'+suite),path+': '+suite)
+      assert.ok(existsSync('tests/regression/'+suite),suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'),path)
+  }
+})

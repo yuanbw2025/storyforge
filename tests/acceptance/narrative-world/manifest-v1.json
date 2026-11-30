@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-ui88-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v2.json",
+        "sha256": "7964080dc042baacb7da5118703052de9bfe715e6ee9630ec42086414fb58e75",
+        "note": "Preserve outline/rules87 before adding the native presentation catalogue source row. Runtime context, corpus and formal write contracts are unchanged. Independently measure the final manifest and source bytes; retain all observations, gaps, unsupported outcomes and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules87-v1.json",
         "sha256": "f08697b3214c2ae6bc88c0713538de37dca0a06b3e665978aa561fb373f4e8b6",

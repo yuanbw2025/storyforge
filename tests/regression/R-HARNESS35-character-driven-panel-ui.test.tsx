@@ -1,12 +1,19 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { outlineRulesUiTranslator } from '../../src/i18n/outline-rules-ui'
+import { outlineRulesGenerationTranslator } from '../../src/i18n/outline-rules-generation'
+import runtime from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
 import type { Project } from '../../src/lib/types'
 
 const mocks = vi.hoisted(() => ({
   planStore: {} as any,
   copilot: {} as any,
   saveInputs: vi.fn(async () => undefined),
+  loadChars: vi.fn(async () => undefined),
+  loadOutline: vi.fn(async () => undefined),
   loadPlans: vi.fn(async () => undefined),
   submitTargetedRequest: vi.fn(async () => undefined),
   updateCandidate: vi.fn(async () => undefined),
@@ -25,12 +32,12 @@ vi.mock('../../src/stores/character', () => ({
       background: '逃避故乡',
       arc: '承担责任',
     }],
-    loadAll: vi.fn(async () => undefined),
+    loadAll: mocks.loadChars,
   }),
 }))
 
 vi.mock('../../src/stores/outline', () => ({
-  useOutlineStore: () => ({ loadAll: vi.fn(async () => undefined) }),
+  useOutlineStore: () => ({ loadAll: mocks.loadOutline }),
 }))
 
 vi.mock('../../src/stores/character-driven-plan', () => ({
@@ -50,7 +57,7 @@ vi.mock('../../src/components/shared/Dialog', () => ({
 
 import CharacterDrivenPlotPanel from '../../src/components/outline/CharacterDrivenPlotPanel'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const project = {
   id: 1,
@@ -224,4 +231,65 @@ describe('R-HARNESS35 · 角色驱动面板接入 outline.character-driven Skill
     expect(mocks.loadPlans).toHaveBeenCalled()
     expect(host.textContent).toContain('其它待确认候选')
   })
+})
+const nextLanguage = (locale: LangCode) => SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
+function preview(locale: LangCode) {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang(locale)
+}
+afterEach(() => { setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.unstubAllEnvs() })
+it.each(SUPPORTED_LOCALES)('%s updates the entire planning form without rereading, saving or replacing an active draft, then submits the click language', async locale => {
+  preview(locale)
+  const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+  expect(host.textContent).toContain(u('title'))
+  const textarea = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(el=>el.placeholder === u('startPlaceholder'))!
+  const raw = 'AUTHOR 原文 {value} $& $$ é 😀\r\nOriginal ending  '
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(textarea,raw)
+    textarea.dispatchEvent(new Event('input',{bubbles:true}))
+    textarea.dispatchEvent(new Event('change',{bubbles:true}))
+  })
+  textarea.focus(); textarea.setSelectionRange(3,7)
+  const reads = [mocks.loadChars.mock.calls.length,mocks.loadOutline.mock.calls.length,mocks.loadPlans.mock.calls.length]
+  const next = nextLanguage(locale)
+  await act(async () => setLang(next))
+  expect(host.contains(textarea)).toBe(true); expect(document.activeElement).toBe(textarea)
+  expect(textarea.value).toBe(raw); expect(textarea.selectionStart).toBe(3); expect(textarea.selectionEnd).toBe(7)
+  expect(textarea.placeholder).toBe(outlineRulesUiTranslator(next)('startPlaceholder'))
+  expect([mocks.loadChars.mock.calls.length,mocks.loadOutline.mock.calls.length,mocks.loadPlans.mock.calls.length]).toEqual(reads)
+  expect(mocks.saveInputs).not.toHaveBeenCalled(); expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('generatePlot'))!
+  mocks.saveInputs.mockImplementationOnce(async () => { setLang(nextLanguage(next)) })
+  await act(async () => button.click())
+  const instruction = outlineRulesGenerationTranslator(next)('defaultDriven')
+  expect(mocks.submitTargetedRequest).toHaveBeenCalledOnce()
+  expect(mocks.submitTargetedRequest).toHaveBeenCalledWith(instruction,expect.objectContaining({skillId:'outline.character-driven',instruction,characterDrivenPlanId:42}),next)
+})
+it.each(SUPPORTED_LOCALES)('%s translates restored candidate metadata while retaining the raw candidate and blocking actions during IME', async locale => {
+  preview(locale)
+  const source = runtime.captures.find(row=>row.kind==='driven')!.candidate
+  const candidate = structuredClone(source)
+  candidate.event.id=77;candidate.payload.characterDrivenPlanId=42
+  mocks.copilot.pendingCandidates=[candidate]
+  const {host}=await renderPanel(),u=outlineRulesUiTranslator(locale)
+  const editor=host.querySelector<HTMLTextAreaElement>('textarea[aria-label="'+u('drivenCandidate')+'"]')!
+  expect(editor.value).toBe(candidate.event.content)
+  editor.focus();editor.setSelectionRange(2,9)
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})))
+  const next=nextLanguage(locale);await act(async()=>setLang(next))
+  expect(document.activeElement).toBe(editor);expect(editor.selectionStart).toBe(2);expect(editor.value).toBe(candidate.event.content)
+  for(const key of ['reject','saveToPlan'] as const) {
+    const button=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)(key))!
+    expect(button.disabled).toBe(true);await act(async()=>button.click())
+  }
+  expect(mocks.rejectCandidate).not.toHaveBeenCalled();expect(mocks.adoptCandidate).not.toHaveBeenCalled()
+  expect(mocks.updateCandidate).not.toHaveBeenCalled()
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})))
+  const apply=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('saveToPlan'))!
+  await act(async()=>apply.click());expect(mocks.adoptCandidate).toHaveBeenCalledWith(candidate)
+  const text=host.textContent ?? ''
+  if(next!=='zh-CN') {
+    let own=text
+    for(const raw of [plan.name,'林舟','主角','逃避故乡与旧案','主动承担守护故乡的责任','必须服务既有主线'])own=own.split(raw).join('')
+    expect(own).not.toMatch(/\p{Script=Han}/u)
+  }
 })

@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { outlineRulesUiTranslator, OutlineRulesUiErrorV1 } from '../i18n/outline-rules-ui-source'
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type {
@@ -91,7 +93,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       if (request !== loadSequence) return
       if (observed === inputWriteRevision) break
     }
-    if (observed !== inputWriteRevision) throw new Error('读取期间方案持续变化，请重新读取。')
+    if (observed !== inputWriteRevision) throw new OutlineRulesUiErrorV1('errorPlanReadChanged')
     if (request !== loadSequence) return
     plans.sort((left, right) => right.updatedAt - left.updatedAt)
     const current = get().currentPlanId
@@ -114,10 +116,11 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   selectPlan: id => set({ currentPlanId: id }),
 
   createPlan: async (projectId, name) => {
-    const ts = now()
+    const ts = now(), locale = getLang()
+    const selectedName = name?.trim() || outlineRulesUiTranslator(locale)('defaultPlan', { number: String(get().plans.length + 1) })
     const plan = stampNewRecord(await resolveScopeLike(projectId), 'characterDrivenPlans', {
       projectId,
-      name: name?.trim() || `角色驱动方案 ${get().plans.length + 1}`,
+      name: selectedName,
       arcs: '[]',
       userHint: '',
       generatedVolumes: '[]',
@@ -134,7 +137,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
 
   copyAsNewVersion: async (id) => {
     const resolved = await resolveOwnedPlan(id)
-    if (!resolved?.plan.id) throw new Error('来源方案不存在或不属于当前作品')
+    if (!resolved?.plan.id) throw new OutlineRulesUiErrorV1('errorPlanSource')
     const { plan: source, scope } = resolved
     const ts = now()
     const version = Math.max(1, source.version) + 1
@@ -172,18 +175,18 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   saveInputs: ((id: number, payload: { arcs: CharacterDrivenPlanArc[]; userHint: string }, confirmation?: CharacterDrivenInputSaveV1) => {
     const input = structuredClone(payload), proof = confirmation ? structuredClone(confirmation) : undefined
     const selected = proof ? resolveScopeLike(proof.scope) : resolveOwnedPlan(id).then(resolved => {
-      if (!resolved) throw new Error('方案不存在或不属于当前作品')
+      if (!resolved) throw new OutlineRulesUiErrorV1('errorPlanOwner')
       return resolved.scope
     })
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `character-driven-inputs:${id}`, persist: async () => {
       const scope = await selected
       const parsed = parseCharacterDrivenPlanArcs(input.arcs)
-      if (typeof input.userHint !== 'string') throw new Error('方案作者要求必须是原文。')
+      if (typeof input.userHint !== 'string') throw new OutlineRulesUiErrorV1('errorAuthorText')
       const saved = await db.transaction('rw', scopeTransactionTables(db.characterDrivenPlans, db.characters), async transaction => {
       const table = transaction.table<CharacterDrivenPlan, number>('characterDrivenPlans'), current = await table.get(id)
       await resolveScopeLike(scope)
-      if (!current || !await assertRecordInScope(scope, 'characterDrivenPlans', current, { owner: 'work' })) throw new Error('方案不存在或不属于当前作品')
+      if (!current || !await assertRecordInScope(scope, 'characterDrivenPlans', current, { owner: 'work' })) throw new OutlineRulesUiErrorV1('errorPlanOwner')
       if (proof) { await assertCharacterDrivenInputSourceV1(current, scope); assertCharacterDrivenInputExpectedV1(current, proof.expected) }
       const characters = await transaction.table('characters').toArray(), validCharacterIds = new Set<number>()
       for (const character of characters) if (await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) validCharacterIds.add(character.id)
@@ -199,9 +202,9 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
         status: 'draft',
         updatedAt: Math.max(now(), current.updatedAt + 1),
       }
-      if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new Error('方案输入写入0行，草稿已保留。')
+      if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new OutlineRulesUiErrorV1('errorPlanWriteNone')
       const actual = await table.get(id)
-      if (!actual || !await assertRecordInScope(scope, 'characterDrivenPlans', actual, { owner: 'work' })) throw new Error('方案提交后归属异常，草稿已保留。')
+      if (!actual || !await assertRecordInScope(scope, 'characterDrivenPlans', actual, { owner: 'work' })) throw new OutlineRulesUiErrorV1('errorPlanCommitOwner')
       assertCharacterDrivenInputWrittenV1(actual, current, normalizedArcs, input.userHint)
       return actual
       })
@@ -209,11 +212,11 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       let actual: CharacterDrivenPlan
       try {
         const read = await db.characterDrivenPlans.get(id)
-        if (!read || !await assertRecordInScope(scope, 'characterDrivenPlans', read, { owner: 'work' })) throw new Error('方案提交后归属异常。')
+        if (!read || !await assertRecordInScope(scope, 'characterDrivenPlans', read, { owner: 'work' })) throw new OutlineRulesUiErrorV1('errorPlanReadbackOwner')
         assertCharacterDrivenInputWrittenV1(read, saved, parseCharacterDrivenPlanArcs(saved.arcs), input.userHint)
         actual = read
       } catch (cause) {
-        throw Object.assign(new Error('方案输入已提交，但尚未确认回读；输入已保留，请显式重试。'), { cause, committedCharacterDrivenInputsV1: saved })
+        throw Object.assign(new OutlineRulesUiErrorV1('errorPlanReadback', cause), { cause, committedCharacterDrivenInputsV1: saved })
       }
       if ((sameWork(get().loadedScope, scope) || !get().loadedScope && get().plans.some(plan => plan.id === id && Reflect.get(plan, 'workId') === scope.workId))
         && revision === inputWriteRevision) set({ plans: get().plans.map(plan => plan.id === id ? actual : plan) })
@@ -222,9 +225,9 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   }) as SavePlanInputs,
 
   saveGenerated: async (id, volumes) => {
-    if (!await resolveOwnedPlan(id)) throw new Error('方案不存在或不属于当前作品')
+    if (!await resolveOwnedPlan(id)) throw new OutlineRulesUiErrorV1('errorPlanOwner')
     const parsed = parseCharacterDrivenPlotVolumes(volumes)
-    if (parsed.length === 0) throw new Error('生成结果没有可保存的有效卷')
+    if (parsed.length === 0) throw new OutlineRulesUiErrorV1('errorPlanNoVolumes')
     const patch: Partial<CharacterDrivenPlan> = {
       generatedVolumes: stringifyCharacterDrivenPlotVolumes(parsed),
       status: 'generated',
@@ -246,7 +249,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     if (id != null) {
       const plan = await db.characterDrivenPlans.get(id)
       if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) {
-        throw new Error('不能激活其它作品的角色驱动方案')
+        throw new OutlineRulesUiErrorV1('errorPlanActivate')
       }
     }
     const updatedAt = now()

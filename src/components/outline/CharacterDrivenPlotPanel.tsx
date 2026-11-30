@@ -20,7 +20,6 @@ import {
   type CharacterDrivenPlanArc,
   type CharacterDrivenPlotVolume,
 } from '../../lib/types'
-import { characterAxesLabel } from '../../lib/character/character-axes'
 import { adoptCharacterDrivenVolumes } from '../../lib/story-planning/character-driven-adoption'
 import CharacterRevisionPanel from './CharacterRevisionPanel'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
@@ -32,6 +31,10 @@ import { LocalSaveStatus } from '../shared/InlineEdit'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useCharacterDrivenInputDraft } from './useCharacterDrivenInputDraft'
 import { useTranslation } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { characterAxesSummary } from '../../i18n/character-ui'
+import { outlineRulesUiTranslator, outlineRulesUiText, outlineRulesUiFailureText, outlineRulesPlanStatus, type OutlineRulesUiFailure } from '../../i18n/outline-rules-ui'
+import MasterFailure from '../agent/MasterFailure'
 import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 
 type CharacterArcInput = CharacterDrivenPlanArc
@@ -62,7 +65,7 @@ export default function CharacterDrivenPlotPanel({ project, worldGroupId }: Prop
   </ScopedWorldAuthoringBoundary>
 }
 function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
-  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang)
+  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang), u = outlineRulesUiTranslator(lang)
   const confirmed = useContext(AuthorRecordSaveScopeV1) !== null
   const { characters: liveCharacters, loadedScope: characterScope, loadAll: loadChars } = useCharacterStore()
   const retainedCharacters = useRef<Character[]>([])
@@ -104,10 +107,12 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   const [expandedVolumes, setExpandedVolumes] = useState<Set<number>>(new Set())
   const [importing, setImporting] = useState(false)
   const [importDone, setImportDone] = useState(false)
+  const [candidateComposing, setCandidateComposing] = useState(false)
+  const candidateComposition = useRef(false)
 
-  useEffect(() => { loadChars(scopeInput) }, [loadChars, scopeInput])
-  useEffect(() => { loadOutline(scopeInput) }, [loadOutline, scopeInput])
-  useEffect(() => { loadPlans(scopeInput) }, [loadPlans, scopeInput])
+  useEffect(() => { let active = true; void loadChars(scopeInput).catch(cause => { if (active) setOperationFailure({ cause, fallback: 'errorOperation' }) }); return () => { active = false } }, [loadChars, scopeInput])
+  useEffect(() => { let active = true; void loadOutline(scopeInput).catch(cause => { if (active) setOperationFailure({ cause, fallback: 'errorOperation' }) }); return () => { active = false } }, [loadOutline, scopeInput])
+  useEffect(() => { let active = true; void loadPlans(scopeInput).catch(cause => { if (active) setOperationFailure({ cause, fallback: 'errorOperation' }) }); return () => { active = false } }, [loadPlans, scopeInput])
 
   const currentPlan = useMemo(
     () => plans.find(plan => plan.id === currentPlanId) ?? null,
@@ -115,9 +120,9 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   )
   const inputDraft = useCharacterDrivenInputDraft(currentPlan, workspaceScope, confirmed)
   const { arcs, userHint, setArcs, setUserHint } = inputDraft
-  const [operationError, setOperationError] = useState('')
+  const [operationFailure, setOperationFailure] = useState<OutlineRulesUiFailure | null>(null)
   const runAfterInputs = (action: () => void | Promise<unknown>) => {
-    void flushPendingEditsV1().then(action).then(() => setOperationError('')).catch(cause => setOperationError(cause instanceof Error ? cause.message : '方案操作未完成，输入已保留。'))
+    void flushPendingEditsV1().then(action).then(() => setOperationFailure(null)).catch(cause => setOperationFailure({ cause, fallback: 'errorOperation' }))
   }
   const selectedPlanId = currentPlan?.id ?? null
   const selectedPlanGeneratedVolumes = currentPlan?.generatedVolumes ?? null
@@ -152,7 +157,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
     const next = [...arcs, {
       characterId: charId,
       name: ch.name,
-      role: characterAxesLabel(ch),
+      role: characterAxesSummary(lang, ch),
       initialState: '',
       targetState: '',
     }]
@@ -265,7 +270,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   }
 
   const handleCreatePlan = async () => {
-    await createPlan(project.id!)
+    await createPlan(project.id!, u('defaultPlan', { number: String(plans.length + 1) }))
   }
 
   const handleCopyPlan = async () => {
@@ -276,18 +281,18 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   const handleRenamePlan = async () => {
     if (!currentPlan?.id) return
     const name = await dialog.prompt({
-      title: '重命名角色驱动方案',
+      title: outlineRulesUiText('renameTitle'),
       defaultValue: currentPlan.name,
-      placeholder: '方案名称',
+      placeholder: outlineRulesUiText('planName'),
     })
     if (name?.trim()) await renamePlan(currentPlan.id, name)
   }
 
   const handleDeletePlan = async () => {
     if (!currentPlan?.id || !await dialog.confirm({
-      title: `删除方案「${currentPlan.name}」？`,
-      message: '大纲与正文不会被删除；子版本会保留，但不再指向此方案。',
-      confirmText: '删除',
+      title: outlineRulesUiText('deleteTitle', { name: currentPlan.name }),
+      message: outlineRulesUiText('deleteHelp'),
+      confirmText: outlineRulesUiText('delete'),
       tone: 'danger',
     })) return
     await deletePlan(currentPlan.id)
@@ -307,32 +312,30 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   if (!currentPlan) {
     return (
       <div className="h-full flex flex-col overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
           <Users className="w-5 h-5 text-accent" />
-          <h2 className="text-lg font-semibold text-text-primary">角色驱动剧情</h2>
-          <span className="text-xs text-text-muted ml-2">持久化角色弧光设计工作区</span>
+          <h2 className="text-lg font-semibold text-text-primary">{u('title')}</h2>
+          <span className="text-xs text-text-muted ml-2">{u('workspace')}</span>
           <div className="ml-auto flex rounded-lg border border-border bg-bg-base p-0.5">
-            <button className="px-3 py-1.5 text-xs bg-accent text-white rounded">开书规划</button>
+            <button className="px-3 py-1.5 text-xs bg-accent text-white rounded">{u('planning')}</button>
             <button onClick={() => runAfterInputs(() => setMode('revision'))} className="px-3 py-1.5 text-xs text-text-muted rounded">
-              中途重规划
-            </button>
+              {u('revision')}</button>
           </div>
         </div>
         <div className="flex-1 grid place-items-center p-6">
+          {operationFailure && <MasterFailure cause={operationFailure.cause} message={outlineRulesUiFailureText(lang, operationFailure.cause, operationFailure.fallback)} />}
           <div className="max-w-md text-center border border-dashed border-border rounded-xl p-8">
             <BookOpen className="w-10 h-10 mx-auto mb-3 text-accent opacity-70" />
-            <h3 className="text-base font-medium text-text-primary">创建第一份角色驱动方案</h3>
+            <h3 className="text-base font-medium text-text-primary">{u('firstPlan')}</h3>
             <p className="text-xs text-text-muted mt-2 mb-4">
-              角色弧光、作者要求和生成结果都会保存，可复制为新版本并显式设为后续 AI 参考。
-            </p>
+              {u('firstPlanHelp')}</p>
             <button
               onClick={() => runAfterInputs(handleCreatePlan)}
               disabled={plansLoading}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-lg text-sm disabled:opacity-40"
             >
               {plansLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              新建方案
-            </button>
+              {u('newPlan')}</button>
           </div>
         </div>
       </div>
@@ -342,15 +345,14 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   return (
     <div className="h-full flex flex-col overflow-hidden" onCompositionStartCapture={inputDraft.compositionStart} onCompositionEndCapture={inputDraft.compositionEnd}>
       {/* 顶部标题 */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
         <Users className="w-5 h-5 text-accent" />
-        <h2 className="text-lg font-semibold text-text-primary">角色驱动剧情</h2>
-        <span className="text-xs text-text-muted ml-2">持久化角色弧光设计工作区</span>
+        <h2 className="text-lg font-semibold text-text-primary">{u('title')}</h2>
+        <span className="text-xs text-text-muted ml-2">{u('workspace')}</span>
         <div className="ml-auto flex rounded-lg border border-border bg-bg-base p-0.5">
-          <button className="px-3 py-1.5 text-xs bg-accent text-white rounded">开书规划</button>
+          <button className="px-3 py-1.5 text-xs bg-accent text-white rounded">{u('planning')}</button>
           <button onClick={() => runAfterInputs(() => setMode('revision'))} className="px-3 py-1.5 text-xs text-text-muted rounded">
-            中途重规划
-          </button>
+            {u('revision')}</button>
         </div>
       </div>
 
@@ -359,27 +361,23 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
           value={currentPlan.id}
           disabled={planSelectionDisabled}
           onChange={event => { const id = Number(event.target.value); runAfterInputs(() => selectPlan(id)) }}
-          className="min-w-48 text-xs bg-bg-surface border border-border rounded px-2 py-1.5 text-text-primary"
-          aria-label="当前角色驱动方案"
+          className="min-w-0 w-full sm:w-auto max-w-full sm:flex-1 sm:min-w-48 text-xs bg-bg-surface border border-border rounded px-2 py-1.5 text-text-primary"
+          aria-label={u('currentPlan')}
         >
           {plans.map(plan => (
             <option key={plan.id} value={plan.id}>
-              {plan.name} · v{plan.version} · {plan.status}
+              {plan.name} · v{plan.version} · {outlineRulesPlanStatus(lang, plan.status)}
             </option>
           ))}
         </select>
         <button onClick={() => runAfterInputs(handleCreatePlan)} disabled={planMutationDisabled} className="inline-flex items-center gap-1 text-xs text-accent disabled:opacity-40">
-          <Plus className="w-3.5 h-3.5" />新建
-        </button>
+          <Plus className="w-3.5 h-3.5" />{u('new')}</button>
         <button onClick={() => runAfterInputs(handleCopyPlan)} disabled={planMutationDisabled} className="inline-flex items-center gap-1 text-xs text-accent disabled:opacity-40">
-          <Copy className="w-3.5 h-3.5" />复制为新版本
-        </button>
+          <Copy className="w-3.5 h-3.5" />{u('copyVersion')}</button>
         <button onClick={() => runAfterInputs(handleRenamePlan)} disabled={planMutationDisabled} className="inline-flex items-center gap-1 text-xs text-text-muted disabled:opacity-40">
-          <Pencil className="w-3.5 h-3.5" />重命名
-        </button>
+          <Pencil className="w-3.5 h-3.5" />{u('rename')}</button>
         <button onClick={() => runAfterInputs(handleDeletePlan)} disabled={planMutationDisabled} className="inline-flex items-center gap-1 text-xs text-red-500 disabled:opacity-40">
-          <Trash2 className="w-3.5 h-3.5" />删除
-        </button>
+          <Trash2 className="w-3.5 h-3.5" />{u('delete')}</button>
         <button
           onClick={() => runAfterInputs(() => setActivePlan(project.id!, activePlanId === currentPlan.id ? null : currentPlan.id!))}
           className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${
@@ -387,21 +385,21 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
               ? 'bg-green-500/15 text-green-600'
               : 'bg-bg-surface text-text-muted border border-border'
           }`}
-          title="只有明确设为当前参考的方案才会注入后续大纲与正文 AI 上下文"
+          title={u('referenceHelp')}
         >
           <Power className="w-3.5 h-3.5" />
-          {activePlanId === currentPlan.id ? '后续 AI 正在参考' : '设为当前参考'}
+          {activePlanId === currentPlan.id ? u('referenceActive') : u('setReference')}
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
-        {(operationError || inputDraft.readError) && <p role="alert" className="text-xs text-error">{operationError || inputDraft.readError}</p>}
-        {inputDraft.readError && <textarea aria-label="原方案输入只读内容" readOnly value={currentPlan.arcs} className="w-full min-h-24 font-mono text-xs" />}
-        <fieldset disabled={!inputDraft.sourceReady} className="min-w-0 border-0 p-0 space-y-6" aria-label="角色驱动方案输入">
+        {(operationFailure || inputDraft.readError) && <MasterFailure className="text-xs text-error" cause={operationFailure?.cause ?? inputDraft.readErrorCause ?? inputDraft.readError} message={outlineRulesUiFailureText(lang, operationFailure?.cause ?? inputDraft.readErrorCause, operationFailure?.fallback ?? 'errorRead')} />}
+        {inputDraft.readError && <textarea aria-label={u('rawPlan')} readOnly value={currentPlan.arcs} className="w-full min-h-24 font-mono text-xs" />}
+        <fieldset disabled={!inputDraft.sourceReady} className="min-w-0 border-0 p-0 space-y-6" aria-label={u('planInputs')}>
         {/* ── 角色弧光设定区 ─────────────────────────── */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-text-primary">角色弧光设定</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-medium text-text-primary">{u('arcs')}</h3>
             {availableChars.length > 0 && (
               <div className="flex items-center gap-2">
                 <select
@@ -412,10 +410,10 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                     if (id) handleAddArc(id)
                   }}
                 >
-                  <option value="">+ 添加角色</option>
+                  <option value="">{u('addCharacter')}</option>
                   {availableChars.map(c => (
                     <option key={c.id} value={c.id}>
-                      {c.name}（{characterAxesLabel(c)}）
+                      {c.name} ({characterAxesSummary(lang, c)})
                     </option>
                   ))}
                 </select>
@@ -426,15 +424,15 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
           {arcs.length === 0 ? (
             <div className="text-center py-8 text-text-muted text-sm border border-dashed border-border rounded-lg">
               <Users className="w-8 h-8 mx-auto mb-2 opacity-40" />
-              <p>请从上方下拉框添加角色</p>
-              <p className="text-xs mt-1">设定角色的起始状态和目标状态，AI 将推演中间情节</p>
+              <p>{u('addCharacterHelp')}</p>
+              <p className="text-xs mt-1">{u('arcHelp')}</p>
             </div>
           ) : (
             <div className="space-y-4">
               {arcs.map((arc, i) => (
                 <div key={`${arc.characterId ?? 'snapshot'}-${i}`} className="bg-bg-surface border border-border rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="min-w-0 flex flex-wrap items-center gap-2">
                       {(() => {
                         const current = arc.characterId == null
                           ? null
@@ -443,10 +441,10 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                           <>
                             <span className="text-sm font-medium text-text-primary">{current?.name ?? arc.name}</span>
                             {current && current.name !== arc.name && (
-                              <span className="text-[11px] text-text-muted">方案快照：{arc.name}</span>
+                              <span className="text-[11px] text-text-muted">{u('snapshotPrefix')}{arc.name}</span>
                             )}
                             {!current && (
-                              <span className="text-[11px] text-amber-600">原角色已删除 · 使用快照</span>
+                              <span className="text-[11px] text-amber-600">{u('deletedCharacter')}</span>
                             )}
                           </>
                         )
@@ -457,12 +455,12 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                       <button
                         onClick={() => handleAutoFill(i)}
                         className="text-xs text-accent hover:underline"
-                        title="从角色卡已有信息自动填充"
+                        title={u('autoFillTitle')}
                       >
-                        自动填充
-                      </button>
+                        {u('autoFill')}</button>
                       <button
                         onClick={() => handleRemoveArc(i)}
+                        aria-label={u('removeArc')}
                         className="p-1 text-text-muted hover:text-red-500 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -473,31 +471,29 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs text-text-muted mb-1">
-                        🟢 起始状态
-                      </label>
+                        {u('startState')}</label>
                       <AutoResizeTextarea
                         value={arc.initialState}
                         onChange={e => handleUpdateArc(i, 'initialState', e.target.value)}
                         onBlur={persistInputs}
-                        placeholder="角色在故事开始时的状态、处境、性格特点..."
+                        placeholder={u('startPlaceholder')}
                         className="w-full text-sm bg-bg-base border border-border rounded px-3 py-2 text-text-primary placeholder:text-text-muted resize-none"
                         minRows={2}
                       />
-                      {confirmed && <LocalSaveStatus status={inputDraft.status} error={inputDraft.error} retryLabel="重试保存方案输入" retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
+                      {confirmed && <LocalSaveStatus status={inputDraft.status} failure={inputDraft.error ? { cause: inputDraft.errorCause ?? inputDraft.error } : null} retryLabel={u('retryInputs')} retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
                     </div>
                     <div>
                       <label className="block text-xs text-text-muted mb-1">
-                        🔴 目标状态/结局
-                      </label>
+                        {u('targetState')}</label>
                       <AutoResizeTextarea
                         value={arc.targetState}
                         onChange={e => handleUpdateArc(i, 'targetState', e.target.value)}
                         onBlur={persistInputs}
-                        placeholder="角色在故事结束时应达到的状态、成长结果..."
+                        placeholder={u('targetPlaceholder')}
                         className="w-full text-sm bg-bg-base border border-border rounded px-3 py-2 text-text-primary placeholder:text-text-muted resize-none"
                         minRows={2}
                       />
-                      {confirmed && <LocalSaveStatus status={inputDraft.status} error={inputDraft.error} retryLabel="重试保存方案输入" retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
+                      {confirmed && <LocalSaveStatus status={inputDraft.status} failure={inputDraft.error ? { cause: inputDraft.errorCause ?? inputDraft.error } : null} retryLabel={u('retryInputs')} retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
                     </div>
                   </div>
 
@@ -518,7 +514,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
         {/* ── 额外提示 ─────────────────────────────── */}
         {arcs.length > 0 && (
           <section>
-            <label className="block text-xs text-text-muted mb-1">额外要求（可选）</label>
+            <label className="block text-xs text-text-muted mb-1">{u('extraOptional')}</label>
             <AutoResizeTextarea
               value={userHint}
               onChange={e => {
@@ -526,11 +522,11 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                 setUserHint(next)
               }}
               onBlur={persistInputs}
-              placeholder="例如：控制在3卷以内、侧重战斗场景、需要感情线贯穿始终..."
+              placeholder={u('extraPlaceholder')}
               className="w-full text-sm bg-bg-base border border-border rounded px-3 py-2 text-text-primary placeholder:text-text-muted resize-none"
               minRows={2}
             />
-            {confirmed && <LocalSaveStatus status={inputDraft.status} error={inputDraft.error} retryLabel="重试保存方案输入" retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
+            {confirmed && <LocalSaveStatus status={inputDraft.status} failure={inputDraft.error ? { cause: inputDraft.errorCause ?? inputDraft.error } : null} retryLabel={u('retryInputs')} retry={() => { void inputDraft.flush(true).catch(() => undefined) }} />}
           </section>
         )}
 
@@ -548,57 +544,54 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
               ) : (
                 <Sparkles className="w-4 h-4" />
               )}
-              {copilot.busy ? '生成中...' : '生成剧情大纲'}
+              {copilot.busy ? u('generating') : u('generatePlot')}
             </button>
             {copilot.busy && (
               <button
                 onClick={copilot.stop}
                 className="text-xs text-text-muted hover:text-red-500 transition-colors"
               >
-                停止
-              </button>
+                {u('stop')}</button>
             )}
             {copilot.recoveryAvailable && !copilot.busy && (
               <button
                 onClick={() => { void copilot.resume() }}
                 className="text-xs text-accent hover:underline"
               >
-                恢复未完成任务
-              </button>
+                {u('resume')}</button>
             )}
           </div>
         )}
 
         {copilot.error && (
-          <p className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-            {copilot.error}
-          </p>
+          <MasterFailure className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" cause={copilot.errorCause ?? copilot.error} message={outlineRulesUiFailureText(lang, copilot.errorCause ?? copilot.error)} />
         )}
 
         {hasOtherPendingCandidates && (
           <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-            主 Agent 还有其它待确认候选，请先在对应面板或右侧副驾中处理。
-          </p>
+            {u('otherDriven')}</p>
         )}
 
         {pendingCharacterDrivenCandidates.map(candidate => (
           <section
             key={candidate.event.id}
+            onCompositionStartCapture={() => { candidateComposition.current = true; setCandidateComposing(true) }}
+            onCompositionEndCapture={() => { candidateComposition.current = false; setCandidateComposing(false) }}
             className="border border-accent/30 bg-bg-surface p-4 rounded-lg"
           >
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-text-primary">待确认 · {candidate.payload.label}</h3>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-text-primary">{u('candidateTitle', { label: t('labelDriven') })}</h3>
               <span className="text-[11px] text-text-muted">
                 {candidate.payload.contextEvidence
-                  ? `约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens`
-                  : `${candidate.payload.contextSources.length} 个输入来源`}
+                  ? u('candidateTokens', { count: candidate.payload.contextEvidence.estimatedInputTokens })
+                  : u('candidateSources', { count: candidate.payload.contextSources.length })}
               </span>
             </div>
             <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
               draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy}
               onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
             <AutoResizeTextarea
-              aria-label="角色驱动卷章候选内容"
+              aria-label={u('drivenCandidate')}
               value={candidate.event.content}
               disabled={copilot.busy}
               onChange={event => {
@@ -613,27 +606,25 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
               lifecycle={candidate.lifecycle}
               promptExecutionEvidence={candidate.payload.promptExecutionEvidence}
             />
-            <div className="mt-3 flex justify-end gap-2">
+            <div className="mt-3 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                disabled={copilot.busy}
-                onClick={() => { void copilot.rejectCandidate(candidate) }}
+                disabled={copilot.busy || candidateComposing}
+                onClick={() => { if (!candidateComposition.current) void copilot.rejectCandidate(candidate) }}
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                拒绝
-              </button>
+                {u('reject')}</button>
               <button
                 type="button"
-                disabled={copilot.busy}
-                onClick={() => { void handleConfirmCandidate(candidate) }}
+                disabled={copilot.busy || candidateComposing}
+                onClick={() => { if (!candidateComposition.current) void handleConfirmCandidate(candidate) }}
                 className="flex items-center gap-1 bg-accent px-3 py-1.5 text-xs text-white hover:opacity-90 rounded disabled:opacity-50"
               >
                 {copilot.busy
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   : <Check className="h-3.5 w-3.5" />}
-                保存到当前方案
-              </button>
+                {u('saveToPlan')}</button>
             </div>
           </section>
         ))}
@@ -641,12 +632,11 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
         {/* ── 解析结果预览 ─────────────────────────── */}
         {parsedVolumes && parsedVolumes.length > 0 && (
           <section className="border border-border rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-bg-surface border-b border-border">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-bg-surface border-b border-border">
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-accent" />
                 <span className="text-sm font-medium text-text-primary">
-                  生成结果：{parsedVolumes.length} 卷，
-                  {parsedVolumes.reduce((s, v) => s + v.chapters.length, 0)} 章
+                  {u('resultCount', { volumes: u('resultVolumes', { count: parsedVolumes.length }), chapters: u('resultChapters', { count: parsedVolumes.reduce((s, v) => s + v.chapters.length, 0) }) })}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -658,7 +648,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                   )}
                   className="text-xs text-accent hover:underline"
                 >
-                  {selectedVolumes.size === parsedVolumes.length ? '取消全选' : '全选'}
+                  {selectedVolumes.size === parsedVolumes.length ? u('deselectAll') : u('selectAll')}
                 </button>
               </div>
             </div>
@@ -673,6 +663,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                   >
                     <input
                       type="checkbox"
+                      aria-label={u('volumeSelection', { title: vol.volumeTitle })}
                       checked={selectedVolumes.has(vi)}
                       onChange={() => toggleSelect(vi)}
                       onClick={e => e.stopPropagation()}
@@ -684,7 +675,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                       <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
                     )}
                     <span className="text-sm font-medium text-text-primary">{vol.volumeTitle}</span>
-                    <span className="text-xs text-text-muted">（{vol.chapters.length} 章）</span>
+                    <span className="text-xs text-text-muted">{u('chapterCount', { count: vol.chapters.length })}</span>
                   </div>
 
                   {/* 卷摘要 + 角色弧光 */}
@@ -694,13 +685,13 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                         <p className="text-xs text-text-muted mb-1 pl-8">{vol.volumeSummary}</p>
                       )}
                       {vol.characterArcs && (
-                        <p className="text-xs text-text-muted mb-2 pl-8 italic">弧光：{vol.characterArcs}</p>
+                        <p className="text-xs text-text-muted mb-2 pl-8 italic">{u('arcsPrefix')}{vol.characterArcs}</p>
                       )}
                       {/* 章节列表 */}
                       <div className="pl-8 space-y-1">
                         {vol.chapters.map((ch, ci) => (
                           <div key={ci} className="flex items-start gap-2 text-xs">
-                            <span className="text-text-muted w-6 text-right flex-shrink-0">{ci + 1}.</span>
+                            <span className="text-text-muted w-6 text-right flex-shrink-0">{formatNumber(lang, ci + 1)}.</span>
                             <div className="flex-1 min-w-0">
                               <span className="text-text-primary font-medium">{ch.title}</span>
                               {ch.summary && (
@@ -722,12 +713,11 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
             </div>
 
             {/* 导入按钮 */}
-            <div className="flex items-center justify-between px-4 py-3 bg-bg-surface border-t border-border">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-bg-surface border-t border-border">
               {importDone ? (
                 <div className="flex items-center gap-1.5 text-green-600 text-sm">
                   <Check className="w-4 h-4" />
-                  已成功导入到大纲
-                </div>
+                  {u('imported')}</div>
               ) : (
                 <button
                   onClick={() => runAfterInputs(handleAcceptToOutline)}
@@ -739,12 +729,11 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
                   ) : (
                     <Check className="w-4 h-4" />
                   )}
-                  导入选中卷到大纲（{selectedVolumes.size} 卷）
+                  {u('importSelected', { count: selectedVolumes.size })}
                 </button>
               )}
               <span className="text-xs text-text-muted">
-                导入后可在「大纲」面板查看和编辑
-              </span>
+                {u('importHelp')}</span>
             </div>
           </section>
         )}

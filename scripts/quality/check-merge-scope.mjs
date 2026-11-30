@@ -252,6 +252,18 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-ui|outline-rules-generation|character-ui)\/|outline-rules-ui(?:-source)?\.|outline-rules-generation(?:-source)?\.|author-save\.|domain-error\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/stores/character-driven-plan.ts', 'src/lib/authoring/character-driven-input-save.ts',
+      'src/lib/prose/system-fiction-contract.ts', 'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',
+      'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/CharacterRevisionPanel.tsx', 'src/components/outline/CharacterRevisionResult.tsx', 'src/components/outline/useCharacterDrivenInputDraft.ts',
+      'src/components/rules/CreativeRulesPanel.tsx', 'src/components/rules/SystemFictionElementsEditor.tsx', 'src/components/agent/CandidateSaveFeedback.tsx', 'src/components/shared/MarkdownDraftField.tsx',
+      'tests/fixtures/i18n/outline-rules-ui-source-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-rules-ui.test.tsx', 'tests/regression/R-HARNESS35-character-driven-panel-ui.test.tsx',
+      'tests/regression/R-HARNESS36-character-revision-panel-ui.test.tsx', 'tests/regression/R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'tests/regression/R-LOCAL-SAVE-character-driven-inputs.test.ts', 'tests/regression/R-LOCAL-SAVE-creative-rules.test.ts',
+      'tests/regression/R-CF9C-character-driven-workspace.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-generation|character-authoring|character-ui|registered-context|prose-generation)\/|outline-rules-generation(?:-source)?\.|character-authoring\.|character-ui\.|registered-context\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/outline-rules-prompt.ts',
       'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',

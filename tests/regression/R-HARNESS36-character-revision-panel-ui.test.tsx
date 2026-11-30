@@ -1,3 +1,8 @@
+import { buildCharacterRevisionSnapshot } from '../../src/lib/story-planning/character-revision'
+import { setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { outlineRulesUiTranslator } from '../../src/i18n/outline-rules-ui'
+import { outlineRulesGenerationTranslator } from '../../src/i18n/outline-rules-generation'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,7 +48,7 @@ vi.mock('../../src/lib/story-planning/character-revision', async importOriginal 
 
 import CharacterRevisionPanel from '../../src/components/outline/CharacterRevisionPanel'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const project = {
   id: 1,
@@ -286,4 +291,42 @@ describe('R-HARNESS36 · 中途重规划面板接入 outline.character-revision 
     await act(async () => reject.click())
     expect(host.textContent).toContain('本次角色重规划候选已拒绝')
   })
+})
+const nextLanguage = (locale: LangCode) => SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale)+1)%SUPPORTED_LOCALES.length]
+function preview(locale: LangCode) { vi.stubEnv('DEV',true);window.history.replaceState(null,'','/?i18nPreview=1');setLang(locale) }
+afterEach(()=>{setLang('zh-CN');window.history.replaceState(null,'','/');vi.unstubAllGlobals();vi.unstubAllEnvs()})
+it.each(SUPPORTED_LOCALES)('%s retains revision input, focus, canonical scope choices and one captured native submission across a language change',async locale=>{
+  preview(locale);const host=await renderPanel(baseCopilot()),u=outlineRulesUiTranslator(locale)
+  const editor=Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(el=>el.placeholder===u('changePlaceholder'))!
+  const raw='AUTHOR 原文 {instruction} $& é 😀'
+  await act(async()=>changeValue(editor,raw))
+  editor.focus();editor.setSelectionRange(1,8)
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})))
+  const calls=vi.mocked(buildCharacterRevisionSnapshot).mock.calls.length,next=nextLanguage(locale)
+  await act(async()=>setLang(next))
+  expect(editor.placeholder).toBe(outlineRulesUiTranslator(next)('changePlaceholder'))
+  expect(document.activeElement).toBe(editor);expect(editor.value).toBe(raw);expect(editor.selectionStart).toBe(1)
+  expect(vi.mocked(buildCharacterRevisionSnapshot)).toHaveBeenCalledTimes(calls)
+  const analyze=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('analyze'))!
+  expect(analyze.disabled).toBe(true);await act(async()=>analyze.click());expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})))
+  await act(async()=>analyze.click())
+  const instruction=outlineRulesGenerationTranslator(next)('defaultRevision')
+  expect(mocks.submitTargetedRequest).toHaveBeenCalledWith(instruction,expect.objectContaining({skillId:'outline.character-revision',instruction,characterRevisionRequest:expect.objectContaining({planId:42,changeType:'revise-arc',changeDescription:raw,protectedThroughOrdinal:1,strategy:'balanced'})}),next)
+  expect(mocks.submitTargetedRequest).toHaveBeenCalledOnce();expect(mocks.adoptCandidate).not.toHaveBeenCalled()
+})
+it.each(SUPPORTED_LOCALES)('%s translates successful copy notices after the event without changing or applying the restored revision plan',async locale=>{
+  preview(locale)
+  const candidate={event:{id:77,content:JSON.stringify({version:1,plan:candidatePlan(),decision:null})},payload:{skillId:'outline.character-revision',characterRevisionRequest:taskRequest(),baseSnapshot:{revision:revisionSnapshot(),request:taskRequest()}}}
+  const original=JSON.stringify(candidate),writeText=vi.fn(async()=>undefined)
+  vi.stubGlobal('navigator',new Proxy(navigator,{get:(target,key)=>key==='clipboard'?{writeText}:Reflect.get(target,key,target)}))
+  const host=await renderPanel(baseCopilot({pendingCandidates:[candidate]})),u=outlineRulesUiTranslator(locale)
+  expect(host.textContent).toContain(u('impactResults'))
+  const copy=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===u('copyPlan'))!
+  await act(async()=>copy.click())
+  expect(writeText).toHaveBeenCalledOnce()
+  const next=nextLanguage(locale);await act(async()=>setLang(next))
+  expect(host.textContent).toContain(outlineRulesUiTranslator(next)('copied'))
+  expect(JSON.stringify(candidate)).toBe(original)
+  expect(mocks.updateCandidate).not.toHaveBeenCalled();expect(mocks.adoptCandidate).not.toHaveBeenCalled();expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
 })
