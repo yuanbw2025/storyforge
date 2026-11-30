@@ -123,7 +123,13 @@ for (const role of [
     expect(saved.worldId).toBe(original.worldId)
     await page.reload(); await open()
     for (const dimension of CHARACTER_DIMENSIONS.filter(d => d.key !== 'shortDescription' || role.weight !== '主要')) {
-      await expectMarkdownSourceValueV1(page.getByText(dimension.label, { exact: true }).locator('..'),
+      // The compact minor-character introduction has no separate visible label
+      // in reading mode. Locate its unique saved reading field, then inspect
+      // the complete literal source with the same helper as all other fields.
+      const scope = role.weight === '次要' && dimension.key === 'shortDescription'
+        ? page.locator('[data-markdown-read-view]').filter({ hasText: expected[dimension.key] }).locator('..')
+        : page.getByText(dimension.label, { exact: true }).locator('..')
+      await expectMarkdownSourceValueV1(scope,
         page.getByLabel(dimension.label, { exact: true }), expected[dimension.key])
     }
     const background = page.getByLabel('背景故事', { exact: true })
