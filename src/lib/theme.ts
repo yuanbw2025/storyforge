@@ -40,7 +40,7 @@ export const THEME_OPTIONS = [
   {
     "id": "warm-xuan",
     "name": "暖宣淡墨",
-    "description": "暖白宣纸、淡墨山影与朱砂点色。",
+    "description": "毛笔楷书题字、文楷正文与暖白宣纸。",
     "group": "浅色"
   },
   {
