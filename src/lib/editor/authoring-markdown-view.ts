@@ -251,6 +251,11 @@ export class AuthoringMarkdownViewV1 {
           this.pasteAbort?.abort()
           const controller = this.pasteAbort = new AbortController()
           const draft = this.preparePaste(text, controller.signal)
+          // The preview can be cancelled before its consumer awaits it. Observe
+          // rejection now, while preserving the original promise for confirmation.
+          void draft.catch(error => {
+            if (!(error instanceof Error && error.name === 'AbortError')) report(error)
+          })
           input.onLargePaste({ text, cancel: () => controller.abort(), draft })
           return true
         },
