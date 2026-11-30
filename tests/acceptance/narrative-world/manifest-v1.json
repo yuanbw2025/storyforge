@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
+        "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",
+        "note": "Preserve pre-v4.0.10 receipt. Re-execution changes only package version fingerprints; all observations and known gaps are unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/domain-projection-20261129-reference031-source-storage-v2.json",
         "sha256": "e5c9ea67ac4b5bd3b51830873e6daa71cfc660b0a325415a21e02a6c8c5e5258",
