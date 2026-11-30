@@ -8947,6 +8947,38 @@
         "完整模板仍67/251、select14/53，尚余184份/39项。其余产品页面与完整流程、客户端/播放器/帮助/媒资/计量、普通多语言意图及真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active。仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "narrative-template-93",
+      "date": "2026-11-30",
+      "baseCommit": "be267197488928bea7bdfb93d5b990adafa10293",
+      "sourceCommit": "4cd780b2b757625cd2602b3f3a318025d0bd19a5",
+      "verificationCommit": "4cd780b2b757625cd2602b3f3a318025d0bd19a5",
+      "status": "five-complete-native-assets-and-binding-parser-contracts-verified;runtime-wrappers-and-whole-project-pending",
+      "scope": [
+        "卷章规划、场景、记忆与伏笔模板批次93（narrative-template-93）：基线be2671974，实现4cd780b2b。属于共享产品能力研发，新增outline.volume、outline.chapter、detail.scene、chapter.memory、foreshadow.generate五份完整内置模板的五种外语资源，中文继续使用原seed。完整名称/说明、system/user、格式示例值及参数标签/说明均已翻译；两项pace和一项density共11个选项增加显示映射。原选项/default、数值范围、激活、机器字段和所有条件/插值顺序保持。完整资源72/251、select17/53，尚余179份/36项。",
+        "独立编译改前源模板，冻结5个源hash和全部49个Han字符串叶子：35处完整文本进入外语模板，14处选项/默认值原值仅保留在精确协议路径并有对应原生标签。五种外语50个system/user字段的全部数字约束与原文一致。章节记忆的20种示例值、逐字引文/空字段/计划正文对账/作者决定要求，以及场景pace枚举、estimatedWords整数和卷章输出JSON结构保留。Work/World/媒资、正式交接与采纳owner、三注册表、schema和模块准入不变。"
+      ],
+      "evidence": [
+        {
+          "command": "Whole resources, bound requests, stored copies and actual parsers",
+          "result": "11文件207个唯一Vitest用例通过，新增25项。六语言覆盖五份模板完整/缺省分支、全部11个选项和数量分支、真实Prompt Store克隆/严格交换、切换后作者副本保留、改稿与作者原文不改写。四份JSON示例的机器形状一致；真实章节记忆解析器在六语言原文定位逐字UTF16引文并拒绝伪造证据，实际场景解析保留pace和整数。没有模型/外部网络、浏览器或前台窗口。"
+        },
+        {
+          "command": "Original historical witnesses and mandatory scoped checks",
+          "result": "首轮6项暴露旧历史模板测试的过期总数及“改名即停用正文翻译”假设。按原夹具sourceCommit回取37个身份，六份原数组hash及旧夹具全部原字段逐值不变；测试改为精确核对原37项并允许另有验证的新增，且保留作者名称、投影兼容内置正文。仅重跑受影响历史套件。105项Node检查通过（87项持续路由、18项资源）；应用及两份受影响测试的原严格类型、应用/工程分开的零警告lint、资源、AI手册和AI入口检查通过。14份核心源码（含原seed、4适配器、三注册表和正式合同）逐字相同。"
+        },
+        {
+          "command": "Actual production bytes and independently pinned baseline",
+          "result": "App/PWA只构建一次，Vite42.04秒。实际21份纯语言块逐值还原五种外语各72份完整资源，IIFE叙事Worker保持494539字节及原SHA-256。原体积门通过：入口13.8/5.8 KiB、最大普通块595.1/165.8 KiB、PDF worker2157.9/475.2 KiB；32项跨块和3项其它既有告警身份不变。首测发现原主基线未钉住模板目录文件，保留中间receipt后补入catalog及五份外语JSON，再独立重测最终template93-v1；471项实际输入指纹匹配，除input/run外与repair92全部结果、gap/unsupported及验收标记相同。领域63/IR18实际指纹不变直接复用。"
+        }
+      ],
+      "artifact": "narrative-template-4cd780b2b",
+      "remaining": [
+        "证据包narrative-template-4cd780b2b含81份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定14份提交文件、改前编译源/语言资源、逐叶台账、旧历史见证、所有中间与最终报告、实际语言块/Worker及新旧基线；文档另行补封。本批关闭上述完整模板资产、绑定和直接解析工程范围。卷章适配器仍追加固定中文约束，增强场景、旧模板兼容追加、伏笔严格协议及上层上下文/运行仍须按同一语言迁移，下一步进入这些实际请求闭包。",
+        "其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
