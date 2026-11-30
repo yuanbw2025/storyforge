@@ -1,5 +1,5 @@
 /* Shared palette: application, portal dialogs, editors and isolated product previews. */
-:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
+:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains'], [data-theme-swatch='forest-dawn']) {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', Georgia, serif;
   --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -54,7 +54,7 @@
 
 /* Shell and decorative surfaces. Legacy green nuances remain as local fallbacks;
    a skin overrides these semantic roles without duplicating page layouts. */
-:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
+:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains'], [data-theme-swatch='forest-dawn']) {
   --shell-art: url('../../ui-preview/assets/shell.jpg');
   --shell-background: var(--shell-art) left top / 100vw auto no-repeat #153e37;
   --shell-base: #153e37;
@@ -66,8 +66,8 @@
 }
 
 /* A complete landscape also contains terrain and water behind the work area. */
-:root:is([data-theme='storyforge'], [data-theme='river-mountains']),
-.theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'], [data-theme='forest-dawn']),
+.theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains'], [data-theme-swatch='forest-dawn']) {
   --shell-art: url('../assets/themes/jade-shanshui-complete.jpg');
   --shell-background: var(--shell-art) center top / cover no-repeat #153e37;
   --main-background: #edf3e533;
@@ -89,11 +89,33 @@
   --shell-background: var(--shell-art) center / cover no-repeat #153e37;
 }
 
-:root:is([data-theme='storyforge'], [data-theme='river-mountains']) .longform-app > .lf-top {
+:root[data-theme='forest-dawn'], .theme-sample[data-theme-swatch='forest-dawn'] {
+  --shell-art: url('../assets/themes/forest-dawn.jpg');
+  --shell-background: var(--shell-art) center / cover no-repeat #1e3026;
+  --shell-base: #1e3026;
+  --bg-base: #e7ecdf;
+  --bg-surface: #f3f3e8;
+  --bg-elevated: #fffdf3;
+  --bg-hover: #e1e8d7;
+  --accent: #4f6944;
+  --accent-hover: #3c5333;
+  --accent-muted: #b6c6a6;
+  --accent-soft: #dbe4ce;
+  --border: #c3ceb5;
+  --editor-page-bg: #fffdf3;
+  --editor-selection-bg: #dbe4ce;
+  --skin-accent: #4f6944;
+  --skin-on-accent: #ffffff;
+  --skin-selected: #dbe4ce;
+  --skin-selected-ink: #244842;
+  --skin-elevated: #fffdf3;
+}
+
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'], [data-theme='forest-dawn']) .longform-app > .lf-top {
   background-image: linear-gradient(90deg, #153e37a6, #153e374d);
 }
 
-:root:is([data-theme='storyforge'], [data-theme='river-mountains']) .longform-app > .lf-sidebar {
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'], [data-theme='forest-dawn']) .longform-app > .lf-sidebar {
   background-image: linear-gradient(180deg, #153e3799, #153e3726);
 }
 
@@ -125,7 +147,7 @@
   --editor-ink-primary: #333d38;
   --editor-ink-strong: #252d28;
   --editor-ink-muted: #555e54;
-  --shell-art: url('../assets/themes/inkwash.webp');
+  --shell-art: url('../assets/themes/inkwash-complete.jpg');
   --shell-background: var(--shell-art) center top / cover no-repeat #ede7d9;
   --shell-base: #ede7d9;
   --shell-wash: #f0eadaad;
@@ -499,8 +521,9 @@
   --shell-background: linear-gradient(rgba(255,246,213,.10), rgba(255,246,213,.10)), var(--shell-art) center top / cover no-repeat #e8d4a8;
 }
 
-/* 熔炉余烬 */
-:root[data-theme='ember'], .theme-sample[data-theme-swatch='ember'] {
+/* Warm dark palette shared by the foundry and rainy study scenes. */
+:root:is([data-theme='ember'], [data-theme='rain-study']),
+.theme-sample:is([data-theme-swatch='ember'], [data-theme-swatch='rain-study']) {
   --shell-art: url('../assets/themes/ember-066/foundry-scene.jpg');
   color-scheme: dark;
   --sample-ink: #f5e6d3;
@@ -573,6 +596,34 @@
   --editor-mark-purple: #48345b;
   --editor-mark-brown: #51412e;
   --editor-mark-ink: #38404a;
+}
+
+:root[data-theme='rain-study'], .theme-sample[data-theme-swatch='rain-study'] {
+  --shell-art: url('../assets/themes/rain-study.jpg');
+  --shell-background: var(--shell-art) center / cover no-repeat #181b20;
+  --shell-base: #181b20;
+  --shell-wash: #10141b66;
+  --bg-base: #1b1c21;
+  --bg-surface: #242328;
+  --bg-elevated: #2b292c;
+  --bg-hover: #393236;
+  --accent: #d9ac68;
+  --accent-hover: #e6be80;
+  --accent-muted: #7b6347;
+  --accent-soft: #54422e;
+  --border: #705b43;
+  --border-hover: #c9a675;
+  --editor-page-bg: #242328;
+  --editor-solid-bg: #242328;
+  --editor-selection-bg: #54422e;
+  --editor-ruled-line: #705b43;
+  --skin-accent: #d9ac68;
+  --skin-on-accent: #26120b;
+  --skin-selected: #54422e;
+  --skin-selected-ink: #ffe5c4;
+  --skin-elevated: #2b292c;
+  --skin-soft: #393236;
+  --skin-border: #705b43;
 }
 
 /* One continuous foundry scene is painted by the existing app shell. Surface
@@ -675,7 +726,7 @@
 
 /* Scene text uses light ink when the green paper is absent. An individual
    control with its own opaque paper retains dark ink, without adding a page veil. */
-:root:is([data-theme='storyforge'], [data-theme='river-mountains'])[data-workspace-ink='light'] .lf-main {
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'], [data-theme='forest-dawn'])[data-workspace-ink='light'] .lf-main {
   --text-primary: #f4f3e4;
   --text-secondary: #e5eddf;
   --text-muted: #dbe7d4;
@@ -685,7 +736,7 @@
   text-shadow: 0 1px 3px #071b17, 0 0 1px #071b17;
 }
 
-:root:is([data-theme='storyforge'], [data-theme='river-mountains'])[data-workspace-ink='light'] .lf-main :is(
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'], [data-theme='forest-dawn'])[data-workspace-ink='light'] .lf-main :is(
   input, textarea, select, .theme-option, .theme-opacity-reset,
   .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft,
   .lf-steps [aria-current], .lf-subtabs [aria-current],
@@ -706,6 +757,19 @@
   --skin-muted: var(--editor-ink-muted);
   background: var(--bg-surface);
   color: var(--skin-ink);
+  text-shadow: none;
+}
+
+/* Ink over a painted ridge gets a small paper-colored edge, not a page veil. */
+:root[data-theme='inkwash'][data-workspace-opacity] .lf-main {
+  text-shadow: 0 1px 2px #faf7ed, 0 0 1px #faf7ed;
+}
+
+:root[data-theme='inkwash'][data-workspace-opacity] .lf-main :is(
+  input, textarea, select, .theme-option, .theme-opacity-reset,
+  .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft,
+  [role='dialog'], [role='menu'], [role='listbox']
+) {
   text-shadow: none;
 }
 
