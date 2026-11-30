@@ -309,6 +309,15 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-domain-error.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/detail-generation\/|detail-generation(?:-source)?\.)/.test(path)
+    || ['src/lib/agent/detailed-outline-authoring.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+      'tests/fixtures/i18n/master-detail-authoring-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-master-detail-language.test.ts', 'tests/regression/R-LONGFORM-agent-details.test.ts',
+      'tests/regression/R-I18N-detail-scene.test.tsx', 'tests/regression/R-HARNESS24-bounded-replan.test.ts',
+      'tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts', 'tests/regression/R-HARNESS18-execution-version-freshness.test.ts',
+      'tests/regression/R-HARNESS22-master-dependency-join.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:detail-generation|narrative-brief)\/|(?:detail-generation|narrative-brief)(?:-source)?\.|prompts\/)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/detail-scene-adapter.ts', 'src/lib/agent/detailed-outline-authoring.ts',
       'src/lib/agent/detailed-outline-copilot.ts', 'src/lib/ai/batch-detail-runner.ts',

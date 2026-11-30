@@ -8,6 +8,20 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('Master detail snapshots retain native requests, legacy restoration, adoption and bounded replan callers', () => {
+  for (const path of ['src/i18n/domains/detail-generation/fr.json', 'src/i18n/detail-generation-source.ts',
+    'src/i18n/detail-generation.ts', 'src/lib/agent/detailed-outline-authoring.ts', 'src/lib/agent/orchestrator.ts',
+    'src/lib/agent/run/master-durable.ts', 'tests/fixtures/i18n/master-detail-authoring-legacy-v1.json']) {
+    const selected = plan([path], present)
+    for (const suite of ['R-I18N-master-detail-language.test.ts', 'R-LONGFORM-agent-details.test.ts',
+      'R-I18N-detail-scene.test.tsx', 'R-HARNESS24-bounded-replan.test.ts', 'R-HARNESS1-master-durable-orchestrator.test.ts',
+      'R-HARNESS18-execution-version-freshness.test.ts', 'R-HARNESS22-master-dependency-join.test.ts']) {
+      assert.ok(selected.units.includes(`tests/regression/${suite}`), `${path}: ${suite}`)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
 test('dedicated Canon resources retain full source projections, world-link grants and dossier evidence consumers', () => {
   for (const path of ['src/i18n/domains/canon-context/fr.json', 'src/i18n/domains/registered-context/de.json', 'src/i18n/canon-context.ts', 'src/lib/context-gateway/canon-aggregate-text.ts', 'src/lib/agent/world-link-context.ts', 'src/lib/reference-analysis/content-skill.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/db/transaction-integrity.ts']) {
     const selected = plan([path], present)

@@ -1,4 +1,6 @@
 import { OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
+import { captureEnhancedDetailInstructionLanguageV1, assertCurrentEnhancedDetailInstructionLanguageV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1, parseDetailInstructionLanguageV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 import { captureCharacterInstructionLanguageV1, assertCurrentCharacterInstructionLanguageV1, characterAuthoringTranslator } from '../../i18n/character-authoring'
 import { captureOutlineRulesInstructionVersionV1, assertCurrentOutlineRulesInstructionVersionV1, outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import { capturePowerInstructionLanguageV1, assertCurrentPowerInstructionLanguageV1, powerTranslator } from '../../i18n/power-authoring'
@@ -281,6 +283,8 @@ export interface MasterAgentTask {
   storyArcMutationRequest?: StoryArcMutationRequestV1
   /** New formal plans freeze the selected PromptTemplate and run options here. */
   promptExecution?: PromptExecutionOptionsV1
+  /** Enhanced detail uses fixed instructions; freeze their language and exact version. */
+  detailInstructionLanguage?: DetailInstructionLanguageV1
 }
 export interface MasterAgentPlan {
   /** A proposal never authorizes production until explicitly confirmed. */
@@ -497,9 +501,10 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest'>): LangCode | undefined {
+export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage'>): LangCode | undefined {
   return task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale
     ?? task.characterSupplementRequest?.instructionLanguage?.locale ?? task.characterLifecycleRequest?.instructionLanguage?.locale
+    ?? task.detailInstructionLanguage?.locale
 }
 
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
@@ -527,6 +532,12 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       expectedModuleKey = resolveOutlineCopilotModeV1(task.instruction, volumes, 'auto', instructionLocale) === 'volumes' ? 'outline.volume' : 'outline.chapter'
     }
     if (!expectedModuleKey) {
+      if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'details') {
+        const original = task.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(task.detailInstructionLanguage)
+        if (original && original.locale !== instructionLocale) throw new Error('I18N_DETAIL_FROZEN_LOCALE_MISMATCH')
+        if (original) await assertCurrentEnhancedDetailInstructionLanguageV1(original)
+        task = { ...task, detailInstructionLanguage: original ?? await captureEnhancedDetailInstructionLanguageV1(instructionLocale) }
+      }
       if (task.powerAuthoringRequest) {
         const original = task.powerAuthoringRequest.instructionLanguage
         if (original && original.locale !== instructionLocale) throw new Error('I18N_POWER_FROZEN_LOCALE_MISMATCH')
@@ -1119,7 +1130,7 @@ export async function createMasterAgentReplanV1(input: {
     input.failures.map(failure => failure.taskId),
   )
   const locales = new Set(input.plan.tasks.filter(task => affected.has(task.id))
-    .map(task => resolvePromptExecutionInstructionLocaleV1(task.promptExecution)))
+    .map(task => masterTaskInstructionLocaleV1(task) ?? 'zh-CN'))
   if (locales.size !== 1) throw new Error('I18N_MASTER_MIXED_FROZEN_LOCALES')
   const locale = [...locales][0]
   await prepareHistoryGenerationLocale(locale)
@@ -1888,13 +1899,13 @@ async function executeSequentialMasterAgentPlan(
         outputs.set(task.id, draft)
       } else if (task.agentId === 'outline') {
         if (skill.executionMode === 'details') {
-          const prepared = await prepareDetailedOutlineAuthoringV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId, authorRequest: task.instruction, signal: input.signal })
+          const prepared = await prepareDetailedOutlineAuthoringV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId, authorRequest: task.instruction, signal: input.signal, instructionLanguage: task.detailInstructionLanguage })
           await attachMasterTaskRequestContextV1(prepared, task)
           await input.executionTrace?.contextGatewayPrepared?.(task, { execution: prepared.assembled.contextGatewayExecution, assembled: prepared.assembled, renderedRequest: prepared.prepared.messages })
           const observed = observeMasterRawModelV1(task, prepared.runRaw, input.executionTrace)
           assertModelEvidenceSaved = observed.assertSaved
           const startedAt = Date.now()
-          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node, run: async messages => (await observed.runRaw(messages)).output }, prepared: prepared.prepared, budget, callLabel: '场景细纲 Agent', maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
+          const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage, node: { ...prepared.node, run: async messages => (await observed.runRaw(messages)).output }, prepared: prepared.prepared, budget, callLabel: detailGenerationTranslatorV1(instructionLocale ?? 'zh-CN')('callLabel'), maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
           const draft = result.output
           const creativeArtifact = await createDetailedOutlineCreativeArtifactV1({ raw: draft, operation: 'enhanced', narrativeBrief: prepared.narrativeBrief, qualityMode: useAIConfigStore.getState().creativeQualityMode, modelIdentity: prepared.modelIdentity, inputText: prepared.prepared.messages.map(message => message.content).join('\n'), durationMs: Date.now() - startedAt })
           candidates.push({ payload: { version: 1, taskId: task.id, agentId: task.agentId, skillId: skill.id as AgentSkillId, executionBinding, label: prepared.label, contextSources: prepared.contextSources, contextEvidence: prepared.contextEvidence, baseSnapshot: prepared.snapshot, workspaceScope: scope, dependsOnTaskIds: task.dependsOn, generator: prepared.modelIdentity, creativeArtifact, narrativeBrief: prepared.narrativeBrief }, draft, runtimeNode: prepared.node, runtimeOutput: result.output, contextGatewayRuntime: { execution: prepared.assembled.contextGatewayExecution, assembled: prepared.assembled, renderedRequest: prepared.prepared.messages, rawResponse: draft } })

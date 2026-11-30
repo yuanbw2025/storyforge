@@ -1,4 +1,5 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
+import { DetailGenerationChangedErrorV1, parseDetailInstructionLanguageV1 } from '../../../i18n/detail-generation-source'
 import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { parseHistoryKeywordContentRequestV1, parseHistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
 import { parseHistoryKeywordSuggestionRequestV1, parseHistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
@@ -611,7 +612,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     assertKeysWithOptional(
       item,
       ['id', 'agentId', 'skillId', 'instruction', 'dependsOn'],
-      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext'],
+      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage'],
       '主 Agent 计划任务 ' + (index + 1),
     )
     const id = readString(item.id, `主 Agent 计划任务 ${index + 1}.id`, MAX_TASK_ID_CHARS)
@@ -638,6 +639,8 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     if (dependsOn.includes(id)) fail(`主 Agent 计划任务 ${id} 不得依赖自身`)
     const perspectiveCharacterId = readOptionalPerspectiveCharacterId(item, '主 Agent 计划任务 ' + id)
     const skillId = readRequiredSkillId(item, agentId, '主 Agent 计划任务 ' + id)
+    if (item.detailInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.details')) throw new DetailGenerationChangedErrorV1()
+    const detailInstructionLanguage = item.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(item.detailInstructionLanguage)
     const inspirationFragmentIds = readOptionalInspirationFragmentIds(
       item,
       agentId,
@@ -713,6 +716,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       ...(storylineProgressChapterId !== undefined ? { storylineProgressChapterId } : {}),
       ...(storyArcMutationRequest !== undefined ? { storyArcMutationRequest } : {}),
       ...(promptExecution !== undefined ? { promptExecution } : {}),
+      ...(detailInstructionLanguage !== undefined ? { detailInstructionLanguage } : {}),
     }
   })
   const workflow = parseMasterWorkflowSelectionV1(value.workflow)
@@ -1039,6 +1043,7 @@ function sameTaskIdentity(left: MasterAgentTask, right: MasterAgentTask): boolea
     && JSON.stringify(left.historyEventRequest ?? null) === JSON.stringify(right.historyEventRequest ?? null)
     && JSON.stringify(left.historyTextRequest ?? null) === JSON.stringify(right.historyTextRequest ?? null)
     && JSON.stringify(left.powerAuthoringRequest ?? null) === JSON.stringify(right.powerAuthoringRequest ?? null)
+    && JSON.stringify(left.detailInstructionLanguage ?? null) === JSON.stringify(right.detailInstructionLanguage ?? null)
     && JSON.stringify(left.characterSupplementRequest ?? null)
       === JSON.stringify(right.characterSupplementRequest ?? null)
     && JSON.stringify(left.characterLifecycleRequest ?? null)

@@ -1,4 +1,4 @@
-import type { LangCode } from './catalog'
+import { isLangCode, type LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { formatMessage } from './message-contract.mjs'
 import { LocalizedDomainError } from './domain-error'
@@ -17,4 +17,20 @@ export const detailGenerationTranslatorV1 = (locale: LangCode, messages: DetailG
 export class DetailGenerationChangedErrorV1 extends LocalizedDomainError {
   constructor() { super(zh.changed) }
   formatNative(locale: LangCode): string { return detailGenerationTranslatorV1(locale)('changed') }
+}
+
+/** Host-owned metadata for enhanced-detail instructions, not an author template. */
+export interface DetailInstructionLanguageV1 {
+  version: 1
+  locale: LangCode
+  resourceVersion: string
+}
+
+export function parseDetailInstructionLanguageV1(value: unknown): DetailInstructionLanguageV1 {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new DetailGenerationChangedErrorV1()
+  const row = value as Record<string, unknown>, keys = Object.keys(row)
+  if (keys.length !== 3 || keys.some(key => !['version', 'locale', 'resourceVersion'].includes(key))
+    || row.version !== 1 || !isLangCode(row.locale)
+    || typeof row.resourceVersion !== 'string' || !/^[a-f0-9]{64}$/.test(row.resourceVersion)) throw new DetailGenerationChangedErrorV1()
+  return { version: 1, locale: row.locale, resourceVersion: row.resourceVersion }
 }

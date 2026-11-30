@@ -18,8 +18,8 @@ import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../outline/future-boundary'
 import { resolveUnwrittenChapterTargetV1 } from './prose-copilot'
 import type { OutlineGatewayAssemblyV1 } from '../outline/gateway-context'
-import { detailSceneInputGuidanceV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
-import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
+import { detailSceneInputGuidanceV1, assertDetailSceneInstructionsCurrentV1, restoreEnhancedDetailInstructionsV1, type DetailSceneInstructionsV1, type EnhancedDetailInstructionsV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1, DetailGenerationChangedErrorV1, parseDetailInstructionLanguageV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 
 export interface DetailedOutlineAuthoringSnapshotV1 {
   outlineNodeId: number
@@ -34,7 +34,7 @@ export interface DetailedOutlineAuthoringSnapshotV1 {
 export function buildDetailedOutlineAuthoringPromptV1(input: {
   operation: DetailedOutlineCopilotOperationV1; chapterTitle: string; chapterSummary: string
   assembled: OutlineGatewayAssemblyV1; currentDetailed?: DetailedOutline | null; authorRequest?: string
-  instructions?: DetailSceneInstructionsV1
+  instructions?: DetailSceneInstructionsV1 | EnhancedDetailInstructionsV1
 }) {
   const skill = getAgentSkillV1('outline.details', 'outline')
   const inputState = projectContextGatewayInputStateV1(skill, input.assembled.contextGatewayExecution, input.assembled)
@@ -45,8 +45,9 @@ export function buildDetailedOutlineAuthoringPromptV1(input: {
   const narrativeBrief = buildNarrativeBriefV1({ authorRequest, assembled: input.assembled,
     ...(instructions ? { locale: instructions.locale, messages: instructions.brief, gateway: input.assembled.contextGatewayExecution } : {}),
   })
+  if (input.operation === 'scenes' && instructions && !('template' in instructions)) throw new DetailGenerationChangedErrorV1()
   const base = input.operation === 'scenes'
-    ? buildDetailSceneGeneratePrompt(input.chapterTitle, input.chapterSummary, input.assembled.text, '', '', guidance, instructions)
+    ? buildDetailSceneGeneratePrompt(input.chapterTitle, input.chapterSummary, input.assembled.text, '', '', guidance, instructions && 'template' in instructions ? instructions : undefined)
     : buildEnhancedDetailPrompt(input.chapterTitle, input.chapterSummary, '', '', input.assembled.text, '', '', guidance, instructions)
   const messages: ChatMessage[] = [{ role: 'system', content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...base]
   return { messages, narrativeBrief, inputState }
@@ -78,7 +79,10 @@ export async function adoptDetailedOutlineAuthoringV1(scope: WorkspaceScope, wor
   })
 }
 
-export async function prepareDetailedOutlineAuthoringV1(input: { projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; authorRequest: string; signal?: AbortSignal }) {
+export async function prepareDetailedOutlineAuthoringV1(input: { projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; authorRequest: string; signal?: AbortSignal; instructionLanguage?: DetailInstructionLanguageV1 }) {
+  const language = input.instructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(input.instructionLanguage)
+  const instructions = language ? await restoreEnhancedDetailInstructionsV1(language) : undefined
+  const locale = instructions?.locale ?? 'zh-CN'
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const [outlines, chapters, details, characters, foreshadows] = await Promise.all([
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
@@ -91,17 +95,22 @@ export async function prepareDetailedOutlineAuthoringV1(input: { projectId: numb
   const currentDetailed = details.find(row => row.outlineNodeId === outline.id) ?? null
   const snapshot: DetailedOutlineAuthoringSnapshotV1 = { outlineNodeId: outline.id!, summary: outline.summary, baseDetailed: currentDetailed, baselineHash: await hashCanonicalValue({ outline, detailed: currentDetailed }), validCharacterIds: characters.map(row => row.id), validForeshadowIds: foreshadows.map(row => row.id) }
   const config = useAIConfigStore.getState().config
-  const assembled = await prepareDetailedOutlineGatewayAssemblyV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId, outlineNodeId: outline.id!, operation: 'enhanced', authorRequest: input.authorRequest, config, signal: input.signal })
-  const prompt = buildDetailedOutlineAuthoringPromptV1({ operation: 'enhanced', chapterTitle: outline.title, chapterSummary: outline.summary, assembled, currentDetailed, authorRequest: input.authorRequest })
+  const assembled = await prepareDetailedOutlineGatewayAssemblyV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId, outlineNodeId: outline.id!, operation: 'enhanced', authorRequest: input.authorRequest, config, signal: input.signal, locale })
+  const prompt = buildDetailedOutlineAuthoringPromptV1({ operation: 'enhanced', chapterTitle: outline.title, chapterSummary: outline.summary, assembled, currentDetailed, authorRequest: input.authorRequest, instructions })
   const skill = getAgentSkillV1('outline.details', 'outline')
   const contextEvidence = attachAgentContextInputStateV1(evidenceFromContextResult('full', assembled), prompt.inputState)
   contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, assembled.contextGatewayExecution)
   const runRaw = async (messages: ChatMessage[], result: ChatResult = {}) => {
+    if (instructions) {
+      await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced')
+      const previous = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await previous?.(); await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced') }
+    }
     const startedAt = Date.now()
     const output = await executeRegisteredAIEntryV1('outline.detail.enhance', messages, config, { category: 'detail.enhance', projectId: input.projectId }, input.signal, result)
     return { output, ...(result.usage ? { usage: result.usage } : {}), durationMs: Math.max(0, Date.now() - startedAt) }
   }
   const node: GenerationNode<void, string, void> = { id: `outline.details:${outline.id}`, kind: 'outline.details', editableInput: true, assembleInput: () => prompt.messages, run: async messages => (await runRaw(messages)).output, adopt: raw => adoptDetailedOutlineAuthoringV1(scope, input.worldGroupId, snapshot, raw) }
   const route = resolveRequestConfig(config, { category: 'detail.enhance' }).config
-  return { scope, snapshot, node, prepared: prepareGenerationNode(node, undefined), assembled, narrativeBrief: prompt.narrativeBrief, contextEvidence, contextSources: contextEvidence.included, label: `场景细纲 · ${outline.title}`, modelIdentity: { provider: route.provider, model: route.model }, runRaw }
+  return { scope, snapshot, node, prepared: prepareGenerationNode(node, undefined), assembled, narrativeBrief: prompt.narrativeBrief, contextEvidence, contextSources: contextEvidence.included, label: detailGenerationTranslatorV1(locale)('label', { title: outline.title }), modelIdentity: { provider: route.provider, model: route.model }, runRaw }
 }

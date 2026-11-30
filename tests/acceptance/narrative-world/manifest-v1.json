@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
+        "sha256": "72111f118e035424335be63555dc937b7eaea0ef2fa3eeec5e0664963b5f4438",
+        "note": "Preserve actual world-state101 receipt before Master enhanced-detail frozen instruction language and dispatch guards. Measure final source/plan/parser and request evidence dependencies independently; retain all corpus and acceptance boundaries."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
         "sha256": "39340120e3023486e8b52dbf4f3690ec50945d02a82af2a74e1aa4c7f5d94079",
@@ -2582,6 +2587,7 @@
     "tests/e2e/narrative-query.spec.ts",
     "tests/e2e/narrative-scale.spec.ts",
     "tests/e2e/narrative-source-plan.spec.ts",
+    "tests/fixtures/i18n/master-detail-authoring-legacy-v1.json",
     "tests/helpers/narrative-production-protocol-fixture.ts",
     "tests/helpers/narrative-reader-cli-fixture.mjs",
     "tests/helpers/narrative-reader-evaluation.ts",
@@ -2600,7 +2606,9 @@
     "tests/regression/R-CURRENT-SCHEMA-single-baseline.test.ts",
     "tests/regression/R-HARNESS-RUNTIME2-product-skills.test.ts",
     "tests/regression/R-HARNESS-RUNTIME3-ttrpg-skills.test.ts",
+    "tests/regression/R-HARNESS18-execution-version-freshness.test.ts",
     "tests/regression/R-HARNESS30-story-arc-agent.test.ts",
+    "tests/regression/R-I18N-master-detail-language.test.ts",
     "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
     "tests/regression/R-NW-0B-evidence.test.ts",
     "tests/regression/R-NW-1A-ir-codec.test.ts",
