@@ -26,7 +26,7 @@ jobs:
       - run: npm run build:linux
       - uses: actions/checkout@v7
         with:
-          ref: 41a6e8652499e0805f44798fbd54ca39d3c51234
+          ref: 717e6a0be2fb6759cb1a504486c192d4c23f3748
           path: previous-client
       - run: npm ci
         working-directory: previous-client
@@ -35,15 +35,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/desktop/build-upgrade-fixture.mjs
-          node scripts/desktop/build-upgrade-fixture.mjs previous-client release/test-fixtures/native-upgrade-old.js 4.0.8
+          node scripts/desktop/build-upgrade-fixture.mjs previous-client release/test-fixtures/native-upgrade-old.js 4.0.9
           mkdir -p release/arch/previous
-          gh release download v4.0.8 --repo "$GITHUB_REPOSITORY" --pattern 'StoryForge-4.0.8-arch-x64.pkg.tar.zst' --dir release/arch/previous
-          echo 'c6a52a9381cc1da76527086f10253058ac8963dc616cf86fb054fe2504fb8c97  release/arch/previous/StoryForge-4.0.8-arch-x64.pkg.tar.zst' | sha256sum --check
+          gh release download v4.0.9 --repo "$GITHUB_REPOSITORY" --pattern 'StoryForge-4.0.9-arch-x64.pkg.tar.zst' --dir release/arch/previous
+          echo '2fb8b8c82e2f4c15eae0210be4ef6bfc3e5b6080e7a153a29fde7b5136b117d3  release/arch/previous/StoryForge-4.0.9-arch-x64.pkg.tar.zst' | sha256sum --check
       - name: Build package and exercise the installed desktop in Arch Linux
         run: |
           docker run --rm --cap-add=SYS_ADMIN --security-opt seccomp=unconfined --shm-size=2g \
-            -e STORYFORGE_PREVIOUS_VERSION=4.0.8 \
-            -e STORYFORGE_PREVIOUS_SOURCE=41a6e8652499e0805f44798fbd54ca39d3c51234 \
+            -e STORYFORGE_PREVIOUS_VERSION=4.0.9 \
+            -e STORYFORGE_PREVIOUS_SOURCE=717e6a0be2fb6759cb1a504486c192d4c23f3748 \
             -e STORYFORGE_CURRENT_SOURCE="$(git rev-parse HEAD)" \
             -v "$PWD:/workspace" -w /workspace archlinux:base-devel \
             bash scripts/distribution/arch/test-package.sh
