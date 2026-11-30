@@ -40,5 +40,11 @@
   "inputSeparator": ", ",
   "noSources": "keine",
   "progressWaiting": "Warten auf die Bestätigung der Feinplanungsvariante für „{title}“…",
-  "progressFinished": "Abgeschlossen. Erstellt: {generated}; übersprungen: {skipped}; fehlgeschlagen: {failed}."
+  "progressFinished": "Abgeschlossen. Erstellt: {generated}; übersprungen: {skipped}; fehlgeschlagen: {failed}.",
+  "nodeProjectMissing": "Das Projekt existiert nicht.",
+  "nodeTargetAmbiguous": "Kein eindeutiges Zielkapitel entspricht „{title}“.",
+  "nodeTargetRequired": "Der Feingliederungsknoten benötigt einen eindeutigen Titel des Zielkapitels.",
+  "nodeCallLabel": "Agent für die Feingliederung",
+  "nodePromptDefault": "Szenen, Figuren, Vorausdeutungen, Einstieg und Cliffhanger.",
+  "nodePromptSupplement": "{request}\n\n[Vom Autor gewählter Prompt]\n{prompt}"
 }

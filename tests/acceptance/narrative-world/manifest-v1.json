@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-master-detail102-v1.json",
+        "sha256": "d936e9addd153cbb0201c0abad15a295fc212e81f053f4fae4d7b4fbac3b23eb",
+        "note": "Preserve Master detail102 before official-node detail frozen language, native default/control wrappers and resume/dispatch guards. Independently measure actual node-run, resource and fixture dependencies; corpus and acceptance boundaries unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
         "sha256": "72111f118e035424335be63555dc937b7eaea0ef2fa3eeec5e0664963b5f4438",
@@ -2425,6 +2430,8 @@
     "src/lib/narrative-domain/semantic-export-references.ts",
     "src/lib/narrative-domain/sha256.ts",
     "src/lib/narrative-domain/visibility.ts",
+    "src/lib/node-authoring/domain-execution.ts",
+    "src/lib/node-authoring/executor.ts",
     "src/lib/open-world/player-save-migration.ts",
     "src/lib/outline/adopt-workshop.ts",
     "src/lib/outline/generation-node.ts",
@@ -2588,6 +2595,7 @@
     "tests/e2e/narrative-scale.spec.ts",
     "tests/e2e/narrative-source-plan.spec.ts",
     "tests/fixtures/i18n/master-detail-authoring-legacy-v1.json",
+    "tests/fixtures/i18n/node-detail-legacy-v1.json",
     "tests/helpers/narrative-production-protocol-fixture.ts",
     "tests/helpers/narrative-reader-cli-fixture.mjs",
     "tests/helpers/narrative-reader-evaluation.ts",
@@ -2609,6 +2617,7 @@
     "tests/regression/R-HARNESS18-execution-version-freshness.test.ts",
     "tests/regression/R-HARNESS30-story-arc-agent.test.ts",
     "tests/regression/R-I18N-master-detail-language.test.ts",
+    "tests/regression/R-I18N-node-detail-language.test.ts",
     "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
     "tests/regression/R-NW-0B-evidence.test.ts",
     "tests/regression/R-NW-1A-ir-codec.test.ts",

@@ -40,5 +40,11 @@
   "inputSeparator": ", ",
   "noSources": "aucune",
   "progressWaiting": "En attente de confirmation du plan détaillé candidat pour « {title} »…",
-  "progressFinished": "Terminé. Générés : {generated} ; ignorés : {skipped} ; échoués : {failed}."
+  "progressFinished": "Terminé. Générés : {generated} ; ignorés : {skipped} ; échoués : {failed}.",
+  "nodeProjectMissing": "Le projet n’existe pas.",
+  "nodeTargetAmbiguous": "Aucun chapitre cible unique ne correspond à « {title} ».",
+  "nodeTargetRequired": "Le nœud de plan détaillé nécessite un titre de chapitre cible unique.",
+  "nodeCallLabel": "Agent de plan détaillé",
+  "nodePromptDefault": "Scènes, personnages, indices, accroche initiale et suspense final.",
+  "nodePromptSupplement": "{request}\n\n[Prompt sélectionné par l’auteur]\n{prompt}"
 }

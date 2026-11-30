@@ -40,5 +40,11 @@
   "inputSeparator": ", ",
   "noSources": "none",
   "progressWaiting": "Waiting for confirmation of the detailed-outline candidate for “{title}”…",
-  "progressFinished": "Finished. Generated: {generated}; skipped: {skipped}; failed: {failed}."
+  "progressFinished": "Finished. Generated: {generated}; skipped: {skipped}; failed: {failed}.",
+  "nodeProjectMissing": "The project does not exist.",
+  "nodeTargetAmbiguous": "No unique target chapter matches “{title}”.",
+  "nodeTargetRequired": "The detailed chapter node requires a unique target chapter title.",
+  "nodeCallLabel": "Detailed outline domain Agent",
+  "nodePromptDefault": "Scenes, characters, foreshadowing, the opening hook and the closing cliffhanger.",
+  "nodePromptSupplement": "{request}\n\n[Author-selected prompt]\n{prompt}"
 }

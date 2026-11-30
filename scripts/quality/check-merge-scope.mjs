@@ -310,6 +310,16 @@ export function plan(paths, exists = existsSync) {
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:domains\/detail-generation\/|detail-generation(?:-source)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+      'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/bindings.ts', 'src/lib/node-authoring/freshness.ts',
+      'tests/fixtures/i18n/node-detail-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-detail-language.test.ts', 'tests/regression/R-SFQA051-node-resume-freshness.test.ts',
+      'tests/regression/R-FLOW3A-domain-node-contract.test.ts', 'tests/regression/R-FLOW3B-domain-node-execution.test.ts',
+      'tests/regression/R-FLOW3C-domain-node-sync.test.ts', 'tests/regression/R-SFQA057-node-domain-adoption-ui.test.tsx',
+      'tests/regression/R-I18N-master-detail-language.test.ts', 'tests/regression/R-I18N-detail-scene.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/detail-generation\/|detail-generation(?:-source)?\.)/.test(path)
     || ['src/lib/agent/detailed-outline-authoring.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
       'tests/fixtures/i18n/master-detail-authoring-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-master-detail-language.test.ts', 'tests/regression/R-LONGFORM-agent-details.test.ts',

@@ -40,5 +40,11 @@
   "inputSeparator": "、",
   "noSources": "无",
   "progressWaiting": "等待确认「{title}」的细纲候选...",
-  "progressFinished": "完成！生成 {generated}，跳过 {skipped}，失败 {failed}"
+  "progressFinished": "完成！生成 {generated}，跳过 {skipped}，失败 {failed}",
+  "nodeProjectMissing": "项目不存在。",
+  "nodeTargetAmbiguous": "找不到唯一的目标章节《{title}》。",
+  "nodeTargetRequired": "章节细纲节点需要填写唯一的目标章节标题。",
+  "nodeCallLabel": "细纲领域 Agent",
+  "nodePromptDefault": "场景、人物、伏笔、开篇钩子与结尾悬念。",
+  "nodePromptSupplement": "{request}\n\n【作者选择的提示词】\n{prompt}"
 }

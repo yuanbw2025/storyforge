@@ -1,4 +1,8 @@
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { captureEnhancedDetailInstructionLanguageV1, assertCurrentEnhancedDetailInstructionLanguageV1 } from '../../i18n/detail-generation'
+import { parseDetailInstructionLanguageV1, DetailGenerationChangedErrorV1, DetailNodeErrorV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 import Dexie from 'dexie'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import { renderAuthoringPromptControl } from './prompt-control'
@@ -86,6 +90,8 @@ export interface AuthoringExecutionPlan {
   estimatedMaxAiCalls: number
   estimatedMaxOutputTokens: number
   createdAt: number
+  /** Only the enhanced-detail action consumes this captured instruction record. */
+  detailInstructionLanguage?: DetailInstructionLanguageV1
 }
 
 function stringConfig(node: AuthoringNodeInstance, key: string, fallback = ''): string {
@@ -275,6 +281,7 @@ export function parseAuthoringExecutionPlan(value: string | null | undefined): A
       : estimatedAiCalls
     return {
       ...(parsed as AuthoringExecutionPlan),
+      ...(parsed.detailInstructionLanguage === undefined ? {} : { detailInstructionLanguage: parseDetailInstructionLanguageV1(parsed.detailInstructionLanguage) }),
       estimatedAiCalls,
       estimatedMaxAiCalls,
     }
@@ -328,6 +335,7 @@ async function executeNode(input: {
   signal?: AbortSignal
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  detailInstructionLanguage?: DetailInstructionLanguageV1
 }): Promise<{
   output: string
   variants?: string[]
@@ -441,6 +449,7 @@ async function executeNode(input: {
       signal: input.signal,
       nodeRunId: input.nodeRunId,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
+      ...(node.templateId === 'outline.plan' && input.detailInstructionLanguage ? { detailInstructionLanguage: input.detailInstructionLanguage } : {}),
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
@@ -1195,10 +1204,11 @@ export async function runAuthoringGraph(input: {
   onUpdate?: (update: AuthoringRunUpdate) => void
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input))
+  const locale = getLang()
+  return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input, locale))
 }
 
-async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
+async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0], locale: LangCode): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
@@ -1253,6 +1263,13 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       .filter((node): node is AuthoringNodeInstance => Boolean(node))
     if (!ordered.length) throw new Error('该运行没有待恢复节点。')
     plan = { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) }
+    if (plan.detailInstructionLanguage && ordered.some(node => node.templateId === 'outline.plan')) {
+      try { await assertCurrentEnhancedDetailInstructionLanguageV1(plan.detailInstructionLanguage) }
+      catch (error) {
+        if (error instanceof DetailGenerationChangedErrorV1) throw new DetailNodeErrorV1(plan.detailInstructionLanguage.locale, 'changed')
+        throw error
+      }
+    }
 
     // Check only the saved prefix consumed by the pending branch. Rereading
     // Canon/Prompt fingerprints is local work; stale history cannot become a
@@ -1328,6 +1345,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         plan = buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds })
       }
     }
+    if (ordered.some(node => node.templateId === 'outline.plan')) {
+      plan = { ...plan, detailInstructionLanguage: await captureEnhancedDetailInstructionLanguageV1(locale) }
+    }
     const row = stampNewRecord(scope, 'nodeRuns', {
       projectId: input.flow.projectId,
       flowId: input.flow.id,
@@ -1401,6 +1421,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         signal: input.signal,
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
+        ...(node.templateId === 'outline.plan' && plan.detailInstructionLanguage ? { detailInstructionLanguage: plan.detailInstructionLanguage } : {}),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,

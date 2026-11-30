@@ -1,0 +1,131 @@
+{
+  "sourceCommit": "bc4a3842c88d797ab4710e4bfeb93c61aef612ef",
+  "node": {
+    "id": "detail",
+    "templateId": "outline.plan",
+    "templateVersion": 1,
+    "title": "Original detail",
+    "x": 0,
+    "y": 0,
+    "config": {
+      "request": "",
+      "chapterTitle": "The tide"
+    },
+    "inputs": [
+      {
+        "id": "context",
+        "label": "创作依据",
+        "semantic": "any",
+        "cardinality": "many",
+        "state": "any",
+        "required": false,
+        "multiple": true,
+        "priority": 50
+      },
+      {
+        "id": "ai-profile",
+        "label": "AI 配置",
+        "semantic": "control.ai-profile",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "prompt",
+        "label": "Prompt 模板",
+        "semantic": "control.prompt",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "temperature",
+        "label": "温度",
+        "semantic": "control.temperature",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "max-tokens",
+        "label": "最大输出 Tokens",
+        "semantic": "control.max-tokens",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "word-count",
+        "label": "期望字数",
+        "semantic": "control.word-count",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "context-budget",
+        "label": "上下文预算",
+        "semantic": "control.context-budget",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "candidate-count",
+        "label": "候选数量",
+        "semantic": "control.count",
+        "cardinality": "one",
+        "state": "control",
+        "required": false
+      },
+      {
+        "id": "chapter",
+        "label": "章节候选",
+        "semantic": "outline.chapter",
+        "cardinality": "many",
+        "state": "any",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "candidate",
+        "label": "候选内容",
+        "semantic": "outline.plan",
+        "cardinality": "one",
+        "state": "candidate"
+      }
+    ]
+  },
+  "requests": [
+    [
+      {
+        "role": "system",
+        "content": "【本轮叙事任务（运行时合同，不是新增 Canon）】\n创作目标：完善《The tide》的场景、冲突、情绪变化和结尾压力。\n主角欲望：待本轮候选提出：一个可以通过行动追求的主角欲望\n具体阻力：待本轮候选提出：阻止主角立刻达成目标的具体阻力\n失败代价：待本轮候选提出：失败、拖延或错误选择会造成的具体代价\n关键选择：待本轮候选提出：主角必须作出的不可回避选择\n进入状态：The tide\n退出变化：待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化\n下一步压力：待本轮候选提出：迫使故事继续向前的下一步压力\n不得泄露：\n- 不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。\n开放创作空间：\n- 可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。\n开放项必须转化为行动、阻力、选择和状态变化，不要用世界观介绍代替故事推进。"
+      },
+      {
+        "role": "system",
+        "content": "你是一个小说细纲策划专家。根据章节大纲、前后章摘要和可用资源，为本章生成增强细纲信息。\n\n输出严格 JSON，不要加 markdown 代码块：\n{\n  \"scenePlanMode\": \"replace|merge-proposal\",\n  \"openingHook\": \"从上一章结尾自然过渡的开头描述（1-2句）\",\n  \"endingCliffhanger\": \"本章结尾悬念设计（1-2句）\",\n  \"sceneLocation\": \"本章主要场景地点\",\n  \"emotionArc\": \"rising|falling|flat|wave|climax\",\n  \"appearingCharacterIds\": [1, 2, 3],\n  \"foreshadowIds\": [1, 2],\n  \"scenes\": [\n    {\n      \"action\": \"retain|modify|add|delete\",\n      \"sceneId\": \"已有场景稳定 ID；add 时省略\",\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话概要\",\n      \"location\": \"地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"characterIds\": [1, 2],\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\n情绪走向说明：\n- rising：情绪逐步升温\n- falling：情绪逐步降温\n- flat：平稳叙事\n- wave：起伏波动\n- climax：全程高潮\n\n要求：\n1. openingHook 要衔接上一章结尾\n2. endingCliffhanger 要吸引读者继续阅读\n3. 出场角色从提供的角色列表中选取合适的（用 ID）\n4. 伏笔关联从伏笔列表中选取本章相关的（用 ID）\n5. 拆分 3-6 个场景，每个场景估算合理字数\n6. 严格遵守用户消息中的场景协议；已有场景必须逐一声明 retain/modify/delete，新场景声明 add，禁止简单追加"
+      },
+      {
+        "role": "user",
+        "content": "【章节】The tide\n\n【章节大纲】A keeper opens the gate.\n\n请生成增强细纲："
+      }
+    ],
+    [
+      {
+        "role": "system",
+        "content": "【本轮叙事任务（运行时合同，不是新增 Canon）】\n创作目标：场景、人物、伏笔、开篇钩子与结尾悬念。\n\n【作者选择的提示词】\nAuthor chosen template\n主角欲望：待本轮候选提出：一个可以通过行动追求的主角欲望\n具体阻力：待本轮候选提出：阻止主角立刻达成目标的具体阻力\n失败代价：待本轮候选提出：失败、拖延或错误选择会造成的具体代价\n关键选择：待本轮候选提出：主角必须作出的不可回避选择\n进入状态：The tide\n退出变化：待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化\n下一步压力：待本轮候选提出：迫使故事继续向前的下一步压力\n不得泄露：\n- 不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。\n开放创作空间：\n- 可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。\n开放项必须转化为行动、阻力、选择和状态变化，不要用世界观介绍代替故事推进。"
+      },
+      {
+        "role": "system",
+        "content": "你是一个小说细纲策划专家。根据章节大纲、前后章摘要和可用资源，为本章生成增强细纲信息。\n\n输出严格 JSON，不要加 markdown 代码块：\n{\n  \"scenePlanMode\": \"replace|merge-proposal\",\n  \"openingHook\": \"从上一章结尾自然过渡的开头描述（1-2句）\",\n  \"endingCliffhanger\": \"本章结尾悬念设计（1-2句）\",\n  \"sceneLocation\": \"本章主要场景地点\",\n  \"emotionArc\": \"rising|falling|flat|wave|climax\",\n  \"appearingCharacterIds\": [1, 2, 3],\n  \"foreshadowIds\": [1, 2],\n  \"scenes\": [\n    {\n      \"action\": \"retain|modify|add|delete\",\n      \"sceneId\": \"已有场景稳定 ID；add 时省略\",\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话概要\",\n      \"location\": \"地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"characterIds\": [1, 2],\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\n情绪走向说明：\n- rising：情绪逐步升温\n- falling：情绪逐步降温\n- flat：平稳叙事\n- wave：起伏波动\n- climax：全程高潮\n\n要求：\n1. openingHook 要衔接上一章结尾\n2. endingCliffhanger 要吸引读者继续阅读\n3. 出场角色从提供的角色列表中选取合适的（用 ID）\n4. 伏笔关联从伏笔列表中选取本章相关的（用 ID）\n5. 拆分 3-6 个场景，每个场景估算合理字数\n6. 严格遵守用户消息中的场景协议；已有场景必须逐一声明 retain/modify/delete，新场景声明 add，禁止简单追加"
+      },
+      {
+        "role": "user",
+        "content": "【章节】The tide\n\n【章节大纲】A keeper opens the gate.\n\n请生成增强细纲："
+      }
+    ]
+  ],
+  "output": "{\"openingHook\":\"The tide returns.\",\"endingCliffhanger\":\"A bell answers.\",\"sceneLocation\":\"The pier\",\"emotionArc\":\"rising\",\"appearingCharacterIds\":[],\"foreshadowIds\":[],\"prohibitions\":[],\"scenes\":[{\"title\":\"The tide scene\",\"summary\":\"A keeper opens the gate.\",\"location\":\"The pier\",\"conflict\":\"\",\"pace\":\"medium\",\"characterIds\":[],\"estimatedWords\":900}]}"
+}

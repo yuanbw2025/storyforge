@@ -49,6 +49,8 @@ import {
   runProseCreativeReliabilityV1,
 } from '../agent/prose-copilot'
 import { buildEnhancedDetailPrompt } from '../ai/adapters/detail-scene-adapter'
+import { restoreEnhancedDetailInstructionsV1, assertDetailSceneInstructionsCurrentV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1, parseDetailInstructionLanguageV1, DetailGenerationChangedErrorV1, DetailNodeErrorV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 import { createDetailedOutlineCreativeArtifactV1 } from '../agent/detailed-outline-copilot'
 import {
   type CreativeArtifactV1,
@@ -117,6 +119,7 @@ export interface DomainExecutionInput {
   /** Actual registered correlation; never used as an AgentRun identity. */
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  detailInstructionLanguage?: DetailInstructionLanguageV1
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -585,9 +588,17 @@ function segmentText(assembled: Awaited<ReturnType<typeof assembleContext>>, key
 }
 
 async function executeDetail(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const locale = input.detailInstructionLanguage?.locale ?? 'zh-CN'
+  const t = detailGenerationTranslatorV1(locale)
+  const nativeFailure = (error: unknown): never => {
+    if (error instanceof DetailGenerationChangedErrorV1) throw new DetailNodeErrorV1(locale, 'changed')
+    throw error
+  }
+  const instructions = input.detailInstructionLanguage ? await restoreEnhancedDetailInstructionsV1(input.detailInstructionLanguage).catch(nativeFailure) : undefined
+  const assertInstructions = instructions ? async () => { await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced').catch(nativeFailure) } : undefined
   const scope = await resolveDomainScope(input)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new DetailNodeErrorV1(locale, 'nodeProjectMissing')
   const allNodes = await readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' })
   const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
   const candidates = allNodes.filter(node => (
@@ -596,7 +607,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     && (!title || node.title === title || nonControlInput(input.inputs).includes(node.title))
   ))
   if (candidates.length !== 1 || candidates[0]?.id == null) {
-    throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '章节细纲节点需要填写唯一的目标章节标题。')
+    throw new DetailNodeErrorV1(locale, title ? 'nodeTargetAmbiguous' : 'nodeTargetRequired', title ? { title } : undefined)
   }
   const outline = candidates[0]!
   const outlineId = outline.id!
@@ -612,6 +623,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   }
   const resolved = resolveRequestConfig(input.aiConfig, callMeta)
   const assembled = await assembleContext({
+    locale,
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
@@ -630,8 +642,9 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   })
   const reliability = creativeReliabilitySettings(input)
   const narrativeBrief = buildNarrativeBriefV1({
-    authorRequest: requestFor(input.node, `完善《${outline.title}》的场景、冲突、情绪变化和结尾压力。`),
+    authorRequest: requestFor(input.node, t('requestEnhanced', { title: String(outline.title) })),
     assembled,
+    ...(instructions ? { locale, messages: instructions.brief } : {}),
   })
   const baseMessages = buildEnhancedDetailPrompt(
     outline.title,
@@ -641,19 +654,25 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     segmentText(assembled, 'worldview'),
     segmentText(assembled, 'characters'),
     segmentText(assembled, 'foreshadows'),
+    undefined,
+    instructions,
   )
-  const messages = [{ role: 'system' as const, content: formatNarrativeBriefForPromptV1(narrativeBrief) }, ...baseMessages]
+  const messages = [{ role: 'system' as const, content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...baseMessages]
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
   for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
+    if (assertInstructions) await assertInstructions()
     const budget = new AgentTeamBudgetTracker(reliability.budgetProfile)
     const reservation = budget.reserveCall({
-      label: '细纲领域 Agent',
+      label: t('nodeCallLabel'),
       messages,
       maxOutputTokens: resolved.config.maxTokens > 0 ? resolved.config.maxTokens : 16_000,
     })
-    const result: ChatResult = input.assertResumeSourcesCurrent ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : {}
+    const result: ChatResult = input.assertResumeSourcesCurrent || assertInstructions ? { beforeModelDispatch: async () => {
+      await input.assertResumeSourcesCurrent?.()
+      await assertInstructions?.()
+    } } : {}
     const startedAt = Date.now()
     let raw: string
     try {
@@ -873,6 +892,10 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
 
 /** 领域节点专用执行器；返回 null 时由通用 FLOW-3 执行器处理。 */
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
+  if (input.detailInstructionLanguage !== undefined) {
+    if (input.node.templateId !== 'outline.plan') throw new DetailGenerationChangedErrorV1()
+    input = { ...input, detailInstructionLanguage: parseDetailInstructionLanguageV1(input.detailInstructionLanguage) }
+  }
   if (input.node.templateId.startsWith('world.')
     || (input.node.templateId.startsWith('story.') && input.node.templateId !== 'story.arc')) {
     // Only plain request inputs are copied. Signals and model callbacks retain
@@ -887,7 +910,14 @@ export async function executeDomainNode(input: DomainExecutionInput): Promise<Do
   // supplements its request instead of replacing the domain contract.
   const prompt = inputControl(input.inputs, 'control.prompt')
   if (prompt) {
-    input = { ...input, node: { ...input.node, config: { ...input.node.config, request: `${configText(input.node, 'request') || AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description || ''}\n\n【作者选择的提示词】\n${prompt}` } } }
+    if (input.node.templateId === 'outline.plan') {
+      const t = detailGenerationTranslatorV1(input.detailInstructionLanguage?.locale ?? 'zh-CN')
+      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: t('nodePromptSupplement', {
+        request: configText(input.node, 'request') || t('nodePromptDefault'), prompt,
+      }) } } }
+    } else {
+      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: `${configText(input.node, 'request') || AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description || ''}\n\n【作者选择的提示词】\n${prompt}` } } }
+    }
   }
   if (input.node.templateId.startsWith('world.')) return executeWorldviewField(input, sourceNode)
   if (input.node.templateId.startsWith('story.') && input.node.templateId !== 'story.arc') {

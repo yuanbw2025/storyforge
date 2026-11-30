@@ -40,5 +40,11 @@
   "inputSeparator": ", ",
   "noSources": "nessuna",
   "progressWaiting": "In attesa della conferma del piano dettagliato proposto per «{title}»…",
-  "progressFinished": "Operazione completata. Generati: {generated}; saltati: {skipped}; non riusciti: {failed}."
+  "progressFinished": "Operazione completata. Generati: {generated}; saltati: {skipped}; non riusciti: {failed}.",
+  "nodeProjectMissing": "Il progetto non esiste.",
+  "nodeTargetAmbiguous": "Nessun capitolo di destinazione univoco corrisponde a «{title}».",
+  "nodeTargetRequired": "Il nodo del piano dettagliato richiede un titolo univoco per il capitolo di destinazione.",
+  "nodeCallLabel": "Agent del piano dettagliato",
+  "nodePromptDefault": "Scene, personaggi, anticipazioni, aggancio iniziale e suspense finale.",
+  "nodePromptSupplement": "{request}\n\n[Prompt scelto dall’autore]\n{prompt}"
 }

@@ -8,6 +8,21 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('official detail node instructions retain captured language, cold resume, unsent guards and original caller adoption', () => {
+  for (const path of ['src/i18n/domains/detail-generation/es.json', 'src/i18n/detail-generation.ts', 'src/i18n/detail-generation-source.ts',
+    'src/i18n/catalog-source-hashes.json', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+    'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/bindings.ts', 'src/lib/node-authoring/freshness.ts',
+    'tests/fixtures/i18n/node-detail-legacy-v1.json']) {
+    const selected = plan([path], present)
+    for (const suite of ['R-I18N-node-detail-language.test.ts', 'R-SFQA051-node-resume-freshness.test.ts',
+      'R-FLOW3A-domain-node-contract.test.ts', 'R-FLOW3B-domain-node-execution.test.ts', 'R-FLOW3C-domain-node-sync.test.ts',
+      'R-SFQA057-node-domain-adoption-ui.test.tsx', 'R-I18N-master-detail-language.test.ts', 'R-I18N-detail-scene.test.tsx']) {
+      assert.ok(selected.units.includes(`tests/regression/${suite}`), `${path}: ${suite}`)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
 test('Master detail snapshots retain native requests, legacy restoration, adoption and bounded replan callers', () => {
   for (const path of ['src/i18n/domains/detail-generation/fr.json', 'src/i18n/detail-generation-source.ts',
     'src/i18n/detail-generation.ts', 'src/lib/agent/detailed-outline-authoring.ts', 'src/lib/agent/orchestrator.ts',

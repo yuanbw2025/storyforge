@@ -19,6 +19,13 @@ export class DetailGenerationChangedErrorV1 extends LocalizedDomainError {
   formatNative(locale: LangCode): string { return detailGenerationTranslatorV1(locale)('changed') }
 }
 
+export class DetailNodeErrorV1 extends LocalizedDomainError {
+  constructor(locale: LangCode, readonly key: 'nodeProjectMissing' | 'nodeTargetAmbiguous' | 'nodeTargetRequired' | 'changed', readonly params?: MessageParams) {
+    super(detailGenerationTranslatorV1(locale)(key, params))
+  }
+  formatNative(locale: LangCode): string { return detailGenerationTranslatorV1(locale)(this.key, this.params) }
+}
+
 /** Host-owned metadata for enhanced-detail instructions, not an author template. */
 export interface DetailInstructionLanguageV1 {
   version: 1

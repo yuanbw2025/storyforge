@@ -40,5 +40,11 @@
   "inputSeparator": ", ",
   "noSources": "ninguna",
   "progressWaiting": "Esperando la confirmación de la propuesta de planificación detallada para «{title}»…",
-  "progressFinished": "Finalizado. Generados: {generated}; omitidos: {skipped}; fallidos: {failed}."
+  "progressFinished": "Finalizado. Generados: {generated}; omitidos: {skipped}; fallidos: {failed}.",
+  "nodeProjectMissing": "El proyecto no existe.",
+  "nodeTargetAmbiguous": "No hay un capítulo de destino único que coincida con «{title}».",
+  "nodeTargetRequired": "El nodo del esquema detallado requiere un título de capítulo de destino único.",
+  "nodeCallLabel": "Agent del esquema detallado",
+  "nodePromptDefault": "Escenas, personajes, anticipaciones, gancho inicial y suspense final.",
+  "nodePromptSupplement": "{request}\n\n[Indicación seleccionada por el autor]\n{prompt}"
 }
