@@ -16,7 +16,7 @@ function ThemeWorkspaceOpacity() {
       onChange={event => setThemeWorkspaceOpacity(Number(event.target.value))} />
     <output htmlFor="theme-workspace-opacity">{opacity}%</output>
     <button type="button" className="theme-opacity-reset" onClick={() => setThemeWorkspaceOpacity(null)}>恢复主题默认</button>
-    <p>{MIN_WORKSPACE_OPACITY}% 背景更明显 ← → 100% 纯净实色。每套主题分别记住；文字、输入框保持清楚。</p>
+    <p>0% 完整风景，不加蒙层 ← → 100% 纯净实色。每套主题分别记住；输入框保留清晰衬底。</p>
   </div>
 }
 
