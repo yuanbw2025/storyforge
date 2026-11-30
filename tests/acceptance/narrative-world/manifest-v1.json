@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop99-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop99-v1.json",
+        "sha256": "71a65494f636b4f0dd2b272a8c8e9ad59d229cfc68ace71dc31b0928fa2e30a6",
+        "note": "Preserve workshop99 before native workshop/preview UI and nonpersistent explicit presentation witnesses for quality issues, owned errors and adoption failures. Independently measure the final consumer/presentation dependency closure; retain the corpus, deterministic observations, gaps, unsupported outcomes and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-detail-ui98-v1.json",
         "sha256": "3d90510fda4d01f6c263ff35bc3cac7de70543e6cb79cdea5bb0d9bb1fc0c3f2",
@@ -2114,6 +2119,7 @@
     "src/components/outline/DetailedSceneCard.tsx",
     "src/components/outline/OutlinePanel.tsx",
     "src/components/outline/ScenePanel.tsx",
+    "src/components/outline/WorkshopQualityFeedback.tsx",
     "src/components/outline/useDetailedOutlineGenerationController.ts",
     "src/components/outline/useOutlineGenerationController.ts",
     "src/components/product/ProductProductionStudio.tsx",
@@ -2217,6 +2223,12 @@
     "src/i18n/domains/outline-rules-generation/fr.json",
     "src/i18n/domains/outline-rules-generation/it.json",
     "src/i18n/domains/outline-rules-generation/zh-CN.json",
+    "src/i18n/domains/outline-workshop-ui/de.json",
+    "src/i18n/domains/outline-workshop-ui/en.json",
+    "src/i18n/domains/outline-workshop-ui/es.json",
+    "src/i18n/domains/outline-workshop-ui/fr.json",
+    "src/i18n/domains/outline-workshop-ui/it.json",
+    "src/i18n/domains/outline-workshop-ui/zh-CN.json",
     "src/i18n/domains/outline-workshop/de.json",
     "src/i18n/domains/outline-workshop/en.json",
     "src/i18n/domains/outline-workshop/es.json",
@@ -2255,6 +2267,8 @@
     "src/i18n/outline-rules-repair.ts",
     "src/i18n/outline-workshop-catalogs.ts",
     "src/i18n/outline-workshop-source.ts",
+    "src/i18n/outline-workshop-ui-source.ts",
+    "src/i18n/outline-workshop-ui.ts",
     "src/i18n/outline-workshop.ts",
     "src/i18n/prompts/catalog.json",
     "src/i18n/prompts/de.json",
@@ -2397,6 +2411,7 @@
     "src/lib/outline/generation-plan.ts",
     "src/lib/outline/generation-request.ts",
     "src/lib/outline/prompt-instructions.ts",
+    "src/lib/outline/workshop-presentation.ts",
     "src/lib/outline/workshop.ts",
     "src/lib/product-platform/workspace-install.ts",
     "src/lib/product-production/commands.ts",

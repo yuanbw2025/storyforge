@@ -202,6 +202,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/detail-generation\/[^/]+\.json$/.test(id)) return 'i18n-detail-generation'
   if (/\/src\/i18n\/domains\/detail-ui\/[^/]+\.json$/.test(id)) return 'i18n-detail-ui'
   if (/\/src\/i18n\/domains\/outline-workshop\/[^/]+\.json$/.test(id)) return 'i18n-outline-workshop'
+  if (/\/src\/i18n\/domains\/outline-workshop-ui\/[^/]+\.json$/.test(id)) return 'i18n-outline-workshop-ui'
   if (/\/src\/i18n\/domains\/outline-copilot\/[^/]+\.json$/.test(id)) return 'i18n-outline-copilot'
   if (/\/src\/i18n\/domains\/world-rules-ui\/[^/]+\.json$/.test(id)) return 'i18n-world-rules-ui'
   // Rule navigation shares these passive dictionaries with strict AI context

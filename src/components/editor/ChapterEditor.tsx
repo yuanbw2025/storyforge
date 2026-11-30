@@ -3532,7 +3532,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           <PromptPreviewGate
             messages={pendingGeneration.prepared.messages}
             contextEvidence={pendingGeneration.assembled}
-            backLabel="取消本次预览"
+            backAction="cancel"
             onBack={() => setPendingGeneration(null)}
             onConfirm={messages => {
               const pending = pendingGeneration

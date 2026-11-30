@@ -1,3 +1,4 @@
+import { WorkshopUiErrorV1, workshopUiTranslatorV1, type WorkshopUiKeyV1 } from '../../src/i18n/outline-workshop-ui-source'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -93,7 +94,7 @@ vi.mock('../../src/lib/fact-ledger/setting-assertions', async importOriginal => 
   return { ...original, readCanonAssertions: vi.fn(async () => []) }
 })
 
-import { setLang } from '../../src/i18n'
+import { getLang, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { captureOutlineWorkshopInstructionsV1 } from '../../src/i18n/outline-workshop'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
@@ -169,7 +170,8 @@ async function mount() {
   return { host, onAdopt, onClose }
 }
 
-function button(host: HTMLElement, text: string): HTMLButtonElement {
+function button(host: HTMLElement, key: WorkshopUiKeyV1): HTMLButtonElement {
+  const text = workshopUiTranslatorV1(getLang())(key)
   return Array.from(host.querySelectorAll('button'))
     .find(item => item.textContent?.includes(text)) as HTMLButtonElement
 }
@@ -220,7 +222,10 @@ describe('I18N · full five-stage chapter workshop requests', () => {
     await setLang(locale)
     const { host, onAdopt } = await mount()
     for (const stage of OUTLINE_WORKSHOP_STAGES) {
-      await act(async () => { button(host, '生成本步').click() })
+      const visible = host.cloneNode(true) as HTMLElement
+      visible.querySelectorAll('[data-i18n-original-content], [data-i18n-original-diagnostic]').forEach(node => node.remove())
+      if (locale !== 'zh-CN') expect(visible.textContent).not.toMatch(/\p{Script=Han}/u)
+      await act(async () => { button(host, 'generate').click() })
       await vi.waitFor(() => expect(mocks.start).toHaveBeenCalledTimes(OUTLINE_WORKSHOP_STAGES.indexOf(stage) + 1))
       await act(async () => { await Promise.resolve() })
       expect(onAdopt).not.toHaveBeenCalled()
@@ -228,9 +233,9 @@ describe('I18N · full five-stage chapter workshop requests', () => {
       const messages = call[0] as Array<{ role: string; content: string }>
       expect(messages[0].content).toBe(outlineWorkshopTranslatorV1(await captureOutlineWorkshopInstructionsV1(locale))(`system_${stage}`))
       if (locale !== 'zh-CN') expect(messages.map(message => message.content).join('\n')).not.toMatch(/\p{Script=Han}/u)
-      if (stage !== 'scenes') await act(async () => { button(host, '确认本步并进入下一步').click() })
+      if (stage !== 'scenes') await act(async () => { button(host, 'confirm').click() })
     }
-    await act(async () => { button(host, '确认采纳场景卡').click() })
+    await act(async () => { button(host, 'adopt').click() })
     expect(onAdopt).toHaveBeenCalledOnce()
     expect(mocks.start.mock.calls.map(call => call[2]?.category)).toEqual(['outline.workshop.scan', 'outline.workshop.motivation', 'outline.workshop.collision', 'review.outline-workshop', 'outline.workshop.scenes'])
   })
@@ -273,7 +278,7 @@ it.each(SUPPORTED_LOCALES)('%s keeps the real preview message and author edits a
   setLang(locale)
   const { host, onAdopt } = await mount()
   await act(async () => { (host.querySelector('input[type=checkbox]') as HTMLInputElement).click() })
-  await act(async () => { button(host, '生成本步').click() })
+  await act(async () => { button(host, 'generate').click() })
   await vi.waitFor(() => expect(host.querySelector('[data-testid=prompt-preview-gate]')).not.toBeNull())
   const textarea = host.querySelector('textarea') as HTMLTextAreaElement, original = textarea.value
   await act(async () => {
@@ -282,7 +287,7 @@ it.each(SUPPORTED_LOCALES)('%s keeps the real preview message and author edits a
   })
   await act(async () => setLang(locale === 'es' ? 'en' : 'es'))
   expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe(original + '\nAUTHOR_PREVIEW_EDIT')
-  await act(async () => { button(host, '发送本次版本').click() })
+  await act(async () => { button(host, 'previewSend').click() })
   await vi.waitFor(() => expect(mocks.start).toHaveBeenCalledOnce())
   expect((mocks.start.mock.calls[0][0] as Array<{ content: string }>)[0].content).toBe(original + '\nAUTHOR_PREVIEW_EDIT')
   expect(onAdopt).not.toHaveBeenCalled()
@@ -295,7 +300,7 @@ it.each(SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN'))('%s passes the c
   let release!: (value: typeof assembled) => void
   vi.mocked(assembleContext).mockImplementationOnce(() => new Promise(resolve => { release = resolve }))
   await act(async () => setLang(locale))
-  await act(async () => { button(host, '生成本步').click() })
+  await act(async () => { button(host, 'generate').click() })
   await vi.waitFor(() => expect(release).toBeTypeOf('function'))
   expect(vi.mocked(assembleContext).mock.calls[1][0].locale).toBe(locale)
   await act(async () => setLang(locale === 'es' ? 'fr' : 'es'))
@@ -303,4 +308,35 @@ it.each(SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN'))('%s passes the c
   await vi.waitFor(() => expect(mocks.start).toHaveBeenCalledOnce())
   expect((mocks.start.mock.calls[0][0] as Array<{ content: string }>)[0].content).toBe(outlineWorkshopTranslatorV1(await captureOutlineWorkshopInstructionsV1(locale))('system_scan'))
   expect(onAdopt).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s keeps an owned node failure as the same transient cause when the UI language changes', async locale => {
+  setLang(locale)
+  const { host } = await mount(), failure = new WorkshopUiErrorV1('errorPrerequisite', { stage: 'collision' })
+  mocks.start.mockRejectedValueOnce(failure)
+  await act(async () => { button(host, 'generate').click() })
+  await vi.waitFor(() => expect(host.querySelector('[role=alert]')?.textContent).toContain(failure.formatNative(locale)))
+  const next = locale === 'es' ? 'fr' : 'es'
+  await act(async () => setLang(next))
+  expect(host.querySelector('[role=alert]')?.textContent).toContain(failure.formatNative(next))
+  expect(mocks.start).toHaveBeenCalledOnce()
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+})
+
+it.each(SUPPORTED_LOCALES)('%s folds an unknown read diagnostic, switches labels without rereading, and retries only explicitly', async locale => {
+  setLang(locale)
+  vi.mocked(assembleContext).mockRejectedValueOnce(new Error('原始存储故障 <img src=x>'))
+  const { host } = await mount()
+  await vi.waitFor(() => expect(host.querySelector('[role=alert]')).not.toBeNull())
+  expect(host.querySelector('[data-i18n-original-diagnostic]')?.textContent).toBe('原始存储故障 <img src=x>')
+  expect(host.querySelector('details')?.open).toBe(false)
+  expect(host.querySelector('img')).toBeNull()
+  const next = locale === 'es' ? 'en' : 'es'
+  await act(async () => setLang(next))
+  expect(assembleContext).toHaveBeenCalledOnce()
+  expect(host.querySelector('[role=alert] > p')?.textContent).toBe(workshopUiTranslatorV1(next)('failedLoad'))
+  expect(mocks.start).not.toHaveBeenCalled()
+  await act(async () => { button(host, 'retry').click() })
+  await vi.waitFor(() => expect(host.querySelector('[role=alert]')).toBeNull())
+  expect(assembleContext).toHaveBeenCalledTimes(2)
 })

@@ -1,3 +1,4 @@
+import { workshopAdoptionFailureCauseV1 } from '../../i18n/outline-workshop-ui'
 import { useTranslation } from '../../i18n'
 import { detailUiTranslator, DetailUiErrorV1 } from '../../i18n/detail-ui-source'
 import { detailUiFailureText, detailUiToastFailure, detailUiText, type DetailUiFailure } from '../../i18n/detail-ui'
@@ -160,7 +161,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
       ),
     })
     if (!result.ok) {
-      toast.error(detailUiToastFailure(result.reason, 'errorWorkshopAdopt'))
+      toast.error(detailUiToastFailure(workshopAdoptionFailureCauseV1(result), 'errorWorkshopAdopt'))
       return false
     }
     await loadAll(projectId)

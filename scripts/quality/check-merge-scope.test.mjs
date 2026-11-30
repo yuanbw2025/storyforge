@@ -1078,3 +1078,20 @@ test('workshop resources and callers retain all five native requests, actual pre
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('native workshop UI retains original gate verdicts, source-owned diagnostics, preview drafts and adoption callers', () => {
+  for (const path of ['src/i18n/domains/outline-workshop-ui/de.json', 'src/i18n/outline-workshop-ui-source.ts',
+    'src/i18n/outline-workshop-ui.ts', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts', 'src/i18n/catalog-source-hashes.json',
+    'src/lib/outline/workshop.ts', 'src/lib/outline/workshop-presentation.ts', 'src/lib/outline/adopt-workshop.ts',
+    'src/components/outline/ChapterOutlineWorkshop.tsx', 'src/components/outline/WorkshopQualityFeedback.tsx',
+    'src/components/outline/ScenePanel.tsx', 'src/components/shared/PromptPreviewGate.tsx', 'src/components/editor/ChapterEditor.tsx',
+    'src/lib/consistency/finding-messages.ts', 'src/i18n/consistency-findings.ts',
+    'tests/fixtures/i18n/workshop-quality-fixture.ts', 'tests/fixtures/i18n/workshop-quality-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-workshop-ui.test.tsx', 'R-I18N-outline-workshop.test.tsx', 'R-PIPELINE2-workshop.test.ts',
+      'R-PIPELINE2-workshop-ui.test.tsx', 'R-PIPELINE2-workshop-adopt.test.ts', 'R-PIPELINE1-prompt-preview-gate.test.tsx',
+      'R-I18N-detail-ui.test.tsx', 'R-HARNESS37-detailed-outline-entry.test.tsx',
+      'R-HARNESS8-detailed-outline-generation-durable.test.ts', 'R-HARNESS10-detailed-outline-batch-durable.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

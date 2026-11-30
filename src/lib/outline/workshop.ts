@@ -1,3 +1,5 @@
+import { WorkshopUiErrorV1 } from '../../i18n/outline-workshop-ui-source'
+import { withWorkshopIssuePresentationV1, withWorkshopDefaultCategoryV1 } from './workshop-presentation'
 import { outlineWorkshopTranslatorV1, type OutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop-source'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import {
@@ -55,10 +57,10 @@ export function confirmWorkshopArtifact(
   const index = OUTLINE_WORKSHOP_STAGES.indexOf(stage)
   for (const required of OUTLINE_WORKSHOP_STAGES.slice(0, index)) {
     if (!artifacts[required]?.trim()) {
-      throw new Error(`必须先确认“${OUTLINE_WORKSHOP_STAGE_META[required].title}”。`)
+      throw new WorkshopUiErrorV1('errorPrerequisite', { stage: required })
     }
   }
-  if (!output.trim()) throw new Error('当前节点没有可确认的产物。')
+  if (!output.trim()) throw new WorkshopUiErrorV1('errorNoArtifact')
   return {
     artifacts: { ...artifacts, [stage]: output.trim() },
     nextStage: OUTLINE_WORKSHOP_STAGES[index + 1] ?? null,
@@ -235,12 +237,12 @@ function parseAdvisories(raw: string, generatedDraft: string): WorkshopAdvisory[
     const quote = String(row.quote ?? '').trim()
     const reason = String(row.reason ?? '').trim()
     if (!quote || !reason || !generatedDraft.includes(quote)) return []
-    return [{
+    return [withWorkshopDefaultCategoryV1({
       category: String(row.category ?? '其它').trim() || '其它',
       quote,
       reason,
       suggestion: String(row.suggestion ?? '').trim(),
-    }]
+    }, !String(row.category ?? '').trim())]
   })
 }
 
@@ -259,10 +261,10 @@ export function evaluateWorkshopQuality(input: {
     [],
     input.knownCharacterNames,
   )
-  heldFindings.forEach((finding, index) => issues.push({
+  heldFindings.forEach((finding, index) => issues.push(withWorkshopIssuePresentationV1({
     code: `held-item:${index}`,
     message: `${finding.reason} 引文：“${finding.quote}”`,
-  }))
+  }, { kind: 'consistency', finding })))
 
   const cognitionReferences = parseCognitionReferences(
     input.raw,
@@ -273,10 +275,10 @@ export function evaluateWorkshopQuality(input: {
     input.generatedDraft,
     cognitionReferences,
     input.cognition.projected,
-  ).forEach((finding, index) => issues.push({
+  ).forEach((finding, index) => issues.push(withWorkshopIssuePresentationV1({
     code: `cognition:${index}`,
     message: `${finding.reason} 引文：“${finding.quote}”`,
-  }))
+  }, { kind: 'consistency', finding })))
 
   const canonById = new Map(
     input.canonFacts.filter(fact => fact.id != null).map(fact => [fact.id!, fact]),
@@ -289,10 +291,10 @@ export function evaluateWorkshopQuality(input: {
         normalizeConstitutionValue(claim.proposedValue)
         !== normalizeConstitutionValue(fact.value)
       ) {
-        issues.push({
+        issues.push(withWorkshopIssuePresentationV1({
           code: `canon:${index}`,
           message: `草案采用“${claim.proposedValue}”，与作者确认的“${fact.subjectName}｜${fact.predicate}：${fact.value}”冲突。引文：“${claim.quote}”`,
-        })
+        }, { kind: 'canon', proposedValue: claim.proposedValue, subject: fact.subjectName, predicate: fact.predicate, value: fact.value, quote: claim.quote }))
       }
     })
 

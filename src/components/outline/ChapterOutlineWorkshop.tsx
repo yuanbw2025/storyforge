@@ -1,4 +1,10 @@
-import { getLang } from '../../i18n'
+import { WorkshopUiErrorV1, workshopUiTranslatorV1 } from '../../i18n/outline-workshop-ui-source'
+import { workshopUiPartsV1, workshopFailureTextV1, workshopStagePresentationV1, type WorkshopFailureV1 } from '../../i18n/outline-workshop-ui'
+import { withWorkshopIssuePresentationV1 } from '../../lib/outline/workshop-presentation'
+import { formatNumber } from '../../i18n/format'
+import MasterFailure from '../agent/MasterFailure'
+import WorkshopQualityFeedback from './WorkshopQualityFeedback'
+import { getLang, useTranslation } from '../../i18n'
 import { captureOutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop'
 import { outlineWorkshopTranslatorV1, type OutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop-source'
 import type { LangCode } from '../../i18n/catalog'
@@ -28,7 +34,6 @@ import {
   evaluateWorkshopQuality,
   extractWorkshopSceneNarrative,
   formatWorkshopCanonCatalog,
-  OUTLINE_WORKSHOP_STAGE_META,
   OUTLINE_WORKSHOP_STAGES,
   rewindWorkshopArtifacts,
   type OutlineWorkshopArtifacts,
@@ -93,6 +98,7 @@ export default function ChapterOutlineWorkshop({
   onAdopt,
   onClose,
 }: Props) {
+  const { lang } = useTranslation(), u = workshopUiTranslatorV1(lang), stageMeta = workshopStagePresentationV1(lang)
   const ai = useAIStream()
   const stopAIRef = useRef(ai.stop)
   stopAIRef.current = ai.stop
@@ -101,7 +107,7 @@ export default function ChapterOutlineWorkshop({
   const runRef = useRef(0)
   const [evidence, setEvidence] = useState<WorkshopEvidence | null>(null)
   const [initializing, setInitializing] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<WorkshopFailureV1 | null>(null)
   const [activeStage, setActiveStage] = useState<OutlineWorkshopStage>('scan')
   const [artifacts, setArtifacts] = useState<OutlineWorkshopArtifacts>({})
   const [draft, setDraft] = useState('')
@@ -119,7 +125,7 @@ export default function ChapterOutlineWorkshop({
   ), [chapter.id, nodes])
 
   const readEvidence = useCallback(async (locale: LangCode): Promise<WorkshopEvidence> => {
-    if (chapter.id == null || project.id == null) throw new Error('章节身份缺失。')
+    if (chapter.id == null || project.id == null) throw new WorkshopUiErrorV1('errorIdentity')
     const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
       assembleContext({
         locale,
@@ -161,7 +167,7 @@ export default function ChapterOutlineWorkshop({
     const requestId = requestRef.current + 1
     requestRef.current = requestId
     setInitializing(true)
-    setError('')
+    setError(null)
     setEvidence(null)
     try {
       const loaded = await readEvidence(getLang())
@@ -169,7 +175,7 @@ export default function ChapterOutlineWorkshop({
       setEvidence(loaded)
     } catch (reason) {
       if (requestRef.current !== requestId) return
-      setError(reason instanceof Error ? reason.message : '未知错误')
+      setError({ cause: reason, fallback: 'failedLoad' })
     } finally {
       if (requestRef.current === requestId) setInitializing(false)
     }
@@ -198,7 +204,7 @@ export default function ChapterOutlineWorkshop({
     if (!validationEvidence) return {
       gate: {
         status: 'blocked',
-        issues: [{ code: 'evidence-missing', message: '校验证据尚未准备完成。' }],
+        issues: [withWorkshopIssuePresentationV1({ code: 'evidence-missing', message: workshopUiTranslatorV1('zh-CN')('errorEvidence') }, { kind: 'evidence' })],
       },
       advisories: [],
     }
@@ -213,7 +219,7 @@ export default function ChapterOutlineWorkshop({
   }, [characters, evidence, generatedDraft])
 
   const buildNode = useCallback((stage: OutlineWorkshopStage, instructions?: OutlineWorkshopInstructionsV1, validationEvidence = evidence) => {
-    if (project.id == null || chapter.id == null) throw new Error('章节身份缺失。')
+    if (project.id == null || chapter.id == null) throw new WorkshopUiErrorV1('errorIdentity')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
@@ -237,7 +243,7 @@ export default function ChapterOutlineWorkshop({
     setRunning(true)
     setDraft('')
     setQuality(null)
-    setError('')
+    setError(null)
     ai.reset()
     ai.setOperation(`outline.workshop.${runningStage}`)
     try {
@@ -258,7 +264,7 @@ export default function ChapterOutlineWorkshop({
       if (runningStage === 'quality') setQuality(evaluate(result.output, snapshot.generatedDraft, snapshot.evidence))
     } catch (reason) {
       if (runRef.current !== runId) return
-      setError(reason instanceof Error ? reason.message : '节点执行失败')
+      setError({ cause: reason, fallback: 'failedNode' })
     } finally {
       if (runRef.current === runId) setRunning(false)
     }
@@ -270,7 +276,7 @@ export default function ChapterOutlineWorkshop({
     const preparationId = ++runRef.current
     setRunning(true)
     setPromptPreview(null)
-    setError('')
+    setError(null)
     try {
       const instructions = await captureOutlineWorkshopInstructionsV1(locale)
       const loaded = evidence.locale === locale ? evidence : await readEvidence(locale)
@@ -291,7 +297,7 @@ export default function ChapterOutlineWorkshop({
       if (transparentMode) setPromptPreview(snapshot)
       else await runPrepared(snapshot)
     } catch (reason) {
-      if (runRef.current === preparationId) setError(reason instanceof Error ? reason.message : '无法准备当前节点')
+      if (runRef.current === preparationId) setError({ cause: reason, fallback: 'failedPrepare' })
     } finally {
       if (runRef.current === preparationId) setRunning(false)
     }
@@ -314,7 +320,7 @@ export default function ChapterOutlineWorkshop({
         ai.reset()
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法确认当前节点')
+      setError({ cause: reason, fallback: 'failedConfirm' })
     }
   }
 
@@ -340,7 +346,7 @@ export default function ChapterOutlineWorkshop({
       const ok = await onAdopt(draft)
       if (ok) onClose()
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '采纳场景卡失败')
+      setError({ cause: reason, fallback: 'failedAdopt' })
     } finally {
       setAdopting(false)
     }
@@ -356,18 +362,18 @@ export default function ChapterOutlineWorkshop({
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
             <Sparkles className="h-4 w-4 text-accent" />
-            五阶段章纲工坊 · {chapter.title}
+            {workshopUiPartsV1(lang, 'title', { title: chapter.title }).map((part, index) => part.original ? <span key={index} data-i18n-original-content="workshop-chapter-title">{part.text}</span> : part.text)}
           </h3>
           <p className="mt-1 text-[11px] text-text-muted">
-            深度模式预计调用 5 次模型；所有中间产物仅保留在本次会话，最终场景卡仍需作者确认采纳。
+            {u('intro')}
           </p>
         </div>
-        <button onClick={onClose} className="p-1 text-text-muted hover:text-text-primary" aria-label="关闭章纲工坊">
+        <button onClick={onClose} className="p-1 text-text-muted hover:text-text-primary" aria-label={u('close')}>
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1" aria-label="工坊步骤">
+      <div className="mt-3 flex flex-wrap items-center gap-1" aria-label={u('steps')}>
         {OUTLINE_WORKSHOP_STAGES.map((stage, index) => {
           const confirmed = Boolean(artifacts[stage])
           const active = stage === activeStage
@@ -384,10 +390,10 @@ export default function ChapterOutlineWorkshop({
                       ? 'bg-success/10 text-success hover:bg-success/20'
                       : 'bg-bg-elevated text-text-muted'
                 } disabled:cursor-not-allowed disabled:opacity-50`}
-                title={index < activeIndex ? '从此步重做，清空其后会话产物' : undefined}
+                title={index < activeIndex ? u('rewind') : undefined}
               >
                 {confirmed && <Check className="mr-1 inline h-3 w-3" />}
-                {index + 1}. {OUTLINE_WORKSHOP_STAGE_META[stage].title}
+                {formatNumber(lang, index + 1)}. {stageMeta[stage].title}
               </button>
               {index < OUTLINE_WORKSHOP_STAGES.length - 1 && (
                 <ChevronRight className="h-3 w-3 text-text-muted" />
@@ -399,23 +405,23 @@ export default function ChapterOutlineWorkshop({
 
       {initializing ? (
         <div className="mt-4 flex items-center gap-2 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin" /> 正在按注册表装配本章证据...
+          <Loader2 className="h-4 w-4 animate-spin" /> {u('loading')}
         </div>
       ) : error && !evidence ? (
         <div className="mt-4 flex items-start justify-between gap-3 rounded border border-error/30 bg-error/10 p-3 text-xs text-error">
-          <span>{error}</span>
-          <button onClick={() => { void initialize() }} className="shrink-0 underline">重试</button>
+          <MasterFailure className="min-w-0" cause={error.cause} message={workshopFailureTextV1(lang, error)} />
+          <button onClick={() => { void initialize() }} className="shrink-0 underline">{u('retry')}</button>
         </div>
       ) : evidence ? (
         <div className="mt-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-bg-elevated px-3 py-2 text-[11px]">
             <span className="text-text-secondary">
-              当前：<strong>{OUTLINE_WORKSHOP_STAGE_META[activeStage].title}</strong>
-              <span className="ml-2 text-text-muted">{OUTLINE_WORKSHOP_STAGE_META[activeStage].description}</span>
+              {u('current')}<strong>{stageMeta[activeStage].title}</strong>
+              <span className="ml-2 text-text-muted">{stageMeta[activeStage].description}</span>
             </span>
             <span className="text-text-muted">
-              登记上下文约 {evidence.assembled.totalInputTokens.toLocaleString()} tokens
-              {lastInputTokens > 0 && ` · 本节点约 ${lastInputTokens.toLocaleString()}`}
+              {u('contextTokens', { tokens: formatNumber(lang, evidence.assembled.totalInputTokens) })}
+              {lastInputTokens > 0 && u('nodeTokens', { tokens: formatNumber(lang, lastInputTokens) })}
             </span>
           </div>
 
@@ -429,13 +435,13 @@ export default function ChapterOutlineWorkshop({
               }}
               className="mt-0.5 accent-accent"
             />
-            每个节点发送前预览/编辑最终消息（一次性，不保存）
+            {u('transparent')}
           </label>
 
           {promptPreview ? (
             <PromptPreviewGate
               messages={promptPreview.prepared.messages}
-              backLabel="返回当前步骤"
+              backAction="step"
               onBack={() => setPromptPreview(null)}
               onConfirm={messages => { void runPrepared(promptPreview, messages) }}
             />
@@ -444,7 +450,8 @@ export default function ChapterOutlineWorkshop({
               {(displayedOutput || running) ? (
                 <div className="space-y-2">
                   <textarea
-                    aria-label={`${OUTLINE_WORKSHOP_STAGE_META[activeStage].title}产物`}
+                    aria-label={u('outputAria', { stage: stageMeta[activeStage].title })}
+                    data-i18n-original-content="workshop-candidate"
                     value={displayedOutput}
                     disabled={running}
                     onChange={event => {
@@ -466,51 +473,28 @@ export default function ChapterOutlineWorkshop({
                       }}
                       className="flex items-center gap-1 text-xs text-error"
                     >
-                      <Square className="h-3 w-3" /> 停止本步
+                      <Square className="h-3 w-3" /> {u('stop')}
                     </button>
                   )}
                 </div>
               ) : (
                 <p className="rounded border border-dashed border-border p-4 text-center text-xs text-text-muted">
-                  本步尚未生成。系统只会注入该节点需要的登记上下文和已确认前序产物。
+                  {u('empty')}
                 </p>
               )}
 
-              {quality && (
-                <div className="space-y-2">
-                  {quality.gate.issues.length > 0 && (
-                    <div className="rounded border border-error/30 bg-error/10 p-3 text-xs text-error">
-                      <p className="font-medium">确定性闸门阻断，不能进入场景卡：</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {quality.gate.issues.map(issue => <li key={issue.code}>{issue.message}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                  {quality.advisories.length > 0 && (
-                    <div className="rounded border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-                      <p className="font-medium">软性质量建议（由作者判断）：</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {quality.advisories.map((item, index) => (
-                          <li key={`${item.category}-${index}`}>
-                            {item.category}：{item.reason}{item.suggestion ? `；建议：${item.suggestion}` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
+              {quality && <WorkshopQualityFeedback quality={quality} />}
 
               {stageAttempts.length > 1 && (
                 <details className="rounded border border-border bg-bg-base p-2">
                   <summary className="cursor-pointer text-[11px] text-text-secondary">
                     <GitCompareArrows className="mr-1 inline h-3 w-3" />
-                    比较本步历史版本（{stageAttempts.length}）
+                    {u('history', { count: formatNumber(lang, stageAttempts.length) })}
                   </summary>
                   <div className="mt-2 grid gap-2 lg:grid-cols-2">
                     {stageAttempts.slice(-2).map((attempt, index) => (
                       <div key={`${attempt.slice(0, 20)}-${index}`} className="min-w-0">
-                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] leading-5 text-text-secondary">
+                        <pre data-i18n-original-content="workshop-attempt" className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] leading-5 text-text-secondary">
                           {attempt}
                         </pre>
                         <button
@@ -518,7 +502,7 @@ export default function ChapterOutlineWorkshop({
                           onClick={() => setDraft(attempt)}
                           className="mt-1 text-[10px] text-accent hover:underline"
                         >
-                          采用此版本继续编辑
+                          {u('useVersion')}
                         </button>
                       </div>
                     ))}
@@ -528,7 +512,7 @@ export default function ChapterOutlineWorkshop({
 
               {error && (
                 <div className="flex items-start gap-2 text-xs text-error">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><MasterFailure className="min-w-0" cause={error.cause} message={workshopFailureTextV1(lang, error)} />
                 </div>
               )}
 
@@ -540,7 +524,7 @@ export default function ChapterOutlineWorkshop({
                   className="flex items-center gap-1 rounded border border-accent/30 px-2.5 py-1 text-xs text-accent hover:bg-accent/10 disabled:opacity-40"
                 >
                   {draft ? <RotateCcw className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
-                  {draft ? '重新生成本步' : '生成本步'}
+                  {u(draft ? 'regenerate' : 'generate')}
                 </button>
                 {activeStage === 'scenes' ? (
                   <button
@@ -549,7 +533,7 @@ export default function ChapterOutlineWorkshop({
                     onClick={() => { void adoptScenes() }}
                     className="rounded bg-success px-3 py-1 text-xs text-white hover:opacity-90 disabled:opacity-40"
                   >
-                    {adopting ? '正在采纳...' : '确认采纳场景卡'}
+                    {u(adopting ? 'adopting' : 'adopt')}
                   </button>
                 ) : (
                   <button
@@ -558,7 +542,7 @@ export default function ChapterOutlineWorkshop({
                     onClick={confirmCurrent}
                     className="rounded bg-accent px-3 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-40"
                   >
-                    确认本步并进入下一步
+                    {u('confirm')}
                   </button>
                 )}
               </div>

@@ -258,6 +258,21 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/outline-workshop-ui\/|outline-workshop-ui(?:-source)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts',
+      'src/lib/outline/workshop.ts', 'src/lib/outline/workshop-presentation.ts', 'src/lib/outline/adopt-workshop.ts',
+      'src/components/outline/ChapterOutlineWorkshop.tsx', 'src/components/outline/WorkshopQualityFeedback.tsx',
+      'src/components/outline/ScenePanel.tsx', 'src/components/shared/PromptPreviewGate.tsx', 'src/components/editor/ChapterEditor.tsx',
+      'src/lib/consistency/finding-messages.ts', 'src/i18n/consistency-findings.ts',
+      'tests/fixtures/i18n/workshop-quality-fixture.ts', 'tests/fixtures/i18n/workshop-quality-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-workshop-ui.test.tsx', 'tests/regression/R-I18N-outline-workshop.test.tsx',
+      'tests/regression/R-PIPELINE2-workshop.test.ts', 'tests/regression/R-PIPELINE2-workshop-ui.test.tsx',
+      'tests/regression/R-PIPELINE2-workshop-adopt.test.ts', 'tests/regression/R-PIPELINE1-prompt-preview-gate.test.tsx',
+      'tests/regression/R-I18N-detail-ui.test.tsx', 'tests/regression/R-HARNESS37-detailed-outline-entry.test.tsx',
+      'tests/regression/R-HARNESS8-detailed-outline-generation-durable.test.ts',
+      'tests/regression/R-HARNESS10-detailed-outline-batch-durable.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/outline-workshop\/|outline-workshop(?:-source|-catalogs)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/message-domain.ts', 'src/i18n/registered-context.ts',
       'src/lib/outline/workshop.ts', 'src/components/outline/ChapterOutlineWorkshop.tsx',
