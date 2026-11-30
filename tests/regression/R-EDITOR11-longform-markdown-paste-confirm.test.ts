@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -157,6 +157,35 @@ describe('EDITOR11 · 大段粘贴预览确认、取消与生命周期 abort', (
     await expect(snapshot.draft).rejects.toBeTruthy()
     expect(host.querySelector('.cm-editor')).toBeNull()
     host.remove()
+  })
+
+  it.each(['cancel', 'failure'] as const)('未确认的解析拒绝被立即处理且保留原 Promise：%s', async kind => {
+    const f = await fixture()
+    const errors: Error[] = []
+    let pending: { cancel: () => void; draft: Promise<AuthoringPasteDraftV1> } | undefined
+    const host = document.createElement('div')
+    document.body.append(host)
+    const session = new LongformMarkdownSessionV1({
+      identity: buildLongformMarkdownIdentityV1(f.scope, f.chapterId, f.chapter.ragDocumentId!),
+      html: '<p>甲</p>', parent: host,
+      onHtmlChange: () => {}, onError: error => errors.push(error), onRichText: () => {},
+      onLargePaste: value => { pending = value; if (kind === 'cancel') value.cancel() },
+    })
+    const failure = new Error('解析失败')
+    const spy = kind === 'failure' ? vi.spyOn(session.view, 'preparePaste').mockRejectedValue(failure) : undefined
+    try {
+      dispatchPaste(LARGE, session.view.view.contentDOM)
+      // Deliberately leave the consumer unattached across an event-loop turn.
+      // Vitest must not see an unhandled rejection while the UI awaits a decision.
+      await new Promise(resolve => setTimeout(resolve, 30))
+      await expect(pending!.draft).rejects.toMatchObject(kind === 'cancel' ? { name: 'AbortError' } : { message: '解析失败' })
+      expect(errors).toEqual(kind === 'cancel' ? [] : [failure])
+      expect(session.getHtml()).toBe('<p>甲</p>')
+      expect(session.getSourceRevision()).toBe(0)
+      expect((await db.chapters.get(f.chapterId))!.content).toBe('<p>甲</p>')
+    } finally {
+      spy?.mockRestore(); session.destroy(); host.remove()
+    }
   })
 
   it('普通小段粘贴不被拦截：不触发 onLargePaste', async () => {

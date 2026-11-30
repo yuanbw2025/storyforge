@@ -22,7 +22,8 @@ describe('current UI is the only application foundation', () => {
     expect(safeSettingsReturn('/ttrpg/play?project=1&session=9')).toBe('/ttrpg/play?project=1&session=9')
     for(const value of ['https://other.test','//other.test','/play/../settings','/play\\other',null])expect(safeSettingsReturn(value)).toBeNull()
     for (const theme of THEME_OPTIONS) expect(resolveStoryForgeTheme(theme.id)).toBe(theme.id)
-    for(const value of ['unknown','warm','jade','slate','forge','scroll','paper','storyforge',null])expect(resolveStoryForgeTheme(value)).toBe('storyforge')
+    expect(THEME_OPTIONS[0].id).toBe('ember')
+    for(const value of ['unknown','warm','jade','slate','forge','scroll','paper',null])expect(resolveStoryForgeTheme(value)).toBe('ember')
   })
   it('retired UI files and loading escape hatches cannot return', () => {
     for(const file of ['src/pages/ProductHubPage.tsx','src/pages/product-hub.css','src/pages/PreviewRoutePage.tsx','src/components/layout/Sidebar.tsx','src/components/guide/WelcomeGuide.tsx','public/world-map-cangyun.svg'])expect(existsSync(file),file).toBe(false)

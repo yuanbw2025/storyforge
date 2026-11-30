@@ -16,7 +16,7 @@ function contrast(foreground: string, background: string, backdrop?: string) {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
 }
 
-test('all fourteen themes persist, preserve prose and keep editor and dialog actions readable', async ({ page }) => {
+test('all registered themes persist, preserve prose and keep editor and dialog actions readable', async ({ page }) => {
   // Keep all four page loads per theme and the shared manuscript assertions;
   // shared CI runners can reach the final theme after the local three-minute budget.
   test.setTimeout(process.env.CI ? 300_000 : 180_000)

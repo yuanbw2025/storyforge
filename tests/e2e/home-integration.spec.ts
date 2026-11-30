@@ -1,5 +1,24 @@
 import {appendFile} from 'node:fs/promises'
 import {expect,test,type Page} from '@playwright/test'
+
+test('scene opacity preserves built-in artwork at both transparent and opaque endpoints', async ({ page }) => {
+ await page.goto('./home')
+ const harbor = page.locator('.home-builtin').filter({has: page.getByRole('heading', {name: '雾港：失潮钟声', exact: true})})
+ for (const theme of ['ember', 'storyforge', 'rain-study', 'warm-xuan'] as const) {
+  for (const opacity of [0, 100]) {
+   await page.evaluate(async ({theme, opacity}) => {
+    const load = new Function('path', 'return import(path)') as (path: string) => Promise<typeof import('../../src/lib/theme')>
+    const appearance = await load('/storyforge/src/lib/theme.ts')
+    appearance.applyStoryForgeTheme(theme)
+    appearance.setThemeWorkspaceOpacity(opacity)
+   }, {theme, opacity})
+   await expect(page.locator('html')).toHaveAttribute('data-workspace-opacity', String(opacity))
+   await expect(harbor).toHaveCSS('background-image', /mist-bg-harbor/)
+   await expect(harbor.getByRole('heading', {name: '雾港：失潮钟声', exact: true})).toBeVisible()
+  }
+ }
+})
+
 const fixture=async(page:Page)=>{
  await page.goto('./')
  return page.evaluate(async()=>{const imp=new Function('p','return import(p)');const {createWorkspace}=await imp('/storyforge/src/lib/workspace/create-workspace.ts');const {db}=await imp('/storyforge/src/lib/db/schema.ts');const a=await createWorkspace({name:'潮水来信',description:'独立创作的第一部作品',genres:[],status:'drafting',targetWordCount:10000},{kind:'novel',novelProfile:'long',importedNovelText:'# 第一章 铜铃\n\n只有这部作品包含 HOME_UNIQUE_728 的正文。'});const b=await createWorkspace({name:'独立的世界',description:'不属于小说列表',genres:[],status:'drafting',targetWordCount:10000},{purpose:'world-engine',kind:'novel',novelProfile:'long'});const chapters=await db.chapters.where('projectId').equals(a.project.id).toArray();return {projectId:a.project.id,workId:a.work.id,chapter:chapters[0].outlineNodeId,worldProjectId:b.project.id}})

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "upstreamCommit": "0cce4e900a187be26a2e3980276fa266d2814d6f",
+  "assets": [
+    {
+      "path": "src/assets/fonts/lxgw-wenkai-tc-regular.woff2",
+      "bytes": 4905184,
+      "sha256": "3c0f367a8de9682d14887ff85c7266b0c4af3447caf6acee613cb33b7b3a54fc",
+      "kind": "font-glyph-data",
+      "review": "Rendering data, not fixed product copy. WOFF2 signature and declared file length checked; font coverage and native rendering are not accepted by this review."
+    },
+    {
+      "path": "src/assets/fonts/ma-shan-zheng-regular.woff2",
+      "bytes": 3250272,
+      "sha256": "5ce75ede2469368229412c87149d79bb1ac8d933ef7b750195680b6f8b0a27c9",
+      "kind": "font-glyph-data",
+      "review": "Rendering data, not fixed product copy. WOFF2 signature and declared file length checked; font coverage and native rendering are not accepted by this review."
+    },
+    {
+      "path": "src/assets/themes/ember-066/foundry-scene.jpg",
+      "bytes": 520309,
+      "sha256": "d08f67ebc863fa533b9c7053173b7df0add5babf941cb8dc477a203be0b6e28c",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/forest-dawn.jpg",
+      "bytes": 886628,
+      "sha256": "aa56ab11b292f9bb571474de5ab1a6fbd8257de7950c9152c803bfdf27f51723",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/ink-forms/blue-ink-wash.svg",
+      "bytes": 753,
+      "sha256": "917c67fc3824e836e274617381a588daf1e51a032e9b3c04440986c5e9e7327e",
+      "kind": "vector-background",
+      "review": "Inspected SVG tree: geometry and filter elements, no text, foreignObject or embedded image."
+    },
+    {
+      "path": "src/assets/themes/ink-forms/cinnabar-ink.jpg",
+      "bytes": 605846,
+      "sha256": "d7221d0bc02fcfb35e50d58e5a443198122a92bde8b081a4d1210693f8079181",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/ink-forms/jade-stones.jpg",
+      "bytes": 613149,
+      "sha256": "0fa18ac2750a1b2ccb56c27fffc2495692d26436ad817fbafcd4a969bd5feedc",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/ink-forms/qinglan-lake.jpg",
+      "bytes": 479503,
+      "sha256": "a83b0c1878443a5aba6ab53c2baaeeb183dd6ca4873923ef1bd49a6ce15a6643",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/ink-forms/sepia-ink-wash.svg",
+      "bytes": 785,
+      "sha256": "aaeaf3be966ce74dc748ec584371ca0fec348a60a0c4b8987f4e96b30e1b24f4",
+      "kind": "vector-background",
+      "review": "Inspected SVG tree: geometry and filter elements, no text, foreignObject or embedded image."
+    },
+    {
+      "path": "src/assets/themes/inkwash-complete.jpg",
+      "bytes": 583949,
+      "sha256": "43619dee3d44ef310065546fcadc7fe6f6229dd0768043a4825d46e879fd59cb",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/jade-landscape.jpg",
+      "bytes": 783643,
+      "sha256": "f061c46fa7602516a72b0bbc317083fb550462160e382eb1cb285f3e80366fe5",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/jade-shanshui-complete.jpg",
+      "bytes": 728233,
+      "sha256": "f737f6300d2ee1053cfdeff568665d6505e7efd22df61e18714d0cc41d3fac74",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    },
+    {
+      "path": "src/assets/themes/rain-study.jpg",
+      "bytes": 605338,
+      "sha256": "c460cdcf95edfb1aab7343aaa7284b4972388b256e6ca82735250371d5748487",
+      "kind": "raster-background",
+      "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    }
+  ]
+}

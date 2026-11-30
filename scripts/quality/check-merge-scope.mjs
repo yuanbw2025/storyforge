@@ -85,6 +85,14 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/theme-ui\/|theme-ui\.)/.test(path)
+    || /^src\/assets\/(?:themes|fonts)\//.test(path)
+    || ['src/lib/theme.ts', 'src/components/settings/ThemeSelector.tsx', 'src/components/settings/theme-selector.css',
+      'src/styles/themes.css', 'src/styles/ink-themes.css', 'src/styles/theme-fonts.css', 'scripts/i18n/source-reviews.json',
+      'tests/fixtures/i18n/theme-catalog-legacy-v1.json', 'tests/fixtures/i18n/theme-assets-review-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-theme-ui.test.tsx', 'tests/regression/R-THEME-workspace-opacity.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/node-defaults\/|node-defaults\.)/.test(path)
     || ['src/lib/node-authoring/system-text-contract.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
       'src/lib/node-authoring/templates.ts', 'src/lib/node-authoring/creation-chain.ts', 'src/lib/node-authoring/productivity.ts',

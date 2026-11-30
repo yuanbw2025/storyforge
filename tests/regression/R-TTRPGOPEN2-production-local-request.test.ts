@@ -1,3 +1,4 @@
+import type { WorkspaceScope } from '../../src/lib/types'
 import { syntheticFrozenAllocationV1 } from '../helpers/model-capacity-fixture'
 import { createProductProductionPlanV3 } from '../../src/lib/product-production/plan'
 /** Normal Plan, configured executor, fake native transport and real Run APIs.
@@ -42,7 +43,7 @@ async function authorized(profile: 2 | 3 = 3) {
   const executor = createConfiguredProductProductionExecutorV1({ production: (await db.productProductions.get(productionId))!, brief })
   return { scope, productionId, brief, capabilityBindings, executor, ...(profile === 2 ? { suppliedPlan: await createProductProductionPlanV3({ brief, briefHash: row.briefHash, buildNumber: 1, ttrpgOpenExecutionProfile: 2 }) } : {}) }
 }
-async function requestEvidence(scope: { projectId: number }, runId: number, attempt = 1) {
+async function requestEvidence(scope: WorkspaceScope, runId: number, attempt = 1) {
   const snapshot = await readAgentRunV1(scope, runId)
   const found = []
   for (const event of snapshot.events) {
@@ -54,7 +55,7 @@ async function requestEvidence(scope: { projectId: number }, runId: number, atte
   return found[0]
 }
 
-function transport(mode: 'completed' | 'lost-poll', scope: { projectId: number }, options: { ackFails?: boolean } = {}) {
+function transport(mode: 'completed' | 'lost-poll', scope: WorkspaceScope, options: { ackFails?: boolean } = {}) {
   const requests: Array<{ url: string; method: string }> = []
   let wire: { id: string; model: string; messages: unknown[]; receiptRetention: string; responseFormat: string } | undefined
   let ownerRunId = 0

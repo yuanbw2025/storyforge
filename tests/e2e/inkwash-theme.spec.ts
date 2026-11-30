@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
 
-test('theme selection persists, colors shared surfaces and can return to the green default', async ({ page }) => {
+test('theme selection persists, colors shared surfaces and can switch back to the green theme', async ({ page }) => {
   await page.goto('./home/settings')
   const inkwash = page.getByRole('button', { name: '水墨远山', exact: true })
   await inkwash.focus()
@@ -10,16 +10,17 @@ test('theme selection persists, colors shared surfaces and can return to the gre
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'inkwash')
   await expect(inkwash).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /inkwash.*webp/)
+  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /inkwash-complete.*jpg/)
   await expect(page.locator('.lf-top')).toHaveCSS('color', 'rgb(53, 61, 56)')
   await page.goto('./adventure/vision')
-  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /inkwash.*webp/)
-  await expect(page.locator('.lf-paper').first()).toHaveCSS('background-color', 'rgba(250, 247, 237, 0.96)')
+  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /inkwash-complete.*jpg/)
+  await expect(page.locator('html')).toHaveAttribute('data-workspace-opacity', '100')
+  await expect(page.locator('.lf-paper').first()).toHaveCSS('background-color', 'color(srgb 0.980392 0.968627 0.929412)')
   await page.goto('./home/settings')
   await page.getByRole('button', { name: '青绿山水', exact: true }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'storyforge')
-  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /shell.*jpg/)
+  await expect(page.locator('.longform-app')).toHaveCSS('background-image', /jade-shanshui-complete.*jpg/)
   await expect(page.locator('.lf-top')).toHaveCSS('color', 'rgb(235, 239, 225)')
 })
 
@@ -47,7 +48,13 @@ test('switching skins preserves saved prose and portal dialogs use the selected 
   await page.goto('./long')
   await page.getByLabel('更多操作：水墨主题验证', { exact: true }).click()
   await page.getByRole('button', { name: '重命名', exact: true }).click()
-  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgba(250, 247, 237, 0.96)')
+  for (const opacity of [0, 100]) {
+    await page.locator('html').evaluate((element, value) => {
+      element.setAttribute('data-workspace-opacity', String(value))
+      element.style.setProperty('--workspace-panel-opacity', `${value}%`)
+    }, opacity)
+    await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(250, 247, 237)')
+  }
   await page.getByRole('dialog').getByRole('textbox').fill('远山来信')
   await page.getByRole('button', { name: '保存名称', exact: true }).click()
   await expect(page.getByRole('heading', { name: '远山来信', exact: true })).toBeVisible()

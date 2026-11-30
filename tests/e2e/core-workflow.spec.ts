@@ -2529,6 +2529,7 @@ test('真实世界观入口可维护修炼 DAG 并关联角色境界', async ({ 
   // An absent field also has zero disabled ancestors. Require the actual
   // native committed field before inspecting its owner/read guards.
   await expect(stageNameField).toBeVisible()
+  await expect(stageNameField.getByText('新境界', { exact: true })).toBeVisible()
   await expect(stageNameField.locator('[data-local-save-status]')).toHaveAttribute('data-local-save-status', 'saved')
   await expect(stageNameField.locator('xpath=ancestor::fieldset[@disabled or @inert]')).toHaveCount(0)
   await stageNameField.getByText('新境界', { exact: true }).click()
@@ -2537,9 +2538,13 @@ test('真实世界观入口可维护修炼 DAG 并关联角色境界', async ({ 
   await expect(page.getByText('炼体境', { exact: true }).first()).toBeVisible()
 
   await page.getByRole('button', { name: '添加后续境界', exact: true }).click()
-  // An absent field also has zero disabled ancestors. Require the actual
-  // native committed field before inspecting its owner/read guards.
+  // Creation is asynchronous: the previous stage can still report "saved".
+  // Wait for the selected new stage, then its own database witness, so clicking
+  // cannot race the unconfirmed-to-confirmed editor wrapper replacement.
+  await expect(page.getByRole('navigation', { name: '境界列表', exact: true })
+    .getByRole('button', { name: '新境界', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(stageNameField).toBeVisible()
+  await expect(stageNameField.getByText('新境界', { exact: true })).toBeVisible()
   await expect(stageNameField.locator('[data-local-save-status]')).toHaveAttribute('data-local-save-status', 'saved')
   await expect(stageNameField.locator('xpath=ancestor::fieldset[@disabled or @inert]')).toHaveCount(0)
   await stageNameField.getByText('新境界', { exact: true }).click()

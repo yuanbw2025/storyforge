@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-main110-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
+        "sha256": "b69e7f2b247759a9564b375e84004211cc096b43c706b908ef41fd4801c5f28a",
+        "note": "Preserve original branch/main dated receipt before internationalization source/input union110."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
         "sha256": "a23a23917cf8deb93d51db30e490225772a8034516f4bc1e4e9873225002b9c7",
@@ -2100,6 +2105,21 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v1.json",
         "sha256": "bd845bfc72b339c898bf96b252e6662d3e35215959bbb1c8fd24f45c48e38127",
         "note": "Preserve the first analysis59 measurement made before the manifest pointer changed. Its outcome observations remain valid, but its input fingerprint does not bind the final manifest. Use the independently remeasured v2 receipt for the active input binding."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release411-v1.json",
+        "sha256": "921cd1e3c3fb9e4bcb5e6d8a9da14c9c9061fd6a0d03356532e9d8937a74c8ce",
+        "note": "Preserve original branch/main dated receipt before internationalization source/input union110."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-freshness-v2.json",
+        "sha256": "586bfb990a4bfbafe0d64a89cf9ea12d02488d5f468389a3af639d87ef690827",
+        "note": "Preserve v4.0.10 receipt before the v4.0.11 version bump. Re-execute and compare all deterministic outcomes; no corpus or threshold changes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
+        "sha256": "50880e313561ebb87245e217d2fab97c10d8bc8dd19bd6470b6d2d42a36c96a6",
+        "note": "Preserve release-version receipt before re-verifying expired skills and repairing test fixture owner typing. No corpus or expected outcome changes."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."

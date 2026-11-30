@@ -1,3 +1,4 @@
+import type { WorkspaceScope } from '../../src/lib/types'
 /** Candidate overlay only. Real frozen core/DB/Harness, explicit fake native transport. */
 import { beforeEach, afterEach, expect, it, vi } from "vitest"
 import { db } from "../../src/lib/db/schema"
@@ -44,7 +45,7 @@ async function authorized() {
   const executor = createConfiguredProductProductionExecutorV1({ production: (await db.productProductions.get(productionId))!, brief })
   return { scope, productionId, brief, capabilityBindings, executor, data }
 }
-async function requestEvidence(scope: { projectId: number }, runId: number, attempt = 1) {
+async function requestEvidence(scope: WorkspaceScope, runId: number, attempt = 1) {
   const snapshot = await readAgentRunV1(scope, runId)
   const found = []
   for (const event of snapshot.events) {
@@ -56,7 +57,7 @@ async function requestEvidence(scope: { projectId: number }, runId: number, atte
   return found[0]
 }
 
-function transport(mode: 'completed' | 'lost-poll', scope: { projectId: number }, options: { ackFails?: boolean; output?: string } = {}) {
+function transport(mode: 'completed' | 'lost-poll', scope: WorkspaceScope, options: { ackFails?: boolean; output?: string } = {}) {
   const requests: Array<{ url: string; method: string }> = []
   let wire: { id: string; model: string; messages: unknown[]; receiptRetention: string; responseFormat: string } | undefined
   let ownerRunId = 0

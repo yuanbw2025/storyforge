@@ -60,7 +60,7 @@ export async function seedCurrentMasterCandidate(
       budget.settleCall(reservation, draft)
       const currentWorld = currentWorldOriginCandidateFixtureV1(draft)
       const gateway = await prepareRequiredMasterGatewayFixtureV1({
-        scope,
+        scope: { ...scope, workId: scope.workId },
         worldGroupId: options.worldGroupId,
         executionTrace: trace,
       }, task, currentWorld.draft)

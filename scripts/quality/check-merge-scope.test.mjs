@@ -8,6 +8,18 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('theme resources, controls, backgrounds and fonts retain native language switching and device preferences in scope', () => {
+  for (const file of ['src/i18n/domains/theme-ui/fr.json', 'src/i18n/theme-ui.ts', 'src/lib/theme.ts',
+    'src/components/settings/ThemeSelector.tsx', 'src/styles/theme-fonts.css', 'src/styles/ink-themes.css',
+    'src/assets/themes/rain-study.jpg', 'src/assets/fonts/ma-shan-zheng-regular.woff2',
+    'scripts/i18n/source-reviews.json', 'tests/fixtures/i18n/theme-assets-review-v1.json']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-theme-ui.test.tsx'), file)
+    assert.ok(selected.units.includes('tests/regression/R-THEME-workspace-opacity.test.tsx'), file)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('node system defaults keep native graph creation, author provenance, frozen requests and original lifecycle callers in scope', () => {
   for (const file of ['src/i18n/domains/node-defaults/fr.json', 'src/i18n/node-defaults.ts',
     'src/lib/node-authoring/system-text-contract.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',

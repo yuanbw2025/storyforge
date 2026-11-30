@@ -236,6 +236,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
               resizableInputs={resizableInputs}
               field={worldNaturalOverviewPresentation(lang)}
               value={values.naturalResourceOverview ?? ''}
+              markdownRead
               onChange={v => {
                 setValues(prev => ({ ...prev, naturalResourceOverview: v }))
                 return save({ naturalResourceOverview: v })

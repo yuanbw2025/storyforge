@@ -187,8 +187,10 @@ describe('AVG actual V5 local derivative producer and author consumption',()=>{
     }
     const bytes=await readAvgAdoptedGeneratedImageV2({scope:s.scope,source})
     expect(await sha256MediaData(bytes.data)).toBe(processed.contentHash)
+    const mimeType=retained.asset.mimeType
+    if(mimeType!=='image/png' && mimeType!=='image/jpeg' && mimeType!=='image/webp')throw new Error('Fixture requires an image')
     const reference={...r.references[0],assetKey:retained.asset.assetKey,assetVersion:retained.asset.version,contentHash:retained.asset.contentHash,
-      mimeType:retained.asset.mimeType,byteSize:retained.asset.byteSize,license:retained.asset.license,generatedSource:source}
+      mimeType,byteSize:retained.asset.byteSize,license:retained.asset.license,generatedSource:source} as const
     expect(await sha256MediaData(await readAvgGeneratedReferenceBytesV2(s.scope,reference,r.family))).toBe(processed.contentHash)
     const copyId=await importProjectJSON(await exportProjectJSON(s.scope.projectId)),copy=(await db.productBuilds.where('projectId').equals(copyId).first())!
     const copyScope={projectId:copyId,worldId:copy.worldId,workId:copy.workId}

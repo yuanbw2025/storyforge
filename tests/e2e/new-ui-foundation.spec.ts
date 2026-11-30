@@ -7,7 +7,7 @@ test('retired navigation and standalone tools always use the approved applicatio
     await page.goto(`./${path}`)
     await expect(page.locator('.longform-app')).toBeVisible()
     await expect(page.locator('.sf-product-shell')).toHaveCount(0)
-    await expect(page.locator('html')).toHaveAttribute('data-theme','storyforge')
+    await expect(page.locator('html')).toHaveAttribute('data-theme','ember')
     await expect(page.getByRole('navigation',{name:'产品导航'})).toBeVisible()
   }
   await expect(page.getByRole('alert')).toContainText('没有这份跑团存档')
@@ -25,14 +25,14 @@ test('portal dialogs use the shared palette and browser reload never restores an
   await page.getByLabel('更多操作：新界面弹窗验证', {exact:true}).click()
   await page.getByRole('button',{name:'重命名',exact:true}).click()
   const dialog=page.getByRole('dialog')
-  await expect(dialog).toHaveCSS('background-color','rgb(250, 248, 241)')
+  await expect(dialog).toHaveCSS('background-color','rgb(48, 32, 25)')
   await expect(dialog).toHaveCSS('border-radius','12px')
   await dialog.getByRole('textbox').fill('新界面保留作品')
   await dialog.getByRole('button',{name:'保存名称',exact:true}).click()
   await expect(page.getByRole('heading',{name:'新界面保留作品',exact:true})).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading',{name:'新界面保留作品',exact:true})).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('data-theme','storyforge')
+  await expect(page.locator('html')).toHaveAttribute('data-theme','ember')
 })
 
 test('current cross-product shell remains navigable on a narrow screen',async({page})=>{

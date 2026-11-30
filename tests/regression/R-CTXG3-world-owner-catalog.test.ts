@@ -3,7 +3,7 @@ import { db } from '../../src/lib/db/schema'
 import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { CANON_RESOURCE_PROVIDER_V1 as provider, readCanonicalDescriptorV1 } from '../../src/lib/context-gateway/canon-provider'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
-import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../../src/lib/types'
+import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../../src/lib/registry/types'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
 async function fixture(withWork = false) {

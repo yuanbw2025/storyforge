@@ -8,8 +8,15 @@ test('Salt Ridge installs a formal release, starts a journey and resumes after r
   const localOrigin = new URL(baseURL!).origin
   const publicOrigin = 'https://salt-ridge.example'
   const externalRequests: string[] = []
-  await page.route('**/*', async route => {
+  let stopping = false
+  // One context-level owner handles both proxying and teardown. Installing a
+  // second handler while removing page routes can handle an in-flight route twice.
+  await page.context().route('**/*', async route => {
     const url = new URL(route.request().url())
+    if (stopping) {
+      if (url.origin !== publicOrigin) externalRequests.push(url.origin + url.pathname)
+      return route.abort('blockedbyclient')
+    }
     if (url.origin === publicOrigin && url.pathname.startsWith('/storyforge/') && route.request().method() === 'GET') {
       return route.fulfill({ response: await route.fetch({ url: localOrigin + url.pathname + url.search }) })
     }
@@ -61,14 +68,11 @@ test('Salt Ridge installs a formal release, starts a journey and resumes after r
     await expect(page.getByRole('button', { name: '先试玩《盐脊：断流之夜》' })).toBeEnabled()
     expect(externalRequests).toEqual([])
   } finally {
-    // Keep late imports blocked while already-running proxy handlers finish.
-    // Their API responses must remain alive until route.fulfill completes.
-    await page.context().route('**/*', route => {
-      const url = new URL(route.request().url())
-      if (url.origin !== publicOrigin) externalRequests.push(url.origin + url.pathname)
-      return route.abort('blockedbyclient')
-    })
-    await page.unrouteAll({ behavior: 'wait' })
+    // Stop the document from issuing late imports before draining the single
+    // route owner; the context and fetched API responses remain alive until then.
+    stopping = true
+    await page.goto('about:blank')
+    await page.context().unrouteAll({ behavior: 'wait' })
   }
   expect(externalRequests).toEqual([])
 })

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1 } from './helpers/markdown-source'
 const fields = ['worldStructure', 'worldDimensions', 'continentLayout', 'mountainsRivers', 'climateByRegion'] as const
 const labels = ['世界结构', '疆域尺寸', '地貌分布', '山川水系', '气候环境']
 let modelAttempts = 0
@@ -1096,8 +1097,11 @@ test('050 chapter author notes retain failed native drafts and reopen exact orig
   }, scope)
   await page.goto(`./workspace/${scope.projectId}?module=chapters-list&chapter=${fixture.node}`)
   const note = page.getByRole('textbox', { name: '作者笔记', exact: true })
-  const status = page.locator('[aria-label="章节作者笔记"] [data-local-save-status]')
-  await expect(note).toHaveValue('原作者笔记'); await expect(status).toHaveAttribute('data-local-save-status', 'saved')
+  const panel = page.locator('[aria-label="章节作者笔记"]')
+  const status = panel.locator('[data-local-save-status]')
+  await expectMarkdownSourceValueV1(panel, note, '原作者笔记')
+  await expect(status).toHaveAttribute('data-local-save-status', 'saved')
+  await enterMarkdownSourceEditorV1(panel, note)
   await note.dispatchEvent('compositionstart')
   await note.fill('# 新笔记\n\n输入法尾字 é 🌋。  '); const raw = await note.inputValue()
   await expect(flush(page)).rejects.toThrow('输入法')
@@ -1120,7 +1124,8 @@ test('050 chapter author notes retain failed native drafts and reopen exact orig
   }, fixture.chapter.id)
   expect(before).toMatchObject({ notes: raw, content: fixture.chapter.content, ragDocumentId: fixture.chapter.ragDocumentId, wordCount: fixture.chapter.wordCount })
   const url = page.url(); await page.close(); const reopened = await context.newPage(); await reopened.goto(url)
-  await expect(reopened.getByRole('textbox', { name: '作者笔记', exact: true })).toHaveValue(raw)
+  await expectMarkdownSourceValueV1(reopened.locator('[aria-label="章节作者笔记"]'),
+    reopened.getByRole('textbox', { name: '作者笔记', exact: true }), raw)
   await expect(reopened.locator('[aria-label="章节作者笔记"] [data-local-save-status]')).toHaveAttribute('data-local-save-status', 'saved')
   expect(await reopened.evaluate(async id => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
@@ -1146,6 +1151,8 @@ test('050 Work notes keep failed text through filter and close, then retry and r
   const note = panel.getByRole('textbox', { name: `便签${fixture.note}内容`, exact: true })
   const status = panel.locator('[data-local-save-status]')
   await expect(status).toHaveAttribute('data-local-save-status', 'saved')
+  await expectMarkdownSourceValueV1(panel, note, '原通用便签050')
+  await enterMarkdownSourceEditorV1(panel, note)
   await note.dispatchEvent('compositionstart'); await note.fill('# 便签新原文\n\n失败草稿 é 🌋。  '); const raw = await note.inputValue()
   await panel.getByRole('button', { name: '关闭便签', exact: true }).click(); await expect(note).toHaveValue(raw)
   await page.evaluate(async () => {
@@ -1169,7 +1176,8 @@ test('050 Work notes keep failed text through filter and close, then retry and r
   expect(before.note).toMatchObject({ content: raw, color: 'blue', pinned: true }); expect(before.chapter).toEqual(fixture.chapter)
   const url = page.url(); await page.close(); const reopened = await context.newPage(); await reopened.goto(url)
   await reopened.getByRole('button', { name: '便签', exact: true }).click()
-  await expect(reopened.getByRole('textbox', { name: `便签${fixture.note}内容`, exact: true })).toHaveValue(raw)
+  await expectMarkdownSourceValueV1(reopened.locator('[aria-label="章节便签面板"]'),
+    reopened.getByRole('textbox', { name: `便签${fixture.note}内容`, exact: true }), raw)
   await expect(reopened.locator('[aria-label="章节便签面板"] [data-local-save-status]')).toHaveAttribute('data-local-save-status', 'saved')
   expect(await reopened.evaluate(async id => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
