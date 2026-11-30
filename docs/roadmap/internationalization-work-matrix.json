@@ -8748,6 +8748,38 @@
         "证据包outline-rules-resources-5c9ac77d2含81份校验文件，绑定14份本批源码、22份开工来源、三份独立编译原件、18项叶子台账、全部失败/通过记录、实际产物/开发回读、原预算与基线指纹。本批只关闭完整资源和构建包装：三条原Copilot仍有中文后拼接指令、输入政策/上下文包装与页面；下一闭包须把发起语言和完整模板/实际指令资源冻结到原任务及执行绑定，保留原恢复hash与正式采纳边界，再关闭实际六语生成/候选/错误路径。不能据此说角色驱动、修订或创作规则已经整体国际化。其余184份模板/39项select、其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图、真实模型/视觉/原生设备/人工/发行继续施工；8条原过期Skill未改日期或反复空跑。零前台窗口；外语ready:false，全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "outline-rules-runtime-87",
+      "date": "2026-11-30",
+      "baseCommit": "e78f8c4e243539d88138ac4d310dcd55ccaa325b",
+      "sourceCommit": "5e9823da9f031b8c32c65998376a59d0ac9deae7",
+      "verificationCommit": "5e9823da9f031b8c32c65998376a59d0ac9deae7",
+      "status": "native-outline-rules-instructions-frozen-execution-context-and-legacy-adoption-verified;whole-ui-errors-products-and-real-model-acceptance-pending",
+      "scope": [
+        "角色剧情与创作规则实际生成链批次87（outline-rules-runtime-87）：基线e78f8c4e2，实现5e9823da9。属于共享产品能力研发，覆盖outline.character-driven、outline.character-revision、world-origin.creative-rules三个既有入口；继续使用Work的方案、未写大纲和创作规则owner，World角色只读，原确认/采纳边界保持，无新表、schema迁移、写权限或S2/S3路径。新增outline-rules-generation的127项六语言资源，完整翻译后拼接硬指令、九条注册输入政策、上下文标题/默认值/POV/系统文五字段包装、任务与调用标签及默认发起请求。三个页面发起时传递同一语言，尚未据此完成页面正文、候选和错误界面。",
+        "三模块进入原PromptExecution冻结通道，可信options增加必需的instructionResourceVersion，绑定实际本语言指令、语言约束、系统文默认schema/字段与实际角色维度/阵营标签资源。该字段只允许这三个新准入模块，其他模块拒绝，原模块的hash结构不变；作者请求不能自行增加第二条版本通道。主Agent在原任务/执行绑定保存完整模板、locale及overridesHash，生成前和真实模型派发前核对资源。字段、ID、JSON键、策略枚举、保护章序及数字保持协议原值；原恢复hash继续使用原中文规范投影。语言切换不重写作者模板、作品、候选或历史run，也不造成重发。",
+        "改动前独立捕获三条原实际durable生产者及六组完整旧请求、三份原候选/16表快照；另从原文件AST直接提取并执行七个上下文格式器，覆盖全部角色维度/四类角色、系统文五字段、角色修订范围、方案改名/删除及已生成内容的显式排除。原中文完整messages、label和恢复snapshot逐字相同。旧任务不回填语言元数据；六语言下均实际恢复并经作者选择后采纳原候选，已写正文与原owner保持。临时捕获程序不计为产品回归，原件和函数hash均保留。"
+      ],
+      "evidence": [
+        {
+          "command": "Actual native/legacy generation, context, durable restoration and explicit adoption",
+          "result": "20文件350个唯一Vitest用例通过（跨报告去重，跳过/失败不计）：新增运行/上下文61项、现行主基线25项、相关既有264项。六语言各自准备六种完整请求；三条正式durable链共18次合成POST，在回答和恢复前切换语言，实际发出消息hash与候选证据相同，恢复零重发、确认前零正式写入、确认后只采纳目标字段或明确选择的未写patch。另覆盖18份旧候选恢复/采纳、所有九条输入政策源见证、资源变更派发前阻断、缺失/非法/跨语言/篡改版本、作者覆盖原文和首次await前捕获的活动模板及显式生成控制。原UI检查保留所有断言，只补可信第三语言参数和一个缺失profile的合成证据字段。 共享登记来源继续传递明确locale：角色档案/目标角色的固定维度与阵营、角色方案/别名/已删除占位、创作规则/POV及系统文、修订范围和manualText标签同步。原文和原算法的trim/80字符关系摘要保持；没有在拼好的作者内容上做中文替换。缺卷标题以仅内存WeakSet记录本次确定性默认来源，原序列化快照不增字段；真正由作者命名为“未分卷”的标题保持原样。15份受改源码对照中294个原函数体不变，Field Registry、PROJECT_TABLES、Skill registry及数据库schema与基线逐字一致；其余变动函数、1457个旧Han节点和明确仍待翻译的校验/页面片段都留在台账，不宣称整文件零中文。"
+        },
+        {
+          "command": "Future affected-path routing, strict types, lint, resources and generated manual",
+          "result": "持续路由81项及资源/源版本/纯资源构建合同18项Node检查通过，共99项；后续只改新词典、显示源、模板、角色元数据、三Copilot、主Agent冻结/恢复或三个发起页面，也会进入对应生成/恢复/采纳和直接UI回归。应用类型初检、最终共享源/新增测试的原配置严格类型、应用与工程分开的lint、资源门通过。AI手册自动重生成并通过检查，仅同步此前批次和本批移动的实际调用行号，不更改Skill验证日期。没有把这些定向结果称为全仓CI或发行验收。"
+        },
+        {
+          "command": "Affected App/PWA build and original source-bound baseline review",
+          "result": "首个App构建发现异步指令资源经共享上下文进入原IIFE Worker，导致代码分块不被原Worker格式支持；拆出不含异步加载、store或DB的outline-rules-generation-source显示层后，最终App/PWA37.03秒通过，原Worker格式保留且实际产物可按脚本解析。原体积门通过：入口13.7/5.7 KiB、最大普通块594.9/165.7 KiB、PDF worker2157.9/475.2 KiB；32个既有App告警身份相同、无新增，未提高门限或重建无关播放器。最终六文件仅去除EOF空行，ES2020 TypeScript输出逐字相同，因此不重复整构建；相应源码字节/hash和证明独立保存。 主叙事基线因context-builder/context-sources及新显示资源实际改变而独立重测：保留Codex81和本批首个v1原回执，最终pointer先配置为outline-rules87-v2；最终418项源文件指纹逐项匹配，全部非input/run字段、观察、已知gap/unsupported和非人工/非真实模型/非产品验收标记与Codex81完全相同。v2最后EOF整理前的测量另存证据包，最终重新测量真实字节，没有手改源hash冒充测量。领域63项和IR18项输入原样，直接复用而不重跑无变化基线。"
+        }
+      ],
+      "artifact": "outline-rules-runtime-5e9823da9",
+      "remaining": [
+        "证据包outline-rules-runtime-5e9823da9含125份校验文件，绑定38份本批源码、28份开工来源、独立旧生产者/格式器原件、逐处Han台账、所有失败/通过报告、最终生产资源/Worker/hash及基线审查。只关闭三条生成和上下文的工程范围；完整角色驱动/修订/创作规则页面、候选编辑/显示、parser/采纳/恢复失败提示和真实外语点击流程仍须下一批完整收尾。完整模板仍67/251、Prompt select14/53，尚余184份/39项；其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图以及真实模型/视觉/原生设备/人工/发行继续。8条既有过期Skill保留，未改日期或反复空跑。零前台窗口和真实模型；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
