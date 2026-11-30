@@ -85,6 +85,19 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/node-defaults\/|node-defaults\.)/.test(path)
+    || ['src/lib/node-authoring/system-text-contract.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
+      'src/lib/node-authoring/templates.ts', 'src/lib/node-authoring/creation-chain.ts', 'src/lib/node-authoring/productivity.ts',
+      'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts', 'src/lib/node-authoring/field-producer.ts',
+      'src/lib/node-authoring/freshness.ts', 'src/components/node-authoring/NodeAuthoringWorkspace.tsx',
+      'tests/fixtures/i18n/node-defaults-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-defaults.test.ts', 'tests/regression/R-I18N-node-default-requests.test.ts',
+      'tests/regression/R-I18N-node-defaults-ui.test.tsx', 'tests/regression/R-I18N-node-defaults-lifecycle.test.ts', 'tests/regression/R-FLOW3C-creation-chain.test.ts',
+      'tests/regression/R-FLOW3E-productivity.test.ts', 'tests/regression/R-ARCH06-node-same-source.test.ts',
+      'tests/regression/R-SHORT1-workflow-prompt-template.test.ts', 'tests/regression/R-SFQA002-node-field-adoption-lifecycle.test.ts',
+      'tests/regression/R-SFQA051-node-resume-freshness.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/node-workspace\/|node-workspace\.)/.test(path)
     || ['src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'src/components/node-authoring/NodeWorkspaceFailureView.tsx',
       'src/components/node-authoring/QualityNodeActions.tsx', 'src/components/node-authoring/RevisionNodeSelection.tsx',

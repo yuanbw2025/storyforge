@@ -1,3 +1,4 @@
+import type { AuthoringNodeSystemTextV1, AuthoringSystemTextRefV1 } from './system-text-contract'
 import type { PromptModuleKey } from '../types/prompt'
 import type { CreativeArtifactV1 } from '../agent/creative-reliability'
 
@@ -174,6 +175,8 @@ export interface AuthoringNodeInstance {
   note?: string
   favorite?: boolean
   lastOpenedAt?: number
+  /** Provenance of untouched software defaults; author edits detach it. */
+  systemTextV1?: AuthoringNodeSystemTextV1
 }
 
 export interface AuthoringEdgeMapping {
@@ -205,7 +208,7 @@ export interface AuthoringNodeGraph {
   nodes: AuthoringNodeInstance[]
   edges: AuthoringEdge[]
   viewport: AuthoringViewport
-  groups?: Array<{ id: string; title: string; color?: string }>
+  groups?: Array<{ id: string; title: string; color?: string; systemTextV1?: AuthoringSystemTextRefV1 }>
 }
 
 export interface AuthoringInputEnvelope {

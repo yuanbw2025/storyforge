@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { authoringNodeTitleV1, authoringNodeRequestV1, authoringSystemTextValueV1, withNewCatalogNodeTitleV1 } from '../../i18n/node-defaults'
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import PromptControlEditor from './PromptControlEditor'
 import QualityNodeActions from './QualityNodeActions'
@@ -129,7 +131,7 @@ function portPosition(node: AuthoringNodeInstance, direction: 'input' | 'output'
   }
 }
 
-function nodeFromTemplate(template: AuthoringNodeTemplate, index: number, title: string): AuthoringNodeInstance {
+function nodeFromTemplate(template: AuthoringNodeTemplate, index: number, locale: LangCode): AuthoringNodeInstance {
   const config = defaultConfigForTemplate(template)
   if (template.id === 'source.project-context') {
     config.sourceKeys = ['worldview', 'storyCore']
@@ -137,11 +139,11 @@ function nodeFromTemplate(template: AuthoringNodeTemplate, index: number, title:
     config.contextBudget = 12_000
   }
   if (template.id === 'input.manual-text') config.text = ''
-  return {
+  return withNewCatalogNodeTitleV1({
     id: nanoid(), templateId: template.id, templateVersion: template.version,
-    title, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
+    title: template.label, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
     config, inputs: structuredClone(template.inputs), outputs: structuredClone(template.outputs),
-  }
+  }, locale)
 }
 
 function runData(run: NodeRunRecord | null) {
@@ -186,8 +188,8 @@ function NodeLibrary(props: {
       <label className="mb-3 flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={showExperimental} onChange={event => setShowExperimental(event.target.checked)} />{u('showExperimental')}</label>
       {!available.length && <p className="p-2 text-sm text-text-muted">{u('libraryEmpty')}</p>}
       {(favorites.length > 0 || recent.length > 0) && <div className="mb-3 space-y-2 border-b border-border pb-3">
-        {favorites.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-amber-700"><Star className="h-3 w-3" />{u('favorites')}</h3>{favorites.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
-        {recent.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-text-muted"><History className="h-3 w-3" />{u('recent')}</h3>{recent.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
+        {favorites.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-amber-700"><Star className="h-3 w-3" />{u('favorites')}</h3>{favorites.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{authoringNodeTitleV1(node, lang)}</button>)}</section>}
+        {recent.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-text-muted"><History className="h-3 w-3" />{u('recent')}</h3>{recent.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{authoringNodeTitleV1(node, lang)}</button>)}</section>}
       </div>}
       <div className="space-y-3">
         {categories.map(([category, categoryLabel]) => (
@@ -353,7 +355,7 @@ function AuthoringCanvas(props: {
           const top = Math.min(...members.map(node => node.y)) - 28
           const right = Math.max(...members.map(node => node.x + NODE_WIDTH)) + 16
           const bottom = Math.max(...members.map(node => node.y + NODE_HEIGHT)) + 16
-          return <div key={group.id} className="pointer-events-none absolute rounded-lg border border-dashed border-accent/30 bg-accent/5" style={{ left, top, width: right - left, height: bottom - top }}><span className="absolute -top-5 left-1 text-[10px] font-semibold text-accent">{group.title}</span></div>
+          return <div key={group.id} className="pointer-events-none absolute rounded-lg border border-dashed border-accent/30 bg-accent/5" style={{ left, top, width: right - left, height: bottom - top }}><span className="absolute -top-5 left-1 text-[10px] font-semibold text-accent">{authoringSystemTextValueV1(group.title, group.systemTextV1, lang)}</span></div>
         })}
         <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
           {wire && <path data-authoring-wire-preview d={`M ${wire.from.x} ${wire.from.y} C ${wire.from.x + 60} ${wire.from.y}, ${wire.to.x - 60} ${wire.to.y}, ${wire.to.x} ${wire.to.y}`} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5 3" />}
@@ -380,16 +382,16 @@ function AuthoringCanvas(props: {
             ? freshness.reasons.includes('source-missing') ? nw('sourceMissing') : nw('rerunNeeded')
             : freshness?.status === 'fresh' ? nw('inputsUnchanged') : undefined
           return (
-            <div key={node.id} data-authoring-node-template={node.templateId} role="button" tabIndex={0} aria-label={nw('nodeLabel', { title: node.title })} className={`absolute rounded-md border shadow-sm ${templateColor(template)} ${props.selectedNodeIds.has(node.id) ? 'ring-2 ring-accent ring-offset-1' : ''}`} style={{ left: node.x, top: node.y, width: NODE_WIDTH }} onClick={event => { event.stopPropagation(); props.onSelectNode(node.id) }} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); props.onSelectNode(node.id) } }}>
+            <div key={node.id} data-authoring-node-template={node.templateId} role="button" tabIndex={0} aria-label={nw('nodeLabel', { title: authoringNodeTitleV1(node, lang) })} className={`absolute rounded-md border shadow-sm ${templateColor(template)} ${props.selectedNodeIds.has(node.id) ? 'ring-2 ring-accent ring-offset-1' : ''}`} style={{ left: node.x, top: node.y, width: NODE_WIDTH }} onClick={event => { event.stopPropagation(); props.onSelectNode(node.id) }} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); props.onSelectNode(node.id) } }}>
               <div
                 data-authoring-node-header className="flex h-[38px] cursor-grab items-center gap-2 rounded-t-md border-b border-black/10 px-2 active:cursor-grabbing"
                 onPointerDown={event => { event.stopPropagation(); dragRef.current = { nodeId: node.id, startX: event.clientX, startY: event.clientY, nodeX: node.x, nodeY: node.y }; event.currentTarget.setPointerCapture(event.pointerId) }}
               >
-                <GripVertical className="h-3.5 w-3.5 text-text-muted" /><span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-text-primary">{node.title}</span><button type="button" disabled={props.readOnly} title={node.favorite ? nw('unfavorite') : nw('favorite')} aria-label={node.favorite ? nw('unfavorite') : nw('favorite')} onClick={event => { event.stopPropagation(); props.onToggleFavorite(node.id) }} className={`rounded p-0.5 ${node.favorite ? 'text-amber-600' : 'text-text-muted'} hover:bg-amber-100`}><Star className="h-3 w-3" fill={node.favorite ? 'currentColor' : 'none'} /></button><button type="button" disabled={props.readOnly} title={nw('deleteNode')} onClick={event => { event.stopPropagation(); props.onRemoveNode(node.id) }} className="rounded p-0.5 text-text-muted hover:bg-error/10 hover:text-error"><X className="h-3 w-3" /></button>
+                <GripVertical className="h-3.5 w-3.5 text-text-muted" /><span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-text-primary">{authoringNodeTitleV1(node, lang)}</span><button type="button" disabled={props.readOnly} title={node.favorite ? nw('unfavorite') : nw('favorite')} aria-label={node.favorite ? nw('unfavorite') : nw('favorite')} onClick={event => { event.stopPropagation(); props.onToggleFavorite(node.id) }} className={`rounded p-0.5 ${node.favorite ? 'text-amber-600' : 'text-text-muted'} hover:bg-amber-100`}><Star className="h-3 w-3" fill={node.favorite ? 'currentColor' : 'none'} /></button><button type="button" disabled={props.readOnly} title={nw('deleteNode')} onClick={event => { event.stopPropagation(); props.onRemoveNode(node.id) }} className="rounded p-0.5 text-text-muted hover:bg-error/10 hover:text-error"><X className="h-3 w-3" /></button>
               </div>
               <div className="grid grid-cols-2 gap-2 px-1 py-1.5">
-                <div className="space-y-1">{node.inputs.map(port => <button key={port.id} type="button" aria-label={nw('inputLabel', { title: node.title, port: authoringPortPresentationLabel(lang, node.templateId, 'inputs', port) })} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="input" onPointerDown={event => portDown(event, node.id, port.id, 'input')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'input') }} className="flex w-full items-center gap-1 text-left text-[9px] text-text-secondary hover:text-accent"><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}{port.required ? ' *' : ''}</span></button>)}</div>
-                <div className="space-y-1">{node.outputs.map(port => <button key={port.id} type="button" aria-label={nw('outputLabel', { title: node.title, port: authoringPortPresentationLabel(lang, node.templateId, 'outputs', port) })} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="output" onPointerDown={event => portDown(event, node.id, port.id, 'output')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'output') }} className="flex w-full items-center justify-end gap-1 text-right text-[9px] text-text-secondary hover:text-accent"><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}</span><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /></button>)}</div>
+                <div className="space-y-1">{node.inputs.map(port => <button key={port.id} type="button" aria-label={nw('inputLabel', { title: authoringNodeTitleV1(node, lang), port: authoringPortPresentationLabel(lang, node.templateId, 'inputs', port) })} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="input" onPointerDown={event => portDown(event, node.id, port.id, 'input')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'input') }} className="flex w-full items-center gap-1 text-left text-[9px] text-text-secondary hover:text-accent"><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}{port.required ? ' *' : ''}</span></button>)}</div>
+                <div className="space-y-1">{node.outputs.map(port => <button key={port.id} type="button" aria-label={nw('outputLabel', { title: authoringNodeTitleV1(node, lang), port: authoringPortPresentationLabel(lang, node.templateId, 'outputs', port) })} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="output" onPointerDown={event => portDown(event, node.id, port.id, 'output')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'output') }} className="flex w-full items-center justify-end gap-1 text-right text-[9px] text-text-secondary hover:text-accent"><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}</span><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /></button>)}</div>
               </div>
               <div className={`border-t border-black/10 px-2 py-1 text-[9px] ${freshness?.status === 'stale' ? 'text-error' : 'text-text-muted'}`}>{result ? (result.status === 'blocked' ? nw('blocked') : result.status === 'adopted' ? nw('adoptedSnapshot') : result.status === 'rejected' ? nw('rejected') : `${nw('candidateLength', { count: result.output.length.toLocaleString(lang) })}${freshnessLabel ? ` · ${freshnessLabel}` : ''}`) : `${template.category} · ${template.capability}`}</div>
             </div>
@@ -478,8 +480,13 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
   const node = props.node
   const template = authoringTemplatePresentation(lang, node.templateId)
   const action = authoringDomainActionBindingV1(template)
-  const updateNode = (patch: Partial<AuthoringNodeInstance>) => props.onChange({ ...props.graph, nodes: props.graph.nodes.map(item => item.id === node.id ? { ...item, ...patch } : item) })
-  const updateConfig = (key: string, value: unknown) => updateNode({ config: { ...node.config, [key]: value } })
+  const updateNode = (patch: Partial<AuthoringNodeInstance>) => {
+    const next = { ...node, ...patch }
+    if (Object.prototype.hasOwnProperty.call(patch, 'title') && next.systemTextV1) next.systemTextV1 = { ...next.systemTextV1, title: undefined }
+    props.onChange({ ...props.graph, nodes: props.graph.nodes.map(item => item.id === node.id ? next : item) })
+  }
+  const updateConfig = (key: string, value: unknown) => updateNode({ config: { ...node.config, [key]: value },
+    ...(key === 'request' && node.systemTextV1 ? { systemTextV1: { ...node.systemTextV1, config: { ...node.systemTextV1.config, request: undefined } } } : {}) })
   const sourceKeys = Array.isArray(node.config.sourceKeys) ? node.config.sourceKeys.filter((item): item is string => typeof item === 'string') : []
   const ragEntryKeys = Array.isArray(node.config.ragEntryKeys) ? node.config.ragEntryKeys.filter((item): item is string => typeof item === 'string') : []
   const selectionMode = node.config.selectionMode === 'exact' || (node.config.selectionMode == null && sourceKeys.includes('ragSelection')) ? 'exact' : 'registered'
@@ -487,7 +494,7 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
     <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-bg-surface p-4">
       <fieldset disabled={props.readOnly} className="m-0 min-w-0 border-0 p-0">
       <div className="mb-4 flex items-start justify-between gap-2"><div><p className="text-[10px] font-semibold tracking-wide text-accent">{template.category}</p><h3 className="mt-1 text-sm font-semibold text-text-primary">{template.label}</h3></div><div className="flex items-center gap-1"><button type="button" title={nw('favorite')} aria-label={nw('favorite')} onClick={() => updateNode({ favorite: !node.favorite })} className={`rounded p-1 ${node.favorite ? 'text-amber-600' : 'text-text-muted'} hover:bg-amber-100`}><Star className="h-3.5 w-3.5" fill={node.favorite ? 'currentColor' : 'none'} /></button><button type="button" title={nw('runToNode')} aria-label={nw('runToNode')} onClick={() => props.onRun(node.id)} className="rounded p-1 text-accent hover:bg-accent/10"><Play className="h-3.5 w-3.5" /></button><button type="button" disabled={props.readOnly} title={nw('deleteNode')} onClick={props.onRemove} className="rounded p-1 text-text-muted hover:bg-error/10 hover:text-error"><Trash2 className="h-3.5 w-3.5" /></button></div></div>
-      <label className="mb-4 block"><span className="mb-1 block text-[10px] text-text-secondary">{nw('nodeName')}</span><input value={node.title} onChange={event => updateNode({ title: event.target.value })} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary outline-none focus:border-accent" /></label>
+      <label className="mb-4 block"><span className="mb-1 block text-[10px] text-text-secondary">{nw('nodeName')}</span><input value={authoringNodeTitleV1(node, lang)} onChange={event => updateNode({ title: event.target.value })} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary outline-none focus:border-accent" /></label>
       <p className="mb-3 text-sm leading-6 text-text-muted">{template.description}</p>
       <p className="mb-3 rounded border border-border p-2 text-xs leading-5 text-text-secondary">{node.binding?.mode === 'live' ? nw('sourceHint') : action?.mode === 'experimental-draft' ? nw('experimentalHint') : hasAuthoringAdoptionBoundary(template, action) ? nw('formalHint') : nw('inputHint')}</p>
       {template.writes?.target === 'characters' && template.writes.fields?.length === 1 && <CharacterBindingSelector node={node} projectId={props.projectId} worldGroupId={props.worldGroupId} fieldKey={template.writes.fields[0]} onChange={binding => updateNode({ binding })} />}
@@ -504,14 +511,14 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
       {node.templateId === 'chapter.quality-review' && <QualityNodeActions projectId={props.projectId} worldGroupId={props.worldGroupId} node={node} inputs={props.qualityInputs} ready={props.qualityReady} />}
       {node.templateId === 'control.prompt' && <PromptControlEditor key={node.id} node={node} onChange={config => updateNode({ config })} />}
       <div className="space-y-3">{(node.templateId === 'control.prompt' ? [] : template.parameters ?? []).map(parameter => {
-        const value = node.config[parameter.key] ?? parameter.defaultValue ?? ''
+        const value = (parameter.key === 'request' ? authoringNodeRequestV1(node, lang) : node.config[parameter.key]) ?? parameter.defaultValue ?? ''
         if (parameter.key === 'presetId') return <label key={parameter.key} className="block"><span className="mb-1 block text-[10px] text-text-secondary">{parameter.label}</span><select value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] text-text-primary"><option value="">{u('useGlobalConfig')}</option>{presets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
         if (parameter.type === 'text') return <label key={parameter.key} className="block"><span className="mb-1 block text-[10px] text-text-secondary">{parameter.label}</span><textarea rows={parameter.key === 'text' || parameter.key === 'instruction' || parameter.key === 'template' ? 6 : 3} value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full resize-y rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] leading-4 text-text-primary outline-none focus:border-accent" /></label>
         if (parameter.type === 'select') return <label key={parameter.key} className="block">{parameter.label}<select aria-label={parameter.label} value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base p-2">{String(value) && !parameter.options?.includes(String(value)) && <option value={String(value)}>{String(value)}</option>}{parameter.options?.map(option => <option key={option} value={option}>{parameter.optionLabels[option]}</option>)}</select></label>
         if (parameter.type === 'boolean') return <label key={parameter.key} className="flex items-center gap-2 text-[11px] text-text-secondary"><input type="checkbox" checked={Boolean(value)} onChange={event => updateConfig(parameter.key, event.target.checked)} className="accent-[var(--accent)]" />{parameter.label}</label>
         return <label key={parameter.key} className="block"><span className="mb-1 flex justify-between text-[10px] text-text-secondary"><span>{parameter.label}</span><span className="text-text-muted">{String(value)}</span></span><input aria-label={parameter.label} type="number" min={parameter.min} max={parameter.max} step={parameter.step} value={Number(value)} onChange={event => updateConfig(parameter.key, Number(event.target.value))} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent" /></label>
       })}</div>
-      {props.graph.edges.some(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id) && <section className="mt-4 border-t border-border pt-3"><p className="mb-2 text-xs font-semibold">{nw('connectedEdges')}</p>{props.graph.edges.filter(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id).map(edge => <button key={edge.id} type="button" aria-label={nw('disconnectEdge', { id: edge.id })} onClick={() => props.onChange({ ...props.graph, edges: props.graph.edges.filter(item => item.id !== edge.id) })} className="mb-1 block w-full rounded border border-border p-2 text-left text-xs hover:bg-bg-hover">{props.graph.nodes.find(item => item.id === edge.sourceNodeId)?.title} → {props.graph.nodes.find(item => item.id === edge.targetNodeId)?.title} · {nw('disconnect')}</button>)}</section>}
+      {props.graph.edges.some(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id) && <section className="mt-4 border-t border-border pt-3"><p className="mb-2 text-xs font-semibold">{nw('connectedEdges')}</p>{props.graph.edges.filter(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id).map(edge => <button key={edge.id} type="button" aria-label={nw('disconnectEdge', { id: edge.id })} onClick={() => props.onChange({ ...props.graph, edges: props.graph.edges.filter(item => item.id !== edge.id) })} className="mb-1 block w-full rounded border border-border p-2 text-left text-xs hover:bg-bg-hover">{(() => { const source = props.graph.nodes.find(item => item.id === edge.sourceNodeId); return source ? authoringNodeTitleV1(source, lang) : undefined })()} → {(() => { const target = props.graph.nodes.find(item => item.id === edge.targetNodeId); return target ? authoringNodeTitleV1(target, lang) : undefined })()} · {nw('disconnect')}</button>)}</section>}
       <div className="mt-5 border-t border-border pt-3"><p className="mb-2 text-[10px] font-semibold text-text-secondary">{nw('inputPorts')}</p>{node.inputs.length ? node.inputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}{port.required ? ' *' : ''}</span><span className="text-text-muted">{props.graph.edges.some(edge => edge.targetNodeId === node.id && edge.targetPortId === port.id) ? nw('connected') : port.required ? nw('upstreamNeeded') : nw('optional')}</span></div>) : <p className="text-[10px] text-text-muted">{nw('noInputs')}</p>}<p className="mb-2 mt-3 text-[10px] font-semibold text-text-secondary">{nw('outputPorts')}</p>{node.outputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}</span><span className="text-text-muted">{port.semantic}</span></div>)}</div>
       </fieldset>
       {node.templateId === 'chapter.quality-revision' && <RevisionNodeSelection projectId={props.projectId} worldGroupId={props.worldGroupId} node={node} onConfigChange={config => updateNode({ config })} />}
@@ -734,6 +741,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
         name: template.name,
         description: template.description,
         graph: buildOfficialAuthoringTemplate(templateId, {
+          locale: lang,
           targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
             ? activeWork.targetWordCount
             : undefined,
@@ -767,7 +775,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (abortRef.current || adoptingRef.current) return
     try {
       await flushPendingEditsV1()
-      const { graph } = buildAuthoringCreationChainGraph()
+      const { graph } = buildAuthoringCreationChainGraph({ locale: lang })
       const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
         name: nw('creationChainName'),
         description: nw('creationChainDescription'),
@@ -812,7 +820,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     setSelectedNodeIds([id])
     changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, lastOpenedAt: Date.now() } : node) })
   }
-  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length, authoringTemplatePresentation(lang, template.id).label); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
+  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length, lang); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
   const toggleFavorite = (id: string) => changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, favorite: !node.favorite } : node) })
   const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
@@ -820,6 +828,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (isRunning || adoptingRef.current) return
     if (graph.nodes.length && !await dialog.confirm({ title: nodeWorkspaceText('replaceFlowTitle'), message: nodeWorkspaceText('replaceFlowWarning'), confirmText: nodeWorkspaceText('replaceFlow'), tone: 'danger' })) return
     const nextGraph = buildOfficialAuthoringTemplate(templateId, {
+      locale: lang,
       targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
         ? activeWork.targetWordCount
         : undefined,
@@ -849,7 +858,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!connection) { addTemplate(template, { x: Math.max(20, menu?.nodeX ?? 30), y: Math.max(20, menu?.nodeY ?? 30) }); setMenu(null); return }
     const anchorNode = graph.nodes.find(node => node.id === connection.nodeId)
     if (!anchorNode) return
-    const node = nodeFromTemplate(template, graph.nodes.length, authoringTemplatePresentation(lang, template.id).label)
+    const node = nodeFromTemplate(template, graph.nodes.length, lang)
     node.x = Math.max(20, menu?.nodeX ?? anchorNode.x + (connection.direction === 'output' ? 330 : -330))
     node.y = Math.max(20, menu?.nodeY ?? anchorNode.y)
     const anchorPort = (connection.direction === 'output' ? anchorNode.outputs : anchorNode.inputs).find(port => port.id === connection.portId)
@@ -939,7 +948,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     setSelectedNodeId(ids[0] ?? null)
   }
   const copySelection = () => {
-    const copied = copyAuthoringSubgraph(graph, selectedNodeSet)
+    const copied = copyAuthoringSubgraph(graph, selectedNodeSet, undefined, { locale: lang })
     if (!copied.copiedNodeIds.length) { toast.error(nodeWorkspaceNotice('selectToCopy')); return }
     changeGraph(copied.graph)
     selectMany(copied.copiedNodeIds)
@@ -947,7 +956,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   }
   const groupSelection = () => {
     if (!selectedNodeSet.size) { toast.error(nodeWorkspaceNotice('selectToGroup')); return }
-    changeGraph(groupAuthoringNodes(graph, selectedNodeSet))
+    changeGraph(groupAuthoringNodes(graph, selectedNodeSet, undefined, { locale: lang }))
   }
   const alignSelection = (axis: 'x' | 'y') => {
     if (selectedNodeSet.size < 2) { toast.error(nodeWorkspaceNotice('selectToAlign')); return }

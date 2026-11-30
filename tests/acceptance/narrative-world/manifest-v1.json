@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-defaults109-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
+        "sha256": "a23a23917cf8deb93d51db30e490225772a8034516f4bc1e4e9873225002b9c7",
+        "note": "Preserve108 before provenance-bound new Node default text, native new graph creation, author-edit detachment and frozen request projection; corpus and acceptance boundaries unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
         "sha256": "59705f007003a1e43873fe356583246d9cbd3001c0895a46f01d6defc0752b00",
@@ -2757,7 +2762,25 @@
     "src/i18n/domains/node-workspace/fr.json",
     "src/i18n/domains/node-workspace/de.json",
     "src/i18n/domains/node-workspace/it.json",
-    "src/i18n/domains/node-workspace/es.json"
+    "src/i18n/domains/node-workspace/es.json",
+    "src/i18n/node-defaults.ts",
+    "src/lib/node-authoring/system-text-contract.ts",
+    "src/lib/node-authoring/field-producer.ts",
+    "src/lib/node-authoring/freshness.ts",
+    "src/lib/node-authoring/templates.ts",
+    "src/lib/node-authoring/creation-chain.ts",
+    "src/lib/node-authoring/productivity.ts",
+    "src/lib/node-authoring/graph-codec.ts",
+    "tests/regression/R-I18N-node-defaults.test.ts",
+    "tests/regression/R-I18N-node-default-requests.test.ts",
+    "tests/regression/R-I18N-node-defaults-ui.test.tsx",
+    "tests/fixtures/i18n/node-defaults-legacy-v1.json",
+    "src/i18n/domains/node-defaults/zh-CN.json",
+    "src/i18n/domains/node-defaults/en.json",
+    "src/i18n/domains/node-defaults/fr.json",
+    "src/i18n/domains/node-defaults/de.json",
+    "src/i18n/domains/node-defaults/it.json",
+    "src/i18n/domains/node-defaults/es.json"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

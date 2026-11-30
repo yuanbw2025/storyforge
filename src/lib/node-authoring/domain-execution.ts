@@ -1,3 +1,4 @@
+import { authoringNodeRequestV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
@@ -120,6 +121,7 @@ export interface DomainExecutionInput {
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
   detailInstructionLanguage?: DetailInstructionLanguageV1
+  systemTextLanguage?: NodeSystemTextLanguageV1
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -903,9 +905,14 @@ export async function executeDomainNode(input: DomainExecutionInput): Promise<Do
     input = { ...input, node: structuredClone(input.node), inputs: structuredClone(input.inputs),
       aiConfig: { ...input.aiConfig }, ...(input.scope ? { scope: { ...input.scope } } : {}) }
   }
+  const sourceNode = input.node
+  if (input.systemTextLanguage) {
+    assertNodeSystemTextLanguageCurrentV1(input.systemTextLanguage)
+    input = { ...input, node: { ...input.node, config: { ...input.node.config,
+      ...(typeof input.node.config.request === 'string' ? { request: authoringNodeRequestV1(input.node, input.systemTextLanguage.locale) } : {}) } } }
+  }
   if (input.node.templateId === 'chapter.quality-review') return executeQualityAuthoringNodeV1(input)
   if (input.node.templateId === 'chapter.quality-revision') return executeQualityRevisionAuthoringNodeV1(input)
-  const sourceNode = input.node
   // Preserve the formal action's schema prompt; the selected author template
   // supplements its request instead of replacing the domain contract.
   const prompt = inputControl(input.inputs, 'control.prompt')

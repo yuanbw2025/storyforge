@@ -1,3 +1,5 @@
+import { authoringConfigSignatureInputV1 } from './system-text-contract'
+import { authoringNodeTitleV1, authoringNodeRequestV1, captureNodeSystemTextLanguageV1, parseNodeSystemTextLanguageV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
 import { getLang } from '../../i18n'
 import { isLangCode, type LangCode } from '../../i18n/catalog'
@@ -54,6 +56,7 @@ import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness } from './fr
 import { assertRecordInScope, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
 export interface AuthoringRunSnapshot {
+  effectiveConfig?: Record<string, unknown>
   nodeId: string
   nodeTitle: string
   config: Record<string, unknown>
@@ -92,6 +95,8 @@ export interface AuthoringExecutionPlan {
   createdAt: number
   /** Only the enhanced-detail action consumes this captured instruction record. */
   detailInstructionLanguage?: DetailInstructionLanguageV1
+  /** Frozen language only for provenance-bound software defaults. */
+  systemTextLanguage?: NodeSystemTextLanguageV1
 }
 
 function stringConfig(node: AuthoringNodeInstance, key: string, fallback = ''): string {
@@ -192,7 +197,7 @@ function graphControlNumber(
 export function authoringExecutionGraphHash(graph: AuthoringNodeGraph): string {
   return hashAuthoringText(JSON.stringify({
     version: graph.version,
-    nodes: graph.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled }) => ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled })),
+    nodes: graph.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, systemTextV1 }) => ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, ...(systemTextV1?.config?.request ? { systemTextConfig: systemTextV1.config } : {}) })),
     edges: graph.edges,
   }))
 }
@@ -282,6 +287,7 @@ export function parseAuthoringExecutionPlan(value: string | null | undefined): A
     return {
       ...(parsed as AuthoringExecutionPlan),
       ...(parsed.detailInstructionLanguage === undefined ? {} : { detailInstructionLanguage: parseDetailInstructionLanguageV1(parsed.detailInstructionLanguage) }),
+      ...(parsed.systemTextLanguage === undefined ? {} : { systemTextLanguage: parseNodeSystemTextLanguageV1(parsed.systemTextLanguage) }),
       estimatedAiCalls,
       estimatedMaxAiCalls,
     }
@@ -336,6 +342,7 @@ async function executeNode(input: {
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
   detailInstructionLanguage?: DetailInstructionLanguageV1
+  systemTextLanguage?: NodeSystemTextLanguageV1
 }): Promise<{
   output: string
   variants?: string[]
@@ -450,6 +457,7 @@ async function executeNode(input: {
       nodeRunId: input.nodeRunId,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
       ...(node.templateId === 'outline.plan' && input.detailInstructionLanguage ? { detailInstructionLanguage: input.detailInstructionLanguage } : {}),
+      ...(input.systemTextLanguage ? { systemTextLanguage: input.systemTextLanguage } : {}),
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
@@ -1272,6 +1280,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       .filter((node): node is AuthoringNodeInstance => Boolean(node))
     if (!ordered.length) throw new Error('该运行没有待恢复节点。')
     plan = { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) }
+    if (plan.systemTextLanguage) assertNodeSystemTextLanguageCurrentV1(plan.systemTextLanguage)
     if (plan.detailInstructionLanguage && ordered.some(node => node.templateId === 'outline.plan')) {
       try { await assertCurrentEnhancedDetailInstructionLanguageV1(plan.detailInstructionLanguage) }
       catch (error) {
@@ -1354,6 +1363,10 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         plan = buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds })
       }
     }
+    if (ordered.some(node => node.systemTextV1?.config?.request)) {
+      for (const node of ordered) authoringNodeRequestV1(node, locale)
+      plan = { ...plan, systemTextLanguage: captureNodeSystemTextLanguageV1(locale) }
+    }
     if (ordered.some(node => node.templateId === 'outline.plan')) {
       plan = { ...plan, detailInstructionLanguage: await captureEnhancedDetailInstructionLanguageV1(locale) }
     }
@@ -1415,6 +1428,12 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       sourceKeys: AUTHORING_NODE_BY_ID.get(node.templateId)?.reads?.sourceKeys,
     }
     try {
+      if (plan.systemTextLanguage) {
+        assertNodeSystemTextLanguageCurrentV1(plan.systemTextLanguage)
+        snapshots[node.id].nodeTitle = authoringNodeTitleV1(node, plan.systemTextLanguage.locale)
+        snapshots[node.id].effectiveConfig = { ...structuredClone(node.config),
+          ...(typeof node.config.request === 'string' ? { request: authoringNodeRequestV1(node, plan.systemTextLanguage.locale) } : {}) }
+      }
       const template = AUTHORING_NODE_BY_ID.get(node.templateId)
       const action = template ? authoringDomainActionBindingV1(template) : null
       if (action?.mode === 'formal-domain-action'
@@ -1431,6 +1450,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
         ...(node.templateId === 'outline.plan' && plan.detailInstructionLanguage ? { detailInstructionLanguage: plan.detailInstructionLanguage } : {}),
+        ...(plan.systemTextLanguage ? { systemTextLanguage: plan.systemTextLanguage } : {}),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,
@@ -1442,7 +1462,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       snapshots[node.id].sourceKeys = executed.sourceKeys ?? snapshots[node.id].sourceKeys
       snapshots[node.id].sourceEvidence = executed.sourceEvidence
       const signature: AuthoringRunSignature = {
-        nodeConfigHash: hashAuthoringText(JSON.stringify(node.config)),
+        nodeConfigHash: hashAuthoringText(JSON.stringify(authoringConfigSignatureInputV1(node))),
         upstreamHash: inputSignature(inputs),
         sourceHash: executed.sourceHash ?? hashAuthoringText(''),
         ...(!targetFingerprint?.ambiguous && targetFingerprint?.hash ? { targetHash: targetFingerprint.hash } : {}),

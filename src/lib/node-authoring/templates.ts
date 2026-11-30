@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { withNewOfficialGraphDefaultsV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from './catalog'
 import { buildAuthoringCreationChainGraph } from './creation-chain'
@@ -248,7 +250,7 @@ export const AUTHORING_OFFICIAL_TEMPLATE_BY_ID = new Map(
 
 export function buildOfficialAuthoringTemplate(
   id: AuthoringOfficialTemplateId,
-  options: { targetWordCount?: number; preferredChapterCount?: number } = {},
+  options: { targetWordCount?: number; preferredChapterCount?: number; locale?: LangCode } = {},
 ): AuthoringNodeGraph {
   const template = AUTHORING_OFFICIAL_TEMPLATE_BY_ID.get(id)
   if (!template) throw new Error(`未知官方节点模板：${id}`)
@@ -272,5 +274,5 @@ export function buildOfficialAuthoringTemplate(
     nodes: built.nodes,
     catalog: AUTHORING_NODE_BY_ID,
   })
-  return built
+  return options.locale === undefined ? built : withNewOfficialGraphDefaultsV1(built, options.locale)
 }

@@ -1,3 +1,4 @@
+import { authoringConfigSignatureInputV1 } from './system-text-contract'
 import { renderAuthoringPromptControl } from './prompt-control'
 import { estimateTokens } from '../ai/context-budget'
 import type { NodeFlow, WorkspaceScope } from '../types'
@@ -92,7 +93,7 @@ export async function inspectAuthoringGraphFreshness(input: {
     const signature = candidate.signature
     const confirmedCanon = candidate.status === 'adopted' && candidate.canonReceipt
     if (confirmedCanon && !await isAuthoringCanonReceiptCurrent({ scope, candidate, node })) reasons.push('source-updated')
-    if (!signature || signature.nodeConfigHash !== hashAuthoringText(JSON.stringify(node.config))) {
+    if (!signature || signature.nodeConfigHash !== hashAuthoringText(JSON.stringify(authoringConfigSignatureInputV1(node)))) {
       reasons.push('config-updated')
     }
     if (confirmedCanon

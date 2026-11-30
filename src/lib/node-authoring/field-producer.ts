@@ -80,8 +80,8 @@ interface NodeFieldCandidateCheckpointV1 {
 export function executionInput(graph: AuthoringNodeGraph, nodeId: string) {
   const selected = authoringExecutionSubgraph(graph, nodeId)
   return { version: selected.version, edges: selected.edges,
-    nodes: selected.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled }) =>
-      ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled })) }
+    nodes: selected.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, systemTextV1 }) =>
+      ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, ...(systemTextV1?.config?.request ? { systemTextConfig: systemTextV1.config } : {}) })) }
 }
 
 // Keep native persistence causes visible through Node's existing string error

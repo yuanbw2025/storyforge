@@ -8,6 +8,22 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('node system defaults keep native graph creation, author provenance, frozen requests and original lifecycle callers in scope', () => {
+  for (const file of ['src/i18n/domains/node-defaults/fr.json', 'src/i18n/node-defaults.ts',
+    'src/lib/node-authoring/system-text-contract.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
+    'src/lib/node-authoring/templates.ts', 'src/lib/node-authoring/creation-chain.ts', 'src/lib/node-authoring/productivity.ts',
+    'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts', 'src/lib/node-authoring/field-producer.ts',
+    'src/lib/node-authoring/freshness.ts', 'src/components/node-authoring/NodeAuthoringWorkspace.tsx',
+    'tests/fixtures/i18n/node-defaults-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-defaults.test.ts', 'R-I18N-node-default-requests.test.ts', 'R-I18N-node-defaults-ui.test.tsx', 'R-I18N-node-defaults-lifecycle.test.ts',
+      'R-FLOW3C-creation-chain.test.ts', 'R-FLOW3E-productivity.test.ts', 'R-ARCH06-node-same-source.test.ts',
+      'R-SHORT1-workflow-prompt-template.test.ts', 'R-SFQA002-node-field-adoption-lifecycle.test.ts',
+      'R-SFQA051-node-resume-freshness.test.ts', 'R-NODE2-candidate-recovery.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('node workspace localization retains actual selectors, save failures, pending-click language and original adoption lifecycle', () => {
   for (const file of ['src/i18n/domains/node-workspace/es.json', 'src/i18n/node-workspace.ts',
     'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'src/components/node-authoring/NodeWorkspaceFailureView.tsx',

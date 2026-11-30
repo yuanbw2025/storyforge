@@ -1,3 +1,4 @@
+import { parseAuthoringNodeSystemTextV1, parseAuthoringSystemTextRefV1 } from './system-text-contract'
 import {
   AUTHORING_GRAPH_VERSION,
   emptyAuthoringGraph,
@@ -55,8 +56,12 @@ export function parseAuthoringGraph(value: string | null | undefined): Authoring
       ) {
         throw new Error(`nodes[${index}] 结构无效。`)
       }
+      const systemTextV1 = raw.systemTextV1 === undefined ? undefined : parseAuthoringNodeSystemTextV1(raw.systemTextV1)
+      if (systemTextV1?.config?.request && (!raw.config || typeof raw.config !== 'object' || Array.isArray(raw.config)
+        || typeof (raw.config as Record<string, unknown>).request !== 'string')) throw new Error('I18N_NODE_SYSTEM_TEXT_INVALID')
       return {
         ...raw,
+        ...(systemTextV1 === undefined ? {} : { systemTextV1 }),
         templateVersion: 1,
         config: raw.config && typeof raw.config === 'object' && !Array.isArray(raw.config)
           ? raw.config as Record<string, unknown>
@@ -83,6 +88,12 @@ export function parseAuthoringGraph(value: string | null | undefined): Authoring
       y: typeof viewport.y === 'number' ? viewport.y : 0,
       zoom: typeof viewport.zoom === 'number' ? viewport.zoom : 1,
     },
-    groups: Array.isArray(parsed.groups) ? parsed.groups as AuthoringNodeGraph['groups'] : [],
+    groups: Array.isArray(parsed.groups) ? (parsed.groups as NonNullable<AuthoringNodeGraph['groups']>).map(group => {
+      if (group?.systemTextV1 !== undefined) {
+        if (typeof group.title !== 'string') throw new Error('I18N_NODE_SYSTEM_TEXT_INVALID')
+        parseAuthoringSystemTextRefV1(group.systemTextV1)
+      }
+      return group
+    }) : [],
   }
 }

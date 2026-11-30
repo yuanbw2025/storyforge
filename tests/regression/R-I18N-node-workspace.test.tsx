@@ -139,7 +139,12 @@ it('retains a failed-save draft and raw diagnostic while changing only its nativ
       expect(save.mock.calls).toHaveLength(calls); expect(await snapshot()).toEqual(before)
     }
     expect((await db.nodeFlows.get(id))!.name).toBe('Original graph')
-  } finally { useNodeFlowStore.setState({ saveFlow: original }) }
+  } finally {
+    useNodeFlowStore.setState({ saveFlow: original })
+    // Resolve this fixture's deliberately failed write before unmounting its
+    // flusher; a later test must not inherit an unresolved author-save failure.
+    await act(async () => { await flushPendingEditsV1() })
+  }
   expect(fetch).not.toHaveBeenCalled()
 }, 30_000)
 
