@@ -4,7 +4,13 @@ export const THEME_OPTIONS = [
   {
     "id": "storyforge",
     "name": "青绿山水",
-    "description": "完整山水全景，可调纸面底板。",
+    "description": "旭日云海与青绿山峦，补全原画全景。",
+    "group": "浅色"
+  },
+  {
+    "id": "river-mountains",
+    "name": "碧水群山",
+    "description": "写实群山与碧水长河，可调纸面底板。",
     "group": "浅色"
   },
   {
@@ -90,7 +96,7 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 
 /** Device-only surface preferences; they never enter Work/World backups. */
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
-const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = { storyforge: 0, ember: 60 }
+const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = { storyforge: 0, 'river-mountains': 0, ember: 60 }
 export const MIN_WORKSPACE_OPACITY = 0
 
 export function supportsThemeWorkspaceOpacity(theme: StoryForgeTheme) {
@@ -126,7 +132,7 @@ function restoreWorkspaceOpacity(theme: StoryForgeTheme) {
 function applyWorkspaceOpacityStyles(theme: StoryForgeTheme, value: number) {
   document.documentElement.setAttribute('data-workspace-opacity', String(value))
   document.documentElement.style.setProperty('--workspace-panel-opacity', `${value}%`)
-  if (theme === 'storyforge' && value < 50) document.documentElement.setAttribute('data-workspace-ink', 'light')
+  if ((theme === 'storyforge' || theme === 'river-mountains') && value < 50) document.documentElement.setAttribute('data-workspace-ink', 'light')
   else document.documentElement.removeAttribute('data-workspace-ink')
 }
 
