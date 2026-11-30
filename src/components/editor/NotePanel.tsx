@@ -133,7 +133,7 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
   return (
     <div className={`rounded-lg p-3 ${colorStyle.bg} ${colorStyle.text} transition-all`}>
       <div className="flex items-start gap-2">
-        <AcknowledgedTextField label={`便签${note.id}内容`} value={note.content} rows={2} placeholder="写点什么..." localSave={localSave('content')}
+        <AcknowledgedTextField markdownRead label={`便签${note.id}内容`} value={note.content} rows={2} placeholder="写点什么..." localSave={localSave('content')}
           className={`w-full bg-transparent resize-none outline-none text-xs ${colorStyle.text} placeholder:opacity-50`}
           onCommit={(content, _expected, intent) => intent && scope
             ? useNoteStore.getState().updateNote(note.id!, { content }, { scope, confirmation: intent })

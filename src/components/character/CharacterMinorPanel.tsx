@@ -110,6 +110,7 @@ export default function CharacterMinorPanel({ project }: Props) {
                 </button>
               </div>
               <CharacterDraftField
+                markdownRead
                 value={c.shortDescription}
                 character={c} field="shortDescription"
                 onCommit={(value, expected, confirmation) => update(c.id!, { shortDescription: value }, { shortDescription: expected } as Partial<Character>, confirmation)}
