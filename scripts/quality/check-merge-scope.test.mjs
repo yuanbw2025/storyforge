@@ -1046,3 +1046,21 @@ test('native detail planning checks full requests, manual/batch adoption and str
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('scene UI and store edits retain six-language drafts, failure identity, batch phases and real generation boundaries', () => {
+  for (const path of ['src/i18n/domains/detail-ui/de.json', 'src/i18n/detail-ui-source.ts', 'src/i18n/detail-ui.ts',
+    'src/components/outline/ScenePanel.tsx', 'src/components/outline/DetailedOutlinePanel.tsx',
+    'src/components/outline/DetailedSceneCard.tsx', 'src/components/outline/DetailedOutlineSidebar.tsx',
+    'src/components/outline/useDetailedOutlineGenerationController.ts', 'src/stores/detailed-outline.ts',
+    'src/lib/types/detailed-outline.ts', 'src/lib/ai/batch-detail-runner.ts', 'src/components/shared/AcknowledgedTextField.tsx',
+    'src/components/shared/Toast.tsx', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts',
+    'tests/fixtures/i18n/detail-ui-errors-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-detail-ui.test.tsx', 'R-DETAILED-author-save-boundary.test.ts',
+      'R-AUDIT6-detailed-outline-views.test.tsx', 'R-HARNESS37-detailed-outline-entry.test.tsx',
+      'R-I18N-detail-scene.test.tsx', 'R-HARNESS10-detailed-outline-batch-durable.test.ts',
+      'R-HARNESS8-detailed-outline-generation-durable.test.ts', 'R-HARNESS67-world-group-detail-ui.test.tsx',
+      'R-I18N-author-save-ui.test.tsx', 'R-I18N-domain-error.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

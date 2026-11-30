@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { detailUiTranslator } from '../../i18n/detail-ui-source'
+import { detailBatchProgressText } from '../../i18n/detail-ui'
+import { formatNumber } from '../../i18n/format'
 import { ChevronRight, Square, Zap } from 'lucide-react'
 import type { BatchProgress } from '../../lib/ai/batch-detail-runner'
 import type { DetailedOutline, OutlineNode } from '../../lib/types'
@@ -26,20 +30,22 @@ export default function DetailedOutlineSidebar({
   pendingNodeIds,
   pendingStateUnknown,
 }: Props) {
+  const { lang } = useTranslation(), u = detailUiTranslator(lang)
   const detailsByNode = new Map(detailedOutlines.map(detail => [detail.outlineNodeId, detail]))
 
   return (
     <div className="w-full max-h-44 md:max-h-none md:w-64 flex-shrink-0 border-b md:border-b-0 md:border-r border-border overflow-y-auto p-3">
-      <h3 className="text-sm font-semibold text-text-primary mb-2 px-2">📖 选择章节</h3>
+      <h3 className="text-sm font-semibold text-text-primary mb-2 px-2">{u('selectChapter')}</h3>
       {chapters.length === 0 ? (
-        <div className="text-xs text-text-muted px-2 py-4">还没有章节节点。先去「大纲」里建几章。</div>
+        <div className="text-xs text-text-muted px-2 py-4">{u('emptyChapters')}</div>
       ) : (
         <div className="space-y-0.5">
           {chapters.map(chapter => {
             const detail = detailsByNode.get(chapter.id!)
-            const status = pendingStateUnknown ? '候选状态待核对' : pendingNodeIds?.has(chapter.id!) ? '有待确认候选'
-              : detail?.lastUsedSummary !== undefined && detail.lastUsedSummary !== chapter.summary ? '章纲变化待复核'
-                : hasDetailedOutlinePlanV1(detail) ? '已保存细纲' : '未规划'
+            const statusKey = pendingStateUnknown ? 'statusUnknown' : pendingNodeIds?.has(chapter.id!) ? 'statusPending'
+              : detail?.lastUsedSummary !== undefined && detail.lastUsedSummary !== chapter.summary ? 'statusChanged'
+                : hasDetailedOutlinePlanV1(detail) ? 'statusSaved' : 'statusUnplanned'
+            const status = u(statusKey)
             return (
             <button
               key={chapter.id}
@@ -55,7 +61,7 @@ export default function DetailedOutlineSidebar({
             >
               <ChevronRight className="w-3 h-3 flex-shrink-0" />
               <span className="truncate flex-1">{chapter.title}</span>
-              <span className={`shrink-0 text-[10px] ${status === '已保存细纲' ? 'text-success' : status === '未规划' ? 'text-text-muted' : 'text-warning'}`} title={status}>{status}</span>
+              <span className={`shrink-0 text-[10px] ${statusKey === 'statusSaved' ? 'text-success' : statusKey === 'statusUnplanned' ? 'text-text-muted' : 'text-warning'}`} title={status}>{status}</span>
             </button>
           )})}
         </div>
@@ -68,7 +74,7 @@ export default function DetailedOutlineSidebar({
               onClick={onBatchStart}
               className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 bg-accent/10 text-accent text-xs rounded hover:bg-accent/20"
             >
-              <Zap className="w-3.5 h-3.5" /> 批量生成细纲
+              <Zap className="w-3.5 h-3.5" /> {u('batchGenerate')}
             </button>
           ) : (
             <div className="space-y-1">
@@ -80,13 +86,13 @@ export default function DetailedOutlineSidebar({
                   />
                 </div>
                 <span className="text-[10px] text-text-muted whitespace-nowrap">
-                  {batchProgress.completed}/{batchProgress.total}
+                  {formatNumber(lang, batchProgress.completed)}/{formatNumber(lang, batchProgress.total)}
                 </span>
-                <button onClick={onBatchStop} className="p-0.5 text-error hover:text-error/80" title="停止">
+                <button onClick={onBatchStop} className="p-0.5 text-error hover:text-error/80" title={u('stop')}>
                   <Square className="w-3 h-3" />
                 </button>
               </div>
-              <p className="text-[10px] text-text-muted truncate">{batchProgress.stage}</p>
+              <p className="text-[10px] text-text-muted truncate">{detailBatchProgressText(lang, batchProgress)}</p>
             </div>
           )}
         </div>

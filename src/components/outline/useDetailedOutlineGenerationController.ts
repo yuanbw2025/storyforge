@@ -1,3 +1,5 @@
+import { DetailUiErrorV1 } from '../../i18n/detail-ui-source'
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 import { buildDetailedOutlineAuthoringPromptV1 } from '../../lib/agent/detailed-outline-authoring'
 import { useCallback, useEffect, useState } from 'react'
 import { useAIStream } from '../../hooks/useAIStream'
@@ -42,7 +44,6 @@ import { prepareDetailedOutlineGatewayAssemblyV1 } from '../../lib/outline/detai
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../../lib/outline/future-boundary'
 import { getLang } from '../../i18n'
 import { captureDetailSceneInstructionsV1, assertDetailSceneInstructionsCurrentV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
-import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 
 interface PendingDetailedOutlineCandidate {
   candidate: DetailedOutlineGenerationCandidateV1
@@ -187,7 +188,6 @@ export function useDetailedOutlineGenerationController(
     setFinalizingOperation(operation)
     try {
     const instructions = await captureDetailSceneInstructionsV1(getLang())
-    const t = detailGenerationTranslatorV1(instructions.locale, instructions.messages)
     await flushPendingEditsV1()
     const scope = await resolveScopeLike(projectId)
     const contentRevision = await captureWorkspaceContentRevisionV1({ scope, worldGroupId })
@@ -227,7 +227,7 @@ export function useDetailedOutlineGenerationController(
         : await target.start(messages, undefined, {
           formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId,
         }, undefined, { beforeModelDispatch: () => assertDetailSceneInstructionsCurrentV1(instructions, operation) })
-      if (!output.trim()) throw new Error(t('modelEmpty'))
+      if (!output.trim()) throw new DetailUiErrorV1('errorModelEmpty')
     } catch (error) {
       await failDetailedOutlineGenerationStepV1({
         scope,
@@ -316,7 +316,7 @@ export function useDetailedOutlineGenerationController(
     if (!pending || pending.candidate.operation !== operation || outlineNodeId == null) return false
     await flushPendingEditsV1()
     if (pending.candidate.outlineNodeId !== outlineNodeId) {
-      throw new Error('细纲候选已变化，请刷新后重新确认。')
+      throw new DetailUiErrorV1('errorCandidateChanged')
     }
     if (pending.candidate.creativeArtifact && pending.candidate.narrativeBrief) {
       const creativeArtifact = revalidateDetailedOutlineCreativeDraftV1({
@@ -326,7 +326,7 @@ export function useDetailedOutlineGenerationController(
         previousArtifact: pending.candidate.creativeArtifact,
       })
       if (!creativeArtifactCanAdoptV1(creativeArtifact)) {
-        throw new Error('场景细纲仍有结构问题；请编辑 JSON 后再次校验。')
+        throw new DetailUiErrorV1('errorCandidateStructure')
       }
       if (pending.candidate.output !== output) {
         await updateAgentEventCandidate(
@@ -343,7 +343,7 @@ export function useDetailedOutlineGenerationController(
           scope: await resolveScopeLike(projectId),
           outlineNodeId,
         })
-        if (!restored) throw new Error('作者修订后的场景细纲未能恢复。')
+        if (!restored) throw new DetailUiErrorV1('errorCandidateRestore')
         pending = { candidate: restored.candidate, eventId: restored.event.id! }
         setPendingCandidate(pending)
         const restore = operation === 'scenes' ? restoreDetail : restoreEnhanced
@@ -353,7 +353,7 @@ export function useDetailedOutlineGenerationController(
         })
       }
     } else if (pending.candidate.output !== output) {
-      throw new Error('该细纲候选缺少当前修订证据，请关闭后重新生成。')
+      throw new DetailUiErrorV1('errorRevisionEvidence')
     }
     const patch = buildDetailedOutlineCopilotPatchV1({
       raw: output,
@@ -379,7 +379,7 @@ export function useDetailedOutlineGenerationController(
           || result.typeErrors.length
           || result.fkErrors.length
           || result.skipped.length
-        ) throw new Error('细纲候选未能经正式注册表完整写入。')
+        ) throw new DetailUiErrorV1('errorAdoptIncomplete')
       },
       postState: () => db.detailedOutlines.where('outlineNodeId').equals(outlineNodeId).first(),
       postStateMatches: state => detailedOutlinePostStateMatchesPatchV1(state, outlineNodeId, patch),

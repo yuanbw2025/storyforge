@@ -258,6 +258,21 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/detail-ui\/|detail-ui(?:-source)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts',
+      'src/components/outline/ScenePanel.tsx', 'src/components/outline/DetailedOutlinePanel.tsx',
+      'src/components/outline/DetailedSceneCard.tsx', 'src/components/outline/DetailedOutlineSidebar.tsx',
+      'src/components/outline/useDetailedOutlineGenerationController.ts', 'src/stores/detailed-outline.ts',
+      'src/lib/types/detailed-outline.ts', 'src/lib/ai/batch-detail-runner.ts',
+      'src/components/shared/AcknowledgedTextField.tsx', 'src/components/shared/Toast.tsx',
+      'tests/fixtures/i18n/detail-ui-errors-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-detail-ui.test.tsx', 'tests/regression/R-DETAILED-author-save-boundary.test.ts',
+      'tests/regression/R-AUDIT6-detailed-outline-views.test.tsx', 'tests/regression/R-HARNESS37-detailed-outline-entry.test.tsx',
+      'tests/regression/R-I18N-detail-scene.test.tsx', 'tests/regression/R-HARNESS10-detailed-outline-batch-durable.test.ts',
+      'tests/regression/R-HARNESS8-detailed-outline-generation-durable.test.ts', 'tests/regression/R-HARNESS67-world-group-detail-ui.test.tsx',
+      'tests/regression/R-I18N-author-save-ui.test.tsx', 'tests/regression/R-I18N-domain-error.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:detail-generation|narrative-brief)\/|(?:detail-generation|narrative-brief)(?:-source)?\.|prompts\/)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/detail-scene-adapter.ts', 'src/lib/agent/detailed-outline-authoring.ts',
       'src/lib/agent/detailed-outline-copilot.ts', 'src/lib/ai/batch-detail-runner.ts',

@@ -51,6 +51,8 @@ export interface BatchProgress {
   total: number
   currentTitle: string
   stage: string
+  stageKind?: 'generating' | 'awaiting-confirmation' | 'complete'
+  resultCounts?: { generated: number; skipped: number; failed: number }
   /** 已完成数（含失败跳过的） */
   completed: number
   /** 失败的章节标题列表 */
@@ -165,6 +167,7 @@ export async function batchGenerateDetails(
         total: todo.length,
         currentTitle: ch.title,
         stage: t('progressGenerating', { title: ch.title }),
+        stageKind: 'generating',
         completed: processed,
         failures,
       })
@@ -291,6 +294,7 @@ export async function batchGenerateDetails(
           total: todo.length,
           currentTitle: ch.title,
           stage: t('progressWaiting', { title: ch.title }),
+          stageKind: 'awaiting-confirmation',
           completed: processed,
           failures,
         })
@@ -373,6 +377,8 @@ export async function batchGenerateDetails(
     total: todo.length,
     currentTitle: '',
     stage: t('progressFinished', { generated: String(generated), skipped: String(chapters.length - todo.length), failed: String(failed) }),
+    stageKind: 'complete',
+    resultCounts: { generated, skipped: chapters.length - todo.length, failed },
     completed: todo.length,
     failures,
   })
