@@ -926,3 +926,22 @@ test('all three Copilot error catalogs retain actual parser evidence, adoption r
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+test('host defaults and POV resource edits retain captured language, old native runs, original outline adoption and UI boundaries', () => {
+  for (const path of ['src/i18n/domains/outline-rules-content/es.json', 'src/i18n/domains/outline-rules-generation/en.json',
+    'src/i18n/outline-rules-content.ts', 'src/i18n/outline-rules-content-source.ts', 'src/i18n/outline-rules-generation.ts', 'src/i18n/outline-rules-generation-source.ts',
+    'src/lib/story-planning/character-revision.ts', 'src/lib/story-planning/character-driven-adoption.ts', 'src/lib/agent/character-revision-copilot.ts',
+    'src/lib/agent/run/master-adoption.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/ai/context-builder.ts',
+    'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/CharacterRevisionPanel.tsx',
+    'tests/helpers/outline-rules-content-cases.ts', 'tests/fixtures/i18n/outline-rules-content-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-outline-rules-content.test.ts', 'R-I18N-outline-rules-runtime.test.ts', 'R-I18N-outline-rules-context.test.ts',
+      'R-I18N-outline-rules-copilot-errors.test.ts', 'R-I18N-outline-rules-error-recovery.test.ts', 'R-HARNESS35-character-driven-panel-ui.test.tsx',
+      'R-HARNESS36-character-revision-panel-ui.test.tsx', 'R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'R-HARNESS35-character-driven-agent.test.ts', 'R-HARNESS36-character-revision-agent.test.ts', 'R-HARNESS39-creative-rules-agent.test.ts',
+      'R-CF12-character-revision.test.ts', 'R-CF9C-character-driven-workspace.test.ts', 'R-SFQA064-character-revision-recovery.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+      assert.ok(existsSync('tests/regression/' + suite), suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

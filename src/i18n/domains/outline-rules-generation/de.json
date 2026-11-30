@@ -125,5 +125,6 @@
   "targetCharacterHeader": "[Zielfigur] {name} ({axes})",
   "unfilledDimension": "(nicht ausgefüllt)",
   "sourceLabelCharacters": "Figurenprofile",
-  "sourceLabelTarget": "Vollständiges Profil der Zielfigur"
+  "sourceLabelTarget": "Vollständiges Profil der Zielfigur",
+  "pov_multi": "Mehrere Perspektiven"
 }

@@ -10,6 +10,7 @@ import type { Chapter, OutlineNode } from '../types'
 import type { WorkspaceScope } from '../types/world-ownership'
 import type { LangCode } from '../../i18n/catalog'
 import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation-source'
+import { captureOutlineRulesContentV1, outlineRulesContentTextV1, type OutlineRulesContentSnapshotV1 } from '../../i18n/outline-rules-content-source'
 
 export type CharacterRevisionChangeType =
   | 'add-character'
@@ -273,14 +274,14 @@ export function formatCharacterRevisionScope(
   return lines.join('\n')
 }
 
-function parseAffected(value: unknown): CharacterRevisionAffectedChapter[] {
+function parseAffected(value: unknown, content: OutlineRulesContentSnapshotV1): CharacterRevisionAffectedChapter[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     const ordinal = finiteInteger(row?.ordinal)
     if (!row || ordinal == null || ordinal < 1) return []
     return [{
       ordinal,
-      title: text(row.title) || `第${ordinal}章`,
+      title: text(row.title) || outlineRulesContentTextV1(content, 'chapterDefault', { ordinal: String(ordinal) }),
       severity: severity(row.severity),
       reason: text(row.reason),
       evidenceQuotes: array(row.evidenceQuotes).map(text).filter(Boolean),
@@ -305,28 +306,28 @@ function parseFacts(value: unknown): CharacterRevisionFactBoundary[] {
   })
 }
 
-function parseConflicts(value: unknown): CharacterRevisionConflict[] {
+function parseConflicts(value: unknown, content: OutlineRulesContentSnapshotV1): CharacterRevisionConflict[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     if (!row || !text(row.reason)) return []
     return [{
       severity: severity(row.severity),
-      source: text(row.source) || '未标注来源',
-      title: text(row.title) || '未命名冲突',
+      source: text(row.source) || outlineRulesContentTextV1(content, 'sourceMissing'),
+      title: text(row.title) || outlineRulesContentTextV1(content, 'conflictUntitled'),
       reason: text(row.reason),
       evidenceQuote: text(row.evidenceQuote),
     }]
   })
 }
 
-function parseForeshadows(value: unknown, protectedThrough: number): CharacterRevisionForeshadowSuggestion[] {
+function parseForeshadows(value: unknown, protectedThrough: number, content: OutlineRulesContentSnapshotV1): CharacterRevisionForeshadowSuggestion[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     const ordinal = finiteInteger(row?.chapterOrdinal)
     if (!row || ordinal == null || ordinal < 1 || !text(row.suggestion)) return []
     return [{
       chapterOrdinal: ordinal,
-      title: text(row.title) || `第${ordinal}章`,
+      title: text(row.title) || outlineRulesContentTextV1(content, 'chapterDefault', { ordinal: String(ordinal) }),
       suggestion: text(row.suggestion),
       writtenRegion: ordinal <= protectedThrough,
     }]
@@ -339,6 +340,7 @@ function parsePatches(
   protectedThrough: number,
   anchorIds: Set<number>,
   warnings: string[],
+  content: OutlineRulesContentSnapshotV1,
 ): CharacterRevisionPatch[] {
   const chaptersByNode = new Map(snapshot.chapters.map(chapter => [chapter.outlineNodeId, chapter]))
   const seen = new Set<number>()
@@ -347,22 +349,22 @@ function parsePatches(
     const nodeId = finiteInteger(row?.outlineNodeId)
     const chapter = nodeId == null ? null : chaptersByNode.get(nodeId)
     if (!row || nodeId == null || !chapter) {
-      warnings.push(`已拒绝未知大纲节点 patch：${nodeId ?? '?'}`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningUnknownNode', { id: String(nodeId ?? '?') }))
       return []
     }
     if (seen.has(nodeId)) {
-      warnings.push(`已拒绝重复大纲节点 patch：#${nodeId}`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningDuplicateNode', { id: String(nodeId) }))
       return []
     }
     if (chapter.written || chapter.ordinal <= protectedThrough) {
-      warnings.push(`已拒绝第 ${chapter.ordinal} 章 patch：属于已写保护区`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningProtected', { ordinal: String(chapter.ordinal) }))
       return []
     }
     const proposedTitle = text(row.proposedTitle) || chapter.title
     const proposedSummary = text(row.proposedSummary) || chapter.summary
     const anchorProtected = anchorIds.has(nodeId)
     if (anchorProtected && proposedTitle !== chapter.title) {
-      warnings.push(`已拒绝锚点「${chapter.title}」改名：锚点标题必须保留`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningAnchor', { title: chapter.title }))
       return []
     }
     if (proposedTitle === chapter.title && proposedSummary === chapter.summary) return []
@@ -389,7 +391,10 @@ export function parseCharacterRevisionOutput(
   raw: string,
   snapshot: CharacterRevisionSnapshot,
   input: CharacterRevisionScopeInput,
+  language: LangCode | OutlineRulesContentSnapshotV1 = 'zh-CN',
+  sourceKind: 'model-output' | 'saved-candidate' = 'model-output',
 ): CharacterRevisionPlan | null {
+  const content = typeof language === 'string' ? captureOutlineRulesContentV1(language) : language
   const match = raw.match(/```(?:json)?\s*\n?([\s\S]*?)```/)
   const source = match?.[1]?.trim() || raw.trim()
   let parsed: unknown
@@ -410,23 +415,25 @@ export function parseCharacterRevisionOutput(
     return [{
       id: text(row.id) || intensity,
       intensity,
-      label: text(row.label) || ({ light: '轻量融入', balanced: '中度改线', deep: '深度重构' }[intensity]),
+      label: text(row.label) || outlineRulesContentTextV1(content, `option_${intensity}`),
       summary: text(row.summary),
       risks: array(row.risks).map(text).filter(Boolean),
-      patches: parsePatches(row.patches, snapshot, protectedThrough, anchorIds, warnings),
+      patches: parsePatches(row.patches, snapshot, protectedThrough, anchorIds, warnings, content),
     }]
   }).slice(0, 3)
-  if (options.length < 3) warnings.push(`AI 只返回 ${options.length} 档方案；应返回轻量、中度、深度三档`)
-  if (!snapshot.hasChapterMemory) {
-    warnings.push('缺少可用章节记忆：本次只能做大纲级重规划，正文影响结论需人工复核')
+  if (options.length < 3) warnings.push(outlineRulesContentTextV1(content, 'warningMissingOptions', { count: String(options.length) }))
+  // A persisted plan already contains its original model/system warnings.
+  // Rereading it must not append the current build's wording in another language.
+  if (!snapshot.hasChapterMemory && sourceKind === 'model-output') {
+    warnings.push(outlineRulesContentTextV1(content, 'warningNoMemory'))
   }
   return {
     changeSummary: text(root.changeSummary),
     scopeSummary: text(root.scopeSummary),
-    affectedWrittenChapters: parseAffected(root.affectedWrittenChapters),
+    affectedWrittenChapters: parseAffected(root.affectedWrittenChapters, content),
     immutableFacts: parseFacts(root.immutableFacts),
-    conflicts: parseConflicts(root.conflicts),
-    foreshadowSuggestions: parseForeshadows(root.foreshadowSuggestions, protectedThrough),
+    conflicts: parseConflicts(root.conflicts, content),
+    foreshadowSuggestions: parseForeshadows(root.foreshadowSuggestions, protectedThrough, content),
     mainPlotSuggestion: text(root.mainPlotSuggestion),
     options,
     warnings: [...new Set(warnings)],

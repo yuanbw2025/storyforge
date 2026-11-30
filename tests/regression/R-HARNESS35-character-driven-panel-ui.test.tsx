@@ -11,6 +11,8 @@ import runtime from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
 import type { Project } from '../../src/lib/types'
 import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-errors'
 import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
+import * as outlineAdoption from '../../src/lib/story-planning/character-driven-adoption'
+import { OutlineRulesVolumeAdoptionErrorV1 } from '../../src/i18n/outline-rules-content-source'
 
 const mocks = vi.hoisted(() => ({
   planStore: {} as any,
@@ -355,4 +357,55 @@ it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure witho
   expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
   expect(document.activeElement).toBe(editor); expect(editor.value).toBe(value)
   expect([mocks.saveInputs.mock.calls.length, mocks.submitTargetedRequest.mock.calls.length]).toEqual(calls)
+})
+
+it.each(SUPPORTED_LOCALES)('%s keeps the click language for outline import even when the pending input save switches the UI language', async locale => {
+  preview(locale)
+  const volumes = runtime.captures.find(row => row.kind === 'driven')!.output
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: JSON.stringify(volumes), status: 'generated' }]
+  let release: (() => void) | undefined
+  const write = vi.spyOn(outlineAdoption, 'adoptCharacterDrivenVolumes').mockImplementationOnce(() => new Promise(resolve => {
+    release = () => resolve({ volumeIds: [100], chapterIds: [101] })
+  }))
+  try {
+    const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+    const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === u('startPlaceholder'))!
+    const raw = 'AUTHOR original input 原文'
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(editor, raw)
+      editor.dispatchEvent(new Event('input', { bubbles: true })); editor.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    mocks.saveInputs.mockImplementationOnce(async () => { setLang(nextLanguage(locale)) })
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('importSelected', { count: 1 }))!
+    await act(async () => button.click())
+    expect(write).toHaveBeenCalledWith(expect.objectContaining({ projectId: 1, volumes, locale }))
+    expect(mocks.planStore.markAdopted).not.toHaveBeenCalled(); expect(editor.value).toBe(raw)
+    await act(async () => release!())
+    expect(mocks.planStore.markAdopted).toHaveBeenCalledWith(42)
+    expect(host.textContent).toContain(outlineRulesUiTranslator(nextLanguage(locale))('imported'))
+    expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  } finally { release?.(); write.mockRestore() }
+})
+it.each(SUPPORTED_LOCALES)('%s shows a native outline-import failure, retains the selected output and succeeds only after an explicit retry', async locale => {
+  preview(locale)
+  const volumes = runtime.captures.find(row => row.kind === 'driven')!.output
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: JSON.stringify(volumes), status: 'generated' }]
+  const error = new OutlineRulesVolumeAdoptionErrorV1('Original volume')
+  const write = vi.spyOn(outlineAdoption, 'adoptCharacterDrivenVolumes').mockRejectedValueOnce(error).mockResolvedValueOnce({ volumeIds: [100], chapterIds: [101] })
+  try {
+    const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('importSelected', { count: 1 }))!
+    await act(async () => button.click())
+    expect(host.textContent).toContain(authorSaveFailureText(locale, error)); expect(mocks.planStore.markAdopted).not.toHaveBeenCalled()
+    const next = nextLanguage(locale); await act(async () => setLang(next))
+    expect(host.textContent).toContain(authorSaveFailureText(next, error)); expect(write).toHaveBeenCalledOnce()
+    expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+    expect(mocks.planStore.plans[0].generatedVolumes).toBe(JSON.stringify(volumes))
+    const retry = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === outlineRulesUiTranslator(next)('importSelected', { count: 1 }))!
+    await act(async () => retry.click())
+    expect(write).toHaveBeenLastCalledWith(expect.objectContaining({ volumes, locale: next }))
+    expect(mocks.planStore.markAdopted).toHaveBeenCalledWith(42)
+    expect(host.textContent).toContain(outlineRulesUiTranslator(next)('imported'))
+    expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
+  } finally { write.mockRestore() }
 })

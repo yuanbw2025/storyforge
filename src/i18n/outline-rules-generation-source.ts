@@ -57,6 +57,6 @@ export function outlineRulesCharacterMessageResources(locale: LangCode) {
   }
 }
 export function outlineRulesPovLabel(locale: LangCode, value: string): string {
-  const keys = { first: 'pov_first', second: 'pov_second', 'third-limited': 'pov_third_limited', 'third-omniscient': 'pov_third_omniscient' } as const
+  const keys = { first: 'pov_first', 'first-person': 'pov_first', second: 'pov_second', 'third-limited': 'pov_third_limited', 'third-omniscient': 'pov_third_omniscient', 'multi-pov': 'pov_multi' } as const
   return Object.prototype.hasOwnProperty.call(keys, value) ? outlineRulesGenerationTranslator(locale)(keys[value as keyof typeof keys]) : value
 }

@@ -125,5 +125,6 @@
   "targetCharacterHeader": "[Personaggio interessato] {name} ({axes})",
   "unfilledDimension": "(non compilato)",
   "sourceLabelCharacters": "Profili dei personaggi",
-  "sourceLabelTarget": "Profilo completo del personaggio interessato"
+  "sourceLabelTarget": "Profilo completo del personaggio interessato",
+  "pov_multi": "Punti di vista multipli"
 }

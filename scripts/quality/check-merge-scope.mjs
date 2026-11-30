@@ -252,6 +252,18 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-HARNESS39-creative-rules-agent.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:outline-rules-content|outline-rules-generation)\/|outline-rules-content(?:-source)?\.|outline-rules-generation(?:-source)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/story-planning/character-revision.ts', 'src/lib/story-planning/character-driven-adoption.ts',
+      'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/outline-rules-prompt.ts', 'src/lib/agent/run/master-adoption.ts', 'src/lib/agent/run/master-durable.ts',
+      'src/lib/agent/orchestrator.ts', 'src/lib/ai/context-builder.ts', 'src/components/outline/CharacterDrivenPlotPanel.tsx', 'src/components/outline/CharacterRevisionPanel.tsx',
+      'tests/helpers/outline-rules-content-cases.ts', 'tests/fixtures/i18n/outline-rules-content-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-rules-content.test.ts', 'tests/regression/R-I18N-outline-rules-runtime.test.ts', 'tests/regression/R-I18N-outline-rules-context.test.ts',
+      'tests/regression/R-I18N-outline-rules-copilot-errors.test.ts', 'tests/regression/R-I18N-outline-rules-error-recovery.test.ts',
+      'tests/regression/R-HARNESS35-character-driven-panel-ui.test.tsx', 'tests/regression/R-HARNESS36-character-revision-panel-ui.test.tsx', 'tests/regression/R-HARNESS39-creative-rules-panel-ui.test.tsx',
+      'tests/regression/R-HARNESS35-character-driven-agent.test.ts', 'tests/regression/R-HARNESS36-character-revision-agent.test.ts', 'tests/regression/R-HARNESS39-creative-rules-agent.test.ts',
+      'tests/regression/R-CF12-character-revision.test.ts', 'tests/regression/R-CF9C-character-driven-workspace.test.ts', 'tests/regression/R-SFQA064-character-revision-recovery.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/outline-rules-copilot-errors\/|outline-rules-copilot-errors\.|author-save\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/outline-rules-errors.ts', 'src/lib/agent/structured-output-pipeline.ts', 'src/lib/generation/generation-node.ts',
       'src/lib/agent/character-driven-copilot.ts', 'src/lib/agent/character-revision-copilot.ts', 'src/lib/agent/creative-rules-copilot.ts',

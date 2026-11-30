@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-errors90-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-content91-v1.json",
+        "sha256": "609c6b3cab94cf455cf96eb30c2a9b50ca9dbf77c2058100b7f176d86e1f1e20",
+        "note": "Preserve the first content91 receipt before improving the five target-language partial-option sentences so counts 0/1/2 are grammatical. Code, source Chinese, corpus, ownership and safety policies are unchanged. Freeze final v2 pointer/history and independently remeasure actual target-resource bytes."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-errors90-v1.json",
+        "sha256": "5e0a4be73d2feb54c03f0113d904dc0e130929e1a216f038978f427dca3685e2",
+        "note": "Preserve errors90 before localized generated host defaults and native POV-code presentation. Freeze the actual content dependencies and final pointer/history before independently remeasuring. Keep corpus, deterministic observations, known gaps, unsupported outcomes and acceptance flags unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-outline-rules-guards89-v1.json",
         "sha256": "5185c7ac56d22009ed36085b8af050d4c160cacb8b7b7eb889cd55f16b149e79",
@@ -2084,6 +2094,12 @@
     "src/i18n/domains/history-analysis/it.json",
     "src/i18n/domains/history-analysis/zh-CN.json",
     "src/i18n/domains/history-errors/zh-CN.json",
+    "src/i18n/domains/outline-rules-content/de.json",
+    "src/i18n/domains/outline-rules-content/en.json",
+    "src/i18n/domains/outline-rules-content/es.json",
+    "src/i18n/domains/outline-rules-content/fr.json",
+    "src/i18n/domains/outline-rules-content/it.json",
+    "src/i18n/domains/outline-rules-content/zh-CN.json",
     "src/i18n/domains/outline-rules-copilot-errors/de.json",
     "src/i18n/domains/outline-rules-copilot-errors/en.json",
     "src/i18n/domains/outline-rules-copilot-errors/es.json",
@@ -2105,6 +2121,8 @@
     "src/i18n/history-analysis-catalogs.ts",
     "src/i18n/history-analysis-errors.ts",
     "src/i18n/message-contract.mjs",
+    "src/i18n/outline-rules-content-source.ts",
+    "src/i18n/outline-rules-content.ts",
     "src/i18n/outline-rules-copilot-errors.ts",
     "src/i18n/outline-rules-errors.ts",
     "src/i18n/outline-rules-generation-source.ts",
@@ -2233,6 +2251,8 @@
     "src/lib/registry/types.ts",
     "src/lib/retrieval/narrative-target-state.ts",
     "src/lib/retrieval/rag-policy.ts",
+    "src/lib/story-planning/character-driven-adoption.ts",
+    "src/lib/story-planning/character-revision.ts",
     "src/lib/types/character-driven-plan.ts",
     "src/lib/types/history.ts",
     "src/lib/types/import-session.ts",

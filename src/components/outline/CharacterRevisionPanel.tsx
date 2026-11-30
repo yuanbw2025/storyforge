@@ -63,6 +63,8 @@ export default function CharacterRevisionPanel({
   onSwitchToPlanning,
 }: Props) {
   const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang), u = outlineRulesUiTranslator(lang)
+  const analysisLocale = useRef(lang)
+  analysisLocale.current = lang
   const characters = useCharacterStore(state => state.characters)
   const loadOutline = useOutlineStore(state => state.loadAll)
   const dialog = useDialog()
@@ -150,6 +152,7 @@ export default function CharacterRevisionPanel({
       const parsed = parseCharacterRevisionCandidateDraftV1(
         activeCandidate.event.content,
         activeCandidate.payload.baseSnapshot as CharacterRevisionCopilotSnapshotV1,
+        analysisLocale.current,
       )
       setParsedCandidate(parsed)
       setAnalysis(parsed.plan)

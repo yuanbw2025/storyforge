@@ -125,5 +125,6 @@
   "targetCharacterHeader": "【本次目标角色】{name}（{axes}）",
   "unfilledDimension": "（未填写）",
   "sourceLabelCharacters": "角色档案",
-  "sourceLabelTarget": "本次目标角色完整设定"
+  "sourceLabelTarget": "本次目标角色完整设定",
+  "pov_multi": "多视角"
 }

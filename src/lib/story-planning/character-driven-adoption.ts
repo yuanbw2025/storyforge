@@ -3,6 +3,8 @@ import { adopt } from '../registry/adopt'
 import type { CharacterDrivenPlotVolume } from '../types/character-driven-plan'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { readOwnedRows, resolveScopeLike } from '../workspace/scope'
+import type { LangCode } from '../../i18n/catalog'
+import { captureOutlineRulesContentV1, outlineRulesContentTextV1, OutlineRulesVolumeAdoptionErrorV1 } from '../../i18n/outline-rules-content-source'
 
 export interface CharacterDrivenAdoptionResult {
   volumeIds: number[]
@@ -26,7 +28,9 @@ export async function adoptCharacterDrivenVolumes(input: {
   projectId: number
   scope?: WorkspaceScope
   volumes: CharacterDrivenPlotVolume[]
+  locale?: LangCode
 }): Promise<CharacterDrivenAdoptionResult> {
+  const content = captureOutlineRulesContentV1(input.locale ?? 'zh-CN')
   const scope = await resolveScopeLike(input.scope ?? input.projectId)
   const worldGroupId = await resolveWorldGroupId(scope)
   const topLevel = (await readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' }))
@@ -56,7 +60,7 @@ export async function adoptCharacterDrivenVolumes(input: {
           && node.type === 'volume'
           && node.title === volume.volumeTitle,
         )?.id
-    if (volumeId == null) throw new Error(`无法采纳卷：${volume.volumeTitle}`)
+    if (volumeId == null) throw new OutlineRulesVolumeAdoptionErrorV1(volume.volumeTitle)
     result.volumeIds.push(volumeId)
 
     for (let chapterIndex = 0; chapterIndex < volume.chapters.length; chapterIndex++) {
@@ -71,7 +75,7 @@ export async function adoptCharacterDrivenVolumes(input: {
           parentId: volumeId,
           type: 'chapter',
           title: chapter.title,
-          summary: `${chapter.summary}${chapter.arcProgress ? `\n\n【角色弧光推进】${chapter.arcProgress}` : ''}`,
+          summary: `${chapter.summary}${chapter.arcProgress ? outlineRulesContentTextV1(content, 'arcSuffix', { progress: chapter.arcProgress }) : ''}`,
           order: chapterIndex,
         },
       })

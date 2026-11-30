@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "第{ordinal}章",
+  "sourceMissing": "未标注来源",
+  "conflictUntitled": "未命名冲突",
+  "warningUnknownNode": "已拒绝未知大纲节点 patch：{id}",
+  "warningDuplicateNode": "已拒绝重复大纲节点 patch：#{id}",
+  "warningProtected": "已拒绝第 {ordinal} 章 patch：属于已写保护区",
+  "warningAnchor": "已拒绝锚点「{title}」改名：锚点标题必须保留",
+  "option_light": "轻量融入",
+  "option_balanced": "中度改线",
+  "option_deep": "深度重构",
+  "warningMissingOptions": "AI 只返回 {count} 档方案；应返回轻量、中度、深度三档",
+  "warningNoMemory": "缺少可用章节记忆：本次只能做大纲级重规划，正文影响结论需人工复核",
+  "arcSuffix": "\n\n【角色弧光推进】{progress}",
+  "errorVolume": "无法采纳卷：{title}"
+}

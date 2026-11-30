@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "Kapitel {ordinal}",
+  "sourceMissing": "Quelle nicht angegeben",
+  "conflictUntitled": "Unbenannter Konflikt",
+  "warningUnknownNode": "Patch für unbekannten Gliederungsknoten abgelehnt: {id}",
+  "warningDuplicateNode": "Doppelter Patch für Gliederungsknoten #{id} abgelehnt",
+  "warningProtected": "Patch für Kapitel {ordinal} abgelehnt: Es liegt im geschützten, bereits geschriebenen Bereich.",
+  "warningAnchor": "Umbenennung des Ankers „{title}“ abgelehnt: Ankertitel müssen erhalten bleiben.",
+  "option_light": "Behutsame Einbindung",
+  "option_balanced": "Mittlere Handlungsänderung",
+  "option_deep": "Grundlegende Neustrukturierung",
+  "warningMissingOptions": "Die KI hat nur {count} der drei erwarteten Überarbeitungsoptionen geliefert: leicht, mittel und tiefgreifend.",
+  "warningNoMemory": "Es ist kein nutzbares Kapitelgedächtnis vorhanden. Diese Neuplanung kann nur die Gliederung betreffen; Aussagen zu Auswirkungen auf den Fließtext müssen manuell geprüft werden.",
+  "arcSuffix": "\n\n[Figurenentwicklung] {progress}",
+  "errorVolume": "Band konnte nicht übernommen werden: {title}"
+}

@@ -125,5 +125,6 @@
   "targetCharacterHeader": "[Personaje seleccionado] {name} ({axes})",
   "unfilledDimension": "(sin completar)",
   "sourceLabelCharacters": "Fichas de personajes",
-  "sourceLabelTarget": "Ficha completa del personaje seleccionado"
+  "sourceLabelTarget": "Ficha completa del personaje seleccionado",
+  "pov_multi": "Múltiples puntos de vista"
 }

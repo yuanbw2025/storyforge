@@ -219,12 +219,13 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   // 采纳 → 写入大纲
   const handleAcceptToOutline = async () => {
     if (!parsedVolumes || selectedVolumes.size === 0) return
+    const locale = lang
     setImporting(true)
     try {
       const selected = Array.from(selectedVolumes)
         .sort((a, b) => a - b)
         .flatMap(index => parsedVolumes[index] ? [parsedVolumes[index]] : [])
-      await adoptCharacterDrivenVolumes({ projectId: project.id!, scope: workspaceScope, volumes: selected })
+      await adoptCharacterDrivenVolumes({ projectId: project.id!, scope: workspaceScope, volumes: selected, locale })
       if (currentPlan?.id != null) await markAdopted(currentPlan.id)
       await loadOutline(scopeInput)
       setImportDone(true)

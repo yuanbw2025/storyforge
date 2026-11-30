@@ -125,5 +125,6 @@
   "targetCharacterHeader": "[Target character] {name} ({axes})",
   "unfilledDimension": "(not filled in)",
   "sourceLabelCharacters": "Character profiles",
-  "sourceLabelTarget": "Complete target character profile"
+  "sourceLabelTarget": "Complete target character profile",
+  "pov_multi": "Multiple viewpoints"
 }

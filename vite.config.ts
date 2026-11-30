@@ -194,6 +194,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/outline-rules-ui\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-ui'
   if (/\/src\/i18n\/domains\/outline-rules-errors\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-errors'
   if (/\/src\/i18n\/domains\/outline-rules-copilot-errors\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-copilot-errors'
+  if (/\/src\/i18n\/domains\/outline-rules-content\/[^/]+\.json$/.test(id)) return 'i18n-outline-rules-content'
   if (/\/src\/i18n\/domains\/world-rules-ui\/[^/]+\.json$/.test(id)) return 'i18n-world-rules-ui'
   // Rule navigation shares these passive dictionaries with strict AI context
   // preparation. Keep the data leaves out of store/transaction chunk cycles.

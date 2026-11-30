@@ -60,6 +60,7 @@ import {
   type AgentSkillId,
 } from './skill-registry'
 import { OutlineRulesCopilotErrorV1, parseOutlineRulesStructuredOutputV1, outlineCopilotGateIssueV1, outlineCopilotLabelV1, outlineCopilotPathV1, type OutlineCopilotLabelInputV1 } from './outline-rules-errors'
+import { captureOutlineRulesContentV1, type OutlineRulesContentSnapshotV1 } from '../../i18n/outline-rules-content-source'
 
 const CHANGE_TYPES = ['add-character', 'revise-arc', 'revise-ending', 'remove-or-demote'] as const
 const STRATEGIES = ['light', 'balanced', 'deep'] as const
@@ -306,6 +307,8 @@ export function parseCharacterRevisionPlanDraftV1(
   draft: string,
   snapshot: CharacterRevisionSnapshot,
   request: CharacterRevisionTaskInputV1,
+  language: LangCode | OutlineRulesContentSnapshotV1 = 'zh-CN',
+  sourceKind: 'model-output' | 'saved-candidate' = 'model-output',
 ): CharacterRevisionPlan {
   return parseOutlineRulesStructuredOutputV1({
     raw: draft,
@@ -328,7 +331,7 @@ export function parseCharacterRevisionPlanDraftV1(
     parse: value => {
       const root = record(value, outlineCopilotLabelV1('revisionCandidate'))
       assertPlanShape(root)
-      const parsed = parseCharacterRevisionOutput(JSON.stringify(root), snapshot, request)
+      const parsed = parseCharacterRevisionOutput(JSON.stringify(root), snapshot, request, language, sourceKind)
       if (!parsed || parsed.options.length !== 3) throw new OutlineRulesCopilotErrorV1('revisionUnsafe')
       return parsed
     },
@@ -363,6 +366,7 @@ export function serializeCharacterRevisionCandidateV1(candidate: CharacterRevisi
 export function parseCharacterRevisionCandidateDraftV1(
   draft: string,
   snapshot: CharacterRevisionCopilotSnapshotV1,
+  locale: LangCode = 'zh-CN',
 ): CharacterRevisionCandidateV1 {
   return parseOutlineRulesStructuredOutputV1({
     raw: draft,
@@ -380,7 +384,7 @@ export function parseCharacterRevisionCandidateDraftV1(
       const root = record(value, outlineCopilotLabelV1('revisionPersistent'))
       exactKeys(root, ['version', 'plan', 'decision'], outlineCopilotLabelV1('revisionPersistent'))
       if (root.version !== 1) throw new OutlineRulesCopilotErrorV1('revisionVersion')
-      const plan = parseCharacterRevisionPlanDraftV1(JSON.stringify(root.plan), snapshot.revision, snapshot.request)
+      const plan = parseCharacterRevisionPlanDraftV1(JSON.stringify(root.plan), snapshot.revision, snapshot.request, locale, 'saved-candidate')
       if (root.decision === null) return { version: 1, plan, decision: null }
       const decision = record(root.decision, outlineCopilotLabelV1('revisionDecision'))
       exactKeys(decision, ['optionId', 'outlineNodeIds'], outlineCopilotLabelV1('revisionDecision'))
@@ -808,6 +812,7 @@ export function createCharacterRevisionCopilotNodeV1(
   input: CharacterRevisionCopilotInputV1,
   dependencies: CharacterRevisionCopilotDependenciesV1 = {},
 ): PreparedCharacterRevisionCopilotV1['node'] {
+  const content = captureOutlineRulesContentV1(input.instructionLocale ?? 'zh-CN')
   const beforeDispatch = outlineRulesDispatchGuardV1('plot.character-revision', input)
   const readCurrent = dependencies.readCurrent ?? (async () => (
     await readSnapshot({ projectId: input.projectId, scope: input.scope, request: input.snapshot.request })
@@ -839,6 +844,7 @@ export function createCharacterRevisionCopilotNodeV1(
         await runAI(messages),
         input.snapshot.revision,
         input.snapshot.request,
+        content,
       ),
       decision: null,
       }

@@ -125,5 +125,6 @@
   "targetCharacterHeader": "[Personnage ciblé] {name} ({axes})",
   "unfilledDimension": "(non renseigné)",
   "sourceLabelCharacters": "Fiches des personnages",
-  "sourceLabelTarget": "Fiche complète du personnage ciblé"
+  "sourceLabelTarget": "Fiche complète du personnage ciblé",
+  "pov_multi": "Points de vue multiples"
 }

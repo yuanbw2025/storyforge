@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "Chapitre {ordinal}",
+  "sourceMissing": "Source non précisée",
+  "conflictUntitled": "Conflit sans titre",
+  "warningUnknownNode": "Patch rejeté pour un nœud de plan inconnu : {id}",
+  "warningDuplicateNode": "Patch en double rejeté pour le nœud de plan nº {id}",
+  "warningProtected": "Patch du chapitre {ordinal} rejeté : il se trouve dans la zone rédigée protégée.",
+  "warningAnchor": "Renommage du point d’ancrage « {title} » rejeté : son titre doit être conservé.",
+  "option_light": "Intégration légère",
+  "option_balanced": "Révision modérée",
+  "option_deep": "Restructuration profonde",
+  "warningMissingOptions": "L’IA n’a renvoyé que {count} des trois options attendues : légère, modérée et profonde.",
+  "warningNoMemory": "Aucune mémoire de chapitre exploitable n’est disponible. Cette révision ne peut porter que sur le plan ; les conclusions concernant le texte rédigé nécessitent une vérification humaine.",
+  "arcSuffix": "\n\n[Progression de l’arc du personnage] {progress}",
+  "errorVolume": "Impossible d’adopter le tome : {title}"
+}

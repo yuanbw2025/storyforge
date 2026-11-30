@@ -3,6 +3,7 @@ import { createMessageDomainLocaleService } from './message-domain'
 import { prepareProseGenerationLocale, translateProseGeneration } from './prose-generation'
 import type { AgentSkillDefinitionV1, buildAgentSkillInputGuidanceV1 } from '../lib/agent/skill-registry'
 import manifest from './catalog-source-hashes.json'
+import { prepareOutlineRulesContentLocaleV1, captureOutlineRulesContentV1 } from './outline-rules-content'
 
 import { OUTLINE_RULES_GENERATION_CATALOGS, outlineRulesGenerationTranslator, OutlineRulesInstructionErrorV1, outlineRulesCharacterMessageResources, type OutlineRulesGenerationKey } from './outline-rules-generation-source'
 export { OUTLINE_RULES_GENERATION_CATALOGS, outlineRulesGenerationTranslator, OutlineRulesInstructionErrorV1, outlineRulesPovLabel, type OutlineRulesGenerationKey } from './outline-rules-generation-source'
@@ -11,7 +12,7 @@ export type OutlineRulesPromptModuleV1 = 'plot.character-driven' | 'plot.charact
 const DOMAIN = 'domain:outline-rules-generation'
 const service = createMessageDomainLocaleService(DOMAIN, zh, { version: 1, catalogs: { [DOMAIN]: manifest.catalogs[DOMAIN] } }, async () => OUTLINE_RULES_GENERATION_CATALOGS)
 export async function prepareOutlineRulesGenerationLocale(locale: LangCode): Promise<void> {
-  await Promise.all([service.prepare(locale), prepareProseGenerationLocale(locale),
+  await Promise.all([service.prepare(locale), prepareProseGenerationLocale(locale), prepareOutlineRulesContentLocaleV1(locale),
     import('./character-authoring').then(module => module.prepareCharacterAuthoringLocale(locale)),
   ])
 }
@@ -28,6 +29,7 @@ export async function captureOutlineRulesInstructionVersionV1(moduleKey: Outline
     languageConstraint: translateProseGeneration(locale, 'languageOutputConstraint'),
     systemFictionDefault: createSystemFictionElementsV1(), systemFictionFieldKeys: SYSTEM_FICTION_ELEMENT_FIELDS.map(field => field.key),
     characterMessages: outlineRulesCharacterMessageResources(locale),
+    contentMessages: captureOutlineRulesContentV1(locale).messages,
   })
 }
 export async function assertCurrentOutlineRulesInstructionVersionV1(moduleKey: OutlineRulesPromptModuleV1, locale: LangCode, expected: string): Promise<void> {
