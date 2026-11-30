@@ -53,15 +53,19 @@ export function parseAtlasReference(input: unknown): AtlasGeometry {
   let totalLength = 0
   let brushArea = 0
   const features = doc.features.map((f, index) => {
-    const pointKind = ['city', 'fortress', 'region', 'sea', 'landmark'].includes(f?.kind)
+    const pointKind = ['city', 'fortress', 'sea', 'landmark'].includes(f?.kind)
+    // A region can carry a label anchor or its proposed area. Its area is not
+    // land, a realm, or a political border and never changes those layers.
+    const region = f?.kind === 'region'
     const minimum = ['land', 'realm', 'water'].includes(f?.kind) ? 3
-      : pointKind || ['ridge', 'wood', 'desert', 'marsh'].includes(f?.kind) ? 1 : 2
+      : pointKind || region || ['ridge', 'wood', 'desert', 'marsh'].includes(f?.kind) ? 1 : 2
     if (
       !f ||
       !kinds.includes(f.kind) ||
       typeof f.name !== 'string' ||
       f.name.length > 120 ||
       (pointKind && f.points?.length !== 1) ||
+      (region && f.points?.length !== 1 && !(f.points?.length >= 3)) ||
       ![0, 1, 2].includes(f.rank) ||
       !Array.isArray(f.points) ||
       f.points.length < minimum ||

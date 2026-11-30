@@ -1,5 +1,5 @@
 import { seedRandom } from '../engine/random'
-import { atlasIslandInsideWater } from './inspect'
+import { atlasIslandInsideWater, atlasSurfaceFeatures } from './inspect'
 import { atlasShorelinePoints } from './shoreline'
 import type { AtlasGeometry, Point } from './geometry'
 
@@ -57,10 +57,11 @@ export function atlasSurfacePaths(g: AtlasGeometry, seed: string, waterBodies: b
     outsideWaters.push(outside)
   }
   const fillRule = g.cellCoast ? 'evenodd' as const : 'nonzero' as const
+  const surfaces = new Set(atlasSurfaceFeatures(g).surfaces)
   for (const f of g.features) if (f.kind === 'land' || f.kind === 'realm') {
     const points = !g.cellCoast && area(f.points) < 0 ? [...f.points].reverse() : f.points
     const outline = f.kind === 'realm' ? line(points, true) : shore(points)
-    land.addPath(outline)
+    if (surfaces.has(f)) land.addPath(outline)
     ;(f.kind === 'realm' ? realmEdges : coast).addPath(outline)
   }
   return { land, coast, realmEdges, waterEdges, outsideWaters, fillRule }

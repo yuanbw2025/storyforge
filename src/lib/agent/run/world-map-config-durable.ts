@@ -453,14 +453,24 @@ export async function generateWorldMapConfigCandidateV1(input: {
     const aiConfig = input.aiConfig && input.atlasDraft
       ? worldMapDraftDispatchConfigV1(input.aiConfig, snapshot.contract.budget.maxOutputTokens)
       : input.aiConfig
+    const meta = {
+      category: 'geography.world-map',
+      projectId: input.scope.projectId,
+      contextOverflowPolicy: 'reject' as const,
+      transportRetryPolicy: 'none' as const,
+    }
+    // Options must follow the routed connection, and chat must use that same
+    // resolution. Spatial composition needs planning; the Agnes connection's
+    // evidenced capacity must be used instead of a custom alias fallback.
+    const resolved = !input.runAI ? resolveRequestConfig(aiConfig!, meta) : undefined
+    const options = input.atlasDraft ? {
+      responseFormat: 'json_object' as const,
+      ...(resolved?.config.provider === 'agnes' && resolved.config.model === 'agnes-2.5-flash'
+        ? { thinkingMode: 'enabled' as const } : {}),
+    } : undefined
     raw = await (input.runAI
       ? input.runAI(prompt.messages)
-      : chat(prompt.messages, aiConfig!, {
-          category: 'geography.world-map',
-          projectId: input.scope.projectId,
-          contextOverflowPolicy: 'reject',
-          transportRetryPolicy: 'none',
-        }, undefined, undefined, input.atlasDraft ? { responseFormat: 'json_object' } : undefined))
+      : chat(prompt.messages, resolved!.config, meta, undefined, undefined, options, resolved))
   } catch (error) {
     await pauseUnsafeRun(input.scope, snapshot, 'world-map-model-outcome-unknown')
     throw error

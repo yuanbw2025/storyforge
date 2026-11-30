@@ -6,6 +6,7 @@ import { drawSketchTerrain } from './sketch'
 import { continuousTerrain } from './continuous'
 import { paintedSurface } from './painted-surface'
 import { seedRandom } from '../engine/random'
+import { atlasRegionLabelPoint, atlasSurfaceFeatures } from './inspect'
 import type { AtlasGeometry, Point } from './geometry'
 
 type Brush = CanvasRenderingContext2D
@@ -242,6 +243,12 @@ export function drawTerrain(
   sea.addColorStop(1, realms ? '#3f4653' : rich ? '#073a48' : '#4f7f83')
   c.fillStyle = sea
   c.fillRect(0, 0, w, h)
+  const realmSea = c.createLinearGradient(0, 0, w, h)
+  realmSea.addColorStop(0, rich ? '#063e49' : '#638d90')
+  realmSea.addColorStop(0.5, rich ? '#12656a' : '#94b3a9')
+  realmSea.addColorStop(1, rich ? '#073a48' : '#4f7f83')
+  c.fillStyle = realmSea
+  for (const frame of atlasSurfaceFeatures(g).frames) c.fill(line(frame.points, true))
   if (surface) c.drawImage(surface.water, 0, 0, w, h)
   for (let i = 0; i < (painted ? 0 : 75); i++)
     wash(c, rng() * w, rng() * h, 35 + rng() * 100, rng() > 0.5 ? '#45787c26' : '#dfd8af36')
@@ -551,6 +558,7 @@ export function drawLabels(
   const occupied: Box[] = []
   const labeledNames = new Set<string>()
   const order = {
+    realm: 0,
     city: 1,
     fortress: 1,
     landmark: 1,
@@ -574,14 +582,19 @@ export function drawLabels(
         order[a.kind as keyof typeof order] - order[b.kind as keyof typeof order],
     )
   for (const f of list) {
-    const [x, y] = f.kind === 'water' || (['wood', 'marsh', 'desert'].includes(f.kind) && f.points.length >= 5)
+    const realm = f.kind === 'realm'
+    const [x, y] = realm
+      ? [(Math.min(...f.points.map(p => p[0])) + Math.max(...f.points.map(p => p[0]))) / 2,
+        Math.min(...f.points.map(p => p[1])) + 18]
+      : f.kind === 'region' ? atlasRegionLabelPoint(f.points)
+      : f.kind === 'water' || (['wood', 'marsh', 'desert'].includes(f.kind) && f.points.length >= 5)
       ? f.points.reduce(([x, y], [u, v]) => [x + u / f.points.length, y + v / f.points.length], [0, 0])
       : f.points[Math.floor(f.points.length / 2)]
     const fortress = f.kind === 'fortress'
     if (fortress && !layers.fortresses) continue
     const city = f.kind === 'city' || fortress,
       landmark = f.kind === 'landmark',
-      area = f.kind === 'region',
+      area = f.kind === 'region' || realm,
       water = f.kind === 'sea' || f.kind === 'water'
     if (f.kind === 'water' && !layers.waterBodies) continue
     if (landmark && layers.burgIcons) {
@@ -637,7 +650,7 @@ export function drawLabels(
     )
       continue
     if (labeledNames.has(f.name)) continue
-    if (!options.fullDetail && ((f.rank === 2 && zoom < 1.65) ||
+    if (!realm && !options.fullDetail && ((f.rank === 2 && zoom < 1.65) ||
       (!city && !landmark && !area && !water && f.rank > 0 && zoom < 1.45)))
       continue
     const nominalSize =

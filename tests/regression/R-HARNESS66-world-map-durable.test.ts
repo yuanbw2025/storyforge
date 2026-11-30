@@ -11,6 +11,8 @@ import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../src/lib/registry/adopt'
 import { parseVoronoiMapConfig } from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import * as mapAdapter from '../../src/lib/ai/adapters/voronoi-map-adapter'
+import * as aiClient from '../../src/lib/ai/client'
+import * as modelCapacity from '../../src/lib/ai/model-capacity'
 import {
   abandonWorldMapConfigRunV1,
   adoptWorldMapConfigCandidateV1,
@@ -157,6 +159,29 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(adopted.candidate.mapConfig.atlasDraft?.features).toHaveLength(2)
     expect(adopted.candidate.mapConfig.burgNames).toEqual(['旧潮港'])
     expect(adopted.candidate.mapConfig.atlasReference).toBeUndefined()
+  })
+
+  it.each(['agnes-2.5-flash', 'agnes-3.0-flash'])('图集请求按实际路由的 %s 选择参数，且冻结同一连接', async model => {
+    const fixture = await seed()
+    const requested = { provider: 'custom' as const, model: 'other', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }
+    const routed = { ...aiClient.resolveRequestConfig(requested), config: { ...requested, provider: 'agnes' as const, model } }
+    vi.spyOn(aiClient, 'resolveRequestConfig').mockReturnValue(routed)
+    vi.spyOn(modelCapacity, 'prepareModelCapacityV1').mockImplementation(async config => config)
+    const dispatch = vi.spyOn(aiClient, 'chat').mockResolvedValue(JSON.stringify({
+      mapName: '潮钟界', features: [['land', '陆地', 0, '0,0 120,0 100,80'], ['city', '旧潮港', 1, '88,40']],
+    }))
+    const generated = await generateWorldMapConfigCandidateV1({
+      scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId,
+      atlasDraft: true, aiConfig: requested,
+    })
+    expect(dispatch).toHaveBeenCalledTimes(1)
+    expect(dispatch.mock.calls[0][5]).toEqual({ responseFormat: 'json_object',
+      ...(model === 'agnes-2.5-flash' ? { thinkingMode: 'enabled' } : {}),
+    })
+    expect(dispatch.mock.calls[0][6]).toBe(routed)
+    expect(dispatch.mock.calls[0][1]).toBe(routed.config)
+    expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
   })
 
   it('刷新恢复同一候选，作者确认后 exact-field CAS 写回并签发 terminal receipt', async () => {

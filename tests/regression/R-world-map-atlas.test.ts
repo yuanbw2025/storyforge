@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateMap } from '../../src/lib/world-map/engine'
 import { geometryFromMap, parseAtlasReference } from '../../src/lib/world-map/atlas/geometry'
 import { atlasDraftPrompt, parseAtlasDraft } from '../../src/lib/world-map/atlas/draft'
-import { inspectCityPlacement } from '../../src/lib/world-map/atlas/inspect'
+import { atlasRegionLabelPoint, atlasRingContains, atlasSurfaceFeatures, inspectCityPlacement } from '../../src/lib/world-map/atlas/inspect'
 
 const rows = [
   ['land', '大陆', 0, '10,10 110,10 90,180'],
@@ -132,8 +132,10 @@ describe('实验图集的候选与作者参考布局', () => {
   it('拒绝坏坐标、缺失陆地、多点城市以及模型伪装的作者布局', () => {
     const pack = (features: unknown) => JSON.stringify({ mapName: '域', features })
     expect(() => parseAtlasDraft(pack([['land', '大陆', 0, '0,0 9e9,3 1,2']]), '')).toThrow()
+    expect(() => parseAtlasDraft(pack([...rows, ['region', '画外地区', 1, '50,950']]), '')).toThrow(/图幅/)
     expect(() => parseAtlasDraft(pack(rows.slice(1)), '')).toThrow()
     expect(() => parseAtlasDraft(pack([...rows, ['city', '北城', 0, '1,1 2,2']]), '')).toThrow()
+    expect(() => parseAtlasDraft(pack([...rows, ['region', '草原', 1, '10,10 90,90']]), '')).toThrow(/region/)
     expect(() =>
       parseAtlasDraft(JSON.stringify({ mapName: '域', features: rows, atlasReference: {} }), ''),
     ).toThrow()
@@ -145,5 +147,33 @@ describe('实验图集的候选与作者参考布局', () => {
         features: [],
       }),
     ).toThrow()
+  })
+  it('保留区域范围并计算内部文字锚点，不把区域变成陆地或国界', () => {
+    const config = parseAtlasDraft(JSON.stringify({ mapName: '草原', features: [
+      ...rows, ['region', '草原', 1, '10,10 90,10 90,90 10,90'],
+    ] }), '草原')
+    const region = config.atlasDraft!.features.find(f => f.kind === 'region')!
+    expect(region.points).toEqual([[10,10],[90,10],[90,90],[10,90]])
+    expect(atlasRegionLabelPoint(region.points)).toEqual([50,50])
+    expect(config.atlasDraft!.features.filter(f => f.kind === 'land')).toHaveLength(1)
+    expect(config.atlasDraft!.features.some(f => f.kind === 'border')).toBe(false)
+    const concave: [number, number][] = [[0,0],[90,0],[90,20],[20,20],[20,80],[90,80],[90,100],[0,100]]
+    const before = structuredClone(concave)
+    expect(atlasRingContains(atlasRegionLabelPoint(concave), concave)).toBe(true)
+    expect(concave).toEqual(before)
+    expect(atlasRegionLabelPoint([[75,45]])).toEqual([75,45])
+  })
+  it('有大陆的位面框不填成陆地，无地理轮廓的空间仍保留示意面', () => {
+    const g = parseAtlasReference({ version: 1, width: 1200, height: 700, features: [
+      { kind: 'realm', name: '人界', rank: 0, points: [[0,0],[600,0],[600,600],[0,600]] },
+      { kind: 'land', name: '大陆', rank: 0, points: [[100,100],[300,100],[300,300],[100,300]] },
+      { kind: 'realm', name: '幽冥', rank: 0, points: [[700,0],[1100,0],[1100,600],[700,600]] },
+      { kind: 'city', name: '陆上城', rank: 0, points: [[200,200]] },
+      { kind: 'city', name: '误落海中', rank: 0, points: [[450,200]] },
+      { kind: 'city', name: '幽冥城', rank: 0, points: [[900,200]] },
+    ] })
+    expect(atlasSurfaceFeatures(g).frames.map(f => f.name)).toEqual(['人界'])
+    expect(atlasSurfaceFeatures(g).surfaces.map(f => f.name)).toEqual(['大陆','幽冥'])
+    expect(inspectCityPlacement(g)).toEqual(['误落海中'])
   })
 })

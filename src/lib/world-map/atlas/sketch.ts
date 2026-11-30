@@ -2,6 +2,7 @@ import { seedRandom } from '../engine/random'
 import type { AtlasGeometry, Point } from './geometry'
 import type { AtlasLayers } from './layers'
 import { along, atlasSurfacePaths, line, watercourse } from './paths'
+import { atlasSurfaceFeatures } from './inspect'
 
 type Brush = CanvasRenderingContext2D
 const paper = '#ebddb9', pen = '#584833', water = '#96a798'
@@ -58,7 +59,10 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
   canvas.width = Math.round(g.width * scale); canvas.height = Math.round(g.height * scale)
   const c = canvas.getContext('2d', { willReadFrequently: true })!, { width: w, height: h, features } = g
   c.scale(scale, scale); c.lineJoin = 'round'; c.lineCap = 'round'
-  c.fillStyle = water; c.fillRect(0, 0, w, h)
+  c.fillStyle = features.some(f => f.kind === 'realm') ? '#ccc3af' : water
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = water
+  for (const frame of atlasSurfaceFeatures(g).frames) c.fill(line(frame.points, true))
   const { land, coast, realmEdges, waterEdges, outsideWaters, fillRule } = atlasSurfacePaths(g, seed, layers.waterBodies)
 
   if (layers.coastlines) {
