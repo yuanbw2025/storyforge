@@ -1,5 +1,5 @@
 /* Shared palette: application, portal dialogs, editors and isolated product previews. */
-:root, .theme-sample[data-theme-swatch='storyforge'] {
+:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', Georgia, serif;
   --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -54,7 +54,7 @@
 
 /* Shell and decorative surfaces. Legacy green nuances remain as local fallbacks;
    a skin overrides these semantic roles without duplicating page layouts. */
-:root, .theme-sample[data-theme-swatch='storyforge'] {
+:root, .theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
   --shell-art: url('../../ui-preview/assets/shell.jpg');
   --shell-background: var(--shell-art) left top / 100vw auto no-repeat #153e37;
   --shell-base: #153e37;
@@ -66,9 +66,10 @@
 }
 
 /* A complete landscape also contains terrain and water behind the work area. */
-:root[data-theme='storyforge'], .theme-sample[data-theme-swatch='storyforge'] {
-  --shell-art: url('../assets/themes/jade-landscape.jpg');
-  --shell-background: var(--shell-art) center / cover no-repeat #153e37;
+:root:is([data-theme='storyforge'], [data-theme='river-mountains']),
+.theme-sample:is([data-theme-swatch='storyforge'], [data-theme-swatch='river-mountains']) {
+  --shell-art: url('../assets/themes/jade-shanshui-complete.jpg');
+  --shell-background: var(--shell-art) center top / cover no-repeat #153e37;
   --main-background: #edf3e533;
   --hero-background: linear-gradient(90deg, #edf3e5a6, #edf3e526);
   --preview-background: var(--shell-background);
@@ -82,11 +83,17 @@
   --text-muted: #456a59;
 }
 
-:root[data-theme='storyforge'] .longform-app > .lf-top {
+/* Keep the earlier natural landscape as a separate selectable scene. */
+:root[data-theme='river-mountains'], .theme-sample[data-theme-swatch='river-mountains'] {
+  --shell-art: url('../assets/themes/jade-landscape.jpg');
+  --shell-background: var(--shell-art) center / cover no-repeat #153e37;
+}
+
+:root:is([data-theme='storyforge'], [data-theme='river-mountains']) .longform-app > .lf-top {
   background-image: linear-gradient(90deg, #153e37a6, #153e374d);
 }
 
-:root[data-theme='storyforge'] .longform-app > .lf-sidebar {
+:root:is([data-theme='storyforge'], [data-theme='river-mountains']) .longform-app > .lf-sidebar {
   background-image: linear-gradient(180deg, #153e3799, #153e3726);
 }
 
@@ -617,7 +624,7 @@
   background-image: none;
 }
 
-/* This opt-in currently belongs to the two scene themes. Use background alpha,
+/* Scene themes opt in. Use background alpha,
    never element opacity, so drag updates do not fade text or reconfigure editors. */
 :root[data-workspace-opacity] {
   --workspace-panel-fill: color-mix(in srgb, var(--bg-surface) var(--workspace-panel-opacity), transparent);
@@ -668,7 +675,7 @@
 
 /* Scene text uses light ink when the green paper is absent. An individual
    control with its own opaque paper retains dark ink, without adding a page veil. */
-:root[data-theme='storyforge'][data-workspace-ink='light'] .lf-main {
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'])[data-workspace-ink='light'] .lf-main {
   --text-primary: #f4f3e4;
   --text-secondary: #e5eddf;
   --text-muted: #dbe7d4;
@@ -678,7 +685,7 @@
   text-shadow: 0 1px 3px #071b17, 0 0 1px #071b17;
 }
 
-:root[data-theme='storyforge'][data-workspace-ink='light'] .lf-main :is(
+:root:is([data-theme='storyforge'], [data-theme='river-mountains'])[data-workspace-ink='light'] .lf-main :is(
   input, textarea, select, .theme-option, .theme-opacity-reset,
   .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft,
   .lf-steps [aria-current], .lf-subtabs [aria-current],

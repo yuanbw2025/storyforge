@@ -71,7 +71,23 @@ describe('device workspace surface opacity', () => {
     expect(document.documentElement.hasAttribute('data-workspace-ink')).toBe(false)
   })
 
-  it('clears opt-in styles when leaving the two scene themes', () => {
+  it('keeps the original and natural landscapes independently selectable and adjustable', () => {
+    applyStoryForgeTheme('storyforge')
+    setThemeWorkspaceOpacity(75)
+    applyStoryForgeTheme('river-mountains')
+    expect(getThemeWorkspaceOpacity()).toBe(0)
+    expect(document.documentElement.getAttribute('data-workspace-ink')).toBe('light')
+    setThemeWorkspaceOpacity(30)
+    applyStoryForgeTheme('storyforge')
+    expect(getThemeWorkspaceOpacity()).toBe(75)
+    applyStoryForgeTheme('river-mountains')
+    expect(getThemeWorkspaceOpacity()).toBe(30)
+    setThemeWorkspaceOpacity(null)
+    expect(getThemeWorkspaceOpacity()).toBe(0)
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ storyforge: 75 })
+  })
+
+  it('clears opt-in styles when leaving scene themes', () => {
     setThemeWorkspaceOpacity(85)
     applyStoryForgeTheme('paper-ink')
     expect(document.documentElement.hasAttribute('data-workspace-opacity')).toBe(false)
