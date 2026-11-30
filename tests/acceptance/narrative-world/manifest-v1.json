@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-release410-freshness-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-release410-v1.json",
+        "sha256": "50880e313561ebb87245e217d2fab97c10d8bc8dd19bd6470b6d2d42a36c96a6",
+        "note": "Preserve release-version receipt before re-verifying expired skills and repairing test fixture owner typing. No corpus or expected outcome changes."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
         "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",

@@ -36,7 +36,9 @@ function candidate(value=right,base=left):PendingMasterCandidate {
     payload:{version:1,taskId:`task-${id}`,agentId:'world-origin',skillId:'world-origin.worldview-field',label:'世界结构',contextSources:[],worldviewField:'worldStructure',worldviewFieldOperation:'expand',workspaceScope:{projectId:1,worldId:2,workId:3},runId:5,runGeneration:1,runStepId:'field-step',candidateHash:'1'.repeat(64),baseSnapshot:{id:9,ragDocumentId:'fixture',updatedAt:1,serialized:'fixed',values:{worldStructure:base}}}} as PendingMasterCandidate
 }
 function view(item:PendingMasterCandidate):WorldviewReviewViewV1 {
-  const identity={...item.payload.workspaceScope!,worldGroupId:null,field:item.payload.worldviewField!,eventId:item.event.id!,conversationId:item.event.conversationId,taskId:item.payload.taskId,runId:item.payload.runId!,runStepId:item.payload.runStepId!,runGeneration:item.payload.runGeneration!,skillId:item.payload.skillId}
+  const scope=item.payload.workspaceScope!
+  if(typeof scope.workId!=='number')throw new Error('Fixture requires a Work owner')
+  const identity={...scope,workId:scope.workId,worldGroupId:null,field:item.payload.worldviewField!,eventId:item.event.id!,conversationId:item.event.conversationId,taskId:item.payload.taskId,runId:item.payload.runId!,runStepId:item.payload.runStepId!,runGeneration:item.payload.runGeneration!,skillId:item.payload.skillId}
   return {...identity,version:'worldview-review-view-v1',status:'verified',generation:1,sessionKey:worldviewReviewSessionKeyV1(identity)}
 }
 beforeEach(()=>{FixtureWorker.jobs=[];FixtureWorker.terminated=0;vi.stubGlobal('Worker',FixtureWorker);vi.stubGlobal('fetch',vi.fn(()=>{throw new Error('054 forbids network/model')}))})

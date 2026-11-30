@@ -32,8 +32,10 @@ describe('R-TTRPGOPEN10 original voice review recovery',{timeout:120000},()=>{
   })
   it.each(['beginAgentRunRecoveryV1','completeAgentRunRecoveryV1'] as const)('recovers a real committed %s after its return is lost, preserving one original checkpoint and decision',async boundary=>{
     const f=await fixture();await pause(f)
-    const actual=checkpoints[boundary]
-    const spy=vi.spyOn(checkpoints,boundary).mockImplementation(async(input:never)=>{await actual(input);throw Error('actual-recovery-return-lost')})
+    const beginActual=checkpoints.beginAgentRunRecoveryV1,completeActual=checkpoints.completeAgentRunRecoveryV1
+    const spy=boundary==='beginAgentRunRecoveryV1'
+      ? vi.spyOn(checkpoints,'beginAgentRunRecoveryV1').mockImplementation(async input=>{await beginActual(input);throw Error('actual-recovery-return-lost')})
+      : vi.spyOn(checkpoints,'completeAgentRunRecoveryV1').mockImplementation(async input=>{await completeActual(input);throw Error('actual-recovery-return-lost')})
     await expect(api.resumeTtrpgOpenVoiceCandidateReviewV1(f.resume)).rejects.toThrow('actual-recovery-return-lost');spy.mockRestore()
     await api.resumeTtrpgOpenVoiceCandidateReviewV1(f.resume)
     const state=await readInstanceAgentRunV1(f.input.scope,f.candidate.runId)
