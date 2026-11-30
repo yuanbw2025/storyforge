@@ -1,6 +1,6 @@
 # StoryForge 全项目国际化施工方案
 
-> 版本：1.94.0 · 日期：2026-11-30 · 权威层级：L2 · 总任务：BASE-I18N-01
+> 版本：1.95.0 · 日期：2026-11-30 · 权威层级：L2 · 总任务：BASE-I18N-01
 > 状态：共享语言基础已开始实施，核心资源/切换/检查有分支测试；完整产品、逐处审查与全语言验收未完成。
 > 目标语言：`zh-CN`、`en`、`fr`、`de`、`it`、`es`。
 
@@ -1489,5 +1489,19 @@ App/PWA只构建一次，App Vite42.25秒，原adventure-player阶段23.20秒。
 App/PWA只构建一次，App Vite42.91秒，沿原build包含adventure-player阶段22.33秒。实际35772字节纯数据块逐值还原六份42项词典；叙事IIFE Worker494574字节、SHA-256与Copilot96完全相同，无动态import。原体积门通过：入口13.8/5.8 KiB、最大普通块595.2/165.8 KiB、PDF worker2157.9/475.2 KiB。38项原告警身份相同，无新增。最终pointer/history、V2合同及真实stream/适配器/资源依赖固定后独立测量detail-scene97-v1，554项实际输入指纹匹配；除input/run外全部观察、gap/unsupported和验收标记与Copilot96相同，领域63/IR18指纹不变直接复用。run.evaluatedCommit记录测量时基线checkout，实际输入hash绑定最终源码。
 
 证据包detail-scene-c96633b2e含85份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定26份提交文件、改前完整请求/源码、全部中间与最终检查、实际语言块/Worker及新旧基线；文档另行补封。关闭上述手动与批量场景请求及恢复/采纳工程范围。ScenePanel/DetailedOutlinePanel仍直接读取Error.message，包含新增指令变化错误的身份尚未按当前界面语言投影；下一批先处理这两个实际显示入口与场景UI。Master场景细纲和官方节点仍需传入冻结语言/指令，随后继续这些调用方、历史显示及伏笔/分块请求。
+
+其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。
+
+场景编辑与失败显示批次98（detail-ui-98）：基线9fe0be11b，实现aa5be9f6d。属于长篇/节点共享产品能力研发；detail-ui六语言各135项覆盖ScenePanel、DetailedOutlinePanel、DetailedOutlineSidebar、DetailedSceneCard的固定标签、操作、aria、占位、状态、默认新场景、进度与失败反馈。五项复数消息验证0/1/2，六个任务字段、四个节奏和五个情绪的稳定值不变。保留作者原文、未保存输入、IME/焦点和原flusher；现有字符计数语义不改，外语词数仍待I18N-06。完整模板72/251、select17/53，尚余179份/36项。
+
+自有失败保存显式临时身份，当前界面语言投影同一原因；未知底层诊断仅进入既有默认折叠的原始诊断叶子，无HTML注入、自动重试或语言切换写库。35项兼容诊断从改前不可变源码副本独立提取，保留旧中文Error.message、name和可枚举/JSON形状，不能称为35条实际运行反例。store只增加临时loadFailure，原三个进度事件只增加可选阶段/计数元数据；Work/World/媒资owner、S1/S2/S3、schema/表、三注册表、Skill快照和写入权限不变。实际批量点击先等待保存后丢失显式语言的缺陷已独立复现；现于最外层等待前捕获并传给原runner，六语言保存屏障竞态和旧Work归属路径通过。
+
+11文件228个不同Vitest用例通过，新增51项；按文件/用例身份合并原闭包与仅失败或新增范围的最后实际结果，不把pending计通过。六语言实际组件验证作者内容、脏输入/IME/焦点/flusher、稳定任务/节奏值、状态样式、进度、两面板提示随切换重译、不重发模型/业务写入。真实store临时原因与未知诊断折叠路径通过。最外层批量点击的保存屏障语言测试先真实失败，修复后六语言及旧scope用例通过。持续AST门拒绝各语言硬编码可见文字、原始Error.message JSX、未投影toast和裸自有Error，含五个明确负例。使用jsdom/隔离IndexedDB及合成响应，无真实模型、外部网络、浏览器或前台窗口。
+
+34份核心源码、59条旧资源版本逐字不变。仅规范化自有Error身份、移除明确新增临时loadFailure后，store守卫/事务/写入AST与改前一致；批量body仅新增原三次回调的phase/count元数据。controller的21个治理生命周期调用及参数在仅规范化自有Error后保持。首轮fixture失败来自Zustand复制状态仍留mock，已显式恢复原loadAll，只重跑失败范围；首轮源码证明遗漏回调内部Error规范化，保留失败并修正证明，不放宽生产守卫。110项Node检查（92持续路由、18资源）、原ES2020应用/preview/受影响测试严格类型、应用/工程零警告lint、资源及AI入口/官方手册检查通过。AI仍84绑定/86调用；手册仅更新基准提交。
+
+App/PWA仅构建一次：App Vite42.45秒，原adventure-player阶段21.40秒。实际56503字节纯语言块逐值还原六语言各135项；叙事IIFE Worker494574字节与批次97完全一致，无动态import。原体积门通过：入口13.8/5.8KiB、最大普通块595.2/165.8KiB、PDF worker2157.9/475.2KiB。38项原告警身份相同、无新增。独立测量detail-ui98-v1固定573项实际输入指纹；除input/run外观察、gap/unsupported及验收标记与97完全相同。领域63/IR18当前指纹不变复用，run.evaluatedCommit为测量时checkout，实际输入hash绑定最终源码。
+
+证据包detail-ui-aa5be9f6d含82份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定24份提交文件、改前源码、35项源诊断、真实竞态失败/修复和其它中间/最终报告、实际语言块/Worker及新旧基线；文档另行补封。本批关闭上述四个核心场景组件及自有临时失败的工程范围，不代表整个场景产品完成。章节工坊入口按钮虽已本地化，ChapterOutlineWorkshop子界面及其完整请求仍待接入，下一步优先处理；详细parser/type/durable及历史错误投影、Master/官方节点细纲语言、伏笔/分块继续。
 
 其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。
