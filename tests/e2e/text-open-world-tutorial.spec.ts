@@ -202,23 +202,30 @@ test('正式开放世界按真实周期渐进提示，且教程进度不写入�
     })
   }, seeded.productKey)
   await expect(page.getByTestId('text-open-world-shell')).toHaveAttribute('data-high-contrast', 'true')
-  const highContrast = await hint.evaluate(element => {
-    const body = element.querySelector('p')!
-    const primary = Array.from(element.querySelectorAll('button'))
-      .find(button => button.textContent?.includes('知道了'))!
-    return {
-      cardBackground: getComputedStyle(element).backgroundColor,
-      bodyColor: getComputedStyle(body).color,
-      primaryBackground: getComputedStyle(primary).backgroundColor,
-      primaryColor: getComputedStyle(primary).color,
-    }
-  })
-  expect(highContrast).toEqual({
-    cardBackground: 'rgb(0, 0, 0)',
-    bodyColor: 'rgb(255, 255, 255)',
-    primaryBackground: 'rgb(255, 255, 255)',
-    primaryColor: 'rgb(0, 0, 0)',
-  })
+  // Decorative workspace opacity must not weaken the runtime's accessibility palette.
+  for (const opacity of [0, 100]) {
+    await page.locator('html').evaluate((element, value) => {
+      element.setAttribute('data-workspace-opacity', String(value))
+      element.style.setProperty('--workspace-panel-opacity', `${value}%`)
+    }, opacity)
+    const highContrast = await hint.evaluate(element => {
+      const body = element.querySelector('p')!
+      const primary = Array.from(element.querySelectorAll('button'))
+        .find(button => button.textContent?.includes('知道了'))!
+      return {
+        cardBackground: getComputedStyle(element).backgroundColor,
+        bodyColor: getComputedStyle(body).color,
+        primaryBackground: getComputedStyle(primary).backgroundColor,
+        primaryColor: getComputedStyle(primary).color,
+      }
+    })
+    expect(highContrast).toEqual({
+      cardBackground: 'rgb(0, 0, 0)',
+      bodyColor: 'rgb(255, 255, 255)',
+      primaryBackground: 'rgb(255, 255, 255)',
+      primaryColor: 'rgb(0, 0, 0)',
+    })
+  }
 
   // Build Preview uses a distinct browser-local channel. Exercising the two
   // domain stores here avoids manufacturing an otherwise unrelated Build just
