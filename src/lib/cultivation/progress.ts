@@ -1,3 +1,4 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type {
   ChatMessage,
   Chapter,
@@ -736,6 +737,7 @@ export async function readCultivationProgressContext(
   chapterId?: number | null,
   outlineNodeId?: number | null,
   workspaceScope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   const scope = await resolveReadScopeLike(workspaceScope ?? projectId)
   const work = await db.works.get(scope.workId)
@@ -780,15 +782,13 @@ export async function readCultivationProgressContext(
     const key = `${row.characterId}:${row.cultivationSystemId}`
     grouped.set(key, [...(grouped.get(key) ?? []), row])
   }
-  const lines = ['【作者确认的正文修炼进度】']
+  const lines = [t('stateProgressHeading')]
   for (const group of grouped.values()) {
     const sorted = await sortProgressRows(scope, group)
     const current = sorted[sorted.length - 1]
     const path = sorted.map(row => row.stageName).filter((name, index, all) => index === 0 || name !== all[index - 1])
     lines.push(
-      `- ${current.characterName} / ${current.cultivationSystemName}：当前 ${current.stageName}`
-      + `；已确认路径 ${path.join(' → ')}`
-      + `（最近证据：${current.sourceChapterTitle}）`,
+      t('stateProgressLine', { character: String(current.characterName), system: String(current.cultivationSystemName), stage: String(current.stageName), path: path.join(' → '), chapter: String(current.sourceChapterTitle) }),
     )
   }
   return lines.join('\n')

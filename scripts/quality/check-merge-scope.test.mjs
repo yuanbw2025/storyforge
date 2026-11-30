@@ -1095,3 +1095,18 @@ test('native workshop UI retains original gate verdicts, source-owned diagnostic
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('registered world-state projections verify all eighteen actual sources, original readers and bounded owner/cutoff callers', () => {
+  for (const path of ['src/i18n/domains/registered-context/es.json', 'src/i18n/registered-context.ts',
+    'src/i18n/registered-context-source.ts', 'src/i18n/registered-context-catalogs.ts', 'src/i18n/catalog-source-hashes.json',
+    'src/lib/ai/context-builder.ts', 'src/lib/ai/cultivation-context.ts', 'src/lib/cultivation/progress.ts',
+    'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts',
+    'src/components/outline/ChapterOutlineWorkshop.tsx', 'src/lib/outline/workshop.ts',
+    'tests/fixtures/i18n/world-state-context-fixture.ts', 'tests/fixtures/i18n/world-state-context-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-world-state-context.test.tsx', 'R-I18N-registered-context.test.ts',
+      'R-I18N-world-foundation-context.test.ts', 'R-WORLD1-history-context.test.ts', 'R-POWER-unified-origin.test.ts',
+      'R-HARNESS71-cultivation-progress-extraction-durable.test.ts', 'R-WORLD1-cultivation-progress-ui.test.tsx']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

@@ -734,6 +734,7 @@ async function readProductRuntimeStateForContext(session: ProductRuntimeSession)
 }
 
 async function readActiveNarrativeBlueprint(input: AssembleContextInput): Promise<string> {
+  const t = registeredContextTranslator(input.locale ?? 'zh-CN')
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const work = await db.works.get(scope.workId)
   const moduleId = work?.activeNarrativeModuleId
@@ -748,18 +749,18 @@ async function readActiveNarrativeBlueprint(input: AssembleContextInput): Promis
         return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string') : []
       } catch { return [] }
     })()
-    const condition = node.conditionJson !== '{}' ? `｜条件 ${node.conditionJson}` : ''
-    const effects = node.effectsJson !== '[]' ? `｜效果 ${node.effectsJson}` : ''
-    return `- [${node.key}] ${node.kind}｜${node.title}${node.summary ? `｜${node.summary}` : ''}${condition}${effects}${successors.length ? `｜后继 ${successors.join('、')}` : ''}`
+    const condition = node.conditionJson !== '{}' ? t('stateBlueprintCondition', { text: String(node.conditionJson) }) : ''
+    const effects = node.effectsJson !== '[]' ? t('stateBlueprintEffects', { text: String(node.effectsJson) }) : ''
+    return `- [${node.key}] ${node.kind}｜${node.title}${node.summary ? `｜${node.summary}` : ''}${condition}${effects}${successors.length ? t('stateBlueprintSuccessors', { text: successors.join(t('stateListSeparator')) }) : ''}`
   })
   return [
-    '【当前选定叙事蓝图】',
-    `类型：${module.kind}`,
-    `名称：${module.title}`,
-    module.description ? `说明：${module.description}` : '',
-    `入口：${module.entryNodeKey ?? '未设置'}`,
+    t('stateBlueprintHeading'),
+    t('stateBlueprintKind', { text: String(module.kind) }),
+    t('stateBlueprintName', { text: String(module.title) }),
+    module.description ? t('stateBlueprintDescription', { text: String(module.description) }) : '',
+    t('stateBlueprintEntry', { text: String(module.entryNodeKey ?? t('stateBlueprintUnset')) }),
     ...nodeLines,
-    '后续卷纲、章纲、细纲和正文必须服务该叙事蓝图；若现有材料冲突，应明确指出而不是静默改写蓝图。',
+    t('stateBlueprintRequirement'),
   ].filter(Boolean).join('\n')
 }
 
@@ -3759,10 +3760,11 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 4000, // 放宽:容下完整力量体系(描述/等级/规则)
     requiresWorldGroupId: true,
     read: async input => {
+      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
       const [foundation, cultivation] = await Promise.all([
         readPowerSystem(input.projectId, input.worldGroupId, input.scope)
-          .then(rows => rows.map(formatPowerSystemBlock).filter(Boolean).join('\n\n')),
-        buildCultivationContext(input.projectId, input.worldGroupId, input.scope),
+          .then(rows => rows.map(row => formatPowerSystemBlock(row, t)).filter(Boolean).join('\n\n')),
+        buildCultivationContext(input.projectId, input.worldGroupId, input.scope, t),
       ])
       return [foundation, cultivation].filter(Boolean).join('\n')
     },
@@ -3829,7 +3831,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 1800,
     requiresWorldGroupId: true,
-    read: input => buildHistoricalContext(input.projectId, input.worldGroupId, input.scope),
+    read: input => buildHistoricalContext(input.projectId, input.worldGroupId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'locations',
@@ -3838,7 +3840,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L2',
     budgetTokens: 1200,
-    read: input => buildLocationContext(input.projectId, input.scope),
+    read: input => buildLocationContext(input.projectId, input.scope, registeredContextTranslator(input.locale ?? 'zh-CN')),
   },
   {
     key: 'foreshadows',
@@ -3896,6 +3898,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       input.chapterId,
       input.outlineNodeId,
       input.scope,
+      registeredContextTranslator(input.locale ?? 'zh-CN'),
     ),
   },
   {

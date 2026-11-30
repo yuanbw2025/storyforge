@@ -1,3 +1,4 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator, type RegisteredContextKey } from '../../i18n/registered-context-source'
 import { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 import { selectReferenceMethods } from '../reference-analysis/context-selection'
 import type { Worldview, StoryCore, PowerSystem, Character, CreativeRules } from '../types'
@@ -69,11 +70,11 @@ export { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-c
 
 /** The origin editor owns both the overview and these structured details.
  * Preserve free-form legacy levels and JSON attributes; never drop rules-only data. */
-export function formatPowerSystemBlock(ps: PowerSystem | null): string {
+export function formatPowerSystemBlock(ps: PowerSystem | null, t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!ps) return ''
   const parts: string[] = []
-  if (ps.name) parts.push(`体系名称：${ps.name}`)
-  if (ps.description) parts.push(`体系描述：${ps.description}`)
+  if (ps.name) parts.push(t('statePowerName', { text: String(ps.name) }))
+  if (ps.description) parts.push(t('statePowerDescription', { text: String(ps.description) }))
   if (ps.levels?.trim()) {
     let levels = ps.levels
     try {
@@ -82,22 +83,22 @@ export function formatPowerSystemBlock(ps: PowerSystem | null): string {
         levels = parsed.map(level => typeof level === 'string' ? level : JSON.stringify(level)).join(' → ')
       }
     } catch { /* Author-entered newline lists are valid text, not failed JSON. */ }
-    if (levels) parts.push(`等级阶梯：${levels}`)
+    if (levels) parts.push(t('statePowerLevels', { text: levels }))
   }
-  if (ps.rules) parts.push(`规则：${ps.rules}`)
-  return parts.length ? `【力量体系·规则明细】\n${parts.join('\n')}` : ''
+  if (ps.rules) parts.push(t('statePowerRules', { text: String(ps.rules) }))
+  return parts.length ? `${t('statePowerHeading')}\n${parts.join('\n')}` : ''
 }
 
 /** 构建世界观上下文摘要（单世界）。 */
-export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps: PowerSystem | null): string {
+export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps: PowerSystem | null, t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!wv && !sc && !ps) return ''
   const parts: string[] = []
 
-  const wvBlock = formatWorldviewBlock(wv)
+  const wvBlock = formatWorldviewBlock(wv, t)
   if (wvBlock) parts.push(wvBlock)
-  const scBlock = formatStoryCoreBlock(sc)
+  const scBlock = formatStoryCoreBlock(sc, t)
   if (scBlock) parts.push(scBlock)
-  const psBlock = formatPowerSystemBlock(ps)
+  const psBlock = formatPowerSystemBlock(ps, t)
   if (psBlock) parts.push(psBlock)
 
   return parts.join('\n\n')
@@ -254,7 +255,7 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
  * 从 DB 读取项目的历史事件和关键词，格式化为 AI 可用的上下文。
  * Token 预算控制：最多 2000 字（约上下文窗口的 10%）。
  */
-export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const MAX_CHARS = 2000
   const parts: string[] = []
   let charCount = 0
@@ -271,12 +272,12 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
   const overview = history?.overview?.trim()
   const eraSystem = history?.eraSystem?.trim()
   if (overview) {
-    const block = `【历史总述】\n${overview}`
+    const block = t('stateHistoryOverview', { text: overview })
     parts.push(block)
     charCount += block.length
   }
   if (eraSystem && charCount < MAX_CHARS) {
-    const block = `【纪年体系】\n${eraSystem}`
+    const block = t('stateHistoryCalendar', { text: eraSystem })
     parts.push(block)
     charCount += block.length
   }
@@ -286,10 +287,10 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
     .sort((a, b) => a.year - b.year))
 
   if (events.length > 0) {
-    const eventLines: string[] = ['【历史时间线】']
+    const eventLines: string[] = [t('stateHistoryTimeline')]
     for (const e of events) {
-      const marker = e.isHistorical ? '📜史实' : '✨虚构'
-      const line = `- ${e.date}（${marker}）：${e.title}${e.description ? `——${e.description.slice(0, 80)}` : ''}`
+      const marker = t(e.isHistorical ? 'stateHistoryReal' : 'stateHistoryFiction')
+      const line = t('stateHistoryEvent', { date: String(e.date), marker, title: String(e.title), description: e.description ? t('stateHistoryDescription', { text: String(e.description.slice(0, 80)) }) : '' })
       if (charCount + line.length > MAX_CHARS) break
       eventLines.push(line)
       charCount += line.length
@@ -310,14 +311,16 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
       byCategory.set(kw.category, list)
     }
 
-    const kwLines: string[] = ['【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】']
+    const kwLines: string[] = [t('stateHistoryKeywords')]
     for (const [cat, kws] of byCategory) {
       const label = KEYWORD_CATEGORY_LABELS[cat] || cat
+      const nativeLabel = Object.prototype.hasOwnProperty.call(KEYWORD_CATEGORY_LABELS, cat)
+        ? t(`stateHistoryCategory_${cat}` as RegisteredContextKey) : label
       const items = kws.map(k => {
-        const desc = k.description ? `（${k.description.slice(0, 40)}）` : ''
+        const desc = k.description ? t('stateHistoryKeywordDescription', { text: String(k.description.slice(0, 40)) }) : ''
         return `${k.keyword}${desc}`
-      }).join('、')
-      const line = `· ${label}：${items}`
+      }).join(t('stateListSeparator'))
+      const line = t('stateHistoryCategoryLine', { label: String(nativeLabel), items })
       if (charCount + line.length > MAX_CHARS) break
       kwLines.push(line)
       charCount += line.length
@@ -336,14 +339,14 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
  * 导致作者建的地点在 AI 写正文时读不到。此函数补齐。
  * @param worldGroupId 多世界：当前世界（importantLocations 暂无世界字段，按项目全量，预算限制）
  */
-export async function buildLocationContext(projectId: number, scope?: WorkspaceScope): Promise<string> {
+export async function buildLocationContext(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const locs = await readOwnedRows<any>(scope ?? await resolveScope({ projectId }), 'importantLocations', { owner: 'world' })
   if (!locs.length) return ''
   const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).slice(0, 25)
   const lines = sorted.map(l => {
-    const sig = l.significance ? `（${l.significance.slice(0, 50)}）` : ''
-    const desc = l.description ? `：${l.description.slice(0, 60)}` : ''
+    const sig = l.significance ? t('stateLocationSignificance', { text: String(l.significance.slice(0, 50)) }) : ''
+    const desc = l.description ? t('stateLocationDescription', { text: String(l.description.slice(0, 60)) }) : ''
     return `- ${l.name}${sig}${desc}`
   })
-  return `【重要地点】\n${lines.join('\n')}`.slice(0, 1200)
+  return t('stateLocationsHeading', { text: lines.join('\n') }).slice(0, 1200)
 }

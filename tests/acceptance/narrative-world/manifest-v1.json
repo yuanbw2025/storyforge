@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-world-state101-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop-ui100-v1.json",
+        "sha256": "39340120e3023486e8b52dbf4f3690ec50945d02a82af2a74e1aa4c7f5d94079",
+        "note": "Preserve workshop UI100 before native real registered world-state readers and five missing source labels. Independently measure final locale/resource/read dependencies; preserve corpus, observations, gaps, unsupported outcomes and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-workshop99-v1.json",
         "sha256": "71a65494f636b4f0dd2b272a8c8e9ad59d229cfc68ace71dc31b0928fa2e30a6",
@@ -2235,6 +2240,12 @@
     "src/i18n/domains/outline-workshop/fr.json",
     "src/i18n/domains/outline-workshop/it.json",
     "src/i18n/domains/outline-workshop/zh-CN.json",
+    "src/i18n/domains/registered-context/de.json",
+    "src/i18n/domains/registered-context/en.json",
+    "src/i18n/domains/registered-context/es.json",
+    "src/i18n/domains/registered-context/fr.json",
+    "src/i18n/domains/registered-context/it.json",
+    "src/i18n/domains/registered-context/zh-CN.json",
     "src/i18n/domains/structured-output-repair/de.json",
     "src/i18n/domains/structured-output-repair/en.json",
     "src/i18n/domains/structured-output-repair/es.json",
@@ -2330,7 +2341,10 @@
     "src/lib/ai/chapter-memory/text-normalization.ts",
     "src/lib/ai/client.ts",
     "src/lib/ai/context-builder.ts",
+    "src/lib/ai/cultivation-context.ts",
     "src/lib/ai/genre-metadata.ts",
+    "src/lib/ai/world-foundation-context-text.ts",
+    "src/lib/ai/world-rules-manifest.ts",
     "src/lib/ai/writing-styles.ts",
     "src/lib/authoring/character-driven-input-save.ts",
     "src/lib/authoring/creative-rules-local-save-evidence.ts",
@@ -2359,6 +2373,7 @@
     "src/lib/cultivation/power-authoring-adoption.ts",
     "src/lib/cultivation/power-authoring-contract.ts",
     "src/lib/cultivation/progress-lifecycle.ts",
+    "src/lib/cultivation/progress.ts",
     "src/lib/db/schema.ts",
     "src/lib/db/transaction-integrity.ts",
     "src/lib/export/portable-table-structure.ts",
@@ -2445,6 +2460,7 @@
     "src/lib/story-planning/character-revision.ts",
     "src/lib/types/agent-run.ts",
     "src/lib/types/character-driven-plan.ts",
+    "src/lib/types/cultivation.ts",
     "src/lib/types/detailed-outline.ts",
     "src/lib/types/history.ts",
     "src/lib/types/import-session.ts",

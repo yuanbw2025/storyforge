@@ -258,6 +258,17 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/registered-context\/|registered-context(?:-source|-catalogs)?\.)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/context-builder.ts', 'src/lib/ai/cultivation-context.ts',
+      'src/lib/cultivation/progress.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts',
+      'src/components/outline/ChapterOutlineWorkshop.tsx', 'src/lib/outline/workshop.ts',
+      'tests/fixtures/i18n/world-state-context-fixture.ts', 'tests/fixtures/i18n/world-state-context-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-world-state-context.test.tsx', 'tests/regression/R-I18N-registered-context.test.ts',
+      'tests/regression/R-I18N-world-foundation-context.test.ts', 'tests/regression/R-WORLD1-history-context.test.ts',
+      'tests/regression/R-POWER-unified-origin.test.ts', 'tests/regression/R-HARNESS71-cultivation-progress-extraction-durable.test.ts',
+      'tests/regression/R-WORLD1-cultivation-progress-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/outline-workshop-ui\/|outline-workshop-ui(?:-source)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/author-save.ts', 'src/i18n/domain-error.ts',
       'src/lib/outline/workshop.ts', 'src/lib/outline/workshop-presentation.ts', 'src/lib/outline/adopt-workshop.ts',
