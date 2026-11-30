@@ -8,6 +8,17 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('node catalogue views retain six-locale controls, real graph drafts and the original formal adoption paths', () => {
+  for (const file of ['src/i18n/domains/node-catalog/de.json', 'src/i18n/node-catalog.ts', 'src/i18n/node-catalog-bindings.json',
+    'src/lib/node-authoring/catalog.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
+    'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'tests/fixtures/i18n/node-catalog-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-catalog.test.ts', 'R-I18N-node-catalog-ui.test.tsx', 'R-FLOW3A-domain-node-contract.test.ts',
+      'R-FLOW3B-domain-node-execution.test.ts', 'R-FLOW3C-domain-node-sync.test.ts', 'R-SFQA057-node-domain-adoption-ui.test.tsx']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('changed-source regression gate runs on every merge tree and its own contracts stay selected', () => {
   for (const file of ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs']) {
     const selected = plan([file], present)

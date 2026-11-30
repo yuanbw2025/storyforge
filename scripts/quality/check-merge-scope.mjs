@@ -85,6 +85,14 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/node-catalog\/|node-catalog(?:-bindings)?\.)/.test(path)
+    || ['src/lib/node-authoring/catalog.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',
+      'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'tests/fixtures/i18n/node-catalog-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-catalog.test.ts', 'tests/regression/R-I18N-node-catalog-ui.test.tsx',
+      'tests/regression/R-FLOW3A-domain-node-contract.test.ts', 'tests/regression/R-FLOW3B-domain-node-execution.test.ts',
+      'tests/regression/R-FLOW3C-domain-node-sync.test.ts', 'tests/regression/R-SFQA057-node-domain-adoption-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:canon-context|registered-context)\/|canon-context(?:-catalogs)?\.|registered-context(?:-catalogs|-source)?\.|message-domain\.|catalog-source-hashes\.json$)/.test(path)
     || ['src/lib/context-gateway/canon-provider.ts', 'src/lib/context-gateway/canon-aggregate-text.ts', 'src/lib/context-gateway/resource-presentation.ts', 'src/lib/context-gateway/execution.ts', 'src/lib/context-gateway/tool-session.ts', 'src/lib/context-gateway/contracts.ts', 'src/lib/agent/context-gateway-tools.ts', 'src/lib/registry/types.ts', 'src/lib/agent/world-link-context.ts', 'src/lib/reference-analysis/content-skill.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/memory/consistency-dossier.ts', 'src/lib/memory/consistency-dossier-text.ts', 'src/lib/db/transaction-integrity.ts', 'tests/fixtures/i18n/canon-aggregate-fixture.ts', 'tests/fixtures/i18n/canon-aggregate-legacy-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-canon-aggregates.test.ts', 'tests/regression/R-I18N-canon-presentation.test.ts', 'tests/regression/R-MW1-world-link-governance.test.ts', 'tests/regression/R-I18N-facts-dossier.test.ts', 'tests/regression/R-MEMORY-9-consistency-dossier.test.ts', 'tests/regression/R-CTXG6-context-evidence.test.ts', 'tests/regression/R-PROSE1-gateway-prose.test.ts')

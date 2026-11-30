@@ -1,0 +1,2010 @@
+{
+  "version": 1,
+  "templates": {
+    "world.origin": {
+      "label": "node_world_origin_label",
+      "description": "node_world_origin_description",
+      "category": "node_world_origin_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.power": {
+      "label": "node_world_power_label",
+      "description": "node_world_power_description",
+      "category": "node_world_origin_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.divinity": {
+      "label": "node_world_divinity_label",
+      "description": "node_world_divinity_description",
+      "category": "node_world_origin_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.structure": {
+      "label": "node_world_structure_label",
+      "description": "node_world_structure_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.dimensions": {
+      "label": "node_world_dimensions_label",
+      "description": "node_world_dimensions_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.terrain": {
+      "label": "node_world_terrain_label",
+      "description": "node_world_terrain_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.region-size": {
+      "label": "node_world_region_size_label",
+      "description": "node_world_region_size_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.waterways": {
+      "label": "node_world_waterways_label",
+      "description": "node_world_waterways_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.climate": {
+      "label": "node_world_climate_label",
+      "description": "node_world_climate_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.resources-overview": {
+      "label": "node_world_resources_overview_label",
+      "description": "node_world_resources_overview_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.resources-detail": {
+      "label": "node_world_resources_detail_label",
+      "description": "node_world_resources_detail_description",
+      "category": "node_world_structure_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.races": {
+      "label": "node_world_races_label",
+      "description": "node_world_races_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.factions": {
+      "label": "node_world_factions_label",
+      "description": "node_world_factions_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.politics": {
+      "label": "node_world_politics_label",
+      "description": "node_world_politics_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.economy": {
+      "label": "node_world_economy_label",
+      "description": "node_world_economy_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.culture": {
+      "label": "node_world_culture_label",
+      "description": "node_world_culture_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.conflicts": {
+      "label": "node_world_conflicts_label",
+      "description": "node_world_conflicts_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "world.items": {
+      "label": "node_world_items_label",
+      "description": "node_world_items_description",
+      "category": "node_world_region_size_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.logline": {
+      "label": "node_story_logline_label",
+      "description": "node_story_logline_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.concept": {
+      "label": "node_story_concept_label",
+      "description": "node_story_concept_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.theme": {
+      "label": "node_story_theme_label",
+      "description": "node_story_theme_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.conflict": {
+      "label": "node_story_conflict_label",
+      "description": "node_story_conflict_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.pattern": {
+      "label": "node_story_pattern_label",
+      "description": "node_story_pattern_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.main-plot": {
+      "label": "node_story_main_plot_label",
+      "description": "node_story_main_plot_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "story.sub-plots": {
+      "label": "node_story_sub_plots_label",
+      "description": "node_story_sub_plots_description",
+      "category": "node_story_logline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.shortDescription": {
+      "label": "node_character_field_shortDescription_label",
+      "description": "node_character_field_shortDescription_description",
+      "category": "node_character_field_shortDescription_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.identity": {
+      "label": "node_character_field_identity_label",
+      "description": "node_character_field_shortDescription_description",
+      "category": "node_character_field_shortDescription_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.profile": {
+      "label": "node_character_field_profile_label",
+      "description": "node_character_field_shortDescription_description",
+      "category": "node_character_field_shortDescription_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.appearance": {
+      "label": "node_character_field_appearance_label",
+      "description": "node_character_field_shortDescription_description",
+      "category": "node_character_field_shortDescription_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.location": {
+      "label": "node_character_field_location_label",
+      "description": "node_character_field_shortDescription_description",
+      "category": "node_character_field_shortDescription_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.personality": {
+      "label": "node_character_field_personality_label",
+      "description": "node_character_field_personality_description",
+      "category": "node_character_field_personality_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.values": {
+      "label": "node_character_field_values_label",
+      "description": "node_character_field_personality_description",
+      "category": "node_character_field_personality_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.strengths": {
+      "label": "node_character_field_strengths_label",
+      "description": "node_character_field_personality_description",
+      "category": "node_character_field_personality_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.weaknesses": {
+      "label": "node_character_field_weaknesses_label",
+      "description": "node_character_field_personality_description",
+      "category": "node_character_field_personality_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.fears": {
+      "label": "node_character_field_fears_label",
+      "description": "node_character_field_personality_description",
+      "category": "node_character_field_personality_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.motivation": {
+      "label": "node_character_field_motivation_label",
+      "description": "node_character_field_motivation_description",
+      "category": "node_character_field_motivation_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.goals": {
+      "label": "node_character_field_goals_label",
+      "description": "node_character_field_motivation_description",
+      "category": "node_character_field_motivation_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.innerConflict": {
+      "label": "node_character_field_innerConflict_label",
+      "description": "node_character_field_motivation_description",
+      "category": "node_character_field_motivation_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.background": {
+      "label": "node_character_field_background_label",
+      "description": "node_character_field_background_description",
+      "category": "node_character_field_background_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.keyEvents": {
+      "label": "node_character_field_keyEvents_label",
+      "description": "node_character_field_background_description",
+      "category": "node_character_field_background_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.abilities": {
+      "label": "node_character_field_abilities_label",
+      "description": "node_character_field_abilities_description",
+      "category": "node_character_field_abilities_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.powerLevel": {
+      "label": "node_character_field_powerLevel_label",
+      "description": "node_character_field_abilities_description",
+      "category": "node_character_field_abilities_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.speechStyle": {
+      "label": "node_character_field_speechStyle_label",
+      "description": "node_character_field_speechStyle_description",
+      "category": "node_character_field_speechStyle_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.habits": {
+      "label": "node_character_field_habits_label",
+      "description": "node_character_field_speechStyle_description",
+      "category": "node_character_field_speechStyle_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.signatureItem": {
+      "label": "node_character_field_signatureItem_label",
+      "description": "node_character_field_speechStyle_description",
+      "category": "node_character_field_speechStyle_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.arc": {
+      "label": "node_character_field_arc_label",
+      "description": "node_character_field_arc_description",
+      "category": "node_character_field_arc_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.storyRole": {
+      "label": "node_character_field_storyRole_label",
+      "description": "node_character_field_storyRole_description",
+      "category": "node_character_field_storyRole_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.field.ending": {
+      "label": "node_character_field_ending_label",
+      "description": "node_character_field_storyRole_description",
+      "category": "node_character_field_storyRole_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "character.profile": {
+      "label": "node_character_profile_label",
+      "description": "node_character_profile_description",
+      "category": "node_character_profile_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "entity.location": {
+      "label": "node_entity_location_label",
+      "description": "node_entity_location_description",
+      "category": "node_entity_location_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {}
+    },
+    "story.arc": {
+      "label": "node_story_arc_label",
+      "description": "node_story_arc_description",
+      "category": "node_story_arc_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {}
+    },
+    "character.relation": {
+      "label": "node_character_relation_label",
+      "description": "node_character_relation_description",
+      "category": "node_character_relation_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {}
+    },
+    "outline.volume": {
+      "label": "node_outline_volume_label",
+      "description": "node_outline_volume_description",
+      "category": "node_outline_volume_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count",
+        "volume-count": "node_outline_volume_inputs_volume_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        }
+      }
+    },
+    "outline.chapter": {
+      "label": "node_outline_chapter_label",
+      "description": "node_outline_chapter_description",
+      "category": "node_outline_volume_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count",
+        "volume": "node_outline_chapter_inputs_volume",
+        "chapter-count": "node_outline_chapter_inputs_chapter_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        },
+        "volumeTitle": {
+          "label": "node_outline_chapter_parameter_volumeTitle",
+          "options": []
+        }
+      }
+    },
+    "outline.plan": {
+      "label": "node_outline_plan_label",
+      "description": "node_outline_plan_description",
+      "category": "node_outline_plan_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count",
+        "chapter": "node_outline_plan_inputs_chapter"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "chapter.prose": {
+      "label": "node_chapter_prose_label",
+      "description": "node_chapter_prose_description",
+      "category": "node_chapter_prose_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count",
+        "plan": "node_chapter_prose_inputs_plan"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_world_origin_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "chapter.quality-review": {
+      "label": "node_chapter_quality_review_label",
+      "description": "node_chapter_quality_review_description",
+      "category": "node_chapter_prose_category",
+      "inputs": {
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_chapter_quality_review_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "chapter": "node_chapter_quality_review_inputs_chapter"
+      },
+      "outputs": {
+        "report": "node_chapter_quality_review_outputs_report"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        },
+        "request": {
+          "label": "node_chapter_quality_review_inputs_prompt",
+          "options": []
+        },
+        "mode": {
+          "label": "node_chapter_quality_review_parameter_mode",
+          "options": [
+            "node_chapter_quality_review_option_mode_0",
+            "node_chapter_quality_review_option_mode_1",
+            "node_chapter_quality_review_option_mode_2"
+          ]
+        },
+        "newReport": {
+          "label": "node_chapter_quality_review_parameter_newReport",
+          "options": []
+        }
+      }
+    },
+    "chapter.quality-revision": {
+      "label": "node_chapter_quality_revision_label",
+      "description": "node_chapter_quality_revision_description",
+      "category": "node_chapter_prose_category",
+      "inputs": {
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_chapter_quality_revision_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "report": "node_chapter_quality_revision_inputs_report"
+      },
+      "outputs": {
+        "candidate": "node_chapter_quality_revision_outputs_candidate"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        },
+        "request": {
+          "label": "node_chapter_quality_revision_inputs_prompt",
+          "options": []
+        },
+        "mode": {
+          "label": "node_chapter_quality_review_parameter_mode",
+          "options": [
+            "node_chapter_quality_review_option_mode_0",
+            "node_chapter_quality_review_option_mode_1",
+            "node_chapter_quality_review_option_mode_2"
+          ]
+        }
+      }
+    },
+    "continuity.foreshadow": {
+      "label": "node_continuity_foreshadow_label",
+      "description": "node_continuity_foreshadow_description",
+      "category": "node_continuity_foreshadow_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_foreshadow_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.storyline": {
+      "label": "node_story_arc_label",
+      "description": "node_continuity_storyline_description",
+      "category": "node_continuity_storyline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_storyline_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_continuity_storyline_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.location": {
+      "label": "node_continuity_location_label",
+      "description": "node_continuity_location_description",
+      "category": "node_continuity_location_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_location_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_continuity_storyline_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.state": {
+      "label": "node_continuity_state_label",
+      "description": "node_continuity_state_description",
+      "category": "node_continuity_location_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_state_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_continuity_storyline_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.item": {
+      "label": "node_continuity_item_label",
+      "description": "node_continuity_item_description",
+      "category": "node_continuity_location_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_item_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.fact": {
+      "label": "node_continuity_fact_label",
+      "description": "node_continuity_fact_description",
+      "category": "node_continuity_location_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_fact_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.knowledge": {
+      "label": "node_continuity_knowledge_label",
+      "description": "node_continuity_knowledge_description",
+      "category": "node_continuity_knowledge_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_knowledge_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "continuity.timeline": {
+      "label": "node_continuity_timeline_label",
+      "description": "node_continuity_timeline_description",
+      "category": "node_continuity_timeline_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "request": {
+          "label": "node_continuity_timeline_parameter_request",
+          "options": []
+        },
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "chapter.organize": {
+      "label": "node_chapter_organize_label",
+      "description": "node_chapter_organize_description",
+      "category": "node_chapter_organize_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count",
+        "chapter": "node_chapter_organize_inputs_chapter"
+      },
+      "outputs": {
+        "candidate": "node_chapter_organize_outputs_candidate"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "context.previous-ending": {
+      "label": "node_context_previous_ending_label",
+      "description": "node_context_previous_ending_description",
+      "category": "node_context_previous_ending_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_context_previous_ending_label"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "context.handoff": {
+      "label": "node_context_handoff_label",
+      "description": "node_context_handoff_description",
+      "category": "node_context_previous_ending_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_context_handoff_label"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "context.recent-summaries": {
+      "label": "node_context_recent_summaries_label",
+      "description": "node_context_recent_summaries_description",
+      "category": "node_context_previous_ending_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_context_recent_summaries_label"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "context.related-passages": {
+      "label": "node_context_related_passages_label",
+      "description": "node_context_related_passages_description",
+      "category": "node_context_previous_ending_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_context_related_passages_label"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "context.consistency-report": {
+      "label": "node_context_consistency_report_label",
+      "description": "node_context_consistency_report_description",
+      "category": "node_context_previous_ending_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_context_consistency_report_label"
+      },
+      "parameters": {
+        "chapterTitle": {
+          "label": "node_outline_plan_parameter_chapterTitle",
+          "options": []
+        }
+      }
+    },
+    "control.ai-profile": {
+      "label": "node_control_ai_profile_label",
+      "description": "node_control_ai_profile_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_control_ai_profile_label"
+      },
+      "parameters": {
+        "presetId": {
+          "label": "node_control_ai_profile_parameter_presetId",
+          "options": []
+        }
+      }
+    },
+    "control.prompt": {
+      "label": "node_world_origin_inputs_prompt",
+      "description": "node_control_prompt_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_prompt"
+      },
+      "parameters": {
+        "templateId": {
+          "label": "node_world_origin_inputs_prompt",
+          "options": []
+        }
+      }
+    },
+    "control.temperature": {
+      "label": "node_world_origin_inputs_temperature",
+      "description": "node_control_temperature_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_temperature"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_world_origin_inputs_temperature",
+          "options": []
+        }
+      }
+    },
+    "control.max-tokens": {
+      "label": "node_world_origin_inputs_max_tokens",
+      "description": "node_control_max_tokens_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_max_tokens"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_control_max_tokens_parameter_value",
+          "options": []
+        }
+      }
+    },
+    "control.word-count": {
+      "label": "node_world_origin_inputs_word_count",
+      "description": "node_control_word_count_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_word_count"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_control_word_count_parameter_value",
+          "options": []
+        }
+      }
+    },
+    "control.context-budget": {
+      "label": "node_world_origin_inputs_context_budget",
+      "description": "node_control_context_budget_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_context_budget"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_control_max_tokens_parameter_value",
+          "options": []
+        }
+      }
+    },
+    "control.candidate-count": {
+      "label": "node_world_origin_inputs_candidate_count",
+      "description": "node_control_candidate_count_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_world_origin_inputs_candidate_count"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_control_candidate_count_parameter_value",
+          "options": []
+        }
+      }
+    },
+    "control.volume-count": {
+      "label": "node_outline_volume_inputs_volume_count",
+      "description": "node_control_volume_count_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_outline_volume_inputs_volume_count"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_outline_volume_inputs_volume_count",
+          "options": []
+        }
+      }
+    },
+    "control.chapter-count": {
+      "label": "node_outline_chapter_inputs_chapter_count",
+      "description": "node_control_chapter_count_description",
+      "category": "node_control_ai_profile_category",
+      "inputs": {},
+      "outputs": {
+        "value": "node_outline_chapter_inputs_chapter_count"
+      },
+      "parameters": {
+        "value": {
+          "label": "node_outline_chapter_inputs_chapter_count",
+          "options": []
+        }
+      }
+    },
+    "input.manual-text": {
+      "label": "node_input_manual_text_label",
+      "description": "node_input_manual_text_description",
+      "category": "node_input_manual_text_category",
+      "inputs": {},
+      "outputs": {
+        "text": "node_input_manual_text_outputs_text"
+      },
+      "parameters": {
+        "text": {
+          "label": "node_input_manual_text_parameter_text",
+          "options": []
+        }
+      }
+    },
+    "source.project-context": {
+      "label": "node_source_project_context_label",
+      "description": "node_source_project_context_description",
+      "category": "node_input_manual_text_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_source_project_context_label"
+      },
+      "parameters": {}
+    },
+    "source.world-geography": {
+      "label": "node_source_world_geography_label",
+      "description": "node_source_world_geography_description",
+      "category": "node_source_world_geography_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_source_world_geography_label"
+      },
+      "parameters": {}
+    },
+    "source.world-history": {
+      "label": "node_source_world_history_label",
+      "description": "node_source_world_history_description",
+      "category": "node_source_world_geography_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_source_world_history_label"
+      },
+      "parameters": {}
+    },
+    "source.world-rules": {
+      "label": "node_source_world_rules_label",
+      "description": "node_source_world_rules_description",
+      "category": "node_source_world_geography_category",
+      "inputs": {},
+      "outputs": {
+        "context": "node_source_world_rules_label"
+      },
+      "parameters": {}
+    },
+    "processor.compose": {
+      "label": "node_processor_compose_label",
+      "description": "node_processor_compose_description",
+      "category": "node_processor_compose_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context"
+      },
+      "outputs": {
+        "text": "node_processor_compose_outputs_text"
+      },
+      "parameters": {
+        "template": {
+          "label": "node_processor_compose_parameter_template",
+          "options": []
+        }
+      }
+    },
+    "processor.free-generation": {
+      "label": "node_processor_free_generation_label",
+      "description": "node_processor_free_generation_description",
+      "category": "node_processor_compose_category",
+      "inputs": {
+        "context": "node_world_origin_inputs_context",
+        "ai-profile": "node_world_origin_inputs_ai_profile",
+        "prompt": "node_world_origin_inputs_prompt",
+        "temperature": "node_world_origin_inputs_temperature",
+        "max-tokens": "node_world_origin_inputs_max_tokens",
+        "word-count": "node_world_origin_inputs_word_count",
+        "context-budget": "node_world_origin_inputs_context_budget",
+        "candidate-count": "node_world_origin_inputs_candidate_count"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "instruction": {
+          "label": "node_processor_free_generation_parameter_instruction",
+          "options": []
+        }
+      }
+    },
+    "processor.validate": {
+      "label": "node_processor_validate_label",
+      "description": "node_processor_validate_description",
+      "category": "node_processor_compose_category",
+      "inputs": {
+        "candidate": "node_processor_validate_inputs_candidate"
+      },
+      "outputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "parameters": {
+        "requiredTerms": {
+          "label": "node_processor_validate_parameter_requiredTerms",
+          "options": []
+        },
+        "forbiddenTerms": {
+          "label": "node_processor_validate_parameter_forbiddenTerms",
+          "options": []
+        }
+      }
+    },
+    "output.review-adopt": {
+      "label": "node_output_review_adopt_label",
+      "description": "node_output_review_adopt_description",
+      "category": "node_output_review_adopt_category",
+      "inputs": {
+        "candidate": "node_world_origin_outputs_candidate"
+      },
+      "outputs": {
+        "adopted": "node_output_review_adopt_outputs_adopted"
+      },
+      "parameters": {}
+    }
+  },
+  "sourceHash": "0778c8629c92225b0af9da6be7ca8699c8a5cc287d1738531d75f1a481c24305"
+}

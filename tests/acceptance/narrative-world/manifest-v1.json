@@ -21,9 +21,13 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
+        "sha256": "98f9a7d5895f206340b9a71d93c72d7c70f30e2c63923d0310e7419453e044aa"
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
         "sha256": "1fb79c86d6d7deae7deca058708415b356c68044f60c10021b3c54a3dfeb02ca"
@@ -2718,7 +2722,21 @@
     "scripts/i18n/check-changed-source.mjs",
     "scripts/i18n/check-changed-source.test.mjs",
     "scripts/i18n/source-reviews.json",
-    "scripts/i18n/inventory.mjs"
+    "scripts/i18n/inventory.mjs",
+    "src/i18n/domains/node-catalog/de.json",
+    "src/i18n/domains/node-catalog/en.json",
+    "src/i18n/domains/node-catalog/es.json",
+    "src/i18n/domains/node-catalog/fr.json",
+    "src/i18n/domains/node-catalog/it.json",
+    "src/i18n/domains/node-catalog/zh-CN.json",
+    "src/i18n/node-catalog-bindings.json",
+    "src/i18n/node-catalog.ts",
+    "tests/fixtures/i18n/node-catalog-legacy-v1.json",
+    "tests/regression/R-I18N-node-catalog-ui.test.tsx",
+    "tests/regression/R-I18N-node-catalog.test.ts",
+    "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
+    "src/lib/node-authoring/catalog.ts",
+    "src/lib/node-authoring/contracts.ts"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

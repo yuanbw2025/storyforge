@@ -200,6 +200,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/outline-request\/[^/]+\.json$/.test(id)) return 'i18n-outline-request'
   if (/\/src\/i18n\/domains\/narrative-brief\/[^/]+\.json$/.test(id)) return 'i18n-narrative-brief'
   if (/\/src\/i18n\/domains\/detail-generation\/[^/]+\.json$/.test(id)) return 'i18n-detail-generation'
+  if (/\/src\/i18n\/domains\/node-catalog\/[^/]+\.json$/.test(id)) return 'i18n-node-catalog'
   if (/\/src\/i18n\/domains\/detail-ui\/[^/]+\.json$/.test(id)) return 'i18n-detail-ui'
   if (/\/src\/i18n\/domains\/outline-workshop\/[^/]+\.json$/.test(id)) return 'i18n-outline-workshop'
   if (/\/src\/i18n\/domains\/outline-workshop-ui\/[^/]+\.json$/.test(id)) return 'i18n-outline-workshop-ui'

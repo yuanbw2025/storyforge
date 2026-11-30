@@ -38,7 +38,6 @@ import './node-authoring.css'
 import { authoringDomainActionBindingV1 } from '../../lib/node-authoring/domain-action-registry'
 import type { Project, NodeFlow, NodeRunRecord } from '../../lib/types'
 import {
-  AUTHORING_NODE_CATALOG,
   AUTHORING_NODE_BY_ID,
   defaultConfigForTemplate,
 } from '../../lib/node-authoring/catalog'
@@ -94,6 +93,8 @@ import { useToast } from '../shared/Toast'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { useNavigate } from 'react-router'
 import { isLongformMarkdownAdmissionV1, resolveNodeAuthoringChapterHandoffV1 } from '../../lib/authoring/longform-markdown-admission'
+import { useTranslation } from '../../i18n'
+import { authoringCatalogPresentation, authoringTemplatePresentation, authoringPortPresentationLabel, nodeCatalogTranslator } from '../../i18n/node-catalog'
 
 const NODE_WIDTH = 238
 const NODE_HEIGHT = 168
@@ -126,7 +127,7 @@ function portPosition(node: AuthoringNodeInstance, direction: 'input' | 'output'
   }
 }
 
-function nodeFromTemplate(template: AuthoringNodeTemplate, index: number): AuthoringNodeInstance {
+function nodeFromTemplate(template: AuthoringNodeTemplate, index: number, title: string): AuthoringNodeInstance {
   const config = defaultConfigForTemplate(template)
   if (template.id === 'source.project-context') {
     config.sourceKeys = ['worldview', 'storyCore']
@@ -136,7 +137,7 @@ function nodeFromTemplate(template: AuthoringNodeTemplate, index: number): Autho
   if (template.id === 'input.manual-text') config.text = ''
   return {
     id: nanoid(), templateId: template.id, templateVersion: template.version,
-    title: template.label, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
+    title, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
     config, inputs: structuredClone(template.inputs), outputs: structuredClone(template.outputs),
   }
 }
@@ -159,13 +160,14 @@ function NodeLibrary(props: {
   onAdd: (template: AuthoringNodeTemplate) => void
   onSelectNode?: (id: string) => void
 }) {
+  const { lang } = useTranslation(), u = nodeCatalogTranslator(lang)
   const [search, setSearch] = useState('')
   const [showExperimental, setShowExperimental] = useState(false)
-  const available = useMemo(() => AUTHORING_NODE_CATALOG.filter(template => (
+  const available = useMemo(() => authoringCatalogPresentation(lang).filter(template => (
     (showExperimental || authoringDomainActionBindingV1(template)?.mode !== 'experimental-draft')
-    && `${template.label} ${template.description} ${template.category}`.toLowerCase().includes(search.trim().toLowerCase())
-  )), [search, showExperimental])
-  const categories = useMemo(() => Array.from(new Set(available.map(template => template.category))), [available])
+    && `${template.label} ${template.description} ${template.category}`.toLocaleLowerCase(lang).includes(search.trim().toLocaleLowerCase(lang))
+  )), [lang, search, showExperimental])
+  const categories = useMemo(() => Array.from(new Map(available.map(template => [AUTHORING_NODE_BY_ID.get(template.id)!.category, template.category]))), [available])
   const graph = props.graph ?? emptyAuthoringGraph()
   const favorites = graph.nodes.filter(node => node.favorite)
   const recent = [...graph.nodes]
@@ -176,24 +178,24 @@ function NodeLibrary(props: {
     <aside className="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-bg-surface p-3">
       <div className="mb-3 flex items-center gap-2">
         <Workflow className="h-4 w-4 text-accent" />
-        <div><p className="text-xs font-semibold text-text-primary">领域节点库</p><p className="text-[10px] text-text-muted">拖入或点击添加</p></div>
+        <div><p className="text-xs font-semibold text-text-primary">{u('libraryTitle')}</p><p className="text-[10px] text-text-muted">{u('libraryHint')}</p></div>
       </div>
-      <label className="mb-2 text-xs text-text-secondary">查找节点<input aria-label="查找节点" value={search} onChange={event => setSearch(event.target.value)} placeholder="名称、用途或领域" className="mt-1 w-full rounded border border-border bg-bg-base p-2 text-sm" /></label>
-      <label className="mb-3 flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={showExperimental} onChange={event => setShowExperimental(event.target.checked)} />显示实验草稿节点</label>
-      {!available.length && <p className="p-2 text-sm text-text-muted">没有匹配节点，试试其他关键词。</p>}
+      <label className="mb-2 text-xs text-text-secondary">{u('searchLabel')}<input aria-label={u('searchLabel')} value={search} onChange={event => setSearch(event.target.value)} placeholder={u('searchPlaceholder')} className="mt-1 w-full rounded border border-border bg-bg-base p-2 text-sm" /></label>
+      <label className="mb-3 flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={showExperimental} onChange={event => setShowExperimental(event.target.checked)} />{u('showExperimental')}</label>
+      {!available.length && <p className="p-2 text-sm text-text-muted">{u('libraryEmpty')}</p>}
       {(favorites.length > 0 || recent.length > 0) && <div className="mb-3 space-y-2 border-b border-border pb-3">
-        {favorites.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-amber-700"><Star className="h-3 w-3" />收藏节点</h3>{favorites.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
-        {recent.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-text-muted"><History className="h-3 w-3" />最近节点</h3>{recent.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
+        {favorites.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-amber-700"><Star className="h-3 w-3" />{u('favorites')}</h3>{favorites.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
+        {recent.length > 0 && <section><h3 className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold text-text-muted"><History className="h-3 w-3" />{u('recent')}</h3>{recent.map(node => <button key={node.id} type="button" onClick={() => props.onSelectNode?.(node.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[10px] text-text-secondary hover:bg-bg-hover">{node.title}</button>)}</section>}
       </div>}
       <div className="space-y-3">
-        {categories.map(category => (
+        {categories.map(([category, categoryLabel]) => (
           <section key={category}>
-            <h3 className="mb-1 px-1 text-[10px] font-semibold tracking-wide text-text-muted">{category}</h3>
+            <h3 className="mb-1 px-1 text-[10px] font-semibold tracking-wide text-text-muted">{categoryLabel}</h3>
             <div className="space-y-1">
-              {available.filter(template => template.category === category).map(template => (
-                <button key={template.id} type="button" disabled={props.readOnly} draggable={!props.readOnly} onDragStart={event => { event.dataTransfer.setData('application/storyforge-node', template.id); event.dataTransfer.effectAllowed = 'copy' }} onClick={() => props.onAdd(template)} className="group flex w-full items-start gap-2 rounded border border-transparent px-2 py-1.5 text-left hover:border-accent/40 hover:bg-bg-hover">
+              {available.filter(template => AUTHORING_NODE_BY_ID.get(template.id)!.category === category).map(template => (
+                <button key={template.id} type="button" disabled={props.readOnly} draggable={!props.readOnly} onDragStart={event => { event.dataTransfer.setData('application/storyforge-node', template.id); event.dataTransfer.effectAllowed = 'copy' }} onClick={() => props.onAdd(AUTHORING_NODE_BY_ID.get(template.id)!)} className="group flex w-full items-start gap-2 rounded border border-transparent px-2 py-1.5 text-left hover:border-accent/40 hover:bg-bg-hover">
                   <GripVertical className="mt-0.5 h-3 w-3 shrink-0 text-text-muted group-hover:text-accent" />
-                  <span className="min-w-0"><span className="block truncate text-[11px] font-medium text-text-primary">{template.label}{authoringDomainActionBindingV1(template)?.mode === 'experimental-draft' ? ' · 实验草稿' : ''}</span><span className="mt-0.5 block text-[9px] leading-3 text-text-muted">{template.description}</span></span>
+                  <span className="min-w-0"><span className="block truncate text-[11px] font-medium text-text-primary">{template.label}{authoringDomainActionBindingV1(template)?.mode === 'experimental-draft' ? ` · ${u('experimental')}` : ''}</span><span className="mt-0.5 block text-[9px] leading-3 text-text-muted">{template.description}</span></span>
                 </button>
               ))}
             </div>
@@ -221,6 +223,7 @@ function AuthoringCanvas(props: {
   onAddTemplate: (template: AuthoringNodeTemplate, position: { x: number; y: number }) => void
   onRemoveNode: (id: string) => void
 }) {
+  const { lang } = useTranslation()
   const dragRef = useRef<{ nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number } | null>(null)
   const selectionRef = useRef<{ x: number; y: number } | null>(null)
   const selectionMovedRef = useRef(false)
@@ -366,7 +369,8 @@ function AuthoringCanvas(props: {
           })}
         </svg>
         {props.graph.nodes.map(node => {
-          const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+          const sourceTemplate = AUTHORING_NODE_BY_ID.get(node.templateId)
+          const template = sourceTemplate ? authoringTemplatePresentation(lang, sourceTemplate.id) : undefined
           if (!template) return null
           const result = props.candidates[node.id]
           const freshness = props.freshness[node.id]
@@ -382,8 +386,8 @@ function AuthoringCanvas(props: {
                 <GripVertical className="h-3.5 w-3.5 text-text-muted" /><span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-text-primary">{node.title}</span><button type="button" disabled={props.readOnly} title={node.favorite ? '取消收藏节点' : '收藏节点'} aria-label={node.favorite ? '取消收藏节点' : '收藏节点'} onClick={event => { event.stopPropagation(); props.onToggleFavorite(node.id) }} className={`rounded p-0.5 ${node.favorite ? 'text-amber-600' : 'text-text-muted'} hover:bg-amber-100`}><Star className="h-3 w-3" fill={node.favorite ? 'currentColor' : 'none'} /></button><button type="button" disabled={props.readOnly} title="删除节点" onClick={event => { event.stopPropagation(); props.onRemoveNode(node.id) }} className="rounded p-0.5 text-text-muted hover:bg-error/10 hover:text-error"><X className="h-3 w-3" /></button>
               </div>
               <div className="grid grid-cols-2 gap-2 px-1 py-1.5">
-                <div className="space-y-1">{node.inputs.map(port => <button key={port.id} type="button" aria-label={`输入 ${node.title} · ${port.label}`} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="input" onPointerDown={event => portDown(event, node.id, port.id, 'input')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'input') }} className="flex w-full items-center gap-1 text-left text-[9px] text-text-secondary hover:text-accent"><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /><span className="truncate">{port.label}{port.required ? ' *' : ''}</span></button>)}</div>
-                <div className="space-y-1">{node.outputs.map(port => <button key={port.id} type="button" aria-label={`输出 ${node.title} · ${port.label}`} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="output" onPointerDown={event => portDown(event, node.id, port.id, 'output')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'output') }} className="flex w-full items-center justify-end gap-1 text-right text-[9px] text-text-secondary hover:text-accent"><span className="truncate">{port.label}</span><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /></button>)}</div>
+                <div className="space-y-1">{node.inputs.map(port => <button key={port.id} type="button" aria-label={`输入 ${node.title} · ${authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}`} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="input" onPointerDown={event => portDown(event, node.id, port.id, 'input')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'input') }} className="flex w-full items-center gap-1 text-left text-[9px] text-text-secondary hover:text-accent"><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}{port.required ? ' *' : ''}</span></button>)}</div>
+                <div className="space-y-1">{node.outputs.map(port => <button key={port.id} type="button" aria-label={`输出 ${node.title} · ${authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}`} style={{ height: PORT_HEIGHT - 4 }} data-authoring-port={port.id} data-node-id={node.id} data-direction="output" onPointerDown={event => portDown(event, node.id, port.id, 'output')} onClick={event => { event.stopPropagation(); if (event.detail === 0) props.onBeginConnection(node.id, port.id, 'output') }} className="flex w-full items-center justify-end gap-1 text-right text-[9px] text-text-secondary hover:text-accent"><span className="truncate">{authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}</span><span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-accent bg-white" /></button>)}</div>
               </div>
               <div className={`border-t border-black/10 px-2 py-1 text-[9px] ${freshness?.status === 'stale' ? 'text-error' : 'text-text-muted'}`}>{result ? (result.status === 'blocked' ? '运行阻塞' : result.status === 'adopted' ? '已采纳 / 资料快照' : result.status === 'rejected' ? '已拒绝' : `${result.output.length.toLocaleString()} 字候选${freshnessLabel ? ` · ${freshnessLabel}` : ''}`) : `${template.category} · ${template.capability}`}</div>
             </div>
@@ -465,10 +469,11 @@ function hasAuthoringAdoptionBoundary(
 }
 
 function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance | null; graph: AuthoringNodeGraph; projectId: number; worldGroupId: number | null; onChange: (graph: AuthoringNodeGraph) => void; onRemove: () => void; onRun: (nodeId: string) => void; qualityInputs: AuthoringInputEnvelope[]; qualityReady: boolean }) {
+  const { lang } = useTranslation(), u = nodeCatalogTranslator(lang)
   const presets = useAIConfigStore(state => state.presets)
   if (!props.node) return <aside className="flex w-80 shrink-0 items-center justify-center border-l border-border bg-bg-surface p-6 text-center text-xs text-text-muted">选择节点后编辑参数、上下文来源和端口。</aside>
   const node = props.node
-  const template = AUTHORING_NODE_BY_ID.get(node.templateId)!
+  const template = authoringTemplatePresentation(lang, node.templateId)
   const action = authoringDomainActionBindingV1(template)
   const updateNode = (patch: Partial<AuthoringNodeInstance>) => props.onChange({ ...props.graph, nodes: props.graph.nodes.map(item => item.id === node.id ? { ...item, ...patch } : item) })
   const updateConfig = (key: string, value: unknown) => updateNode({ config: { ...node.config, [key]: value } })
@@ -497,14 +502,14 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
       {node.templateId === 'control.prompt' && <PromptControlEditor key={node.id} node={node} onChange={config => updateNode({ config })} />}
       <div className="space-y-3">{(node.templateId === 'control.prompt' ? [] : template.parameters ?? []).map(parameter => {
         const value = node.config[parameter.key] ?? parameter.defaultValue ?? ''
-        if (parameter.key === 'presetId') return <label key={parameter.key} className="block"><span className="mb-1 block text-[10px] text-text-secondary">{parameter.label}</span><select value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] text-text-primary"><option value="">使用全局配置</option>{presets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
+        if (parameter.key === 'presetId') return <label key={parameter.key} className="block"><span className="mb-1 block text-[10px] text-text-secondary">{parameter.label}</span><select value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] text-text-primary"><option value="">{u('useGlobalConfig')}</option>{presets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
         if (parameter.type === 'text') return <label key={parameter.key} className="block"><span className="mb-1 block text-[10px] text-text-secondary">{parameter.label}</span><textarea rows={parameter.key === 'text' || parameter.key === 'instruction' || parameter.key === 'template' ? 6 : 3} value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full resize-y rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] leading-4 text-text-primary outline-none focus:border-accent" /></label>
-        if (parameter.type === 'select') return <label key={parameter.key} className="block">{parameter.label}<select aria-label={parameter.label} value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base p-2">{parameter.options?.map(option => <option key={option}>{option}</option>)}</select></label>
+        if (parameter.type === 'select') return <label key={parameter.key} className="block">{parameter.label}<select aria-label={parameter.label} value={String(value)} onChange={event => updateConfig(parameter.key, event.target.value)} className="w-full rounded border border-border bg-bg-base p-2">{String(value) && !parameter.options?.includes(String(value)) && <option value={String(value)}>{String(value)}</option>}{parameter.options?.map(option => <option key={option} value={option}>{parameter.optionLabels[option]}</option>)}</select></label>
         if (parameter.type === 'boolean') return <label key={parameter.key} className="flex items-center gap-2 text-[11px] text-text-secondary"><input type="checkbox" checked={Boolean(value)} onChange={event => updateConfig(parameter.key, event.target.checked)} className="accent-[var(--accent)]" />{parameter.label}</label>
         return <label key={parameter.key} className="block"><span className="mb-1 flex justify-between text-[10px] text-text-secondary"><span>{parameter.label}</span><span className="text-text-muted">{String(value)}</span></span><input aria-label={parameter.label} type="number" min={parameter.min} max={parameter.max} step={parameter.step} value={Number(value)} onChange={event => updateConfig(parameter.key, Number(event.target.value))} className="w-full rounded border border-border bg-bg-base px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent" /></label>
       })}</div>
       {props.graph.edges.some(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id) && <section className="mt-4 border-t border-border pt-3"><p className="mb-2 text-xs font-semibold">已连接的线</p>{props.graph.edges.filter(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id).map(edge => <button key={edge.id} type="button" aria-label={`断开连线 ${edge.id}`} onClick={() => props.onChange({ ...props.graph, edges: props.graph.edges.filter(item => item.id !== edge.id) })} className="mb-1 block w-full rounded border border-border p-2 text-left text-xs hover:bg-bg-hover">{props.graph.nodes.find(item => item.id === edge.sourceNodeId)?.title} → {props.graph.nodes.find(item => item.id === edge.targetNodeId)?.title} · 断开</button>)}</section>}
-      <div className="mt-5 border-t border-border pt-3"><p className="mb-2 text-[10px] font-semibold text-text-secondary">输入端口</p>{node.inputs.length ? node.inputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{port.label}{port.required ? ' *' : ''}</span><span className="text-text-muted">{props.graph.edges.some(edge => edge.targetNodeId === node.id && edge.targetPortId === port.id) ? '已连接' : port.required ? '需要连接上游' : '可留空'}</span></div>) : <p className="text-[10px] text-text-muted">无输入</p>}<p className="mb-2 mt-3 text-[10px] font-semibold text-text-secondary">输出端口</p>{node.outputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{port.label}</span><span className="text-text-muted">{port.semantic}</span></div>)}</div>
+      <div className="mt-5 border-t border-border pt-3"><p className="mb-2 text-[10px] font-semibold text-text-secondary">输入端口</p>{node.inputs.length ? node.inputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{authoringPortPresentationLabel(lang, node.templateId, 'inputs', port)}{port.required ? ' *' : ''}</span><span className="text-text-muted">{props.graph.edges.some(edge => edge.targetNodeId === node.id && edge.targetPortId === port.id) ? '已连接' : port.required ? '需要连接上游' : '可留空'}</span></div>) : <p className="text-[10px] text-text-muted">无输入</p>}<p className="mb-2 mt-3 text-[10px] font-semibold text-text-secondary">输出端口</p>{node.outputs.map(port => <div key={port.id} className="flex items-center justify-between border-b border-border/60 py-1.5 text-[10px]"><span className="text-text-secondary">{authoringPortPresentationLabel(lang, node.templateId, 'outputs', port)}</span><span className="text-text-muted">{port.semantic}</span></div>)}</div>
       </fieldset>
       {node.templateId === 'chapter.quality-revision' && <RevisionNodeSelection projectId={props.projectId} worldGroupId={props.worldGroupId} node={node} onConfigChange={config => updateNode({ config })} />}
     </aside>
@@ -518,6 +523,7 @@ function SmartConnectionMenu(props: {
   onPick: (template: AuthoringNodeTemplate, portId?: string) => void
   onClose: () => void
 }) {
+  const { lang } = useTranslation(), u = nodeCatalogTranslator(lang)
   const [query, setQuery] = useState('')
   const [experimental, setExperimental] = useState(false)
   const element = useRef<HTMLDivElement>(null)
@@ -534,19 +540,20 @@ function SmartConnectionMenu(props: {
   const node = props.anchor ? props.graph.nodes.find(item => item.id === props.anchor!.nodeId) : undefined
   const template = node ? AUTHORING_NODE_BY_ID.get(node.templateId) : undefined
   const port = node && props.anchor ? (props.anchor.direction === 'input' ? node.inputs : node.outputs).find(item => item.id === props.anchor!.portId) : undefined
-  const catalog = AUTHORING_NODE_CATALOG.filter(item => experimental || authoringDomainActionBindingV1(item)?.mode !== 'experimental-draft')
+  const catalog = authoringCatalogPresentation(lang).filter(item => experimental || authoringDomainActionBindingV1(item)?.mode !== 'experimental-draft')
   const choices = port && props.anchor
     ? suggestAuthoringConnections({ catalog, anchorTemplate: template, anchorPort: port, direction: props.anchor.direction === 'output' ? 'after' : 'before', query })
     : catalog.filter(item => `${item.label} ${item.description} ${item.category}`.toLowerCase().includes(query.toLowerCase())).map(item => ({ template: item, port: undefined, reason: '' }))
-  return <div ref={element} role="dialog" aria-label="选择节点" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); props.onClose() } }} className="absolute z-20 flex max-h-[calc(100%-16px)] w-72 max-w-[calc(100%-16px)] flex-col rounded-md border border-border bg-bg-surface p-3 shadow-xl" style={{ left: props.position.x, top: props.position.y }}>
-    <div className="mb-2 flex items-center justify-between"><p className="text-sm font-semibold">{props.anchor ? props.anchor.direction === 'output' ? '添加后置节点' : '添加前置节点' : '新建节点'}</p><button type="button" aria-label="关闭节点选择" onClick={props.onClose}><X className="h-4 w-4" /></button></div>
-    <input ref={search} aria-label="搜索可选节点" value={query} onChange={event => setQuery(event.target.value)} placeholder="名称、用途或领域" className="mb-2 rounded border border-border bg-bg-base p-2 text-sm" />
-    <label className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={experimental} onChange={event => setExperimental(event.target.checked)} />包含实验草稿</label>
-    <div className="min-h-0 overflow-y-auto">{choices.length ? choices.map(item => <button key={`${item.template.id}:${item.port?.id ?? ''}`} type="button" onClick={() => props.onPick(item.template, item.port?.id)} className="flex w-full items-start gap-2 rounded px-2 py-2 text-left hover:bg-bg-hover"><ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-accent" /><span><span className="block text-xs">{item.template.label}{authoringDomainActionBindingV1(item.template)?.mode === 'experimental-draft' ? ' · 实验草稿' : ''}</span><span className="block text-[11px] text-text-muted">{item.reason === 'recommended' ? '推荐连接 · ' : ''}{item.port?.label ?? item.template.category}</span></span></button>) : <p className="p-2 text-xs text-text-muted">没有匹配的兼容节点，试试其他关键词。</p>}</div>
+  return <div ref={element} role="dialog" aria-label={u('selectNode')} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); props.onClose() } }} className="absolute z-20 flex max-h-[calc(100%-16px)] w-72 max-w-[calc(100%-16px)] flex-col rounded-md border border-border bg-bg-surface p-3 shadow-xl" style={{ left: props.position.x, top: props.position.y }}>
+    <div className="mb-2 flex items-center justify-between"><p className="text-sm font-semibold">{props.anchor ? props.anchor.direction === 'output' ? u('addAfter') : u('addBefore') : u('newNode')}</p><button type="button" aria-label={u('closeNodeMenu')} onClick={props.onClose}><X className="h-4 w-4" /></button></div>
+    <input ref={search} aria-label={u('searchChoices')} value={query} onChange={event => setQuery(event.target.value)} placeholder={u('searchPlaceholder')} className="mb-2 rounded border border-border bg-bg-base p-2 text-sm" />
+    <label className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={experimental} onChange={event => setExperimental(event.target.checked)} />{u('includeExperimental')}</label>
+    <div className="min-h-0 overflow-y-auto">{choices.length ? choices.map(item => <button key={`${item.template.id}:${item.port?.id ?? ''}`} type="button" onClick={() => props.onPick(AUTHORING_NODE_BY_ID.get(item.template.id)!, item.port?.id)} className="flex w-full items-start gap-2 rounded px-2 py-2 text-left hover:bg-bg-hover"><ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-accent" /><span><span className="block text-xs">{item.template.label}{authoringDomainActionBindingV1(item.template)?.mode === 'experimental-draft' ? ` · ${u('experimental')}` : ''}</span><span className="block text-[11px] text-text-muted">{item.reason === 'recommended' ? `${u('recommendedConnection')} · ` : ''}{item.port?.label ?? item.template.category}</span></span></button>) : <p className="p-2 text-xs text-text-muted">{u('noCompatible')}</p>}</div>
   </div>
 }
 
 export default function NodeAuthoringWorkspace(props: { project: Project; worldGroupId: number | null }) {
+  const { lang } = useTranslation()
   const projectId = props.project.id!
   const entryDecision = evaluateCurrentProductEntryV1('authoring.nodes')
   const canAuthor = entryDecision.enterable
@@ -802,7 +809,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     setSelectedNodeIds([id])
     changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, lastOpenedAt: Date.now() } : node) })
   }
-  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
+  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length, authoringTemplatePresentation(lang, template.id).label); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
   const toggleFavorite = (id: string) => changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, favorite: !node.favorite } : node) })
   const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
@@ -839,7 +846,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!connection) { addTemplate(template, { x: Math.max(20, menu?.nodeX ?? 30), y: Math.max(20, menu?.nodeY ?? 30) }); setMenu(null); return }
     const anchorNode = graph.nodes.find(node => node.id === connection.nodeId)
     if (!anchorNode) return
-    const node = nodeFromTemplate(template, graph.nodes.length)
+    const node = nodeFromTemplate(template, graph.nodes.length, authoringTemplatePresentation(lang, template.id).label)
     node.x = Math.max(20, menu?.nodeX ?? anchorNode.x + (connection.direction === 'output' ? 330 : -330))
     node.y = Math.max(20, menu?.nodeY ?? anchorNode.y)
     const anchorPort = (connection.direction === 'output' ? anchorNode.outputs : anchorNode.inputs).find(port => port.id === connection.portId)

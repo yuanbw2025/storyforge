@@ -54,7 +54,7 @@ export function codeLiterals(file, text, ts) {
         && /^(?:Error|TypeError|RangeError|alert|confirm|prompt|toast(?:\.(?:error|success|info|warning))?)$/.test(parent.expression.getText(ast)) && !/^[A-Z][A-Z0-9_]+$/.test(value)
       const visible = ts.isJsxText(node) || visibleNames.test(attribute) || parent && ts.isJsxExpression(parent) && (ts.isJsxElement(parent.parent) || ts.isJsxFragment(parent.parent)) || visibleNames.test(key) || errorCall
       const machineAtom = /^[A-Za-z_][\w-]*(?:[.:/][\w.-]+)+$/.test(value)
-      if (value && !moduleSpecifier && !propertyName && !style && (han.test(value) || naturalWords.test(value) || visible && !machineAtom && /\p{Letter}/u.test(value))) {
+      if (value && !moduleSpecifier && !propertyName && !style && (han.test(value) || !machineAtom && (naturalWords.test(value) || visible && /\p{Letter}/u.test(value)))) {
         found.push({ hash: sha(value), line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, kind: han.test(value) ? 'han-literal' : 'natural-language-literal' })
       }
     }
