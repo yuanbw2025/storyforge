@@ -246,8 +246,9 @@ function readExecutionBindingV2(value: unknown, path: string): AgentRunStepExecu
     'maxOutputTokens',
     'formalEntry',
     'taskRequest',
+    'instructionLocale',
   ] as const
-  assertExactKeys(record, keys, keys.filter(key => !['formalEntry','taskRequest'].includes(key)), path)
+  assertExactKeys(record, keys, keys.filter(key => !['formalEntry','taskRequest','instructionLocale'].includes(key)), path)
   if (record.version !== 2 || record.skillVersion !== 2) {
     failSchema('unsupported_version', path, '仅支持 execution binding v2 / Skill snapshot v2')
   }
@@ -327,6 +328,9 @@ function readExecutionBindingV2(value: unknown, path: string): AgentRunStepExecu
       ? null : readInteger(record.maxOutputTokens, `${path}.maxOutputTokens`, { min: 1 }),
     ...(formalEntry ? { formalEntry } : {}),
     ...(record.taskRequest === undefined ? {} : { taskRequest: parseTaskRequestBindingV2(record.taskRequest, String(record.skillId)) }),
+    ...(record.instructionLocale === undefined ? {} : {
+      instructionLocale: readEnum(record.instructionLocale, SUPPORTED_LOCALES, `${path}.instructionLocale`),
+    }),
   }
 }
 

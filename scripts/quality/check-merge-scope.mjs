@@ -258,6 +258,23 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:detail-generation|narrative-brief)\/|(?:detail-generation|narrative-brief)(?:-source)?\.|prompts\/)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/detail-scene-adapter.ts', 'src/lib/agent/detailed-outline-authoring.ts',
+      'src/lib/agent/detailed-outline-copilot.ts', 'src/lib/ai/batch-detail-runner.ts',
+      'src/components/outline/useDetailedOutlineGenerationController.ts', 'src/lib/agent/run/detailed-outline-generation-durable.ts',
+      'src/lib/agent/run/detailed-outline-batch-durable.ts', 'src/lib/agent/run/contract.ts', 'src/lib/types/agent-run.ts',
+      'src/lib/outline/detail-gateway-context.ts', 'src/lib/agent/skill-registry.ts', 'src/lib/agent/narrative-brief.ts',
+      'src/i18n/builtin-prompts.ts', 'src/stores/prompt.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/types/prompt.ts',
+      'src/i18n/narrative-brief-source.ts', 'src/i18n/domains/narrative-brief/zh-CN.json',
+      'tests/fixtures/i18n/detail-scene-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-detail-scene.test.tsx', 'tests/regression/R-HARNESS37-detailed-outline-entry.test.tsx',
+      'tests/regression/R-HARNESS10-detailed-outline-batch-durable.test.ts', 'tests/regression/R-HARNESS8-detailed-outline-generation-durable.test.ts',
+      'tests/regression/R-DETAIL1-gateway-scene-merge.test.ts', 'tests/regression/R-CREL8-detailed-outline-reliability.test.ts',
+      'tests/regression/R-LONGFORM-agent-details.test.ts', 'tests/regression/R-SFQA066-detail-parser-consistency.test.ts',
+      'tests/regression/R-WEH0-skill-runtime-contract.test.ts', 'tests/regression/R-PROSE-LENGTH-V2-wire.test.ts',
+      'tests/regression/R-CODEX-EXTRACTION-V2-compatibility.test.ts', 'tests/regression/R-I18N-narrative-template-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:narrative-brief|outline-copilot|work-intent)\/|(?:narrative-brief|outline-copilot)(?:-source)?\.|work-intent(?:-catalogs)?\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/outline-rules-generation.ts', 'src/lib/agent/narrative-brief.ts',
       'src/lib/agent/outline-copilot.ts', 'src/lib/agent/prompt-execution.ts', 'src/lib/agent/orchestrator.ts',

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
 import { db } from '../../db/schema'
 import type { AgentConversation, AgentEvent, ChatMessage, WorkspaceScope } from '../../types'
 import type { AssembleContextResult } from '../../registry/types'
@@ -136,6 +138,7 @@ export async function hashDetailedOutlineBatchCandidateV1(
 }
 
 export function buildDetailedOutlineBatchRunContractV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeIds: number[]
@@ -146,7 +149,7 @@ export function buildDetailedOutlineBatchRunContractV1(input: {
   const skill = getAgentSkillV1('outline.details', 'outline')
   return {
     version: 1 as const,
-    objective: `批量生成 ${ids.length} 个章节的细纲候选，并逐章等待作者确认`,
+    objective: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')('objectiveBatch', { count: String(ids.length) }),
     workflowKind: 'long-running-resumable' as const,
     scope: {
       projectId: input.projectId,
@@ -165,6 +168,7 @@ export function buildDetailedOutlineBatchRunContractV1(input: {
     executionBindings: ids.map(outlineNodeId => ({
       stepId: detailedOutlineBatchStepIdV1(outlineNodeId),
       ...createAgentSkillExecutionBindingV1(skill),
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       ...(input.formalEntry ? { formalEntry: input.formalEntry } : {}),
     })),
     budget: {
@@ -202,6 +206,7 @@ export function buildDetailedOutlineBatchRunContractV1(input: {
 
 /** Formal batch DETAIL-1 contract freezes the same V2 Skill/Gateway snapshot per chapter step. */
 export async function buildDetailedOutlineBatchRunContractV3(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeIds: number[]
@@ -230,12 +235,14 @@ export async function buildDetailedOutlineBatchRunContractV3(input: {
     executionBindings: ids.map(outlineNodeId => ({
       stepId: detailedOutlineBatchStepIdV1(outlineNodeId),
       ...binding,
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       formalEntry: input.formalEntry,
     })),
   }
 }
 
 export async function createDetailedOutlineBatchDurableRunV1(input: {
+  instructionLocale?: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   outlineNodeIds: number[]
@@ -245,7 +252,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
     purpose: DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1,
-    title: '批量细纲生成记录',
+    title: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')('batchConversation'),
     scope: input.scope,
   })
   return createAgentRunV1({
@@ -253,6 +260,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
     worldGroupId: input.worldGroupId,
     conversationId: conversation.id ?? null,
     contract: await buildDetailedOutlineBatchRunContractV3({
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
       outlineNodeIds: input.outlineNodeIds,
@@ -269,7 +277,7 @@ function assertDetailedOutlineBatchExecutionBindingV1(
   const stepId = detailedOutlineBatchStepIdV1(outlineNodeId)
   const binding = snapshot.contract.executionBindings.find(item => item.stepId === stepId)
   if (!binding) throw new Error(`批量细纲 RunContract 缺少 ${stepId} 执行绑定。`)
-  const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = binding
+  const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = binding
   if (skillBinding.version === 2) {
     if (skillBinding.skillId !== 'outline.details'
       || !skillBinding.contextSourceKeys.includes('ragSelection')
@@ -348,7 +356,7 @@ export async function beginDetailedOutlineBatchGatewayStepV1(input: {
   const frozenSkillBinding = input.snapshot.contract.executionBindings
     ?.find(item => item.stepId === detailedOutlineBatchStepIdV1(input.outlineNodeId))
   if (frozenSkillBinding?.version === 2) {
-    const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = frozenSkillBinding
+    const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = frozenSkillBinding
     await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '批量细纲 required Gateway binding')
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)

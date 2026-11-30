@@ -1,3 +1,5 @@
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
+import type { DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
 import type { DetailedOutline, DetailedScene, EmotionArc, ScenePace } from '../types'
 import { DETAILED_SCENE_TASK_FIELDS, parseDetailedSceneTaskFieldsV1, type DetailedSceneTaskV1 } from '../types/detailed-outline'
 import { normalizeParsedScenes } from '../ai/adapters/detail-scene-adapter'
@@ -405,16 +407,12 @@ function mergeDetailedScenesV1(input: {
 
 export function buildDetailedOutlineSceneMergeGuidanceV1(
   currentScenes: readonly DetailedScene[],
+  instructions?: Pick<DetailSceneInstructionsV1, 'locale' | 'messages'>,
 ): string {
-  if (!currentScenes.length) {
-    return '场景协议：输出 scenePlanMode="replace"；每个 scenes 项声明 action="add"，不得提供 sceneId。可选文本字段 entryState（进入状态）、goal（目标）、keyChoice（关键选择）、outcome（后果）、exitState（退出状态）、sceneFunction（场景功能与读者期待）、notes（备注）；按需填写，允许留白。conflict 也允许留白，日常和缓冲场景不强制添加阻力。'
-  }
-  return [
-    '场景协议：已有场景时输出 scenePlanMode="merge-proposal"。',
-    '必须对下面每个 sceneId 恰好声明一次 action="retain"|"modify"|"delete"；新增场景用 action="add" 且不得提供 sceneId。',
-    'retain/delete 只需 action 与 sceneId；modify/add 还需完整 title/summary/location/conflict/pace/estimatedWords/characterIds。',
-    '可选任务字段：entryState/goal/keyChoice/outcome/exitState/sceneFunction；notes 为作者备注。修改时省略的任务字段和备注保留原值；需要清空必须显式输出空字符串。允许安静场景，conflict 可留白。',
-    `已有场景：${JSON.stringify(currentScenes)}`,
+  const t = detailGenerationTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
+  if (!currentScenes.length) return t('mergeEmpty')
+  return [t('mergeExisting'), t('mergeActions'), t('mergeFields'), t('mergeOptional'),
+    t('mergeOriginal', { scenes: JSON.stringify(currentScenes) }),
   ].join('\n')
 }
 

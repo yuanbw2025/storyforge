@@ -1027,3 +1027,22 @@ test('native outline and brief resources retain frozen Master contracts, real re
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('native detail planning checks full requests, manual/batch adoption and strict optional V2 locale metadata', () => {
+  for (const path of ['src/i18n/domains/detail-generation/fr.json', 'src/i18n/domains/narrative-brief/es.json', 'src/i18n/prompts/en.json',
+    'src/i18n/builtin-prompts.ts', 'src/stores/prompt.ts', 'src/lib/ai/prompt-engine.ts', 'src/lib/types/prompt.ts',
+    'src/i18n/detail-generation.ts', 'src/i18n/detail-generation-source.ts',
+    'src/lib/ai/adapters/detail-scene-adapter.ts', 'src/lib/agent/detailed-outline-authoring.ts', 'src/lib/agent/detailed-outline-copilot.ts',
+    'src/lib/ai/batch-detail-runner.ts', 'src/components/outline/useDetailedOutlineGenerationController.ts',
+    'src/lib/agent/run/detailed-outline-generation-durable.ts', 'src/lib/agent/run/detailed-outline-batch-durable.ts',
+    'src/lib/agent/run/contract.ts', 'src/lib/types/agent-run.ts', 'src/lib/outline/detail-gateway-context.ts',
+    'tests/fixtures/i18n/detail-scene-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-detail-scene.test.tsx', 'R-HARNESS37-detailed-outline-entry.test.tsx',
+      'R-HARNESS10-detailed-outline-batch-durable.test.ts', 'R-HARNESS8-detailed-outline-generation-durable.test.ts',
+      'R-DETAIL1-gateway-scene-merge.test.ts', 'R-CREL8-detailed-outline-reliability.test.ts', 'R-LONGFORM-agent-details.test.ts',
+      'R-SFQA066-detail-parser-consistency.test.ts', 'R-WEH0-skill-runtime-contract.test.ts', 'R-PROSE-LENGTH-V2-wire.test.ts',
+      'R-CODEX-EXTRACTION-V2-compatibility.test.ts', 'R-I18N-narrative-template-resources.test.ts']) assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

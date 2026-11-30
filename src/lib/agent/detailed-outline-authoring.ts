@@ -18,6 +18,8 @@ import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../outline/future-boundary'
 import { resolveUnwrittenChapterTargetV1 } from './prose-copilot'
 import type { OutlineGatewayAssemblyV1 } from '../outline/gateway-context'
+import { detailSceneInputGuidanceV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 
 export interface DetailedOutlineAuthoringSnapshotV1 {
   outlineNodeId: number
@@ -32,16 +34,21 @@ export interface DetailedOutlineAuthoringSnapshotV1 {
 export function buildDetailedOutlineAuthoringPromptV1(input: {
   operation: DetailedOutlineCopilotOperationV1; chapterTitle: string; chapterSummary: string
   assembled: OutlineGatewayAssemblyV1; currentDetailed?: DetailedOutline | null; authorRequest?: string
+  instructions?: DetailSceneInstructionsV1
 }) {
   const skill = getAgentSkillV1('outline.details', 'outline')
   const inputState = projectContextGatewayInputStateV1(skill, input.assembled.contextGatewayExecution, input.assembled)
-  const guidance = [buildAgentSkillInputGuidanceV1(skill, inputState), buildDetailedOutlineSceneMergeGuidanceV1(input.currentDetailed?.scenes ?? [])].filter(Boolean).join('\n\n')
-  const authorRequest = input.authorRequest ?? (input.operation === 'scenes' ? `把《${input.chapterTitle}》拆成可执行场景，必须推动章节状态发生变化。` : `完善《${input.chapterTitle}》的场景、冲突、情绪变化和结尾压力。`)
-  const narrativeBrief = buildNarrativeBriefV1({ authorRequest, assembled: input.assembled })
+  const instructions = input.instructions
+  const t = detailGenerationTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
+  const guidance = [instructions ? detailSceneInputGuidanceV1(instructions, inputState) : buildAgentSkillInputGuidanceV1(skill, inputState), buildDetailedOutlineSceneMergeGuidanceV1(input.currentDetailed?.scenes ?? [], instructions)].filter(Boolean).join('\n\n')
+  const authorRequest = input.authorRequest ?? t(input.operation === 'scenes' ? 'requestScenes' : 'requestEnhanced', { title: input.chapterTitle })
+  const narrativeBrief = buildNarrativeBriefV1({ authorRequest, assembled: input.assembled,
+    ...(instructions ? { locale: instructions.locale, messages: instructions.brief, gateway: input.assembled.contextGatewayExecution } : {}),
+  })
   const base = input.operation === 'scenes'
-    ? buildDetailSceneGeneratePrompt(input.chapterTitle, input.chapterSummary, input.assembled.text, '', '', guidance)
-    : buildEnhancedDetailPrompt(input.chapterTitle, input.chapterSummary, '', '', input.assembled.text, '', '', guidance)
-  const messages: ChatMessage[] = [{ role: 'system', content: formatNarrativeBriefForPromptV1(narrativeBrief) }, ...base]
+    ? buildDetailSceneGeneratePrompt(input.chapterTitle, input.chapterSummary, input.assembled.text, '', '', guidance, instructions)
+    : buildEnhancedDetailPrompt(input.chapterTitle, input.chapterSummary, '', '', input.assembled.text, '', '', guidance, instructions)
+  const messages: ChatMessage[] = [{ role: 'system', content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...base]
   return { messages, narrativeBrief, inputState }
 }
 

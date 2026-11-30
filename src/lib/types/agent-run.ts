@@ -127,6 +127,8 @@ export interface AgentSkillExecutionBindingV2 {
 
 export interface AgentRunStepExecutionBindingV2 extends AgentSkillExecutionBindingV2 {
   stepId: string
+  /** Host-captured instruction language; absence preserves original snapshots. */
+  instructionLocale?: LangCode
   formalEntry?: AgentRunFormalAIEntryBindingV1
 }
 

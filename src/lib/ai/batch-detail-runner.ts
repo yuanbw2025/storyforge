@@ -28,10 +28,7 @@ import {
   type DetailedOutlineBatchCandidateV1,
 } from '../agent/run/detailed-outline-batch-durable'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
-import {
-  buildAgentSkillInputGuidanceV1,
-  getAgentSkillV1,
-} from '../agent/skill-registry'
+import { getAgentSkillV1 } from '../agent/skill-registry'
 import { projectContextGatewayInputStateV1 } from '../agent/context-gateway-input'
 import {
   buildDetailedOutlineCopilotPatchV1,
@@ -42,6 +39,10 @@ import { prepareDetailedOutlineGatewayAssemblyV1 } from '../outline/detail-gatew
 import { readOwnedRows } from '../workspace/scope'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { captureDetailSceneInstructionsV1, assertDetailSceneInstructionsCurrentV1, detailSceneInputGuidanceV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 
 // ── 公共类型 ─────────────────────────────────────────────────────
 
@@ -59,6 +60,7 @@ export interface BatchProgress {
 // ── 批量细纲 ─────────────────────────────────────────────────────
 
 export interface BatchDetailOptions {
+  locale?: LangCode
   /** 需要生成细纲的章节节点列表（按 order 排好序） */
   chapters: OutlineNode[]
   /** 已有细纲列表（用于跳过） */
@@ -105,6 +107,8 @@ export async function batchGenerateDetails(
   } = opts
   const config = useAIConfigStore.getState().config
   const start = Date.now()
+  const instructions = await captureDetailSceneInstructionsV1(opts.locale ?? getLang())
+  const t = detailGenerationTranslatorV1(instructions.locale, instructions.messages)
   await flushPendingEditsV1()
   const [characters, foreshadows] = await Promise.all([
     readOwnedRows<{ id?: number }>(scope, 'characters', { owner: 'work' }),
@@ -135,6 +139,7 @@ export async function batchGenerateDetails(
       scope,
       worldGroupId,
       outlineNodeIds: group.map(chapter => chapter.id!),
+      instructionLocale: instructions.locale,
     })
     runIds.push(snapshot.run.id)
     onRunCreated?.(snapshot.run.id)
@@ -159,7 +164,7 @@ export async function batchGenerateDetails(
         current: processed + 1,
         total: todo.length,
         currentTitle: ch.title,
-        stage: `正在生成「${ch.title}」的细纲候选...`,
+        stage: t('progressGenerating', { title: ch.title }),
         completed: processed,
         failures,
       })
@@ -167,12 +172,13 @@ export async function batchGenerateDetails(
       try {
         const currentScenes = existingDetails.find(detail => detail.outlineNodeId === ch.id)?.scenes ?? []
         const assembled = await prepareDetailedOutlineGatewayAssemblyV1({
+          locale: instructions.locale,
           projectId: scope.projectId,
           scope,
           worldGroupId,
           outlineNodeId: ch.id!,
           operation: 'enhanced',
-          authorRequest: `批量完善《${ch.title}》的场景、冲突、情绪变化和结尾压力。`,
+          authorRequest: t('requestBatch', { title: ch.title }),
           config,
           signal,
         })
@@ -183,8 +189,8 @@ export async function batchGenerateDetails(
           assembled,
         )
         const guidance = [
-          buildAgentSkillInputGuidanceV1(skill, inputState),
-          buildDetailedOutlineSceneMergeGuidanceV1(currentScenes),
+          detailSceneInputGuidanceV1(instructions, inputState),
+          buildDetailedOutlineSceneMergeGuidanceV1(currentScenes, instructions),
         ].filter(Boolean).join('\n\n')
         const messages = buildEnhancedDetailPrompt(
           ch.title,
@@ -195,7 +201,9 @@ export async function batchGenerateDetails(
           '',
           '',
           guidance,
+          instructions,
         )
+        await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced')
         const sourceSummaryHash = await hashDetailedOutlineSourceSummaryV1(ch.summary || '')
         const begun = await beginDetailedOutlineBatchGatewayStepV1({
           scope,
@@ -217,6 +225,7 @@ export async function batchGenerateDetails(
           config,
           { category: 'detail.enhance', projectId: ch.projectId, contextOverflowPolicy: 'reject' },
           signal,
+          { beforeModelDispatch: () => assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced') },
         )
         if (signal?.aborted) {
           snapshot = await cancelDetailedOutlineBatchRunV1({ scope, snapshot })
@@ -281,7 +290,7 @@ export async function batchGenerateDetails(
           current: processed + 1,
           total: todo.length,
           currentTitle: ch.title,
-          stage: `等待确认「${ch.title}」的细纲候选...`,
+          stage: t('progressWaiting', { title: ch.title }),
           completed: processed,
           failures,
         })
@@ -363,7 +372,7 @@ export async function batchGenerateDetails(
     current: todo.length,
     total: todo.length,
     currentTitle: '',
-    stage: `完成！生成 ${generated}，跳过 ${chapters.length - todo.length}，失败 ${failed}`,
+    stage: t('progressFinished', { generated: String(generated), skipped: String(chapters.length - todo.length), failed: String(failed) }),
     completed: todo.length,
     failures,
   })

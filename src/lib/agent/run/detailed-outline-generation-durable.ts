@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { adoptionTransactionTablesV1 } from '../../registry/adopt'
@@ -159,6 +161,7 @@ export async function hashDetailedOutlineGenerationCandidateV1(
 }
 
 export function buildDetailedOutlineGenerationRunContractV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeId: number
@@ -168,7 +171,7 @@ export function buildDetailedOutlineGenerationRunContractV1(input: {
   const skill = getAgentSkillV1('outline.details', 'outline')
   return {
     version: 1 as const,
-    objective: `${input.operation === 'scenes' ? '拆分场景' : '完善'}章节细纲 #${input.outlineNodeId}`,
+    objective: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')(input.operation === 'scenes' ? 'objectiveScenes' : 'objectiveEnhanced', { id: String(input.outlineNodeId) }),
     workflowKind: 'long-running-resumable' as const,
     scope: {
       projectId: input.projectId,
@@ -187,6 +190,7 @@ export function buildDetailedOutlineGenerationRunContractV1(input: {
     executionBindings: [{
       stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
       ...createAgentSkillExecutionBindingV1(skill),
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       ...(input.formalEntry ? { formalEntry: input.formalEntry } : {}),
     }],
     budget: {
@@ -224,6 +228,7 @@ export function buildDetailedOutlineGenerationRunContractV1(input: {
 
 /** Formal DETAIL-1 contract freezes the complete Skill/Gateway policy snapshot. */
 export async function buildDetailedOutlineGenerationRunContractV3(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeId: number
@@ -252,6 +257,7 @@ export async function buildDetailedOutlineGenerationRunContractV3(input: {
     executionBindings: [{
       stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
       ...binding,
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       formalEntry: input.formalEntry,
     }],
   }
@@ -268,7 +274,7 @@ export function assertDetailedOutlineGenerationExecutionBindingV1(
   if (binding?.stepId !== DETAILED_OUTLINE_GENERATION_STEP_ID_V1) {
     throw new Error('细纲生成 RunContract execution binding 步骤无效。')
   }
-  const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = binding
+  const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = binding
   if (skillBinding.version === 2) {
     if (skillBinding.skillId !== 'outline.details'
       || !skillBinding.contextSourceKeys.includes('ragSelection')
@@ -285,6 +291,7 @@ export function assertDetailedOutlineGenerationExecutionBindingV1(
 }
 
 export async function createDetailedOutlineGenerationDurableRunV1(input: {
+  instructionLocale?: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   outlineNodeId: number
@@ -295,7 +302,7 @@ export async function createDetailedOutlineGenerationDurableRunV1(input: {
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
     purpose: DETAILED_OUTLINE_GENERATION_CONVERSATION_PURPOSE_V1,
-    title: '细纲生成记录',
+    title: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')('conversation'),
     scope: input.scope,
   })
   return createAgentRunV1({
@@ -303,6 +310,7 @@ export async function createDetailedOutlineGenerationDurableRunV1(input: {
     worldGroupId: input.worldGroupId,
     conversationId: conversation.id ?? null,
     contract: await buildDetailedOutlineGenerationRunContractV3({
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
       outlineNodeId: input.outlineNodeId,
@@ -367,7 +375,7 @@ export async function beginDetailedOutlineGenerationGatewayStepV1(input: {
   assertDetailedOutlineGenerationExecutionBindingV1(input.snapshot)
   const frozenSkillBinding = input.snapshot.contract.executionBindings?.[0]
   if (frozenSkillBinding?.version === 2) {
-    const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = frozenSkillBinding
+    const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = frozenSkillBinding
     await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '细纲 required Gateway binding')
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)

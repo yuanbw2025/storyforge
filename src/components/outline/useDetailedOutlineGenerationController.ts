@@ -40,6 +40,9 @@ import {
 } from '../../lib/authoring/content-revision'
 import { prepareDetailedOutlineGatewayAssemblyV1 } from '../../lib/outline/detail-gateway-context'
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../../lib/outline/future-boundary'
+import { getLang } from '../../i18n'
+import { captureDetailSceneInstructionsV1, assertDetailSceneInstructionsCurrentV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 
 interface PendingDetailedOutlineCandidate {
   candidate: DetailedOutlineGenerationCandidateV1
@@ -157,16 +160,17 @@ export function useDetailedOutlineGenerationController(
     scope?: WorkspaceScope,
     contextWorldGroupId: number | null = worldGroupId,
     operation: DetailedOutlineGenerationOperationV1 = 'enhanced',
+    instructions?: DetailSceneInstructionsV1,
   ) => {
+    const t = detailGenerationTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
     const assembled = await prepareDetailedOutlineGatewayAssemblyV1({
+      ...(instructions ? { locale: instructions.locale } : {}),
       projectId,
       scope,
       worldGroupId: contextWorldGroupId,
       outlineNodeId,
       operation,
-      authorRequest: operation === 'scenes'
-        ? `把《${chapterTitle}》拆成可执行场景。`
-        : `完善《${chapterTitle}》的场景、冲突、情绪变化和结尾压力。`,
+      authorRequest: t(operation === 'scenes' ? 'requestSceneContext' : 'requestEnhanced', { title: chapterTitle }),
       config: aiConfig,
     })
     return {
@@ -182,17 +186,21 @@ export function useDetailedOutlineGenerationController(
     if (outlineNodeId == null || isRecovering || pendingCandidate || finalizingOperation) return
     setFinalizingOperation(operation)
     try {
+    const instructions = await captureDetailSceneInstructionsV1(getLang())
+    const t = detailGenerationTranslatorV1(instructions.locale, instructions.messages)
     await flushPendingEditsV1()
     const scope = await resolveScopeLike(projectId)
     const contentRevision = await captureWorkspaceContentRevisionV1({ scope, worldGroupId })
-    const context = await buildDetailContext(outlineNodeId, scope, worldGroupId, operation)
+    const context = await buildDetailContext(outlineNodeId, scope, worldGroupId, operation, instructions)
     await assertWorkspaceContentRevisionFreshV1(contentRevision, { scope, worldGroupId })
-    const { messages, narrativeBrief } = buildDetailedOutlineAuthoringPromptV1({ operation, chapterTitle, chapterSummary, assembled: context.assembled, currentDetailed })
+    const { messages, narrativeBrief } = buildDetailedOutlineAuthoringPromptV1({ operation, chapterTitle, chapterSummary, assembled: context.assembled, currentDetailed, instructions })
+    await assertDetailSceneInstructionsCurrentV1(instructions, operation)
     let snapshot = await createDetailedOutlineGenerationDurableRunV1({
       scope,
       worldGroupId,
       outlineNodeId,
       operation,
+      instructionLocale: instructions.locale,
     })
     const begun = await beginDetailedOutlineGenerationGatewayStepV1({
       scope,
@@ -215,11 +223,11 @@ export function useDetailedOutlineGenerationController(
       output = operation === 'scenes'
         ? await target.start(messages, undefined, {
           formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId,
-        })
+        }, undefined, { beforeModelDispatch: () => assertDetailSceneInstructionsCurrentV1(instructions, operation) })
         : await target.start(messages, undefined, {
           formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId,
-        })
-      if (!output.trim()) throw new Error('模型没有返回可用的细纲内容。')
+        }, undefined, { beforeModelDispatch: () => assertDetailSceneInstructionsCurrentV1(instructions, operation) })
+      if (!output.trim()) throw new Error(t('modelEmpty'))
     } catch (error) {
       await failDetailedOutlineGenerationStepV1({
         scope,
