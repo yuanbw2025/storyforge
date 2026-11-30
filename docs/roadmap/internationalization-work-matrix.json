@@ -357,9 +357,16 @@
           "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
           "batch": "shared-candidate-review-56",
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
+        },
+        {
+          "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
+          "batch": "main-convergence-110",
+          "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
         }
       ],
-      "openIssues": []
+      "openIssues": [
+        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
+      ]
     },
     {
       "id": "I18N-08",
@@ -839,7 +846,7 @@
       ],
       "prerequisiteRule": "00、01、对应产品",
       "acceptance": "全部文件逐个有结论和语言对应；工程材料和原始内容归属完整",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -848,8 +855,16 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        {
+          "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
+          "batch": "main-convergence-110",
+          "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
+        }
+      ],
+      "openIssues": [
+        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
+      ]
     },
     {
       "id": "I18N-27",
@@ -918,12 +933,18 @@
           "commit": "fd0d24f7ee3ed748d297c31d9b70a28d6491a0e9",
           "batch": "node-defaults-109",
           "result": "New official/chain/manual/copy/group defaults carry validated software origin and native projection;14complete default requests freeze click language, retain author edits and original producer guards.146uniqueVitest/17files,27new,113Node, strict types/lint, one player and one App build,677pins pass. Full remaining node actions/overview/history/parser and other products/native/player/help/media/counting acceptance pending."
+        },
+        {
+          "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
+          "batch": "main-convergence-110",
+          "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
         }
       ],
       "openIssues": [
         "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
         "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题的来源嵌套目前按合同限深，UI还需在达到上限前处理，避免构造解析器不接受的下一份图。上述两项不因普通默认内容路径通过而结项。"
+        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题的来源嵌套目前按合同限深，UI还需在达到上限前处理，避免构造解析器不接受的下一份图。上述两项不因普通默认内容路径通过而结项。",
+        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
       ]
     },
     {
@@ -9613,6 +9634,48 @@
         "外部证据包node-defaults-fd0d24f7e保留改前源码、独立兼容夹具、来源/签名及请求/生命周期检查、错误纠正、类型/lint、构建回读和当前指纹。此批所有翻译本地完成，未调用辅助提供商；产品模型仅mock fetch，无前台窗口、私有profile/端点/凭据拷贝或母语人工验收。下一步仍需RAG/概览的系统标签与历史默认来源、所有其它节点固定指令/Context/修复包装和冻结传播、详细parser/type/durable/adoption的默认名、其余产品/客户端/播放器UI/帮助/媒资/计量及全部语言真实路径。旧无来源记录的作者/历史内容保留原字，不能因默认配方存在而静默改写。内置模板251/251、select53/53保持，外语ready:false、全项目not-complete、总目标active，未push、合并主干、部署或发行。",
         "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题的来源嵌套目前按合同限深，UI还需在达到上限前处理，避免构造解析器不接受的下一份图。上述两项不因普通默认内容路径通过而结项。"
       ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "main-convergence-110",
+      "date": "2026-12-01",
+      "baseCommit": "f679b1b890bbdb96e74f1a6dcbd57d74abdaf73d",
+      "sourceCommit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
+      "verificationCommit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
+      "status": "main-synced-and-six-locale-theme-ui-verified;whole-branch-source-review-and-other-products-pending",
+      "scope": [
+        "Merge53main commits from0cce4e900a; preserve both strict Work owner behavior and419historical receipts.",
+        "25themes,64messages per locale; IDs, canonical source values, groups, device preferences and author content unchanged.",
+        "13asset reviews bound to exact bytes; no directory exemption or font/native/human acceptance.",
+        "96incremental paths have0unreviewed additions; full branch1420paths still has457unreviewed source additions. No whole-branch gate success claim."
+      ],
+      "evidence": [
+        {
+          "command": "Affected merged-source Vitest and independently measured NW-0B",
+          "result": "225unique cases/18files pass; all677current pins and unchanged observations verified."
+        },
+        {
+          "command": "Node routing/resources/source gate/diagnostic retry",
+          "result": "165pass; application/preview/theme-test strict types and lint pass; broader inherited test closure diagnostics retained."
+        },
+        {
+          "command": "One player build then one App/PWA build and AST resource readback",
+          "result": "6x64theme and both5x251prompt assets agree; budgets, unchanged Worker/38warnings pass; ZIP20180755bytes source/embedded SHA agree."
+        }
+      ],
+      "remaining": [
+        "457full-branch source items; differentiate canonical identity/compatibility witnesses from missing translations with exact evidence.",
+        "Two new font OFL sidecars absent from player ZIP; packaging and readback pending.",
+        "Broader test typing diagnostics and8existing branch end-of-file blank lines retained.",
+        "Node repeated-copy depth, flow name/description, other full actions/contexts; remaining products/clients/player/help/media/counting and all-language model/native/human/release acceptance."
+      ],
+      "artifact": "main-convergence-9fbb22a86",
       "delivery": {
         "localBranch": true,
         "pushed": false,
