@@ -8,6 +8,31 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('story arc resources retain full native requests, bounded repair, cold resumes and original author adoption', () => {
+  for (const file of ['src/i18n/story-arc-generation.ts', 'src/i18n/story-arc-generation-source.ts',
+    'src/i18n/domains/story-arc-generation/de.json', 'src/lib/agent/story-arc-copilot.ts',
+    'src/lib/agent/story-arc-stage-events.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+    'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+    'src/i18n/master-candidate-label.ts', 'tests/fixtures/i18n/story-arc-legacy-v1.json',
+    'src/lib/agent/skill-registry.ts', 'src/i18n/catalog-source-hashes.json', 'src/i18n/domains/narrative-brief/en.json',
+    'src/i18n/domains/registered-context/fr.json', 'src/i18n/domains/master-generation/it.json',
+    'src/i18n/domains/history-generation/de.json', 'src/i18n/domains/work-intent/es.json',
+    'src/i18n/narrative-brief.ts', 'src/i18n/narrative-brief-source.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-catalogs.ts',
+    'src/i18n/master-generation.ts', 'src/i18n/master-generation-catalogs.ts', 'src/i18n/history-generation.ts', 'src/i18n/history-generation-catalogs.ts',
+    'src/i18n/work-intent.ts', 'src/i18n/work-intent-catalogs.ts', 'src/i18n/registered-context-source.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-story-arc-requests.test.ts', 'R-I18N-story-arc-runs.test.ts',
+      'R-I18N-master-shell-source-contract.test.ts', 'R-HARNESS30-story-arc-agent.test.ts',
+      'R-HARNESS30-story-arc-panel-ui.test.tsx', 'R-HARNESS86-story-arc-main-path-eval.test.ts',
+      'R-STAB-story-arc-rich-transform.test.ts', 'R-STAB-story-arc-stage-events.test.ts',
+      'R-STAB-story-arc-author-save.test.ts', 'R-FLOW3B-domain-node-execution.test.ts',
+      'R-SFQA051-node-resume-freshness.test.ts', 'R-NODE2-candidate-recovery.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('node execution wrapper resources retain full request, domain, cold resume and candidate authority checks', () => {
   for (const file of ['src/i18n/node-execution.ts', 'src/i18n/domains/node-execution/fr.json',
     'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',

@@ -1,3 +1,4 @@
+import { assertCurrentStoryArcInstructionLanguageV1 } from '../../../i18n/story-arc-generation'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { DetailGenerationChangedErrorV1, parseDetailInstructionLanguageV1 } from '../../../i18n/detail-generation-source'
 import { parseHistoryKeywordRefineRequestV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
@@ -2058,6 +2059,7 @@ export async function runDurableMasterAgentPlanV1(
     if (!input.plan) fail('新建主 Agent durable run 必须提供计划')
     if (input.conversationId == null) fail('新建主 Agent durable run 必须绑定候选对话')
     plan = parseMasterAgentPlanV1(input.plan)
+    for (const task of plan.tasks) if (task.storyArcMutationRequest?.instructionLanguage) await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.
     // Recovery keeps the historical plan and its original prompt evidence.
@@ -2159,6 +2161,14 @@ export async function runDurableMasterAgentPlanV1(
     // A checkpoint proves what was already paid and saved. It does not
     // authorize a new request against a different source revision.
     fail(MASTER_SOURCE_REAUTHORIZATION_MESSAGE)
+  }
+  if (resumed) {
+    for (const task of plan.tasks) {
+      const status = snapshot.projection.steps[taskStepId(task.id)]?.status
+      if (status !== 'succeeded' && status !== 'awaiting_confirmation' && task.storyArcMutationRequest?.instructionLanguage) {
+        await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
+      }
+    }
   }
   if (resumed && snapshot.projection.state === 'paused') {
     const recovery = await beginAgentRunRecoveryV1({

@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-execution113-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-story-arc114-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-execution113-v1.json",
+        "sha256": "de009f357d829d122affcea099f3515961b4d251d960d287611639780755d278",
+        "note": "Preserve the original receipt before full native StoryArc instructions, bounded repair and frozen Node/Master execution; independently remeasure final sources and compare all outcomes."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-flow-text112-v1.json",
         "sha256": "367d4c651d5c60e9b3a2d575a18814b57e41323d9e2d3690a4ae044bec4f251c",
@@ -2366,6 +2371,12 @@
     "src/i18n/domains/registered-context/fr.json",
     "src/i18n/domains/registered-context/it.json",
     "src/i18n/domains/registered-context/zh-CN.json",
+    "src/i18n/domains/story-arc-generation/de.json",
+    "src/i18n/domains/story-arc-generation/en.json",
+    "src/i18n/domains/story-arc-generation/es.json",
+    "src/i18n/domains/story-arc-generation/fr.json",
+    "src/i18n/domains/story-arc-generation/it.json",
+    "src/i18n/domains/story-arc-generation/zh-CN.json",
     "src/i18n/domains/structured-output-repair/de.json",
     "src/i18n/domains/structured-output-repair/en.json",
     "src/i18n/domains/structured-output-repair/es.json",
@@ -2417,6 +2428,8 @@
     "src/i18n/prompts/it.json",
     "src/i18n/registered-context-source.ts",
     "src/i18n/registered-context.ts",
+    "src/i18n/story-arc-generation-source.ts",
+    "src/i18n/story-arc-generation.ts",
     "src/i18n/structured-output-repair-source.ts",
     "src/i18n/structured-output-repair.ts",
     "src/i18n/work-intent-catalogs.ts",
@@ -2456,6 +2469,8 @@
     "src/lib/agent/run/master-durable.ts",
     "src/lib/agent/run/owner-scope.ts",
     "src/lib/agent/skill-registry.ts",
+    "src/lib/agent/story-arc-copilot.ts",
+    "src/lib/agent/story-arc-stage-events.ts",
     "src/lib/agent/structured-output-pipeline.ts",
     "src/lib/agent/team-execution.ts",
     "src/lib/agent/world-query-tool-schema.ts",
@@ -2732,6 +2747,7 @@
     "tests/fixtures/i18n/node-defaults-legacy-v1.json",
     "tests/fixtures/i18n/node-detail-legacy-v1.json",
     "tests/fixtures/i18n/node-flow-text-source-v1.json",
+    "tests/fixtures/i18n/story-arc-legacy-v1.json",
     "tests/helpers/narrative-production-protocol-fixture.ts",
     "tests/helpers/narrative-reader-cli-fixture.mjs",
     "tests/helpers/narrative-reader-evaluation.ts",
@@ -2770,6 +2786,8 @@
     "tests/regression/R-I18N-prompt-localization-ui.test.tsx",
     "tests/regression/R-I18N-prompt-localization.test.ts",
     "tests/regression/R-I18N-quality-requests.test.ts",
+    "tests/regression/R-I18N-story-arc-requests.test.ts",
+    "tests/regression/R-I18N-story-arc-runs.test.ts",
     "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
     "tests/regression/R-NW-0B-evidence.test.ts",
     "tests/regression/R-NW-1A-ir-codec.test.ts",

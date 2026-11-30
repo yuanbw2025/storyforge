@@ -8,6 +8,7 @@ import { createMasterAgentPlan } from '../../src/lib/agent/orchestrator'
 import { readLongformCompletionV1, commitLongformCompletionV1 } from '../../src/lib/longform/completion'
 import { seedCurrentMasterCandidate } from '../helpers/current-master-candidate'
 import { rejectMasterAgentCandidateV1 } from '../../src/lib/agent/run/master-adoption'
+import { captureCharacterInstructionLanguageV1 } from '../../src/i18n/character-authoring'
 
 describe.sequential('longform phase boundaries and whole-work acceptance', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
@@ -40,7 +41,8 @@ describe.sequential('longform phase boundaries and whole-work acceptance', () =>
     const characterId = await db.characters.add(stampNewRecord(fixture.scope, 'characters', { name: '守灯人', roleWeight: 'main', background: '', createdAt: 1, updatedAt: 1 }, { owner: 'world' }) as Character)
     const plan = await createMasterAgentPlan({ projectId: fixture.project.id!, scope: fixture.scope, worldGroupId: null, request: '补全角色守灯人的背景故事' })
     expect(plan.tasks[0].skillId).toBe('character.supplement')
-    expect(plan.tasks[0].characterSupplementRequest).toEqual({ characterId, dimensions: ['background'], useEvidence: true })
+    expect(plan.tasks[0].characterSupplementRequest).toEqual({ characterId, dimensions: ['background'], useEvidence: true,
+      instructionLanguage: await captureCharacterInstructionLanguageV1('zh-CN') })
     await expect(createMasterAgentPlan({ projectId: fixture.project.id!, scope: fixture.scope, worldGroupId: null, request: '补全角色不存在者的背景故事' })).rejects.toThrow('明确一个角色姓名')
     expect(await db.characters.count()).toBe(1)
   })

@@ -85,6 +85,22 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:story-arc-generation|narrative-brief|registered-context|master-generation|history-generation|work-intent)\/|story-arc-generation(?:-source)?\.)/.test(path)
+    || ['src/lib/agent/story-arc-copilot.ts', 'src/lib/agent/story-arc-stage-events.ts', 'src/lib/agent/orchestrator.ts',
+      'src/lib/agent/run/master-durable.ts', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+      'src/lib/agent/skill-registry.ts', 'src/i18n/master-candidate-label.ts', 'src/i18n/catalog-source-hashes.json',
+      'src/i18n/narrative-brief.ts', 'src/i18n/narrative-brief-source.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-context-catalogs.ts',
+      'src/i18n/master-generation.ts', 'src/i18n/master-generation-catalogs.ts', 'src/i18n/history-generation.ts', 'src/i18n/history-generation-catalogs.ts',
+      'src/i18n/work-intent.ts', 'src/i18n/work-intent-catalogs.ts', 'src/i18n/registered-context-source.ts',
+      'tests/fixtures/i18n/story-arc-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-story-arc-requests.test.ts', 'tests/regression/R-I18N-story-arc-runs.test.ts',
+      'tests/regression/R-I18N-master-shell-source-contract.test.ts', 'tests/regression/R-HARNESS30-story-arc-agent.test.ts',
+      'tests/regression/R-HARNESS30-story-arc-panel-ui.test.tsx', 'tests/regression/R-HARNESS86-story-arc-main-path-eval.test.ts',
+      'tests/regression/R-STAB-story-arc-rich-transform.test.ts', 'tests/regression/R-STAB-story-arc-stage-events.test.ts',
+      'tests/regression/R-STAB-story-arc-author-save.test.ts', 'tests/regression/R-FLOW3B-domain-node-execution.test.ts',
+      'tests/regression/R-SFQA051-node-resume-freshness.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/node-execution\/|node-execution\.)/.test(path)
     || ['src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
       'src/lib/node-authoring/prompt-control.ts', 'src/lib/node-authoring/quality-execution.ts'].includes(path))) {

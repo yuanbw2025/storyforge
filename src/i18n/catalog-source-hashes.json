@@ -670,6 +670,16 @@
         "it": "9bc21edca219279e155f24a2fe8acaf36e3b570f6bfdbb5623ccfd74867cd54c",
         "es": "9bc21edca219279e155f24a2fe8acaf36e3b570f6bfdbb5623ccfd74867cd54c"
       }
+    },
+    "domain:story-arc-generation": {
+      "sourceHash": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f",
+      "translationSourceHashes": {
+        "en": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f",
+        "fr": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f",
+        "de": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f",
+        "it": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f",
+        "es": "b3aacd5612a12413b1c158114ea30d8414ef9ce2cf3ad110be56232e23f1fc0f"
+      }
     }
   }
 }

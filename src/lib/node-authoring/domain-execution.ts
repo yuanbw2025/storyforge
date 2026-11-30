@@ -1,3 +1,4 @@
+import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
 import { authoringNodeRequestV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { nodeExecutionTranslatorV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
 import { authoringTemplatePresentation } from '../../i18n/node-catalog'
@@ -128,6 +129,7 @@ export interface DomainExecutionInput {
   detailInstructionLanguage?: DetailInstructionLanguageV1
   systemTextLanguage?: NodeSystemTextLanguageV1
   instructionLanguage?: NodeExecutionInstructionLanguageV1
+  storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -155,7 +157,7 @@ function nonControlInput(inputs: AuthoringInputEnvelope[], locale: LangCode = 'z
     .join('\n\n')
 }
 
-const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? 'zh-CN'
+const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? 'zh-CN'
 const executionText = (input: DomainExecutionInput) => nodeExecutionTranslatorV1(executionLocale(input))
 function executionLabel(input: DomainExecutionInput): string {
   return input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).label
@@ -379,6 +381,7 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
   const scope = await resolveDomainScope(input)
   const reliability = creativeReliabilitySettings(input)
   const prepared = await prepareStoryArcCopilot({
+    ...(input.storyArcInstructionLanguage ? { mutationRequest: { operation: 'create' as const, instructionLanguage: input.storyArcInstructionLanguage } } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
@@ -917,6 +920,12 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
 
 /** 领域节点专用执行器；返回 null 时由通用 FLOW-3 执行器处理。 */
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
+  if (input.storyArcInstructionLanguage !== undefined) {
+    const language = parseStoryArcInstructionLanguageV1(input.storyArcInstructionLanguage)
+    if (!['story.arc', 'continuity.storyline'].includes(input.node.templateId)
+      || input.instructionLanguage && input.instructionLanguage.locale !== language.locale) throw new StoryArcInstructionErrorV1('errorInvalid')
+    input = { ...input, storyArcInstructionLanguage: language }
+  }
   if (input.instructionLanguage !== undefined) {
     const language = parseNodeExecutionInstructionLanguageV1(input.instructionLanguage), previous = input.assertResumeSourcesCurrent
     if ([input.systemTextLanguage, input.detailInstructionLanguage].some(value => value !== undefined && value.locale !== language.locale)) throw new NodeExecutionInstructionErrorV1('errorInvalid')

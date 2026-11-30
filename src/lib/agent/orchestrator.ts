@@ -1,3 +1,5 @@
+import { captureStoryArcInstructionLanguageV1, assertCurrentStoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation'
+import { StoryArcInstructionErrorV1 } from '../../i18n/story-arc-generation-source'
 import { OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
 import { captureEnhancedDetailInstructionLanguageV1, assertCurrentEnhancedDetailInstructionLanguageV1 } from '../../i18n/detail-generation'
 import { detailGenerationTranslatorV1, parseDetailInstructionLanguageV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
@@ -501,10 +503,10 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage'>): LangCode | undefined {
+export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage' | 'storyArcMutationRequest'>): LangCode | undefined {
   return task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale
     ?? task.characterSupplementRequest?.instructionLanguage?.locale ?? task.characterLifecycleRequest?.instructionLanguage?.locale
-    ?? task.detailInstructionLanguage?.locale
+    ?? task.detailInstructionLanguage?.locale ?? task.storyArcMutationRequest?.instructionLanguage?.locale
 }
 
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
@@ -532,6 +534,12 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       expectedModuleKey = resolveOutlineCopilotModeV1(task.instruction, volumes, 'auto', instructionLocale) === 'volumes' ? 'outline.volume' : 'outline.chapter'
     }
     if (!expectedModuleKey) {
+      if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-arcs') {
+        const mutation = parseStoryArcMutationRequestV1(task.storyArcMutationRequest ?? { operation: 'create' }), original = mutation.instructionLanguage
+        if (original && original.locale !== instructionLocale) throw new StoryArcInstructionErrorV1('errorInvalid')
+        if (original) await assertCurrentStoryArcInstructionLanguageV1(original)
+        task = { ...task, storyArcMutationRequest: { ...mutation, instructionLanguage: original ?? await captureStoryArcInstructionLanguageV1(instructionLocale) } }
+      }
       if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'details') {
         const original = task.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(task.detailInstructionLanguage)
         if (original && original.locale !== instructionLocale) throw new Error('I18N_DETAIL_FROZEN_LOCALE_MISMATCH')
