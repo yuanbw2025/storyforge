@@ -7,6 +7,8 @@ import type { Chapter, ChapterPlanReconciliation, DetailedOutline, OutlineNode, 
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { hashChapterText, sha256Text } from './text-normalization'
 import { resolveCanonicalChapterSequence } from './canonical-chapter-sequence'
+import type { LangCode } from '../../../i18n/catalog'
+import { chapterMemoryTextV1 } from '../../../i18n/chapter-memory-source'
 
 export interface ChapterPlanSnapshot {
   currentPlan: string
@@ -29,6 +31,7 @@ export async function loadChapterPlanSnapshot(
   projectId: number,
   chapterId: number,
   scope?: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<ChapterPlanSnapshot> {
   const resolvedScope = scope ?? await resolveReadScopeLike(projectId)
   const [outlineNodes, chapters, details] = await Promise.all([
@@ -52,9 +55,22 @@ export async function loadChapterPlanSnapshot(
     ? `标题：${next.outlineNode.title}\n章纲：${next.outlineNode.summary || '（空）'}`
     : ''
   const digest = sha256Text(`${currentPlan}\n---NEXT---\n${nextChapterPlan}`)
+  // The historical source checksum remains language-independent. Only the
+  // model-facing view is localized, from the exact same owned rows.
+  const nativePlan = (entry: typeof current, includeDetail: boolean): string => {
+    if (!entry?.outlineNode || locale === undefined) return ''
+    const t = (key: Parameters<typeof chapterMemoryTextV1>[1], params?: Parameters<typeof chapterMemoryTextV1>[2]) => chapterMemoryTextV1(locale, key, params)
+    const detail = includeDetail ? detailByNode.get(entry.outlineNode.id!) : undefined
+    return [t('title', { text: entry.outlineNode.title }), t('outline', { text: entry.outlineNode.summary || t('empty') }),
+      detail?.openingHook && t('opening', { text: detail.openingHook }),
+      detail?.sceneLocation && t('location', { text: detail.sceneLocation }),
+      ...(detail?.scenes ?? []).map((scene, index) => t('scene', { index: String(index + 1), text: JSON.stringify(scene) })),
+      detail?.endingCliffhanger && t('ending', { text: detail.endingCliffhanger }),
+    ].filter(Boolean).join('\n')
+  }
   return {
-    currentPlan,
-    nextChapterPlan,
+    currentPlan: locale === undefined ? currentPlan : nativePlan(current, true),
+    nextChapterPlan: locale === undefined ? nextChapterPlan : nativePlan(next, false),
     planSourceHash: await (Dexie.currentTransaction ? Dexie.waitFor(digest) : digest),
   }
 }

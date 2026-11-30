@@ -1,0 +1,522 @@
+{
+  "sourceCommit": "af507c1cc",
+  "scope": {
+    "projectId": 1,
+    "worldId": 1,
+    "workId": 1
+  },
+  "nodes": [
+    1,
+    2
+  ],
+  "chapters": [
+    1,
+    2
+  ],
+  "template": {
+    "scope": "system",
+    "assetId": "SF-CORE-chapter.memory",
+    "moduleKey": "chapter.memory",
+    "promptType": "extract",
+    "name": "内置-章节连续性记忆",
+    "description": "一次调用同时提取章节摘要、下一章承接 handoff 与计划正文对账；引文 offset 由系统回查，不信任模型位置。",
+    "isDefault": true,
+    "systemPrompt": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。",
+    "userPromptTemplate": "【章节标题】{{chapterTitle}}\n\n【原章纲与细纲】\n{{chapterPlan}}\n\n【下一章当前计划】\n{{nextChapterPlan}}\n\n【标准化后的完整章节正文】\n{{chapterText}}\n\n请输出 JSON：",
+    "variables": [
+      "chapterTitle",
+      "chapterPlan",
+      "nextChapterPlan",
+      "chapterText"
+    ],
+    "isActive": true,
+    "id": 100,
+    "createdAt": 1920000000000,
+    "updatedAt": 1920000000000
+  },
+  "plan": {
+    "currentPlan": "标题：Original chapter 0\n章纲：Original plan 原文 $&\n开场钩子：AUTHOR_HOOK 原文\n地点：AUTHOR_LOCATION 原文\n场景1：{\"sceneId\":\"original-scene\",\"title\":\"AUTHOR_SCENE 原文\",\"summary\":\"AUTHOR_SUMMARY 原文\",\"location\":\"AUTHOR_SPACE 原文\",\"conflict\":\"AUTHOR_CONFLICT 原文\",\"pace\":\"medium\",\"estimatedWords\":800}\n结尾悬念：AUTHOR_END 原文",
+    "nextChapterPlan": "标题：Original chapter 1\n章纲：（空）",
+    "planSourceHash": "0ff9bd279e78188ef1e2c768d862f93032aaaaafd00daf130b359122c38ddf77"
+  },
+  "cases": [
+    {
+      "variant": "plain",
+      "input": {
+        "title": "AUTHOR_TITLE 原文",
+        "content": "<p>Keeper opened the gate.</p><p>She kept the promise.</p>",
+        "currentPlan": "",
+        "nextPlan": ""
+      },
+      "prepared": {
+        "normalizedText": "Keeper opened the gate.\nShe kept the promise.",
+        "sourceTextHash": "7f794d8d2ea708b00ab9ddece7a974215e61b5b9f63c0b8111f45e81d86fddcf",
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。"
+          },
+          {
+            "role": "user",
+            "content": "【章节标题】AUTHOR_TITLE 原文\n\n【原章纲与细纲】\n\n\n【下一章当前计划】\n\n\n【标准化后的完整章节正文】\nKeeper opened the gate.\nShe kept the promise.\n\n请输出 JSON："
+          }
+        ]
+      }
+    },
+    {
+      "variant": "plan",
+      "input": {
+        "title": "AUTHOR_TITLE 原文",
+        "content": "<p>Keeper opened the gate.</p><p>She kept the promise.</p>",
+        "currentPlan": "标题：Original chapter 0\n章纲：Original plan 原文 $&\n开场钩子：AUTHOR_HOOK 原文\n地点：AUTHOR_LOCATION 原文\n场景1：{\"sceneId\":\"original-scene\",\"title\":\"AUTHOR_SCENE 原文\",\"summary\":\"AUTHOR_SUMMARY 原文\",\"location\":\"AUTHOR_SPACE 原文\",\"conflict\":\"AUTHOR_CONFLICT 原文\",\"pace\":\"medium\",\"estimatedWords\":800}\n结尾悬念：AUTHOR_END 原文",
+        "nextPlan": "标题：Original chapter 1\n章纲：（空）"
+      },
+      "prepared": {
+        "normalizedText": "Keeper opened the gate.\nShe kept the promise.",
+        "sourceTextHash": "7f794d8d2ea708b00ab9ddece7a974215e61b5b9f63c0b8111f45e81d86fddcf",
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。"
+          },
+          {
+            "role": "user",
+            "content": "【章节标题】AUTHOR_TITLE 原文\n\n【原章纲与细纲】\n标题：Original chapter 0\n章纲：Original plan 原文 $&\n开场钩子：AUTHOR_HOOK 原文\n地点：AUTHOR_LOCATION 原文\n场景1：{\"sceneId\":\"original-scene\",\"title\":\"AUTHOR_SCENE 原文\",\"summary\":\"AUTHOR_SUMMARY 原文\",\"location\":\"AUTHOR_SPACE 原文\",\"conflict\":\"AUTHOR_CONFLICT 原文\",\"pace\":\"medium\",\"estimatedWords\":800}\n结尾悬念：AUTHOR_END 原文\n\n【下一章当前计划】\n标题：Original chapter 1\n章纲：（空）\n\n【标准化后的完整章节正文】\nKeeper opened the gate.\nShe kept the promise.\n\n请输出 JSON："
+          }
+        ]
+      }
+    },
+    {
+      "variant": "legacy-author-template",
+      "input": {
+        "title": "AUTHOR_TITLE 原文",
+        "content": "<p>Keeper opened the gate.</p><p>She kept the promise.</p>",
+        "currentPlan": "标题：Original chapter 0\n章纲：Original plan 原文 $&\n开场钩子：AUTHOR_HOOK 原文\n地点：AUTHOR_LOCATION 原文\n场景1：{\"sceneId\":\"original-scene\",\"title\":\"AUTHOR_SCENE 原文\",\"summary\":\"AUTHOR_SUMMARY 原文\",\"location\":\"AUTHOR_SPACE 原文\",\"conflict\":\"AUTHOR_CONFLICT 原文\",\"pace\":\"medium\",\"estimatedWords\":800}\n结尾悬念：AUTHOR_END 原文",
+        "nextPlan": "标题：Original chapter 1\n章纲：（空）"
+      },
+      "prepared": {
+        "normalizedText": "Keeper opened the gate.\nShe kept the promise.",
+        "sourceTextHash": "7f794d8d2ea708b00ab9ddece7a974215e61b5b9f63c0b8111f45e81d86fddcf",
+        "messages": [
+          {
+            "role": "system",
+            "content": "AUTHOR_SYSTEM 原文"
+          },
+          {
+            "role": "user",
+            "content": "AUTHOR_BODY Keeper opened the gate.\nShe kept the promise.\n【兼容追加：计划—正文对账】\n原章纲与细纲：\n标题：Original chapter 0\n章纲：Original plan 原文 $&\n开场钩子：AUTHOR_HOOK 原文\n地点：AUTHOR_LOCATION 原文\n场景1：{\"sceneId\":\"original-scene\",\"title\":\"AUTHOR_SCENE 原文\",\"summary\":\"AUTHOR_SUMMARY 原文\",\"location\":\"AUTHOR_SPACE 原文\",\"conflict\":\"AUTHOR_CONFLICT 原文\",\"pace\":\"medium\",\"estimatedWords\":800}\n结尾悬念：AUTHOR_END 原文\n下一章当前计划：\n标题：Original chapter 1\n章纲：（空）\n请在原 JSON 顶层同时输出 planReconciliation；每个条目必须带正文逐字 evidenceQuotes。"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "projects": [
+      {
+        "workspaceUid": "WS-4da3b084-fc27-4007-a4e9-a42917e3da83",
+        "workspacePurpose": "independent-work",
+        "name": "Original memory work",
+        "enableMultiWorld": false,
+        "activeWorldId": 1,
+        "activeWorkId": 1,
+        "createdAt": 1796017459678,
+        "updatedAt": 1796017459678,
+        "id": 1
+      }
+    ],
+    "worlds": [
+      {
+        "projectId": 1,
+        "identityKind": "workspace-scope",
+        "code": "S-2UF93Y-FK5YR5",
+        "name": "Original memory work",
+        "description": "",
+        "currentVersion": 0,
+        "createdAt": 1796017459678,
+        "updatedAt": 1796017459678,
+        "id": 1
+      }
+    ],
+    "works": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "code": "WORK-684c72ed-b0b4-427a-9b23-62a144f211ee",
+        "kind": "novel",
+        "novelProfile": "long",
+        "title": "Original memory work",
+        "description": "",
+        "genres": [
+          "fantasy"
+        ],
+        "status": "drafting",
+        "targetWordCount": 100000,
+        "currentWordCount": 0,
+        "includeCultivationProgressInAI": false,
+        "activeCharacterDrivenPlanId": null,
+        "activeNarrativeModuleId": null,
+        "postAdoptionPolicy": "suggest",
+        "postAdoptionTaskTypes": [
+          "organization",
+          "memory",
+          "retrieval",
+          "consistency"
+        ],
+        "postAdoptionBudget": {
+          "maxModelCalls": 2,
+          "maxInputTokens": 48000,
+          "maxOutputTokens": 16000,
+          "maxCostUsd": 0.25,
+          "allowUnknownCost": false
+        },
+        "createdAt": 1796017459678,
+        "updatedAt": 1796017459678,
+        "id": 1
+      }
+    ],
+    "outlineNodes": [
+      {
+        "projectId": 1,
+        "parentId": null,
+        "type": "chapter",
+        "title": "Original chapter 0",
+        "summary": "Original plan 原文 $&",
+        "order": 0,
+        "worldGroupId": null,
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000,
+        "ragDocumentId": "res:v1:outline-node:dd098abe-33f0-40fe-94a3-8b9e4278727b",
+        "workId": 1,
+        "worldId": null,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "parentId": null,
+        "type": "chapter",
+        "title": "Original chapter 1",
+        "summary": "",
+        "order": 1,
+        "worldGroupId": null,
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000,
+        "ragDocumentId": "res:v1:outline-node:bbe85e4c-512f-4a00-812d-830c72cd17ee",
+        "workId": 1,
+        "worldId": null,
+        "id": 2
+      }
+    ],
+    "chapters": [
+      {
+        "projectId": 1,
+        "outlineNodeId": 1,
+        "title": "Original chapter 0",
+        "content": "<p>Keeper opened the gate.</p><p>She kept the promise.</p>",
+        "wordCount": 9,
+        "status": "draft",
+        "order": 0,
+        "notes": "",
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000,
+        "ragDocumentId": "res:v1:chapter:db18f897-73b3-4ee4-802c-f2a9c16cd198",
+        "workId": 1,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "outlineNodeId": 2,
+        "title": "Original chapter 1",
+        "content": "",
+        "wordCount": 9,
+        "status": "draft",
+        "order": 1,
+        "notes": "",
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000,
+        "ragDocumentId": "res:v1:chapter:7a54861a-9557-4003-8f06-1ab4fc4d559c",
+        "workId": 1,
+        "id": 2
+      }
+    ],
+    "promptTemplates": [
+      {
+        "scope": "system",
+        "assetId": "SF-CORE-chapter.memory",
+        "moduleKey": "chapter.memory",
+        "promptType": "extract",
+        "name": "内置-章节连续性记忆",
+        "description": "一次调用同时提取章节摘要、下一章承接 handoff 与计划正文对账；引文 offset 由系统回查，不信任模型位置。",
+        "isDefault": true,
+        "systemPrompt": "你是长篇小说的章节连续性记忆抽取器。只根据给定正文提取，不补写、不推测未来、不混入其他章节信息。\n\n输出必须是一个 JSON 对象，不要 Markdown 围栏或解释：\n{\n  \"summary\": \"客观摘要；覆盖全章实际发生的关键信息，长度随章节信息量自然伸缩\",\n  \"handoff\": {\n    \"finalScene\": {\n      \"location\": \"结尾地点；未知则空字符串\",\n      \"storyTime\": \"结尾故事时间；未知则空字符串\",\n      \"activeCharacters\": [\"结尾现场角色\"],\n      \"lastAction\": \"正文最后已发生的关键动作；未知则空字符串\"\n    },\n    \"stateChanges\": [\"本章明确发生的状态变化\"],\n    \"knowledgeChanges\": [\"角色本章新获得或失去的知识\"],\n    \"commitments\": [\"明确承诺、命令、期限或必须履行的约束\"],\n    \"openLoops\": [\"章末仍未解决、下一章应承接的问题\"],\n    \"immediateNextIntent\": \"章末明确的下一步意图；未知则空字符串\",\n    \"evidenceQuotes\": [\n      {\n        \"quote\": \"从正文逐字复制的短引文\",\n        \"prefix\": \"用于同文重复时消歧的引文前短锚点；可空\",\n        \"suffix\": \"用于同文重复时消歧的引文后短锚点；可空\"\n      }\n    ]\n  },\n  \"planReconciliation\": {\n    \"completedGoals\": [{\"text\": \"已完成目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"unfinishedGoals\": [{\"text\": \"原计划尚未完成的目标\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"deviations\": [{\"text\": \"实际走向相对原计划的偏移\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"newConstraints\": [{\"text\": \"正文新增、后续必须遵守的约束\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"nextChapterImpacts\": [{\"text\": \"对下一章计划的冲突或影响\", \"evidenceQuotes\": [{\"quote\": \"正文逐字引文\", \"prefix\": \"\", \"suffix\": \"\"}]}],\n    \"proposedOutlineSummary\": \"基于实际正文的本章章纲候选；没有必要更新则空字符串\"\n  }\n}\n\n规则：\n1. summary 与 handoff 必须来自同一次阅读；\n2. finalScene、lastAction、openLoops、immediateNextIntent 以正文结尾为准；\n3. stateChanges、knowledgeChanges、commitments 要覆盖整章；\n4. evidenceQuotes 必须逐字复制正文，禁止编造；不要输出 offset；\n5. planReconciliation 必须比较原计划与实际正文；每个条目至少带一条正文逐字证据，没有证据就不要输出；\n6. 实际已发生内容优先于过时计划；不要自动替作者决定更新，只给候选；\n7. 没有依据的字段用空字符串或空数组，不要猜测。",
+        "userPromptTemplate": "【章节标题】{{chapterTitle}}\n\n【原章纲与细纲】\n{{chapterPlan}}\n\n【下一章当前计划】\n{{nextChapterPlan}}\n\n【标准化后的完整章节正文】\n{{chapterText}}\n\n请输出 JSON：",
+        "variables": [
+          "chapterTitle",
+          "chapterPlan",
+          "nextChapterPlan",
+          "chapterText"
+        ],
+        "isActive": true,
+        "id": 100,
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000
+      }
+    ],
+    "detailedOutlines": [
+      {
+        "projectId": 1,
+        "outlineNodeId": 1,
+        "openingHook": "AUTHOR_HOOK 原文",
+        "endingCliffhanger": "AUTHOR_END 原文",
+        "sceneLocation": "AUTHOR_LOCATION 原文",
+        "scenes": [
+          {
+            "sceneId": "original-scene",
+            "title": "AUTHOR_SCENE 原文",
+            "summary": "AUTHOR_SUMMARY 原文",
+            "location": "AUTHOR_SPACE 原文",
+            "conflict": "AUTHOR_CONFLICT 原文",
+            "pace": "medium",
+            "estimatedWords": 800
+          }
+        ],
+        "createdAt": 1920000000000,
+        "updatedAt": 1920000000000,
+        "ragDocumentId": "res:v1:detailed-outline:9c6e1c36-8a44-4adc-a620-cd6979ab2429",
+        "workId": 1,
+        "worldId": null,
+        "id": 1
+      }
+    ]
+  },
+  "contract": {
+    "version": 1,
+    "objective": "完成章节 #1 正文采纳后的七域交接、章节记忆、检索与确定性一致性守卫",
+    "workflowKind": "multi-domain-sequential",
+    "scope": {
+      "projectId": 1,
+      "worldGroupId": null,
+      "chapterIds": [
+        1
+      ]
+    },
+    "permissions": {
+      "contextSourceKeys": [
+        "chapterContent",
+        "chapterOutline",
+        "detailedOutline",
+        "stateCards",
+        "currentFacts",
+        "characters",
+        "characterRelations",
+        "itemLedger",
+        "foreshadows",
+        "storyArcs",
+        "storylineProgress",
+        "canonAssertions",
+        "characterKnowledge",
+        "retrievedPassages",
+        "chapterContinuityHandoff",
+        "previousPlanReconciliation",
+        "heldItems"
+      ],
+      "writeTargets": [
+        {
+          "table": "chapters",
+          "fields": [
+            "summary",
+            "summarySourceTextHash",
+            "summaryTextNormalizationVersion",
+            "continuityHandoff",
+            "planReconciliation"
+          ],
+          "mode": "candidate-only"
+        },
+        {
+          "table": "stateCards",
+          "fields": [
+            "category",
+            "entityName",
+            "fields",
+            "lastChapterId"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "temporalFacts",
+          "fields": [],
+          "adoptionExtension": "fact-ledger",
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "itemLedger",
+          "fields": [
+            "itemName",
+            "action",
+            "quantity",
+            "heldByName",
+            "characterId",
+            "chapterId",
+            "chapterTitle",
+            "note"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "storyTimelineEvents",
+          "fields": [
+            "title",
+            "storyTime",
+            "importance",
+            "description",
+            "chapterId",
+            "chapterTitle",
+            "order"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "characterRelations",
+          "fields": [
+            "fromCharacterId",
+            "toCharacterId",
+            "relationType",
+            "label",
+            "description",
+            "isBidirectional"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "foreshadows",
+          "fields": [
+            "status",
+            "plantChapterId",
+            "echoChapterIds",
+            "resolveChapterId",
+            "notes"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "storylineProgress",
+          "fields": [
+            "arcId",
+            "currentStageId",
+            "status",
+            "progressNote",
+            "lastActiveChapterId",
+            "lastActiveChapterTitle",
+            "involvedEntities",
+            "evidenceQuote"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "storylineCrossings",
+          "fields": [
+            "arcIdA",
+            "arcIdB",
+            "chapterId",
+            "chapterTitle",
+            "note",
+            "evidenceQuote"
+          ],
+          "mode": "author-confirmed"
+        },
+        {
+          "table": "storyArcs",
+          "fields": [
+            "name",
+            "type",
+            "description",
+            "stages"
+          ],
+          "mode": "author-confirmed"
+        }
+      ]
+    },
+    "executionBindings": [
+      {
+        "stepId": "chapter-post-adoption:organization",
+        "version": 1,
+        "skillId": "prose.organize.v2",
+        "skillVersion": 1,
+        "promptVersion": "chapter-organization-v5",
+        "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+        "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+      },
+      {
+        "stepId": "chapter-post-adoption:memory",
+        "version": 1,
+        "skillId": "prose.memory.v2",
+        "skillVersion": 1,
+        "promptVersion": "chapter-memory-v2",
+        "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+        "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+      },
+      {
+        "stepId": "chapter-post-adoption:consistency",
+        "version": 1,
+        "skillId": "prose.consistency",
+        "skillVersion": 1,
+        "promptVersion": "chapter-consistency-guard-v1",
+        "toolSchemaVersion": "agent-read-tools-v24-task-policy-read-budget-v1",
+        "toolSchemaHash": "d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab"
+      }
+    ],
+    "budget": {
+      "maxModelCalls": 2,
+      "maxToolCalls": 0,
+      "maxInputTokens": 48000,
+      "maxOutputTokens": 16000,
+      "maxAttemptsPerStep": 2,
+      "maxProtocolErrors": 1
+    },
+    "acceptance": [
+      {
+        "id": "chapter-post-adoption.retrieval",
+        "kind": "deterministic-check",
+        "required": true
+      },
+      {
+        "id": "chapter-post-adoption.organization",
+        "kind": "author-confirmed",
+        "required": true
+      },
+      {
+        "id": "chapter-post-adoption.memory",
+        "kind": "adoption-committed",
+        "required": true
+      },
+      {
+        "id": "chapter-post-adoption.consistency",
+        "kind": "deterministic-check",
+        "required": true
+      },
+      {
+        "id": "chapter-post-adoption.post-state",
+        "kind": "post-state-matches",
+        "required": true
+      }
+    ],
+    "verificationPlan": [
+      {
+        "id": "chapter-post-adoption.terminal",
+        "kind": "terminal",
+        "verifier": "chapter-post-adoption-terminal-v2",
+        "criterionIds": [
+          "chapter-post-adoption.retrieval",
+          "chapter-post-adoption.organization",
+          "chapter-post-adoption.memory",
+          "chapter-post-adoption.consistency",
+          "chapter-post-adoption.post-state"
+        ]
+      }
+    ],
+    "failurePolicy": {
+      "onProtocolError": "retry",
+      "onVerificationFailure": "fail",
+      "onStaleInput": "pause-for-author"
+    }
+  }
+}

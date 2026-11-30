@@ -4,6 +4,9 @@ import type {
   ChatMessage,
 } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
+import type { LangCode } from '../../../i18n/catalog'
+import { chapterMemoryTextV1 } from '../../../i18n/chapter-memory-source'
+import { captureChapterMemoryInstructionsV1, type ChapterMemoryInstructionsV1 } from '../chapter-memory/instructions'
 import { renderPrompt } from '../prompt-engine'
 import {
   CHAPTER_TEXT_NORMALIZATION_VERSION,
@@ -66,20 +69,28 @@ export async function prepareChapterMemoryRequest(
   chapterContent: string,
   chapterPlan = '',
   nextChapterPlan = '',
+  language?: LangCode | ChapterMemoryInstructionsV1,
 ): Promise<PreparedChapterMemoryRequest> {
+  const instructions = typeof language === 'string' ? await captureChapterMemoryInstructionsV1(language) : language
   const normalizedText = normalizeChapterText(chapterContent)
   const sourceTextHash = await hashChapterText(chapterContent)
-  const tpl = usePromptStore.getState().getActive('chapter.memory')
+  const tpl = instructions?.template ?? usePromptStore.getState().getActive('chapter.memory')
   const { messages } = renderPrompt(tpl, {
     chapterTitle,
     chapterText: normalizedText,
     chapterPlan,
     nextChapterPlan,
-  })
+  }, instructions ? { locale: instructions.locale } : undefined)
   if (chapterPlan && !tpl.variables.includes('chapterPlan')) {
     const last = messages[messages.length - 1]
     if (last?.role === 'user') {
-      last.content += [
+      last.content += instructions ? [
+        '',
+        chapterMemoryTextV1(instructions.locale, 'compatHeader', undefined, instructions.messages),
+        chapterMemoryTextV1(instructions.locale, 'compatCurrent', { text: chapterPlan }, instructions.messages),
+        chapterMemoryTextV1(instructions.locale, 'compatNext', { text: nextChapterPlan || chapterMemoryTextV1(instructions.locale, 'none', undefined, instructions.messages) }, instructions.messages),
+        chapterMemoryTextV1(instructions.locale, 'compatRule', undefined, instructions.messages),
+      ].join('\n') : [
         '',
         '【兼容追加：计划—正文对账】',
         `原章纲与细纲：\n${chapterPlan}`,

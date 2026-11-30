@@ -1,4 +1,5 @@
 import { db } from '../../db/schema'
+import type { ChapterMemoryInstructionsV1 } from '../../ai/chapter-memory/instructions'
 import {
   getChapterDerivedMemoryStatus,
   hashChapterText,
@@ -207,8 +208,8 @@ function assertChapterPostAdoptionExecutionBindingsV1(snapshot: AgentRunSnapshot
   }
   if (selected.has('memory')) {
     if (!memory) throw new Error('正文后处理缺少章节记忆 Skill/Prompt 执行绑定。')
-    const { stepId: _memoryStepId, ...memoryBinding } = memory
-    if (memoryBinding.version !== 1) throw new Error('正文后处理当前只接受历史 V1 Skill 执行绑定。')
+    if (memory.version !== 1) throw new Error('正文后处理当前只接受历史 V1 Skill 执行绑定。')
+    const { stepId: _memoryStepId, instructionLocale: _memoryLocale, promptExecution: _memoryPrompt, ...memoryBinding } = memory
     const memorySkill = memoryBinding.skillId === MEMORY_SKILL_V1_LEGACY.id
       ? MEMORY_SKILL_V1_LEGACY : MEMORY_SKILL_V1
     assertAgentSkillExecutionBindingV1(memoryBinding, memorySkill, '章节记忆执行绑定')
@@ -234,6 +235,7 @@ export function buildChapterPostAdoptionRunContractV1(input: {
   }
   authorization?: PostAdoptionAuthorizationSnapshotV1
   parentRelation?: string
+  memoryInstructions?: Pick<ChapterMemoryInstructionsV1, 'locale' | 'binding'>
 }) {
   const taskTypes = input.authorization?.taskTypes ?? ['organization', 'memory', 'retrieval', 'consistency']
   const contextSourceKeys = authorizedContextSourceKeys(taskTypes)
@@ -300,6 +302,7 @@ export function buildChapterPostAdoptionRunContractV1(input: {
       ...(taskTypes.includes('memory') ? [{
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory,
         ...createAgentSkillExecutionBindingV1(MEMORY_SKILL_V1),
+        ...(input.memoryInstructions ? { instructionLocale: input.memoryInstructions.locale, promptExecution: input.memoryInstructions.binding } : {}),
       }] : []),
       ...(taskTypes.includes('consistency') ? [{
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.consistency,
@@ -373,6 +376,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
     artifactHash: string
   }
   authorization?: PostAdoptionAuthorizationSnapshotV1
+  memoryInstructions?: Pick<ChapterMemoryInstructionsV1, 'locale' | 'binding'>
 }): Promise<AgentRunSnapshotV1> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
@@ -440,6 +444,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         parent: input.parent,
         parentRelation,
         authorization: input.authorization,
+        memoryInstructions: input.memoryInstructions,
       }),
     })
     return recoverChapterPostAdoptionAuthorizationV1(input.scope, created)

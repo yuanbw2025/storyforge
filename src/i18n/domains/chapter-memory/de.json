@@ -1,0 +1,18 @@
+{
+  "opening": "Anfangsaufhänger: {text}",
+  "location": "Ort: {text}",
+  "scene": "Szene {index}: {text}",
+  "ending": "Spannung am Ende: {text}",
+  "title": "Titel: {text}",
+  "outline": "Kapitelgliederung: {text}",
+  "empty": "(leer)",
+  "compatHeader": "[Kompatibilitätsergänzung: Plan-Text-Abgleich]",
+  "compatCurrent": "Ursprüngliche Kapitel- und Szenengliederung:\n{text}",
+  "compatNext": "Aktueller Plan für das nächste Kapitel:\n{text}",
+  "none": "(keiner)",
+  "compatRule": "Auch planReconciliation an der Wurzel des ursprünglichen JSON ausgeben. Jeder Eintrag muss evidenceQuotes mit wortgetreuen Zitaten aus dem Text enthalten.",
+  "changed": "Die eingefrorenen Anweisungen für das Kapitelgedächtnis haben sich geändert. Es wurde kein Modellaufruf gesendet; bitte neu beginnen.",
+  "cancelled": "Kapitelgedächtnis abgebrochen",
+  "unknownChapter": "Unbekanntes Kapitel",
+  "failed": "Das Extrahieren des Kapitelgedächtnisses ist fehlgeschlagen. Ihr Text bleibt erhalten. Prüfen Sie vor einem erneuten Versuch die Diagnose."
+}

@@ -1,0 +1,18 @@
+{
+  "opening": "Aggancio iniziale: {text}",
+  "location": "Luogo: {text}",
+  "scene": "Scena {index}: {text}",
+  "ending": "Suspense finale: {text}",
+  "title": "Titolo: {text}",
+  "outline": "Scaletta del capitolo: {text}",
+  "empty": "(vuoto)",
+  "compatHeader": "[Aggiunta di compatibilità: confronto tra piano e testo]",
+  "compatCurrent": "Scaletta originale del capitolo e delle scene:\n{text}",
+  "compatNext": "Piano attuale del capitolo successivo:\n{text}",
+  "none": "(nessuno)",
+  "compatRule": "Includere anche planReconciliation alla radice del JSON originale. Ogni voce deve contenere evidenceQuotes copiate letteralmente dal testo.",
+  "changed": "Le istruzioni congelate della memoria del capitolo sono cambiate. Nessuna chiamata al modello è stata effettuata; ricomincia.",
+  "cancelled": "Memoria del capitolo annullata",
+  "unknownChapter": "Capitolo sconosciuto",
+  "failed": "L’estrazione della memoria del capitolo non è riuscita. Il testo è conservato. Controlla la diagnosi prima di riprovare."
+}

@@ -79,6 +79,7 @@ import EmotionBeatCard from './EmotionBeatCard'
 import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
 import { getLang, translate, useTranslation } from '../../i18n'
+import { chapterMemoryTextV1 } from '../../i18n/chapter-memory-source'
 import { displayContextPreview, displayContextPreviewFailure, contextPreviewOriginalDiagnostic, ContextPreviewError, type ContextPreviewKey, type ContextPreviewFailureNotice } from '../../i18n/context-preview'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
@@ -2779,20 +2780,23 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   // ── NS-1: 单次生成 summary + continuity handoff ──
   const handleChapterMemory = async (task: {
+    instructionLocale?: import('../../i18n/catalog').LangCode
     chapterId: number
     chapterTitle: string
     chapterContent: string
   }): Promise<'written' | 'stale' | 'parse-error' | 'failed'> => {
+    const instructionLocale = task.instructionLocale ?? getLang()
     setAutoProcessing('memory')
     try {
       console.log('[ChapterMemory] 开始统一抽取:', task.chapterTitle)
       const result = await runChapterMemoryTask({
         projectId: project.id!,
         ...task,
-        call: messages => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, {
+        instructionLocale,
+        call: (messages, beforeModelDispatch) => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, {
           category: 'chapter.memory',
           projectId: project.id!,
-        }, undefined, undefined, { responseFormat: 'json_object' }),
+        }, undefined, beforeModelDispatch ? { beforeModelDispatch } : undefined, { responseFormat: 'json_object' }),
       })
       if (result.status === 'written') {
         await refreshChapter(task.chapterId)
@@ -2813,11 +2817,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   const handleManualMemory = async () => {
     if (!currentChapter?.id || !plainText.trim() || autoProcessing === 'memory') return
+    const instructionLocale = getLang()
     const chapterId = currentChapter.id
-    const chapterTitle = outlineNode?.title || currentChapter.title || '未知章节'
+    const chapterTitle = outlineNode?.title || currentChapter.title || chapterMemoryTextV1(instructionLocale, 'unknownChapter')
     const persisted = await persistCurrentEditorContent()
     if (!persisted) return
-    await handleChapterMemory({ chapterId, chapterTitle, chapterContent: persisted.html })
+    await handleChapterMemory({ instructionLocale, chapterId, chapterTitle, chapterContent: persisted.html })
   }
 
   const handleSaveReconciliation = async (actions: ReconciliationActionMap) => {

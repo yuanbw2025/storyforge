@@ -258,6 +258,19 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-narrative-template-resources.test.ts')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:domains\/chapter-memory\/|chapter-memory(?:-source)?\.)/.test(path)
+    || /^src\/lib\/ai\/chapter-memory\/(?:instructions|run-chapter-memory|plan-reconciliation)\.ts$/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/ai/adapters/chapter-memory-adapter.ts',
+      'src/lib/prose/post-adoption-runner.ts', 'src/lib/agent/run/chapter-post-adoption-durable.ts',
+      'src/lib/agent/master-post-adoption.ts', 'src/components/editor/ChapterEditor.tsx',
+      'tests/fixtures/i18n/chapter-memory-runtime-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-chapter-memory-runtime.test.ts', 'tests/regression/R-NS1-T2-chapter-memory-adapter.test.ts',
+      'tests/regression/R-NS1-T3-chapter-memory-task.test.ts', 'tests/regression/R-HARNESS20-chapter-post-adoption-durable.test.ts',
+      'tests/regression/R-HARNESS41-consistency-post-adoption.test.ts', 'tests/regression/R-HARNESS42-post-adoption-resume-plan.test.ts',
+      'tests/regression/R-PROGRESS1-post-adoption-policy.test.ts', 'tests/regression/R-LONGFORM-agent-post-adoption.test.ts',
+      'tests/regression/R-I18N-narrative-template-resources.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/structured-output-repair\/|structured-output-repair(?:-source)?\.|outline-rules-repair\.)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/agent/structured-output-pipeline.ts', 'src/lib/agent/team-execution.ts',
       'src/lib/agent/orchestrator.ts', 'src/lib/agent/canon-validator.ts', 'src/lib/agent/outline-rules-errors.ts',

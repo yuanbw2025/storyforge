@@ -11,11 +11,13 @@ import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1 } from '../prose
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { htmlToPlainText } from '../utils/html'
 import { useAIConfigStore } from '../../stores/ai-config'
+import { getLang } from '../../i18n'
 
 /** Once a master phase is verified, link each adopted chapter to the shared downstream chain. */
 export async function prepareMasterChapterPostAdoptionV1(input: {
   scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean
 }): Promise<string[]> {
+  const instructionLocale = getLang()
   const restored = await restoreMasterAgentCandidatesV1(input)
   const parent = restored.snapshot
   if (parent.projection.state !== 'completed' || !parent.projection.terminalReceiptHash) throw new Error('主 Agent 本阶段尚未通过终验。')
@@ -36,7 +38,7 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
       messages.push(`${chapter.title}：章后处理记录已存在，请在正文页查看或继续。`)
       continue
     }
-    const task = { chapterId: chapter.id, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: input.runId, receiptHash: parent.projection.terminalReceiptHash, artifactHash: await hashChapterText(chapter.content) } }
+    const task = { instructionLocale, chapterId: chapter.id, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: input.runId, receiptHash: parent.projection.terminalReceiptHash, artifactHash: await hashChapterText(chapter.content) } }
     const aiConfig = useAIConfigStore.getState().config
     const prepared = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
     if (!prepared.snapshot) { messages.push(`${chapter.title}：${prepared.reason ?? '章后任务未启动'}`); continue }

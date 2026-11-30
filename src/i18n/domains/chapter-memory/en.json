@@ -1,0 +1,18 @@
+{
+  "opening": "Opening hook: {text}",
+  "location": "Location: {text}",
+  "scene": "Scene {index}: {text}",
+  "ending": "Closing suspense: {text}",
+  "title": "Title: {text}",
+  "outline": "Chapter outline: {text}",
+  "empty": "(empty)",
+  "compatHeader": "[Compatibility addition: plan-to-prose reconciliation]",
+  "compatCurrent": "Original chapter and scene outline:\n{text}",
+  "compatNext": "Current plan for the next chapter:\n{text}",
+  "none": "(none)",
+  "compatRule": "Also include planReconciliation at the root of the original JSON. Every entry must include evidenceQuotes copied verbatim from the prose.",
+  "changed": "The frozen chapter-memory instructions have changed. No model call was made; start again.",
+  "cancelled": "Chapter memory cancelled",
+  "unknownChapter": "Unknown chapter",
+  "failed": "Chapter memory extraction failed. Your prose is preserved. Review the diagnostic before retrying."
+}

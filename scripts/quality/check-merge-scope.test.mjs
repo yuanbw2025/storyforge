@@ -976,3 +976,20 @@ test('native volume/chapter/scene/memory/foreshadow assets retain complete resou
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('chapter memory language edits retain canonical plan hashes, native dispatch guards and durable recovery', () => {
+  for (const path of ['src/i18n/domains/chapter-memory/de.json', 'src/i18n/chapter-memory.ts', 'src/i18n/chapter-memory-source.ts',
+    'src/lib/ai/chapter-memory/instructions.ts', 'src/lib/ai/chapter-memory/plan-reconciliation.ts', 'src/lib/ai/chapter-memory/run-chapter-memory.ts',
+    'src/lib/ai/adapters/chapter-memory-adapter.ts', 'src/lib/prose/post-adoption-runner.ts',
+    'src/lib/agent/run/chapter-post-adoption-durable.ts', 'src/lib/agent/master-post-adoption.ts',
+    'src/components/editor/ChapterEditor.tsx', 'tests/fixtures/i18n/chapter-memory-runtime-legacy-v1.json']) {
+    const selected = plan([path], existsSync)
+    for (const suite of ['R-I18N-chapter-memory-runtime.test.ts', 'R-NS1-T2-chapter-memory-adapter.test.ts',
+      'R-NS1-T3-chapter-memory-task.test.ts', 'R-HARNESS20-chapter-post-adoption-durable.test.ts',
+      'R-HARNESS41-consistency-post-adoption.test.ts', 'R-HARNESS42-post-adoption-resume-plan.test.ts',
+      'R-PROGRESS1-post-adoption-policy.test.ts', 'R-LONGFORM-agent-post-adoption.test.ts', 'R-I18N-narrative-template-resources.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})

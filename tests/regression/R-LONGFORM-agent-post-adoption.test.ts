@@ -152,7 +152,7 @@ describe.sequential('longform main Agent chapter post-adoption handoff', () => {
     expect(model.mock.calls[0]).toEqual([
       'prose.chapter.memory.v2', expect.any(Array), useAIConfigStore.getState().config,
       { category: 'chapter.memory', projectId: fixture.project.id!, contextOverflowPolicy: 'reject' },
-      undefined, undefined, { responseFormat: 'json_object' },
+      undefined, { beforeModelDispatch: expect.any(Function) }, { responseFormat: 'json_object' },
     ])
     expect((await db.chapters.get(chapter.id!))?.summary).toContain('查验旧信')
     expect((await readAgentRunV1(fixture.scope, child.run.id)).projection.state).toBe('completed')

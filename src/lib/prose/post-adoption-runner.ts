@@ -21,8 +21,13 @@ import { buildChapterPostAdoptionResumePlanV1, isChapterPostAdoptionStepRunnable
 import { nextChapterPostAdoptionAttemptV1, beginChapterPostAdoptionStepV1, createChapterPostAdoptionDurableRunV1, failChapterPostAdoptionStepV1, recordChapterPostAdoptionOutputV1, scheduleChapterPostAdoptionStepsV1, succeedChapterPostAdoptionStepV1, verifyChapterPostAdoptionRunV1, CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1, CHAPTER_POST_ADOPTION_STEP_IDS_V1, type ChapterPostAdoptionStepIdV1 } from '../agent/run/chapter-post-adoption-durable'
 import { rebuildChapterChunks, ensureChunkEmbeddings, rebuildProjectNarrativeSummaries } from '../retrieval/retrieval'
 import { isEmbeddingReady } from '../ai/adapters/embedding-adapter'
+import { getLang, type LangCode } from '../../i18n'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import { chapterMemoryTextV1 } from '../../i18n/chapter-memory-source'
+import { captureChapterMemoryInstructionsV1 } from '../ai/chapter-memory/instructions'
 
 export interface ChapterPostAdoptionTaskV1 {
+  instructionLocale?: LangCode
   chapterId: number
   chapterTitle: string
   chapterContent: string
@@ -49,6 +54,7 @@ export async function runChapterPostAdoptionV1(input: {
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
+  const requestedLocale = task.instructionLocale ?? getLang()
     const scope = await resolveScopeLike(project.id!)
     const transitionChapter = await db.chapters.get(task.chapterId)
     if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new Error('章后处理目标不属于当前作品。')
@@ -75,7 +81,12 @@ export async function runChapterPostAdoptionV1(input: {
           worldGroupId: transitionWorldGroupId,
           chapterId: task.chapterId,
           parent: task.parent,
+          memoryInstructions: await captureChapterMemoryInstructionsV1(requestedLocale),
         })
+    const memoryBinding = snapshot.contract.executionBindings?.find(binding => binding.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)
+    const memoryLocale = memoryBinding?.version === 1 ? memoryBinding.instructionLocale : undefined
+    const memoryPromptExecution = memoryBinding?.version === 1 ? memoryBinding.promptExecution : undefined
+    if (memoryLocale !== undefined && (!memoryPromptExecution || memoryPromptExecution.moduleKey !== 'chapter.memory')) throw new Error(chapterMemoryTextV1(getLang(), 'changed'))
     if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== task.chapterId) {
       throw new Error('章节后处理恢复运行与当前章节不匹配。')
     }
@@ -92,7 +103,9 @@ export async function runChapterPostAdoptionV1(input: {
     const assembledFor = async (
       sourceKeys: readonly string[],
       requestConfig = aiConfig,
+      locale?: LangCode,
     ) => assembleContext({
+      ...(locale === undefined ? {} : { locale }),
       projectId: project.id!,
       scope,
       worldGroupId: transitionWorldGroupId,
@@ -262,6 +275,7 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryAssembly = await assembledFor(
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.memory,
         memoryRequestConfig,
+        memoryLocale,
       )
       updateSnapshot(await beginChapterPostAdoptionStepV1({
         scope,
@@ -281,7 +295,9 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryResult = await runChapterMemoryTask({
         signal,
         projectId: project.id!,
-        call: messages => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, undefined, { responseFormat: 'json_object' }),
+        instructionLocale: memoryLocale,
+        expectedPromptExecution: memoryPromptExecution,
+        call: (messages, beforeModelDispatch) => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, beforeModelDispatch ? { beforeModelDispatch } : undefined, { responseFormat: 'json_object' }),
         chapterId: task.chapterId,
         chapterTitle: task.chapterTitle,
         chapterContent: task.chapterContent,
@@ -309,7 +325,8 @@ export async function runChapterPostAdoptionV1(input: {
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory,
         ...failure,
       }))
-      callbacks.onError?.(error instanceof Error ? error.message : '章节记忆后处理失败')
+      callbacks.onError?.(memoryLocale === undefined ? error instanceof Error ? error.message : '章节记忆后处理失败'
+        : isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : chapterMemoryTextV1(getLang(), 'failed'))
     } finally {
       callbacks.onPhase?.('idle')
     }
@@ -454,6 +471,7 @@ export async function prepareChapterPostAdoptionV1(input: {
   project: Project; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
 }) {
   const { project, aiConfig, task } = input
+  const instructionLocale = task.instructionLocale ?? getLang()
   const scope = await resolveScopeLike(project.id!)
   const invalidation = await invalidateChapterPostAdoptionDerivativesV1({ scope, chapterId: task.chapterId })
   const settings = await readWorkPostAdoptionSettingsV1(scope)
@@ -471,6 +489,7 @@ export async function prepareChapterPostAdoptionV1(input: {
   if (settings.policy === 'auto-with-budget' && !preflight.allowed) return { settings, invalidation, snapshot: null, reason: preflight.reason }
   const chapter = await db.chapters.get(task.chapterId)
   const outline = chapter?.outlineNodeId == null ? null : await db.outlineNodes.get(chapter.outlineNodeId)
-  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization })
+  const memoryInstructions = settings.taskTypes.includes('memory') ? await captureChapterMemoryInstructionsV1(instructionLocale) : undefined
+  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization, memoryInstructions })
   return { settings, invalidation, snapshot, reason: null }
 }
