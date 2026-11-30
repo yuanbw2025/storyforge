@@ -1,0 +1,32 @@
+/* Self-hosted complete fonts: loaded only when the theme uses these families. */
+@font-face {
+  font-family: 'StoryForge Brush';
+  src: url('../assets/fonts/ma-shan-zheng-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'StoryForge WenKai';
+  src: url('../assets/fonts/lxgw-wenkai-tc-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root[data-theme='warm-xuan'] {
+  --font-sans: 'StoryForge WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  --font-serif: 'StoryForge WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  --font-heading: 'StoryForge Brush', 'StoryForge WenKai', 'Kaiti SC', 'KaiTi', serif;
+}
+
+/* Product shells have their own font stacks; keep this override theme-scoped. */
+:root[data-theme='warm-xuan'] .longform-app {
+  font-family: var(--font-sans);
+}
+
+:root[data-theme='warm-xuan'] .longform-app :is(h1, h2, h3):not(:where(.tiptap-editor *, .cm-editor *, .sf-prose *)),
+:root[data-theme='warm-xuan'] :is(.lf-top nav, .lf-modes button, .lf-subtabs button) {
+  font-family: var(--font-heading);
+}
