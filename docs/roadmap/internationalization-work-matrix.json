@@ -8914,6 +8914,39 @@
         "完整模板仍67/251、select14/53，尚余184份/39项。其余产品页面和流程、客户端/播放器/帮助/媒资/计量、普通多语言意图及真实模型/视觉/原生/人工/发行验收继续。既有8条过期Skill未改日期或反复空跑；本批零真实模型、零浏览器和前台窗口。外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "structured-repair-92",
+      "date": "2026-11-30",
+      "baseCommit": "3cf2516a9eece7fff6439743a8f79c2eb1b26ab5",
+      "sourceCommit": "ba085f41f722d8d5f53f97d690dea756b5ac908d",
+      "verificationCommit": "ba085f41f722d8d5f53f97d690dea756b5ac908d",
+      "status": "shared-native-repair-and-owned-three-module-transport-verified;other-products-and-whole-project-pending",
+      "scope": [
+        "共享结构修复批次92（structured-repair-92）：基线3cf2516a9，实现ba085f41f。属于共享产品能力研发，新增structured-output-repair的24项六语言资源，覆盖完整JSON修复指令、根/字段约束、问题与原始响应标题、Canon打回反馈及修复调用标签。主Agent的17处受预算管理节点调用均从原task捕获语言，等待中切换界面不影响本轮；无语言通道的旧调用保持原中文路径，不读取后来的全局设置。原Work/World、交接物、媒资和S1/S2/S3 owner不变，没有新表、schema或作品语言设置。",
+        "角色剧情、角色修订和创作规则沿原instructionResourceVersion绑定修复词典、已有自有错误/守卫及一致性词典。发送前核对同一版本；修复资源在第一次响应后发生变化时，第二次模型调用被阻止。自有解析/门禁错误按明确临时身份翻译，Canon物品问题复用已经验证的一致性描述；原人物名、物品名、引文、schema/target/code/path和原始模型响应保留。未知其它产品诊断在修复消息中使用同语言的code/path约束说明，细节仍完整保留在原证据中；其详细本地化须随对应产品继续处理，不能称全部产品错误已完成。",
+        "端到端测试发现角色修订把解析plan包成candidate时丢失原临时结构证据，已通过原WeakMap把同一份证据传到不变的候选DTO。当前运行由原durable流程记录实际两次尝试，未重写旧候选或合同。原Error.message、分类与fingerprint不被显示层翻译改写，权限/作用域/stale/长度/服务失败和最多一次受控修复限制保持。"
+      ],
+      "evidence": [
+        {
+          "command": "Actual six-language durable repair, no-resend recovery and failure boundaries",
+          "result": "15文件414个唯一Vitest用例通过：14文件389项关联闭包加独立主基线25项；新增72项。六语言乘三模块的18条实际durable传输使用合成响应，首轮严格解析失败、第二轮修复成功，冻结语言、完整请求、实际两次预算、原始诊断/响应、候选恢复及无业务写入均核对。覆盖全部有限自有解析错误、Canon物品反馈、资源中途变化、失败修复只重试一次及非重试错误只调用一次。零真实模型/外部网络/浏览器/前台窗口。"
+        },
+        {
+          "command": "Independent legacy messages, unchanged parser policies and continuous checks",
+          "result": "4份改前独立修复消息覆盖object/array、允许/必需字段及extra issues，六语言环境下无语言通道及显式中文均逐字一致。33个解析/规范化/分类/证据声明、10份schema/三注册表/Skill/预算/正式采纳/冻结运行核心源码及53条旧资源版本行不变。104项Node检查通过（86项持续路由、18项资源合同）。原严格应用/测试类型、应用/工程各自零警告lint、资源和AI入口检查通过；生成AI手册仅更新两处代码行号和基准提交，官方生成后check通过。首轮6项暴露真实修订证据遗漏；初次类型校验发现插值参数联合类型含undefined，已显式使用MessageParams。移除未用测试import前后ES2020产物逐字一致，没有重复整套测试。"
+        },
+        {
+          "command": "Production catalog readback, original budgets and fresh baseline",
+          "result": "App/PWA只构建一次，Vite40.66秒。实际纯资源块13119字节，六语言各24项与源JSON逐值相同。IIFE叙事Worker保持494539字节及原SHA-256；32项跨块和3项其它既有告警身份不变。原体积门通过：入口13.8/5.8 KiB、最大普通块595.1/165.8 KiB、PDF worker2157.9/475.2 KiB。pointer/history和实际依赖固定后独立测量repair92-v1，465项实际输入指纹全部匹配，除input/run外与content91全部结果、gap/unsupported和验收标记一致；领域63/IR18实际指纹不变直接复用。"
+        }
+      ],
+      "artifact": "structured-repair-ba085f41f",
+      "remaining": [
+        "证据包structured-repair-ba085f41f含72份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定25份提交文件、改前源码/独立旧消息、失败及最终报告、实际资源/Worker和新旧基线；文档另行补封。本批关闭共享修复完整指令及上述三模块已知错误的请求工程范围；其它产品详细修复诊断和指令版本闭包、历史系统消息显示映射仍须继续。",
+        "完整模板仍67/251、select14/53，尚余184份/39项。其余产品页面与完整流程、客户端/播放器/帮助/媒资/计量、普通多语言意图及真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active。仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
