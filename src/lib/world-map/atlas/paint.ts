@@ -222,7 +222,9 @@ export function drawTerrain(
   decorations = true,
 ) {
   if (style === 'sketch') return drawSketchTerrain(g, seed, layers, decorations)
-  const continuous = style === 'painted' && !painted
+  const schematic = g.features.some(f => f.kind === 'realm')
+    && g.features.every(f => f.kind === 'realm' || f.kind === 'region')
+  const continuous = style === 'painted' && !painted && !schematic
   const rich = continuous || !!painted
   const surface = painted ? paintedSurface(painted, g, seed) : undefined
   const canvas = document.createElement('canvas')
@@ -318,7 +320,7 @@ export function drawTerrain(
   for (const outsideWater of outsideWaters) c.clip(outsideWater, 'nonzero')
   c.fillStyle = '#e3dcc0'
   c.fillRect(0, 0, w, h)
-  if (layers.terrain || continuous) {
+  if (layers.terrain && !schematic || continuous) {
     c.drawImage(surface?.base ?? (continuous ? continuousTerrain(g, seed, layers) : terrainWash(g, seed)), 0, 0, w, h)
     if (surface) c.drawImage(surface.land, 0, 0, w, h)
   }
@@ -450,9 +452,14 @@ export function drawTerrain(
     c.setLineDash([])
   }
   if (layers.coastlines && layers.waterBodies) {
+    // Open-sea polygons name water; their arbitrary bounds are not coastlines.
+    // Only the portions that actually cut a land surface may receive shore ink.
+    c.save()
+    c.clip(land, fillRule)
     ink(c, waterEdges, '#71938b', 5)
     ink(c, waterEdges, '#dce1be', 3.6)
     ink(c, waterEdges, '#647b70', 0.9)
+    c.restore()
   }
   if (realms) {
     ink(c, realmEdges, '#c7c1b84d', 9)
@@ -691,10 +698,11 @@ export function drawLabels(
       break
     }
   }
-  const realms = g.features.some((f) => f.kind === 'realm')
+  const realms = g.features.filter((f) => f.kind === 'realm').length
   if (realms) {
     c.font = '9px ' + serif
-    const note = '诸天分区示意 · 分区间位置与大小仅用于排版 · 不共用比例尺'
+    const note = realms > 1 ? '诸天分区示意 · 分区间位置与大小仅用于排版 · 不共用比例尺'
+      : '空间示意 · 未推定与其他位面的地理相邻关系'
     const width = c.measureText(note).width
     c.fillStyle = '#3c3d4bda'
     c.fillRect((g.width - width) / 2 - 10, g.height - 29, width + 20, 20)

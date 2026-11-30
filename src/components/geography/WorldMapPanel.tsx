@@ -22,6 +22,7 @@ import { resolveScopeLike } from '../../lib/workspace/scope'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import type { MapGenConfig } from '../../lib/world-map/engine'
 import WorldTreeSidebar from './WorldTreeSidebar'
+import { withAtlasReference } from '../../lib/world-map/atlas/scene'
 
 // Voronoi 地图引擎组件懒加载
 const WorldMapVoronoi = lazy(() => import('./WorldMapVoronoi'))
@@ -48,7 +49,7 @@ export default function WorldMapPanel({ project }: Props) {
     if (!configJSON) return undefined
     try { return JSON.parse(configJSON) } catch { return undefined }
   }, [configJSON])
-  const savedAtlas = Boolean(voronoiConfig?.atlasDraft || voronoiConfig?.atlasReference)
+  const savedAtlas = Boolean(voronoiConfig?.atlasScene || voronoiConfig?.atlasDraft || voronoiConfig?.atlasReference)
   const viewMode = requestedView === 'saved' ? (atlasPreferred || savedAtlas ? 'atlas' : 'voronoi') : requestedView
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [candidate, setCandidate] = useState<WorldMapConfigCandidateV1 | null>(null)
@@ -233,10 +234,10 @@ export default function WorldMapPanel({ project }: Props) {
     // completion to another world selected while this write was in flight.
   }, [activeWorldId, updateNode, voronoiConfig])
 
-  const saveReference = async (atlasReference: NonNullable<MapGenConfig['atlasReference']>) => {
+  const saveReference = async (atlasReference: NonNullable<MapGenConfig['atlasReference']>, planeName?: string) => {
     if (!scope || !activeNode?.id || !activeNode.mapConfigJSON) throw Error('地图配置尚未就绪。')
     const { adopt, hashAdoptFieldValueV1 } = await import('../../lib/registry/adopt')
-    const mapConfigJSON = JSON.stringify({ ...JSON.parse(activeNode.mapConfigJSON), atlasReference })
+    const mapConfigJSON = JSON.stringify(withAtlasReference(JSON.parse(activeNode.mapConfigJSON), atlasReference, planeName))
     const result = await adopt({
       projectId: scope.projectId, scope, target: 'worldNodes', recordId: activeNode.id, mode: 'replace',
       data: { mapConfigJSON },
@@ -337,7 +338,7 @@ export default function WorldMapPanel({ project }: Props) {
         <div className="mb-3 p-3 bg-accent/10 border border-accent/20 rounded-lg">
           <div className="text-xs text-amber-400 mb-1">地图候选尚未写入</div>
           <div className="text-sm text-text-primary mb-1">
-            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? '世界图集 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
+            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? '世界大地图 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
           </div>
           <div className="text-xs text-text-muted mb-2">
             命名实体 {candidate.mapConfig.spatialEntities?.length ?? 0} 个，空间关系 {candidate.mapConfig.spatialRelations?.length ?? 0} 条。确认前主地图和正式数据保持不变。
@@ -353,7 +354,7 @@ export default function WorldMapPanel({ project }: Props) {
             </button>
           </div>
           <details className="mt-3"><summary>预览候选地图与配置</summary>
-            <div className="h-[420px] mt-3"><Suspense fallback={<p>加载候选地图…</p>}>{candidate.mapConfig.atlasDraft ? <WorldAtlasPreview config={candidate.mapConfig}/> : <WorldMapVoronoi config={candidate.mapConfig} readOnly />}</Suspense></div>
+            <div className="h-[420px] mt-3"><Suspense fallback={<p>加载候选地图…</p>}>{candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? <WorldAtlasPreview config={candidate.mapConfig}/> : <WorldMapVoronoi config={candidate.mapConfig} readOnly />}</Suspense></div>
             <pre className="text-xs whitespace-pre-wrap overflow-auto max-h-64">{JSON.stringify(candidate.mapConfig,null,2)}</pre>
           </details>
         </div>

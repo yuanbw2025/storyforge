@@ -18,15 +18,26 @@ import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
 import AtlasPaintControls from './AtlasPaintControls'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
+import { atlasPlaneOwnerKey, parseAtlasScene } from '../../lib/world-map/atlas/scene'
 
 interface Props {
   config: MapGenConfig
-  onReference?: (reference: AtlasGeometry) => Promise<void>
+  onReference?: (reference: AtlasGeometry, planeName?: string) => Promise<void>
   navigation?: ReactNode
   ownerKey?: string
 }
 
 export default function WorldAtlasPreview({ config, onReference, navigation, ownerKey }: Props) {
+  const sceneResult = useMemo(() => {
+    try { return { scene: config.atlasScene ? parseAtlasScene(config.atlasScene) : undefined } }
+    catch (cause) { return { error: cause instanceof Error ? cause.message : String(cause) } }
+  }, [config.atlasScene])
+  const scene = sceneResult.scene
+  const [planeName, setPlaneName] = useState(config.atlasScene?.primaryPlane ?? '')
+  const plane = scene?.planes.find(p => p.name === planeName)
+    ?? scene?.planes.find(p => p.name === scene.primaryPlane)
+  const viewOwnerKey = atlasPlaneOwnerKey(ownerKey, plane?.name)
+  const selectedReference = plane?.reference ?? (!scene ? config.atlasReference : undefined)
   const viewport = useRef<HTMLCanvasElement>(null)
   const [expanded, setExpanded] = useState(
     Boolean(onReference) && new URLSearchParams(location.search).get('view') === 'map',
@@ -40,8 +51,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     return () => window.removeEventListener('keydown', close)
   }, [expanded])
   const camera = useRef({ zoom: 1, x: 0, y: 0 })
-  const [auto, setAuto] = useState(() => !config.atlasReference)
-  useEffect(() => { setAuto(!config.atlasReference) }, [ownerKey, config.atlasReference])
+  const [auto, setAuto] = useState(() => !selectedReference)
+  useEffect(() => { setAuto(!selectedReference) }, [viewOwnerKey, selectedReference])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [revision, redraw] = useState(0)
@@ -49,7 +60,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     ...DEFAULT_ATLAS_LAYERS,
   })
   const [showLayers, setShowLayers] = useState(false)
-  const reference = !auto && config.atlasReference
+  const reference = !auto && selectedReference
   const [sheet, setSheet] = useState<HTMLImageElement>()
   const [initialStyle] = useState(() => {
     let saved = new URLSearchParams(location.search).get('art')
@@ -82,18 +93,21 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   }, [symbolStyle, usesSymbols])
   const result = useMemo(() => {
     try {
+      if (sceneResult.error) throw Error(sceneResult.error)
       const geometry = reference
         ? parseAtlasReference(reference)
-        : config.atlasDraft
+        : plane ? plane.geometry : config.atlasDraft
           ? parseAtlasReference(config.atlasDraft)
           : geometryFromMap(generateMap(config))
       return { geometry }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
-  }, [config, reference])
+  }, [config, reference, plane, sceneResult.error])
   const { geometry } = result
-  const geometryKey = JSON.stringify(geometry) + (config.seed || 'atlas') + viewStyle + symbolStyle + (ownerKey || '')
+  const schematicOnly = geometry?.features.some(f => f.kind === 'realm')
+    && geometry.features.every(f => f.kind === 'realm' || f.kind === 'region')
+  const geometryKey = JSON.stringify(geometry) + (config.seed || 'atlas') + viewStyle + symbolStyle + (viewOwnerKey || '')
   const painted = paintedState?.key === geometryKey ? paintedState.image : undefined
   const handlePaintedChange = useCallback((image: HTMLImageElement | undefined, art?: AtlasPaintPreview) => {
     setPainted(image ? { key: geometryKey, image, art } : undefined)
@@ -227,7 +241,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
       const url = URL.createObjectURL(blob),
         a = document.createElement('a')
       a.href = url
-      a.download = (config.mapName || '世界') + '-' + ({ sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }[viewStyle]) + '.png'
+      a.download = (config.mapName || '世界') + (plane ? '-' + plane.name : '') + '-' + ({ sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }[viewStyle]) + '.png'
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     })
@@ -243,6 +257,13 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm border-b border-border bg-bg-base text-text-primary">
         {expanded && <strong className="mr-auto">{config.mapName}</strong>}
         {navigation}
+        {scene && <label className="flex items-center gap-2">位面
+          <select aria-label="地图位面" value={plane?.name ?? scene.primaryPlane}
+            onChange={event => setPlaneName(event.target.value)}
+            className="bg-bg-base border border-border rounded px-2 py-1">
+            {scene.planes.map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
+          </select>
+        </label>}
         <strong>{reference ? '作者参考布局' : '设定自动布局'}</strong>
         <label className="flex items-center gap-2">
           <span>画风</span>
@@ -272,7 +293,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             onChange={event => setTextScale(Number(event.target.value))} className="w-20" />
           <output>{Math.round(textScale * 100)}%</output>
         </label>
-        {config.atlasReference && (
+        {selectedReference && (
           <button onClick={() => setAuto((v) => !v)}>
             {reference ? '查看纯自动结果' : '查看参考布局'}
           </button>
@@ -352,7 +373,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                 try {
                   if (file.size > 2_000_000) throw Error('参考布局文件超过 2 MB。')
                   const ref = parseAtlasReference(JSON.parse(await file.text()))
-                  await onReference(ref)
+                  await onReference(ref, plane?.name)
                   setAuto(false)
                 } catch (cause) {
                   setError(cause instanceof Error ? cause.message : String(cause))
@@ -364,8 +385,11 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           </label>
         )}
       </div>
-      {geometry && <AtlasPaintControls geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={ownerKey}
+      {geometry && <AtlasPaintControls key={viewOwnerKey} geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={viewOwnerKey}
         seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
+      {schematicOnly && <p role="status" className="px-4 py-2 text-sm text-text-muted">
+        {plane?.name ?? config.mapName}尚无可制图的地理信息，当前为空间示意。
+      </p>}
       {(error || result.error) && <p role="alert">{error || result.error}</p>}
       <canvas
         ref={viewport}

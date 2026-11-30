@@ -369,6 +369,8 @@ export interface MapGenConfig {
   /** Optional author-supplied geometry; excluded from the model output protocol. */
   atlasDraft?: import('../atlas/geometry').AtlasGeometry
   atlasReference?: import('../atlas/geometry').AtlasGeometry
+  /** One map with switchable full-canvas planes, not a grid of map panels. */
+  atlasScene?: import('../atlas/scene').AtlasScene
   /** 画布宽度 */
   width?: number
   /** 画布高度 */

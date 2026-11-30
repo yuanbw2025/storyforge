@@ -136,7 +136,9 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     stroke(c, path, '#795f46', f.rank === 0 ? 1.25 : 0.85); c.setLineDash([])
   }
   if (layers.waterBodies && layers.coastlines) {
+    c.save(); c.clip(land, fillRule)
     stroke(c, waterEdges, '#d5d4b6', 3.5); stroke(c, waterEdges, '#6e7969', 0.8)
+    c.restore()
   }
   stroke(c, realmEdges, '#dbcba9', 5); stroke(c, realmEdges, pen, 0.85)
   for (const f of features) {

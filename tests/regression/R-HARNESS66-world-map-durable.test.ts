@@ -161,6 +161,28 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(adopted.candidate.mapConfig.atlasReference).toBeUndefined()
   })
 
+  it('完整位面沿一次地图运行采纳到同一节点，项目导入导出保留图层', async () => {
+    const fixture = await seed()
+    const geography = (await db.geographies.where('projectId').equals(fixture.projectId).toArray())[0]
+    await db.geographies.update(geography.id!, { overview: geography.overview + '。另有独立空间雾海层。' })
+    const generated = await generateWorldMapConfigCandidateV1({
+      scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true,
+      runAI: async () => JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界', planes: [
+        { name: '潮钟界', features: [['land','西陆',0,'0,0 1200,0 1200,700 0,700'],['city','旧潮港',0,'850,300']] },
+        { name: '雾海层', features: [['realm','雾海层',0,'0,0 1200,0 1200,700 0,700']] },
+      ] }),
+    })
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+    const adopted = await adoptWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: generated.snapshot.run.id })
+    expect(adopted.snapshot.projection.state).toBe('completed')
+    const saved = JSON.parse((await db.worldNodes.get(fixture.worldNodeId))!.mapConfigJSON!)
+    expect(saved.atlasScene.planes).toHaveLength(2)
+    expect(saved.atlasDraft).toBeUndefined()
+    const importedId = await importProjectJSON(await exportProjectJSON(fixture.projectId))
+    const restoredNode = (await db.worldNodes.where('projectId').equals(importedId).toArray()).find(n => n.name === '潮钟界')!
+    expect(JSON.parse(restoredNode.mapConfigJSON!).atlasScene).toEqual(saved.atlasScene)
+  })
+
   it.each(['agnes-2.5-flash', 'agnes-3.0-flash'])('图集请求按实际路由的 %s 选择参数，且冻结同一连接', async model => {
     const fixture = await seed()
     const requested = { provider: 'custom' as const, model: 'other', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }

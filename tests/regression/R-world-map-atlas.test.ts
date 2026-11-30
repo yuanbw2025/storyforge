@@ -35,39 +35,12 @@ describe('实验图集的候选与作者参考布局', () => {
       ['land', '', 0, '0,0 600,0 600,600'], ['water', '', 0, '100,100 200,200'],
     ] }), '')).toThrow()
   })
-  it('分隔诸天空间，并区分空间通路、天然天壑和非城镇地点', () => {
-    const cfg = parseAtlasDraft(
-      JSON.stringify({
-        mapName: '九天',
-        features: [
-          ['realm', '红尘天', 0, '20,20 490,20 490,320 20,320'],
-          ['realm', '清虚天', 0, '650,20 1100,20 1100,320 650,320'],
-          ['city', '如意城', 0, '200,100'],
-          ['landmark', '碧落赋', 0, '800,100'],
-          ['passage', '月圆通行', 1, '490,150 650,150'],
-          ['rift', '天壑', 0, '565,20 565,320'],
-        ],
-      }),
-      '红尘天有如意城，清虚天有碧落赋。天壑月圆通行。',
-    )
-    expect(cfg.atlasDraft?.features.filter((f) => f.kind === 'realm')).toHaveLength(2)
-    expect(cfg.atlasDraft?.features.some((f) => f.kind === 'land')).toBe(false)
-    expect(cfg.burgNames).toEqual(['如意城'])
-    expect(cfg.spatialEntities?.find((f) => f.name === '碧落赋')?.kind).toBe('landmark')
-    expect(inspectCityPlacement(cfg.atlasDraft!)).toEqual([])
-    const shifted = structuredClone(cfg.atlasDraft!)
-    shifted.features.find((f) => f.name === '如意城')!.points = [[560, 150]]
-    expect(inspectCityPlacement(shifted)).toEqual(['如意城'])
+  it('拒绝把多个独立位面拼成分格地图', () => {
+    expect(() => parseAtlasDraft(JSON.stringify({ mapName: '九天', features: [
+      ['realm', '红尘天', 0, '20,20 490,20 490,320 20,320'],
+      ['realm', '清虚天', 0, '650,20 1100,20 1100,320 650,320'],
+    ] }), '红尘天、清虚天')).toThrow(/多宫格/)
     expect(atlasDraftPrompt('', '九天')[0].content).toContain('不能把诸天假画成同一海洋里的岛屿')
-    expect(() =>
-      parseAtlasDraft(
-        JSON.stringify({
-          mapName: '九天',
-          features: [['realm', '红尘天', 0, '20,20 490,20']],
-        }),
-        '',
-      ),
-    ).toThrow()
   })
   it('只将资料中逐字出现的名称标记为有据；全部制图坐标仍为候选', () => {
     const cfg = parseAtlasDraft(JSON.stringify({ mapName: '域', features: rows }), '北城位于山脚')

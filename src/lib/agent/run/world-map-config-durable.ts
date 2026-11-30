@@ -360,7 +360,7 @@ async function currentEvidence(
 ) {
   const node = await readTargetNode(scope, candidate.worldGroupId, candidate.worldNodeId)
   const assembled = await assembleWorldMapContext(scope, candidate.worldGroupId, inputBudgetTokens)
-  const prompt = await promptEvidence(assembled.text, node.name, !!candidate.mapConfig.atlasDraft)
+  const prompt = await promptEvidence(assembled.text, node.name, !!(candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene))
   const currentConfigHash = await hashAdoptFieldValueV1(node.mapConfigJSON)
   return {
     node,
