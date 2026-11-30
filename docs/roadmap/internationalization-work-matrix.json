@@ -8780,6 +8780,37 @@
         "证据包outline-rules-runtime-5e9823da9含125份校验文件，绑定38份本批源码、28份开工来源、独立旧生产者/格式器原件、逐处Han台账、所有失败/通过报告、最终生产资源/Worker/hash及基线审查。只关闭三条生成和上下文的工程范围；完整角色驱动/修订/创作规则页面、候选编辑/显示、parser/采纳/恢复失败提示和真实外语点击流程仍须下一批完整收尾。完整模板仍67/251、Prompt select14/53，尚余184份/39项；其它产品/客户端/播放器/帮助/媒资/计量、普通外语意图以及真实模型/视觉/原生设备/人工/发行继续。8条既有过期Skill保留，未改日期或反复空跑。零前台窗口和真实模型；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "outline-rules-ui-88",
+      "date": "2026-11-30",
+      "baseCommit": "de70676cd9941818e4c04d20da270be7ae6f33cb",
+      "sourceCommit": "c06e6c4a1e493942ca55a9f87259951405412772",
+      "verificationCommit": "c06e6c4a1e493942ca55a9f87259951405412772",
+      "status": "native-plot-revision-rules-ui-and-author-draft-recovery-verified;backend-error-details-whole-project-and-real-model-acceptance-pending",
+      "scope": [
+        "角色剧情、修订与创作规则页面批次88（outline-rules-ui-88）：基线de70676cd，实现c06e6c4a1。属于共享产品能力研发，覆盖CharacterDrivenPlotPanel、CharacterRevisionPanel、CharacterRevisionResult、CreativeRulesPanel、SystemFictionElementsEditor及原输入保存hook/方案store；不创建新的作品语言设置。新增outline-rules-ui的230项六语言资源，包含31项有限UI/方案保存错误，逐处关联183个改动前静态消息节点。菜单、占位、aria/title、默认方案名、方案状态/风险级别、候选/结果/保护范围、计数复数、系统文五字段、引用字符量、恢复和异步对话框都跟随同一语言。五组件、hook和store的运行时Han AST为0；原作者内容、历史记录和协议字段继续保持原文。",
+        "发起请求沿用批次87冻结通道；三个入口在点击时捕获语言，等待本机输入保存期间的切换不更改该请求。候选的系统标题由原Skill/字段身份投影到当前语言，候选正文、JSON字段、方案/patch ID与作者修改不改写。新方案只在创建时得到本语言默认名，后续切换不重命名旧行。POV四个原保存值及所有策略/阶段值保留；系统文标签/占位逐项核对原编译字段，源变更拒绝陈旧译文。输入法组合期间禁止生成或确认/拒绝，现有候选/字段保存协调器仍拥有写入。未知底层异常显示同语言主提示，保留主动展开的原始诊断；已识别错误按实例身份重译，不猜测Error.message。"
+      ],
+      "evidence": [
+        {
+          "command": "Native UI, actual field controls, IME, restoration and original persistence boundaries",
+          "result": "8文件113个唯一Vitest用例通过：新增UI/来源/默认名56项、相关原UI/保存/方案回归32项、独立主基线25项。六语言实际操作三个入口，验证等待前语言捕获、切换时无额外读取/写入/发起请求、焦点/选区/作者原文保持、IME阻断及恢复候选确认；创作规则四个按钮的字段/原生请求和四种POV原值均实际点击。六语言逐项编辑五个系统文字段并显式启用，保存失败后保留全部原文，再显式重试同一作用域和完整结构。修订复制成功通知在随后切换中重译，计划和原候选不被修改；原source/owner、未写patch和正式确认边界继续由原回归验证。临时DOM/控制器为合成测试，不是真实模型或文学质量证明。"
+        },
+        {
+          "command": "Headless actual-theme rendering, language switch and narrow-screen checks",
+          "result": "无窗口Chromium使用真实组件、应用CSS/主题和隔离合成控制器检查六语言×三个页面×360/1280两宽度，最终36个唯一视图无横向溢出、页面异常或外部请求；德/西语六张窄屏截图保留，已视觉复核德语规划与创作规则。窄屏标题/操作区换行，方案选择器占整行。真实浏览器切换前后保持同一编辑器、原文、焦点和选区，读取/保存/请求计数相同。最终themed及final-mobile报告为准：无主题初始探针只保留原件、不计验收；选择器最终优化后复查受影响六语窄屏视图。这仍是隔离页面工程证据，不代替完整生产流程、原生设备或人工产品验收。"
+        },
+        {
+          "command": "Continuous checks, strict types, source preservation and production build",
+          "result": "持续路由增至82项，资源/源版本/纯资源构建合同18项，共100项Node检查通过。只改本批词典、显示源、系统文元数据、编辑器/候选控件、发起入口或方案保存，也会执行相应UI、IME、失败恢复、原数据保护与直接保存检查。最终受影响源码与四份UI测试采用原ES2020严格配置通过；应用/工程分开的lint、资源门和AI手册检查通过，未提高目标库或预算。方案store仅反转默认名捕获与错误构造后，与原文件的语义AST一致；数据库schema、三注册表、Skill registry、三Copilot、原正式导入及系统文合同共10份核心源文件逐字未变。仅新增本批manifest行，原全部词典源版本行保持。 最终App/PWA37.04秒构建和原体积门通过：入口13.7/5.7 KiB、最大普通块594.9/165.7 KiB、PDF worker2157.9/475.2 KiB。六份实际生产UI词典各230项与源JSON逐值相同，纯资源块95264字节；原IIFE叙事Worker492239字节和SHA-256均不变，32个既有App告警身份相同、无新增。没有重复构建无关播放器。主基线因源版本manifest新增行而独立重测，先冻结新pointer/history；保留87-v2，UI88-v1的418项实际输入指纹匹配，全部观察、gap/unsupported和非真实模型/非人工/非产品验收标记不变。领域63项及IR18项原指纹相同，直接复用。"
+        }
+      ],
+      "artifact": "outline-rules-ui-c06e6c4a1",
+      "remaining": [
+        "证据包outline-rules-ui-c06e6c4a1含118份校验文件，绑定26份本批源码、23份开工来源、183节点独立原文夹具、所有最终/中间报告、实际生产资源与Worker、主题浏览器视图/截图及源/基线证明。本批关闭上述页面固定文案和交互工程范围；生成/解析/正式采纳/恢复链中的专有后端错误仍有原中文诊断，下一步须补齐有限错误身份及本语言详细提示，不能用通用恢复提示当作全部错误翻译完成。其余产品页面与流程、184份完整模板/39项select、客户端/播放器/帮助/媒资/计量、普通外语意图及真实模型/视觉/原生/人工/发行继续。完整模板仍67/251、select14/53；8条既有过期Skill未改日期或反复空跑。零前台窗口、零真实模型；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
