@@ -637,6 +637,12 @@
   background-image: none;
 }
 
+:root[data-workspace-opacity] .longform-app .lf-content [data-workspace-ready] > main > :first-child,
+:root[data-workspace-opacity] .longform-app .lf-subtabs {
+  background-color: var(--workspace-panel-fill);
+  background-image: none;
+}
+
 :root[data-workspace-opacity] .longform-app :is(.lf-steps, .lf-paper, .theme-selector, .lf-main .bg-bg-surface:not(button):not([role='dialog']):not([role='menu']):not([role='listbox'])) {
   background-color: var(--workspace-panel-fill);
   background-image: none;
