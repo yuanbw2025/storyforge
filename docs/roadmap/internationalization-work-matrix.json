@@ -8979,6 +8979,38 @@
         "其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
       ],
       "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
+    },
+    {
+      "id": "chapter-memory-runtime-94",
+      "date": "2026-11-30",
+      "baseCommit": "af507c1cc1a72a1b0b162fa8d3e504cfda41f375",
+      "sourceCommit": "5323fd44bd09c386de98cc21119de3188d6f01e1",
+      "verificationCommit": "5323fd44bd09c386de98cc21119de3188d6f01e1",
+      "status": "six-language-chapter-memory-requests-dispatch-recovery-and-adoption-verified;other-wrappers-and-whole-project-pending",
+      "scope": [
+        "章节记忆实际请求批次94（chapter-memory-runtime-94）：基线af507c1cc，实现5323fd44b。共享产品能力研发，接入手动章节记忆、正文采纳后的记忆步骤及主Agent交接入口；新建请求捕获同一应用语言。chapter-memory领域六语言各16项覆盖计划标签/空态、旧作者模板的对账追加、未知章名、取消、版本变化及记忆失败提示；完整内置资产仍72/251、select17/53，尚余179份/36项。",
+        "实际活跃模板在异步准备前取快照，只解析兼容内置正文，作者模板/正文不改写。复用既有V1执行绑定的可选instructionLocale和裸promptExecution头，仅冻结memory步骤；发送前及正式模型派发前检查原模板和领域资源版本。旧无语言合同不回填、不重发；fallback种子的动态显示时间戳不作为作者修订。计划视图使用本轮语言，但源计划digest仍按原精确正文计算；语言切换不使旧对账无故失效。Work/World/媒资owner、三注册表、schema、正式模块准入和原引文/CAS采纳保持。"
+      ],
+      "evidence": [
+        {
+          "command": "Whole memory requests, real synthetic transport and original recovery/adoption boundaries",
+          "result": "10文件145个唯一Vitest用例通过（120项关联回归及25项独立基线），新增55项。六语言各实际捕获一次成功和一次HTTP403拒绝的正式传输，验证json_object、切换后冻结语言、完成运行冷恢复不重发、取消、正文过期、计划变化、派发前模板变化、错误模块绑定及原逐字引文/CAS写回。原3份请求、中文计划/hash及无语言合同与改前独立夹具一致。全程隔离IndexedDB/jsdom和合成HTTP，无外部网络、真实模型、浏览器或前台窗口。"
+        },
+        {
+          "command": "Targeted corrections, source identity and mandatory checks",
+          "result": "首轮发现执行绑定联合类型收窄、fallback显示时间戳造成误判及合成传输夹具缺失场景必填字段；修正捕获方式/测试夹具，原解析器未放宽。原最小夹具仅用于计划formatter，实际Context传输另补notes/characterIds。现有调用断言同步加入真实派发前guard；最后补记忆专用失败消息及12项反例后，只复验受影响范围。106项Node检查（88项持续路由、18项资源）、应用及受影响测试原严格类型、应用/工程零警告lint、资源、AI手册与AI入口检查通过。44个原顶层函数、19份核心源码、原adopt参数、计划读取/digest及原54行资源版本逐字不变。"
+        },
+        {
+          "command": "Final production bytes and independent source-pinned receipts",
+          "result": "App/PWA构建两次：15项资源首版40.30秒，补第16项记忆失败消息后的最终版39.52秒。实际5807字节纯语言块逐值还原六份16项词典，叙事Worker维持494539字节和原SHA-256。入口13.8/5.8 KiB、最大普通块595.2/165.8 KiB、PDF worker2157.9/475.2 KiB，原门限通过。最终回读37项既有告警身份相同：旧计数35项另加此前漏计的两项原Circular chunk，不是新增告警。保留首测receipt后独立重测最终memory94-v1，487项实际指纹匹配；除input/run外所有观察、gap/unsupported及验收标记与template93相同，领域63/IR18实际指纹不变复用。"
+        }
+      ],
+      "artifact": "chapter-memory-5323fd44b",
+      "remaining": [
+        "证据包chapter-memory-5323fd44b含97份校验文件，位于仓库外validation-evidence/storyforge-internationalization，绑定26份提交文件、改前源与原始夹具、全部中间/最终报告、实际语言块/Worker及新旧基线；文档另行补封。本批只关闭章节记忆上述实际请求与恢复/采纳工程范围，不代表整份编辑器或全部章后处理已本地化。后续继续卷章固定中文约束、增强场景/伏笔请求及其上层上下文；organization/retrieval/consistency等其余章后步骤仍待接入。",
+        "其余179份完整模板、36项select、其它产品页面/全部流程、客户端/播放器/帮助/媒资/计量、普通多语言意图、历史系统消息映射和真实模型/视觉/原生/人工/发行继续。8条既有过期Skill未改日期或反复空跑；外语ready:false、全项目not-complete、总目标active；仅本地独立分支，未push、主干合并、部署或发行。"
+      ],
+      "delivery": "local-branch-only;not-pushed;not-merged;not-deployed;not-released"
     }
   ],
   "latestDiscovery": {
