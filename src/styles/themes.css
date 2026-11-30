@@ -469,7 +469,7 @@
 
 /* 熔炉余烬 */
 :root[data-theme='ember'], .theme-sample[data-theme-swatch='ember'] {
-  --shell-art: url('../assets/themes/ember-066/ember-veins.svg');
+  --shell-art: url('../assets/themes/ember-066/foundry-scene.jpg');
   color-scheme: dark;
   --sample-ink: #f5e6d3;
   --accent-foreground: #26120b;
@@ -500,7 +500,7 @@
   --editor-ink-muted: #d0b69c;
   --shell-base: #1a0f0a;
   --shell-wash: #1a0f0a61;
-  --main-background: #1a100c38;
+  --main-background: #160e0926;
   --hero-background: linear-gradient(90deg, #1a0f0ad9, #1a0f0a0d 90%);
   --preview-background: var(--shell-background);
   --preview-main-background: var(--main-background);
@@ -514,8 +514,8 @@
   --skin-on-accent: #26120b;
   --skin-selected: #633b28;
   --skin-selected-ink: #ffe5c4;
-  --skin-paper: #21140db8;
-  --skin-elevated: #241711f2;
+  --skin-paper: #1c120b99;
+  --skin-elevated: #20140ef2;
   --skin-note: #3a291e;
   --skin-soft: #3a291e;
   --skin-border: #634c38;
@@ -543,52 +543,39 @@
   --editor-mark-ink: #38404a;
 }
 
-/* Paint only. The shared vector underlay stays sharp at any screen density;
-   translucent surface fills reveal it without fading text or controls. */
+/* One continuous foundry scene is painted by the existing app shell. Surface
+   fills reveal that same image; text and controls never inherit opacity. */
 :root[data-theme='ember'] .longform-app > .lf-top {
-  background-color: #1a0f0a80;
-  background-image: linear-gradient(90deg, #1a0f0a 0%, #1a0f0af2 20%, #1a0f0ab8 45%, #1a0f0a66),
-    linear-gradient(180deg, #1a0f0a80, #1a0f0a26 50%, #1a0f0ab8),
-    url('../assets/themes/ember-066/coal-photo.webp');
-  /* 502 x 195 source at half size supplies two source pixels per CSS pixel.
-     Never stretch the small photograph across the viewport. */
-  background-size: auto, auto, 251px 97.5px;
-  background-position: center, center, right 54%;
-  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-color: transparent;
+  background-image: linear-gradient(90deg, #160e09e6, #160e09a6 45%, #160e0966);
 }
 
 :root[data-theme='ember'] .longform-app > .lf-sidebar {
-  background-color: #1a0f0a;
-  background-image: linear-gradient(180deg, #1a0f0af2 0%, #1a0f0ae6 34%, #1a0f0a50 48%, #1a0f0a00 67%),
-    url('../assets/themes/ember-066/sidebar-furnace.webp'),
-    url('../assets/themes/ember-066/coal-tall.webp'),
-    radial-gradient(ellipse at 30% 65%, #a9290a42, transparent 38%);
-  background-position: center, center 58%, center bottom, center;
-  background-size: auto, 100% auto, 100% auto, auto;
-  background-repeat: no-repeat;
+  background-color: transparent;
+  background-image: linear-gradient(180deg, #160e09d9, #160e09a6 58%, #160e0926 85%);
 }
 
 :root[data-theme='ember'] .longform-app > .lf-main {
-  background-image: radial-gradient(ellipse at 95% 70%, #b53a101a, transparent 55%);
+  background-image: none;
 }
 
 :root[data-theme='ember'] .longform-app .lf-body > .lf-steps {
   background-color: transparent;
-  background-image: linear-gradient(110deg, #21140de0, #21140d99);
+  background-image: linear-gradient(110deg, #1c120bd9, #1c120b99);
 }
 
 /* Keep one continuous underlay instead of covering it with independent solid
    panels or stretching a second coal photograph over each surface. */
 :root[data-theme='ember'] .longform-app .lf-content [data-workspace-ready] > main {
   background-color: transparent;
-  background-image: linear-gradient(110deg, #21140d99, #21140d26);
+  background-image: linear-gradient(110deg, #1c120b80, #1c120b1a);
 }
 
 /* The reading side stays darker; more of the shared fire shows through the
    outer edge. Elevated menus and theme swatches keep their opaque tokens. */
 :root[data-theme='ember'] .longform-app .lf-content :is(.lf-paper, .theme-selector, .bg-bg-surface) {
   background-color: transparent;
-  background-image: linear-gradient(110deg, #21140de0, #21140d85);
+  background-image: linear-gradient(110deg, #1c120bd1, #1c120b80);
 }
 
 /* Keep writing controls legible; native toggles, sliders, colors, files and buttons are excluded. */
@@ -597,19 +584,12 @@
   textarea,
   select
 ) {
-  background-image: linear-gradient(90deg, #302019f0, #30201973),
-    url('../assets/themes/ember-066/fire-engraving.webp'),
-    url('../assets/themes/ember-066/carbon-texture.webp');
-  background-size: auto, 680px 497px, 480px 240px;
-  background-position: center, right 42%, left top;
-  background-repeat: no-repeat, repeat, repeat;
+  background-image: linear-gradient(#20140ef2, #20140ef2);
 }
 
 .theme-sample[data-theme-swatch='ember'] .theme-sample-paper {
-  background-image: linear-gradient(#302019b8, #302019b8), url('../assets/themes/ember-066/fire-engraving.webp');
-  background-size: auto, 96px 70px;
-  background-position: center, right top;
-  background-repeat: no-repeat, repeat;
+  background-color: #20140ed9;
+  background-image: none;
 }
 
 /* 银蓝书房 */
