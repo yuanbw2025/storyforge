@@ -21,9 +21,13 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-source-gate105-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prompt-coverage104-v1.json",
+        "sha256": "1fb79c86d6d7deae7deca058708415b356c68044f60c10021b3c54a3dfeb02ca"
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-i18n-node-detail103-v1.json",
         "sha256": "ecc37c8549df80ce2c97a4eb1158b5e81ec23703cf210e717ebb13aec9bb9144",
@@ -2710,7 +2714,11 @@
     "vite.adventure-player.config.ts",
     "scripts/i18n/prompt-resource-chunks.mjs",
     "scripts/i18n/prompt-resource-chunks.d.mts",
-    "scripts/i18n/prompt-resource-chunks.test.mjs"
+    "scripts/i18n/prompt-resource-chunks.test.mjs",
+    "scripts/i18n/check-changed-source.mjs",
+    "scripts/i18n/check-changed-source.test.mjs",
+    "scripts/i18n/source-reviews.json",
+    "scripts/i18n/inventory.mjs"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

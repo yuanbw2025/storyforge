@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { sourceArea } from '../i18n/check-changed-source.mjs'
 
 const unit = /^(?:src|tests)\/.*\.test\.tsx?$/
 const app = /^src\/.*\.(?:tsx?|jsx?|mjs|cjs)$/
@@ -62,6 +63,9 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs'].includes(path))) {
+    nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
+  }
   if (paths.some(path => /^src\/i18n\/prompts\//.test(path)
     || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) {
     nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')
@@ -800,12 +804,13 @@ export function plan(paths, exists = existsSync) {
   const sharedTestInputs = paths.filter(path => /^tests\/(?:helpers|fixtures)\//.test(path))
   const related = [...source, ...sharedTestInputs]
   const docs = paths.some(path => path.startsWith('website-docs/'))
+  const sourceCompiler = paths.some(path => /\.[cm]?[jt]sx?$/.test(path) && sourceArea(path) === 'product-source')
   return { units, related, governance, nodeTests: [...nodeTests], scripts: [...scripts], typeConfigs: [...new Set(typeConfigs)],
     workflowFiles: present.filter(path => workflow.test(path)), js: present.filter(path => tooling.test(path)),
     shell: present.filter(path => /^(scripts|tools)\/.*\.sh$/.test(path)),
     python: present.filter(path => /^(scripts|tools)\/.*\.py$/.test(path)),
     docs,
-    npm: Boolean(docs || related.length || units.length || scripts.size || typeConfigs.length || [...nodeTests].some(path => path !== routingTest)) }
+    npm: Boolean(docs || sourceCompiler || related.length || units.length || scripts.size || typeConfigs.length || [...nodeTests].some(path => path !== routingTest)) }
 }
 
 // Below this size one runner avoids another dependency install and artifact transfer.
@@ -900,6 +905,8 @@ async function main() {
   // Pure Node: every PR, including docs-only changes, checks all locale resources.
   run('node', ['scripts/i18n/check-resources.mjs'])
   if (checks.npm && (option === '--install' || option === '--ci')) run('npm', ['ci', '--no-audit', '--no-fund'])
+  // Every PR checks actual merge-tree source additions, even without UI changes.
+  run('node', ['scripts/i18n/check-changed-source.mjs', sha])
   if (checks.workflowFiles.length) run('ruby', ['-rpsych', '-e', 'ARGV.each { |f| Psych.parse_file(f) }', ...checks.workflowFiles])
   for (const file of checks.js) run('node', ['--check', file])
   for (const file of checks.shell) run('bash', ['-n', file])

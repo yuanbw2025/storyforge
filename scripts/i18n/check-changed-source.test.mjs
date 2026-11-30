@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import ts from 'typescript'
+import { addedLiterals, checkChangedSource, codeLiterals, parseReviews, sourceArea, textLiterals } from './check-changed-source.mjs'
+
+/** @param {string | Buffer} value */
+const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {string} text */
+const literals = text => codeLiterals('component.tsx', text, ts)
+
+for (const [name, source] of [
+  ['direct Chinese copy', 'const label = "保存"'],
+  ['escaped Chinese copy', 'const label = "\\u4fdd\\u5b58"'],
+  ['multiline prompt instruction', 'const prompt = `Write the next scene.\nKeep the author ending.`'],
+  ['JSX child', 'const x = <button>Save</button>'],
+  ['JSX child expression', 'const x = <button>{"Save"}</button>'],
+  ['accessible name', 'const x = <input aria-label="Name" />'],
+  ['UI property', 'const x = { label: "Name" }'],
+  ['error message', 'throw new Error("Unavailable")'],
+  ['interpolated prompt text', 'const x = `请写${title}的场景`'],
+]) test('detects ' + name + ' without evaluating code', () => {
+  const rows = literals(source)
+  assert.ok(rows.length > 0)
+  assert.ok(rows.every(row => /^[a-f0-9]{64}$/.test(row.hash) && row.line >= 1))
+  assert.equal(JSON.stringify(rows).includes('保存'), false)
+})
+
+test('comments, imports, machine keys, style helpers and translated lookups do not become UI strings', () => {
+  assert.deepEqual(literals('// 保存\nimport x from "./a long path"; const a = { "machine key": 1, name: "outline.plan" }; const b = <div className="flex gap-2">{t("common.save")}</div>; const c=cn("flex gap-2", "text-red-500"); const d=<input type="text" className={`flex gap-2 ${color}`} />; throw new Error("E_MISSING");'), [])
+})
+
+test('retains per-file multiplicity and decoded value identity, while detecting edits and duplication', () => {
+  const old = literals('const a="保存",b="原文"'), same = literals('const c="\\u4fdd\\u5b58",b="原文"')
+  assert.deepEqual(addedLiterals(old, same), [])
+  assert.equal(addedLiterals(old, literals('const a="保存",b="保存",c="新文字"')).length, 2)
+  assert.equal(addedLiterals(literals('const a="Hello there"'), literals('const a="Hello friend"')).length, 1)
+})
+
+test('non-code scan detects encoded Han and binds the complete changed line', () => {
+  for (const source of ['<p>&#x4fdd;&#x5b58;</p>', 'content: "\\4fdd \\5b58";', '<p>%E4%BF%9D%E5%AD%98</p>', '<p>\\uD840\\uDC00</p>']) assert.ok(textLiterals(source).length)
+  assert.equal(addedLiterals(textLiterals('保存 A'), textLiterals('保存 B')).length, 1)
+})
+
+test('dispositions cover native/client/player/public sources and explicitly separate validated resources and engineering evidence', () => {
+  for (const file of ['src/App.tsx', 'public/players/player.html', 'android/app/src/main/res/values/strings.xml', 'packaging/x.svg', 'website-docs/start.md', 'tools/runtime/player.ts', 'examples/demo.json', 'showcase/x.tsx', 'ui-preview/index.tsx', 'scripts/desktop/start.sh']) assert.equal(sourceArea(file), 'product-source', file)
+  for (const file of ['src/i18n/domains/test/fr.json', 'src/i18n/locales/zh-CN.json', 'src/i18n/prompts/es.json', 'src/i18n/emergency.json']) assert.equal(sourceArea(file), 'validated-language-resource', file)
+  assert.equal(sourceArea('src/i18n/new-source.ts'), 'product-source')
+  assert.equal(sourceArea('src/i18n/domains/test/not-a-locale.json'), 'product-source')
+  assert.equal(sourceArea('tests/fixtures/original.json'), 'engineering-evidence')
+  assert.equal(sourceArea('docs/guides/I18N.md'), 'engineering-evidence')
+})
+
+/** @param {(repo: {root: string, write: (file: string, value: string | Buffer) => void, git: (...args: string[]) => string, commit: () => string, base: string}) => Promise<void>} action */
+async function withRepository(action) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-source-'))
+  /** @param {string[]} args */
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
+  /** @param {string} file @param {string | Buffer} value */
+  const write = (file, value) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), value) }
+  const commit = () => { git('add', '.'); git('-c', 'user.name=Source Test', '-c', 'user.email=source-test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'); return git('rev-parse', 'HEAD') }
+  try { git('init', '-q'); write('src/label.ts', 'export const label="旧文案"\n'); const base = commit(); await action({ root, write, git, commit, base }) }
+  finally { fs.rmSync(root, { recursive: true, force: true }) }
+}
+
+test('real Git merge-tree comparison ignores dirty editor bytes and distinguishes new, changed, removed and untracked files', () => withRepository(async ({ root, write, git, commit, base }) => {
+  write('src/label.ts', 'export const label="修改文案"\n')
+  write('src/new.ts', 'export const prompt="Write a short story"\n')
+  commit()
+  write('src/label.ts', 'export const label=t("label")\n')
+  write('src/local.ts', 'export const label="本地文案"\n')
+  const committed = await checkChangedSource(root, base)
+  assert.deepEqual(committed.issues.map(row => row.file), ['src/label.ts', 'src/new.ts'])
+  const worktree = await checkChangedSource(root, base, { worktree: true })
+  assert.deepEqual(worktree.issues.map(row => row.file), ['src/local.ts', 'src/new.ts'])
+  fs.unlinkSync(path.join(root, 'src/new.ts')); git('rm', '--cached', 'src/new.ts')
+  assert.equal((await checkChangedSource(root, base, { worktree: true })).issues.some(row => row.file === 'src/new.ts'), false)
+  await assert.rejects(checkChangedSource(root, 'not-a-valid-ref'))
+}))
+
+test('binary assets require exact current-content review with current independent evidence; stale proofs cannot authorize copy', () => withRepository(async ({ root, write, commit, base }) => {
+  const content = Buffer.from([0, 1, 2, 255]), evidence = 'No language content in this isolated fixture.'
+  write('public/icon.bin', content); write('tests/asset-proof.txt', evidence); commit()
+  assert.equal((await checkChangedSource(root, base)).issues[0].kind, 'binary-or-encoding-review')
+  const entry = { file: 'public/icon.bin', contentHash: sha(content), literalHash: sha(content), count: 1, category: 'nonlinguistic-asset', reason: 'The fixture bytes contain no language text.', evidence: [{ path: 'tests/asset-proof.txt', sha256: sha(evidence) }] }
+  write('scripts/i18n/source-reviews.json', JSON.stringify({ schema: 'storyforge-i18n-source-reviews.v1', entries: [entry] })); commit()
+  assert.equal((await checkChangedSource(root, base)).issues.length, 0)
+  write('tests/asset-proof.txt', evidence + 'changed'); commit()
+  await assert.rejects(checkChangedSource(root, base), /STALE_EVIDENCE/)
+}))
+
+test('review counts cannot cover extra copies or changed content', () => withRepository(async ({ root, write, commit, base }) => {
+  const content = 'const a="协议",b="协议"', evidence = 'Canonical machine identity fixture, not a display label.'
+  write('src/label.ts', content); write('tests/contract.txt', evidence)
+  const literalHash = literals(content)[0].hash
+  write('scripts/i18n/source-reviews.json', JSON.stringify({ schema: 'storyforge-i18n-source-reviews.v1', entries: [{ file: 'src/label.ts', contentHash: sha(content), literalHash, count: 1, category: 'machine-contract', reason: 'Stable machine identity retained under the original contract.', evidence: [{ path: 'tests/contract.txt', sha256: sha(evidence) }] }] })); commit()
+  assert.equal((await checkChangedSource(root, base)).issues.length, 1)
+  write('src/label.ts', content + ';const c="协议"'); commit()
+  assert.equal((await checkChangedSource(root, base)).issues.length, 3)
+}))
+
+test('source and evidence symlinks are refused in both committed and working trees, including broken links', () => withRepository(async ({ root, write, commit, base }) => {
+  write('tests/original.txt', '作者原文')
+  fs.symlinkSync('../tests/original.txt', path.join(root, 'src/symlink.ts')); commit()
+  await assert.rejects(checkChangedSource(root, base), /NON_FILE/)
+  await assert.rejects(checkChangedSource(root, base, { worktree: true }), /NON_FILE/)
+  fs.unlinkSync(path.join(root, 'src/symlink.ts')); fs.symlinkSync('missing.ts', path.join(root, 'src/symlink.ts'))
+  await assert.rejects(checkChangedSource(root, base, { worktree: true }), /NON_FILE/)
+}))
+
+test('invalid, duplicate and path-escaping review entries are rejected', () => {
+  const entry = { file: 'src/x.ts', contentHash: 'a'.repeat(64), literalHash: 'b'.repeat(64), count: 1, category: 'machine-contract', reason: 'Stable identity protected by contract evidence.', evidence: [{ path: 'tests/x.ts', sha256: 'c'.repeat(64) }] }
+  const wrap = /** @param {unknown[]} entries */ entries => ({ schema: 'storyforge-i18n-source-reviews.v1', entries })
+  assert.equal(parseReviews(wrap([entry])).length, 1)
+  for (const value of [null, wrap([{ ...entry, count: 0 }]), wrap([{ ...entry, category: 'display-copy' }]), wrap([{ ...entry, evidence: [] }]), wrap([{ ...entry, file: '../private' }]), wrap([{ ...entry, evidence: [{ path: '/private', sha256: 'c'.repeat(64) }] }]), wrap([entry, entry])]) assert.throws(() => parseReviews(value))
+})

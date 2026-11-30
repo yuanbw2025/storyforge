@@ -8,6 +8,20 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('changed-source regression gate runs on every merge tree and its own contracts stay selected', () => {
+  for (const file of ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/check-changed-source.test.mjs'), file)
+    assert.ok(selected.npm, file)
+  }
+  assert.ok(plan(['public/player/new.js'], present).npm)
+  assert.ok(plan(['android/web/index.tsx'], present).npm)
+  assert.equal(plan(['docs/guides/I18N.md'], present).npm, false)
+  const main = readFileSync(new URL('./check-merge-scope.mjs', import.meta.url), 'utf8')
+  assert.ok(main.includes("run('node', ['scripts/i18n/check-changed-source.mjs', sha])"))
+  assert.ok(main.indexOf("run('node', ['scripts/i18n/check-changed-source.mjs', sha])") < main.indexOf('for (const file of checks.js)'))
+})
+
 test('official detail node instructions retain captured language, cold resume, unsent guards and original caller adoption', () => {
   for (const path of ['src/i18n/domains/detail-generation/es.json', 'src/i18n/detail-generation.ts', 'src/i18n/detail-generation-source.ts',
     'src/i18n/catalog-source-hashes.json', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
