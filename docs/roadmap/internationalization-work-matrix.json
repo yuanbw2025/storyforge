@@ -463,6 +463,11 @@
           "commit": "fd0d24f7ee3ed748d297c31d9b70a28d6491a0e9",
           "batch": "node-defaults-109",
           "result": "New official/chain/manual/copy/group defaults carry validated software origin and native projection;14complete default requests freeze click language, retain author edits and original producer guards.146uniqueVitest/17files,27new,113Node, strict types/lint, one player and one App build,677pins pass. Full remaining node actions/overview/history/parser and other products/native/player/help/media/counting acceptance pending."
+        },
+        {
+          "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
+          "batch": "source-copy-111",
+          "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
         }
       ],
       "openIssues": [
@@ -470,7 +475,8 @@
         "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
         "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
         "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题的来源嵌套目前按合同限深，UI还需在达到上限前处理，避免构造解析器不接受的下一份图。上述两项不因普通默认内容路径通过而结项。"
+        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题深度边界已在111关闭；图名称/简介仍待补齐。",
+        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
       ]
     },
     {
@@ -860,10 +866,15 @@
           "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
           "batch": "main-convergence-110",
           "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
+        },
+        {
+          "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
+          "batch": "source-copy-111",
+          "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
         }
       ],
       "openIssues": [
-        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
+        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
       ]
     },
     {
@@ -938,13 +949,18 @@
           "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
           "batch": "main-convergence-110",
           "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
+        },
+        {
+          "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
+          "batch": "source-copy-111",
+          "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
         }
       ],
       "openIssues": [
         "node-workspace-108: own three Node UI components and selector metadata migrated; official graph node/group/config defaults, overview binding/default-name provenance, historical raw evidence, detailed fallback names, remaining actions/products/native/player/help/media/counting and six-language real-path acceptance remain open.",
         "node-defaults-109: new default text and original formal author boundary verified; RAG/overview/historical default origins, all other full fixed node/context/repair instructions and captured language, detailed fallback names, remaining products/native/player/help/media/counting and real all-language/human acceptance remain open.",
-        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题的来源嵌套目前按合同限深，UI还需在达到上限前处理，避免构造解析器不接受的下一份图。上述两项不因普通默认内容路径通过而结项。",
-        "main-convergence-110: full-branch gate457unreviewed additions; player font OFL sidecars absent; scoped success is not whole-product, native, model, human or release acceptance."
+        "补充待办：图自身名称/简介目前按创建语言保存，尚需默认来源与切换投影；复制标题深度边界已在111关闭；图名称/简介仍待补齐。",
+        "source-copy-111: scoped source gate/copy/font notices pass; flow headers, other full instructions and remaining product/client/help/media/counting plus all-language real-path acceptance remain open."
       ]
     },
     {
@@ -9676,6 +9692,47 @@
         "Node repeated-copy depth, flow name/description, other full actions/contexts; remaining products/clients/player/help/media/counting and all-language model/native/human/release acceptance."
       ],
       "artifact": "main-convergence-9fbb22a86",
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "source-copy-111",
+      "date": "2026-12-01",
+      "baseCommit": "0128f58cdad04041e69f270e5da2ac6a116e1fab",
+      "sourceCommit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
+      "verificationCommit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
+      "status": "exact-source-additions-reviewed-and-compact-copy-provenance-verified;full-product-migration-pending",
+      "scope": [
+        "27files/457source additions classified by exact literal hashes/counts and real native verifiers; 465total reviews include11previous binary assets. Scanner algorithm unchanged, no directory exemption. Full branch1422paths has0unreviewed additions.",
+        "Consecutive copy-title provenance is compact and source-bound; optional repeatCount rejects invalid controls and work exceeding the supplied title length. Original16level parser boundary and legacy readable shapes retained.",
+        "Both original theme-font OFL notices now accompany their exact font bytes in the portable player ZIP."
+      ],
+      "evidence": [
+        {
+          "command": "Affected native/domain/Node lifecycle suites and independent NW measurement",
+          "result": "1188uniqueVitest/42files,9new;677current pins and unchanged observations/gaps;420historical receipts preserved."
+        },
+        {
+          "command": "CI routing/source review Node checks, types, lint, resources/manual and existing website language pairing",
+          "result": "121Node pass; app/modified test strict types and zero-warning lint pass;28declared native verifier files retained in CI."
+        },
+        {
+          "command": "One player and one App build, AST and archive readback",
+          "result": "6x30default texts, both5x251prompt assets agree; two fonts and original OFL notices match bytes; ZIP20185076bytes source/embedded SHA agree; original Worker,38warnings and budgets unchanged."
+        }
+      ],
+      "remaining": [
+        "Default flow name/description provenance and switch projection; RAG/overview/legacy source labels.",
+        "Other full Node instructions/context/repair and captured-language propagation; native details of other system-owned guards remain subject to full migration despite exact canonical-source reviews.",
+        "All other product/client/player/help/media/counting and real six-language browser/model/native/human/release acceptance.",
+        "Earlier8EOFblank lines and broader inherited test type closure diagnostics retained."
+      ],
+      "artifact": "source-copy-9cc9ef5e2",
       "delivery": {
         "localBranch": true,
         "pushed": false,
