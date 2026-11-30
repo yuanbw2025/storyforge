@@ -1,6 +1,12 @@
 /** Device appearance only: never rewrite manuscripts or saved editor formatting. */
-export const DEFAULT_THEME = 'storyforge' as const
+export const DEFAULT_THEME = 'ember' as const
 export const THEME_OPTIONS = [
+  {
+    "id": "ember",
+    "name": "熔炉余烬",
+    "description": "深褐、余烬橙、暗金",
+    "group": "深色"
+  },
   {
     "id": "storyforge",
     "name": "青绿山水",
@@ -66,12 +72,6 @@ export const THEME_OPTIONS = [
     "name": "青绿金笺",
     "description": "金色绢底 / 石青石绿山峦 / 深青按钮",
     "group": "浅色"
-  },
-  {
-    "id": "ember",
-    "name": "熔炉余烬",
-    "description": "深褐、余烬橙、暗金",
-    "group": "深色"
   },
   {
     "id": "silver-blue",
