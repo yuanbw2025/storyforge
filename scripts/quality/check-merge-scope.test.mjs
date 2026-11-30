@@ -8,6 +8,19 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('node workspace localization retains actual selectors, save failures, pending-click language and original adoption lifecycle', () => {
+  for (const file of ['src/i18n/domains/node-workspace/es.json', 'src/i18n/node-workspace.ts',
+    'src/components/node-authoring/NodeAuthoringWorkspace.tsx', 'src/components/node-authoring/NodeWorkspaceFailureView.tsx',
+    'src/components/node-authoring/QualityNodeActions.tsx', 'src/components/node-authoring/RevisionNodeSelection.tsx',
+    'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/templates.ts', 'src/lib/registry/context-sources.ts']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-workspace.test.tsx', 'R-I18N-node-catalog-ui.test.tsx',
+      'R-I18N-node-run-click-language.test.tsx', 'R-SFQA002-node-field-adoption-lifecycle.test.ts',
+      'R-SFQA057-node-domain-adoption-ui.test.tsx']) assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('node catalogue views retain six-locale controls, real graph drafts and the original formal adoption paths', () => {
   for (const file of ['src/i18n/domains/node-catalog/de.json', 'src/i18n/node-catalog.ts', 'src/i18n/node-catalog-bindings.json',
     'src/lib/node-authoring/catalog.ts', 'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/graph-codec.ts',

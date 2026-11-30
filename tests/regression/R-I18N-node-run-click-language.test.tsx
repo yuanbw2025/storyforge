@@ -94,7 +94,7 @@ it('keeps the clicked English request through a real pending-save barrier, a Fre
   await act(async () => { root!.render(createElement(MemoryRouter, null, createElement(DialogProvider, null,
     createElement(ToastProvider, null, createElement(NodeAuthoringWorkspace, { project, worldGroupId: null }))))) })
   await settle(() => expect(host.querySelector('[data-authoring-node-template="outline.plan"]')).not.toBeNull())
-  await settle(() => expect(host.querySelector('.node-workspace-header > span')?.textContent).toBe('已保存'))
+  await settle(() => expect(host.querySelector('.node-workspace-header > span')?.textContent).toBe('Saved'))
   let waiting = false
   const gate = new Promise<void>(resolve => { release = resolve })
   unregister = registerPendingDraftFlusherV1(async () => { waiting = true; await gate })

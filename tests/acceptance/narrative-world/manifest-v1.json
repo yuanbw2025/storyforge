@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-workspace108-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-click107-v1.json",
+        "sha256": "59705f007003a1e43873fe356583246d9cbd3001c0895a46f01d6defc0752b00",
+        "note": "Preserve click107 before native node workspace operations, source/template selector metadata and transient adoption-state presentation. No corpus, schema, formal write or acceptance boundary changes."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-catalog106-v1.json",
         "sha256": "0c10e3a01984a3067f0ca557c6d603af8dc84af35ee2a33ad6adc51589277262"
@@ -2743,7 +2748,16 @@
     "src/lib/node-authoring/contracts.ts",
     "src/i18n/catalog-sha256.node.mjs",
     "src/i18n/catalog-sha256.browser.mjs",
-    "tests/regression/R-I18N-node-run-click-language.test.tsx"
+    "tests/regression/R-I18N-node-run-click-language.test.tsx",
+    "src/i18n/node-workspace.ts",
+    "src/components/node-authoring/NodeWorkspaceFailureView.tsx",
+    "tests/regression/R-I18N-node-workspace.test.tsx",
+    "src/i18n/domains/node-workspace/zh-CN.json",
+    "src/i18n/domains/node-workspace/en.json",
+    "src/i18n/domains/node-workspace/fr.json",
+    "src/i18n/domains/node-workspace/de.json",
+    "src/i18n/domains/node-workspace/it.json",
+    "src/i18n/domains/node-workspace/es.json"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

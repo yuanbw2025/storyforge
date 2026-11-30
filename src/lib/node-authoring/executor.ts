@@ -704,6 +704,9 @@ export interface AuthoringFieldAdoptionViewV1 {
   completed: boolean
   canContinue: boolean
   message: string
+  /** Transient display identity; never persisted in run or adoption evidence. */
+  presentation: 'adoptionVerifying' | 'adoptionUnverified' | 'adoptionCompleted' | 'adoptionRecorded' | 'adoptionConfirmed'
+  diagnostic?: unknown
 }
 
 /** A view of the existing native ledger; it never confirms, adopts or resends. */
@@ -733,11 +736,13 @@ export async function readAuthoringFieldAdoptionViewsV1(input: {
         completed = (await prepareNodeFieldAdoptionCompletionV1(choice)).completed
       }
       result[node.id] = { locked: true, completed, canContinue: true,
+        presentation: completed ? 'adoptionCompleted' : proof.state === 'committed' ? 'adoptionRecorded' : 'adoptionConfirmed',
         message: completed ? '正式采纳已完成；原版本和原稿已固定。'
           : proof.state === 'committed' ? '正式写入凭据已保存；原版本和原稿已固定，仍需继续完成原终验。'
           : '作者首次确认已保存；原版本和原稿已固定，可继续完成这一次采纳。' }
     } catch (cause) {
       result[node.id] = { locked: true, completed: false, canContinue: false,
+        presentation: 'adoptionUnverified', diagnostic: cause,
         message: `原采纳证据待核验：${cause instanceof Error ? cause.message : String(cause)}` }
     }
   }
