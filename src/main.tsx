@@ -1,3 +1,4 @@
+import ClientAccountGate from './components/account/ClientAccountGate'
 import FeedbackInbox from './components/shared/FeedbackInbox'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
@@ -97,7 +98,7 @@ async function bootstrap() {
         <ErrorBoundary>
           <BrowserRouter basename="/storyforge/">
             <ToastProvider>
-              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <><App /><ClientUpdatePanel notice /><FeedbackInbox monitor /></>}
+              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate><App /><ClientUpdatePanel notice /><FeedbackInbox monitor /></ClientAccountGate>}
             </ToastProvider>
           </BrowserRouter>
         </ErrorBoundary>

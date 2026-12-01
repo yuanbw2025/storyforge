@@ -1,3 +1,4 @@
+import { ClientAccountPanel } from '../account/ClientAccountGate'
 import { lazy, Suspense } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
@@ -45,6 +46,7 @@ export default function SettingsPage({
         aria-label="返回开放世界制作"
         onClick={() => onReturnToTextOpenWorldCreator(textOpenWorldCreatorReturn)}
       >返回开放世界制作</button>}
+      <ClientAccountPanel />
       <ClientUpdatePanel />
       <AIConfigPanel showDeveloperTools={import.meta.env.DEV && showDeveloperTools} />
       <div className="mt-6">
