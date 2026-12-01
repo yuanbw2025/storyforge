@@ -6,7 +6,7 @@ import { getLang, setLang } from '../../src/i18n'
 import type { LangCode } from '../../src/i18n/catalog'
 import {
   PRODUCT_PRODUCTION_MESSAGES as messages, productProductionLabels, productProductionSourceFacets,
-  productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation, productProductionText,
+  productProductionStatusLabel, productProductionLaneLabel, productProductionCommandLabel, productProductionArtifactLabel, productProductionTaskPresentation, productProductionText,
   productProductionMessage as notice, productProductionUiDisplay, ProductProductionUiError, productProductionFailureDisplay,
 } from '../../src/i18n/product-production'
 import legacy from '../fixtures/i18n/product-production-labels-20261202.json'
@@ -85,6 +85,9 @@ it('renders the same known labels, numbered tasks and unknown machine codes in e
     }
     expect(productProductionArtifactLabel('content.scene-script.act-3.part-2', locale)).toContain('3')
     expect(productProductionArtifactLabel('content.scene-script.act-3.part-2', locale)).toContain('2')
+    expect(productProductionLaneLabel('toString', locale)).toBe('toString')
+    expect(productProductionCommandLabel('unknown.command', locale)).toBe('unknown.command')
+    expect(productProductionCommandLabel('toString', locale)).toBe('toString')
     expect(productProductionSourceFacets(locale).map(row => row.slice(0, 2))).toEqual(legacy.facets.map(row => row.slice(0, 2)))
   }
 })
@@ -267,6 +270,8 @@ it('sends one English visual-repair brief through the real service while foreign
     await act(async () => setLang(locale))
     expect(control(messages[locale].authorImageLicense729)).toBe(license)
     expect(control(messages[locale].rightsDeclaration730)).toBe(declaration)
+    expect(host!.querySelector('[data-testid="text-adventure-media-authoring"]')?.textContent).toContain(messages[locale].production712)
+    expect(host!.querySelector('[data-testid="product-production-version-history"]')?.textContent).toContain(messages[locale].production775)
     expect(license.value).toBe(messages[locale].originalWorkByTheAuthorLicensedFor163)
     expect(declaration.value).toBe(messages[locale].iConfirmThatIHoldTheNecessary164)
   }

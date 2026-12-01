@@ -1,7 +1,7 @@
 import type { LangCode } from './catalog'
 import { LocalizedDomainError } from './domain-error'
 import type { MessageParams } from './types'
-import type { ProductionProductKindV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
+import type { ProductionProductKindV1, ProductProductionCommandTypeV1, ProductProductionTaskLaneV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
 import { displayTranslation, resolveCatalogMessage } from './core'
 import m0 from './domains/product-production/zh-CN.json'
 import m1 from './domains/product-production/en.json'
@@ -57,6 +57,7 @@ export function productProductionSourceSummary(
 
 export function productProductionStatusLabel(value: string, locale: LangCode): string {
   const key = ({
+    'revision-required': 'needsRevision', 'human-review-required': 'needsHumanReview',
     consulting: 'inConsultation13', 'brief-ready': 'awaitingAuthorization14', producing: 'inProduction15', paused: 'paused16',
     'preview-ready': 'previewAvailable17', released: 'released18', stopped: 'stopped19', failed: 'failed20', archived: 'archived21',
     authorized: 'authorized22', planning: 'planning23', building: 'building24', integrating: 'assembling25', validating: 'qualityChecking26',
@@ -247,4 +248,41 @@ export function productProductionMediaActionMessage(action: keyof typeof mediaAc
 export function productProductionMediaModeLabel(mode: 'text-only' | 'key-illustrations' | 'rich-illustrations', locale: LangCode): string {
   const keys = { 'text-only': 'textOnly432', 'key-illustrations': 'keyIllustrations', 'rich-illustrations': 'richIllustrations435' } as const
   return productProductionText(locale, keys[mode])
+}
+
+const commandKeys = {
+  "create-intent": "commandCreateIntent",
+  "create-text-open-world-intent": "commandCreateTextOpenWorldIntent",
+  "save-brief-revision": "commandSaveBriefRevision",
+  "save-text-open-world-creator-brief": "commandSaveTextOpenWorldCreatorBrief",
+  "authorize-start": "commandAuthorizeStart",
+  "adopt-avg-artifact": "commandAdoptAvgArtifact",
+  "authorize-text-open-world-creator-start": "commandAuthorizeTextOpenWorldCreatorStart",
+  "authorize-text-open-world-creator-repair": "commandAuthorizeTextOpenWorldCreatorRepair",
+  "authorize-text-open-world-creator-media": "commandAuthorizeTextOpenWorldCreatorMedia",
+  "authorize-text-open-world-creator-budget-recovery": "commandAuthorizeTextOpenWorldCreatorBudgetRecovery",
+  "pause": "commandPause",
+  "resume": "commandResume",
+  "stop": "commandStop",
+  "resolve-blocker": "commandResolveBlocker",
+  "book-original-response": "commandBookOriginalResponse",
+  "book-local-no-dispatch": "commandBookLocalNoDispatch",
+  "request-preview": "commandRequestPreview",
+  "revise-media-asset": "commandReviseMediaAsset",
+  "revise-media-assets": "commandReviseMediaAssets",
+  "revise-text-content": "commandReviseTextContent",
+  "publish": "commandPublish",
+  "evolve": "commandEvolve",
+  "archive": "commandArchive",
+  "restore": "commandRestore"
+} as const satisfies Record<ProductProductionCommandTypeV1, ProductProductionKey>
+
+export function productProductionCommandLabel(code: string, locale: LangCode): string {
+  const key = Object.prototype.hasOwnProperty.call(commandKeys, code) ? commandKeys[code as keyof typeof commandKeys] : undefined
+  return key ? text(locale, key) : code
+}
+
+export function productProductionLaneLabel(code: string, locale: LangCode): string {
+  const keys: Record<ProductProductionTaskLaneV1, ProductProductionKey> = { planning: 'planHeading', content: 'production763', visual: 'production765', audio: 'production766', integration: 'production767', qa: 'qualityHeading' }
+  return Object.prototype.hasOwnProperty.call(keys, code) ? text(locale, keys[code as ProductProductionTaskLaneV1]) : code
 }

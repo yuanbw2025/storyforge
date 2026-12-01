@@ -10374,6 +10374,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-studio-129",
+      "date": "2026-12-02",
+      "baseCommit": "1ebfd95b4",
+      "status": "remaining-static-studio-ui-integrated;services-and-child-surfaces-pending",
+      "scope": [
+        "387 new six-column rows;14082 total. Remaining fixed studio copy covers execution, pause/provider accounting, repair, media/visual anchors, human playtests, publication gates, version lineage and accessible labels.",
+        "Whole messages preserve counts, paging, image roles, performance rules/metrics and playtest statistics; rating scores are distinct from minutes. Native lane/24-command labels retain original protocol values. Source/world/Work/build/release/media ownership, thresholds, authorization and frozen data remain unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "R-I18N-product-production-ui + existing source-selector/recovery-policy UI suites",
+          "result": "44 cases pass once. English shares the existing service flow; other locales switch the same rights/media/history UI with no extra business dispatch. Source compatibility and recovery guards remain."
+        },
+        {
+          "command": "Master table/resource gate, strict App/modified-test types, lint, changed-source and docs checks",
+          "result": "14082 rows, zero missing translations or catalog differences. Optional diagnostic formatting preserves original string conversion; lint selector escapes corrected without another business test run. Final results stored at /tmp/storyforge-i18n-20261127/production129."
+        }
+      ],
+      "remaining": [
+        "Service-supplied system defaults/names/captions and finite errors; complete generation/repair requests and child wizards/components. Static removal in one component does not prove no runtime language leaks.",
+        "All remaining products/client/player/help/media/counting and integrated checks. Foreign ready:false; no external models, native/browser acceptance or repeated builds."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
