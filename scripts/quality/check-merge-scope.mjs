@@ -91,6 +91,11 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/entry.ts', 'src/i18n/browser-locale.ts', 'src/i18n/index.ts', 'src/i18n/emergency.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-bootstrap.test.ts', 'tests/regression/R-I18N-language-state.test.ts',
+      'tests/regression/R-I18N-language-ui.test.tsx', 'tests/regression/R-STAB-bootstrap-module-recovery.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if(paths.some(path=>/^showcase\/motion-drama\//.test(path)||/^src\/(?:components\/motion-drama\/|lib\/motion-drama\/|i18n\/(?:domains\/motion-|motion-))/.test(path)||path==='src/pages/MotionMaterialsPage.tsx'))units.push('tests/regression/R-I18N-motion-contracts.test.ts','tests/regression/R-I18N-motion-ui.test.tsx','tests/regression/R-I18N-motion-reader.test.tsx','tests/regression/R-MOTIONDRAMA1-preproduction.test.ts','tests/regression/R-MOTIONDRAMA2-showcase-placement.test.tsx','tests/regression/R-MOTIONDRAMA3-material-integration.test.ts','tests/regression/R-B31C-MOTIONDRAMA-INPUT-BUDGET-V1.test.ts')
   if (paths.includes('src/hooks/useAdaptationSourceContent.ts')) units.push('tests/regression/R-I18N-adaptation-source-reader.test.tsx')
   if (paths.some(path => /^src\/(?:components\/comic\/|lib\/comic\/|i18n\/(?:domains\/comic-(?:ui|generation|diagnostics|image|showcase)\/|comic-))/.test(path)

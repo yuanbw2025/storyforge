@@ -2,35 +2,18 @@
 import { useSyncExternalStore } from 'react'
 import {
   LANGUAGE_STORAGE_KEY, LOCALE_CATALOG, SUPPORTED_LOCALES,
-  isLangCode, matchLocale, resolveInitialLocale, selectableLocales, type LangCode,
+  isLangCode, matchLocale, type LangCode,
 } from './catalog'
 import { MessageContractError, translateForDisplay, validateMessageCatalogs } from './core'
 import { CORE_CATALOGS } from './resources'
 import { createLanguageController } from './state'
 import type { MessageKey, MessageParams } from './types'
+import { availableBrowserLocales, readInitialBrowserLocale } from './browser-locale'
 
 export type { LangCode } from './catalog'
 export type { MessageKey, MessageParams } from './types'
 export { translate } from './core'
-
-export function isLanguagePreviewEnabled(): boolean {
-  return import.meta.env.DEV && typeof window !== 'undefined'
-    && new URLSearchParams(window.location.search).get('i18nPreview') === '1'
-}
-
-function availableLocales(): LangCode[] {
-  return selectableLocales(isLanguagePreviewEnabled()).map(locale => locale.code)
-}
-
-function initialLocale(): LangCode {
-  let saved: string | null = null
-  try { saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) } catch { /* Unavailable browser storage. */ }
-  return resolveInitialLocale({
-    saved,
-    browserLanguages: typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language],
-    available: availableLocales(),
-  })
-}
+export { isLanguagePreviewEnabled } from './browser-locale'
 
 function updateDocument(locale: LangCode) {
   if (typeof document === 'undefined') return
@@ -50,7 +33,7 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
 }
 
 const controller = createLanguageController({
-  initialLocale: initialLocale(),
+  initialLocale: readInitialBrowserLocale(),
   preparedLocales: SUPPORTED_LOCALES,
   prepare: prepareLocale,
   persist: locale => localStorage.setItem(LANGUAGE_STORAGE_KEY, locale),
@@ -62,7 +45,7 @@ export const subscribeLanguage = controller.subscribe
 
 function assertAvailable(locale: LangCode) {
   if (!isLangCode(locale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(locale), '')
-  if (!availableLocales().includes(locale)) throw new MessageContractError('I18N_LOCALE_NOT_AVAILABLE', locale, '')
+  if (!availableBrowserLocales().includes(locale)) throw new MessageContractError('I18N_LOCALE_NOT_AVAILABLE', locale, '')
 }
 
 export function setLang(locale: LangCode) {
@@ -86,7 +69,7 @@ export function initializeLanguage() {
     let storage: Storage
     try { storage = window.localStorage } catch { return }
     if (event.storageArea !== storage) return
-    const locale = matchLocale(event.newValue, availableLocales())
+    const locale = matchLocale(event.newValue, availableBrowserLocales())
     if (locale) void controller.changeLanguage(locale, false).catch(reportIssue)
   })
 }

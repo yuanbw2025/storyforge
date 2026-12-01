@@ -1859,6 +1859,76 @@
       "No se pudo cambiar el idioma. Se ha conservado la selección actual."
     ],
     [
+      "emergency",
+      "/bootstrap/reloadOnce",
+      "应用资源加载中断，正在重新加载一次。作品数据已保留。",
+      "Application resource loading was interrupted. Reloading once. Your work has been preserved.",
+      "Le chargement des ressources de l’application a été interrompu. Un seul rechargement est en cours. Vos œuvres ont été conservées.",
+      "Das Laden der Anwendungsressourcen wurde unterbrochen. Die Anwendung wird einmal neu geladen. Ihre Werke wurden beibehalten.",
+      "Il caricamento delle risorse dell’applicazione è stato interrotto. È in corso un unico ricaricamento. Le tue opere sono state conservate.",
+      "Se interrumpió la carga de los recursos de la aplicación. Se volverá a cargar una vez. Tus obras se han conservado."
+    ],
+    [
+      "emergency",
+      "/bootstrap/showcaseFailed",
+      "无法打开体验空间。请允许本站使用浏览器存储后刷新，或返回官网获取本地版。",
+      "The demo could not open. Allow this site to use browser storage and refresh, or return to the official website to download the local app.",
+      "Impossible d’ouvrir la démo. Autorisez ce site à utiliser le stockage du navigateur, puis actualisez la page, ou revenez au site officiel pour télécharger l’application locale.",
+      "Die Demo konnte nicht geöffnet werden. Erlauben Sie dieser Website die Nutzung des Browserspeichers und laden Sie die Seite neu, oder laden Sie die lokale Anwendung von der offiziellen Website herunter.",
+      "Impossibile aprire la demo. Consenti a questo sito di usare lo spazio di archiviazione del browser e ricarica la pagina, oppure torna al sito ufficiale per scaricare l’applicazione locale.",
+      "No se pudo abrir la demo. Permite que este sitio use el almacenamiento del navegador y actualiza la página, o vuelve al sitio oficial para descargar la aplicación local."
+    ],
+    [
+      "emergency",
+      "/bootstrap/failed",
+      "StoryForge 加载失败，请刷新页面。作品数据没有被清理。",
+      "StoryForge failed to load. Please refresh the page. Your work has not been cleared.",
+      "Le chargement de StoryForge a échoué. Veuillez actualiser la page. Vos œuvres n’ont pas été effacées.",
+      "StoryForge konnte nicht geladen werden. Bitte laden Sie die Seite neu. Ihre Werke wurden nicht gelöscht.",
+      "Impossibile caricare StoryForge. Ricarica la pagina. Le tue opere non sono state cancellate.",
+      "No se pudo cargar StoryForge. Actualiza la página. Tus obras no se han borrado."
+    ],
+    [
+      "emergency",
+      "/bootstrap/reload",
+      "重新加载应用",
+      "Reload application",
+      "Recharger l’application",
+      "Anwendung neu laden",
+      "Ricarica l’applicazione",
+      "Volver a cargar la aplicación"
+    ],
+    [
+      "emergency",
+      "/bootstrap/feedback",
+      "查看故障摘要并反馈",
+      "View failure summary and send feedback",
+      "Consulter le résumé de l’erreur et donner un avis",
+      "Fehlerübersicht anzeigen und Rückmeldung geben",
+      "Visualizza il riepilogo dell’errore e invia un riscontro",
+      "Ver el resumen del error y enviar comentarios"
+    ],
+    [
+      "emergency",
+      "/bootstrap/feedbackWithSummary",
+      "带摘要打开官方反馈表单（不会自动提交）",
+      "Open the official feedback form with the summary (nothing is submitted automatically)",
+      "Ouvrir le formulaire officiel avec le résumé (aucun envoi automatique)",
+      "Offizielles Feedbackformular mit Übersicht öffnen (keine automatische Übermittlung)",
+      "Apri il modulo ufficiale con il riepilogo (nessun invio automatico)",
+      "Abrir el formulario oficial con el resumen (no se enviará nada automáticamente)"
+    ],
+    [
+      "emergency",
+      "/bootstrap/feedbackUnavailable",
+      "打开官方反馈表单（诊断摘要暂不可用）",
+      "Open the official feedback form (diagnostic summary temporarily unavailable)",
+      "Ouvrir le formulaire officiel (résumé de diagnostic temporairement indisponible)",
+      "Offizielles Feedbackformular öffnen (Diagnoseübersicht vorübergehend nicht verfügbar)",
+      "Apri il modulo ufficiale (riepilogo diagnostico temporaneamente non disponibile)",
+      "Abrir el formulario oficial (resumen de diagnóstico no disponible temporalmente)"
+    ],
+    [
       "domain:author-length",
       "/errorRecord",
       "篇幅记录必须是对象。",

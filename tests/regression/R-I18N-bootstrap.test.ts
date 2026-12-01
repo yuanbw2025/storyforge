@@ -1,0 +1,102 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import emergency from '../../src/i18n/emergency.json'
+import { readInitialBrowserLocale } from '../../src/i18n/browser-locale'
+
+const state = vi.hoisted(() => ({ showcase: false, retry: false }))
+const summary = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/showcase/policy', () => ({ get IS_SHOWCASE() { return state.showcase } }))
+vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: vi.fn() }))
+vi.mock('../../src/lib/diagnostics/runtime-errors', () => ({ installRuntimeDiagnostics: vi.fn(), recordRuntimeDiagnosticError: vi.fn() }))
+vi.mock('../../src/lib/diagnostics/build-failure-summary', () => ({ buildFailureSummary: summary }))
+vi.mock('../../src/lib/diagnostics/failure-summary', () => ({ failureFeedbackLink: () => 'https://docs.storyforge-lab.com/feedback/bug#isolated-summary' }))
+vi.mock('../../src/lib/module-load-recovery', () => ({ acknowledgeBootstrapModuleLoadV1: vi.fn(), reserveBootstrapModuleReloadV1: () => state.retry }))
+vi.mock('../../src/main', () => { throw new TypeError('Isolated module loading failure') })
+
+let root: HTMLDivElement
+beforeEach(() => {
+  vi.stubEnv('DEV', true)
+  window.history.replaceState(null, '', '/?i18nPreview=1')
+  localStorage.setItem('sf_lang', 'en')
+  localStorage.setItem('author-original', '作者原稿 {untouched}')
+  state.showcase = false
+  state.retry = false
+  summary.mockReset().mockResolvedValue({ isolated: true })
+  root = document.createElement('div')
+  root.id = 'root'
+  document.body.append(root)
+})
+afterEach(() => {
+  root.remove()
+  vi.unstubAllGlobals()
+  localStorage.removeItem('sf_lang')
+  localStorage.removeItem('author-original')
+  window.history.replaceState(null, '', '/')
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+})
+
+async function failStartup() {
+  vi.resetModules()
+  await import('../../src/entry')
+  await vi.waitFor(() => expect(root.textContent).not.toBe(''))
+}
+
+it('uses the same initial locale and public readiness rules without requiring application resources', () => {
+  expect(readInitialBrowserLocale()).toBe('en')
+  vi.stubEnv('DEV', false)
+  expect(readInitialBrowserLocale()).toBe('zh-CN')
+  vi.stubEnv('DEV', true)
+  vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked storage') } })
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-AT', 'en-US'])
+  expect(readInitialBrowserLocale()).toBe('de')
+})
+
+it('shows English early failure and prepares explicit feedback locally while retaining author storage', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch')
+  const open = vi.spyOn(window, 'open')
+  await failStartup()
+  expect(document.documentElement.lang).toBe('en')
+  expect(root.textContent).toContain(emergency.en.bootstrap.failed)
+  const buttons = root.querySelectorAll('button')
+  expect([...buttons].map(button => button.textContent)).toEqual([emergency.en.bootstrap.reload, emergency.en.bootstrap.feedback])
+  buttons[1].click()
+  await vi.waitFor(() => expect(root.querySelector('a')).not.toBeNull())
+  expect(root.querySelector('pre')?.textContent).toBe(JSON.stringify({ isolated: true }, null, 2))
+  expect(root.querySelector('a')?.textContent).toBe(emergency.en.bootstrap.feedbackWithSummary)
+  expect(root.querySelector('a')?.hash).toBe('#isolated-summary')
+  expect(root.querySelector('a')?.rel).toBe('noopener noreferrer')
+  expect(localStorage.getItem('author-original')).toBe('作者原稿 {untouched}')
+  expect(fetch).not.toHaveBeenCalled()
+  expect(open).not.toHaveBeenCalled()
+  expect(root.textContent).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('keeps the feedback action native when summary creation fails', async () => {
+  summary.mockRejectedValue(new Error('原始错误'))
+  await failStartup()
+  root.querySelectorAll('button')[1].click()
+  await vi.waitFor(() => expect(root.querySelector('a')).not.toBeNull())
+  expect(root.querySelector('a')?.textContent).toBe(emergency.en.bootstrap.feedbackUnavailable)
+  expect(root.querySelector('pre')).toBeNull()
+  expect(root.textContent).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('uses native copy for the existing single reload without altering its reservation or timing', async () => {
+  state.retry = true
+  vi.useFakeTimers()
+  const schedule = vi.spyOn(window, 'setTimeout')
+  await failStartup()
+  expect(root.textContent).toBe(emergency.en.bootstrap.reloadOnce)
+  expect(schedule).toHaveBeenCalledWith(expect.any(Function), 300)
+  expect(root.querySelector('button')).toBeNull()
+  expect(summary).not.toHaveBeenCalled()
+})
+
+it('shows the demo-specific storage recovery message without enabling feedback or application retry', async () => {
+  state.showcase = true
+  await failStartup()
+  expect(root.textContent).toBe(emergency.en.bootstrap.showcaseFailed)
+  expect(root.querySelector('button')).toBeNull()
+  expect(summary).not.toHaveBeenCalled()
+})
