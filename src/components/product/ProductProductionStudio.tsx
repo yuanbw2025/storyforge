@@ -1,7 +1,7 @@
 import type { MessageParams } from '../../i18n/types'
 import { useTranslation } from '../../i18n'
 import {
-  productProductionText, type ProductProductionKey, productProductionMessage as notice,
+  productProductionText, type ProductProductionKey, productProductionMediaActionMessage, productProductionMediaModeLabel, productProductionMessage as notice,
   productProductionUiDisplay, productProductionFailureDisplay, productProductionOriginalDiagnostic, ProductProductionUiError, type ProductProductionUiText, productProductionLabels, productProductionSourceFacets,
   productProductionSourceSummary, productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
 } from '../../i18n/product-production'
@@ -502,7 +502,8 @@ export default function ProductProductionStudio(props: {
   const [humanPlaytestGateError, setHumanPlaytestGateError] = useState('')
   const [humanPlaytestSessionId, setHumanPlaytestSessionId] = useState<number | null>(null)
   const [humanPlaytestRole, setHumanPlaytestRole] = useState<'author' | 'independent-player'>('author')
-  const [humanPlaytestParticipantLabel, setHumanPlaytestParticipantLabel] = useState('作者')
+  const [humanPlaytestParticipantLabelDraft, setHumanPlaytestParticipantLabel] = useState<string | null>(null)
+  const humanPlaytestParticipantLabel = humanPlaytestParticipantLabelDraft ?? productText('author162')
   const [humanPlaytestIndependenceConfirmed, setHumanPlaytestIndependenceConfirmed] = useState(false)
   const [humanPlaytestRatings, setHumanPlaytestRatings] = useState({
     comprehension: 0, pacing: 0, agency: 0, emotionalImpact: 0,
@@ -524,8 +525,10 @@ export default function ProductProductionStudio(props: {
   const [completedPlaythroughs, setCompletedPlaythroughs] = useState<CompletedProductBuildPlaythroughV1[]>([])
   const [reviewArtifacts, setReviewArtifacts] = useState<ProductProductionReviewArtifactV1[]>([])
   const [mediaAssets, setMediaAssets] = useState<TextAdventureMediaAssetV1[]>([])
-  const [mediaLicense, setMediaLicense] = useState('作者原创并授权随本产品分发')
-  const [mediaDeclaration, setMediaDeclaration] = useState('我确认拥有该图片的必要权利，并对本声明负责。')
+  const [mediaLicenseDraft, setMediaLicense] = useState<string | null>(null)
+  const mediaLicense = mediaLicenseDraft ?? productText('originalWorkByTheAuthorLicensedFor163')
+  const [mediaDeclarationDraft, setMediaDeclaration] = useState<string | null>(null)
+  const mediaDeclaration = mediaDeclarationDraft ?? productText('iConfirmThatIHoldTheNecessary164')
   const [mediaCommercialUse, setMediaCommercialUse] = useState(false)
   const [mediaRedistribution, setMediaRedistribution] = useState(false)
   const [message, setMessage] = useState<ProductProductionUiText>('')
@@ -1348,20 +1351,20 @@ export default function ProductProductionStudio(props: {
       },
     })
     await refresh(details.production.id)
-    setMessage(`已确认主路线试玩：${candidate.choiceCount} 次选择到达结局 ${candidate.endingKey}，事件流与 Build hash 已冻结。`)
-  }, '确认主路线试玩')
+    setMessage(notice('mainRoutePlaythroughConfirmedChoicesEndingThe259', { p0: candidate.choiceCount, p1: candidate.endingKey }))
+  }, notice('confirmMainRoutePlaythrough260'))
 
   const recordHumanPlaytest = () => run(async () => {
     if (!details?.build || details.production.productType !== 'text-adventure') {
-      throw new Error('缺少当前商业文字冒险 Build。')
+      throw new ProductProductionUiError(notice('theCurrentCommercialTextAdventureBuildIs261'))
     }
     const candidate = completedPlaythroughs.find(item => item.sessionId === humanPlaytestSessionId)
-    if (!candidate) throw new Error('请选择一个已经到达结局的当前 Build 试玩会话。')
+    if (!candidate) throw new ProductProductionUiError(notice('selectAPlaytestSessionOfThisBuild262'))
     if (Object.values(humanPlaytestRatings).some(score => score < 1 || score > 5)) {
-      throw new Error('请对理解、节奏、能动性和情绪触达分别给出 1–5 分。')
+      throw new ProductProductionUiError(notice('rateComprehensionPacingAgencyAndEmotionalImpact263'))
     }
     if (Object.values(humanPlaytestFeedback).some(value => !value.trim())) {
-      throw new Error('请填写理解障碍、无聊点、错误、选择感受和结局反馈；没有问题时请明确填写“无”。')
+      throw new ProductProductionUiError(notice('fillInComprehensionBarriersDullMomentsErrors264'))
     }
     const userAgent = navigator.userAgent || 'unknown-browser'
     const environment = {
@@ -1396,22 +1399,22 @@ export default function ProductProductionStudio(props: {
     })
     await refresh(details.production.id)
     setMessage(result.gateReceipt.status === 'passed'
-      ? '作者与独立玩家的两个不同完整会话均已通过，真人试玩覆盖回执已冻结。'
+      ? notice('theAuthorAndIndependentPlayerBothPassed265')
       : result.gateReceipt.status === 'failed'
-        ? '本次真人试玩证据已冻结，但时长、交互量、评分或阻断问题未通过；商业发布仍被阻断。'
-        : '本次真人试玩证据已冻结；仍需由另一角色使用不同新会话完整通关。')
-  }, '冻结真人试玩回执')
+        ? notice('humanPlaytestEvidenceFrozenButDurationInteraction266')
+        : notice('thisHumanPlaytestEvidenceIsFrozenThe267'))
+  }, notice('freezeHumanPlaytestReceipt268'))
 
   const confirmHumanVisualReview = () => run(async () => {
     if (!details?.build || details.production.productType !== 'text-adventure') {
-      throw new Error('缺少当前文字冒险 Build。')
+      throw new ProductProductionUiError(notice('theCurrentTextAdventureBuildIsMissing269'))
     }
     const decisions = mediaAssets.map(asset => ({
       assetKey: asset.assetKey,
       decision: humanVisualDecisions[asset.artifactKey],
       note: humanVisualNotes[asset.artifactKey] ?? '',
     }))
-    if (decisions.some(item => item.decision == null)) throw new Error('请先逐张接受或退回当前 Build 的全部图片。')
+    if (decisions.some(item => item.decision == null)) throw new ProductProductionUiError(notice('acceptOrReturnEveryImageInThe270'))
     const qualityReceipts = await loadProductQualityReceiptsV1()
     const verified = await qualityReceipts.recordTextAdventureHumanVisualReviewV1({
       scope: props.scope,
@@ -1424,14 +1427,14 @@ export default function ProductProductionStudio(props: {
     })
     await refresh(details.production.id)
     setMessage(verified.evidence.passed
-      ? `作者已逐图确认 ${verified.evidence.assets.length} 张冻结图片；审美决定和每图 hash 已写入不可变回执。`
-      : `作者退回了 ${verified.evidence.assets.filter(asset => asset.decision === 'rejected').length} 张图片；当前 Build 保留用于审计，但不能发布。`)
-  }, '冻结逐图审查回执')
+      ? notice('authorReviewConfirmedForFrozenImagesAesthetic271', { p0: verified.evidence.assets.length })
+      : notice('imagesReturnedByTheAuthorTheCurrent272', { p0: verified.evidence.assets.filter(asset => asset.decision === 'rejected').length }))
+  }, notice('freezePerImageReviewReceipt273'))
 
   const startBrowserPerformanceLab = async () => {
-    if (!catalogEntry.enterable) { setError('当前产品尚未开放新的生产验收。'); return }
+    if (!catalogEntry.enterable) { setError(notice('newProductionAcceptanceIsNotAvailableFor274')); return }
     if (!details?.build || !performanceLabHost.current) {
-      setError('缺少当前 Build 或性能采样舞台。')
+      setError(notice('theCurrentBuildOrPerformanceSamplingStage275'))
       return
     }
     const productionId = details.production.id!
@@ -1440,7 +1443,7 @@ export default function ProductProductionStudio(props: {
     performanceLabAbort.current?.abort('new-performance-run')
     performanceLabAbort.current = controller
     setPerformanceLabRunning(true); setPerformanceLabProgress(null); setError(''); setMessage('')
-    setCommandActivity({ label: '30 分钟浏览器性能验收', status: 'pending', detail: '正在预热真实 Build 媒资与浏览器渲染舞台…' })
+    setCommandActivity({ label: notice('thirtyMinuteBrowserPerformanceAcceptance276'), status: 'pending', detail: notice('warmingUpRealBuildMediaAndThe277') })
     try {
       const { runInAppBrowserPerformanceLabV1 } = await import('../../lib/product-production/in-app-browser-performance-lab')
       const measurement = await runInAppBrowserPerformanceLabV1({
@@ -1454,20 +1457,20 @@ export default function ProductProductionStudio(props: {
       await refresh(productionId)
       if (verified.gateReceipt.status !== 'passed') {
         const failures = verified.evidence.receipt.failures.join('、') || 'unknown'
-        setCommandActivity({ label: '30 分钟浏览器性能验收', status: 'conflict', detail: `真实测量未通过：${failures}` })
-        setMessage(`浏览器性能回执已冻结，但未通过：${failures}。`)
+        setCommandActivity({ label: notice('thirtyMinuteBrowserPerformanceAcceptance276'), status: 'conflict', detail: notice('realMeasurementFailed278', { p0: failures }) })
+        setMessage(notice('browserPerformanceReceiptFrozenButFailed279', { p0: failures }))
       } else {
-        setCommandActivity({ label: '30 分钟浏览器性能验收', status: 'succeeded', detail: '真实浏览器回执已写入当前 Build 并完成 hash 复验。' })
-        setMessage('30 分钟浏览器性能验收已通过；场景、输入、堆峰值和长期增长回执均已冻结。')
+        setCommandActivity({ label: notice('thirtyMinuteBrowserPerformanceAcceptance276'), status: 'succeeded', detail: notice('theRealBrowserReceiptWasSavedTo280') })
+        setMessage(notice('thirtyMinuteBrowserPerformanceAcceptancePassedScene281'))
       }
     } catch (cause) {
       if (controller.signal.aborted) {
-        setCommandActivity({ label: '30 分钟浏览器性能验收', status: 'conflict', detail: '验收已由用户停止；未写入通过回执。' })
-        setMessage('浏览器性能验收已停止；当前 Build 和已有回执未改变。')
+        setCommandActivity({ label: notice('thirtyMinuteBrowserPerformanceAcceptance276'), status: 'conflict', detail: notice('acceptanceStoppedByTheUserNoPassing282') })
+        setMessage(notice('browserPerformanceAcceptanceStoppedTheCurrentBuild283'))
       } else {
         const detail = cause instanceof Error ? cause : new Error(String(cause))
         setError(detail)
-        setCommandActivity({ label: '30 分钟浏览器性能验收', status: 'conflict', detail })
+        setCommandActivity({ label: notice('thirtyMinuteBrowserPerformanceAcceptance276'), status: 'conflict', detail })
       }
     } finally {
       if (performanceLabAbort.current === controller) performanceLabAbort.current = null
@@ -1487,20 +1490,20 @@ export default function ProductProductionStudio(props: {
     })
     setEvolutionGoal('')
     await refresh(details.production.id)
-    setMessage(`演化目标已编译为 Brief r${created.briefRevision}；请审查后再次授权，系统会创建新 Build 并复用可证明未变的基础。`)
-  }, '创建演化 Brief')
+    setMessage(notice('evolutionGoalCompiledIntoBriefRReview284', { p0: created.briefRevision }))
+  }, notice('createEvolutionBrief285'))
 
   const recoverProductionBudget = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const created = await beginProductProductionEvolutionV1({
       scope: props.scope,
       productionId: details.production.id!,
-      userText: '当前 Build 已达到冻结的生产用量上限。创建子 Build 续建；继承所有可证明未变化且已签收的工件，不修改剧情、玩法、世界来源或媒资范围。',
+      userText: productText('theCurrentBuildReachedItsFrozenProduction286'),
       affectedLanes: ['production-budget'],
     })
     await refresh(details.production.id)
-    setMessage(`续建预算已形成 Brief r${created.briefRevision}；审查并授权后将创建子 Build，继承已签收成果继续生产。`)
-  }, '创建续建预算 Brief')
+    setMessage(notice('continuationBudgetFormedAsBriefRReview287', { p0: created.briefRevision }))
+  }, notice('createContinuationBudgetBrief288'))
 
   const upgradeExecutionPlan = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
@@ -1509,48 +1512,48 @@ export default function ProductProductionStudio(props: {
       productionId: details.production.id!,
     })
     await refresh(details.production.id)
-    setMessage(`旧 Build 保持不可变；执行计划升级已形成 Brief r${created.briefRevision}。授权后将创建子 Build，复用全部可验证成果，仅重跑未签收任务及其质量闭包。`)
-  }, '创建执行计划升级 Brief')
+    setMessage(notice('theOldBuildRemainsImmutableExecutionPlan289', { p0: created.briefRevision }))
+  }, notice('createExecutionPlanUpgradeBrief290'))
 
   const repairVisualContract = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const created = await beginProductProductionEvolutionV1({
       scope: props.scope,
       productionId: details.production.id!,
-      userText: '修订当前文字冒险的美术需求合同：按商业旗舰固定生成十二个不可重复的媒资职责，分别覆盖封面、两张区域图、三位角色锚点、四个关键场景和两个关键物品；每项必须绑定唯一场景、冻结人物设定与叙事用途。保留已签收的世界来源、剧情、任务、对白、玩法与音频，只重跑美术规划、视觉圣经、图片生产、独立审图、装配及其质量闭包。',
+      userText: productText('reviseTheCurrentTextAdventureArtRequirements291'),
       affectedLanes: ['visual'],
     })
     await refresh(details.production.id)
-    setMessage(`视觉合同修复已形成 Brief r${created.briefRevision}；审查并授权后将创建子 Build，正文与玩法继续按 hash 复用。`)
-  }, '创建视觉合同修复 Brief')
+    setMessage(notice('visualContractRepairFormedAsBriefR292', { p0: created.briefRevision }))
+  }, notice('createVisualContractRepairBrief293'))
 
   const repairRuntimeCopy = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const created = await beginProductProductionEvolutionV1({
       scope: props.scope,
       productionId: details.production.id!,
-      userText: '修复玩家可见的产品简介与角色身份文案：内部演化、返修、任务 key、字段名和执行指令不得进入 RuntimePackage。保留已验收的世界来源、故事、任务、对白、玩法与媒资，只重新装配运行包并复验自动游玩和发布质量门。',
+      userText: productText('repairPlayerVisibleProductDescriptionsAndCharacter294'),
       affectedLanes: ['runtime'],
     })
     await refresh(details.production.id)
-    setMessage(`公开文案修复已形成 Brief r${created.briefRevision}；审查并授权后将创建 runtime-only 子 Build，全部内容与媒资按 hash 复用。`)
-  }, '创建公开文案修复 Brief')
+    setMessage(notice('publicCopyRepairFormedAsBriefR295', { p0: created.briefRevision }))
+  }, notice('createPublicCopyRepairBrief296'))
 
   const reviseMediaAsset = (
     asset: TextAdventureMediaAssetV1,
     action: 'upload-replacement' | 'regenerate' | 'lock' | 'unlock',
     file?: File,
   ) => run(async () => {
-    if (!details) throw new Error('缺少当前文字冒险 Production。')
+    if (!details) throw new ProductProductionUiError(notice('theCurrentTextAdventureProductionIsMissing297'))
     if (action === 'upload-replacement' && (!mediaLicense.trim() || !mediaDeclaration.trim())) {
-      throw new Error('上传图片前必须填写许可与权利声明。')
+      throw new ProductProductionUiError(notice('enterTheLicenseAndRightsDeclarationBefore298'))
     }
     const rejectedEvidence = action === 'regenerate'
       ? humanVisualGate?.evidence.assets.find(item => item.artifactKey === asset.artifactKey
         && item.contentHash === asset.contentHash && item.decision === 'rejected')
       : null
     if (action === 'regenerate' && (!humanVisualGate || !rejectedEvidence)) {
-      throw new Error('请先冻结包含该图片退回理由的作者逐图审查回执，再按意见重生成。')
+      throw new ProductProductionUiError(notice('firstFreezeTheAuthorSPerImage299'))
     }
     const result = await reviseTextAdventureMediaAssetV1({
       scope: props.scope, details, asset, action,
@@ -1567,16 +1570,16 @@ export default function ProductProductionStudio(props: {
         commercialUse: mediaCommercialUse,
         redistribution: mediaRedistribution,
         declaration: mediaDeclaration,
-        attribution: '无需署名',
+        attribution: productText('noAttributionRequired300'),
       } : undefined,
     })
     await refresh(details.production.id)
-    setMessage(`图片 ${asset.artifactKey} 已执行 ${action}：Build #${result.parentBuildNumber} 保持不可变，新 Build #${result.buildNumber} 将自动重新装配和质检。`)
-  }, `修订图片 · ${action}`)
+    setMessage(notice('imageBuildRemainsImmutableNewBuildWill301', { p0: asset.artifactKey, p1: productProductionMediaActionMessage(action), p2: result.parentBuildNumber, p3: result.buildNumber }))
+  }, notice('reviseImage302', { p0: productProductionMediaActionMessage(action) }))
 
   const regenerateAuthorRejectedImages = () => run(async () => {
     if (!details || !humanVisualGate || humanVisualGate.evidence.passed) {
-      throw new Error('缺少当前 Build 已冻结的逐图退回回执。')
+      throw new ProductProductionUiError(notice('theCurrentBuildSFrozenPerImage303'))
     }
     const assets = mediaAssets.filter(asset => authorRejectedAssetKeys.has(asset.artifactKey))
     const result = await regenerateTextAdventureMediaAssetsV1({
@@ -1587,27 +1590,27 @@ export default function ProductProductionStudio(props: {
       },
     })
     await refresh(details.production.id)
-    setMessage(`已将 ${result.artifactKeys.length} 张作者退回图片交给 Build #${result.buildNumber} 定向返修；其余内容与图片继续复用。`)
-  }, '批量返修作者退回图片')
+    setMessage(notice('authorReturnedImagesSentForTargetedRepair304', { p0: result.artifactKeys.length, p1: result.buildNumber }))
+  }, notice('batchRepairAuthorReturnedImages305'))
 
   const regenerateVisualReviewFailures = () => run(async () => {
-    if (!details) throw new Error('缺少当前文字冒险 Production。')
+    if (!details) throw new ProductProductionUiError(notice('theCurrentTextAdventureProductionIsMissing297'))
     const visualReview = reviewArtifacts.find(artifact => artifact.artifactKey === 'quality.visual-review')
     const repairKeys = new Set(visualReviewRepairTargets(visualReview).map(target => target.artifactKey))
     const repairAssets = mediaAssets.filter(asset => repairKeys.has(asset.artifactKey))
     if (!repairAssets.length || repairAssets.length !== repairKeys.size) {
-      throw new Error('Visual QA 退回证据与当前冻结图片不完整，不能无证据重生成。')
+      throw new ProductProductionUiError(notice('visualQaReturnEvidenceDoesNotFully306'))
     }
     const result = await regenerateTextAdventureMediaAssetsV1({
       scope: props.scope, details, assets: repairAssets,
     })
     await refresh(details.production.id)
-    setMessage(`Visual QA 的 ${result.artifactKeys.length} 张退回图片已进入受治理返修：Build #${result.parentBuildNumber} 保持不可变，新 Build #${result.buildNumber} 将按逐图审查意见重生成并重跑审计、Visual QA 与装配。`)
-  }, '批量修复 Visual QA')
+    setMessage(notice('visualQaReturnedImagesNowInGoverned307', { p0: result.artifactKeys.length, p1: result.parentBuildNumber, p2: result.buildNumber }))
+  }, notice('batchRepairVisualQaFindings308'))
 
   const inspectRepairCandidates = (page = 0, reset = false) => run(async () => {
-    if (!details?.production.id || !details.build) throw new Error('缺少当前制作版本。')
-    if (!repairCandidateSections.length || !blockerTaskKey) throw new Error('此任务没有登记修订候选入口。')
+    if (!details?.production.id || !details.build) throw new ProductProductionUiError(notice('theCurrentProductionVersionIsMissing309'))
+    if (!repairCandidateSections.length || !blockerTaskKey) throw new ProductProductionUiError(notice('thisTaskHasNoRegisteredRevisionCandidate310'))
     const selectors = {
       scope: props.scope, productionId: details.production.id,
       expectedBuildId: details.build.id!, expectedControlEpoch: details.build.controlEpoch,
@@ -1624,16 +1627,16 @@ export default function ProductProductionStudio(props: {
             ? await readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as SceneScriptsRepairSectionV1 })
             : await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as QuestFinalizeRepairSectionV1 })
     setRepairCandidatePage({ ...result, taskKey: blockerTaskKey })
-  }, '读取当前修订候选', 'maintenance')
+  }, notice('readCurrentRevisionCandidates311'), 'maintenance')
 
   const retryBlocker = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const productionId = details.production.id!
     let boundDraft = authorDraftJson.trim() || undefined
     if (boundDraft && repairCandidateSections.length) {
-      if (!currentRepairCandidatePage) throw new Error('请先读取当前修订候选。')
+      if (!currentRepairCandidatePage) throw new ProductProductionUiError(notice('readTheCurrentRevisionCandidatesFirst312'))
       const draft: unknown = JSON.parse(boundDraft)
-      if (!draft || typeof draft !== 'object' || Array.isArray(draft)) throw new Error('作者修订稿必须是完整 JSON 对象。')
+      if (!draft || typeof draft !== 'object' || Array.isArray(draft)) throw new ProductProductionUiError(notice('theAuthorRevisionMustBeAComplete313'))
       boundDraft = JSON.stringify({ ...draft, authorContextSelectionHash: currentRepairCandidatePage.contextSelectionHash })
     }
     const unknownResultAccounting = await retryProductProductionBlockerV1({
@@ -1648,30 +1651,30 @@ export default function ProductProductionStudio(props: {
     setAuthorDraftJson('')
     setUnknownResultDisposition('')
     await refresh(productionId)
-    setMessage('重试已由作者确认；未受影响的已完成产物会跨 epoch 复用，阻塞工件及其下游将按质量反馈定向重做。')
-    setMessage(activeOriginalResponseSource ? '完整原回答已按你的修订提交；该任务不会重新生成，旧用量保持原核对记录。'
+    setMessage(notice('retryConfirmedByTheAuthorUnaffectedCompleted314'))
+    setMessage(activeOriginalResponseSource ? notice('theCompleteOriginalResponseWasSubmittedWith315')
       : unknownResultAccounting === 'provider-actual-charge'
-      ? '重试已继续；提交处置时系统已收到供应商真实用量，因此按真实用量结算，未采用“确认未计费”的旧选择。'
+      ? notice('retryContinuedActualProviderUsageArrivedWhen316')
       : unknownResultAccounting === 'author-charged-reservation-upper-bound'
-        ? '重试已继续；旧请求已按冻结的预留上限结算。'
+        ? notice('retryContinuedTheOldRequestWasSettled317')
         : unknownResultAccounting === 'author-confirmed-not-charged'
-          ? '重试已继续；旧请求已按作者核对结果记为未计费。'
-          : '重试已由作者确认；已完成产物会跨 epoch 复用，不会重复调用。')
-  }, '重试阻塞任务')
+          ? notice('retryContinuedTheOldRequestWasRecorded318')
+          : notice('retryConfirmedByTheAuthorCompletedArtifacts319'))
+  }, notice('retryBlockedTask320'))
 
   const selectChatSituation = (selection: {candidatesHash: string; sourceHash: string; selectedOptionKey: string}) => run(async () => {
-    if (!details) throw new Error('缺少制作记录')
+    if (!details) throw new ProductProductionUiError(notice('productionRecordMissing321'))
     await confirmChatSituationDecisionV1({scope: props.scope, details, ...selection})
     await refresh(details.production.id!)
-    setMessage('初始情境已选定，正在继续制作。角色将从这个局面开始演绎。')
-  }, '选择初始情境')
+    setMessage(notice('openingSituationSelectedProductionIsContinuingCharacters322'))
+  }, notice('selectOpeningSituation323'))
 
   const selectChatMedia = (decision: ChatMediaProductionDecisionV1) => run(async () => {
-    if (!details) throw new Error('缺少制作记录')
+    if (!details) throw new ProductProductionUiError(notice('productionRecordMissing321'))
     await confirmChatMediaDecisionV1({scope: props.scope, details, decision})
     await refresh(details.production.id!)
-    setMessage('图片与用途已确认，正在组装可预览的聊天版本。')
-  }, '确认聊天图片')
+    setMessage(notice('imagesAndTheirUsesConfirmedAssemblingA324'))
+  }, notice('confirmChatImages325'))
 
   const resolveSourceDecision = (
     action: 'accept-product-private-expansion' | 'cancel',
@@ -1683,29 +1686,29 @@ export default function ProductProductionStudio(props: {
       details,
       action,
       note: action === 'accept-product-private-expansion'
-        ? '作者已在制作工作台逐项查看并接受本 Build 的产品私域补充清单；补充事实不得回写 WorldRelease。'
-        : '作者拒绝当前来源方案并取消 Build；修改来源或产品范围后再创建新 Build。',
+        ? productText('theAuthorReviewedAndAcceptedEveryItem326')
+        : productText('theAuthorRejectedTheCurrentSourcePlan327'),
     })
     await refresh(productionId)
     setMessage(action === 'accept-product-private-expansion'
-      ? '产品私域补充已由作者明确接受并冻结为决策证据；制作将从新 epoch 自动续跑。'
-      : '当前 Build 已取消；世界版本、旧 Build 与已发布内容未被修改。')
-  }, '处理来源作者决策', action === 'cancel' ? 'maintenance' : 'new-work')
+      ? notice('productPrivateAdditionsExplicitlyAcceptedByThe328')
+      : notice('currentBuildCancelledWorldVersionOldBuilds329'))
+  }, notice('resolveAuthorSourceDecision330'), action === 'cancel' ? 'maintenance' : 'new-work')
 
   const retrySourceReview = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const productionId = details.production.id!
     await retryTextAdventureSourceReviewV1({ scope: props.scope, details })
     await refresh(productionId)
-    setMessage('当前阻断归因已被作者退回；来源编辑将按世界/产品私域边界重新审查，原 WorldRelease 与 Brief 保持不变。')
-  }, '重新审查来源判断')
+    setMessage(notice('theAuthorReturnedTheCurrentBlockerAttribution331'))
+  }, notice('reviewSourceAssessmentAgain332'))
 
   const resolveMediaAnchorDecision = (
     action: 'confirm-character-anchors' | 'cancel',
   ) => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     if (action === 'confirm-character-anchors' && !mediaAnchorConfirmationNote.trim()) {
-      throw new Error('确认角色锚点前必须填写本次审查说明。')
+      throw new ProductProductionUiError(notice('enterAReviewExplanationBeforeConfirmingCharacter333'))
     }
     const productionId = details.production.id!
     await resolveTextAdventureMediaAnchorDecisionV1({
@@ -1714,33 +1717,33 @@ export default function ProductProductionStudio(props: {
       action,
       note: action === 'confirm-character-anchors'
         ? mediaAnchorConfirmationNote.trim()
-        : '作者拒绝当前冻结视觉基线并取消本 Build；旧工件与回执保留供审计。',
+        : productText('theAuthorRejectedTheFrozenVisualBaseline334'),
     })
     await refresh(productionId)
     setMediaAnchorConfirmationNote('')
     setMessage(action === 'confirm-character-anchors'
-      ? '角色视觉锚点已由作者确认并冻结为决策证据；逐项图片生产将从新 epoch 继续。'
-      : '当前 Build 已取消；冻结视觉基线、已完成工件与回执均保留供审计。')
-  }, '处理角色视觉锚点决策', action === 'cancel' ? 'maintenance' : 'new-work')
+      ? notice('characterVisualAnchorsConfirmedByTheAuthor335')
+      : notice('currentBuildCancelledTheFrozenVisualBaseline336'))
+  }, notice('resolveCharacterVisualAnchorDecision337'), action === 'cancel' ? 'maintenance' : 'new-work')
 
   const requestMediaAnchorRevision = () => run(async () => {
     if (!details) throw new ProductProductionUiError(notice('productionIsMissing220'))
     const revisionNote = mediaAnchorRevisionNote.trim().normalize('NFC')
-    if (!revisionNote) throw new Error('请填写需要修改的视觉风格、角色锚点或素材职责。')
+    if (!revisionNote) throw new ProductProductionUiError(notice('describeTheVisualStyleCharacterAnchorsOr338'))
     const productionId = details.production.id!
     await resolveTextAdventureMediaAnchorDecisionV1({
       scope: props.scope, details, action: 'cancel',
-      note: `作者拒绝当前冻结视觉基线并要求受治理修订：${revisionNote}`,
+      note: productText('theAuthorRejectedTheFrozenVisualBaseline339', { p0: String(revisionNote) }),
     })
     const created = await beginProductProductionEvolutionV1({
       scope: props.scope, productionId,
-      userText: `仅修订文字冒险视觉泳道。作者逐项意见：${revisionNote}`,
+      userText: productText('reviseOnlyTheTextAdventureVisualLane340', { p0: String(revisionNote) }),
       affectedLanes: ['visual'],
     })
     setMediaAnchorRevisionNote('')
     await refresh(productionId)
-    setMessage(`当前 Build 已作为不可变审计基线取消；作者意见已形成视觉专用 Brief r${created.briefRevision}，确认后才会创建子 Build。`)
-  }, '提交角色锚点视觉修订')
+    setMessage(notice('currentBuildCancelledAsAnImmutableAudit341', { p0: created.briefRevision }))
+  }, notice('submitCharacterAnchorVisualRevision342'))
 
   const selectedSuggestion = suggestions.find(item => item.suggestionKey === suggestionKey) ?? null
   const isTextOpenWorldCreator = details?.brief?.briefKind === 'text-open-world-creator-v1'
@@ -1820,7 +1823,7 @@ export default function ProductProductionStudio(props: {
       : sceneRepair ? SCENE_SCRIPTS_REPAIR_SECTIONS_V1 : blockerTaskKey === 'p8f.quest-finalize' ? QUEST_FINALIZE_REPAIR_SECTIONS_V1 : []
   const repairCandidateTestId = itemRepair ? 'item-reward-repair-candidates' : economyRepair ? 'crafting-economy-repair-candidates'
     : npcRepair ? 'npc-runtime-repair-candidates' : sceneRepair ? 'scene-scripts-repair-candidates' : 'quest-finalize-repair-candidates'
-  const repairCandidateLabel = itemRepair ? '物品奖励' : economyRepair ? '配方经济' : npcRepair ? productText('characterRuntime345') : sceneRepair ? productText('sceneText346') : productText('questFulfillment347')
+  const repairCandidateLabel = itemRepair ? productText('itemsAndRewards343') : economyRepair ? productText('recipesAndEconomy344') : npcRepair ? productText('characterRuntime345') : sceneRepair ? productText('sceneText346') : productText('questFulfillment347')
   const activeRepairCandidateSection = repairCandidateSections.includes(repairCandidateSection)
     ? repairCandidateSection : repairCandidateSections[0]!
   const currentRepairCandidatePage = repairCandidatePage?.taskKey === blockerTaskKey
@@ -2155,15 +2158,15 @@ export default function ProductProductionStudio(props: {
         </section>}
         {draft && <section className="mt-5 rounded border border-border bg-bg-elevated p-5">
           <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">{productText('briefV3ReviewSummary465')}</h2><code className="text-[9px] text-accent">{draft.intent.productType} / {draft.qualityProfile}</code></div>
-          <div className="mt-4 grid gap-3 text-[10px] md:grid-cols-3">
-            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">体验</strong><p className="mt-1 text-text-muted">{draft.intent.openingSituation}</p></article>
-            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">规模</strong><p className="mt-1 text-text-muted">{draft.aiTown ? `${draft.aiTown.town.residentTarget} 位居民 · ${draft.aiTown.town.majorLocationTarget} 个主要地点` : `${draft.scale.targetPlayMinutes} 分钟 · ${draft.scale.targetEndingCount} 结局`}</p>{draft.textAdventure && <p className="mt-1 text-text-muted">{draft.textAdventure.narrative.targetRegionCount} 大区域 / {draft.textAdventure.narrative.targetAreaCount} 区域 / {draft.textAdventure.narrative.targetLocationCount} 地点 / {draft.textAdventure.narrative.targetSceneCount} 场景</p>}</article>
-            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">完成合同</strong><p className="mt-1 text-text-muted">可玩预览 · 媒资覆盖 {Math.round(draft.completionContract.minimumMediaCoverage * 100)}% · {draft.media.imageCount} 张图片</p>{draft.textAdventure && <p className="mt-1 text-text-muted">主线 1 · 支线 {draft.textAdventure.narrative.targetSideQuestCount} · 区域事件 {draft.textAdventure.narrative.targetAmbientEventCount} · {draft.textAdventure.media.mode}</p>}</article>
+          <div className="mt-4 grid gap-3 text-[10px] md:grid-cols-3" data-testid="product-production-brief-summary">
+            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">{productText('summaryExperience')}</strong><p className="mt-1 text-text-muted">{draft.intent.openingSituation}</p></article>
+            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">{productText('summaryScope')}</strong><p className="mt-1 text-text-muted">{draft.aiTown ? productText('summaryTownScale', { residents: draft.aiTown.town.residentTarget, locations: draft.aiTown.town.majorLocationTarget }) : productText('summaryGameScale', { minutes: draft.scale.targetPlayMinutes, endings: draft.scale.targetEndingCount })}</p>{draft.textAdventure && <p className="mt-1 text-text-muted">{productText('summaryGeography', { regions: draft.textAdventure.narrative.targetRegionCount, areas: draft.textAdventure.narrative.targetAreaCount, locations: draft.textAdventure.narrative.targetLocationCount, scenes: draft.textAdventure.narrative.targetSceneCount })}</p>}</article>
+            <article className="rounded bg-bg-base p-3"><strong className="block text-xs">{productText('summaryCompletion')}</strong><p className="mt-1 text-text-muted">{productText('summaryCompletionBody', { coverage: Math.round(draft.completionContract.minimumMediaCoverage * 100), images: draft.media.imageCount })}</p>{draft.textAdventure && <p className="mt-1 text-text-muted">{productText('summaryQuests', { sideQuests: draft.textAdventure.narrative.targetSideQuestCount, events: draft.textAdventure.narrative.targetAmbientEventCount, mediaMode: productProductionMediaModeLabel(draft.textAdventure.media.mode, lang) })}</p>}</article>
           </div>
-          {draft.aiTown && <div className="mt-3 grid gap-2 text-[10px] md:grid-cols-3" data-testid="ai-town-brief-summary"><span className="rounded bg-bg-base p-2">结局后 {draft.aiTown.continuity.elapsedDays} 天 · {draft.aiTown.clock.actionsPerDay} 次行动/日</span><span className="rounded bg-bg-base p-2">离线 {draft.aiTown.autonomy.offlineEnabled ? `最多 ${draft.aiTown.autonomy.offlineMaximumDays} 日` : productText('off416')}</span><span className="rounded bg-bg-base p-2">重大变化人工确认 · 私密心智隔离</span></div>}
-          {selectedSuggestion && <p className="mt-4 text-[10px] text-text-muted">起点冲突：{selectedSuggestion.openingConflict}</p>}
-          <p className="mt-2 text-[10px] text-text-muted" data-testid="product-production-source-selection-summary">本次通过世界网关冻结 {draft.source.selection.resourceKeys.length} 项语义资源（{frozenSourceFacetSummary(draft, sourceOptions)}）；上层叙事、媒资和运行状态均由产品 Build 自己拥有。</p>
-          {draft.unresolvedDecisionKeys.length > 0 && <p className="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[10px] text-error">待确认：{draft.unresolvedDecisionKeys.join('、')}</p>}
+          {draft.aiTown && <div className="mt-3 grid gap-2 text-[10px] md:grid-cols-3" data-testid="ai-town-brief-summary"><span className="rounded bg-bg-base p-2">{productText('summaryTownTime', { days: draft.aiTown.continuity.elapsedDays, actions: draft.aiTown.clock.actionsPerDay })}</span><span className="rounded bg-bg-base p-2">{productText('summaryOffline', { status: draft.aiTown.autonomy.offlineEnabled ? productText('summaryOfflineDays', { count: draft.aiTown.autonomy.offlineMaximumDays }) : productText('off416') })}</span><span className="rounded bg-bg-base p-2">{productText('summaryTownBoundaries')}</span></div>}
+          {selectedSuggestion && <p className="mt-4 text-[10px] text-text-muted">{productText('summaryConflict', { conflict: selectedSuggestion.openingConflict })}</p>}
+          <p className="mt-2 text-[10px] text-text-muted" data-testid="product-production-source-selection-summary">{productText('summaryFrozenSources', { count: draft.source.selection.resourceKeys.length, facets: frozenSourceFacetSummary(draft, sourceOptions) })}</p>
+          {draft.unresolvedDecisionKeys.length > 0 && <p className="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[10px] text-error">{productText('summaryPending', { decisions: draft.unresolvedDecisionKeys.join(productText('listSeparator')) })}</p>}
         </section>}
         {draft?.ttrpg?.campaignDesign && <TtrpgCampaignProposalSelector
           value={draft.ttrpg.campaignDesign}
@@ -2301,22 +2304,22 @@ export default function ProductProductionStudio(props: {
             {sourceDecision?.decision === 'ready-with-private-additions' && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={() => resolveSourceDecision('accept-product-private-expansion')} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />接受私域补充并继续</button>}
             {sourceDecision?.decision === 'blocked' && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={retrySourceReview} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />按产品边界重新审查</button>}
             {sourceDecisionBlocker && <button disabled={busy || productionRunning} onClick={() => resolveSourceDecision('cancel')} className="flex items-center gap-2 rounded border border-error/40 px-4 py-2 text-xs text-error disabled:opacity-40"><Square className="h-3.5 w-3.5" />取消本次 Build</button>}
-            {mediaAnchorBlocker && mediaAnchor && <button disabled={(busy || productionRunning || !commercialTextAdventureMediaPlanReady || !visionPreflightPassed || !mediaAnchorConfirmationNote.trim()) || (!catalogEntry.enterable)} onClick={() => resolveMediaAnchorDecision('confirm-character-anchors')} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />确认角色锚点并开始出图</button>}
-            {mediaAnchorBlocker && <button disabled={(busy || productionRunning || !mediaAnchorRevisionNote.trim()) || (!catalogEntry.enterable)} onClick={requestMediaAnchorRevision} className="flex items-center gap-2 rounded border border-error/40 px-4 py-2 text-xs text-error disabled:opacity-40"><GitBranch className="h-3.5 w-3.5" />按意见创建视觉修订 Brief</button>}
-            {mediaAnchorBlocker && <button disabled={busy || productionRunning} onClick={() => resolveMediaAnchorDecision('cancel')} className="flex items-center gap-2 rounded border border-border px-4 py-2 text-xs text-text-muted disabled:opacity-40"><Square className="h-3.5 w-3.5" />拒绝并取消 Build</button>}
-            {communityCandidateRepairAvailable && !activeBriefRepairDraft && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={prepareCommunityCandidateBriefRepair} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><FileCheck2 className="h-3.5 w-3.5" />{commercialTextAdventureImageMinimum > 0 ? `生成 ${commercialTextAdventureImageMinimum} 图修订 Brief` : '生成社区候选修订 Brief'}</button>}
-            {communityCandidateRepairAvailable && activeBriefRepairDraft && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={saveCommunityCandidateBriefRepair} className="flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />保存为 Brief r{(details.brief?.revision ?? 0) + 1}</button>}
-            {canRecoverProductionBudget && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={recoverProductionBudget} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><RefreshCw className="h-3.5 w-3.5" />续建预算并启动子 Build</button>}
-            {canUpgradeExecutionPlan && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={upgradeExecutionPlan} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />生成执行计划升级 Brief</button>}
-            {canRepairVisualContract && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={repairVisualContract} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />重建媒资规划 Brief</button>}
-            {canRepairRuntimeCopy && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={repairRuntimeCopy} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />重建公开文案运行包</button>}
-            {canRetryBlocker && (canSubmitCreatorDraftWithoutModel || ((!modelBudgetExhausted || originalSourceDraftReady) && !canRecoverProductionBudget && !creatorModelBudgetBlocked)) && !canUpgradeExecutionPlan && !canRepairRuntimeCopy && <button disabled={(sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || importedProofRecoveryRequired || originalHandoffBusy || originalBooking?.blocked === true || (providerReservationBlocked && !originalSourceDraftReady && !unknownResultDisposition)) || (!catalogEntry.enterable)} onClick={retryBlocker} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />{canSubmitCreatorDraftWithoutModel ? '校验修订稿并继续' : recoveryPolicy?.repairNoteAllowed ? '修正后继续制作' : '重试失败任务'}</button>}
+            {mediaAnchorBlocker && mediaAnchor && <button disabled={(busy || productionRunning || !commercialTextAdventureMediaPlanReady || !visionPreflightPassed || !mediaAnchorConfirmationNote.trim()) || (!catalogEntry.enterable)} onClick={() => resolveMediaAnchorDecision('confirm-character-anchors')} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />{productText('confirmCharacterAnchorsAndStartImageGeneration629')}</button>}
+            {mediaAnchorBlocker && <button disabled={(busy || productionRunning || !mediaAnchorRevisionNote.trim()) || (!catalogEntry.enterable)} onClick={requestMediaAnchorRevision} className="flex items-center gap-2 rounded border border-error/40 px-4 py-2 text-xs text-error disabled:opacity-40"><GitBranch className="h-3.5 w-3.5" />{productText('createVisualRevisionBriefFromFeedback630')}</button>}
+            {mediaAnchorBlocker && <button disabled={busy || productionRunning} onClick={() => resolveMediaAnchorDecision('cancel')} className="flex items-center gap-2 rounded border border-border px-4 py-2 text-xs text-text-muted disabled:opacity-40"><Square className="h-3.5 w-3.5" />{productText('rejectAndCancelBuild631')}</button>}
+            {communityCandidateRepairAvailable && !activeBriefRepairDraft && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={prepareCommunityCandidateBriefRepair} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><FileCheck2 className="h-3.5 w-3.5" />{commercialTextAdventureImageMinimum > 0 ? productText('generateImageRevisionBrief632', { p0: String(commercialTextAdventureImageMinimum) }) : productText('generateCommunityCandidateRevisionBrief633')}</button>}
+            {communityCandidateRepairAvailable && activeBriefRepairDraft && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={saveCommunityCandidateBriefRepair} className="flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />{productText('saveAsBriefR634')}{(details.brief?.revision ?? 0) + 1}</button>}
+            {canRecoverProductionBudget && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={recoverProductionBudget} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><RefreshCw className="h-3.5 w-3.5" />{productText('extendBudgetInAChildBuild635')}</button>}
+            {canUpgradeExecutionPlan && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={upgradeExecutionPlan} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />{productText('generateExecutionPlanUpgradeBrief636')}</button>}
+            {canRepairVisualContract && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={repairVisualContract} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />{productText('rebuildMediaPlanningBrief637')}</button>}
+            {canRepairRuntimeCopy && <button disabled={(busy || productionRunning) || (!catalogEntry.enterable)} onClick={repairRuntimeCopy} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><GitBranch className="h-3.5 w-3.5" />{productText('rebuildPublicCopyRuntimePackage638')}</button>}
+            {canRetryBlocker && (canSubmitCreatorDraftWithoutModel || ((!modelBudgetExhausted || originalSourceDraftReady) && !canRecoverProductionBudget && !creatorModelBudgetBlocked)) && !canUpgradeExecutionPlan && !canRepairRuntimeCopy && <button disabled={(sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || importedProofRecoveryRequired || originalHandoffBusy || originalBooking?.blocked === true || (providerReservationBlocked && !originalSourceDraftReady && !unknownResultDisposition)) || (!catalogEntry.enterable)} onClick={retryBlocker} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />{canSubmitCreatorDraftWithoutModel ? productText('validateRevisionAndContinue639') : recoveryPolicy?.repairNoteAllowed ? productText('continueProductionAfterCorrection640') : productText('retryFailedTask641')}</button>}
             {importedProofRecoveryRequired && <button disabled={busy || productionRunning} onClick={recoverImportedProofs} data-testid="product-production-recover-import-proof" className="flex items-center gap-2 rounded border border-warning/50 bg-warning/10 px-4 py-2 text-xs text-text-main disabled:opacity-40"><ShieldCheck className="h-3.5 w-3.5" />{productText('reverifyImportedProductionProofs256')}</button>}
-            {details.build && ['preview-ready', 'release-ready', 'released'].includes(details.build.status) && <button disabled={sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || importedProofRecoveryRequired} onClick={preview} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent"><Play className="h-3.5 w-3.5" />{details.build.status === 'released' ? '试玩此 Build' : '试玩未发布 Build'}</button>}
-            {details.build?.status === 'release-ready' && !isTextOpenWorldCreator && <button disabled={(sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || (commercialPerformanceRequired && !commercialQualityPassed)) || (!catalogEntry.enterable)} onClick={publish} className="flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><Rocket className="h-3.5 w-3.5" />复验并原子发布</button>}
+            {details.build && ['preview-ready', 'release-ready', 'released'].includes(details.build.status) && <button disabled={sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || importedProofRecoveryRequired} onClick={preview} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent"><Play className="h-3.5 w-3.5" />{details.build.status === 'released' ? productText('playtestThisBuild642') : productText('playtestUnreleasedBuild643')}</button>}
+            {details.build?.status === 'release-ready' && !isTextOpenWorldCreator && <button disabled={(sourceNewWorkBlocked || progressReadBlocked || busy || productionRunning || (commercialPerformanceRequired && !commercialQualityPassed)) || (!catalogEntry.enterable)} onClick={publish} className="flex items-center gap-2 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><Rocket className="h-3.5 w-3.5" />{productText('reverifyAndPublishAtomically644')}</button>}
             {details.production.productType === 'text-adventure' && details.build?.status === 'release-ready' && <button disabled={busy || productionRunning} onClick={exportCommunityPrototype} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><Download className="h-3.5 w-3.5" />{productText('exportCommunityPrototypePackage241')}</button>}
-            {details.production.productType === 'text-adventure' && details.production.currentProductReleaseId && <button disabled={busy || productionRunning} onClick={exportCommunityGame} className="flex items-center gap-2 rounded border border-success/40 bg-success/10 px-4 py-2 text-xs text-success disabled:opacity-40"><Download className="h-3.5 w-3.5" />导出正式社区游戏包</button>}
-            {details.production.status === 'released' && <button disabled={busy} onClick={() => props.onPublished?.(details.production.productType)} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><Gamepad2 className="h-3.5 w-3.5" />进入玩家模式</button>}
+            {details.production.productType === 'text-adventure' && details.production.currentProductReleaseId && <button disabled={busy || productionRunning} onClick={exportCommunityGame} className="flex items-center gap-2 rounded border border-success/40 bg-success/10 px-4 py-2 text-xs text-success disabled:opacity-40"><Download className="h-3.5 w-3.5" />{productText('exportOfficialCommunityGamePackage645')}</button>}
+            {details.production.status === 'released' && <button disabled={busy} onClick={() => props.onPublished?.(details.production.productType)} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white"><Gamepad2 className="h-3.5 w-3.5" />{productText('enterPlayerMode646')}</button>}
           </div>
         </section>
         {details.production.productType === 'ttrpg' && details.production.currentProductReleaseId && <section className="mt-5 rounded border border-border bg-bg-elevated p-5">
@@ -2430,10 +2433,10 @@ export default function ProductProductionStudio(props: {
             <ul className="mt-3 grid gap-2 md:grid-cols-2">{visualRepairTargets.map(target => <li key={target.artifactKey} className="rounded border border-border bg-bg-base p-3"><span className="flex items-center justify-between gap-2"><strong>{target.artifactKey}</strong><em className="not-italic text-error">{target.verdict}</em></span>{target.issues.length > 0 ? <ul className="mt-2 grid gap-1 text-text-muted">{target.issues.map((issue, index) => <li key={`${target.artifactKey}:${index}`}><strong className={issue.severity === 'blocking' ? 'text-error' : 'text-accent'}>{issue.severity === 'blocking' ? productText('blockingIssue') : '警告'}：</strong>{issue.detail}<span className="block pl-8">返修：{issue.recommendation}</span></li>)}</ul> : <p className="mt-2 text-text-muted">需按审图 verdict 重新生成并再次观察。</p>}</li>)}</ul>
           </div>}
           <div className="mt-4 grid gap-3 rounded border border-border bg-bg-base p-3 text-[10px] md:grid-cols-2">
-            <label className="grid gap-1"><span>作者图片许可</span><input value={mediaLicense} onChange={event => setMediaLicense(event.target.value)} maxLength={500} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
-            <label className="grid gap-1"><span>权利声明</span><input value={mediaDeclaration} onChange={event => setMediaDeclaration(event.target.value)} maxLength={4000} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={mediaCommercialUse} onChange={event => setMediaCommercialUse(event.target.checked)} />我确认允许商业使用</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={mediaRedistribution} onChange={event => setMediaRedistribution(event.target.checked)} />我确认允许随导出包与社区作品再分发</label>
+            <label className="grid gap-1"><span>{productText('authorImageLicense729')}</span><input value={mediaLicense} onInput={event => setMediaLicense(event.currentTarget.value)} onChange={event => setMediaLicense(event.target.value)} maxLength={500} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
+            <label className="grid gap-1"><span>{productText('rightsDeclaration730')}</span><input value={mediaDeclaration} onInput={event => setMediaDeclaration(event.currentTarget.value)} onChange={event => setMediaDeclaration(event.target.value)} maxLength={4000} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={mediaCommercialUse} onChange={event => setMediaCommercialUse(event.target.checked)} />{productText('iConfirmCommercialUseIsPermitted731')}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={mediaRedistribution} onChange={event => setMediaRedistribution(event.target.checked)} />{productText('iConfirmRedistributionWithExportedPackagesAnd732')}</label>
           </div>
           {authorRejectedAssetKeys.size > 0 && <button type="button" disabled={(busy || productionRunning || !humanVisualReviewReady || details.production.status !== 'preview-ready') || (!catalogEntry.enterable)} onClick={regenerateAuthorRejectedImages} className="mt-3 rounded border border-error/40 bg-error/10 px-4 py-2 text-xs text-error disabled:opacity-40">按已冻结意见批量返修 {authorRejectedAssetKeys.size} 张</button>}
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{mediaAssets.map(asset => <article key={`${asset.artifactKey}:${asset.version}`} className="overflow-hidden rounded border border-border bg-bg-base">
@@ -2511,14 +2514,14 @@ export default function ProductProductionStudio(props: {
           <p className="mt-2 text-[10px] leading-5 text-text-muted">商业文字冒险必须由作者和一名未参与生产的玩家，分别从两个不同新会话完整通关。系统冻结真实起止时间、每次选择与行动、主观评分和文字反馈；同一事件流不能重复冒充两种身份。公开代号、评分与反馈会进入社区候选证据，请勿填写真实姓名或隐私。</p>
           {humanPlaytestGateError && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">真人试玩回执无法复验：{humanPlaytestGateError}</p>}
           <div className="mt-3 grid gap-2 md:grid-cols-2">
-            {([['作者', humanPlaytestAuthor], ['独立玩家', humanPlaytestIndependent]] as const).map(([label, session]) => <article key={label} className={`rounded border p-3 text-[10px] ${session?.passed ? 'border-success/30 bg-success/5 text-success' : session ? 'border-error/30 bg-error/5 text-error' : 'border-border bg-bg-base text-text-muted'}`}><strong>{label}</strong><span className="mt-1 block">{session ? `${Math.round(session.elapsedMs / 60_000)} 分钟 · ${session.choiceCount} 选择 · ${session.meaningfulActionCount}/${session.actionCount} 有效/总行动 · ${session.dialogueActionCount} 交谈 · ${session.passed ? '通过' : '未通过'}` : '尚无完整回执'}</span>{session && <code className="mt-1 block">{compactHash(session.sessionEvidenceHash)}</code>}</article>)}
+            {([[productText('author162'), humanPlaytestAuthor], ['独立玩家', humanPlaytestIndependent]] as const).map(([label, session]) => <article key={label} className={`rounded border p-3 text-[10px] ${session?.passed ? 'border-success/30 bg-success/5 text-success' : session ? 'border-error/30 bg-error/5 text-error' : 'border-border bg-bg-base text-text-muted'}`}><strong>{label}</strong><span className="mt-1 block">{session ? `${Math.round(session.elapsedMs / 60_000)} 分钟 · ${session.choiceCount} 选择 · ${session.meaningfulActionCount}/${session.actionCount} 有效/总行动 · ${session.dialogueActionCount} 交谈 · ${session.passed ? '通过' : '未通过'}` : '尚无完整回执'}</span>{session && <code className="mt-1 block">{compactHash(session.sessionEvidenceHash)}</code>}</article>)}
           </div>
           {humanPlaytestGate && <p className={`mt-3 rounded border p-3 text-[10px] ${humanPlaytestGate.evidence.passed ? 'border-success/30 bg-success/5 text-success' : 'border-accent/30 bg-accent/5 text-accent'}`}>覆盖状态：{humanPlaytestGate.evidence.passed ? '双角色均通过' : humanPlaytestGate.gateReceipt.status === 'failed' ? '最新角色证据未达标' : '仍缺另一角色'} · receipt {compactHash(humanPlaytestGate.gateReceipt.receiptHash)}</p>}
           <div className="mt-4 grid gap-3 text-[10px] md:grid-cols-2">
             <label className="grid gap-1"><span>选择完整试玩会话</span><select value={humanPlaytestSessionId ?? ''} onChange={event => setHumanPlaytestSessionId(event.target.value ? Number(event.target.value) : null)} className="rounded border border-border bg-bg-base p-2"><option value="">请选择</option>{completedPlaythroughs.map(item => <option key={item.sessionId} value={item.sessionId}>会话 #{item.sessionId} · {Math.round(item.elapsedMs / 60_000)} 分钟 · {item.choiceCount} 选择 · {item.meaningfulActionCount}/{item.actionCount} 有效/总行动 · {item.endingKey}</option>)}</select></label>
-            <label className="grid gap-1"><span>试玩者身份</span><select value={humanPlaytestRole} onChange={event => { const role = event.target.value as 'author' | 'independent-player'; setHumanPlaytestRole(role); setHumanPlaytestParticipantLabel(role === 'author' ? '作者' : ''); setHumanPlaytestIndependenceConfirmed(false) }} className="rounded border border-border bg-bg-base p-2"><option value="author">作者</option><option value="independent-player">未参与生产的独立玩家</option></select></label>
+            <label className="grid gap-1"><span>试玩者身份</span><select value={humanPlaytestRole} onChange={event => { const role = event.target.value as 'author' | 'independent-player'; setHumanPlaytestRole(role); setHumanPlaytestParticipantLabel(role === 'author' ? productText('author162') : ''); setHumanPlaytestIndependenceConfirmed(false) }} className="rounded border border-border bg-bg-base p-2"><option value="author">{productText('author162')}</option><option value="independent-player">未参与生产的独立玩家</option></select></label>
           </div>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>试玩者公开代号（建议匿名昵称）</span><input value={humanPlaytestParticipantLabel} onChange={event => setHumanPlaytestParticipantLabel(event.target.value)} maxLength={200} className="rounded border border-border bg-bg-base p-2" /></label>
+          <label className="mt-3 grid gap-1 text-[10px]"><span>试玩者公开代号（建议匿名昵称）</span><input value={humanPlaytestParticipantLabel} onInput={event => setHumanPlaytestParticipantLabel(event.currentTarget.value)} onChange={event => setHumanPlaytestParticipantLabel(event.target.value)} maxLength={200} className="rounded border border-border bg-bg-base p-2" /></label>
           {humanPlaytestRole === 'independent-player' && <label className="mt-3 flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px]"><input type="checkbox" checked={humanPlaytestIndependenceConfirmed} onChange={event => setHumanPlaytestIndependenceConfirmed(event.target.checked)} /><span>我确认该试玩者未参与本 Build 的故事、任务、脚本、美术或质量生产，只依据玩家界面独立完成本次会话。</span></label>}
           {selectedHumanPlaytest && <p className="mt-3 rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted">实测 {Math.round(selectedHumanPlaytest.elapsedMs / 60_000)} 分钟（目标区间 {Math.round(selectedBrief!.scale.targetPlayMinutes * 0.75)}–{Math.round(selectedBrief!.scale.targetPlayMinutes * 1.25)} 分钟）· {selectedHumanPlaytest.choiceCount}/{Math.max(2, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 6))} 选择 · {selectedHumanPlaytest.meaningfulActionCount}/{Math.max(6, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 4))} 个不同有效行动（总操作 {selectedHumanPlaytest.actionCount}）· {selectedHumanPlaytest.dialogueActionCount} 交谈</p>}
           {selectedHumanPlaytestClaimedByOtherRole && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">这个事件流已经由另一身份签收，不能重复使用；请启动一个全新的 Build Preview 会话。</p>}

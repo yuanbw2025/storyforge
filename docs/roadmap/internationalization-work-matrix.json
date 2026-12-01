@@ -10342,6 +10342,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-studio-128",
+      "date": "2026-12-02",
+      "baseCommit": "885842d86",
+      "status": "repair-instructions-rights-defaults-and-brief-summary-integrated;remaining-studio-and-project-pending",
+      "scope": [
+        "131 new six-column rows;13695 total. Complete repair/continuation/source-decision instructions and media/playtest/performance notices reuse the existing product-production domain.",
+        "Action-start strings enter existing durable records; display messages resolve at current locale. Unsaved license/declaration/participant defaults follow locale until explicit author input. Original authored text, frozen records, machine identities and governance remain.",
+        "Brief summaries use whole localized messages, existing plural formatting and native media-mode labels; no added output-language rule, Work-language setting, table, migration or AI authority."
+      ],
+      "evidence": [
+        {
+          "command": "Existing source/recovery suites and one English visual-repair service path; other columns display the same form/summary/notice",
+          "result": "44 distinct cases pass, combining the first report with focused final results. Initial new-case resource-key error and early notification wait were corrected; only affected cases reran. One real local service call creates the new reviewable Brief, with no model/build start; old Brief/world data stay exact."
+        },
+        {
+          "command": "Strict App/modified-test types, zero-warning lint, six-column resource and changed-source checks",
+          "result": "Results retained in /tmp/storyforge-i18n-20261127/production128; document current validation policy explicitly reuses shared English execution rather than repeating per locale."
+        }
+      ],
+      "remaining": [
+        "Same workbench media/playtest/release details, child wizards, source-owned fixed defaults, finite service diagnostics and complete generation/repair requests.",
+        "Other products/client/player/help/media/counting and final integrated checks. All foreign locales ready:false; no model/browser/native acceptance or repeated builds."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

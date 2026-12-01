@@ -237,3 +237,14 @@ export function productProductionOriginalDiagnostic(value: ProductProductionUiTe
   }
   return value instanceof Error ? value.message : typeof value === 'string' ? value : ''
 }
+
+const mediaActionKeys = {
+  'upload-replacement': 'mediaActionUpload', regenerate: 'mediaActionRegenerate', lock: 'mediaActionLock', unlock: 'mediaActionUnlock',
+} as const satisfies Record<string, ProductProductionKey>
+export function productProductionMediaActionMessage(action: keyof typeof mediaActionKeys): ProductProductionUiMessage {
+  return productProductionMessage(mediaActionKeys[action])
+}
+export function productProductionMediaModeLabel(mode: 'text-only' | 'key-illustrations' | 'rich-illustrations', locale: LangCode): string {
+  const keys = { 'text-only': 'textOnly432', 'key-illustrations': 'keyIllustrations', 'rich-illustrations': 'richIllustrations435' } as const
+  return productProductionText(locale, keys[mode])
+}

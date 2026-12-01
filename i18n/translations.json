@@ -204832,6 +204832,1345 @@
       ", ",
       ", ",
       ", "
+    ],
+    [
+      "domain:product-production",
+      "/author162",
+      "作者",
+      "Author",
+      "Auteur",
+      "Autor",
+      "Autore",
+      "Autor"
+    ],
+    [
+      "domain:product-production",
+      "/originalWorkByTheAuthorLicensedFor163",
+      "作者原创并授权随本产品分发",
+      "Original work by the author, licensed for distribution with this product",
+      "Œuvre originale de l’auteur, autorisée à être distribuée avec ce produit",
+      "Originalwerk des Autors, zur Verteilung mit diesem Produkt freigegeben",
+      "Opera originale dell’autore, autorizzata alla distribuzione con questo prodotto",
+      "Obra original del autor, autorizada para distribuirse con este producto"
+    ],
+    [
+      "domain:product-production",
+      "/iConfirmThatIHoldTheNecessary164",
+      "我确认拥有该图片的必要权利，并对本声明负责。",
+      "I confirm that I hold the necessary rights to this image and accept responsibility for this declaration.",
+      "Je confirme détenir les droits nécessaires sur cette image et assumer la responsabilité de cette déclaration.",
+      "Ich bestätige, die nötigen Rechte an diesem Bild zu besitzen und für diese Erklärung verantwortlich zu sein.",
+      "Confermo di possedere i diritti necessari su questa immagine e mi assumo la responsabilità di questa dichiarazione.",
+      "Confirmo que poseo los derechos necesarios sobre esta imagen y asumo la responsabilidad de esta declaración."
+    ],
+    [
+      "domain:product-production",
+      "/mainRoutePlaythroughConfirmedChoicesEndingThe259",
+      "已确认主路线试玩：{p0} 次选择到达结局 {p1}，事件流与 Build hash 已冻结。",
+      "Main-route playthrough confirmed. Choices: {p0}; ending: {p1}. The event stream and Build hash are frozen.",
+      "Parcours principal confirmé. Choix : {p0} ; fin : {p1}. Le flux d’événements et le hash du build sont figés.",
+      "Hauptpfad-Spieltest bestätigt. Entscheidungen: {p0}; Ende: {p1}. Ereignisstrom und Build-Hash sind eingefroren.",
+      "Partita del percorso principale confermata. Scelte: {p0}; finale: {p1}. Flusso degli eventi e hash del build sono congelati.",
+      "Partida de la ruta principal confirmada. Decisiones: {p0}; final: {p1}. El flujo de eventos y el hash del build están congelados."
+    ],
+    [
+      "domain:product-production",
+      "/confirmMainRoutePlaythrough260",
+      "确认主路线试玩",
+      "Confirm main-route playthrough",
+      "Confirmer le parcours principal",
+      "Hauptpfad-Spieltest bestätigen",
+      "Conferma partita del percorso principale",
+      "Confirmar partida de la ruta principal"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentCommercialTextAdventureBuildIs261",
+      "缺少当前商业文字冒险 Build。",
+      "The current commercial text adventure build is missing.",
+      "Le build commercial actuel de l’aventure textuelle est absent.",
+      "Der aktuelle kommerzielle Textabenteuer-Build fehlt.",
+      "Manca il build commerciale attuale dell’avventura testuale.",
+      "Falta el build comercial actual de la aventura de texto."
+    ],
+    [
+      "domain:product-production",
+      "/selectAPlaytestSessionOfThisBuild262",
+      "请选择一个已经到达结局的当前 Build 试玩会话。",
+      "Select a playtest session of this build that has reached an ending.",
+      "Choisissez une session de test de ce build ayant atteint une fin.",
+      "Wählen Sie eine Testsitzung dieses Builds, die ein Ende erreicht hat.",
+      "Seleziona una sessione di prova di questo build che abbia raggiunto un finale.",
+      "Selecciona una sesión de prueba de este build que haya llegado a un final."
+    ],
+    [
+      "domain:product-production",
+      "/rateComprehensionPacingAgencyAndEmotionalImpact263",
+      "请对理解、节奏、能动性和情绪触达分别给出 1–5 分。",
+      "Rate comprehension, pacing, agency and emotional impact from 1 to 5.",
+      "Évaluez de 1 à 5 la compréhension, le rythme, la capacité d’action et l’impact émotionnel.",
+      "Bewerten Sie Verständnis, Tempo, Handlungsspielraum und emotionale Wirkung jeweils von 1 bis 5.",
+      "Valuta comprensione, ritmo, capacità di scelta e impatto emotivo da 1 a 5.",
+      "Puntúa de 1 a 5 la comprensión, el ritmo, la capacidad de decisión y el impacto emocional."
+    ],
+    [
+      "domain:product-production",
+      "/fillInComprehensionBarriersDullMomentsErrors264",
+      "请填写理解障碍、无聊点、错误、选择感受和结局反馈；没有问题时请明确填写“无”。",
+      "Fill in comprehension barriers, dull moments, errors, choice impressions and ending feedback. Explicitly write “none” where there is no issue.",
+      "Décrivez les difficultés de compréhension, passages ennuyeux, erreurs, impressions sur les choix et la fin. Indiquez explicitement « aucun » s’il n’y a pas de problème.",
+      "Tragen Sie Verständnisprobleme, langweilige Stellen, Fehler, Eindrücke zu Entscheidungen und Ende ein. Schreiben Sie ausdrücklich „keine“, wenn nichts vorliegt.",
+      "Compila difficoltà di comprensione, momenti noiosi, errori, impressioni sulle scelte e sul finale. Scrivi esplicitamente “nessuno” se non ci sono problemi.",
+      "Completa las barreras de comprensión, momentos aburridos, errores, impresiones de las decisiones y del final. Escribe «ninguno» donde no haya problemas."
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorAndIndependentPlayerBothPassed265",
+      "作者与独立玩家的两个不同完整会话均已通过，真人试玩覆盖回执已冻结。",
+      "The author and independent player both passed in two different complete sessions. Human playtest coverage receipt frozen.",
+      "L’auteur et le joueur indépendant ont réussi dans deux sessions complètes différentes. Le reçu de couverture des tests humains est figé.",
+      "Autor und unabhängiger Spieler haben zwei unterschiedliche vollständige Sitzungen bestanden. Der Nachweis menschlicher Spieltestabdeckung ist eingefroren.",
+      "Autore e giocatore indipendente hanno superato due sessioni complete diverse. La ricevuta di copertura delle prove umane è congelata.",
+      "El autor y el jugador independiente superaron dos sesiones completas distintas. El recibo de cobertura de pruebas humanas está congelado."
+    ],
+    [
+      "domain:product-production",
+      "/humanPlaytestEvidenceFrozenButDurationInteraction266",
+      "本次真人试玩证据已冻结，但时长、交互量、评分或阻断问题未通过；商业发布仍被阻断。",
+      "Human playtest evidence frozen, but duration, interaction volume, ratings or blocking issues did not pass. Commercial publication remains blocked.",
+      "Preuves de test humain figées, mais durée, interactions, notes ou problèmes bloquants non conformes. La publication commerciale reste bloquée.",
+      "Menschliche Spieltestnachweise eingefroren, aber Dauer, Interaktionsumfang, Bewertungen oder Blocker haben nicht bestanden. Die kommerzielle Veröffentlichung bleibt gesperrt.",
+      "Prove umane congelate, ma durata, quantità di interazioni, valutazioni o problemi bloccanti non hanno superato i criteri. La pubblicazione commerciale resta bloccata.",
+      "Pruebas humanas congeladas, pero duración, volumen de interacción, puntuaciones o problemas bloqueantes no cumplieron los criterios. La publicación comercial sigue bloqueada."
+    ],
+    [
+      "domain:product-production",
+      "/thisHumanPlaytestEvidenceIsFrozenThe267",
+      "本次真人试玩证据已冻结；仍需由另一角色使用不同新会话完整通关。",
+      "This human playtest evidence is frozen. The other role must still complete a different new session.",
+      "Ces preuves de test humain sont figées. L’autre rôle doit encore terminer une nouvelle session distincte.",
+      "Diese Spieltestnachweise sind eingefroren. Die andere Rolle muss noch eine andere neue Sitzung vollständig durchspielen.",
+      "Queste prove umane sono congelate. L’altro ruolo deve ancora completare una nuova sessione diversa.",
+      "Estas pruebas humanas están congeladas. El otro rol aún debe completar una sesión nueva y distinta."
+    ],
+    [
+      "domain:product-production",
+      "/freezeHumanPlaytestReceipt268",
+      "冻结真人试玩回执",
+      "Freeze human playtest receipt",
+      "Figer le reçu de test humain",
+      "Menschlichen Spieltestbeleg einfrieren",
+      "Congela ricevuta della prova umana",
+      "Congelar recibo de prueba humana"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentTextAdventureBuildIsMissing269",
+      "缺少当前文字冒险 Build。",
+      "The current text adventure build is missing.",
+      "Le build actuel de l’aventure textuelle est absent.",
+      "Der aktuelle Textabenteuer-Build fehlt.",
+      "Manca il build attuale dell’avventura testuale.",
+      "Falta el build actual de la aventura de texto."
+    ],
+    [
+      "domain:product-production",
+      "/acceptOrReturnEveryImageInThe270",
+      "请先逐张接受或退回当前 Build 的全部图片。",
+      "Accept or return every image in the current build first.",
+      "Acceptez ou renvoyez d’abord chaque image du build actuel.",
+      "Akzeptieren Sie zuerst jedes Bild des aktuellen Builds oder geben Sie es zurück.",
+      "Prima accetta o restituisci ogni immagine del build attuale.",
+      "Primero acepta o devuelve cada imagen del build actual."
+    ],
+    [
+      "domain:product-production",
+      "/authorReviewConfirmedForFrozenImagesAesthetic271",
+      "作者已逐图确认 {p0} 张冻结图片；审美决定和每图 hash 已写入不可变回执。",
+      "Author review confirmed for frozen images: {p0}. Aesthetic decisions and each image hash are recorded in an immutable receipt.",
+      "Images figées confirmées par l’auteur : {p0}. Les décisions esthétiques et chaque hash d’image figurent dans un reçu immuable.",
+      "Vom Autor bestätigte eingefrorene Bilder: {p0}. Ästhetische Entscheidungen und jeder Bild-Hash sind in einem unveränderlichen Beleg erfasst.",
+      "Immagini congelate confermate dall’autore: {p0}. Decisioni estetiche e hash di ogni immagine sono registrati in una ricevuta immutabile.",
+      "Imágenes congeladas confirmadas por el autor: {p0}. Las decisiones estéticas y el hash de cada imagen constan en un recibo inmutable."
+    ],
+    [
+      "domain:product-production",
+      "/imagesReturnedByTheAuthorTheCurrent272",
+      "作者退回了 {p0} 张图片；当前 Build 保留用于审计，但不能发布。",
+      "Images returned by the author: {p0}. The current build is retained for audit and cannot be published.",
+      "Images renvoyées par l’auteur : {p0}. Le build est conservé pour audit et ne peut pas être publié.",
+      "Vom Autor zurückgegebene Bilder: {p0}. Der aktuelle Build bleibt zur Prüfung erhalten und kann nicht veröffentlicht werden.",
+      "Immagini restituite dall’autore: {p0}. Il build attuale è conservato per verifica e non può essere pubblicato.",
+      "Imágenes devueltas por el autor: {p0}. El build actual se conserva para auditoría y no puede publicarse."
+    ],
+    [
+      "domain:product-production",
+      "/freezePerImageReviewReceipt273",
+      "冻结逐图审查回执",
+      "Freeze per-image review receipt",
+      "Figer le reçu d’examen image par image",
+      "Beleg der Einzelbildprüfung einfrieren",
+      "Congela ricevuta della revisione per immagine",
+      "Congelar recibo de revisión por imagen"
+    ],
+    [
+      "domain:product-production",
+      "/newProductionAcceptanceIsNotAvailableFor274",
+      "当前产品尚未开放新的生产验收。",
+      "New production acceptance is not available for this product yet.",
+      "Les nouvelles validations de production ne sont pas encore ouvertes pour ce produit.",
+      "Neue Produktionsabnahmen sind für dieses Produkt noch nicht freigegeben.",
+      "Le nuove verifiche di accettazione della produzione non sono ancora disponibili per questo prodotto.",
+      "Las nuevas validaciones de producción todavía no están disponibles para este producto."
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentBuildOrPerformanceSamplingStage275",
+      "缺少当前 Build 或性能采样舞台。",
+      "The current build or performance sampling stage is missing.",
+      "Le build actuel ou la scène de mesure de performance est absent.",
+      "Der aktuelle Build oder die Bühne für Leistungsmessungen fehlt.",
+      "Manca il build attuale o lo spazio di campionamento delle prestazioni.",
+      "Falta el build actual o el escenario de muestreo de rendimiento."
+    ],
+    [
+      "domain:product-production",
+      "/thirtyMinuteBrowserPerformanceAcceptance276",
+      "30 分钟浏览器性能验收",
+      "30-minute browser performance acceptance",
+      "Validation des performances navigateur sur 30 minutes",
+      "30-minütige Browser-Leistungsabnahme",
+      "Verifica di accettazione delle prestazioni del browser di 30 minuti",
+      "Validación de rendimiento del navegador de 30 minutos"
+    ],
+    [
+      "domain:product-production",
+      "/warmingUpRealBuildMediaAndThe277",
+      "正在预热真实 Build 媒资与浏览器渲染舞台…",
+      "Warming up real build media and the browser rendering stage…",
+      "Préchauffage des médias réels du build et de la scène de rendu navigateur…",
+      "Echte Build-Medien und Browser-Darstellungsbühne werden aufgewärmt…",
+      "Preparazione delle risorse reali del build e dello spazio di rendering del browser…",
+      "Preparando los recursos reales del build y el escenario de renderizado del navegador…"
+    ],
+    [
+      "domain:product-production",
+      "/realMeasurementFailed278",
+      "真实测量未通过：{p0}",
+      "Real measurement failed: {p0}",
+      "Mesure réelle échouée : {p0}",
+      "Reale Messung fehlgeschlagen: {p0}",
+      "Misurazione reale non superata: {p0}",
+      "Medición real fallida: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/browserPerformanceReceiptFrozenButFailed279",
+      "浏览器性能回执已冻结，但未通过：{p0}。",
+      "Browser performance receipt frozen, but failed: {p0}.",
+      "Reçu de performance navigateur figé, mais non conforme : {p0}.",
+      "Browser-Leistungsbeleg eingefroren, aber nicht bestanden: {p0}.",
+      "Ricevuta delle prestazioni del browser congelata, ma non superata: {p0}.",
+      "Recibo de rendimiento del navegador congelado, pero no superado: {p0}."
+    ],
+    [
+      "domain:product-production",
+      "/theRealBrowserReceiptWasSavedTo280",
+      "真实浏览器回执已写入当前 Build 并完成 hash 复验。",
+      "The real browser receipt was saved to this build and its hash reverified.",
+      "Le reçu du navigateur réel a été enregistré dans ce build et son hash revérifié.",
+      "Der echte Browserbeleg wurde in diesem Build gespeichert und sein Hash erneut geprüft.",
+      "La ricevuta del browser reale è stata salvata in questo build e il suo hash verificato di nuovo.",
+      "El recibo del navegador real se guardó en este build y se volvió a verificar su hash."
+    ],
+    [
+      "domain:product-production",
+      "/thirtyMinuteBrowserPerformanceAcceptancePassedScene281",
+      "30 分钟浏览器性能验收已通过；场景、输入、堆峰值和长期增长回执均已冻结。",
+      "30-minute browser performance acceptance passed. Scene, input, peak heap and long-term growth receipts are frozen.",
+      "Validation de performance navigateur de 30 minutes réussie. Les reçus de scène, saisie, pic mémoire et croissance à long terme sont figés.",
+      "30-minütige Browser-Leistungsabnahme bestanden. Belege für Szenen, Eingaben, Spitzen-Heap und Langzeitwachstum sind eingefroren.",
+      "Verifica delle prestazioni del browser di 30 minuti superata. Le ricevute di scene, input, picco heap e crescita a lungo termine sono congelate.",
+      "Validación de rendimiento del navegador de 30 minutos superada. Los recibos de escenas, entrada, pico de memoria y crecimiento a largo plazo están congelados."
+    ],
+    [
+      "domain:product-production",
+      "/acceptanceStoppedByTheUserNoPassing282",
+      "验收已由用户停止；未写入通过回执。",
+      "Acceptance stopped by the user. No passing receipt was written.",
+      "Validation arrêtée par l’utilisateur. Aucun reçu de réussite n’a été écrit.",
+      "Abnahme vom Nutzer gestoppt. Kein Erfolgsbeleg wurde gespeichert.",
+      "Verifica fermata dall’utente. Nessuna ricevuta di superamento è stata scritta.",
+      "Validación detenida por el usuario. No se escribió ningún recibo de aprobación."
+    ],
+    [
+      "domain:product-production",
+      "/browserPerformanceAcceptanceStoppedTheCurrentBuild283",
+      "浏览器性能验收已停止；当前 Build 和已有回执未改变。",
+      "Browser performance acceptance stopped. The current build and existing receipts are unchanged.",
+      "Validation de performance navigateur arrêtée. Build et reçus existants inchangés.",
+      "Browser-Leistungsabnahme gestoppt. Aktueller Build und vorhandene Belege bleiben unverändert.",
+      "Verifica delle prestazioni del browser fermata. Build attuale e ricevute esistenti invariati.",
+      "Validación de rendimiento del navegador detenida. El build actual y los recibos existentes no cambian."
+    ],
+    [
+      "domain:product-production",
+      "/evolutionGoalCompiledIntoBriefRReview284",
+      "演化目标已编译为 Brief r{p0}；请审查后再次授权，系统会创建新 Build 并复用可证明未变的基础。",
+      "Evolution goal compiled into brief r{p0}. Review and authorize again to create a new build and reuse foundations proven unchanged.",
+      "Objectif d’évolution compilé dans le brief r{p0}. Vérifiez et autorisez à nouveau pour créer un build et réutiliser les bases prouvées inchangées.",
+      "Entwicklungsziel in Briefing r{p0} kompiliert. Prüfen und erneut freigeben, um einen neuen Build mit nachweislich unveränderten Grundlagen zu erstellen.",
+      "Obiettivo di evoluzione compilato nel brief r{p0}. Esamina e autorizza di nuovo per creare un build e riutilizzare le basi dimostrate invariate.",
+      "Objetivo de evolución compilado en el brief r{p0}. Revisa y autoriza de nuevo para crear un build y reutilizar las bases probadas como inalteradas."
+    ],
+    [
+      "domain:product-production",
+      "/createEvolutionBrief285",
+      "创建演化 Brief",
+      "Create evolution brief",
+      "Créer un brief d’évolution",
+      "Entwicklungsbriefing erstellen",
+      "Crea brief di evoluzione",
+      "Crear brief de evolución"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentBuildReachedItsFrozenProduction286",
+      "当前 Build 已达到冻结的生产用量上限。创建子 Build 续建；继承所有可证明未变化且已签收的工件，不修改剧情、玩法、世界来源或媒资范围。",
+      "The current build reached its frozen production usage limit. Create a child build to continue, inheriting all accepted artifacts proven unchanged. Do not alter plot, gameplay, world sources or media scope.",
+      "Le build actuel a atteint sa limite d’utilisation de production figée. Créez un build enfant pour continuer en héritant de tous les artefacts acceptés prouvés inchangés. Ne modifiez ni intrigue, ni gameplay, ni sources du monde, ni périmètre des médias.",
+      "Der aktuelle Build hat seine eingefrorene Produktionsnutzungsgrenze erreicht. Erstellen Sie zur Fortsetzung einen untergeordneten Build und übernehmen Sie alle abgenommenen, nachweislich unveränderten Artefakte. Handlung, Spielmechanik, Weltquellen und Medienumfang dürfen nicht geändert werden.",
+      "Il build attuale ha raggiunto il limite di utilizzo congelato. Crea un build figlio per continuare, ereditando tutti gli artefatti accettati dimostrati invariati. Non modificare trama, gameplay, fonti del mondo o ambito multimediale.",
+      "El build actual alcanzó su límite de uso de producción congelado. Crea un build hijo para continuar y heredar todos los artefactos aceptados probados como inalterados. No modifiques trama, jugabilidad, fuentes del mundo ni alcance multimedia."
+    ],
+    [
+      "domain:product-production",
+      "/continuationBudgetFormedAsBriefRReview287",
+      "续建预算已形成 Brief r{p0}；审查并授权后将创建子 Build，继承已签收成果继续生产。",
+      "Continuation budget formed as brief r{p0}. Review and authorize to create a child build that inherits accepted results and continues production.",
+      "Budget de continuation établi dans le brief r{p0}. Vérifiez et autorisez pour créer un build enfant héritant des résultats acceptés et poursuivre la production.",
+      "Fortsetzungsbudget als Briefing r{p0} erstellt. Prüfen und freigeben, um einen untergeordneten Build mit abgenommenen Ergebnissen zur Fortsetzung zu erstellen.",
+      "Budget di continuazione definito nel brief r{p0}. Esamina e autorizza per creare un build figlio che erediti i risultati accettati e continui la produzione.",
+      "Presupuesto de continuación definido en el brief r{p0}. Revisa y autoriza para crear un build hijo que herede los resultados aceptados y continúe la producción."
+    ],
+    [
+      "domain:product-production",
+      "/createContinuationBudgetBrief288",
+      "创建续建预算 Brief",
+      "Create continuation budget brief",
+      "Créer un brief de budget de continuation",
+      "Briefing für Fortsetzungsbudget erstellen",
+      "Crea brief del budget di continuazione",
+      "Crear brief de presupuesto de continuación"
+    ],
+    [
+      "domain:product-production",
+      "/theOldBuildRemainsImmutableExecutionPlan289",
+      "旧 Build 保持不可变；执行计划升级已形成 Brief r{p0}。授权后将创建子 Build，复用全部可验证成果，仅重跑未签收任务及其质量闭包。",
+      "The old build remains immutable. Execution-plan upgrade formed as brief r{p0}. Authorization creates a child build, reusing all verifiable results and rerunning only unaccepted tasks and their quality closure.",
+      "L’ancien build reste immuable. La mise à niveau du plan forme le brief r{p0}. L’autorisation crée un build enfant, réutilise les résultats vérifiables et ne relance que les tâches non acceptées et leurs contrôles qualité associés.",
+      "Der alte Build bleibt unveränderlich. Das Ausführungsplan-Upgrade bildet Briefing r{p0}. Die Freigabe erstellt einen untergeordneten Build, übernimmt prüfbare Ergebnisse und wiederholt nur nicht abgenommene Aufgaben samt zugehörigen Qualitätsprüfungen.",
+      "Il vecchio build resta immutabile. L’aggiornamento del piano forma il brief r{p0}. L’autorizzazione crea un build figlio, riusa i risultati verificabili e riesegue solo attività non accettate e relativi controlli qualità.",
+      "El build anterior sigue siendo inmutable. La actualización del plan forma el brief r{p0}. La autorización crea un build hijo, reutiliza resultados verificables y repite solo tareas no aceptadas y sus controles de calidad asociados."
+    ],
+    [
+      "domain:product-production",
+      "/createExecutionPlanUpgradeBrief290",
+      "创建执行计划升级 Brief",
+      "Create execution-plan upgrade brief",
+      "Créer un brief de mise à niveau du plan d’exécution",
+      "Briefing für Ausführungsplan-Upgrade erstellen",
+      "Crea brief di aggiornamento del piano di esecuzione",
+      "Crear brief de actualización del plan de ejecución"
+    ],
+    [
+      "domain:product-production",
+      "/reviseTheCurrentTextAdventureArtRequirements291",
+      "修订当前文字冒险的美术需求合同：按商业旗舰固定生成十二个不可重复的媒资职责，分别覆盖封面、两张区域图、三位角色锚点、四个关键场景和两个关键物品；每项必须绑定唯一场景、冻结人物设定与叙事用途。保留已签收的世界来源、剧情、任务、对白、玩法与音频，只重跑美术规划、视觉圣经、图片生产、独立审图、装配及其质量闭包。",
+      "Revise the current text adventure art requirements contract: the commercial flagship must define exactly twelve distinct media responsibilities, covering a cover image, two regional maps, three character anchors, four key scenes and two key items. Each must bind to a unique scene, frozen character definitions and a narrative purpose. Preserve accepted world sources, plot, quests, dialogue, gameplay and audio. Rerun only art planning, the visual bible, image production, independent image review, assembly and their quality closure.",
+      "Révisez le contrat des besoins artistiques de l’aventure textuelle : le produit phare commercial doit définir exactement douze responsabilités média distinctes, couvrant une couverture, deux cartes régionales, trois repères de personnages, quatre scènes clés et deux objets clés. Chacune doit être liée à une scène unique, aux définitions figées des personnages et à un usage narratif. Préservez les sources du monde, intrigue, quêtes, dialogues, gameplay et audio acceptés. Relancez uniquement la planification artistique, la bible visuelle, la production d’images, leur examen indépendant, l’assemblage et les contrôles qualité associés.",
+      "Überarbeiten Sie den Grafikanforderungsvertrag des aktuellen Textabenteuers: Das kommerzielle Flaggschiff muss genau zwölf unterschiedliche Medienaufgaben definieren, für ein Titelbild, zwei Regionalkarten, drei Figurenanker, vier Schlüsselszenen und zwei Schlüsselobjekte. Jede Aufgabe muss an eine eindeutige Szene, eingefrorene Figurendefinitionen und einen Erzählzweck gebunden sein. Bewahren Sie abgenommene Weltquellen, Handlung, Quests, Dialoge, Spielmechanik und Audio. Wiederholen Sie nur Grafikplanung, visuelle Bibel, Bilderzeugung, unabhängige Bildprüfung, Zusammenbau und zugehörige Qualitätsprüfungen.",
+      "Revisiona il contratto dei requisiti artistici dell’avventura testuale: il prodotto di punta commerciale deve definire esattamente dodici responsabilità multimediali distinte, comprendenti una copertina, due mappe regionali, tre riferimenti dei personaggi, quattro scene chiave e due oggetti chiave. Ognuna deve essere legata a una scena unica, alle definizioni congelate dei personaggi e a uno scopo narrativo. Conserva fonti del mondo, trama, missioni, dialoghi, gameplay e audio accettati. Riesegui solo pianificazione artistica, bibbia visiva, produzione e revisione indipendente delle immagini, assemblaggio e relativi controlli qualità.",
+      "Revisa el contrato de requisitos artísticos de la aventura de texto: el producto comercial principal debe definir exactamente doce responsabilidades multimedia distintas, que cubran una portada, dos mapas regionales, tres referencias de personajes, cuatro escenas clave y dos objetos clave. Cada una debe vincularse a una escena única, definiciones de personajes congeladas y un propósito narrativo. Conserva fuentes del mundo, trama, misiones, diálogos, jugabilidad y audio aceptados. Repite solo planificación artística, biblia visual, producción y revisión independiente de imágenes, ensamblaje y controles de calidad asociados."
+    ],
+    [
+      "domain:product-production",
+      "/visualContractRepairFormedAsBriefR292",
+      "视觉合同修复已形成 Brief r{p0}；审查并授权后将创建子 Build，正文与玩法继续按 hash 复用。",
+      "Visual contract repair formed as brief r{p0}. Review and authorize to create a child build; prose and gameplay continue to reuse matching hashes.",
+      "Réparation du contrat visuel établie dans le brief r{p0}. Vérifiez et autorisez un build enfant ; texte et gameplay restent réutilisés selon leurs hash.",
+      "Reparatur des visuellen Vertrags als Briefing r{p0} erstellt. Prüfen und freigeben, um einen untergeordneten Build zu erstellen; Text und Spielmechanik werden anhand übereinstimmender Hashes übernommen.",
+      "Riparazione del contratto visivo definita nel brief r{p0}. Esamina e autorizza un build figlio; testo e gameplay continuano a essere riusati in base agli hash.",
+      "Reparación del contrato visual definida en el brief r{p0}. Revisa y autoriza un build hijo; texto y jugabilidad se siguen reutilizando por hashes coincidentes."
+    ],
+    [
+      "domain:product-production",
+      "/createVisualContractRepairBrief293",
+      "创建视觉合同修复 Brief",
+      "Create visual contract repair brief",
+      "Créer un brief de réparation du contrat visuel",
+      "Briefing zur Reparatur des visuellen Vertrags erstellen",
+      "Crea brief di riparazione del contratto visivo",
+      "Crear brief de reparación del contrato visual"
+    ],
+    [
+      "domain:product-production",
+      "/repairPlayerVisibleProductDescriptionsAndCharacter294",
+      "修复玩家可见的产品简介与角色身份文案：内部演化、返修、任务 key、字段名和执行指令不得进入 RuntimePackage。保留已验收的世界来源、故事、任务、对白、玩法与媒资，只重新装配运行包并复验自动游玩和发布质量门。",
+      "Repair player-visible product descriptions and character identity text: internal evolution, repair details, task keys, field names and execution instructions must not enter RuntimePackage. Preserve accepted world sources, story, quests, dialogue, gameplay and media. Only reassemble the runtime package and reverify automated playthrough and release quality gates.",
+      "Corrigez la description du produit et l’identité des personnages visibles par les joueurs : évolution interne, détails de réparation, clés de tâche, noms de champ et instructions d’exécution ne doivent pas entrer dans RuntimePackage. Préservez les sources du monde, récit, quêtes, dialogues, gameplay et médias acceptés. Réassemblez seulement le paquet d’exécution et revérifiez les parties automatisées et contrôles qualité de publication.",
+      "Korrigieren Sie die für Spieler sichtbare Produktbeschreibung und Figurenidentität: Interne Weiterentwicklung, Reparaturdetails, Aufgabenschlüssel, Feldnamen und Ausführungsanweisungen dürfen nicht in RuntimePackage gelangen. Bewahren Sie abgenommene Weltquellen, Geschichte, Quests, Dialoge, Spielmechanik und Medien. Setzen Sie nur das Laufzeitpaket neu zusammen und prüfen Sie automatisches Durchspielen und Veröffentlichungsqualität erneut.",
+      "Correggi descrizioni del prodotto e identità dei personaggi visibili al giocatore: evoluzione interna, dettagli di riparazione, chiavi delle attività, nomi dei campi e istruzioni di esecuzione non devono entrare in RuntimePackage. Conserva fonti del mondo, storia, missioni, dialoghi, gameplay e risorse accettati. Riassembla solo il pacchetto eseguibile e verifica di nuovo partite automatizzate e controlli di pubblicazione.",
+      "Corrige la descripción del producto y la identidad de personajes visibles al jugador: evolución interna, detalles de reparación, claves de tareas, nombres de campos e instrucciones de ejecución no deben entrar en RuntimePackage. Conserva fuentes del mundo, historia, misiones, diálogos, jugabilidad y recursos aceptados. Solo vuelve a ensamblar el paquete ejecutable y verifica de nuevo partidas automatizadas y controles de calidad de publicación."
+    ],
+    [
+      "domain:product-production",
+      "/publicCopyRepairFormedAsBriefR295",
+      "公开文案修复已形成 Brief r{p0}；审查并授权后将创建 runtime-only 子 Build，全部内容与媒资按 hash 复用。",
+      "Public copy repair formed as brief r{p0}. Review and authorize to create a runtime-only child build; all content and media are reused by hash.",
+      "Correction du texte public établie dans le brief r{p0}. Vérifiez et autorisez un build enfant limité à l’exécution ; contenus et médias sont réutilisés par hash.",
+      "Reparatur öffentlicher Texte als Briefing r{p0} erstellt. Prüfen und freigeben, um einen reinen Laufzeit-Unterbuild zu erstellen; alle Inhalte und Medien werden per Hash übernommen.",
+      "Correzione dei testi pubblici definita nel brief r{p0}. Esamina e autorizza un build figlio limitato all’esecuzione; tutti i contenuti e le risorse sono riusati per hash.",
+      "Corrección del texto público definida en el brief r{p0}. Revisa y autoriza un build hijo solo de ejecución; se reutilizan contenido y recursos por hash."
+    ],
+    [
+      "domain:product-production",
+      "/createPublicCopyRepairBrief296",
+      "创建公开文案修复 Brief",
+      "Create public copy repair brief",
+      "Créer un brief de correction du texte public",
+      "Briefing zur Reparatur öffentlicher Texte erstellen",
+      "Crea brief di correzione dei testi pubblici",
+      "Crear brief de corrección del texto público"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentTextAdventureProductionIsMissing297",
+      "缺少当前文字冒险 Production。",
+      "The current text adventure production is missing.",
+      "La production actuelle d’aventure textuelle est absente.",
+      "Die aktuelle Textabenteuer-Produktion fehlt.",
+      "Manca la produzione attuale dell’avventura testuale.",
+      "Falta la producción actual de la aventura de texto."
+    ],
+    [
+      "domain:product-production",
+      "/enterTheLicenseAndRightsDeclarationBefore298",
+      "上传图片前必须填写许可与权利声明。",
+      "Enter the license and rights declaration before uploading an image.",
+      "Renseignez la licence et la déclaration de droits avant d’importer une image.",
+      "Geben Sie vor dem Hochladen eines Bildes Lizenz und Rechteerklärung an.",
+      "Inserisci licenza e dichiarazione dei diritti prima di caricare un’immagine.",
+      "Introduce la licencia y la declaración de derechos antes de subir una imagen."
+    ],
+    [
+      "domain:product-production",
+      "/firstFreezeTheAuthorSPerImage299",
+      "请先冻结包含该图片退回理由的作者逐图审查回执，再按意见重生成。",
+      "First freeze the author’s per-image review receipt containing the return reason, then regenerate from that feedback.",
+      "Figez d’abord le reçu d’examen par l’auteur contenant le motif de retour de cette image, puis régénérez selon ces remarques.",
+      "Frieren Sie zuerst den Einzelbild-Prüfbeleg des Autors mit dem Rückgabegrund ein. Erzeugen Sie danach anhand dieses Feedbacks neu.",
+      "Congela prima la ricevuta di revisione dell’autore con il motivo del rifiuto di questa immagine, poi rigenerala secondo il feedback.",
+      "Primero congela el recibo de revisión del autor con el motivo de devolución de esta imagen; después regenera según esas indicaciones."
+    ],
+    [
+      "domain:product-production",
+      "/noAttributionRequired300",
+      "无需署名",
+      "No attribution required",
+      "Aucune attribution requise",
+      "Keine Namensnennung erforderlich",
+      "Attribuzione non richiesta",
+      "No se requiere atribución"
+    ],
+    [
+      "domain:product-production",
+      "/imageBuildRemainsImmutableNewBuildWill301",
+      "图片 {p0} 已执行 {p1}：Build #{p2} 保持不可变，新 Build #{p3} 将自动重新装配和质检。",
+      "Image {p0}: {p1}. Build #{p2} remains immutable; new build #{p3} will reassemble and run quality checks automatically.",
+      "Image {p0} : {p1}. Le build #{p2} reste immuable ; le nouveau build #{p3} sera réassemblé et contrôlé automatiquement.",
+      "Bild {p0}: {p1}. Build #{p2} bleibt unveränderlich; neuer Build #{p3} wird automatisch zusammengesetzt und geprüft.",
+      "Immagine {p0}: {p1}. Il build #{p2} resta immutabile; il nuovo build #{p3} sarà riassemblato e verificato automaticamente.",
+      "Imagen {p0}: {p1}. El build #{p2} permanece inmutable; el nuevo build #{p3} se ensamblará y comprobará automáticamente."
+    ],
+    [
+      "domain:product-production",
+      "/reviseImage302",
+      "修订图片 · {p0}",
+      "Revise image · {p0}",
+      "Réviser l’image · {p0}",
+      "Bild überarbeiten · {p0}",
+      "Revisiona immagine · {p0}",
+      "Revisar imagen · {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentBuildSFrozenPerImage303",
+      "缺少当前 Build 已冻结的逐图退回回执。",
+      "The current build’s frozen per-image return receipt is missing.",
+      "Le reçu figé des retours image par image du build actuel est absent.",
+      "Der eingefrorene Einzelbild-Rückgabebeleg des aktuellen Builds fehlt.",
+      "Manca la ricevuta congelata dei rifiuti per immagine del build attuale.",
+      "Falta el recibo congelado de devoluciones por imagen del build actual."
+    ],
+    [
+      "domain:product-production",
+      "/authorReturnedImagesSentForTargetedRepair304",
+      "已将 {p0} 张作者退回图片交给 Build #{p1} 定向返修；其余内容与图片继续复用。",
+      "Author-returned images sent for targeted repair: {p0}, in build #{p1}. Other content and images are reused.",
+      "Images renvoyées par l’auteur transmises pour correction ciblée : {p0}, dans le build #{p1}. Autres contenus et images réutilisés.",
+      "Zur gezielten Korrektur übergebene Autorenrückgaben: {p0}, in Build #{p1}. Andere Inhalte und Bilder werden übernommen.",
+      "Immagini rifiutate dall’autore inviate alla correzione mirata: {p0}, nel build #{p1}. Altri contenuti e immagini sono riusati.",
+      "Imágenes devueltas por el autor enviadas a corrección específica: {p0}, en el build #{p1}. Se reutilizan los demás contenidos e imágenes."
+    ],
+    [
+      "domain:product-production",
+      "/batchRepairAuthorReturnedImages305",
+      "批量返修作者退回图片",
+      "Batch repair author-returned images",
+      "Corriger en lot les images renvoyées par l’auteur",
+      "Autorenrückgaben gesammelt korrigieren",
+      "Correggi in gruppo le immagini rifiutate dall’autore",
+      "Corregir en lote imágenes devueltas por el autor"
+    ],
+    [
+      "domain:product-production",
+      "/visualQaReturnEvidenceDoesNotFully306",
+      "Visual QA 退回证据与当前冻结图片不完整，不能无证据重生成。",
+      "Visual QA return evidence does not fully match the current frozen images. Regeneration requires complete evidence.",
+      "Les preuves de retour de QA visuelle ne correspondent pas complètement aux images figées actuelles. La régénération exige des preuves complètes.",
+      "Rückgabenachweise der visuellen QA passen nicht vollständig zu den aktuellen eingefrorenen Bildern. Eine Neuerzeugung erfordert vollständige Nachweise.",
+      "Le prove di rifiuto della QA visiva non corrispondono completamente alle immagini congelate attuali. La rigenerazione richiede prove complete.",
+      "Las pruebas de devolución de QA visual no coinciden por completo con las imágenes congeladas actuales. La regeneración requiere pruebas completas."
+    ],
+    [
+      "domain:product-production",
+      "/visualQaReturnedImagesNowInGoverned307",
+      "Visual QA 的 {p0} 张退回图片已进入受治理返修：Build #{p1} 保持不可变，新 Build #{p2} 将按逐图审查意见重生成并重跑审计、Visual QA 与装配。",
+      "Visual QA returned images: {p0}, now in governed repair. Build #{p1} remains immutable; new build #{p2} will regenerate from per-image feedback and rerun audits, Visual QA and assembly.",
+      "Images renvoyées par la QA visuelle : {p0}, désormais en correction encadrée. Le build #{p1} reste immuable ; le nouveau build #{p2} régénérera selon chaque avis et relancera audits, QA visuelle et assemblage.",
+      "Von der visuellen QA zurückgegebene Bilder: {p0}, jetzt in geregelter Korrektur. Build #{p1} bleibt unveränderlich; neuer Build #{p2} erzeugt anhand der Einzelbildhinweise neu und wiederholt Prüfungen, visuelle QA und Zusammenbau.",
+      "Immagini rifiutate dalla QA visiva: {p0}, ora in correzione regolata. Il build #{p1} resta immutabile; il nuovo build #{p2} rigenererà secondo il feedback per immagine e rieseguirà verifiche, QA visiva e assemblaggio.",
+      "Imágenes devueltas por QA visual: {p0}, ahora en corrección controlada. El build #{p1} permanece inmutable; el nuevo build #{p2} regenerará según las indicaciones por imagen y repetirá auditorías, QA visual y ensamblaje."
+    ],
+    [
+      "domain:product-production",
+      "/batchRepairVisualQaFindings308",
+      "批量修复 Visual QA",
+      "Batch repair Visual QA findings",
+      "Corriger en lot les retours de QA visuelle",
+      "Befunde der visuellen QA gesammelt korrigieren",
+      "Correggi in gruppo i risultati della QA visiva",
+      "Corregir en lote los hallazgos de QA visual"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentProductionVersionIsMissing309",
+      "缺少当前制作版本。",
+      "The current production version is missing.",
+      "La version de production actuelle est absente.",
+      "Die aktuelle Produktionsversion fehlt.",
+      "Manca la versione di produzione attuale.",
+      "Falta la versión de producción actual."
+    ],
+    [
+      "domain:product-production",
+      "/thisTaskHasNoRegisteredRevisionCandidate310",
+      "此任务没有登记修订候选入口。",
+      "This task has no registered revision candidate entry.",
+      "Cette tâche n’a pas d’entrée de candidat de révision enregistrée.",
+      "Für diese Aufgabe ist kein Zugang zu Überarbeitungskandidaten registriert.",
+      "Questa attività non ha un ingresso registrato per i candidati di revisione.",
+      "Esta tarea no tiene una entrada registrada de candidatos de revisión."
+    ],
+    [
+      "domain:product-production",
+      "/readCurrentRevisionCandidates311",
+      "读取当前修订候选",
+      "Read current revision candidates",
+      "Lire les candidats de révision actuels",
+      "Aktuelle Überarbeitungskandidaten lesen",
+      "Leggi i candidati di revisione attuali",
+      "Leer candidatos de revisión actuales"
+    ],
+    [
+      "domain:product-production",
+      "/readTheCurrentRevisionCandidatesFirst312",
+      "请先读取当前修订候选。",
+      "Read the current revision candidates first.",
+      "Lisez d’abord les candidats de révision actuels.",
+      "Lesen Sie zuerst die aktuellen Überarbeitungskandidaten.",
+      "Leggi prima i candidati di revisione attuali.",
+      "Lee primero los candidatos de revisión actuales."
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorRevisionMustBeAComplete313",
+      "作者修订稿必须是完整 JSON 对象。",
+      "The author revision must be a complete JSON object.",
+      "La révision de l’auteur doit être un objet JSON complet.",
+      "Die Autorenüberarbeitung muss ein vollständiges JSON-Objekt sein.",
+      "La revisione dell’autore deve essere un oggetto JSON completo.",
+      "La revisión del autor debe ser un objeto JSON completo."
+    ],
+    [
+      "domain:product-production",
+      "/retryConfirmedByTheAuthorUnaffectedCompleted314",
+      "重试已由作者确认；未受影响的已完成产物会跨 epoch 复用，阻塞工件及其下游将按质量反馈定向重做。",
+      "Retry confirmed by the author. Unaffected completed artifacts are reused across epochs; blocked artifacts and their downstream content will be rebuilt from quality feedback.",
+      "Nouvelle tentative confirmée par l’auteur. Les artefacts terminés non touchés sont réutilisés entre epochs ; artefacts bloqués et contenus dépendants seront refaits selon les retours qualité.",
+      "Erneuter Versuch vom Autor bestätigt. Nicht betroffene fertige Artefakte werden über Epoch-Grenzen übernommen; blockierte Artefakte und Folgeinhalte werden anhand des Qualitätsfeedbacks neu erstellt.",
+      "Nuovo tentativo confermato dall’autore. Gli artefatti completati non interessati sono riusati tra epoch; quelli bloccati e i contenuti dipendenti saranno rifatti secondo il feedback di qualità.",
+      "Reintento confirmado por el autor. Los artefactos completados no afectados se reutilizan entre epochs; los bloqueados y el contenido dependiente se rehacen según los comentarios de calidad."
+    ],
+    [
+      "domain:product-production",
+      "/theCompleteOriginalResponseWasSubmittedWith315",
+      "完整原回答已按你的修订提交；该任务不会重新生成，旧用量保持原核对记录。",
+      "The complete original response was submitted with your revision. This task will not regenerate; previous usage retains its original accounting record.",
+      "La réponse originale complète a été soumise avec votre révision. Cette tâche ne sera pas régénérée ; l’utilisation antérieure conserve sa comptabilisation d’origine.",
+      "Die vollständige Originalantwort wurde mit Ihrer Überarbeitung eingereicht. Diese Aufgabe wird nicht neu erzeugt; frühere Nutzung behält ihre ursprüngliche Abrechnung.",
+      "La risposta originale completa è stata inviata con la tua revisione. Questa attività non sarà rigenerata; l’utilizzo precedente mantiene la contabilizzazione originale.",
+      "La respuesta original completa se envió con tu revisión. Esta tarea no se regenerará; el uso anterior conserva su registro contable original."
+    ],
+    [
+      "domain:product-production",
+      "/retryContinuedActualProviderUsageArrivedWhen316",
+      "重试已继续；提交处置时系统已收到供应商真实用量，因此按真实用量结算，未采用“确认未计费”的旧选择。",
+      "Retry continued. Actual provider usage arrived when the disposition was submitted, so settlement used actual usage instead of the earlier “not charged” choice.",
+      "Nouvelle tentative poursuivie. L’utilisation réelle est arrivée lors de la soumission du choix ; le règlement utilise donc ces données plutôt que l’ancien choix « non facturé ».",
+      "Erneuter Versuch fortgesetzt. Beim Einreichen der Entscheidung lag die tatsächliche Anbieternutzung vor; sie wurde statt der früheren Auswahl „nicht berechnet“ abgerechnet.",
+      "Nuovo tentativo proseguito. L’utilizzo reale è arrivato al momento dell’invio della scelta; la liquidazione usa quindi i dati reali invece della precedente scelta “non addebitato”.",
+      "Reintento continuado. El uso real del proveedor llegó al enviar la decisión; por ello se liquidó el uso real en vez de la elección anterior «sin cargo»."
+    ],
+    [
+      "domain:product-production",
+      "/retryContinuedTheOldRequestWasSettled317",
+      "重试已继续；旧请求已按冻结的预留上限结算。",
+      "Retry continued. The old request was settled at its frozen reservation limit.",
+      "Nouvelle tentative poursuivie. L’ancienne requête a été réglée à hauteur de sa réserve maximale figée.",
+      "Erneuter Versuch fortgesetzt. Die alte Anfrage wurde bis zu ihrer eingefrorenen Reservierungsgrenze abgerechnet.",
+      "Nuovo tentativo proseguito. La vecchia richiesta è stata liquidata al limite della prenotazione congelata.",
+      "Reintento continuado. La solicitud anterior se liquidó al límite de su reserva congelada."
+    ],
+    [
+      "domain:product-production",
+      "/retryContinuedTheOldRequestWasRecorded318",
+      "重试已继续；旧请求已按作者核对结果记为未计费。",
+      "Retry continued. The old request was recorded as not charged based on the author’s verification.",
+      "Nouvelle tentative poursuivie. L’ancienne requête est enregistrée comme non facturée selon la vérification de l’auteur.",
+      "Erneuter Versuch fortgesetzt. Die alte Anfrage wurde gemäß Autorenprüfung als nicht berechnet erfasst.",
+      "Nuovo tentativo proseguito. La vecchia richiesta è stata registrata come non addebitata secondo la verifica dell’autore.",
+      "Reintento continuado. La solicitud anterior se registró sin cargo según la verificación del autor."
+    ],
+    [
+      "domain:product-production",
+      "/retryConfirmedByTheAuthorCompletedArtifacts319",
+      "重试已由作者确认；已完成产物会跨 epoch 复用，不会重复调用。",
+      "Retry confirmed by the author. Completed artifacts are reused across epochs without duplicate calls.",
+      "Nouvelle tentative confirmée par l’auteur. Les artefacts terminés sont réutilisés entre epochs sans appels en double.",
+      "Erneuter Versuch vom Autor bestätigt. Fertige Artefakte werden über Epoch-Grenzen ohne doppelte Aufrufe übernommen.",
+      "Nuovo tentativo confermato dall’autore. Gli artefatti completati sono riusati tra epoch senza chiamate duplicate.",
+      "Reintento confirmado por el autor. Los artefactos completados se reutilizan entre epochs sin llamadas duplicadas."
+    ],
+    [
+      "domain:product-production",
+      "/retryBlockedTask320",
+      "重试阻塞任务",
+      "Retry blocked task",
+      "Réessayer la tâche bloquée",
+      "Blockierte Aufgabe erneut versuchen",
+      "Riprova attività bloccata",
+      "Reintentar tarea bloqueada"
+    ],
+    [
+      "domain:product-production",
+      "/productionRecordMissing321",
+      "缺少制作记录",
+      "Production record missing",
+      "Enregistrement de production absent",
+      "Produktionseintrag fehlt",
+      "Record di produzione mancante",
+      "Falta el registro de producción"
+    ],
+    [
+      "domain:product-production",
+      "/openingSituationSelectedProductionIsContinuingCharacters322",
+      "初始情境已选定，正在继续制作。角色将从这个局面开始演绎。",
+      "Opening situation selected. Production is continuing; characters will act from this situation.",
+      "Situation initiale choisie. La production continue ; les personnages évolueront depuis cette situation.",
+      "Ausgangssituation gewählt. Die Produktion wird fortgesetzt; Figuren handeln von dieser Lage aus.",
+      "Situazione iniziale selezionata. La produzione continua; i personaggi agiranno a partire da questa situazione.",
+      "Situación inicial seleccionada. La producción continúa; los personajes actuarán desde esta situación."
+    ],
+    [
+      "domain:product-production",
+      "/selectOpeningSituation323",
+      "选择初始情境",
+      "Select opening situation",
+      "Choisir la situation initiale",
+      "Ausgangssituation wählen",
+      "Seleziona situazione iniziale",
+      "Seleccionar situación inicial"
+    ],
+    [
+      "domain:product-production",
+      "/imagesAndTheirUsesConfirmedAssemblingA324",
+      "图片与用途已确认，正在组装可预览的聊天版本。",
+      "Images and their uses confirmed. Assembling a previewable chat version.",
+      "Images et usages confirmés. Assemblage d’une version du chat à prévisualiser.",
+      "Bilder und Verwendung bestätigt. Eine Chatversion zur Vorschau wird zusammengesetzt.",
+      "Immagini e usi confermati. Assemblaggio di una versione della chat visualizzabile in anteprima.",
+      "Imágenes y usos confirmados. Ensamblando una versión del chat para vista previa."
+    ],
+    [
+      "domain:product-production",
+      "/confirmChatImages325",
+      "确认聊天图片",
+      "Confirm chat images",
+      "Confirmer les images du chat",
+      "Chatbilder bestätigen",
+      "Conferma immagini della chat",
+      "Confirmar imágenes del chat"
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorReviewedAndAcceptedEveryItem326",
+      "作者已在制作工作台逐项查看并接受本 Build 的产品私域补充清单；补充事实不得回写 WorldRelease。",
+      "The author reviewed and accepted every item in this build’s product-private additions list in the production workbench. Added facts must not be written back to WorldRelease.",
+      "L’auteur a examiné et accepté chaque ajout privé du produit de ce build dans l’atelier. Les faits ajoutés ne doivent pas être réécrits dans WorldRelease.",
+      "Der Autor hat jeden privaten Produktzusatz dieses Builds in der Produktionswerkbank geprüft und akzeptiert. Ergänzte Fakten dürfen nicht in WorldRelease zurückgeschrieben werden.",
+      "L’autore ha esaminato e accettato ogni aggiunta privata del prodotto di questo build nell’area di produzione. I fatti aggiunti non devono essere riscritti in WorldRelease.",
+      "El autor revisó y aceptó cada elemento de la lista de añadidos privados del producto de este build en el taller. Los hechos añadidos no deben escribirse en WorldRelease."
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorRejectedTheCurrentSourcePlan327",
+      "作者拒绝当前来源方案并取消 Build；修改来源或产品范围后再创建新 Build。",
+      "The author rejected the current source plan and cancelled the build. Create a new build only after changing sources or product scope.",
+      "L’auteur a rejeté le plan de sources actuel et annulé le build. Ne créez un nouveau build qu’après modification des sources ou du périmètre du produit.",
+      "Der Autor hat den aktuellen Quellenplan abgelehnt und den Build abgebrochen. Erstellen Sie erst nach Änderung der Quellen oder des Produktumfangs einen neuen Build.",
+      "L’autore ha rifiutato il piano delle fonti attuale e annullato il build. Crea un nuovo build solo dopo aver modificato fonti o ambito del prodotto.",
+      "El autor rechazó el plan de fuentes actual y canceló el build. Crea un build nuevo solo tras cambiar las fuentes o el alcance del producto."
+    ],
+    [
+      "domain:product-production",
+      "/productPrivateAdditionsExplicitlyAcceptedByThe328",
+      "产品私域补充已由作者明确接受并冻结为决策证据；制作将从新 epoch 自动续跑。",
+      "Product-private additions explicitly accepted by the author and frozen as decision evidence. Production resumes automatically from a new epoch.",
+      "Ajouts privés du produit explicitement acceptés par l’auteur et figés comme preuve de décision. Reprise automatique de la production depuis un nouvel epoch.",
+      "Private Produktzusätze ausdrücklich vom Autor akzeptiert und als Entscheidungsnachweis eingefroren. Die Produktion wird ab einer neuen Epoch automatisch fortgesetzt.",
+      "Aggiunte private del prodotto accettate esplicitamente dall’autore e congelate come prova della decisione. La produzione riprende automaticamente da un nuovo epoch.",
+      "Añadidos privados del producto aceptados expresamente por el autor y congelados como prueba de decisión. La producción se reanuda automáticamente desde un nuevo epoch."
+    ],
+    [
+      "domain:product-production",
+      "/currentBuildCancelledWorldVersionOldBuilds329",
+      "当前 Build 已取消；世界版本、旧 Build 与已发布内容未被修改。",
+      "Current build cancelled. World version, old builds and published content were not modified.",
+      "Build actuel annulé. Version du monde, anciens builds et contenus publiés inchangés.",
+      "Aktueller Build abgebrochen. Weltversion, alte Builds und veröffentlichte Inhalte wurden nicht verändert.",
+      "Build attuale annullato. Versione del mondo, vecchi build e contenuti pubblicati non sono stati modificati.",
+      "Build actual cancelado. La versión del mundo, los builds anteriores y el contenido publicado no se modificaron."
+    ],
+    [
+      "domain:product-production",
+      "/resolveAuthorSourceDecision330",
+      "处理来源作者决策",
+      "Resolve author source decision",
+      "Traiter la décision de l’auteur sur les sources",
+      "Quellenentscheidung des Autors bearbeiten",
+      "Gestisci decisione dell’autore sulle fonti",
+      "Gestionar decisión del autor sobre fuentes"
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorReturnedTheCurrentBlockerAttribution331",
+      "当前阻断归因已被作者退回；来源编辑将按世界/产品私域边界重新审查，原 WorldRelease 与 Brief 保持不变。",
+      "The author returned the current blocker attribution. The source editor will review world/product-private boundaries again; the original WorldRelease and brief remain unchanged.",
+      "L’auteur a renvoyé l’attribution du blocage. L’éditeur des sources réexaminera les limites entre monde et domaine privé du produit ; WorldRelease et brief d’origine inchangés.",
+      "Der Autor hat die aktuelle Blockerzuordnung zurückgewiesen. Die Quellenredaktion prüft Welt- und private Produktgrenzen erneut; ursprüngliche WorldRelease und Briefing bleiben unverändert.",
+      "L’autore ha rimandato l’attribuzione del blocco. L’editor delle fonti riesaminerà i confini tra mondo e dominio privato del prodotto; WorldRelease e brief originali restano invariati.",
+      "El autor devolvió la atribución del bloqueo. El editor de fuentes revisará de nuevo los límites del mundo y del dominio privado del producto; WorldRelease y brief originales no cambian."
+    ],
+    [
+      "domain:product-production",
+      "/reviewSourceAssessmentAgain332",
+      "重新审查来源判断",
+      "Review source assessment again",
+      "Réexaminer l’évaluation des sources",
+      "Quellenbewertung erneut prüfen",
+      "Riesamina valutazione delle fonti",
+      "Revisar de nuevo la evaluación de fuentes"
+    ],
+    [
+      "domain:product-production",
+      "/enterAReviewExplanationBeforeConfirmingCharacter333",
+      "确认角色锚点前必须填写本次审查说明。",
+      "Enter a review explanation before confirming character anchors.",
+      "Renseignez une explication avant de confirmer les repères des personnages.",
+      "Geben Sie vor der Bestätigung der Figurenanker eine Prüferklärung ein.",
+      "Inserisci una spiegazione della revisione prima di confermare i riferimenti dei personaggi.",
+      "Introduce una explicación de revisión antes de confirmar las referencias de personajes."
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorRejectedTheFrozenVisualBaseline334",
+      "作者拒绝当前冻结视觉基线并取消本 Build；旧工件与回执保留供审计。",
+      "The author rejected the frozen visual baseline and cancelled this build. Old artifacts and receipts are retained for audit.",
+      "L’auteur a rejeté la base visuelle figée et annulé ce build. Les anciens artefacts et reçus sont conservés pour audit.",
+      "Der Autor hat die eingefrorene visuelle Grundlage abgelehnt und diesen Build abgebrochen. Alte Artefakte und Belege bleiben zur Prüfung erhalten.",
+      "L’autore ha rifiutato la base visiva congelata e annullato questo build. Vecchi artefatti e ricevute sono conservati per verifica.",
+      "El autor rechazó la base visual congelada y canceló este build. Los artefactos y recibos anteriores se conservan para auditoría."
+    ],
+    [
+      "domain:product-production",
+      "/characterVisualAnchorsConfirmedByTheAuthor335",
+      "角色视觉锚点已由作者确认并冻结为决策证据；逐项图片生产将从新 epoch 继续。",
+      "Character visual anchors confirmed by the author and frozen as decision evidence. Per-image production continues from a new epoch.",
+      "Repères visuels des personnages confirmés par l’auteur et figés comme preuve de décision. La production image par image continue depuis un nouvel epoch.",
+      "Visuelle Figurenanker vom Autor bestätigt und als Entscheidungsnachweis eingefroren. Die Bildproduktion wird ab einer neuen Epoch fortgesetzt.",
+      "Riferimenti visivi dei personaggi confermati dall’autore e congelati come prova della decisione. La produzione per immagine continua da un nuovo epoch.",
+      "Referencias visuales de personajes confirmadas por el autor y congeladas como prueba de decisión. La producción por imagen continúa desde un nuevo epoch."
+    ],
+    [
+      "domain:product-production",
+      "/currentBuildCancelledTheFrozenVisualBaseline336",
+      "当前 Build 已取消；冻结视觉基线、已完成工件与回执均保留供审计。",
+      "Current build cancelled. The frozen visual baseline, completed artifacts and receipts remain available for audit.",
+      "Build actuel annulé. La base visuelle figée, les artefacts terminés et reçus restent disponibles pour audit.",
+      "Aktueller Build abgebrochen. Eingefrorene visuelle Grundlage, fertige Artefakte und Belege bleiben zur Prüfung verfügbar.",
+      "Build attuale annullato. Base visiva congelata, artefatti completati e ricevute restano disponibili per verifica.",
+      "Build actual cancelado. La base visual congelada, artefactos completados y recibos siguen disponibles para auditoría."
+    ],
+    [
+      "domain:product-production",
+      "/resolveCharacterVisualAnchorDecision337",
+      "处理角色视觉锚点决策",
+      "Resolve character visual anchor decision",
+      "Traiter la décision sur les repères visuels des personnages",
+      "Entscheidung über visuelle Figurenanker bearbeiten",
+      "Gestisci decisione sui riferimenti visivi dei personaggi",
+      "Gestionar decisión sobre referencias visuales de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/describeTheVisualStyleCharacterAnchorsOr338",
+      "请填写需要修改的视觉风格、角色锚点或素材职责。",
+      "Describe the visual style, character anchors or asset responsibilities to change.",
+      "Décrivez le style visuel, les repères de personnages ou les responsabilités des ressources à modifier.",
+      "Beschreiben Sie die zu ändernden visuellen Stile, Figurenanker oder Medienaufgaben.",
+      "Descrivi stile visivo, riferimenti dei personaggi o responsabilità delle risorse da modificare.",
+      "Describe el estilo visual, las referencias de personajes o las responsabilidades de recursos que quieres cambiar."
+    ],
+    [
+      "domain:product-production",
+      "/theAuthorRejectedTheFrozenVisualBaseline339",
+      "作者拒绝当前冻结视觉基线并要求受治理修订：{p0}",
+      "The author rejected the frozen visual baseline and requests a governed revision: {p0}",
+      "L’auteur a rejeté la base visuelle figée et demande une révision encadrée : {p0}",
+      "Der Autor hat die eingefrorene visuelle Grundlage abgelehnt und verlangt eine geregelte Überarbeitung: {p0}",
+      "L’autore ha rifiutato la base visiva congelata e richiede una revisione regolata: {p0}",
+      "El autor rechazó la base visual congelada y solicita una revisión controlada: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/reviseOnlyTheTextAdventureVisualLane340",
+      "仅修订文字冒险视觉泳道。作者逐项意见：{p0}",
+      "Revise only the text adventure visual lane. Author feedback by item: {p0}",
+      "Révisez uniquement la voie visuelle de l’aventure textuelle. Remarques de l’auteur par élément : {p0}",
+      "Überarbeiten Sie nur den visuellen Bereich des Textabenteuers. Einzelhinweise des Autors: {p0}",
+      "Revisiona solo la linea visiva dell’avventura testuale. Feedback dell’autore per elemento: {p0}",
+      "Revisa solo la línea visual de la aventura de texto. Indicaciones del autor por elemento: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/currentBuildCancelledAsAnImmutableAudit341",
+      "当前 Build 已作为不可变审计基线取消；作者意见已形成视觉专用 Brief r{p0}，确认后才会创建子 Build。",
+      "Current build cancelled as an immutable audit baseline. Author feedback formed visual-only brief r{p0}; a child build will be created only after confirmation.",
+      "Build actuel annulé comme base d’audit immuable. Les remarques forment le brief visuel r{p0} ; un build enfant ne sera créé qu’après confirmation.",
+      "Aktueller Build als unveränderliche Prüfgrundlage abgebrochen. Autorenhinweise bilden das rein visuelle Briefing r{p0}; ein untergeordneter Build entsteht erst nach Bestätigung.",
+      "Build attuale annullato come base immutabile di verifica. Il feedback forma il brief solo visivo r{p0}; un build figlio sarà creato solo dopo conferma.",
+      "Build actual cancelado como base de auditoría inmutable. Las indicaciones forman el brief solo visual r{p0}; se creará un build hijo únicamente tras confirmar."
+    ],
+    [
+      "domain:product-production",
+      "/submitCharacterAnchorVisualRevision342",
+      "提交角色锚点视觉修订",
+      "Submit character anchor visual revision",
+      "Soumettre la révision visuelle des repères de personnages",
+      "Visuelle Überarbeitung der Figurenanker einreichen",
+      "Invia revisione visiva dei riferimenti dei personaggi",
+      "Enviar revisión visual de referencias de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/itemsAndRewards343",
+      "物品奖励",
+      "Items and rewards",
+      "Objets et récompenses",
+      "Gegenstände und Belohnungen",
+      "Oggetti e ricompense",
+      "Objetos y recompensas"
+    ],
+    [
+      "domain:product-production",
+      "/recipesAndEconomy344",
+      "配方经济",
+      "Recipes and economy",
+      "Recettes et économie",
+      "Rezepte und Wirtschaft",
+      "Ricette ed economia",
+      "Recetas y economía"
+    ],
+    [
+      "domain:product-production",
+      "/confirmCharacterAnchorsAndStartImageGeneration629",
+      "确认角色锚点并开始出图",
+      "Confirm character anchors and start image generation",
+      "Confirmer les repères des personnages et générer les images",
+      "Figurenanker bestätigen und Bilderzeugung starten",
+      "Conferma riferimenti dei personaggi e avvia immagini",
+      "Confirmar referencias de personajes e iniciar imágenes"
+    ],
+    [
+      "domain:product-production",
+      "/createVisualRevisionBriefFromFeedback630",
+      "按意见创建视觉修订 Brief",
+      "Create visual revision brief from feedback",
+      "Créer un brief de révision visuelle selon les remarques",
+      "Visuelles Überarbeitungsbriefing aus Feedback erstellen",
+      "Crea brief di revisione visiva dal feedback",
+      "Crear brief de revisión visual según las indicaciones"
+    ],
+    [
+      "domain:product-production",
+      "/rejectAndCancelBuild631",
+      "拒绝并取消 Build",
+      "Reject and cancel build",
+      "Refuser et annuler le build",
+      "Ablehnen und Build abbrechen",
+      "Rifiuta e annulla build",
+      "Rechazar y cancelar build"
+    ],
+    [
+      "domain:product-production",
+      "/generateImageRevisionBrief632",
+      "生成 {p0} 图修订 Brief",
+      "Generate {p0}-image revision brief",
+      "Générer un brief de révision pour {p0} images",
+      "Überarbeitungsbriefing für {p0} Bilder erzeugen",
+      "Genera brief di revisione per {p0} immagini",
+      "Generar brief de revisión de {p0} imágenes"
+    ],
+    [
+      "domain:product-production",
+      "/generateCommunityCandidateRevisionBrief633",
+      "生成社区候选修订 Brief",
+      "Generate community candidate revision brief",
+      "Générer un brief de révision du candidat communautaire",
+      "Überarbeitungsbriefing für Community-Kandidaten erzeugen",
+      "Genera brief di revisione del candidato per la comunità",
+      "Generar brief de revisión del candidato comunitario"
+    ],
+    [
+      "domain:product-production",
+      "/saveAsBriefR634",
+      "保存为 Brief r",
+      "Save as brief r",
+      "Enregistrer comme brief r",
+      "Als Briefing r speichern",
+      "Salva come brief r",
+      "Guardar como brief r"
+    ],
+    [
+      "domain:product-production",
+      "/extendBudgetInAChildBuild635",
+      "续建预算并启动子 Build",
+      "Extend budget in a child build",
+      "Prolonger le budget dans un build enfant",
+      "Budget in einem untergeordneten Build fortsetzen",
+      "Estendi budget in un build figlio",
+      "Ampliar presupuesto en un build hijo"
+    ],
+    [
+      "domain:product-production",
+      "/generateExecutionPlanUpgradeBrief636",
+      "生成执行计划升级 Brief",
+      "Generate execution-plan upgrade brief",
+      "Générer un brief de mise à niveau du plan d’exécution",
+      "Briefing für Ausführungsplan-Upgrade erzeugen",
+      "Genera brief di aggiornamento del piano di esecuzione",
+      "Generar brief de actualización del plan de ejecución"
+    ],
+    [
+      "domain:product-production",
+      "/rebuildMediaPlanningBrief637",
+      "重建媒资规划 Brief",
+      "Rebuild media planning brief",
+      "Reconstruire le brief de planification des médias",
+      "Medienplanungsbriefing neu erstellen",
+      "Ricrea brief di pianificazione multimediale",
+      "Reconstruir brief de planificación multimedia"
+    ],
+    [
+      "domain:product-production",
+      "/rebuildPublicCopyRuntimePackage638",
+      "重建公开文案运行包",
+      "Rebuild public copy runtime package",
+      "Reconstruire le paquet d’exécution du texte public",
+      "Laufzeitpaket mit öffentlichen Texten neu erstellen",
+      "Ricrea pacchetto eseguibile dei testi pubblici",
+      "Reconstruir paquete ejecutable del texto público"
+    ],
+    [
+      "domain:product-production",
+      "/validateRevisionAndContinue639",
+      "校验修订稿并继续",
+      "Validate revision and continue",
+      "Valider la révision et continuer",
+      "Überarbeitung prüfen und fortfahren",
+      "Verifica revisione e continua",
+      "Validar revisión y continuar"
+    ],
+    [
+      "domain:product-production",
+      "/continueProductionAfterCorrection640",
+      "修正后继续制作",
+      "Continue production after correction",
+      "Reprendre la production après correction",
+      "Produktion nach Korrektur fortsetzen",
+      "Continua produzione dopo la correzione",
+      "Continuar producción tras corregir"
+    ],
+    [
+      "domain:product-production",
+      "/retryFailedTask641",
+      "重试失败任务",
+      "Retry failed task",
+      "Réessayer la tâche échouée",
+      "Fehlgeschlagene Aufgabe erneut versuchen",
+      "Riprova attività non riuscita",
+      "Reintentar tarea fallida"
+    ],
+    [
+      "domain:product-production",
+      "/playtestThisBuild642",
+      "试玩此 Build",
+      "Playtest this build",
+      "Tester ce build",
+      "Diesen Build testen",
+      "Prova questo build",
+      "Probar este build"
+    ],
+    [
+      "domain:product-production",
+      "/playtestUnreleasedBuild643",
+      "试玩未发布 Build",
+      "Playtest unreleased build",
+      "Tester le build non publié",
+      "Unveröffentlichten Build testen",
+      "Prova build non pubblicato",
+      "Probar build sin publicar"
+    ],
+    [
+      "domain:product-production",
+      "/reverifyAndPublishAtomically644",
+      "复验并原子发布",
+      "Reverify and publish atomically",
+      "Revérifier et publier atomiquement",
+      "Erneut prüfen und atomar veröffentlichen",
+      "Verifica di nuovo e pubblica atomicamente",
+      "Verificar de nuevo y publicar de forma atómica"
+    ],
+    [
+      "domain:product-production",
+      "/exportOfficialCommunityGamePackage645",
+      "导出正式社区游戏包",
+      "Export official community game package",
+      "Exporter le paquet de jeu communautaire officiel",
+      "Offizielles Community-Spielpaket exportieren",
+      "Esporta pacchetto ufficiale del gioco per la comunità",
+      "Exportar paquete oficial de juego comunitario"
+    ],
+    [
+      "domain:product-production",
+      "/enterPlayerMode646",
+      "进入玩家模式",
+      "Enter player mode",
+      "Entrer en mode joueur",
+      "Spielermodus öffnen",
+      "Entra in modalità giocatore",
+      "Entrar en modo jugador"
+    ],
+    [
+      "domain:product-production",
+      "/authorImageLicense729",
+      "作者图片许可",
+      "Author image license",
+      "Licence d’image de l’auteur",
+      "Bildlizenz des Autors",
+      "Licenza delle immagini dell’autore",
+      "Licencia de imagen del autor"
+    ],
+    [
+      "domain:product-production",
+      "/rightsDeclaration730",
+      "权利声明",
+      "Rights declaration",
+      "Déclaration de droits",
+      "Rechteerklärung",
+      "Dichiarazione dei diritti",
+      "Declaración de derechos"
+    ],
+    [
+      "domain:product-production",
+      "/iConfirmCommercialUseIsPermitted731",
+      "我确认允许商业使用",
+      "I confirm commercial use is permitted",
+      "Je confirme que l’utilisation commerciale est autorisée",
+      "Ich bestätige die Erlaubnis zur kommerziellen Nutzung",
+      "Confermo che l’uso commerciale è consentito",
+      "Confirmo que se permite el uso comercial"
+    ],
+    [
+      "domain:product-production",
+      "/iConfirmRedistributionWithExportedPackagesAnd732",
+      "我确认允许随导出包与社区作品再分发",
+      "I confirm redistribution with exported packages and community works is permitted",
+      "Je confirme que la redistribution avec les paquets exportés et les œuvres communautaires est autorisée",
+      "Ich bestätige die Erlaubnis zur Weiterverteilung mit Exportpaketen und Community-Werken",
+      "Confermo che la ridistribuzione con pacchetti esportati e opere della comunità è consentita",
+      "Confirmo que se permite la redistribución con paquetes exportados y obras de la comunidad"
+    ],
+    [
+      "domain:product-production",
+      "/summaryExperience",
+      "体验",
+      "Experience",
+      "Expérience",
+      "Erlebnis",
+      "Esperienza",
+      "Experiencia"
+    ],
+    [
+      "domain:product-production",
+      "/summaryScope",
+      "规模",
+      "Scope",
+      "Ampleur",
+      "Umfang",
+      "Ampiezza",
+      "Alcance"
+    ],
+    [
+      "domain:product-production",
+      "/summaryTownScale",
+      "{residents} 位居民 · {locations} 个主要地点",
+      "Residents: {residents} · Main locations: {locations}",
+      "Résidents : {residents} · Lieux principaux : {locations}",
+      "Bewohner: {residents} · Hauptorte: {locations}",
+      "Abitanti: {residents} · Luoghi principali: {locations}",
+      "Residentes: {residents} · Lugares principales: {locations}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryGameScale",
+      "{minutes} 分钟 · {endings} 结局",
+      "Minutes: {minutes} · Endings: {endings}",
+      "Minutes : {minutes} · Fins : {endings}",
+      "Minuten: {minutes} · Enden: {endings}",
+      "Minuti: {minutes} · Finali: {endings}",
+      "Minutos: {minutes} · Finales: {endings}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryGeography",
+      "{regions} 大区域 / {areas} 区域 / {locations} 地点 / {scenes} 场景",
+      "Regions: {regions} / Areas: {areas} / Locations: {locations} / Scenes: {scenes}",
+      "Grandes régions : {regions} / Zones : {areas} / Lieux : {locations} / Scènes : {scenes}",
+      "Großregionen: {regions} / Gebiete: {areas} / Orte: {locations} / Szenen: {scenes}",
+      "Grandi regioni: {regions} / Aree: {areas} / Luoghi: {locations} / Scene: {scenes}",
+      "Grandes regiones: {regions} / Zonas: {areas} / Lugares: {locations} / Escenas: {scenes}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryCompletion",
+      "完成合同",
+      "Completion contract",
+      "Contrat d’achèvement",
+      "Abschlussvertrag",
+      "Contratto di completamento",
+      "Contrato de finalización"
+    ],
+    [
+      "domain:product-production",
+      "/summaryCompletionBody",
+      "可玩预览 · 媒资覆盖 {coverage}% · {images} 张图片",
+      "Playable preview · Media coverage {coverage}% · Images: {images}",
+      "Aperçu jouable · Couverture média {coverage}% · Images : {images}",
+      "Spielbare Vorschau · Medienabdeckung {coverage}% · Bilder: {images}",
+      "Anteprima giocabile · Copertura multimediale {coverage}% · Immagini: {images}",
+      "Vista previa jugable · Cobertura multimedia {coverage}% · Imágenes: {images}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryQuests",
+      "主线 1 · 支线 {sideQuests} · 区域事件 {events} · {mediaMode}",
+      "Main quest: 1 · Side quests: {sideQuests} · Regional events: {events} · {mediaMode}",
+      "Quête principale : 1 · Quêtes annexes : {sideQuests} · Événements régionaux : {events} · {mediaMode}",
+      "Hauptquest: 1 · Nebenquests: {sideQuests} · Regionale Ereignisse: {events} · {mediaMode}",
+      "Missione principale: 1 · Missioni secondarie: {sideQuests} · Eventi regionali: {events} · {mediaMode}",
+      "Misión principal: 1 · Misiones secundarias: {sideQuests} · Eventos regionales: {events} · {mediaMode}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryTownTime",
+      "结局后 {days} 天 · {actions} 次行动/日",
+      "Days since ending: {days} · Actions/day: {actions}",
+      "Jours depuis la fin : {days} · Actions/jour : {actions}",
+      "Tage seit dem Ende: {days} · Aktionen/Tag: {actions}",
+      "Giorni dal finale: {days} · Azioni/giorno: {actions}",
+      "Días desde el final: {days} · Acciones/día: {actions}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryOffline",
+      "离线 {status}",
+      "Offline: {status}",
+      "Hors ligne : {status}",
+      "Offline: {status}",
+      "Offline: {status}",
+      "Sin conexión: {status}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryOfflineDays",
+      {
+        "$plural": {
+          "other": "最多 {count} 日"
+        }
+      },
+      {
+        "$plural": {
+          "one": "Up to {count} day",
+          "other": "Up to {count} days"
+        }
+      },
+      {
+        "$plural": {
+          "one": "Jusqu’à {count} jour",
+          "other": "Jusqu’à {count} jours"
+        }
+      },
+      {
+        "$plural": {
+          "one": "Bis zu {count} Tag",
+          "other": "Bis zu {count} Tage"
+        }
+      },
+      {
+        "$plural": {
+          "one": "Fino a {count} giorno",
+          "other": "Fino a {count} giorni"
+        }
+      },
+      {
+        "$plural": {
+          "one": "Hasta {count} día",
+          "other": "Hasta {count} días"
+        }
+      }
+    ],
+    [
+      "domain:product-production",
+      "/summaryTownBoundaries",
+      "重大变化人工确认 · 私密心智隔离",
+      "Major changes require human confirmation · Private thoughts isolated",
+      "Changements majeurs à confirmer · Pensées privées isolées",
+      "Wesentliche Änderungen bestätigen · Private Gedanken abgeschirmt",
+      "Cambiamenti importanti da confermare · Pensieri privati isolati",
+      "Cambios importantes por confirmar · Pensamientos privados aislados"
+    ],
+    [
+      "domain:product-production",
+      "/summaryConflict",
+      "起点冲突：{conflict}",
+      "Opening conflict: {conflict}",
+      "Conflit initial : {conflict}",
+      "Ausgangskonflikt: {conflict}",
+      "Conflitto iniziale: {conflict}",
+      "Conflicto inicial: {conflict}"
+    ],
+    [
+      "domain:product-production",
+      "/summaryFrozenSources",
+      "本次通过世界网关冻结 {count} 项语义资源（{facets}）；上层叙事、媒资和运行状态均由产品 Build 自己拥有。",
+      "Semantic resources frozen through the world gateway: {count} ({facets}). Upper-level narrative, media and runtime state belong to the product build.",
+      "Ressources sémantiques figées via la passerelle du monde : {count} ({facets}). Le récit du produit, ses médias et son état d’exécution appartiennent à son build.",
+      "Über das Welt-Gateway eingefrorene semantische Ressourcen: {count} ({facets}). Übergeordnete Erzählung, Medien und Laufzeitzustand gehören zum Produkt-Build.",
+      "Risorse semantiche congelate tramite il gateway del mondo: {count} ({facets}). Narrazione del prodotto, risorse multimediali e stato di esecuzione appartengono al suo build.",
+      "Recursos semánticos congelados mediante la pasarela del mundo: {count} ({facets}). La narrativa del producto, los recursos y el estado de ejecución pertenecen a su build."
+    ],
+    [
+      "domain:product-production",
+      "/summaryPending",
+      "待确认：{decisions}",
+      "Pending decisions: {decisions}",
+      "Décisions à confirmer : {decisions}",
+      "Ausstehende Entscheidungen: {decisions}",
+      "Decisioni da confermare: {decisions}",
+      "Decisiones pendientes: {decisions}"
+    ],
+    [
+      "domain:product-production",
+      "/keyIllustrations",
+      "关键插图",
+      "Key illustrations",
+      "Illustrations clés",
+      "Schlüsselillustrationen",
+      "Illustrazioni chiave",
+      "Ilustraciones clave"
+    ],
+    [
+      "domain:product-production",
+      "/mediaActionUpload",
+      "上传替换",
+      "Upload replacement",
+      "Importer un remplacement",
+      "Ersatz hochladen",
+      "Carica sostituzione",
+      "Subir reemplazo"
+    ],
+    [
+      "domain:product-production",
+      "/mediaActionRegenerate",
+      "重生成",
+      "Regenerate",
+      "Régénérer",
+      "Neu erzeugen",
+      "Rigenera",
+      "Regenerar"
+    ],
+    [
+      "domain:product-production",
+      "/mediaActionLock",
+      "锁定",
+      "Lock",
+      "Verrouiller",
+      "Sperren",
+      "Blocca",
+      "Bloquear"
+    ],
+    [
+      "domain:product-production",
+      "/mediaActionUnlock",
+      "解锁",
+      "Unlock",
+      "Déverrouiller",
+      "Entsperren",
+      "Sblocca",
+      "Desbloquear"
     ]
   ]
 }

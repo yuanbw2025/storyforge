@@ -6,32 +6,35 @@ import { getLang, setLang } from '../../src/i18n'
 import type { LangCode } from '../../src/i18n/catalog'
 import {
   PRODUCT_PRODUCTION_MESSAGES as messages, productProductionLabels, productProductionSourceFacets,
-  productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
+  productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation, productProductionText,
   productProductionMessage as notice, productProductionUiDisplay, ProductProductionUiError, productProductionFailureDisplay,
 } from '../../src/i18n/product-production'
 import legacy from '../fixtures/i18n/product-production-labels-20261202.json'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
-import { listProductProductionWorkspaceV1, compileProductProductionBriefV3, runAuthorizedProductProductionV1, createProductProductionWithBriefV1 } from '../../src/lib/product-production/service'
+import { seedTextAdventureMediaRevisionWorkbenchV1 } from '../helpers/text-adventure-media-revision-workbench'
+import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
+import { listProductProductionWorkspaceV1, compileProductProductionBriefV3, runAuthorizedProductProductionV1, createProductProductionWithBriefV1, beginProductProductionEvolutionV1 } from '../../src/lib/product-production/service'
 
 vi.mock('../../src/lib/product-production/service', async importOriginal => {
   const actual = await importOriginal<typeof import('../../src/lib/product-production/service')>()
   return { ...actual, listProductProductionWorkspaceV1: vi.fn(actual.listProductProductionWorkspaceV1),
     compileProductProductionBriefV3: vi.fn(actual.compileProductProductionBriefV3),
     runAuthorizedProductProductionV1: vi.fn(actual.runAuthorizedProductProductionV1),
-    createProductProductionWithBriefV1: vi.fn(actual.createProductProductionWithBriefV1) }
+    createProductProductionWithBriefV1: vi.fn(actual.createProductProductionWithBriefV1),
+    beginProductProductionEvolutionV1: vi.fn(actual.beginProductProductionEvolutionV1) }
 })
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement | undefined, root: Root | undefined
 beforeEach(async () => {
   vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1')
   localStorage.clear(); setLang('en'); await db.delete(); await db.open()
-  vi.mocked(listProductProductionWorkspaceV1).mockClear(); vi.mocked(compileProductProductionBriefV3).mockClear(); vi.mocked(runAuthorizedProductProductionV1).mockClear(); vi.mocked(createProductProductionWithBriefV1).mockClear()
+  vi.mocked(listProductProductionWorkspaceV1).mockClear(); vi.mocked(compileProductProductionBriefV3).mockClear(); vi.mocked(runAuthorizedProductProductionV1).mockClear(); vi.mocked(createProductProductionWithBriefV1).mockClear(); vi.mocked(beginProductProductionEvolutionV1).mockClear()
 })
 afterEach(async () => {
   if (root) await act(async () => root!.unmount()); host?.remove(); host = undefined; root = undefined
   await db.delete(); localStorage.clear(); setLang('zh-CN'); history.replaceState(null, '', '/')
-  vi.restoreAllMocks(); vi.unstubAllEnvs()
+  vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs()
 })
 function button(label: string) {
   const result = [...host!.querySelectorAll('button')].find(node => node.textContent?.trim() === label)
@@ -104,6 +107,17 @@ it('uses one English source-selection and brief compilation path without startin
   })
   expect(control(messages.en.gameTitle382).value).toBe(title)
   expect(host!.querySelector('[data-testid="product-production-source-selection-summary"]')?.textContent).toContain(messages.en.characters7)
+  const summary = host!.querySelector('[data-testid="product-production-brief-summary"]')!
+  for (const locale of ['fr', 'de', 'it', 'es'] as const) {
+    await act(async () => setLang(locale))
+    expect(host!.querySelector('[data-testid="product-production-brief-summary"]')).toBe(summary)
+    expect(summary.textContent).toContain(messages[locale].summaryExperience)
+    expect(summary.textContent).toContain(messages[locale].summaryCompletion)
+    expect(summary.textContent).toContain('Find the missing lighthouse keeper before dawn.')
+    expect(summary.textContent).not.toMatch(/\p{Script=Han}/u)
+  }
+  expect(compileProductProductionBriefV3).toHaveBeenCalledTimes(1)
+
   expect(await db.worldReleases.get(release.id!)).toEqual(sourcesBefore)
   expect(await db.productBuilds.where('workId').equals(owned.scope.workId).count()).toBe(0)
   expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
@@ -156,6 +170,8 @@ it('formats nested transient notices without translating original reply text or 
     expect(output).toContain('\n')
     expect(output).not.toContain('\\n')
     expect(productProductionFailureDisplay(error, locale)).toBe(messages[locale].selectAWorldreleaseAndAGameStarting181)
+    expect(productProductionText(locale, 'summaryOfflineDays', { count: 1 })).toContain('1')
+    expect(productProductionText(locale, 'summaryOfflineDays', { count: 2 })).toContain('2')
   }
 })
 
@@ -226,3 +242,62 @@ it('localizes an unknown workspace failure and retains the original diagnostic i
   expect(diagnostic.querySelector('pre')?.textContent).toBe(error.message)
   expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
 })
+
+
+it('sends one English visual-repair brief through the real service while foreign display and rights drafts keep the same operation', async () => {
+  const NativeURL = URL
+  vi.stubGlobal('URL', class extends NativeURL {
+    static createObjectURL() { return 'blob:local-media-fixture' }
+    static revokeObjectURL() {}
+  })
+  const f = await seedTextAdventureMediaRevisionWorkbenchV1('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X8WgWQAAAABJRU5ErkJggg==')
+  await db.productBuilds.update(f.parentBuildId, { status: 'recovery-required', failureJson: JSON.stringify({ taskKey: 'media.requirements', code: 'task-executor-failed', detail: 'Visual contract fixture' }) })
+  await db.productProductions.update(f.productionId, { status: 'producing' })
+  const priorBrief = (await db.productProductionBriefs.where('productionId').equals(f.productionId).toArray()).slice(-1)[0]!
+  const priorWorld = await db.worldReleases.toArray()
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+  await act(async () => root!.render(<ProductProductionStudio scope={f.scope} initialProductionId={f.productionId}
+    initialProduct="text-adventure" allowedProducts={['text-adventure']} />))
+  await vi.waitFor(() => expect(button(messages.en.rebuildMediaPlanningBrief637).disabled).toBe(false))
+  await vi.waitFor(() => expect(host!.textContent).toContain(messages.en.authorImageLicense729))
+  const license = control(messages.en.authorImageLicense729) as HTMLInputElement
+  const declaration = control(messages.en.rightsDeclaration730) as HTMLInputElement
+  const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
+  for (const locale of ['fr', 'de', 'it', 'es'] as const) {
+    await act(async () => setLang(locale))
+    expect(control(messages[locale].authorImageLicense729)).toBe(license)
+    expect(control(messages[locale].rightsDeclaration730)).toBe(declaration)
+    expect(license.value).toBe(messages[locale].originalWorkByTheAuthorLicensedFor163)
+    expect(declaration.value).toBe(messages[locale].iConfirmThatIHoldTheNecessary164)
+  }
+  expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
+  await fill(license, license.value)
+  const explicit = license.value
+  await fill(declaration, '')
+  await act(async () => setLang('en'))
+  expect(license.value).toBe(explicit); expect(declaration.value).toBe('')
+  const actual = await vi.importActual<typeof import('../../src/lib/product-production/service')>('../../src/lib/product-production/service')
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  vi.mocked(beginProductProductionEvolutionV1).mockImplementationOnce(async input => {
+    await gate; return actual.beginProductProductionEvolutionV1(input)
+  })
+  await act(async () => button(messages.en.rebuildMediaPlanningBrief637).click())
+  await vi.waitFor(() => expect(beginProductProductionEvolutionV1).toHaveBeenCalledTimes(1))
+  const input = vi.mocked(beginProductProductionEvolutionV1).mock.calls[0][0]
+  expect(input).toMatchObject({ productionId: f.productionId, affectedLanes: ['visual'], userText: messages.en.reviseTheCurrentTextAdventureArtRequirements291 })
+  await act(async () => setLang('fr'))
+  release()
+  const created = await vi.mocked(beginProductProductionEvolutionV1).mock.results[0].value
+  expect(created.briefRevision).toBe(priorBrief.revision + 1)
+  await vi.waitFor(() => expect(host!.textContent).toContain(messages.fr.visualContractRepairFormedAsBriefR292.replace('{p0}', String(created.briefRevision))))
+  const rows = await db.productProductionBriefs.where('productionId').equals(f.productionId).toArray()
+  const next = rows.find(row => row.revision === priorBrief.revision + 1)!
+  expect(parseProductProductionBriefV3(next.briefJson).evolution).toMatchObject({ userGoal: input.userText, affectedLanes: ['visual'] })
+  expect(rows.find(row => row.id === priorBrief.id)?.briefJson).toBe(priorBrief.briefJson)
+  expect(rows.find(row => row.id === priorBrief.id)?.briefHash).toBe(priorBrief.briefHash)
+  expect(await db.worldReleases.toArray()).toEqual(priorWorld)
+  expect(await db.productBuilds.where('productionId').equals(f.productionId).count()).toBe(1)
+  expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
+  expect(beginProductProductionEvolutionV1).toHaveBeenCalledTimes(1)
+}, 15_000)
