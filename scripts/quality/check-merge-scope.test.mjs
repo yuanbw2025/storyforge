@@ -9,6 +9,12 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 const present = () => true
 
 test('generic production instructions retain the shared English wire and legacy language-rule checks', () => {
+  for (const path of ['tests/fixtures/i18n/text-adventure-prompts-20261202.json',
+    'tests/fixtures/i18n/text-adventure-execution-prompts-20261202.json']) {
+    const selected = plan([path], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-text-adventure-prompts.test.ts'))
+    assert.ok(!selected.units.includes('tests/regression/R-I18N-product-executor.test.ts'))
+  }
   for (const path of ['src/i18n/domains/product-production/it.json', 'src/i18n/product-production.ts',
     'src/i18n/domains/registered-context/es.json', 'src/i18n/registered-context.ts',
     'src/lib/product-production/production-executor.ts', 'src/lib/product-production/scheduler.ts',

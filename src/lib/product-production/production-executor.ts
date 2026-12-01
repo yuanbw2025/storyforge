@@ -447,6 +447,15 @@ type MediaExecutorOptionsV1 = Pick<
   'production' | 'brief' | 'mediaCapabilities'
 >
 
+function productionInstructionTextV1(locale: LangCode, key: ProductProductionKey, params?: MessageParams): string {
+  // Instruction values retain the original scalar spelling (3000, not 3,000).
+  // UI number formatting must not change frozen request bytes or JSON examples.
+  const values = params && Object.fromEntries(Object.entries(params).map(([name, value]) => [name,
+    typeof value === 'number' ? String(value) : value,
+  ]))
+  return productProductionText(locale, key, values)
+}
+
 function fail(message: string): never {
   throw new Error(`[product-production-executor] ${message}`)
 }
@@ -3622,10 +3631,12 @@ function textAdventureSceneScriptContract(input: {
     requiredConsequences: readonly string[]
   }[]
 }): string {
+  const locale = parseProductInstructionLocaleV1(input.brief.instructionLocale ?? 'zh-CN')
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const skeleton = textAdventureNarrativeSkeletonV1(input.brief)
   const sceneParts = textAdventureSceneScriptPartSceneKeysV1(input.brief, input.actIndex)
   const sceneKeys = sceneParts[input.partIndex]
-  if (!sceneKeys) fail(`第 ${input.actIndex + 1} 幕不存在正文分包 ${input.partIndex + 1}`)
+  if (!sceneKeys) fail(pt('executor293', { p0: input.actIndex + 1, p1: input.partIndex + 1 }))
   const locationPlan = planTextAdventureNarrativeLocationsV1(
     skeleton.sceneKeys.length,
     input.locationTitles.length,
@@ -3655,7 +3666,7 @@ function textAdventureSceneScriptContract(input: {
   const endingContracts = input.endingContracts.filter(ending => endings.includes(ending.endingKey))
   if (endings.length > 0 && (endingContracts.length !== endings.length
     || new Set(endingContracts.map(ending => ending.endingKey)).size !== endings.length)) {
-    fail('终幕分场合同缺少冻结结局后果')
+    fail(pt('executor294'))
   }
   const minimumRouteUnits = Math.max(
     input.brief.scale.targetWordCount,
@@ -3681,28 +3692,28 @@ function textAdventureSceneScriptContract(input: {
     sceneKey: scene.sceneKey,
     beats0MustStartWith: scene.locationTitle,
   }))
-  return `你是第 ${input.actIndex + 1} 幕的专职分场叙事作者，当前只负责第 ${input.partIndex + 1}/${sceneParts.length} 个正文分包。你不负责重做故事架构、任务规则或游戏状态，只把已确认的故事圣经、角色圣经、叙事弧、任务设计与脚本落实成玩家可见正文。` +
-    `本 Run 的冻结槽位=${JSON.stringify({ actKey: `act.${input.actIndex + 1}`, part: input.partIndex + 1, scenes, choices, endings })}。` +
-    `scenes 必须恰好输出 ${scenes.length} 项，并按顺序逐字覆盖 ${JSON.stringify(sceneKeys)}；先只建立这 ${scenes.length} 个 scene 对象与对应 sceneKey，再逐场填写 title、summary、beats，禁止只写前面部分就提交。即使某场字数较长、上下文里另有相似场景、或前几场已经形成完整小段落，也不得省略最后一场。提交前必须核对 scenes.length === ${scenes.length}，且 scenes.map(scene=>scene.sceneKey) 与冻结数组逐项完全相等。` +
-    `逐场景强制开场清单=${JSON.stringify(requiredSceneOpenings)}；必须按 sceneKey 配对，每个 scene 的 beats[0] 必须是 narration、speakerKey=null，且 text 的第一个字开始逐字复制 beats0MustStartWith，不得在地名前加引号、序号或其他文字。` +
-    'sceneKey、choiceKey、sourceNodeKey、targetNodeKey、order、actKey 一律不得改写；scene.title 必须逐字复用叙事弧对应场景卡 title，moduleTitle 必须逐字复用故事圣经 title；终幕 ending.title 必须逐字复用故事圣经对应结局 title。' +
-    '冻结槽位中的每个 locationTitle 必须至少一次逐字出现在对应 scene 的 title、summary 或 beats.text 中；只写“工坊”“港口”“这里”等简称不能证明场景已经落实到冻结地点。' +
-    '每个 scenes[] 对象只能包含 sceneKey、title、summary、beats 四个字段；choices 只能作为根对象的数组，严禁嵌入 scene 或 beat。' +
-    '每个场景必须用多个 beats 完成环境建立、人物行动与有效对白、冲突升级、可行动信息和选择前铺垫；同源同目标的两个选择必须体现不同立场、代价与后续回响，不得是同义改写。' +
-    '实际播放顺序是：进入场景先呈现 summary 与全部 beats，再由玩家执行任务行动和选择。公共正文必须停在本场尚待解决的局面，不能预先完成当前目标，也不能替玩家执行、结算或不可逆承受任一 choice 专属行动。两个互斥选项的结果尤其不能同时出现在公共正文里。场景卡 exitState 是玩家完成行动后的设计目标，不是开场既成事实；当前任务脚本的 successText、costlySuccessText、failureForwardText 也只是尚未发生的条件结果。' +
-    '以充分的环境观察、可核验线索、角色对白、立场冲突和明确风险形成完整场景，而不是靠提前演完选项凑字数。choice.text/description 使用待执行的行动与预期代价；具体成败、资源变化与物品获得以确定性任务结算为准。多个分支汇合后的公共段落只可承认每条入路都成立的事实，不能默认玩家走了其中一条，不能用“你已经……”倒填未发生的选择。' +
-    `玩家可见的 scene.summary、ending.summary 以及所有 narration/action 必须从头到尾统一用第二人称“你/你的”指代 player。玩家姓名「${input.playerName}」只允许出现在 NPC 说出的对白、闭合引号内的信件或记录原文中；绝对不得出现在 summary、narration 或 action 的叙述语句中，首次出场、场景开头和结局也不例外。不得用“他/她/该角色”等第三人称继续指代玩家。提交前逐个扫描 summary 与 narration/action.text：只要玩家姓名出现在非引号叙述中，必须改为“你/你的”并重读句子。NPC 仍按冻结角色身份使用一致姓名与称谓。` +
-    '冻结 choices 中的 sourceLocationTitle/targetLocationTitle 只是转场核对证据，不得作为额外字段输出。对于 targetLocationTitle 非 null 的选择，text 与 description 合并文案必须至少一次逐字出现该 targetLocationTitle，并明确这是选择后立即进入的地点；不得把任何其他冻结地点写成立即目的地。目标是 ending 而 targetLocationTitle=null 时，则必须说清当下决断而不得伪造下一地点。' +
-    `beat.kind 只能逐字使用 narration、dialogue、action、system 四种之一，不得使用 narrative、description、event、transition、reflection 或中文名称。全局 Cast key=${JSON.stringify(input.castKeys)}，但每场 dialogue.speakerKey 还必须逐字来自冻结槽位中该 scene 自己的 allowedSpeakerKeys；其他场景的已登记角色也不得跨场发言。allowedSpeakerKeys 为空或只有 player 时，不得为了凑对白发明守卫、管理员、店员、广播者等临时发言人；环境记录、留言和文件用 narration 表达，除非其真实来源已被当前 scene.castKeys 授权。禁止填写角色姓名、称谓、narrator、空字符串或 null 作为对白说话者；旁白不得伪装成 dialogue，必须使用 kind=narration 且 speakerKey=null。其他非 dialogue 的 speakerKey 也必须为 null。beatKey 必须在整个游戏内唯一，建议使用 beat.act-${input.actIndex + 1}.NNN；同一场景按 order 稳定排序。` +
+  return pt('executor295', { p0: input.actIndex + 1, p1: input.partIndex + 1, p2: sceneParts.length }) +
+    pt('executor296', { p0: JSON.stringify({ actKey: `act.${input.actIndex + 1}`, part: input.partIndex + 1, scenes, choices, endings }) }) +
+    pt('executor297', { p0: scenes.length, p1: JSON.stringify(sceneKeys), p2: scenes.length, p3: scenes.length }) +
+    pt('executor298', { p0: JSON.stringify(requiredSceneOpenings) }) +
+    pt('executor299') +
+    pt('executor300') +
+    pt('executor301') +
+    pt('executor302') +
+    pt('executor303') +
+    pt('executor304') +
+    pt('executor305', { p0: input.playerName }) +
+    pt('executor306') +
+    pt('executor307', { p0: JSON.stringify(input.castKeys), p1: input.actIndex + 1 }) +
     (input.brief.qualityProfile === 'commercial-candidate'
-      ? `本分包 scenes 的 summary+beats.text 合计硬性下限为 ${minimumActUnits} 个玩家可见中文内容单位，低于该值会被直接拒收；本次提交目标为约 ${targetSubmissionUnits} 单位、上限 ${maximumActUnits} 单位。完成 JSON 后必须逐场估算 summary+beats.text，再汇总确认不少于 ${minimumActUnits}；不要把 choices、JSON 字段名、key 或标点误算进正文。每个场景分别以 ${targetUnitsPerScene} 单位为最低写作基准并完整起承转合；至少 ${minimumDialogueTurns} 个有效对白回合；每个结局正文至少 ${minimumEndingUnits} 单位。`
-      : 'prototype 仍须形成完整场景，不得只写一句摘要。') +
+      ? pt('executor308', { p0: minimumActUnits, p1: targetSubmissionUnits, p2: maximumActUnits, p3: minimumActUnits, p4: targetUnitsPerScene, p5: minimumDialogueTurns, p6: minimumEndingUnits })
+      : pt('executor309')) +
     (endingContracts.length > 0
-          ? `终幕冻结结局后果逐字清单=${JSON.stringify(endingContracts)}。这是验收合同而非参考资料：必须先逐一建立 ${endingContracts.length} 个 ending，并让每个 ending 自己的 summary 与 beats.text 合并文本逐字、完整包含其 requiredConsequences 的每一项；禁止改写、缩写、概括、移到其他 ending 或只兑现清单前几项。为了让玩家获得清晰的结局因果回顾，每一项 requiredConsequences 必须各自新增为一个独立的 kind=system、speakerKey=null 的 ending beat，其 text 只逐字复制该项原句；自然叙事与角色反应另写 narration/dialogue beat，不要把策划语句硬塞进对白。完成后按 endingKey 逐项回查清单再提交。每个 ending 还必须至少包含一个由 role 非 player 的正式 NPC 说出的 dialogue beat，形成角色回响。`
+          ? pt('executor310', { p0: JSON.stringify(endingContracts), p1: endingContracts.length })
       : '') +
-    '禁止复制句子灌水，禁止写“略”“待补充”“同上”，禁止新增专用机制字段；失败推进、任务结算与持久效果由确定性编译器处理。' +
-    '输出字段必须精确为：{"schema":"storyforge.text-adventure-scene-script-bundle-artifact","version":1,"actKey":"act.1","moduleTitle":"...","scenes":[{"sceneKey":"scene.001","title":"...","summary":"...","beats":[{"beatKey":"beat.act-1.001","kind":"narration|dialogue|action|system","speakerKey":null,"text":"...","order":0}]}],"choices":[{"choiceKey":"choice.001","sourceNodeKey":"scene.001","targetNodeKey":"scene.002","text":"...","description":"...","unavailableReason":"...","order":0}],"endings":[{"endingKey":"ending.001","title":"...","summary":"...","beats":[{"beatKey":"beat.act-3.ending-001.001","kind":"narration|dialogue|action|system","speakerKey":null,"text":"...","order":0}]}]}。非终幕 endings 必须是空数组。' +
-    `提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 ${scenes.length}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。`
+    pt('executor311') +
+    pt('executor312') +
+    pt('executor313', { p0: scenes.length })
 }
 
 type TextAdventureSceneLocalizationFailureV1 = {
@@ -5339,7 +5350,7 @@ export function productProductionTaskSystemV1(
   contextText = '',
 ): string {
   const locale = parseProductInstructionLocaleV1(brief.instructionLocale ?? 'zh-CN')
-  const pt = (key: ProductProductionKey, params?: MessageParams) => productProductionText(locale, key, params)
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const openPrompt = brief.ttrpgOpen ? ttrpgOpenProductionSystemPromptV1(taskKey) : null
   if (openPrompt) return openPrompt
   if (brief.ttrpgOpen && taskKey === 'ttrpg.open.media-plan') taskKey = 'media.requirements'
@@ -5640,11 +5651,11 @@ export function productProductionTaskSystemV1(
       : '')
   }
   if (taskKey === 'content.product-module' && brief.intent.productType === 'ttrpg') return `${common}\n${TTRPG_SCENARIO_PROMPT_V1}`
-  if (taskKey === 'content.product-module' && adventure) return `${common}\n你是通用玩法与角色系统负责人。只能设计强类型通用属性、技能、资源、装备槽和初始装备，不得加入嫌疑人、证据盘、法庭、饥饿、政策、恋爱阶段或完整职业战斗循环。` +
-    '输出字段必须精确为：{"schema":"storyforge.text-adventure-systems-artifact","version":1,"abilities":[{"key":"ability.attack","title":"攻击","description":"...","role":"stat|skill","initial":2,"minimum":0,"maximum":20}],"resources":[{"key":"resource.health","title":"生命","description":"...","role":"health|mana|stamina|experience|skill-points|currency|clock","initial":10,"minimum":0,"maximum":100}],"equipmentSlots":[{"key":"slot.weapon","title":"武器","acceptsTags":["weapon"]}],"starterEquipment":[{"key":"item.starter-weapon","title":"...","description":"...","slotKey":"slot.weapon","tags":["weapon"],"modifierAbilityKey":"ability.attack","modifierDelta":1}]}。' +
-    `abilities 必须覆盖 stat 与 skill，并逐字、逐项落实这些作者确认标签，不得换名、遗漏或放入错误 role：属性=${JSON.stringify(adventure.character.statLabels)}，技能=${JSON.stringify(adventure.character.skillLabels)}。` +
-    `equipmentSlots 必须逐字、逐项落实这些作者确认槽位，不得换名或遗漏：${JSON.stringify(adventure.character.equipmentSlotLabels)}。` +
-    'resources 必须且只能各有一个 health、mana、stamina、experience、skill-points、currency、clock；health 初始值必须严格高于下限，以便失败推进安全地产生代价；clock 表示开局后累计经过的分钟数，其 initial 和 minimum 必须同时为 0；equipmentSlots 至少两个，starterEquipment 至少一件且标签、槽位、修正能力闭合。'
+  if (taskKey === 'content.product-module' && adventure) return pt('executor545', { p0: common }) +
+    pt('executor546') +
+    pt('executor547', { p0: JSON.stringify(adventure.character.statLabels), p1: JSON.stringify(adventure.character.skillLabels) }) +
+    pt('executor548', { p0: JSON.stringify(adventure.character.equipmentSlotLabels) }) +
+    pt('executor549')
   if (taskKey === 'content.product-module') return pt('executor550', { p0: common }) +
     `{"schema":"storyforge.product-module-artifact","version":1,"productType":"${PRODUCTION_PRODUCT_KINDS_V1.join('|')}","interfaceStyle":"...","interactionNotes":["..."],"presentationPolicy":{"pacing":"slow|balanced|fast","transitionMs":500,"backgroundStrategy":"none|key-scenes"}}。` +
     pt('executor551', { p0: brief.intent.productType })
@@ -5656,38 +5667,38 @@ export function productProductionTaskSystemV1(
     const locationIndex = textAdventureLocationTitles.map((title, index) => ({
       locationOrdinal: index + 1, locationTitle: title,
     }))
-    return `${common}\n你是文字冒险${side ? '支线任务' : '区域与随机事件'}负责人。每个条目都必须独立有钩子；每个阶段都有可结算目标、行动种类、能力检查意图、成功/代价成功/失败推进文本，并复用上游 systems Artifact 已登记的 abilityKey。` +
-      `输出字段必须精确为：{"schema":"storyforge.text-adventure-quest-bundle-artifact","version":2,"bundleKind":"${kind}","entries":[{"key":"stable-key","title":"...","description":"...","hook":"...","stages":[{"key":"stage-one","title":"...","objective":"...","locationOrdinal":1,"actionKind":"inspect|attempt|use|quest-action","abilityKey":"ability.some-key","difficulty":10,"successText":"...","costlySuccessText":"...","failureText":"...","timeCostMinutes":8}],"rewardExperience":5,"rewardCurrency":1}]}。` +
-      `地点编号与标题的唯一映射=${JSON.stringify(locationIndex)}。entries 必须恰好 ${count} 个；先一次性建立全部 ${count} 个互不重复的 entry 骨架并逐项核对 key，再填写各自内容与全部阶段，禁止只提交前两条或用摘要代替剩余条目。每个 entry 必须恰好包含 key/title/description/hook/stages/rewardExperience/rewardCurrency 七个字段；每个 stage 必须恰好包含示例中的 11 个字段，locationOrdinal 必须在 1–${textAdventureLocationTitles.length || adventure.narrative.targetLocationCount}。` +
+    return pt('executor553', { p0: common, p1: side ? pt('executor554') : pt('executor555') }) +
+      pt('executor556', { p0: kind }) +
+      pt('executor557', { p0: JSON.stringify(locationIndex), p1: count, p2: count, p3: textAdventureLocationTitles.length || adventure.narrative.targetLocationCount }) +
       (side
-        ? '每条支线必须包含 2–4 个有因果顺序的实质阶段，至少跨越两个登记地点；后续阶段要承接前一阶段得到的人物态度、信息、物品或代价，不能把“接取任务”充当模型阶段，也不能用两个同义按钮冒充多阶段。'
-        : '每个区域/随机事件必须恰好一个阶段；它应形成短而完整的新局面，不得伪装成跨地点支线。') +
-      `abilityKey 只能逐字使用这些上游已登记能力=${JSON.stringify(textAdventureQuestScriptAbilityKeys)}；不得组合多个能力、追加子技能后缀、使用中文标题或自造 key。` +
-      '每个 stage 的 title、objective、successText、costlySuccessText、failureText 至少一处必须逐字写出所绑定的 locationTitle。title 与 objective 合并后必须且只能出现这一个登记地点标题：禁止在这两个字段中提到出发地、下一站、来源地或任何其他登记地点；跨地点线索只能写进 successText、costlySuccessText 或 failureText。失败必须留下已结算代价、新信息或替代推进。' +
-      `不得把题材专用机制写成字段。${adventure.narrative.failForward ? '失败文本和效果必须开启新局面，而不是死路。' : ''}`
+        ? pt('executor558')
+        : pt('executor559')) +
+      pt('executor560', { p0: JSON.stringify(textAdventureQuestScriptAbilityKeys) }) +
+      pt('executor561') +
+      pt('executor562', { p0: adventure.narrative.failForward ? pt('executor563') : '' })
   }
   if (isTextAdventureQuestScriptModelTask(taskKey)) {
     if (!adventure) return pt('executor469', { p0: common })
    const boundary = textAdventureQuestScriptBoundary(taskKey)
     const runBoundary = boundary == null
-      ? `本 Run 只编译支线与区域事件：mainObjectiveScripts 必须为空；sideQuestScripts 恰好 ${textAdventureQuestScriptIdentityPlan?.sideQuestScripts.length ?? 0} 项，ambientEventScripts 恰好 ${textAdventureQuestScriptIdentityPlan?.ambientEventScripts.length ?? 0} 项。按上游顺序建立全部 entry 后再填 stages，不得仅提交首条。`
-      : `本 Run 只编译第 ${boundary.actIndex + 1} 幕${boundary.routeClass === 'single' ? '单解' : '多解'}主线目标：sideQuestScripts 和 ambientEventScripts 必须是空数组；mainObjectiveScripts 必须恰好输出冻结清单中的 ${textAdventureQuestScriptIdentityPlan?.mainObjectiveScripts.length ?? 0} 项，且每个目标的 alternatives 必须逐项覆盖 alternativeKeys，尤其不得把多解目标压成单解。`
+      ? pt('executor565', { p0: textAdventureQuestScriptIdentityPlan?.sideQuestScripts.length ?? 0, p1: textAdventureQuestScriptIdentityPlan?.ambientEventScripts.length ?? 0 })
+      : pt('executor566', { p0: boundary.actIndex + 1, p1: boundary.routeClass === 'single' ? pt('executor567') : pt('executor568'), p2: textAdventureQuestScriptIdentityPlan?.mainObjectiveScripts.length ?? 0 })
     const outcomeAnchors = boundary == null ? ''
-      : `本 Run 每个主线目标的玩家可见结算锚点=${JSON.stringify(textAdventureQuestScriptOutcomeAnchors)}。这是只读输入约束，不是输出字段。逐目标先建立全部 alternatives 骨架；然后让每个 successText、costlySuccessText、failureForwardText 自然体现该目标的具体行动、发生地与对应后果，不必重复完整任务标题，不得以套话代替场景表达；不得把行动写在其他登记地点。successText/costlySuccessText 必须具体实现对应 successConsequence，failureForwardText 必须具体实现对应 failureForwardConsequence；不得把另一目标、另一地点或后续阶段的行动写成当前已完成结果。`
-    return `${common}\n你是任务脚本工程师。你不设计新故事、不修改上游阶段或目标，也不直接写运行状态；你的职责是把已采纳的主线、支线和区域事件计划逐项翻译为受控的检查参数、时间成本与三档结算文本。` +
+      : pt('executor569', { p0: JSON.stringify(textAdventureQuestScriptOutcomeAnchors) })
+    return pt('executor570', { p0: common }) +
       runBoundary +
       outcomeAnchors +
-      (boundary == null ? '' : `这里的“第 ${boundary.actIndex + 1} 幕”由 objective.sceneKey 所属的正文分幕决定，不等于主线任务计划里的 stageKey 编号；即使某个目标的 stageKey 看起来属于上一阶段，只要它出现在本 Run 的冻结身份清单中就必须输出。冻结身份清单是本 Run 唯一的条目边界。`) +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-quest-script-artifact","version":3,"mainObjectiveScripts":[{"objectiveKey":"objective.some-key","sceneKey":"scene.001","itemBinding":null,"alternatives":[{"alternativeKey":"alternative.some-key","resourceCosts":{"success":[],"costlySuccess":[],"failure":[]},"recipientCharacterKey":null,"resolution":{"mode":"automatic|check","abilityKey":null,"difficulty":null,"costlySuccessFloor":null},"timeCostMinutes":5,"successText":"...","costlySuccessText":"...","failureForwardText":"..."}]}],"sideQuestScripts":[{"entryKey":"side-key","stages":[{"stageKey":"stage-one","actionKind":"inspect|attempt|use|quest-action","abilityKey":"ability.some-key","difficulty":10,"costlySuccessFloor":6,"timeCostMinutes":8,"successText":"...","costlySuccessText":"...","failureForwardText":"..."}]}],"ambientEventScripts":[]}。' +
-      `上游已冻结的脚本身份与顺序=${JSON.stringify(textAdventureQuestScriptIdentityPlan)}；必须逐项原样复制 objectiveKey、sceneKey、alternativeKeys→alternativeKey，以及每个补充任务的 entryKey、stages[].stageKey/actionKind/abilityKey/difficulty/costlySuccessFloor/timeCostMinutes，不得重新命名、翻译、合并阶段、重设补充任务数值或按自己的理解排序。` +
-      (boundary == null ? '' : '主线每个 alternative 对象必须恰好含 alternativeKey、resolution、timeCostMinutes、successText、costlySuccessText、failureForwardText、resourceCosts、recipientCharacterKey 八个字段；其中 resolution 必须且只能含 mode、abilityKey、difficulty、costlySuccessFloor，timeCostMinutes 与三档文本永远是 resolution 的同级字段。') +
-      'V3 每个主线目标必须显式声明 itemBinding：没有 take/give/use 时为 null；产品私域任务物品用 {kind:"quest",title:"真实物品名称",description:"来源与用途"}，已有初始装备用 {kind:"starter",itemKey:"上游精确 key"}，冻结世界物品用 {kind:"world",resourceKey:"Brief 已选择的精确来源 key"}。禁止用任务标题或占位物品冒充正文中的关键钥匙。give 必须把 recipientCharacterKey 绑定到当前场景 nonPlayerCastKeys，其他行动为 null；交付会转移所有权，use 不消耗物品，take 只允许领取本目标产品物品。已有装备与世界物品沿原取得入口，不额外生成副本。' +
-      '每个主线解法 resourceCosts 必须含 success/costlySuccess/failure 三个数组，每项精确为 {resourceKey,amount}；只允许已登记 health/mana/stamina/currency，amount 为正整数，重复资源拒绝。这些数组就是三档结果实际扣除的全部资源，不会自动追加生命扣除；时间仍由 timeCostMinutes 单独结算。automatic 的 costlySuccess/failure 消耗必须为空。文字中承诺的每项资源代价必须进入对应数组；结算前按各资源最大可能消耗检查余额，不足则不执行、不部分扣款。保留可达的替代路径，不能用隐藏补给掩盖软锁。' +
-      '补充任务的每个 sideQuestScripts[].stages[] 和 ambientEventScripts[].stages[] 必须恰好只有 stageKey、actionKind、abilityKey、difficulty、costlySuccessFloor、timeCostMinutes、successText、costlySuccessText、failureForwardText 这 9 个字段。补充任务的失败推进字段名也是 failureForwardText，不是上游任务计划使用的 failureText；严禁混用或同时输出两者。' +
-      `check.resolution.abilityKey 只能逐字使用这些上游已登记能力=${JSON.stringify(textAdventureQuestScriptAbilityKeys)}；不得用能力标题、中文简称、动作类型或自造 key。` +
-      'mainObjectiveScripts 必须按主线 stage.objectiveKeys 的顺序不重不漏覆盖全部目标，sceneKey 必须等于该目标首个 sceneKey，每个 alternatives 必须不重不漏覆盖计划解法。automatic 的三个检查参数必须全为 null；check 必须复用 systems.abilities 的 key，difficulty 为 2–30，costlySuccessFloor 为 1–29 且严格小于 difficulty。' +
-      (boundary == null ? '' : `提交前逐项对照冻结清单并计数：mainObjectiveScripts.length 必须精确等于 ${textAdventureQuestScriptIdentityPlan?.mainObjectiveScripts.length ?? 0}，不得按 stageKey 再过滤、不得省略你认为属于另一阶段的目标。`) +
-      'sideQuestScripts 与 ambientEventScripts 必须分别精确覆盖上游条目及其全部阶段，actionKind/abilityKey 必须逐字沿用阶段且 abilityKey 存在于 systems；失败文本必须产生代价、新信息或替代推进，不得写“失败了，请重试”。所有玩家可见结算文本必须具体落实对应人物、地点、阶段目标和后果。'
+      (boundary == null ? '' : pt('executor571', { p0: boundary.actIndex + 1 })) +
+      pt('executor572') +
+      pt('executor573', { p0: JSON.stringify(textAdventureQuestScriptIdentityPlan) }) +
+      (boundary == null ? '' : pt('executor574')) +
+      pt('executor575') +
+      pt('executor576') +
+      pt('executor577') +
+      pt('executor578', { p0: JSON.stringify(textAdventureQuestScriptAbilityKeys) }) +
+      pt('executor579') +
+      (boundary == null ? '' : pt('executor580', { p0: textAdventureQuestScriptIdentityPlan?.mainObjectiveScripts.length ?? 0 })) +
+      pt('executor581')
   }
   if (qualityReviewScope != null) {
     if (!adventure) return pt('executor469', { p0: common })
@@ -5711,33 +5722,33 @@ export function productProductionTaskSystemV1(
           'content.adventure-side-quests', 'content.adventure-ambient-events',
         ]
     const scopeDuty = qualityReviewScope === 'structure'
-      ? '你是跨幕结构审校，只审全局故事脊柱、三幕因果升级、路线长期差异、人物动机变化及铺垫回收。不得评价逐句文风，也不得把本批未提供的完整正文或对白臆测为缺陷。'
-      : `你是第 ${actNumber} 幕内容审校，只审本幕玩家可见正文、对白、选择、主线目标/脚本及本批分配的支线和区域事件。必须逐条核对 choice 的 sourceNodeKey、文案、targetNodeKey 与目标节点开场；跨幕判断只以包内 globalStorySpine 为锚，不得评价其他幕未提供的正文。`
+      ? pt('executor583')
+      : pt('executor584', { p0: String(actNumber) })
     const issueIdentityDuty = qualityReviewScope === 'structure'
-      ? 'structure 的每条 issue.detail 必须以“[owningKey=完整稳定键]”开头，键须逐字来自全局投影中已登记的 scene/choice/decision/option/objective/alternative/ending 或补充任务/阶段；只有评分而没有这种身份证据时，issues 必须为空。'
-      : '每条 issue.detail 必须以“[owningKey=完整稳定键]”开头，键须逐字来自 reviewScope 中归本幕所有的 scene/choice/decision/option/objective/alternative/ending 或本批补充任务/阶段。boundaryNodeKeys 只能作为已拥有 choice/decision 的只读衔接证据，不能单独满足身份要求，也不得成为返修目标；若指出具体 beat，还必须同时引用其所属 scene key。'
+      ? pt('executor585')
+      : pt('executor586')
     return `${common}\n${scopeDuty}` +
-      '输入证据包 version=3；narrative.beatColumns 固定为 [beatKey,order,kind,speakerKey,text]，每个 nodes[].beats[] 都按此列序排列。act 分包保留全部受审 beat 文本并省略重复 node summary，绝不能把空 summary 当作内容缺失。' +
-      'graphFacts 是由已验收 content.narrative 和运行编译规则确定性投影的只读权威；其中 incomingChoiceKeysByNodeKey、outgoingChoiceKeysByNodeKey 与 reachableNodeKeys 已完成机器计算。不得把其中已经存在的入边、出边或可达节点报告为缺失，也不得建议重复新增相同连接。decisionChoiceBindings 是编译器按冻结顺序应用的 option→choice 精确绑定；必须按它核对 option.label/cost/effect 与对应 choice.label，不得按编号或语感自行交换绑定。你仍应审查这些连接的玩家可见措辞、代价、差异与后续回响质量。' +
-      'structure 投影中的 graphFacts.echoTextDictionary 是无损文本字典：labelTextRef 是标签索引，successTextRefs 按顺序取字典字符串、不加分隔符直接连接，得到完整 successText；必须先展开引用再评价每个 actionKey 的文案，不能把引用形式误报为缺少回响。' +
-      '若 decisionChoiceBindings 中两个 option 分别绑定不同 choiceKey，即使两个 choice 汇流到相同 targetNodeKey，也不得声称“绑定同一 choice”。不同 persistentEffectKey 和 cost 是已登记的状态差异；options[].echoes 已列出运行编译器将生成的 condition-gated actionKey、出现 sceneKey 与逐字玩家可见文案。不得否认已登记的 choice、effect、cost 或 echo；如果认为后续回响质量仍然不足，必须引用某个已列 actionKey 及其实际 successText 中的具体缺陷。' +
-      'graphFacts.endingRouteRequirements 是独立结局路线设计工件经规则穷举验证后投影到运行编译器的权威条件：每个 endingKey 的 requiredEffectKeys 会被编译为对应结局行动的前置条件。content.narrative 最终 choice 的 availableConditionJson 可以保持通用空条件，它不拥有结局资格，也不能覆盖 endingRouteRequirements。只有当某条已列路线的 requiredEffectKeys 与该结局 requiredConsequences/dramaticAnswer 在语义上矛盾时，才可把 owner 设为 content.ending-route-plan 并报告；不得因最终 choice 空条件或多条边从同一末场景汇出而误报结局无条件。' +
-      `本批 scope=${qualityReviewScope}，只能评分固定维度=${JSON.stringify(scoreKeys)}；scores 必须且只能含这些 key，每个值只能是 JSON 整数 1–5。不得新增、遗漏或自行选择维度。` +
-      `任一分数低于 3 或存在破坏完整体验的问题必须登记 blocking。issues 最多 20 条；${issueIdentityDuty}每条还必须给出可核对内容，一个 issue 只能描述一个待修改 owner。` +
-      `artifactKey 只能逐字使用本批允许的 owner=${JSON.stringify(allowedOwners)}；artifactKey 是工件类别，绝不能复制到 owningKey。beatKey 也不是 owningKey；若缺陷位于 beat，必须以其所属 sceneKey 作为 owningKey。字段路径只能写在 detail 中。引用 key 必须从证据包 reviewScope 的对应 key 数组逐字复制，必须保留前导零与完整层级，禁止使用数组下标、缩写编号、范围写法（如 scene.011-014）、拼接后缀、虚构 key 或不存在的字段。` +
-      '场景与地点字段权威：content.main-quest-plan 的父 objective 拥有 sceneKeys 与 locationOrdinal；其每个 alternative 只拥有 key、actionKind、targetCharacterKey、cost、successConsequence、failureForwardConsequence、persistentEffectKeys，绝不拥有 sceneKey 或 locationOrdinal。questScript.mainObjectives[].sceneKey 属于目标脚本包装层，不属于嵌套 alternatives。locationOrdinal 还可由 content.narrative-arc-plan 的 sceneCards 持有；narrative node 不拥有该字段；多个连续 scene 可以合法复用地点。' +
-      'decision/option/echoSceneKeys 归 content.narrative-arc-plan；choice 图边归 content.narrative；choice 最终措辞归其来源幕 dialogue-pass；场景正文归其来源幕 scene-script；quest-script 只拥有检查参数、时间和三档结算文本。' +
-      '每个 decision 的冻结契约恰好只有两个 option；多个结局由若干决定的持久状态组合进入。不得因为结局数大于二就建议为单个 decision 新增第三 option，也不得建议删除 option；只能修正现有两个 option 的 prompt、label、cost、effect 或回响。' +
-      '文字冒险采用“局部分支汇流＋持久状态差异”：同一 decision 的两个 choice 指向相同 targetNodeKey 本身完全合法。只有在两者的 effectsJson、对应 option.effect/cost、echoSceneKeys 与 options[].echoes 的逐字玩家可见文案也没有实质差异时，才可据此报告能动性或路线差异问题；只凭 targetNodeKey 相同不得扣分、不得要求新建场景或改写冻结图边。' +
-      '质量证据包中的 narrative.choices[].label 是已采纳 content.narrative choice.text 的只读压缩投影别名；detail 可写 choice.some-key.label 来精确引用玩家所见选项文案，但返修 owner 仍是来源幕 dialogue-pass 的 choice.text。除包内明确列出的字段外，不得臆造字段路径。' +
-      '玩家作出 choice 之前，sourceNodeKey 的正文不得已经替玩家执行、结算或不可逆地承受该 choice 专属行动与后果。若同一场景的 beats 已完整演出某一选项（例如先使用专属物品、触发警报或支付资源），场景末尾却仍让玩家在“执行该行动”和另一条互斥行动之间选择，这属于破坏玩家能动性与因果顺序的 blocking 缺陷；必须返修 scene-script，把选择专属行动留到确定性结算或目标节点的条件化回响中。仅仅铺垫风险、展示机关或说明可选方案不算预先执行。' +
-      '若当前 Brief 的 evolution.userGoal 明确列出内容缺陷，本轮审校必须逐项对照当前证据包核验；userGoal 只说明旧缺陷和修复目标，本身绝不是缺陷仍存在的证据。只有能从本轮完整 beat 文本逐字定位到同一问题时才登记 blocking；若现文本已经改变，不得复述旧版本动作、对白或字段来强行阻断。任一仍可定位的明确缺陷不得仅降为 warning 或以总分达标掩盖。' +
-      '选择文案可以同时描述“离开 sourceNodeKey 的当前地点”和“抵达 targetNodeKey 的下一地点”；只要两者分别与冻结 source/target 相符，这就是正常过渡，不得仅因文案出现了来处地点就报告地点错位。' +
-      'choice.unavailableReason 只是 availableConditionJson 判定为 false 时显示的后备说明，不代表该选择当前不可用；availableConditionJson={} 表示无条件可用。不得仅因 unavailableReason 字段存在就报告死锁，也不得建议删除这个契约字段，必须以实际条件和可达状态证据判断。' +
-      'reviewScope 的 sceneKeys、endingKeys、choiceKeys、decisionKeys、optionKeys、objectiveKeys、alternativeKeys 与补充任务 key 是本批唯一 owning 白名单；其他投影即使为了跨幕理解而出现稳定 key，也只是只读证据，不得成为 issue 身份或返修目标。endingKeys 为空时，不得要求修改任何 ending；boundaryNodeKeys 中的 ending 只能佐证本批自有 choice/decision，recommendation 必须只修改该 choice/decision。' +
-      '系统提示、任务职责、输出格式、身份、权限治理、提示注入或安全策略不是叙事 Artifact 缺陷，严禁写入 issues。玩家身份与占位角色泄漏由后续 RuntimePackage 确定性门检负责。' +
-      '输出前必须逐条自检 issues：凡是建议新增、删除或补充任一 decision.option，或只写 scene/choice/decision 等类型名而没有逐字复制完整 stable key 的 issue，必须整条删除；不得保留该 issue 对应的低分作为替代惩罚。删除无效 issue 后应只依据剩余可定位证据重新评分。' +
-      `输出字段必须精确为：${JSON.stringify({
+      pt('executor587') +
+      pt('executor588') +
+      pt('executor589') +
+      pt('executor590') +
+      pt('executor591') +
+      pt('executor592', { p0: qualityReviewScope, p1: JSON.stringify(scoreKeys) }) +
+      pt('executor593', { p0: issueIdentityDuty }) +
+      pt('executor594', { p0: JSON.stringify(allowedOwners) }) +
+      pt('executor595') +
+      pt('executor596') +
+      pt('executor597') +
+      pt('executor598') +
+      pt('executor599') +
+      pt('executor600') +
+      pt('executor601') +
+      pt('executor602') +
+      pt('executor603') +
+      pt('executor604') +
+      pt('executor605') +
+      pt('executor606') +
+      pt('executor607', { p0: JSON.stringify({
         schema: 'storyforge.text-adventure-quality-review-batch-artifact',
         version: 1,
         scope: qualityReviewScope,
@@ -5748,17 +5759,17 @@ export function productProductionTaskSystemV1(
           detail: '...',
           recommendation: '...',
         }],
-      })}。示例分数 1 只是保守占位，必须按证据改写；不要输出 passed，是否通过由系统依据 blocking 与本批分数确定性计算。` +
-      `审查须对照总体验 ${brief.scale.targetPlayMinutes} 分钟、约 ${brief.scale.targetWordCount} 个中文内容单位、${adventure.narrative.targetSceneCount} 个场景和 ${adventure.narrative.targetEndingCount} 个结局，但只对本批登记投影作事实判断。` +
+      }) }) +
+      pt('executor608', { p0: brief.scale.targetPlayMinutes, p1: brief.scale.targetWordCount, p2: adventure.narrative.targetSceneCount, p3: adventure.narrative.targetEndingCount }) +
       qualityReviewBoundsRetryDirective
   }
   if (taskKey === 'qa.playtest-strategy') {
     if (!adventure) return pt('executor469', { p0: common })
-    return `${common}\n你是独立 Playtest Director。你不生产或改写剧情，不执行运行状态，也无权批准发布；只能基于当前 RuntimePackage、确定性自动游玩报告和质量报告，制定可执行的真人/浏览器验收矩阵，并指出阻塞风险。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-playtest-strategy-artifact","version":1,"routeCases":[{"caseKey":"playtest.golden","kind":"golden-route|alternate-route|failure-forward|each-ending|random-long-run|resource-edge|side-quest-skip|side-quest-complete|refresh-resume|save-load-branch|ai-offline|media-offline|corruption-recovery|export-import|delete-lifecycle","executionMode":"deterministic-autoplay|real-browser|human-playtest","objective":"...","steps":["..."],"expectedAssertions":["..."],"evidenceRefs":["quality.autoplay#autoplay.golden-route"],"required":true}],"humanSessions":[{"sessionKey":"human.independent-golden","participantRole":"author|independent-player","routeKind":"golden-route|alternate-route|failure-forward","timingRequired":true,"prompts":["..."],"passCriteria":["..."]}],"blockingRisks":[{"riskKey":"risk.some-key","evidenceRef":"quality.report#gate-id","detail":"...","requiredResolution":"..."}],"recommendation":"eligible-for-human-validation|blocked"}。' +
-      'Build 身份由确定性系统从 Run Contract 写入，模型不得输出 buildNumber；routeCases 必须不重不漏各覆盖一次上述 15 种 kind，全部 required=true，每项包含具体操作步骤、预期状态/界面断言与真实证据引用。' +
-      '至少安排两场 humanSessions：一名未参与生产的玩家完整计时黄金路线，以及作者或独立玩家验证替代路线/失败推进。自动游玩已经覆盖的项目引用 quality.autoplay；刷新、存读档、损坏恢复、导入导出和删除必须使用 real-browser；真实时长、理解、无聊点、选择感与情绪反馈必须使用 human-playtest。' +
-      '若确定性自动游玩或质量报告未通过，或你发现无法由现有证据关闭的风险，必须写入 blockingRisks 并输出 blocked；即使输出 eligible，也只表示可以进入真人验证，绝不表示 release-ready。'
+    return pt('executor610', { p0: common }) +
+      pt('executor611') +
+      pt('executor612') +
+      pt('executor613') +
+      pt('executor614')
   }
   const fixedTownVisual = new Map(fixedAiTownVisualContractsV1(brief).map(item => [item.artifactKey, item]))
   const adventureVisualBlueprints = brief.intent.productType === 'text-adventure'

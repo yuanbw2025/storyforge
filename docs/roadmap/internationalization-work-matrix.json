@@ -10533,6 +10533,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "text-adventure-execution-instructions-134",
+      "date": "2026-12-02",
+      "baseCommit": "3d2cf68ab",
+      "status": "task-system-and-normal-scene-instructions-extracted;repair-and-specialized-closures-pending",
+      "scope": [
+        "85 new master rows;14573 total. Remaining systems/side/regional/quest-script/quality/playtest instructions and normal three-act scene contracts. Nested conditional labels localized. Stable schemas/keys/enums/budgets/ownership boundaries retained.",
+        "Prompt scalar spelling preserves original JavaScript interpolation; UI number grouping no longer alters request bytes. Foreign scene prose no longer has Chinese-only Latin-letter rewriting clause. Original Chinese unchanged. No new setting/schema/table/permission or language classifier."
+      ],
+      "evidence": [
+        {
+          "command": "Exact legacy execution/planning messages and native resource/protocol checks",
+          "result": "Two distinct affected cases pass:14new plus13existing complete Chinese SHA-256 values agree. Other columns only render/compare JSON trees and retain original Brief values; no production/model replay. Initial3000→3,000 mismatch corrected in prompt-only scalar formatting; only failed/directly affected cases checked. Wrong initial fixture task key corrected before baseline capture; old hashes not rewritten."
+        },
+        {
+          "command": "Strict App/changed-test types, lint, resources, routing/source/doc checks",
+          "result": "14573masterrows,missing0,differences0. One selected routing contract retains fixture-only prompt checks without unrelated generic transport tests. No browser, new build, native/player or real provider. Internalzero-Han literal count for2functions does not prove full transitive prompt closure."
+        }
+      ],
+      "remaining": [
+        "Dedicated retry/repair functions, specialized AVG/TTRPG/character-interaction prompts, context labels, media blueprints/defaults and finite diagnostics; formal-start locale timing after UI switch.",
+        "All remaining product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

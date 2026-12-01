@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 import { expect, it } from 'vitest'
 import legacy from '../fixtures/i18n/text-adventure-prompts-20261202.json'
+import executionLegacy from '../fixtures/i18n/text-adventure-execution-prompts-20261202.json'
 import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
-import { productProductionTaskSystemV1 } from '../../src/lib/product-production/production-executor'
+import { productProductionTaskSystemV1, planTextAdventureMainQuestIdentityV1 } from '../../src/lib/product-production/production-executor'
 import { PRODUCT_PRODUCTION_MESSAGES, productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
 
 const brief = parseProductProductionBriefV3(legacy.brief)
@@ -85,6 +86,34 @@ it('translates schema examples and preserves complete-message interpolation as d
       if (!/^executor(?:45[3-9]|46[0-5]|469|47[0-9]|48[0-9]|49[0-9]|5[0-2][0-9]|53[0-3])$/.test(key)) continue
       expect(PRODUCT_PRODUCTION_MESSAGES[locale][key as ProductProductionKey]).toBeTruthy()
       expect(source).toBeTruthy()
+    }
+  }
+})
+
+it('preserves remaining execution prompts and checks native scene, script, review and playtest columns', () => {
+  const identity = planTextAdventureMainQuestIdentityV1(brief, legacy.scenes)
+  expect(identity).toEqual(executionLegacy.identity)
+  const original = originalStrings(brief)
+  const render = (task: string, locale?: 'en' | 'fr' | 'de' | 'it' | 'es') => productProductionTaskSystemV1(task,
+    { ...brief, ...(locale ? { instructionLocale: locale } : {}) }, 1, legacy.locations, legacy.cast,
+    'Ari', legacy.setups, legacy.scenes, identity, executionLegacy.scripts, [], ['ability.observe'], executionLegacy.endingContracts)
+  for (const [task, expected] of Object.entries(executionLegacy.hashes)) {
+    const chinese = render(task)
+    expect(createHash('sha256').update(chinese).digest('hex'), task).toBe(expected)
+    const protocol = schemas(chinese)
+    expect(protocol.length, task).toBeGreaterThan(0)
+    for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      const native = render(task, locale)
+      expect(original.reduce((text, value) => text.split(value).join('[original]'), native), locale + ':' + task).not.toMatch(/\p{Script=Han}/u)
+      const translated = schemas(native)
+      expect(translated.length).toBe(protocol.length)
+      protocol.forEach((schema, i) => compareProtocol(schema, translated[i]))
+      if (task.startsWith('content.scene-script.')) {
+        expect(native).not.toContain('sealed')
+        expect(native).not.toContain('selectively')
+        expect(native).toContain('speakerKey=null')
+        expect(native).toContain('beats0MustStartWith')
+      }
     }
   }
 })
