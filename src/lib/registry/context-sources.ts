@@ -3234,6 +3234,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: input => {
       if (input.ragAnnotationTarget && input.productRuntimeSessionId != null) throw new Error('产品运行只能读取冻结世界，不能读取作者草稿注释')
       return readRagSelectionContext({
+      locale: input.locale,
       projectId: input.projectId,
       scope: input.scope,
       worldGroupId: input.worldGroupId,

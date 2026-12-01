@@ -1,4 +1,6 @@
 import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
+import { assertCurrentNodeContextLanguageV1 } from '../../i18n/node-context'
+import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { authoringNodeRequestV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { nodeExecutionTranslatorV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
 import { authoringTemplatePresentation } from '../../i18n/node-catalog'
@@ -130,6 +132,7 @@ export interface DomainExecutionInput {
   systemTextLanguage?: NodeSystemTextLanguageV1
   instructionLanguage?: NodeExecutionInstructionLanguageV1
   storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
+  contextLanguage?: NodeContextLanguageV1
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -157,7 +160,7 @@ function nonControlInput(inputs: AuthoringInputEnvelope[], locale: LangCode = 'z
     .join('\n\n')
 }
 
-const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? 'zh-CN'
+const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? input.contextLanguage?.locale ?? 'zh-CN'
 const executionText = (input: DomainExecutionInput) => nodeExecutionTranslatorV1(executionLocale(input))
 function executionLabel(input: DomainExecutionInput): string {
   return input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).label
@@ -196,6 +199,7 @@ function registeredSingleField(input: DomainExecutionInput): string {
 async function domainBinding(input: DomainExecutionInput) {
   const scope = await resolveDomainScope(input)
   return readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -514,6 +518,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     beforeModelDispatch: input.assertResumeSourcesCurrent,
   })
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -574,6 +579,7 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
   })
   const reliability = creativeReliabilitySettings(input)
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -661,6 +667,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     model: resolved.config.model,
   })
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -767,6 +774,7 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
   })
   const reliability = creativeReliabilitySettings(input)
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -920,6 +928,15 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
 
 /** 领域节点专用执行器；返回 null 时由通用 FLOW-3 执行器处理。 */
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
+  if (input.contextLanguage !== undefined) {
+    const language = parseNodeContextLanguageV1(input.contextLanguage), previous = input.assertResumeSourcesCurrent
+    if ([input.instructionLanguage, input.systemTextLanguage, input.detailInstructionLanguage, input.storyArcInstructionLanguage]
+      .some(value => value !== undefined && value.locale !== language.locale)) throw new NodeContextLanguageErrorV1('errorInvalid')
+    assertCurrentNodeContextLanguageV1(language)
+    input = { ...input, contextLanguage: language, assertResumeSourcesCurrent: async () => {
+      assertCurrentNodeContextLanguageV1(language); await previous?.(); assertCurrentNodeContextLanguageV1(language)
+    } }
+  }
   if (input.storyArcInstructionLanguage !== undefined) {
     const language = parseStoryArcInstructionLanguageV1(input.storyArcInstructionLanguage)
     if (!['story.arc', 'continuity.storyline'].includes(input.node.templateId)

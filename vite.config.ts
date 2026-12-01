@@ -204,6 +204,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/node-workspace\/[^/]+\.json$/.test(id)) return 'i18n-node-workspace'
   if (/\/src\/i18n\/domains\/node-defaults\/[^/]+\.json$/.test(id)) return 'i18n-node-defaults'
   if (/\/src\/i18n\/domains\/node-execution\/[^/]+\.json$/.test(id)) return 'i18n-node-execution'
+  if (/\/src\/i18n\/domains\/node-context\/[^/]+\.json$/.test(id)) return 'i18n-node-context'
   if (/\/src\/i18n\/domains\/story-arc-generation\/[^/]+\.json$/.test(id)) return 'i18n-story-arc-generation'
   if (/\/src\/i18n\/domains\/theme-ui\/[^/]+\.json$/.test(id)) return 'i18n-theme-ui'
   if (/\/src\/i18n\/domains\/detail-ui\/[^/]+\.json$/.test(id)) return 'i18n-detail-ui'

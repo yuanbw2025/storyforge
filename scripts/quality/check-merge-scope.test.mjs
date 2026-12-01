@@ -8,6 +8,29 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('native Node context changes retain real Canon inputs, field witnesses, cold adoption and legacy fingerprints', () => {
+  for (const file of ['src/i18n/node-context.ts', 'src/i18n/node-context-source.ts', 'src/i18n/domains/node-context/es.json',
+    'src/i18n/canon-context.ts', 'src/i18n/canon-context-catalogs.ts', 'src/i18n/domains/canon-context/fr.json',
+    'src/i18n/registered-context.ts', 'src/i18n/domains/registered-context/de.json', 'src/i18n/work-intent-catalogs.ts',
+    'src/i18n/codex-fields.ts', 'src/i18n/domains/codex-ui/it.json', 'src/i18n/catalog-source-hashes.json',
+    'src/lib/retrieval/rag-library.ts', 'src/lib/types/rag-library.ts', 'src/lib/node-authoring/bindings.ts',
+    'src/lib/node-authoring/freshness.ts', 'src/lib/node-authoring/field-producer.ts', 'src/lib/node-authoring/field-adoption.ts',
+    'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts', 'src/lib/node-authoring/quality-execution.ts',
+    'src/lib/node-authoring/chapter-source.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts',
+    'src/lib/registry/project-tables.ts', 'src/lib/registry/field-registry.ts', 'src/lib/context-gateway/canon-provider.ts',
+    'src/lib/context-gateway/resource-presentation.ts', 'src/lib/workspace/scope.ts', 'tests/fixtures/i18n/node-context-legacy-v1.json']) {
+    const selected = plan([file], present)
+    for (const suite of ['R-I18N-node-context.test.ts', 'R-I18N-node-context-runs.test.ts', 'R-I18N-node-execution-requests.test.ts',
+      'R-I18N-story-arc-runs.test.ts', 'R-CTXG2-resource-identity-exact-artifact.test.ts', 'R-CTXG3-canon-resource-provider.test.ts',
+      'R-SFQA087-author-context-policy.test.ts', 'R-WORLD2C-cross-work-boundaries.test.ts', 'R-SFQA002-node-field-adoption-lifecycle.test.ts',
+      'R-SFQA002-node-field-adoption-atomic.test.ts', 'R-SFQA002-node-field-prefix-recovery.test.ts', 'R-SFQA051-node-resume-freshness.test.ts',
+      'R-SFQA052-canonical-source-fingerprint.test.ts', 'R-NODE2-candidate-recovery.test.ts']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), file + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
 test('story arc resources retain full native requests, bounded repair, cold resumes and original author adoption', () => {
   for (const file of ['src/i18n/story-arc-generation.ts', 'src/i18n/story-arc-generation-source.ts',
     'src/i18n/domains/story-arc-generation/de.json', 'src/lib/agent/story-arc-copilot.ts',

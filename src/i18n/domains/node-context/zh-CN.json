@@ -1,0 +1,16 @@
+{
+  "heading": "【{label}｜权重 {weight}】\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key}（源记录或字段已不存在）",
+  "traceDisabled": "{label}（资料库已停用）",
+  "traceBudget": "{label}（节点总预算不足）",
+  "traceIncluded": "{label}（{tokens} tokens，权重 {weight}）",
+  "traceTrimmed": "{label}（字段 token 上限）",
+  "errorAnnotationMode": "目标注释状态只允许通过精确原文模式读取",
+  "errorAnnotationSelection": "注释目标必须包含在已选原文中",
+  "errorInvalid": "节点上下文语言记录无效；请明确开始新一轮。",
+  "errorChanged": "本轮节点上下文语言资源已改变；请明确开始新一轮。",
+  "sourceMissing": "绑定来源已不存在：{sources}",
+  "errorPresentation": "资料字段的语言显示与原始来源不一致；未继续读取。",
+  "truncationMarker": "\n…（该资料字段已按预算截断）"
+}

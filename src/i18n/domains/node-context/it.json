@@ -1,0 +1,16 @@
+{
+  "heading": "[{label} | peso {weight}]\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key} (il record sorgente o il campo non esiste più)",
+  "traceDisabled": "{label} (fonte disattivata nella raccolta)",
+  "traceBudget": "{label} (budget di contesto del nodo esaurito)",
+  "traceIncluded": "{label} ({tokens} token, peso {weight})",
+  "traceTrimmed": "{label} (limite di token del campo)",
+  "errorAnnotationMode": "Lo stato della destinazione dell’annotazione può essere letto solo in modalità di lettura esatta delle fonti originali.",
+  "errorAnnotationSelection": "La destinazione dell’annotazione deve essere inclusa nelle fonti originali selezionate.",
+  "errorInvalid": "Il record della lingua del contesto del nodo non è valido. Avvia esplicitamente una nuova esecuzione.",
+  "errorChanged": "Le risorse linguistiche del contesto di questa esecuzione sono cambiate. Avvia esplicitamente una nuova esecuzione.",
+  "sourceMissing": "Le fonti collegate non esistono più: {sources}",
+  "errorPresentation": "Il campo localizzato non corrisponde alla fonte originale. La lettura è stata interrotta.",
+  "truncationMarker": "\n… (Questo campo sorgente è stato troncato per rispettare il budget.)"
+}

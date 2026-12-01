@@ -1,4 +1,7 @@
 import { authoringConfigSignatureInputV1 } from './system-text-contract'
+import Dexie from 'dexie'
+import { prepareNodeContextLocaleV1 } from '../../i18n/node-context'
+import { parseNodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { renderAuthoringPromptControl } from './prompt-control'
 import { estimateTokens } from '../ai/context-budget'
 import type { NodeFlow, WorkspaceScope } from '../types'
@@ -60,6 +63,11 @@ export async function inspectAuthoringGraphFreshness(input: {
   snapshots: AuthoringRunSnapshotMap
   candidates: AuthoringCandidateMap
 }): Promise<AuthoringFreshnessMap> {
+  if (!Dexie.currentTransaction) {
+    const locales = new Set(Object.values(input.snapshots).flatMap(snapshot => snapshot.sourceEvidence?.contextLanguage === undefined
+      ? [] : [parseNodeContextLanguageV1(snapshot.sourceEvidence.contextLanguage).locale]))
+    await Promise.all([...locales].map(prepareNodeContextLocaleV1))
+  }
   const graph = parseAuthoringGraph(input.flow.graphJson)
   const scope = await resolveReadScope({ projectId: input.flow.projectId, scope: input.scope })
   const result: AuthoringFreshnessMap = {}
@@ -109,6 +117,7 @@ export async function inspectAuthoringGraphFreshness(input: {
           || !domain || (node.templateId === 'continuity.fact' ? domain.kind !== 'facts' : domain.kind !== 'chapter-organization')
           || !('chapterId' in domain)) throw new Error('缺少原节点来源指纹证据。')
         const current = await readAuthoringCanonBinding({
+          ...(snapshot.sourceEvidence?.contextLanguage !== undefined ? { contextLanguage: snapshot.sourceEvidence.contextLanguage } : {}),
           node, scope, projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null,
           chapterId: domain.chapterId, canonicalContext,
         })
@@ -123,6 +132,7 @@ export async function inspectAuthoringGraphFreshness(input: {
         } catch { reasons.push('source-missing') }
       } else {
         const current = await readAuthoringCanonBinding({
+          ...(snapshot.sourceEvidence?.contextLanguage !== undefined ? { contextLanguage: snapshot.sourceEvidence.contextLanguage } : {}),
           node,
           scope,
           projectId: input.flow.projectId,

@@ -5,8 +5,13 @@
  * 启用/权重/token 策略写回源记录。节点执行仍通过 CONTEXT_SOURCES.ragSelection 读取。
  */
 import Dexie from 'dexie'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareCanonContextLocale, canonContextTranslator, canonContextSourceLabel } from '../../i18n/canon-context'
+import { nodeContextTranslatorV1, NodeContextLanguageErrorV1 } from '../../i18n/node-context-source'
+import { capResourcePresentationV1, verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
+import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import {
   type RagDocumentMetadata,
   type RagDocumentPolicy,
@@ -136,14 +141,14 @@ function descriptorFieldLabel(
 }
 
 async function listAllFieldDescriptors(scope: WorkspaceScope, worldGroupId: number | null,
-  onReadRestart?: () => void): Promise<ContextResourceDescriptorV1[]> {
+  onReadRestart?: () => void, locale?: LangCode): Promise<ContextResourceDescriptorV1[]> {
   const frozen = { ...scope, worldGroupId }
   for (let attempt = 0; ; attempt++) {
     const descriptors: ContextResourceDescriptorV1[] = []
     let cursor: string | undefined
     try {
       do {
-        const page = await CANON_RESOURCE_PROVIDER_V1.listMetadata({ scope: frozen, limit: 100, cursor })
+        const page = await CANON_RESOURCE_PROVIDER_V1.listMetadata({ scope: frozen, limit: 100, cursor, ...(locale ? { locale } : {}) })
         descriptors.push(...page.items.filter(item => item.resourceKey.includes(':field:')))
         cursor = page.nextCursor ?? undefined
       } while (cursor)
@@ -160,13 +165,17 @@ async function listAllFieldDescriptors(scope: WorkspaceScope, worldGroupId: numb
 
 /** 当前资料目录投影：字段集合由 Canon Provider 派生，不维护第二份表或字段清单。 */
 export async function buildRagLibrary(input: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId?: number | null
 }): Promise<RagLibraryEntry[]> {
+  input = { ...input, scope: input.scope && { ...input.scope } }
+  const locale = input.locale ?? 'zh-CN', native = locale !== 'zh-CN'
+  if (native && !Dexie.currentTransaction) await prepareCanonContextLocale(locale)
   const worldGroupId = input.worldGroupId ?? null
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
-  const descriptors = await listAllFieldDescriptors(scope, worldGroupId)
+  const descriptors = await listAllFieldDescriptors(scope, worldGroupId, undefined, native ? locale : undefined)
   const chunks = await db.retrievalChunks.where('projectId').equals(input.projectId).toArray()
   const chapterChunks = new Map<number, { count: number; embedded: number }>()
   for (const chunk of chunks) {
@@ -187,16 +196,30 @@ export async function buildRagLibrary(input: {
     const fieldKey = logicalFieldKeyFromResourceKeyV1(descriptor.resourceKey)
     if (!fieldKey) continue
     const label = descriptorFieldLabel(descriptor, ref.table, fieldKey)
-    const content = (await readCanonicalDescriptorV1({
+    const read = await readCanonicalDescriptorV1({
+      ...(native ? { locale } : {}),
       scope: { ...scope, worldGroupId },
       descriptor,
       depth: 'full',
       maxTokens: 100_000,
-    })).content
+    })
+    const content = read.content
     if (!content.trim()) continue
+    let presentation: RagLibraryEntry['presentation']
+    if (native) {
+      const displayed = await keepIntegrityReadAlive(verifiedResourceReadPresentationV1(read, locale, descriptor))
+        .catch(diagnostic => { throw new NodeContextLanguageErrorV1('errorPresentation', undefined, diagnostic) })
+      if (!displayed.evidence) throw new NodeContextLanguageErrorV1('errorPresentation')
+      const sourceKey = `table_${ref.table}`
+      canonContextSourceLabel(sourceKey, spec.resourceIdentity.label)
+      presentation = { locale, label: nodeContextTranslatorV1(locale)('entryLabel', {
+        source: canonContextTranslator(locale)(sourceKey), title: displayed.title,
+      }), content: displayed.content, contentHash: displayed.contentHash }
+    }
     const documentPolicy = recordPolicy(row)
     const policy = effectiveFieldPolicy(row, fieldKey)
     entries.push({
+      ...(presentation ? { presentation } : {}),
       key: makeRagEntryKey(documentId, fieldKey),
       documentId,
       tableName: ref.table,
@@ -318,6 +341,7 @@ function capByTokens(content: string, budget: number): { content: string; trimme
  * 只读取节点明确选择且仍启用的字段，按权重排序并记录实际纳入/省略/裁剪原因。
  */
 export async function readRagSelectionContext(input: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId?: number | null
@@ -327,10 +351,12 @@ export async function readRagSelectionContext(input: {
   inputBudgetTokens?: number
   trace?: RagSelectionTraceCollector
 }): Promise<string> {
+  input = { ...input, scope: input.scope && { ...input.scope }, entryKeys: input.entryKeys && [...input.entryKeys] }
+  const locale = input.locale ?? 'zh-CN', native = locale !== 'zh-CN', t = nodeContextTranslatorV1(locale)
   input.trace?.clear()
-  if (input.annotationTarget && !input.originalEvidence) throw new Error('目标注释状态只允许通过精确原文模式读取')
+  if (input.annotationTarget && !input.originalEvidence) throw native ? new NodeContextLanguageErrorV1('errorAnnotationMode') : new Error('目标注释状态只允许通过精确原文模式读取')
   const requested = input.entryKeys ?? []
-  if (input.annotationTarget && !requested.length) throw new Error('注释目标必须包含在已选原文中')
+  if (input.annotationTarget && !requested.length) throw native ? new NodeContextLanguageErrorV1('errorAnnotationSelection') : new Error('注释目标必须包含在已选原文中')
   if (!requested.length) return ''
   if (input.originalEvidence) return readRagOriginalSelectionV1(input)
   const library = await buildRagLibrary(input)
@@ -342,31 +368,44 @@ export async function readRagSelectionContext(input: {
     .sort((left, right) => right.weight - left.weight || order.get(left.key)! - order.get(right.key)!)
 
   for (const missing of requested.filter(key => !byKey.has(key))) {
-    input.trace?.omitted.push(`${missing}（源记录或字段已不存在）`)
+    input.trace?.omitted.push(t('traceMissing', { key: missing }))
   }
 
   const totalBudget = normalizeTokenCap(input.inputBudgetTokens ?? 12_000)
   let remaining = totalBudget
   const blocks: string[] = []
   for (const entry of selected) {
-    const label = `${entry.sourceLabel} / ${entry.title} / ${entry.fieldLabel}`
+    const label = native ? entry.presentation?.label : `${entry.sourceLabel} / ${entry.title} / ${entry.fieldLabel}`
+    if (label === undefined || native && entry.presentation?.locale !== locale) throw new NodeContextLanguageErrorV1('errorPresentation')
     if (!entry.enabled) {
-      input.trace?.omitted.push(`${label}（资料库已停用）`)
+      input.trace?.omitted.push(t('traceDisabled', { label }))
       continue
     }
     if (remaining < MIN_TOKEN_CAP) {
-      input.trace?.omitted.push(`${label}（节点总预算不足）`)
+      input.trace?.omitted.push(t('traceBudget', { label }))
       continue
     }
     const budget = Math.min(entry.tokenCap, remaining)
-    const heading = `【${label}｜权重 ${entry.weight.toFixed(1)}】\n`
-    const capped = capByTokens(entry.content, Math.max(MIN_TOKEN_CAP, budget - estimateTokens(heading)))
-    const block = `${heading}${capped.content}`
+    const weight = native ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(entry.weight) : entry.weight.toFixed(1)
+    const heading = t('heading', { label, weight })
+    if (native && estimateTokens(heading) >= budget) {
+      input.trace?.omitted.push(t('traceBudget', { label }))
+      continue
+    }
+    const fullBlock = `${heading}${native ? entry.presentation!.content : entry.content}`
+    const marker = native ? t('truncationMarker') : ''
+    if (native && estimateTokens(fullBlock) > budget && estimateTokens(heading + marker) > budget) {
+      input.trace?.omitted.push(t('traceBudget', { label }))
+      continue
+    }
+    const capped = native ? { content: capResourcePresentationV1(fullBlock, budget, marker), trimmed: estimateTokens(fullBlock) > budget }
+      : capByTokens(entry.content, Math.max(MIN_TOKEN_CAP, budget - estimateTokens(heading)))
+    const block = native ? capped.content : `${heading}${capped.content}`
     const used = estimateTokens(block)
     blocks.push(block)
     remaining = Math.max(0, remaining - used)
-    input.trace?.included.push(`${label}（${used} tokens，权重 ${entry.weight.toFixed(1)}）`)
-    if (capped.trimmed) input.trace?.trimmed.push(`${label}（字段 token 上限）`)
+    input.trace?.included.push(t('traceIncluded', { label, tokens: native ? new Intl.NumberFormat(locale).format(used) : String(used), weight }))
+    if (capped.trimmed) input.trace?.trimmed.push(t('traceTrimmed', { label }))
   }
   return blocks.join('\n\n')
 }

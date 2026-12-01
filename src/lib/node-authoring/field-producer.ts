@@ -29,6 +29,7 @@ import { parseWorldviewFieldCandidateDraft, type WorldviewFieldCopilotCandidate 
 import { parseStoryCoreCandidateDraft, type StoryCoreCopilotCandidate } from '../agent/story-core-copilot'
 import type { ContextManifestV2 } from '../types/agent-run'
 import type { AuthoringBindingRead } from './bindings'
+import { parseNodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { assertRecordInScope } from '../workspace/scope'
 import type { AuthoringNodeInstance, AuthoringNodeGraph, AuthoringCandidateDomain } from './contracts'
@@ -468,6 +469,9 @@ export async function readNodeFieldProducerPrefixV1(input: {
   if (expectedRun.id == null || scope.workId == null || !Number.isInteger(count) || count < 1 || count > 8
     || !expectedRun.graphSnapshotJson) return failRead()
   const nodeRunId = expectedRun.id
+  const parentPlan = expectedRun.executionPlanJson ? record(decode(expectedRun.executionPlanJson)) : undefined
+  const contextLanguage = parentPlan && Object.prototype.hasOwnProperty.call(parentPlan, 'contextLanguage')
+    ? parseNodeContextLanguageV1(parentPlan.contextLanguage) : undefined
   const flow = await db.nodeFlows.get(expectedRun.flowId)
   if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })
     || !await assertRecordInScope(scope, 'nodeRuns', expectedRun, { owner: 'work' })) return failRead()
@@ -582,7 +586,11 @@ export async function readNodeFieldProducerPrefixV1(input: {
     exactKeys(target, ['id', 'ragDocumentId', 'updatedAt', 'values', 'serialized', ...(world ? ['foundationState'] : [])])
     if (world && !['empty', 'partial', 'complete'].includes(String(target.foundationState))) return failRead()
     exactKeys(domain, ['kind', 'targetField', 'snapshot'])
-    exactKeys(source, ['content', 'sourceHash', 'sourceKeys', 'included', 'omitted', 'trimmed', 'missing'])
+    exactKeys(source, ['content', 'sourceHash', 'sourceKeys', 'included', 'omitted', 'trimmed', 'missing',
+      ...(Object.prototype.hasOwnProperty.call(source, 'contextLanguage') ? ['contextLanguage'] : [])])
+    const sourceLanguage = Object.prototype.hasOwnProperty.call(source, 'contextLanguage')
+      ? parseNodeContextLanguageV1(source.contextLanguage) : undefined
+    if (canonicalStringify(sourceLanguage ?? null) !== canonicalStringify(contextLanguage ?? null)) return failRead()
     const payload = world ? parseWorldviewFieldCandidateDraft(JSON.stringify(core.payload)) : parseStoryCoreCandidateDraft(JSON.stringify(core.payload))
     const artifact = parseCreativeArtifactV1(core.artifact)
     if (core.version !== 1 || core.kind !== 'node-field-candidate' || core.portable !== false

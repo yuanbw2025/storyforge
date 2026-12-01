@@ -85,6 +85,24 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['node-context', 'canon-context', 'registered-context', 'work-intent', 'codex-fields', 'codex-ui']
+    .some(domain => path.startsWith('src/i18n/domains/' + domain + '/') || path.startsWith('src/i18n/' + domain + '.') || path.startsWith('src/i18n/' + domain + '-'))
+    || ['src/i18n/catalog-source-hashes.json', 'src/lib/retrieval/rag-library.ts', 'src/lib/types/rag-library.ts',
+      'src/lib/node-authoring/bindings.ts', 'src/lib/node-authoring/freshness.ts', 'src/lib/node-authoring/field-producer.ts',
+      'src/lib/node-authoring/field-adoption.ts', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+      'src/lib/node-authoring/quality-execution.ts', 'src/lib/node-authoring/chapter-source.ts', 'src/lib/registry/context-sources.ts',
+      'src/lib/registry/assemble-context.ts', 'src/lib/registry/project-tables.ts', 'src/lib/registry/field-registry.ts',
+      'src/lib/context-gateway/canon-provider.ts', 'src/lib/context-gateway/resource-presentation.ts', 'src/lib/workspace/scope.ts',
+      'tests/fixtures/i18n/node-context-legacy-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-node-context.test.ts', 'tests/regression/R-I18N-node-context-runs.test.ts',
+      'tests/regression/R-I18N-node-execution-requests.test.ts', 'tests/regression/R-I18N-story-arc-runs.test.ts',
+      'tests/regression/R-CTXG2-resource-identity-exact-artifact.test.ts', 'tests/regression/R-CTXG3-canon-resource-provider.test.ts',
+      'tests/regression/R-SFQA087-author-context-policy.test.ts', 'tests/regression/R-WORLD2C-cross-work-boundaries.test.ts',
+      'tests/regression/R-SFQA002-node-field-adoption-lifecycle.test.ts', 'tests/regression/R-SFQA002-node-field-adoption-atomic.test.ts',
+      'tests/regression/R-SFQA002-node-field-prefix-recovery.test.ts', 'tests/regression/R-SFQA051-node-resume-freshness.test.ts',
+      'tests/regression/R-SFQA052-canonical-source-fingerprint.test.ts', 'tests/regression/R-NODE2-candidate-recovery.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:story-arc-generation|narrative-brief|registered-context|master-generation|history-generation|work-intent)\/|story-arc-generation(?:-source)?\.)/.test(path)
     || ['src/lib/agent/story-arc-copilot.ts', 'src/lib/agent/story-arc-stage-events.ts', 'src/lib/agent/orchestrator.ts',
       'src/lib/agent/run/master-durable.ts', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',

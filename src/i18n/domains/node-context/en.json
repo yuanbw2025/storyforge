@@ -1,0 +1,16 @@
+{
+  "heading": "[{label} | weight {weight}]\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key} (source record or field no longer exists)",
+  "traceDisabled": "{label} (library source disabled)",
+  "traceBudget": "{label} (node context budget exhausted)",
+  "traceIncluded": "{label} ({tokens} tokens, weight {weight})",
+  "traceTrimmed": "{label} (field token limit)",
+  "errorAnnotationMode": "Annotation target state can only be read in exact original-evidence mode.",
+  "errorAnnotationSelection": "The annotation target must be included in the selected original sources.",
+  "errorInvalid": "The node context language record is invalid. Explicitly start a new run.",
+  "errorChanged": "The context language resources for this run have changed. Explicitly start a new run.",
+  "sourceMissing": "The bound sources no longer exist: {sources}",
+  "errorPresentation": "The localized field does not match its original source. Reading stopped.",
+  "truncationMarker": "\n… (This source field was truncated to fit the budget.)"
+}
