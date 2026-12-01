@@ -11,6 +11,8 @@ import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1 } from '../prose
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { htmlToPlainText } from '../utils/html'
 import { useAIConfigStore } from '../../stores/ai-config'
+import { readAgentRunV1 } from './run/event-store'
+import { legacyCandidateVersionWarningV1 } from './candidate-version-history'
 
 /** Once a master phase is verified, link each adopted chapter to the shared downstream chain. */
 export async function prepareMasterChapterPostAdoptionV1(input: {
@@ -60,6 +62,11 @@ export async function recoverLongformPhaseHandoffV1(scope: WorkspaceScope, conve
   if (last?.durableRunId == null) return
   const runId = last.durableRunId
   if (events.some(event => parseAgentEventPayload<{ handoffRunId?: number }>(event, {}).handoffRunId === runId)) return
+  // Only a completed, compatible phase can have a chapter handoff. An old
+  // pending candidate is history to review, not an interrupted chapter commit.
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.projection.state !== 'completed'
+    || events.some(event => event.durableRunId === runId && legacyCandidateVersionWarningV1(event))) return
   const restored = await restoreMasterAgentCandidatesV1({ scope, runId })
   if (restored.snapshot.projection.state !== 'completed') return
   const continued = await publishLongformContinuationV1(scope, runId)
