@@ -10310,6 +10310,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-studio-127",
+      "date": "2026-12-02",
+      "baseCommit": "8eab8ec37",
+      "status": "shared-production-notices-errors-and-unsaved-defaults-integrated;remaining-studio-and-project-pending",
+      "scope": [
+        "102 new six-column rows,13564 total; semantic transient notices/errors, nested message parameters, native command labels and original-request read-only wrappers.",
+        "Generated unsaved title/player defaults project by locale until explicit author input; real default/input identity governs pending-save acceptance. Actual saved title/Brief, original response, usage, request identity and world ownership remain unchanged.",
+        "Brief fixed prefixes use the action-start locale; no forced output-language rule, Work language setting, schema/table or AI-authority changes. Unknown foreign diagnostics are labeled/collapsed originals, not claimed translated."
+      ],
+      "evidence": [
+        {
+          "command": "Mounted English source/Brief/save, locale display, unknown-error and existing source/workspace/concurrent draft safeguards",
+          "result": "36 distinct cases pass: previous33 plus3 focused notice/pending-save/diagnostic cases. English initiates one save, foreign changes reuse the same pending result. Original Chinese behavior and source/draft recovery remain. Seven final fixed-copy JSX consumers were wired afterward; only the affected save case is rechecked."
+        },
+        {
+          "command": "Strict App/modified-test types, lint, master-table/resource and changed-source checks",
+          "result": "Strict types, zero-warning lint and13564-row resource parity pass. Diagnostic originals and read-only reply braces/Unicode/newlines stay exact. Existing continuous routing covers single-language resource edits and this shared helper/consumer."
+        }
+      ],
+      "remaining": [
+        "Same workbench repair/budget/Brief summary/media/playtest/release UI, rights defaults/child wizards, finite service diagnostics and complete generation/repair instructions.",
+        "Remaining global product/client/player/help/media/counting surfaces and final integrated validation. All foreign locales remain ready:false; no external models, native/browser acceptance, deployment or release."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

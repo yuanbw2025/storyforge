@@ -1,4 +1,5 @@
 import type { LangCode } from './catalog'
+import { LocalizedDomainError } from './domain-error'
 import type { MessageParams } from './types'
 import type { ProductionProductKindV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
 import { displayTranslation, resolveCatalogMessage } from './core'
@@ -190,4 +191,49 @@ export function productProductionTaskPresentation(taskKey: string, locale: LangC
     'qa.playtest-strategy': ['humanPlaytestingAndReleaseVerificationPlan78', 'independentPlaytestDirector158'],
   } as Record<string, [ProductProductionKey, ProductProductionKey]>)[taskKey]
   return exact ? { label: text(locale, exact[0]), owner: text(locale, exact[1]) } : { label: taskKey, owner: text(locale, 'registeredProductionRole159') }
+}
+
+/** Transient display data. Never store this in a Brief, run, artifact or export. */
+export type ProductProductionUiText = string | Error | ProductProductionUiMessage | ProductProductionUiText[]
+type ProductProductionUiParam = ProductProductionUiText | number | boolean | null | undefined
+export interface ProductProductionUiMessage {
+  readonly key: ProductProductionKey
+  readonly params?: Readonly<Record<string, ProductProductionUiParam>>
+}
+export function productProductionMessage(key: ProductProductionKey, params?: Record<string, ProductProductionUiParam>): ProductProductionUiMessage {
+  return Object.freeze({ key, ...(params ? { params: Object.freeze({ ...params }) } : {}) })
+}
+export function productProductionUiDisplay(value: ProductProductionUiText, locale: LangCode): string {
+  if (typeof value === 'string') return value
+  if (value instanceof Error) return productProductionFailureDisplay(value, locale)
+  if (Array.isArray(value)) return value.map(part => productProductionUiDisplay(part, locale)).join('')
+  const params = value.params && Object.fromEntries(Object.entries(value.params).map(([key, part]) => [key,
+    typeof part === 'number' || typeof part === 'string' ? part
+      : part == null || typeof part === 'boolean' ? String(part) : productProductionUiDisplay(part, locale),
+  ]))
+  return productProductionText(locale, value.key, params)
+}
+export class ProductProductionUiError extends LocalizedDomainError {
+  constructor(readonly content: ProductProductionUiText, diagnostic?: unknown) {
+    super(productProductionUiDisplay(content, 'zh-CN'), diagnostic)
+  }
+  formatNative(locale: LangCode): string {
+    return typeof this.content === 'string'
+      ? productProductionFailureDisplay(this.content, locale) : productProductionUiDisplay(this.content, locale)
+  }
+}
+export function productProductionFailureDisplay(value: ProductProductionUiText, locale: LangCode): string {
+  if (value instanceof LocalizedDomainError) return value.formatNative(locale)
+  if (typeof value !== 'string' && !(value instanceof Error)) return productProductionUiDisplay(value, locale)
+  if (locale === 'zh-CN') return typeof value === 'string' ? value : value.message
+  return productProductionText(locale, 'operationFailed')
+}
+export function productProductionOriginalDiagnostic(value: ProductProductionUiText, locale: LangCode): string {
+  if (locale === 'zh-CN') return ''
+  if (value instanceof LocalizedDomainError) {
+    if (value.diagnostic instanceof Error) return value.diagnostic.message
+    if (typeof value.diagnostic === 'string') return value.diagnostic
+    return value instanceof ProductProductionUiError && typeof value.content === 'string' ? value.content : ''
+  }
+  return value instanceof Error ? value.message : typeof value === 'string' ? value : ''
 }

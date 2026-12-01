@@ -203812,6 +203812,1026 @@
       "Keine nicht autorisierten expliziten oder hasserfüllten Inhalte erzeugen",
       "Non generare contenuti espliciti o di odio non autorizzati",
       "No generar contenido explícito o de odio no autorizado"
+    ],
+    [
+      "domain:product-production",
+      "/upperProductProductionNoProducibleProductIs160",
+      "[upper-product-production] 当前入口没有登记可生产产品",
+      "[upper-product-production] No producible product is registered for this entry.",
+      "[upper-product-production] Aucun produit à produire n’est enregistré pour cette entrée.",
+      "[upper-product-production] Für diesen Einstieg ist kein produzierbares Produkt registriert.",
+      "[upper-product-production] Nessun prodotto producibile è registrato per questo ingresso.",
+      "[upper-product-production] No hay ningún producto producible registrado para esta entrada."
+    ],
+    [
+      "domain:product-production",
+      "/theWorldreleaseHandedOffByTheWorld165",
+      "世界引擎交接的 WorldRelease 已失效、hash 已变化或产品类型不一致；请返回世界引擎重新选择。",
+      "The WorldRelease handed off by the World Engine is invalid, its hash has changed, or its product type does not match. Return to the World Engine and select it again.",
+      "La WorldRelease transmise par le moteur de monde est invalide, son hash a changé ou son type de produit ne correspond pas. Revenez au moteur de monde et sélectionnez-la à nouveau.",
+      "Die von der Welt-Engine übergebene WorldRelease ist ungültig, ihr Hash hat sich geändert oder der Produkttyp stimmt nicht überein. Wählen Sie sie in der Welt-Engine erneut aus.",
+      "La WorldRelease trasferita dal motore del mondo non è valida, il suo hash è cambiato o il tipo di prodotto non corrisponde. Torna al motore del mondo e selezionala di nuovo.",
+      "La WorldRelease transferida por el motor del mundo no es válida, su hash ha cambiado o el tipo de producto no coincide. Vuelve al motor del mundo y selecciónala de nuevo."
+    ],
+    [
+      "domain:product-production",
+      "/theEmbeddedProductionEntryHasNoLocked166",
+      "嵌入式制作入口缺少锁定的 Production ID；已停止，未打开其他制作任务。",
+      "The embedded production entry has no locked Production ID. It has stopped without opening another production task.",
+      "L’entrée de production intégrée n’a pas d’identifiant de production verrouillé. Elle s’est arrêtée sans ouvrir une autre tâche.",
+      "Dem eingebetteten Produktionseinstieg fehlt eine festgelegte Produktions-ID. Er wurde angehalten, ohne eine andere Aufgabe zu öffnen.",
+      "L’ingresso di produzione incorporato non ha un ID di produzione bloccato. Si è fermato senza aprire un’altra attività.",
+      "La entrada de producción integrada no tiene un ID de producción fijado. Se ha detenido sin abrir otra tarea."
+    ],
+    [
+      "domain:product-production",
+      "/lockedProductionDoesNotExistIsInvalid167",
+      "锁定的 Production #{p0} 不存在、已失效或不属于当前产品；已停止，未打开其他制作任务。",
+      "Locked production #{p0} does not exist, is invalid or belongs to another product. Stopped without opening another production task.",
+      "La production verrouillée #{p0} est inexistante, invalide ou appartient à un autre produit. Arrêt sans ouvrir une autre tâche.",
+      "Die festgelegte Produktion #{p0} fehlt, ist ungültig oder gehört zu einem anderen Produkt. Es wurde keine andere Aufgabe geöffnet.",
+      "La produzione bloccata #{p0} non esiste, non è valida o appartiene a un altro prodotto. Arresto senza aprire un’altra attività.",
+      "La producción fijada #{p0} no existe, no es válida o pertenece a otro producto. Se ha detenido sin abrir otra tarea."
+    ],
+    [
+      "domain:product-production",
+      "/governedOperation168",
+      "受治理操作",
+      "Governed operation",
+      "Opération encadrée",
+      "Geregelter Vorgang",
+      "Operazione regolata",
+      "Operación controlada"
+    ],
+    [
+      "domain:product-production",
+      "/waitingForADurableReceipt169",
+      "正在等待 durable receipt…",
+      "Waiting for a durable receipt…",
+      "En attente d’un reçu persistant…",
+      "Warten auf einen dauerhaften Beleg…",
+      "In attesa di una ricevuta persistente…",
+      "Esperando un recibo persistente…"
+    ],
+    [
+      "domain:product-production",
+      "/productionProgressHasNotBeenVerifiedYet170",
+      "制作进度尚未完成核验，请刷新当前任务后重试。",
+      "Production progress has not been verified yet. Refresh the current task and try again.",
+      "L’avancement n’est pas encore vérifié. Actualisez la tâche et réessayez.",
+      "Der Produktionsfortschritt wurde noch nicht geprüft. Aktualisieren Sie die aktuelle Aufgabe und versuchen Sie es erneut.",
+      "L’avanzamento non è ancora verificato. Aggiorna l’attività e riprova.",
+      "El progreso aún no se ha verificado. Actualiza la tarea y vuelve a intentarlo."
+    ],
+    [
+      "domain:product-production",
+      "/productionSourcesHaveNotBeenVerifiedYet171",
+      "制作来源尚未完成核验，请重新检查当前任务。",
+      "Production sources have not been verified yet. Check the current task again.",
+      "Les sources de production ne sont pas encore vérifiées. Revérifiez la tâche actuelle.",
+      "Die Produktionsquellen wurden noch nicht geprüft. Prüfen Sie die aktuelle Aufgabe erneut.",
+      "Le fonti di produzione non sono ancora verificate. Controlla di nuovo l’attività attuale.",
+      "Las fuentes de producción aún no se han verificado. Vuelve a comprobar la tarea actual."
+    ],
+    [
+      "domain:product-production",
+      "/stateReverifiedAgainstThePersistedProjection172",
+      "状态已从持久化投影复验。",
+      "State reverified against the persisted projection.",
+      "État revérifié depuis la projection persistante.",
+      "Zustand anhand der gespeicherten Projektion erneut geprüft.",
+      "Stato verificato di nuovo sulla proiezione persistente.",
+      "Estado verificado de nuevo con la proyección persistente."
+    ],
+    [
+      "domain:product-production",
+      "/concurrentStateConflictDetected173",
+      "检测到并发状态冲突：{p0}",
+      "Concurrent state conflict detected: {p0}",
+      "Conflit d’état simultané détecté : {p0}",
+      "Gleichzeitiger Zustandskonflikt erkannt: {p0}",
+      "Rilevato conflitto di stato concorrente: {p0}",
+      "Conflicto de estado concurrente detectado: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/publishAWorldreleaseFirst174",
+      "请先发布一个 WorldRelease。",
+      "Publish a WorldRelease first.",
+      "Publiez d’abord une WorldRelease.",
+      "Veröffentlichen Sie zuerst eine WorldRelease.",
+      "Pubblica prima una WorldRelease.",
+      "Publica primero una WorldRelease."
+    ],
+    [
+      "domain:product-production",
+      "/game175",
+      "{p0} · 游戏",
+      "{p0} · Game",
+      "{p0} · Jeu",
+      "{p0} · Spiel",
+      "{p0} · Gioco",
+      "{p0} · Juego"
+    ],
+    [
+      "domain:product-production",
+      "/newWorldGame176",
+      "新的世界游戏",
+      "New world game",
+      "Nouveau jeu du monde",
+      "Neues Weltspiel",
+      "Nuovo gioco del mondo",
+      "Nuevo juego del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/playTheSelectedProtagonist177",
+      "扮演所选主角",
+      "Play the selected protagonist",
+      "Incarner le protagoniste choisi",
+      "Die gewählte Hauptfigur spielen",
+      "Interpreta il protagonista selezionato",
+      "Interpretar al protagonista seleccionado"
+    ],
+    [
+      "domain:product-production",
+      "/playAnActorInTheWorld178",
+      "扮演世界中的行动者",
+      "Play an actor in the world",
+      "Incarner un acteur du monde",
+      "Eine handelnde Figur der Welt spielen",
+      "Interpreta un personaggio del mondo",
+      "Interpretar a un personaje del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/traceableStartingPointsGeneratedThroughTheNeutral179",
+      "已通过中立世界网关生成 {p0} 个可追溯起点；尚未开始制作。",
+      "Traceable starting points generated through the neutral world gateway: {p0}. Production has not started.",
+      "Points de départ traçables générés via la passerelle neutre : {p0}. La production n’a pas commencé.",
+      "Nachvollziehbare Ausgangspunkte über das neutrale Welt-Gateway erzeugt: {p0}. Die Produktion wurde nicht gestartet.",
+      "Punti di partenza tracciabili generati tramite il gateway neutro: {p0}. La produzione non è iniziata.",
+      "Puntos de partida trazables generados mediante la pasarela neutra: {p0}. La producción no ha comenzado."
+    ],
+    [
+      "domain:product-production",
+      "/analyzeWorldAndSuggestStartingPoints180",
+      "分析世界并生成起点建议",
+      "Analyze world and suggest starting points",
+      "Analyser le monde et proposer des points de départ",
+      "Welt analysieren und Ausgangspunkte vorschlagen",
+      "Analizza il mondo e suggerisci punti di partenza",
+      "Analizar el mundo y sugerir puntos de partida"
+    ],
+    [
+      "domain:product-production",
+      "/selectAWorldreleaseAndAGameStarting181",
+      "请选择 WorldRelease 与游戏起点。",
+      "Select a WorldRelease and a game starting point.",
+      "Sélectionnez une WorldRelease et un point de départ.",
+      "Wählen Sie eine WorldRelease und einen Spielausgangspunkt.",
+      "Seleziona una WorldRelease e un punto di partenza.",
+      "Selecciona una WorldRelease y un punto de partida."
+    ],
+    [
+      "domain:product-production",
+      "/theTtrpgCreationWizardIsStillLoading182",
+      "跑团创建向导仍在载入，请稍后重试。",
+      "The TTRPG creation wizard is still loading. Try again shortly.",
+      "L’assistant de création de jeu de rôle charge encore. Réessayez dans un instant.",
+      "Der Pen-&-Paper-Assistent wird noch geladen. Versuchen Sie es gleich erneut.",
+      "La procedura guidata GDR è ancora in caricamento. Riprova tra poco.",
+      "El asistente de creación de rol sigue cargando. Inténtalo en un momento."
+    ],
+    [
+      "domain:product-production",
+      "/characterRoutes183",
+      "人物路线：{p0}",
+      "Character routes: {p0}",
+      "Parcours des personnages : {p0}",
+      "Figurenrouten: {p0}",
+      "Percorsi dei personaggi: {p0}",
+      "Rutas de personajes: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/variableGoals184",
+      "变量目标：{p0}",
+      "Variable goals: {p0}",
+      "Objectifs des variables : {p0}",
+      "Variablenziele: {p0}",
+      "Obiettivi delle variabili: {p0}",
+      "Objetivos de variables: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/endingDirections185",
+      "结局方向：{p0}",
+      "Ending directions: {p0}",
+      "Orientations des fins : {p0}",
+      "Richtungen der Enden: {p0}",
+      "Direzioni dei finali: {p0}",
+      "Direcciones de los finales: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/choiceBoundaries186",
+      "选择边界：{p0}",
+      "Choice boundaries: {p0}",
+      "Limites des choix : {p0}",
+      "Entscheidungsgrenzen: {p0}",
+      "Limiti delle scelte: {p0}",
+      "Límites de las decisiones: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/consequentialChoices187",
+      "有后果的选择",
+      "Consequential choices",
+      "Choix aux conséquences réelles",
+      "Folgenreiche Entscheidungen",
+      "Scelte con conseguenze",
+      "Decisiones con consecuencias"
+    ],
+    [
+      "domain:product-production",
+      "/theBriefStillNeedsAuthorDecisions188",
+      "Brief 仍有 {p0} 项需要作者决定。",
+      "Author decisions still required: {p0}.",
+      "Décisions de l’auteur encore requises : {p0}.",
+      "Noch erforderliche Autorenentscheidungen: {p0}.",
+      "Decisioni dell’autore ancora necessarie: {p0}.",
+      "Decisiones del autor aún necesarias: {p0}."
+    ],
+    [
+      "domain:product-production",
+      "/strictBriefGeneratedCheckScopeMediaAnd189",
+      "严格 Brief 已生成。检查范围、媒资和完成合同后再保存。",
+      "Strict brief generated. Check scope, media and the completion contract before saving.",
+      "Brief strict généré. Vérifiez l’ampleur, les médias et le contrat d’achèvement avant d’enregistrer.",
+      "Striktes Briefing erzeugt. Prüfen Sie Umfang, Medien und Abschlussvertrag vor dem Speichern.",
+      "Brief rigoroso generato. Controlla ambito, risorse e contratto di completamento prima di salvare.",
+      "Brief estricto generado. Revisa alcance, recursos y contrato de finalización antes de guardar."
+    ],
+    [
+      "domain:product-production",
+      "/compileBrief190",
+      "编译 Brief",
+      "Compile brief",
+      "Compiler le brief",
+      "Briefing kompilieren",
+      "Compila il brief",
+      "Compilar brief"
+    ],
+    [
+      "domain:product-production",
+      "/compileTheTtrpgBriefFirst191",
+      "请先编译 TTRPG Brief。",
+      "Compile the TTRPG brief first.",
+      "Compilez d’abord le brief de jeu de rôle.",
+      "Kompilieren Sie zuerst das Pen-&-Paper-Briefing.",
+      "Compila prima il brief GDR.",
+      "Compila primero el brief de rol."
+    ],
+    [
+      "domain:product-production",
+      "/aiHasPreservingSectionsRunReviewAnd192",
+      "AI 已{p0}，并保留 {p1} 个分区（Run #{p2}）；请重新检查并确认。",
+      "AI has {p0}. Preserved sections: {p1} (Run #{p2}). Review and confirm again.",
+      "L’IA a {p0}. Sections conservées : {p1} (exécution #{p2}). Vérifiez et confirmez à nouveau.",
+      "Die KI hat {p0}. Beibehaltene Abschnitte: {p1} (Lauf #{p2}). Prüfen und bestätigen Sie erneut.",
+      "L’IA ha {p0}. Sezioni conservate: {p1} (esecuzione #{p2}). Controlla e conferma di nuovo.",
+      "La IA ha {p0}. Secciones conservadas: {p1} (ejecución #{p2}). Revisa y confirma de nuevo."
+    ],
+    [
+      "domain:product-production",
+      "/regeneratedTheSelectedSections193",
+      "定向重生成 {p0}",
+      "regenerated the selected sections: {p0}",
+      "régénéré les sections choisies : {p0}",
+      "die gewählten Abschnitte neu erzeugt: {p0}",
+      "rigenerato le sezioni selezionate: {p0}",
+      "regenerado las secciones seleccionadas: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/regeneratedAllUnlockedSections194",
+      "重生成全部未锁定分区",
+      "regenerated all unlocked sections",
+      "régénéré toutes les sections non verrouillées",
+      "alle entsperrten Abschnitte neu erzeugt",
+      "rigenerato tutte le sezioni sbloccate",
+      "regenerado todas las secciones desbloqueadas"
+    ],
+    [
+      "domain:product-production",
+      "/generateAiCampaignProposal195",
+      "生成 AI 战役提案",
+      "Generate AI campaign proposal",
+      "Générer une proposition de campagne par IA",
+      "KI-Kampagnenvorschlag erzeugen",
+      "Genera una proposta di campagna con IA",
+      "Generar propuesta de campaña con IA"
+    ],
+    [
+      "domain:product-production",
+      "/generateABriefAndEnterTheGame196",
+      "请先生成 Brief 并填写游戏标题。",
+      "Generate a brief and enter the game title first.",
+      "Générez un brief et saisissez le titre du jeu.",
+      "Erzeugen Sie zuerst ein Briefing und geben Sie den Spieltitel ein.",
+      "Genera prima un brief e inserisci il titolo del gioco.",
+      "Genera primero un brief e introduce el título del juego."
+    ],
+    [
+      "domain:product-production",
+      "/productionAndBriefRevisionSavedNoBuild197",
+      "Production 与 Brief revision 已保存；未授权前不会创建 Build 或调用生成能力。",
+      "Production and brief revision saved. No build or generation call is created before authorization.",
+      "Production et révision du brief enregistrées. Aucun build ni appel de génération avant autorisation.",
+      "Produktion und Briefingrevision gespeichert. Ohne Freigabe wird kein Build und kein Erzeugungsaufruf erstellt.",
+      "Produzione e revisione del brief salvate. Nessun build o chiamata di generazione viene creato prima dell’autorizzazione.",
+      "Producción y revisión del brief guardadas. No se crea ningún build ni llamada de generación antes de autorizar."
+    ],
+    [
+      "domain:product-production",
+      "/saveBriefRevision198",
+      "保存 Brief revision",
+      "Save brief revision",
+      "Enregistrer la révision du brief",
+      "Briefingrevision speichern",
+      "Salva revisione del brief",
+      "Guardar revisión del brief"
+    ],
+    [
+      "domain:product-production",
+      "/publishAVerifiedGameVersionFirst199",
+      "请先发布已验证的游戏版本。",
+      "Publish a verified game version first.",
+      "Publiez d’abord une version vérifiée du jeu.",
+      "Veröffentlichen Sie zuerst eine geprüfte Spielversion.",
+      "Pubblica prima una versione verificata del gioco.",
+      "Publica primero una versión verificada del juego."
+    ],
+    [
+      "domain:product-production",
+      "/completeGamePackageExportedAfterHashVerification200",
+      "已导出经过哈希验证的完整游戏包，包含正式内容和媒资，可用于社区分发。",
+      "Complete game package exported after hash verification. It includes final content and media for community distribution.",
+      "Paquet de jeu complet exporté après vérification des hash. Il inclut les contenus et médias définitifs pour la diffusion communautaire.",
+      "Vollständiges Spielpaket nach Hashprüfung exportiert. Es enthält finale Inhalte und Medien zur Community-Verteilung.",
+      "Pacchetto completo esportato dopo la verifica degli hash. Include contenuti e risorse definitivi per la distribuzione alla comunità.",
+      "Paquete completo exportado tras verificar los hashes. Incluye contenido y recursos definitivos para distribuirlo en la comunidad."
+    ],
+    [
+      "domain:product-production",
+      "/exportCommunityGamePackage201",
+      "导出社区游戏包",
+      "Export community game package",
+      "Exporter le paquet de jeu communautaire",
+      "Community-Spielpaket exportieren",
+      "Esporta pacchetto del gioco per la comunità",
+      "Exportar paquete de juego para la comunidad"
+    ],
+    [
+      "domain:product-production",
+      "/thereIsNoProductionToRevise202",
+      "当前没有可修订的 Production。",
+      "There is no production to revise.",
+      "Aucune production à réviser.",
+      "Es ist keine Produktion zur Überarbeitung vorhanden.",
+      "Non c’è una produzione da revisionare.",
+      "No hay una producción que revisar."
+    ],
+    [
+      "domain:product-production",
+      "/briefRCandidateGeneratedFrozenWorldAnd203",
+      "已生成 Brief r{p0} 候选；冻结世界与产品边界保持不变，请核对一小时内容规模、生产预算和媒资数量后再保存。",
+      "Brief r{p0} candidate generated. Frozen world and product boundaries are unchanged. Check the one-hour content scope, production budget and media count before saving.",
+      "Candidat de brief r{p0} généré. Monde figé et limites du produit inchangés. Vérifiez l’ampleur d’une heure de contenu, le budget et le nombre de médias avant d’enregistrer.",
+      "Briefingkandidat r{p0} erzeugt. Eingefrorene Welt und Produktgrenzen bleiben gleich. Prüfen Sie den Umfang für eine Stunde Inhalt, Produktionsbudget und Medienzahl vor dem Speichern.",
+      "Candidato brief r{p0} generato. Mondo congelato e limiti del prodotto invariati. Controlla contenuti per un’ora, budget e quantità di risorse prima di salvare.",
+      "Candidato de brief r{p0} generado. El mundo congelado y los límites del producto no cambian. Revisa el contenido de una hora, el presupuesto y la cantidad de recursos antes de guardar."
+    ],
+    [
+      "domain:product-production",
+      "/generateCommunityCandidateBriefRevision204",
+      "生成社区候选 Brief 修订候选",
+      "Generate community candidate brief revision",
+      "Générer une révision du brief candidat communautaire",
+      "Briefingrevision für Community-Kandidaten erzeugen",
+      "Genera revisione del brief candidato per la comunità",
+      "Generar revisión de brief candidato para la comunidad"
+    ],
+    [
+      "domain:product-production",
+      "/theCommunityCandidateBriefRevisionIsMissing205",
+      "社区候选 Brief 修订候选不存在或已过期。",
+      "The community candidate brief revision is missing or expired.",
+      "La révision du brief candidat communautaire est absente ou périmée.",
+      "Die Briefingrevision des Community-Kandidaten fehlt oder ist veraltet.",
+      "La revisione del brief candidato per la comunità manca o è scaduta.",
+      "La revisión del brief candidato para la comunidad no existe o ha caducado."
+    ],
+    [
+      "domain:product-production",
+      "/revisedBriefSavedToTheSameProduction206",
+      "修订 Brief 已保存到同一 Production；旧 Build 与全部工件保留为审计证据，尚未开始新 Build。",
+      "Revised brief saved to the same production. The old build and all artifacts remain as audit evidence. No new build has started.",
+      "Brief révisé enregistré dans la même production. L’ancien build et tous les artefacts restent des preuves d’audit. Aucun nouveau build n’a démarré.",
+      "Überarbeitetes Briefing in derselben Produktion gespeichert. Alter Build und sämtliche Artefakte bleiben als Prüfnachweise erhalten. Kein neuer Build wurde gestartet.",
+      "Brief rivisto salvato nella stessa produzione. Vecchio build e artefatti restano come riscontri di verifica. Nessun nuovo build è iniziato.",
+      "Brief revisado guardado en la misma producción. El build anterior y los artefactos se conservan como pruebas de auditoría. No se ha iniciado otro build."
+    ],
+    [
+      "domain:product-production",
+      "/saveCommunityCandidateBriefRevision207",
+      "保存社区候选 Brief revision",
+      "Save community candidate brief revision",
+      "Enregistrer la révision du brief candidat communautaire",
+      "Briefingrevision des Community-Kandidaten speichern",
+      "Salva revisione del brief candidato per la comunità",
+      "Guardar revisión del brief candidato para la comunidad"
+    ],
+    [
+      "domain:product-production",
+      "/reusingTheGlobalAiConfigurationInSettings208",
+      "正在复用“设置”中的全局 AI 配置，自动执行内容、视觉、装配和质量门。",
+      "Reusing the global AI configuration in Settings to run content, visuals, assembly and quality gates automatically.",
+      "La configuration IA globale des paramètres est réutilisée pour exécuter automatiquement contenu, visuels, assemblage et contrôles qualité.",
+      "Die globale KI-Konfiguration der Einstellungen wird für die automatische Ausführung von Inhalt, Bildern, Zusammenbau und Qualitätsprüfungen verwendet.",
+      "La configurazione IA globale delle impostazioni viene riutilizzata per eseguire automaticamente contenuti, immagini, assemblaggio e controlli qualità.",
+      "Se reutiliza la configuración global de IA de Ajustes para ejecutar automáticamente contenido, imágenes, ensamblaje y controles de calidad."
+    ],
+    [
+      "domain:product-production",
+      "/executeBuildDag209",
+      "执行 Build DAG",
+      "Execute build DAG",
+      "Exécuter le DAG du build",
+      "Build-DAG ausführen",
+      "Esegui il DAG del build",
+      "Ejecutar DAG del build"
+    ],
+    [
+      "domain:product-production",
+      "/theSchedulerIsSavingCheckpointsAndTask210",
+      "调度器正在写入 checkpoint 与 task receipt…",
+      "The scheduler is saving checkpoints and task receipts…",
+      "L’ordonnanceur enregistre les checkpoints et les reçus de tâche…",
+      "Der Scheduler speichert Checkpoints und Aufgabenbelege…",
+      "Lo scheduler sta salvando checkpoint e ricevute delle attività…",
+      "El planificador está guardando puntos de control y recibos de tareas…"
+    ],
+    [
+      "domain:product-production",
+      "/buildPersistedProjectionReverified211",
+      "Build {p0}，持久化投影已复验。",
+      "Build {p0}. Persisted projection reverified.",
+      "Build {p0}. Projection persistante revérifiée.",
+      "Build {p0}. Gespeicherte Projektion erneut geprüft.",
+      "Build {p0}. Proiezione persistente verificata di nuovo.",
+      "Build {p0}. Proyección persistente verificada de nuevo."
+    ],
+    [
+      "domain:product-production",
+      "/anInProgressTaskFromAnotherExecutor212",
+      "检测到另一个执行者留下的进行中任务；为避免重复调用，正在等待合同截止，并将在约 {p0} 秒后自动复验。",
+      "An in-progress task from another executor was detected. To avoid duplicate calls, waiting for its contract deadline; automatic recheck in about {p0} seconds.",
+      "Une tâche en cours d’un autre exécuteur a été détectée. Pour éviter les appels en double, attente de son échéance contractuelle ; nouvelle vérification automatique dans environ {p0} secondes.",
+      "Eine laufende Aufgabe eines anderen Ausführenden wurde erkannt. Um doppelte Aufrufe zu vermeiden, wird das Vertragsende abgewartet; automatische Prüfung in etwa {p0} Sekunden.",
+      "Rilevata un’attività in corso di un altro esecutore. Per evitare chiamate duplicate si attende la scadenza del contratto; nuovo controllo automatico fra circa {p0} secondi.",
+      "Se detectó una tarea en curso de otro ejecutor. Para evitar llamadas duplicadas se espera el plazo del contrato; nueva comprobación automática en unos {p0} segundos."
+    ],
+    [
+      "domain:product-production",
+      "/automaticProductionFinishedTheBuildPassedHard213",
+      "自动制作完成：Build 已通过硬门与媒资覆盖门，可以预览并原子发布。",
+      "Automatic production finished. The build passed hard gates and media coverage checks and is ready for preview and atomic publication.",
+      "Production automatique terminée. Le build a passé les contrôles bloquants et la couverture média ; il peut être prévisualisé et publié atomiquement.",
+      "Automatische Produktion abgeschlossen. Der Build hat Pflichtprüfungen und Medienabdeckung bestanden und ist bereit für Vorschau und atomare Veröffentlichung.",
+      "Produzione automatica completata. Il build ha superato controlli obbligatori e copertura multimediale ed è pronto per anteprima e pubblicazione atomica.",
+      "Producción automática terminada. El build superó los controles obligatorios y la cobertura multimedia y está listo para vista previa y publicación atómica."
+    ],
+    [
+      "domain:product-production",
+      "/automaticProductionFinishedAndTheBuildIs214",
+      "自动制作完成：Build 已可试玩；商业候选还需完成真实浏览器性能、主路线试玩、媒资自动解码，并在有图时完成独立 Visual QA 与作者逐图确认后才可发布。",
+      "Automatic production finished and the build is playable. Before commercial publication, complete real browser performance, main-route playtesting and media decoding checks; images also require independent Visual QA and per-image author confirmation.",
+      "Production automatique terminée, le build est jouable. Avant publication commerciale, terminez les vérifications réelles de performance, du parcours principal et du décodage des médias ; les images exigent aussi une QA visuelle indépendante et une confirmation par l’auteur de chaque image.",
+      "Automatische Produktion abgeschlossen; der Build ist spielbar. Vor kommerzieller Veröffentlichung sind echte Browserleistung, Hauptpfad-Spieltest und Mediendekodierung zu prüfen. Bilder benötigen zusätzlich unabhängige visuelle QA und Autorenfreigabe je Bild.",
+      "Produzione automatica completata, il build è giocabile. Prima della pubblicazione commerciale completa prove reali di prestazioni, percorso principale e decodifica dei media; le immagini richiedono anche QA visiva indipendente e conferma dell’autore per ogni immagine.",
+      "Producción automática terminada; el build es jugable. Antes de publicar comercialmente, completa las pruebas reales de rendimiento, ruta principal y decodificación multimedia; las imágenes también requieren QA visual independiente y confirmación del autor por imagen."
+    ],
+    [
+      "domain:product-production",
+      "/schedulingStoppedAtARecoverableBoundaryCheck215",
+      "调度已停在可恢复边界；请查看任务状态和阻塞原因。",
+      "Scheduling stopped at a recoverable boundary. Check task statuses and blockers.",
+      "L’ordonnancement s’est arrêté à une limite récupérable. Vérifiez les états des tâches et les blocages.",
+      "Die Planung hat an einer wiederherstellbaren Grenze angehalten. Prüfen Sie Aufgabenstatus und Blockaden.",
+      "La pianificazione si è fermata a un punto ripristinabile. Controlla stati delle attività e blocchi.",
+      "La planificación se detuvo en un punto recuperable. Revisa los estados y bloqueos de las tareas."
+    ],
+    [
+      "domain:product-production",
+      "/confirmThatAutomaticProductionIsEnabledFor216",
+      "请先确认启用本作品的自动制作能力",
+      "Confirm that automatic production is enabled for this work first.",
+      "Confirmez d’abord l’activation de la production automatique pour cette œuvre.",
+      "Bestätigen Sie zuerst die automatische Produktion für dieses Werk.",
+      "Conferma prima l’abilitazione della produzione automatica per quest’opera.",
+      "Confirma primero que la producción automática está activada para esta obra."
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentProductionIsMissing217",
+      "缺少当前 Production。",
+      "The current production is missing.",
+      "La production actuelle est absente.",
+      "Die aktuelle Produktion fehlt.",
+      "La produzione attuale manca.",
+      "Falta la producción actual."
+    ],
+    [
+      "domain:product-production",
+      "/authorAuthorizationRecordedAndBuildCreatedProduction218",
+      "作者授权已记录，Build 已创建；系统将自动开始制作。",
+      "Author authorization recorded and build created. Production will start automatically.",
+      "Autorisation de l’auteur enregistrée et build créé. La production démarrera automatiquement.",
+      "Autorenfreigabe gespeichert und Build erstellt. Die Produktion startet automatisch.",
+      "Autorizzazione dell’autore registrata e build creato. La produzione inizierà automaticamente.",
+      "Autorización del autor registrada y build creado. La producción comenzará automáticamente."
+    ],
+    [
+      "domain:product-production",
+      "/authorizeAndStartProduction219",
+      "授权并开始制作",
+      "Authorize and start production",
+      "Autoriser et démarrer la production",
+      "Produktion freigeben und starten",
+      "Autorizza e avvia la produzione",
+      "Autorizar e iniciar producción"
+    ],
+    [
+      "domain:product-production",
+      "/productionIsMissing220",
+      "缺少 Production。",
+      "Production is missing.",
+      "La production est absente.",
+      "Die Produktion fehlt.",
+      "Produzione mancante.",
+      "Falta la producción."
+    ],
+    [
+      "domain:product-production",
+      "/buildResumedRequestsStillInFlightAt221",
+      "Build 已恢复；暂停时仍在途的请求已先按 Run、attempt 与 epoch 封账。",
+      "Build resumed. Requests still in flight at pause were settled first by Run, attempt and epoch.",
+      "Build repris. Les requêtes en vol lors de la pause ont d’abord été clôturées par exécution, tentative et epoch.",
+      "Build fortgesetzt. Beim Pausieren laufende Anfragen wurden zuvor nach Lauf, Versuch und Epoch abgerechnet.",
+      "Build ripreso. Le richieste ancora in corso alla pausa sono state prima contabilizzate per esecuzione, tentativo ed epoch.",
+      "Build reanudado. Las solicitudes en curso al pausar se liquidaron antes por ejecución, intento y epoch."
+    ],
+    [
+      "domain:product-production",
+      "/buildPausedAndControlEpochIncrementedAny222",
+      "Build 已暂停并递增 control epoch；如有仍在途的供应商请求，恢复前会要求明确结算。",
+      "Build paused and control epoch incremented. Any provider requests still in flight require explicit settlement before resuming.",
+      "Build en pause et epoch de contrôle incrémenté. Toute requête fournisseur encore en vol nécessite un règlement explicite avant reprise.",
+      "Build pausiert und Steuerungs-Epoch erhöht. Noch laufende Anbieteranfragen müssen vor dem Fortsetzen ausdrücklich abgerechnet werden.",
+      "Build in pausa ed epoch di controllo incrementato. Le richieste ancora in corso richiedono una liquidazione esplicita prima di riprendere.",
+      "Build pausado y epoch de control incrementado. Las solicitudes al proveedor aún en curso requieren liquidación explícita antes de reanudar."
+    ],
+    [
+      "domain:product-production",
+      "/resumeProduction223",
+      "恢复制作",
+      "Resume production",
+      "Reprendre la production",
+      "Produktion fortsetzen",
+      "Riprendi la produzione",
+      "Reanudar producción"
+    ],
+    [
+      "domain:product-production",
+      "/pauseProduction224",
+      "暂停制作",
+      "Pause production",
+      "Mettre la production en pause",
+      "Produktion pausieren",
+      "Metti in pausa la produzione",
+      "Pausar producción"
+    ],
+    [
+      "domain:product-production",
+      "/loadTheContentPlanToReviseFirst225",
+      "请先载入待修订的内容计划。",
+      "Load the content plan to revise first.",
+      "Chargez d’abord le plan de contenu à réviser.",
+      "Laden Sie zuerst den zu überarbeitenden Inhaltsplan.",
+      "Carica prima il piano dei contenuti da revisionare.",
+      "Carga primero el plan de contenido que quieres revisar."
+    ],
+    [
+      "domain:product-production",
+      "/contentRevisionSavedTheOriginalIsKept226",
+      "内容修订已保存；原稿保留，新版本将通过原有校验后重新生成受影响内容。",
+      "Content revision saved. The original is kept; affected content will regenerate after the new version passes the existing checks.",
+      "Révision enregistrée. L’original est conservé ; les contenus touchés seront régénérés après validation de la nouvelle version.",
+      "Inhaltsrevision gespeichert. Das Original bleibt erhalten; betroffene Inhalte werden nach erfolgreicher Prüfung der neuen Version neu erzeugt.",
+      "Revisione dei contenuti salvata. L’originale è conservato; i contenuti interessati saranno rigenerati dopo i controlli previsti sulla nuova versione.",
+      "Revisión de contenido guardada. Se conserva el original; el contenido afectado se regenerará cuando la nueva versión supere las comprobaciones existentes."
+    ],
+    [
+      "domain:product-production",
+      "/saveContentRevisionAndContinue227",
+      "保存内容修订并继续",
+      "Save content revision and continue",
+      "Enregistrer la révision et continuer",
+      "Inhaltsrevision speichern und fortfahren",
+      "Salva revisione e continua",
+      "Guardar revisión y continuar"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentProductionRecordIsMissing228",
+      "缺少当前制作。",
+      "The current production record is missing.",
+      "L’enregistrement de production actuel est absent.",
+      "Der aktuelle Produktionseintrag fehlt.",
+      "Il record di produzione attuale manca.",
+      "Falta el registro de producción actual."
+    ],
+    [
+      "domain:product-production",
+      "/revisionAuthorizationSavedTheOriginalAndCall229",
+      "修订授权已保存；原稿和调用记录保留，任务将校验新稿并重建受影响的下游。",
+      "Revision authorization saved. The original and call records are kept. The task will validate the revision and rebuild affected downstream content.",
+      "Autorisation de révision enregistrée. L’original et les appels sont conservés. La tâche vérifiera la révision et reconstruira les contenus dépendants touchés.",
+      "Überarbeitungsfreigabe gespeichert. Original und Aufrufprotokolle bleiben erhalten. Die Aufgabe prüft den neuen Text und erstellt betroffene Folgeinhalte neu.",
+      "Autorizzazione alla revisione salvata. Originale e registri delle chiamate sono conservati. L’attività verificherà la revisione e ricostruirà i contenuti dipendenti interessati.",
+      "Autorización de revisión guardada. Se conservan el original y los registros de llamadas. La tarea validará la revisión y reconstruirá el contenido dependiente afectado."
+    ],
+    [
+      "domain:product-production",
+      "/saveOpenWorldContentRevisionAndContinue230",
+      "保存开放世界内容修订并继续",
+      "Save open world content revision and continue",
+      "Enregistrer la révision du monde ouvert et continuer",
+      "Inhaltsrevision der offenen Welt speichern und fortfahren",
+      "Salva revisione dei contenuti del mondo aperto e continua",
+      "Guardar revisión de contenido del mundo abierto y continuar"
+    ],
+    [
+      "domain:product-production",
+      "/productionStoppedUnreleasedArtifactsAreRetainedFor231",
+      "Production 已停止，未发布产物保留用于审计。",
+      "Production stopped. Unreleased artifacts are retained for audit.",
+      "Production arrêtée. Les artefacts non publiés sont conservés pour audit.",
+      "Produktion gestoppt. Unveröffentlichte Artefakte bleiben zur Prüfung erhalten.",
+      "Produzione interrotta. Gli artefatti non pubblicati sono conservati per verifica.",
+      "Producción detenida. Los artefactos no publicados se conservan para auditoría."
+    ],
+    [
+      "domain:product-production",
+      "/stopProduction232",
+      "停止制作",
+      "Stop production",
+      "Arrêter la production",
+      "Produktion stoppen",
+      "Interrompi la produzione",
+      "Detener producción"
+    ],
+    [
+      "domain:product-production",
+      "/productionRestoredFromArchiveMetadataOldBuild233",
+      "Production 已从归档元数据恢复；旧 Build、Release、receipt 和存档引用保持原 hash。",
+      "Production restored from archive metadata. Old build, release, receipt and save references retain their original hashes.",
+      "Production restaurée depuis les métadonnées d’archive. Les références des anciens builds, publications, reçus et sauvegardes conservent leurs hash d’origine.",
+      "Produktion aus Archivmetadaten wiederhergestellt. Alte Build-, Release-, Beleg- und Spielstandreferenzen behalten ihre ursprünglichen Hashes.",
+      "Produzione ripristinata dai metadati di archivio. I riferimenti a build, release, ricevute e salvataggi precedenti conservano gli hash originali.",
+      "Producción restaurada desde los metadatos de archivo. Las referencias anteriores de build, versión, recibo y guardado conservan sus hashes originales."
+    ],
+    [
+      "domain:product-production",
+      "/productionArchivedInARecoverableStateBuilds234",
+      "Production 已归档；这是可恢复状态，不会删除 Build、Release、receipt 或媒资 Blob。",
+      "Production archived in a recoverable state. Builds, releases, receipts and media blobs are not deleted.",
+      "Production archivée dans un état récupérable. Les builds, publications, reçus et blobs média ne sont pas supprimés.",
+      "Produktion wiederherstellbar archiviert. Builds, Releases, Belege und Medien-Blobs werden nicht gelöscht.",
+      "Produzione archiviata in uno stato ripristinabile. Build, release, ricevute e blob multimediali non vengono eliminati.",
+      "Producción archivada en un estado recuperable. No se eliminan builds, versiones, recibos ni blobs multimedia."
+    ],
+    [
+      "domain:product-production",
+      "/restoreArchive235",
+      "恢复归档",
+      "Restore archive",
+      "Restaurer l’archive",
+      "Archiv wiederherstellen",
+      "Ripristina archivio",
+      "Restaurar archivo"
+    ],
+    [
+      "domain:product-production",
+      "/archiveProduction236",
+      "归档 Production",
+      "Archive production",
+      "Archiver la production",
+      "Produktion archivieren",
+      "Archivia produzione",
+      "Archivar producción"
+    ],
+    [
+      "domain:product-production",
+      "/productreleaseVPublishedAtomicallyPlayersReadThe237",
+      "ProductRelease v{p0} 已原子发布；玩家端读取同一 RuntimePackage。",
+      "ProductRelease v{p0} published atomically. Players read the same RuntimePackage.",
+      "ProductRelease v{p0} publiée atomiquement. Les joueurs lisent le même RuntimePackage.",
+      "ProductRelease v{p0} atomar veröffentlicht. Spieler lesen dasselbe RuntimePackage.",
+      "ProductRelease v{p0} pubblicata atomicamente. I giocatori leggono lo stesso RuntimePackage.",
+      "ProductRelease v{p0} publicada de forma atómica. Los jugadores leen el mismo RuntimePackage."
+    ],
+    [
+      "domain:product-production",
+      "/publishAtomically238",
+      "原子发布",
+      "Publish atomically",
+      "Publier atomiquement",
+      "Atomar veröffentlichen",
+      "Pubblica atomicamente",
+      "Publicar de forma atómica"
+    ],
+    [
+      "domain:product-production",
+      "/noExportableBuild239",
+      "缺少可导出的 Build。",
+      "No exportable build.",
+      "Aucun build exportable.",
+      "Kein exportierbarer Build vorhanden.",
+      "Nessun build esportabile.",
+      "No hay un build exportable."
+    ],
+    [
+      "domain:product-production",
+      "/communityPrototypePackageVerifiedAndExportedIt240",
+      "社区原型包已验签导出（{p0}）；它不会取得商业 ProductRelease 身份。",
+      "Community prototype package verified and exported ({p0}). It does not acquire commercial ProductRelease status.",
+      "Paquet prototype communautaire vérifié et exporté ({p0}). Il n’acquiert pas le statut de ProductRelease commerciale.",
+      "Community-Prototyppaket geprüft und exportiert ({p0}). Es erhält keinen kommerziellen ProductRelease-Status.",
+      "Pacchetto prototipo per la comunità verificato ed esportato ({p0}). Non acquisisce lo stato di ProductRelease commerciale.",
+      "Paquete de prototipo comunitario verificado y exportado ({p0}). No adquiere el estado de ProductRelease comercial."
+    ],
+    [
+      "domain:product-production",
+      "/exportCommunityPrototypePackage241",
+      "导出社区原型包",
+      "Export community prototype package",
+      "Exporter le paquet prototype communautaire",
+      "Community-Prototyppaket exportieren",
+      "Esporta pacchetto prototipo per la comunità",
+      "Exportar paquete de prototipo comunitario"
+    ],
+    [
+      "domain:product-production",
+      "/thisTaskHasNoFrozenEvidenceTo242",
+      "当前任务尚无可展示的冻结证据。",
+      "This task has no frozen evidence to display yet.",
+      "Cette tâche n’a pas encore de preuve figée à afficher.",
+      "Für diese Aufgabe liegen noch keine eingefrorenen Nachweise zur Anzeige vor.",
+      "Questa attività non ha ancora riscontri congelati da mostrare.",
+      "Esta tarea aún no tiene pruebas congeladas que mostrar."
+    ],
+    [
+      "domain:product-production",
+      "/readTaskEvidence243",
+      "读取任务证据",
+      "Read task evidence",
+      "Lire les preuves de la tâche",
+      "Aufgabennachweise lesen",
+      "Leggi riscontri dell’attività",
+      "Leer pruebas de la tarea"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentProductionTaskIsMissing244",
+      "缺少当前制作任务。",
+      "The current production task is missing.",
+      "La tâche de production actuelle est absente.",
+      "Die aktuelle Produktionsaufgabe fehlt.",
+      "L’attività di produzione attuale manca.",
+      "Falta la tarea de producción actual."
+    ],
+    [
+      "domain:product-production",
+      "/theOriginalTaskHasNoLocalRequest245",
+      "原任务没有发送前保存的本机请求引用；保留原记录，不能事后按正文或 hash 关联。",
+      "The original task has no local request reference saved before sending. Keep the original record; do not infer a link later from text or a hash.",
+      "La tâche d’origine n’a pas de référence locale enregistrée avant l’envoi. Conservez l’enregistrement ; aucun lien ne peut être déduit ensuite du texte ou d’un hash.",
+      "Für die ursprüngliche Aufgabe wurde vor dem Senden keine lokale Anfragereferenz gespeichert. Bewahren Sie den Datensatz auf; Text oder Hash dürfen nachträglich keine Zuordnung begründen.",
+      "L’attività originale non ha un riferimento locale salvato prima dell’invio. Conserva il record; non si può dedurre un collegamento successivo dal testo o da un hash.",
+      "La tarea original no tiene una referencia local guardada antes del envío. Conserva el registro; no se puede deducir después un vínculo a partir del texto o un hash."
+    ],
+    [
+      "domain:product-production",
+      "/readOnlyOriginalRequestLookup246",
+      "原请求只读查询：{p0}（{p1}）\n",
+      "Read-only original request lookup: {p0} ({p1})\n",
+      "Consultation en lecture seule de la requête d’origine : {p0} ({p1})\n",
+      "Schreibgeschützte Abfrage der Originalanfrage: {p0} ({p1})\n",
+      "Consultazione in sola lettura della richiesta originale: {p0} ({p1})\n",
+      "Consulta de solo lectura de la solicitud original: {p0} ({p1})\n"
+    ],
+    [
+      "domain:product-production",
+      "/savedOriginalWorkText247",
+      "已保存的作品原文",
+      "Saved original work text",
+      "Texte original de l’œuvre enregistré",
+      "Gespeicherter Originaltext des Werks",
+      "Testo originale dell’opera salvato",
+      "Texto original guardado de la obra"
+    ],
+    [
+      "domain:product-production",
+      "/originalLocalReceipt248",
+      "原本机回执",
+      "Original local receipt",
+      "Reçu local d’origine",
+      "Ursprünglicher lokaler Beleg",
+      "Ricevuta locale originale",
+      "Recibo local original"
+    ],
+    [
+      "domain:product-production",
+      "/thisLookupDidNotRegenerateSettleOr249",
+      "本次查询没有重新生成、结算或采用。部分或失败回答不能作为成功候选。\n",
+      "This lookup did not regenerate, settle or adopt anything. Partial or failed responses cannot be successful candidates.\n",
+      "Cette consultation n’a rien régénéré, réglé ni adopté. Les réponses partielles ou échouées ne constituent pas des candidats réussis.\n",
+      "Diese Abfrage hat nichts neu erzeugt, abgerechnet oder übernommen. Teilweise oder fehlgeschlagene Antworten gelten nicht als erfolgreiche Kandidaten.\n",
+      "Questa consultazione non ha rigenerato, liquidato o adottato nulla. Risposte parziali o non riuscite non sono candidati validi.\n",
+      "Esta consulta no regeneró, liquidó ni adoptó nada. Las respuestas parciales o fallidas no son candidatos correctos.\n"
+    ],
+    [
+      "domain:product-production",
+      "/requestModelActualUsage250",
+      "请求：{p0}\n模型：{p1}\n真实用量：{p2}\n\n{p3}",
+      "Request: {p0}\nModel: {p1}\nActual usage: {p2}\n\n{p3}",
+      "Requête : {p0}\nModèle : {p1}\nUtilisation réelle : {p2}\n\n{p3}",
+      "Anfrage: {p0}\nModell: {p1}\nTatsächliche Nutzung: {p2}\n\n{p3}",
+      "Richiesta: {p0}\nModello: {p1}\nUtilizzo effettivo: {p2}\n\n{p3}",
+      "Solicitud: {p0}\nModelo: {p1}\nUso real: {p2}\n\n{p3}"
+    ],
+    [
+      "domain:product-production",
+      "/lookUpOriginalLocalRequest251",
+      "查询原本机请求",
+      "Look up original local request",
+      "Consulter la requête locale d’origine",
+      "Ursprüngliche lokale Anfrage abfragen",
+      "Consulta richiesta locale originale",
+      "Consultar solicitud local original"
+    ],
+    [
+      "domain:product-production",
+      "/createdASeparatePreviewSaveFromUnreleased252",
+      "已从未发布 Build #{p0} 创建独立预览存档；正式表和 Release 均未改变。",
+      "Created a separate preview save from unreleased build #{p0}. Canonical tables and releases are unchanged.",
+      "Sauvegarde d’aperçu indépendante créée depuis le build non publié #{p0}. Tables officielles et publications inchangées.",
+      "Separater Vorschau-Spielstand aus unveröffentlichtem Build #{p0} erstellt. Offizielle Tabellen und Releases bleiben unverändert.",
+      "Creato un salvataggio di anteprima separato dal build non pubblicato #{p0}. Tabelle ufficiali e release invariate.",
+      "Creado un guardado de vista previa independiente desde el build no publicado #{p0}. Las tablas oficiales y las versiones no cambian."
+    ],
+    [
+      "domain:product-production",
+      "/startBuildPreview253",
+      "启动 Build Preview",
+      "Start build preview",
+      "Démarrer l’aperçu du build",
+      "Build-Vorschau starten",
+      "Avvia anteprima del build",
+      "Iniciar vista previa del build"
+    ],
+    [
+      "domain:product-production",
+      "/importedRunsArtifactsMediaAndTheBuild254",
+      "导入后的 Run、Artifact、媒资与 Build root 已在新本地作用域完成零调用复验。",
+      "Imported runs, artifacts, media and the build root were reverified in the new local scope without any calls.",
+      "Exécutions, artefacts, médias et racine du build importés revérifiés dans le nouveau périmètre local sans aucun appel.",
+      "Importierte Läufe, Artefakte, Medien und Build-Wurzel im neuen lokalen Bereich ohne Aufrufe erneut geprüft.",
+      "Esecuzioni, artefatti, risorse e radice del build importati verificati nel nuovo ambito locale senza chiamate.",
+      "Ejecuciones, artefactos, recursos y raíz del build importados verificados en el nuevo ámbito local sin llamadas."
+    ],
+    [
+      "domain:product-production",
+      "/importedProofsForCompletedTasksWereReverified255",
+      "已完成任务的导入证明已在新本地作用域完成零调用复验；原阻塞、待执行任务和用量保留，可继续制作。",
+      "Imported proofs for completed tasks were reverified in the new local scope without calls. Original blockers, pending tasks and usage are retained; production can continue.",
+      "Preuves importées des tâches terminées revérifiées dans le nouveau périmètre sans appel. Blocages, tâches en attente et utilisation d’origine conservés ; la production peut continuer.",
+      "Importierte Nachweise abgeschlossener Aufgaben ohne Aufrufe im neuen lokalen Bereich geprüft. Ursprüngliche Blockaden, ausstehende Aufgaben und Nutzung bleiben erhalten; die Produktion kann fortgesetzt werden.",
+      "Prove importate delle attività completate verificate nel nuovo ambito senza chiamate. Blocchi, attività in attesa e utilizzo originali conservati; la produzione può continuare.",
+      "Pruebas importadas de tareas completadas verificadas en el nuevo ámbito sin llamadas. Se conservan bloqueos, tareas pendientes y uso original; la producción puede continuar."
+    ],
+    [
+      "domain:product-production",
+      "/reverifyImportedProductionProofs256",
+      "复验导入生产证明",
+      "Reverify imported production proofs",
+      "Revérifier les preuves de production importées",
+      "Importierte Produktionsnachweise erneut prüfen",
+      "Verifica di nuovo le prove di produzione importate",
+      "Volver a verificar pruebas de producción importadas"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentBuildIsMissing257",
+      "缺少当前 Build。",
+      "The current build is missing.",
+      "Le build actuel est absent.",
+      "Der aktuelle Build fehlt.",
+      "Il build attuale manca.",
+      "Falta el build actual."
+    ],
+    [
+      "domain:product-production",
+      "/playTheCurrentUnreleasedBuildAndReach258",
+      "请先试玩当前未发布 Build 并到达一个结局。",
+      "Play the current unreleased build and reach an ending first.",
+      "Jouez d’abord au build non publié et atteignez une fin.",
+      "Spielen Sie zuerst den aktuellen unveröffentlichten Build bis zu einem Ende.",
+      "Gioca prima al build non pubblicato e raggiungi un finale.",
+      "Juega primero al build actual sin publicar y llega a un final."
+    ],
+    [
+      "domain:product-production",
+      "/operationFailed",
+      "操作未完成，原记录和草稿已保留。请查看原始诊断并核对后重试。",
+      "The operation did not complete. Original records and drafts are kept. Review the original diagnostic and check before retrying.",
+      "L’opération n’a pas abouti. Les enregistrements et brouillons d’origine sont conservés. Consultez le diagnostic et vérifiez avant de réessayer.",
+      "Der Vorgang wurde nicht abgeschlossen. Originaldaten und Entwürfe bleiben erhalten. Prüfen Sie die Originaldiagnose vor einem erneuten Versuch.",
+      "L’operazione non è stata completata. Record e bozze originali sono conservati. Controlla la diagnosi originale prima di riprovare.",
+      "La operación no se completó. Se conservan registros y borradores originales. Revisa el diagnóstico original antes de reintentar."
+    ],
+    [
+      "domain:product-production",
+      "/closeEvidence",
+      "关闭",
+      "Close",
+      "Fermer",
+      "Schließen",
+      "Chiudi",
+      "Cerrar"
+    ],
+    [
+      "domain:product-production",
+      "/blockingIssue",
+      "阻塞",
+      "Blocking",
+      "Bloquant",
+      "Blockierend",
+      "Bloccante",
+      "Bloqueante"
+    ],
+    [
+      "domain:product-production",
+      "/commandPending",
+      "pending",
+      "Pending",
+      "En attente",
+      "Ausstehend",
+      "In attesa",
+      "Pendiente"
+    ],
+    [
+      "domain:product-production",
+      "/commandSucceeded",
+      "succeeded",
+      "Succeeded",
+      "Réussi",
+      "Erfolgreich",
+      "Riuscito",
+      "Correcto"
+    ],
+    [
+      "domain:product-production",
+      "/commandFailed",
+      "conflict / failed",
+      "Conflict / failed",
+      "Conflit / échec",
+      "Konflikt / fehlgeschlagen",
+      "Conflitto / non riuscito",
+      "Conflicto / fallido"
+    ],
+    [
+      "domain:product-production",
+      "/listSeparator",
+      "、",
+      ", ",
+      ", ",
+      ", ",
+      ", ",
+      ", "
     ]
   ]
 }

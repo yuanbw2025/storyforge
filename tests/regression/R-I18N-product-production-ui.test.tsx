@@ -7,24 +7,26 @@ import type { LangCode } from '../../src/i18n/catalog'
 import {
   PRODUCT_PRODUCTION_MESSAGES as messages, productProductionLabels, productProductionSourceFacets,
   productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
+  productProductionMessage as notice, productProductionUiDisplay, ProductProductionUiError, productProductionFailureDisplay,
 } from '../../src/i18n/product-production'
 import legacy from '../fixtures/i18n/product-production-labels-20261202.json'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
-import { listProductProductionWorkspaceV1, compileProductProductionBriefV3, runAuthorizedProductProductionV1 } from '../../src/lib/product-production/service'
+import { listProductProductionWorkspaceV1, compileProductProductionBriefV3, runAuthorizedProductProductionV1, createProductProductionWithBriefV1 } from '../../src/lib/product-production/service'
 
 vi.mock('../../src/lib/product-production/service', async importOriginal => {
   const actual = await importOriginal<typeof import('../../src/lib/product-production/service')>()
   return { ...actual, listProductProductionWorkspaceV1: vi.fn(actual.listProductProductionWorkspaceV1),
     compileProductProductionBriefV3: vi.fn(actual.compileProductProductionBriefV3),
-    runAuthorizedProductProductionV1: vi.fn(actual.runAuthorizedProductProductionV1) }
+    runAuthorizedProductProductionV1: vi.fn(actual.runAuthorizedProductProductionV1),
+    createProductProductionWithBriefV1: vi.fn(actual.createProductProductionWithBriefV1) }
 })
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement | undefined, root: Root | undefined
 beforeEach(async () => {
   vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1')
   localStorage.clear(); setLang('en'); await db.delete(); await db.open()
-  vi.mocked(listProductProductionWorkspaceV1).mockClear(); vi.mocked(compileProductProductionBriefV3).mockClear(); vi.mocked(runAuthorizedProductProductionV1).mockClear()
+  vi.mocked(listProductProductionWorkspaceV1).mockClear(); vi.mocked(compileProductProductionBriefV3).mockClear(); vi.mocked(runAuthorizedProductProductionV1).mockClear(); vi.mocked(createProductProductionWithBriefV1).mockClear()
 })
 afterEach(async () => {
   if (root) await act(async () => root!.unmount()); host?.remove(); host = undefined; root = undefined
@@ -46,14 +48,14 @@ async function fill(input: HTMLInputElement | HTMLTextAreaElement, value: string
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
 }
-async function mount() {
+async function mount(skipReady = false) {
   const owned = await seedCurrentProductWorld('Original world sources')
   const release = (await db.worldReleases.toArray()).find(row => row.projectId === owned.scope.projectId && row.worldId === owned.scope.worldId)!
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   await act(async () => root!.render(<ProductProductionStudio scope={owned.scope}
     initialProduct="avg" allowedProducts={['text-adventure', 'avg', 'text-open-world']}
     initialSource={{ schema: 'storyforge.product-production-handoff', version: 1, productType: 'avg', worldReleaseId: release.id!, worldContentHash: release.contentHash }} />))
-  await vi.waitFor(() => expect(button(messages.en.analyzePlayableStartingPoints456).disabled).toBe(false))
+  if (!skipReady) await vi.waitFor(() => expect(button(messages.en.analyzePlayableStartingPoints456).disabled).toBe(false))
   return { owned, release }
 }
 
@@ -136,4 +138,91 @@ it('switches the same creation form and untouched default without rereading or w
   expect(await Promise.all([db.productBuilds.count(), db.productProductions.count()])).toEqual(tableCounts)
   expect(compileProductProductionBriefV3).not.toHaveBeenCalled()
   expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
+})
+
+
+it('formats nested transient notices without translating original reply text or losing known error identity', () => {
+  const original = '原始回答 {p0} e\u0301'
+  const value = [notice('readOnlyOriginalRequestLookup246', { p0: 'completed', p1: notice('originalLocalReceipt248') }),
+    notice('requestModelActualUsage250', { p0: 'request-original', p1: 'model-original', p2: '42', p3: original })]
+  const error = new ProductProductionUiError(notice('selectAWorldreleaseAndAGameStarting181'))
+  expect(error.message).toBe(messages['zh-CN'].selectAWorldreleaseAndAGameStarting181)
+  for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+    const output = productProductionUiDisplay(value, locale)
+    expect(output).toContain(original)
+    expect(output).toContain(messages[locale].originalLocalReceipt248)
+    expect(output).toContain('request-original')
+    expect(output.replace(original, '')).not.toMatch(/\p{Script=Han}/u)
+    expect(output).toContain('\n')
+    expect(output).not.toContain('\\n')
+    expect(productProductionFailureDisplay(error, locale)).toBe(messages[locale].selectAWorldreleaseAndAGameStarting181)
+  }
+})
+
+it('keeps generated defaults and a pending save stable across display changes without another call or changing the frozen brief', async () => {
+  const { owned } = await mount()
+  await act(async () => button(messages.en.analyzePlayableStartingPoints456).click())
+  await vi.waitFor(() => expect(host!.textContent).toContain(messages.en.editTheFrozenMaterialsForThisGame462))
+  const title = control(messages.en.gameTitle382) as HTMLInputElement
+  const role = control(messages.en.playerRoleProtagonist392) as HTMLInputElement
+  const originalTitle = title.value
+  const sourceTitle = originalTitle.slice(0, -' · Game'.length)
+  expect(originalTitle).toMatch(/ · Game$/)
+  expect(role.value).toMatch(/^Play /)
+  const roleKey = role.value === messages.en.playTheSelectedProtagonist177 ? 'playTheSelectedProtagonist177' : 'playAnActorInTheWorld178'
+  const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
+  for (const locale of ['fr', 'de', 'it', 'es'] as const) {
+    await act(async () => setLang(locale))
+    expect(control(messages[locale].gameTitle382)).toBe(title)
+    expect(title.value).toBe(messages[locale].game175.replace('{p0}', sourceTitle))
+    expect(role.value).toBe(messages[locale][roleKey])
+    expect(host!.textContent).toContain(messages[locale].stateReverifiedAgainstThePersistedProjection172)
+  }
+  expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
+  await fill(role, role.value)
+  await act(async () => setLang('en'))
+  expect(role.value).toBe(messages.es[roleKey])
+  await act(async () => button(messages.en.generateStrictBrief457).click())
+  await vi.waitFor(() => expect(host!.textContent).toContain(messages.en.briefV3ReviewSummary465))
+  const actual = await vi.importActual<typeof import('../../src/lib/product-production/service')>('../../src/lib/product-production/service')
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  let saved: number | undefined
+  vi.mocked(createProductProductionWithBriefV1).mockImplementationOnce(async input => {
+    const id = await actual.createProductProductionWithBriefV1(input)
+    saved = id; await gate; return id
+  })
+  await act(async () => button(messages.en.saveBriefRevision198).click())
+  await vi.waitFor(() => expect(saved).toBeDefined())
+  const stored = await db.productProductions.get(saved!)
+  const briefBefore = await db.productProductionBriefs.toArray()
+  await act(async () => setLang('fr'))
+  expect(title.value).toBe(messages.fr.game175.replace('{p0}', sourceTitle))
+  expect(host!.querySelector('[data-testid="product-production-command-activity"]')?.textContent).toContain(messages.fr.waitingForADurableReceipt169)
+  release()
+  await vi.waitFor(() => expect(host!.textContent).toContain(messages.fr.productionAndBriefRevisionSavedNoBuild197))
+  expect(createProductProductionWithBriefV1).toHaveBeenCalledTimes(1)
+  expect(compileProductProductionBriefV3).toHaveBeenCalledTimes(1)
+  expect((await db.productProductions.get(saved!))?.title).toBe(stored?.title)
+  expect(await db.productProductionBriefs.toArray()).toEqual(briefBefore)
+  expect(await db.productBuilds.where('workId').equals(owned.scope.workId).count()).toBe(0)
+  expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
+})
+
+it('localizes an unknown workspace failure and retains the original diagnostic in a closed disclosure', async () => {
+  const error = new Error('原始服务故障 {private-original}')
+  vi.mocked(listProductProductionWorkspaceV1).mockRejectedValueOnce(error)
+  await mount(true)
+  await vi.waitFor(() => expect(host!.querySelector('[role=alert]')).not.toBeNull())
+  const alert = host!.querySelector('[role=alert]')!
+  expect(alert.textContent).toContain(messages.en.operationFailed)
+  const diagnostic = alert.querySelector('details')!
+  expect(diagnostic.open).toBe(false)
+  expect(diagnostic.querySelector('pre')?.textContent).toBe(error.message)
+  const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
+  await act(async () => setLang('de'))
+  expect(alert.textContent).toContain(messages.de.operationFailed)
+  expect(diagnostic.open).toBe(false)
+  expect(diagnostic.querySelector('pre')?.textContent).toBe(error.message)
+  expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
 })
