@@ -63,6 +63,12 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  const nativeLanguage = paths.some(path => /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
+    || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
+    || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)
+    || ['src/i18n/index.ts', 'src/i18n/state.ts', 'src/i18n/catalog.json', 'src/main.tsx'].includes(path))
+  if (nativeLanguage) for (const file of ['scripts/desktop/language.test.mjs', 'scripts/desktop/updater.test.mjs',
+    'scripts/desktop/file-system-permissions.test.mjs', 'scripts/desktop/http-transport.test.mjs', 'scripts/i18n/translation-table.test.mjs']) nodeTests.add(file)
   if (paths.some(path => ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }
@@ -91,6 +97,11 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (nativeLanguage) {
+    units.push('tests/regression/R-I18N-client-ui.test.tsx', 'tests/regression/R-CLIENT-updates.test.tsx',
+      'tests/regression/R-CLIENT-save-file.test.ts', 'tests/regression/R-I18N-language-state.test.ts', 'tests/regression/R-I18N-language-ui.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => ['src/entry.ts', 'src/i18n/browser-locale.ts', 'src/i18n/index.ts', 'src/i18n/emergency.json'].includes(path))) {
     units.push('tests/regression/R-I18N-bootstrap.test.ts', 'tests/regression/R-I18N-language-state.test.ts',
       'tests/regression/R-I18N-language-ui.test.tsx', 'tests/regression/R-STAB-bootstrap-module-recovery.test.ts')
@@ -1107,6 +1118,7 @@ async function main() {
   // Pure Node: every PR, including docs-only changes, checks all locale resources.
   run('node', ['scripts/i18n/check-resources.mjs'])
   if (checks.npm && (option === '--install' || option === '--ci')) run('npm', ['ci', '--no-audit', '--no-fund'])
+  if (checks.npm) run('node', ['scripts/i18n/translation-table.mjs', '--check'])
   // Every PR checks actual merge-tree source additions, even without UI changes.
   run('node', ['scripts/i18n/check-changed-source.mjs', sha])
   if (checks.workflowFiles.length) run('ruby', ['-rpsych', '-e', 'ARGV.each { |f| Psych.parse_file(f) }', ...checks.workflowFiles])

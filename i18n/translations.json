@@ -198572,6 +198572,626 @@
       "Das vollständige Ausführungspaket konnte nicht geladen werden. Versuche es erneut.",
       "Impossibile caricare il pacchetto di esecuzione completo. Riprova.",
       "No se pudo cargar el paquete de ejecución completo. Vuelve a intentarlo."
+    ],
+    [
+      "domain:native-client",
+      "/panelLabel",
+      "客户端更新",
+      "Client updates",
+      "Mises à jour du client",
+      "Client-Updates",
+      "Aggiornamenti del client",
+      "Actualizaciones del cliente"
+    ],
+    [
+      "domain:native-client",
+      "/panelTitle",
+      "客户端更新 · {version}",
+      "Client updates · {version}",
+      "Mises à jour du client · {version}",
+      "Client-Updates · {version}",
+      "Aggiornamenti del client · {version}",
+      "Actualizaciones del cliente · {version}"
+    ],
+    [
+      "domain:native-client",
+      "/idle",
+      "从项目 GitHub Release 接收正式版本更新。",
+      "Receive stable releases from the project’s GitHub Releases.",
+      "Recevez les versions stables depuis les publications GitHub du projet.",
+      "Stabile Versionen aus den GitHub-Releases des Projekts beziehen.",
+      "Ricevi le versioni stabili dalle release GitHub del progetto.",
+      "Recibe versiones estables desde los lanzamientos de GitHub del proyecto."
+    ],
+    [
+      "domain:native-client",
+      "/checking",
+      "正在检查 GitHub 更新…",
+      "Checking GitHub for updates…",
+      "Recherche de mises à jour sur GitHub…",
+      "GitHub wird auf Updates geprüft…",
+      "Ricerca di aggiornamenti su GitHub…",
+      "Buscando actualizaciones en GitHub…"
+    ],
+    [
+      "domain:native-client",
+      "/current",
+      "暂无适用于当前客户端的新版本。",
+      "No newer version is available for this client.",
+      "Aucune version plus récente n’est disponible pour ce client.",
+      "Für diesen Client ist keine neuere Version verfügbar.",
+      "Non sono disponibili nuove versioni per questo client.",
+      "No hay una versión más reciente para este cliente."
+    ],
+    [
+      "domain:native-client",
+      "/available",
+      "发现新版本 {version}，可以下载更新。",
+      "Version {version} is available to download.",
+      "La version {version} est disponible au téléchargement.",
+      "Version {version} steht zum Download bereit.",
+      "La versione {version} è disponibile per il download.",
+      "La versión {version} está disponible para descargar."
+    ],
+    [
+      "domain:native-client",
+      "/downloading",
+      "正在下载 {version}… {progress}%",
+      "Downloading {version}… {progress}%",
+      "Téléchargement de {version}… {progress} %",
+      "Version {version} wird heruntergeladen… {progress} %",
+      "Download di {version}… {progress}%",
+      "Descargando {version}… {progress} %"
+    ],
+    [
+      "domain:native-client",
+      "/downloaded",
+      "{version} 已下载并校验。请保存编辑、结束生成任务后安装。",
+      "Version {version} has been downloaded and verified. Save your edits and finish generation tasks before installing.",
+      "La version {version} a été téléchargée et vérifiée. Enregistrez vos modifications et terminez les tâches de génération avant de l’installer.",
+      "Version {version} wurde heruntergeladen und geprüft. Speichern Sie Ihre Änderungen und beenden Sie Generierungsaufgaben vor der Installation.",
+      "La versione {version} è stata scaricata e verificata. Salva le modifiche e termina le attività di generazione prima di installarla.",
+      "La versión {version} se ha descargado y verificado. Guarda los cambios y termina las tareas de generación antes de instalarla."
+    ],
+    [
+      "domain:native-client",
+      "/check",
+      "检查更新",
+      "Check for updates",
+      "Rechercher des mises à jour",
+      "Nach Updates suchen",
+      "Cerca aggiornamenti",
+      "Buscar actualizaciones"
+    ],
+    [
+      "domain:native-client",
+      "/downloadUpdate",
+      "下载更新",
+      "Download update",
+      "Télécharger la mise à jour",
+      "Update herunterladen",
+      "Scarica aggiornamento",
+      "Descargar actualización"
+    ],
+    [
+      "domain:native-client",
+      "/installUpdate",
+      "安装更新",
+      "Install update",
+      "Installer la mise à jour",
+      "Update installieren",
+      "Installa aggiornamento",
+      "Instalar actualización"
+    ],
+    [
+      "domain:native-client",
+      "/later",
+      "稍后",
+      "Later",
+      "Plus tard",
+      "Später",
+      "Più tardi",
+      "Más tarde"
+    ],
+    [
+      "domain:native-client",
+      "/backupAdvice",
+      "升级前建议导出完整备份。更新不负责设备间同步；不要卸载或清除应用数据来升级。",
+      "Export a complete backup before upgrading. Updates do not sync devices. Do not uninstall the app or clear its data to upgrade.",
+      "Exportez une sauvegarde complète avant la mise à niveau. Les mises à jour ne synchronisent pas les appareils. Ne désinstallez pas l’application et n’effacez pas ses données pour la mettre à niveau.",
+      "Exportieren Sie vor dem Upgrade eine vollständige Sicherung. Updates synchronisieren keine Geräte. Deinstallieren Sie die Anwendung nicht und löschen Sie ihre Daten nicht für ein Upgrade.",
+      "Esporta un backup completo prima di aggiornare. Gli aggiornamenti non sincronizzano i dispositivi. Non disinstallare l’applicazione e non cancellarne i dati per aggiornarla.",
+      "Exporta una copia de seguridad completa antes de actualizar. Las actualizaciones no sincronizan dispositivos. No desinstales la aplicación ni borres sus datos para actualizarla."
+    ],
+    [
+      "domain:native-client",
+      "/actionFailed",
+      "操作未完成，客户端未更新。请确认编辑已保存后重试。",
+      "The operation did not finish and the client was not updated. Make sure your edits are saved, then try again.",
+      "L’opération n’a pas abouti et le client n’a pas été mis à jour. Vérifiez que vos modifications sont enregistrées, puis réessayez.",
+      "Der Vorgang wurde nicht abgeschlossen und der Client wurde nicht aktualisiert. Stellen Sie sicher, dass Ihre Änderungen gespeichert sind, und versuchen Sie es erneut.",
+      "L’operazione non è stata completata e il client non è stato aggiornato. Verifica di aver salvato le modifiche e riprova.",
+      "La operación no se completó y el cliente no se actualizó. Comprueba que has guardado los cambios y vuelve a intentarlo."
+    ],
+    [
+      "domain:native-client",
+      "/unknownError",
+      "客户端操作失败。请保留当前版本，检查原始诊断后重试。",
+      "The client operation failed. Keep the current version, review the original diagnostic and try again.",
+      "L’opération du client a échoué. Conservez la version actuelle, consultez le diagnostic d’origine, puis réessayez.",
+      "Der Client-Vorgang ist fehlgeschlagen. Behalten Sie die aktuelle Version, prüfen Sie die ursprüngliche Diagnose und versuchen Sie es erneut.",
+      "L’operazione del client non è riuscita. Mantieni la versione attuale, consulta la diagnostica originale e riprova.",
+      "La operación del cliente falló. Conserva la versión actual, revisa el diagnóstico original y vuelve a intentarlo."
+    ],
+    [
+      "domain:native-client",
+      "/diagnostics",
+      "原始诊断",
+      "Original diagnostic",
+      "Diagnostic d’origine",
+      "Ursprüngliche Diagnose",
+      "Diagnostica originale",
+      "Diagnóstico original"
+    ],
+    [
+      "domain:native-client",
+      "/cancel",
+      "取消",
+      "Cancel",
+      "Annuler",
+      "Abbrechen",
+      "Annulla",
+      "Cancelar"
+    ],
+    [
+      "domain:native-client",
+      "/allow",
+      "允许",
+      "Allow",
+      "Autoriser",
+      "Erlauben",
+      "Consenti",
+      "Permitir"
+    ],
+    [
+      "domain:native-client",
+      "/continue",
+      "继续",
+      "Continue",
+      "Continuer",
+      "Weiter",
+      "Continua",
+      "Continuar"
+    ],
+    [
+      "domain:native-client",
+      "/download",
+      "下载",
+      "Download",
+      "Télécharger",
+      "Herunterladen",
+      "Scarica",
+      "Descargar"
+    ],
+    [
+      "domain:native-client",
+      "/keepUsing",
+      "继续使用",
+      "Keep using",
+      "Continuer à utiliser",
+      "Weiterverwenden",
+      "Continua a usare",
+      "Seguir usando"
+    ],
+    [
+      "domain:native-client",
+      "/exit",
+      "退出",
+      "Quit",
+      "Quitter",
+      "Beenden",
+      "Esci",
+      "Salir"
+    ],
+    [
+      "domain:native-client",
+      "/exitTitle",
+      "退出 StoryForge？",
+      "Quit StoryForge?",
+      "Quitter StoryForge ?",
+      "StoryForge beenden?",
+      "Uscire da StoryForge?",
+      "¿Salir de StoryForge?"
+    ],
+    [
+      "domain:native-client",
+      "/exitDetail",
+      "请先确认编辑已保存、生成任务已结束。退出会中断仍在运行的任务。",
+      "Make sure your edits are saved and generation tasks have finished. Quitting interrupts tasks that are still running.",
+      "Vérifiez que vos modifications sont enregistrées et que les tâches de génération sont terminées. Quitter interrompt les tâches en cours.",
+      "Stellen Sie sicher, dass Ihre Änderungen gespeichert und Generierungsaufgaben beendet sind. Beim Beenden werden laufende Aufgaben unterbrochen.",
+      "Verifica di aver salvato le modifiche e terminato le attività di generazione. Uscendo interromperai le attività ancora in corso.",
+      "Comprueba que has guardado los cambios y terminado las tareas de generación. Al salir se interrumpirán las tareas en curso."
+    ],
+    [
+      "domain:native-client",
+      "/startupTitle",
+      "StoryForge 无法启动",
+      "StoryForge could not start",
+      "Impossible de démarrer StoryForge",
+      "StoryForge konnte nicht gestartet werden",
+      "Impossibile avviare StoryForge",
+      "No se pudo iniciar StoryForge"
+    ],
+    [
+      "domain:native-client",
+      "/startupDetail",
+      "无法启动客户端本地服务。请检查端口 17831 是否被占用；为保留作品数据，客户端不会更换地址。",
+      "The client’s local service could not start. Check whether port 17831 is in use. The client keeps the same address to preserve your work.",
+      "Le service local du client n’a pas pu démarrer. Vérifiez si le port 17831 est occupé. Le client conserve la même adresse pour préserver vos œuvres.",
+      "Der lokale Client-Dienst konnte nicht gestartet werden. Prüfen Sie, ob Port 17831 belegt ist. Der Client behält dieselbe Adresse bei, um Ihre Werke zu erhalten.",
+      "Impossibile avviare il servizio locale del client. Verifica se la porta 17831 è occupata. Il client mantiene lo stesso indirizzo per preservare le tue opere.",
+      "No se pudo iniciar el servicio local del cliente. Comprueba si el puerto 17831 está en uso. El cliente conserva la misma dirección para preservar tus obras."
+    ],
+    [
+      "domain:native-client",
+      "/folderTitle",
+      "项目文件夹权限",
+      "Project folder permission",
+      "Autorisation du dossier du projet",
+      "Berechtigung für den Projektordner",
+      "Autorizzazione per la cartella del progetto",
+      "Permiso para la carpeta del proyecto"
+    ],
+    [
+      "domain:native-client",
+      "/folderRead",
+      "允许 StoryForge 读取所选文件夹“{folder}”？",
+      "Allow StoryForge to read the selected folder “{folder}”?",
+      "Autoriser StoryForge à lire le dossier sélectionné « {folder} » ?",
+      "StoryForge das Lesen des ausgewählten Ordners „{folder}“ erlauben?",
+      "Consentire a StoryForge di leggere la cartella selezionata “{folder}”?",
+      "¿Permitir que StoryForge lea la carpeta seleccionada «{folder}»?"
+    ],
+    [
+      "domain:native-client",
+      "/folderWrite",
+      "允许 StoryForge 读写所选文件夹“{folder}”？",
+      "Allow StoryForge to read and write the selected folder “{folder}”?",
+      "Autoriser StoryForge à lire et modifier le dossier sélectionné « {folder} » ?",
+      "StoryForge das Lesen und Schreiben im ausgewählten Ordner „{folder}“ erlauben?",
+      "Consentire a StoryForge di leggere e scrivere nella cartella selezionata “{folder}”?",
+      "¿Permitir que StoryForge lea y escriba en la carpeta seleccionada «{folder}»?"
+    ],
+    [
+      "domain:native-client",
+      "/folderDetail",
+      "仅授权当前选定的文件夹。关联位置不会自动移动或写入作品；首次写入仍需在数据管理中核对确认。",
+      "Permission applies only to the selected folder. Linking a location does not automatically move or write works. Confirm the first write in Data Management.",
+      "L’autorisation concerne uniquement le dossier sélectionné. Lier un emplacement ne déplace ni n’écrit automatiquement vos œuvres. Confirmez la première écriture dans la gestion des données.",
+      "Die Berechtigung gilt nur für den ausgewählten Ordner. Das Verknüpfen eines Speicherorts verschiebt oder schreibt keine Werke automatisch. Bestätigen Sie den ersten Schreibvorgang in der Datenverwaltung.",
+      "L’autorizzazione vale solo per la cartella selezionata. Collegare una posizione non sposta né scrive automaticamente le opere. Conferma la prima scrittura in Gestione dati.",
+      "El permiso se aplica solo a la carpeta seleccionada. Vincular una ubicación no mueve ni escribe obras automáticamente. Confirma la primera escritura en Gestión de datos."
+    ],
+    [
+      "domain:native-client",
+      "/restrictedTitle",
+      "请选择普通项目文件夹",
+      "Choose a regular project folder",
+      "Choisissez un dossier de projet ordinaire",
+      "Wählen Sie einen normalen Projektordner",
+      "Scegli una normale cartella di progetto",
+      "Elige una carpeta de proyecto normal"
+    ],
+    [
+      "domain:native-client",
+      "/restrictedMessage",
+      "这个位置受系统保护，不能作为项目文件夹。",
+      "This location is protected by the system and cannot be used as a project folder.",
+      "Cet emplacement est protégé par le système et ne peut pas servir de dossier de projet.",
+      "Dieser Speicherort ist vom System geschützt und kann nicht als Projektordner verwendet werden.",
+      "Questa posizione è protetta dal sistema e non può essere usata come cartella del progetto.",
+      "Esta ubicación está protegida por el sistema y no puede usarse como carpeta del proyecto."
+    ],
+    [
+      "domain:native-client",
+      "/restrictedDetail",
+      "请选择专门的普通子文件夹。原绑定和文件不会改变。",
+      "Choose a dedicated regular subfolder. The existing link and files will remain unchanged.",
+      "Choisissez un sous-dossier ordinaire dédié. Le lien et les fichiers existants resteront inchangés.",
+      "Wählen Sie einen eigenen normalen Unterordner. Die bestehende Verknüpfung und die Dateien bleiben unverändert.",
+      "Scegli una normale sottocartella dedicata. Il collegamento e i file esistenti resteranno invariati.",
+      "Elige una subcarpeta normal dedicada. El vínculo y los archivos existentes no cambiarán."
+    ],
+    [
+      "domain:native-client",
+      "/chooseAgain",
+      "重新选择",
+      "Choose again",
+      "Choisir à nouveau",
+      "Erneut auswählen",
+      "Scegli di nuovo",
+      "Volver a elegir"
+    ],
+    [
+      "domain:native-client",
+      "/updateNetwork",
+      "无法读取或下载 GitHub 更新，请检查网络后重试。当前版本仍可使用。",
+      "The GitHub update could not be read or downloaded. Check your connection and try again. You can keep using the current version.",
+      "Impossible de lire ou télécharger la mise à jour GitHub. Vérifiez votre connexion, puis réessayez. Vous pouvez continuer à utiliser la version actuelle.",
+      "Das GitHub-Update konnte nicht gelesen oder heruntergeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Die aktuelle Version kann weiterverwendet werden.",
+      "Impossibile leggere o scaricare l’aggiornamento da GitHub. Controlla la connessione e riprova. Puoi continuare a usare la versione attuale.",
+      "No se pudo leer o descargar la actualización de GitHub. Comprueba la conexión y vuelve a intentarlo. Puedes seguir usando la versión actual."
+    ],
+    [
+      "domain:native-client",
+      "/desktopOnly",
+      "更新检查只在已安装的桌面发行版中启用。",
+      "Update checks are available only in an installed desktop release.",
+      "La recherche de mises à jour est disponible uniquement dans une version de bureau installée.",
+      "Die Update-Suche ist nur in einer installierten Desktop-Version verfügbar.",
+      "La ricerca di aggiornamenti è disponibile solo in una versione desktop installata.",
+      "La búsqueda de actualizaciones solo está disponible en una versión de escritorio instalada."
+    ],
+    [
+      "domain:native-client",
+      "/downloadTitle",
+      "下载 StoryForge {version}？",
+      "Download StoryForge {version}?",
+      "Télécharger StoryForge {version} ?",
+      "StoryForge {version} herunterladen?",
+      "Scaricare StoryForge {version}?",
+      "¿Descargar StoryForge {version}?"
+    ],
+    [
+      "domain:native-client",
+      "/downloadDetail",
+      "从项目 GitHub Release 下载。下载期间可以继续使用，安装需要另行确认。",
+      "Download from the project’s GitHub Releases. You can keep working during the download. Installation requires separate confirmation.",
+      "Le téléchargement provient des publications GitHub du projet. Vous pouvez continuer à travailler pendant le téléchargement. L’installation exige une confirmation distincte.",
+      "Der Download erfolgt aus den GitHub-Releases des Projekts. Sie können währenddessen weiterarbeiten. Die Installation muss gesondert bestätigt werden.",
+      "Scarica dalle release GitHub del progetto. Puoi continuare a lavorare durante il download. L’installazione richiede una conferma separata.",
+      "La descarga procede de los lanzamientos de GitHub del proyecto. Puedes seguir trabajando durante la descarga. La instalación requiere otra confirmación."
+    ],
+    [
+      "domain:native-client",
+      "/installLater",
+      "稍后安装",
+      "Install later",
+      "Installer plus tard",
+      "Später installieren",
+      "Installa più tardi",
+      "Instalar más tarde"
+    ],
+    [
+      "domain:native-client",
+      "/exitInstallerFolder",
+      "退出并打开安装包文件夹",
+      "Quit and open installer folder",
+      "Quitter et ouvrir le dossier du programme d’installation",
+      "Beenden und Installationsordner öffnen",
+      "Esci e apri la cartella del programma di installazione",
+      "Salir y abrir la carpeta del instalador"
+    ],
+    [
+      "domain:native-client",
+      "/exitInstall",
+      "退出并安装",
+      "Quit and install",
+      "Quitter et installer",
+      "Beenden und installieren",
+      "Esci e installa",
+      "Salir e instalar"
+    ],
+    [
+      "domain:native-client",
+      "/installTitle",
+      "保存完成后安装更新？",
+      "Install the update after saving?",
+      "Installer la mise à jour après l’enregistrement ?",
+      "Update nach dem Speichern installieren?",
+      "Installare l’aggiornamento dopo aver salvato?",
+      "¿Instalar la actualización después de guardar?"
+    ],
+    [
+      "domain:native-client",
+      "/installMac",
+      "请先结束生成任务并导出重要作品的完整备份。客户端将退出并打开安装镜像，请将 StoryForge 拖入“应用程序”替换旧版本；保留原有数据。",
+      "Finish generation tasks and export a complete backup of important works first. The client will quit and open the disk image. Drag StoryForge into Applications to replace the old version and keep your existing data.",
+      "Terminez les tâches de génération et exportez une sauvegarde complète des œuvres importantes. Le client quittera et ouvrira l’image disque. Glissez StoryForge dans Applications pour remplacer l’ancienne version en conservant vos données.",
+      "Beenden Sie Generierungsaufgaben und exportieren Sie eine vollständige Sicherung wichtiger Werke. Der Client wird beendet und das Installationsabbild geöffnet. Ziehen Sie StoryForge nach Programme, um die alte Version zu ersetzen und Ihre Daten zu behalten.",
+      "Termina le attività di generazione ed esporta un backup completo delle opere importanti. Il client uscirà e aprirà l’immagine disco. Trascina StoryForge in Applicazioni per sostituire la vecchia versione mantenendo i dati esistenti.",
+      "Termina las tareas de generación y exporta una copia completa de las obras importantes. El cliente saldrá y abrirá la imagen de disco. Arrastra StoryForge a Aplicaciones para sustituir la versión anterior y conservar los datos existentes."
+    ],
+    [
+      "domain:native-client",
+      "/installArch",
+      "请先保存作品并结束生成任务。客户端将退出并打开安装包文件夹，请在该目录的终端运行 sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst，按系统提示确认安装。",
+      "Save your work and finish generation tasks first. The client will quit and open the installer folder. In a terminal in that folder, run sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst and confirm installation when prompted.",
+      "Enregistrez vos œuvres et terminez les tâches de génération. Le client quittera et ouvrira le dossier du paquet. Dans un terminal ouvert dans ce dossier, exécutez sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst et confirmez l’installation.",
+      "Speichern Sie Ihre Werke und beenden Sie Generierungsaufgaben. Der Client wird beendet und der Paketordner geöffnet. Führen Sie dort im Terminal sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst aus und bestätigen Sie die Installation.",
+      "Salva le opere e termina le attività di generazione. Il client uscirà e aprirà la cartella del pacchetto. Nel terminale di quella cartella esegui sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst e conferma l’installazione.",
+      "Guarda tus obras y termina las tareas de generación. El cliente saldrá y abrirá la carpeta del paquete. En una terminal de esa carpeta ejecuta sudo pacman -U StoryForge-{version}-arch-x64.pkg.tar.zst y confirma la instalación."
+    ],
+    [
+      "domain:native-client",
+      "/installWindows",
+      "请先结束生成任务并导出重要作品的完整备份。安装会退出客户端；不会清除客户端数据。",
+      "Finish generation tasks and export a complete backup of important works first. Installation will quit the client and will not clear its data.",
+      "Terminez les tâches de génération et exportez une sauvegarde complète des œuvres importantes. L’installation fermera le client sans effacer ses données.",
+      "Beenden Sie Generierungsaufgaben und exportieren Sie eine vollständige Sicherung wichtiger Werke. Die Installation beendet den Client, ohne seine Daten zu löschen.",
+      "Termina le attività di generazione ed esporta un backup completo delle opere importanti. L’installazione chiuderà il client senza cancellarne i dati.",
+      "Termina las tareas de generación y exporta una copia completa de las obras importantes. La instalación cerrará el cliente sin borrar sus datos."
+    ],
+    [
+      "domain:native-client",
+      "/openInstallerFailed",
+      "无法打开已校验的安装包，请重新检查并下载更新。当前版本仍可使用。",
+      "The verified installer could not be opened. Check for updates and download again. You can keep using the current version.",
+      "Impossible d’ouvrir le programme d’installation vérifié. Recherchez les mises à jour et téléchargez à nouveau. Vous pouvez continuer à utiliser la version actuelle.",
+      "Das geprüfte Installationspaket konnte nicht geöffnet werden. Suchen Sie erneut nach Updates und laden Sie das Paket herunter. Die aktuelle Version kann weiterverwendet werden.",
+      "Impossibile aprire il pacchetto di installazione verificato. Cerca gli aggiornamenti e scaricalo di nuovo. Puoi continuare a usare la versione attuale.",
+      "No se pudo abrir el instalador verificado. Busca actualizaciones y vuelve a descargarlo. Puedes seguir usando la versión actual."
+    ],
+    [
+      "domain:native-client",
+      "/androidDebug",
+      "测试包不接收正式更新。覆盖升级验证需使用相同签名的正式构建。",
+      "Test packages do not receive stable updates. In-place upgrade checks require a release build with the same signing key.",
+      "Les paquets de test ne reçoivent pas de mises à jour stables. Les vérifications de mise à niveau exigent une version de production avec la même signature.",
+      "Testpakete erhalten keine stabilen Updates. Für die Prüfung eines Upgrades ohne Neuinstallation ist ein Release-Build mit demselben Signaturschlüssel erforderlich.",
+      "I pacchetti di test non ricevono aggiornamenti stabili. Per verificare un aggiornamento sul posto serve una build di rilascio con la stessa firma.",
+      "Los paquetes de prueba no reciben actualizaciones estables. Las pruebas de actualización sin desinstalar requieren una compilación de lanzamiento con la misma firma."
+    ],
+    [
+      "domain:native-client",
+      "/androidNetwork",
+      "无法检查 GitHub 更新，请检查网络后重试。当前版本仍可使用。",
+      "GitHub could not be checked for updates. Check your connection and try again. You can keep using the current version.",
+      "Impossible de rechercher les mises à jour sur GitHub. Vérifiez votre connexion, puis réessayez. Vous pouvez continuer à utiliser la version actuelle.",
+      "GitHub konnte nicht auf Updates geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Die aktuelle Version kann weiterverwendet werden.",
+      "Impossibile cercare aggiornamenti su GitHub. Controlla la connessione e riprova. Puoi continuare a usare la versione attuale.",
+      "No se pudo buscar actualizaciones en GitHub. Comprueba la conexión y vuelve a intentarlo. Puedes seguir usando la versión actual."
+    ],
+    [
+      "domain:native-client",
+      "/androidDownloadDetail",
+      "从项目 GitHub Release 下载，完成后还需系统确认安装。",
+      "Download from the project’s GitHub Releases. The system will ask you to confirm installation afterwards.",
+      "Le téléchargement provient des publications GitHub du projet. Le système vous demandera ensuite de confirmer l’installation.",
+      "Der Download erfolgt aus den GitHub-Releases des Projekts. Anschließend müssen Sie die Installation im System bestätigen.",
+      "Scarica dalle release GitHub del progetto. Al termine il sistema chiederà di confermare l’installazione.",
+      "La descarga procede de los lanzamientos de GitHub del proyecto. Después, el sistema te pedirá confirmar la instalación."
+    ],
+    [
+      "domain:native-client",
+      "/androidDownloadFailed",
+      "更新包下载或校验失败（网络、完整性、版本或签名）。未安装任何更新，可重新检查后重试。",
+      "The update could not be downloaded or verified (network, integrity, version or signature). No update was installed. Check again and retry.",
+      "Le téléchargement ou la vérification a échoué (réseau, intégrité, version ou signature). Aucune mise à jour n’a été installée. Vérifiez à nouveau, puis réessayez.",
+      "Download oder Prüfung des Updates fehlgeschlagen (Netzwerk, Integrität, Version oder Signatur). Es wurde kein Update installiert. Prüfen Sie erneut und versuchen Sie es noch einmal.",
+      "Download o verifica dell’aggiornamento non riusciti (rete, integrità, versione o firma). Nessun aggiornamento è stato installato. Controlla di nuovo e riprova.",
+      "Falló la descarga o verificación de la actualización (red, integridad, versión o firma). No se instaló ninguna actualización. Comprueba de nuevo y vuelve a intentarlo."
+    ],
+    [
+      "domain:native-client",
+      "/androidInstallDetail",
+      "请先保存编辑、结束生成任务，并为重要作品导出完整备份。系统确认后覆盖安装，不要卸载旧版。若系统要求允许安装，授权后返回此处再次点安装。",
+      "Save your edits, finish generation tasks and export a complete backup of important works. Confirm the system’s in-place installation without uninstalling the old version. If installation permission is required, grant it, return here and select Install again.",
+      "Enregistrez vos modifications, terminez les tâches de génération et exportez une sauvegarde complète des œuvres importantes. Confirmez l’installation par-dessus l’ancienne version sans la désinstaller. Si une autorisation est demandée, accordez-la, revenez ici et sélectionnez à nouveau Installer.",
+      "Speichern Sie Ihre Änderungen, beenden Sie Generierungsaufgaben und exportieren Sie eine vollständige Sicherung wichtiger Werke. Bestätigen Sie die Installation über die alte Version, ohne diese zu deinstallieren. Erteilen Sie bei Bedarf die Installationsberechtigung, kehren Sie hierher zurück und wählen Sie erneut Installieren.",
+      "Salva le modifiche, termina le attività di generazione ed esporta un backup completo delle opere importanti. Conferma l’installazione sopra la vecchia versione senza disinstallarla. Se è richiesta l’autorizzazione all’installazione, concedila, torna qui e seleziona di nuovo Installa.",
+      "Guarda los cambios, termina las tareas de generación y exporta una copia completa de las obras importantes. Confirma la instalación sobre la versión anterior sin desinstalarla. Si se requiere permiso para instalar, concédelo, vuelve aquí y selecciona Instalar de nuevo."
+    ],
+    [
+      "domain:native-client",
+      "/androidInstallFailed",
+      "无法打开安装程序，请重新检查更新。未清除任何作品数据。",
+      "The installer could not be opened. Check for updates again. No work data was cleared.",
+      "Impossible d’ouvrir le programme d’installation. Recherchez à nouveau les mises à jour. Aucune œuvre n’a été effacée.",
+      "Das Installationsprogramm konnte nicht geöffnet werden. Suchen Sie erneut nach Updates. Es wurden keine Werkdaten gelöscht.",
+      "Impossibile aprire il programma di installazione. Cerca di nuovo gli aggiornamenti. Nessun dato delle opere è stato cancellato.",
+      "No se pudo abrir el instalador. Busca actualizaciones de nuevo. No se borraron datos de las obras."
+    ],
+    [
+      "domain:native-client",
+      "/filePrepareFailed",
+      "无法准备导出文件",
+      "The export file could not be prepared.",
+      "Impossible de préparer le fichier d’export.",
+      "Die Exportdatei konnte nicht vorbereitet werden.",
+      "Impossibile preparare il file di esportazione.",
+      "No se pudo preparar el archivo de exportación."
+    ],
+    [
+      "domain:native-client",
+      "/fileWriteFailed",
+      "导出写入失败，原作品保留",
+      "The export could not be written. The original work has been preserved.",
+      "Impossible d’écrire l’export. L’œuvre d’origine a été conservée.",
+      "Der Export konnte nicht geschrieben werden. Das ursprüngliche Werk wurde beibehalten.",
+      "Impossibile scrivere l’esportazione. L’opera originale è stata conservata.",
+      "No se pudo escribir la exportación. La obra original se ha conservado."
+    ],
+    [
+      "domain:native-client",
+      "/fileBusy",
+      "另一个文件正在保存",
+      "Another file is being saved.",
+      "Un autre fichier est en cours d’enregistrement.",
+      "Eine andere Datei wird gerade gespeichert.",
+      "È in corso il salvataggio di un altro file.",
+      "Se está guardando otro archivo."
+    ],
+    [
+      "domain:native-client",
+      "/fileDialogFailed",
+      "无法打开系统文件保存窗口",
+      "The system’s file save dialog could not be opened.",
+      "Impossible d’ouvrir la boîte de dialogue d’enregistrement du système.",
+      "Der Speicherdialog des Systems konnte nicht geöffnet werden.",
+      "Impossibile aprire la finestra di salvataggio del sistema.",
+      "No se pudo abrir el diálogo del sistema para guardar archivos."
+    ],
+    [
+      "domain:native-client",
+      "/fileCancelled",
+      "已取消保存，备份尚未完成",
+      "Saving was cancelled. The backup has not been completed.",
+      "L’enregistrement a été annulé. La sauvegarde n’est pas terminée.",
+      "Das Speichern wurde abgebrochen. Die Sicherung wurde nicht abgeschlossen.",
+      "Il salvataggio è stato annullato. Il backup non è stato completato.",
+      "Se canceló el guardado. La copia de seguridad no se ha completado."
+    ],
+    [
+      "domain:native-client",
+      "/fileSaveFailed",
+      "保存失败，请重新导出。目标文件可能不完整，原作品保留。",
+      "Saving failed. Export again. The destination file may be incomplete; the original work has been preserved.",
+      "L’enregistrement a échoué. Exportez à nouveau. Le fichier de destination peut être incomplet ; l’œuvre d’origine a été conservée.",
+      "Das Speichern ist fehlgeschlagen. Exportieren Sie erneut. Die Zieldatei ist möglicherweise unvollständig; das ursprüngliche Werk wurde beibehalten.",
+      "Salvataggio non riuscito. Esporta di nuovo. Il file di destinazione potrebbe essere incompleto; l’opera originale è stata conservata.",
+      "No se pudo guardar. Exporta de nuevo. El archivo de destino puede estar incompleto; la obra original se ha conservado."
+    ],
+    [
+      "domain:native-client",
+      "/networkFailed",
+      "桌面网络请求失败或已取消；不会自动换地址或重发。",
+      "The desktop network request failed or was cancelled. It will not be redirected or resent automatically.",
+      "La requête réseau du client a échoué ou a été annulée. Elle ne sera ni redirigée ni renvoyée automatiquement.",
+      "Die Desktop-Netzwerkanfrage ist fehlgeschlagen oder wurde abgebrochen. Sie wird nicht automatisch umgeleitet oder erneut gesendet.",
+      "La richiesta di rete del client non è riuscita o è stata annullata. Non verrà reindirizzata o inviata di nuovo automaticamente.",
+      "La solicitud de red del cliente falló o se canceló. No se redirigirá ni reenviará automáticamente."
+    ],
+    [
+      "domain:native-client",
+      "/streamInterrupted",
+      "桌面网络流中断；结果可能未知，请检查生成记录。",
+      "The desktop network stream was interrupted. The outcome may be unknown; check the generation records.",
+      "Le flux réseau du client a été interrompu. Le résultat peut être inconnu ; consultez les traces de génération.",
+      "Der Desktop-Netzwerkstream wurde unterbrochen. Das Ergebnis ist möglicherweise unbekannt; prüfen Sie die Generierungsprotokolle.",
+      "Il flusso di rete del client è stato interrotto. L’esito potrebbe essere sconosciuto; controlla i registri di generazione.",
+      "Se interrumpió el flujo de red del cliente. El resultado puede ser desconocido; revisa los registros de generación."
+    ],
+    [
+      "domain:native-client",
+      "/nativeNetworkFailed",
+      "原生请求失败或已取消；发送结果可能未知。不会自动重试。",
+      "Native request failed or cancelled; delivery may be unknown. No automatic retry.",
+      "La requête native a échoué ou a été annulée ; son envoi peut avoir un résultat inconnu. Aucun nouvel essai automatique.",
+      "Die native Anfrage ist fehlgeschlagen oder wurde abgebrochen; der Übermittlungsstatus ist möglicherweise unbekannt. Kein automatischer Wiederholungsversuch.",
+      "La richiesta nativa non è riuscita o è stata annullata; l’esito dell’invio potrebbe essere sconosciuto. Nessun tentativo automatico.",
+      "La solicitud nativa falló o se canceló; el resultado del envío puede ser desconocido. No se reintentará automáticamente."
+    ],
+    [
+      "domain:native-client",
+      "/nativeStreamInterrupted",
+      "原生网络流中断",
+      "Native stream interrupted",
+      "Flux natif interrompu",
+      "Nativer Stream unterbrochen",
+      "Flusso nativo interrotto",
+      "Flujo nativo interrumpido"
     ]
   ]
 }

@@ -10177,6 +10177,39 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "native-client-122",
+      "date": "2026-12-02",
+      "baseCommit": "dcf5e6019",
+      "status": "native-language-bridge-and-owned-client-copy-integrated;whole-project-pending",
+      "scope": [
+        "62 complete native-client messages in the single six-column table, projected to web dictionaries and generated desktop/Android assets.",
+        "Shared global language selection reaches native startup/exit, folder permissions, update confirmation, Android saving and owned network failure messages; author text, permissions and install/save gates remain.",
+        "Native synchronization participates in the existing atomic language controller; stale commands reconcile to committed UI language without model or update reissue. Known legacy errors reproject; unknown originals remain closed diagnostics.",
+        "Continuous table checks detect stale native assets. Native-only and resource-only changes select the English common client paths and all-column resource checks."
+      ],
+      "evidence": [
+        {
+          "command": "Targeted native/DOM/state/save/legacy/recovery checks, strict App and modified-test types, strict new native module types, syntax, lint, resources and source gate",
+          "result": "Passed, including 38 distinct Vitest cases. Foreign columns share the same mounted panel and native selection without another update check/download/install. Exploratory expanded tooling types also exposed pre-existing untyped script errors; no all-tooling-types claim."
+        },
+        {
+          "command": "Player, App/PWA, Android Web; Android compile, five unit cases and Debug APK; artifact readback",
+          "result": "Passed using the existing local toolchain and offline Gradle. Original App/Android bundle limits pass; 372 native messages match built chunks and APK native/web assets exactly. No foreground app, app installation, external model, release, deployment or full native visual acceptance."
+        }
+      ],
+      "remaining": [
+        "Shared feedback and remaining diagnostic presentation, installers/native platform display, other product/player/help/media/counting surfaces and final integration/release under the common-path verification policy.",
+        "Whole project remains incomplete and all foreign locales remain ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { installUpdater } from './updater.mjs'
+import { nativeClientText } from './language.mjs'
 /** @param {NodeJS.Platform} [platform] */
-function fixture(platform = 'win32') {
-  const handlers = new Map(), calls = []
+function fixture(platform = 'win32', locale = 'zh-CN') {
+  const handlers = new Map(), calls = [], prompts = []
   const autoUpdater = Object.assign(new EventEmitter(), {
     checkForUpdates: async () => { calls.push('check'); autoUpdater.emit('update-available', { version: '4.0.1' }) },
     downloadUpdate: async () => { calls.push('download'); autoUpdater.emit('update-downloaded') },
@@ -18,10 +19,11 @@ function fixture(platform = 'win32') {
   installUpdater({
     app: { isPackaged: true, getVersion: () => '4.0.0', quit: () => calls.push('quit') }, window, origin: 'http://localhost:17831',
     ipcMain: { handle: (key, callback) => handlers.set(key, callback) },
-    dialog: { showMessageBox: async () => ({ response }) }, approveExit: () => calls.push('approve-exit'), autoUpdater, platform,
+    dialog: { showMessageBox: async (_window, options) => { prompts.push(options); return { response } } },
+    text: (key, params) => nativeClientText(locale, key, params), approveExit: () => calls.push('approve-exit'), autoUpdater, platform,
   })
   const event = { sender: window.webContents, senderFrame: mainFrame }
-  return { autoUpdater, calls, event, allow: () => { response = 1 }, invoke: (method, sender = event) => handlers.get('client-update:' + method)(sender) }
+  return { autoUpdater, calls, prompts, event, setLocale: value => { locale = value }, allow: () => { response = 1 }, invoke: (method, sender = event) => handlers.get('client-update:' + method)(sender) }
 }
 test('no automatic download, exit installation, downgrade or prerelease', () => {
   const { autoUpdater } = fixture()
@@ -56,4 +58,22 @@ test('Arch confirms a verified package handoff without invoking the Windows inst
   await f.invoke('download')
   await f.invoke('install')
   assert.deepEqual(f.calls, ['check', 'download', 'open-installer', 'approve-exit', 'quit'])
+})
+
+test('English download and installation keep their confirmations and a stored failure reprojects without another update call', async () => {
+  const f = fixture('win32', 'en')
+  await f.invoke('check')
+  f.allow()
+  await f.invoke('download')
+  assert.equal(f.prompts[0].message, 'Download StoryForge 4.0.1?')
+  assert.deepEqual(f.prompts[0].buttons, ['Cancel', 'Download update'])
+  await f.invoke('install')
+  assert.equal(f.prompts[1].message, 'Install the update after saving?')
+  assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'install'])
+  f.autoUpdater.emit('error', new Error('private upstream cause'))
+  const before = [...f.calls]
+  assert.equal((await f.invoke('state')).errorKey, 'updateNetwork')
+  f.setLocale('fr')
+  assert.equal((await f.invoke('state')).error, nativeClientText('fr', 'updateNetwork'))
+  assert.deepEqual(f.calls, before)
 })

@@ -9,6 +9,7 @@ import { CORE_CATALOGS } from './resources'
 import { createLanguageController } from './state'
 import type { MessageKey, MessageParams } from './types'
 import { availableBrowserLocales, readInitialBrowserLocale } from './browser-locale'
+import { syncClientLanguage } from '../lib/platform/client-language'
 
 export type { LangCode } from './catalog'
 export type { MessageKey, MessageParams } from './types'
@@ -18,6 +19,7 @@ export { isLanguagePreviewEnabled } from './browser-locale'
 function updateDocument(locale: LangCode) {
   if (typeof document === 'undefined') return
   document.documentElement.lang = LOCALE_CATALOG.find(item => item.code === locale)!.htmlLang
+  void syncClientLanguage(locale).catch(() => console.warn('[SF_NATIVE_LOCALE_SYNC_FAILED]'))
 }
 
 /** All currently implemented core dictionaries are bundled; domain loading follows this boundary. */
@@ -32,10 +34,19 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
   await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareWorldFieldUiLocale(locale)])
 }
 
+async function prepareNativeLanguage(locale: LangCode, isCurrent: () => boolean): Promise<void> {
+  try { await syncClientLanguage(locale) } finally {
+    // A newer request may fail while an earlier native command is still pending.
+    // Reconcile to the committed UI language; this cannot issue a model request.
+    if (!isCurrent()) await syncClientLanguage(controller.getLang())
+  }
+}
+
 const controller = createLanguageController({
   initialLocale: readInitialBrowserLocale(),
   preparedLocales: SUPPORTED_LOCALES,
   prepare: prepareLocale,
+  beforeCommit: prepareNativeLanguage,
   persist: locale => localStorage.setItem(LANGUAGE_STORAGE_KEY, locale),
   onCommit: updateDocument,
 })

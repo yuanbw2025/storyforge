@@ -20,7 +20,8 @@ import { registerStoryForgeServiceWorker } from './lib/pwa/register-service-work
 import { installRuntimeDiagnostics, recordRuntimeDiagnosticError } from './lib/diagnostics/runtime-errors'
 import FailureFeedbackPanel from './components/shared/FailureFeedbackPanel'
 import StartupFailure from './components/system/StartupFailure'
-import { initializeLanguage } from './i18n'
+import { getLang, initializeLanguage } from './i18n'
+import { syncClientLanguage } from './lib/platform/client-language'
 import './index.css'
 
 initializeLanguage()
@@ -60,6 +61,7 @@ async function bootstrap() {
     const { installAndroidFetch } = await import('./lib/platform/android-fetch')
     await installAndroidFetch()
   }
+  if (!IS_SHOWCASE) await syncClientLanguage(getLang())
   if (!IS_SHOWCASE) {
     // Optional diagnostics must not delay database startup or block an offline editor.
     void nativeTelemetryAllowed().then(allowed => {

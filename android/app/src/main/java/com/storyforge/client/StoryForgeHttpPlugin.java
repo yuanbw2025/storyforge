@@ -136,7 +136,7 @@ public class StoryForgeHttpPlugin extends Plugin {
                 call.resolve(result);
             } catch (Exception ignored) {
                 active.remove(id); transfer.close();
-                call.reject("Native request failed or cancelled; delivery may be unknown. No automatic retry.");
+                call.reject(ClientLanguage.text(getContext(), "nativeNetworkFailed"));
             }
         });
     }
@@ -195,7 +195,7 @@ public class StoryForgeHttpPlugin extends Plugin {
                 call.resolve(result);
             } catch (Exception ignored) {
                 active.remove(id); transfer.close();
-                call.reject("Native request failed or cancelled; delivery may be unknown. No automatic retry.");
+                call.reject(ClientLanguage.text(getContext(), "nativeNetworkFailed"));
             }
         });
     }
@@ -213,7 +213,7 @@ public class StoryForgeHttpPlugin extends Plugin {
                 if (count >= 0) result.put("data", Base64.encodeToString(buffer, 0, count, Base64.NO_WRAP));
                 else { active.remove(id); transfer.close(); }
                 call.resolve(result);
-            } catch (Exception ignored) { active.remove(id); transfer.close(); call.reject("Native stream interrupted"); }
+            } catch (Exception ignored) { active.remove(id); transfer.close(); call.reject(ClientLanguage.text(getContext(), "nativeStreamInterrupted")); }
         });
     }
     @PluginMethod public void cancel(PluginCall call) {

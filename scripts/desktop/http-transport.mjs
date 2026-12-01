@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { nativeClientText } from './language.mjs'
 /** @typedef {{sender: unknown, senderFrame: {url: string} | null}} Caller */
 /** @typedef {{id:string,url:string,method:string,headers:Record<string,string>,body?:string,bodySha256?:string,chunkIndex?:number|string,totalChunks?:number|string}} OpenOptions */
 /** @typedef {{abort:AbortController,timer?:ReturnType<typeof setTimeout>,reader?:ReadableStreamDefaultReader<Uint8Array>,pending?:Buffer,reading?:boolean}} ActiveRequest */
@@ -7,8 +8,8 @@ import { createHash } from 'node:crypto'
 const NATIVE_BODY_CHUNK_BYTES = 4 * 1024 * 1024
 // Only the trusted desktop main frame can use this pull-based transport.
 // It is not an HTTP listener or a renderer-accessible Node/Electron API.
-/** @param {{window:{webContents:{mainFrame:{url:string},on:import("node:events").EventEmitter["on"]}},ipcMain:{handle:(channel:string,handler:(event:Caller,options:OpenOptions)=>unknown)=>unknown},origin:string,fetch:RelayFetch}} dependencies */
-export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFetch }) {
+/** @param {{window:{webContents:{mainFrame:{url:string},on:import("node:events").EventEmitter["on"]}},ipcMain:{handle:(channel:string,handler:(event:Caller,options:OpenOptions)=>unknown)=>unknown},origin:string,fetch:RelayFetch,text?:(key:string)=>string}} dependencies */
+export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFetch, text = key => nativeClientText('zh-CN', key) }) {
   /** @type {Map<string, ActiveRequest>} */
   const active = new Map()
   /** @type {Map<string, PendingBody>} */
@@ -101,7 +102,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
       return { status: response.status, headers: resultHeaders }
     } catch {
       cancel(id)
-      throw new Error('桌面网络请求失败或已取消；不会自动换地址或重发。')
+      throw new Error(text('networkFailed'))
     }
   })
   ipcMain.handle('client-http:openChunked', async (event, options) => {
@@ -174,7 +175,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
       return { status: response.status, headers: resultHeaders }
     } catch {
       cancel(id)
-      throw new Error('桌面网络请求失败或已取消；不会自动换地址或重发。')
+      throw new Error(text('networkFailed'))
     }
   })
   ipcMain.handle('client-http:read', async (event, { id }) => {
@@ -189,7 +190,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
       const bytes = Buffer.from(chunk.value)
       item.pending = bytes.subarray(64 * 1024)
       return { done: false, data: bytes.subarray(0, 64 * 1024).toString('base64') }
-    } catch { cancel(id); throw new Error('桌面网络流中断；结果可能未知，请检查生成记录。') }
+    } catch { cancel(id); throw new Error(text('streamInterrupted')) }
     finally { item.reading = false }
   })
   ipcMain.handle('client-http:cancel', (event, { id }) => { trusted(event); validId(id); cancel(id) })

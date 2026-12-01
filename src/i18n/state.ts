@@ -6,6 +6,7 @@ export function createLanguageController(options: {
   initialLocale: LangCode
   preparedLocales?: readonly LangCode[]
   prepare: (locale: LangCode) => Promise<void>
+  beforeCommit?: (locale: LangCode, isCurrent: () => boolean) => Promise<void>
   persist?: (locale: LangCode) => void
   onCommit?: (locale: LangCode) => void
 }) {
@@ -38,6 +39,8 @@ export function createLanguageController(options: {
       const requestedRevision = ++revision
       try {
         await options.prepare(locale)
+        if (requestedRevision !== revision) return false
+        if (options.beforeCommit) await options.beforeCommit(locale, () => requestedRevision === revision)
       } catch (error) {
         if (requestedRevision !== revision) return false
         throw error

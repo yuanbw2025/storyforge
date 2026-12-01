@@ -160,6 +160,21 @@ export function catalogsFromTable(table, groups) {
   return { values, missing }
 }
 
+/** Native processes read generated assets, without loading the web application. */
+export function projectNativeClientResources(root, messages, catalog, write = false) {
+  for (const values of Object.values(messages)) if (Object.values(values).some(value => typeof value !== 'string')) throw Error('Native client messages must be plain string entries')
+  const content = JSON.stringify({ version: 1, catalog, messages }, null, 2) + '\n'
+  const targets = ['scripts/desktop/locales.json', 'android/app/src/main/assets/storyforge-native-locales.json']
+  const differences = []
+  for (const relative of targets) {
+    const file = path.join(root, relative)
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) continue
+    differences.push(relative)
+    if (write) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content) }
+  }
+  return differences
+}
+
 async function main() {
   const mode = process.argv[2] ?? '--check', file = path.join(defaultRoot, 'i18n/translations.json')
   const groups = await discoverCatalogs(defaultRoot)
@@ -181,6 +196,8 @@ async function main() {
       else for (const locale of LOCALES) if (!same(group.values[locale],values.get(group.id)[locale])) group.write(locale, values.get(group.id)[locale])
     }
   }
+  if (values.has('domain:native-client')) differences.push(...projectNativeClientResources(defaultRoot,
+    values.get('domain:native-client'), read(path.join(defaultRoot, 'src/i18n/catalog.json')), mode === '--write'))
   if(mode==='--write') {
     const file=path.join(defaultRoot,'src/i18n/catalog-source-hashes.json'), manifest=read(file)
     for(const group of groups) {

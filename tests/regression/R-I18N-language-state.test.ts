@@ -28,6 +28,26 @@ describe('locale matching and readiness', () => {
 })
 
 describe('atomic language changes', () => {
+  it('does not send a stale prepared language to the native client and suppresses an obsolete native failure', async () => {
+    const source = deferred()
+    const native = vi.fn(async (_locale: string) => {})
+    const controller = createLanguageController({ initialLocale: 'en', prepare: locale => locale === 'fr' ? source.promise : Promise.resolve(), beforeCommit: native })
+    const first = controller.changeLanguage('fr')
+    await controller.changeLanguage('de')
+    source.resolve()
+    expect(await first).toBe(false)
+    expect(native.mock.calls.map(call => call[0])).toEqual(['de'])
+    expect(controller.getLang()).toBe('de')
+
+    const waiting = deferred()
+    const second = createLanguageController({ initialLocale: 'en', prepare: async () => {}, beforeCommit: locale => locale === 'fr' ? waiting.promise : Promise.resolve() })
+    const obsolete = second.changeLanguage('fr')
+    await Promise.resolve()
+    await second.changeLanguage('de')
+    waiting.reject(new Error('obsolete native failure'))
+    expect(await obsolete).toBe(false)
+    expect(second.getLang()).toBe('de')
+  })
   it('does not publish or persist before preparation and preserves the previous language on failure', async () => {
     const load = deferred()
     const persist = vi.fn()

@@ -6,7 +6,7 @@ module.exports = {
   toolsets: { nsis: '1.2.1' },
   directories: { output: 'release/windows', buildResources: 'public' },
   extraMetadata: { main: 'scripts/desktop/main.mjs' },
-  files: ['dist/**', 'scripts/desktop/**', 'scripts/distribution/server.mjs', 'scripts/distribution/proxies.mjs', 'scripts/distribution/diagnostics.mjs', 'scripts/local-codex/**', 'package.json', 'LICENSE'],
+  files: ['dist/**', 'scripts/desktop/**', 'src/i18n/message-contract.mjs', 'scripts/distribution/server.mjs', 'scripts/distribution/proxies.mjs', 'scripts/distribution/diagnostics.mjs', 'scripts/local-codex/**', 'package.json', 'LICENSE'],
   extraResources: localTtsResourceFiles().map(file => ({ from: file, to: `local-tts/${file}` })),
   asar: true,
   afterExtract: preserveDesktopNotices,

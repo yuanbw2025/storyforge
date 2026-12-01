@@ -8,6 +8,7 @@ import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
+import { createDesktopLanguage, installLanguageBridge, nativeClientText } from './language.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // This identity, profile and origin are part of the data contract. Never randomize them.
@@ -19,6 +20,8 @@ app.setAppUserModelId('com.storyforge.client')
 let window
 let server
 let exitApproved = false
+/** @type {ReturnType<typeof createDesktopLanguage> | undefined} */
+let language
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   const diagnostics = desktopDiagnostics(app.getPath('userData'), `v${app.getVersion()}+local`)
@@ -32,6 +35,8 @@ else {
   })
   app.on('second-instance', () => { window?.restore(); window?.focus() })
   app.whenReady().then(async () => {
+    language = createDesktopLanguage({ app })
+    const text = language.text
     server = createPortableServer({ webRoot: join(root, '../../dist'),
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(17831, '127.0.0.1', resolve) })
@@ -41,8 +46,9 @@ else {
       webPreferences: { preload: join(root, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true },
     })
     window = mainWindow
-    installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin })
-    installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
+    installLanguageBridge({ language, window: mainWindow, ipcMain, origin, app })
+    installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin, text })
+    installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch, text })
     ipcMain.handle('client-diagnostics:read', event => {
       if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
       return diagnostics.read()
@@ -70,18 +76,19 @@ else {
       if (exitApproved) return
       event.preventDefault()
       void dialog.showMessageBox(mainWindow, {
-        type: 'question', buttons: ['继续使用', '退出'], defaultId: 0, cancelId: 0,
-        message: '退出 StoryForge？', detail: '请先确认编辑已保存、生成任务已结束。退出会中断仍在运行的任务。',
+        type: 'question', buttons: [text('keepUsing'), text('exit')], defaultId: 0, cancelId: 0,
+        message: text('exitTitle'), detail: text('exitDetail'),
       }).then(({ response }) => { if (response === 1) { exitApproved = true; app.quit() } })
     })
     const packageUpdater = /** @type {Partial<Record<NodeJS.Platform, typeof createMacUpdater>>} */ ({ darwin: createMacUpdater, linux: createArchUpdater })[process.platform]
     const autoUpdater = packageUpdater ? packageUpdater({ app, shell }) : updater.autoUpdater
-    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater, approveExit: () => { exitApproved = true } })
+    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater, text, approveExit: () => { exitApproved = true } })
     mainWindow.on('unresponsive', () => diagnostics.record('NativeUnresponsive', { process: 'renderer', reason: 'unresponsive' }))
     mainWindow.once('ready-to-show', () => mainWindow.show())
     await mainWindow.loadURL(origin + '/storyforge/')
   }).catch(() => {
-    dialog.showErrorBox('StoryForge 无法启动', '无法启动客户端本地服务。请检查端口 17831 是否被占用；为保留作品数据，客户端不会更换地址。')
+    const text = language?.text ?? ((/** @type {string} */ key) => nativeClientText('zh-CN', key))
+    dialog.showErrorBox(text('startupTitle'), text('startupDetail'))
     exitApproved = true
     app.quit()
   })

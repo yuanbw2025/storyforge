@@ -1,11 +1,12 @@
 import { basename, isAbsolute } from 'node:path'
+import { nativeClientText } from './language.mjs'
 
 /** Install only the author-facing directory permissions needed by the desktop
  * workspace picker. Chromium still selects the directory and owns its grants;
  * this does not create a filesystem IPC bridge or override permission checks.
- * @param {{session:import('electron').Session,window:import('electron').BrowserWindow,dialog:Pick<import('electron').Dialog,'showMessageBox'>,origin:string}} options
+ * @param {{session:import('electron').Session,window:import('electron').BrowserWindow,dialog:Pick<import('electron').Dialog,'showMessageBox'>,origin:string,text?:(key:string,params?:Record<string,string|number>)=>string}} options
  */
-export function installFileSystemPermissions({ session, window, dialog, origin }) {
+export function installFileSystemPermissions({ session, window, dialog, origin, text = (key, params) => nativeClientText('zh-CN', key, params) }) {
   const contents = window.webContents
   let navigation = 0
   contents.on('did-start-navigation', (_event, _url, _inPlace, isMainFrame) => { if (isMainFrame) navigation++ })
@@ -34,10 +35,10 @@ export function installFileSystemPermissions({ session, window, dialog, origin }
     const documentFrame = contents.mainFrame
     const startedAtNavigation = navigation
     void dialog.showMessageBox(window, {
-      type: 'question', title: '项目文件夹权限',
-      message: `允许 StoryForge ${details.fileAccessType === 'writable' ? '读写' : '读取'}所选文件夹“${basename(details.filePath)}”？`,
-      detail: '仅授权当前选定的文件夹。关联位置不会自动移动或写入作品；首次写入仍需在数据管理中核对确认。',
-      buttons: ['取消', '允许'], defaultId: 0, cancelId: 0, noLink: true,
+      type: 'question', title: text('folderTitle'),
+      message: text(details.fileAccessType === 'writable' ? 'folderWrite' : 'folderRead', { folder: basename(details.filePath) }),
+      detail: text('folderDetail'),
+      buttons: [text('cancel'), text('allow')], defaultId: 0, cancelId: 0, noLink: true,
     }).then(({ response }) => callback(response === 1 && navigation === startedAtNavigation && trusted(details)
       && contents.mainFrame === documentFrame && contents.mainFrame.url === documentUrl),
       () => callback(false))
@@ -52,10 +53,10 @@ export function installFileSystemPermissions({ session, window, dialog, origin }
     const documentFrame = contents.mainFrame
     const startedAtNavigation = navigation
     void dialog.showMessageBox(window, {
-      type: 'warning', title: '请选择普通项目文件夹',
-      message: '这个位置受系统保护，不能作为项目文件夹。',
-      detail: '请选择专门的普通子文件夹。原绑定和文件不会改变。',
-      buttons: ['重新选择', '取消'], defaultId: 1, cancelId: 1, noLink: true,
+      type: 'warning', title: text('restrictedTitle'),
+      message: text('restrictedMessage'),
+      detail: text('restrictedDetail'),
+      buttons: [text('chooseAgain'), text('cancel')], defaultId: 1, cancelId: 1, noLink: true,
     }).then(({ response }) => callback(response === 0 && navigation === startedAtNavigation && trusted({ requestingUrl: documentUrl })
       && contents.mainFrame === documentFrame ? 'tryAgain' : 'deny'),
       () => callback('deny'))

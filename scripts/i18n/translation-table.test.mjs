@@ -1,12 +1,32 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {LOCALES,tableFromCatalogs,catalogsFromTable} from './translation-table.mjs'
+import {LOCALES,tableFromCatalogs,catalogsFromTable,projectNativeClientResources} from './translation-table.mjs'
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
 
 const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[locale,{
   'a/b~c':{message:locale==='zh-CN'?'完整正文\n{value} “台词”':'Full text\n{value} “dialogue”'},
   count:{$plural:locale==='zh-CN'?{other:'{count} 项'}:{one:'{count} item',other:'{count} items'}},
   empty:'', numeric:12,
 }]))})
+
+test('native build assets are projected from the same columns and stale or missing copies are detected',()=>{
+  const root=mkdtempSync(join(tmpdir(),'storyforge-native-i18n-'))
+  try{
+    const messages=Object.fromEntries(LOCALES.map(locale=>[locale,{message:locale==='zh-CN'?'原文':'Translated message'}])),catalog={en:{ready:false}}
+    const missing=projectNativeClientResources(root,messages,catalog)
+    assert.equal(missing.length,2)
+    projectNativeClientResources(root,messages,catalog,true)
+    assert.deepEqual(projectNativeClientResources(root,messages,catalog),[])
+    for(const file of missing)assert.deepEqual(JSON.parse(readFileSync(join(root,file),'utf8')),{version:1,catalog,messages})
+    writeFileSync(join(root,missing[0]),'{}')
+    assert.deepEqual(projectNativeClientResources(root,messages,catalog),[missing[0]])
+    projectNativeClientResources(root,{...messages,en:{message:'Edited translation'}},catalog,true)
+    assert.equal(JSON.parse(readFileSync(join(root,missing[1]),'utf8')).messages.en.message,'Edited translation')
+    assert.throws(()=>projectNativeClientResources(root,group().values,catalog),/plain string/)
+  }finally{rmSync(root,{recursive:true,force:true})}
+})
 
 test('one table round-trips complete multiline text, pointers, plurals and nontext values in all six columns',()=>{
   const source=group(),table=tableFromCatalogs([source]),result=catalogsFromTable(JSON.parse(JSON.stringify(table)),[source])
