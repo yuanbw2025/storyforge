@@ -1,5 +1,17 @@
 # Pending development and branch audit
 
+## December 1: Branch review and local language/atlas follow-up
+
+Reviewed successful baseline `335e634c` through `b074eb64`. The initial complete inventory has 323 branches, 37 worktrees including detached, 42 heads outside main ancestry and eight dirty worktrees. Deduplicate ancestry, stable patches, net changes and actual implementation; delivered theme/Markdown slices are not whole missing source-branch features.
+
+- `feat/i18n-implementation-20261127` grew from 198 non-equivalent patches/767 net files to 309/1,579. Its previous ten dirty entries are committed and the worktree is clean. Still unmerged: local language/protocol/runtime error-chain coverage does not enable all website languages. Three internationalization planning commits remain separate.
+- `feat/world-atlas-skill` grew from two to eight non-equivalent commits/54 net files. Independent Skill/atlas follow-up remains outside product main, not a new application entry or live integration.
+- Five academy commits, four private-art commits/430 art entries and other existing dirty content are unchanged. Feedback 6, import 3, old extraction 9, old release 5, tool metadata 2, old budgets 31 and history/backup contracts 30 remain untouched: no committing, pushing, merging or cleaning them.
+- The 032 source's 14 commits outside main still have zero net change. Old template/save/Markdown sources, merged power/history slices, validation variants and zero-net chat planning retain their deduplicated scope. Complete 037/physical IMEs/all-device acceptance remain incomplete; the session-to-view entity-completion parameter gap remains.
+
+[#574](https://github.com/yuanbw2025/storyforge/pull/574) remains open and deduplicated against delivered consumers; [#675](https://github.com/yuanbw2025/storyforge/pull/675) only archives traffic. See [versions](/en/updates/compatibility) for formal 4.0.11 versus #910 follow-up. Full branch paths, commits and differences stay private. Older dated entries follow.
+
+
 ## November 29: Local development, source deduplication and pending scope
 
 Reviewed 137 mainline merges from successful baseline `22764e67` through `2d342326`. The initial full inventory has 298 branches, 37 worktrees including detached, and 41 heads outside main ancestry. After correcting a transient Git observation during this task's checkout, nine other worktrees have uncommitted status. Deduplicate ancestry, stable patches, net differences and implementation rather than counting commits as features.

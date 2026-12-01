@@ -1,5 +1,10 @@
 # Longform: outlines, scene beats, and prose
 
+## December 1: Read character introductions, author notes and notes
+
+Secondary-character introductions, chapter author notes and note content now support safe Markdown reading. Editing retains complete source and original domain saving; names, identifiers, enums and active input are not rendered automatically. Failed saves keep drafts (#905). Cancelling a large paste before confirmation ends normally without changing prose/database. Actual parsing failures remain visible rather than becoming adoptable drafts (#892).
+
+
 ## November 29: Confirm prose, note and summary persistence
 
 Automatic drafts, manual prose saves and status saves verify the current chapter and actual update. Missing/cross-work chapters or zero-row updates no longer report success. New input and composition tails entered while waiting remain; failures keep the draft for explicit retry. Volume/chapter summaries, outline previews, author notes, scene outlines and story arcs/stages also show actual field persistence; wait before closing (#732/#740/#743/#758/#767).

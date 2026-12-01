@@ -1,5 +1,10 @@
 # Models and APIs
 
+## December 1: Legacy Sonnet notices follow the exact connection
+
+Exact official legacy Sonnet 4.5 connections now show retirement notices, without applying the same status indiscriminately to private compatible endpoints, other providers or Bedrock. Saved models, addresses, credentials, defaults and transport are not automatically replaced. Check the actual service/original request rather than implicitly switching or regenerating. This #910 mainline follow-up is outside fixed v4.0.11 and does not establish availability of a real connection (#886/#910).
+
+
 ## November 29: New Kimi defaults and legacy-model notices
 
 New Kimi connections default to `kimi-k3`; saved legacy models, addresses, credentials, presets and routes are not migrated automatically. Notices apply only to registered official endpoints/same-origin proxies, without assuming private compatible addresses share that lifecycle. K3 follows its fixed sampling protocol without sending the retained temperature. Explicit output constraints use the appropriate parameter; unknown independent output capability does not invent a cap. Reasoning/prose remain separate, with actual usage and request receipts checked (#882).

@@ -1,8 +1,8 @@
 # Install and launch
 
-## Current stable version: v4.0.9
+## Current stable version: v4.0.11
 
-Download [v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.9-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
+Download [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.11-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
 
 <details>
 <summary>Earlier installation notes (historical)</summary>

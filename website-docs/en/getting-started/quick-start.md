@@ -1,5 +1,14 @@
 # Quick start
 
+## December 1: Themes, fonts and workspace surfaces
+
+Open General settings → Theme appearance. First use or an unknown theme value selects the first-listed Ember theme; valid saved choices still restore. The current 25 themes include Green landscape, River mountains, Ink mountains, Rainy study, Forest dawn, Warm xuan, Celadon ink, Fountain blue, Sepia paper, Jade stones, Cinnabar ink, Qinglan lake and Warm xuan Wenkai, alongside existing choices (#885/#888/#895/#896/#898/#899/#907).
+
+The 14 supported scene themes offer Workspace surface opacity: 0% reveals the complete background, 100% uses opaque surfaces. Current initial/reset defaults are 100%. Each theme remembers local preferences independently, including saved zero values; earlier 60%/75% defaults are historical. Text, inputs, overlays, product-owned images and game high-contrast surfaces retain independent readable backgrounds (#890/#891/#894/#899/#900/#906).
+
+Warm xuan uses Ma Shan Zheng calligraphy throughout. Separate Warm xuan Wenkai uses LXGW WenKai TC consistently for titles, navigation and default prose. Fonts are self-hosted with the application. Explicit author prose-font choices take priority. Themes do not rewrite manuscripts, layout or work data, and the two themes remember opacity separately (#901/#902/#907).
+
+
 Complete a first manual writing cycle. AI generation time and cost depend on your provider.
 
 ## 1. Open the app
