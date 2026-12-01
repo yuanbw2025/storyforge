@@ -117,19 +117,35 @@ export function refineAtlasScene(input: AtlasScene, plan: AtlasSourcePlan, seed:
       if (place.kind === 'island' && f?.kind !== 'land') {
         const rng = seedRandom(seed + plane.name + place.name + ':island')
         const center = f ? anchor(f) : parent ? anchor(parent) : [g.width * 0.8, g.height * 0.5] as Point
+        const radius = 8 + rng() * 8
+        const outline: Point[] = Array.from({ length: 16 }, (_, i) => {
+          const t = i * Math.PI / 8, r = radius * (0.76 + rng() * 0.4)
+          return [Math.cos(t) * r, Math.sin(t) * r * 0.7]
+        })
+        const waterPoint = (p: Point) => p[0] > 3 && p[0] < g.width - 3 && p[1] > 3 && p[1] < g.height - 3
+          && !onLand(p) && (!parent || parent.kind !== 'water' || atlasRingContains(p, parent.points))
+        const fits = (p: Point) => waterPoint(p) && outline.every(([x, y]) => waterPoint([p[0] + x, p[1] + y]))
         let selected: Point | undefined
         for (let n = 0; n < 80; n++) {
           const p: Point = n === 0 ? center : [center[0] + (rng() - 0.5) * 180, center[1] + (rng() - 0.5) * 140]
-          if (p[0] > 24 && p[0] < g.width - 24 && p[1] > 24 && p[1] < g.height - 24 && !onLand(p)
-            && (!parent || parent.kind !== 'water' || atlasRingContains(p, parent.points))) { selected = p; break }
+          if (fits(p)) { selected = p; break }
+        }
+        // A model anchor can be deep inland. Search the whole eligible sea,
+        // rather than declaring it impossible after a few nearby random probes.
+        // This only places an inferred island; existing continents never move.
+        if (!selected) {
+          const b = parent?.kind === 'water' ? bounds(parent)
+            : { left: 3, right: g.width - 3, top: 3, bottom: g.height - 3 }
+          let cost = Infinity
+          for (let y = 0; y < 48; y++) for (let x = 0; x < 72; x++) {
+            const p: Point = [b.left + (x + 0.5) / 72 * (b.right - b.left), b.top + (y + 0.5) / 48 * (b.bottom - b.top)]
+            const distance = squared(p, center)
+            if (distance < cost && fits(p)) { selected = p; cost = distance }
+          }
         }
         if (selected) {
           if (f) { f.kind = 'region'; f.points = [selected] }
-          const radius = 8 + rng() * 8
-          const ring: Point[] = Array.from({ length: 16 }, (_, i) => {
-            const t = i * Math.PI / 8, r = radius * (0.76 + rng() * 0.4)
-            return [selected![0] + Math.cos(t) * r, selected![1] + Math.sin(t) * r * 0.7]
-          })
+          const ring: Point[] = outline.map(([x, y]) => [selected[0] + x, selected[1] + y])
           f = { kind: 'land', name: place.name, rank: 1, points: ring }; features.push(f)
           refreshSurfaces()
           change(plane.name, place.name, '根据岛屿设定补齐推测岛面', place.quote)

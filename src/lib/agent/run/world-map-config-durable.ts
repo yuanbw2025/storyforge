@@ -7,7 +7,9 @@ import {
   readVoronoiMapPromptTemplateSnapshotV1,
 } from '../../ai/adapters/voronoi-map-adapter'
 import type { AIConfig, ChatMessage, WorkspaceScope, WorldNode } from '../../types'
-import { atlasDraftPrompt, atlasReviewPrompt, parseAtlasDraft } from '../../world-map/atlas/draft'
+import { atlasDraftPrompt, parseAtlasDraft } from '../../world-map/atlas/draft'
+import { atlasSourcePlanPromptV1, atlasGeometryPromptV1, parseAtlasPlanV1, composeAtlasDraftV1, type AtlasPlanV1 } from '../../world-map/atlas/planning'
+import { completeWorldMapOutputV1, WORLD_MAP_MAX_PARTS_PER_STAGE_V1, WORLD_MAP_CONTINUATION_INSTRUCTION_V1, WorldMapOutputIncompleteErrorV1 } from '../../world-map/atlas/complete-output'
 import type { MapGenConfig } from '../../world-map/engine'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
@@ -45,6 +47,7 @@ export const WORLD_MAP_CONFIG_VERIFIER_SET_V1 = 'world-map-config-terminal-v1' a
 export const WORLD_MAP_CONTEXT_SOURCE_KEYS_V1 = ['worldview', 'geography', 'codex', 'locations'] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
+class WorldMapProtocolErrorV1 extends Error {}
 
 export interface WorldMapConfigCandidateV1 {
   version: 1
@@ -79,6 +82,7 @@ interface WorldMapConfigAdoptionIntentV1 {
 
 export type WorldMapConfigBoundaryV1 =
   | 'model.requested'
+  | 'sources.reused'
   | 'model.responded'
   | 'candidate.checkpoint'
   | 'candidate.persisted'
@@ -148,7 +152,7 @@ function contract(scope: WorkspaceScope, worldGroupId: number | null, node: Worl
   const skill = getAgentSkillV1('world-origin.map-config', 'world-origin')
   return {
     version: 1 as const,
-    objective: `为世界节点 #${node.id} “${node.name}”生成可确认地图配置${atlas ? grounded ? '（地理依据核对与制图细化）' : '（兼容坐标草图）' : ''}`,
+    objective: `为世界节点 #${node.id} “${node.name}”生成可确认地图配置${atlas ? grounded ? '（地理资料整理与地图绘制）' : '（兼容坐标草图）' : ''}`,
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId },
     permissions: {
@@ -161,10 +165,10 @@ function contract(scope: WorkspaceScope, worldGroupId: number | null, node: Worl
     },
     executionBindings: [{ stepId: WORLD_MAP_CONFIG_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
     budget: {
-      maxModelCalls: atlas && grounded ? 2 : 1,
+      maxModelCalls: atlas && grounded ? 2 * WORLD_MAP_MAX_PARTS_PER_STAGE_V1 : 1,
       maxToolCalls: 0,
       maxInputTokens: inputBudgetTokens,
-      maxOutputTokens: atlas && grounded ? requireFixedBudgetValueV1(skill.maxOutputTokens) * 2 : skill.maxOutputTokens,
+      maxOutputTokens: atlas && grounded ? requireFixedBudgetValueV1(skill.maxOutputTokens) * 2 * WORLD_MAP_MAX_PARTS_PER_STAGE_V1 : skill.maxOutputTokens,
       maxAttemptsPerStep: 1,
       maxProtocolErrors: 0,
     },
@@ -255,11 +259,13 @@ async function assembleWorldMapContext(
   return assembled
 }
 
-async function promptEvidence(contextText: string, nodeName: string, atlas = false) {
+async function promptEvidence(contextText: string, nodeName: string, atlas = false, grounded = atlas) {
   if (atlas) {
-    const messages = atlasDraftPrompt(contextText, nodeName)
-    const template = { layout: atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}'),
-      review: atlasReviewPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', '{{MODEL_DRAFT}}', '{{DRAFT_DIAGNOSTICS}}') }
+    const messages = grounded ? atlasSourcePlanPromptV1(contextText, nodeName) : atlasDraftPrompt(contextText, nodeName)
+    const template = grounded ? { sources: atlasSourcePlanPromptV1('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}'),
+      geometry: atlasGeometryPromptV1('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', '{{VERIFIED_GEOGRAPHY_PLAN}}'),
+      continuation: WORLD_MAP_CONTINUATION_INSTRUCTION_V1 }
+      : { layout: atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}') }
     return {
       messages,
       promptTemplateHash: await hashCanonicalValue(template),
@@ -272,6 +278,42 @@ async function promptEvidence(contextText: string, nodeName: string, atlas = fal
     promptTemplateHash: await hashCanonicalValue(readVoronoiMapPromptTemplateSnapshotV1()),
     promptHash: await hashCanonicalValue(messages),
   }
+}
+
+/** Re-parse a saved answer locally after a protocol fix. Matching the complete
+ * source prompt prevents reuse across worlds, targets, edits or prompt changes. */
+async function reusableAtlasPlan(scope: WorkspaceScope, worldGroupId: number | null, nodeId: number, promptHash: string, source: string, target: string, allowGeometryReuse: boolean) {
+  let sourceOnly: { raw: string; plan: AtlasPlanV1; geometryRaw?: string; contractHash: string; checkpointHash: string } | null = null
+  const runs = (await readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }))
+    .filter(row => row.status === 'failed' && sameWorldGroup(row.worldGroupId, worldGroupId)
+      && contractTargetsWorldNode(row.contractJson, nodeId)).sort((a,b) => (b.id ?? 0) - (a.id ?? 0))
+  for (const row of runs) {
+    try {
+      const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, row.id)
+      const payload = checkpoint?.resumePayload as { kind?: string; raw?: string; geographyRaw?: string; promptHash?: string } | undefined
+      if (!checkpoint || payload?.promptHash !== promptHash) continue
+      const raw = payload.kind === 'world-map-source-plan' ? payload.raw : payload.geographyRaw
+      if (typeof raw !== 'string') continue
+      const plan = parseAtlasPlanV1(raw, source, target)
+      let geometryRaw: string | undefined
+      if (allowGeometryReuse && payload.kind === 'world-map-geometry-output' && typeof payload.raw === 'string') {
+        const geometry = atlasGeometryPromptV1(source, target, JSON.stringify(plan))
+        const expectedBinding = await hashCanonicalValue({ binding: checkpoint.snapshot.contract.executionBindings?.[0], phase: 'geometry', geometry })
+        const requested = checkpoint.snapshot.events.some(event => event.type === 'model.requested'
+          && event.payload.bindingHash === expectedBinding)
+        if (requested) {
+          try {
+            parseAtlasDraft(composeAtlasDraftV1(plan, payload.raw), source, { requireSourcePlan: true, existingNamesOnly: true })
+            geometryRaw = payload.raw
+          } catch { /* Keep the valid source plan, request new geometry only after an explicit click. */ }
+        }
+      }
+      const reusable = { raw, plan, geometryRaw, contractHash: checkpoint.checkpoint.contractHash, checkpointHash: checkpoint.checkpoint.checkpointHash }
+      if (geometryRaw !== undefined) return reusable
+      sourceOnly ??= reusable
+    } catch { /* Invalid or stale answers remain auditable, never reused. */ }
+  }
+  return sourceOnly
 }
 
 async function contextInputHash(assembled: Awaited<ReturnType<typeof assembleWorldMapContext>>): Promise<string> {
@@ -361,7 +403,7 @@ async function currentEvidence(
 ) {
   const node = await readTargetNode(scope, candidate.worldGroupId, candidate.worldNodeId)
   const assembled = await assembleWorldMapContext(scope, candidate.worldGroupId, inputBudgetTokens)
-  const prompt = await promptEvidence(assembled.text, node.name, !!(candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene))
+  const prompt = await promptEvidence(assembled.text, node.name, !!(candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene), !!candidate.mapConfig.atlasSourcePlan)
   const currentConfigHash = await hashAdoptFieldValueV1(node.mapConfigJSON)
   return {
     node,
@@ -443,15 +485,19 @@ export async function generateWorldMapConfigCandidateV1(input: {
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(assembled.text, node.name, input.atlasDraft)
-  snapshot = await append(input.scope, snapshot, 'model.requested', {
-    stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
-    attempt: 1,
+  const prompt = await promptEvidence(assembled.text, node.name, input.atlasDraft, input.atlasDraft && input.groundedAtlas !== false)
+  const reusable = input.atlasDraft && input.groundedAtlas !== false
+    ? await reusableAtlasPlan(input.scope, input.worldGroupId, node.id, prompt.promptHash, assembled.text, node.name, !node.mapConfigJSON) : null
+  if (!reusable) snapshot = await append(input.scope, snapshot, 'model.requested', {
+    stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1,
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  let responseRaw = ''
+  let geographyPlan: AtlasPlanV1 | undefined
+  let geographyRaw: string | undefined
   try {
-    await input.onDurableBoundary?.('model.requested', snapshot)
+    if (!reusable) await input.onDurableBoundary?.('model.requested', snapshot)
     const aiConfig = input.aiConfig && input.atlasDraft
       ? worldMapDraftDispatchConfigV1(input.aiConfig, getAgentSkillV1('world-origin.map-config', 'world-origin').maxOutputTokens)
       : input.aiConfig
@@ -465,48 +511,87 @@ export async function generateWorldMapConfigCandidateV1(input: {
     // resolution. Grounded extraction uses the verified structured/non-thinking
     // Agnes mode; legacy free-coordinate composition retains its planning mode.
     const resolved = !input.runAI ? resolveRequestConfig(aiConfig!, meta) : undefined
-    const options = input.atlasDraft ? {
+    const options = {
       responseFormat: 'json_object' as const,
       ...(resolved?.config.provider === 'agnes' && resolved.config.model === 'agnes-2.5-flash'
         ? { thinkingMode: input.groundedAtlas !== false ? 'disabled' as const : 'enabled' as const } : {}),
-    } : undefined
-    raw = await (input.runAI
-      ? input.runAI(prompt.messages)
-      : chat(prompt.messages, resolved!.config, meta, undefined, undefined, options, resolved))
+    }
+    const dispatch = async (messages: ChatMessage[], phase: 'sources' | 'geometry'): Promise<string> => {
+      if (!input.atlasDraft || input.groundedAtlas === false) return input.runAI
+        ? input.runAI(messages) : chat(messages, resolved!.config, meta, undefined, undefined, options, resolved)
+      return completeWorldMapOutputV1({ messages,
+        dispatch: async (partMessages, result, part) => {
+          responseRaw = await (input.runAI ? input.runAI(partMessages)
+            : chat(partMessages, resolved!.config, meta, undefined, result,
+              part > 1 ? { ...options, responseFormat: undefined } : options, resolved))
+          return responseRaw
+        },
+        savePartial: async (prefix, part) => {
+          snapshot = await append(input.scope, snapshot, 'model.responded', {
+            stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, outputHash: await hashCanonicalValue({ raw: responseRaw }),
+          })
+          const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id,
+            resumePayload: { version: 1, kind: 'world-map-partial-layout', phase, part, raw: prefix, responseRaw,
+              finishReason: 'length', promptHash: prompt.promptHash } })
+          snapshot = saved.snapshot
+        },
+        beforeContinue: async (partMessages, part) => {
+          snapshot = await append(input.scope, snapshot, 'model.requested', {
+            stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1,
+            bindingHash: await hashCanonicalValue({ binding: snapshot.contract.executionBindings?.[0], phase, part, messages: partMessages }),
+          })
+          await input.onDurableBoundary?.('model.requested', snapshot)
+        },
+      })
+    }
+    raw = reusable ? reusable.raw : await dispatch(prompt.messages, 'sources')
     if (input.atlasDraft && input.groundedAtlas !== false) {
-      snapshot = await append(input.scope, snapshot, 'model.responded', {
-        stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, outputHash: await hashCanonicalValue({ raw }),
+      if (!reusable) snapshot = await append(input.scope, snapshot, 'model.responded', {
+        stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, outputHash: await hashCanonicalValue({ raw: responseRaw }),
       })
       const recorded = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id,
-        resumePayload: { version: 1, kind: 'world-map-layout-before-review', raw, promptHash: prompt.promptHash } })
+        resumePayload: { version: 1, kind: 'world-map-source-plan', raw, promptHash: prompt.promptHash,
+          ...(reusable ? { reusedFrom: { contractHash: reusable.contractHash, checkpointHash: reusable.checkpointHash } } : {}) } })
       snapshot = recorded.snapshot
-      let diagnostics: string
+      if (reusable) await input.onDurableBoundary?.('sources.reused', snapshot)
       try {
-        const checked = parseAtlasDraft(raw, assembled.text, { existingNamesOnly: true, requireSourcePlan: true })
-        diagnostics = JSON.stringify({ issues: checked.atlasQuality?.issues, layers: checked.atlasScene?.planes.map(p=>({
-          name:p.name, features:p.geometry.features.reduce<Record<string,number>>((counts,f)=>{counts[f.kind]=(counts[f.kind]??0)+1;return counts},{})
-        })) })
-      } catch (error) { diagnostics = error instanceof Error ? error.message : '初稿无法解析，需按协议重新组织。' }
-      const review = atlasReviewPrompt(assembled.text, node.name, raw, diagnostics)
-      snapshot = await append(input.scope, snapshot, 'model.requested', {
+        geographyPlan = parseAtlasPlanV1(raw, assembled.text, node.name)
+        geographyRaw = raw
+      } catch (error) {
+        throw Object.assign(new WorldMapProtocolErrorV1(error instanceof Error ? error.message : '地图地理资料无效。'), { cause: error })
+      }
+      const geometry = atlasGeometryPromptV1(assembled.text, node.name, JSON.stringify(geographyPlan))
+      if (!reusable?.geometryRaw) snapshot = await append(input.scope, snapshot, 'model.requested', {
         stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1,
-        bindingHash: await hashCanonicalValue({ binding: snapshot.contract.executionBindings?.[0], phase: 'review', review }),
+        bindingHash: await hashCanonicalValue({ binding: snapshot.contract.executionBindings?.[0], phase: 'geometry', geometry }),
       })
-      await input.onDurableBoundary?.('model.requested', snapshot)
-      raw = await (input.runAI ? input.runAI(review)
-        : chat(review, resolved!.config, meta, undefined, undefined, options, resolved))
+      if (!reusable?.geometryRaw) await input.onDurableBoundary?.('model.requested', snapshot)
+      raw = reusable?.geometryRaw ?? await dispatch(geometry, 'geometry')
     }
   } catch (error) {
+    if (error instanceof WorldMapOutputIncompleteErrorV1 || error instanceof WorldMapProtocolErrorV1) {
+      const code = error instanceof WorldMapOutputIncompleteErrorV1 ? 'world-map-output-incomplete' : 'world-map-protocol-failed'
+      snapshot = await append(input.scope, snapshot, 'step.failed', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
+        attempt: 1, code, retryable: false, category: 'protocol', action: 'fail' })
+      await append(input.scope, snapshot, 'run.failed', { code, retryable: false })
+      throw error
+    }
     await pauseUnsafeRun(input.scope, snapshot, 'world-map-model-outcome-unknown')
     throw error
   }
-  snapshot = await append(input.scope, snapshot, 'model.responded', {
+  if (!reusable?.geometryRaw) snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
     attempt: 1,
-    outputHash: await hashCanonicalValue({ raw }),
+    outputHash: await hashCanonicalValue({ raw: input.atlasDraft && input.groundedAtlas !== false ? responseRaw : raw }),
   })
   try {
-    await input.onDurableBoundary?.('model.responded', snapshot)
+    if (!reusable?.geometryRaw) await input.onDurableBoundary?.('model.responded', snapshot)
+    {
+      const recorded = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id,
+        resumePayload: { version: 1, kind: input.atlasDraft ? 'world-map-geometry-output' : 'world-map-model-output', raw, responseRaw,
+          ...(geographyRaw === undefined ? {} : { geographyRaw }), promptHash: prompt.promptHash } })
+      snapshot = recorded.snapshot
+    }
   } catch (error) {
     await pauseUnsafeRun(input.scope, snapshot, 'world-map-model-result-uncheckpointed')
     throw error
@@ -514,7 +599,8 @@ export async function generateWorldMapConfigCandidateV1(input: {
 
   let mapConfig: MapGenConfig
   try {
-    mapConfig = input.atlasDraft ? parseAtlasDraft(raw, assembled.text, { existingNamesOnly: true, requireSourcePlan: input.groundedAtlas !== false }) : parseVoronoiMapConfig(raw, assembled.text)
+    mapConfig = input.atlasDraft ? parseAtlasDraft(geographyPlan ? composeAtlasDraftV1(geographyPlan, raw) : raw,
+      assembled.text, { existingNamesOnly: true, requireSourcePlan: input.groundedAtlas !== false }) : parseVoronoiMapConfig(raw, assembled.text)
     if (mapConfig.mapName !== node.name) throw new Error('模型返回的 mapName 与冻结目标世界节点名称不一致。')
   } catch (error) {
     snapshot = await append(input.scope, snapshot, 'step.failed', {
@@ -546,7 +632,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
     contextInputHash: await contextInputHash(assembled),
     promptTemplateHash: prompt.promptTemplateHash,
     promptHash: prompt.promptHash,
-    modelOutputHash: await hashCanonicalValue({ raw }),
+    modelOutputHash: await hashCanonicalValue(geographyRaw === undefined ? { raw } : { geographyRaw, raw }),
     mapConfig,
     mapConfigJSON,
     mapConfigHash: await hashCanonicalValue(mapConfig),

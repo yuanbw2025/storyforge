@@ -49,6 +49,17 @@ describe('有据地理关系成为项目自动制图能力', () => {
     expect(map.atlasQuality?.issues.some(i => i.name === '青屿' && i.severity === 'error')).toBe(true)
     expect(map.atlasScene!.planes[0].geometry.features.filter(f => f.kind === 'land')).toHaveLength(1)
   })
+  it('岛屿锚点远离水域时搜索所属海域，整片岛面留在水中且不移动大陆', () => {
+    const raw = proposal()
+    raw.planes[0].features[3] = ['region','青岛',1,'100,300']
+    const result = parseAtlasDraft(JSON.stringify(raw), source, { requireSourcePlan: true })
+    const features = result.atlasScene!.planes[0].geometry.features
+    const water = features.find(f => f.name === '海域')!, island = features.find(f => f.name === '青屿' && f.kind === 'land')!
+    expect(island.points.every(p => atlasRingContains(p, water.points))).toBe(true)
+    expect(features.find(f => f.name === '云洲')!.points).toEqual([[50,50],[650,50],[650,600],[50,600]])
+    expect(result.atlasQuality?.issues.some(i => i.name === '青屿' && i.severity === 'error')).toBe(false)
+    expect(parseAtlasDraft(JSON.stringify(raw), source, { requireSourcePlan: true })).toEqual(result)
+  })
   it('拒绝伪造引文、未登记上级、循环归属和没有依据清单的退化输出', () => {
     const badQuote = proposal(); badQuote.sourcePlan.places[0][4] = '原文没有的世界'
     expect(() => parseAtlasSourcePlan(badQuote.sourcePlan, source, ['主界'])).toThrow(/逐字引文/)
@@ -68,6 +79,28 @@ describe('有据地理关系成为项目自动制图能力', () => {
     expect(parseAtlasSourcePlan(raw, source, ['主界']).places[0].quote).toBe(source)
     raw.places[0][4] = '@g9999'
     expect(() => parseAtlasSourcePlan(raw, source, ['主界'])).toThrow(/逐字引文/)
+  })
+  it('接受模型合写的多个有效段落编号，但只保留同时支持名称和上级的原文', () => {
+    const text = '云洲绵延千里。\n云洲有北国。\n北国北部有松林。'
+    const plan = { places: [['主界','云洲','continent','','@g1@g2'],
+      ['主界','北国','country','云洲','@g1、@g2、@g3'],
+      ['主界','松林','forest','北国','@g2 @g3']], relations: [],
+    landscapes: [['主界','北国','wood','dense','@g3@g2']], aliases: [] }
+    const parsed = parseAtlasSourcePlan(plan, text, ['主界'])
+    expect(parsed.places[1].quote).toBe('云洲有北国。')
+    expect(parsed.places[2].quote).toBe('北国北部有松林。')
+    expect(parsed.places.every(p => text.includes(p.quote))).toBe(true)
+    plan.places[1][4] = '@g2@g9999'
+    expect(() => parseAtlasSourcePlan(plan, text, ['主界'])).toThrow(/编号不存在/)
+  })
+  it('多个段落分别提及两端不等于共同归属依据，也不能拼出别名依据', () => {
+    const text = '云洲绵延千里。\n北国有松林。'
+    const plan = { places: [['主界','云洲','continent','','@g1'],
+      ['主界','北国','country','云洲','@g1@g2']], relations: [], landscapes: [], aliases: [] }
+    expect(() => parseAtlasSourcePlan(plan, text, ['主界'])).toThrow(/缺少引文/)
+    const repairs = { changes: [], issues: [] }
+    expect(parseAtlasSourcePlan(plan, text, ['主界'], repairs).places[1].parent).toBe('')
+    expect(() => parseAtlasSourcePlan({ ...plan, aliases: [['云洲','北国','@g1@g2']] }, text, ['主界'])).toThrow(/别名/)
   })
   it('地区范围移回原文所属大陆，子地点跟随范围重新核对', () => {
     const raw = proposal()
@@ -116,5 +149,15 @@ describe('有据地理关系成为项目自动制图能力', () => {
     expect(map.atlasSourcePlan?.places.find(p => p.name === '瀑布')?.parent).toBe('')
     expect(map.atlasSourcePlan?.places.some(p => p.name === '空造城')).toBe(false)
     expect(map.atlasQuality?.issues.some(i => i.name === '空造城' && i.severity === 'warning')).toBe(true)
+  })
+  it('只规范已知等义地貌名称，未知填充被单独记录，不阻断其他有据地点', () => {
+    const raw = proposal()
+    raw.sourcePlan.landscapes = [['主界','北国','forest','dense','北国北部有松林。'],
+      ['主界','北国','unrecognized','dense','北国北部有松林。']]
+    const parsed = parseAtlasDraft(JSON.stringify(raw), source, { requireSourcePlan: true })
+    expect(parsed.atlasSourcePlan?.landscapes.map(row => row.kind)).toEqual(['wood'])
+    expect(parsed.atlasSourcePlan?.places.some(place => place.name === '灯城')).toBe(true)
+    expect(parsed.atlasQuality?.issues.some(issue => issue.message.includes('不受支持'))).toBe(true)
+    expect(() => parseAtlasSourcePlan(raw.sourcePlan, source, ['主界'])).toThrow(/地貌/)
   })
 })

@@ -49,10 +49,14 @@ export function parseAtlasSourcePlan(input: unknown, source: string, planes: rea
     return list.map(row => {
       if (!Array.isArray(row) || row.length !== size || row.some(v => typeof v !== 'string' || v.length > 1200)) throw Error(`地图依据 ${key} 行格式无效。`)
       const supplied = row[row.length - 1] as string
-      const references = supplied.match(/@g\d+/g) ?? []
-      // A paragraph reference resolves to the actual source, never the model's
-      // accompanying paraphrase. Identity checks below still apply to that text.
-      const quote = anchors.get(supplied) ?? (references.length === 1 ? anchors.get(references[0]) : undefined) ?? supplied
+      const references = [...new Set(supplied.match(/@g\d+/g) ?? [])]
+      if (references.some(id => !anchors.has(id))) throw Error(`地图依据 ${key} 不是登记资料的逐字引文：来源段落编号不存在。`)
+      // Models can cite several paragraphs. Select one actual paragraph that
+      // supports both names; never concatenate unrelated text into evidence.
+      const names = key === 'aliases' ? [row[0], row[1]]
+        : key === 'places' || key === 'relations' ? [row[1], row[3]] : [row[1]]
+      const cited = references.map(id => anchors.get(id)!).sort((a, b) => a.length - b.length)
+      const quote = cited.find(text => names.every(name => !name || text.includes(name))) ?? cited[0] ?? supplied
       if (!quote.trim() || !source.includes(quote)) throw Error(`地图依据 ${key} 不是登记资料的逐字引文。`)
       return [...row.slice(0, -1), quote] as string[]
     })
@@ -137,14 +141,20 @@ export function parseAtlasSourcePlan(input: unknown, source: string, planes: rea
       || predicate !== 'mobile' && (!object || !exists(plane, object))) throw Error('地图空间关系缺少有效目标或逐字依据。')
     return [{ plane, subject, predicate: predicate as AtlasRelation['predicate'], object, quote: resolved.quote }]
   })
-  const landscapes: AtlasLandscape[] = rows('landscapes', 5, 120).flatMap(([plane, rawOwner, kind, density, quote]) => {
+  const landscapes: AtlasLandscape[] = rows('landscapes', 5, 120).flatMap(([plane, rawOwner, rawKind, density, quote]) => {
     const owner = canonical(rawOwner)
+    const kind = repairs ? ({ forest: 'wood', mountain: 'ridge', swamp: 'marsh' } as Record<string,string>)[rawKind] ?? rawKind : rawKind
     if (repairs && (!exists(plane, owner) || !quote.includes(rawOwner))) {
       repairs.issues.push({ plane, name: owner, severity: 'warning', message: '地貌描述未引用包含所属地区的段落，未添加该填充。' })
       return []
     }
+    if (repairs && (!['wood', 'ridge', 'marsh', 'desert'].includes(kind) || !['sparse', 'mixed', 'dense'].includes(density))) {
+      repairs.issues.push({ plane, name: owner, severity: 'warning', message: '地貌类别或密度不受支持，已排除该填充提议，未改变已有地理设定。' })
+      return []
+    }
     if (!planes.includes(plane) || !exists(plane, owner) || !quote.includes(rawOwner)
       || !['wood', 'ridge', 'marsh', 'desert'].includes(kind) || !['sparse', 'mixed', 'dense'].includes(density)) throw Error('地图地貌描述缺少所属地区或引文依据。')
+    if (kind !== rawKind) repairs?.changes.push({ plane, name: owner, action: '规范模型使用的等义地貌类型名称，保留原文依据', quote })
     return [{ plane, owner, kind: kind as AtlasLandscape['kind'], density: density as AtlasLandscape['density'], quote }]
   })
   return { version: 1, places, relations, landscapes, aliases }

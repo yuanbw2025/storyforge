@@ -4,6 +4,7 @@
  */
 
 import type { ChatMessage, Location, Worldview } from '../../types'
+import { wholeJSONContainerTextV1 } from '../whole-json-container'
 import type {
   MapGenConfig,
   HeightmapTemplate,
@@ -287,10 +288,7 @@ function strictNames(value: unknown, label: string, max: number): string[] {
 
 /** Current closed map protocol. Malformed model output is rejected, never normalized into new facts. */
 export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenConfig {
-  const cleaned = raw.trim()
-  if (cleaned.startsWith('```') || cleaned.endsWith('```')) {
-    throw new Error('地图配置必须是纯 JSON，不得包含 Markdown 代码围栏。')
-  }
+  const cleaned = wholeJSONContainerTextV1(raw, '地图配置')
   const parsed: unknown = JSON.parse(cleaned)
   assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, '地图配置')
 

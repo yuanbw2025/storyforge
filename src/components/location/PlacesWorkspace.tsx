@@ -47,9 +47,9 @@ function PlaceLinks({ project }: { project: Project }) {
   return <div className="space-y-2 p-4 text-sm">{error && <p role="alert">{error}</p>}{lines.map((line, index) => <p key={index} className="rounded border border-border p-2">{line}</p>)}{!error && !lines.length && <p>暂无已有的地点关联。可在“城池词条”选择地点；地理树和地图数据继续保留在原视图。</p>}</div>
 }
 
-export default function PlacesWorkspace({ project, tab, onTab }: { project: Project; tab: PlacesTab; onTab: (tab: PlacesTab) => void }) {
+export default function PlacesWorkspace({ project, tab, onTab, showNavigation = true }: { project: Project; tab: PlacesTab; onTab: (tab: PlacesTab) => void; showNavigation?: boolean }) {
   return <section className="min-w-0" aria-label="地点与地图工作区">
-    <header className="border-b border-border p-4"><h2 className="font-semibold">地点与地图</h2><nav className="my-3 flex flex-wrap gap-2" aria-label="地点与地图视图">{TABS.map(([key, label]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)} className={`rounded px-3 py-1.5 text-sm ${tab === key ? 'bg-accent/10 text-accent' : 'bg-bg-base text-text-muted'}`}>{label}</button>)}</nav><p className="text-xs text-text-muted">{TABS.find(([key]) => key === tab)?.[2]}</p></header>
+    {showNavigation && <header className="border-b border-border p-4"><h2 className="font-semibold">地点与地图</h2><nav className="my-3 flex flex-wrap gap-2" aria-label="地点与地图视图">{TABS.map(([key, label]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)} className={`rounded px-3 py-1.5 text-sm ${tab === key ? 'bg-accent/10 text-accent' : 'bg-bg-base text-text-muted'}`}>{label}</button>)}</nav><p className="text-xs text-text-muted">{TABS.find(([key]) => key === tab)?.[2]}</p></header>}
     <Suspense fallback={<p role="status" className="p-4">正在读取地点资料…</p>}>
       {tab === 'locations' ? <LocationPanel project={project} /> : tab === 'geography' ? <GeographyPanel project={project} /> : tab === 'world-map' ? <WorldMapPanel project={project} /> : tab === 'city' ? <CodexPanel project={project} fixedCategoryKeys={['city']} embedded /> : <PlaceLinks project={project} />}
     </Suspense>

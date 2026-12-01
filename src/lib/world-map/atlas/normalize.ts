@@ -2,6 +2,32 @@ import { atlasRegionLabelPoint } from './inspect'
 import { ATLAS_PLACE_FEATURE_KIND, type AtlasQuality, type AtlasSourcePlan } from './source-plan'
 import type { Point } from './geometry'
 
+/** Only inferred model layouts are fitted as a whole. Author reference geometry,
+ * malformed coordinates and unbounded values retain their strict validation. */
+export function fitAtlasRowsToFrame(rows: unknown[], plane: string) {
+  const parsed: { row: unknown[]; points: Point[] }[] = []
+  let count = 0
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 4 || typeof row[3] !== 'string' || row[3].length > 4000) return { features: rows, changes: [] }
+    const words = row[3].trim().split(/\s+/)
+    if (!words.every(word => /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(word))) return { features: rows, changes: [] }
+    const points = words.map(word => word.split(',').map(Number) as Point)
+    count += points.length
+    if (count > 50000 || points.some(point => point.some(value => !Number.isFinite(value) || Math.abs(value) >= 8192))) return { features: rows, changes: [] }
+    parsed.push({ row, points })
+  }
+  const points = parsed.flatMap(feature => feature.points)
+  if (!points.length || points.every(([x,y]) => x >= 0 && x <= 1200 && y >= 0 && y <= 700)) return { features: rows, changes: [] }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const [x,y] of points) { minX = Math.min(minX,x); maxX = Math.max(maxX,x); minY = Math.min(minY,y); maxY = Math.max(maxY,y) }
+  const width = maxX-minX, height = maxY-minY
+  const scale = Math.min(width ? 1152/width : 1, height ? 652/height : 1, 1)
+  const xOffset = (1200-width*scale)/2-minX*scale, yOffset = (700-height*scale)/2-minY*scale
+  const features = parsed.map(({row,points}) => [...row.slice(0,3), points.map(([x,y]) =>
+    `${Number((x*scale+xOffset).toFixed(4))},${Number((y*scale+yOffset).toFixed(4))}`).join(' ')])
+  return { features, changes: [{ plane, name: plane, action: '将整幅推测布局等比例适配到地图画幅，完整保留地点、相对位置与形状比例', quote: '' }] }
+}
+
 /** Preserve proposed shapes while resolving the model's point/area vocabulary
  * against its quoted semantic plan. No arbitrary coordinate repair or clipping. */
 export function normalizeAtlasRows(rows: unknown[], plan: AtlasSourcePlan, plane: string) {

@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
+import { useSearchParams } from 'react-router'
 import { Check, Sparkles, Loader2, RefreshCw, Map, Box, Globe, X } from 'lucide-react'
 import { useWorldNodeStore } from '../../stores/world-node'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -39,9 +40,13 @@ export default function WorldMapPanel({ project }: Props) {
   const { nodes, activeWorldId, loadNodes, ensureRootWorld, updateNode } = useWorldNodeStore()
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const aiConfig = useAIConfigStore(state => state.config)
-
-  const atlasPreferred = new URLSearchParams(window.location.search).has('atlas')
-  const [requestedView, setViewMode] = useState<ViewMode>('saved')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const atlasPreferred = searchParams.has('atlas')
+  const requestedView: ViewMode = searchParams.get('mapView') === 'atlas' ? 'atlas'
+    : searchParams.get('mapView') === 'voronoi' ? 'voronoi' : 'saved'
+  const setViewMode = (view: 'atlas' | 'voronoi') => setSearchParams(previous => {
+    const next = new URLSearchParams(previous); next.set('mapView', view); return next
+  }, { replace: true })
 
   // 当前活跃世界的 Voronoi 配置
   const activeNode = nodes.find(node => node.id === activeWorldId)
@@ -51,12 +56,14 @@ export default function WorldMapPanel({ project }: Props) {
     try { return JSON.parse(configJSON) } catch { return undefined }
   }, [configJSON])
   const savedAtlas = Boolean(voronoiConfig?.atlasScene || voronoiConfig?.atlasDraft || voronoiConfig?.atlasReference)
-  const viewMode = requestedView === 'saved' ? (atlasPreferred || savedAtlas ? 'atlas' : 'voronoi') : requestedView
+  const viewMode = requestedView === 'saved' ? (atlasPreferred || savedAtlas || !configJSON ? 'atlas' : 'voronoi') : requestedView
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [candidate, setCandidate] = useState<WorldMapConfigCandidateV1 | null>(null)
   const [runId, setRunId] = useState<number | null>(null)
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [generationCalls, setGenerationCalls] = useState(0)
+  const [sourcesReused, setSourcesReused] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const modelInFlightNodeId = useRef<number | null>(null)
 
@@ -126,6 +133,8 @@ export default function WorldMapPanel({ project }: Props) {
     const targetWorldGroupId = scopedGroupId
     modelInFlightNodeId.current = targetWorldNodeId
     setBusy(true)
+    setGenerationCalls(0)
+    setSourcesReused(false)
     setError(null)
     try {
       const generated = await generateWorldMapConfigCandidateV1({
@@ -135,6 +144,12 @@ export default function WorldMapPanel({ project }: Props) {
         aiConfig,
         atlasDraft: viewMode === 'atlas',
         groundedAtlas: viewMode === 'atlas',
+        onDurableBoundary: async (boundary, snapshot) => {
+          if (boundary === 'sources.reused' && isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) setSourcesReused(true)
+          if (boundary === 'model.requested' && isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
+            setGenerationCalls(snapshot.events.filter(event => event.type === 'model.requested').length)
+          }
+        },
       })
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
         setCandidate(generated.candidate)
@@ -276,6 +291,9 @@ export default function WorldMapPanel({ project }: Props) {
           {/* 视图切换 */}
           <div className="flex bg-bg-elevated rounded-lg p-0.5 border border-border">
             <button
+              type="button"
+              aria-pressed={viewMode === 'voronoi'}
+              disabled={busy}
               onClick={() => setViewMode('voronoi')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors ${
                 viewMode === 'voronoi'
@@ -285,8 +303,8 @@ export default function WorldMapPanel({ project }: Props) {
             >
               <Globe className="w-3 h-3" /> 奇幻
             </button>
-            <button type="button" aria-pressed={viewMode === 'atlas'} onClick={() => setViewMode('atlas')}
-              className="px-2.5 py-1 text-xs rounded">地图图集</button>
+            <button type="button" disabled={busy} aria-pressed={viewMode === 'atlas'} onClick={() => setViewMode('atlas')}
+              className={`px-2.5 py-1 text-xs rounded ${viewMode === 'atlas' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'}`}>地图图集</button>
             <button
               type="button"
               disabled
@@ -305,7 +323,7 @@ export default function WorldMapPanel({ project }: Props) {
             {busy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                正在生成并对照原文复核地图…
+                {sourcesReused ? '已恢复地理资料，正在绘制地图' : '正在生成并校验地图'}（第 {generationCalls || 1} 次请求）…
               </>
             ) : voronoiConfig ? (
               <>
@@ -363,10 +381,9 @@ export default function WorldMapPanel({ project }: Props) {
         </div>
       )}
 
-      {/* 主内容区域：世界树 + 地图 */}
-      <div className="flex-1 flex min-h-0 rounded-lg overflow-hidden border border-border">
-        {/* 世界树侧边栏 */}
-        <WorldTreeSidebar projectId={project.id!} />
+      <WorldTreeSidebar projectId={project.id!} />
+      {/* 地图独占整行，世界树不再占据画布侧边。 */}
+      <div className="flex-1 flex min-h-0 rounded-lg overflow-hidden border border-border" aria-label="地图画布">
 
         {/* 地图区域 — 奇幻 Voronoi 地图 */}
         <div className="flex-1 min-w-0">

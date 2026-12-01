@@ -463,7 +463,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'locations': {
         const requestedTab = query.get('placeTab')
         const tab: PlacesTab = activeModule !== 'locations' ? activeModule : ['geography', 'world-map', 'city', 'links'].includes(requestedTab ?? '') ? requestedTab as PlacesTab : 'locations'
-        return <PlacesWorkspace project={project} tab={tab} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), '地点编辑保存失败')} />
+        return <PlacesWorkspace project={project} tab={tab} showNavigation={!embeddedProjectId && tab !== 'world-map'} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), '地点编辑保存失败')} />
       }
       case 'history':
         return <HistoryPanel project={project} resizableInputs={resizableInputs} />

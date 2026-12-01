@@ -4,8 +4,9 @@ import { parseAtlasReference, type AtlasKind } from './geometry'
 import { parseAtlasScene } from './scene'
 import { atlasSourceAnchors, parseAtlasSourcePlan } from './source-plan'
 import { refineAtlasScene } from './refine'
-import { normalizeAtlasRows } from './normalize'
+import { normalizeAtlasRows, fitAtlasRowsToFrame } from './normalize'
 import { atlasMissingMaterials } from './coverage'
+import { wholeJSONContainerTextV1 } from '../../ai/whole-json-container'
 
 /** In this experimental view the model proposes spatial composition. Coordinates
  * remain inferred, including when a feature's name occurs in the source. */
@@ -14,7 +15,7 @@ export function atlasDraftPrompt(source: string, target: string): ChatMessage[] 
     {
       role: 'system',
       content: `你是二维小说世界大地图制图师。只输出 JSON 对象 {"mapName":"目标名称","primaryPlane":"主体空间名","sourcePlan":{"places":[],"relations":[],"landscapes":[],"aliases":[]},"planes":[{"name":"主体空间名","features":[["land","大陆名",0,"120,40 180,60 210,120 150,180 105,100"],["city","城名",0,"152,109"]]}]}。例子只解释格式，名称必须来自资料；mapName 必须逐字等于用户给出的目标名称。不得输出 markdown、注释或其它键。
-先建立 sourcePlan，再据此布局，不能只生成一批看起来像地图的坐标。引文位置优先填写来源段落编号（如 "@g12"），系统会还原该段原文；不要改写或拼接引文。sourcePlan 固定四个数组：
+先建立 sourcePlan，再据此布局，不能只生成一批看起来像地图的坐标。输出紧凑 JSON，不用缩进和换行浪费输出篇幅。引文位置填写一个来源段落编号（如 "@g12"），选择同时含本地点及上级名称的段落；系统会还原该段原文。不要改写、拼接引文或引用不存在的编号。sourcePlan 固定四个数组：
 places 每行 ["位面名","地点规范名","类型","上级地点名或空串","资料逐字引文"]。类型只用 continent/region/country/island/city/fortress/landmark/mountain/forest/desert/marsh/river/sea/lake。系统按此区分大陆、国家、州郡、城池、宗门、岛屿和地形；重要命名地点不能因为图幅而遗漏。每个上级必须也在 places 中，或就是该位面名；没有明确归属时留空，绝不凭名称猜测。引文必须原样连续出现在资料中，并包含本地点和填写的上级名称。
 relations 每行 ["位面名","主体地点","north/south/east/west/within/coastal/mobile","对象地点或空串","资料逐字引文"]。主体和对象须在 places 中；mobile 是游移地点，对象可空。引文需同时含关系两端名称；不得把“不是、不属于、不能画进”等排除说明当作正向归属。方位资料不明时不编造关系。沿海和游移对象也须保留依据，不能把移动海雾当成一座固定城池。
 landscapes 每行 ["位面名","所属地点","wood/ridge/marsh/desert","sparse/mixed/dense","资料逐字引文"]。只提取确有依据的区域山林、荒漠和湿地描述；程序据此增加无名地形表现，不新增地名。引文必须包括所属地点名称。aliases 每行 ["规范名","别名","同时包含两名的资料逐字引文"]，同一对象只保留一个 places 条目，避免把别名当新大陆或新位面。
@@ -55,7 +56,10 @@ export function atlasReviewPrompt(source: string, target: string, draft: string,
     + '\n请逐项对照原文纠错，并返回同格式完整 JSON。重点：方位关系描述主体相对于对象的方向；“甲南方到达乙”应为甲在乙北方，不能反写。关系不明确就留空，不因名称或同段共现而认定归属。核对每个引文，quote 字段只填 @g编号；名称和上级必须真正在该段出现。避免把联盟覆盖整个世界、把州郡放入别国、把海岛画成文字点。凡缺少陆地轮廓或区域范围应补齐合理推测形状，保留所有有据重要地点。不要删掉原文条件来让几何检查通过；修改相关轮廓使父子归属、方位和落水检查同时满足。最后保留整体连续地图构图，不拼版。' }]
 }
 export function parseAtlasDraft(raw: string, source: string, options: { existingNamesOnly?: boolean; requireSourcePlan?: boolean } = {}): MapGenConfig {
-  const doc = JSON.parse(raw)
+  let doc
+  try { doc = JSON.parse(wholeJSONContainerTextV1(raw, '地图数据')) } catch (cause) {
+    throw Object.assign(new Error('模型未返回完整、有效的地图数据；本次未保存地图。'), { cause })
+  }
   if (doc && ['mapName,planes,primaryPlane', 'mapName,planes,primaryPlane,sourcePlan'].includes(Object.keys(doc).sort().join(','))) {
     if (options.requireSourcePlan && !doc.sourcePlan) throw Error('本次制图缺少地理关系依据，未接受只有坐标的结果。')
     if (typeof doc.mapName !== 'string' || !doc.mapName.trim() || doc.mapName.length > 120
@@ -72,7 +76,9 @@ export function parseAtlasDraft(raw: string, source: string, options: { existing
       if (options.existingNamesOnly && plane.name !== doc.mapName && !source.includes(plane.name)) throw Error('位面名称未在登记资料中出现。')
       const normalized = sourcePlan ? normalizeAtlasRows(plane.features, sourcePlan, plane.name) : { features: plane.features, changes: [] }
       formatChanges.push(...normalized.changes)
-      return { name: plane.name, config: parseAtlasDraft(JSON.stringify({ mapName: plane.name, features: normalized.features }), source, { ...options, requireSourcePlan: false }) }
+      const fitted = sourcePlan ? fitAtlasRowsToFrame(normalized.features, plane.name) : { features: normalized.features, changes: [] }
+      formatChanges.push(...fitted.changes)
+      return { name: plane.name, config: parseAtlasDraft(JSON.stringify({ mapName: plane.name, features: fitted.features }), source, { ...options, requireSourcePlan: false }) }
     })
     let scene = parseAtlasScene({ version: 1, primaryPlane: doc.primaryPlane,
       planes: configs.map(({ name, config }: { name: string; config: MapGenConfig }) => ({ name, geometry: config.atlasDraft })),

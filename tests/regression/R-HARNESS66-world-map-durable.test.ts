@@ -13,6 +13,7 @@ import { parseVoronoiMapConfig } from '../../src/lib/ai/adapters/voronoi-map-ada
 import * as mapAdapter from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import * as aiClient from '../../src/lib/ai/client'
 import * as modelCapacity from '../../src/lib/ai/model-capacity'
+import * as atlasDraft from '../../src/lib/world-map/atlas/draft'
 import {
   abandonWorldMapConfigRunV1,
   adoptWorldMapConfigCandidateV1,
@@ -93,6 +94,16 @@ function response(nodeName = '潮钟界', extra: Record<string, unknown> = {}) {
     }],
     ...extra,
   })
+}
+
+function atlasPlanResponse(places = [['潮钟界','旧潮港','city','','旧潮港']]) {
+  return JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界', planeNames: ['潮钟界'],
+    sourcePlan: { places, relations: [], landscapes: [], aliases: [] } })
+}
+function atlasGeometryResponse(features: Array<Array<string | number>> = [
+  ['land','',0,'0,0 1200,0 1200,700 0,700'],['city','旧潮港',0,'300,300'],
+]) {
+  return JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界', planes: [{ name: '潮钟界', features }] })
 }
 
 async function generate(fixture: Awaited<ReturnType<typeof seed>>, options: {
@@ -187,37 +198,34 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     const fixture = await seed()
     const generated = await generateWorldMapConfigCandidateV1({
       scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true, groundedAtlas: true,
-      runAI: async () => JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界',
-        sourcePlan: { places: [['潮钟界','西陆','continent','','西陆与东海隔潮河相望']], relations: [], landscapes: [], aliases: [] },
-        planes: [{ name: '潮钟界', features: [['land','',0,'0,0 1200,0 1200,700 0,700']] }],
-      }),
+      runAI: vi.fn().mockResolvedValueOnce(atlasPlanResponse([['潮钟界','西陆','continent','','西陆与东海隔潮河相望']]))
+        .mockResolvedValueOnce(atlasGeometryResponse([['land','',0,'0,0 1200,0 1200,700 0,700']])),
     })
     expect(generated.candidate.mapConfig.atlasQuality?.issues.some(i => i.severity === 'error')).toBe(true)
     await expect(adoptWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: generated.snapshot.run.id })).rejects.toThrow(/地理约束/)
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
   })
 
-  it('实际图集生成默认要求来源清单，冻结同一连接完成布局和原文复核两次调用', async () => {
+  it('实际图集冻结同一连接先核对地理资料再绘制，只由系统组合来源与几何', async () => {
     const fixture = await seed()
     const config = { provider: 'agnes' as const, model: 'agnes-2.5-flash', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }
     vi.spyOn(modelCapacity, 'prepareModelCapacityV1').mockImplementation(async value => value)
-    const dispatch = vi.spyOn(aiClient, 'chat').mockResolvedValue(JSON.stringify({ mapName: '潮钟界', primaryPlane: '潮钟界',
-      sourcePlan: { places: [['潮钟界','旧潮港','city','','旧潮港']], relations: [], landscapes: [], aliases: [] },
-      planes: [{ name: '潮钟界', features: [['land','',0,'0,0 1200,0 1200,700 0,700'],['city','旧潮港',0,'300,300']] }],
-    }))
+    const dispatch = vi.spyOn(aiClient, 'chat').mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce(atlasGeometryResponse())
     const generated = await generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true, aiConfig: config })
     expect(dispatch).toHaveBeenCalledTimes(2)
     expect(dispatch.mock.calls[0][5]).toEqual({ responseFormat: 'json_object', thinkingMode: 'disabled' })
-    expect(dispatch.mock.calls[1][0][1].content).toContain('待复核布局')
+    expect(dispatch.mock.calls[1][0][1].content).toContain('已核对的地理计划')
     expect(dispatch.mock.calls[1][6]).toBe(dispatch.mock.calls[0][6])
-    expect(generated.snapshot.contract.budget.maxModelCalls).toBe(2)
+    expect(generated.snapshot.contract.budget.maxModelCalls).toBe(6)
     expect(generated.candidate.mapConfig.atlasSourcePlan?.places).toHaveLength(1)
     expect(generated.candidate.mapConfig.atlasQuality?.issues).toEqual([])
+    const adopted = await adoptWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: generated.snapshot.run.id })
+    expect(adopted.snapshot.projection.state).toBe('completed')
   })
 
-  it('原文复核请求失败时保留初稿检查点，停止而不重发、不覆盖正式地图', async () => {
+  it('几何绘制请求失败时保留地理资料检查点，停止而不重发、不覆盖正式地图', async () => {
     const fixture = await seed()
-    const runAI = vi.fn().mockResolvedValueOnce('{"draft":"保留原始返回"}').mockRejectedValueOnce(Error('review-outcome-unknown'))
+    const runAI = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockRejectedValueOnce(Error('review-outcome-unknown'))
     await expect(generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
       worldNodeId: fixture.worldNodeId, atlasDraft: true, runAI })).rejects.toThrow('review-outcome-unknown')
     expect(runAI).toHaveBeenCalledTimes(2)
@@ -226,6 +234,105 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(recoverable?.snapshot.projection.state).toBe('paused')
     expect(recoverable?.safeToResume).toBe(false)
     expect(recoverable?.snapshot.events.filter(e => e.type === 'checkpoint.created')).toHaveLength(1)
+  })
+
+  it('长度中断的地图先持久化再续接，同一连接完成绘制并等待作者确认', async () => {
+    const fixture = await seed()
+    const config = { provider: 'agnes' as const, model: 'agnes-2.5-flash', apiKey: 'test', baseUrl: 'https://example.invalid/v1', temperature: 0.5, maxTokens: 0 }
+    vi.spyOn(modelCapacity, 'prepareModelCapacityV1').mockImplementation(async value => value)
+    const raw = atlasPlanResponse()
+    let calls = 0
+    const dispatch = vi.spyOn(aiClient, 'chat').mockImplementation(async (_messages, _config, _meta, _signal, result) => {
+      calls++
+      if (result) result.finishReason = calls === 1 ? 'length' : 'stop'
+      if (calls === 1) return raw.slice(0, 53)
+      if (calls === 2) {
+        const checkpoints = await db.agentRunCheckpoints.where('projectId').equals(fixture.projectId).toArray()
+        expect(checkpoints.some(c => JSON.parse(c.resumePayloadJson).raw === raw.slice(0, 53))).toBe(true)
+        return raw.slice(53)
+      }
+      return atlasGeometryResponse()
+    })
+    const generated = await generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId, atlasDraft: true, aiConfig: config })
+    expect(dispatch).toHaveBeenCalledTimes(3)
+    expect(dispatch.mock.calls[1][5]?.responseFormat).toBeUndefined()
+    expect(dispatch.mock.calls[2][5]?.responseFormat).toBe('json_object')
+    expect(dispatch.mock.calls.every(call => call[6] === dispatch.mock.calls[0][6])).toBe(true)
+    expect(generated.snapshot.events.filter(event => event.type === 'model.requested')).toHaveLength(3)
+    expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('最终引用或 JSON 校验失败仍保留绘制原始返回，不自动调用或写入正式地图', async () => {
+    const fixture = await seed()
+    const raw = '{"mapName":"潮钟界","incomplete":'
+    const runAI = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce(raw)
+    await expect(generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId, atlasDraft: true, runAI })).rejects.toThrow()
+    expect(runAI).toHaveBeenCalledTimes(2)
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+    const checkpoints = await db.agentRunCheckpoints.where('projectId').equals(fixture.projectId).toArray()
+    expect(checkpoints.some(c => {
+      const payload = JSON.parse(c.resumePayloadJson)
+      return payload.kind === 'world-map-geometry-output' && payload.raw === raw
+    })).toBe(true)
+    expect(await readRecoverableWorldMapConfigRunV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId })).toBeNull()
+  })
+
+  it('显式再次生成只在同一来源下复用已核对资料，不重发原提取请求', async () => {
+    const fixture = await seed()
+    const request = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true }
+    const first = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce('{"unfinished":')
+    await expect(generateWorldMapConfigCandidateV1({ ...request, runAI: first })).rejects.toThrow()
+    const resumed = vi.fn().mockResolvedValueOnce(atlasGeometryResponse())
+    const result = await generateWorldMapConfigCandidateV1({ ...request, runAI: resumed })
+    expect(first).toHaveBeenCalledTimes(2)
+    expect(resumed).toHaveBeenCalledTimes(1)
+    expect(resumed.mock.calls[0][0][1].content).toContain('已核对的地理计划')
+    expect(result.snapshot.events.filter(event => event.type === 'model.requested')).toHaveLength(1)
+    const checkpoints = await db.agentRunCheckpoints.where('projectId').equals(fixture.projectId).toArray()
+    expect(checkpoints.some(checkpoint => JSON.parse(checkpoint.resumePayloadJson).reusedFrom)).toBe(true)
+    expect((await db.agentRuns.where('projectId').equals(fixture.projectId).toArray()).some(run => run.status === 'failed')).toBe(true)
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('资料修改或切换作品后不复用旧世界的地理输出', async () => {
+    const fixture = await seed()
+    const fail = (target: typeof fixture) => generateWorldMapConfigCandidateV1({ scope: target.scope,
+      worldGroupId: target.worldGroupId, worldNodeId: target.worldNodeId, atlasDraft: true,
+      runAI: vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce('{"unfinished":') })
+    await expect(fail(fixture)).rejects.toThrow()
+    const worldview = (await db.worldviews.where('projectId').equals(fixture.projectId).toArray())[0]
+    await db.worldviews.update(worldview.id!, { worldStructure: '新确认的世界结构。' })
+    const changed = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce(atlasGeometryResponse())
+    await generateWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId, atlasDraft: true, runAI: changed })
+    expect(changed).toHaveBeenCalledTimes(2)
+    expect(changed.mock.calls[0][0][1].content).toContain('新确认的世界结构')
+    const other = await seed('foreign')
+    const foreign = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce(atlasGeometryResponse())
+    await generateWorldMapConfigCandidateV1({ scope: other.scope, worldGroupId: other.worldGroupId,
+      worldNodeId: other.worldNodeId, atlasDraft: true, runAI: foreign })
+    expect(foreign).toHaveBeenCalledTimes(2)
+  })
+
+  it('解析器修复后可零模型调用重新校验完整原答；已保存地图的重新生成仍请求新几何', async () => {
+    const fixture = await seed()
+    const request = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId, atlasDraft: true }
+    vi.spyOn(atlasDraft, 'parseAtlasDraft').mockImplementationOnce(() => { throw Error('previous-parser-failed') })
+    const first = vi.fn().mockResolvedValueOnce(atlasPlanResponse()).mockResolvedValueOnce(atlasGeometryResponse())
+    await expect(generateWorldMapConfigCandidateV1({ ...request, runAI: first })).rejects.toThrow('previous-parser-failed')
+    const noNetwork = vi.fn(async () => { throw Error('不得重发已返回的完整地图') })
+    const recovered = await generateWorldMapConfigCandidateV1({ ...request, runAI: noNetwork })
+    expect(noNetwork).not.toHaveBeenCalled()
+    expect(recovered.snapshot.events.filter(event => ['model.requested','model.responded'].includes(event.type))).toEqual([])
+    const adopted = await adoptWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: recovered.snapshot.run.id })
+    expect(adopted.snapshot.projection.state).toBe('completed')
+    const newGeometry = vi.fn().mockResolvedValueOnce(atlasGeometryResponse())
+    await generateWorldMapConfigCandidateV1({ ...request, runAI: newGeometry })
+    expect(newGeometry).toHaveBeenCalledTimes(1)
   })
 
   it.each(['agnes-2.5-flash', 'agnes-3.0-flash'])('图集请求按实际路由的 %s 选择参数，且冻结同一连接', async model => {
@@ -319,7 +426,9 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
       sourceKeys: ['worldview', 'geography', 'codex', 'locations'],
     })).text
     expect(() => parseVoronoiMapConfig(response('潮钟界', { extra: true }), context)).toThrow('未允许字段')
-    expect(() => parseVoronoiMapConfig(`\`\`\`json\n${response()}\n\`\`\``, context)).toThrow('代码围栏')
+    expect(parseVoronoiMapConfig(`\`\`\`json\n${response()}\n\`\`\``, context)).toEqual(parseVoronoiMapConfig(response(), context))
+    expect(() => parseVoronoiMapConfig(`说明\n\`\`\`json\n${response()}\n\`\`\``, context)).toThrow()
+    expect(() => parseVoronoiMapConfig(`\`\`\`json\n${response()}\n\`\`\`\n说明`, context)).toThrow()
     expect(() => parseVoronoiMapConfig(response('潮钟界', { pointCount: 3000 }), context)).toThrow('pointCount')
     expect(() => parseVoronoiMapConfig(response('潮钟界', {
       mapWidthEvidenceQuote: '用户从未写过的三千公里',
