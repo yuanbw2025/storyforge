@@ -10242,6 +10242,42 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "feedback-125",
+      "date": "2026-12-02",
+      "baseCommit": "eee1dd7d8",
+      "status": "six-language-shared-feedback-and-offline-agreement-integrated;whole-project-pending",
+      "scope": [
+        "147 rows in the single six-column master table: feedback form, image/service errors, follow-up inbox/stages/release checks and all 15 offline legal sections.",
+        "Semantic notice keys retranslate in place. Author input, images, canonical service values, original diagnostic evidence, follow-up credentials and retry receipt identities remain unchanged.",
+        "Original Chinese agreement sections, version and acceptance/telemetry boundaries are preserved. Five complete foreign texts are read offline; viewing or switching creates no acceptance or network activity."
+      ],
+      "evidence": [
+        {
+          "command": "Mounted English feedback/retry and foreign display checks with existing attachment, follow-up and consent regression suites",
+          "result": "35 distinct checks passed: one English submit/unknown-outcome/same-body retry flow; foreign form/error/inbox/full-agreement switching makes no requests. Existing image7/followup12, original support9/legal4 and new UI3 pass. Initial JSX closure failure prevented two suites from importing; after fixing, only those two were rerun."
+        },
+        {
+          "command": "Strict App/modified-test types, lint, master-table/resource and changed-source checks",
+          "result": "Types and zero-warning source/test lint pass. Six locales have complete matching keys/parameters; 147 new rows, 13180 total. All 15 Chinese legal titles/texts equal their prior bytes, and retention numbers, age and contact agree in foreign texts. Resource-only edits select feedback and legal checks."
+        },
+        {
+          "command": "Existing player/App/PWA build pipeline and original bundle budgets; passive resource readback",
+          "result": "Build pipeline succeeds: player20.95s and App39.19s. Original budgets pass: entry14.2/5.8gzip KiB, largest ordinary chunk596.5/169.9gzip. All882 full messages in the110939-byte passive chunk match the six source catalogs. No browser, external service, real model, native or release acceptance is inferred."
+        }
+      ],
+      "remaining": [
+        "External account emails/legal pages and authored maintainer replies still need their own source/language coverage.",
+        "Remaining shared diagnostics, other product/client/player/help/media/counting surfaces and final integration; every foreign locale remains ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

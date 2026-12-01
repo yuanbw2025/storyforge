@@ -1,3 +1,4 @@
+import { FeedbackError } from '../../i18n/client-feedback'
 import { rememberFeedback, acknowledgeFeedback } from './followup-storage'
 import { APP_BUILD_ID } from '../version'
 import { safeFailureBuild, parseFailureEvent, type FailureEvent } from '../diagnostics/failure-summary'
@@ -53,8 +54,8 @@ export async function submitClientFeedback(body: ClientFeedback): Promise<string
       if (body.details || body.attachments?.length || body.followup) {
         const response = await fetch(CLIENT_SUPPORT_URL + '/capabilities', { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(2000) })
         const capabilities = response.ok ? await response.json() as { feedbackForm?: number; feedbackImages?: number; feedbackFollowup?: number } : null
-        if (((body.details || body.attachments?.length) && capabilities?.feedbackForm !== 2) || (body.attachments?.length && capabilities?.feedbackImages !== 1)) throw new Error('反馈服务尚未支持完整表单或截图，草稿已保留。请稍后重试。')
-        if (body.followup && capabilities?.feedbackFollowup !== 1) throw new Error('反馈服务尚未支持进展跟进。草稿已保留，可取消接收进展后按原方式提交。')
+        if (((body.details || body.attachments?.length) && capabilities?.feedbackForm !== 2) || (body.attachments?.length && capabilities?.feedbackImages !== 1)) throw new FeedbackError('formUnsupported')
+        if (body.followup && capabilities?.feedbackFollowup !== 1) throw new FeedbackError('followupUnsupported')
       }
       const extended = await diagnosticDetailsSupported(CLIENT_SUPPORT_URL)
       return { ...body, ...(body.diagnostics ? { diagnostics: body.diagnostics.map(row => diagnosticWireError(row, extended)) } : {}) }
@@ -79,9 +80,9 @@ export async function submitClientFeedback(body: ClientFeedback): Promise<string
     return body.id
   }
   const code = result && typeof result === 'object' && 'error' in result ? result.error : ''
-  if (code === 'REMOVE_CREDENTIALS') throw new Error('内容中可能包含密钥，请删除凭证后重新提交。')
-  if (response.status === 429) throw new Error('提交次数较多，请稍后重试；填写内容已保留。')
-  if (response.status === 409) throw new Error('回执与本次内容不一致，请修改内容后重新提交。')
-  throw new Error('未收到提交成功回执。内容已保留；重试相同内容会使用同一编号。')
+  if (code === 'REMOVE_CREDENTIALS') throw new FeedbackError('removeCredentials')
+  if (response.status === 429) throw new FeedbackError('rateLimited')
+  if (response.status === 409) throw new FeedbackError('receiptConflict')
+  throw new FeedbackError('receiptMissing')
 }
 const feedbackWires = new WeakMap<ClientFeedback, Promise<ClientFeedback>>()

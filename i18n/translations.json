@@ -199522,6 +199522,1476 @@
       "StoryForge-Anmeldung",
       "Accesso a StoryForge",
       "Inicio de sesión de StoryForge"
+    ],
+    [
+      "domain:client-feedback",
+      "/sectionLabel",
+      "问题与故障反馈",
+      "Issue and failure feedback",
+      "Signalement de problèmes et de pannes",
+      "Problem- und Fehlerberichte",
+      "Segnalazioni di problemi e guasti",
+      "Comentarios sobre problemas y fallos"
+    ],
+    [
+      "domain:client-feedback",
+      "/heading",
+      "问题与建议",
+      "Problems and suggestions",
+      "Problèmes et suggestions",
+      "Probleme und Vorschläge",
+      "Problemi e suggerimenti",
+      "Problemas y sugerencias"
+    ],
+    [
+      "domain:client-feedback",
+      "/privacy",
+      "报告 Bug 或提出功能建议。反馈由维护者私下处理，保存 90 天。请检查文字与截图，移除手稿、API Key 和其他私人信息。只有点击“提交反馈”才会发送本表单。",
+      "Report a bug or suggest a feature. Maintainers handle feedback privately and keep it for 90 days. Check the text and screenshots and remove manuscripts, API keys and other private information. This form is sent only when you click “Submit feedback”.",
+      "Signalez un bug ou proposez une fonctionnalité. Les responsables traitent les retours en privé et les conservent 90 jours. Vérifiez le texte et les captures et retirez les manuscrits, clés API et autres informations privées. Le formulaire est envoyé uniquement lorsque vous cliquez sur « Envoyer le retour ».",
+      "Melden Sie einen Fehler oder schlagen Sie eine Funktion vor. Die Verantwortlichen bearbeiten Rückmeldungen vertraulich und speichern sie 90 Tage. Prüfen Sie Text und Screenshots und entfernen Sie Manuskripte, API-Schlüssel und andere private Angaben. Das Formular wird erst mit „Rückmeldung senden“ übermittelt.",
+      "Segnala un bug o suggerisci una funzionalità. I responsabili trattano le segnalazioni in privato e le conservano per 90 giorni. Controlla testo e schermate e rimuovi manoscritti, chiavi API e altri dati privati. Il modulo viene inviato solo facendo clic su “Invia segnalazione”.",
+      "Informa de un error o sugiere una función. Los responsables tratan los comentarios de forma privada y los conservan durante 90 días. Revisa el texto y las capturas y elimina manuscritos, claves API y otros datos privados. El formulario solo se envía al pulsar «Enviar comentarios»."
+    ],
+    [
+      "domain:client-feedback",
+      "/reportBug",
+      "报告 Bug",
+      "Report a bug",
+      "Signaler un bug",
+      "Fehler melden",
+      "Segnala un bug",
+      "Informar de un error"
+    ],
+    [
+      "domain:client-feedback",
+      "/suggestFeature",
+      "功能建议",
+      "Suggest a feature",
+      "Proposer une fonctionnalité",
+      "Funktion vorschlagen",
+      "Suggerisci una funzionalità",
+      "Sugerir una función"
+    ],
+    [
+      "domain:client-feedback",
+      "/preparing",
+      "正在整理故障摘要…",
+      "Preparing failure summary…",
+      "Préparation du résumé de panne…",
+      "Fehlerübersicht wird erstellt…",
+      "Preparazione del riepilogo dei guasti…",
+      "Preparando el resumen de fallos…"
+    ],
+    [
+      "domain:client-feedback",
+      "/viewSummary",
+      "查看故障摘要并反馈",
+      "View failure summary and report",
+      "Voir le résumé de panne et signaler",
+      "Fehlerübersicht ansehen und melden",
+      "Visualizza il riepilogo e segnala",
+      "Ver el resumen de fallos e informar"
+    ],
+    [
+      "domain:client-feedback",
+      "/prepared",
+      "已整理 {count} 条错误记录，请查看表单内的故障摘要预览。",
+      "Error records prepared: {count}. Review the failure summary preview in the form.",
+      "Erreurs rassemblées : {count}. Consultez l’aperçu du résumé de panne dans le formulaire.",
+      "Erfasste Fehlereinträge: {count}. Prüfen Sie die Vorschau der Fehlerübersicht im Formular.",
+      "Errori raccolti: {count}. Controlla l’anteprima del riepilogo nel modulo.",
+      "Registros de errores preparados: {count}. Revisa la vista previa del resumen en el formulario."
+    ],
+    [
+      "domain:client-feedback",
+      "/preparedEmpty",
+      "故障摘要已生成，目前没有本地错误记录；仍可填写并报告 Bug。",
+      "The failure summary is ready. There are no local error records; you can still fill in and submit a bug report.",
+      "Le résumé est prêt. Aucune erreur locale n’est enregistrée ; vous pouvez tout de même remplir et envoyer un rapport de bug.",
+      "Die Fehlerübersicht ist fertig. Es gibt keine lokalen Fehlereinträge; Sie können trotzdem einen Fehlerbericht ausfüllen und senden.",
+      "Il riepilogo è pronto. Non ci sono errori locali registrati; puoi comunque compilare e inviare una segnalazione.",
+      "El resumen está listo. No hay errores locales registrados; aun así puedes completar y enviar un informe."
+    ],
+    [
+      "domain:client-feedback",
+      "/prepareFailed",
+      "故障摘要生成失败。可以重试整理，也可以直接填写 Bug；表单内容已保留。",
+      "The failure summary could not be prepared. Try again or fill in a bug report directly. Your form has been kept.",
+      "Impossible de préparer le résumé. Réessayez ou remplissez directement un rapport de bug. Le formulaire a été conservé.",
+      "Die Fehlerübersicht konnte nicht erstellt werden. Versuchen Sie es erneut oder füllen Sie den Fehlerbericht direkt aus. Ihre Angaben bleiben erhalten.",
+      "Impossibile preparare il riepilogo. Riprova o compila direttamente una segnalazione. Il modulo è stato conservato.",
+      "No se pudo preparar el resumen. Reinténtalo o completa el informe directamente. Se ha conservado el formulario."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageCountLimit",
+      "最多附带 3 张截图。",
+      "You can attach up to 3 screenshots.",
+      "Vous pouvez joindre jusqu’à 3 captures d’écran.",
+      "Sie können bis zu 3 Screenshots anhängen.",
+      "Puoi allegare fino a 3 schermate.",
+      "Puedes adjuntar hasta 3 capturas."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageTotalLimit",
+      "截图合计不能超过 4 MB。",
+      "Screenshots must not exceed 4 MB in total.",
+      "Les captures ne doivent pas dépasser 4 Mo au total.",
+      "Screenshots dürfen insgesamt höchstens 4 MB groß sein.",
+      "Le schermate non possono superare 4 MB in totale.",
+      "Las capturas no pueden superar los 4 MB en total."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageAdded",
+      "截图已添加到本机草稿，提交反馈时才会发送。",
+      "Screenshots were added to the local draft. They are sent only when you submit feedback.",
+      "Les captures ont été ajoutées au brouillon local. Elles ne seront envoyées qu’avec le retour.",
+      "Die Screenshots wurden dem lokalen Entwurf hinzugefügt. Sie werden erst mit der Rückmeldung gesendet.",
+      "Le schermate sono state aggiunte alla bozza locale. Verranno inviate solo insieme alla segnalazione.",
+      "Las capturas se han añadido al borrador local. Solo se enviarán al enviar los comentarios."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageReadFailed",
+      "截图读取失败，原有草稿已保留。",
+      "Screenshots could not be read. Your existing draft has been kept.",
+      "Impossible de lire les captures. Le brouillon existant a été conservé.",
+      "Die Screenshots konnten nicht gelesen werden. Ihr bisheriger Entwurf bleibt erhalten.",
+      "Impossibile leggere le schermate. La bozza esistente è stata conservata.",
+      "No se pudieron leer las capturas. Se ha conservado el borrador existente."
+    ],
+    [
+      "domain:client-feedback",
+      "/submitted",
+      "提交成功，回执编号：{receipt}。反馈已进入维护者收件箱。",
+      "Submitted. Receipt: {receipt}. Your feedback is in the maintainers’ inbox.",
+      "Envoi réussi. Reçu : {receipt}. Votre retour est dans la boîte de réception des responsables.",
+      "Gesendet. Belegnummer: {receipt}. Ihre Rückmeldung liegt im Posteingang der Verantwortlichen.",
+      "Invio riuscito. Ricevuta: {receipt}. La segnalazione è nella casella dei responsabili.",
+      "Enviado. Número de recibo: {receipt}. Los responsables han recibido tus comentarios."
+    ],
+    [
+      "domain:client-feedback",
+      "/submittedImages",
+      "提交成功，回执编号：{receipt}。反馈和 {count} 张截图已进入维护者收件箱。",
+      "Submitted. Receipt: {receipt}. Your feedback and screenshots ({count}) are in the maintainers’ inbox.",
+      "Envoi réussi. Reçu : {receipt}. Votre retour et vos captures ({count}) sont dans la boîte de réception des responsables.",
+      "Gesendet. Belegnummer: {receipt}. Ihre Rückmeldung und Screenshots ({count}) liegen im Posteingang der Verantwortlichen.",
+      "Invio riuscito. Ricevuta: {receipt}. La segnalazione e le schermate ({count}) sono nella casella dei responsabili.",
+      "Enviado. Número de recibo: {receipt}. Los responsables han recibido tus comentarios y capturas ({count})."
+    ],
+    [
+      "domain:client-feedback",
+      "/networkUnknown",
+      "网络中断或超时，提交结果未确认。内容与截图已保留，可以用同一编号重试。",
+      "The network was interrupted or timed out. Submission is unconfirmed. Your text and screenshots have been kept; retrying uses the same receipt ID.",
+      "Connexion interrompue ou délai dépassé. L’envoi n’est pas confirmé. Texte et captures conservés ; une nouvelle tentative utilisera le même identifiant de reçu.",
+      "Die Verbindung wurde unterbrochen oder hat zu lange gedauert. Die Übermittlung ist unbestätigt. Text und Screenshots bleiben erhalten; ein erneuter Versuch nutzt dieselbe Belegnummer.",
+      "Connessione interrotta o tempo scaduto. L’invio non è confermato. Testo e schermate sono conservati; riprovando verrà usato lo stesso identificativo.",
+      "La conexión se interrumpió o agotó el tiempo. El envío no está confirmado. Se han conservado texto y capturas; al reintentar se usará el mismo identificador."
+    ],
+    [
+      "domain:client-feedback",
+      "/bugForm",
+      "报告 Bug 表单",
+      "Bug report form",
+      "Formulaire de rapport de bug",
+      "Formular für Fehlerberichte",
+      "Modulo di segnalazione bug",
+      "Formulario de informe de errores"
+    ],
+    [
+      "domain:client-feedback",
+      "/featureForm",
+      "功能建议表单",
+      "Feature suggestion form",
+      "Formulaire de suggestion",
+      "Formular für Funktionsvorschläge",
+      "Modulo per suggerimenti",
+      "Formulario de sugerencias"
+    ],
+    [
+      "domain:client-feedback",
+      "/title",
+      "标题",
+      "Title",
+      "Titre",
+      "Titel",
+      "Titolo",
+      "Título"
+    ],
+    [
+      "domain:client-feedback",
+      "/module",
+      "涉及模块",
+      "Affected module",
+      "Module concerné",
+      "Betroffenes Modul",
+      "Modulo interessato",
+      "Módulo afectado"
+    ],
+    [
+      "domain:client-feedback",
+      "/moduleExample",
+      "例如：世界引擎 / 自然地理",
+      "For example: World Engine / Physical Geography",
+      "Par exemple : moteur de monde / géographie physique",
+      "Zum Beispiel: Welt-Engine / Physische Geografie",
+      "Ad esempio: motore del mondo / geografia fisica",
+      "Por ejemplo: motor del mundo / geografía física"
+    ],
+    [
+      "domain:client-feedback",
+      "/requestType",
+      "建议类型",
+      "Suggestion type",
+      "Type de suggestion",
+      "Art des Vorschlags",
+      "Tipo di suggerimento",
+      "Tipo de sugerencia"
+    ],
+    [
+      "domain:client-feedback",
+      "/improvement",
+      "功能改进",
+      "Improve an existing feature",
+      "Amélioration d’une fonctionnalité",
+      "Bestehende Funktion verbessern",
+      "Migliora una funzionalità",
+      "Mejorar una función"
+    ],
+    [
+      "domain:client-feedback",
+      "/newFeature",
+      "新增功能",
+      "New feature",
+      "Nouvelle fonctionnalité",
+      "Neue Funktion",
+      "Nuova funzionalità",
+      "Nueva función"
+    ],
+    [
+      "domain:client-feedback",
+      "/experience",
+      "体验优化",
+      "Usability improvement",
+      "Amélioration de l’ergonomie",
+      "Bedienung verbessern",
+      "Miglioramento dell’usabilità",
+      "Mejora de usabilidad"
+    ],
+    [
+      "domain:client-feedback",
+      "/other",
+      "其他",
+      "Other",
+      "Autre",
+      "Sonstiges",
+      "Altro",
+      "Otro"
+    ],
+    [
+      "domain:client-feedback",
+      "/description",
+      "问题描述",
+      "Problem description",
+      "Description du problème",
+      "Problembeschreibung",
+      "Descrizione del problema",
+      "Descripción del problema"
+    ],
+    [
+      "domain:client-feedback",
+      "/scenario",
+      "建议与使用场景",
+      "Suggestion and use case",
+      "Suggestion et cas d’usage",
+      "Vorschlag und Anwendungsfall",
+      "Suggerimento e caso d’uso",
+      "Sugerencia y caso de uso"
+    ],
+    [
+      "domain:client-feedback",
+      "/steps",
+      "复现步骤或触发场景",
+      "Steps to reproduce or triggering situation",
+      "Étapes de reproduction ou situation déclenchante",
+      "Schritte zum Reproduzieren oder auslösende Situation",
+      "Passaggi per riprodurre il problema o situazione scatenante",
+      "Pasos para reproducirlo o situación que lo provoca"
+    ],
+    [
+      "domain:client-feedback",
+      "/stepsHelp",
+      "无法稳定复现时，请描述发生前的操作。",
+      "If it cannot be reproduced reliably, describe what you did before it happened.",
+      "Si le problème est difficile à reproduire, décrivez les actions qui l’ont précédé.",
+      "Wenn der Fehler nicht zuverlässig reproduzierbar ist, beschreiben Sie die vorherigen Schritte.",
+      "Se il problema non è riproducibile con regolarità, descrivi le azioni precedenti.",
+      "Si no se reproduce de forma fiable, describe qué hiciste antes de que ocurriera."
+    ],
+    [
+      "domain:client-feedback",
+      "/actual",
+      "实际结果",
+      "Actual result",
+      "Résultat obtenu",
+      "Tatsächliches Ergebnis",
+      "Risultato effettivo",
+      "Resultado real"
+    ],
+    [
+      "domain:client-feedback",
+      "/browser",
+      "浏览器及版本（可选）",
+      "Browser and version (optional)",
+      "Navigateur et version (facultatif)",
+      "Browser und Version (optional)",
+      "Browser e versione (facoltativo)",
+      "Navegador y versión (opcional)"
+    ],
+    [
+      "domain:client-feedback",
+      "/model",
+      "模型名称（可选，请勿填写密钥或服务地址）",
+      "Model name (optional; do not enter keys or service URLs)",
+      "Nom du modèle (facultatif ; sans clé ni adresse de service)",
+      "Modellname (optional; keine Schlüssel oder Dienstadressen)",
+      "Nome del modello (facoltativo; senza chiavi o indirizzi del servizio)",
+      "Nombre del modelo (opcional; sin claves ni direcciones del servicio)"
+    ],
+    [
+      "domain:client-feedback",
+      "/expected",
+      "期望结果",
+      "Expected result",
+      "Résultat attendu",
+      "Erwartetes Ergebnis",
+      "Risultato atteso",
+      "Resultado esperado"
+    ],
+    [
+      "domain:client-feedback",
+      "/desired",
+      "希望怎样改进",
+      "Desired improvement",
+      "Amélioration souhaitée",
+      "Gewünschte Verbesserung",
+      "Miglioramento desiderato",
+      "Mejora deseada"
+    ],
+    [
+      "domain:client-feedback",
+      "/background",
+      "更多背景（可选）",
+      "More context (optional)",
+      "Contexte supplémentaire (facultatif)",
+      "Weitere Hintergründe (optional)",
+      "Ulteriori informazioni (facoltative)",
+      "Más contexto (opcional)"
+    ],
+    [
+      "domain:client-feedback",
+      "/workflow",
+      "期望的使用方式",
+      "Intended workflow",
+      "Utilisation souhaitée",
+      "Gewünschter Arbeitsablauf",
+      "Flusso di lavoro desiderato",
+      "Flujo de trabajo deseado"
+    ],
+    [
+      "domain:client-feedback",
+      "/workaround",
+      "目前的替代办法",
+      "Current workaround",
+      "Solution de contournement actuelle",
+      "Bisherige Behelfslösung",
+      "Soluzione alternativa attuale",
+      "Alternativa actual"
+    ],
+    [
+      "domain:client-feedback",
+      "/references",
+      "参考产品或案例",
+      "Reference products or examples",
+      "Produits ou exemples de référence",
+      "Vergleichbare Produkte oder Beispiele",
+      "Prodotti o esempi di riferimento",
+      "Productos o ejemplos de referencia"
+    ],
+    [
+      "domain:client-feedback",
+      "/extra",
+      "补充信息（可选）",
+      "Additional information (optional)",
+      "Informations complémentaires (facultatif)",
+      "Zusätzliche Angaben (optional)",
+      "Informazioni aggiuntive (facoltative)",
+      "Información adicional (opcional)"
+    ],
+    [
+      "domain:client-feedback",
+      "/screenshots",
+      "截图（可选，可在表单中粘贴图片）",
+      "Screenshots (optional; you can paste images into the form)",
+      "Captures d’écran (facultatif ; vous pouvez coller des images dans le formulaire)",
+      "Screenshots (optional; Bilder können ins Formular eingefügt werden)",
+      "Schermate (facoltative; puoi incollare immagini nel modulo)",
+      "Capturas (opcionales; puedes pegar imágenes en el formulario)"
+    ],
+    [
+      "domain:client-feedback",
+      "/screenshotHelp",
+      "最多 3 张，单张 2 MB，合计 4 MB。选择或粘贴后可预览、移除；取消会保留本页草稿。",
+      "Up to 3 images, 2 MB each and 4 MB in total. Preview or remove them after selecting or pasting. Cancel keeps this page’s draft.",
+      "Jusqu’à 3 images, 2 Mo par image et 4 Mo au total. Prévisualisez-les ou retirez-les après sélection ou collage. Annuler conserve le brouillon de cette page.",
+      "Bis zu 3 Bilder, je 2 MB und insgesamt 4 MB. Nach Auswahl oder Einfügen können Sie sie ansehen oder entfernen. Abbrechen bewahrt den Entwurf dieser Seite.",
+      "Fino a 3 immagini, 2 MB ciascuna e 4 MB in totale. Dopo averle selezionate o incollate puoi visualizzarle o rimuoverle. Annullando conservi la bozza della pagina.",
+      "Hasta 3 imágenes, 2 MB cada una y 4 MB en total. Puedes verlas o eliminarlas tras seleccionarlas o pegarlas. Cancelar conserva el borrador de esta página."
+    ],
+    [
+      "domain:client-feedback",
+      "/screenshotAlt",
+      "待发送截图 {index}",
+      "Screenshot {index} to be sent",
+      "Capture {index} à envoyer",
+      "Zu sendender Screenshot {index}",
+      "Schermata {index} da inviare",
+      "Captura {index} pendiente de envío"
+    ],
+    [
+      "domain:client-feedback",
+      "/removeScreenshot",
+      "移除截图 {index}",
+      "Remove screenshot {index}",
+      "Retirer la capture {index}",
+      "Screenshot {index} entfernen",
+      "Rimuovi schermata {index}",
+      "Eliminar captura {index}"
+    ],
+    [
+      "domain:client-feedback",
+      "/remove",
+      "移除",
+      "Remove",
+      "Retirer",
+      "Entfernen",
+      "Rimuovi",
+      "Eliminar"
+    ],
+    [
+      "domain:client-feedback",
+      "/includeDiagnostics",
+      "附带下方预览的脱敏错误记录",
+      "Include the sanitized error records previewed below",
+      "Joindre les erreurs expurgées affichées ci-dessous",
+      "Die unten gezeigten bereinigten Fehlereinträge anhängen",
+      "Includi i registri degli errori depurati mostrati sotto",
+      "Incluir los registros de errores depurados de la vista previa"
+    ],
+    [
+      "domain:client-feedback",
+      "/errorCount",
+      "共 {count} 条本地错误记录。",
+      "Local error records: {count}.",
+      "Erreurs locales enregistrées : {count}.",
+      "Lokale Fehlereinträge: {count}.",
+      "Errori locali registrati: {count}.",
+      "Errores locales registrados: {count}."
+    ],
+    [
+      "domain:client-feedback",
+      "/noErrors",
+      "没有本地错误记录。",
+      "No local error records.",
+      "Aucune erreur locale enregistrée.",
+      "Keine lokalen Fehlereinträge.",
+      "Nessun errore locale registrato.",
+      "No hay errores locales registrados."
+    ],
+    [
+      "domain:client-feedback",
+      "/previewHelp",
+      "预览中的启动器信息仅用于本机查看；反馈附带所选错误记录。",
+      "Launcher information in the preview is for local viewing only. Feedback includes the selected error records.",
+      "Les informations du lanceur sont visibles uniquement sur cet appareil. Le retour inclut les erreurs sélectionnées.",
+      "Die Startprogramm-Informationen in der Vorschau werden nur lokal angezeigt. Die Rückmeldung enthält die ausgewählten Fehlereinträge.",
+      "Le informazioni del programma di avvio sono solo per la visualizzazione locale. La segnalazione include gli errori selezionati.",
+      "La información del lanzador solo se muestra localmente. Los comentarios incluyen los registros de errores seleccionados."
+    ],
+    [
+      "domain:client-feedback",
+      "/preview",
+      "故障摘要预览",
+      "Failure summary preview",
+      "Aperçu du résumé de panne",
+      "Vorschau der Fehlerübersicht",
+      "Anteprima del riepilogo dei guasti",
+      "Vista previa del resumen de fallos"
+    ],
+    [
+      "domain:client-feedback",
+      "/launcherInterrupted",
+      "启动器可能被断电或强制关闭；检测时间不能证明崩溃发生的时刻。",
+      "The launcher may have lost power or been forcibly closed. The detection time does not establish when the crash occurred.",
+      "Le lanceur a pu subir une coupure de courant ou une fermeture forcée. L’heure de détection ne prouve pas l’heure du plantage.",
+      "Das Startprogramm wurde möglicherweise durch Stromausfall oder erzwungenes Beenden unterbrochen. Der Erkennungszeitpunkt belegt nicht den Absturzzeitpunkt.",
+      "Il programma di avvio potrebbe aver subito un’interruzione di corrente o una chiusura forzata. L’ora di rilevamento non prova quando sia avvenuto il blocco.",
+      "El lanzador pudo sufrir un corte de energía o un cierre forzado. La hora de detección no demuestra cuándo ocurrió el fallo."
+    ],
+    [
+      "domain:client-feedback",
+      "/metadataHelp",
+      "自动附带应用版本、操作系统类别和客户端类型。",
+      "The app version, operating system category and client type are included automatically.",
+      "La version de l’application, le type de système et le type de client sont joints automatiquement.",
+      "App-Version, Betriebssystemkategorie und Client-Typ werden automatisch beigefügt.",
+      "Versione dell’app, categoria del sistema operativo e tipo di client sono inclusi automaticamente.",
+      "Se incluyen automáticamente la versión de la aplicación, la categoría del sistema operativo y el tipo de cliente."
+    ],
+    [
+      "domain:client-feedback",
+      "/followup",
+      "接收本条反馈的处理进展",
+      "Receive progress updates for this feedback",
+      "Recevoir les avancées concernant ce retour",
+      "Fortschrittsmeldungen zu dieser Rückmeldung erhalten",
+      "Ricevi aggiornamenti su questa segnalazione",
+      "Recibir novedades sobre estos comentarios"
+    ],
+    [
+      "domain:client-feedback",
+      "/followupHelp",
+      "选择后在本机保存独立跟进凭据，最长 90 天；下次打开应用可补收。不会开启自动错误上报，也不会把反馈原文放进通知。清除浏览器数据后无法自动找回旧凭据。",
+      "Selecting this saves a separate follow-up credential locally for up to 90 days. Updates can be collected next time you open the app. It does not enable automatic error reporting or put your feedback text in notifications. Clearing browser data prevents automatic recovery of old credentials.",
+      "Cette option conserve un justificatif de suivi distinct sur cet appareil pendant 90 jours au maximum. Les mises à jour peuvent être reçues à la prochaine ouverture. Elle n’active pas les rapports d’erreur automatiques et n’inclut pas votre texte dans les notifications. Effacer les données du navigateur empêche la récupération automatique des anciens justificatifs.",
+      "Diese Option speichert einen eigenen Nachverfolgungsnachweis bis zu 90 Tage lokal. Meldungen können beim nächsten Öffnen abgerufen werden. Automatische Fehlerberichte werden nicht aktiviert und Ihr Rückmeldungstext erscheint nicht in Benachrichtigungen. Nach dem Löschen der Browserdaten lassen sich alte Nachweise nicht automatisch wiederherstellen.",
+      "Selezionando questa opzione salvi una credenziale di monitoraggio separata sul dispositivo per un massimo di 90 giorni. Gli aggiornamenti possono essere ricevuti alla prossima apertura. Non attiva le segnalazioni automatiche di errore né inserisce il testo nelle notifiche. Cancellando i dati del browser non sarà possibile recuperare automaticamente le vecchie credenziali.",
+      "Esta opción guarda en el dispositivo una credencial de seguimiento independiente durante un máximo de 90 días. Podrás recibir las novedades al volver a abrir la aplicación. No activa informes automáticos de errores ni incluye el texto en las notificaciones. Al borrar los datos del navegador no se podrán recuperar automáticamente las credenciales antiguas."
+    ],
+    [
+      "domain:client-feedback",
+      "/sending",
+      "正在提交…",
+      "Submitting…",
+      "Envoi en cours…",
+      "Wird gesendet…",
+      "Invio in corso…",
+      "Enviando…"
+    ],
+    [
+      "domain:client-feedback",
+      "/submit",
+      "提交反馈",
+      "Submit feedback",
+      "Envoyer le retour",
+      "Rückmeldung senden",
+      "Invia segnalazione",
+      "Enviar comentarios"
+    ],
+    [
+      "domain:client-feedback",
+      "/cancel",
+      "取消",
+      "Cancel",
+      "Annuler",
+      "Abbrechen",
+      "Annulla",
+      "Cancelar"
+    ],
+    [
+      "domain:client-feedback",
+      "/cancelled",
+      "已取消填写，本页草稿和截图已保留，未发送新的反馈。",
+      "Cancelled. This page’s draft and screenshots have been kept. No new feedback was sent.",
+      "Annulé. Le brouillon et les captures de cette page ont été conservés. Aucun nouveau retour n’a été envoyé.",
+      "Abgebrochen. Entwurf und Screenshots dieser Seite bleiben erhalten. Es wurde keine neue Rückmeldung gesendet.",
+      "Annullato. La bozza e le schermate della pagina sono state conservate. Non è stata inviata alcuna nuova segnalazione.",
+      "Cancelado. Se han conservado el borrador y las capturas de esta página. No se han enviado nuevos comentarios."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageSize",
+      "每张截图需在 2 MB 以内，且不能为空。",
+      "Each screenshot must be nonempty and no larger than 2 MB.",
+      "Chaque capture doit être non vide et ne pas dépasser 2 Mo.",
+      "Jeder Screenshot muss Daten enthalten und darf höchstens 2 MB groß sein.",
+      "Ogni schermata deve contenere dati e non superare 2 MB.",
+      "Cada captura debe contener datos y no superar los 2 MB."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageFormat",
+      "请选择实际格式为 PNG、JPEG、GIF 或 WebP 的截图。",
+      "Choose screenshots whose actual format is PNG, JPEG, GIF or WebP.",
+      "Choisissez des captures réellement au format PNG, JPEG, GIF ou WebP.",
+      "Wählen Sie Screenshots im tatsächlichen Format PNG, JPEG, GIF oder WebP.",
+      "Scegli schermate il cui formato effettivo sia PNG, JPEG, GIF o WebP.",
+      "Elige capturas cuyo formato real sea PNG, JPEG, GIF o WebP."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageHeader",
+      "截图头信息无效，请重新选择图片。",
+      "The screenshot header is invalid. Choose another image.",
+      "L’en-tête de la capture est invalide. Choisissez une autre image.",
+      "Der Screenshot-Dateikopf ist ungültig. Wählen Sie ein anderes Bild.",
+      "L’intestazione della schermata non è valida. Scegli un’altra immagine.",
+      "La cabecera de la captura no es válida. Elige otra imagen."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageDimensions",
+      "截图像素过大或尺寸无效，请缩小后重试。",
+      "The screenshot has too many pixels or invalid dimensions. Resize it and try again.",
+      "La capture contient trop de pixels ou ses dimensions sont invalides. Réduisez-la et réessayez.",
+      "Der Screenshot hat zu viele Pixel oder ungültige Abmessungen. Verkleinern Sie ihn und versuchen Sie es erneut.",
+      "La schermata ha troppi pixel o dimensioni non valide. Riducila e riprova.",
+      "La captura tiene demasiados píxeles o dimensiones no válidas. Redúcela y vuelve a intentarlo."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageDecode",
+      "截图无法解码，请重新选择图片。",
+      "The screenshot could not be decoded. Choose another image.",
+      "Impossible de décoder la capture. Choisissez une autre image.",
+      "Der Screenshot konnte nicht decodiert werden. Wählen Sie ein anderes Bild.",
+      "Impossibile decodificare la schermata. Scegli un’altra immagine.",
+      "No se pudo decodificar la captura. Elige otra imagen."
+    ],
+    [
+      "domain:client-feedback",
+      "/imagePixels",
+      "截图像素过大，请缩小后重试。",
+      "The screenshot has too many pixels. Resize it and try again.",
+      "La capture contient trop de pixels. Réduisez-la et réessayez.",
+      "Der Screenshot hat zu viele Pixel. Verkleinern Sie ihn und versuchen Sie es erneut.",
+      "La schermata ha troppi pixel. Riducila e riprova.",
+      "La captura tiene demasiados píxeles. Redúcela y vuelve a intentarlo."
+    ],
+    [
+      "domain:client-feedback",
+      "/imageBrowser",
+      "当前浏览器无法验证截图，请更换浏览器后重试。",
+      "This browser cannot validate screenshots. Try another browser.",
+      "Ce navigateur ne peut pas vérifier les captures. Essayez-en un autre.",
+      "Dieser Browser kann Screenshots nicht überprüfen. Versuchen Sie einen anderen Browser.",
+      "Questo browser non può verificare le schermate. Prova un altro browser.",
+      "Este navegador no puede validar las capturas. Prueba con otro navegador."
+    ],
+    [
+      "domain:client-feedback",
+      "/formUnsupported",
+      "反馈服务尚未支持完整表单或截图，草稿已保留。请稍后重试。",
+      "The feedback service does not yet support the full form or screenshots. Your draft has been kept. Try again later.",
+      "Le service ne prend pas encore en charge le formulaire complet ou les captures. Votre brouillon est conservé. Réessayez plus tard.",
+      "Der Dienst unterstützt das vollständige Formular oder Screenshots noch nicht. Ihr Entwurf bleibt erhalten. Versuchen Sie es später erneut.",
+      "Il servizio non supporta ancora il modulo completo o le schermate. La bozza è conservata. Riprova più tardi.",
+      "El servicio todavía no admite el formulario completo o las capturas. Se ha conservado el borrador. Inténtalo más tarde."
+    ],
+    [
+      "domain:client-feedback",
+      "/followupUnsupported",
+      "反馈服务尚未支持进展跟进。草稿已保留，可取消接收进展后按原方式提交。",
+      "The service does not yet support progress updates. Your draft has been kept. Disable updates to submit without follow-up.",
+      "Le service ne prend pas encore en charge le suivi. Votre brouillon est conservé. Désactivez les mises à jour pour envoyer sans suivi.",
+      "Der Dienst unterstützt noch keine Fortschrittsmeldungen. Ihr Entwurf bleibt erhalten. Deaktivieren Sie diese Option, um ohne Nachverfolgung zu senden.",
+      "Il servizio non supporta ancora gli aggiornamenti. La bozza è conservata. Disattiva gli aggiornamenti per inviare senza monitoraggio.",
+      "El servicio todavía no admite el seguimiento. Se ha conservado el borrador. Desactiva las novedades para enviarlo sin seguimiento."
+    ],
+    [
+      "domain:client-feedback",
+      "/removeCredentials",
+      "内容中可能包含密钥，请删除凭证后重新提交。",
+      "The content may contain a key. Remove credentials before submitting again.",
+      "Le contenu peut contenir une clé. Retirez les identifiants avant de renvoyer.",
+      "Der Inhalt enthält möglicherweise einen Schlüssel. Entfernen Sie Zugangsdaten vor dem erneuten Senden.",
+      "Il contenuto potrebbe includere una chiave. Rimuovi le credenziali prima di inviare di nuovo.",
+      "El contenido puede incluir una clave. Elimina las credenciales antes de volver a enviarlo."
+    ],
+    [
+      "domain:client-feedback",
+      "/rateLimited",
+      "提交次数较多，请稍后重试；填写内容已保留。",
+      "Too many submissions. Try again later; your form has been kept.",
+      "Trop d’envois. Réessayez plus tard ; votre formulaire est conservé.",
+      "Zu viele Übermittlungen. Versuchen Sie es später erneut; Ihre Angaben bleiben erhalten.",
+      "Troppi invii. Riprova più tardi; il modulo è conservato.",
+      "Demasiados envíos. Inténtalo más tarde; se ha conservado el formulario."
+    ],
+    [
+      "domain:client-feedback",
+      "/receiptConflict",
+      "回执与本次内容不一致，请修改内容后重新提交。",
+      "The receipt does not match this content. Edit the content and submit again.",
+      "Le reçu ne correspond pas au contenu. Modifiez le contenu et renvoyez-le.",
+      "Der Beleg passt nicht zu diesem Inhalt. Bearbeiten Sie den Inhalt und senden Sie erneut.",
+      "La ricevuta non corrisponde al contenuto. Modifica il contenuto e invialo di nuovo.",
+      "El recibo no coincide con este contenido. Modifica el contenido y vuelve a enviarlo."
+    ],
+    [
+      "domain:client-feedback",
+      "/receiptMissing",
+      "未收到提交成功回执。内容已保留；重试相同内容会使用同一编号。",
+      "No successful submission receipt was received. Your content has been kept; retrying the same content uses the same ID.",
+      "Aucun reçu de réussite n’a été reçu. Votre contenu est conservé ; renvoyer le même contenu utilisera le même identifiant.",
+      "Es wurde kein Erfolgsbeleg empfangen. Ihr Inhalt bleibt erhalten; erneutes Senden desselben Inhalts nutzt dieselbe Nummer.",
+      "Non è stata ricevuta una conferma di invio. Il contenuto è conservato; riprovando con lo stesso contenuto verrà usato lo stesso identificativo.",
+      "No se recibió un recibo de envío correcto. Se ha conservado el contenido; al reintentar con el mismo contenido se usará el mismo identificador."
+    ],
+    [
+      "domain:client-feedback",
+      "/storageReadFailed",
+      "本机反馈记录无法读取，原记录未覆盖。请检查浏览器存储。",
+      "Local feedback records could not be read. The originals were not overwritten. Check browser storage.",
+      "Impossible de lire les retours locaux. Les originaux n’ont pas été écrasés. Vérifiez le stockage du navigateur.",
+      "Lokale Rückmeldungen konnten nicht gelesen werden. Die Originale wurden nicht überschrieben. Prüfen Sie den Browserspeicher.",
+      "Impossibile leggere le segnalazioni locali. Gli originali non sono stati sovrascritti. Controlla lo spazio del browser.",
+      "No se pudieron leer los registros locales. No se sobrescribieron los originales. Comprueba el almacenamiento del navegador."
+    ],
+    [
+      "domain:client-feedback",
+      "/storageUnsupported",
+      "当前环境不支持安全保存反馈跟进。可取消接收进展后提交反馈。",
+      "This environment cannot safely save follow-up records. Disable progress updates to submit feedback.",
+      "Cet environnement ne permet pas d’enregistrer le suivi en sécurité. Désactivez les mises à jour pour envoyer votre retour.",
+      "In dieser Umgebung lassen sich Nachverfolgungsdaten nicht sicher speichern. Deaktivieren Sie Fortschrittsmeldungen, um zu senden.",
+      "Questo ambiente non può salvare in modo sicuro il monitoraggio. Disattiva gli aggiornamenti per inviare la segnalazione.",
+      "Este entorno no puede guardar el seguimiento de forma segura. Desactiva las novedades para enviar los comentarios."
+    ],
+    [
+      "domain:client-feedback",
+      "/credentialConflict",
+      "反馈凭据不一致，原记录已保留。",
+      "The feedback credentials do not match. The original record has been kept.",
+      "Les justificatifs de suivi ne correspondent pas. L’enregistrement original est conservé.",
+      "Die Nachverfolgungsnachweise stimmen nicht überein. Der Originaleintrag bleibt erhalten.",
+      "Le credenziali della segnalazione non corrispondono. Il record originale è conservato.",
+      "Las credenciales no coinciden. Se ha conservado el registro original."
+    ],
+    [
+      "domain:client-feedback",
+      "/storageFull",
+      "本机反馈记录已满，请先清理已结束的记录。",
+      "Local feedback storage is full. Remove finished records first.",
+      "Le stockage local des retours est plein. Supprimez d’abord les suivis terminés.",
+      "Der lokale Rückmeldungsspeicher ist voll. Entfernen Sie zuerst abgeschlossene Einträge.",
+      "Lo spazio locale delle segnalazioni è pieno. Rimuovi prima i record conclusi.",
+      "El almacenamiento local de comentarios está lleno. Elimina primero los registros finalizados."
+    ],
+    [
+      "domain:client-feedback",
+      "/noticeSaveFailed",
+      "本机未能保存提醒状态，请在我的反馈中查看进展。",
+      "The notification state could not be saved locally. Check My feedback for updates.",
+      "Impossible d’enregistrer l’état des notifications. Consultez Mes retours pour les mises à jour.",
+      "Der Benachrichtigungsstatus konnte nicht lokal gespeichert werden. Sehen Sie unter „Meine Rückmeldungen“ nach.",
+      "Impossibile salvare lo stato delle notifiche. Controlla gli aggiornamenti in Le mie segnalazioni.",
+      "No se pudo guardar el estado de las notificaciones. Consulta las novedades en Mis comentarios."
+    ],
+    [
+      "domain:client-feedback",
+      "/progressReadFailed",
+      "反馈进展读取失败，原记录已保留。可以手动重试。",
+      "Feedback progress could not be read. The original record has been kept. You can retry manually.",
+      "Impossible de lire l’avancement. L’enregistrement original est conservé. Vous pouvez réessayer manuellement.",
+      "Der Fortschritt konnte nicht abgerufen werden. Der Originaleintrag bleibt erhalten. Sie können es manuell erneut versuchen.",
+      "Impossibile leggere gli aggiornamenti. Il record originale è conservato. Puoi riprovare manualmente.",
+      "No se pudieron leer las novedades. Se ha conservado el registro original. Puedes reintentarlo manualmente."
+    ],
+    [
+      "domain:client-feedback",
+      "/actionFailed",
+      "操作未完成，记录已保留。请检查网络或本机存储后重试。",
+      "The action did not complete. Records have been kept. Check your connection or local storage and try again.",
+      "L’action n’a pas abouti. Les enregistrements sont conservés. Vérifiez la connexion ou le stockage local et réessayez.",
+      "Der Vorgang wurde nicht abgeschlossen. Die Einträge bleiben erhalten. Prüfen Sie Verbindung oder lokalen Speicher und versuchen Sie es erneut.",
+      "L’operazione non è stata completata. I record sono conservati. Controlla la connessione o lo spazio locale e riprova.",
+      "La acción no se completó. Se han conservado los registros. Comprueba la conexión o el almacenamiento local e inténtalo de nuevo."
+    ],
+    [
+      "domain:client-feedback",
+      "/myFeedback",
+      "我的反馈",
+      "My feedback",
+      "Mes retours",
+      "Meine Rückmeldungen",
+      "Le mie segnalazioni",
+      "Mis comentarios"
+    ],
+    [
+      "domain:client-feedback",
+      "/unreadSuffix",
+      "（{count} 条新进展）",
+      " ({count} updates)",
+      " ({count} mises à jour)",
+      " ({count} Aktualisierungen)",
+      " ({count} aggiornamenti)",
+      " ({count} novedades)"
+    ],
+    [
+      "domain:client-feedback",
+      "/unreadNotice",
+      "你的反馈有 {count} 条新进展。",
+      "Updates to your feedback: {count}.",
+      "Mises à jour de vos retours : {count}.",
+      "Neue Meldungen zu Ihren Rückmeldungen: {count}.",
+      "Aggiornamenti sulle tue segnalazioni: {count}.",
+      "Novedades sobre tus comentarios: {count}."
+    ],
+    [
+      "domain:client-feedback",
+      "/viewFeedback",
+      "查看我的反馈",
+      "View my feedback",
+      "Voir mes retours",
+      "Meine Rückmeldungen ansehen",
+      "Visualizza le mie segnalazioni",
+      "Ver mis comentarios"
+    ],
+    [
+      "domain:client-feedback",
+      "/later",
+      "稍后查看",
+      "Later",
+      "Plus tard",
+      "Später",
+      "Più tardi",
+      "Más tarde"
+    ],
+    [
+      "domain:client-feedback",
+      "/close",
+      "关闭",
+      "Close",
+      "Fermer",
+      "Schließen",
+      "Chiudi",
+      "Cerrar"
+    ],
+    [
+      "domain:client-feedback",
+      "/inboxHelp",
+      "本机接收的反馈进展。跟进可用 90 天，到期清理不代表问题已解决。清除浏览器数据会丢失跟进记录。",
+      "Feedback updates received on this device. Follow-up lasts 90 days; expiry does not mean the issue is resolved. Clearing browser data removes follow-up records.",
+      "Avancées reçues sur cet appareil. Le suivi dure 90 jours ; son expiration ne signifie pas que le problème est résolu. Effacer les données du navigateur supprime le suivi.",
+      "Auf diesem Gerät empfangene Fortschrittsmeldungen. Die Nachverfolgung gilt 90 Tage; ihr Ablauf bedeutet keine Problemlösung. Das Löschen der Browserdaten entfernt die Nachverfolgungsdaten.",
+      "Aggiornamenti ricevuti su questo dispositivo. Il monitoraggio dura 90 giorni; la scadenza non significa che il problema sia risolto. Cancellando i dati del browser elimini i record di monitoraggio.",
+      "Novedades recibidas en este dispositivo. El seguimiento dura 90 días; su caducidad no significa que el problema esté resuelto. Borrar los datos del navegador elimina los registros de seguimiento."
+    ],
+    [
+      "domain:client-feedback",
+      "/checking",
+      "正在检查…",
+      "Checking…",
+      "Vérification…",
+      "Wird geprüft…",
+      "Verifica in corso…",
+      "Comprobando…"
+    ],
+    [
+      "domain:client-feedback",
+      "/checkProgress",
+      "检查进展",
+      "Check progress",
+      "Vérifier l’avancement",
+      "Fortschritt prüfen",
+      "Controlla aggiornamenti",
+      "Comprobar novedades"
+    ],
+    [
+      "domain:client-feedback",
+      "/offline",
+      "当前离线，下次联网打开应用后补收。",
+      "You are offline. Updates will be collected when you next open the app online.",
+      "Vous êtes hors ligne. Les mises à jour seront reçues à la prochaine ouverture avec une connexion.",
+      "Sie sind offline. Meldungen werden beim nächsten Öffnen mit Internetverbindung abgerufen.",
+      "Sei offline. Gli aggiornamenti saranno ricevuti alla prossima apertura con una connessione.",
+      "No tienes conexión. Las novedades se recibirán al volver a abrir la aplicación con conexión."
+    ],
+    [
+      "domain:client-feedback",
+      "/emptyInbox",
+      "暂无本机跟进记录。提交反馈时可选择接收处理进展；以前未选择的反馈不会自动出现在这里。",
+      "No local follow-up records yet. You can request updates when submitting feedback. Earlier feedback submitted without this option will not appear here automatically.",
+      "Aucun suivi local pour le moment. Vous pouvez demander des mises à jour lors de l’envoi. Les anciens retours envoyés sans cette option n’apparaîtront pas automatiquement ici.",
+      "Noch keine lokalen Nachverfolgungsdaten. Sie können beim Senden Fortschrittsmeldungen anfordern. Frühere Rückmeldungen ohne diese Option erscheinen hier nicht automatisch.",
+      "Nessun record locale di monitoraggio. Puoi richiedere aggiornamenti quando invii una segnalazione. Le segnalazioni precedenti senza questa opzione non appariranno automaticamente qui.",
+      "Todavía no hay registros locales de seguimiento. Puedes solicitar novedades al enviar comentarios. Los comentarios anteriores enviados sin esta opción no aparecerán aquí automáticamente."
+    ],
+    [
+      "domain:client-feedback",
+      "/submittedFeedback",
+      "已提交的反馈",
+      "Submitted feedback",
+      "Retour envoyé",
+      "Gesendete Rückmeldung",
+      "Segnalazione inviata",
+      "Comentarios enviados"
+    ],
+    [
+      "domain:client-feedback",
+      "/receipt",
+      "回执：{receipt}",
+      "Receipt: {receipt}",
+      "Reçu : {receipt}",
+      "Belegnummer: {receipt}",
+      "Ricevuta: {receipt}",
+      "Recibo: {receipt}"
+    ],
+    [
+      "domain:client-feedback",
+      "/pending",
+      "提交结果待确认，请保留记录并检查进展。",
+      "Submission is unconfirmed. Keep this record and check progress.",
+      "L’envoi n’est pas confirmé. Conservez cet enregistrement et vérifiez l’avancement.",
+      "Die Übermittlung ist unbestätigt. Bewahren Sie diesen Eintrag auf und prüfen Sie den Fortschritt.",
+      "L’invio non è confermato. Conserva questo record e controlla gli aggiornamenti.",
+      "El envío no está confirmado. Conserva este registro y comprueba las novedades."
+    ],
+    [
+      "domain:client-feedback",
+      "/revoking",
+      "正在停止跟进，联网后完成。",
+      "Stopping follow-up. This will finish when online.",
+      "Arrêt du suivi en cours. Il sera finalisé avec une connexion.",
+      "Die Nachverfolgung wird beendet. Der Vorgang wird online abgeschlossen.",
+      "Interruzione del monitoraggio in corso. Sarà completata con una connessione.",
+      "Deteniendo el seguimiento. Se completará cuando haya conexión."
+    ],
+    [
+      "domain:client-feedback",
+      "/unavailable",
+      "跟进不可用，可能已到期或已撤回；不代表问题已解决。",
+      "Follow-up is unavailable, possibly expired or withdrawn. This does not mean the issue is resolved.",
+      "Le suivi est indisponible, peut-être expiré ou retiré. Cela ne signifie pas que le problème est résolu.",
+      "Die Nachverfolgung ist nicht verfügbar, möglicherweise abgelaufen oder widerrufen. Das bedeutet keine Problemlösung.",
+      "Monitoraggio non disponibile, forse scaduto o revocato. Non significa che il problema sia risolto.",
+      "El seguimiento no está disponible; puede haber caducado o haberse retirado. No significa que el problema esté resuelto."
+    ],
+    [
+      "domain:client-feedback",
+      "/publicIssue",
+      "查看公开工单",
+      "View public issue",
+      "Voir le ticket public",
+      "Öffentliches Ticket ansehen",
+      "Visualizza la segnalazione pubblica",
+      "Ver la incidencia pública"
+    ],
+    [
+      "domain:client-feedback",
+      "/release",
+      "查看修复版本 {tag}",
+      "View fix release {tag}",
+      "Voir la version corrigée {tag}",
+      "Korrekturversion {tag} ansehen",
+      "Visualizza la versione corretta {tag}",
+      "Ver la versión corregida {tag}"
+    ],
+    [
+      "domain:client-feedback",
+      "/checksPaused",
+      "连续读取失败，自动检查已暂停；请手动重试。",
+      "Repeated checks failed. Automatic checks are paused; retry manually.",
+      "Les vérifications ont échoué à plusieurs reprises. Elles sont suspendues ; réessayez manuellement.",
+      "Mehrere Abrufe sind fehlgeschlagen. Automatische Prüfungen sind pausiert; versuchen Sie es manuell.",
+      "Controlli ripetuti non riusciti. I controlli automatici sono sospesi; riprova manualmente.",
+      "Las comprobaciones han fallado repetidamente. Las automáticas están pausadas; reinténtalo manualmente."
+    ],
+    [
+      "domain:client-feedback",
+      "/markRead",
+      "标为已读",
+      "Mark as read",
+      "Marquer comme lu",
+      "Als gelesen markieren",
+      "Segna come letto",
+      "Marcar como leído"
+    ],
+    [
+      "domain:client-feedback",
+      "/clearRecord",
+      "清除本机记录",
+      "Clear local record",
+      "Effacer l’enregistrement local",
+      "Lokalen Eintrag löschen",
+      "Elimina record locale",
+      "Borrar registro local"
+    ],
+    [
+      "domain:client-feedback",
+      "/stopFollowup",
+      "停止跟进并移除",
+      "Stop follow-up and remove",
+      "Arrêter le suivi et retirer",
+      "Nachverfolgung beenden und entfernen",
+      "Interrompi monitoraggio e rimuovi",
+      "Detener seguimiento y eliminar"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageAccepted",
+      "已收到",
+      "Received",
+      "Reçu",
+      "Eingegangen",
+      "Ricevuto",
+      "Recibido"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageInvestigating",
+      "排查中",
+      "Investigating",
+      "En cours d’analyse",
+      "Wird untersucht",
+      "In analisi",
+      "En investigación"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageNeedsEvidence",
+      "待补充证据",
+      "More evidence needed",
+      "Preuves supplémentaires requises",
+      "Weitere Nachweise erforderlich",
+      "Servono ulteriori riscontri",
+      "Se necesitan más pruebas"
+    ],
+    [
+      "domain:client-feedback",
+      "/stagePlanned",
+      "已计划",
+      "Planned",
+      "Planifié",
+      "Geplant",
+      "Pianificato",
+      "Planificado"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageMerged",
+      "已合并，待发行",
+      "Merged; awaiting release",
+      "Fusionné ; en attente de publication",
+      "Zusammengeführt; Veröffentlichung ausstehend",
+      "Integrato; in attesa di rilascio",
+      "Integrado; pendiente de publicación"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageVerifying",
+      "交付核对中",
+      "Verifying delivery",
+      "Vérification de la livraison",
+      "Bereitstellung wird geprüft",
+      "Verifica della consegna",
+      "Verificando la entrega"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageReleased",
+      "修复已上线",
+      "Fix released",
+      "Correctif publié",
+      "Korrektur veröffentlicht",
+      "Correzione pubblicata",
+      "Corrección publicada"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageClosed",
+      "已关闭",
+      "Closed",
+      "Fermé",
+      "Geschlossen",
+      "Chiuso",
+      "Cerrado"
+    ],
+    [
+      "domain:client-feedback",
+      "/stageReopened",
+      "重新排查",
+      "Reopened for investigation",
+      "Analyse rouverte",
+      "Erneut in Untersuchung",
+      "Analisi riaperta",
+      "Investigación reabierta"
+    ],
+    [
+      "domain:client-feedback",
+      "/buildOtherChannel",
+      "本次修复未声明适用于当前运行渠道。",
+      "This fix does not declare support for the current distribution channel.",
+      "Ce correctif ne déclare pas de prise en charge du canal d’exécution actuel.",
+      "Diese Korrektur gilt laut Angaben nicht für den aktuellen Vertriebskanal.",
+      "Questa correzione non dichiara il supporto per il canale in uso.",
+      "Esta corrección no declara compatibilidad con el canal de distribución actual."
+    ],
+    [
+      "domain:client-feedback",
+      "/buildVerified",
+      "当前运行构建已包含这份经核验的修复。",
+      "The current build includes this verified fix.",
+      "La version exécutée inclut ce correctif vérifié.",
+      "Die laufende Version enthält diese bestätigte Korrektur.",
+      "La build in uso include questa correzione verificata.",
+      "La compilación actual incluye esta corrección verificada."
+    ],
+    [
+      "domain:client-feedback",
+      "/buildWeb",
+      "修复版本已发布。同步包含修复的源码并重启；当前源码是否包含修复尚未核实。",
+      "A fix release is available. Sync the source containing the fix and restart. The current source has not been verified to contain it.",
+      "Une version corrigée est disponible. Synchronisez les sources contenant le correctif et redémarrez. La présence du correctif dans les sources actuelles n’est pas vérifiée.",
+      "Eine Korrekturversion ist verfügbar. Synchronisieren Sie den Quellcode mit der Korrektur und starten Sie neu. Ob der aktuelle Quellcode sie enthält, wurde nicht bestätigt.",
+      "È disponibile una versione corretta. Sincronizza il codice sorgente con la correzione e riavvia. La sua presenza nel codice attuale non è stata verificata.",
+      "Hay una versión corregida disponible. Sincroniza el código fuente que la contiene y reinicia. No se ha verificado que el código actual incluya la corrección."
+    ],
+    [
+      "domain:client-feedback",
+      "/buildUnverified",
+      "修复版本已发布。可查看更新；当前运行构建尚未核实包含此修复。",
+      "A fix release is available. Check for updates; the current build has not been verified to contain this fix.",
+      "Une version corrigée est disponible. Vérifiez les mises à jour ; la présence du correctif dans la version actuelle n’est pas vérifiée.",
+      "Eine Korrekturversion ist verfügbar. Suchen Sie nach Updates; ob die laufende Version diese Korrektur enthält, wurde nicht bestätigt.",
+      "È disponibile una versione corretta. Controlla gli aggiornamenti; la presenza della correzione nella build attuale non è stata verificata.",
+      "Hay una versión corregida disponible. Comprueba las actualizaciones; no se ha verificado que la compilación actual incluya la corrección."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal0Title",
+      "邮箱账号与客户端使用统计",
+      "Email account and client usage statistics",
+      "Compte e-mail et statistiques d’utilisation du client",
+      "E-Mail-Konto und Client-Nutzungsstatistik",
+      "Account e-mail e statistiche di utilizzo del client",
+      "Cuenta de correo y estadísticas de uso del cliente"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal0Text",
+      "新版首次使用需验证邮箱，可沿用官网和社区账号。账号中心记录账号、随机安装标识、软件版本、系统平台、发行方式和联网前台使用日期，用于分别统计注册账号和实际客户端使用；不接收作品、提示词、模型回复或密钥。日记录保留13个月，首次使用记录随账号保留，完成注销后删除。账号会话连续90天未使用会过期，可在设置退出；本机作品不会随账号切换或退出而删除，也不自动跨设备同步。登录不会自动开启额外故障诊断。账号数据导出和注销可在官网账号中心办理。",
+      "First use of the new version requires email verification; you can use your existing website and community account. The account center records the account, random installation ID, software version, system platform, distribution type and dates of online foreground use, to count registered accounts and actual client use separately. It does not receive works, prompts, model replies or keys. Daily records are retained for 13 months; first-use records remain with the account and are deleted after account deletion is completed. Sessions expire after 90 consecutive days without use. You can sign out in Settings. Switching accounts or signing out does not delete local works or automatically sync them across devices. Signing in does not automatically enable additional diagnostics. You can export account data or delete your account in the website account center.",
+      "La première utilisation de la nouvelle version nécessite une vérification par e-mail ; vous pouvez utiliser votre compte du site et de la communauté. Le centre de compte enregistre le compte, un identifiant d’installation aléatoire, la version, la plateforme système, le mode de distribution et les dates d’utilisation en ligne au premier plan, afin de compter séparément les comptes inscrits et l’utilisation réelle du client. Il ne reçoit ni œuvres, ni prompts, ni réponses des modèles, ni clés. Les relevés quotidiens sont conservés 13 mois ; la première utilisation reste liée au compte et est supprimée après sa clôture. Une session expire après 90 jours consécutifs sans utilisation. Vous pouvez vous déconnecter dans les paramètres. Changer de compte ou se déconnecter ne supprime pas les œuvres locales et ne les synchronise pas automatiquement entre appareils. La connexion n’active pas de diagnostics supplémentaires. L’export des données du compte et sa suppression sont disponibles dans le centre de compte du site.",
+      "Bei der ersten Nutzung der neuen Version ist eine E-Mail-Bestätigung erforderlich; Ihr Konto von Website und Community kann weiterverwendet werden. Das Kontozentrum erfasst Konto, zufällige Installationskennung, Softwareversion, Systemplattform, Vertriebsart und Tage der Online-Nutzung im Vordergrund, um registrierte Konten und tatsächliche Client-Nutzung getrennt zu zählen. Werke, Prompts, Modellantworten und Schlüssel werden nicht empfangen. Tagesdaten bleiben 13 Monate gespeichert; Erstnutzungsdaten bleiben beim Konto und werden nach abgeschlossener Kontolöschung gelöscht. Sitzungen laufen nach 90 aufeinanderfolgenden Tagen ohne Nutzung ab. Die Abmeldung ist in den Einstellungen möglich. Kontowechsel und Abmeldung löschen keine lokalen Werke und synchronisieren sie nicht automatisch zwischen Geräten. Die Anmeldung aktiviert keine zusätzlichen Diagnosen. Datenexport und Kontolöschung sind im Kontozentrum der Website möglich.",
+      "Il primo utilizzo della nuova versione richiede la verifica dell’e-mail; puoi usare l’account del sito e della comunità. Il centro account registra account, identificativo casuale dell’installazione, versione, piattaforma di sistema, tipo di distribuzione e date di utilizzo online in primo piano, per contare separatamente gli account registrati e l’uso effettivo del client. Non riceve opere, prompt, risposte dei modelli o chiavi. I dati giornalieri sono conservati per 13 mesi; quelli del primo utilizzo restano associati all’account e vengono eliminati dopo la sua cancellazione. Le sessioni scadono dopo 90 giorni consecutivi senza utilizzo. Puoi uscire nelle impostazioni. Cambiare account o uscire non elimina le opere locali né le sincronizza automaticamente tra dispositivi. L’accesso non attiva ulteriori diagnosi. Esportazione dei dati e cancellazione sono disponibili nel centro account del sito.",
+      "El primer uso de la nueva versión requiere verificar el correo; puedes usar tu cuenta del sitio y la comunidad. El centro de cuentas registra la cuenta, un identificador aleatorio de instalación, la versión, la plataforma del sistema, el tipo de distribución y las fechas de uso en línea en primer plano, para contar por separado las cuentas registradas y el uso real del cliente. No recibe obras, prompts, respuestas de modelos ni claves. Los registros diarios se conservan 13 meses; el primer uso queda asociado a la cuenta y se borra tras completar su eliminación. Las sesiones caducan tras 90 días consecutivos sin uso. Puedes cerrar sesión en Ajustes. Cambiar de cuenta o cerrar sesión no borra las obras locales ni las sincroniza automáticamente entre dispositivos. Iniciar sesión no activa diagnósticos adicionales. La exportación de datos y la eliminación de la cuenta están disponibles en el centro de cuentas del sitio."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal1Title",
+      "一、协议范围与接受",
+      "1. Scope and acceptance",
+      "1. Portée et acceptation",
+      "1. Geltungsbereich und Zustimmung",
+      "1. Ambito e accettazione",
+      "1. Ámbito y aceptación"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal1Text",
+      "本协议适用于北京悬象科技有限公司提供的 StoryForge 故事熔炉官方客户端及相关支持服务。请在使用前阅读本协议（含个人信息与隐私保护条款），尤其是内容规范、第三方服务、责任限制及信息处理条款。您可以在设置页底部随时查阅本协议；继续使用本软件表示您接受本协议；不同意时可停止使用官方客户端。开源代码及第三方组件仍按各自许可证授权，本协议不撤销或缩减您已依法取得的开源许可权利。",
+      "This agreement applies to the official StoryForge client and related support services provided by Beijing Xuanxiang Technology Co., Ltd. Read this agreement, including the personal information and privacy provisions, before use, especially the content rules, third-party services, liability limits and information processing provisions. You can consult it at the bottom of Settings at any time. Continued use means acceptance; if you disagree, you can stop using the official client. Open-source code and third-party components remain licensed under their respective licenses. This agreement does not revoke or reduce open-source license rights you have lawfully obtained.",
+      "Le présent accord s’applique au client officiel StoryForge et aux services d’assistance associés fournis par Beijing Xuanxiang Technology Co., Ltd. Lisez-le avant utilisation, y compris les dispositions relatives aux données personnelles et à la vie privée, notamment les règles de contenu, les services tiers, les limites de responsabilité et le traitement des informations. Vous pouvez le consulter à tout moment en bas des paramètres. Continuer à utiliser le logiciel vaut acceptation ; en cas de désaccord, vous pouvez cesser d’utiliser le client officiel. Le code open source et les composants tiers restent soumis à leurs licences respectives. Cet accord ne révoque ni ne réduit les droits de licence open source légalement acquis.",
+      "Diese Vereinbarung gilt für den offiziellen StoryForge-Client und zugehörige Supportdienste von Beijing Xuanxiang Technology Co., Ltd. Lesen Sie sie vor der Nutzung einschließlich der Datenschutzbestimmungen, insbesondere Inhaltsregeln, Drittanbieterdienste, Haftungsgrenzen und Informationsverarbeitung. Sie ist jederzeit unten in den Einstellungen einsehbar. Die weitere Nutzung bedeutet Zustimmung; bei Ablehnung können Sie die Nutzung des offiziellen Clients beenden. Open-Source-Code und Drittanbieterkomponenten unterliegen weiterhin ihren jeweiligen Lizenzen. Rechtmäßig erworbene Open-Source-Lizenzrechte werden durch diese Vereinbarung weder widerrufen noch eingeschränkt.",
+      "L’accordo si applica al client ufficiale StoryForge e ai relativi servizi di assistenza forniti da Beijing Xuanxiang Technology Co., Ltd. Leggilo prima dell’uso, comprese le disposizioni su dati personali e privacy, in particolare regole sui contenuti, servizi terzi, limiti di responsabilità e trattamento delle informazioni. È consultabile in fondo alle impostazioni. Continuare a usare il software indica accettazione; se non accetti puoi interrompere l’uso del client ufficiale. Codice open source e componenti terzi restano soggetti alle rispettive licenze. L’accordo non revoca né riduce i diritti di licenza open source acquisiti legittimamente.",
+      "Este acuerdo se aplica al cliente oficial StoryForge y a los servicios de asistencia relacionados de Beijing Xuanxiang Technology Co., Ltd. Léelo antes de usarlo, incluidas las disposiciones sobre información personal y privacidad, especialmente normas de contenido, servicios de terceros, límites de responsabilidad y tratamiento de información. Puedes consultarlo al final de Ajustes. Seguir usando el software indica aceptación; si no estás de acuerdo, puedes dejar de usar el cliente oficial. El código abierto y los componentes de terceros siguen sus respectivas licencias. Este acuerdo no revoca ni reduce derechos de licencia de código abierto adquiridos legalmente."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal2Title",
+      "二、软件用途与使用条件",
+      "2. Purpose and conditions of use",
+      "2. Usage et conditions d’utilisation",
+      "2. Zweck und Nutzungsvoraussetzungen",
+      "2. Scopo e condizioni d’uso",
+      "2. Finalidad y condiciones de uso"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal2Text",
+      "StoryForge 是辅助创作、整理和管理叙事作品的软件。功能范围以实际版本及页面说明为准，实验性功能可能调整。请使用与设备兼容的版本，并自行保管设备、备份和服务凭据。未成年人应在监护人的指导下使用；涉及未成年人个人信息的事项，请由监护人与我们联系。",
+      "StoryForge helps create, organize and manage narrative works. Available features are defined by the installed version and its descriptions; experimental features may change. Use a version compatible with your device and safeguard your device, backups and service credentials. Minors should use the software under a guardian’s guidance. Guardians should contact us about matters involving minors’ personal information.",
+      "StoryForge aide à créer, organiser et gérer des œuvres narratives. Les fonctionnalités dépendent de la version et des descriptions affichées ; les fonctions expérimentales peuvent évoluer. Utilisez une version compatible avec votre appareil et protégez votre appareil, vos sauvegardes et vos identifiants de service. Les mineurs doivent être guidés par un responsable légal. Pour les questions touchant aux données personnelles des mineurs, ce responsable doit nous contacter.",
+      "StoryForge unterstützt das Erstellen, Ordnen und Verwalten erzählerischer Werke. Der Funktionsumfang richtet sich nach Version und angezeigten Beschreibungen; experimentelle Funktionen können sich ändern. Nutzen Sie eine mit Ihrem Gerät kompatible Version und schützen Sie Gerät, Sicherungen und Zugangsdaten. Minderjährige sollen die Software unter Anleitung einer sorgeberechtigten Person nutzen. Diese soll sich bei Fragen zu personenbezogenen Daten Minderjähriger an uns wenden.",
+      "StoryForge aiuta a creare, organizzare e gestire opere narrative. Le funzioni dipendono dalla versione e dalle descrizioni mostrate; quelle sperimentali possono cambiare. Usa una versione compatibile con il dispositivo e custodisci dispositivo, backup e credenziali dei servizi. I minori devono usare il software sotto la guida di un tutore. Per questioni riguardanti i dati personali dei minori, il tutore deve contattarci.",
+      "StoryForge ayuda a crear, organizar y gestionar obras narrativas. Las funciones dependen de la versión y de las descripciones mostradas; las experimentales pueden cambiar. Usa una versión compatible con tu dispositivo y protege el dispositivo, las copias de seguridad y las credenciales de servicios. Los menores deben usar el software con la orientación de un tutor. El tutor debe contactarnos para asuntos relativos a datos personales de menores."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal3Title",
+      "三、第三方 AI 与外部服务",
+      "3. Third-party AI and external services",
+      "3. IA tierce et services externes",
+      "3. KI von Drittanbietern und externe Dienste",
+      "3. IA di terzi e servizi esterni",
+      "3. IA de terceros y servicios externos"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal3Text",
+      "使用 AI 功能时，您自行选择并配置第三方服务。软件会将完成您所请求任务所需的输入及相关上下文发送给该服务。服务可用性、模型输出、费用及信息处理遵循该服务提供方的规则。我们不销售模型调用额度，也不保证第三方服务持续可用。请勿提供无权提交的材料、个人信息或保密资料。",
+      "You choose and configure third-party services when using AI features. The software sends the inputs and relevant context needed to perform your requested task to that service. Availability, model output, fees and information processing are governed by the provider’s rules. We do not sell model-call credits or guarantee continued availability of third-party services. Do not submit materials, personal information or confidential information you are not authorized to provide.",
+      "Vous choisissez et configurez les services tiers utilisés pour les fonctions d’IA. Le logiciel leur transmet les entrées et le contexte nécessaires à la tâche demandée. Disponibilité, sorties des modèles, frais et traitement des informations relèvent des règles du fournisseur. Nous ne vendons pas de crédits d’appels aux modèles et ne garantissons pas la disponibilité continue des services tiers. Ne transmettez pas de documents, de données personnelles ou d’informations confidentielles sans autorisation.",
+      "Bei KI-Funktionen wählen und konfigurieren Sie Drittanbieterdienste selbst. Die Software übermittelt die für Ihren Auftrag erforderlichen Eingaben und zugehörigen Kontext an den Dienst. Verfügbarkeit, Modellausgaben, Kosten und Informationsverarbeitung richten sich nach den Regeln des Anbieters. Wir verkaufen keine Modellaufruf-Guthaben und garantieren keine dauerhafte Verfügbarkeit externer Dienste. Übermitteln Sie keine Materialien, personenbezogenen oder vertraulichen Informationen ohne entsprechende Berechtigung.",
+      "Scegli e configuri autonomamente i servizi terzi per le funzioni di IA. Il software invia al servizio input e contesto necessari per eseguire il compito richiesto. Disponibilità, output, costi e trattamento delle informazioni seguono le regole del fornitore. Non vendiamo crediti per chiamate ai modelli né garantiamo la disponibilità continua dei servizi terzi. Non inviare materiali, dati personali o informazioni riservate senza autorizzazione.",
+      "Tú eliges y configuras los servicios de terceros al usar funciones de IA. El software envía al servicio las entradas y el contexto necesarios para la tarea solicitada. Disponibilidad, resultados, costes y tratamiento de información siguen las reglas del proveedor. No vendemos créditos de llamadas a modelos ni garantizamos la disponibilidad continua de servicios de terceros. No envíes materiales, datos personales o información confidencial sin autorización."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal4Title",
+      "四、作品与知识产权",
+      "4. Works and intellectual property",
+      "4. Œuvres et propriété intellectuelle",
+      "4. Werke und geistiges Eigentum",
+      "4. Opere e proprietà intellettuale",
+      "4. Obras y propiedad intelectual"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal4Text",
+      "您原有作品及材料的权利不因使用软件而转移。您应确保输入、导入、使用和发布的材料具有合法来源和相应授权。我们不会仅因您使用软件而取得作品的公开发布、销售或模型训练授权。AI 生成内容的权利归属、独创性及可商用性应结合适用法律、输入材料和服务条款判断，软件不作统一保证。软件源代码适用仓库中的 MIT 许可证，第三方组件和插件适用各自许可。",
+      "Using the software does not transfer rights in your existing works or materials. Ensure that materials you input, import, use and publish have a lawful source and the required authorization. Your use alone does not grant us permission to publish, sell or train models on your works. Rights, originality and commercial usability of AI-generated content depend on applicable law, input materials and service terms; the software makes no blanket guarantee. The source code is subject to the repository’s MIT license; third-party components and plugins are subject to their own licenses.",
+      "L’utilisation du logiciel ne transfère pas les droits sur vos œuvres et documents existants. Vérifiez la provenance légale et les autorisations nécessaires des éléments saisis, importés, utilisés et publiés. Votre seule utilisation ne nous autorise pas à publier ou vendre vos œuvres ni à entraîner des modèles avec celles-ci. Les droits, l’originalité et l’exploitation commerciale des contenus générés par IA dépendent du droit applicable, des sources et des conditions de service ; aucune garantie générale n’est donnée. Le code source relève de la licence MIT du dépôt ; les composants et plugins tiers de leurs propres licences.",
+      "Die Nutzung der Software überträgt keine Rechte an Ihren bestehenden Werken oder Materialien. Stellen Sie rechtmäßige Herkunft und nötige Genehmigungen für eingegebene, importierte, verwendete und veröffentlichte Inhalte sicher. Allein Ihre Nutzung berechtigt uns nicht zur Veröffentlichung, zum Verkauf oder zum Modelltraining mit Ihren Werken. Rechte, Originalität und kommerzielle Nutzbarkeit von KI-Inhalten hängen von anwendbarem Recht, Ausgangsmaterial und Dienstbedingungen ab; eine pauschale Garantie besteht nicht. Für den Quellcode gilt die MIT-Lizenz des Repositorys, für Drittanbieterkomponenten und Plugins deren jeweilige Lizenz.",
+      "L’uso del software non trasferisce i diritti sulle tue opere o materiali preesistenti. Verifica origine lecita e autorizzazioni necessarie per i materiali inseriti, importati, usati e pubblicati. Il solo utilizzo non ci autorizza a pubblicare, vendere o addestrare modelli sulle tue opere. Diritti, originalità e uso commerciale dei contenuti IA dipendono da legge applicabile, materiali di input e termini del servizio; non è fornita una garanzia generale. Il codice sorgente segue la licenza MIT del repository; componenti e plugin terzi seguono le proprie licenze.",
+      "Usar el software no transfiere derechos sobre tus obras ni materiales existentes. Comprueba el origen lícito y las autorizaciones necesarias de los materiales introducidos, importados, usados y publicados. El mero uso no nos autoriza a publicar, vender ni entrenar modelos con tus obras. Los derechos, la originalidad y el uso comercial del contenido generado por IA dependen de la ley aplicable, los materiales de entrada y las condiciones del servicio; no se ofrece una garantía general. El código fuente sigue la licencia MIT del repositorio; componentes y complementos de terceros siguen sus propias licencias."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal5Title",
+      "五、内容与行为规范",
+      "5. Content and conduct",
+      "5. Contenus et comportements",
+      "5. Inhalte und Verhalten",
+      "5. Contenuti e condotta",
+      "5. Contenido y conducta"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal5Text",
+      "不得利用本软件制作、传播或协助实施法律法规禁止的内容和行为，包括危害国家安全、泄露国家秘密、煽动恐怖主义或暴力犯罪、淫秽色情、涉及未成年人的性剥削或性虐待、诈骗、侵害他人隐私或知识产权等。不得上传恶意代码、窃取凭据、攻击服务或伪造反馈。正常文学创作中的冲突、犯罪和战争描写，应结合语境及适用法律判断；本条不表示所有相关题材均被禁止。",
+      "Do not use the software to create, distribute or assist with content or conduct prohibited by law, including endangering national security, disclosing state secrets, inciting terrorism or violent crime, obscene pornography, sexual exploitation or abuse of minors, fraud, or infringement of privacy or intellectual property. Do not upload malicious code, steal credentials, attack services or forge feedback. Depictions of conflict, crime and war in ordinary literary creation should be assessed in context and under applicable law. This provision does not prohibit all such subject matter.",
+      "N’utilisez pas le logiciel pour créer, diffuser ou faciliter des contenus ou actes interdits par la loi, notamment les atteintes à la sécurité nationale, la divulgation de secrets d’État, l’incitation au terrorisme ou aux crimes violents, la pornographie obscène, l’exploitation ou les abus sexuels de mineurs, la fraude et les atteintes à la vie privée ou à la propriété intellectuelle. N’importez pas de code malveillant, ne volez pas d’identifiants, n’attaquez pas de services et ne falsifiez pas les retours. Les représentations de conflits, de crimes et de guerres dans la création littéraire ordinaire s’apprécient selon leur contexte et le droit applicable. Cette clause n’interdit pas tous ces thèmes.",
+      "Die Software darf nicht zur Erstellung, Verbreitung oder Unterstützung gesetzlich verbotener Inhalte und Handlungen genutzt werden, etwa Gefährdung der nationalen Sicherheit, Offenlegung von Staatsgeheimnissen, Aufstachelung zu Terrorismus oder Gewaltverbrechen, obszöne Pornografie, sexuelle Ausbeutung oder Missbrauch Minderjähriger, Betrug sowie Verletzung von Privatsphäre oder geistigem Eigentum. Schadcode, Diebstahl von Zugangsdaten, Angriffe auf Dienste und gefälschte Rückmeldungen sind untersagt. Darstellungen von Konflikt, Verbrechen und Krieg in gewöhnlicher Literatur sind nach Kontext und anwendbarem Recht zu beurteilen. Die Klausel verbietet nicht alle solchen Themen.",
+      "Non usare il software per creare, diffondere o favorire contenuti o condotte vietati dalla legge, tra cui minacce alla sicurezza nazionale, divulgazione di segreti di Stato, istigazione al terrorismo o a reati violenti, pornografia oscena, sfruttamento o abuso sessuale di minori, frode e violazione della privacy o della proprietà intellettuale. Non caricare codice dannoso, sottrarre credenziali, attaccare servizi o falsificare segnalazioni. Le rappresentazioni di conflitti, crimini e guerre nella normale creazione letteraria vanno valutate nel contesto e secondo la legge applicabile. La clausola non vieta tutti questi temi.",
+      "No uses el software para crear, difundir o facilitar contenido o conductas prohibidos por ley, como poner en peligro la seguridad nacional, divulgar secretos de Estado, incitar al terrorismo o a delitos violentos, pornografía obscena, explotación o abuso sexual de menores, fraude o vulneración de la privacidad o la propiedad intelectual. No subas código malicioso, robes credenciales, ataques servicios ni falsifiques comentarios. Las representaciones de conflictos, delitos y guerras en la creación literaria habitual se evalúan según el contexto y la ley aplicable. Esta cláusula no prohíbe todos esos temas."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal6Title",
+      "六、AI 输出与发布责任",
+      "6. AI output and publication responsibility",
+      "6. Sorties de l’IA et responsabilité de publication",
+      "6. KI-Ausgaben und Veröffentlichung",
+      "6. Output dell’IA e pubblicazione",
+      "6. Resultados de IA y responsabilidad al publicar"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal6Text",
+      "AI 输出可能存在错误、偏见、遗漏、重复或不适当内容，不构成专业意见或事实保证。请在采纳、导出和发布前检查内容及权利来源，依法履行涉及 AI 生成内容的标识等义务。软件提供辅助工具不代表对每项输出完成了人工审核，也不保证您提交给第三方平台的作品能够通过审核。",
+      "AI output may contain errors, bias, omissions, repetition or inappropriate content. It is not professional advice or a factual guarantee. Check the content and rights sources before adoption, export and publication, and comply with legal duties such as labeling AI-generated content. Providing creative tools does not mean every output has been reviewed by a person, nor does it guarantee acceptance of your works by third-party platforms.",
+      "Les sorties de l’IA peuvent comporter erreurs, biais, omissions, répétitions ou contenus inappropriés. Elles ne constituent ni un avis professionnel ni une garantie factuelle. Vérifiez contenus et droits avant adoption, export et publication, et respectez les obligations légales, notamment l’identification des contenus générés par IA. La fourniture d’outils créatifs ne signifie pas que chaque sortie a été vérifiée par une personne et ne garantit pas l’acceptation de vos œuvres par des plateformes tierces.",
+      "KI-Ausgaben können Fehler, Vorurteile, Auslassungen, Wiederholungen oder unangemessene Inhalte enthalten. Sie sind keine Fachberatung oder Tatsachengarantie. Prüfen Sie Inhalte und Rechte vor Übernahme, Export und Veröffentlichung und erfüllen Sie gesetzliche Pflichten wie die Kennzeichnung von KI-Inhalten. Die Bereitstellung kreativer Werkzeuge bedeutet keine menschliche Prüfung jeder Ausgabe und garantiert keine Annahme Ihrer Werke durch Drittplattformen.",
+      "Gli output dell’IA possono contenere errori, pregiudizi, omissioni, ripetizioni o contenuti inappropriati. Non costituiscono consulenza professionale né garanzia dei fatti. Controlla contenuti e origine dei diritti prima di adottarli, esportarli o pubblicarli e rispetta gli obblighi di legge, come l’identificazione dei contenuti IA. Fornire strumenti creativi non significa che ogni output sia stato verificato da una persona e non garantisce l’accettazione delle opere da parte di piattaforme terze.",
+      "Los resultados de IA pueden contener errores, sesgos, omisiones, repeticiones o contenido inadecuado. No constituyen asesoramiento profesional ni garantía de hechos. Revisa el contenido y los derechos antes de adoptarlo, exportarlo o publicarlo y cumple las obligaciones legales, como identificar el contenido generado por IA. Proporcionar herramientas creativas no significa que cada resultado haya sido revisado por una persona ni garantiza la aceptación de tus obras en plataformas de terceros."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal7Title",
+      "七、本地保存与备份",
+      "7. Local storage and backups",
+      "7. Stockage local et sauvegardes",
+      "7. Lokale Speicherung und Sicherungen",
+      "7. Salvataggio locale e backup",
+      "7. Almacenamiento local y copias de seguridad"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal7Text",
+      "作品默认保存在本地。卸载、清理浏览器或应用数据、设备故障及存储空间不足可能影响内容保存。请定期导出并检查备份，在升级或安装插件前保留重要作品副本。上述提醒不免除我们依法应承担的产品或服务责任。",
+      "Works are stored locally by default. Uninstalling, clearing browser or app data, device failure and insufficient storage may affect saving. Export and check backups regularly, and keep copies of important works before upgrading or installing plugins. These reminders do not exempt us from product or service liability imposed by law.",
+      "Les œuvres sont conservées localement par défaut. Désinstallation, effacement des données du navigateur ou de l’application, panne de l’appareil ou manque d’espace peuvent affecter leur conservation. Exportez et vérifiez régulièrement vos sauvegardes et gardez des copies des œuvres importantes avant une mise à jour ou l’installation de plugins. Ces rappels ne nous exonèrent pas des responsabilités légales liées au produit ou au service.",
+      "Werke werden standardmäßig lokal gespeichert. Deinstallation, Löschen von Browser- oder App-Daten, Gerätefehler und Speichermangel können die Speicherung beeinträchtigen. Exportieren und prüfen Sie regelmäßig Sicherungen und bewahren Sie vor Updates oder Plugin-Installationen Kopien wichtiger Werke auf. Diese Hinweise entbinden uns nicht von gesetzlicher Produkt- oder Dienstleistungshaftung.",
+      "Le opere vengono salvate localmente per impostazione predefinita. Disinstallazione, cancellazione dei dati del browser o dell’app, guasti del dispositivo e spazio insufficiente possono compromettere il salvataggio. Esporta e verifica regolarmente i backup e conserva copie delle opere importanti prima di aggiornare o installare plugin. Queste indicazioni non ci esonerano dalle responsabilità di prodotto o servizio previste dalla legge.",
+      "Las obras se guardan localmente de forma predeterminada. Desinstalar, borrar datos del navegador o la aplicación, los fallos del dispositivo y la falta de espacio pueden afectar al guardado. Exporta y comprueba copias de seguridad con regularidad y conserva copias de obras importantes antes de actualizar o instalar complementos. Estos avisos no nos eximen de la responsabilidad legal por productos o servicios."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal8Title",
+      "八、软件使用与故障诊断",
+      "8. Usage information and diagnostics",
+      "8. Utilisation du logiciel et diagnostics",
+      "8. Nutzungsinformationen und Fehlerdiagnose",
+      "8. Utilizzo e diagnosi dei guasti",
+      "8. Uso del software y diagnóstico de fallos"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal8Text",
+      "在您同意本协议后，我们会处理必要的软件使用情况及故障诊断信息，用于维护软件运行、排查问题和改善使用体验。相关信息限于软件版本、系统类型、发行渠道、使用日期、随机生成的标识及经过处理的错误摘要，不收集您的作品正文、提示词、模型回复或 API 密钥。您主动提交的问题或建议，将用于处理反馈和改进产品。",
+      "After you agree to this agreement, we process necessary software usage and failure diagnostic information to maintain operation, investigate problems and improve the experience. This information is limited to the software version, system type, distribution channel, usage date, randomly generated identifiers and processed error summaries. We do not collect your works’ text, prompts, model replies or API keys. Problems or suggestions you actively submit are used to handle feedback and improve the product.",
+      "Après votre acceptation de cet accord, nous traitons les informations nécessaires d’utilisation et de diagnostic des pannes pour maintenir le fonctionnement, analyser les problèmes et améliorer l’expérience. Elles se limitent à la version, au type de système, au canal de distribution, à la date d’utilisation, à des identifiants aléatoires et à des résumés d’erreur traités. Nous ne collectons pas le texte de vos œuvres, prompts, réponses des modèles ou clés API. Les problèmes et suggestions que vous envoyez volontairement servent au traitement des retours et à l’amélioration du produit.",
+      "Nach Ihrer Zustimmung verarbeiten wir notwendige Nutzungs- und Fehlerdiagnosedaten, um den Betrieb aufrechtzuerhalten, Probleme zu untersuchen und die Nutzung zu verbessern. Die Daten sind auf Softwareversion, Systemtyp, Vertriebskanal, Nutzungstag, zufällig erzeugte Kennungen und aufbereitete Fehlerübersichten beschränkt. Wir erfassen weder Werktexte, Prompts, Modellantworten noch API-Schlüssel. Freiwillig gemeldete Probleme und Vorschläge dienen der Bearbeitung von Rückmeldungen und der Produktverbesserung.",
+      "Dopo l’accettazione dell’accordo trattiamo le informazioni necessarie sull’uso del software e sulla diagnosi dei guasti per mantenerne il funzionamento, analizzare problemi e migliorare l’esperienza. Si limitano a versione, tipo di sistema, canale di distribuzione, data di utilizzo, identificativi casuali e riepiloghi degli errori elaborati. Non raccogliamo testo delle opere, prompt, risposte dei modelli o chiavi API. Problemi e suggerimenti inviati volontariamente servono a gestire le segnalazioni e migliorare il prodotto.",
+      "Tras aceptar este acuerdo tratamos la información necesaria de uso y diagnóstico de fallos para mantener el funcionamiento, investigar problemas y mejorar la experiencia. Se limita a versión, tipo de sistema, canal de distribución, fecha de uso, identificadores aleatorios y resúmenes de errores procesados. No recopilamos texto de tus obras, prompts, respuestas de modelos ni claves API. Los problemas o sugerencias que envías voluntariamente se usan para gestionar los comentarios y mejorar el producto."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal9Title",
+      "九、反馈与功能建议",
+      "9. Feedback and feature suggestions",
+      "9. Retours et suggestions",
+      "9. Rückmeldungen und Funktionsvorschläge",
+      "9. Segnalazioni e suggerimenti",
+      "9. Comentarios y sugerencias"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal9Text",
+      "您可以通过内置入口报告未造成崩溃的问题或提交建议。请在发送前检查填写内容及附带信息，避免包含无关敏感内容。反馈用于排查问题、联系支持和改进产品，未经授权不会直接转为公开内容。提交反馈不意味着我们承诺实现全部建议或在固定期限内修复全部问题。",
+      "You can report non-crashing problems or submit suggestions through the built-in entry. Check the content and attachments before sending and avoid unrelated sensitive information. Feedback is used to investigate problems, provide support and improve the product. It will not be made public directly without authorization. Submitting feedback does not mean we promise to implement every suggestion or fix every issue within a set period.",
+      "Vous pouvez signaler des problèmes sans plantage ou proposer des améliorations via l’entrée intégrée. Vérifiez texte et pièces jointes avant l’envoi et évitez les informations sensibles sans rapport. Les retours servent à analyser les problèmes, assurer l’assistance et améliorer le produit. Ils ne seront pas rendus publics directement sans autorisation. Un envoi ne constitue pas une promesse de réaliser toutes les suggestions ou de corriger chaque problème dans un délai déterminé.",
+      "Sie können über den integrierten Zugang Probleme ohne Absturz melden oder Vorschläge einreichen. Prüfen Sie Text und Anhänge vor dem Senden und vermeiden Sie sachfremde sensible Angaben. Rückmeldungen dienen der Fehleranalyse, dem Support und der Produktverbesserung und werden ohne Genehmigung nicht unmittelbar veröffentlicht. Ihre Einreichung ist keine Zusage, alle Vorschläge umzusetzen oder jedes Problem innerhalb einer festen Frist zu beheben.",
+      "Puoi segnalare problemi senza arresto anomalo o inviare suggerimenti tramite l’ingresso integrato. Controlla testo e allegati prima dell’invio ed evita dati sensibili non pertinenti. Le segnalazioni servono a diagnosticare problemi, fornire assistenza e migliorare il prodotto; non vengono rese pubbliche direttamente senza autorizzazione. L’invio non è una promessa di realizzare ogni suggerimento o risolvere ogni problema entro un termine fisso.",
+      "Puedes informar de problemas que no provoquen un cierre o enviar sugerencias desde la entrada integrada. Revisa el texto y los adjuntos antes de enviarlos y evita datos sensibles no relacionados. Los comentarios se usan para investigar problemas, prestar asistencia y mejorar el producto; no se harán públicos directamente sin autorización. Enviarlos no supone una promesa de implementar todas las sugerencias ni corregir todos los problemas en un plazo fijo."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal10Title",
+      "十、更新、插件与服务调整",
+      "10. Updates, plugins and service changes",
+      "10. Mises à jour, plugins et évolution des services",
+      "10. Updates, Plugins und Dienständerungen",
+      "10. Aggiornamenti, plugin e modifiche ai servizi",
+      "10. Actualizaciones, complementos y cambios del servicio"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal10Text",
+      "请从官方渠道获取软件和更新。客户端可提示可用更新，下载和安装按页面确认流程进行；更新前请保存工作并备份。第三方插件可能需要访问本地内容或外部服务，请检查来源、权限及许可。我们可以为维护、安全或产品调整更新相关服务，对重大变化作合理通知；不会据此擅自删除您的本地作品。",
+      "Obtain software and updates through official channels. The client may notify you of updates; download and installation follow the on-screen confirmation process. Save your work and back it up first. Third-party plugins may need access to local content or external services; check their source, permissions and license. We may update services for maintenance, security or product changes and give reasonable notice of major changes. This does not authorize us to delete your local works without permission.",
+      "Obtenez logiciel et mises à jour par les canaux officiels. Le client peut signaler des mises à jour ; téléchargement et installation suivent les confirmations affichées. Enregistrez et sauvegardez vos travaux au préalable. Les plugins tiers peuvent accéder à des contenus locaux ou services externes ; vérifiez leur provenance, leurs permissions et leur licence. Nous pouvons faire évoluer les services pour la maintenance, la sécurité ou le produit et informer raisonnablement des changements majeurs ; cela ne nous autorise pas à supprimer vos œuvres locales sans permission.",
+      "Beziehen Sie Software und Updates über offizielle Kanäle. Der Client kann Updates anzeigen; Download und Installation folgen den Bestätigungen auf der Oberfläche. Speichern und sichern Sie Ihre Arbeit vorher. Plugins von Drittanbietern können Zugriff auf lokale Inhalte oder externe Dienste benötigen; prüfen Sie Herkunft, Berechtigungen und Lizenz. Wir können Dienste für Wartung, Sicherheit oder Produktänderungen anpassen und wesentliche Änderungen angemessen ankündigen. Dies erlaubt uns nicht, Ihre lokalen Werke eigenmächtig zu löschen.",
+      "Ottieni software e aggiornamenti dai canali ufficiali. Il client può notificare aggiornamenti; download e installazione seguono le conferme mostrate. Salva e fai un backup prima. I plugin terzi possono richiedere accesso a contenuti locali o servizi esterni: verifica fonte, permessi e licenza. Possiamo aggiornare i servizi per manutenzione, sicurezza o modifiche al prodotto, dando ragionevole preavviso dei cambiamenti importanti; ciò non ci autorizza a eliminare arbitrariamente le opere locali.",
+      "Obtén software y actualizaciones por canales oficiales. El cliente puede avisar de actualizaciones; descarga e instalación siguen las confirmaciones de la interfaz. Guarda y haz una copia de seguridad antes. Los complementos de terceros pueden necesitar acceso a contenido local o servicios externos; comprueba origen, permisos y licencia. Podemos actualizar servicios por mantenimiento, seguridad o cambios del producto, avisando razonablemente de cambios importantes; esto no nos autoriza a borrar tus obras locales sin permiso."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal11Title",
+      "十一、责任范围与违规处理",
+      "11. Liability and misuse",
+      "11. Responsabilité et abus",
+      "11. Haftung und Missbrauch",
+      "11. Responsabilità e abusi",
+      "11. Responsabilidad y abusos"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal11Text",
+      "我们会采取合理措施维护软件和支持服务，但不能保证不存在故障或中断。因第三方服务、网络、设备或不可抗力造成的问题，依法根据实际原因和责任处理。对于违法或滥用在线服务的行为，我们可采取与风险相称的限制措施，并提供联系渠道。任何免责条款均不排除法律禁止排除的责任，也不排除因故意或重大过失依法应承担的责任。",
+      "We take reasonable measures to maintain the software and support services but cannot guarantee freedom from faults or interruptions. Problems caused by third-party services, networks, devices or force majeure are handled according to law and the actual cause and responsibility. For illegal or abusive use of online services, we may apply restrictions proportionate to the risk and provide a contact channel. No disclaimer excludes liability that cannot legally be excluded, or liability for intent or gross negligence imposed by law.",
+      "Nous prenons des mesures raisonnables pour maintenir le logiciel et l’assistance, sans garantir l’absence de pannes ou d’interruptions. Les problèmes liés aux services tiers, réseaux, appareils ou cas de force majeure sont traités selon la loi, leurs causes et les responsabilités réelles. En cas d’usage illégal ou abusif des services en ligne, nous pouvons appliquer des restrictions proportionnées au risque et fournir un moyen de contact. Aucune exclusion n’écarte les responsabilités légalement impératives ni celles liées à une faute intentionnelle ou lourde.",
+      "Wir treffen angemessene Maßnahmen zur Pflege von Software und Support, können aber Fehler oder Unterbrechungen nicht ausschließen. Probleme durch Drittanbieter, Netzwerke, Geräte oder höhere Gewalt werden nach Recht, tatsächlicher Ursache und Verantwortung behandelt. Bei rechtswidriger oder missbräuchlicher Nutzung von Onlinediensten können wir risikogerechte Einschränkungen vornehmen und eine Kontaktmöglichkeit bereitstellen. Kein Haftungsausschluss beseitigt zwingende gesetzliche Haftung oder gesetzliche Verantwortung für Vorsatz oder grobe Fahrlässigkeit.",
+      "Adottiamo misure ragionevoli per mantenere software e assistenza, ma non garantiamo l’assenza di guasti o interruzioni. Problemi causati da servizi terzi, reti, dispositivi o forza maggiore vengono trattati secondo legge, cause e responsabilità effettive. Per usi illegali o abusivi dei servizi online possiamo applicare restrizioni proporzionate al rischio e fornire un canale di contatto. Nessuna esclusione elimina responsabilità inderogabili o quelle previste per dolo o colpa grave.",
+      "Tomamos medidas razonables para mantener el software y la asistencia, sin garantizar la ausencia de fallos o interrupciones. Los problemas causados por terceros, redes, dispositivos o fuerza mayor se tratan según la ley, la causa y la responsabilidad reales. Ante usos ilegales o abusivos de servicios en línea podemos aplicar restricciones proporcionales al riesgo y ofrecer un canal de contacto. Ninguna exención elimina responsabilidades legalmente irrenunciables ni las derivadas de dolo o negligencia grave."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal12Title",
+      "十二、协议变更、法律适用与联系",
+      "12. Changes, governing law and contact",
+      "12. Modifications, droit applicable et contact",
+      "12. Änderungen, anwendbares Recht und Kontakt",
+      "12. Modifiche, legge applicabile e contatti",
+      "12. Cambios, ley aplicable y contacto"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal12Text",
+      "协议更新时会提供可查阅的新版本；影响您的重要权利或需要重新授权的变更，会重新提示确认。本协议适用中华人民共和国法律，争议可先协商解决，协商不成时向依法有管辖权的人民法院提起诉讼。运营主体：北京悬象科技有限公司。联系及投诉邮箱：BJxuanxiangkeji@163.com。",
+      "New versions of this agreement will be made available for review. Changes affecting important rights or requiring renewed authorization will be presented for confirmation again. This agreement is governed by the laws of the People’s Republic of China. Disputes may first be negotiated; if no agreement is reached, proceedings may be brought before a people’s court with lawful jurisdiction. Operator: Beijing Xuanxiang Technology Co., Ltd. Contact and complaints: BJxuanxiangkeji@163.com.",
+      "Chaque nouvelle version de cet accord sera consultable. Les modifications affectant des droits importants ou exigeant une nouvelle autorisation seront présentées pour confirmation. L’accord est régi par le droit de la République populaire de Chine. Les litiges peuvent d’abord faire l’objet d’une négociation ; à défaut d’accord, ils peuvent être portés devant un tribunal populaire légalement compétent. Exploitant : Beijing Xuanxiang Technology Co., Ltd. Contact et réclamations : BJxuanxiangkeji@163.com.",
+      "Neue Fassungen dieser Vereinbarung werden zur Einsicht bereitgestellt. Änderungen, die wichtige Rechte berühren oder eine erneute Genehmigung erfordern, werden erneut zur Bestätigung angezeigt. Es gilt das Recht der Volksrepublik China. Streitigkeiten können zunächst verhandelt werden; bei Nichteinigung ist eine Klage vor einem gesetzlich zuständigen Volksgericht möglich. Betreiber: Beijing Xuanxiang Technology Co., Ltd. Kontakt und Beschwerden: BJxuanxiangkeji@163.com.",
+      "Le nuove versioni dell’accordo saranno consultabili. Modifiche che incidono su diritti importanti o richiedono una nuova autorizzazione saranno riproposte per conferma. Si applica la legge della Repubblica Popolare Cinese. Le controversie possono essere prima negoziate; in mancanza di accordo, si può ricorrere al tribunale del popolo competente per legge. Operatore: Beijing Xuanxiang Technology Co., Ltd. Contatti e reclami: BJxuanxiangkeji@163.com.",
+      "Las nuevas versiones del acuerdo estarán disponibles para consulta. Los cambios que afecten a derechos importantes o requieran una nueva autorización se presentarán otra vez para confirmar. Se aplica la ley de la República Popular China. Los conflictos pueden negociarse primero; si no hay acuerdo, puede acudirse a un tribunal popular con jurisdicción legal. Operador: Beijing Xuanxiang Technology Co., Ltd. Contacto y reclamaciones: BJxuanxiangkeji@163.com."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal13Title",
+      "十三、个人信息与隐私保护",
+      "13. Personal information and privacy",
+      "13. Données personnelles et vie privée",
+      "13. Personenbezogene Daten und Datenschutz",
+      "13. Dati personali e privacy",
+      "13. Información personal y privacidad"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal13Text",
+      "您的作品及创作资料默认保存在本地。仅在您主动使用第三方 AI、外部连接或插件时，完成任务所需的内容才会发送给相应服务，其处理适用该服务自身规则。我们在中国境内保存收到的支持服务记录，并采取访问控制等保护措施；使用记录保存约 38 天，故障摘要 30 天，主动反馈 90 天，随机标识在连续 400 天未使用后清理。因法定义务确需延长的，仅在必要范围内保留；恢复备份随轮换清理。",
+      "Your works and creative materials are stored locally by default. Only when you actively use third-party AI, external connections or plugins is the content needed for the task sent to the relevant service, whose own rules govern its processing. We store received support records in China and protect them with measures including access controls. Usage records are kept for about 38 days, failure summaries for 30 days and actively submitted feedback for 90 days. Random identifiers are cleared after 400 consecutive days without use. Retention required by law is extended only as necessary; recovery backups are cleared through rotation.",
+      "Vos œuvres et documents créatifs sont locaux par défaut. Seule votre utilisation volontaire d’IA tierce, de connexions externes ou de plugins entraîne l’envoi des contenus nécessaires au service concerné, selon ses propres règles. Nous conservons en Chine les dossiers d’assistance reçus, avec des protections telles que le contrôle d’accès. Les relevés d’utilisation sont conservés environ 38 jours, les résumés de panne 30 jours et les retours volontaires 90 jours. Les identifiants aléatoires sont supprimés après 400 jours consécutifs sans utilisation. Une prolongation imposée par la loi reste limitée au nécessaire ; les sauvegardes de restauration sont supprimées par rotation.",
+      "Ihre Werke und kreativen Materialien bleiben standardmäßig lokal. Nur bei aktiver Nutzung externer KI, Verbindungen oder Plugins werden erforderliche Inhalte an den jeweiligen Dienst übermittelt; dessen Regeln gelten für die Verarbeitung. Empfangene Supportdaten speichern wir in China mit Schutzmaßnahmen wie Zugriffskontrollen. Nutzungsdaten bleiben etwa 38 Tage, Fehlerübersichten 30 Tage und freiwillige Rückmeldungen 90 Tage gespeichert. Zufallskennungen werden nach 400 aufeinanderfolgenden Tagen ohne Nutzung gelöscht. Gesetzlich erforderliche Verlängerungen werden auf das Nötige begrenzt; Wiederherstellungssicherungen werden im Rotationsverfahren gelöscht.",
+      "Opere e materiali creativi restano locali per impostazione predefinita. Solo usando attivamente IA di terzi, connessioni esterne o plugin vengono inviati al servizio i contenuti necessari al compito, secondo le sue regole. Conserviamo in Cina i dati di assistenza ricevuti e li proteggiamo con misure come il controllo degli accessi. I dati di utilizzo sono conservati per circa 38 giorni, i riepiloghi dei guasti per 30 e le segnalazioni volontarie per 90. Gli identificativi casuali vengono eliminati dopo 400 giorni consecutivi senza utilizzo. Estensioni richieste dalla legge sono limitate al necessario; i backup di ripristino vengono eliminati a rotazione.",
+      "Tus obras y materiales creativos se guardan localmente de forma predeterminada. Solo al usar activamente IA de terceros, conexiones externas o complementos se envía al servicio el contenido necesario para la tarea, según sus propias reglas. Guardamos en China los registros de asistencia recibidos y los protegemos con medidas como controles de acceso. Los registros de uso se conservan unos 38 días, los resúmenes de fallos 30 y los comentarios voluntarios 90. Los identificadores aleatorios se borran tras 400 días consecutivos sin uso. Las ampliaciones por obligación legal se limitan a lo necesario; las copias de recuperación se eliminan mediante rotación."
+    ],
+    [
+      "domain:client-feedback",
+      "/legal14Title",
+      "十四、您的权利与未成年人保护",
+      "14. Your rights and protection of minors",
+      "14. Vos droits et protection des mineurs",
+      "14. Ihre Rechte und Schutz Minderjähriger",
+      "14. Diritti e tutela dei minori",
+      "14. Tus derechos y protección de menores"
+    ],
+    [
+      "domain:client-feedback",
+      "/legal14Text",
+      "您可以通过 BJxuanxiangkeji@163.com 联系我们，申请查询、更正或删除相关记录，或撤回相关授权；主动反馈可提供提交编号。撤回不影响此前基于授权进行的处理。未满十四周岁的用户应由监护人阅读本协议并就个人信息处理联系支持，不应自行提交个人信息。",
+      "Contact BJxuanxiangkeji@163.com to request access to, correction or deletion of relevant records, or withdraw relevant authorization. For submitted feedback, you can provide the receipt ID. Withdrawal does not affect processing previously based on authorization. Users under 14 should have a guardian read this agreement and contact support about personal information processing; they should not submit personal information on their own.",
+      "Contactez BJxuanxiangkeji@163.com pour demander l’accès, la correction ou la suppression des dossiers concernés, ou retirer une autorisation. Pour un retour envoyé, vous pouvez fournir son numéro de reçu. Le retrait n’affecte pas les traitements antérieurs fondés sur l’autorisation. Les moins de 14 ans doivent faire lire cet accord par leur responsable légal et le laisser contacter l’assistance pour le traitement des données personnelles ; ils ne doivent pas transmettre seuls de données personnelles.",
+      "Unter BJxuanxiangkeji@163.com können Sie Auskunft, Berichtigung oder Löschung einschlägiger Daten beantragen oder Genehmigungen widerrufen. Bei Rückmeldungen können Sie die Belegnummer angeben. Ein Widerruf berührt nicht die zuvor genehmigte Verarbeitung. Unter 14-Jährige sollen diese Vereinbarung durch eine sorgeberechtigte Person lesen und diese den Support zur Datenverarbeitung kontaktieren lassen; sie sollen keine personenbezogenen Daten selbst einreichen.",
+      "Puoi contattare BJxuanxiangkeji@163.com per chiedere accesso, rettifica o cancellazione dei dati pertinenti o revocare le autorizzazioni. Per le segnalazioni puoi fornire il numero di ricevuta. La revoca non incide sui trattamenti precedentemente autorizzati. Gli utenti sotto i 14 anni devono far leggere l’accordo a un tutore e farlo contattare l’assistenza per il trattamento dei dati personali; non devono inviare autonomamente dati personali.",
+      "Contacta con BJxuanxiangkeji@163.com para solicitar acceso, corrección o eliminación de registros pertinentes, o retirar autorizaciones. Para los comentarios enviados puedes aportar el número de recibo. La retirada no afecta al tratamiento previamente autorizado. Los menores de 14 años deben pedir a su tutor que lea el acuerdo y contacte con asistencia sobre el tratamiento de datos personales; no deben enviar datos personales por su cuenta."
+    ],
+    [
+      "domain:client-feedback",
+      "/legalTitle",
+      "用户协议",
+      "User agreement",
+      "Accord utilisateur",
+      "Nutzungsvereinbarung",
+      "Accordo con l’utente",
+      "Acuerdo de usuario"
+    ],
+    [
+      "domain:client-feedback",
+      "/legalRegion",
+      "用户协议正文",
+      "User agreement text",
+      "Texte de l’accord utilisateur",
+      "Text der Nutzungsvereinbarung",
+      "Testo dell’accordo con l’utente",
+      "Texto del acuerdo de usuario"
+    ],
+    [
+      "domain:client-feedback",
+      "/legalVersion",
+      "版本：{version} · 可离线阅读",
+      "Version: {version} · Available offline",
+      "Version : {version} · Disponible hors ligne",
+      "Version: {version} · Offline verfügbar",
+      "Versione: {version} · Disponibile offline",
+      "Versión: {version} · Disponible sin conexión"
     ]
   ]
 }

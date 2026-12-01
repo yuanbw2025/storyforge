@@ -97,6 +97,12 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/(?:components\/(?:shared\/(?:FailureFeedbackPanel|FeedbackInbox)|settings\/ClientAgreement)\.|lib\/feedback\/(?:attachments|client-support|followup-contract|followup-storage|followup-service|client-legal)\.|i18n\/(?:client-feedback\.|domains\/client-feedback\/))/.test(path))) {
+    units.push('tests/regression/R-I18N-client-feedback-ui.test.tsx', 'tests/regression/R-CLIENT-SUPPORT1-feedback-telemetry.test.tsx',
+      'tests/regression/R-CLIENT-feedback-images.test.tsx', 'tests/regression/R-FEEDBACK541-followup.test.ts',
+      'tests/regression/R-CLIENT-LEGAL1-consent.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/(?:components\/account\/|lib\/account\/client-account\.|i18n\/(?:client-account\.|domains\/client-account\/))/.test(path)
     || path === 'src/components/settings/LanguageSelector.tsx')) {
     units.push('tests/regression/R-I18N-client-account-ui.test.tsx', 'tests/regression/R-CLIENT-ACCOUNT-email-login.test.ts',

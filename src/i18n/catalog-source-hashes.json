@@ -900,6 +900,16 @@
         "it": "f97302164b553c1c987d96a9ed60d3b90345fd912d8bfcfb55de45cb1779d244",
         "es": "f97302164b553c1c987d96a9ed60d3b90345fd912d8bfcfb55de45cb1779d244"
       }
+    },
+    "domain:client-feedback": {
+      "sourceHash": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc",
+      "translationSourceHashes": {
+        "en": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc",
+        "fr": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc",
+        "de": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc",
+        "it": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc",
+        "es": "1f9a59b731d59cf2de49ce2f8d590c4cf837c11d2549b42c570d32a27ddd8edc"
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
+import { FeedbackError } from '../../i18n/client-feedback'
 import { imageSize } from 'image-size'
 
 export const MAX_FEEDBACK_IMAGES = 3
@@ -20,31 +21,31 @@ export function imageFormat(bytes: Uint8Array): FeedbackImage['mime'] | undefine
 }
 export function feedbackImageBytes(image: FeedbackImage): number { return Math.floor(image.data.length * 3 / 4) - (image.data.endsWith('==') ? 2 : image.data.endsWith('=') ? 1 : 0) }
 export async function readFeedbackImage(file: File, index: number): Promise<FeedbackImage> {
-  if (!file.size || file.size > MAX_FEEDBACK_IMAGE_BYTES) throw new Error('每张截图需在 2 MB 以内，且不能为空。')
+  if (!file.size || file.size > MAX_FEEDBACK_IMAGE_BYTES) throw new FeedbackError('imageSize')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const mime = imageFormat(bytes)
-  if (!mime || (file.type && file.type !== mime)) throw new Error('请选择实际格式为 PNG、JPEG、GIF 或 WebP 的截图。')
+  if (!mime || (file.type && file.type !== mime)) throw new FeedbackError('imageFormat')
   // Bound the declared pixel allocation before the browser decoder runs.
   let dimensions: ReturnType<typeof imageSize>
-  try { dimensions = imageSize(bytes) } catch { throw new Error('截图头信息无效，请重新选择图片。') }
+  try { dimensions = imageSize(bytes) } catch { throw new FeedbackError('imageHeader') }
   const formats: Record<string, FeedbackImage['mime']> = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }
   if (formats[dimensions.type ?? ''] !== mime || !Number.isSafeInteger(dimensions.width) || !Number.isSafeInteger(dimensions.height)
-    || dimensions.width <= 0 || dimensions.height <= 0 || dimensions.width * dimensions.height > 40_000_000) throw new Error('截图像素过大或尺寸无效，请缩小后重试。')
+    || dimensions.width <= 0 || dimensions.height <= 0 || dimensions.width * dimensions.height > 40_000_000) throw new FeedbackError('imageDimensions')
   let binary = ''
   for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
   const data = btoa(binary)
   // Decode locally before accepting. Neither paste nor preview sends a request.
   if (typeof createImageBitmap === 'function') {
-    const decoded = await createImageBitmap(new Blob([bytes], { type: mime })).catch(() => { throw new Error('截图无法解码，请重新选择图片。') })
+    const decoded = await createImageBitmap(new Blob([bytes], { type: mime })).catch(() => { throw new FeedbackError('imageDecode') })
     const valid = decoded.width > 0 && decoded.height > 0 && decoded.width * decoded.height <= 40_000_000
     decoded.close()
-    if (!valid) throw new Error('截图像素过大，请缩小后重试。')
+    if (!valid) throw new FeedbackError('imagePixels')
   } else {
     const preview = new Image()
-    if (typeof preview.decode !== 'function') throw new Error('当前浏览器无法验证截图，请更换浏览器后重试。')
+    if (typeof preview.decode !== 'function') throw new FeedbackError('imageBrowser')
     preview.src = `data:${mime};base64,${data}`
-    await preview.decode().catch(() => { throw new Error('截图无法解码，请重新选择图片。') })
-    if (!preview.naturalWidth || !preview.naturalHeight || preview.naturalWidth * preview.naturalHeight > 40_000_000) throw new Error('截图像素过大或尺寸无效，请缩小后重试。')
+    await preview.decode().catch(() => { throw new FeedbackError('imageDecode') })
+    if (!preview.naturalWidth || !preview.naturalHeight || preview.naturalWidth * preview.naturalHeight > 40_000_000) throw new FeedbackError('imageDimensions')
   }
   const extension = mime === 'image/jpeg' ? 'jpg' : mime.slice(6)
   return { name: `screenshot-${index + 1}.${extension}`, mime, data }
