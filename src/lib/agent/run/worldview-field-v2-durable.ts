@@ -48,6 +48,7 @@ import { createVerificationReceiptV1 } from './verification-receipt'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { readWorldviewCandidateV2, parseWorldviewResponseV2, worldviewExpansionOutputContractV1 } from '../worldview-expansion-runtime'
 import { projectLegacyCandidateVersionHistoryV1 } from '../candidate-version-history'
+import { computeMasterCandidateHashV1 } from './master-candidate-hash'
 
 const CATEGORY = 'agent.world-origin.worldview-field.v2'
 const VERIFIER = 'worldview-field-terminal-v2'
@@ -948,7 +949,16 @@ export async function projectWorldviewImportedHistoryV2(scope:WorkspaceScope|und
   const result:AgentEvent[]=[]
   for(const event of compatibleEvents) {
     let exact=false
-    try {exact=JSON.parse(event.payload).skillId===WORLDVIEW_FIELD_SKILL_V2}catch{/* Other legacy events retain their existing view. */}
+    let payload:MasterCandidatePayload|undefined
+    try {payload=JSON.parse(event.payload);exact=payload?.skillId===WORLDVIEW_FIELD_SKILL_V2}catch{/* Other legacy events retain their existing view. */}
+    // Old bindings have already become display-only history. Current legacy
+    // candidates still need their original integrity guard before any editor
+    // mounts, even when no completed chapter handoff needs restoration.
+    if(event.kind==='candidate'&&!exact&&event.durableRunId!=null
+      &&payload?.version===1&&payload.executionBinding?.version===1
+      &&await computeMasterCandidateHashV1(payload,event.content)!==payload.candidateHash) {
+      throw new Error(`候选事件 ${event.id} candidateHash 校验失败`)
+    }
     if(event.kind!=='candidate'||!exact||event.durableRunId==null){result.push(event);continue}
     if(!imported.has(event.durableRunId)) {
       try {const snapshot=await readAgentRunV1(scope,event.durableRunId);imported.set(event.durableRunId,isWorldviewImportedHistoryV2(snapshot))}

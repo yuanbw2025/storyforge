@@ -17,9 +17,11 @@ function contrast(foreground: string, background: string, backdrop?: string) {
 }
 
 test('all registered themes persist, preserve prose and keep editor and dialog actions readable', async ({ page }) => {
-  // Keep all four page loads per theme and the shared manuscript assertions;
-  // shared CI runners can reach the final theme after the local three-minute budget.
-  test.setTimeout(process.env.CI ? 300_000 : 180_000)
+  // CI traces show 11–14 seconds for each four-navigation theme cycle. Keep
+  // the shared manuscript and every assertion, with a bounded cycle budget
+  // instead of letting the 25th theme exhaust one fixed five-minute timeout.
+  const themeTimeout = 20_000
+  test.setTimeout(60_000 + THEME_OPTIONS.length * themeTimeout)
   await createLongform(page, '全部主题验收')
   await page.getByRole('navigation', { name: '长篇工作台二级导航' }).getByRole('button', { name: '大纲与章纲', exact: true }).click()
   await page.getByRole('button', { name: '添加卷', exact: true }).click()
@@ -34,37 +36,39 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
   await expect(page.getByRole('button', { name: '已保存', exact: true })).toBeVisible()
   const chapterUrl = page.url(), original = await editor.innerHTML()
   for (const theme of THEME_OPTIONS) {
-    await page.goto('./home/settings')
-    await page.getByRole('button', { name: theme.name, exact: true }).click()
-    await page.reload()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme.id)
-    await expect(page.getByRole('button', { name: theme.name, exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await page.goto(chapterUrl)
-    await expect(editor).toContainText('山水与星光轮转')
-    expect(await editor.innerHTML(), theme.name).toBe(original)
-    const colors = await editor.evaluate(el => ({
-      ink: getComputedStyle(el).color,
-      paper: getComputedStyle(document.querySelector('.sf-manuscript-editor > div:last-child')!).backgroundColor,
-    }))
-    expect(contrast(colors.ink, colors.paper), `${theme.name} 正文`).toBeGreaterThanOrEqual(4.5)
-    for (const name of ['整理本章', '影响分析', '生成情感节拍']) {
-      const badge = await page.getByRole('button', { name, exact: true }).evaluate(el => {
-        const probe = document.createElement('span')
-        probe.style.color = 'var(--bg-surface)'
-        el.append(probe)
-        const surface = getComputedStyle(probe).color
-        probe.remove()
-        return { ink: getComputedStyle(el).color, background: getComputedStyle(el).backgroundColor, surface }
-      })
-      expect(contrast(badge.ink, badge.background, badge.surface), `${theme.name} ${name}`).toBeGreaterThanOrEqual(4.5)
-    }
-    await page.goto('./long')
-    await page.getByLabel('更多操作：全部主题验收', { exact: true }).click()
-    await page.getByRole('button', { name: '重命名', exact: true }).click()
-    const button = page.getByRole('dialog').getByRole('button', { name: '保存名称', exact: true })
-    const action = await button.evaluate(el => ({ ink: getComputedStyle(el).color, background: getComputedStyle(el).backgroundColor }))
-    expect(contrast(action.ink, action.background), `${theme.name} 主按钮`).toBeGreaterThanOrEqual(4.5)
-    await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click()
+    await test.step(theme.name, async () => {
+      await page.goto('./home/settings')
+      await page.getByRole('button', { name: theme.name, exact: true }).click()
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme.id)
+      await expect(page.getByRole('button', { name: theme.name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await page.goto(chapterUrl)
+      await expect(editor).toContainText('山水与星光轮转')
+      expect(await editor.innerHTML(), theme.name).toBe(original)
+      const colors = await editor.evaluate(el => ({
+        ink: getComputedStyle(el).color,
+        paper: getComputedStyle(document.querySelector('.sf-manuscript-editor > div:last-child')!).backgroundColor,
+      }))
+      expect(contrast(colors.ink, colors.paper), `${theme.name} 正文`).toBeGreaterThanOrEqual(4.5)
+      for (const name of ['整理本章', '影响分析', '生成情感节拍']) {
+        const badge = await page.getByRole('button', { name, exact: true }).evaluate(el => {
+          const probe = document.createElement('span')
+          probe.style.color = 'var(--bg-surface)'
+          el.append(probe)
+          const surface = getComputedStyle(probe).color
+          probe.remove()
+          return { ink: getComputedStyle(el).color, background: getComputedStyle(el).backgroundColor, surface }
+        })
+        expect(contrast(badge.ink, badge.background, badge.surface), `${theme.name} ${name}`).toBeGreaterThanOrEqual(4.5)
+      }
+      await page.goto('./long')
+      await page.getByLabel('更多操作：全部主题验收', { exact: true }).click()
+      await page.getByRole('button', { name: '重命名', exact: true }).click()
+      const button = page.getByRole('dialog').getByRole('button', { name: '保存名称', exact: true })
+      const action = await button.evaluate(el => ({ ink: getComputedStyle(el).color, background: getComputedStyle(el).backgroundColor }))
+      expect(contrast(action.ink, action.background), `${theme.name} 主按钮`).toBeGreaterThanOrEqual(4.5)
+      await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click()
+    }, { timeout: themeTimeout })
   }
 })
 
