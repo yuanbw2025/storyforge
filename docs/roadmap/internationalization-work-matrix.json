@@ -272,11 +272,16 @@
           "commit": "53cf65902fa5f885fa9255627e44a87e2b22d623",
           "batch": "story-arc-114",
           "result": "55six-language full request/repair messages, frozen existing mutation/Node/Master carrier,114new cases;412files/7157passed assertions,139Node checks,strict types/lint,712pins and425preserved receipts. Original outcomes and permission/owner/adoption guards unchanged; full project/native/model acceptance pending."
+        },
+        {
+          "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+          "batch": "node-context-115",
+          "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
         }
       ],
       "openIssues": [
         "node-detail-103: native official detail requests and run-language lifecycle are verified, but node UI/persisted diagnostics and detailed parser/type/durable/adoption fallback scene titles still need captured-language/native-identity projection; request tests do not establish all displays native.",
-        "story-arc-114: full native StoryArc requests, bounded repair, standalone official Node and Master cold recovery are verified; full Canon/RAG/overview context and freshness fingerprints, prose/relation/chapter organization/fact internals, fixed diagnostics/defaults, all remaining products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
       ]
     },
     {
@@ -421,6 +426,11 @@
           "commit": "53cf65902fa5f885fa9255627e44a87e2b22d623",
           "batch": "story-arc-114",
           "result": "55six-language full request/repair messages, frozen existing mutation/Node/Master carrier,114new cases;412files/7157passed assertions,139Node checks,strict types/lint,712pins and425preserved receipts. Original outcomes and permission/owner/adoption guards unchanged; full project/native/model acceptance pending."
+        },
+        {
+          "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+          "batch": "node-context-115",
+          "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
         }
       ],
       "openIssues": []
@@ -487,11 +497,16 @@
           "commit": "53cf65902fa5f885fa9255627e44a87e2b22d623",
           "batch": "story-arc-114",
           "result": "55six-language full request/repair messages, frozen existing mutation/Node/Master carrier,114new cases;412files/7157passed assertions,139Node checks,strict types/lint,712pins and425preserved receipts. Original outcomes and permission/owner/adoption guards unchanged; full project/native/model acceptance pending."
+        },
+        {
+          "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+          "batch": "node-context-115",
+          "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
         }
       ],
       "openIssues": [
         "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
-        "story-arc-114: full native StoryArc requests, bounded repair, standalone official Node and Master cold recovery are verified; full Canon/RAG/overview context and freshness fingerprints, prose/relation/chapter organization/fact internals, fixed diagnostics/defaults, all remaining products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
       ]
     },
     {
@@ -889,7 +904,7 @@
         }
       ],
       "openIssues": [
-        "story-arc-114: full native StoryArc requests, bounded repair, standalone official Node and Master cold recovery are verified; full Canon/RAG/overview context and freshness fingerprints, prose/relation/chapter organization/fact internals, fixed diagnostics/defaults, all remaining products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
       ]
     },
     {
@@ -979,10 +994,15 @@
           "commit": "53cf65902fa5f885fa9255627e44a87e2b22d623",
           "batch": "story-arc-114",
           "result": "55six-language full request/repair messages, frozen existing mutation/Node/Master carrier,114new cases;412files/7157passed assertions,139Node checks,strict types/lint,712pins and425preserved receipts. Original outcomes and permission/owner/adoption guards unchanged; full project/native/model acceptance pending."
+        },
+        {
+          "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+          "batch": "node-context-115",
+          "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
         }
       ],
       "openIssues": [
-        "story-arc-114: full native StoryArc requests, bounded repair, standalone official Node and Master cold recovery are verified; full Canon/RAG/overview context and freshness fingerprints, prose/relation/chapter organization/fact internals, fixed diagnostics/defaults, all remaining products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
       ]
     },
     {
@@ -1077,10 +1097,15 @@
           "commit": "53cf65902fa5f885fa9255627e44a87e2b22d623",
           "batch": "story-arc-114",
           "result": "55six-language full request/repair messages, frozen existing mutation/Node/Master carrier,114new cases;412files/7157passed assertions,139Node checks,strict types/lint,712pins and425preserved receipts. Original outcomes and permission/owner/adoption guards unchanged; full project/native/model acceptance pending."
+        },
+        {
+          "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+          "batch": "node-context-115",
+          "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
         }
       ],
       "openIssues": [
-        "story-arc-114: full native StoryArc requests, bounded repair, standalone official Node and Master cold recovery are verified; full Canon/RAG/overview context and freshness fingerprints, prose/relation/chapter organization/fact internals, fixed diagnostics/defaults, all remaining products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
       ]
     },
     {
@@ -9891,6 +9916,49 @@
         "Prior8EOFblank lines and broad inherited test type diagnostics remain recorded; no whole-branch/full-platform acceptance claim."
       ],
       "artifact": "story-arc-53cf65902",
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "node-context-115",
+      "date": "2026-12-01",
+      "baseCommit": "9a92146200006fe5ab9963975aa9db88912c73a8",
+      "sourceCommit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+      "verificationCommit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
+      "status": "captured-native-node-canon-rag-read-freshness-and-cold-field-adoption-verified;remaining-product-surfaces-and-acceptance-pending",
+      "scope": [
+        "14messages per locale for RAG headings/weights/traces/clipping and finite source-language errors; verified Canon presentation leaves canonical keys, values, sorting and policy intact.",
+        "Optional closed contextLanguage in the existing Node plan/source evidence binds actual selected shared resources; native fingerprints cover actual material, source/current resource changes block resume before row mutation and dispatch. Legacy omitted records replay exact original output.",
+        "Field producer source language matches its parent plan; malformed values reject, original owner/UID/author data remain unchanged. Pure verification digests retain the real transaction without wrapping DB reads."
+      ],
+      "evidence": [
+        {
+          "command": "One affected scoped CI/direct-caller run; targeted transaction fixes and final current receipt comparison",
+          "result": "461files/7803passed assertions,7768distinct file/fullName,10old skips;47new cases and140Node. Filtered pending cases never replace actual prior evidence. Current App/modified tests strict types,zero-warning lint,resources,84bindings/86calls/manual pass."
+        },
+        {
+          "command": "Actual stock multiline target subgraph, registered HTTP, isolated IDB and full fresh-module field adoption",
+          "result": "Six languages read real Canon context through two field producers into StoryArc and explicitly adopt after close/reopen; a fresh module graph restores and adopts the original field witness. Legacy body/trace,raw HTML/Unicode,policy,resource drift,real source edit and malformed metadata checks pass. Synthetic HTTP only."
+        },
+        {
+          "command": "Final actual NW measurement and unchanged secondary receipt hashes",
+          "result": "726current pins,426historical receipt entries/bytes preserved;all observations/summary/gaps/acceptance flags unchanged;normal frozen comparison25 passes;domain64/IR19 unchanged and reused."
+        },
+        {
+          "command": "One independent player and one App/PWA build; passive JSON,Prompt,font/notice,archive,Worker and budget readback",
+          "result": "6x14messages in6865byte passive chunk;both5x251Prompt resources agree;ZIP20189217source/embedded bytes agree. Original fonts/OFL,498408byteWorker,38warning identities and original budgets preserved."
+        }
+      ],
+      "remaining": [
+        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open.",
+        "Existing8EOFblank lines and broad inherited test type diagnostics remain recorded;the current modified test closure is strictly checked."
+      ],
+      "artifact": "node-context-b4893ef9e",
       "delivery": {
         "localBranch": true,
         "pushed": false,
