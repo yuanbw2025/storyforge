@@ -519,7 +519,7 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "意图到导出/派生及审校重写全链覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -529,7 +529,9 @@
         "es": "pending"
       },
       "evidence": [],
-      "openIssues": []
+      "openIssues": [
+        "Complete ShortformPage, ShortNovelStudio/Fields/History/Showcase, generation/repair prompts, registered contexts, service diagnostics, releases and exports together; no foreign locale accepted yet."
+      ]
     },
     {
       "id": "I18N-11",
@@ -9959,6 +9961,40 @@
         "Existing8EOFblank lines and broad inherited test type diagnostics remain recorded;the current modified test closure is strictly checked."
       ],
       "artifact": "node-context-b4893ef9e",
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "prose-primary-116",
+      "date": "2026-12-01",
+      "baseCommit": "ec2d970a86642ff7d1c541750df9437ce37ecffe",
+      "sourceCommit": "5c23d454ef579c9e1cdf958613baef43ad69ff2d",
+      "verificationCommit": "5c23d454ef579c9e1cdf958613baef43ad69ff2d",
+      "status": "native-prose-primary-paths-integrated;diagnostics-and-product-closure-pending",
+      "scope": [
+        "Six-language fixed prose generation/continuation, continuity and one repair; original legacy requests and boundary hashes remain compatible.",
+        "Captured actual template/resource language in original Node/Master plans and V2 Root, native literal boundary checks, current-resource guards before further requests, original owner/adoption/counting unchanged.",
+        "Actual instruction-role witnesses now recognize author priority in all six languages, including retained legacy messages."
+      ],
+      "evidence": [
+        {
+          "command": "Affected-path and direct-caller checks; only failed callers revalidated after correction",
+          "result": "Native generation/continuation, repair, cold recovery and explicit adoption pass with registered synthetic HTTP/stream responses. Current App and all modified tests strictly typecheck; lint, resources, AI registry/manual and continuous routing pass. No real-model or release acceptance inferred."
+        },
+        {
+          "command": "Independently measured current deterministic baseline and historical receipt verification",
+          "result": "753 actual input hashes; 427 historical entries retained, previous receipt bytes unchanged. All observations, gaps, unsupported and acceptance flags unchanged. No repeated player/App build or artifact seal for this checkpoint."
+        }
+      ],
+      "remaining": [
+        "Prose target-selection errors, specialized run diagnostics and remaining editor UI; longform relation/organization/fact internals remain open.",
+        "Full shortform and other independent/derived products, clients/player, help/media/counting and six-language real-model/product/platform acceptance remain open."
+      ],
       "delivery": {
         "localBranch": true,
         "pushed": false,
