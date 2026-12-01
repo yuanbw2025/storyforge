@@ -5169,6 +5169,7 @@ async function recoverCompletedOrCheckpointed(input: {
 }
 
 async function runClaimedTaskCore(input: {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   saltRidgeInstall?: SaltRidgeInstallPermit
   scope: WorkspaceScope
   productionId: number
@@ -5358,6 +5359,7 @@ async function runClaimedTaskCore(input: {
       totalInputTokens: 0, inputBudget: 1, overBudgetBeforeTrim: false, overBudgetAfterTrim: false,
     } : await assembleContext({
       projectId: input.scope.projectId, scope: input.scope, sourceKeys: normalSourceKeys,
+      locale: input.instructionLocale ?? 'zh-CN',
       productProductionId: input.productionId, productBuildId: input.build.id,
       productArtifactKeys: input.task.inputArtifactKeys,
       productProductionTaskKey: input.task.taskKey,
@@ -5394,6 +5396,7 @@ async function runClaimedTaskCore(input: {
       }
       repairAssembled = await assembleContext({
         projectId: input.scope.projectId, scope: input.scope,
+        locale: input.instructionLocale ?? 'zh-CN',
         sourceKeys: ['product-production.repair-feedback'],
         productProductionId: input.productionId, productBuildId: input.build.id,
         productProductionTaskKey: input.task.taskKey,
@@ -7903,6 +7906,7 @@ export async function runProductProductionSchedulerCycleV1(input: {
     else input.signal?.addEventListener('abort', abort, { once: true })
     try {
       await Promise.all(claimed.map(({ task, snapshot }) => runClaimedTask({
+        instructionLocale: state.brief.instructionLocale,
         saltRidgeInstall: input.saltRidgeInstall,
         scope, productionId: input.productionId,
         build: {

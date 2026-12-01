@@ -24,6 +24,9 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
   const t = registeredContextTranslator(locale)
   switch (key) {
     case 'avg.authoring': return t('labelAvgAuthoring')
+    case 'product-production.brief': return t('labelProductionBrief')
+    case 'product-production.artifact-inputs': return t('labelProductionArtifacts')
+    case 'product-production.repair-feedback': return t('labelProductionRepair')
     case 'characters': return outlineRulesGenerationTranslator(locale)('sourceLabelCharacters')
     case 'targetCharacter': return outlineRulesGenerationTranslator(locale)('sourceLabelTarget')
     case 'manualText': return outlineRulesGenerationTranslator(locale)('sourceLabelManual')

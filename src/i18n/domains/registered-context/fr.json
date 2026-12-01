@@ -631,5 +631,8 @@
   "stateHistoryCategory_culture": "Culture et coutumes",
   "stateHistoryCategory_economy": "Société et économie",
   "stateHistoryCategory_architecture": "Géographie et architecture",
-  "labelAvgAuthoring": "Réglages et conversation de l’auteur du roman visuel"
+  "labelAvgAuthoring": "Réglages et conversation de l’auteur du roman visuel",
+  "labelProductionBrief": "Brief autorisé de production du produit dérivé",
+  "labelProductionArtifacts": "Dépendances de la tâche du produit dérivé",
+  "labelProductionRepair": "Retours confirmés de réparation de l’aventure textuelle"
 }

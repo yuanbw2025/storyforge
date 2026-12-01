@@ -631,5 +631,8 @@
   "stateHistoryCategory_culture": "Kultur und Bräuche",
   "stateHistoryCategory_economy": "Gesellschaft und Wirtschaft",
   "stateHistoryCategory_architecture": "Geografie und Architektur",
-  "labelAvgAuthoring": "Autoreneinstellungen und Gespräch zur Visual Novel"
+  "labelAvgAuthoring": "Autoreneinstellungen und Gespräch zur Visual Novel",
+  "labelProductionBrief": "Autorisiertes Produktions-Brief des abgeleiteten Produkts",
+  "labelProductionArtifacts": "Aufgabenabhängigkeiten des abgeleiteten Produkts",
+  "labelProductionRepair": "Bestätigtes Reparaturfeedback zum Textadventure"
 }

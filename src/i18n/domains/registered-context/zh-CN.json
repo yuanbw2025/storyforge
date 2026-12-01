@@ -631,5 +631,8 @@
   "stateHistoryCategory_culture": "文化与风俗",
   "stateHistoryCategory_economy": "社会与经济",
   "stateHistoryCategory_architecture": "地理与建筑",
-  "labelAvgAuthoring": "AVG 作者方案与会谈"
+  "labelAvgAuthoring": "AVG 作者方案与会谈",
+  "labelProductionBrief": "已授权上层产品生产 Brief",
+  "labelProductionArtifacts": "上层产品生产任务依赖",
+  "labelProductionRepair": "当前制作任务的失败草稿与校验意见"
 }

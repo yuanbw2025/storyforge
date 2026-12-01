@@ -325,6 +325,7 @@ export async function executeProductProductionWorldGatewayV1(input: {
   requireCompilationResources?: boolean
   signal?: AbortSignal
 }): Promise<ContextGatewayExecutionV1> {
+  const locale = input.brief.instructionLocale ?? 'zh-CN'
   const skill = getAgentSkillV1(input.task.skillId ?? 'product-production.integrate.v1')
   await resolveProductProductionWorldScopeV1(input)
   // Native AVG has its own final task kind. Exact plans still require the
@@ -383,6 +384,7 @@ export async function executeProductProductionWorldGatewayV1(input: {
       .includes(input.task.taskKey) ? input.brief.source.selection.resourceKeys : []),
   ])
   return executeContextGatewayV1({
+    locale,
     skill,
     scope: input.scope,
     resourceScope: boundary.sourceScope,

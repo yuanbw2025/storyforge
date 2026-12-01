@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+
 export interface TextAdventurePlayerVisibleLanguageIssueV1 {
   artifactKey: string
   path: string
@@ -59,7 +61,11 @@ const KNOWN_UNAMBIGUOUS_LANGUAGE_LEAKS: ReadonlyArray<{
 export function repairKnownTextAdventureLanguageLeaksV1(input: {
   artifactKey: string
   payload: unknown
+  locale?: LangCode
 }): TextAdventureKnownLanguageLeakRepairV1 {
+  // These substitutions repair English fragments inside legacy Chinese prose.
+  // Applying them to native Latin-script prose would corrupt valid content.
+  if (input.locale && input.locale !== 'zh-CN') return { payload: input.payload, repairedFields: [] }
   if (!PLAYER_VISIBLE_ARTIFACT_KEYS.has(input.artifactKey)
     && !PLAYER_VISIBLE_ARTIFACT_PREFIXES.some(prefix => input.artifactKey.startsWith(prefix))) {
     return { payload: input.payload, repairedFields: [] }
@@ -100,7 +106,11 @@ export function repairKnownTextAdventureLanguageLeaksV1(input: {
  */
 export function findTextAdventurePlayerVisibleLanguageIssuesV1(
   artifacts: ReadonlyArray<{ artifactKey: string; payload: unknown }>,
+  locale: LangCode = 'zh-CN',
 ): TextAdventurePlayerVisibleLanguageIssueV1[] {
+  // V1 is specifically a Latin-in-Chinese detector, not language identification.
+  // Other content, protocol and independent narrative reviews remain in force.
+  if (locale !== 'zh-CN') return []
   const issues: TextAdventurePlayerVisibleLanguageIssueV1[] = []
   const visit = (artifactKey: string, value: unknown, path: string, fieldKey: string | null) => {
     if (typeof value === 'string') {

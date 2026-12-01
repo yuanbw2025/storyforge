@@ -97,6 +97,13 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:product-production\.|registered-context\.|domains\/(?:product-production|registered-context)\/)/.test(path)
+    || ['src/lib/product-production/production-executor.ts', 'src/lib/product-production/scheduler.ts',
+      'src/lib/product-production/source-contracts.ts', 'src/lib/adventure/language-quality.ts',
+      'tests/fixtures/i18n/product-executor-legacy-20261202.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-product-executor.test.ts')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/i18n\/(?:product-production\.|domains\/(?:product-production|registered-context)\/|registered-context\.)/.test(path)
     || /^src\/lib\/product-production\/(?:consultation|authoring-consultation|contracts)\./.test(path)
     || ['src/lib/types/product-production.ts', 'src/lib/avg/consultation.ts', 'src/components/avg/Consultation.tsx',

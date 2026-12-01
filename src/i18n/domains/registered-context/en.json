@@ -631,5 +631,8 @@
   "stateHistoryCategory_culture": "Culture and customs",
   "stateHistoryCategory_economy": "Society and economy",
   "stateHistoryCategory_architecture": "Geography and architecture",
-  "labelAvgAuthoring": "Visual-novel author settings and conversation"
+  "labelAvgAuthoring": "Visual-novel author settings and conversation",
+  "labelProductionBrief": "Authorized derived-product production Brief",
+  "labelProductionArtifacts": "Derived-product task dependencies",
+  "labelProductionRepair": "Confirmed text-adventure repair feedback"
 }

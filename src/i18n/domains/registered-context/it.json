@@ -631,5 +631,8 @@
   "stateHistoryCategory_culture": "Cultura e usanze",
   "stateHistoryCategory_economy": "Società ed economia",
   "stateHistoryCategory_architecture": "Geografia e architettura",
-  "labelAvgAuthoring": "Impostazioni e conversazione dell’autore del romanzo visivo"
+  "labelAvgAuthoring": "Impostazioni e conversazione dell’autore del romanzo visivo",
+  "labelProductionBrief": "Brief autorizzato di produzione del prodotto derivato",
+  "labelProductionArtifacts": "Dipendenze dell’attività del prodotto derivato",
+  "labelProductionRepair": "Riscontri confermati di correzione dell’avventura testuale"
 }

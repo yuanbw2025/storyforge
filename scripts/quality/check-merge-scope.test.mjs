@@ -8,6 +8,16 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('generic production instructions retain the shared English wire and legacy language-rule checks', () => {
+  for (const path of ['src/i18n/domains/product-production/it.json', 'src/i18n/product-production.ts',
+    'src/i18n/domains/registered-context/es.json', 'src/i18n/registered-context.ts',
+    'src/lib/product-production/production-executor.ts', 'src/lib/product-production/scheduler.ts',
+    'src/lib/product-production/source-contracts.ts',
+    'src/lib/adventure/language-quality.ts', 'tests/fixtures/i18n/product-executor-legacy-20261202.json']) {
+    assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-product-executor.test.ts'), path)
+  }
+})
+
 test('product direction resources retain the shared English consultation and brief lifecycle', () => {
   for (const path of ['src/i18n/domains/product-production/es.json', 'src/i18n/domains/registered-context/fr.json',
     'src/lib/product-production/contracts.ts', 'src/lib/product-production/authoring-consultation.ts',

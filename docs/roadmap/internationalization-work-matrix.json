@@ -10467,6 +10467,41 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-instructions-132",
+      "date": "2026-12-02",
+      "baseCommit": "6ca2502bc",
+      "status": "generic-model-requests-integrated;specialized-prompts-and-start-locale-timing-pending",
+      "scope": [
+        "51 new six-column master rows;14416 total. Shared instructions and complete generic design/narrative/product-module/media-inventory requests, text/vision wrappers and Brief/artifact/repair source labels.",
+        "Frozen Brief locale reaches generic dispatch, scheduler assembly and World Gateway. Default transport identity, permissions, budgets, stable fields and original content remain intact. Legacy Chinese-only word detector/substitutions no longer corrupt foreign prose; applicability is reported accurately."
+      ],
+      "evidence": [
+        {
+          "command": "Bounded actual generic executor requests, World Gateway, legacy wire and language-rule checks; continuous routing contract",
+          "result": "Two distinct cases and one Node routing contract pass. One English scope: four mocked default-transport responses, explicit authorization and actual frozen World reads. Other columns only instruction/control rendering. Exact legacy Chinese common/design/text/vision wires; source string bytes preserved. No real provider, foreground browser or per-language workflow."
+        },
+        {
+          "command": "Strict App/new-test types, source/tool lint, master/resource and changed-source checks",
+          "result": "14416 rows, zero missing translations or catalog differences. Initial compile found missing narrowed option/input fields and fixture plan hash; fixed through existing state.brief propagation and canonical plan hashing. Relevant checks pass; no budgets or validation weakened."
+        },
+        {
+          "command": "One combined App/PWA build and original bundle-size gate",
+          "result": "39.91s build; original budgets pass. Entry14.2/5.7KiB,maxordinary598.1/170.0KiB,PDF2157.9/475.2KiB(raw/gzip). No player/native rebuild. Runtime-source hashes retained beside actual build logs; not a release or full product acceptance."
+        }
+      ],
+      "remaining": [
+        "Formal-start locale vs previously compiled Brief timing; specialized AVG/TTRPG/text-adventure full prompts and repairs, visual blueprints, remaining software defaults/finite diagnostics. No foreign language classifier or full Build/release quality proof claimed.",
+        "All remaining product/client/player/help/media/counting and final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
