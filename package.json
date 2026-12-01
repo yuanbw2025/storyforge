@@ -94,8 +94,11 @@
     "test:engineering-gate": "node --test scripts/quality/check-engineering.test.mjs scripts/quality/check-dev-dependency-report.test.mjs",
     "check:types:open-world-experience": "tsc --noEmit -p tsconfig.tests.open-world-experience.json",
     "check:dev-dependencies": "node scripts/quality/check-dev-dependency-report.mjs --approved scripts/quality/dev-dependency-approvals.json",
-    "check:i18n": "node scripts/i18n/check-resources.mjs",
-    "check:i18n-source": "node scripts/i18n/check-changed-source.mjs"
+    "check:i18n": "node scripts/i18n/translation-table.mjs --check && node scripts/i18n/check-resources.mjs",
+    "check:i18n-source": "node scripts/i18n/check-changed-source.mjs",
+    "i18n:table": "node scripts/i18n/translation-table.mjs --check",
+    "i18n:generate": "node scripts/i18n/translation-table.mjs --write",
+    "i18n:refresh": "node scripts/i18n/translation-table.mjs --refresh"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",

@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { motionOwnedDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
+import { MotionMessageErrorV1, motionDiagnosticTextV1, motionOwnedDiagnosticParamV1 } from '../../i18n/motion-diagnostics'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { parseAndVerifyCreationReleaseManifestV1 } from '../creation-release/contracts'
 import { db } from '../db/schema'
@@ -17,7 +20,7 @@ export function motionReleaseSubjectKeys(
 ): Set<string> {
   const keys = new Set<string>()
   for (const { subjectKeys, soundPlan } of shots) {
-    if (!Array.isArray(subjectKeys) || !Array.isArray(soundPlan)) throw new Error('冻结镜头缺少物料或声音清单')
+    if (!Array.isArray(subjectKeys) || !Array.isArray(soundPlan)) throw new MotionMessageErrorV1('msg_f15cfd82c5')
     for (const key of subjectKeys) if (typeof key === 'string') keys.add(key)
     for (const cue of soundPlan) if (typeof cue?.subjectKey === 'string') keys.add(cue.subjectKey)
   }
@@ -32,16 +35,17 @@ function portable<T extends Record<string, any>>(row: T): Record<string, unknown
   return structuredClone(body)
 }
 
-export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope; episodeNumbers: number[]; providers: MotionDramaProviderTargetV1[]; tier: MotionDramaPromptPackMaturityV1; expectedProductionRevision: number; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+export async function publishMotionDramaReleaseV1(input: { locale?:LangCode; scope: WorkspaceScope; episodeNumbers: number[]; providers: MotionDramaProviderTargetV1[]; tier: MotionDramaPromptPackMaturityV1; expectedProductionRevision: number; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+  const locale=input.locale??'zh-CN'
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   const episodeNumbers = [...new Set(input.episodeNumbers)].sort((a, b) => a - b)
   const providers = [...new Set(input.providers)]
-  if (!episodeNumbers.length || !providers.length || episodeNumbers.some(value => !Number.isInteger(value) || value < 1)) throw new Error('[motion-drama-release] 发布范围非法')
-  if (roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama-release] 生产内容已变化，请刷新')
+  if (!episodeNumbers.length || !providers.length || episodeNumbers.some(value => !Number.isInteger(value) || value < 1)) throw new MotionMessageErrorV1('msg_eb2bc9b9e6')
+  if (roots.production.revision !== input.expectedProductionRevision) throw new MotionMessageErrorV1('msg_a6d045243a')
   const reports = await Promise.all(episodeNumbers.map(episodeNumber => inspectMotionDramaQualityV1({ scope: roots.scope, episodeNumber, providers })))
-  const blockers = reports.flatMap(report => report.blockers.map(item => `第 ${report.episodeNumber} 集：${item}`))
-  if (input.tier === 'reference-ready') blockers.push(...reports.filter(report => report.achievableTier !== 'reference-ready').map(report => `第 ${report.episodeNumber} 集：参考物料尚未就绪`))
-  if (blockers.length) throw new Error(`[motion-drama-release] 尚未达到发布条件：${blockers.join('；')}`)
+  const blockers = reports.flatMap(report => report.blockers.map(item => motionDiagnosticTextV1('zh-CN', 'msg_25f00c801f', { p0: String(report.episodeNumber), p1: String(item) })))
+  if (input.tier === 'reference-ready') blockers.push(...reports.filter(report => report.achievableTier !== 'reference-ready').map(report => motionDiagnosticTextV1('zh-CN', 'msg_44f277c99b', { p0: String(report.episodeNumber) })))
+  if (blockers.length) throw new MotionMessageErrorV1('msg_efaca878bf', { p0: motionOwnedDiagnosticParamV1(blockers.join('；')) })
   const [bible, episodes, scenes, assets, versions, shots, references, issues, packs, latest] = await Promise.all([
     db.motionDramaSeriesBibles.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.version === roots.production.activeSeriesBibleVersion).first(),
     db.motionDramaEpisodes.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('episodeNumber'),
@@ -54,7 +58,7 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
     db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber) && providers.includes(row.provider)).toArray(),
     db.creationReleases.where('[workId+productKind+version]').between([roots.scope.workId, 'motion-drama', 0], [roots.scope.workId, 'motion-drama', Number.MAX_SAFE_INTEGER]).last(),
   ])
-  if (!bible) throw new Error('[motion-drama-release] 系列圣经缺失')
+  if (!bible) throw new MotionMessageErrorV1('msg_3519c1c2e4')
   const latestPacks = episodeNumbers.flatMap(episodeNumber => providers.map(provider => packs.filter(pack => pack.episodeNumber === episodeNumber && pack.provider === provider).sort((a, b) => b.version - a.version)[0]).filter(Boolean))
   const verifiedPacks = await Promise.all(latestPacks.map(verifyMotionDramaPromptPackV1))
   const usedSubjects = motionReleaseSubjectKeys(shots, assets)
@@ -63,7 +67,7 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
   const blobRows = new Map<number, import('../types').MediaBlobObjectRecordV1 & { id: number }>()
   for (const item of [...selectedVersions.map(row => ({ id: row.blobObjectId! })), ...selectedReferences.map(row => ({ id: row.blobObjectId! }))]) if (!blobRows.has(item.id)) {
     const blob = await db.mediaBlobObjects.get(item.id)
-    if (!blob?.id || blob.workId !== roots.scope.workId) throw new Error('[motion-drama-release] 参考素材不存在或越界')
+    if (!blob?.id || blob.workId !== roots.scope.workId) throw new MotionMessageErrorV1('msg_4487c10fe7')
     const data = await readMediaBlobObjectData({ scope: roots.scope, blobObjectId: blob.id, expected: { contentHash: blob.contentHash, byteSize: blob.byteSize, mimeType: blob.mimeType } })
     if (blob.mimeType.startsWith('image/')) await assertStoredRasterImageV1(data, blob)
     blobRows.set(item.id, blob as import('../types').MediaBlobObjectRecordV1 & { id: number })
@@ -75,7 +79,7 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
     adaptation: { revision: roots.adaptation.revision, targetSpec: structuredClone(roots.adaptation.targetSpec as import('../types').MotionDramaTargetSpecV1), sourceManifestVersion: roots.adaptation.activeSourceManifestVersion, sourceManifestHash: roots.adaptation.activeSourceManifestHash },
     seriesBible: structuredClone(bible.bible), assets: assets.map(portable), episodes: episodes.map(portable), scenes: scenes.map(portable), shots: shots.map(portable),
     promptPacks: verifiedPacks.map(pack => structuredClone(pack) as unknown as Record<string, unknown>), reviewIssues: issues.map(portable),
-    verification: { blockers: [], warnings: reports.flatMap(report => report.warnings), reviewedAt: createdAt }, createdAt,
+    verification: { blockers: [], warnings: reports.flatMap(report => report.warnings.map(warning=>motionOwnedDiagnosticTextV1(locale,warning))), reviewedAt: createdAt }, createdAt,
   }
   assertMotionDramaReleaseManifestV1(manifest, roots.work.code)
   const manifestJson = canonicalStringify(manifest); const contentHash = await hashCanonicalValue(manifest)
@@ -83,9 +87,9 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
   return db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.creationReleases, db.creationReleaseAssets, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaShots, db.motionDramaPromptPacks, db.motionDramaAssetVersions, db.motionDramaShotReferences, db.mediaBlobObjects), async () => {
     const production = await db.motionDramaProductions.get(roots.production.id)
     const currentGuard = canonicalStringify({ productionRevision: production?.revision, episodes: (await db.motionDramaEpisodes.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('episodeNumber')).map(row => [row.stableKey, row.revision]), scenes: (await db.motionDramaScriptScenes.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('order')).map(row => [row.stableKey, row.revision]), shots: (await db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('order')).map(row => [row.stableKey, row.revision]), packs: latestPacks.map(row => [row.id, row.contentHash]), versions: selectedVersions.map(row => [row.id, row.contentHash]), refs: selectedReferences.map(row => [row.id, row.blobObjectId]) })
-    if (!production || currentGuard !== guard) throw new Error('[motion-drama-release] 发布 CAS 失败：生产内容已变化')
+    if (!production || currentGuard !== guard) throw new MotionMessageErrorV1('msg_bca8e4f7f6')
     const version = (latest?.version ?? 0) + 1
-    const row: CreationReleaseV1 = { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, productKind: 'motion-drama', version, label: input.label?.trim() || `${roots.work.title} 漫剧前期包 v${version}`, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt }
+    const row: CreationReleaseV1 = { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, productKind: 'motion-drama', version, label: input.label?.trim() || motionDiagnosticTextV1(locale, 'msg_a1f9025927', { p0: String(roots.work.title), p1: String(version) }), parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt }
     const id = await db.creationReleases.add(row) as number
     const pins: CreationReleaseAssetV1[] = [
       ...selectedVersions.map(versionRow => stampNewRecord(roots.scope, 'creationReleaseAssets', { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, releaseId: id, assetKey: versionRow.stableKey, role: 'motion-subject-reference' as const, pageKey: null, panelKey: null, blobObjectId: versionRow.blobObjectId!, contentHash: blobRows.get(versionRow.blobObjectId!)!.contentHash, referenceAssetKeys: [], createdAt }, { owner: 'work' })),
@@ -104,7 +108,7 @@ export async function listMotionDramaReleasesV1(scopeInput: WorkspaceScope): Pro
 
 export async function readMotionDramaReleaseManifestV1(scopeInput: WorkspaceScope, releaseId: number): Promise<MotionDramaReleaseManifestV1> {
   const scope = await resolveScope({ scope: scopeInput }); const [release, work] = await Promise.all([db.creationReleases.get(releaseId), db.works.get(scope.workId)])
-  if (!release || release.productKind !== 'motion-drama' || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || !work) throw new Error('[motion-drama-release] Release 不存在或越界')
+  if (!release || release.productKind !== 'motion-drama' || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || !work) throw new MotionMessageErrorV1('msg_58af1addae')
   const manifest = await parseAndVerifyCreationReleaseManifestV1(release, work.code)
   assertMotionDramaReleaseManifestV1(manifest, work.code)
   return manifest

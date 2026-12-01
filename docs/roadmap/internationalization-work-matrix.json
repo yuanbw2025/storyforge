@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -31,13 +31,15 @@
     ]
   },
   "rules": [
-    "Never mark an umbrella product row verified before all source occurrences, subpages, actions, states and language evidence are closed.",
+    "Product completion requires covered source texts, integrated subpages, English verification of shared paths, complete six-locale resources and resolved language/platform display defects; full product/model execution is not repeated per locale.",
     "Do not infer other language results from English; do not infer failure, native, media or export results from a page screenshot.",
     "A source hash change invalidates affected prior reviews; preserve unaffected evidence and review the actual merged difference.",
     "Preserve source-owned raw content only at exact provenance-checked leaves; system defaults are not user content.",
     "prerequisiteRule includes product/platform-specific gates beyond explicit numeric dependsOn.",
     "The initial generated candidate lists require semantic expansion. Future updates must retain reviewed dispositions and evidence rather than regenerate them away.",
-    "Every addition or modification requires an i18n impact review, synchronized target-locale resources and affected-path verification; a no-impact result requires specific evidence. Missing translations or required checks block completion and merge, including after the migration is finished."
+    "Every addition or modification requires an i18n impact review, synchronized target-locale resources and affected-path verification; a no-impact result requires specific evidence. Missing translations or required checks block completion and merge, including after the migration is finished.",
+    "Shared product and model paths are verified with English; retain affected Chinese compatibility checks. French, German, Italian and Spanish reuse those paths and require complete translations, matching parameters/control structures, locale loading and display checks. Add targeted execution only for evidenced language or platform differences.",
+    "One master table: one row per stable text/instruction key, columns zh-CN/en/fr/de/it/es. Runtime catalogs are generated or synchronized from this table."
   ],
   "discoveryBaseline": {
     "commit": "2d3cd1940ef887680560c16c2096568c8b9549f0",

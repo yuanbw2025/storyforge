@@ -1,3 +1,6 @@
+import { readOwnedRows } from '../../src/lib/workspace/scope'
+import type { Chapter } from '../../src/lib/types'
+import legacyPacks from '../fixtures/i18n/motion-drama-legacy-packs-v1.json'
 import { sha256BinaryV1 } from '../../src/lib/media/blob-store'
 import { encodeFixtureRasterV1, installRasterDecoderForVitestV1 } from '../helpers/raster-decoder-vitest'
 import JSZip from 'jszip'
@@ -23,6 +26,7 @@ import {
 import {
   adoptMotionDramaProfessionalCandidateV1,
   generateMotionDramaCandidateV1,
+  readPendingMotionDramaCandidateV1,
 } from '../../src/lib/motion-drama/durable-production'
 import {
   deleteMotionDramaPromptOverrideV1,
@@ -42,6 +46,18 @@ import {
 } from '../../src/lib/motion-drama/release'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { collectUnreferencedMediaBlobObjects } from '../../src/lib/product-production/media-blob-store'
+
+/** Independently captured before localization. Generated media-reference identities
+ * in captures 5–7 stay subject to the original ownership tests below. */
+function assertLegacyPack(manifest: Awaited<ReturnType<typeof verifyMotionDramaPromptPackV1>>, index: number) {
+  const actual=JSON.parse(JSON.stringify(manifest)); delete actual.createdAt
+  const expected=legacyPacks.captures[index].manifest as Record<string,unknown> & {shots:Array<Record<string,unknown>>}
+  if(index<5){expect(actual).toEqual(expected);return}
+  for(const key of ['providerProfile','providerNotes','executionPlan'] as const) expect(actual[key]).toEqual(expected[key])
+  actual.shots.forEach((shot:Record<string,unknown>,i:number)=>{
+    for(const key of ['providerPrompt','generation','continuity','retryPrompts'] as const) expect(shot[key]).toEqual(expected.shots[i][key])
+  })
+}
 
 const targetSpec: MotionDramaTargetSpecV1 = {
   format: 'motion-drama', language: 'zh-CN', episodeCount: 12, targetSecondsPerEpisode: 20,
@@ -86,19 +102,19 @@ function rights(): MediaRightsV1 {
   return { version: 1, source: 'author-upload', commercialUse: 'allowed', redistribution: 'allowed', attribution: '', declaration: '作者确认拥有测试参考素材完整商用与再分发权利。', declaredAt: Date.now() }
 }
 
-async function fixture() {
+async function fixture(english=false) {
   const source = await createWorkspace({
-    name: '末班车回声', genres: ['suspense'], status: 'drafting',
-    description: '检票员林岚能从废弃车票中听见未完成的告别。', targetWordCount: 8_000, enableMultiWorld: false,
-  }, { kind: 'novel', novelProfile: 'short' })
-  const chapter = await db.chapters.where('projectId').equals(source.scope.projectId).filter(row => row.workId === source.scope.workId).first()
+    name: english?'Last Train Echo':'末班车回声', genres: ['suspense'], status: 'drafting',
+    description: english?'A ticket inspector hears unfinished farewells in discarded tickets.':'检票员林岚能从废弃车票中听见未完成的告别。', targetWordCount: 8_000, enableMultiWorld: false,
+  }, { kind: 'novel', novelProfile: 'short', ...(english?{locale:'en' as const}:{}) })
+  const chapter = (await readOwnedRows<Chapter>(source.scope,'chapters'))[0]
   await db.chapters.update(chapter!.id!, {
-    content: '<p>午夜前，检票员林岚在封闭站台捡到一张写着妹妹名字的旧车票。检票钳自行合拢，隧道里传来三年前那句没有说完的告别。</p>',
-    summary: '林岚拾到妹妹的旧车票，能力被迫启动。', updatedAt: Date.now(),
+    content: english?'<p>Before midnight, Lin Lan finds a ticket bearing her sister’s name. The punch closes by itself, and an unfinished farewell returns from the tunnel.</p>':'<p>午夜前，检票员林岚在封闭站台捡到一张写着妹妹名字的旧车票。检票钳自行合拢，隧道里传来三年前那句没有说完的告别。</p>',
+    summary: english?'Lin Lan finds her sister’s ticket and her ability is triggered.':'林岚拾到妹妹的旧车票，能力被迫启动。', updatedAt: Date.now(),
   })
   const created = await createAdaptation({
-    sourceScope: source.scope, sourceWorkId: source.scope.workId, title: '末班车回声·漫剧',
-    sourceSelection: { mode: 'entire-work' }, medium: 'motion-drama', targetSpec,
+    sourceScope: source.scope, sourceWorkId: source.scope.workId, title: english?'Last Train Echo · Motion Drama':'末班车回声·漫剧',
+    sourceSelection: { mode: 'entire-work' }, medium: 'motion-drama', ...(english?{locale:'en' as const}:{}), targetSpec:english?{...targetSpec,language:'en',audience:'Adult mystery viewers',artDirection:'Rainy neon, restrained cinematic contrast',providerTargets:['seedance','runway','ltx','generic']}:targetSpec,
   })
   const unit = (await listActiveSourceUnits(created.adaptation.id!)).find(row => row.sourceKind === 'chapter')!
   return { ...created, source, unit, sourceChapter: chapter! }
@@ -200,7 +216,7 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
         calls += 1
         expect(messages[0].content).toContain('系列开发制片人')
         if (calls === 1) return JSON.stringify({ ...seriesBible, extra: 'closed shape violation' })
-        expect(messages.at(-1)?.content).toContain('JSON 值')
+        expect(messages[messages.length-1]?.content).toContain('JSON 值')
         return JSON.stringify(seriesBible)
       },
     })
@@ -215,6 +231,67 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
     await saveMotionDramaPromptOverrideV1({ scope: item.scope, stage: 'asset-bible', overrideScope: 'episode', episodeNumber: 1, instruction: '保留左眉旧伤，并强化材质连续性。' })
     await expect(adoptMotionDramaProfessionalCandidateV1({ scope: item.scope, runId: pending.snapshot.run.id })).rejects.toThrow('stale')
     expect((await loadMotionDramaStudioV1(item.scope)).production.revision).toBe(current.production.revision + 1)
+  })
+
+  it('English shared path: eight durable stages, repair, cold adoption and native delivery',async()=>{
+    const item=await fixture(true),authors=new Map<string,string>()
+    // Distinct authored fixture values, not a literary/model-quality evaluation.
+    const native=(value:unknown):unknown=>{
+      if(typeof value==='string' && /\p{Script=Han}/u.test(value)){
+        if(!authors.has(value))authors.set(value,`Authored sample text ${authors.size+1}`)
+        return authors.get(value)
+      }
+      if(Array.isArray(value))return value.map(native)
+      if(value && typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,entry])=>[key,native(entry)]))
+      return value
+    }
+    let calls=0
+    async function step(stage:MotionDramaPromptStageV1,payload:unknown,repair=false){
+      let attempt=0
+      const result=await generateMotionDramaCandidateV1({scope:item.scope,stage,episodeNumber:1,locale:'en',runAI:async messages=>{
+        calls++;attempt++
+        const text=messages.map(message=>message.content).join('\n')
+        expect(text,text.match(/.{0,40}\p{Script=Han}.{0,40}/gu)?.join('\n')).not.toMatch(/\p{Script=Han}/u)
+        return repair && attempt===1?'{}':JSON.stringify(native(payload))
+      }})
+      expect(result.candidate.locale).toBe('en')
+      db.close();await db.open()
+      expect((await readPendingMotionDramaCandidateV1(item.scope))?.candidate).toEqual(result.candidate)
+      expect((await adoptMotionDramaProfessionalCandidateV1({scope:item.scope,runId:result.snapshot.run.id})).snapshot.projection.state).toBe('completed')
+    }
+    await step('series-bible',seriesBible,true)
+    await step('asset-bible',assetBible(item.unit.sourceUnitKey))
+    await step('episode-outline',episode(item.unit.sourceUnitKey))
+    await step('episode-script',script(item.unit.sourceUnitKey))
+    await step('shot-design',shots(item.unit.sourceUnitKey))
+    let studio=await loadMotionDramaStudioV1(item.scope)
+    await step('image-prompts',studio.shots.map(shot=>({shotKey:shot.stableKey,expectedRevision:shot.revision,imagePrompt:'A restrained 2D station scene',negativeImagePrompt:'No distorted identity',firstFramePrompt:'The inspector holds an open punch',keyFramePrompt:'The punch closes once',lastFramePrompt:'The closed punch is still'})))
+    studio=await loadMotionDramaStudioV1(item.scope)
+    await step('video-prompts',studio.shots.map(shot=>({shotKey:shot.stableKey,expectedRevision:shot.revision,videoPrompt:'The punch closes once, then holds still',negativeVideoPrompt:'No loops or teleportation'})))
+    const providers=['seedance','runway','ltx','generic'] as const
+    for(const provider of providers){
+      studio=await loadMotionDramaStudioV1(item.scope)
+      const pack=await compileMotionDramaPromptPackV1({scope:item.scope,episodeNumber:1,provider,expectedProductionRevision:studio.production.revision,locale:'en'})
+      const manifest=await verifyMotionDramaPromptPackV1(pack)
+      expect(JSON.stringify(manifest)).not.toMatch(/\p{Script=Han}/u)
+      if(provider==='seedance' && manifest.version===2)expect(manifest.shots[0].providerInputs.map(row=>row.slot)).toEqual(['Image 1','Image 2','Audio 1','Audio 2'])
+    }
+    await step('quality-review',[])
+    expect(calls).toBe(9)
+    const quality=await inspectMotionDramaQualityV1({scope:item.scope,episodeNumber:1,providers:[...providers]})
+    expect(quality.ready).toBe(true)
+    studio=await loadMotionDramaStudioV1(item.scope)
+    const release=await publishMotionDramaReleaseV1({scope:item.scope,episodeNumbers:[1],providers:[...providers],tier:'prompt-only',expectedProductionRevision:studio.production.revision,locale:'en'})
+    const frozen=await readMotionDramaReleaseManifestV1(item.scope,release.id!)
+    expect(JSON.stringify(frozen),JSON.stringify(frozen).match(/.{0,50}\p{Script=Han}.{0,50}/gu)?.join('\n')).not.toMatch(/\p{Script=Han}/u)
+    const bytes=await exportMotionMaterialBundle(item.scope,release.id!,'en')
+    const zip=await JSZip.loadAsync(await bytes.arrayBuffer())
+    expect(zip.file('UsageInstructions.txt')).not.toBeNull()
+    expect(await zip.file('UsageInstructions.txt')!.async('string')).not.toMatch(/\p{Script=Han}/u)
+    const authorOverride='作者保留的指令 {keep}'
+    await saveMotionDramaPromptOverrideV1({scope:item.scope,stage:'shot-design',overrideScope:'work',episodeNumber:1,instruction:authorOverride})
+    expect((await resolveMotionDramaPromptV1(item.scope,'shot-design',1,'en')).instruction).toBe(authorOverride)
+    expect((await db.creationReleases.get(release.id!))?.manifestJson).toBe(release.manifestJson)
   })
 
   it('小说到三厂商提示词包、参考物料、不可变发布与完整备份形成闭环', async () => {
@@ -241,6 +318,7 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
     studio = await loadMotionDramaStudioV1(item.scope)
     const firstPack = await compileMotionDramaPromptPackV1({ scope: item.scope, episodeNumber: 1, provider: 'seedance', expectedProductionRevision: studio.production.revision })
     const firstManifest = await verifyMotionDramaPromptPackV1(firstPack)
+    assertLegacyPack(firstManifest,0)
     expect(firstManifest.version).toBe(2)
     if (firstManifest.version !== 2) throw new Error('expected v2 prompt pack')
     expect(firstManifest).toMatchObject({ directUseReady: false, providerProfile: { id: 'seedance-2.5-2026-07', limits: { maxDurationSeconds: 30, maxImages: 30, maxVideos: 10, maxAudios: 10 } } })
@@ -257,6 +335,7 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
     studio = await loadMotionDramaStudioV1(item.scope)
     const compatibilityPack = await compileMotionDramaPromptPackV1({ scope: item.scope, episodeNumber: 1, provider: 'seedance', providerProfileId: 'seedance-2.0-2026-02', expectedProductionRevision: studio.production.revision })
     const compatibilityManifest = await verifyMotionDramaPromptPackV1(compatibilityPack)
+    assertLegacyPack(compatibilityManifest,1)
     expect(compatibilityManifest.version).toBe(2)
     if (compatibilityManifest.version !== 2) throw new Error('expected v2 compatibility pack')
     expect(compatibilityManifest.providerProfile).toMatchObject({ id: 'seedance-2.0-2026-02', limits: { maxDurationSeconds: 15, maxImages: 9, maxVideos: 3, maxAudios: 3 } })
@@ -275,7 +354,8 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
     const providers = ['seedance', 'runway', 'ltx'] as const
     for (const provider of providers) {
       studio = await loadMotionDramaStudioV1(item.scope)
-      await compileMotionDramaPromptPackV1({ scope: item.scope, episodeNumber: 1, provider, expectedProductionRevision: studio.production.revision })
+      const compiled=await compileMotionDramaPromptPackV1({ scope: item.scope, episodeNumber: 1, provider, expectedProductionRevision: studio.production.revision })
+      assertLegacyPack(await verifyMotionDramaPromptPackV1(compiled),2+providers.indexOf(provider))
     }
     await adopt(item.scope, 'quality-review', [])
     let quality = await inspectMotionDramaQualityV1({ scope: item.scope, episodeNumber: 1, providers: [...providers] })
@@ -318,6 +398,7 @@ describe('MOTION-DRAMA-1 · independent preproduction pipeline', () => {
       const pack = await compileMotionDramaPromptPackV1({ scope: item.scope, episodeNumber: 1, provider, expectedProductionRevision: studio.production.revision })
       expect(pack.maturity).toBe('reference-ready')
       const manifest = await verifyMotionDramaPromptPackV1(pack)
+      assertLegacyPack(manifest,5+providers.indexOf(provider))
       expect(manifest.version).toBe(2)
       if (manifest.version !== 2) throw new Error('expected v2 prompt pack')
       expect(manifest.references.length).toBeGreaterThanOrEqual(5)

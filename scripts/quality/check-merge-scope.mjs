@@ -66,6 +66,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }
+  if(paths.some(path=>path==='i18n/translations.json' || /^scripts\/i18n\/translation-table(?:\.test)?\.mjs$/.test(path)))nodeTests.add('scripts/i18n/translation-table.test.mjs')
   if (paths.some(path => /^src\/i18n\/prompts\//.test(path)
     || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) {
     nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')

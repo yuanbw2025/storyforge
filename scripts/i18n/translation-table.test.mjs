@@ -1,0 +1,54 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {LOCALES,tableFromCatalogs,catalogsFromTable} from './translation-table.mjs'
+
+const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[locale,{
+  'a/b~c':{message:locale==='zh-CN'?'完整正文\n{value} “台词”':'Full text\n{value} “dialogue”'},
+  count:{$plural:locale==='zh-CN'?{other:'{count} 项'}:{one:'{count} item',other:'{count} items'}},
+  empty:'', numeric:12,
+}]))})
+
+test('one table round-trips complete multiline text, pointers, plurals and nontext values in all six columns',()=>{
+  const source=group(),table=tableFromCatalogs([source]),result=catalogsFromTable(JSON.parse(JSON.stringify(table)),[source])
+  assert.deepEqual(table.columns,['catalog','key',...LOCALES])
+  assert.equal(table.rows.length,4)
+  assert.equal(result.missing.length,0)
+  assert.deepEqual(result.values.get('core'),source.values)
+})
+test('refresh retains edits to a foreign column and discovers new source rows',()=>{
+  const source=group(),before=tableFromCatalogs([source])
+  before.rows[0][3]='An edited full translation\n{value}'
+  source.values['zh-CN'].newMessage='新增文案'
+  for(const locale of LOCALES.slice(1))source.values[locale].newMessage='New message'
+  const after=tableFromCatalogs([source],before)
+  assert.equal(after.rows[0][3],before.rows[0][3])
+  assert.equal(after.rows.length,5)
+})
+test('missing translation remains explicit and never becomes Chinese fallback',()=>{
+  const source=group();delete source.values.es['a/b~c']
+  const table=tableFromCatalogs([source]),result=catalogsFromTable(table,[source])
+  assert.equal(table.rows[0][7],null)
+  assert.deepEqual(result.missing,['core/a~1b~0c/message:es'])
+  assert.deepEqual(result.values.get('core').es,{count:source.values.es.count,empty:'',numeric:12})
+})
+test('changed source text invalidates only its translation row instead of silently reapproving old copy',()=>{
+  const source=group(),before=tableFromCatalogs([source])
+  source.values['zh-CN']['a/b~c'].message='修改后的完整指令 {value}'
+  const after=tableFromCatalogs([source],before)
+  assert.deepEqual(after.rows[0].slice(3),[null,null,null,null,null])
+  assert.deepEqual(after.rows.slice(1),before.rows.slice(1))
+})
+test('rejects duplicates, unknown catalogs, dropped sources and malformed pointer escapes before writing',()=>{
+  const source=group(),table=tableFromCatalogs([source])
+  for(const mutate of [x=>x.rows.push(x.rows[0]),x=>x.rows[0][0]='../../outside',x=>x.rows.pop(),x=>x.rows[0][1]='/bad~2escape']){
+    const bad=structuredClone(table);mutate(bad)
+    assert.throws(()=>catalogsFromTable(bad,[source]))
+  }
+})
+test('legacy built-in source is read-only while its foreign columns remain editable',()=>{
+  const source={id:'prompts',atomic:true,values:Object.fromEntries(LOCALES.map(locale=>[locale,{P:{name:locale,systemPrompt:'Full instruction'}}]))}
+  const table=tableFromCatalogs([source]);table.rows[0][3].systemPrompt='Edited foreign instruction'
+  assert.equal(catalogsFromTable(table,[source]).values.get('prompts').en.P.systemPrompt,'Edited foreign instruction')
+  table.rows[0][2].name='Changed legacy source'
+  assert.throws(()=>catalogsFromTable(table,[source]))
+})

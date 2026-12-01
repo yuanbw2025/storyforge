@@ -181,7 +181,7 @@ export function assertComicTargetSpecV1(spec: ComicTargetSpecV1): void {
 }
 
 export function assertMotionDramaTargetSpecV1(spec: MotionDramaTargetSpecV1): void {
-  if (spec.format !== 'motion-drama' || spec.language !== 'zh-CN') throw new ScreenplayMessageErrorV1('msg_59307310de')
+  if (spec.format !== 'motion-drama' || !isLangCode(spec.language)) throw new ScreenplayMessageErrorV1('msg_59307310de')
   if (!Number.isInteger(spec.episodeCount) || spec.episodeCount < 1 || spec.episodeCount > 200) throw new ScreenplayMessageErrorV1('msg_4299384d3e')
   if (!Number.isInteger(spec.targetSecondsPerEpisode) || spec.targetSecondsPerEpisode < 15 || spec.targetSecondsPerEpisode > 600) throw new ScreenplayMessageErrorV1('msg_c2d1509d4b')
   if (!['9:16', '16:9', '1:1'].includes(spec.aspectRatio)) throw new ScreenplayMessageErrorV1('msg_ef0adad4e2')

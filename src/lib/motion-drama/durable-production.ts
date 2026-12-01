@@ -1,3 +1,9 @@
+import { MotionMessageErrorV1, motionOwnedDiagnosticParamV1, motionDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
+import type { LangCode } from '../../i18n/catalog'
+import { isLangCode } from '../../i18n/catalog'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { motionModelTargetV1, prepareMotionGenerationLocaleV1, motionGenerationTextV1 } from '../../i18n/motion-generation'
+import { motionPromptMetadataV1 } from '../../i18n/motion-metadata'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -25,6 +31,7 @@ import { resolveMotionDramaPromptV1 } from './prompts'
 import { adoptMotionDramaCandidateV1, requireMotionDramaRootsV1, type MotionDramaCandidatePayloadV1 } from './service'
 
 export interface MotionDramaProfessionalCandidateV1 {
+  locale?: LangCode
   version: 1
   kind: 'motion-drama-professional-candidate'
   portable: false
@@ -58,14 +65,14 @@ interface MotionDramaProfessionalIntentV1 {
 }
 
 const STAGES: Record<MotionDramaPromptStageV1, { skillId: string; role: string; category: string }> = {
-  'series-bible': { skillId: 'motion-drama.series-bible', role: '系列开发制片人', category: 'motion-drama.series-bible' },
-  'asset-bible': { skillId: 'motion-drama.asset-bible', role: '美术与声音设定主管', category: 'motion-drama.asset-bible' },
-  'episode-outline': { skillId: 'motion-drama.episode-outline', role: '短剧统筹编剧', category: 'motion-drama.episode-outline' },
-  'episode-script': { skillId: 'motion-drama.episode-script', role: '漫剧分场编剧', category: 'motion-drama.episode-script' },
-  'shot-design': { skillId: 'motion-drama.shot-design', role: '分镜导演', category: 'motion-drama.shot-design' },
-  'image-prompts': { skillId: 'motion-drama.image-prompts', role: '关键帧提示词设计师', category: 'motion-drama.image-prompts' },
-  'video-prompts': { skillId: 'motion-drama.video-prompts', role: '视频运动提示词设计师', category: 'motion-drama.video-prompts' },
-  'quality-review': { skillId: 'motion-drama.quality-review', role: '总导演与连续性主管', category: 'motion-drama.quality-review' },
+  'series-bible': { skillId: 'motion-drama.series-bible', role: motionDiagnosticTextV1('zh-CN', 'msg_6c55773d2f'), category: 'motion-drama.series-bible' },
+  'asset-bible': { skillId: 'motion-drama.asset-bible', role: motionDiagnosticTextV1('zh-CN', 'msg_4657b53dd9'), category: 'motion-drama.asset-bible' },
+  'episode-outline': { skillId: 'motion-drama.episode-outline', role: motionDiagnosticTextV1('zh-CN', 'msg_a602be1c25'), category: 'motion-drama.episode-outline' },
+  'episode-script': { skillId: 'motion-drama.episode-script', role: motionDiagnosticTextV1('zh-CN', 'msg_a6dfe4f5e4'), category: 'motion-drama.episode-script' },
+  'shot-design': { skillId: 'motion-drama.shot-design', role: motionDiagnosticTextV1('zh-CN', 'msg_3f14677962'), category: 'motion-drama.shot-design' },
+  'image-prompts': { skillId: 'motion-drama.image-prompts', role: motionDiagnosticTextV1('zh-CN', 'msg_679a8dd81d'), category: 'motion-drama.image-prompts' },
+  'video-prompts': { skillId: 'motion-drama.video-prompts', role: motionDiagnosticTextV1('zh-CN', 'msg_67b7714157'), category: 'motion-drama.video-prompts' },
+  'quality-review': { skillId: 'motion-drama.quality-review', role: motionDiagnosticTextV1('zh-CN', 'msg_3bd665e663'), category: 'motion-drama.quality-review' },
 }
 
 function stepId(stage: MotionDramaPromptStageV1): string { return `motion-drama:${stage}` }
@@ -93,10 +100,10 @@ export async function motionDramaStageInputBudgetV1(input: {
   return MOTION_DRAMA_STAGE_DEFAULT_INPUT_TOKENS_V1
 }
 
-function contract(scope: WorkspaceScope, stage: MotionDramaPromptStageV1, inputBudgetTokens: number) {
+function contract(scope: WorkspaceScope, stage: MotionDramaPromptStageV1, inputBudgetTokens: number, locale:LangCode='zh-CN') {
   const config = STAGES[stage]; const skill = getAgentSkillV1(config.skillId); const step = stepId(stage)
   return {
-    version: 1 as const, objective: `${config.role}完成漫剧前期生产阶段 ${stage}，只产出待作者确认候选`, workflowKind: 'plan-execute' as const,
+    version: 1 as const, objective: motionGenerationTextV1(locale, 'msg_13ff95cb92', { p0: motionPromptMetadataV1(locale,stage).agentRole, p1: stage }), workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: { contextSourceKeys: [...skill.contextSourceKeys], writeTargets: skill.writeTargets.map(target => ({ table: target.table, fields: [...target.fields], mode: 'author-confirmed' as const })) },
     executionBindings: [{ stepId: step, ...createAgentSkillExecutionBindingV1(skill) }],
@@ -116,11 +123,11 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
 }
 
 
-class TaskStoppedWaitingError extends Error {
-  constructor() { super('作者已停止等待本任务，不会再派发新的模型请求。'); this.name = 'TaskStoppedWaitingError' }
+class TaskStoppedWaitingError extends MotionMessageErrorV1 {
+  constructor() { super('msg_f559a6225c'); this.name = 'TaskStoppedWaitingError' }
 }
-class TaskSourceChangedError extends Error {
-  constructor() { super('来源、目标或当前生产版本已变化，本次调用未派发，请检查后重新明确开始。'); this.name = 'TaskSourceChangedError' }
+class TaskSourceChangedError extends MotionMessageErrorV1 {
+  constructor() { super('msg_20e83eb88f'); this.name = 'TaskSourceChangedError' }
 }
 interface TaskWaitControlV1 {
   version: 1
@@ -133,9 +140,9 @@ interface TaskWaitControlV1 {
 
 function taskStage(snapshot: AgentRunSnapshotV1): MotionDramaPromptStageV1 {
   const bindings = snapshot.contract.executionBindings ?? []
-  if (bindings.length !== 1 || !bindings[0].stepId.startsWith('motion-drama:')) throw new Error('[motion-drama-task] 运行不是唯一的本产品专业任务')
+  if (bindings.length !== 1 || !bindings[0].stepId.startsWith('motion-drama:')) throw new MotionMessageErrorV1('msg_4ba64ea050')
   const stage = bindings[0].stepId.slice('motion-drama:'.length) as MotionDramaPromptStageV1
-  if (!Object.prototype.hasOwnProperty.call(STAGES, stage) || bindings[0].skillId !== STAGES[stage].skillId) throw new Error('[motion-drama-task] 任务岗位或 Skill 绑定无效')
+  if (!Object.prototype.hasOwnProperty.call(STAGES, stage) || bindings[0].skillId !== STAGES[stage].skillId) throw new MotionMessageErrorV1('msg_a6929017ef')
   return stage
 }
 
@@ -152,19 +159,19 @@ function taskWaitControl(snapshot: AgentRunSnapshotV1, events: readonly AgentEve
   for (const event of events) {
     if (event.durableRunId !== snapshot.run.id || event.kind !== 'task') continue
     let value: unknown
-    try { value = JSON.parse(event.payload) } catch { throw new Error('[motion-drama-task] 停止等待记录损坏，不能据此自动推进') }
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[motion-drama-task] 停止等待记录结构无效')
+    try { value = JSON.parse(event.payload) } catch { throw new MotionMessageErrorV1('msg_bde22661c0') }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new MotionMessageErrorV1('msg_f189a4586e')
     const row = value as Record<string, unknown>
     const keys = ['version', 'kind', 'action', 'generation', 'throughSequence', 'stepId']
     if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))
       || event.role !== 'user' || row.version !== 1 || row.kind !== 'motion-drama-task-control' || row.action !== 'stop-waiting'
       || !Number.isSafeInteger(row.generation) || Number(row.generation) < 1 || Number(row.generation) > snapshot.projection.generation
       || !Number.isSafeInteger(row.throughSequence) || Number(row.throughSequence) < 1 || Number(row.throughSequence) > snapshot.projection.lastSequence
-      || typeof row.stepId !== 'string' || !row.stepId.startsWith('motion-drama:')) throw new Error('[motion-drama-task] 停止等待记录字段无效')
+      || typeof row.stepId !== 'string' || !row.stepId.startsWith('motion-drama:')) throw new MotionMessageErrorV1('msg_4b5ec9fd5c')
     const prefix = snapshot.events.find(item => item.sequence === row.throughSequence)
-    if (!prefix || prefix.generation !== row.generation) throw new Error('[motion-drama-task] 停止等待记录没有对应运行前缀')
+    if (!prefix || prefix.generation !== row.generation) throw new MotionMessageErrorV1('msg_8fdfac0519')
     if (row.generation !== snapshot.projection.generation) continue
-    if (row.stepId !== expectedStepId) throw new Error('[motion-drama-task] 停止等待记录越过当前岗位')
+    if (row.stepId !== expectedStepId) throw new MotionMessageErrorV1('msg_0a1a8abd25')
     controls.push({ event, payload: row as unknown as TaskWaitControlV1 })
   }
   return controls.sort((a, b) => (a.event.id ?? 0) - (b.event.id ?? 0))[0] ?? null
@@ -174,21 +181,21 @@ async function assertTaskHasNoFrozenAdoption(scope: WorkspaceScope, snapshot: Ag
   if (snapshot.events.some(event => event.generation === snapshot.projection.generation && (
     event.type === 'adoption.started' || event.type === 'adoption.committed'
     || (event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')
-  ))) throw new Error('[motion-drama-task] 已冻结作者采纳意图，请继续核验采纳，不能停止并丢弃')
+  ))) throw new MotionMessageErrorV1('msg_36a21d2488')
   if (snapshot.projection.lastCheckpointHash) {
     const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, snapshot.run.id)
     const payload = checkpoint?.resumePayload
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('[motion-drama-task] 无法核验现有检查点，不能丢弃潜在作者意图')
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new MotionMessageErrorV1('msg_6d2c55417e')
     const kind = (payload as { kind?: unknown }).kind
-    if (kind === 'motion-drama-professional-intent') throw new Error('[motion-drama-task] 已冻结作者采纳意图，请继续完成采纳')
-    if (kind !== 'motion-drama-professional-candidate') throw new Error('[motion-drama-task] 当前检查点类型不允许停止等待')
+    if (kind === 'motion-drama-professional-intent') throw new MotionMessageErrorV1('msg_c2fcfc879a')
+    if (kind !== 'motion-drama-professional-candidate') throw new MotionMessageErrorV1('msg_e6267beab1')
   }
 }
 
 /** Product UI policy only. Does not claim remote cancellation or mutate the Run. */
-export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }): Promise<AgentEvent> {
+export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number }, locale:LangCode='zh-CN'): Promise<AgentEvent> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence }
-  if (!Number.isSafeInteger(captured.generation) || captured.generation < 1 || !Number.isSafeInteger(captured.lastSequence) || captured.lastSequence < 1) throw new Error('[motion-drama-task] 停止等待缺少准确运行前缀')
+  if (!Number.isSafeInteger(captured.generation) || captured.generation < 1 || !Number.isSafeInteger(captured.lastSequence) || captured.lastSequence < 1) throw new MotionMessageErrorV1('msg_e9c4fcec7f')
   const initial = await readAgentRunV1(captured.scope, captured.runId)
   taskStage(initial)
   const existing = taskWaitControl(initial, await taskChannelEvents(captured.scope))
@@ -201,12 +208,12 @@ export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId:
     const stage = taskStage(current)
     const prior = taskWaitControl(current, await taskChannelEvents(captured.scope))
     if (prior?.payload.generation === captured.generation) return prior.event
-    if (current.projection.generation !== captured.generation || current.projection.lastSequence !== captured.lastSequence) throw new Error('[motion-drama-task] 任务已推进，请刷新后明确操作')
-    if (!['planned', 'running', 'paused', 'awaiting_confirmation'].includes(current.projection.state)) throw new Error('[motion-drama-task] 任务已结束或不能停止等待')
+    if (current.projection.generation !== captured.generation || current.projection.lastSequence !== captured.lastSequence) throw new MotionMessageErrorV1('msg_d71c7c91f2')
+    if (!['planned', 'running', 'paused', 'awaiting_confirmation'].includes(current.projection.state)) throw new MotionMessageErrorV1('msg_0277c967a0')
     await assertTaskHasNoFrozenAdoption(captured.scope, current)
     const payload: TaskWaitControlV1 = { version: 1, kind: 'motion-drama-task-control', action: 'stop-waiting', generation: current.projection.generation, throughSequence: current.projection.lastSequence, stepId: `motion-drama:${stage}` }
-    const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope, worldGroupId: null, purpose: 'motion-drama-tasks', title: '漫剧素材任务记录' })
-    return appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: '作者停止等待并禁止后续自动模型调用；无法撤销已经派发的供应商请求，原运行和晚到证据继续保留。', payload })
+    const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope, worldGroupId: null, purpose: 'motion-drama-tasks', title: motionDiagnosticTextV1(locale, 'msg_9ef528cde8') })
+    return appendAgentEvent({ projectId: captured.scope.projectId, scope: captured.scope, conversationId: conversation.id!, durableRunId: captured.runId, kind: 'task', role: 'user', content: motionDiagnosticTextV1(locale, 'msg_bf083f1fbd'), payload })
   }))
 }
 
@@ -230,7 +237,7 @@ async function authorizeMotionModelRequest(scope: WorkspaceScope, snapshot: Agen
   ), async () => {
     const current = await readVerifiedAgentRunInTransactionV1(captured.scope, captured.runId)
     if (current.projection.generation !== captured.generation || current.projection.lastSequence !== captured.lastSequence
-      || current.projection.contractHash !== captured.contractHash || taskStage(current) !== captured.stage) throw new Error('[motion-drama-task] 请求授权所依据的运行前缀已变化')
+      || current.projection.contractHash !== captured.contractHash || taskStage(current) !== captured.stage) throw new MotionMessageErrorV1('msg_1ae357eb70')
     if (taskWaitControl(current, await taskChannelEvents(captured.scope))) throw new TaskStoppedWaitingError()
     const root = await db.adaptationProjects.get(captured.rootId)
     if (!root || root.medium !== 'motion-drama' || root.projectId !== captured.scope.projectId || root.worldId !== captured.scope.worldId
@@ -243,7 +250,7 @@ async function authorizeMotionModelRequest(scope: WorkspaceScope, snapshot: Agen
     if ((await inspectAdaptationFreshness(captured.rootId)).status !== 'unchanged') throw new TaskSourceChangedError()
     // The existing Motion repair reuses its original frozen context. Verify
     // its exact recorded hash instead of manufacturing a new manifest.
-    if (!current.events.some(event => event.type === 'context.assembled' && event.payload.stepId === captured.stepId && event.payload.manifestHash === captured.contextManifestHash)) throw new Error('[motion-drama-task] 请求没有对应冻结上下文')
+    if (!current.events.some(event => event.type === 'context.assembled' && event.payload.stepId === captured.stepId && event.payload.manifestHash === captured.contextManifestHash)) throw new MotionMessageErrorV1('msg_5ea5ed0b4a')
     const event = parseAgentRunEventV1({ version: 1, runId: captured.runId, sequence: current.projection.lastSequence + 1,
       generation: current.projection.generation, projectId: current.run.projectId, worldGroupId: current.run.worldGroupId ?? null,
       contractHash: current.run.contractHash, type: 'model.requested', createdAt: Date.now(), payload: { stepId: captured.stepId, attempt: captured.attempt, bindingHash } })
@@ -251,7 +258,7 @@ async function authorizeMotionModelRequest(scope: WorkspaceScope, snapshot: Agen
   }))
 }
 
-async function recordMotionGenerationFailure(scope: WorkspaceScope, runId: number, stage: MotionDramaPromptStageV1, phase: string, error: unknown, responseObserved: boolean, expected: { generation: number; contractHash: string }, responseEvidence?: { observation: unknown; persistenceFailures: readonly unknown[] }): Promise<unknown> {
+async function recordMotionGenerationFailure(scope: WorkspaceScope, runId: number, stage: MotionDramaPromptStageV1, phase: string, error: unknown, responseObserved: boolean, expected: { generation: number; contractHash: string }, responseEvidence?: { observation: unknown; persistenceFailures: readonly unknown[] }, locale:LangCode='zh-CN'): Promise<unknown> {
   const failures: unknown[] = [...(responseEvidence?.persistenceFailures ?? [])]
   let message = error instanceof Error ? error.message : String(error)
   let name = error instanceof Error ? error.name : 'Error'
@@ -260,7 +267,7 @@ async function recordMotionGenerationFailure(scope: WorkspaceScope, runId: numbe
     // Validation only: the stored record below is a product Agent error event.
     assertExactRunArtifactBodySafeV1({ artifactKind: 'tool-result', body: { message } })
   } catch {
-    message = '错误详情命中运行证据安全规则，未持久化敏感文本。'
+    message = motionDiagnosticTextV1(locale, 'msg_cd725891cf')
     detailOmitted = true
   }
   try { assertExactRunArtifactBodySafeV1({ artifactKind: 'tool-result', body: { name } }) }
@@ -270,14 +277,14 @@ async function recordMotionGenerationFailure(scope: WorkspaceScope, runId: numbe
       db.agentRuns, db.agentRunEvents, db.agentConversations, db.agentEvents,
     ), async () => {
       const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
-      if (taskStage(current) !== stage || current.projection.generation !== expected.generation || current.projection.contractHash !== expected.contractHash) throw new Error('[motion-drama-task] 原任务代际或契约已变化，不能追加旧诊断')
-      const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, purpose: 'motion-drama-tasks', title: '漫剧素材任务记录' })
+      if (taskStage(current) !== stage || current.projection.generation !== expected.generation || current.projection.contractHash !== expected.contractHash) throw new MotionMessageErrorV1('msg_7f0c518e84')
+      const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, purpose: 'motion-drama-tasks', title: motionDiagnosticTextV1(locale, 'msg_9ef528cde8') })
       await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: conversation.id!, durableRunId: runId, kind: 'error', role: 'system', content: message, payload: { version: 1, kind: 'motion-drama-task-error', stage, phase, name, message, detailOmitted } })
     }))
   } catch (cause) { failures.push(cause) }
   try {
     const current = await readAgentRunV1(scope, runId)
-    if (taskStage(current) !== stage || current.projection.generation !== expected.generation || current.projection.contractHash !== expected.contractHash) throw new Error('[motion-drama-task] 原任务代际或契约已变化，不能结束另一运行前缀')
+    if (taskStage(current) !== stage || current.projection.generation !== expected.generation || current.projection.contractHash !== expected.contractHash) throw new MotionMessageErrorV1('msg_e213c7f3a1')
     if (['planned', 'running'].includes(current.projection.state)) {
       let hasCandidate = false
       try { hasCandidate = Boolean((await latest(scope, runId)).candidate) } catch { /* Missing or damaged candidates are not resume authority. */ }
@@ -293,34 +300,34 @@ async function recordMotionGenerationFailure(scope: WorkspaceScope, runId: numbe
     }
   } catch (cause) { failures.push(cause) }
   if (failures.length) {
-    throw Object.assign(new Error(`${message}；任务诊断或状态未能完整保存，请保留当前页面并检查存储。`), { cause: error, persistenceFailures: failures, ...(responseEvidence ? { observation: responseEvidence.observation } : {}) })
+    throw Object.assign(new MotionMessageErrorV1('msg_55517347a7', { p0: motionOwnedDiagnosticParamV1(String(message)) }), { cause: error, persistenceFailures: failures, ...(responseEvidence ? { observation: responseEvidence.observation } : {}) })
   }
   // Classify and persist with the original error above. Only the UI-facing
   // wrapper is sanitized; its cause keeps the original type/status evidence.
   return detailOmitted ? Object.assign(new Error(message), { name, cause: error }) : error
 }
 
-function protocol(stage: MotionDramaPromptStageV1): string {
-  if (stage === 'series-bible') return '输出单个对象，字段严格且仅为：version,titlePromise,logline,coreTheme,emotionalPromise,audiencePromise,storyEngine,worldRules,seasonArc,protagonistArc,relationshipArcs,episodeArchitecture,hookPatterns,visualLanguage,soundLanguage,continuityRules,productionConstraints。version 为数字 1。'
-  if (stage === 'asset-bible') return '输出数组。每项字段严格且仅为：stableKey,kind,label,identity,appearance,palette,materials,continuityLocks,prohibitedChanges,basePrompt,negativePrompt,referenceBrief,sourceUnitKeys。kind 只能是 character,costume,location,prop,style,voice,sound。'
-  if (stage === 'episode-outline') return '输出单个对象，字段严格且仅为：stableKey,episodeNumber,title,logline,synopsis,openingHook,beats,endHook,continuityIn,continuityOut,sourceUnitKeys。beats 每项严格为 stableKey,order,function,visibleAction,conflict,turn,targetSeconds,sourceUnitKeys；function 只能是 hook,setup,pressure,reveal,reversal,climax,cliffhanger,resolution。'
-  if (stage === 'episode-script') return '输出场景数组。每项字段严格且仅为：stableKey,episodeNumber,sceneNumber,order,heading,location,timeOfDay,dramaticPurpose,entryState,exitState,visibleAction,dialogue,narration,soundCues,emotionalTurn,estimatedSeconds,characterKeys,sourceUnitKeys。dialogue 每项严格为 speakerKey,text,delivery,estimatedSeconds；soundCues 每项严格为 kind,cue,timing,subjectKey。'
-  if (stage === 'shot-design') return '输出分镜数组。每项字段严格且仅为：stableKey,episodeNumber,sceneKey,shotNumber,order,narrativeFunction,targetSeconds,shotSize,cameraAngle,cameraMovement,composition,visibleAction,performance,lighting,transitionIn,transitionOut,dialogue,narration,soundPlan,subjectKeys,sourceUnitKeys,imagePrompt,negativeImagePrompt,firstFramePrompt,keyFramePrompt,lastFramePrompt,videoPrompt,negativeVideoPrompt。七个 prompt 字段本阶段全部写空字符串。soundPlan 形状同 soundCues。'
-  if (stage === 'image-prompts') return '输出与当前集全部镜头一一对应的数组。每项字段严格且仅为：shotKey,expectedRevision,imagePrompt,negativeImagePrompt,firstFramePrompt,keyFramePrompt,lastFramePrompt。所有文本非空，expectedRevision 精确复制当前镜头 revision。'
-  if (stage === 'video-prompts') return '输出与当前集全部镜头一一对应的数组。每项字段严格且仅为：shotKey,expectedRevision,videoPrompt,negativeVideoPrompt。所有文本非空，expectedRevision 精确复制当前镜头 revision。'
-  return '输出问题数组，允许空数组。每项字段严格且仅为：stableKey,episodeNumber,sceneKey,shotKey,subjectKey,category,severity,evidence,problem,suggestion。sceneKey/shotKey/subjectKey 无法定位时必须为 null；category 只能是 story,continuity,visual,motion,prompt,sound,rights,provider-capability；severity 只能是 critical,major,minor。'
+export function motionDramaProtocolV1(stage: MotionDramaPromptStageV1,locale:LangCode='zh-CN'): string {
+  if (stage === 'series-bible') return motionGenerationTextV1(locale, 'msg_0f7215c8cb')
+  if (stage === 'asset-bible') return motionGenerationTextV1(locale, 'msg_45c6d8f8cb')
+  if (stage === 'episode-outline') return motionGenerationTextV1(locale, 'msg_b537041568')
+  if (stage === 'episode-script') return motionGenerationTextV1(locale, 'msg_d7210dd3b5')
+  if (stage === 'shot-design') return motionGenerationTextV1(locale, 'msg_6dbf0faa0a')
+  if (stage === 'image-prompts') return motionGenerationTextV1(locale, 'msg_6df7e09514')
+  if (stage === 'video-prompts') return motionGenerationTextV1(locale, 'msg_55b7db3337')
+  return motionGenerationTextV1(locale, 'msg_da42330a15')
 }
 
-function messagesFor(stage: MotionDramaPromptStageV1, profession: string, resolvedInstruction: string, context: string, target: unknown, episodeNumber: number, authorInstruction: string): ChatMessage[] {
+function messagesFor(stage: MotionDramaPromptStageV1, profession: string, resolvedInstruction: string, context: string, target: unknown, episodeNumber: number, authorInstruction: string,locale:LangCode='zh-CN'): ChatMessage[] {
   return [
-    { role: 'system', content: `你当前岗位：${profession}。\n${resolvedInstruction}\n\n${protocol(stage)}` },
-    { role: 'user', content: [`目标规格：${JSON.stringify(target)}`, `当前只处理第 ${episodeNumber} 集。系列圣经和物料圣经虽跨集复用，仍基于本次冻结来源。`, authorInstruction.trim() ? `作者附加要求：${authorInstruction.trim()}` : '', `登记上下文：\n${context}`].filter(Boolean).join('\n\n') },
+    { role: 'system', content: motionGenerationTextV1(locale, 'msg_0b97469376', { p0: profession, p1: resolvedInstruction, p2: motionDramaProtocolV1(stage,locale) }) },
+    { role: 'user', content: [motionGenerationTextV1(locale, 'msg_605025b54e', { p0: JSON.stringify(motionModelTargetV1(target,locale)) }), motionGenerationTextV1(locale, 'msg_f8df768f7d', { p0: episodeNumber }), authorInstruction.trim() ? motionGenerationTextV1(locale, 'msg_14f0ae471c', { p0: authorInstruction.trim() }) : '', motionGenerationTextV1(locale, 'msg_ac1775cc77', { p0: context })].filter(Boolean).join('\n\n') },
   ]
 }
 
 async function prerequisites(scope: WorkspaceScope, stage: MotionDramaPromptStageV1, episodeNumber: number) {
   const roots = await requireMotionDramaRootsV1(scope, true)
-  if (roots.adaptation.sourceCoverage !== 'full-text') throw new Error('[motion-drama-run] 请先在小说工作台完成正文，再显式同步完整小说来源')
+  if (roots.adaptation.sourceCoverage !== 'full-text') throw new MotionMessageErrorV1('msg_1afc0395ee')
   const [bibleCount, assetCount, episode, sceneCount, shots, packCount] = await Promise.all([
     db.motionDramaSeriesBibles.where('adaptationProjectId').equals(roots.adaptation.id).count(),
     db.motionDramaAssetSubjects.where('adaptationProjectId').equals(roots.adaptation.id).count(),
@@ -329,32 +336,34 @@ async function prerequisites(scope: WorkspaceScope, stage: MotionDramaPromptStag
     db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.episodeNumber === episodeNumber).toArray(),
     db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.episodeNumber === episodeNumber).count(),
   ])
-  if (stage !== 'series-bible' && bibleCount === 0) throw new Error('[motion-drama-run] 请先确认系列圣经')
-  if (['episode-outline', 'episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && assetCount === 0) throw new Error('[motion-drama-run] 请先确认物料圣经')
-  if (['episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && !episode) throw new Error('[motion-drama-run] 请先确认当前集节拍')
-  if (['shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && sceneCount === 0) throw new Error('[motion-drama-run] 请先确认当前集漫剧剧本')
-  if (['image-prompts', 'video-prompts', 'quality-review'].includes(stage) && shots.length === 0) throw new Error('[motion-drama-run] 请先确认当前集分镜')
-  if (stage === 'video-prompts' && shots.some(shot => !shot.imagePrompt.trim())) throw new Error('[motion-drama-run] 请先完成全部镜头的画面 Prompt IR')
-  if (stage === 'quality-review' && (!packCount || shots.some(shot => !shot.videoPrompt.trim()))) throw new Error('[motion-drama-run] 请先完成视频 Prompt IR 并编译至少一个工具适配包')
+  if (stage !== 'series-bible' && bibleCount === 0) throw new MotionMessageErrorV1('msg_960babb61b')
+  if (['episode-outline', 'episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && assetCount === 0) throw new MotionMessageErrorV1('msg_be4b83f998')
+  if (['episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && !episode) throw new MotionMessageErrorV1('msg_aed3d4674c')
+  if (['shot-design', 'image-prompts', 'video-prompts', 'quality-review'].includes(stage) && sceneCount === 0) throw new MotionMessageErrorV1('msg_c01daa21d5')
+  if (['image-prompts', 'video-prompts', 'quality-review'].includes(stage) && shots.length === 0) throw new MotionMessageErrorV1('msg_78148af8e8')
+  if (stage === 'video-prompts' && shots.some(shot => !shot.imagePrompt.trim())) throw new MotionMessageErrorV1('msg_376250cddf')
+  if (stage === 'quality-review' && (!packCount || shots.some(shot => !shot.videoPrompt.trim()))) throw new MotionMessageErrorV1('msg_4173326ec1')
   const units = await db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([roots.adaptation.id, roots.adaptation.activeSourceManifestVersion]).sortBy('order')
-  if (!units.length) throw new Error('[motion-drama-run] 当前冻结来源为空')
+  if (!units.length) throw new MotionMessageErrorV1('msg_490d6b4d71')
   return { ...roots, sourceUnitKeys: units.map(row => row.sourceUnitKey) }
 }
 
-export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; episodeNumber: number; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void>; signal?: AbortSignal }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
+export async function generateMotionDramaCandidateV1(input: { locale?: LangCode; scope: WorkspaceScope; stage: MotionDramaPromptStageV1; episodeNumber: number; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void>; signal?: AbortSignal }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
+  const locale=input.locale??'zh-CN'
+  await prepareMotionGenerationLocaleV1(locale)
   const callbackReceiver = input
   const runAI = input.runAI
   const onTaskCreated = input.onTaskCreated
   input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
-  if (!input.aiConfig && !input.runAI) throw new Error('[motion-drama-run] 缺少 AI 配置')
+  if (!input.aiConfig && !input.runAI) throw new MotionMessageErrorV1('msg_411fe3b1fd')
   const roots = await prerequisites(input.scope, input.stage, input.episodeNumber)
-  if (roots.production.currentEpisodeNumber !== input.episodeNumber) throw new Error('[motion-drama-run] 当前集已变化，请刷新')
+  if (roots.production.currentEpisodeNumber !== input.episodeNumber) throw new MotionMessageErrorV1('msg_b183a86863')
   const config = STAGES[input.stage]; const skill = getAgentSkillV1(config.skillId); const step = stepId(input.stage)
   const inputBudgetTokens = await motionDramaStageInputBudgetV1({
     aiConfig: input.aiConfig, projectId: roots.scope.projectId, category: 'motion-drama.professional',
     outputReservation: requireFixedBudgetValueV1(skill.maxOutputTokens) * 2,
   })
-  let snapshot = await createAgentRunV1({ scope: roots.scope, worldGroupId: null, contract: contract(roots.scope, input.stage, inputBudgetTokens) })
+  let snapshot = await createAgentRunV1({ scope: roots.scope, worldGroupId: null, contract: contract(roots.scope, input.stage, inputBudgetTokens,locale) })
   let phase = 'preparation'
   let responseObserved = false
   let unavailableResponse: Awaited<ReturnType<typeof recordUnavailableCreationResponseV1>> | undefined
@@ -362,11 +371,11 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
   await onTaskCreated?.call(callbackReceiver, Object.freeze({ runId: snapshot.run.id, generation: snapshot.projection.generation, lastSequence: snapshot.projection.lastSequence }))
   snapshot = await append(roots.scope, snapshot, 'step.scheduled', { stepId: step })
   snapshot = await append(roots.scope, snapshot, 'step.started', { stepId: step, attempt: 1 })
-  const assembled = await assembleContext({ projectId: roots.scope.projectId, scope: roots.scope, sourceKeys: [...skill.contextSourceKeys], adaptationProjectId: roots.adaptation.id, adaptationSourceManifestVersion: roots.adaptation.activeSourceManifestVersion, adaptationSourceUnitKeys: roots.sourceUnitKeys, modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: inputBudgetTokens })
+  const assembled = await assembleContext({ locale, projectId: roots.scope.projectId, scope: roots.scope, sourceKeys: [...skill.contextSourceKeys], adaptationProjectId: roots.adaptation.id, adaptationSourceManifestVersion: roots.adaptation.activeSourceManifestVersion, adaptationSourceUnitKeys: roots.sourceUnitKeys, modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: inputBudgetTokens })
   const contextManifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: step, attempt: 1, projectId: roots.scope.projectId, worldGroupId: null, declaredSourceKeys: [...skill.contextSourceKeys], assembled, readerVersion: `motion-drama-${input.stage}-context-v1` })
   snapshot = await append(roots.scope, snapshot, 'context.assembled', { stepId: step, attempt: 1, manifestHash: contextManifest.manifestHash })
-  const resolvedPrompt = await resolveMotionDramaPromptV1(roots.scope, input.stage, input.episodeNumber)
-  const baseMessages = messagesFor(input.stage, resolvedPrompt.definition.profession, resolvedPrompt.instruction, assembled.text, roots.adaptation.targetSpec, input.episodeNumber, input.authorInstruction ?? '')
+  const resolvedPrompt = await resolveMotionDramaPromptV1(roots.scope, input.stage, input.episodeNumber,locale)
+  const baseMessages = messagesFor(input.stage, resolvedPrompt.definition.profession, resolvedPrompt.instruction, assembled.text, roots.adaptation.targetSpec, input.episodeNumber, input.authorInstruction ?? '',locale)
   const runModel = async (messages: ChatMessage[], attempt: number) => {
     phase = 'request'; responseObserved = false
     const prepared = await recordCreationModelRequestV1({ scope: roots.scope, snapshot, stepId: step, attempt,
@@ -391,10 +400,10 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
   let finalMessages = baseMessages; let finalAttempt = 1; let raw = await runModel(baseMessages, 1); let payload: MotionDramaCandidatePayloadV1
   try { payload = parseMotionDramaCandidatePayloadV1(input.stage, parseScreenplayModelJsonV1(raw)) as MotionDramaCandidatePayloadV1 }
   catch (firstError) {
-    const issue = firstError instanceof Error ? firstError.message : String(firstError)
+    const issue = input.locale!==undefined&&firstError instanceof LocalizedDomainError?firstError.formatNative(locale):firstError instanceof Error?firstError.message:String(firstError)
     snapshot = await append(roots.scope, snapshot, 'step.failed', { stepId: step, attempt: 1, code: `motion-drama-${input.stage}-repairable-protocol`, retryable: true, category: 'protocol', action: 'retry' })
     snapshot = await append(roots.scope, snapshot, 'step.started', { stepId: step, attempt: 2 }); finalAttempt = 2
-    finalMessages = [...baseMessages, { role: 'user', content: `上一次输出未通过严格协议。只修复协议，不改变创作意图；重新输出一个完整 JSON 值。\n校验错误：${issue.slice(0, 1200)}\n待修复输出：${raw.slice(0, 120000)}\n再次检查字段闭集、ASCII stableKey、引用 key、集号、连续 order、秒数和非空要求。不要解释。` }]
+    finalMessages = [...baseMessages, { role: 'user', content: motionGenerationTextV1(locale, 'msg_1778cdb8fa', { p0: issue.slice(0, 1200), p1: raw.slice(0, 120000) }) }]
     raw = await runModel(finalMessages, 2)
     try { payload = parseMotionDramaCandidatePayloadV1(input.stage, parseScreenplayModelJsonV1(raw)) as MotionDramaCandidatePayloadV1 }
     catch (cause) {
@@ -403,36 +412,37 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
     }
   }
   phase = 'candidate-persistence'
-  const body = { version: 1 as const, kind: 'motion-drama-professional-candidate' as const, portable: false as const, stage: input.stage, projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, adaptationRevision: roots.adaptation.revision, productionRevision: roots.production.revision, episodeNumber: input.episodeNumber, sourceManifestVersion: roots.adaptation.activeSourceManifestVersion, sourceManifestHash: roots.adaptation.activeSourceManifestHash, sourceUnitKeys: roots.sourceUnitKeys, contextManifestHash: contextManifest.manifestHash, promptHash: await hashCanonicalValue(finalMessages), promptVersionHash: resolvedPrompt.contentHash, modelOutputHash: await hashCanonicalValue({ raw }), payload, payloadHash: await hashCanonicalValue(payload) }
+  const body = { ...(input.locale===undefined?{}:{locale}), version: 1 as const, kind: 'motion-drama-professional-candidate' as const, portable: false as const, stage: input.stage, projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, adaptationRevision: roots.adaptation.revision, productionRevision: roots.production.revision, episodeNumber: input.episodeNumber, sourceManifestVersion: roots.adaptation.activeSourceManifestVersion, sourceManifestHash: roots.adaptation.activeSourceManifestHash, sourceUnitKeys: roots.sourceUnitKeys, contextManifestHash: contextManifest.manifestHash, promptHash: await hashCanonicalValue(finalMessages), promptVersionHash: resolvedPrompt.contentHash, modelOutputHash: await hashCanonicalValue({ raw }), payload, payloadHash: await hashCanonicalValue(payload) }
   const candidate: MotionDramaProfessionalCandidateV1 = { ...body, candidateHash: await hashCanonicalValue(body) }
   const saved = await createAgentRunCheckpointV1({ scope: roots.scope, runId: snapshot.run.id, resumePayload: candidate }); snapshot = saved.snapshot
   snapshot = await append(roots.scope, snapshot, 'candidate.persisted', { stepId: step, attempt: finalAttempt, candidateHash: candidate.candidateHash, requiresConfirmation: true })
   return { snapshot, candidate }
   } catch (error) {
-    throw await recordMotionGenerationFailure(roots.scope, snapshot.run.id, input.stage, phase, error, responseObserved, { generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash }, unavailableResponse)
+    throw await recordMotionGenerationFailure(roots.scope, snapshot.run.id, input.stage, phase, error, responseObserved, { generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash }, unavailableResponse,locale)
   }
 }
 
 async function parseCandidate(value: unknown): Promise<MotionDramaProfessionalCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[motion-drama-run] 候选检查点无效')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new MotionMessageErrorV1('msg_cc9e2e15f3')
   const row = value as MotionDramaProfessionalCandidateV1
-  if (row.version !== 1 || row.kind !== 'motion-drama-professional-candidate' || row.portable !== false || !Object.prototype.hasOwnProperty.call(STAGES, row.stage)) throw new Error('[motion-drama-run] 候选身份无效')
+  if(row.locale!==undefined&&!isLangCode(row.locale))throw new MotionMessageErrorV1('msg_9dbe46fe1f')
+  if (row.version !== 1 || row.kind !== 'motion-drama-professional-candidate' || row.portable !== false || !Object.prototype.hasOwnProperty.call(STAGES, row.stage)) throw new MotionMessageErrorV1('msg_9dbe46fe1f')
   row.payload = parseMotionDramaCandidatePayloadV1(row.stage, row.payload) as MotionDramaCandidatePayloadV1
-  if (await hashCanonicalValue(row.payload) !== row.payloadHash) throw new Error('[motion-drama-run] 候选 payload hash 不匹配')
+  if (await hashCanonicalValue(row.payload) !== row.payloadHash) throw new MotionMessageErrorV1('msg_7156975059')
   const { candidateHash: _hash, ...body } = row
-  if (await hashCanonicalValue(body) !== row.candidateHash) throw new Error('[motion-drama-run] 候选 hash 不匹配')
+  if (await hashCanonicalValue(body) !== row.candidateHash) throw new MotionMessageErrorV1('msg_7c6f0ec11d')
   return row
 }
 
 async function latest(scope: WorkspaceScope, runId: number): Promise<{ candidate: MotionDramaProfessionalCandidateV1; intent: MotionDramaProfessionalIntentV1 | null }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('[motion-drama-run] 运行缺少可验证检查点')
+  if (!checkpoint) throw new MotionMessageErrorV1('msg_fb0711d420')
   const value = checkpoint.resumePayload as any
   if (value?.kind === 'motion-drama-professional-intent') {
     const candidate = await parseCandidate(value.candidate); const authorPayload = parseMotionDramaCandidatePayloadV1(candidate.stage, value.authorPayload) as MotionDramaCandidatePayloadV1
-    if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new Error('[motion-drama-run] 作者 payload hash 不匹配')
+    if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new MotionMessageErrorV1('msg_a406e03d33')
     const { intentHash: _hash, ...body } = value
-    if (await hashCanonicalValue(body) !== value.intentHash) throw new Error('[motion-drama-run] 采纳意图 hash 不匹配')
+    if (await hashCanonicalValue(body) !== value.intentHash) throw new MotionMessageErrorV1('msg_0b82c62063')
     return { candidate, intent: value as MotionDramaProfessionalIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -485,7 +495,7 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     try {
       const payload = JSON.parse(event.payload) as Record<string, unknown>
       if (payload.version === 1 && payload.kind === 'motion-drama-task-error' && payload.stage === stage && typeof payload.message === 'string') task.diagnostics.push(payload.message)
-    } catch { task.diagnostics.push('任务诊断记录损坏，原运行证据仍保留。') }
+    } catch { task.diagnostics.push(motionDiagnosticTextV1('zh-CN', 'msg_82bb6b8000')) }
   }
   if (!task.diagnostics.length) {
     const failure = [...snapshot.events].reverse().find(event => event.type === 'run.failed' || event.type === 'run.paused' || event.type === 'step.failed')
@@ -501,8 +511,8 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
       const state = await latest(scope, snapshot.run.id)
       const candidate = state.candidate
       const current = await readAgentRunV1(scope, snapshot.run.id)
-      if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[motion-drama-task] 运行证据已推进，请刷新后查看候选')
-      if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId || candidate.stage !== stage) throw new Error('[motion-drama-task] 候选越过当前 Work 或岗位')
+      if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new MotionMessageErrorV1('msg_cae2491485')
+      if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId || candidate.stage !== stage) throw new MotionMessageErrorV1('msg_32da2ef044')
       detail.candidate = candidate
       if (state.intent) detail.authorPayload = state.intent.authorPayload
       task.candidateState = state.intent ? 'intent' : 'available'
@@ -585,22 +595,22 @@ async function formalAlreadyApplied(candidate: MotionDramaProfessionalCandidateV
 
 async function candidateFresh(scope: WorkspaceScope, candidate: MotionDramaProfessionalCandidateV1): Promise<void> {
   const roots = await requireMotionDramaRootsV1(scope)
-  if (roots.adaptation.id !== candidate.adaptationProjectId || roots.adaptation.revision !== candidate.adaptationRevision || roots.production.revision !== candidate.productionRevision || roots.production.currentEpisodeNumber !== candidate.episodeNumber || roots.adaptation.activeSourceManifestVersion !== candidate.sourceManifestVersion || roots.adaptation.activeSourceManifestHash !== candidate.sourceManifestHash || (await inspectAdaptationFreshness(roots.adaptation.id)).status !== 'unchanged') throw new Error('[motion-drama-run] 来源、生产内容或当前集已变化，候选 stale')
+  if (roots.adaptation.id !== candidate.adaptationProjectId || roots.adaptation.revision !== candidate.adaptationRevision || roots.production.revision !== candidate.productionRevision || roots.production.currentEpisodeNumber !== candidate.episodeNumber || roots.adaptation.activeSourceManifestVersion !== candidate.sourceManifestVersion || roots.adaptation.activeSourceManifestHash !== candidate.sourceManifestHash || (await inspectAdaptationFreshness(roots.adaptation.id)).status !== 'unchanged') throw new MotionMessageErrorV1('msg_da07e3d49c')
 }
 
 export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; authorPayload?: unknown }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1; receiptHash: string }> {
   const scope = { ...input.scope }; const runId = input.runId
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId); const candidate = state.candidate; const step = stepId(candidate.stage); let intent = state.intent
-  if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) throw new Error('[motion-drama-run] 候选越过当前 Work')
+  if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) throw new MotionMessageErrorV1('msg_7eb4e79dda')
   const current = await readAgentRunV1(scope, runId)
-  if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[motion-drama-run] 运行前缀已变化，请刷新后核验原采纳')
-  if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[step]?.candidateHash !== candidate.candidateHash) throw new Error('[motion-drama-run] 原候选与当前任务岗位或步骤不一致')
+  if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new MotionMessageErrorV1('msg_634cdcfd38')
+  if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[step]?.candidateHash !== candidate.candidateHash) throw new MotionMessageErrorV1('msg_fc0d59900e')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   // A nonportable imported intent is evidence, never fresh write authority.
   // This preflight does not make the existing domain/receipt crash window atomic.
-  if (!['awaiting_confirmation', 'running', 'verifying'].includes(snapshot.projection.state)) throw new Error('[motion-drama-run] 当前运行已结束或不可执行，保留原意图仅供核验')
+  if (!['awaiting_confirmation', 'running', 'verifying'].includes(snapshot.projection.state)) throw new MotionMessageErrorV1('msg_a2bd5bf93d')
   const roots = await requireMotionDramaRootsV1(scope)
-  if (roots.adaptation.id !== candidate.adaptationProjectId) throw new Error('[motion-drama-run] 原候选的改编定位与当前 Work 不一致')
+  if (roots.adaptation.id !== candidate.adaptationProjectId) throw new MotionMessageErrorV1('msg_f21d30158b')
   if (snapshot.projection.state === 'awaiting_confirmation' && !intent) {
     await candidateFresh(scope, candidate)
     const authorPayload = parseMotionDramaCandidatePayloadV1(candidate.stage, input.authorPayload ?? candidate.payload) as MotionDramaCandidatePayloadV1
@@ -610,7 +620,7 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
     snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: candidate.candidateHash, decision: 'adopt' })
     snapshot = await append(scope, snapshot, 'adoption.started', { stepId: step, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
   }
-  if (!intent) throw new Error('[motion-drama-run] 候选不在可采纳状态')
+  if (!intent) throw new MotionMessageErrorV1('msg_5a06dca15d')
   // Resume from the frozen author intent even if interruption happened between
   // checkpoint, confirmation and adoption events. Never replace author edits.
   if (snapshot.projection.state === 'awaiting_confirmation') snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: candidate.candidateHash, decision: 'adopt' })
@@ -619,7 +629,7 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
   if (!adoptionHash) {
     const roots = await requireMotionDramaRootsV1(scope)
     if (roots.production.revision === candidate.productionRevision) await adoptMotionDramaCandidateV1({ scope: scope, stage: candidate.stage, payload: intent.authorPayload, expectedAdaptationRevision: candidate.adaptationRevision, expectedProductionRevision: candidate.productionRevision, episodeNumber: candidate.episodeNumber })
-    else if (!await formalAlreadyApplied(candidate, intent.authorPayload)) throw new Error('[motion-drama-run] 采纳恢复发现并发修改，无法判定正式写入')
+    else if (!await formalAlreadyApplied(candidate, intent.authorPayload)) throw new MotionMessageErrorV1('msg_7103dfe34a')
     const stateHash = await hashCanonicalValue(await postState(candidate.stage, candidate)); adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, stateHash })
     snapshot = await append(scope, snapshot, 'adoption.committed', { stepId: step, candidateHash: candidate.candidateHash, adoptionHash })
   }
@@ -652,7 +662,7 @@ export async function readPendingMotionDramaCandidateV1(scope: WorkspaceScope): 
 
 export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceScope, runId: number): Promise<void> {
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId)
-  if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 候选不在等待确认状态')
+  if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new MotionMessageErrorV1('msg_bd57d8b6cb')
   const step = stepId(state.candidate.stage)
   snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: state.candidate.candidateHash, decision: 'reject' })
   await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-motion-drama-${state.candidate.stage}` })
@@ -684,23 +694,23 @@ export async function listMotionMaterialTasks(scope: WorkspaceScope): Promise<Mo
 /** Explicit, zero-model recovery of an already verified candidate checkpoint. */
 export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number; candidateHash: string }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence, candidateHash: expected.candidateHash }
-  if (!/^[a-f0-9]{64}$/.test(captured.candidateHash)) throw new Error('[motion-drama-task] 缺少准确候选 hash')
+  if (!/^[a-f0-9]{64}$/.test(captured.candidateHash)) throw new MotionMessageErrorV1('msg_7c7c569851')
   const verified = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
-  if (!verified) throw new Error('[motion-drama-task] 没有已保存的候选，不能通过恢复重新调用模型')
+  if (!verified) throw new MotionMessageErrorV1('msg_b5911df669')
   const candidate = await parseCandidate(verified.resumePayload)
   let snapshot = verified.snapshot
   const stage = taskStage(snapshot)
   const step = `motion-drama:${stage}`
   if (candidate.projectId !== captured.scope.projectId || candidate.worldId !== captured.scope.worldId || candidate.workId !== captured.scope.workId
-    || candidate.stage !== stage || candidate.candidateHash !== captured.candidateHash || snapshot.projection.generation !== captured.generation) throw new Error('[motion-drama-task] 恢复候选或作用域已变化')
+    || candidate.stage !== stage || candidate.candidateHash !== captured.candidateHash || snapshot.projection.generation !== captured.generation) throw new MotionMessageErrorV1('msg_9d484069ab')
   if (snapshot.projection.state === 'awaiting_confirmation' && snapshot.projection.steps[step]?.candidateHash === captured.candidateHash) return { snapshot, candidate }
-  if (snapshot.projection.lastSequence !== captured.lastSequence || !['running', 'paused', 'recovering'].includes(snapshot.projection.state)) throw new Error('[motion-drama-task] 任务已推进，请刷新恢复入口')
+  if (snapshot.projection.lastSequence !== captured.lastSequence || !['running', 'paused', 'recovering'].includes(snapshot.projection.state)) throw new MotionMessageErrorV1('msg_4e85c7a7fb')
   await assertTaskHasNoFrozenAdoption(captured.scope, snapshot)
   await candidateFresh(captured.scope, candidate)
   const checkpointHash = verified.checkpoint.checkpointHash
   if (snapshot.projection.state === 'paused' || snapshot.projection.state === 'recovering') {
     const plan = await beginAgentRunRecoveryV1({ scope: captured.scope, runId: captured.runId, expectedLastSequence: snapshot.projection.lastSequence })
-    if (plan.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复检查点已变化')
+    if (plan.checkpointHash !== checkpointHash) throw new MotionMessageErrorV1('msg_a4a9fe7dc7')
     snapshot = await completeAgentRunRecoveryV1({ scope: captured.scope, runId: captured.runId, checkpointHash, expectedLastSequence: plan.snapshot.projection.lastSequence })
   }
   const expectedSequence = snapshot.projection.lastSequence
@@ -711,14 +721,14 @@ export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId
   ), async () => {
     const current = await readVerifiedAgentRunInTransactionV1(captured.scope, captured.runId)
     const latestCheckpoint = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
-    if (taskStage(current) !== stage || current.projection.generation !== captured.generation || !latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复依据已变化')
+    if (taskStage(current) !== stage || current.projection.generation !== captured.generation || !latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new MotionMessageErrorV1('msg_ffbb176ad5')
     taskWaitControl(current, await taskChannelEvents(captured.scope))
     if (current.projection.state === 'awaiting_confirmation' && current.projection.steps[step]?.candidateHash === candidate.candidateHash) return { snapshot: current, candidate }
-    if (current.projection.lastSequence !== expectedSequence || current.projection.state !== 'running') throw new Error('[motion-drama-task] 恢复运行已被其它操作推进')
+    if (current.projection.lastSequence !== expectedSequence || current.projection.state !== 'running') throw new MotionMessageErrorV1('msg_7a1b0776ac')
     await assertTaskHasNoFrozenAdoption(captured.scope, current)
     await candidateFresh(captured.scope, candidate)
     const activeStep = current.projection.steps[step]
-    if (!activeStep || activeStep.status !== 'running' || activeStep.candidateHash) throw new Error('[motion-drama-task] 岗位不是可恢复候选状态')
+    if (!activeStep || activeStep.status !== 'running' || activeStep.candidateHash) throw new MotionMessageErrorV1('msg_41b2de0a1a')
     const event = parseAgentRunEventV1({ version: 1, runId: captured.runId, sequence: current.projection.lastSequence + 1,
       generation: current.projection.generation, projectId: current.run.projectId, worldGroupId: current.run.worldGroupId ?? null,
       contractHash: current.run.contractHash, type: 'candidate.persisted', createdAt: Date.now(), payload: { stepId: step, attempt: activeStep.attempt, candidateHash: candidate.candidateHash, requiresConfirmation: true } })

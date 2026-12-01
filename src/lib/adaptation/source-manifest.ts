@@ -1,6 +1,6 @@
 import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import type { LangCode } from '../../i18n/catalog'
-import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
 import Dexie, { type Table } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
@@ -39,6 +39,7 @@ const SOURCE_MANIFEST_SCHEMA_VERSION = 1
 const SOURCE_SUMMARY_LIMIT = 600
 
 export type CreateAdaptationInput = {
+  locale?: LangCode
   sourceScope: WorkspaceScope
   sourceWorkId: number
   title: string
@@ -420,6 +421,7 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
   scope: WorkspaceScope
   sourceStats: Pick<ResolvedSourceManifestV1, 'coverage' | 'writtenChapterCount' | 'totalWordCount' | 'outlineOnlyUnitCount'>
 }> {
+  const locale=input.locale??'zh-CN'
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
   else assertMotionDramaTargetSpecV1(input.targetSpec)
@@ -448,7 +450,7 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       fallback: sourceWork,
       create: {
         title: input.title,
-        description: `改编自《${sourceWork.title}》`,
+        description: screenplayDiagnosticTextV1(locale,'msg_1b7e49e3fa',{p0:sourceWork.title}),
         genres: sourceWork.genres,
         status: 'drafting',
         targetWordCount: 0,

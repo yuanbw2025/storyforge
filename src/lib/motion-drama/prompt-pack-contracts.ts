@@ -1,3 +1,4 @@
+import { MotionMessageErrorV1, motionDiagnosticLabelV1 } from '../../i18n/motion-diagnostics'
 import { assertMotionDramaTargetSpecV1 } from '../adaptation/contracts'
 import type { MotionDramaPromptPackMaturityV1, MotionDramaProviderTargetV1, MotionDramaTargetSpecV1 } from '../types'
 
@@ -115,7 +116,7 @@ export interface MotionDramaPromptPackManifestV2 {
 export type MotionDramaPromptPackManifest = MotionDramaPromptPackManifestV1 | MotionDramaPromptPackManifestV2
 
 function object(value: unknown, label: string): Record<string, any> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`[motion-drama-pack] ${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new MotionMessageErrorV1('msg_9467c4fcfb', { p0: motionDiagnosticLabelV1(String(label)) })
   return value as Record<string, any>
 }
 
@@ -128,11 +129,11 @@ function validTextArray(value: unknown, allowEmpty = true): value is string[] {
 }
 
 function validateBase(manifest: Record<string, any>, version: 1 | 2): { aliases: Set<string>; shotKeys: Set<string> } {
-  if (manifest.schema !== 'storyforge.motion-drama-prompt-pack' || manifest.version !== version || !PROVIDERS.has(manifest.provider)) throw new Error('[motion-drama-pack] manifest 身份无效')
-  if (!Number.isInteger(manifest.episodeNumber) || manifest.episodeNumber < 1 || !['prompt-only', 'reference-ready'].includes(manifest.maturity)) throw new Error('[motion-drama-pack] 集数或成熟度无效')
+  if (manifest.schema !== 'storyforge.motion-drama-prompt-pack' || manifest.version !== version || !PROVIDERS.has(manifest.provider)) throw new MotionMessageErrorV1('msg_566c4096d1')
+  if (!Number.isInteger(manifest.episodeNumber) || manifest.episodeNumber < 1 || !['prompt-only', 'reference-ready'].includes(manifest.maturity)) throw new MotionMessageErrorV1('msg_94a1ba8ff0')
   assertMotionDramaTargetSpecV1(manifest.target)
-  if (!validTextArray(manifest.providerNotes)) throw new Error('[motion-drama-pack] providerNotes 无效')
-  if (!Array.isArray(manifest.references) || !Array.isArray(manifest.shots) || !manifest.shots.length) throw new Error('[motion-drama-pack] references/shots 无效')
+  if (!validTextArray(manifest.providerNotes)) throw new MotionMessageErrorV1('msg_561bed9802')
+  if (!Array.isArray(manifest.references) || !Array.isArray(manifest.shots) || !manifest.shots.length) throw new MotionMessageErrorV1('msg_0b1cfb6bf1')
 
   const aliases = new Set<string>(); const stableKeys = new Set<string>()
   for (const item of manifest.references) {
@@ -140,22 +141,22 @@ function validateBase(manifest: Record<string, any>, version: 1 | 2): { aliases:
     if (!nonEmpty(ref.alias) || !['subject', 'frame'].includes(ref.kind) || !nonEmpty(ref.stableKey) || !nonEmpty(ref.role)
       || ref.subjectKey !== null && !nonEmpty(ref.subjectKey) || ref.contentHash !== null && !HASH.test(String(ref.contentHash))
       || ref.mimeType !== null && !nonEmpty(ref.mimeType) || (ref.contentHash === null) !== (ref.mimeType === null)
-      || aliases.has(ref.alias) || stableKeys.has(ref.stableKey)) throw new Error('[motion-drama-pack] reference 身份、hash 或 MIME 无效')
-    if (ref.mimeType && (ref.kind === 'frame' || !['voice', 'sound'].includes(ref.role) ? !ref.mimeType.startsWith('image/') : !ref.mimeType.startsWith('audio/'))) throw new Error('[motion-drama-pack] reference 媒资类型与角色不匹配')
+      || aliases.has(ref.alias) || stableKeys.has(ref.stableKey)) throw new MotionMessageErrorV1('msg_7c15554f6b')
+    if (ref.mimeType && (ref.kind === 'frame' || !['voice', 'sound'].includes(ref.role) ? !ref.mimeType.startsWith('image/') : !ref.mimeType.startsWith('audio/'))) throw new MotionMessageErrorV1('msg_dd71e88321')
     aliases.add(ref.alias); stableKeys.add(ref.stableKey)
   }
 
   const shotKeys = new Set<string>()
   for (const item of manifest.shots) {
     const shot = object(item, 'shot')
-    if (!nonEmpty(shot.shotKey) || shotKeys.has(shot.shotKey) || !Number.isInteger(shot.durationSeconds) || shot.durationSeconds < 1 || shot.durationSeconds > 600) throw new Error('[motion-drama-pack] shot 身份或时长无效')
-    for (const field of ['imagePrompt', 'firstFramePrompt', 'keyFramePrompt', 'lastFramePrompt', 'videoPrompt', 'providerPrompt'] as const) if (!nonEmpty(shot[field])) throw new Error(`[motion-drama-pack] shot.${field} 不能为空`)
-    for (const field of ['negativeImagePrompt', 'negativeVideoPrompt', 'dialogue', 'narration'] as const) if (typeof shot[field] !== 'string') throw new Error(`[motion-drama-pack] shot.${field} 必须是字符串`)
-    if (!validTextArray(shot.referenceAliases) || shot.referenceAliases.some((alias: string) => !aliases.has(alias))) throw new Error('[motion-drama-pack] shot referenceAliases 未闭合')
-    if (!validTextArray(shot.sound)) throw new Error('[motion-drama-pack] shot.sound 无效')
+    if (!nonEmpty(shot.shotKey) || shotKeys.has(shot.shotKey) || !Number.isInteger(shot.durationSeconds) || shot.durationSeconds < 1 || shot.durationSeconds > 600) throw new MotionMessageErrorV1('msg_641e0659e7')
+    for (const field of ['imagePrompt', 'firstFramePrompt', 'keyFramePrompt', 'lastFramePrompt', 'videoPrompt', 'providerPrompt'] as const) if (!nonEmpty(shot[field])) throw new MotionMessageErrorV1('msg_adac86d8e2', { p0: String(field) })
+    for (const field of ['negativeImagePrompt', 'negativeVideoPrompt', 'dialogue', 'narration'] as const) if (typeof shot[field] !== 'string') throw new MotionMessageErrorV1('msg_247c3be9f7', { p0: String(field) })
+    if (!validTextArray(shot.referenceAliases) || shot.referenceAliases.some((alias: string) => !aliases.has(alias))) throw new MotionMessageErrorV1('msg_01f8052544')
+    if (!validTextArray(shot.sound)) throw new MotionMessageErrorV1('msg_20c29b8283')
     shotKeys.add(shot.shotKey)
   }
-  if (!Number.isInteger(manifest.createdAt) || manifest.createdAt < 1) throw new Error('[motion-drama-pack] createdAt 无效')
+  if (!Number.isInteger(manifest.createdAt) || manifest.createdAt < 1) throw new MotionMessageErrorV1('msg_6808ac73ae')
   return { aliases, shotKeys }
 }
 
@@ -168,42 +169,42 @@ export function assertMotionDramaPromptPackManifestV1(value: unknown): asserts v
 export function assertMotionDramaPromptPackManifestV2(value: unknown): asserts value is MotionDramaPromptPackManifestV2 {
   const manifest = object(value, 'manifest')
   const { aliases, shotKeys } = validateBase(manifest, 2)
-  if (typeof manifest.directUseReady !== 'boolean') throw new Error('[motion-drama-pack] directUseReady 无效')
+  if (typeof manifest.directUseReady !== 'boolean') throw new MotionMessageErrorV1('msg_7218aadb3a')
   const profile = object(manifest.providerProfile, 'providerProfile'); const limits = object(profile.limits, 'providerProfile.limits')
-  if (![profile.id, profile.label, profile.verifiedAt].every(nonEmpty) || profile.sourceUrl !== null && !nonEmpty(profile.sourceUrl) || typeof profile.supportsTailContinuation !== 'boolean') throw new Error('[motion-drama-pack] providerProfile 无效')
-  for (const field of ['maxDurationSeconds', 'maxImages', 'maxVideos', 'maxAudios'] as const) if (limits[field] !== null && (!Number.isInteger(limits[field]) || limits[field] < 0)) throw new Error('[motion-drama-pack] providerProfile.limits 无效')
+  if (![profile.id, profile.label, profile.verifiedAt].every(nonEmpty) || profile.sourceUrl !== null && !nonEmpty(profile.sourceUrl) || typeof profile.supportsTailContinuation !== 'boolean') throw new MotionMessageErrorV1('msg_d9b1ef81a6')
+  for (const field of ['maxDurationSeconds', 'maxImages', 'maxVideos', 'maxAudios'] as const) if (limits[field] !== null && (!Number.isInteger(limits[field]) || limits[field] < 0)) throw new MotionMessageErrorV1('msg_89fee9c95f')
   const plan = object(manifest.executionPlan, 'executionPlan')
   if (plan.generationUnit !== 'one-shot-per-generation' || plan.selectBeforeNextShot !== true || !Number.isInteger(plan.defaultCandidateCount) || plan.defaultCandidateCount < 1 || !Number.isInteger(plan.heroShotCandidateCount) || plan.heroShotCandidateCount < plan.defaultCandidateCount || !validTextArray(plan.operatorChecklist, false)
-    || !Array.isArray(plan.assemblyOrder) || plan.assemblyOrder.length !== shotKeys.size || new Set(plan.assemblyOrder).size !== plan.assemblyOrder.length || plan.assemblyOrder.some((key: unknown) => !nonEmpty(key) || !shotKeys.has(key))) throw new Error('[motion-drama-pack] executionPlan 无效')
+    || !Array.isArray(plan.assemblyOrder) || plan.assemblyOrder.length !== shotKeys.size || new Set(plan.assemblyOrder).size !== plan.assemblyOrder.length || plan.assemblyOrder.some((key: unknown) => !nonEmpty(key) || !shotKeys.has(key))) throw new MotionMessageErrorV1('msg_664527a1e7')
 
   for (const item of manifest.shots) {
     const shot = object(item, 'shot-v2')
-    if (typeof shot.directUseReady !== 'boolean' || !Array.isArray(shot.providerInputs)) throw new Error('[motion-drama-pack] shot 执行状态无效')
+    if (typeof shot.directUseReady !== 'boolean' || !Array.isArray(shot.providerInputs)) throw new MotionMessageErrorV1('msg_5d6e82eb5b')
     const slots = new Set<string>(); const orders = new Set<number>()
     for (const itemInput of shot.providerInputs) {
       const input = object(itemInput, 'providerInput')
-      if (!nonEmpty(input.slot) || !Number.isInteger(input.uploadOrder) || input.uploadOrder < 1 || !nonEmpty(input.referenceAlias) || !aliases.has(input.referenceAlias) || !['image', 'audio'].includes(input.mediaType) || !nonEmpty(input.purpose) || typeof input.ready !== 'boolean' || slots.has(input.slot) || orders.has(input.uploadOrder)) throw new Error('[motion-drama-pack] providerInput 无效')
+      if (!nonEmpty(input.slot) || !Number.isInteger(input.uploadOrder) || input.uploadOrder < 1 || !nonEmpty(input.referenceAlias) || !aliases.has(input.referenceAlias) || !['image', 'audio'].includes(input.mediaType) || !nonEmpty(input.purpose) || typeof input.ready !== 'boolean' || slots.has(input.slot) || orders.has(input.uploadOrder)) throw new MotionMessageErrorV1('msg_85d5f4294f')
       slots.add(input.slot); orders.add(input.uploadOrder)
     }
     const continuity = object(shot.continuity, 'continuity')
     if (!HANDOFF_STRATEGIES.has(continuity.strategy) || continuity.previousShotKey !== null && (!nonEmpty(continuity.previousShotKey) || !shotKeys.has(continuity.previousShotKey)) || continuity.nextShotKey !== null && (!nonEmpty(continuity.nextShotKey) || !shotKeys.has(continuity.nextShotKey))
       || ![continuity.transition, continuity.previousEndState, continuity.currentStartState, continuity.positionAndGazeLock, continuity.motionHandoff, continuity.lightingAndPaletteLock, continuity.operatorInstruction].every((item: unknown) => typeof item === 'string')
-      || !validTextArray(continuity.lockedSubjectKeys) || !validTextArray(continuity.allowedChanges)) throw new Error('[motion-drama-pack] continuity 无效')
+      || !validTextArray(continuity.lockedSubjectKeys) || !validTextArray(continuity.allowedChanges)) throw new MotionMessageErrorV1('msg_225dd92980')
     const generation = object(shot.generation, 'generation')
-    if (!['multimodal-reference', 'image-to-video', 'text-to-video'].includes(generation.mode) || generation.durationSeconds !== shot.durationSeconds || !['9:16', '16:9', '1:1'].includes(generation.aspectRatio) || !Number.isInteger(generation.candidateCount) || generation.candidateCount < 1 || !validTextArray(generation.selectionChecks, false)) throw new Error('[motion-drama-pack] generation 无效')
+    if (!['multimodal-reference', 'image-to-video', 'text-to-video'].includes(generation.mode) || generation.durationSeconds !== shot.durationSeconds || !['9:16', '16:9', '1:1'].includes(generation.aspectRatio) || !Number.isInteger(generation.candidateCount) || generation.candidateCount < 1 || !validTextArray(generation.selectionChecks, false)) throw new MotionMessageErrorV1('msg_1cdfa3d168')
     const retry = object(shot.retryPrompts, 'retryPrompts')
-    if (![retry.identityDrift, retry.motionFailure, retry.continuityFailure].every(nonEmpty)) throw new Error('[motion-drama-pack] retryPrompts 无效')
+    if (![retry.identityDrift, retry.motionFailure, retry.continuityFailure].every(nonEmpty)) throw new MotionMessageErrorV1('msg_d942990738')
     const imageCount = shot.providerInputs.filter((input: MotionDramaProviderInputV2) => input.mediaType === 'image').length
     const audioCount = shot.providerInputs.filter((input: MotionDramaProviderInputV2) => input.mediaType === 'audio').length
-    if (limits.maxDurationSeconds !== null && shot.durationSeconds > limits.maxDurationSeconds || limits.maxImages !== null && imageCount > limits.maxImages || limits.maxAudios !== null && audioCount > limits.maxAudios) throw new Error('[motion-drama-pack] shot 超出 providerProfile 能力')
-    if (shot.directUseReady && (!shot.providerInputs.length || shot.providerInputs.some((input: MotionDramaProviderInputV2) => !input.ready))) throw new Error('[motion-drama-pack] shot directUseReady 与物料状态矛盾')
+    if (limits.maxDurationSeconds !== null && shot.durationSeconds > limits.maxDurationSeconds || limits.maxImages !== null && imageCount > limits.maxImages || limits.maxAudios !== null && audioCount > limits.maxAudios) throw new MotionMessageErrorV1('msg_fefebef3d2')
+    if (shot.directUseReady && (!shot.providerInputs.length || shot.providerInputs.some((input: MotionDramaProviderInputV2) => !input.ready))) throw new MotionMessageErrorV1('msg_96bf92a751')
   }
-  if (manifest.directUseReady !== manifest.shots.every((shot: any) => shot.directUseReady)) throw new Error('[motion-drama-pack] manifest directUseReady 与镜头状态矛盾')
+  if (manifest.directUseReady !== manifest.shots.every((shot: any) => shot.directUseReady)) throw new MotionMessageErrorV1('msg_b67b6a073a')
 }
 
 export function assertMotionDramaPromptPackManifest(value: unknown): asserts value is MotionDramaPromptPackManifest {
   const version = object(value, 'manifest').version
   if (version === 1) assertMotionDramaPromptPackManifestV1(value)
   else if (version === 2) assertMotionDramaPromptPackManifestV2(value)
-  else throw new Error('[motion-drama-pack] 不支持的 manifest 版本')
+  else throw new MotionMessageErrorV1('msg_ada9c8af6d')
 }

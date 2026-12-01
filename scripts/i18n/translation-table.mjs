@@ -1,0 +1,189 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
+import { build } from 'esbuild'
+import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
+import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
+
+export const LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+const columns = ['catalog', 'key', ...LOCALES]
+const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+const same = isDeepStrictEqual
+const escape = key => key.replaceAll('~', '~0').replaceAll('/', '~1')
+const unescape = key => key.replaceAll('~1', '/').replaceAll('~0', '~')
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+/** Plurals remain one message, allowing each language's own plural categories. */
+function leaves(value, prefix = '', result = new Map()) {
+  if (object(value) && !('$plural' in value)) {
+    for (const [key, child] of Object.entries(value)) leaves(child, prefix + '/' + escape(key), result)
+  } else result.set(prefix, value)
+  return result
+}
+
+function assign(root, pointer, value) {
+  const parts = pointer.slice(1).split('/').map(unescape)
+  let target = root
+  for (const key of parts.slice(0, -1)) {
+    if (!Object.hasOwn(target, key)) Object.defineProperty(target, key, { value: {}, enumerable: true })
+    target = target[key]
+  }
+  Object.defineProperty(target, parts.at(-1), { value, enumerable: true, configurable: true })
+}
+
+/** Read existing runtime formats once; the table does not introduce a runtime. */
+export async function discoverCatalogs(root) {
+  const base = path.join(root, 'src/i18n')
+  const groups = []
+  function files(id, directory) {
+    const targets = Object.fromEntries(LOCALES.map(locale => [locale, path.join(directory, locale + '.json')]))
+    groups.push({ id, values: Object.fromEntries(LOCALES.map(locale => [locale, read(targets[locale])])),
+      write(locale, value) { fs.writeFileSync(targets[locale], JSON.stringify(value, null, 2) + '\n') } })
+  }
+  files('core', path.join(base, 'locales'))
+  files('preview', path.join(base, 'preview'))
+  const emergencyFile = path.join(base, 'emergency.json')
+  groups.push({ id: 'emergency', values: read(emergencyFile), writeAll(values) { fs.writeFileSync(emergencyFile, JSON.stringify(values, null, 2) + '\n') } })
+  for (const name of fs.readdirSync(path.join(base, 'domains')).sort()) {
+    if (fs.statSync(path.join(base, 'domains', name)).isDirectory()) files('domain:' + name, path.join(base, 'domains', name))
+  }
+  const movieFile=path.join(root,'public/demo-assets/last-letter/locales.json')
+  if(fs.existsSync(movieFile)) {
+    const movie=read(movieFile)
+    groups.push({id:'public:comic-motion',values:movie.locales,writeAll(values){fs.writeFileSync(movieFile,JSON.stringify({...movie,locales:values},null,2)+'\n')}})
+    const htmlFile=path.join(path.dirname(movieFile),'index.html'), html=fs.readFileSync(htmlFile,'utf8')
+    const embedded=html.match(/<script id="localeEmergency" type="application\/json">([\s\S]*?)<\/script>/)
+    if(!embedded)throw Error('Missing movie emergency source')
+    const original=JSON.parse(embedded[1])
+    groups.push({id:'public:comic-motion-emergency',values:original,writeAll(values){
+      let next=html.replace(embedded[0],embedded[0].replace(embedded[1],JSON.stringify(values).replaceAll('<','\\u003c')))
+      for(const locale of LOCALES)next=next.replace(`<p lang="${locale}">${original[locale].javascriptRequired}</p>`,`<p lang="${locale}">${values[locale].javascriptRequired}</p>`)
+      fs.writeFileSync(htmlFile,next)
+    }})
+  }
+  // Chinese built-ins retain their immutable compatibility source. Foreign
+  // columns project onto the existing template/workflow translation formats.
+  if (fs.existsSync(path.join(base, 'prompts/catalog.json'))) {
+    const bundled = await build({ stdin: { resolveDir: root, contents: `
+      import {SYSTEM_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds.ts';
+      import {NOVEL_CONTENT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-novel.ts';
+      import {SYSTEM_WORKFLOW_SEEDS} from './src/lib/ai/workflow-seeds.ts';
+      import {CRAFT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-craft.ts';
+      export const prompts=[...SYSTEM_PROMPT_SEEDS,...NOVEL_CONTENT_PROMPT_SEEDS,...CRAFT_PROMPT_SEEDS];
+      export const workflows=SYSTEM_WORKFLOW_SEEDS;
+    ` }, bundle: true, platform: 'node', format: 'esm', write: false, logLevel: 'silent' })
+    const seeds = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'))
+    for (const kind of ['prompts', 'workflows']) {
+      const catalog = read(path.join(base, kind, 'catalog.json'))
+      const source = new Map(seeds[kind].map(row => [row.assetId, row]))
+      const originals = Object.fromEntries(LOCALES.slice(1).map(locale => [locale, read(path.join(base, kind, locale + '.json'))]))
+      const values = { 'zh-CN': {} }
+      for (const id of Object.keys(catalog.entries)) {
+        const row = source.get(id)
+        if (!row) throw Error('Missing built-in source: ' + id)
+        values['zh-CN'][id] = kind === 'prompts' ? row : {
+          name: row.name, description: row.description,
+          steps: row.steps.map(step => ({ sourceStepId: step.id, label: step.label, userHint: step.userHint })),
+        }
+      }
+      for (const locale of LOCALES.slice(1)) values[locale] = Object.fromEntries(Object.entries(originals[locale].entries).map(([id, entry]) => [id, kind === 'prompts' ? entry.template : { name: entry.name, description: entry.description, steps: entry.steps }]))
+      for(const locale of LOCALES)values[locale]=JSON.parse(JSON.stringify(values[locale]))
+      groups.push({ id: kind, values, atomic: true, write(locale, translated) {
+        if (locale === 'zh-CN') {
+          if (!same(translated, values['zh-CN'])) throw Error('Edit the registered Chinese built-in source before refreshing its table row')
+          return
+        }
+        const resource = structuredClone(originals[locale])
+        for (const [id, entry] of Object.entries(translated)) {
+          if (!Object.hasOwn(resource.entries, id)) throw Error('Unregistered built-in: ' + id)
+          if (kind === 'prompts') resource.entries[id].template = entry
+          else Object.assign(resource.entries[id], entry)
+        }
+        fs.writeFileSync(path.join(base, kind, locale + '.json'), JSON.stringify(resource, null, 2) + '\n')
+      } })
+    }
+  }
+  return groups
+}
+
+export function tableFromCatalogs(groups, previous) {
+  const old = new Map((previous?.rows ?? []).map(row => [row[0] + '\0' + row[1], row]))
+  const rows = []
+  for (const group of groups) {
+    const maps = Object.fromEntries(LOCALES.map(locale => [locale, group.atomic
+      ? new Map(Object.entries(group.values[locale]).map(([id, value]) => ['/' + escape(id), value]))
+      : leaves(group.values[locale])]))
+    for (const [key, source] of maps['zh-CN']) {
+      const before = old.get(group.id + '\0' + key)
+      rows.push([group.id, key, source, ...LOCALES.slice(1).map((locale, index) =>
+        before && !same(before[2],source) ? null : before && before[index + 3] != null ? before[index + 3] : maps[locale].get(key) ?? null)])
+    }
+  }
+  return structuredClone({ version: 1, columns, rows })
+}
+
+export function catalogsFromTable(table, groups) {
+  if (table.version !== 1 || !same(table.columns, columns) || !Array.isArray(table.rows)) throw Error('Invalid translation table header')
+  const known = new Map(groups.map(group => [group.id, group]))
+  const values = new Map(groups.map(group => [group.id, Object.fromEntries(LOCALES.map(locale => [locale, {}]))]))
+  const seen = new Set()
+  const missing = []
+  for (const row of table.rows) {
+    if (!Array.isArray(row) || row.length !== columns.length || typeof row[0] !== 'string' || typeof row[1] !== 'string' || !row[1].startsWith('/') || /~(?![01])/u.test(row[1])) throw Error('Invalid translation table row')
+    const [id, key] = row, identity = id + '\0' + key, group = known.get(id)
+    if (!group || seen.has(identity)) throw Error('Unknown or duplicate translation key: ' + id + key)
+    if(group.atomic && (!Object.hasOwn(group.values['zh-CN'],unescape(key.slice(1))) || !same(row[2],group.values['zh-CN'][unescape(key.slice(1))]))) throw Error('Edit the registered Chinese built-in source before refreshing its table row')
+    seen.add(identity)
+    for (const [index, locale] of LOCALES.entries()) {
+      const value = row[index + 2]
+      if (value == null) { missing.push(id + key + ':' + locale); continue }
+      if (group.atomic) Object.defineProperty(values.get(id)[locale], unescape(key.slice(1)), { value, enumerable: true })
+      else assign(values.get(id)[locale], key, value)
+    }
+  }
+  for (const row of tableFromCatalogs(groups).rows) if (!seen.has(row[0] + '\0' + row[1])) throw Error('Missing table source: ' + row[0] + row[1])
+  return { values, missing }
+}
+
+async function main() {
+  const mode = process.argv[2] ?? '--check', file = path.join(defaultRoot, 'i18n/translations.json')
+  const groups = await discoverCatalogs(defaultRoot)
+  if (mode === '--extract' || mode === '--refresh') {
+    if (mode === '--extract' && fs.existsSync(file)) throw Error('Translation table already exists; use --refresh to retain its edits')
+    const table = tableFromCatalogs(groups, fs.existsSync(file) ? read(file) : undefined)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, JSON.stringify(table, null, 2) + '\n')
+    console.log(`Translation table: ${table.rows.length} rows, six language columns`)
+    return
+  }
+  if (!['--check', '--write'].includes(mode)) throw Error('Use --extract, --refresh, --write or --check')
+  const { values, missing } = catalogsFromTable(read(file), groups)
+  const differences = []
+  for (const group of groups) {
+    for (const locale of LOCALES) if (!same(group.values[locale], values.get(group.id)[locale])) differences.push(group.id + ':' + locale)
+    if (mode === '--write') {
+      if (group.writeAll) { if (!same(group.values,values.get(group.id))) group.writeAll(values.get(group.id)) }
+      else for (const locale of LOCALES) if (!same(group.values[locale],values.get(group.id)[locale])) group.write(locale, values.get(group.id)[locale])
+    }
+  }
+  if(mode==='--write') {
+    const file=path.join(defaultRoot,'src/i18n/catalog-source-hashes.json'), manifest=read(file)
+    for(const group of groups) {
+      if(group.atomic || !manifest.catalogs[group.id])continue
+      const resources=values.get(group.id),sourceHash=messageCatalogSourceHash(resources['zh-CN'])
+      const complete=!missing.some(row=>row.startsWith(group.id+'/')) && (group.id==='preview' || !validateMessageCatalogs(resources,LOCALES).length)
+      // These hashes record source alignment, not a claim of translation quality.
+      manifest.catalogs[group.id]={sourceHash,translationSourceHashes:Object.fromEntries(LOCALES.slice(1).map(locale=>[locale,complete?sourceHash:'0'.repeat(64)]))}
+    }
+    const next=JSON.stringify(manifest,null,2)+'\n'
+    if(fs.readFileSync(file,'utf8')!==next)fs.writeFileSync(file,next)
+  }
+  console.log(JSON.stringify({ rows: read(file).rows.length, missingTranslations: missing.length, catalogDifferences: differences.length }))
+  if (mode === '--check' && (missing.length || differences.length)) {
+    if (differences.length) console.error('Regenerate runtime catalogs: ' + differences.join(', '))
+    process.exitCode = 1
+  }
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => { console.error(error.message); process.exitCode = 1 })

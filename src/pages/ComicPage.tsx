@@ -73,7 +73,7 @@ if(busy)return;setBusy(true);setError('');try{
  if(sourceMode==='import'&&!sourceScope){if(!text.trim())throw new ComicUiErrorV1('msg_79b55a80f0');const result=await createWorkspace({name:comicUiTextV1(ownedRequestLocale, 'msg_73175f65f9', { p0: String(title.trim()) }),description:comicUiTextV1(ownedRequestLocale, 'msg_f70feddec1'),genres:[],status:'drafting',targetWordCount:Math.max(5000,text.length)},{purpose:'independent-work',kind:'novel',novelProfile:'long',importedNovelText:text,locale:ownedRequestLocale});sourceScope=result.scope;setSourceReady(sourceScope)}
  if(!sourceScope)throw new ComicUiErrorV1('msg_99b6fae599')
  if(sourceMode==='local'&&range==='selected'&&!selection.length)throw new ComicUiErrorV1('msg_7d685b43d7')
- const result=await createAdaptation({sourceScope,sourceWorkId:sourceScope.workId,title:title.trim(),sourceSelection:sourceMode==='local'&&range==='selected'?{mode:'chapters',chapterIds:selection}:{mode:'entire-work'},medium:'comic',targetSpec:targetSpecSnapshot})
+ const result=await createAdaptation({sourceScope,sourceWorkId:sourceScope.workId,title:title.trim(),sourceSelection:sourceMode==='local'&&range==='selected'?{mode:'chapters',chapterIds:selection}:{mode:'entire-work'},medium:'comic',targetSpec:targetSpecSnapshot,locale:ownedRequestLocale})
  setCreating(false);setTitle('');setSourceReady(null);await go(path('source',result.targetWork.id!))
  }catch(c){setError(c)}finally{setBusy(false)}}
  const rename=async(w:Work)=>{

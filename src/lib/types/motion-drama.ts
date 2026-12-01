@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import type { MediaRightsV1 } from './comic'
 
 export const MOTION_DRAMA_PROVIDER_TARGETS_V1 = ['seedance', 'runway', 'ltx', 'generic'] as const
@@ -5,7 +6,7 @@ export type MotionDramaProviderTargetV1 = typeof MOTION_DRAMA_PROVIDER_TARGETS_V
 
 export interface MotionDramaTargetSpecV1 {
   format: 'motion-drama'
-  language: 'zh-CN'
+  language: LangCode
   episodeCount: number
   targetSecondsPerEpisode: number
   aspectRatio: '9:16' | '16:9' | '1:1'

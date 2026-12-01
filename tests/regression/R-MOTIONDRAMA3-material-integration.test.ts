@@ -1,3 +1,5 @@
+import {readOwnedRows} from '../../src/lib/workspace/scope'
+import type {Chapter} from '../../src/lib/types'
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest'
 import {createWorkspace} from '../../src/lib/workspace/create-workspace'
 import {createAdaptation,listActiveSourceUnits} from '../../src/lib/adaptation/source-manifest'
@@ -42,7 +44,7 @@ async function fixture() {
     name: '末班车回声', genres: ['suspense'], status: 'drafting',
     description: '检票员林岚能从废弃车票中听见未完成的告别。', targetWordCount: 8_000, enableMultiWorld: false,
   }, { kind: 'novel', novelProfile: 'short' })
-  const chapter = await db.chapters.where('projectId').equals(source.scope.projectId).filter(row => row.workId === source.scope.workId).first()
+  const chapter = (await readOwnedRows<Chapter>(source.scope,'chapters'))[0]
   await db.chapters.update(chapter!.id!, {
     content: '<p>午夜前，检票员林岚在封闭站台捡到一张写着妹妹名字的旧车票。检票钳自行合拢，隧道里传来三年前那句没有说完的告别。</p>',
     summary: '林岚拾到妹妹的旧车票，能力被迫启动。', updatedAt: Date.now(),

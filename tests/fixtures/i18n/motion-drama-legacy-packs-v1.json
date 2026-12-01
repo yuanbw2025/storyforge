@@ -1,0 +1,2358 @@
+{
+  "capturedCommit": "6bbafd719",
+  "normalization": "Only top-level createdAt removed; all other manifest fields retained.",
+  "captures": [
+    {
+      "provider": "seedance",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "prompt-only",
+        "provider": "seedance",
+        "providerNotes": [
+          "逐镜单独生成；按每镜 providerInputs 的 uploadOrder 上传，并以“图片N / 音频N”核对用途后再复制 providerPrompt。",
+          "每镜先生成多个候选，只选择身份、动作、构图和尾帧都合格的一条；未选定前不要推进下一镜。",
+          "tail-frame-chain 镜头应从上一镜已选成片导出末帧，替换当前图片1后再生成，以维持姿态、视线、光线和动作方向。",
+          "当前按 Seedance 2.5 多模态参考 编译：每次最多 30 图、10 视频、10 音频、30 秒；实际入口版本不一致时必须切换画像后重新编译。"
+        ],
+        "providerProfile": {
+          "id": "seedance-2.5-2026-07",
+          "label": "Seedance 2.5 多模态参考",
+          "limits": {
+            "maxAudios": 10,
+            "maxDurationSeconds": 30,
+            "maxImages": 30,
+            "maxVideos": 10
+          },
+          "sourceUrl": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "character",
+            "stableKey": "character.linlan",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "voice",
+            "stableKey": "voice.linlan",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "sound",
+            "stableKey": "sound.ticket-punch",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.1.start-frame",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.2.start-frame",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_4",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": false,
+                "referenceAlias": "subject_2",
+                "slot": "音频1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、近景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：林岚音色：锁定角色音色与说话质感（待补齐后才可直接生成）\n@音频2：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nindependent-start；本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。\n从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。\n【时间轴】\n[0.0s-2.0s] 银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n【对白】林岚：这张票……不可能。；口型、呼吸、视线和微表演同步，禁止抢拍。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_5",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、中景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nmatch-cut；承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。\n上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。\n【时间轴】\n[0.0s-2.0s] 林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "seedance",
+      "profile": "seedance-2.0-2026-02",
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "prompt-only",
+        "provider": "seedance",
+        "providerNotes": [
+          "逐镜单独生成；按每镜 providerInputs 的 uploadOrder 上传，并以“图片N / 音频N”核对用途后再复制 providerPrompt。",
+          "每镜先生成多个候选，只选择身份、动作、构图和尾帧都合格的一条；未选定前不要推进下一镜。",
+          "tail-frame-chain 镜头应从上一镜已选成片导出末帧，替换当前图片1后再生成，以维持姿态、视线、光线和动作方向。",
+          "当前按 Seedance 2.0 兼容画像 编译：每次最多 9 图、3 视频、3 音频、15 秒；实际入口版本不一致时必须切换画像后重新编译。"
+        ],
+        "providerProfile": {
+          "id": "seedance-2.0-2026-02",
+          "label": "Seedance 2.0 兼容画像",
+          "limits": {
+            "maxAudios": 3,
+            "maxDurationSeconds": 15,
+            "maxImages": 9,
+            "maxVideos": 3
+          },
+          "sourceUrl": "https://seed.bytedance.com/en/blog/seedance-2-0-official-launch",
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "character",
+            "stableKey": "character.linlan",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "voice",
+            "stableKey": "voice.linlan",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "sound",
+            "stableKey": "sound.ticket-punch",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.1.start-frame",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.2.start-frame",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_4",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": false,
+                "referenceAlias": "subject_2",
+                "slot": "音频1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、近景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：林岚音色：锁定角色音色与说话质感（待补齐后才可直接生成）\n@音频2：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nindependent-start；本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。\n从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。\n【时间轴】\n[0.0s-2.0s] 银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n【对白】林岚：这张票……不可能。；口型、呼吸、视线和微表演同步，禁止抢拍。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_5",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、中景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nmatch-cut；承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。\n上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。\n【时间轴】\n[0.0s-2.0s] 林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "seedance",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "prompt-only",
+        "provider": "seedance",
+        "providerNotes": [
+          "逐镜单独生成；按每镜 providerInputs 的 uploadOrder 上传，并以“图片N / 音频N”核对用途后再复制 providerPrompt。",
+          "每镜先生成多个候选，只选择身份、动作、构图和尾帧都合格的一条；未选定前不要推进下一镜。",
+          "tail-frame-chain 镜头应从上一镜已选成片导出末帧，替换当前图片1后再生成，以维持姿态、视线、光线和动作方向。",
+          "当前按 Seedance 2.5 多模态参考 编译：每次最多 30 图、10 视频、10 音频、30 秒；实际入口版本不一致时必须切换画像后重新编译。"
+        ],
+        "providerProfile": {
+          "id": "seedance-2.5-2026-07",
+          "label": "Seedance 2.5 多模态参考",
+          "limits": {
+            "maxAudios": 10,
+            "maxDurationSeconds": 30,
+            "maxImages": 30,
+            "maxVideos": 10
+          },
+          "sourceUrl": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "character",
+            "stableKey": "character.linlan",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "voice",
+            "stableKey": "voice.linlan",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "sound",
+            "stableKey": "sound.ticket-punch",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.1.start-frame",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.2.start-frame",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_4",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": false,
+                "referenceAlias": "subject_2",
+                "slot": "音频1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、近景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：林岚音色：锁定角色音色与说话质感（待补齐后才可直接生成）\n@音频2：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nindependent-start；本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。\n从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。\n【时间轴】\n[0.0s-2.0s] 银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n【对白】林岚：这张票……不可能。；口型、呼吸、视线和微表演同步，禁止抢拍。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_5",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "音频1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、中景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点（待补齐后才可直接生成）\n@图片2：林岚：锁定角色身份、脸型、发型与体态（待补齐后才可直接生成）\n@音频1：检票钳触发音：锁定本镜核心音效或环境声（待补齐后才可直接生成）\n【镜间交接】\nmatch-cut；承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。\n上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。\n【时间轴】\n[0.0s-2.0s] 林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "runway",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "prompt-only",
+        "provider": "runway",
+        "providerNotes": [
+          "先选起始图，再把 providerPrompt 作为运动指令；静态外观尽量由参考图承担。",
+          "逐镜生成并先选片，长序列通过已选镜头的最后一帧接续；界面参数以当前 Runway 模型为准。"
+        ],
+        "providerProfile": {
+          "id": "runway-current-interface",
+          "label": "Runway 参考图工作流",
+          "limits": {
+            "maxAudios": null,
+            "maxDurationSeconds": null,
+            "maxImages": null,
+            "maxVideos": null
+          },
+          "sourceUrl": null,
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "character",
+            "stableKey": "character.linlan",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "voice",
+            "stableKey": "voice.linlan",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "sound",
+            "stableKey": "sound.ticket-punch",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.1.start-frame",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.2.start-frame",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_4",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": false,
+                "referenceAlias": "subject_2",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=林岚音色：锁定角色音色与说话质感；AUDIO_2=检票钳触发音：锁定本镜核心音效或环境声。\n衔接：先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。\n主体动作：初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\n摄影机：dolly；eye-level；close-up\n结束状态：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n保持项：身份、服装、场景结构、光线方向。避免：抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_5",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=检票钳触发音：锁定本镜核心音效或环境声。\n衔接：分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。\n主体动作：初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\n摄影机：dolly；eye-level；medium\n结束状态：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n保持项：身份、服装、场景结构、光线方向。避免：抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "ltx",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "prompt-only",
+        "provider": "ltx",
+        "providerNotes": [
+          "将 subject references 建为 Elements，将每个镜头作为 storyboard shot；逐镜检查角色与场景映射。",
+          "对白、旁白、环境声和音效按 sound 数组进入音频/时间线环节；具体模型能力以当前 LTX 版本为准。"
+        ],
+        "providerProfile": {
+          "id": "ltx-current-interface",
+          "label": "LTX Elements + Storyboard",
+          "limits": {
+            "maxAudios": null,
+            "maxDurationSeconds": null,
+            "maxImages": null,
+            "maxVideos": null
+          },
+          "sourceUrl": null,
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "character",
+            "stableKey": "character.linlan",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "voice",
+            "stableKey": "voice.linlan",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": null,
+            "kind": "subject",
+            "mimeType": null,
+            "role": "sound",
+            "stableKey": "sound.ticket-punch",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.1.start-frame",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": null,
+            "kind": "frame",
+            "mimeType": null,
+            "role": "start-frame",
+            "stableKey": "planned.episode.1.shot.2.start-frame",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_4",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": false,
+                "referenceAlias": "subject_2",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=林岚音色：锁定角色音色与说话质感；AUDIO_2=检票钳触发音：锁定本镜核心音效或环境声。\nSHOT 1 / 10s / close-up\nCONTINUITY: 先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。\n视觉：银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。\n动作与摄影机：初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\nDIALOGUE: 林岚：这张票……不可能。\nSOUND: 动作点同步 sfx: 检票钳咔哒声与列车低频\nNEGATIVE: 抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "text-to-video",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": false,
+                "referenceAlias": "frame_5",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": false,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": false,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=检票钳触发音：锁定本镜核心音效或环境声。\nSHOT 2 / 10s / medium\nCONTINUITY: 分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。\n视觉：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。\n动作与摄影机：初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\nSOUND: 动作点同步 sfx: 检票钳咔哒声与列车低频\nNEGATIVE: 抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "seedance",
+      "profile": null,
+      "manifest": {
+        "directUseReady": true,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "reference-ready",
+        "provider": "seedance",
+        "providerNotes": [
+          "逐镜单独生成；按每镜 providerInputs 的 uploadOrder 上传，并以“图片N / 音频N”核对用途后再复制 providerPrompt。",
+          "每镜先生成多个候选，只选择身份、动作、构图和尾帧都合格的一条；未选定前不要推进下一镜。",
+          "tail-frame-chain 镜头应从上一镜已选成片导出末帧，替换当前图片1后再生成，以维持姿态、视线、光线和动作方向。",
+          "当前按 Seedance 2.5 多模态参考 编译：每次最多 30 图、10 视频、10 音频、30 秒；实际入口版本不一致时必须切换画像后重新编译。"
+        ],
+        "providerProfile": {
+          "id": "seedance-2.5-2026-07",
+          "label": "Seedance 2.5 多模态参考",
+          "limits": {
+            "maxAudios": 10,
+            "maxDurationSeconds": 30,
+            "maxImages": 30,
+            "maxVideos": 10
+          },
+          "sourceUrl": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "subject",
+            "mimeType": "image/png",
+            "role": "character",
+            "stableKey": "character.linlan.v2",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "voice",
+            "stableKey": "voice.linlan.v2",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "sound",
+            "stableKey": "sound.ticket-punch.v2",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.1.start-frame.RQEIXLoEcb",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.2.start-frame.IH_zOpd-ik",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": true,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_4",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": true,
+                "referenceAlias": "subject_2",
+                "slot": "音频1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "音频2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、近景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点\n@图片2：林岚：锁定角色身份、脸型、发型与体态\n@音频1：林岚音色：锁定角色音色与说话质感\n@音频2：检票钳触发音：锁定本镜核心音效或环境声\n【镜间交接】\nindependent-start；本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。\n从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。\n【时间轴】\n[0.0s-2.0s] 银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n【对白】林岚：这张票……不可能。；口型、呼吸、视线和微表演同步，禁止抢拍。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": true,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_5",
+                "slot": "图片1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "图片2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "音频1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "生成一段 10 秒、9:16 画幅、精品二维漫剧质感、中景 的单镜头视频。\n【上传槽位与用途】\n@图片1：锁定镜头起始构图、人物站位、视线和动作起点\n@图片2：林岚：锁定角色身份、脸型、发型与体态\n@音频1：检票钳触发音：锁定本镜核心音效或环境声\n【镜间交接】\nmatch-cut；承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。\n上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。\n【时间轴】\n[0.0s-2.0s] 林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。；保持短暂稳定，建立视线、重心和动作起点。\n[2.0s-7.5s] 初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。；决定性中间状态为：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。\n[7.5s-10.0s] 动作减速并落到唯一停点：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n【声音】动作点同步 sfx：检票钳咔哒声与列车低频\n【全程锁定】角色身份、服装版型与配色、道具持有关系、空间左右、光源方向、二维线条和渲染风格。摄影机只执行 dolly，不添加第二个主运动。\n【排除】抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。；同时避免字幕、水印、画面文字、换脸、换装、错误人数、左右翻转、无意切镜。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "runway",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "reference-ready",
+        "provider": "runway",
+        "providerNotes": [
+          "先选起始图，再把 providerPrompt 作为运动指令；静态外观尽量由参考图承担。",
+          "逐镜生成并先选片，长序列通过已选镜头的最后一帧接续；界面参数以当前 Runway 模型为准。"
+        ],
+        "providerProfile": {
+          "id": "runway-current-interface",
+          "label": "Runway 参考图工作流",
+          "limits": {
+            "maxAudios": null,
+            "maxDurationSeconds": null,
+            "maxImages": null,
+            "maxVideos": null
+          },
+          "sourceUrl": null,
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "subject",
+            "mimeType": "image/png",
+            "role": "character",
+            "stableKey": "character.linlan.v2",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "voice",
+            "stableKey": "voice.linlan.v2",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "sound",
+            "stableKey": "sound.ticket-punch.v2",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.1.start-frame.RQEIXLoEcb",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.2.start-frame.IH_zOpd-ik",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_4",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": true,
+                "referenceAlias": "subject_2",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=林岚音色：锁定角色音色与说话质感；AUDIO_2=检票钳触发音：锁定本镜核心音效或环境声。\n衔接：先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。\n主体动作：初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\n摄影机：dolly；eye-level；close-up\n结束状态：银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。\n保持项：身份、服装、场景结构、光线方向。避免：抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_5",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=检票钳触发音：锁定本镜核心音效或环境声。\n衔接：分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。\n主体动作：初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\n摄影机：dolly；eye-level；medium\n结束状态：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。\n保持项：身份、服装、场景结构、光线方向。避免：抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    },
+    {
+      "provider": "ltx",
+      "profile": null,
+      "manifest": {
+        "directUseReady": false,
+        "episodeNumber": 1,
+        "executionPlan": {
+          "assemblyOrder": [
+            "episode.1.shot.1",
+            "episode.1.shot.2"
+          ],
+          "defaultCandidateCount": 3,
+          "generationUnit": "one-shot-per-generation",
+          "heroShotCandidateCount": 4,
+          "operatorChecklist": [
+            "按 assemblyOrder 逐镜处理；先上传 providerInputs，再逐字复制 providerPrompt。",
+            "普通镜头至少生成 3 个候选，关键镜头至少 4 个；按 selectionChecks 选定唯一候选。",
+            "先确认当前镜尾帧，再生成下一镜；tail-frame-chain 必须把当前已选候选的末帧交给下一镜。",
+            "只用 retryPrompts 定点修复单类失败；若身份与尾帧同时失败，先修身份，再修连续性。",
+            "全部镜头选定后，按对白、旁白、SFX 与音乐计划进入外部剪辑；StoryForge 不把未生成视频冒充成片。"
+          ],
+          "selectBeforeNextShot": true
+        },
+        "maturity": "reference-ready",
+        "provider": "ltx",
+        "providerNotes": [
+          "将 subject references 建为 Elements，将每个镜头作为 storyboard shot；逐镜检查角色与场景映射。",
+          "对白、旁白、环境声和音效按 sound 数组进入音频/时间线环节；具体模型能力以当前 LTX 版本为准。"
+        ],
+        "providerProfile": {
+          "id": "ltx-current-interface",
+          "label": "LTX Elements + Storyboard",
+          "limits": {
+            "maxAudios": null,
+            "maxDurationSeconds": null,
+            "maxImages": null,
+            "maxVideos": null
+          },
+          "sourceUrl": null,
+          "supportsTailContinuation": true,
+          "verifiedAt": "2026-09-09"
+        },
+        "references": [
+          {
+            "alias": "subject_1",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "subject",
+            "mimeType": "image/png",
+            "role": "character",
+            "stableKey": "character.linlan.v2",
+            "subjectKey": "character.linlan"
+          },
+          {
+            "alias": "subject_2",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "voice",
+            "stableKey": "voice.linlan.v2",
+            "subjectKey": "voice.linlan"
+          },
+          {
+            "alias": "subject_3",
+            "contentHash": "5869e8fce27216ac7f6278e56b0e81ee92a6581fff41d17d3d8135d51be9249a",
+            "kind": "subject",
+            "mimeType": "audio/wav",
+            "role": "sound",
+            "stableKey": "sound.ticket-punch.v2",
+            "subjectKey": "sound.ticket-punch"
+          },
+          {
+            "alias": "frame_4",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.1.start-frame.RQEIXLoEcb",
+            "subjectKey": null
+          },
+          {
+            "alias": "frame_5",
+            "contentHash": "49d75bb7fd042fe2a0879627e093472d223a507706f9efea357298cb1d8a17fa",
+            "kind": "frame",
+            "mimeType": "image/png",
+            "role": "start-frame",
+            "stableKey": "episode.1.shot.2.start-frame.IH_zOpd-ik",
+            "subjectKey": null
+          }
+        ],
+        "schema": "storyforge.motion-drama-prompt-pack",
+        "shots": [
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。",
+              "nextShotKey": "episode.1.shot.2",
+              "operatorInstruction": "先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。",
+              "positionAndGazeLock": "本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。",
+              "previousEndState": "",
+              "previousShotKey": null,
+              "strategy": "independent-start",
+              "transition": "cut"
+            },
+            "dialogue": "林岚：这张票……不可能。",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "银色检票钳自行合拢并咬穿旧车票。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：银色检票钳自行合拢并咬穿旧车票。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；close-up、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。”，可直接承担 下一镜 episode.1.shot.2 的衔接",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "银色检票钳自行合拢并咬穿旧车票。的决定性动作峰值。",
+            "lastFramePrompt": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_4",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "林岚音色：锁定角色音色与说话质感",
+                "ready": true,
+                "referenceAlias": "subject_2",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_2",
+                "uploadOrder": 4
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=林岚音色：锁定角色音色与说话质感；AUDIO_2=检票钳触发音：锁定本镜核心音效或环境声。\nSHOT 1 / 10s / close-up\nCONTINUITY: 先用已确认起始帧建立角色、空间、光线和轴线；选择合格候选后再推进下一镜。\n视觉：银色检票钳自行合拢并咬穿旧车票。，手与车票占画面下三分之一，林岚虚焦在后景。，冷蓝与琥珀电影光，二维精品漫剧定帧。\n动作与摄影机：初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\nDIALOGUE: 林岚：这张票……不可能。\nSOUND: 动作点同步 sfx: 检票钳咔哒声与列车低频\nNEGATIVE: 抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_4",
+              "subject_1",
+              "subject_2",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：本镜建立轴线与人物站位：手与车票占画面下三分之一，林岚虚焦在后景。 从稳定起始姿态进入“银色检票钳自行合拢并咬穿旧车票。”，动作只执行一次并落到明确停点。 新场建立：以“冷蓝顶灯与隧道琥珀逆光对撞。”为唯一光线与色彩基线。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：银色检票钳自行合拢并咬穿旧车票。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.1",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；银色检票钳自行合拢并咬穿旧车票。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          },
+          {
+            "continuity": {
+              "allowedChanges": [
+                "当前镜规定的景别、机位和单一摄影机运动",
+                "剧本规定的表情、动作与环境响应"
+              ],
+              "currentStartState": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+              "lightingAndPaletteLock": "同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。",
+              "lockedSubjectKeys": [
+                "character.linlan"
+              ],
+              "motionHandoff": "上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。",
+              "nextShotKey": null,
+              "operatorInstruction": "分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。",
+              "positionAndGazeLock": "承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。",
+              "previousEndState": "银色检票钳自行合拢并咬穿旧车票。完成后的明确停点。",
+              "previousShotKey": "episode.1.shot.1",
+              "strategy": "match-cut",
+              "transition": "match-cut → cut"
+            },
+            "dialogue": "",
+            "directUseReady": false,
+            "durationSeconds": 10,
+            "firstFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。发生前的稳定起始姿态。",
+            "generation": {
+              "aspectRatio": "9:16",
+              "candidateCount": 3,
+              "durationSeconds": 10,
+              "mode": "multimodal-reference",
+              "selectionChecks": [
+                "身份与物料：character.linlan 与参考一致，无换脸、换装、道具换手或画风漂移",
+                "动作：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 只发生一次，重心、方向、速度和停点自然，无抽搐、融化、穿模或循环",
+                "摄影：仅执行 dolly 主运动；medium、eye-level 和轴线清楚，无无意晃动或跳变",
+                "尾帧：停在“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。”，可直接承担 本集镜头出口",
+                "声音：对白、旁白和音效节奏不挤压 10s 画面；不生成字幕、水印或无关画面文字"
+              ]
+            },
+            "imagePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。",
+            "keyFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。的决定性动作峰值。",
+            "lastFramePrompt": "林岚抬头，站台灯依次亮起，列车窗里显出妹妹。完成后的明确停点。",
+            "narration": "",
+            "negativeImagePrompt": "身份漂移，左右翻转，额外肢体，糊脸，画面文字，水印。",
+            "negativeVideoPrompt": "抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "providerInputs": [
+              {
+                "mediaType": "image",
+                "purpose": "锁定镜头起始构图、人物站位、视线和动作起点",
+                "ready": true,
+                "referenceAlias": "frame_5",
+                "slot": "IMAGE_1",
+                "uploadOrder": 1
+              },
+              {
+                "mediaType": "image",
+                "purpose": "林岚：锁定角色身份、脸型、发型与体态",
+                "ready": true,
+                "referenceAlias": "subject_1",
+                "slot": "IMAGE_2",
+                "uploadOrder": 2
+              },
+              {
+                "mediaType": "audio",
+                "purpose": "检票钳触发音：锁定本镜核心音效或环境声",
+                "ready": true,
+                "referenceAlias": "subject_3",
+                "slot": "AUDIO_1",
+                "uploadOrder": 3
+              }
+            ],
+            "providerPrompt": "参考绑定：IMAGE_1=锁定镜头起始构图、人物站位、视线和动作起点；IMAGE_2=林岚：锁定角色身份、脸型、发型与体态；AUDIO_1=检票钳触发音：锁定本镜核心音效或环境声。\nSHOT 2 / 10s / medium\nCONTINUITY: 分别生成两镜，但让上一镜尾帧与本镜首帧保持同一视觉形状、动作方向或注视点；剪辑点以形状/动作匹配，不强行保持同一空间。\n视觉：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。，林岚位于左侧三分线，隧道光从右后方逼近。，冷蓝与琥珀电影光，二维精品漫剧定帧。\n动作与摄影机：初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。\nSOUND: 动作点同步 sfx: 检票钳咔哒声与列车低频\nNEGATIVE: 抽搐，融化，身份切换，穿模，瞬移，镜头乱摆，循环动作。",
+            "referenceAliases": [
+              "frame_5",
+              "subject_1",
+              "subject_3"
+            ],
+            "retryPrompts": {
+              "continuityFailure": "只返修镜间衔接：承接上一镜尾帧的屏幕方位、人物站位、视线目标与轴线；当前构图变化仅按“林岚位于左侧三分线，隧道光从右后方逼近。”执行。 上一镜动作停点“银色检票钳自行合拢并咬穿旧车票。”之后，当前镜从“林岚抬头，站台灯依次亮起，列车窗里显出妹妹。”的起点继续，禁止回弹、重复起步或瞬移。 同场连续：继承上一镜光源方向与冷暖关系；本镜光线为“冷蓝顶灯与隧道琥珀逆光对撞。”。 其余已合格内容不改。",
+              "identityDrift": "只返修身份连续性：严格沿用参考槽位中的 character.linlan；保持脸型、发型、服装、道具持有手、身材比例与画风不变。动作、机位、时长和结尾状态均不改。",
+              "motionFailure": "只返修动作与摄影：林岚抬头，站台灯依次亮起，列车窗里显出妹妹。 按起点—发力—环境响应—停点执行一次；摄影机仅做 dolly，保持轴线和主体比例。禁止抽搐、循环、瞬移、穿模、镜头乱摆。"
+            },
+            "shotKey": "episode.1.shot.2",
+            "sound": [
+              "动作点同步 sfx: 检票钳咔哒声与列车低频"
+            ],
+            "videoPrompt": "初始静止；林岚抬头，站台灯依次亮起，列车窗里显出妹妹。；环境光作出响应；摄影机缓慢推进；动作落在明确停点。"
+          }
+        ],
+        "target": {
+          "artDirection": "雨夜霓虹、冷暖对撞、电影化条漫动效",
+          "aspectRatio": "9:16",
+          "audience": "成年悬疑观众",
+          "dialogueDensity": "balanced",
+          "episodeCount": 12,
+          "format": "motion-drama",
+          "language": "zh-CN",
+          "narrativeMode": "animated-comic",
+          "providerTargets": [
+            "seedance",
+            "runway",
+            "ltx"
+          ],
+          "rating": "PG-13",
+          "targetSecondsPerEpisode": 20
+        },
+        "version": 2
+      }
+    }
+  ]
+}
