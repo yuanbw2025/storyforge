@@ -166,7 +166,7 @@ export async function allocateWorkspace(
       await db.shortNovelProductions.add(buildShortNovelProductionRecordV1(scope, now))
     }
     if (importedNovelText) {
-      await writeOriginalNovelChaptersV1({ scope, text: importedNovelText, filename: options.importedNovelFilename, now })
+      await writeOriginalNovelChaptersV1({ scope, text: importedNovelText, filename: options.importedNovelFilename, now, locale:options.locale })
     }
     const createdWorld = { ...world, id: worldId }
     const createdWork = { ...work, id: workId }

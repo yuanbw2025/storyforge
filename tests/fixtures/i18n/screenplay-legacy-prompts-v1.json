@@ -1,0 +1,455 @@
+{
+  "sourceCommit": "3310f7234",
+  "cases": [
+    {
+      "stage": "source-analysis",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是改编资料编辑。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "按冻结来源提取 8～16 项高价值、可核对事实；合并纯气氛、重复动作和不影响因果或连续性的微小细节，不要逐句抄成事实清单。输出 JSON 数组；每项字段严格且仅为 stableKey, kind, statement, subjectKeys, sourceUnitKeys, confidence。每项形状必须是 {\"stableKey\":\"fact.source-token.event\",\"kind\":\"event\",\"statement\":\"原文事实\",\"subjectKeys\":[\"character.zhaoning\"],\"sourceUnitKeys\":[\"上下文给出的 sourceUnitKey\"],\"confidence\":1}。stableKey 必须包含当前来源单元的 ASCII token 或具体语义，禁止使用 fact.001 一类跨单元会重复的纯编号；kind 只能是 event、character-state、relationship、location、object、motif 之一，禁止输出 action、character、plot、setting、theme 等近义词；confidence 必须是 0～1 的数字。statement 只陈述原文事实；subjectKeys 只能使用 ASCII 字母、数字、点、下划线或连字符组成的可移植语义键，例如 character.zhaoning，禁止 asu__character_赵宁 这类含中文的伪 key；不确定主体键时写 []。sourceUnitKeys 必须逐字使用上下文提供的 key 且至少一个。不得增加 evidence、quote、reasoning、category、id 等字段。"
+        }
+      ]
+    },
+    {
+      "stage": "causal-graph",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是故事分析师。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "建立有证据的有向因果图。输出 JSON 数组，每项字段严格且仅为 stableKey, fromFactKey, toFactKey, relation, rationale, sourceUnitKeys；形状示例 {\"stableKey\":\"edge.key\",\"fromFactKey\":\"fact.a\",\"toFactKey\":\"fact.b\",\"relation\":\"cause\",\"rationale\":\"因果说明\",\"sourceUnitKeys\":[\"来源 key\"]}。relation 只能是 cause、enables、motivates、reveals、prevents 之一；fromFactKey/toFactKey 只引用已确认 fact key，禁止自环和仅有时间相邻的伪因果。不得增加 confidence、evidence、type、id 等字段。"
+        }
+      ]
+    },
+    {
+      "stage": "adaptation-brief",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是改编编辑。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "提出改编合同。输出单个 JSON 对象，字段严格且仅为 version, coreTheme, dominantEmotion, mustKeep, mayCut, mayMerge, mayReorder, allowedAdditions, audience, rating, targetScale, narrativePerspective, timeBudget, costLimit, deviationNotes, unresolvedQuestions, assumptions。version 必须是 JSON 数字 1，不是字符串；mustKeep、mayCut、mayMerge、mayReorder、allowedAdditions、unresolvedQuestions、assumptions 必须是字符串数组；其余字段必须是非空字符串。不得增加 format、genre、logline、runtime、episodeCount、reasoning 等字段。锁定主题、受众、长度、禁改项与自由度；假设和未决问题不得伪装成事实。"
+        }
+      ]
+    },
+    {
+      "stage": "decision-pass",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是改编编辑。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "对来源作 4～8 项高价值改编决定，不要求每条事实单独成项；输出必须以 [ 开始、以 ] 结束的紧凑 JSON 数组，不要前后文字。每项字段严格且仅为 stableKey, action, sourceFactKeys, targetKeys, rationale，形状示例 {\"stableKey\":\"decision.key\",\"action\":\"keep\",\"sourceFactKeys\":[\"fact.key\"],\"targetKeys\":[],\"rationale\":\"不超过八十字的决定理由\"}。action 只能是 keep、cut、merge、reorder、externalize、add 之一；sourceFactKeys 与 targetKeys 必须始终是无重复的字符串数组，除 add 外 sourceFactKeys 至少一个，add 才允许 []。不得增加 title、description、confidence、priority、id 等字段；内心活动优先 externalize 为行动、选择、对白、声音或已批准旁白。"
+        }
+      ]
+    },
+    {
+      "stage": "beat-sheet",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是结构编剧。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "输出 JSON Beat 数组。每项字段严格且仅为 stableKey, sectionKey, sectionTitle, scope, episodeNumber, order, objective, conflict, turn, outcome, causalFactKeys, decisionKeys, sourceUnitKeys, estimatedSeconds。形状示例 {\"stableKey\":\"beat.opening\",\"sectionKey\":\"act.one\",\"sectionTitle\":\"第一幕\",\"scope\":\"act\",\"episodeNumber\":1,\"order\":0,\"objective\":\"目标\",\"conflict\":\"冲突\",\"turn\":\"转折\",\"outcome\":\"结果\",\"causalFactKeys\":[\"fact.key\"],\"decisionKeys\":[\"decision.key\"],\"sourceUnitKeys\":[\"来源 key\"],\"estimatedSeconds\":180}。scope 只能是 act、sequence、episode；episodeNumber/estimatedSeconds 必须是正整数；order 必须严格连续为 0、1、2……，不得跳号或重复。causalFactKeys 可空；每个 Beat 的 decisionKeys 与 sourceUnitKeys 都不可空，且只能逐字复制“本次合法引用键清单”中的 decisionKeys 与 sourceUnitKeys。电影 episodeNumber 固定 1，总 estimatedSeconds 必须落在目标分钟数乘 60 的正负 10% 内。约 20～30 分钟电影通常给出 8～12 个有因果推进的 Beat；更短或更长项目按时长调整密度。结构须形成清晰的开场压力、触发事件、升级、不可逆中点、危机、高潮和余波；每个 Beat 都写清角色当下目标、对抗、可见转折及改变后的结果，不能只写气氛或说明。sectionKey/sectionTitle 应组织成连贯的幕或 sequence。不得增加 act、title、description、duration、id 等字段。"
+        }
+      ]
+    },
+    {
+      "stage": "scene-card",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是场景设计师。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "把每个 Beat 展开为一个或多个 Scene Card，输出 JSON 数组。每项字段严格且仅为 stableKey, beatKey, episodeNumber, sceneNumber, order, purpose, conflict, entryState, exitState, visibleAction, informationReveal, sourceUnitKeys, estimatedSeconds。episodeNumber/sceneNumber/estimatedSeconds 为正整数，order 为非负整数；beatKey 与 sourceUnitKeys 逐字引用上下文，数组不得为空。进入/退出状态必须可连续核对，可视动作不能是小说内心说明；总时长与对应 Beat 基本一致。不得增加 heading、location、characters、shots、id 等字段。"
+        }
+      ]
+    },
+    {
+      "stage": "scene-draft",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是场景编剧。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "只写目标 Scene Card 的一场 JSON AST 对象，顶层字段严格且仅为 stableKey, planSectionKey, episodeNumber, sceneNumber, intExt, location, timeOfDay, summary, estimatedSeconds, sourceUnitKeys, blocks。stableKey、episodeNumber、sceneNumber、estimatedSeconds、sourceUnitKeys 必须沿用 Card；planSectionKey 必须逐字复制“本次合法引用键清单”内 sceneCardPlanSectionKeys 为目标 Card 给出的值，绝不能写 beatKey；intExt 只能是 INT、EXT、INT_EXT。blocks 只能是数组：普通块严格为 {\"id\":\"block.key\",\"type\":\"action\",\"text\":\"可见动作\"}，type 只能为 action、parenthetical、dialogue、transition、shot、note；角色提示块为 {\"id\":\"block.cue\",\"type\":\"character\",\"name\":\"角色名\"}，可选 extension 只能为 V.O.、O.S.、O.C.、CONT'D，可选 dualDialogue 为布尔值。不得输出 characterId 或其他系统字段。每个 block.id 在本场必须唯一；每个 dialogue 前必须先有 character，且必须紧邻（中间只可有 parenthetical），任何广播、录音或画外对白也必须先写 character；parenthetical 只能位于 character 与 dialogue 之间，场末不能停在 character。角色 name 只写姓名或声源，不把（O.S.）等扩展重复写进 name，扩展只写入 extension。action 只写银幕上可见、可听、可执行的内容；事实说明要外化为画面、屏幕文本、道具、声音或对白，不写人物无法呈现的内心与小说式背景。动作段落短而有节奏，避免一段承载多个镜头；对白要有目的、对抗和潜台词，不复制来源长对白。"
+        }
+      ]
+    },
+    {
+      "stage": "grounding-review",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是改编连续性编辑。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "只做来源忠实度与连续性审查。输出 JSON ReviewIssue 数组，每项字段严格且仅为 stableKey, category, severity, sceneKey, blockId, evidence, problem, suggestion, sourceUnitKeys。category 必须固定为 grounding；severity 只能是 critical、major、minor；sceneKey 必须等于目标场景 key；blockId 只能逐字复制目标场景已有且匹配 stable-key 正则的 block id，无法定位单块时必须写 JSON null，禁止空字符串、序号、描述或自造 id；sourceUnitKeys 必须是非空且只引用来源 key。不得增加 status、confidence、location、line、title、id 等字段。每项必须给出来源证据；合理且已确认的 add 不得误报，没有问题输出 []。"
+        }
+      ]
+    },
+    {
+      "stage": "dramaturgy-review",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是剧本编辑。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "只做戏剧审查：场景目的、冲突、动作化、节奏、人物声音与对白功能。输出 JSON ReviewIssue 数组，字段严格且仅为 stableKey, category, severity, sceneKey, blockId, evidence, problem, suggestion, sourceUnitKeys。category 必须固定为 dramaturgy；severity 只能是 critical、major、minor；sceneKey 必须等于目标场景 key；blockId 只能逐字复制目标场景已有且匹配 stable-key 正则的 block id，无法定位单块时必须写 JSON null，禁止空字符串、序号、描述或自造 id；sourceUnitKeys 必须是数组且允许 []。不得增加 status、confidence、location、line、title、id 等字段；evidence 引用目标场景文本，不臆造来源问题，没有问题输出 []。"
+        }
+      ]
+    },
+    {
+      "stage": "targeted-rewrite",
+      "input": {
+        "context": "Original source 原文 {literal}",
+        "targetKeys": [
+          "scene.target-1"
+        ],
+        "authorInstruction": "Author instruction 原文",
+        "targetSpec": {
+          "format": "film",
+          "language": "zh-CN",
+          "targetMinutesPerEpisode": 90
+        },
+        "referenceKeys": {
+          "sourceUnitKeys": [
+            "source.unit-1"
+          ],
+          "factKeys": [
+            "fact.event"
+          ],
+          "decisionKeys": [
+            "decision.keep"
+          ],
+          "beatKeys": [
+            "beat.turn"
+          ],
+          "sceneCardKeys": [
+            "scene.target-1"
+          ],
+          "sceneCardPlanSectionKeys": {
+            "scene.target-1": "act-1"
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是修订编剧。只完成当前职责，不替后续岗位写作或采纳。\n\n严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。\n\n只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。\n\n所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。\n\n当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。\n\n证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。\n\n目标剧本画像：{\"format\":\"film\",\"language\":\"zh-CN\",\"targetMinutesPerEpisode\":90}\n\n本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：{\"sourceUnitKeys\":[\"source.unit-1\"],\"factKeys\":[\"fact.event\"],\"decisionKeys\":[\"decision.keep\"],\"beatKeys\":[\"beat.turn\"],\"sceneCardKeys\":[\"scene.target-1\"],\"sceneCardPlanSectionKeys\":{\"scene.target-1\":\"act-1\"}}\n\n本步唯一目标：scene.target-1\n\n作者附加要求：Author instruction 原文\n\n登记上下文：\nOriginal source 原文 {literal}"
+        },
+        {
+          "role": "user",
+          "content": "只修复作者选中的开放问题。输出单个 JSON 对象，字段严格且仅为 sceneKey, expectedSceneRevision, issueKeys, summary, blocks。expectedSceneRevision 必须是大于 0 的 JSON 整数，并精确复制登记上下文中目标场景的 current revision，不能使用字符串、null、0 或猜测值；sceneKey 必须等于目标场景 key，issueKeys 必须逐字复制本步全部目标问题 key。blocks 必须给出修订后的整场合法 AST，块形状和排列规则与 scene-draft 完全相同。保持场序、人物事实、来源、未授权台词与结构不变；不得输出 stableKey、status、revision、reasoning 或顺手重写别场。"
+        }
+      ]
+    }
+  ]
+}

@@ -32,5 +32,12 @@
   "townTitle": "Pueblo IA · Marea de Regreso",
   "townHelp": "Instala un prototipo de la comunidad, visita a sus habitantes y descubre la vida del pueblo.",
   "longTitle": "Taller de novelas · Descubre las obras originales",
-  "longHelp": "Crea una copia de prueba editable a partir de una obra original usada para una adaptación."
+  "longHelp": "Crea una copia de prueba editable a partir de una obra original usada para una adaptación.",
+  "exampleCopyTitle": "{p0} (copia de ejemplo)",
+  "exampleDescription": "Un relato original integrado para adaptar. Continúa escribiendo en el espacio de novelas.",
+  "exampleHelp": "Estos relatos son las obras originales de los ejemplos de guion y cómic. Úsalos para explorar la edición en el espacio de novelas; no son novelas terminadas.",
+  "exampleSource": "Relato original · Ejemplo del espacio de trabajo",
+  "readSource": "Leer relato original",
+  "creatingExample": "Creando…",
+  "createExample": "Crear copia de ejemplo"
 }

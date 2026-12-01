@@ -162,13 +162,13 @@
       }
     },
     "domain:work-info": {
-      "sourceHash": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37",
+      "sourceHash": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209",
       "translationSourceHashes": {
-        "en": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37",
-        "fr": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37",
-        "de": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37",
-        "it": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37",
-        "es": "e0479f6d84541e6db0f2395a23b33463c34755a72616815518a578b7661c1f37"
+        "en": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209",
+        "fr": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209",
+        "de": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209",
+        "it": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209",
+        "es": "af046fbff1b4740c16522e8922e10ee9dc3e79558c012bb30c884c299ed67209"
       }
     },
     "domain:backup-safety": {
@@ -712,13 +712,13 @@
       }
     },
     "domain:examples": {
-      "sourceHash": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81",
+      "sourceHash": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434",
       "translationSourceHashes": {
-        "en": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81",
-        "fr": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81",
-        "de": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81",
-        "it": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81",
-        "es": "782dfb11daa7c79ec4746845eb06135d20787bf480a8b60b5d564a634b81fb81"
+        "en": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434",
+        "fr": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434",
+        "de": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434",
+        "it": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434",
+        "es": "0006d0bcc729d3ff485237dc5915897f735e28d38b03fd4800d4976ab0e88434"
       }
     },
     "domain:editor-ui": {
@@ -729,6 +729,36 @@
         "de": "b1d43c6dc56a65b8a097561f94d0ad8386e1d907e138ca43d125dcf2f874f63f",
         "it": "b1d43c6dc56a65b8a097561f94d0ad8386e1d907e138ca43d125dcf2f874f63f",
         "es": "b1d43c6dc56a65b8a097561f94d0ad8386e1d907e138ca43d125dcf2f874f63f"
+      }
+    },
+    "domain:screenplay-ui": {
+      "sourceHash": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9",
+      "translationSourceHashes": {
+        "en": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9",
+        "fr": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9",
+        "de": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9",
+        "it": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9",
+        "es": "f97b70671e7c436c3940a5b69bc6dcce054a4fe27d7e28dd4cc5ad2105e65ef9"
+      }
+    },
+    "domain:screenplay-diagnostics": {
+      "sourceHash": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04",
+      "translationSourceHashes": {
+        "en": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04",
+        "fr": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04",
+        "de": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04",
+        "it": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04",
+        "es": "c4fc0b849a7b5d635183e5d8133c36561ef125abadcf576c6341e26cdf9e4e04"
+      }
+    },
+    "domain:screenplay-generation": {
+      "sourceHash": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6",
+      "translationSourceHashes": {
+        "en": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6",
+        "fr": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6",
+        "de": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6",
+        "it": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6",
+        "es": "2be40ef7d9af64de7a4404c1c528bf1d29f6b9e7b0d0e4f6ba571a47c0d9bfa6"
       }
     }
   }

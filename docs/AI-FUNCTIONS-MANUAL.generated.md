@@ -446,9 +446,9 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
 | `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:856`<br/>`src/lib/node-authoring/domain-execution.ts:915` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1988` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1966` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1955` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1898` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1874` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1863` |
 | `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:596` |
 | `cultivation.progress` | `src/lib/agent/run/cultivation-progress-extraction-durable.ts:559` |
 | `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:716` |
@@ -493,7 +493,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/run/codex-extraction-durable.ts:851 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:555 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:588 · chat`
-- `src/lib/agent/run/short-novel-durable.ts:213 · chat`
+- `src/lib/agent/run/short-novel-durable.ts:216 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1724 · chat`
 - `src/lib/agent/story-core-copilot.ts:614 · chat`
 - `src/lib/agent/worldview-field-copilot.ts:1017 · chat`
@@ -510,7 +510,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/open-world/harness.ts:180 · chat`
 - `src/lib/product-production/authoring-consultation.ts:175 · chat`
 - `src/lib/product-production/capabilities.ts:329 · chat`
-- `src/lib/screenplay/durable-production.ts:518 · chat`
+- `src/lib/screenplay/durable-production.ts:531 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:482 · chat`
 - `src/lib/ttrpg/gm-harness.ts:551 · chat`
 
@@ -619,4 +619,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `ec2d970a8`
+生成时间基准:commit `3310f7234`

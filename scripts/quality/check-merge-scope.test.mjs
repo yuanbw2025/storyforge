@@ -1333,3 +1333,19 @@ test('shared editor resources and extensions retain language-switch, undo and un
     }
   }
 })
+
+test('screenplay language changes retain whole native production, frozen exports and reader editions',()=>{
+  for(const file of ['src/i18n/domains/screenplay-ui/en.json','src/i18n/domains/screenplay-generation/de.json','src/i18n/domains/screenplay-diagnostics/fr.json',
+    'src/i18n/screenplay-ui-text.ts','src/i18n/screenplay-generation.ts','src/i18n/screenplay-diagnostics.ts','src/pages/ScreenplayPage.tsx',
+    'src/lib/screenplay/durable-production.ts','src/lib/adaptation/source-manifest.ts','src/lib/registry/context-sources.ts',
+    'src/lib/examples/screenplay-editions.ts','src/components/examples/SourceExamples.tsx','showcase/screenplay/table-zero/locales/es/screenplay.fountain']){
+    const selected=plan([file],present)
+    for(const suite of ['R-I18N-screenplay.test.tsx','R-I18N-screenplay-reader.test.tsx','R-SCREEN2-professional-pipeline.test.ts','R-SCREEN5-planning-refresh.test.tsx','R-QUALITY017-screenplay-frozen-intent.test.ts']){
+      assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
+    }
+  }
+  for(const file of ['src/lib/import/chunker.ts','src/stores/original-novel-import.ts','src/lib/workspace/workspace-allocation.ts','src/i18n/domains/work-info/it.json']){
+    const selected=plan([file],present)
+    for(const suite of ['R-I18N-screenplay.test.tsx','R-033-original-import-entry.test.ts','R-033-original-current-work.test.ts'])assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
+  }
+})

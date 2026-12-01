@@ -102,5 +102,10 @@
   "saveStatusHelp": "Enregistré localement signifie que la base de données a confirmé le contenu. Il peut être conservé en rouvrant le même site dans le même navigateur. La synchronisation cloud et les sauvegardes externes sont des étapes distinctes.",
   "composingStatus": "Saisie en cours. Les modifications seront enregistrées automatiquement une fois la saisie terminée.",
   "savedLocalStatus": "Enregistré localement",
-  "readingSaveStatus": "Lecture de l’état d’enregistrement local…"
+  "readingSaveStatus": "Lecture de l’état d’enregistrement local…",
+  "originalEntire": "Texte intégral",
+  "originalPreface": "Préface",
+  "originalPart": "Partie {p0} de l’œuvre source",
+  "originalVolume": "Œuvre source importée : {p0}",
+  "originalNotes": "Source importée : {p0}\nPlage de caractères originale (UTF-16) : [{p1}, {p2})\nEmpreinte rapide du texte original : {p3}"
 }

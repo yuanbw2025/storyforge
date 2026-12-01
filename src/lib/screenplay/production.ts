@@ -1,3 +1,4 @@
+import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1 } from '../../i18n/screenplay-diagnostics'
 import { db } from '../db/schema'
 import type {
   AdaptationPlanV1,
@@ -41,20 +42,20 @@ export interface ScreenplayCompletionReportV1 {
 async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number } }> {
   const scope = await resolveScope({ scope: scopeInput })
   const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
-  if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[screenplay-production] 当前 Work 不是有效剧本改编')
-  if (expectedRevision != null && root.revision !== expectedRevision) throw new Error('[screenplay-production] 改编根已变化，请刷新')
-  if (editable && root.status === 'complete') throw new Error('[screenplay-production] 已发布剧本必须先重新打开审校')
+  if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new ScreenplayMessageErrorV1('msg_600852f041')
+  if (expectedRevision != null && root.revision !== expectedRevision) throw new ScreenplayMessageErrorV1('msg_cf4b313166')
+  if (editable && root.status === 'complete') throw new ScreenplayMessageErrorV1('msg_278d3d68c0')
   return { scope, root: root as AdaptationProject & { id: number } }
 }
 
 async function requireFresh(root: AdaptationProject & { id: number }): Promise<void> {
-  if ((await inspectAdaptationFreshness(root.id)).status !== 'unchanged') throw new Error('[screenplay-production] 来源已变化或缺失，候选已 stale')
+  if ((await inspectAdaptationFreshness(root.id)).status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_8d226d3390')
 }
 
 function assertRootCas(current: AdaptationProject | undefined, expected: AdaptationProject & { id: number }): asserts current is AdaptationProject & { id: number } {
   if (!current?.id || current.revision !== expected.revision
     || current.activeSourceManifestVersion !== expected.activeSourceManifestVersion
-    || current.activeSourceManifestHash !== expected.activeSourceManifestHash) throw new Error('[screenplay-production] CAS 失败：改编根或来源版本已变化')
+    || current.activeSourceManifestHash !== expected.activeSourceManifestHash) throw new ScreenplayMessageErrorV1('msg_dd6a4d25bc')
 }
 
 function targetSeconds(root: AdaptationProject): number {
@@ -63,9 +64,9 @@ function targetSeconds(root: AdaptationProject): number {
 }
 
 function assertEpisode(root: AdaptationProject, episode: number, label: string): void {
-  if (root.medium !== 'screenplay') throw new Error('[screenplay-production] 媒介不是剧本')
-  if (root.targetSpec.format === 'film' && episode !== 1) throw new Error(`[screenplay-production] ${label}：电影集号必须为 1`)
-  if (root.targetSpec.episodeCount != null && episode > root.targetSpec.episodeCount) throw new Error(`[screenplay-production] ${label}：集号超过目标集数`)
+  if (root.medium !== 'screenplay') throw new ScreenplayMessageErrorV1('msg_d971997e5f')
+  if (root.targetSpec.format === 'film' && episode !== 1) throw new ScreenplayMessageErrorV1('msg_0ce4c64247', { p0: screenplayDiagnosticLabelV1(label) })
+  if (root.targetSpec.episodeCount != null && episode > root.targetSpec.episodeCount) throw new ScreenplayMessageErrorV1('msg_d1b005eff2', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function planFromBeats(root: AdaptationProject, beats: ScreenplayBeatV1[]): AdaptationPlanV1 {
@@ -76,7 +77,7 @@ function planFromBeats(root: AdaptationProject, beats: ScreenplayBeatV1[]): Adap
     premise: root.brief?.coreTheme || beats[0]?.objective || '待完善的剧本前提',
     sections: [...grouped.entries()].map(([stableKey, rows], order) => {
       const first = rows[0]
-      if (rows.some(row => row.sectionTitle !== first.sectionTitle || row.episodeNumber !== first.episodeNumber)) throw new Error(`[screenplay-production] 结构段 ${stableKey} 的标题或集号不一致`)
+      if (rows.some(row => row.sectionTitle !== first.sectionTitle || row.episodeNumber !== first.episodeNumber)) throw new ScreenplayMessageErrorV1('msg_207181e1d5', { p0: String(stableKey) })
       return {
         stableKey,
         title: first.sectionTitle,
@@ -110,7 +111,7 @@ export async function adoptScreenplayBeatsV1(input: {
 }): Promise<ScreenplayBeatV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplayBeatCandidateV1, 'Beat', false, 500)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
-  if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.briefSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 当前来源版本的 Brief 尚未确认')
+  if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.briefSourceManifestVersion !== input.sourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_6cbd8b00b4')
   await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(
     db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationDecisions,
@@ -125,18 +126,18 @@ export async function adoptScreenplayBeatsV1(input: {
       db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
       db.screenplayScenes.where('adaptationProjectId').equals(root.id).toArray(),
     ])
-    if (!facts.some(row => row.authorStatus === 'confirmed')) throw new Error('[screenplay-production] 请先确认来源事实')
-    if (!decisions.some(row => row.authorStatus === 'confirmed')) throw new Error('[screenplay-production] 请先确认改编决策')
-    if ((cards.length || scenes.length) && !input.allowReplaceDownstream) throw new Error('[screenplay-production] 重做 Beat 会清除 Scene Card、场景与审查，必须显式确认')
+    if (!facts.some(row => row.authorStatus === 'confirmed')) throw new ScreenplayMessageErrorV1('msg_9a49354f4a')
+    if (!decisions.some(row => row.authorStatus === 'confirmed')) throw new ScreenplayMessageErrorV1('msg_f7fd73a915')
+    if ((cards.length || scenes.length) && !input.allowReplaceDownstream) throw new ScreenplayMessageErrorV1('msg_590d6fd1bb')
     const unitKeys = new Set(units.map(row => row.sourceUnitKey))
     const factKeys = new Set(facts.filter(row => row.authorStatus === 'confirmed').map(row => row.stableKey))
     const decisionKeys = new Set(decisions.filter(row => row.authorStatus === 'confirmed').map(row => row.stableKey))
     const now = Date.now()
     const rows = input.candidates.map(candidate => {
       assertEpisode(root, candidate.episodeNumber, candidate.stableKey)
-      if (candidate.sourceUnitKeys.some(key => !unitKeys.has(key))) throw new Error(`[screenplay-production] Beat ${candidate.stableKey} 引用未知来源`)
-      if (candidate.causalFactKeys.some(key => !factKeys.has(key))) throw new Error(`[screenplay-production] Beat ${candidate.stableKey} 引用未确认事实`)
-      if (candidate.decisionKeys.some(key => !decisionKeys.has(key))) throw new Error(`[screenplay-production] Beat ${candidate.stableKey} 引用未确认决策`)
+      if (candidate.sourceUnitKeys.some(key => !unitKeys.has(key))) throw new ScreenplayMessageErrorV1('msg_8c333ceb2a', { p0: String(candidate.stableKey) })
+      if (candidate.causalFactKeys.some(key => !factKeys.has(key))) throw new ScreenplayMessageErrorV1('msg_fc302bea64', { p0: String(candidate.stableKey) })
+      if (candidate.decisionKeys.some(key => !decisionKeys.has(key))) throw new ScreenplayMessageErrorV1('msg_5222048d8d', { p0: String(candidate.stableKey) })
       return stampNewRecord(scope, 'screenplayBeats', {
         ...structuredClone(candidate), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: root.id,
         manifestVersion: input.sourceManifestVersion, authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now,
@@ -164,7 +165,7 @@ export async function adoptScreenplaySceneCardsV1(input: {
 }): Promise<ScreenplaySceneCardV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplaySceneCardCandidateV1, 'SceneCard', false, 2_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
-  if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.planSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 当前 Beat 尚未确认')
+  if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.planSourceManifestVersion !== input.sourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_fdae9050c0')
   await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues), async () => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
@@ -174,25 +175,25 @@ export async function adoptScreenplaySceneCardsV1(input: {
       db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
       db.screenplayScenes.where('adaptationProjectId').equals(root.id).toArray(),
     ])
-    if (root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('上游改编内容已变化，请先重新确认结构规划')
-    if (!beats.length) throw new Error('[screenplay-production] 请先确认 Beat Sheet')
-    if (scenes.length && !input.allowReplaceDownstream) throw new Error('[screenplay-production] 重做 Scene Card 会清除场景与审查，必须显式确认')
+    if (root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_bbd8170f34')
+    if (!beats.length) throw new ScreenplayMessageErrorV1('msg_d69612de1a')
+    if (scenes.length && !input.allowReplaceDownstream) throw new ScreenplayMessageErrorV1('msg_764ed0a2a2')
     const unitKeys = new Set(units.map(row => row.sourceUnitKey)); const beatByKey = new Map(beats.map(row => [row.stableKey, row]))
     const numberKeys = new Set<string>(); const now = Date.now()
     const rows = input.candidates.map(candidate => {
       const beat = beatByKey.get(candidate.beatKey)
-      if (!beat || beat.episodeNumber !== candidate.episodeNumber) throw new Error(`[screenplay-production] Scene Card ${candidate.stableKey} 的 Beat 不存在或集号不一致`)
+      if (!beat || beat.episodeNumber !== candidate.episodeNumber) throw new ScreenplayMessageErrorV1('msg_72c2047308', { p0: String(candidate.stableKey) })
       const numberKey = `${candidate.episodeNumber}:${candidate.sceneNumber}`
-      if (numberKeys.has(numberKey)) throw new Error(`[screenplay-production] Scene Card 场号重复：${numberKey}`)
+      if (numberKeys.has(numberKey)) throw new ScreenplayMessageErrorV1('msg_01a0ab2a7e', { p0: String(numberKey) })
       numberKeys.add(numberKey); assertEpisode(root, candidate.episodeNumber, candidate.stableKey)
-      if (candidate.sourceUnitKeys.some(key => !unitKeys.has(key))) throw new Error(`[screenplay-production] Scene Card ${candidate.stableKey} 引用未知来源`)
+      if (candidate.sourceUnitKeys.some(key => !unitKeys.has(key))) throw new ScreenplayMessageErrorV1('msg_7cd2dedb08', { p0: String(candidate.stableKey) })
       return stampNewRecord(scope, 'screenplaySceneCards', {
         ...structuredClone(candidate), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: root.id,
         manifestVersion: input.sourceManifestVersion, authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now,
       }, { owner: 'work' }) as ScreenplaySceneCardV1
     })
     const covered = new Set(rows.map(row => row.beatKey)); const missing = beats.filter(beat => !covered.has(beat.stableKey))
-    if (missing.length) throw new Error(`[screenplay-production] 每个 Beat 至少需要一张 Scene Card：${missing.map(row => row.stableKey).join('、')}`)
+    if (missing.length) throw new ScreenplayMessageErrorV1('msg_895789bee9', { p0: String(missing.map(row => row.stableKey).join('、')) })
     await Promise.all([
       db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).delete(),
       db.screenplayScenes.where('adaptationProjectId').equals(root.id).delete(),
@@ -207,7 +208,7 @@ export async function adoptScreenplaySceneCardsV1(input: {
 export async function startScreenplayProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number }): Promise<AdaptationProject> {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   const snapshot = await listScreenplayProductionV1(input.scope)
-  if (!snapshot.beats.length || !snapshot.sceneCards.length) throw new Error('[screenplay-production] 必须先确认 Beat Sheet 与 Scene Cards')
+  if (!snapshot.beats.length || !snapshot.sceneCards.length) throw new ScreenplayMessageErrorV1('msg_bc9b246662')
   return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision })
 }
 
@@ -220,9 +221,9 @@ export async function assertSceneCandidateMatchesCardV1(scope: WorkspaceScope, c
     db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion]).toArray(),
   ])
   const linkedBeat = card ? beat.find(row => row.stableKey === card.beatKey) : undefined
-  if (!card || !linkedBeat) throw new Error(`[screenplay-production] 场景 ${candidate.stableKey} 没有已确认 Scene Card`)
-  if (candidate.planSectionKey !== linkedBeat.sectionKey || candidate.episodeNumber !== card.episodeNumber || candidate.sceneNumber !== card.sceneNumber) throw new Error(`[screenplay-production] 场景 ${candidate.stableKey} 偏离 Scene Card 身份`)
-  if (candidate.sourceUnitKeys.some(key => !card.sourceUnitKeys.includes(key))) throw new Error(`[screenplay-production] 场景 ${candidate.stableKey} 引用了 Scene Card 之外的来源`)
+  if (!card || !linkedBeat) throw new ScreenplayMessageErrorV1('msg_f393ba0fc1', { p0: String(candidate.stableKey) })
+  if (candidate.planSectionKey !== linkedBeat.sectionKey || candidate.episodeNumber !== card.episodeNumber || candidate.sceneNumber !== card.sceneNumber) throw new ScreenplayMessageErrorV1('msg_3c617342aa', { p0: String(candidate.stableKey) })
+  if (candidate.sourceUnitKeys.some(key => !card.sourceUnitKeys.includes(key))) throw new ScreenplayMessageErrorV1('msg_98a3212489', { p0: String(candidate.stableKey) })
 }
 
 export async function adoptScreenplayReviewIssuesV1(input: {
@@ -235,9 +236,9 @@ export async function adoptScreenplayReviewIssuesV1(input: {
   candidates: ScreenplayReviewIssueCandidateV1[]
 }): Promise<ScreenplayReviewIssueV1[]> {
   assertCandidateBatchV1(input.candidates, value => assertScreenplayReviewIssueCandidateV1(value, input.category), 'ReviewIssue', true, 1_000)
-  if (!input.targetSceneKeys.length || new Set(input.targetSceneKeys).size !== input.targetSceneKeys.length) throw new Error('[screenplay-production] 审查目标场景为空或重复')
+  if (!input.targetSceneKeys.length || new Set(input.targetSceneKeys).size !== input.targetSceneKeys.length) throw new ScreenplayMessageErrorV1('msg_973513f7cb')
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
-  if (root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 审查来源版本已变化')
+  if (root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_fc47052ba8')
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayScenes, db.screenplayReviewIssues), async () => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
@@ -248,14 +249,14 @@ export async function adoptScreenplayReviewIssuesV1(input: {
     const unitKeys = new Set(units.map(row => row.sourceUnitKey)); const sceneByKey = new Map(scenes.map(row => [row.stableKey, row]))
     for (const sceneKey of input.targetSceneKeys) {
       const scene = sceneByKey.get(sceneKey)
-      if (!scene || scene.revision !== input.expectedSceneRevisions[sceneKey]) throw new Error(`[screenplay-production] 审查目标 ${sceneKey} 已变化`)
+      if (!scene || scene.revision !== input.expectedSceneRevisions[sceneKey]) throw new ScreenplayMessageErrorV1('msg_1cc55fe862', { p0: String(sceneKey) })
     }
     const now = Date.now()
     const rows = input.candidates.map(candidate => {
       const scene = sceneByKey.get(candidate.sceneKey)
-      if (!scene || !input.targetSceneKeys.includes(candidate.sceneKey)) throw new Error(`[screenplay-production] ReviewIssue ${candidate.stableKey} 越过审查目标`)
-      if (candidate.blockId && !scene.blocks.some(block => block.id === candidate.blockId)) throw new Error(`[screenplay-production] ReviewIssue ${candidate.stableKey} 引用未知 block`)
-      if (candidate.sourceUnitKeys.some(sourceKey => !unitKeys.has(sourceKey))) throw new Error(`[screenplay-production] ReviewIssue ${candidate.stableKey} 引用未知来源`)
+      if (!scene || !input.targetSceneKeys.includes(candidate.sceneKey)) throw new ScreenplayMessageErrorV1('msg_c1befb3e5a', { p0: String(candidate.stableKey) })
+      if (candidate.blockId && !scene.blocks.some(block => block.id === candidate.blockId)) throw new ScreenplayMessageErrorV1('msg_1103340610', { p0: String(candidate.stableKey) })
+      if (candidate.sourceUnitKeys.some(sourceKey => !unitKeys.has(sourceKey))) throw new ScreenplayMessageErrorV1('msg_e65c2931a8', { p0: String(candidate.stableKey) })
       return stampNewRecord(scope, 'screenplayReviewIssues', {
         ...structuredClone(candidate), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: root.id,
         manifestVersion: input.sourceManifestVersion, reviewedSceneRevision: scene.revision, status: 'open' as const, createdAt: now, updatedAt: now,
@@ -285,11 +286,11 @@ export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; e
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.screenplayScenes, db.screenplayReviewIssues), async () => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
     const scene = await db.screenplayScenes.where('adaptationProjectId').equals(root.id).filter(row => row.stableKey === input.candidate.sceneKey).first()
-    if (!scene || scene.revision !== input.candidate.expectedSceneRevision) throw new Error('[screenplay-production] 定点改写目标场景已变化')
-    if (scene.status === 'locked') throw new Error('[screenplay-production] 锁定场景必须先解锁')
+    if (!scene || scene.revision !== input.candidate.expectedSceneRevision) throw new ScreenplayMessageErrorV1('msg_61b3bac283')
+    if (scene.status === 'locked') throw new ScreenplayMessageErrorV1('msg_580759a16c')
     const issues = await db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion]).toArray()
     const selected = input.candidate.issueKeys.map(issueKey => issues.find(row => row.stableKey === issueKey))
-    if (selected.some(issue => !issue || issue.sceneKey !== scene.stableKey || issue.status !== 'open' || issue.reviewedSceneRevision !== scene.revision)) throw new Error('[screenplay-production] 定点改写只能处理该场当前版本的开放问题')
+    if (selected.some(issue => !issue || issue.sceneKey !== scene.stableKey || issue.status !== 'open' || issue.reviewedSceneRevision !== scene.revision)) throw new ScreenplayMessageErrorV1('msg_074a87d754')
     const next: ScreenplayScene = { ...scene, summary: input.candidate.summary.trim(), blocks: structuredClone(input.candidate.blocks), status: 'draft', revision: scene.revision + 1, updatedAt: Date.now() }
     const [units, bindings] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([root.id, scene.sourceReviewManifestVersion]).toArray(),
@@ -307,7 +308,7 @@ export async function updateScreenplayReviewIssueStatusV1(input: { scope: Worksp
   const { root } = await requireRoot(input.scope)
   return db.transaction('rw', db.screenplayReviewIssues, async () => {
     const issue = await db.screenplayReviewIssues.get(input.issueId)
-    if (!issue || issue.adaptationProjectId !== root.id || issue.workId !== root.workId) throw new Error('[screenplay-production] 审查问题不存在或越界')
+    if (!issue || issue.adaptationProjectId !== root.id || issue.workId !== root.workId) throw new ScreenplayMessageErrorV1('msg_178f767f4d')
     const next = { ...issue, status: input.status, updatedAt: Date.now() }
     await db.screenplayReviewIssues.put(next)
     return next

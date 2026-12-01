@@ -102,5 +102,10 @@
   "saveStatusHelp": "Saved locally means the database has confirmed the content. It can be retained when reopening the same site in the same browser. Cloud sync and external backups are separate steps.",
   "composingStatus": "Typing in progress. Changes will save automatically when finished.",
   "savedLocalStatus": "Saved locally",
-  "readingSaveStatus": "Reading local save status…"
+  "readingSaveStatus": "Reading local save status…",
+  "originalEntire": "Full manuscript",
+  "originalPreface": "Preface",
+  "originalPart": "Source part {p0}",
+  "originalVolume": "Imported source: {p0}",
+  "originalNotes": "Imported source: {p0}\nOriginal character range (UTF-16): [{p1}, {p2})\nOriginal quick fingerprint: {p3}"
 }

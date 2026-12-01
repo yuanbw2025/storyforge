@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-shortform117-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-screenplay118-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-shortform117-v1.json",
+        "sha256": "bcb842ddc5b4d3e6c3cf5c5cc43675c55ce4ad57d616aabe4cde43028ee62327",
+        "note": "Preserve the shortform/editor measurement before screenplay locale integration. Fresh deterministic measurement changes execution-input fingerprints only; corpus, outcomes, known gaps and acceptance remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
         "sha256": "5e5c865b45b96fc682d7a5fe13b7276f1a099b575e953f9044996ef3ed3ba546",

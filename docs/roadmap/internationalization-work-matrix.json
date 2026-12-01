@@ -543,17 +543,23 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "来源到发布/三类出口覆盖，target/标题页/场景校验不固定中文",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        "tests/regression/R-I18N-screenplay.test.tsx",
+        "tests/regression/R-I18N-screenplay-reader.test.tsx",
+        "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
+      ],
+      "openIssues": [
+        "Real-model quality, shared deep diagnostics, native/platform and complete six-language usage acceptance remain unverified."
+      ]
     },
     {
       "id": "I18N-12",
@@ -1256,16 +1262,21 @@
       "entryRoute": "/script/:pageId?",
       "sources": [
         "src/pages/ScreenplayPage.tsx",
-        "src/lib/adaptation"
+        "src/components/screenplay",
+        "src/lib/screenplay",
+        "src/lib/adaptation",
+        "src/lib/registry/context-sources.ts",
+        "src/components/examples/SourceExamples.tsx",
+        "showcase/screenplay"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "expanded",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1285,8 +1296,14 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        "tests/regression/R-I18N-screenplay.test.tsx",
+        "tests/regression/R-I18N-screenplay-reader.test.tsx",
+        "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
+      ],
+      "openIssues": [
+        "Real-model quality, shared deep diagnostics, native/platform and complete six-language usage acceptance remain unverified."
+      ]
     },
     {
       "productId": "independent.comic",
@@ -10026,6 +10043,38 @@
       "remaining": [
         "Other products and shared deep diagnostics; clients/player, help, media, full six-language real-model and platform journeys.",
         "Full publication/release acceptance; every foreign locale remains not ready."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "screenplay-118",
+      "date": "2026-12-01",
+      "baseCommit": "3310f7234",
+      "status": "screenplay-core-integrated;complete-product-and-platform-acceptance-pending",
+      "scope": [
+        "Six-language screenplay UI, ten production stages and bounded repair, defaults, registered source wrappers, diagnostics, recovery and immutable exports.",
+        "Twenty complete native showcase editions in Fountain/FDX with source manuscripts; sixty files, original four Chinese editions unchanged.",
+        "Native source-import defaults and common chapter headings, lossless manuscript ranges and legacy parser behavior."
+      ],
+      "evidence": [
+        {
+          "command": "Affected screenplay, source analysis, legacy full requests, six-language cold adoption/backup/export, reader, types, lint, resources and continuous routing",
+          "result": "Isolated fixed-return production and actual resource editions; no real-model, human or platform acceptance inferred."
+        },
+        {
+          "command": "App/PWA build after final import-heading fix and existing bundle budget",
+          "result": "Passed; unchanged standalone player not rebuilt. Narrative deterministic outcomes unchanged in a freshly measured receipt."
+        }
+      ],
+      "remaining": [
+        "Other products, shared deep diagnostics, clients/player, help, media, full six-language real-model and platform journeys.",
+        "Full product/publication/release acceptance; foreign locales remain not ready."
       ],
       "delivery": {
         "localBranch": true,

@@ -102,5 +102,10 @@
   "saveStatusHelp": "Guardado localmente significa que la base de datos ha confirmado el contenido. Puede conservarse al reabrir el mismo sitio en el mismo navegador. La sincronización en la nube y las copias externas son pasos independientes.",
   "composingStatus": "Escritura en curso. Los cambios se guardarán automáticamente al terminar.",
   "savedLocalStatus": "Guardado localmente",
-  "readingSaveStatus": "Leyendo el estado de guardado local…"
+  "readingSaveStatus": "Leyendo el estado de guardado local…",
+  "originalEntire": "Texto completo",
+  "originalPreface": "Prólogo",
+  "originalPart": "Parte {p0} de la obra original",
+  "originalVolume": "Obra original importada: {p0}",
+  "originalNotes": "Origen del texto importado: {p0}\nIntervalo de caracteres original (UTF-16): [{p1}, {p2})\nHuella rápida del original: {p3}"
 }

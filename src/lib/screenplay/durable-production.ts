@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { prepareScreenplayGenerationLocaleV1, screenplayGenerationTextV1, screenplayRoleLabelV1 } from '../../i18n/screenplay-generation'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import Dexie from 'dexie'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
@@ -195,64 +199,64 @@ const BRIEF_KEYS = ['version', 'coreTheme', 'dominantEmotion', 'mustKeep', 'mayC
 const SCENE_KEYS = ['stableKey', 'planSectionKey', 'episodeNumber', 'sceneNumber', 'intExt', 'location', 'timeOfDay', 'summary', 'estimatedSeconds', 'sourceUnitKeys', 'blocks'] as const
 
 function exact(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, any> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`[screenplay-run] ${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_f148b1f768', { p0: screenplayDiagnosticLabelV1(label) })
   const actual = Object.keys(value)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
     const unknown = actual.filter(key => !keys.includes(key))
     const missing = keys.filter(key => !actual.includes(key))
-    throw new Error(`[screenplay-run] ${label} 字段不在闭集${unknown.length ? `；未知：${unknown.join('、')}` : ''}${missing.length ? `；缺少：${missing.join('、')}` : ''}`)
+    throw new ScreenplayMessageErrorV1('msg_b1a6758e1e', { p0: screenplayDiagnosticLabelV1(label), p1: locale=>unknown.length?screenplayDiagnosticTextV1(locale,'unknownFields',{p0:unknown.join('、')}):'', p2: locale=>missing.length?screenplayDiagnosticTextV1(locale,'missingFields',{p0:missing.join('、')}):'' })
   }
 }
 
 function stableKey(value: unknown, label: string): asserts value is string {
   if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(value)) {
     const preview = typeof value === 'string' ? value.slice(0, 80) : typeof value
-    throw new Error(`[screenplay-run] ${label} 非法：${preview}`)
+    throw new ScreenplayMessageErrorV1('msg_c4e9496492', { p0: screenplayDiagnosticLabelV1(label), p1: String(preview) })
   }
 }
 
 function stringArray(value: unknown, label: string, allowEmpty = false): asserts value is string[] {
-  if (!Array.isArray(value) || (!allowEmpty && !value.length) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new Error(`[screenplay-run] ${label} 非法`)
+  if (!Array.isArray(value) || (!allowEmpty && !value.length) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new ScreenplayMessageErrorV1('msg_d9df293164', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function portableKeyArray(value: unknown, label: string, allowEmpty = false): asserts value is string[] {
   stringArray(value, label, allowEmpty)
-  if (value.some(item => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(item))) throw new Error(`[screenplay-run] ${label} 含非法稳定 key`)
+  if (value.some(item => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(item))) throw new ScreenplayMessageErrorV1('msg_b19ba78ec1', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function parseFact(value: unknown): asserts value is AdaptationSourceFactCandidateV1 {
   exact(value, FACT_KEYS, 'SourceFact'); stableKey(value.stableKey, 'SourceFact.stableKey')
-  if (!['event', 'character-state', 'relationship', 'location', 'object', 'motif'].includes(value.kind)) throw new Error('[screenplay-run] SourceFact.kind 非法')
-  if (typeof value.statement !== 'string' || !value.statement.trim()) throw new Error('[screenplay-run] SourceFact.statement 为空')
+  if (!['event', 'character-state', 'relationship', 'location', 'object', 'motif'].includes(value.kind)) throw new ScreenplayMessageErrorV1('msg_16e57801e9')
+  if (typeof value.statement !== 'string' || !value.statement.trim()) throw new ScreenplayMessageErrorV1('msg_61df8d874b')
   portableKeyArray(value.subjectKeys, 'SourceFact.subjectKeys', true); portableKeyArray(value.sourceUnitKeys, 'SourceFact.sourceUnitKeys')
-  if (typeof value.confidence !== 'number' || value.confidence < 0 || value.confidence > 1) throw new Error('[screenplay-run] SourceFact.confidence 非法')
+  if (typeof value.confidence !== 'number' || value.confidence < 0 || value.confidence > 1) throw new ScreenplayMessageErrorV1('msg_f919379cd8')
 }
 
 function parseEdge(value: unknown): asserts value is AdaptationCausalEdgeCandidateV1 {
   exact(value, EDGE_KEYS, 'CausalEdge'); stableKey(value.stableKey, 'CausalEdge.stableKey'); stableKey(value.fromFactKey, 'CausalEdge.fromFactKey'); stableKey(value.toFactKey, 'CausalEdge.toFactKey')
-  if (value.fromFactKey === value.toFactKey || !['cause', 'enables', 'motivates', 'reveals', 'prevents'].includes(value.relation)) throw new Error('[screenplay-run] CausalEdge 关系非法')
-  if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new Error('[screenplay-run] CausalEdge.rationale 为空')
+  if (value.fromFactKey === value.toFactKey || !['cause', 'enables', 'motivates', 'reveals', 'prevents'].includes(value.relation)) throw new ScreenplayMessageErrorV1('msg_5754c2aa44')
+  if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new ScreenplayMessageErrorV1('msg_3347ecbb52')
   stringArray(value.sourceUnitKeys, 'CausalEdge.sourceUnitKeys')
 }
 
 function parseDecision(value: unknown): asserts value is AdaptationDecisionCandidateV1 {
   exact(value, DECISION_KEYS, 'Decision'); stableKey(value.stableKey, 'Decision.stableKey')
-  if (!['keep', 'cut', 'merge', 'reorder', 'externalize', 'add'].includes(value.action)) throw new Error('[screenplay-run] Decision.action 非法')
+  if (!['keep', 'cut', 'merge', 'reorder', 'externalize', 'add'].includes(value.action)) throw new ScreenplayMessageErrorV1('msg_ad439fefb6')
   stringArray(value.sourceFactKeys, 'Decision.sourceFactKeys', value.action === 'add'); stringArray(value.targetKeys, 'Decision.targetKeys', true)
-  if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new Error('[screenplay-run] Decision.rationale 为空')
+  if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new ScreenplayMessageErrorV1('msg_0461bae1df')
 }
 
 function parseScene(value: unknown): asserts value is ScreenplaySceneCandidateV1 {
   exact(value, SCENE_KEYS, 'SceneDraft'); stableKey(value.stableKey, 'SceneDraft.stableKey'); stableKey(value.planSectionKey, 'SceneDraft.planSectionKey')
   stringArray(value.sourceUnitKeys, 'SceneDraft.sourceUnitKeys')
-  if (!Array.isArray(value.blocks)) throw new Error('[screenplay-run] SceneDraft.blocks 非法')
+  if (!Array.isArray(value.blocks)) throw new ScreenplayMessageErrorV1('msg_29e49ed5db')
   value.blocks.forEach((block: any) => {
-    if (!block || typeof block !== 'object' || Array.isArray(block)) throw new Error('[screenplay-run] SceneDraft block 非法')
+    if (!block || typeof block !== 'object' || Array.isArray(block)) throw new ScreenplayMessageErrorV1('msg_8355ec908c')
     const keys = block.type === 'character' ? ['id', 'type', 'characterResourceKey', 'name', 'extension', 'dualDialogue'] : ['id', 'type', 'text']
-    if (Object.keys(block).some(key => !keys.includes(key))) throw new Error('[screenplay-run] SceneDraft block 含未知字段')
+    if (Object.keys(block).some(key => !keys.includes(key))) throw new ScreenplayMessageErrorV1('msg_aad8429892')
   })
   const blockReport = validateScreenplayBlocksV1(value.blocks)
-  if (!blockReport.valid) throw new Error(`[screenplay-run] SceneDraft blocks 非法：${blockReport.issues.filter(item => item.level === 'error').map(item => `${item.blockId ? `[${item.blockId}] ` : ''}${item.message}`).join('；')}`)
+  if (!blockReport.valid) throw new ScreenplayMessageErrorV1('msg_5c95a133aa', { p0: screenplayOwnedDiagnosticParamV1(String(blockReport.issues.filter(item => item.level === 'error').map(item => `${item.blockId ? `[${item.blockId}] ` : ''}${item.message}`).join('；'))) })
 }
 
 export function parseScreenplayProfessionalPayloadV1(stage: ScreenplayProfessionalStageV1, value: unknown): ScreenplayProfessionalPayloadV1 {
@@ -277,39 +281,45 @@ interface ScreenplayPromptReferenceKeysV1 {
   sceneCardPlanSectionKeys: Record<string, string>
 }
 
-function prompt(
+export function buildScreenplayProfessionalMessagesV1(
   stage: ScreenplayProfessionalStageV1,
   context: string,
   targetKeys: string[],
   authorInstruction: string,
   targetSpec: unknown,
   referenceKeys: ScreenplayPromptReferenceKeysV1,
+  sourceLocale?: LangCode,
 ): ChatMessage[] {
-  const config = STAGES[stage]
+  const locale = sourceLocale ?? 'zh-CN'
+  // This legacy metadata was fixed to Chinese. New model instructions do not impose an output language.
+  if (sourceLocale !== undefined && targetSpec && typeof targetSpec === 'object' && !Array.isArray(targetSpec)) {
+    const { language: _language, ...contentSpec } = targetSpec as Record<string, unknown>
+    void _language; targetSpec = contentSpec
+  }
   const common = [
-    `你是${config.role}。只完成当前职责，不替后续岗位写作或采纳。`,
-    '严格区分 source fact、作者 confirmed decision 与 proposal。新增桥接内容必须用 add 决策标明，不得伪装成原文。',
-    '只输出一个严格 JSON 值，不要 Markdown、解释、注释或代码围栏。稳定引用只用上下文提供的 key，不输出数据库数字 ID。',
-    '所有新建 stableKey 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$：只用 ASCII 字母、数字、点、下划线或连字符；禁止中文、空格、冒号、斜杠与井号。引用型 key 必须逐字复制上下文原值。',
-    '当输出是数组时，数组内每个 stableKey 必须唯一；同一候选中禁止复用 stableKey。场景 blocks 内每个 id 也必须唯一。',
-    '证据不足时少写或输出空审查数组，不得虚构。先在内部静默核对字段闭集、来源引用和目标边界。',
-    `目标剧本画像：${JSON.stringify(targetSpec)}`,
-    `本次合法引用键清单（引用字段只能从这里逐字复制，禁止自造）：${JSON.stringify(referenceKeys)}`,
-    targetKeys.length ? `本步唯一目标：${targetKeys.join(', ')}` : '',
-    authorInstruction.trim() ? `作者附加要求：${authorInstruction.trim()}` : '',
-    `登记上下文：\n${context}`,
+    screenplayGenerationTextV1(locale, 'msg_83af0ce515', { p0: String(screenplayRoleLabelV1(locale, stage)) }),
+    screenplayGenerationTextV1(locale, 'msg_aa428b3468'),
+    screenplayGenerationTextV1(locale, 'msg_189c4932a2'),
+    screenplayGenerationTextV1(locale, 'msg_93060088eb'),
+    screenplayGenerationTextV1(locale, 'msg_fdc6342773'),
+    screenplayGenerationTextV1(locale, 'msg_4bbe8c6e48'),
+    screenplayGenerationTextV1(locale, 'msg_6488a3d351', { p0: String(JSON.stringify(targetSpec)) }),
+    screenplayGenerationTextV1(locale, 'msg_71a9d94e0a', { p0: String(JSON.stringify(referenceKeys)) }),
+    targetKeys.length ? screenplayGenerationTextV1(locale, 'msg_b26cb9bae0', { p0: String(targetKeys.join(', ')) }) : '',
+    authorInstruction.trim() ? screenplayGenerationTextV1(locale, 'msg_14f0ae471c', { p0: String(authorInstruction.trim()) }) : '',
+    screenplayGenerationTextV1(locale, 'msg_ac1775cc77', { p0: String(context) }),
   ].filter(Boolean).join('\n\n')
   const instructions: Record<ScreenplayProfessionalStageV1, string> = {
-    'source-analysis': `按冻结来源提取 8～16 项高价值、可核对事实；合并纯气氛、重复动作和不影响因果或连续性的微小细节，不要逐句抄成事实清单。输出 JSON 数组；每项字段严格且仅为 ${FACT_KEYS.join(', ')}。每项形状必须是 {"stableKey":"fact.source-token.event","kind":"event","statement":"原文事实","subjectKeys":["character.zhaoning"],"sourceUnitKeys":["上下文给出的 sourceUnitKey"],"confidence":1}。stableKey 必须包含当前来源单元的 ASCII token 或具体语义，禁止使用 fact.001 一类跨单元会重复的纯编号；kind 只能是 event、character-state、relationship、location、object、motif 之一，禁止输出 action、character、plot、setting、theme 等近义词；confidence 必须是 0～1 的数字。statement 只陈述原文事实；subjectKeys 只能使用 ASCII 字母、数字、点、下划线或连字符组成的可移植语义键，例如 character.zhaoning，禁止 asu__character_赵宁 这类含中文的伪 key；不确定主体键时写 []。sourceUnitKeys 必须逐字使用上下文提供的 key 且至少一个。不得增加 evidence、quote、reasoning、category、id 等字段。`,
-    'causal-graph': `建立有证据的有向因果图。输出 JSON 数组，每项字段严格且仅为 ${EDGE_KEYS.join(', ')}；形状示例 {"stableKey":"edge.key","fromFactKey":"fact.a","toFactKey":"fact.b","relation":"cause","rationale":"因果说明","sourceUnitKeys":["来源 key"]}。relation 只能是 cause、enables、motivates、reveals、prevents 之一；fromFactKey/toFactKey 只引用已确认 fact key，禁止自环和仅有时间相邻的伪因果。不得增加 confidence、evidence、type、id 等字段。`,
-    'adaptation-brief': `提出改编合同。输出单个 JSON 对象，字段严格且仅为 ${BRIEF_KEYS.join(', ')}。version 必须是 JSON 数字 1，不是字符串；mustKeep、mayCut、mayMerge、mayReorder、allowedAdditions、unresolvedQuestions、assumptions 必须是字符串数组；其余字段必须是非空字符串。不得增加 format、genre、logline、runtime、episodeCount、reasoning 等字段。锁定主题、受众、长度、禁改项与自由度；假设和未决问题不得伪装成事实。`,
-    'decision-pass': `对来源作 4～8 项高价值改编决定，不要求每条事实单独成项；输出必须以 [ 开始、以 ] 结束的紧凑 JSON 数组，不要前后文字。每项字段严格且仅为 ${DECISION_KEYS.join(', ')}，形状示例 {"stableKey":"decision.key","action":"keep","sourceFactKeys":["fact.key"],"targetKeys":[],"rationale":"不超过八十字的决定理由"}。action 只能是 keep、cut、merge、reorder、externalize、add 之一；sourceFactKeys 与 targetKeys 必须始终是无重复的字符串数组，除 add 外 sourceFactKeys 至少一个，add 才允许 []。不得增加 title、description、confidence、priority、id 等字段；内心活动优先 externalize 为行动、选择、对白、声音或已批准旁白。`,
-    'beat-sheet': '输出 JSON Beat 数组。每项字段严格且仅为 stableKey, sectionKey, sectionTitle, scope, episodeNumber, order, objective, conflict, turn, outcome, causalFactKeys, decisionKeys, sourceUnitKeys, estimatedSeconds。形状示例 {"stableKey":"beat.opening","sectionKey":"act.one","sectionTitle":"第一幕","scope":"act","episodeNumber":1,"order":0,"objective":"目标","conflict":"冲突","turn":"转折","outcome":"结果","causalFactKeys":["fact.key"],"decisionKeys":["decision.key"],"sourceUnitKeys":["来源 key"],"estimatedSeconds":180}。scope 只能是 act、sequence、episode；episodeNumber/estimatedSeconds 必须是正整数；order 必须严格连续为 0、1、2……，不得跳号或重复。causalFactKeys 可空；每个 Beat 的 decisionKeys 与 sourceUnitKeys 都不可空，且只能逐字复制“本次合法引用键清单”中的 decisionKeys 与 sourceUnitKeys。电影 episodeNumber 固定 1，总 estimatedSeconds 必须落在目标分钟数乘 60 的正负 10% 内。约 20～30 分钟电影通常给出 8～12 个有因果推进的 Beat；更短或更长项目按时长调整密度。结构须形成清晰的开场压力、触发事件、升级、不可逆中点、危机、高潮和余波；每个 Beat 都写清角色当下目标、对抗、可见转折及改变后的结果，不能只写气氛或说明。sectionKey/sectionTitle 应组织成连贯的幕或 sequence。不得增加 act、title、description、duration、id 等字段。',
-    'scene-card': '把每个 Beat 展开为一个或多个 Scene Card，输出 JSON 数组。每项字段严格且仅为 stableKey, beatKey, episodeNumber, sceneNumber, order, purpose, conflict, entryState, exitState, visibleAction, informationReveal, sourceUnitKeys, estimatedSeconds。episodeNumber/sceneNumber/estimatedSeconds 为正整数，order 为非负整数；beatKey 与 sourceUnitKeys 逐字引用上下文，数组不得为空。进入/退出状态必须可连续核对，可视动作不能是小说内心说明；总时长与对应 Beat 基本一致。不得增加 heading、location、characters、shots、id 等字段。',
-    'scene-draft': `只写目标 Scene Card 的一场 JSON AST 对象，顶层字段严格且仅为 ${SCENE_KEYS.join(', ')}。stableKey、episodeNumber、sceneNumber、estimatedSeconds、sourceUnitKeys 必须沿用 Card；planSectionKey 必须逐字复制“本次合法引用键清单”内 sceneCardPlanSectionKeys 为目标 Card 给出的值，绝不能写 beatKey；intExt 只能是 INT、EXT、INT_EXT。blocks 只能是数组：普通块严格为 {"id":"block.key","type":"action","text":"可见动作"}，type 只能为 action、parenthetical、dialogue、transition、shot、note；角色提示块为 {"id":"block.cue","type":"character","name":"角色名"}，可选 extension 只能为 V.O.、O.S.、O.C.、CONT'D，可选 dualDialogue 为布尔值。不得输出 characterId 或其他系统字段。每个 block.id 在本场必须唯一；每个 dialogue 前必须先有 character，且必须紧邻（中间只可有 parenthetical），任何广播、录音或画外对白也必须先写 character；parenthetical 只能位于 character 与 dialogue 之间，场末不能停在 character。角色 name 只写姓名或声源，不把（O.S.）等扩展重复写进 name，扩展只写入 extension。action 只写银幕上可见、可听、可执行的内容；事实说明要外化为画面、屏幕文本、道具、声音或对白，不写人物无法呈现的内心与小说式背景。动作段落短而有节奏，避免一段承载多个镜头；对白要有目的、对抗和潜台词，不复制来源长对白。`,
-    'grounding-review': '只做来源忠实度与连续性审查。输出 JSON ReviewIssue 数组，每项字段严格且仅为 stableKey, category, severity, sceneKey, blockId, evidence, problem, suggestion, sourceUnitKeys。category 必须固定为 grounding；severity 只能是 critical、major、minor；sceneKey 必须等于目标场景 key；blockId 只能逐字复制目标场景已有且匹配 stable-key 正则的 block id，无法定位单块时必须写 JSON null，禁止空字符串、序号、描述或自造 id；sourceUnitKeys 必须是非空且只引用来源 key。不得增加 status、confidence、location、line、title、id 等字段。每项必须给出来源证据；合理且已确认的 add 不得误报，没有问题输出 []。',
-    'dramaturgy-review': '只做戏剧审查：场景目的、冲突、动作化、节奏、人物声音与对白功能。输出 JSON ReviewIssue 数组，字段严格且仅为 stableKey, category, severity, sceneKey, blockId, evidence, problem, suggestion, sourceUnitKeys。category 必须固定为 dramaturgy；severity 只能是 critical、major、minor；sceneKey 必须等于目标场景 key；blockId 只能逐字复制目标场景已有且匹配 stable-key 正则的 block id，无法定位单块时必须写 JSON null，禁止空字符串、序号、描述或自造 id；sourceUnitKeys 必须是数组且允许 []。不得增加 status、confidence、location、line、title、id 等字段；evidence 引用目标场景文本，不臆造来源问题，没有问题输出 []。',
-    'targeted-rewrite': '只修复作者选中的开放问题。输出单个 JSON 对象，字段严格且仅为 sceneKey, expectedSceneRevision, issueKeys, summary, blocks。expectedSceneRevision 必须是大于 0 的 JSON 整数，并精确复制登记上下文中目标场景的 current revision，不能使用字符串、null、0 或猜测值；sceneKey 必须等于目标场景 key，issueKeys 必须逐字复制本步全部目标问题 key。blocks 必须给出修订后的整场合法 AST，块形状和排列规则与 scene-draft 完全相同。保持场序、人物事实、来源、未授权台词与结构不变；不得输出 stableKey、status、revision、reasoning 或顺手重写别场。',
+    'source-analysis': screenplayGenerationTextV1(locale, 'msg_24ab3faa33', { p0: String(FACT_KEYS.join(', ')) }),
+    'causal-graph': screenplayGenerationTextV1(locale, 'msg_4f71ee5940', { p0: String(EDGE_KEYS.join(', ')) }),
+    'adaptation-brief': screenplayGenerationTextV1(locale, 'msg_2de0ccd339', { p0: String(BRIEF_KEYS.join(', ')) }),
+    'decision-pass': screenplayGenerationTextV1(locale, 'msg_e56b21b691', { p0: String(DECISION_KEYS.join(', ')) }),
+    'beat-sheet': screenplayGenerationTextV1(locale, 'msg_be4007ce80'),
+    'scene-card': screenplayGenerationTextV1(locale, 'msg_a140d2591d'),
+    'scene-draft': screenplayGenerationTextV1(locale, 'msg_f04c4b9606', { p0: String(SCENE_KEYS.join(', ')) }),
+    'grounding-review': screenplayGenerationTextV1(locale, 'msg_e8bcec0d77'),
+    'dramaturgy-review': screenplayGenerationTextV1(locale, 'msg_f36fb06987'),
+    'targeted-rewrite': screenplayGenerationTextV1(locale, 'msg_708a7a7f64'),
   }
   return [{ role: 'system', content: common }, { role: 'user', content: instructions[stage] }]
 }
@@ -331,7 +341,7 @@ function appendBriefEvent<T extends AgentRunEventTypeV1>(
 
 async function rootFor(scope: WorkspaceScope, adaptationProjectId: number) {
   const root = await db.adaptationProjects.get(adaptationProjectId)
-  if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId || root.workId !== scope.workId) throw new Error('[screenplay-run] 剧本改编不存在或越界')
+  if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId || root.workId !== scope.workId) throw new ScreenplayMessageErrorV1('msg_8349945c83')
   return root
 }
 
@@ -345,14 +355,14 @@ async function selectedContext(input: { scope: WorkspaceScope; adaptationProject
   const issues = input.targetIssueKeys?.length
     ? await db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).filter(issue => input.targetIssueKeys!.includes(issue.stableKey)).toArray()
     : []
-  if (issues.length !== new Set(input.targetIssueKeys ?? []).size) throw new Error('[screenplay-run] 目标审查问题不存在或重复')
+  if (issues.length !== new Set(input.targetIssueKeys ?? []).size) throw new ScreenplayMessageErrorV1('msg_0869485998')
   const cards = targetSceneKeys.length
     ? await db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).filter(card => targetSceneKeys.includes(card.stableKey)).toArray()
     : []
   if (input.stage === 'scene-draft') {
-    if (cards.length !== targetSceneKeys.length || scenes.length) throw new Error('[screenplay-run] 逐场写作目标必须是尚未成稿的当前 Scene Card')
+    if (cards.length !== targetSceneKeys.length || scenes.length) throw new ScreenplayMessageErrorV1('msg_69ab8ad761')
   } else if (['grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(input.stage) && scenes.length !== targetSceneKeys.length) {
-    throw new Error('[screenplay-run] 审查或修订的目标场景不存在或重复')
+    throw new ScreenplayMessageErrorV1('msg_a3bcb3b541')
   }
   const inferred = [
     ...scenes.flatMap(scene => scene.sourceUnitIds.map(id => unitById.get(id)).filter((key): key is string => Boolean(key))),
@@ -370,7 +380,7 @@ async function selectedContext(input: { scope: WorkspaceScope; adaptationProject
       : confirmedFactSourceKeys.length
         ? confirmedFactSourceKeys
         : primarySourceKeys)]
-  if (!sourceUnitKeys.length || sourceUnitKeys.some(key => !unitKeySet.has(key))) throw new Error('[screenplay-run] 来源选择越过当前 manifest')
+  if (!sourceUnitKeys.length || sourceUnitKeys.some(key => !unitKeySet.has(key))) throw new ScreenplayMessageErrorV1('msg_26dca4271c')
   return { root, sourceUnitKeys, scenes, issues }
 }
 
@@ -400,21 +410,21 @@ export async function screenplayStageInputBudgetV1(input: {
 }
 
 function assertPrerequisites(stage: ScreenplayProfessionalStageV1, root: Awaited<ReturnType<typeof rootFor>>, counts: { facts: number; edges: number; decisions: number; beats: number; cards: number; scenes: number; issues: number }, targets: { scenes: number; issues: number }) {
-  if (stage !== 'source-analysis' && counts.facts === 0) throw new Error('[screenplay-run] 请先完成来源事实分析')
-  if (stage === 'adaptation-brief' && counts.edges === 0) throw new Error('[screenplay-run] 请先确认因果图')
-  if (['decision-pass', 'beat-sheet', 'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && root.briefSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[screenplay-run] 请先确认当前来源版本的改编 Brief')
-  if (['beat-sheet', 'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.decisions === 0) throw new Error('[screenplay-run] 请先确认改编决定')
-  if (['scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.beats === 0) throw new Error('[screenplay-run] 请先确认 Beat Sheet')
-  if (['scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.cards === 0) throw new Error('[screenplay-run] 请先确认 Scene Cards')
-  if (['scene-draft', 'grounding-review', 'dramaturgy-review'].includes(stage) && targets.scenes === 0) throw new Error('[screenplay-run] 本步必须选择目标场景或 Scene Card')
-  if (stage === 'targeted-rewrite' && (targets.scenes !== 1 || targets.issues === 0)) throw new Error('[screenplay-run] 定点改写必须选择一场及其开放问题')
+  if (stage !== 'source-analysis' && counts.facts === 0) throw new ScreenplayMessageErrorV1('msg_6564c908d5')
+  if (stage === 'adaptation-brief' && counts.edges === 0) throw new ScreenplayMessageErrorV1('msg_d8b61a2acf')
+  if (['decision-pass', 'beat-sheet', 'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && root.briefSourceManifestVersion !== root.activeSourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_75306ac5bd')
+  if (['beat-sheet', 'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.decisions === 0) throw new ScreenplayMessageErrorV1('msg_75e2ba4a20')
+  if (['scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.beats === 0) throw new ScreenplayMessageErrorV1('msg_1921dc7cfd')
+  if (['scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'].includes(stage) && counts.cards === 0) throw new ScreenplayMessageErrorV1('msg_bd25709404')
+  if (['scene-draft', 'grounding-review', 'dramaturgy-review'].includes(stage) && targets.scenes === 0) throw new ScreenplayMessageErrorV1('msg_610f49c7dc')
+  if (stage === 'targeted-rewrite' && (targets.scenes !== 1 || targets.issues === 0)) throw new ScreenplayMessageErrorV1('msg_7ec083afcb')
 }
 
-function contract(scope: WorkspaceScope, stage: ScreenplayProfessionalStageV1, inputBudgetTokens: number) {
+function contract(scope: WorkspaceScope, stage: ScreenplayProfessionalStageV1, inputBudgetTokens: number, locale: LangCode = 'zh-CN') {
   const config = STAGES[stage]; const skill = getAgentSkillV1(config.skillId)
   return {
     version: 1 as const,
-    objective: `${config.role}执行剧本专业生产阶段 ${stage}，产出候选并等待作者确认`,
+    objective: screenplayGenerationTextV1(locale, 'msg_7dc2a36eb9', { p0: String(screenplayRoleLabelV1(locale, stage)), p1: String(stage) }),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: { contextSourceKeys: [...skill.contextSourceKeys], writeTargets: skill.writeTargets.map(target => ({ table: target.table, fields: [...target.fields], mode: 'author-confirmed' as const })) },
@@ -430,14 +440,15 @@ function contract(scope: WorkspaceScope, stage: ScreenplayProfessionalStageV1, i
   }
 }
 
-class ScreenplaySourceChangedError extends Error {
-  constructor() { super('[screenplay-run] 来源或目标版本已变化，本次请求未派发，请检查后重新明确开始。'); this.name = 'ScreenplaySourceChangedError' }
+class ScreenplaySourceChangedError extends ScreenplayMessageErrorV1 {
+  constructor() { super('msg_5560214128'); this.name = 'ScreenplaySourceChangedError' }
 }
 
 export async function generateScreenplayProfessionalCandidateV1(input: {
   scope: WorkspaceScope
   adaptationProjectId: number
   stage: ScreenplayProfessionalStageV1
+  locale?: LangCode
   sourceUnitKeys?: string[]
   targetSceneKeys?: string[]
   targetIssueKeys?: string[]
@@ -446,14 +457,16 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
   runAI?: (messages: ChatMessage[]) => Promise<string>
   signal?: AbortSignal
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ScreenplayProfessionalCandidateV1 }> {
+  const locale = input.locale ?? 'zh-CN'
   const callbackReceiver = input
   const runAI = input.runAI
   input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined,
     sourceUnitKeys: input.sourceUnitKeys?.slice(), targetSceneKeys: input.targetSceneKeys?.slice(), targetIssueKeys: input.targetIssueKeys?.slice() }
-  if (!input.aiConfig && !input.runAI) throw new Error('[screenplay-run] 缺少 AI 配置')
+  await prepareScreenplayGenerationLocaleV1(locale)
+  if (!input.aiConfig && !input.runAI) throw new ScreenplayMessageErrorV1('msg_5ca74f363e')
   const selected = await selectedContext(input)
-  if (selected.root.status === 'complete') throw new Error('请先重新打开剧本审校')
-  if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new Error('[screenplay-run] 来源已变化或缺失，请先同步')
+  if (selected.root.status === 'complete') throw new ScreenplayMessageErrorV1('msg_dfb7642907')
+  if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_a7136ded86')
   const key = [selected.root.id!, selected.root.activeSourceManifestVersion] as [number, number]
   const [factRows, edgeRows, decisionRows, beatRows, cardRows, scenes, issues] = await Promise.all([
     db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).filter(row => row.authorStatus === 'confirmed').toArray(),
@@ -478,12 +491,12 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
   const inputBudgetTokens = await screenplayStageInputBudgetV1({
     aiConfig: input.aiConfig, projectId: input.scope.projectId, category: config.category, outputReservation,
   })
-  let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, input.stage, inputBudgetTokens) })
+  let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, input.stage, inputBudgetTokens, locale) })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: config.stepId })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: config.stepId, attempt: 1 })
   try {
   const assembled = await assembleContext({
-    projectId: input.scope.projectId, scope: input.scope, sourceKeys: [...skill.contextSourceKeys], adaptationProjectId: selected.root.id!,
+    projectId: input.scope.projectId, scope: input.scope, locale, sourceKeys: [...skill.contextSourceKeys], adaptationProjectId: selected.root.id!,
     adaptationSourceManifestVersion: selected.root.activeSourceManifestVersion, adaptationSourceUnitKeys: selected.sourceUnitKeys,
     screenplaySceneIds: selected.scenes.map(scene => scene.id!), modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: inputBudgetTokens,
   })
@@ -491,14 +504,14 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: config.stepId, attempt: 1, manifestHash: contextManifest.manifestHash })
   const targetKeys = input.stage === 'targeted-rewrite' ? selected.issues.map(issue => issue.stableKey) : [...new Set(input.targetSceneKeys ?? [])]
   const beatSectionByKey = new Map(beatRows.map(row => [row.stableKey, row.sectionKey]))
-  const messages = prompt(input.stage, assembled.text, targetKeys, input.authorInstruction ?? '', selected.root.targetSpec, {
+  const messages = buildScreenplayProfessionalMessagesV1(input.stage, assembled.text, targetKeys, input.authorInstruction ?? '', selected.root.targetSpec, {
     sourceUnitKeys: [...selected.sourceUnitKeys],
     factKeys: factRows.map(row => row.stableKey).sort(),
     decisionKeys: decisionRows.map(row => row.stableKey).sort(),
     beatKeys: beatRows.map(row => row.stableKey).sort(),
     sceneCardKeys: cardRows.map(row => row.stableKey).sort(),
     sceneCardPlanSectionKeys: Object.fromEntries(cardRows.map(row => [row.stableKey, beatSectionByKey.get(row.beatKey) ?? ''])),
-  })
+  }, input.locale)
   const runModel = async (attemptMessages: ChatMessage[], attempt: number) => {
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt,
       contextManifestHash: contextManifest.manifestHash, messages: attemptMessages })
@@ -520,13 +533,13 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       try { snapshot = await append(input.scope, failed.snapshot, 'run.paused', { reason: `screenplay-${input.stage}-model-outcome-unknown`, recoverable: false }) }
       catch (persistenceFailure) {
-        throw Object.assign(new Error('[screenplay-run] 请求结果未知，任务暂停证据未能完整保存。'), { cause: failed.report, persistenceFailures: [persistenceFailure] })
+        throw Object.assign(new ScreenplayMessageErrorV1('msg_988669b270'), { cause: failed.report, persistenceFailures: [persistenceFailure] })
       }
       throw failed.report
     }
     snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw: output, result })
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: config.stepId, attempt, outputHash: await hashCanonicalValue({ raw: output }) })
-    if (input.signal?.aborted) throw new Error('本次生成已取消，迟到结果未采纳')
+    if (input.signal?.aborted) throw new ScreenplayMessageErrorV1('msg_d3a9e9c7e6')
     return output
   }
   let finalMessages = messages
@@ -540,7 +553,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
   }
   try { payload = await parseAndCheckPayload(raw) }
   catch (firstError) {
-    const issue = firstError instanceof Error ? firstError.message : String(firstError)
+    const issue = input.locale !== undefined && firstError instanceof LocalizedDomainError ? firstError.formatNative(locale) : firstError instanceof Error ? firstError.message : String(firstError)
     snapshot = await append(input.scope, snapshot, 'step.failed', { stepId: config.stepId, attempt: 1, code: `screenplay-${input.stage}-repairable-protocol`, retryable: true, category: 'protocol', action: 'retry' })
     snapshot = await append(input.scope, snapshot, 'step.started', { stepId: config.stepId, attempt: 2 })
     finalAttempt = 2
@@ -549,13 +562,13 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
       {
         role: 'user',
         content: [
-          '上一次输出未通过严格协议。只修复协议，不改变创作意图；重新输出完整且唯一的 JSON 值。',
-          `校验错误：${issue.slice(0, 1_000)}`,
-          `待修复输出：${raw.slice(0, 80_000)}`,
+          screenplayGenerationTextV1(locale, 'msg_da897c2cb5'),
+          screenplayGenerationTextV1(locale, 'msg_de4f4c6f78', { p0: String(issue.slice(0, 1_000)) }),
+          screenplayGenerationTextV1(locale, 'msg_d35949dee3', { p0: String(raw.slice(0, 80_000)) }),
           input.stage === 'scene-draft'
-            ? '逐块修复规则：删除没有对白的悬空 character；每个 dialogue 前补上正确角色的 character，或把本来就是动作描写的伪 dialogue 改为 action；character 与 dialogue 之间只能有 parenthetical；不得把角色姓名写进 dialogue 文本；重新检查完整 blocks 序列。'
+            ? screenplayGenerationTextV1(locale, 'msg_ea52f083bc')
             : '',
-          '再次逐项核对字段闭集、合法引用键清单、非空数组、stable key 与数字类型。不要解释。',
+          screenplayGenerationTextV1(locale, 'msg_a41b01b667'),
         ].filter(Boolean).join('\n\n'),
       },
     ]
@@ -587,26 +600,26 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
         else await append(input.scope, current, input.signal?.aborted ? 'run.cancelled' : 'run.failed', input.signal?.aborted ? { reason: 'author-cancelled' } : { code: `screenplay-${input.stage}-preparation-or-persistence-failed`, retryable: false })
       }
     } catch (persistenceFailure) {
-      throw Object.assign(new Error('[screenplay-run] 原失败与任务状态未能完整保存，请检查原错误及存储。'), { cause: error, persistenceFailures: [persistenceFailure] })
+      throw Object.assign(new ScreenplayMessageErrorV1('msg_92fb1dac7a'), { cause: error, persistenceFailures: [persistenceFailure] })
     }
     throw error
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ScreenplayProfessionalCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[screenplay-run] 候选检查点无效')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_dee273c6ae')
   const row = value as ScreenplayProfessionalCandidateV1
-  if (row.version !== 1 || row.kind !== 'screenplay-professional-candidate' || row.portable !== false || !Object.prototype.hasOwnProperty.call(STAGES, row.stage)) throw new Error('[screenplay-run] 候选类型无效')
+  if (row.version !== 1 || row.kind !== 'screenplay-professional-candidate' || row.portable !== false || !Object.prototype.hasOwnProperty.call(STAGES, row.stage)) throw new ScreenplayMessageErrorV1('msg_9eb8c0e4ae')
   parseScreenplayProfessionalPayloadV1(row.stage, row.payload)
-  if (await hashCanonicalValue(row.payload) !== row.payloadHash) throw new Error('[screenplay-run] 候选 payload hash 不匹配')
+  if (await hashCanonicalValue(row.payload) !== row.payloadHash) throw new ScreenplayMessageErrorV1('msg_5a47fba4a1')
   const { candidateHash: _candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== row.candidateHash) throw new Error('[screenplay-run] 候选 hash 不匹配')
+  if (await hashCanonicalValue(body) !== row.candidateHash) throw new ScreenplayMessageErrorV1('msg_c336abda8a')
   return row
 }
 
 async function latest(scope: WorkspaceScope, runId: number): Promise<{ candidate: ScreenplayProfessionalCandidateV1; intent: ScreenplayProfessionalIntentV1 | null }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('[screenplay-run] 运行缺少可验证检查点')
+  if (!checkpoint) throw new ScreenplayMessageErrorV1('msg_675f503161')
   return parseProfessionalCheckpointV1(checkpoint.resumePayload)
 }
 
@@ -615,9 +628,9 @@ async function parseProfessionalCheckpointV1(payload: unknown): Promise<{ candid
   if (value?.kind === 'screenplay-professional-intent') {
     const candidate = await parseCandidate(value.candidate)
     const authorPayload = parseScreenplayProfessionalPayloadV1(candidate.stage, value.authorPayload)
-    if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new Error('[screenplay-run] 作者 payload hash 不匹配')
+    if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new ScreenplayMessageErrorV1('msg_f18312aeed')
     const { intentHash: _intentHash, ...body } = value
-    if (await hashCanonicalValue(body) !== value.intentHash) throw new Error('[screenplay-run] 采纳意图 hash 不匹配')
+    if (await hashCanonicalValue(body) !== value.intentHash) throw new ScreenplayMessageErrorV1('msg_c186e1303d')
     return { candidate, intent: value as ScreenplayProfessionalIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -625,12 +638,12 @@ async function parseProfessionalCheckpointV1(payload: unknown): Promise<{ candid
 
 async function assertFresh(scope: WorkspaceScope, candidate: ScreenplayProfessionalCandidateV1) {
   const root = await rootFor(scope, candidate.adaptationProjectId)
-  if (root.revision !== candidate.adaptationRevision || root.activeSourceManifestVersion !== candidate.sourceManifestVersion || root.activeSourceManifestHash !== candidate.sourceManifestHash) throw new Error('[screenplay-run] 改编根或来源已变化，候选 stale')
-  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new Error('[screenplay-run] 来源内容已变化，候选 stale')
+  if (root.revision !== candidate.adaptationRevision || root.activeSourceManifestVersion !== candidate.sourceManifestVersion || root.activeSourceManifestHash !== candidate.sourceManifestHash) throw new ScreenplayMessageErrorV1('msg_7585fe8519')
+  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_a365acf9d8')
   const scenes = candidate.targetSceneKeys.length ? await db.screenplayScenes.where('adaptationProjectId').equals(root.id!).filter(scene => candidate.targetSceneKeys.includes(scene.stableKey)).toArray() : []
   if (candidate.stage === 'scene-draft') {
-    if (scenes.length || candidate.targetSceneKeys.some(key => candidate.targetSceneRevisions[key] !== 0)) throw new Error('[screenplay-run] Scene Card 已成稿，候选 stale')
-  } else if (scenes.length !== candidate.targetSceneKeys.length || scenes.some(scene => candidate.targetSceneRevisions[scene.stableKey] !== scene.revision)) throw new Error('[screenplay-run] 目标场景已变化，候选 stale')
+    if (scenes.length || candidate.targetSceneKeys.some(key => candidate.targetSceneRevisions[key] !== 0)) throw new ScreenplayMessageErrorV1('msg_ef3152867e')
+  } else if (scenes.length !== candidate.targetSceneKeys.length || scenes.some(scene => candidate.targetSceneRevisions[scene.stableKey] !== scene.revision)) throw new ScreenplayMessageErrorV1('msg_e2b1142047')
   return root
 }
 
@@ -768,13 +781,13 @@ async function adoptScreenplayBriefAtomically(
   if (intent) {
     if (input.authorPayload !== undefined
       && await hashCanonicalValue(parseScreenplayProfessionalPayloadV1(candidate.stage, input.authorPayload)) !== intent.authorPayloadHash) {
-      throw new Error('[screenplay-run] 已冻结的作者 Brief 不能由恢复输入替换')
+      throw new ScreenplayMessageErrorV1('msg_84ab61aa41')
     }
     if (input.allowReplaceDownstream === true && !intent.allowReplaceDownstream) {
-      throw new Error('[screenplay-run] 恢复不能扩大已冻结的替换授权')
+      throw new ScreenplayMessageErrorV1('msg_ced3e2c997')
     }
   } else {
-    if (loaded.projection.state !== 'awaiting_confirmation') throw new Error('[screenplay-run] Brief 不在作者确认边界')
+    if (loaded.projection.state !== 'awaiting_confirmation') throw new ScreenplayMessageErrorV1('msg_7b16be0f61')
     await assertFresh(input.scope, candidate)
     const authorPayload = parseScreenplayProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
     const body = { version: 1 as const, kind: 'screenplay-professional-intent' as const, ...(input.allowReplaceDownstream ? { allowReplaceDownstream: true } : {}),
@@ -789,13 +802,13 @@ async function adoptScreenplayBriefAtomically(
       db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.screenplayScenes), async () => {
       let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-      if (!checkpoint) throw new Error('[screenplay-run] Brief 缺少原检查点')
+      if (!checkpoint) throw new ScreenplayMessageErrorV1('msg_5de98f9876')
       // Await the native reader normally; keep only pure payload hashing alive.
       const current = await Dexie.waitFor(parseProfessionalCheckpointV1(checkpoint.resumePayload))
       if (current.candidate.candidateHash !== candidate.candidateHash || current.intent?.intentHash !== frozen.intentHash
         || snapshot.projection.generation !== loaded.projection.generation
         || snapshot.projection.contractHash !== loaded.projection.contractHash) {
-        throw new Error('[screenplay-run] Brief 原运行、候选或冻结意图已变化')
+        throw new ScreenplayMessageErrorV1('msg_a505e65cac')
       }
       if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) {
         return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -803,20 +816,20 @@ async function adoptScreenplayBriefAtomically(
       if (!['awaiting_confirmation', 'running', 'verifying'].includes(snapshot.projection.state)
         || snapshot.projection.lastSequence !== loaded.projection.lastSequence
         || snapshot.projection.steps[stepId]?.candidateHash !== candidate.candidateHash) {
-        throw new Error('[screenplay-run] Brief 当前运行前缀不可继续采纳')
+        throw new ScreenplayMessageErrorV1('msg_5301bba750')
       }
       if (snapshot.projection.state === 'awaiting_confirmation') {
         await assertFresh(input.scope, candidate)
         snapshot = await appendBriefEvent(input.scope, snapshot, 'confirmation.recorded',
           { stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
       }
-      if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new Error('[screenplay-run] Brief 缺少原作者确认')
+      if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new ScreenplayMessageErrorV1('msg_eb7c3afd7b')
       const starts = snapshot.events.filter(event => event.type === 'adoption.started'
         && event.generation === snapshot.projection.generation && event.payload.stepId === stepId
         && event.payload.candidateHash === candidate.candidateHash)
       if (starts.some(event => event.type === 'adoption.started'
         && event.payload.intentHash != null && event.payload.intentHash !== frozen.intentHash)) {
-        throw new Error('[screenplay-run] Brief 开始事件与冻结意图不匹配')
+        throw new ScreenplayMessageErrorV1('msg_f82c2f4786')
       }
       if (!starts.length) {
         snapshot = await appendBriefEvent(input.scope, snapshot, 'adoption.started',
@@ -837,11 +850,11 @@ async function adoptScreenplayBriefAtomically(
         || root.briefSourceManifestVersion !== candidate.sourceManifestVersion
         || (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged'
         || await Dexie.waitFor(hashCanonicalValue(root.brief)) !== frozen.authorPayloadHash) {
-        throw new Error('[screenplay-run] Brief 已采纳后态或来源已变化，不能补签')
+        throw new ScreenplayMessageErrorV1('msg_56a7b56a97')
       }
       const stateHash = await Dexie.waitFor(hashCanonicalValue(root.brief))
       const expectedAdoption = await Dexie.waitFor(hashCanonicalValue({ intentHash: frozen.intentHash, stateHash }))
-      if (adoptionHash && adoptionHash !== expectedAdoption) throw new Error('[screenplay-run] Brief 后态与原采纳证据不匹配')
+      if (adoptionHash && adoptionHash !== expectedAdoption) throw new ScreenplayMessageErrorV1('msg_359e301bfc')
       if (!adoptionHash) {
         adoptionHash = expectedAdoption
         snapshot = await appendBriefEvent(input.scope, snapshot, 'adoption.committed',
@@ -884,7 +897,7 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
   input = { ...input, scope: { ...input.scope },
     authorPayload: input.authorPayload === undefined ? undefined : structuredClone(input.authorPayload) }
   let snapshot = await readAgentRunV1(input.scope, input.runId); const state = await latest(input.scope, input.runId); const candidate = state.candidate
-  if (candidate.projectId !== input.scope.projectId || candidate.worldId !== input.scope.worldId || candidate.workId !== input.scope.workId) throw new Error('[screenplay-run] 候选越过当前 Work')
+  if (candidate.projectId !== input.scope.projectId || candidate.worldId !== input.scope.worldId || candidate.workId !== input.scope.workId) throw new ScreenplayMessageErrorV1('msg_4dd47feb88')
   const config = STAGES[candidate.stage]; let intent = state.intent
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   if (candidate.stage === 'adaptation-brief') return adoptScreenplayBriefAtomically(input, snapshot, state)
@@ -896,7 +909,7 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
       if (['beat-sheet','scene-card'].includes(candidate.stage) && !input.allowReplaceDownstream) {
         const scenes = await db.screenplayScenes.where('adaptationProjectId').equals(candidate.adaptationProjectId).count()
         const cards = await db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals([candidate.adaptationProjectId,candidate.sourceManifestVersion]).count()
-        if(scenes || (candidate.stage==='beat-sheet' && cards))throw new Error('重做规划需要先明确确认下游替换，候选已保留')
+        if(scenes || (candidate.stage==='beat-sheet' && cards))throw new ScreenplayMessageErrorV1('msg_8691b2c970')
       }
       const authorPayload = parseScreenplayProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
       const body = { version: 1 as const, kind: 'screenplay-professional-intent' as const, ...(input.allowReplaceDownstream ? { allowReplaceDownstream: true } : {}), candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
@@ -908,13 +921,13 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
     }
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
   }
-  if (!intent || snapshot.projection.steps[config.stepId]?.confirmation !== 'adopt') throw new Error('[screenplay-run] 候选不在可采纳状态')
+  if (!intent || snapshot.projection.steps[config.stepId]?.confirmation !== 'adopt') throw new ScreenplayMessageErrorV1('msg_f3505a4805')
   const started = snapshot.events.filter(event => event.type === 'adoption.started'
     && event.generation === snapshot.projection.generation
     && event.payload.stepId === config.stepId
     && event.payload.candidateHash === candidate.candidateHash)
   const intentHash = intent.intentHash
-  if (started.some(event => event.type === 'adoption.started' && event.payload.intentHash != null && event.payload.intentHash !== intentHash)) throw new Error('[screenplay-run] 采纳开始事件与冻结意图不匹配')
+  if (started.some(event => event.type === 'adoption.started' && event.payload.intentHash != null && event.payload.intentHash !== intentHash)) throw new ScreenplayMessageErrorV1('msg_553af046ef')
   let adoptionHash = snapshot.projection.steps[config.stepId]?.adoptionHash
   if (!adoptionHash) {
     if (!started.length) {
@@ -974,7 +987,7 @@ export async function readPendingScreenplayProfessionalCandidateV1(scope: Worksp
 
 export async function rejectScreenplayProfessionalCandidateV1(scope: WorkspaceScope, runId: number): Promise<void> {
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId)
-  if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[screenplay-run] 候选不在等待确认状态')
+  if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new ScreenplayMessageErrorV1('msg_949d6b8446')
   const config = STAGES[state.candidate.stage]
   snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: state.candidate.candidateHash, decision: 'reject' })
   await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-screenplay-${state.candidate.stage}` })
@@ -994,8 +1007,8 @@ export async function listScreenplayTasksV1(scope: WorkspaceScope) {
 export async function closeScreenplayTaskV1(scope: WorkspaceScope, runId: number) {
   const tasks = await listScreenplayTasksV1(scope)
   const task = tasks.find(row => row.id === runId)
-  if (!task) throw new Error('剧本任务不存在或已结束')
-  if (task.intent) throw new Error('已确认采纳的任务需要恢复采纳，不能丢弃正式写入证据')
+  if (!task) throw new ScreenplayMessageErrorV1('msg_a280624c58')
+  if (task.intent) throw new ScreenplayMessageErrorV1('msg_6acfd95f60')
   const snapshot = await readAgentRunV1(scope, runId)
   const inFlight = snapshot.projection.state === 'running' && snapshot.events.some(event => (
     event.type === 'model.requested' && event.generation === snapshot.projection.generation
@@ -1003,6 +1016,6 @@ export async function closeScreenplayTaskV1(scope: WorkspaceScope, runId: number
     && !snapshot.events.some(response => response.type === 'model.responded' && response.generation === event.generation
       && response.payload.stepId === event.payload.stepId && response.payload.attempt === event.payload.attempt)
   ))
-  if (inFlight) throw new Error('模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。')
+  if (inFlight) throw new ScreenplayMessageErrorV1('msg_17e592706f')
   await append(scope, snapshot, 'run.cancelled', { reason: 'author-closed-screenplay-task-no-automatic-retry' })
 }

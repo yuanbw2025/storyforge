@@ -32,5 +32,12 @@
   "townTitle": "AI town · Returning Tide",
   "townHelp": "Install a community prototype, visit residents, and experience town life.",
   "longTitle": "Novel studio · Source-work experience",
-  "longHelp": "Create an editable trial copy from an existing adaptation source work."
+  "longHelp": "Create an editable trial copy from an existing adaptation source work.",
+  "exampleCopyTitle": "{p0} (sample copy)",
+  "exampleDescription": "A built-in source story for adaptation. Continue writing in the longform workspace.",
+  "exampleHelp": "These short stories are the sources for the screenplay and comic samples. Use them to explore editing in the longform workspace; they are not completed novels.",
+  "exampleSource": "Source story · Workspace sample",
+  "readSource": "Read source story",
+  "creatingExample": "Creating…",
+  "createExample": "Create sample copy"
 }

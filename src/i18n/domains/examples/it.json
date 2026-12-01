@@ -32,5 +32,12 @@
   "townTitle": "Cittadina IA · Marea di Ritorno",
   "townHelp": "Installa un prototipo della community, visita gli abitanti e scopri la vita della cittadina.",
   "longTitle": "Laboratorio di romanzi · Scopri le opere originali",
-  "longHelp": "Crea una copia di prova modificabile da un’opera originale usata per un adattamento."
+  "longHelp": "Crea una copia di prova modificabile da un’opera originale usata per un adattamento.",
+  "exampleCopyTitle": "{p0} (copia di esempio)",
+  "exampleDescription": "Un racconto originale integrato per l’adattamento. Continua a scrivere nell’area romanzi.",
+  "exampleHelp": "Questi racconti sono le opere originali degli esempi di sceneggiatura e fumetto. Usali per esplorare la modifica nell’area romanzi; non sono romanzi completi.",
+  "exampleSource": "Racconto originale · Esempio dell’area di lavoro",
+  "readSource": "Leggi il racconto originale",
+  "creatingExample": "Creazione…",
+  "createExample": "Crea copia di esempio"
 }

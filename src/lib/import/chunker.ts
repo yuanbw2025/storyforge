@@ -70,12 +70,16 @@ export function chunkDocument(text: string, opts: ChunkOptions = {}): ChunkPlan[
  * Every input character belongs to exactly one range. Without a recognized
  * heading, preserve one complete manuscript; AI processing chunks are not chapters.
  */
-export function splitDocumentChapters(text: string): ChunkPlan[] {
+export function splitDocumentChapters(text: string, options: { fullTextLabel?: string; prefaceLabel?: string; recognizeLatinHeadings?: boolean } = {}): ChunkPlan[] {
   if (!text) return []
   const headings = findChapterBoundaries(text, NOVEL_CHAPTER_REGEX)
-  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: '全文', text }]
+  if(options.recognizeLatinHeadings) {
+    const latin = findChapterBoundaries(text, /^[^\S\r\n]*(?:#{1,6}[ \t]+)?(?:chapter|chapitre|kapitel|capitolo|cap[ií]tulo)[ \t]+(?:[0-9]+|[IVXLCDM]+)(?:[ \t]+[^\r\n]{0,200}|[ \t]*[.:—–-][^\r\n]{0,200}|[ \t]*)$/gim)
+    headings.push(...latin);headings.sort((a,b)=>a.start-b.start)
+  }
+  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: options.fullTextLabel??'全文', text }]
   const starts = headings.map(heading => ({ ...heading }))
-  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: '前言' })
+  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: options.prefaceLabel??'前言' })
   else starts[0].start = 0
   return starts.map((heading, index) => {
     const endChar = starts[index + 1]?.start ?? text.length

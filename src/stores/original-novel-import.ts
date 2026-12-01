@@ -1,3 +1,5 @@
+import type { LangCode } from '../i18n/catalog'
+import { translateWorkInfo } from '../i18n/work-info'
 import Dexie from 'dexie'
 import { db } from '../lib/db/schema'
 import { splitDocumentChapters, quickHash } from '../lib/import/chunker'
@@ -10,7 +12,7 @@ import type { Chapter, OutlineNode, WorkspaceScope } from '../lib/types'
  * append. The caller owns the native transaction; this never edits old rows. */
 export async function writeOriginalNovelChaptersV1(input: {
   scope: WorkspaceScope; text: string; filename?: string; now: number
-  parentId?: number; chapterOrder?: number
+  parentId?: number; chapterOrder?: number; locale?: LangCode
 }) {
   input = { ...input, scope: { ...input.scope } }
   if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') throw new Error('原文落章需要原生事务。')
@@ -20,16 +22,17 @@ export async function writeOriginalNovelChaptersV1(input: {
     const parent = await db.outlineNodes.get(input.parentId)
     if (!parent || parent.type !== 'volume' || !await assertRecordInScope(scope, 'outlineNodes', parent, { owner: 'work' })) throw new Error('导入卷不属于目标作品。')
   }
-  const chunks = splitDocumentChapters(input.text)
+  const locale=input.locale??'zh-CN'
+  const chunks = splitDocumentChapters(input.text, {fullTextLabel:translateWorkInfo(locale,'originalEntire'),prefaceLabel:translateWorkInfo(locale,'originalPreface'),recognizeLatinHeadings:input.locale!==undefined})
   for (let index = 0; index < chunks.length; index++) {
     const start = index === 0 ? 0 : chunks[index].startChar
     const end = index + 1 < chunks.length ? chunks[index + 1].startChar : input.text.length
-    const content = input.text.slice(start, end), title = chunks[index].label || `原作第 ${index + 1} 部分`
+    const content = input.text.slice(start, end), title = chunks[index].label || translateWorkInfo(locale,'originalPart',{p0:String(index+1)})
     const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {
       projectId: scope.projectId, parentId: input.parentId ?? null, type: 'chapter', title, summary: '',
       order: index, createdAt: input.now, updatedAt: input.now,
     }, { owner: 'work' })) as number
-    const notes = input.filename ? `原文导入来源：${input.filename}\n原文字符范围（UTF-16）：[${start}, ${end})\n原文快速指纹：${hash}` : ''
+    const notes = input.filename ? translateWorkInfo(locale,'originalNotes',{p0:input.filename,p1:String(start),p2:String(end),p3:hash!}) : ''
     await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId: scope.projectId, outlineNodeId, title,
       content: importedNovelTextToHtmlV1(content), wordCount: countWords(content), status: 'draft',
       order: (input.chapterOrder ?? 0) + index, notes, createdAt: input.now, updatedAt: input.now,
@@ -38,7 +41,7 @@ export async function writeOriginalNovelChaptersV1(input: {
   return chunks.length
 }
 
-export async function appendOriginalNovelToWorkV1(input: { scope: WorkspaceScope; text: string; filename: string }) {
+export async function appendOriginalNovelToWorkV1(input: { scope: WorkspaceScope; text: string; filename: string; locale?: LangCode }) {
   input = { ...input, scope: { ...input.scope } }
   if (!input.filename.trim() || input.filename.length > 512) throw new Error('原作来源文件名无效')
   const scope = await resolveScopeLike(input.scope)
@@ -50,7 +53,7 @@ export async function appendOriginalNovelToWorkV1(input: { scope: WorkspaceScope
     const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
     const now = Date.now()
     const parentId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {
-      projectId: scope.projectId, parentId: null, type: 'volume', title: `导入原作：${input.filename}`,
+      projectId: scope.projectId, parentId: null, type: 'volume', title: translateWorkInfo(input.locale??'zh-CN','originalVolume',{p0:input.filename}),
       summary: '', order: nodes.filter(row => row.parentId == null).reduce((max, row) => Math.max(max, row.order), -1) + 1,
       createdAt: now, updatedAt: now,
     }, { owner: 'work' })) as number

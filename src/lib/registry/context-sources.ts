@@ -1,3 +1,5 @@
+import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
+import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import { formatStoryTimelineContext, formatStoryTimelineTargetContext, formatCharacterRelationsContext, formatStoryArcsContext, formatRetrievedPassagesContext, formatCharacterPassagesContext } from '../narrative/context-text'
 import { rethrowNarrativeIndexError } from '../retrieval/index-errors'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
@@ -422,18 +424,21 @@ async function readTtrpgPlayerRuntimeContextV1(input: AssembleContextInput): Pro
   return (await import('../ttrpg/player-context')).readTtrpgPlayerRuntimeContextV1(input)
 }
 async function requireTargetAdaptation(input: AssembleContextInput): Promise<AdaptationProject> {
-  if (input.adaptationProjectId == null || !input.scope) throw new Error('[adaptation-context] 缺少目标改编 selector')
+  if (input.adaptationProjectId == null || !input.scope) throw new ScreenplayMessageErrorV1('msg_e8ca207cbf')
   const root = await db.adaptationProjects.get(input.adaptationProjectId)
   if (!root
     || root.projectId !== input.scope.projectId
     || root.worldId !== input.scope.worldId
     || root.workId !== input.scope.workId) {
-    throw new Error('[adaptation-context] 改编项目不属于当前目标 Work')
+    throw new ScreenplayMessageErrorV1('msg_e41f34dfa7')
   }
   return root
 }
 
 async function readAdaptationSourceManifestContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   const { inspectAdaptationFreshness, listActiveSourceUnits } = await loadAdaptationSourceReader()
   const [units, freshness] = await Promise.all([
@@ -441,28 +446,32 @@ async function readAdaptationSourceManifestContext(input: AssembleContextInput):
     inspectAdaptationFreshness(root.id!),
   ])
   return [
-    '【改编来源清单】',
-    `媒介：${root.medium}`,
-    `清单版本：v${root.activeSourceManifestVersion}`,
-    `清单哈希：${root.activeSourceManifestHash}`,
-    `来源覆盖：${root.sourceCoverage}`,
-    `来源状态：${freshness.status}`,
-    ...units.map(unit => `- ${unit.sourceUnitKey}｜${unit.sourceKind}｜${unit.label}｜顺序 ${unit.order}｜${unit.wordCount} 字｜hash ${unit.contentHash}｜摘要：${unit.summary}`),
-    ...(freshness.changes.length ? ['变化：', ...freshness.changes.map(change => `- ${change.kind}｜${change.sourceUnitKey}｜${change.label}`)] : []),
+    native('msg_43491837bf'),
+    native('msg_1496eaa412', { p0: String(root.medium) }),
+    native('msg_fa28d6a931', { p0: String(root.activeSourceManifestVersion) }),
+    native('msg_3bce4dec8e', { p0: String(root.activeSourceManifestHash) }),
+    native('msg_f4569629ee', { p0: String(root.sourceCoverage) }),
+    native('msg_802a3e62b2', { p0: String(freshness.status) }),
+    ...units.map(unit => native('msg_b2575734d8', { p0: String(unit.sourceUnitKey), p1: String(unit.sourceKind), p2: String(unit.label), p3: String(unit.order), p4: String(unit.wordCount), p5: String(unit.contentHash), p6: String(unit.summary) })),
+    ...(freshness.changes.length ? [native('msg_d0cb3195ab'), ...freshness.changes.map(change => `- ${change.kind}｜${change.sourceUnitKey}｜${change.label}`)] : []),
   ].join('\n')
 }
 
 async function readAdaptationSourceContentContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   const { readAdaptationSourceContent } = await loadAdaptationSourceReader()
   const slice = await readAdaptationSourceContent({
+    locale: input.locale,
     targetScope: input.scope!,
     adaptationProjectId: root.id!,
     manifestVersion: input.adaptationSourceManifestVersion!,
     sourceUnitKeys: input.adaptationSourceUnitKeys!,
   })
   return [
-    `【改编来源正文｜manifest v${slice.manifestVersion}｜${slice.sourceManifestHash}】`,
+    native('msg_2838259900', { p0: String(slice.manifestVersion), p1: String(slice.sourceManifestHash) }),
     ...slice.units.map(unit => [
       `--- ${unit.sourceUnitKey}｜${unit.sourceKind}｜${unit.label}｜hash ${unit.contentHash} ---`,
       unit.content,
@@ -471,18 +480,27 @@ async function readAdaptationSourceContentContext(input: AssembleContextInput): 
 }
 
 async function readAdaptationBriefContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (!root.brief || root.briefSourceManifestVersion !== root.activeSourceManifestVersion) return ''
-  return `【已确认改编 Brief｜manifest v${root.briefSourceManifestVersion}】\n${JSON.stringify(root.brief)}`
+  return native('msg_3fa542b4a3', { p0: String(root.briefSourceManifestVersion), p1: String(JSON.stringify(root.brief)) })
 }
 
 async function readAdaptationPlanContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (!root.plan || root.planSourceManifestVersion !== root.activeSourceManifestVersion) return ''
-  return `【已确认改编计划｜manifest v${root.planSourceManifestVersion}】\n${JSON.stringify(root.plan)}`
+  return native('msg_8670a5b3b2', { p0: String(root.planSourceManifestVersion), p1: String(JSON.stringify(root.plan)) })
 }
 
 async function readAdaptationSourceFactsContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   const { listAdaptationAnalysisV1 } = await import('../adaptation/analysis')
   const analysis = await listAdaptationAnalysisV1({
@@ -494,13 +512,16 @@ async function readAdaptationSourceFactsContext(input: AssembleContextInput): Pr
   const edges = analysis.edges.filter(item => item.authorStatus === 'confirmed')
   if (!facts.length && !edges.length) return ''
   return [
-    `【已确认来源事实与因果图｜manifest v${root.activeSourceManifestVersion}】`,
+    native('msg_5bb15c3c92', { p0: String(root.activeSourceManifestVersion) }),
     ...facts.map(fact => `FACT ${fact.stableKey}｜${fact.kind}｜${fact.statement}｜subjects ${fact.subjectKeys.join(', ') || '-'}｜sources ${fact.sourceUnitKeys.join(', ')}`),
     ...edges.map(edge => `EDGE ${edge.stableKey}｜${edge.fromFactKey} -${edge.relation}-> ${edge.toFactKey}｜${edge.rationale}｜sources ${edge.sourceUnitKeys.join(', ')}`),
   ].join('\n')
 }
 
 async function readAdaptationDecisionsContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   const { listAdaptationAnalysisV1 } = await import('../adaptation/analysis')
   const { decisions } = await listAdaptationAnalysisV1({
@@ -511,24 +532,30 @@ async function readAdaptationDecisionsContext(input: AssembleContextInput): Prom
   const confirmed = decisions.filter(item => item.authorStatus === 'confirmed')
   if (!confirmed.length) return ''
   return [
-    `【已确认改编决策｜manifest v${root.activeSourceManifestVersion}】`,
-    ...confirmed.map(decision => `- ${decision.stableKey}｜${decision.action}｜facts ${decision.sourceFactKeys.join(', ') || '(新增)'}｜targets ${decision.targetKeys.join(', ') || '-'}｜${decision.rationale}`),
+    native('msg_789a0661e6', { p0: String(root.activeSourceManifestVersion) }),
+    ...confirmed.map(decision => native('msg_13637e7df1', { p0: String(decision.stableKey), p1: String(decision.action), p2: String(decision.sourceFactKeys.join(', ') || native('msg_f6680d4970')), p3: String(decision.targetKeys.join(', ') || '-'), p4: String(decision.rationale) })),
   ].join('\n')
 }
 
 async function readScreenplayCurrentScenesContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'screenplay' || !input.screenplaySceneIds?.length) return ''
   const scenes = await db.screenplayScenes.bulkGet(input.screenplaySceneIds)
-  if (scenes.some(scene => !scene || scene.adaptationProjectId !== root.id || scene.workId !== root.workId)) throw new Error('[screenplay-context] 场景选择越界')
-  return ['【当前剧本场景】', ...(scenes as NonNullable<typeof scenes[number]>[]).map(scene => [
-    `--- ${scene.stableKey}｜第 ${scene.episodeNumber} 集第 ${scene.sceneNumber} 场｜${scene.intExt} ${scene.location} - ${scene.timeOfDay}｜${scene.status}｜${scene.estimatedSeconds}s ---`,
-    `目的：${scene.summary}`,
+  if (scenes.some(scene => !scene || scene.adaptationProjectId !== root.id || scene.workId !== root.workId)) throw new ScreenplayMessageErrorV1('msg_f096489bab')
+  return [native('msg_50d5198ac1'), ...(scenes as NonNullable<typeof scenes[number]>[]).map(scene => [
+    native('msg_1a2f990394', { p0: String(scene.stableKey), p1: String(scene.episodeNumber), p2: String(scene.sceneNumber), p3: String(scene.intExt), p4: String(scene.location), p5: String(scene.timeOfDay), p6: String(scene.status), p7: String(scene.estimatedSeconds) }),
+    native('msg_f7a6be59ba', { p0: String(scene.summary) }),
     ...scene.blocks.map(block => block.type === 'character' ? `${block.type}｜${block.name}${block.extension ? ` (${block.extension})` : ''}` : `${block.type}｜${block.text}`),
   ].join('\n'))].join('\n\n')
 }
 
 async function readScreenplayBeatsContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'screenplay') return ''
   const beats = await db.screenplayBeats
@@ -537,12 +564,15 @@ async function readScreenplayBeatsContext(input: AssembleContextInput): Promise<
     .sortBy('order')
   if (!beats.length) return ''
   return [
-    `【已确认 Beat Sheet｜manifest v${root.activeSourceManifestVersion}】`,
-    ...beats.map(beat => `${beat.stableKey}｜${beat.scope}｜第 ${beat.episodeNumber} 集｜${beat.sectionKey}｜${beat.objective} → ${beat.turn} → ${beat.outcome}｜冲突：${beat.conflict}｜${beat.estimatedSeconds}s｜facts ${beat.causalFactKeys.join(', ') || '-'}｜decisions ${beat.decisionKeys.join(', ')}｜sources ${beat.sourceUnitKeys.join(', ')}`),
+    native('msg_c295f1fba9', { p0: String(root.activeSourceManifestVersion) }),
+    ...beats.map(beat => native('msg_93ba5cf788', { p0: String(beat.stableKey), p1: String(beat.scope), p2: String(beat.episodeNumber), p3: String(beat.sectionKey), p4: String(beat.objective), p5: String(beat.turn), p6: String(beat.outcome), p7: String(beat.conflict), p8: String(beat.estimatedSeconds), p9: String(beat.causalFactKeys.join(', ') || '-'), p10: String(beat.decisionKeys.join(', ')), p11: String(beat.sourceUnitKeys.join(', ')) })),
   ].join('\n')
 }
 
 async function readScreenplaySceneCardsContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'screenplay') return ''
   const cards = await db.screenplaySceneCards
@@ -551,12 +581,15 @@ async function readScreenplaySceneCardsContext(input: AssembleContextInput): Pro
     .sortBy('order')
   if (!cards.length) return ''
   return [
-    `【已确认 Scene Cards｜manifest v${root.activeSourceManifestVersion}】`,
-    ...cards.map(card => `${card.stableKey}｜beat ${card.beatKey}｜第 ${card.episodeNumber} 集第 ${card.sceneNumber} 场｜目的：${card.purpose}｜冲突：${card.conflict}｜进入：${card.entryState}｜可视动作：${card.visibleAction}｜揭示：${card.informationReveal}｜退出：${card.exitState}｜${card.estimatedSeconds}s｜sources ${card.sourceUnitKeys.join(', ')}`),
+    native('msg_b636166fdf', { p0: String(root.activeSourceManifestVersion) }),
+    ...cards.map(card => native('msg_5ffe6db516', { p0: String(card.stableKey), p1: String(card.beatKey), p2: String(card.episodeNumber), p3: String(card.sceneNumber), p4: String(card.purpose), p5: String(card.conflict), p6: String(card.entryState), p7: String(card.visibleAction), p8: String(card.informationReveal), p9: String(card.exitState), p10: String(card.estimatedSeconds), p11: String(card.sourceUnitKeys.join(', ')) })),
   ].join('\n')
 }
 
 async function readScreenplayReviewIssuesContext(input: AssembleContextInput): Promise<string> {
+  const preparing = screenplayContextTranslatorV1(input.locale ?? 'zh-CN')
+  const native = await (Dexie.currentTransaction ? Dexie.waitFor(preparing) : preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'screenplay') return ''
   const issues = await db.screenplayReviewIssues
@@ -566,8 +599,8 @@ async function readScreenplayReviewIssuesContext(input: AssembleContextInput): P
   const open = issues.filter(issue => issue.status === 'open')
   if (!open.length) return ''
   return [
-    `【开放剧本审查问题｜manifest v${root.activeSourceManifestVersion}】`,
-    ...open.map(issue => `${issue.stableKey}｜${issue.category}/${issue.severity}｜scene ${issue.sceneKey}${issue.blockId ? ` block ${issue.blockId}` : ''}｜scene revision ${issue.reviewedSceneRevision}｜证据：${issue.evidence}｜问题：${issue.problem}｜建议：${issue.suggestion}`),
+    native('msg_5da823aed4', { p0: String(root.activeSourceManifestVersion) }),
+    ...open.map(issue => native('msg_f49ebc0c77', { p0: String(issue.stableKey), p1: String(issue.category), p2: String(issue.severity), p3: String(issue.sceneKey), p4: String(issue.blockId ? ` block ${issue.blockId}` : ''), p5: String(issue.reviewedSceneRevision), p6: String(issue.evidence), p7: String(issue.problem), p8: String(issue.suggestion) })),
   ].join('\n')
 }
 

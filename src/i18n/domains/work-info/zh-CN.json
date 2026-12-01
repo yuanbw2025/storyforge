@@ -100,5 +100,10 @@
   "saveStatusHelp": "已保存到本机表示数据库已确认；在同一浏览器、同一站点重开可保留。云同步和外部备份需分别完成。",
   "composingStatus": "正在输入，完成后自动保存。",
   "savedLocalStatus": "已保存到本机",
-  "readingSaveStatus": "正在读取本机保存状态…"
+  "readingSaveStatus": "正在读取本机保存状态…",
+  "originalEntire": "全文",
+  "originalPreface": "前言",
+  "originalPart": "原作第 {p0} 部分",
+  "originalVolume": "导入原作：{p0}",
+  "originalNotes": "原文导入来源：{p0}\n原文字符范围（UTF-16）：[{p1}, {p2})\n原文快速指纹：{p3}"
 }

@@ -85,6 +85,20 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/(?:components\/screenplay\/|lib\/screenplay\/|lib\/adaptation\/|i18n\/(?:domains\/screenplay-(?:ui|generation|diagnostics)\/|screenplay-))/.test(path)
+    || /^showcase\/screenplay\//.test(path)
+    || ['src/pages/ScreenplayPage.tsx', 'src/lib/examples/screenplay-editions.ts', 'src/components/examples/SourceExamples.tsx',
+      'src/lib/registry/context-sources.ts', 'tests/fixtures/i18n/screenplay-legacy-prompts-v1.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-screenplay.test.tsx', 'tests/regression/R-I18N-screenplay-reader.test.tsx',
+      'tests/regression/R-SCREEN1A-screenplay-scenes.test.ts', 'tests/regression/R-SCREEN2-professional-pipeline.test.ts',
+      'tests/regression/R-SCREEN3-showcase-placement.test.tsx', 'tests/regression/R-SCREEN4-ui-integration.test.ts',
+      'tests/regression/R-SCREEN5-planning-refresh.test.tsx', 'tests/regression/R-SCREEN6-layout-fields.test.tsx',
+      'tests/regression/R-QUALITY017-screenplay-frozen-intent.test.ts', 'tests/regression/R-B31A-SCREENPLAY-INPUT-BUDGET-V1.test.ts')
+  }
+  if (paths.some(path=>['src/lib/import/chunker.ts','src/stores/original-novel-import.ts','src/lib/workspace/workspace-allocation.ts',
+    'src/components/examples/SourceExamples.tsx'].includes(path)||/^src\/i18n\/domains\/work-info\//.test(path))) {
+    units.push('tests/regression/R-I18N-screenplay.test.tsx','tests/regression/R-033-original-import-entry.test.ts','tests/regression/R-033-original-current-work.test.ts')
+  }
   if (paths.some(path => /^src\/(?:components\/short-novel\/|lib\/short-novel\/|i18n\/(?:domains\/(?:short-novel|examples)\/|(?:short-novel|examples)\.))/.test(path)
     || /^showcase\/short-novel\//.test(path)
     || ['src/pages/ShortformPage.tsx', 'src/components/examples/ExampleLibrary.tsx', 'src/lib/agent/run/short-novel-durable.ts',

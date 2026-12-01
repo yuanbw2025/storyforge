@@ -1,5 +1,9 @@
+import { getLang, useTranslation } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { loadScreenplayEditionV1 } from '../../lib/examples/screenplay-editions'
+import { screenplayUiTextV1, screenplayOwnedLabelV1, screenplayFailureTextV1 } from '../../i18n/screenplay-ui'
 import { useExampleReader } from '../examples/useExampleReader'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useState, type CSSProperties } from 'react'
 import { ArrowRight, Download, X } from 'lucide-react'
 import nightFountain from '../../../showcase/screenplay/night-last-stop/night-last-stop-final.fountain?raw'
@@ -72,17 +76,35 @@ function downloadFountain(screenplay: ShowcaseScreenplay): void {
 }
 
 export default function ScreenplayShowcase() {
-  const [selected, setSelected] = useState<ShowcaseScreenplay | null>(null)
-  const close = useCallback(() => setSelected(null), [])
-  useExampleReader(Boolean(selected), close)
+  const { lang } = useTranslation()
+  const [edition, setEdition] = useState<{ locale: LangCode; sources: Record<string, string>; error?: unknown }>({ locale: 'zh-CN', sources: {} })
+  useEffect(() => {
+    if (lang === 'zh-CN') return
+    let current = true
+    void Promise.all(SCREENPLAY_SHOWCASES.map(async item => [item.slug, await loadScreenplayEditionV1(item.slug, lang, 'screenplay.fountain')] as const))
+      .then(rows => { if (current) setEdition({ locale: lang, sources: Object.fromEntries(rows) }) })
+      .catch(error => { if (current) setEdition({ locale: lang, sources: {}, error }) })
+    return () => { current = false }
+  }, [lang])
+  const loaded = lang === 'zh-CN' || edition.locale === lang && !edition.error
+  const screenplays = SCREENPLAY_SHOWCASES.map(item => ({ ...item,
+    title: screenplayOwnedLabelV1(lang, item.title), genre: screenplayOwnedLabelV1(lang, item.genre), format: screenplayOwnedLabelV1(lang, item.format),
+    scale: screenplayOwnedLabelV1(lang, item.scale), promise: screenplayOwnedLabelV1(lang, item.promise),
+    fountain: lang === 'zh-CN' ? item.fountain : loaded ? edition.sources[item.slug] : '',
+  }))
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const selected = screenplays.find(item => item.slug === selectedSlug)
+  const setSelected = (item: ShowcaseScreenplay | null) => setSelectedSlug(item?.slug ?? null)
+  const close = useCallback(() => setSelectedSlug(null), [])
+  useExampleReader(Boolean(selectedSlug), close)
 
   return <section className="screenplay-showcase" data-testid="screenplay-showcase" aria-labelledby="screenplay-showcase-title">
     <header className="screenplay-showcase-heading">
-      <div><span>PRODUCED IN STORYFORGE</span><h2 id="screenplay-showcase-title">从小说素材，到可以交付的剧本</h2></div>
-      <p>电影式短片、竖屏连载、古装短剧与群像喜剧。每套样片都有来源小说、专业 Fountain / FDX 和审查证据。</p>
+      <div><span>{screenplayUiTextV1(getLang(), 'producedInStoryForge')}</span><h2 id="screenplay-showcase-title">{screenplayUiTextV1(getLang(), 'msg_fd4e7b75ff')}</h2></div>
+      <p>{screenplayUiTextV1(getLang(), 'msg_a9893f0352')}</p>
     </header>
     <div className="screenplay-showcase-grid">
-      {SCREENPLAY_SHOWCASES.map((screenplay, index) => <article
+      {screenplays.map((screenplay, index) => <article
         className="screenplay-showcase-card"
         key={screenplay.slug}
         style={{ '--screenplay-accent': screenplay.accent } as CSSProperties}
@@ -97,18 +119,18 @@ export default function ScreenplayShowcase() {
           <p>{screenplay.promise}</p>
           <small>{screenplay.format}<b />{screenplay.scale}</small>
         </div>
-        <button type="button" onClick={() => setSelected(screenplay)} aria-label={`查看专业剧本《${screenplay.title}》`}>查看剧本成品<ArrowRight /></button>
+        <button type="button" onClick={() => setSelected(screenplay)} aria-label={screenplayUiTextV1(getLang(), 'msg_fc501a3206', { p0: String(screenplay.title) })}>{screenplayUiTextV1(getLang(), 'msg_bf4cdad8c8')}<ArrowRight /></button>
       </article>)}
     </div>
     {selected && <div className="screenplay-showcase-modal" role="dialog" aria-modal="true" aria-labelledby="screenplay-reader-title" onMouseDown={event => { if (event.currentTarget === event.target) setSelected(null) }}>
       <article>
         <header>
-          <div><span>{selected.genre} · {selected.format}</span><h2 id="screenplay-reader-title">《{selected.title}》</h2><small>{selected.scale}</small></div>
-          <div><button type="button" onClick={() => downloadFountain(selected)}><Download />下载 Fountain</button><button type="button" className="icon" aria-label="关闭剧本预览" onClick={() => setSelected(null)}><X /></button></div>
+          <div><span>{selected.genre} · {selected.format}</span><h2 id="screenplay-reader-title">{selected.title}</h2><small>{selected.scale}</small></div>
+          <div><button type="button" disabled={!loaded} onClick={() => downloadFountain(selected)}><Download />{screenplayUiTextV1(getLang(), 'msg_be2587a89f')}</button><button type="button" className="icon" aria-label={screenplayUiTextV1(getLang(), 'msg_660747ede0')} onClick={() => setSelected(null)}><X /></button></div>
         </header>
         <div className="screenplay-showcase-reader">
 
-          <pre>{selected.fountain}</pre>
+          {loaded ? <pre>{selected.fountain}</pre> : <p role="status">{edition.locale === lang && edition.error ? screenplayFailureTextV1(lang, edition.error) : screenplayUiTextV1(lang, 'msg_c4c8fce516')}</p>}
         </div>
       </article>
     </div>}

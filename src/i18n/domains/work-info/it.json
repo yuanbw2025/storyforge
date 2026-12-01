@@ -102,5 +102,10 @@
   "saveStatusHelp": "Salvato localmente significa che il database ha confermato i contenuti. Possono essere conservati riaprendo lo stesso sito nello stesso browser. La sincronizzazione cloud e i backup esterni sono passaggi separati.",
   "composingStatus": "Inserimento in corso. Le modifiche verranno salvate automaticamente al termine.",
   "savedLocalStatus": "Salvato localmente",
-  "readingSaveStatus": "Lettura dello stato di salvataggio locale…"
+  "readingSaveStatus": "Lettura dello stato di salvataggio locale…",
+  "originalEntire": "Testo completo",
+  "originalPreface": "Prefazione",
+  "originalPart": "Parte {p0} dell’opera originale",
+  "originalVolume": "Opera originale importata: {p0}",
+  "originalNotes": "Origine del testo importato: {p0}\nIntervallo di caratteri originale (UTF-16): [{p1}, {p2})\nImpronta rapida dell’originale: {p3}"
 }

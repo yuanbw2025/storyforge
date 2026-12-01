@@ -1,8 +1,8 @@
 # 安装与启动
 
-## 当前稳定版：v4.0.9
+## 当前稳定版：v4.0.11
 
-下载 [v4.0.9](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9) 并核对 `SHA256SUMS.txt`。Arch x86_64 使用 `sudo pacman -U StoryForge-4.0.9-arch-x64.pkg.tar.zst`；其他 Linux 可使用便携 ZIP。升级前保存编辑、导出完整备份，替换程序时保留用户目录。详见[版本兼容](/updates/compatibility)。
+下载 [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) 并核对 `SHA256SUMS.txt`。Arch x86_64 使用 `sudo pacman -U StoryForge-4.0.11-arch-x64.pkg.tar.zst`；其他 Linux 可使用便携 ZIP。升级前保存编辑、导出完整备份，替换程序时保留用户目录。详见[版本兼容](/updates/compatibility)。
 
 <details>
 <summary>早期安装说明（历史）</summary>

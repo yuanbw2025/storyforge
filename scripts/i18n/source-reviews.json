@@ -9794,6 +9794,60 @@
           "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
         }
       ]
+    },
+    {
+      "file": "src/components/examples/SourceExamples.tsx",
+      "contentHash": "0238041b13d801fe2d28ce16709d2744cfd16c35dd97c7bb989795834ccdb3de",
+      "literalHash": "d9c7e3a61ddf8967debc97b3b076f8a4fa9a1b737802c01e6157dd073a891ea5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Static import.meta.glob path for owned source-story editions. The braces and hyphenated filename are machine paths, not UI copy; native source text is supplied by complete locale assets.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-screenplay.test.tsx",
+          "sha256": "756dba327e747bdf1440b201b8ac39054301ca70fde308fd14fd72f5ead49d2c"
+        },
+        {
+          "path": "tests/regression/R-I18N-screenplay-reader.test.tsx",
+          "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "literalHash": "2848eec2cf344920948761b3ebbc7b735a45911ca16010e23fbc3bb01349efa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTML, CSS and font-family literals are export syntax. Existing author fields and frozen release text remain original; six-language print metadata and frozen exports are exercised by the screenplay lifecycle regression.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-screenplay.test.tsx",
+          "sha256": "756dba327e747bdf1440b201b8ac39054301ca70fde308fd14fd72f5ead49d2c"
+        },
+        {
+          "path": "tests/regression/R-I18N-screenplay-reader.test.tsx",
+          "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "literalHash": "acd266039248e7942b3dc29006865a88ac961b2799349d596d2aa634244dd7f3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTML, CSS and font-family literals are export syntax. Existing author fields and frozen release text remain original; six-language print metadata and frozen exports are exercised by the screenplay lifecycle regression.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-screenplay.test.tsx",
+          "sha256": "756dba327e747bdf1440b201b8ac39054301ca70fde308fd14fd72f5ead49d2c"
+        },
+        {
+          "path": "tests/regression/R-I18N-screenplay-reader.test.tsx",
+          "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
+        }
+      ]
     }
   ]
 }

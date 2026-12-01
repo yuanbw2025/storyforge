@@ -32,5 +32,12 @@
   "townTitle": "Ville IA · Retour de Marée",
   "townHelp": "Installez un prototype de la communauté, rendez visite aux habitants et découvrez la vie de la ville.",
   "longTitle": "Atelier de roman · Découverte des œuvres sources",
-  "longHelp": "Créez une copie d’essai modifiable à partir d’une œuvre source d’adaptation."
+  "longHelp": "Créez une copie d’essai modifiable à partir d’une œuvre source d’adaptation.",
+  "exampleCopyTitle": "{p0} (copie d’exemple)",
+  "exampleDescription": "Une histoire source intégrée pour l’adaptation. Poursuivez l’écriture dans l’atelier de roman.",
+  "exampleHelp": "Ces nouvelles sont les œuvres sources des exemples de scénarios et de bandes dessinées. Utilisez-les pour découvrir l’édition dans l’atelier de roman ; ce ne sont pas des romans achevés.",
+  "exampleSource": "Œuvre source · Exemple d’atelier",
+  "readSource": "Lire l’œuvre source",
+  "creatingExample": "Création…",
+  "createExample": "Créer une copie d’exemple"
 }

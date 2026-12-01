@@ -32,5 +32,12 @@
   "townTitle": "KI-Stadt · Rückkehrende Flut",
   "townHelp": "Installieren Sie einen Community-Prototyp, besuchen Sie die Bewohner und erleben Sie das Stadtleben.",
   "longTitle": "Romanwerkstatt · Originalwerke entdecken",
-  "longHelp": "Erstellen Sie eine bearbeitbare Testkopie eines vorhandenen Adaptionsoriginals."
+  "longHelp": "Erstellen Sie eine bearbeitbare Testkopie eines vorhandenen Adaptionsoriginals.",
+  "exampleCopyTitle": "{p0} (Beispielkopie)",
+  "exampleDescription": "Eine integrierte Vorlage für Adaptionen. Schreibe im Romanarbeitsbereich weiter.",
+  "exampleHelp": "Diese Kurzgeschichten sind die Vorlagen der Drehbuch- und Comicbeispiele. Erkunde damit die Bearbeitung im Romanarbeitsbereich; es sind keine abgeschlossenen Romane.",
+  "exampleSource": "Originalgeschichte · Arbeitsbereich erkunden",
+  "readSource": "Originalgeschichte lesen",
+  "creatingExample": "Wird erstellt…",
+  "createExample": "Beispielkopie erstellen"
 }

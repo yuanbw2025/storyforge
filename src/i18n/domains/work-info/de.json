@@ -102,5 +102,10 @@
   "saveStatusHelp": "Lokal gespeichert bedeutet, dass die Datenbank den Inhalt bestätigt hat. Er kann beim erneuten Öffnen derselben Website im selben Browser erhalten bleiben. Cloud-Synchronisierung und externe Sicherungen sind getrennte Schritte.",
   "composingStatus": "Eingabe läuft. Änderungen werden nach Abschluss automatisch gespeichert.",
   "savedLocalStatus": "Lokal gespeichert",
-  "readingSaveStatus": "Lokaler Speicherstatus wird gelesen…"
+  "readingSaveStatus": "Lokaler Speicherstatus wird gelesen…",
+  "originalEntire": "Gesamtes Manuskript",
+  "originalPreface": "Vorwort",
+  "originalPart": "Teil {p0} der Vorlage",
+  "originalVolume": "Importierte Vorlage: {p0}",
+  "originalNotes": "Importierte Quelle: {p0}\nZeichenbereich im Original (UTF-16): [{p1}, {p2})\nSchnellprüfwert des Originals: {p3}"
 }

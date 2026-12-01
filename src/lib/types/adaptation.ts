@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import type { MotionDramaTargetSpecV1 } from './motion-drama'
 
 export type AdaptationMedium = 'screenplay' | 'comic' | 'motion-drama'
@@ -53,7 +54,7 @@ export interface AdaptationPlanV1 {
 
 export interface ScreenplayTargetSpecV1 {
   format: 'film' | 'series' | 'short-drama'
-  language: 'zh-CN'
+  language: LangCode
   episodeCount: number | null
   targetMinutesPerEpisode: number
   rating: string

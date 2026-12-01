@@ -17,9 +17,9 @@ afterEach(async () => { await act(async () => root?.unmount()); host?.remove() }
 
 it('pairs short metadata while retaining full-width narrative and unchanged field labels', async () => {
   await draw({ language: 'zh-CN', rating: 'PG-13', sectionTitle: '第一幕', objective: '抵达车站', statement: '她选择留下', audience: '中文观众' })
-  for (const name of ['语言', '内容分级', '幕或段落名称', '目标观众']) expect(label(name).classList.contains('sp-wide')).toBe(false)
+  for (const name of ['内容分级', '幕或段落名称', '目标观众']) expect(label(name).classList.contains('sp-wide')).toBe(false)
   for (const name of ['叙事目标', '原作事实']) expect(label(name).classList.contains('sp-wide')).toBe(true)
-  expect(host.querySelector('[aria-label="语言"]')?.getAttribute('rows')).toBe('2')
+  expect(host.querySelector('[aria-label="语言"]')).toBeNull()
 })
 
 it('keeps multi-select reference values and emits the same selected source keys', async () => {

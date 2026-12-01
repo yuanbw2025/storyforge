@@ -32,5 +32,12 @@
   "townTitle": "AI 小镇 · 回潮镇",
   "townHelp": "安装社区原型，拜访居民、体验小镇生活。",
   "longTitle": "长篇工作台 · 原作体验",
-  "longHelp": "用已有改编原作创建可编辑的体验副本。"
+  "longHelp": "用已有改编原作创建可编辑的体验副本。",
+  "exampleCopyTitle": "{p0}（体验副本）",
+  "exampleDescription": "来自项目内置改编原作，可在长篇工作台继续创作。",
+  "exampleHelp": "这些是剧本、漫画的短篇原作。可用来体验长篇工作台的编辑流程，尚不是写完的长篇作品。",
+  "exampleSource": "改编原作 · 工作台体验",
+  "readSource": "阅读原作",
+  "creatingExample": "正在创建…",
+  "createExample": "创建体验副本"
 }
