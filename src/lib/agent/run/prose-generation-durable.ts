@@ -1,4 +1,6 @@
 import Dexie from 'dexie'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
 import { db } from '../../db/schema'
 import { observeDuplicatedProseFrameV1 } from '../../prose/provider-frame-observation'
 import { normalizeProseForEditorV1, plainTextToHtml } from '../../utils/html'
@@ -141,6 +143,7 @@ export interface ProseGenerationSemanticReviewEvidenceV1 {
 }
 
 export interface ProseGenerationCandidateV1 {
+  instructionLanguage?: import('../../../i18n/prose-authoring-source').ProseInstructionLanguageV1
   taskLengthV2?: import('./prose-length-task-v2').ProseTaskCandidateEvidenceV2
   lengthObservation?: ProseLengthObservationV1
   version: 1
@@ -171,13 +174,17 @@ export interface ProseGenerationCandidateV1 {
 
 async function assertProseTaskCandidateV2(scope: WorkspaceScope, candidate: ProseGenerationCandidateV1, snapshot?: AgentRunSnapshotV1) {
   if (snapshot && isProseGenerationRunV4(snapshot) !== Boolean(candidate.taskLengthV2)) throw new Error('正文候选与新旧 Run 身份不一致。')
-  if (!candidate.taskLengthV2) return null
+  if (!candidate.taskLengthV2) {
+    if (candidate.instructionLanguage !== undefined) throw new ProseInstructionErrorV1('errorInvalid')
+    return null
+  }
   const { assertProseTaskCandidateEvidenceV2 } = await import('./prose-length-task-v2')
   const proof = await assertProseTaskCandidateEvidenceV2({ scope, runId: candidate.durable.runId, text: candidate.outputText, evidence: candidate.taskLengthV2 })
   if (candidate.projectId !== proof.root.scope.projectId || candidate.chapterId !== proof.root.chapterId
     || candidate.worldGroupId !== proof.root.worldGroupId || candidate.operation !== proof.root.operation
     || candidate.sourceTextHash !== proof.root.sourceTextHash || candidate.contentRevision.vectorHash !== proof.root.contentRevision.vectorHash
     || candidate.informationBoundaryHash !== proof.root.informationBoundary.manifestHash
+    || JSON.stringify(candidate.instructionLanguage) !== JSON.stringify(proof.root.instructionLanguage)
     || (candidate.perspectiveCharacterId ?? null) !== proof.root.informationBoundary.perspectiveCharacterId
     || candidate.perspectiveFromChapter !== proof.root.perspectiveFromChapter || candidate.durable.contextManifestHash !== proof.round.manifestHash
     || candidate.outputTextHash !== await hashCanonicalValue(candidate.outputText) || candidate.durable.candidateHash !== candidate.outputTextHash) {
@@ -1096,6 +1103,7 @@ function isProseGenerationCandidate(value: unknown): value is ProseGenerationCan
   if (!valid) return false
   try {
     candidate.contentRevision = parseWorkspaceContentRevisionV1(candidate.contentRevision)
+    if (candidate.instructionLanguage !== undefined) candidate.instructionLanguage = parseProseInstructionLanguageV1(candidate.instructionLanguage)
     if (candidate.lengthObservation !== undefined) candidate.lengthObservation = parseProseLengthObservationV1(candidate.lengthObservation)
     if (candidate.taskLengthV2 !== undefined) {
       const evidence = candidate.taskLengthV2
@@ -1466,9 +1474,10 @@ export async function isProseGenerationCandidateCurrentV1(
       outlineNodeId: chapter.outlineNodeId,
       worldGroupId: candidate.worldGroupId,
       perspectiveCharacterId: candidate.perspectiveCharacterId ?? null,
+      ...(candidate.instructionLanguage === undefined ? {} : { analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 }),
     })
     return boundary.manifestHash === candidate.informationBoundaryHash
-      && validateProseInformationBoundaryV1(candidate.outputText, boundary).length === 0
+      && validateProseInformationBoundaryV1(candidate.outputText, boundary, candidate.instructionLanguage?.locale).length === 0
   } catch {
     return false
   }
@@ -1857,10 +1866,11 @@ async function verifyProseGenerationRunState(input: {
     outlineNodeId: chapter.outlineNodeId,
     worldGroupId: input.candidate.worldGroupId,
     perspectiveCharacterId: input.candidate.perspectiveCharacterId ?? null,
+    ...(input.candidate.instructionLanguage === undefined ? {} : { analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 }),
   })
   if (
     currentBoundary.manifestHash !== input.candidate.informationBoundaryHash
-    || validateProseInformationBoundaryV1(input.candidate.outputText, currentBoundary).length > 0
+    || validateProseInformationBoundaryV1(input.candidate.outputText, currentBoundary, input.candidate.instructionLanguage?.locale).length > 0
   ) throw new Error('正文生成终态校验发现信息边界已变化或候选包含提前泄漏。')
   const verifierSetVersion = isProseGenerationRunV4(snapshot) ? PROSE_GENERATION_VERIFIER_SET_V4 : semanticRequired
     ? PROSE_GENERATION_VERIFIER_SET_V3

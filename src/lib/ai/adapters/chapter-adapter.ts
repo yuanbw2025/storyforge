@@ -12,9 +12,12 @@ import { proseLengthExpectationV1 } from '../../prose/length-observation'
 import { SCENE_EXECUTION_GUIDANCE_V1 } from '../../prose/scene-craft'
 import { getLang, type LangCode } from '../../../i18n'
 import { describeProseLengthPlan, ProseGenerationError, translateProseGeneration } from '../../../i18n/prose-generation'
+import { proseAuthoringTranslatorV1 } from '../../../i18n/prose-authoring-source'
 
 export interface RunOptions {
   locale?: LangCode
+  /** Detached template selected by the owning run before asynchronous work. */
+  template?: PromptTemplate
   parameterValues?: Record<string, unknown>
   overrides?: { systemPrompt?: string; userPromptTemplate?: string }
   continuity?: {
@@ -53,6 +56,7 @@ export function buildChapterTaskRequestV2(input: {
   parameterValues?: Record<string, unknown>
   overrides?: RunOptions['overrides']
   locale?: LangCode
+  template?: PromptTemplate
 }): ChapterPromptRequestV2 {
   const locale = input.locale ?? getLang()
   let plan: TaskLengthPlanV1
@@ -62,7 +66,7 @@ export function buildChapterTaskRequestV2(input: {
     || plan.basis !== (input.operation === 'continue' ? 'additional-text' : 'final-text')) {
     throw new ProseGenerationError(locale, 'planMismatch')
   }
-  const template = usePromptStore.getState().getActive(input.operation === 'continue' ? 'chapter.continue' : 'chapter.content', locale)
+  const template = input.template ?? usePromptStore.getState().getActive(input.operation === 'continue' ? 'chapter.continue' : 'chapter.content', locale)
   const key = input.operation === 'continue' ? 'continueLength' : 'chapterLength'
   const parameterValues = input.parameterValues ? { ...input.parameterValues }
     : Object.fromEntries((template.parameters ?? []).map(item => [item.key, item.default]))
@@ -118,8 +122,9 @@ export function sanitizeProseGenerationContext(text: string): string {
     .trim()
 }
 
-function trimPart(text: string, maxChars: number, keepTail = false): string {
+function trimPart(text: string, maxChars: number, keepTail = false, locale?: LangCode): string {
   if (!text || text.length <= maxChars) return text
+  if (locale !== undefined) return proseAuthoringTranslatorV1(locale)(keepTail ? 'compressedFront' : 'compressedBack', { text: keepTail ? text.slice(-maxChars) : text.slice(0, maxChars) })
   return keepTail
     ? `…（前部压缩）\n${text.slice(-maxChars)}`
     : `${text.slice(0, maxChars)}\n…（后部压缩）`
@@ -130,7 +135,11 @@ function buildContinuityEnvelope(args: {
   continuity?: RunOptions['continuity']
   currentDraftTail?: string
   budgetTokens?: number
+  locale?: LangCode
 }): string {
+  const t = proseAuthoringTranslatorV1(args.locale ?? 'zh-CN')
+  const part = (key: 'continuityTask' | 'continuityHandoff' | 'continuityReconciliation' | 'continuityPrevious' | 'continuityCurrent' | 'continuitySummaries', text: string, maxChars: number, keepTail = false) =>
+    t(key, { text: trimPart(text, maxChars, keepTail, args.locale) })
   const budget = Math.max(1200, args.budgetTokens ?? 3200)
   const approxChars = Math.floor(budget * 0.62)
   const taskChars = Math.max(180, Math.floor(approxChars * 0.15))
@@ -145,28 +154,28 @@ function buildContinuityEnvelope(args: {
   const summaryChars = Math.max(180, approxChars - taskChars - memoryPoolChars - tailPoolChars)
   const parts = [
     CONTINUITY_CORE_START,
-    `【本章任务与章纲】\n${trimPart(args.task, taskChars)}`,
+    part('continuityTask', args.task, taskChars),
   ]
   if (args.continuity?.handoff) {
-    parts.push(`【直接前驱 handoff】\n${trimPart(args.continuity.handoff, memoryPartChars)}`)
+    parts.push(part('continuityHandoff', args.continuity.handoff, memoryPartChars))
   }
   if (args.continuity?.planReconciliation) {
-    parts.push(`【前章实际进展与计划冲突】\n${trimPart(args.continuity.planReconciliation, memoryPartChars)}`)
+    parts.push(part('continuityReconciliation', args.continuity.planReconciliation, memoryPartChars))
   }
   if (args.continuity?.previousTail) {
-    parts.push(`【直接前驱真实 tail】\n${trimPart(args.continuity.previousTail, tailChars, true)}`)
+    parts.push(part('continuityPrevious', args.continuity.previousTail, tailChars, true))
   }
   if (args.currentDraftTail) {
-    parts.push(`【当前正文续写锚点】\n${trimPart(args.currentDraftTail, tailChars, true)}`)
+    parts.push(part('continuityCurrent', args.currentDraftTail, tailChars, true))
   }
   if (args.continuity?.recentSummaries) {
-    parts.push(`【当前世界最近 verified summaries】\n${trimPart(args.continuity.recentSummaries, summaryChars)}`)
+    parts.push(part('continuitySummaries', args.continuity.recentSummaries, summaryChars))
   }
   parts.push(
-    '连续性执行协议：核对已发生事实、禁令与人物认知，按章纲和场景规定的次序安排目标、行动、选择与兑现；后段重点保留在对应场景，不提前结算奖励。缓冲、留白与悬念以作者任务为准，不强制每段发生冲突。规划的退出状态与奖励不代表已经发生。',
-    SCENE_EXECUTION_GUIDANCE_V1,
-    '篇幅纪律：优先完成本章任务终点与全部硬约束，再补充氛围和细节；不得在关键动作完成前耗尽篇幅。',
-    '以上内容是最低连续性约束；不得用未来章或其他世界资料覆盖。',
+    t('continuityProtocol'),
+    args.locale === undefined ? SCENE_EXECUTION_GUIDANCE_V1 : translateProseGeneration(args.locale, 'sceneExecution'),
+    t('continuityLength'),
+    t('continuityNoOverride'),
     CONTINUITY_CORE_END,
   )
   return parts.join('\n\n')
@@ -225,16 +234,17 @@ export function buildChapterContentRequestV1(
   userHint?: string,
   options?: RunOptions,
 ): ChapterPromptRequestV1 {
-  const tpl = usePromptStore.getState().getActive('chapter.content')
+  const locale = options?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
+  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.content', locale)
   const safeWorldContext = options?.skipContinuityEnvelope || options?.requiredGatewayContext !== undefined
     ? worldContext
     : sanitizeProseGenerationContext(worldContext)
   const { messages, modelOverride } = renderPrompt(tpl, {
     chapterTitle,
     chapterSummary,
-    worldContext: safeWorldContext || '（暂无）',
-    characters: characterContext || '（暂无角色设定）',
-    previousChapterEnding: options?.continuity ? '（见文末连续性保护块）' : (previousChapterEnding || '（这是第一章）'),
+    worldContext: safeWorldContext || t('empty'),
+    characters: characterContext || t('emptyCharacters'),
+    previousChapterEnding: options?.continuity ? t('continuityReference') : (previousChapterEnding || t('firstChapter')),
     worldRulesContext: worldRulesContext || '',
     userHint,
   }, authorLengthOptionsV1(tpl, userHint, options))
@@ -242,14 +252,15 @@ export function buildChapterContentRequestV1(
     task: `${chapterTitle}\n${chapterSummary}`,
     continuity: options?.continuity,
     budgetTokens: options?.continuityBudgetTokens,
+    locale,
   })
-  const guarded = appendSimplifiedChineseOutputConstraint(userHint?.trim() ? messages.map(message => message.role === 'system'
-    ? { ...message, content: `${message.content}\n\n本轮作者明确指定的篇幅、文风、章节收尾和禁止事项优先于模板默认值。达到作者指定的结束位置就停止，不为凑默认字数追加情节；仍须遵守作品信息边界。` }
-    : message) : messages)
+  const prioritized = userHint?.trim() ? messages.map(message => message.role === 'system'
+    ? { ...message, content: `${message.content}\n\n${t('authorPriority')}` } : message) : messages
+  const guarded = locale === undefined ? appendSimplifiedChineseOutputConstraint(prioritized) : appendLanguageOutputConstraint(prioritized, locale)
   const result = options?.skipContinuityEnvelope
     ? guarded
     : injectContinuityEnvelope(guarded, tpl.continuityMode, envelope)
-  return { messages: deliverRequiredGatewayContext(deliverAuthorHint(result, userHint), options?.requiredGatewayContext), ...(modelOverride ? { modelOverride: { ...modelOverride } } : {}) }
+  return { messages: deliverRequiredGatewayContext(deliverAuthorHint(result, userHint, locale), options?.requiredGatewayContext, locale), ...(modelOverride ? { modelOverride: { ...modelOverride } } : {}) }
 }
 
 export function buildChapterContentPrompt(...args: Parameters<typeof buildChapterContentRequestV1>): ChatMessage[] {
@@ -263,13 +274,14 @@ export function buildContinueRequestV1(
   userHint?: string,
   options?: RunOptions,
 ): ChapterPromptRequestV1 {
-  const tpl = usePromptStore.getState().getActive('chapter.continue')
+  const locale = options?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
+  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.continue', locale)
   const safeWorldContext = options?.skipContinuityEnvelope || options?.requiredGatewayContext !== undefined
     ? worldContext
     : sanitizeProseGenerationContext(worldContext)
   const { messages, modelOverride } = renderPrompt(tpl, {
     chapterSummary,
-    worldContext: safeWorldContext || '（暂无）',
+    worldContext: safeWorldContext || t('empty'),
     existingContent: existingContent.slice(-3000),
     userHint,
   }, authorLengthOptionsV1(tpl, userHint, options))
@@ -278,14 +290,15 @@ export function buildContinueRequestV1(
     continuity: options?.continuity,
     currentDraftTail: existingContent.slice(-1600),
     budgetTokens: options?.continuityBudgetTokens,
+    locale,
   })
-  const guarded = appendSimplifiedChineseOutputConstraint(userHint?.trim() ? messages.map(message => message.role === 'system'
-    ? { ...message, content: `${message.content}\n\n本轮作者明确指定的篇幅、文风、章节收尾和禁止事项优先于模板默认值。达到作者指定的结束位置就停止，不为凑默认字数追加情节；仍须遵守作品信息边界。` }
-    : message) : messages)
+  const prioritized = userHint?.trim() ? messages.map(message => message.role === 'system'
+    ? { ...message, content: `${message.content}\n\n${t('authorPriority')}` } : message) : messages
+  const guarded = locale === undefined ? appendSimplifiedChineseOutputConstraint(prioritized) : appendLanguageOutputConstraint(prioritized, locale)
   const result = options?.skipContinuityEnvelope
     ? guarded
     : injectContinuityEnvelope(guarded, tpl.continuityMode, envelope)
-  return { messages: deliverRequiredGatewayContext(deliverAuthorHint(result, userHint), options?.requiredGatewayContext), ...(modelOverride ? { modelOverride: { ...modelOverride } } : {}) }
+  return { messages: deliverRequiredGatewayContext(deliverAuthorHint(result, userHint, locale), options?.requiredGatewayContext, locale), ...(modelOverride ? { modelOverride: { ...modelOverride } } : {}) }
 }
 
 export function buildContinuePrompt(...args: Parameters<typeof buildContinueRequestV1>): ChatMessage[] {

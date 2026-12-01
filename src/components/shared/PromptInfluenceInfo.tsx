@@ -6,7 +6,7 @@ import { useTranslation } from '../../i18n'
 import { masterUITranslator, displayMasterUIParts } from '../../i18n/master-ui'
 import { displayPromptModulePurposeV1 } from '../../i18n/prompt-library-labels'
 import { formatNumber } from '../../i18n/format'
-import { LEGACY_AUTHOR_PRIORITY_WITNESS_V1, promptOutputConstraintLocalesV1 } from '../../i18n/prompt-evidence'
+import { promptAuthorPriorityPresentV1, promptOutputConstraintLocalesV1 } from '../../i18n/prompt-evidence'
 
 const SOURCES = [
   ['creativeRules', 'influenceCreativeRules', 'influenceCreativePurpose'],
@@ -46,7 +46,7 @@ export default function PromptInfluenceInfo({ context, prompt, messages }: { con
       {context && <table className="w-full text-left"><thead><tr><th>{t('sourceHeader')}</th><th>{t('influencePurposeHeader')}</th><th>{t('influenceStateHeader')}</th></tr></thead><tbody>{SOURCES.map(([key, label, purpose]) => <tr key={key}><td className="py-1 pr-2">{t(label)}</td><td className="pr-2">{t(purpose)}</td><td>{state(key)}</td></tr>)}</tbody></table>}
       {messages && <>
         <p>{t('influenceFinalMessages', { roles: messages.map(message => roles[message.role]).join(' → ') })}</p>
-        {instructions.includes(LEGACY_AUTHOR_PRIORITY_WITNESS_V1) && <p>{t('influenceAuthorPriority')}</p>}
+        {promptAuthorPriorityPresentV1(messages) && <p>{t('influenceAuthorPriority')}</p>}
         {instructions.includes(CONTINUITY_CORE_START) && instructions.includes(CONTINUITY_CORE_END) && <p>{t('influenceContinuity')}</p>}
         {promptOutputConstraintLocalesV1(messages).map(locale => <p key={locale}>{t('influenceLanguage', { language: t(LANGUAGES[locale]) })}</p>)}
       </>}

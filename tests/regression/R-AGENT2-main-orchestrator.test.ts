@@ -16,6 +16,7 @@ import type { AIConfigPreset, Project } from '../../src/lib/types'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { putCurrentWorkspaceFixtureV1 } from '../helpers/current-workspace'
 import { parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, verifyPromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
+import { captureProseInstructionLanguageV1 } from '../../src/i18n/prose-authoring'
 
 const project: Project = {
   id: 73001,
@@ -326,6 +327,7 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
         skillId: 'prose.continue',
         instruction: '根据已有章纲和世界观，续写第一章正文，保持主角性格',
         dependsOn: [],
+        proseInstructionLanguage: await captureProseInstructionLanguageV1('zh-CN'),
       },
     ])
     expect(complete).not.toHaveBeenCalled()

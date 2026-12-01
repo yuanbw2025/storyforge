@@ -8,6 +8,25 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('prose changes retain native full requests, legacy protocols, paid correction, cold adoption and original data boundaries', () => {
+  for (const path of ['src/i18n/prose-authoring.ts', 'src/i18n/prose-authoring-source.ts', 'src/i18n/domains/prose-authoring/it.json',
+    'src/i18n/domains/prose-generation/fr.json', 'src/i18n/domains/node-context/de.json', 'src/i18n/prompts/en.json',
+    'src/lib/agent/prose-copilot.ts', 'src/lib/agent/information-boundary-language.ts', 'src/lib/agent/prose-author-intent.ts',
+    'src/lib/agent/run/prose-length-task-v2.ts', 'src/lib/agent/run/prose-generation-durable.ts',
+    'src/components/editor/ChapterEditor.tsx', 'src/components/agent/useMasterCopilot.ts', 'src/lib/node-authoring/contracts.ts',
+    'src/lib/agent/run/master-durable.ts', 'src/lib/node-authoring/executor.ts', 'src/lib/ai/adapters/chapter-adapter.ts',
+    'tests/fixtures/i18n/prose-copilot-legacy-v1.json']) {
+    const selected = plan([path], present)
+    for (const suite of ['R-I18N-prose-boundary.test.ts', 'R-I18N-prose-instructions.test.ts', 'R-I18N-prose-copilot.test.ts',
+      'R-I18N-prose-runs.test.ts', 'R-I18N-prose-length-task.test.ts', 'R-PROSE-LENGTH-V2-durable.test.ts',
+      'R-PROSE-LENGTH-V2-wire.test.ts', 'R-HARNESS9-information-boundary.test.ts', 'R-HARNESS7-prose-generation-durable.test.ts',
+      'R-I18N-context-preview-ui.test.tsx', 'R-I18N-master-error-cause.test.tsx']) {
+      assert.ok(selected.units.includes('tests/regression/' + suite), path + ': ' + suite)
+    }
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
+  }
+})
+
 test('native Node context changes retain real Canon inputs, field witnesses, cold adoption and legacy fingerprints', () => {
   for (const file of ['src/i18n/node-context.ts', 'src/i18n/node-context-source.ts', 'src/i18n/domains/node-context/es.json',
     'src/i18n/canon-context.ts', 'src/i18n/canon-context-catalogs.ts', 'src/i18n/domains/canon-context/fr.json',

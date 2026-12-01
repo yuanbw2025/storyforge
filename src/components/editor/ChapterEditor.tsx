@@ -1,3 +1,6 @@
+import { captureProseInstructionLanguageV1, restoreProseInstructionsV1 } from '../../i18n/prose-authoring'
+import type { ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../../lib/agent/information-boundary-language'
 import { readStateCardFields, StateFieldsParseError } from '../../lib/types/state-card'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
 import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react'
@@ -255,6 +258,7 @@ function LazyPanelFallback() {
 type MemoryTaskType = 'write' | 'plan' | 'review'
 
 interface PendingChapterGeneration {
+  instructionLanguage: ProseInstructionLanguageV1
   lengthPlan: TaskLengthPlanV1
   generationOverrides?: { temperature?: number; maxTokens?: number }
   operation: ChapterGenerationOperation
@@ -1663,6 +1667,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
 
   const runDurableChapterGeneration = async (input: {
+    instructionLanguage: ProseInstructionLanguageV1
     operation: ChapterGenerationOperation
     category: ChapterGenerationCategory
     prepared: PreparedGenerationNode
@@ -1698,7 +1703,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           worldGroupId: chapterWorldGroupId ?? null, operation: input.operation,
           messages: input.messages ?? input.prepared.messages, assembled: input.assembled as ProseGatewayAssemblyV1,
           lengthPlan: input.lengthPlan, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
-          temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true },
+          temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true, instructionLanguage: input.instructionLanguage },
         onProgress: progress => { if (matchesProseView(scope, chapterId) && proseTaskRef.current === own) setProseTaskProgress({ ...progress, scope }) },
       })
       await displayProseTaskResult(scope, result)
@@ -1754,8 +1759,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     contentRevision?: WorkspaceContentRevisionVectorV1,
     generationOverrides?: { temperature?: number; maxTokens?: number },
     lengthPlan?: TaskLengthPlanV1,
+    instructionLanguage?: ProseInstructionLanguageV1,
   ) => {
-    if (!informationBoundary || !generationBinding || !contentRevision || !lengthPlan) {
+    if (!informationBoundary || !generationBinding || !contentRevision || !lengthPlan || !instructionLanguage) {
       setProseGenerationError('正文生成缺少 Skill 或信息边界快照，已阻止模型调用。')
       return
     }
@@ -1768,10 +1774,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       assembled,
       generationBinding,
       informationBoundary,
-      contentRevision, generationOverrides, lengthPlan,
+      contentRevision, generationOverrides, lengthPlan, instructionLanguage,
     }).catch(error => {
       console.error('[ChapterEditor] 生成节点执行失败:', error)
-      setProseGenerationError(error instanceof Error ? error.message : '正文生成执行失败。')
+      setProseGenerationError({ cause: error })
     })
   }
 
@@ -1785,8 +1791,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     contentRevision: WorkspaceContentRevisionVectorV1,
     generationOverrides?: { temperature?: number; maxTokens?: number },
     lengthPlan?: TaskLengthPlanV1,
+    instructionLanguage?: ProseInstructionLanguageV1,
   ) => {
-    if (!lengthPlan) { setProseGenerationError('正文任务缺少冻结篇幅计划。'); return }
+    if (!lengthPlan || !instructionLanguage) { setProseGenerationError('正文任务缺少冻结篇幅计划。'); return }
     const node = chapterGenerationNode(operation, category, informationBoundary, generationOverrides)
     const prepared = prepareGenerationNode(node, messages)
     if (transparentMode) {
@@ -1798,7 +1805,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, generationOverrides, lengthPlan,
+        contentRevision, generationOverrides, lengthPlan, instructionLanguage,
       })
       return
     }
@@ -1811,7 +1818,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       assembled,
       generationBinding,
       informationBoundary,
-      contentRevision, generationOverrides, lengthPlan,
+      contentRevision, generationOverrides, lengthPlan, instructionLanguage,
     )
   }
 
@@ -1821,10 +1828,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!outlineNode) return
     setProseGenerationError('')
+    let instructionLanguage: ProseInstructionLanguageV1
     try {
+      instructionLanguage = await captureProseInstructionLanguageV1(locale)
       await flushPendingEditsV1()
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式生成。')
+      setProseGenerationError({ cause: error })
       return
     }
     try {
@@ -1851,11 +1860,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         outlineNodeId: outlineNode.id!,
         worldGroupId: chapterWorldGroupId ?? null,
         perspectiveCharacterId,
+        analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1,
       })
+      const instructions = await restoreProseInstructionsV1(instructionLanguage)
       const promptRequest = buildChapterTaskRequestV2({
+        template: instructions.templates[0],
         operation: 'generate', locale, lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
         gatewayContext: fullCtx,
-        userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
+        userHint: [buildInformationBoundaryInstructionV1(informationBoundary, locale), customInstruction.trim()].filter(Boolean).join('\n'),
       })
 
       const messages = promptRequest.messages
@@ -1866,10 +1878,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, promptRequest.modelOverride, lengthPlan,
+        contentRevision, promptRequest.modelOverride, lengthPlan, instructionLanguage,
       )
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '正文生成准备失败。')
+      setProseGenerationError({ cause: error })
     }
   }
 
@@ -1879,10 +1891,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!plainText || !outlineNode) return
     setProseGenerationError('')
+    let instructionLanguage: ProseInstructionLanguageV1
     try {
+      instructionLanguage = await captureProseInstructionLanguageV1(locale)
       await flushPendingEditsV1()
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式续写。')
+      setProseGenerationError({ cause: error })
       return
     }
     try {
@@ -1909,11 +1923,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         outlineNodeId: outlineNode.id!,
         worldGroupId: chapterWorldGroupId ?? null,
         perspectiveCharacterId,
+        analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1,
       })
+      const instructions = await restoreProseInstructionsV1(instructionLanguage)
       const promptRequest = buildChapterTaskRequestV2({
+        template: instructions.templates[1],
         operation: 'continue', locale, lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
         gatewayContext: fullCtx, existingContent: plainText,
-        userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
+        userHint: [buildInformationBoundaryInstructionV1(informationBoundary, locale), customInstruction.trim()].filter(Boolean).join('\n'),
       })
       prepareOrRunChapterGeneration(
         'continue',
@@ -1922,10 +1939,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, promptRequest.modelOverride, lengthPlan,
+        contentRevision, promptRequest.modelOverride, lengthPlan, instructionLanguage,
       )
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '正文续写准备失败。')
+      setProseGenerationError({ cause: error })
     }
   }
 
@@ -3548,6 +3565,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 pending.contentRevision,
                 pending.generationOverrides,
                 pending.lengthPlan,
+                pending.instructionLanguage,
               )
             }}
           />

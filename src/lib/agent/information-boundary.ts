@@ -21,6 +21,16 @@ import type {
 } from '../types'
 import { readOwnedRows } from '../workspace/scope'
 import { hashCanonicalValue } from './run/hash'
+import type { LangCode } from '../../i18n/catalog'
+import { proseAuthoringTranslatorV1, ProseBoundaryProtocolErrorV1 } from '../../i18n/prose-authoring-source'
+import {
+  MULTILINGUAL_PROSE_BOUNDARY_V1,
+  PROSE_BOUNDARY_NATIVE_RULES_V1,
+  PROSE_BOUNDARY_LOCALE_RULES_V1,
+  indexProseBoundaryTextV1,
+  proseBoundaryRawSentenceV1,
+  type ProseBoundaryTextIndexV1,
+} from './information-boundary-language'
 
 export const INFORMATION_BOUNDARY_VERSION_V1 = 1
 
@@ -41,6 +51,7 @@ export interface InformationBoundaryClaimV1 {
 
 export interface InformationBoundaryManifestV1 {
   version: typeof INFORMATION_BOUNDARY_VERSION_V1
+  analysisProtocol?: typeof MULTILINGUAL_PROSE_BOUNDARY_V1
   projectId: number
   worldGroupId: number | null
   chapterId: number | null
@@ -76,9 +87,10 @@ export function parseInformationBoundaryManifestV1(value: unknown): InformationB
     'perspectiveCharacterId', 'perspectiveCharacterName', 'allowedKnowledgeKeys',
     'forbiddenClaims', 'manifestHash',
   ]
-  if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) {
+  if (keys.some(key => !(key in value)) || Object.keys(value).some(key => !keys.includes(key) && key !== 'analysisProtocol')) {
     throw new Error('信息边界清单字段无效。')
   }
+  assertBoundaryProtocol(value.analysisProtocol)
   if (value.version !== INFORMATION_BOUNDARY_VERSION_V1) throw new Error('信息边界清单版本无效。')
   if (!Array.isArray(value.allowedKnowledgeKeys) || value.allowedKnowledgeKeys.length > 10_000) {
     throw new Error('信息边界清单 allowedKnowledgeKeys 无效。')
@@ -124,6 +136,7 @@ export function parseInformationBoundaryManifestV1(value: unknown): InformationB
   if (!/^[a-f0-9]{64}$/i.test(manifestHash)) throw new Error('信息边界清单 manifestHash 无效。')
   return {
     version: INFORMATION_BOUNDARY_VERSION_V1,
+    ...(value.analysisProtocol === undefined ? {} : { analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 }),
     projectId: boundaryInteger(value.projectId, 'projectId')!,
     worldGroupId: boundaryInteger(value.worldGroupId, 'worldGroupId', true),
     chapterId: boundaryInteger(value.chapterId, 'chapterId', true),
@@ -138,6 +151,11 @@ export function parseInformationBoundaryManifestV1(value: unknown): InformationB
 }
 
 type InformationBoundaryBodyV1 = Omit<InformationBoundaryManifestV1, 'manifestHash'>
+type AnalysisProtocol = InformationBoundaryManifestV1['analysisProtocol']
+
+function assertBoundaryProtocol(value: unknown): asserts value is AnalysisProtocol {
+  if (value !== undefined && value !== MULTILINGUAL_PROSE_BOUNDARY_V1) throw new ProseBoundaryProtocolErrorV1()
+}
 
 const MIN_CLAIM_CHARS = 10
 const FUTURE_MARKERS = /未来|后续|最终|终局|终章|终卷|结局|后来|将会|将要|成为|死亡|牺牲|背叛|揭示/u
@@ -153,9 +171,9 @@ function normalizeForMatch(value: string): string {
     .toLocaleLowerCase('zh-CN')
 }
 
-function splitClaims(value: string): string[] {
+function splitClaims(value: string, protocol?: AnalysisProtocol): string[] {
   return value
-    .split(/[。！？；\n]+/u)
+    .split(protocol ? PROSE_BOUNDARY_NATIVE_RULES_V1.split : /[。！？；\n]+/u)
     .map(item => item.trim())
     .filter(item => normalizeForMatch(item).length >= MIN_CLAIM_CHARS)
     .map(item => item.slice(0, 240))
@@ -175,10 +193,12 @@ function appendClaims(
     characterName?: string
     requireFutureMarker?: boolean
   },
+  protocol?: AnalysisProtocol,
 ): void {
-  const parts = splitClaims(input.text)
+  const parts = splitClaims(input.text, protocol)
   parts.forEach((text, index) => {
-    if (input.requireFutureMarker && !FUTURE_MARKERS.test(text)) return
+    if (input.requireFutureMarker && !FUTURE_MARKERS.test(text)
+      && !(protocol && PROSE_BOUNDARY_NATIVE_RULES_V1.future.test(text))) return
     target.push({
       id: claimId(input.kind, input.sourceId, index),
       kind: input.kind,
@@ -215,6 +235,7 @@ function appendPrivateKnowledgeClaims(
   catalog: CognitionCatalogEntry[],
   projected: ProjectedKnowledge[],
   perspectiveCharacterId: number | null,
+  protocol?: AnalysisProtocol,
 ): string[] {
   const allowed = allowedKnowledge(perspectiveCharacterId, projected)
   for (const item of catalog) {
@@ -228,7 +249,7 @@ function appendPrivateKnowledgeClaims(
       text: item.statement,
       characterId: item.characterId,
       characterName: item.characterName,
-    })
+    }, protocol)
   }
   return [...allowed.keys()].sort()
 }
@@ -238,6 +259,7 @@ function appendFutureOutlineClaims(
   outlineNodes: OutlineNode[],
   outlineNodeId: number,
   worldGroupId: number | null,
+  protocol?: AnalysisProtocol,
 ): number {
   const walk = walkOutlineChaptersInCanonicalOrder(outlineNodes)
   const target = walk.chapters.find(item => item.outlineNode.id === outlineNodeId)
@@ -248,7 +270,7 @@ function appendFutureOutlineClaims(
       kind: 'future-outline',
       sourceId: `outline:${item.outlineNode.id}`,
       text: item.outlineNode.summary,
-    })
+    }, protocol)
   }
   return target.ordinal
 }
@@ -256,6 +278,7 @@ function appendFutureOutlineClaims(
 function appendCharacterFutureClaims(
   claims: InformationBoundaryClaimV1[],
   characters: Character[],
+  protocol?: AnalysisProtocol,
 ): void {
   for (const character of characters) {
     if (character.id == null) continue
@@ -266,14 +289,14 @@ function appendCharacterFutureClaims(
       characterId: character.id,
       characterName: character.name,
       requireFutureMarker: true,
-    })
+    }, protocol)
     appendClaims(claims, {
       kind: 'character-future',
       sourceId: `character:${character.id}:ending`,
       text: character.ending || '',
       characterId: character.id,
       characterName: character.name,
-    })
+    }, protocol)
   }
 }
 
@@ -281,6 +304,7 @@ async function appendCharacterDrivenFutureClaims(input: {
   scope: WorkspaceScope
   claims: InformationBoundaryClaimV1[]
   targetTitle: string
+  analysisProtocol?: AnalysisProtocol
 }): Promise<void> {
   const work = await db.works.get(input.scope.workId)
   const activeId = work?.activeCharacterDrivenPlanId
@@ -295,7 +319,7 @@ async function appendCharacterDrivenFutureClaims(input: {
       text: arc.targetState,
       ...(arc.characterId != null ? { characterId: arc.characterId } : {}),
       characterName: arc.name,
-    })
+    }, input.analysisProtocol)
   }
   const flattened = parseCharacterDrivenPlotVolumes(plan.generatedVolumes)
     .flatMap(volume => volume.chapters)
@@ -306,7 +330,7 @@ async function appendCharacterDrivenFutureClaims(input: {
       kind: 'future-outline',
       sourceId: `character-plan:${plan.id}:chapter:${currentIndex + index + 1}`,
       text: [chapter.summary, chapter.arcProgress].filter(Boolean).join('。'),
-    })
+    }, input.analysisProtocol)
   })
 }
 
@@ -314,6 +338,7 @@ function appendStorylineFutureClaims(
   claims: InformationBoundaryClaimV1[],
   arcs: StoryArc[],
   progress: StorylineProgress[],
+  protocol?: AnalysisProtocol,
 ): void {
   const progressByArc = new Map(progress.map(item => [item.arcId, item]))
   for (const arc of arcs) {
@@ -329,7 +354,7 @@ function appendStorylineFutureClaims(
         kind: 'storyline-future',
         sourceId: `story-arc:${arc.id}:${stage.id || currentIndex + index + 1}`,
         text: [stage.description, ...stage.keyEvents, stage.turningPoint].filter(Boolean).join('。'),
-      })
+      }, protocol)
     })
   }
 }
@@ -345,7 +370,9 @@ export async function buildChapterInformationBoundaryV1(input: {
   outlineNodeId: number
   worldGroupId: number | null
   perspectiveCharacterId?: number | null
+  analysisProtocol?: AnalysisProtocol
 }): Promise<InformationBoundaryManifestV1> {
+  assertBoundaryProtocol(input.analysisProtocol)
   const perspectiveCharacterId = input.perspectiveCharacterId ?? null
   const [outlineNodes, characters, arcs, progress, cognition] = await Promise.all([
     readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' }),
@@ -378,23 +405,27 @@ export async function buildChapterInformationBoundaryV1(input: {
     outlineNodes,
     input.outlineNodeId,
     input.worldGroupId,
+    input.analysisProtocol,
   )
   const allowedKnowledgeKeys = appendPrivateKnowledgeClaims(
     forbiddenClaims,
     cognition.catalog,
     cognition.projected,
     perspectiveCharacterId,
+    input.analysisProtocol,
   )
-  appendCharacterFutureClaims(forbiddenClaims, visibleCharacters)
-  appendStorylineFutureClaims(forbiddenClaims, arcs, progress)
+  appendCharacterFutureClaims(forbiddenClaims, visibleCharacters, input.analysisProtocol)
+  appendStorylineFutureClaims(forbiddenClaims, arcs, progress, input.analysisProtocol)
   await appendCharacterDrivenFutureClaims({
     scope: input.scope,
     claims: forbiddenClaims,
     targetTitle: target.title,
+    analysisProtocol: input.analysisProtocol,
   })
 
   const body: InformationBoundaryBodyV1 = {
     version: INFORMATION_BOUNDARY_VERSION_V1,
+    ...(input.analysisProtocol === undefined ? {} : { analysisProtocol: input.analysisProtocol }),
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
     chapterId: input.chapterId ?? null,
@@ -423,7 +454,17 @@ export async function verifyInformationBoundaryManifestV1(
 
 export function buildInformationBoundaryInstructionV1(
   manifest: InformationBoundaryManifestV1,
+  locale?: LangCode,
 ): string {
+  assertBoundaryProtocol(manifest.analysisProtocol)
+  if (locale !== undefined) {
+    const t = proseAuthoringTranslatorV1(locale)
+    const perspective = manifest.perspectiveCharacterName
+      ? t('boundaryNamedPerspective', { name: manifest.perspectiveCharacterName, id: manifest.perspectiveCharacterId ?? '' })
+      : t('boundaryUnknownPerspective')
+    return [t('boundaryHeader'), t('boundaryChapter', { ordinal: manifest.chapterOrdinal, perspective }),
+      t('boundaryPlans'), t('boundaryAcquisition'), t('boundaryOther')].join('\n')
+  }
   const perspective = manifest.perspectiveCharacterName
     ? `${manifest.perspectiveCharacterName}（characterId=${manifest.perspectiveCharacterId}）`
     : '未指定视角角色；不得擅自代入任何角色的私人认知'
@@ -487,16 +528,58 @@ const ISSUE_LABELS: Record<InformationBoundaryClaimKindV1, string> = {
   'storyline-future': '故事线未来阶段',
 }
 
+/** Comparison text carries raw offsets, so punctuation, accents and supplementary
+ * characters never change what is inspected or what the author receives. This
+ * bounded lexical gate is evidence of literal leakage, not semantic omniscience. */
+function multilingualRealizedMatch(
+  output: string,
+  indexed: ProseBoundaryTextIndexV1,
+  claim: InformationBoundaryClaimV1,
+  perspective: string | null,
+  locale: LangCode,
+): boolean {
+  const needle = normalizeForMatch(claim.text)
+  if (needle.length < MIN_CLAIM_CHARS) return false
+  const rules = locale === 'zh-CN' ? undefined : PROSE_BOUNDARY_LOCALE_RULES_V1[locale]
+  for (let index = indexed.normalized.indexOf(needle); index >= 0;
+    index = indexed.normalized.indexOf(needle, index + 1)) {
+    const start = indexed.starts[index], end = indexed.ends[index + needle.length - 1]
+    const { text, prefix } = proseBoundaryRawSentenceV1(output, start, end, rules?.contrast)
+    if (SPECULATIVE_PREFIX.test(prefix) || NEGATION_PREFIX.test(prefix)
+      || rules?.speculative.test(prefix) || rules?.negative.test(prefix)) continue
+    if (claim.kind !== 'private-knowledge') return true
+    if (!COGNITION_MARKERS.test(text) && !rules?.cognition.test(text)) continue
+    const preceding = output.slice(Math.max(0, start - 120), start)
+    if (perspective && preceding.includes(perspective)
+      && (ACQUISITION_MARKERS.test(preceding) || rules?.acquisition.test(preceding))) continue
+    const narrator = /(?:他|她|主角|视角人物)/u.test(text) || rules?.narrator.test(text)
+    if (perspective ? text.includes(perspective) || narrator : !claim.characterName || text.includes(claim.characterName) || narrator) return true
+  }
+  return false
+}
+
+const ISSUE_KEYS = {
+  'future-outline': 'issueFuture', 'private-knowledge': 'issuePrivate',
+  'character-future': 'issueCharacter', 'storyline-future': 'issueStoryline',
+} as const
+
 export function validateProseInformationBoundaryV1(
   output: string,
   manifest: InformationBoundaryManifestV1,
+  locale?: LangCode,
 ): GenerationGateIssue[] {
+  assertBoundaryProtocol(manifest.analysisProtocol)
+  const indexed = manifest.analysisProtocol ? indexProseBoundaryTextV1(output, normalizeForMatch) : undefined
+  const t = locale === undefined ? undefined : proseAuthoringTranslatorV1(locale)
   return manifest.forbiddenClaims.flatMap(claim => {
-    if (!exactRealizedMatch(output, claim, manifest.perspectiveCharacterName)) return []
+    const realized = indexed ? multilingualRealizedMatch(output, indexed, claim, manifest.perspectiveCharacterName, locale ?? 'zh-CN')
+      : exactRealizedMatch(output, claim, manifest.perspectiveCharacterName)
+    if (!realized) return []
     const excerpt = claim.text.length > 48 ? `${claim.text.slice(0, 48)}...` : claim.text
     return [{
       code: `prose-information-boundary:${claim.kind}:${claim.sourceId}`,
-      message: `${ISSUE_LABELS[claim.kind]}被逐字写成当前事实：“${excerpt}”。请补出本章内的获知/发生过程，或删除提前泄漏。`,
+      message: t ? t('issueBoundary', { kind: t(ISSUE_KEYS[claim.kind]), excerpt })
+        : `${ISSUE_LABELS[claim.kind]}被逐字写成当前事实：“${excerpt}”。请补出本章内的获知/发生过程，或删除提前泄漏。`,
     }]
   })
 }

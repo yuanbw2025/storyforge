@@ -85,6 +85,27 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/i18n\/(?:domains\/(?:prose-authoring|prose-generation|narrative-brief|registered-context|node-context|canon-context|work-intent|master-generation|history-generation)\/|prose-authoring(?:-source)?\.|builtin-prompts\.|prompts\/)/.test(path)
+    || ['src/i18n/catalog-source-hashes.json', 'src/i18n/context-preview.ts', 'src/stores/prompt.ts',
+      'src/lib/agent/information-boundary.ts', 'src/lib/agent/information-boundary-language.ts', 'src/lib/agent/prose-author-intent.ts',
+      'src/lib/agent/prose-copilot.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/agent/run/master-durable.ts',
+      'src/lib/agent/run/prose-length-task-v2.ts', 'src/lib/agent/run/prose-generation-durable.ts',
+      'src/lib/ai/adapters/chapter-adapter.ts', 'src/lib/ai/author-length-revision.ts', 'src/lib/ai/author-length-intent.ts',
+      'src/lib/prose/gateway-context.ts', 'src/lib/prose/length-observation.ts', 'src/lib/prose/provider-frame-observation.ts',
+      'src/lib/node-authoring/contracts.ts', 'src/lib/node-authoring/executor.ts', 'src/lib/node-authoring/domain-execution.ts',
+      'src/components/editor/ChapterEditor.tsx', 'src/components/agent/useMasterCopilot.ts', 'src/lib/agent/skill-registry.ts',
+      'src/lib/registry/project-tables.ts', 'src/lib/registry/context-sources.ts', 'src/lib/authoring/content-revision.ts',
+      'tests/fixtures/i18n/prose-copilot-legacy-v1.json', 'tests/fixtures/i18n/chapter-request-legacy-v2.json'].includes(path))) {
+    units.push('tests/regression/R-I18N-prose-boundary.test.ts', 'tests/regression/R-I18N-prose-instructions.test.ts',
+      'tests/regression/R-I18N-prose-copilot.test.ts', 'tests/regression/R-I18N-prose-runs.test.ts', 'tests/regression/R-I18N-prose-length-task.test.ts',
+      'tests/regression/R-I18N-chapter-request-v2.test.ts', 'tests/regression/R-HARNESS9-information-boundary.test.ts',
+      'tests/regression/R-PROSE-LENGTH-V2-durable.test.ts', 'tests/regression/R-PROSE-LENGTH-V2-context.test.ts',
+      'tests/regression/R-PROSE-LENGTH-V2-request.test.ts', 'tests/regression/R-PROSE-LENGTH-V2-wire.test.ts',
+      'tests/regression/R-AGENT1-chat-copilot-prose.test.ts', 'tests/regression/R-HARNESS7-prose-generation-durable.test.ts',
+      'tests/regression/R-FLOW3B-domain-node-execution.test.ts', 'tests/regression/R-FLOW3C-domain-node-sync.test.ts',
+      'tests/regression/R-I18N-context-preview-ui.test.tsx', 'tests/regression/R-I18N-master-error-cause.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => ['node-context', 'canon-context', 'registered-context', 'work-intent', 'codex-fields', 'codex-ui']
     .some(domain => path.startsWith('src/i18n/domains/' + domain + '/') || path.startsWith('src/i18n/' + domain + '.') || path.startsWith('src/i18n/' + domain + '-'))
     || ['src/i18n/catalog-source-hashes.json', 'src/lib/retrieval/rag-library.ts', 'src/lib/types/rag-library.ts',

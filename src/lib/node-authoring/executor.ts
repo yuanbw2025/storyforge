@@ -1,3 +1,5 @@
+import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { captureStoryArcInstructionLanguageV1, assertCurrentStoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation'
 import { captureNodeContextLanguageV1, assertCurrentNodeContextLanguageV1, prepareNodeContextLocaleV1 } from '../../i18n/node-context'
 import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
@@ -106,6 +108,7 @@ export interface AuthoringExecutionPlan {
   /** Frozen system wrappers for newly started runs; omitted in old plans. */
   instructionLanguage?: NodeExecutionInstructionLanguageV1
   storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
+  proseInstructionLanguage?: ProseInstructionLanguageV1
   contextLanguage?: NodeContextLanguageV1
 }
 
@@ -296,10 +299,10 @@ export function parseAuthoringExecutionPlan(value: string | null | undefined): A
       ? parsed.estimatedMaxAiCalls!
       : estimatedAiCalls
     const instructionLanguage = parsed.instructionLanguage === undefined ? undefined : parseNodeExecutionInstructionLanguageV1(parsed.instructionLanguage)
-    if (instructionLanguage && [parsed.systemTextLanguage, parsed.detailInstructionLanguage, parsed.storyArcInstructionLanguage, parsed.contextLanguage]
+    if (instructionLanguage && [parsed.systemTextLanguage, parsed.detailInstructionLanguage, parsed.storyArcInstructionLanguage, parsed.contextLanguage, parsed.proseInstructionLanguage]
       .some(language => language !== undefined && language.locale !== instructionLanguage.locale)) throw new NodeExecutionInstructionErrorV1('errorInvalid')
     const contextLanguage = parsed.contextLanguage === undefined ? undefined : parseNodeContextLanguageV1(parsed.contextLanguage)
-    if (contextLanguage && [parsed.systemTextLanguage, parsed.detailInstructionLanguage, parsed.storyArcInstructionLanguage]
+    if (contextLanguage && [parsed.systemTextLanguage, parsed.detailInstructionLanguage, parsed.storyArcInstructionLanguage, parsed.proseInstructionLanguage]
       .some(language => language !== undefined && language.locale !== contextLanguage.locale)) throw new NodeContextLanguageErrorV1('errorInvalid')
     return {
       ...(parsed as AuthoringExecutionPlan),
@@ -307,6 +310,7 @@ export function parseAuthoringExecutionPlan(value: string | null | undefined): A
       ...(parsed.systemTextLanguage === undefined ? {} : { systemTextLanguage: parseNodeSystemTextLanguageV1(parsed.systemTextLanguage) }),
       ...(instructionLanguage ? { instructionLanguage } : {}),
       ...(parsed.storyArcInstructionLanguage === undefined ? {} : { storyArcInstructionLanguage: parseStoryArcInstructionLanguageV1(parsed.storyArcInstructionLanguage) }),
+      ...(parsed.proseInstructionLanguage === undefined ? {} : { proseInstructionLanguage: parseProseInstructionLanguageV1(parsed.proseInstructionLanguage) }),
       ...(contextLanguage ? { contextLanguage } : {}),
       estimatedAiCalls,
       estimatedMaxAiCalls,
@@ -365,6 +369,7 @@ async function executeNode(input: {
   systemTextLanguage?: NodeSystemTextLanguageV1
   instructionLanguage?: NodeExecutionInstructionLanguageV1
   storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
+  proseInstructionLanguage?: ProseInstructionLanguageV1
   contextLanguage?: NodeContextLanguageV1
 }): Promise<{
   output: string
@@ -503,6 +508,7 @@ async function executeNode(input: {
       ...(input.systemTextLanguage ? { systemTextLanguage: input.systemTextLanguage } : {}),
       ...(input.instructionLanguage ? { instructionLanguage: input.instructionLanguage } : {}),
       ...(input.storyArcInstructionLanguage ? { storyArcInstructionLanguage: input.storyArcInstructionLanguage } : {}),
+      ...(input.proseInstructionLanguage !== undefined ? { proseInstructionLanguage: input.proseInstructionLanguage } : {}),
       ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     })
     if (domain) return domain
@@ -665,6 +671,12 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
     }
     expectedSignature = candidate.signature
     latestDomain = candidate.domain
+    if (latestDomain?.kind === 'prose') {
+      const plan = parseAuthoringExecutionPlan(run.executionPlanJson)
+      if (!plan) throw new ProseInstructionErrorV1('errorInvalid')
+      const language = latestDomain.snapshot.instructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(latestDomain.snapshot.instructionLanguage)
+      if (JSON.stringify(language) !== JSON.stringify(plan.proseInstructionLanguage)) throw new ProseInstructionErrorV1('errorInvalid')
+    }
     selectedRunId = run.id
     break
   }
@@ -1336,6 +1348,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       assertCurrentNodeContextLanguageV1(plan.contextLanguage)
     }
     if (plan.storyArcInstructionLanguage && ordered.some(node => ['story.arc', 'continuity.storyline'].includes(node.templateId))) await assertCurrentStoryArcInstructionLanguageV1(plan.storyArcInstructionLanguage)
+    if (plan.proseInstructionLanguage !== undefined && ordered.some(node => node.templateId === 'chapter.prose')) await assertCurrentProseInstructionLanguageV1(plan.proseInstructionLanguage)
     if (plan.systemTextLanguage) assertNodeSystemTextLanguageCurrentV1(plan.systemTextLanguage)
     if (plan.detailInstructionLanguage && ordered.some(node => node.templateId === 'outline.plan')) {
       try { await assertCurrentEnhancedDetailInstructionLanguageV1(plan.detailInstructionLanguage) }
@@ -1432,6 +1445,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       plan = { ...plan, contextLanguage: captureNodeContextLanguageV1(locale) }
     }
     if (ordered.some(node => ['story.arc', 'continuity.storyline'].includes(node.templateId))) plan = { ...plan, storyArcInstructionLanguage: await captureStoryArcInstructionLanguageV1(locale) }
+    if (ordered.some(node => node.templateId === 'chapter.prose')) plan = { ...plan, proseInstructionLanguage: await captureProseInstructionLanguageV1(locale) }
     const row = stampNewRecord(scope, 'nodeRuns', {
       projectId: input.flow.projectId,
       flowId: input.flow.id,
@@ -1516,6 +1530,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         ...(plan.instructionLanguage ? { instructionLanguage: plan.instructionLanguage } : {}),
         ...(plan.contextLanguage ? { contextLanguage: plan.contextLanguage } : {}),
         ...(['story.arc', 'continuity.storyline'].includes(node.templateId) && plan.storyArcInstructionLanguage ? { storyArcInstructionLanguage: plan.storyArcInstructionLanguage } : {}),
+        ...(node.templateId === 'chapter.prose' && plan.proseInstructionLanguage !== undefined ? { proseInstructionLanguage: plan.proseInstructionLanguage } : {}),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,

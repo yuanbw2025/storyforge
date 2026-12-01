@@ -1,3 +1,5 @@
+import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
 import { assertCurrentNodeContextLanguageV1 } from '../../i18n/node-context'
 import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
@@ -132,6 +134,7 @@ export interface DomainExecutionInput {
   systemTextLanguage?: NodeSystemTextLanguageV1
   instructionLanguage?: NodeExecutionInstructionLanguageV1
   storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
+  proseInstructionLanguage?: ProseInstructionLanguageV1
   contextLanguage?: NodeContextLanguageV1
 }
 
@@ -160,7 +163,7 @@ function nonControlInput(inputs: AuthoringInputEnvelope[], locale: LangCode = 'z
     .join('\n\n')
 }
 
-const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? input.contextLanguage?.locale ?? 'zh-CN'
+const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? input.proseInstructionLanguage?.locale ?? input.contextLanguage?.locale ?? 'zh-CN'
 const executionText = (input: DomainExecutionInput) => nodeExecutionTranslatorV1(executionLocale(input))
 function executionLabel(input: DomainExecutionInput): string {
   return input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).label
@@ -764,6 +767,8 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
     scope,
     worldGroupId: input.worldGroupId,
     authorRequest: request,
+    instructionLanguage: input.proseInstructionLanguage,
+    beforeModelDispatch: input.assertResumeSourcesCurrent,
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 64_000)),
@@ -930,12 +935,19 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
   if (input.contextLanguage !== undefined) {
     const language = parseNodeContextLanguageV1(input.contextLanguage), previous = input.assertResumeSourcesCurrent
-    if ([input.instructionLanguage, input.systemTextLanguage, input.detailInstructionLanguage, input.storyArcInstructionLanguage]
+    if ([input.instructionLanguage, input.systemTextLanguage, input.detailInstructionLanguage, input.storyArcInstructionLanguage, input.proseInstructionLanguage]
       .some(value => value !== undefined && value.locale !== language.locale)) throw new NodeContextLanguageErrorV1('errorInvalid')
     assertCurrentNodeContextLanguageV1(language)
     input = { ...input, contextLanguage: language, assertResumeSourcesCurrent: async () => {
       assertCurrentNodeContextLanguageV1(language); await previous?.(); assertCurrentNodeContextLanguageV1(language)
     } }
+  }
+  if (input.proseInstructionLanguage !== undefined) {
+    const language = parseProseInstructionLanguageV1(input.proseInstructionLanguage)
+    if (input.node.templateId !== 'chapter.prose'
+      || [input.instructionLanguage, input.contextLanguage, input.systemTextLanguage].some(value => value !== undefined && value.locale !== language.locale)) throw new ProseInstructionErrorV1('errorInvalid')
+    await assertCurrentProseInstructionLanguageV1(language)
+    input = { ...input, proseInstructionLanguage: language }
   }
   if (input.storyArcInstructionLanguage !== undefined) {
     const language = parseStoryArcInstructionLanguageV1(input.storyArcInstructionLanguage)

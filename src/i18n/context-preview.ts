@@ -2,6 +2,7 @@ import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { displayTranslation, resolveCatalogMessage, translate, MessageContractError } from './core'
 import { LocalizedMessageError } from './message-error'
+import { LocalizedDomainError } from './domain-error'
 import { RegisteredContextError, registeredContextErrorText } from './registered-context-error'
 import { registeredContextTranslator } from './registered-context'
 import { CanonResourceProviderError } from './canon-context-error'
@@ -36,6 +37,7 @@ export function contextPreviewFailureText(locale: LangCode, cause: unknown): str
   try {
     if (cause instanceof MessageContractError) throw cause
     if (cause instanceof ContextPreviewError) return translateContextPreview(locale, cause.key, cause.params)
+    if (cause instanceof LocalizedDomainError) return cause.formatNative(locale)
     if (cause instanceof RegisteredContextError) return registeredContextErrorText(cause, registeredContextTranslator(locale))!
     if (cause instanceof CanonResourceProviderError && cause.identity) return canonContextTranslator(locale)(cause.identity.key, cause.identity.params)
     const state = stateFieldsFailureText(locale, cause)
@@ -54,6 +56,7 @@ export function displayContextPreviewFailure(locale: LangCode, cause: unknown): 
 }
 export function contextPreviewOriginalDiagnostic(cause: unknown): string | undefined {
   if (cause === undefined || cause === null) return undefined
+  if (cause instanceof LocalizedDomainError) return contextPreviewOriginalDiagnostic(cause.diagnostic)
   if (cause instanceof RegisteredContextError || cause instanceof MessageContractError) return undefined
   if (cause instanceof CanonResourceProviderError && cause.identity) return cause.cause === undefined ? undefined : contextPreviewOriginalDiagnostic(cause.cause)
   if (cause instanceof StateFieldsParseError && cause.identity) return cause.cause === undefined ? undefined : contextPreviewOriginalDiagnostic(cause.cause)

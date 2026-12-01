@@ -1,3 +1,6 @@
+import { assertCurrentProseInstructionLanguageV1 } from '../../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
 import { assertCurrentStoryArcInstructionLanguageV1 } from '../../../i18n/story-arc-generation'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { DetailGenerationChangedErrorV1, parseDetailInstructionLanguageV1 } from '../../../i18n/detail-generation-source'
@@ -613,7 +616,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     assertKeysWithOptional(
       item,
       ['id', 'agentId', 'skillId', 'instruction', 'dependsOn'],
-      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage'],
+      ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage', 'proseInstructionLanguage'],
       '主 Agent 计划任务 ' + (index + 1),
     )
     const id = readString(item.id, `主 Agent 计划任务 ${index + 1}.id`, MAX_TASK_ID_CHARS)
@@ -642,6 +645,8 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     const skillId = readRequiredSkillId(item, agentId, '主 Agent 计划任务 ' + id)
     if (item.detailInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.details')) throw new DetailGenerationChangedErrorV1()
     const detailInstructionLanguage = item.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(item.detailInstructionLanguage)
+    if (item.proseInstructionLanguage !== undefined && (agentId !== 'prose' || !['prose.write', 'prose.generate', 'prose.continue'].includes(skillId))) throw new ProseInstructionErrorV1('errorInvalid')
+    const proseInstructionLanguage = item.proseInstructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(item.proseInstructionLanguage)
     const inspirationFragmentIds = readOptionalInspirationFragmentIds(
       item,
       agentId,
@@ -718,6 +723,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       ...(storyArcMutationRequest !== undefined ? { storyArcMutationRequest } : {}),
       ...(promptExecution !== undefined ? { promptExecution } : {}),
       ...(detailInstructionLanguage !== undefined ? { detailInstructionLanguage } : {}),
+      ...(proseInstructionLanguage !== undefined ? { proseInstructionLanguage } : {}),
     }
   })
   const workflow = parseMasterWorkflowSelectionV1(value.workflow)
@@ -1045,6 +1051,7 @@ function sameTaskIdentity(left: MasterAgentTask, right: MasterAgentTask): boolea
     && JSON.stringify(left.historyTextRequest ?? null) === JSON.stringify(right.historyTextRequest ?? null)
     && JSON.stringify(left.powerAuthoringRequest ?? null) === JSON.stringify(right.powerAuthoringRequest ?? null)
     && JSON.stringify(left.detailInstructionLanguage ?? null) === JSON.stringify(right.detailInstructionLanguage ?? null)
+    && JSON.stringify(left.proseInstructionLanguage ?? null) === JSON.stringify(right.proseInstructionLanguage ?? null)
     && JSON.stringify(left.characterSupplementRequest ?? null)
       === JSON.stringify(right.characterSupplementRequest ?? null)
     && JSON.stringify(left.characterLifecycleRequest ?? null)
@@ -1420,6 +1427,12 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
   if (payload.narrativeBrief !== undefined) {
     payload.narrativeBrief = parseNarrativeBriefV1(payload.narrativeBrief)
   }
+  if (payload.agentId === 'prose' && isRecord(payload.baseSnapshot) && payload.baseSnapshot.instructionLanguage !== undefined) {
+    payload.baseSnapshot.instructionLanguage = parseProseInstructionLanguageV1(payload.baseSnapshot.instructionLanguage)
+    if (payload.informationBoundary?.analysisProtocol !== MULTILINGUAL_PROSE_BOUNDARY_V1) throw new ProseInstructionErrorV1('errorInvalid')
+  }
+  if (payload.agentId === 'prose' && payload.informationBoundary?.analysisProtocol !== undefined
+    && (!isRecord(payload.baseSnapshot) || payload.baseSnapshot.instructionLanguage === undefined)) throw new ProseInstructionErrorV1('errorInvalid')
   if (payload.informationBoundary !== undefined) {
     payload.informationBoundary = parseInformationBoundaryManifestV1(payload.informationBoundary)
     if (
@@ -1581,6 +1594,10 @@ function assertCandidateMatchesTaskSkill(
   const taskSkill = resolveAgentSkillV1(task.agentId, task.skillId)
   const candidateSkill = getAgentSkillV1(payload.skillId, payload.agentId)
   if (candidateSkill.id !== taskSkill.id) fail(`${label} 的 Skill 与计划不一致`)
+  if (task.agentId === 'prose' && ['prose.write', 'prose.generate', 'prose.continue'].includes(taskSkill.id)) {
+    const stored = isRecord(payload.baseSnapshot) ? payload.baseSnapshot.instructionLanguage : undefined
+    if (JSON.stringify(stored) !== JSON.stringify(task.proseInstructionLanguage)) throw new ProseInstructionErrorV1('errorInvalid')
+  }
   if (payload.executionBinding !== undefined) {
     assertAgentSkillExecutionBindingV1(payload.executionBinding, taskSkill, `${label} executionBinding`)
   }
@@ -2059,6 +2076,7 @@ export async function runDurableMasterAgentPlanV1(
     if (!input.plan) fail('新建主 Agent durable run 必须提供计划')
     if (input.conversationId == null) fail('新建主 Agent durable run 必须绑定候选对话')
     plan = parseMasterAgentPlanV1(input.plan)
+    for (const task of plan.tasks) if (task.proseInstructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(task.proseInstructionLanguage)
     for (const task of plan.tasks) if (task.storyArcMutationRequest?.instructionLanguage) await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.
@@ -2165,6 +2183,7 @@ export async function runDurableMasterAgentPlanV1(
   if (resumed) {
     for (const task of plan.tasks) {
       const status = snapshot.projection.steps[taskStepId(task.id)]?.status
+      if (status !== 'succeeded' && status !== 'awaiting_confirmation' && task.proseInstructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(task.proseInstructionLanguage)
       if (status !== 'succeeded' && status !== 'awaiting_confirmation' && task.storyArcMutationRequest?.instructionLanguage) {
         await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
       }

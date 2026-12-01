@@ -240,6 +240,7 @@ function revalidateCandidateCreativeArtifactV1(input: {
     return revalidateProseCreativeDraftV1({
       draft: input.draft,
       informationBoundary: payload.informationBoundary,
+      instructionLanguage: (payload.baseSnapshot as Parameters<typeof revalidateProseCreativeDraftV1>[0]).instructionLanguage,
       previousArtifact: input.creativeArtifact,
     })
   }

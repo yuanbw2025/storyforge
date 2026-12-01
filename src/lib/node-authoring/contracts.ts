@@ -317,6 +317,7 @@ export type AuthoringCandidateDomain =
       operation: 'generate' | 'continue'
       outlineNodeId: number
       snapshot: {
+        instructionLanguage?: import('../../i18n/prose-authoring-source').ProseInstructionLanguageV1
         outlineNodeId: number
         outlineUpdatedAt: number
         chapterId: number | null

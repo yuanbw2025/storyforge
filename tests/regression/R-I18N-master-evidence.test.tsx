@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -12,7 +11,10 @@ import { formatNumber } from '../../src/i18n/format'
 import { prepareProseGenerationLocale } from '../../src/i18n/prose-generation'
 import { appendLanguageOutputConstraint } from '../../src/lib/ai/adapters/prompt-guards'
 import { harnessStagePresentationV1 } from '../../src/i18n/master-evidence'
-import { LEGACY_AUTHOR_PRIORITY_WITNESS_V1, OUTPUT_LANGUAGE_CONSTRAINT_WITNESSES_V1, promptOutputConstraintLocalesV1 } from '../../src/i18n/prompt-evidence'
+import { LEGACY_AUTHOR_PRIORITY_WITNESS_V1, OUTPUT_LANGUAGE_CONSTRAINT_WITNESSES_V1, promptAuthorPriorityPresentV1, promptOutputConstraintLocalesV1 } from '../../src/i18n/prompt-evidence'
+import { captureProseInstructionLanguageV1, restoreProseInstructionsV1 } from '../../src/i18n/prose-authoring'
+import { buildChapterContentRequestV1 } from '../../src/lib/ai/adapters/chapter-adapter'
+import proseLegacy from '../fixtures/i18n/prose-copilot-legacy-v1.json'
 import { buildPendingHarnessLifecycleEvidenceV1, buildSettledHarnessLifecycleEvidenceV1, HARNESS_LIFECYCLE_STAGE_LABELS_V1, HARNESS_LIFECYCLE_DETAIL_TEXTS_V1, type HarnessLifecycleEvidenceV1 } from '../../src/lib/agent/harness-evidence'
 import type { AgentContextEvidence } from '../../src/lib/agent/context-policy'
 import type { PromptExecutionEvidenceV1 } from '../../src/lib/agent/prompt-execution'
@@ -80,9 +82,19 @@ it('recognizes only constraints present in actual instruction roles, independent
     expect(promptOutputConstraintLocalesV1([{ role: 'user', content: content.slice(0, -1) }])).toEqual([])
   }
   expect(promptOutputConstraintLocalesV1(SUPPORTED_LOCALES.map(locale => ({ role: 'user', content: OUTPUT_LANGUAGE_CONSTRAINT_WITNESSES_V1[locale] })))).toEqual([...SUPPORTED_LOCALES])
-  // This witness reports a legacy producer, not a newly added prompt contract.
-  const producer = fs.readFileSync('src/lib/ai/adapters/chapter-adapter.ts', 'utf8')
-  expect(producer.split(LEGACY_AUTHOR_PRIORITY_WITNESS_V1)).toHaveLength(3)
+  for (const capture of proseLegacy.captures) {
+    expect(promptAuthorPriorityPresentV1(capture.packets[0] as ChatMessage[])).toBe(true)
+  }
+})
+
+it.each(SUPPORTED_LOCALES)('%s reports author priority from a real native chapter request rather than source-code text', async locale => {
+  const record = await captureProseInstructionLanguageV1(locale), resources = await restoreProseInstructionsV1(record)
+  const { messages } = buildChapterContentRequestV1('Original chapter', 'Original plan', '', '', '', '', 'Original author request',
+    { locale, template: resources.templates[0], requiredGatewayContext: 'Original source' })
+  expect(promptAuthorPriorityPresentV1(messages)).toBe(true)
+  expect(promptAuthorPriorityPresentV1(messages.map(message => ({ ...message, role: 'assistant' })))).toBe(false)
+  await act(async () => { await changeLanguage(locale === 'fr' ? 'de' : 'fr'); root.render(<PromptInfluenceInfo messages={messages} />) })
+  expect(host.textContent).toContain(displayMasterUI(locale === 'fr' ? 'de' : 'fr', 'influenceAuthorPriority'))
 })
 
 it('recognizes each real output-guard producer without changing its source messages', async () => {

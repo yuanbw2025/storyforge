@@ -1,3 +1,5 @@
+import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { captureStoryArcInstructionLanguageV1, assertCurrentStoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation'
 import { StoryArcInstructionErrorV1 } from '../../i18n/story-arc-generation-source'
 import { OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
@@ -286,6 +288,7 @@ export interface MasterAgentTask {
   /** New formal plans freeze the selected PromptTemplate and run options here. */
   promptExecution?: PromptExecutionOptionsV1
   /** Enhanced detail uses fixed instructions; freeze their language and exact version. */
+  proseInstructionLanguage?: ProseInstructionLanguageV1
   detailInstructionLanguage?: DetailInstructionLanguageV1
 }
 export interface MasterAgentPlan {
@@ -465,6 +468,7 @@ export interface PinnedMasterAgentTaskV1 {
   characterLifecycleRequest?: CharacterLifecycleTaskInputV1
   storylineProgressChapterId?: number
   storyArcMutationRequest?: StoryArcMutationRequestV1
+  proseInstructionLanguage?: ProseInstructionLanguageV1
   promptExecution?: PromptExecutionRequestV1
   id?: string
 }
@@ -503,10 +507,10 @@ function governedPromptModuleForTaskV1(
   return null
 }
 
-export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage' | 'storyArcMutationRequest'>): LangCode | undefined {
+export function masterTaskInstructionLocaleV1(task: Pick<MasterAgentTask, 'promptExecution' | 'powerAuthoringRequest' | 'characterSupplementRequest' | 'characterLifecycleRequest' | 'detailInstructionLanguage' | 'storyArcMutationRequest' | 'proseInstructionLanguage'>): LangCode | undefined {
   return task.promptExecution?.instructionLocale ?? task.powerAuthoringRequest?.instructionLanguage?.locale
     ?? task.characterSupplementRequest?.instructionLanguage?.locale ?? task.characterLifecycleRequest?.instructionLanguage?.locale
-    ?? task.detailInstructionLanguage?.locale ?? task.storyArcMutationRequest?.instructionLanguage?.locale
+    ?? task.detailInstructionLanguage?.locale ?? task.storyArcMutationRequest?.instructionLanguage?.locale ?? task.proseInstructionLanguage?.locale
 }
 
 async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: number, instructionLocale: LangCode,
@@ -534,6 +538,12 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       expectedModuleKey = resolveOutlineCopilotModeV1(task.instruction, volumes, 'auto', instructionLocale) === 'volumes' ? 'outline.volume' : 'outline.chapter'
     }
     if (!expectedModuleKey) {
+      if (task.agentId === 'prose' && ['prose.write', 'prose.generate', 'prose.continue'].includes(resolveAgentSkillV1(task.agentId, task.skillId).id)) {
+        const original = task.proseInstructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(task.proseInstructionLanguage)
+        if (original && original.locale !== instructionLocale) throw new ProseInstructionErrorV1('errorInvalid')
+        if (original) await assertCurrentProseInstructionLanguageV1(original)
+        task = { ...task, proseInstructionLanguage: original ?? await captureProseInstructionLanguageV1(instructionLocale) }
+      }
       if (task.agentId === 'outline' && resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-arcs') {
         const mutation = parseStoryArcMutationRequestV1(task.storyArcMutationRequest ?? { operation: 'create' }), original = mutation.instructionLanguage
         if (original && original.locale !== instructionLocale) throw new StoryArcInstructionErrorV1('errorInvalid')
@@ -926,6 +936,8 @@ export async function createMasterAgentPlan(input: {
     const characterLifecycleRequest = pinned.characterLifecycleRequest === undefined
       ? undefined
       : parseCharacterLifecycleTaskInputV1(pinned.characterLifecycleRequest)
+    if (pinned.proseInstructionLanguage !== undefined && (pinned.agentId !== 'prose' || !['prose.write', 'prose.generate', 'prose.continue'].includes(pinnedSkillId))) throw new ProseInstructionErrorV1('errorInvalid')
+    const proseInstructionLanguage = pinned.proseInstructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(pinned.proseInstructionLanguage)
     const storyArcMutationRequest = pinned.storyArcMutationRequest === undefined
       ? undefined
       : parseStoryArcMutationRequestV1(pinned.storyArcMutationRequest)
@@ -964,6 +976,7 @@ export async function createMasterAgentPlan(input: {
         ? { storylineProgressChapterId: pinned.storylineProgressChapterId }
         : {}),
       ...(storyArcMutationRequest !== undefined ? { storyArcMutationRequest } : {}),
+      ...(proseInstructionLanguage !== undefined ? { proseInstructionLanguage } : {}),
     }
     const expectedPromptModule = governedPromptModuleForTaskV1({ ...task, ...(pinned.promptExecution ? { promptExecution: pinned.promptExecution } : {}) })
     if (pinned.promptExecution !== undefined) {
@@ -2206,6 +2219,7 @@ async function executeSequentialMasterAgentPlan(
         }
       } else {
         const prepared = await prepareProseCopilot({
+          instructionLanguage: task.proseInstructionLanguage,
           projectId: input.projectId,
           scope,
           worldGroupId: input.worldGroupId,

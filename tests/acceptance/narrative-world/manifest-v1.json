@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-context115-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-context115-v1.json",
+        "sha256": "b295c950ba3b207b3495a1b821a2cde7024cf497d592587c3bfa44ebee2cbf0d",
+        "note": "Preserve the original receipt before native prose boundary, complete generation and repair, frozen Node/Master instructions and V2 editor length-task language. Independently measure final inputs and compare every outcome; model and human acceptance remain separate."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-story-arc114-v1.json",
         "sha256": "3ad0077c5646b841cf195702521b417a38d3cd27a16298470d329361843975e9",
@@ -2884,7 +2889,34 @@
     "tests/regression/R-WORLD-D-phase-d-closure.test.ts",
     "tests/setup.ts",
     "vite.adventure-player.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "src/components/agent/useMasterCopilot.ts",
+    "src/i18n/context-preview.ts",
+    "src/i18n/domains/prose-authoring/de.json",
+    "src/i18n/domains/prose-authoring/en.json",
+    "src/i18n/domains/prose-authoring/es.json",
+    "src/i18n/domains/prose-authoring/fr.json",
+    "src/i18n/domains/prose-authoring/it.json",
+    "src/i18n/domains/prose-authoring/zh-CN.json",
+    "src/i18n/prose-authoring-source.ts",
+    "src/i18n/prose-authoring.ts",
+    "src/lib/agent/information-boundary-language.ts",
+    "src/lib/agent/information-boundary.ts",
+    "src/lib/agent/prose-author-intent.ts",
+    "src/lib/agent/prose-copilot.ts",
+    "src/lib/agent/run/prose-generation-durable.ts",
+    "src/lib/agent/run/prose-length-task-v2.ts",
+    "src/lib/ai/adapters/chapter-adapter.ts",
+    "tests/fixtures/i18n/prose-copilot-legacy-v1.json",
+    "tests/regression/R-I18N-prose-boundary.test.ts",
+    "tests/regression/R-I18N-prose-copilot.test.ts",
+    "tests/regression/R-I18N-prose-instructions.test.ts",
+    "tests/regression/R-I18N-prose-length-task.test.ts",
+    "tests/regression/R-I18N-prose-runs.test.ts",
+    "vite.config.ts",
+    "src/i18n/prompt-evidence.ts",
+    "tests/regression/R-AGENT2-main-orchestrator.test.ts",
+    "tests/regression/R-I18N-master-evidence.test.tsx"
   ],
   "splitPolicy": {
     "unit": "complete scenario family",

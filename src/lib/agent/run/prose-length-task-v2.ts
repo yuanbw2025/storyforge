@@ -29,6 +29,9 @@ import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, reviseAgentRun
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { parseAgentRunContractV3 } from './contract'
+import { assertCurrentProseInstructionLanguageV1, proseLengthRevisionInstructionV1 } from '../../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, proseAuthoringTranslatorV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../../i18n/prose-authoring-source'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
 import { buildProseGenerationRunContractV4, isProseGenerationRunV4, beginProseGenerationGatewayStepV1,
   finalizeProseGenerationGatewayStepV2, PROSE_GENERATION_STEP_ID_V1, persistProseGenerationCandidateV1, readLatestProseGenerationCandidateV1,
   type ProseGenerationCandidateV1, type ProseGatewayAttemptV1, type ProseTaskRawResponseV2 } from './prose-generation-durable'
@@ -36,6 +39,7 @@ import { buildProseGenerationRunContractV4, isProseGenerationRunV4, beginProseGe
 export interface ProseTaskRefV2 { artifactKind: 'source-snapshot' | 'rendered-request' | 'tool-result' | 'raw-response'; contentHash: string; byteLength: number; stepId?: string; attempt?: number }
 type FrozenContext = { assembly: Omit<ProseGatewayAssemblyV1, 'contextGatewayExecution'>; execution: Omit<ContextGatewayExecutionV1, 'session'> }
 interface Root {
+  instructionLanguage?: ProseInstructionLanguageV1
   version: 'prose-length-root-v2'; portable: false; scope: WorkspaceScope; worldGroupId: number | null
   chapterId: number; outlineNodeId: number; operation: 'generate' | 'continue'; chapterTitle: string
   lengthPlan: TaskLengthPlanV1; contentRevision: WorkspaceContentRevisionVectorV1; informationBoundary: InformationBoundaryManifestV1
@@ -73,6 +77,7 @@ export interface ProseTaskCandidateEvidenceV2 {
   reason: string
 }
 export interface StartProseLengthTaskV2 {
+  instructionLanguage?: ProseInstructionLanguageV1
   chapterId: number; chapterTitle: string; operation: 'generate' | 'continue'; worldGroupId: number | null
   messages: ChatMessage[]; assembled: ProseGatewayAssemblyV1; lengthPlan: TaskLengthPlanV1
   contentRevision: WorkspaceContentRevisionVectorV1; informationBoundary: InformationBoundaryManifestV1
@@ -148,15 +153,17 @@ async function observeDraft(snapshot: AgentRunSnapshotV1, root: Root, text: stri
 function category(root: Root) { return root.operation === 'continue' ? 'chapter.continue' : 'chapter.content' }
 function skillId(root: Root) { return root.operation === 'continue' ? 'prose.continue.v2' : 'prose.generate.v2' }
 async function assertFresh(root: Root, context: FrozenContext, template = true) {
+  if (template && root.instructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(root.instructionLanguage)
   await assertWorkspaceContentRevisionFreshV1(root.contentRevision, { scope: root.scope, worldGroupId: root.worldGroupId })
   const chapter = await db.chapters.get(root.chapterId), project = await db.projects.get(root.scope.projectId)
   if (!chapter || !await assertRecordInScope(root.scope, 'chapters', chapter, { owner: 'work' }) || chapter.outlineNodeId !== root.outlineNodeId
     || project?.activeWorkId !== root.scope.workId || project.activeWorldId !== root.scope.worldId
     || await hashChapterText(chapter.content ?? '') !== root.sourceTextHash) throw new Error('正文目标、活动作品或原稿已变化。')
   const boundary = await buildChapterInformationBoundaryV1({ scope: root.scope, chapterId: root.chapterId, outlineNodeId: root.outlineNodeId,
-    worldGroupId: root.worldGroupId, perspectiveCharacterId: root.informationBoundary.perspectiveCharacterId ?? null })
+    worldGroupId: root.worldGroupId, perspectiveCharacterId: root.informationBoundary.perspectiveCharacterId ?? null,
+    ...(root.informationBoundary.analysisProtocol === undefined ? {} : { analysisProtocol: root.informationBoundary.analysisProtocol }) })
   if (boundary.manifestHash !== root.informationBoundary.manifestHash) throw new Error('正文信息边界已变化。')
-  if (template && await templateContentHashV2(usePromptStore.getState().getActive(category(root))) !== root.templateHash) throw new Error('本次正文模板已变化，不继续付费修订。')
+  if (template && await templateContentHashV2(usePromptStore.getState().getActive(category(root), root.instructionLanguage?.locale)) !== root.templateHash) throw new Error('本次正文模板已变化，不继续付费修订。')
   const session = await createContextGatewayToolSessionV1({ scope: { ...root.scope, worldGroupId: root.worldGroupId, chapterId: root.chapterId,
     characterId: root.informationBoundary.perspectiveCharacterId ?? null }, policy: createContextAccessPolicyForExecutionV1(getAgentSkillV1(skillId(root), 'prose')), freezeProviderReads: true })
   if (session.scopeFingerprint !== context.execution.contextPacket.scopeFingerprint || session.policyHash !== context.execution.contextPacket.policyHash) throw new Error('正文来源作用域或读取策略已变化。')
@@ -175,9 +182,12 @@ async function assertFresh(root: Root, context: FrozenContext, template = true) 
 async function prepareRound(root: Root, context: FrozenContext, baseMessages: ChatMessage[], previous: Plan | null,
   mode: Plan['mode'], prior: { ref: ProseTaskRefV2; text: string; observation: AuthorLengthObservationV1 } | null) {
   const messages = structuredClone(baseMessages)
+  const locale = root.instructionLanguage?.locale
+  if (root.instructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(root.instructionLanguage)
+  const t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
   if (prior) messages.push({ role: 'user', content: mode === 'continue-incomplete'
-    ? `服务已确认上次正常停笔，下面前缀已保存。只续写尚未完成的正文，不重复前缀；原篇幅计划约束完整任务，不对本片段重新套默认字数。\n【已保存前缀】\n${prior.text}`
-    : `${authorLengthRevisionInstructionV1(root.lengthPlan, prior.observation)}\n【上一完整稿】\n${prior.text}` })
+    ? t('continueSavedPrefix', { text: prior.text })
+    : `${locale === undefined ? authorLengthRevisionInstructionV1(root.lengthPlan, prior.observation) : proseLengthRevisionInstructionV1(locale, root.lengthPlan, prior.observation)}\n${t('previousCompleteDraft', { text: prior.text })}` })
   if (!messages.some(message => message.content.includes(context.execution.contextPacket.content))) throw new Error('正文请求缺少完整登记资料。')
   const meta = { category: category(root), ...(root.temperature === null ? {} : { configOverrides: { temperature: root.temperature } }) }
   const resolution = resolveRequestConfig(useAIConfigStore.getState().config, meta)
@@ -364,7 +374,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
       if (!raw || !rawRef) throw new Error('没有可验证的正文原答，不自动重发。')
       if (!['complete', 'incomplete'].includes(raw.response.completion)) throw new Error('正文结果未确认；原答已保留，不自动重发。')
       const duplicateFrame = observeDuplicatedProseFrameV1(text)
-      if (!text.trim() || duplicateFrame && raw.response.completion !== 'complete' || validateProseInformationBoundaryV1(text, root.informationBoundary).length) throw new Error('正文未通过原信息边界或完整内容校验。')
+      if (!text.trim() || duplicateFrame && raw.response.completion !== 'complete' || validateProseInformationBoundaryV1(text, root.informationBoundary, root.instructionLanguage?.locale).length) throw new Error('正文未通过原信息边界或完整内容校验。')
       const observation = await observeDraft(cursor.snapshot, root, text)
       const draftRef = await cursor.record('tool-result', text, true)
       const round: Round = { version: 'prose-length-round-v2', runId: cursor.snapshot.run.id, generation: cursor.snapshot.projection.generation,
@@ -374,10 +384,10 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
       const roundRef = compiled?.ref ?? await cursor.record('tool-result', canonicalStringify(round), true)
       if (!compiled) { state.roundRefs.push(roundRef); await cursor.checkpoint(state) }
       input.onProgress?.({ runId: cursor.snapshot.run.id, rounds: state.roundRefs.length, words: observation.measuredWords, status: raw.response.completion })
-      if (duplicateFrame) return result(cursor, root, state, roundRef, 'needs-attention', duplicateFrame.message)
+      if (duplicateFrame) return result(cursor, root, state, roundRef, 'needs-attention', root.instructionLanguage === undefined ? duplicateFrame.message : proseAuthoringTranslatorV1(root.instructionLanguage.locale)('frameDuplicate'))
       if (raw.response.completion === 'incomplete') {
         if (history.some(item => item.round.resultHash === round.resultHash) || !raw.response.text.trim()
-          || plan.mode === 'continue-incomplete' && priorText.includes(raw.response.text.trim())) return result(cursor, root, state, best?.ref ?? roundRef, best ? 'needs-attention' : 'raw-only', '停笔续接没有内容进展；原件保留。')
+          || plan.mode === 'continue-incomplete' && priorText.includes(raw.response.text.trim())) return result(cursor, root, state, best?.ref ?? roundRef, best ? 'needs-attention' : 'raw-only', proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskContinuationNoProgress'))
         prepared = await prepareRound(root, context, baseMessages, plan, 'continue-incomplete', { ref: draftRef, text, observation })
       } else {
         const decision = planAuthorLengthRevisionV1({ plan: root.lengthPlan, current: { resultHash: round.resultHash, observation },
@@ -385,14 +395,15 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
           completion: 'complete', structuralValid: true, semanticComplete: true, semanticProgress: 'unknown' })
         const selected = best && root.lengthPlan.mode === 'explicit' && best.round.observation.distance! < observation.distance! ? best.ref : roundRef
         if (decision.action !== 'revise-length') return result(cursor, root, state, selected, decision.action === 'ready' ? 'ready' : 'needs-attention',
-          decision.action === 'ready' ? '实测篇幅检查已完成；内容与事实仍须作者确认。' : decision.reason)
+          decision.action === 'ready' ? proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskReady') : root.instructionLanguage === undefined ? decision.reason
+            : proseAuthoringTranslatorV1(root.instructionLanguage.locale)(valid.some(item => item.round.resultHash === round.resultHash) ? 'taskRepeat' : 'taskNoCloser'))
         prepared = await prepareRound(root, context, baseMessages, plan, 'revise-length', { ref: draftRef, text, observation })
       }
       input.signal?.throwIfAborted(); await assertFresh(root, context)
       state = await savePrepared(cursor, root, state.rootRef, prepared, state)
     } catch (error) {
       if (cursor.stopped) throw cursor.failure ?? error
-      const reason = input.signal?.aborted ? '作者已停止；原稿和最佳完整稿保留。' : error instanceof Error ? error.message : '正文修订停止，原件保留。'
+      const reason = input.signal?.aborted ? proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskStopped') : error instanceof Error ? error.message : '正文修订停止，原件保留。'
       return retainBest(cursor, root, state, reason)
     }
   }
@@ -414,6 +425,9 @@ export async function readProseLengthTaskV2(scope: WorkspaceScope, runId: number
   if (root.version !== 'prose-length-root-v2' || root.portable !== false || await hashCanonicalValue(body) !== rootHash
     || canonicalStringify(scope) !== canonicalStringify(root.scope) || root.chapterId !== snapshot.contract.scope.chapterIds?.[0]) throw new Error('正文 Root 来源或 owner 无效。')
   parseTaskLengthPlanV1(root.lengthPlan); parseWorkspaceContentRevisionV1(root.contentRevision); parseInformationBoundaryManifestV1(root.informationBoundary)
+  if (root.instructionLanguage !== undefined) root.instructionLanguage = parseProseInstructionLanguageV1(root.instructionLanguage)
+  if ((root.instructionLanguage === undefined) !== (root.informationBoundary.analysisProtocol === undefined)
+    || root.instructionLanguage !== undefined && root.informationBoundary.analysisProtocol !== MULTILINGUAL_PROSE_BOUNDARY_V1) throw new ProseInstructionErrorV1('errorInvalid')
   const context = JSON.parse(await readExact(snapshot, root.contextRef)) as FrozenContext, baseMessages = JSON.parse(await readExact(snapshot, root.messagesRef)) as ChatMessage[]
   const plan = JSON.parse(await readExact(snapshot, state.planRef)) as Plan, { planHash, ...planBody } = plan
   const frame = JSON.parse(await readExact(snapshot, state.frameRef)) as ReturnType<typeof readPreparedRequestFrameV2>
@@ -443,6 +457,7 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
         const { root, state, context, baseMessages, plan } = saved, cursor = new ProseCursor(input.scope, saved.snapshot)
         if (state.resultRef) { const selected = JSON.parse(await readExact(cursor.snapshot, state.resultRef)) as { selected: ProseTaskRefV2 | null; disposition: ProseLengthTaskResultV2['disposition']; reason: string }
           return result(cursor, root, state, selected.selected, selected.disposition, selected.reason, false) }
+        if (root.instructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(root.instructionLanguage)
         if (!['planned', 'running'].includes(cursor.snapshot.projection.state)) throw new Error('该正文运行已停止，只能核对原件，不能新增请求。')
         input.onProgress?.({ runId: saved.snapshot.run.id, rounds: state.roundRefs.length,
           words: saved.history[saved.history.length - 1]?.round.observation.measuredWords ?? 0, status: 'restoring' })
@@ -471,6 +486,9 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
       }
       const task = input.task
       if (!task) throw new Error('正文新开始缺少冻结任务。')
+      if ((task.instructionLanguage === undefined) !== (task.informationBoundary.analysisProtocol === undefined)
+        || task.instructionLanguage !== undefined && task.informationBoundary.analysisProtocol !== MULTILINGUAL_PROSE_BOUNDARY_V1) throw new ProseInstructionErrorV1('errorInvalid')
+      if (task.instructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(task.instructionLanguage)
       for (const row of await readOwnedRows<import('../../types/agent-run').AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })) {
         if (row.id == null || !['planned', 'running', 'paused', 'awaiting_confirmation', 'recovering', 'verifying'].includes(row.status)) continue
         const snapshot = await readAgentRunV1(input.scope, row.id)
@@ -492,10 +510,11 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
         inputTokenForecast: estimateTokens(execution.contextPacket.content), captureProtocolVersion: 'registered-host-full-v2' as const }
       const material = { ...materialBody, allocationHash: await hashCanonicalValue(materialBody) }
       const body = { version: 'prose-length-root-v2' as const, portable: false as const, scope: structuredClone(input.scope), worldGroupId: task.worldGroupId,
+        ...(task.instructionLanguage === undefined ? {} : { instructionLanguage: parseProseInstructionLanguageV1(task.instructionLanguage) }),
         chapterId: task.chapterId, outlineNodeId: chapter.outlineNodeId, operation: task.operation, chapterTitle: task.chapterTitle,
         lengthPlan: parseTaskLengthPlanV1(task.lengthPlan), contentRevision: structuredClone(task.contentRevision), informationBoundary: structuredClone(task.informationBoundary),
         perspectiveFromChapter: task.perspectiveFromChapter ?? true, sourceTextHash: await hashChapterText(chapter.content ?? ''), baselineRef, contextRef, messagesRef,
-        templateHash: await templateContentHashV2(usePromptStore.getState().getActive(task.operation === 'continue' ? 'chapter.continue' : 'chapter.content')),
+        templateHash: await templateContentHashV2(usePromptStore.getState().getActive(task.operation === 'continue' ? 'chapter.continue' : 'chapter.content', task.instructionLanguage?.locale)),
         material, temperature: task.temperature ?? null }
       const root: Root = { ...body, rootHash: await hashCanonicalValue(body) }
       await assertFresh(root, context); input.signal?.throwIfAborted()
@@ -550,6 +569,15 @@ export async function endProseLengthTaskV2(input: { scope: WorkspaceScope; runId
     })
 }
 export async function runProseLengthTaskV2(input: RunProseLengthTaskV2): Promise<ProseLengthTaskResultV2> {
+  if (input.task) {
+    const { contextGatewayExecution, ...assembly } = input.task.assembled, { session, ...execution } = contextGatewayExecution
+    input = { ...input, scope: { ...input.scope }, task: { ...input.task,
+      messages: structuredClone(input.task.messages), lengthPlan: structuredClone(input.task.lengthPlan),
+      contentRevision: structuredClone(input.task.contentRevision), informationBoundary: parseInformationBoundaryManifestV1(input.task.informationBoundary),
+      assembled: { ...structuredClone(assembly), contextGatewayExecution: { ...structuredClone(execution), session } },
+      ...(input.task.instructionLanguage === undefined ? {} : { instructionLanguage: parseProseInstructionLanguageV1(input.task.instructionLanguage) }),
+    } }
+  } else input = { ...input, scope: { ...input.scope } }
   const controller = new AbortController()
   const abort = () => controller.abort(input.signal?.reason)
   if (input.signal?.aborted) abort(); else input.signal?.addEventListener('abort', abort, { once: true })
@@ -626,6 +654,7 @@ export async function publishProseLengthTaskCandidateV2(input: { scope: Workspac
     ? [normalizeChapterText(await readBaseline(read.snapshot, read.root)), normalizeProseForEditorV1(saved.text)].filter(Boolean).join('\n')
     : normalizeProseForEditorV1(saved.text)
   const candidate: ProseGenerationCandidateV1 = { version: 1, type: 'prose-generation-candidate', projectId: input.scope.projectId,
+    ...(read.root.instructionLanguage === undefined ? {} : { instructionLanguage: read.root.instructionLanguage }),
     chapterId: read.root.chapterId, chapterTitle: read.root.chapterTitle, worldGroupId: read.root.worldGroupId, operation: read.root.operation,
     sourceTextHash: read.root.sourceTextHash, contentRevision: read.root.contentRevision, outputText: saved.text, outputTextHash,
     gatewayEvidenceVersion: 3, expectedContentHash: await hashChapterText(plainTextToHtml(expected)),
