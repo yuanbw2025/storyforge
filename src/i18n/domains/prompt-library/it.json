@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "Storia · Sistema di calendario",
   "moduleHistoryKeywordRefine": "Perfezionare una parola chiave storica adottata",
   "moduleHistoryConsult": "Storia · Ricerca sulla voce",
-  "moduleHistoryStorm": "Storia · Brainstorming sulla voce"
+  "moduleHistoryStorm": "Storia · Brainstorming sulla voce",
+  "globalTemplatesLoading": "Caricamento dei modelli di prompt…",
+  "globalTemplateReadFailed": "Impossibile caricare i modelli di prompt. Riprova."
 }

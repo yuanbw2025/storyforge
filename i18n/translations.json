@@ -199192,6 +199192,46 @@
       "Nativer Stream unterbrochen",
       "Flusso nativo interrotto",
       "Flujo nativo interrumpido"
+    ],
+    [
+      "domain:theme-ui",
+      "/theme_storyforge_copy_name",
+      "青绿山水 · 副本",
+      "Jade Mountains · Copy",
+      "Montagnes de jade · Copie",
+      "Jadeberge · Kopie",
+      "Montagne di giada · Copia",
+      "Montañas de jade · Copia"
+    ],
+    [
+      "domain:theme-ui",
+      "/theme_storyforge_copy_description",
+      "青绿山水的独立设计副本。",
+      "An independent design copy of the “Jade Mountains” theme.",
+      "Une copie de conception indépendante du thème « Montagnes de jade ».",
+      "Eine eigenständige Designkopie des Themas „Jadeberge“.",
+      "Una copia del tema “Montagne di giada” con un design indipendente.",
+      "Una copia independiente del diseño del tema «Montañas de jade»."
+    ],
+    [
+      "domain:prompt-library",
+      "/globalTemplatesLoading",
+      "正在读取提示词模板…",
+      "Loading prompt templates…",
+      "Chargement des modèles de prompts…",
+      "Prompt-Vorlagen werden geladen…",
+      "Caricamento dei modelli di prompt…",
+      "Cargando plantillas de instrucciones…"
+    ],
+    [
+      "domain:prompt-library",
+      "/globalTemplateReadFailed",
+      "模板读取失败，请重新读取。",
+      "Prompt templates could not be loaded. Please try again.",
+      "Impossible de charger les modèles de prompts. Réessayez.",
+      "Die Prompt-Vorlagen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "Impossibile caricare i modelli di prompt. Riprova.",
+      "No se pudieron cargar las plantillas de instrucciones. Vuelve a intentarlo."
     ]
   ]
 }

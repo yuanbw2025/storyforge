@@ -3,6 +3,9 @@
 declare const __STORYFORGE_BUILD_SHA__: string
 
 interface ImportMetaEnv {
+  readonly VITE_STORYFORGE_ACCOUNTS_URL?: string
+  /** DEV-only isolated test fixture; ignored by every packaged/production build. */
+  readonly VITE_STORYFORGE_ACCOUNT_TEST_BYPASS?: '0' | '1'
   /** Public community endpoints only. The server-only secret key must never be prefixed with VITE. */
   readonly VITE_STORYFORGE_COMMUNITY_SHARING?: '0' | '1'
   readonly VITE_STORYFORGE_COMMUNITY_API_URL?: string

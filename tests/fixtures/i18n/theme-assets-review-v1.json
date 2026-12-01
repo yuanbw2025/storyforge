@@ -10,13 +10,6 @@
       "review": "Rendering data, not fixed product copy. WOFF2 signature and declared file length checked; font coverage and native rendering are not accepted by this review."
     },
     {
-      "path": "src/assets/fonts/ma-shan-zheng-regular.woff2",
-      "bytes": 3250272,
-      "sha256": "5ce75ede2469368229412c87149d79bb1ac8d933ef7b750195680b6f8b0a27c9",
-      "kind": "font-glyph-data",
-      "review": "Rendering data, not fixed product copy. WOFF2 signature and declared file length checked; font coverage and native rendering are not accepted by this review."
-    },
-    {
       "path": "src/assets/themes/ember-066/foundry-scene.jpg",
       "bytes": 520309,
       "sha256": "d08f67ebc863fa533b9c7053173b7df0add5babf941cb8dc477a203be0b6e28c",
@@ -92,6 +85,16 @@
       "sha256": "c460cdcf95edfb1aab7343aaa7284b4972388b256e6ca82735250371d5748487",
       "kind": "raster-background",
       "review": "Agent inspected the original image: landscape, forest, forge or study decoration; no readable fixed product copy found. This is not independent human or native acceptance."
+    }
+  ],
+  "retiredAssets": [
+    {
+      "path": "src/assets/fonts/ma-shan-zheng-regular.woff2",
+      "bytes": 3250272,
+      "sha256": "5ce75ede2469368229412c87149d79bb1ac8d933ef7b750195680b6f8b0a27c9",
+      "kind": "font-glyph-data",
+      "review": "Rendering data, not fixed product copy. WOFF2 signature and declared file length checked; font coverage and native rendering are not accepted by this review.",
+      "retiredBy": "e651f31eac3baca05f21ae3c36aaf26c6f43156c"
     }
   ]
 }

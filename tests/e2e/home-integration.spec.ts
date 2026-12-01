@@ -4,7 +4,7 @@ import {expect,test,type Page} from '@playwright/test'
 test('scene opacity preserves built-in artwork at both transparent and opaque endpoints', async ({ page }) => {
  await page.goto('./home')
  const harbor = page.locator('.home-builtin').filter({has: page.getByRole('heading', {name: '雾港：失潮钟声', exact: true})})
- for (const theme of ['ember', 'storyforge', 'rain-study', 'warm-xuan'] as const) {
+ for (const theme of ['ember', 'storyforge', 'rain-study', 'warm-xuan-wenkai'] as const) {
   for (const opacity of [0, 100]) {
    await page.evaluate(async ({theme, opacity}) => {
     const load = new Function('path', 'return import(path)') as (path: string) => Promise<typeof import('../../src/lib/theme')>

@@ -31,9 +31,13 @@ afterEach(async () => {
   history.replaceState(null, '', '/')
 })
 
-it('preserves every canonical theme name, description, category, ID and order from main', () => {
-  const original: unknown = JSON.parse(readFileSync('tests/fixtures/i18n/theme-catalog-legacy-v1.json', 'utf8'))
+it('preserves the current main theme catalog and retained historical identities', () => {
+  const original: unknown = JSON.parse(readFileSync('tests/fixtures/i18n/theme-catalog-main-20261202.json', 'utf8'))
   expect(THEME_OPTIONS.map(({ id, name, description, group }) => ({ id, name, description, group }))).toEqual(original)
+  const legacy = JSON.parse(readFileSync('tests/fixtures/i18n/theme-catalog-legacy-v1.json', 'utf8')) as { id: string }[]
+  for (const theme of legacy.filter(theme => theme.id !== 'warm-xuan')) {
+    expect(THEME_OPTIONS.find(current => current.id === theme.id)).toMatchObject(theme)
+  }
   expect(new Set(THEME_OPTIONS.map(theme => theme.id)).size).toBe(25)
   for (const locale of SUPPORTED_LOCALES) {
     const t = themeTranslator(locale)
@@ -127,8 +131,8 @@ it('binds each reviewed decorative asset to its exact bytes and keeps its origin
     version: number; assets: { path: string; bytes: number; sha256: string; kind: string }[]
   }
   expect(review.version).toBe(1)
-  expect(review.assets).toHaveLength(13)
-  expect(new Set(review.assets.map(asset => asset.path)).size).toBe(13)
+  expect(review.assets).toHaveLength(12)
+  expect(new Set(review.assets.map(asset => asset.path)).size).toBe(12)
   for (const asset of review.assets) {
     const bytes = readFileSync(asset.path)
     expect(bytes.length).toBe(asset.bytes)

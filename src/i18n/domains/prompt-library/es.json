@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "Historia · Sistema de calendario",
   "moduleHistoryKeywordRefine": "Afinar una palabra clave histórica adoptada",
   "moduleHistoryConsult": "Historia · Investigación de una entrada",
-  "moduleHistoryStorm": "Historia · Lluvia de ideas sobre una entrada"
+  "moduleHistoryStorm": "Historia · Lluvia de ideas sobre una entrada",
+  "globalTemplatesLoading": "Cargando plantillas de instrucciones…",
+  "globalTemplateReadFailed": "No se pudieron cargar las plantillas de instrucciones. Vuelve a intentarlo."
 }

@@ -1,5 +1,12 @@
 # Troubleshooting
 
+## December 1: Background readability and desktop diagnostics
+
+If a scene reduces readability, set surface opacity to 100% under General settings → Theme appearance or switch themes, without restoring work data. Transparent decoration should not erase home work images, overlay backgrounds or high-contrast formal game tutorials; these boundaries are fixed (#891/#900/#906). See [quick start](/en/getting-started/quick-start) for themes/fonts.
+
+Desktop local diagnostic writes retry transient permission/lock failures a bounded number of times. New context, consent withdrawal, exit or a new session invalidates old retries. Collection fields/upload scope do not expand. This repairs operation-record writing, not every user crash cause or historical missing event (#909).
+
+
 ## November 29: Handling failed saves and desktop faults
 
 For Unsaved/Save failed, keep the source and page, finish composition, explicitly retry and wait for Saved locally. Blocked navigation protects drafts; do not clear site data to bypass it. Use Edit source from reading mode; selection/double-click is not necessarily editing.

@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "Geschichte · Kalendersystem",
   "moduleHistoryKeywordRefine": "Übernommenes historisches Stichwort verfeinern",
   "moduleHistoryConsult": "Geschichte · Eintragsrecherche",
-  "moduleHistoryStorm": "Geschichte · Ideen zum Eintrag"
+  "moduleHistoryStorm": "Geschichte · Ideen zum Eintrag",
+  "globalTemplatesLoading": "Prompt-Vorlagen werden geladen…",
+  "globalTemplateReadFailed": "Die Prompt-Vorlagen konnten nicht geladen werden. Bitte versuchen Sie es erneut."
 }

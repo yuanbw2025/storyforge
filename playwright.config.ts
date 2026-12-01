@@ -8,6 +8,7 @@ const useSystemChrome = process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === '1'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: ['**/client-account.spec.ts'],
   timeout: 60_000,
   // Shared CI runners need time to load lazy pages and restore saved IndexedDB
   // state after navigation or refresh; retain all visibility and state assertions.
@@ -33,6 +34,9 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Existing product tests exercise authoring with an isolated account fixture.
+    // client-account.spec runs separately with this explicitly disabled.
+    env: { VITE_STORYFORGE_ACCOUNT_TEST_BYPASS: process.env.PLAYWRIGHT_ACCOUNT_REQUIRED === '1' ? '0' : '1' },
     command: productionPreview
       ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
       : frozenWorkspace

@@ -1,4 +1,7 @@
+import { mockClientAccount } from './fixtures/client-account'
 import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => { await mockClientAccount(page) })
 
 test('a non-crashing bug and a feature request submit inside settings with an explicit receipt', async ({ page }) => {
   const sent: Record<string, unknown>[] = []

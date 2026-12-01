@@ -1,4 +1,7 @@
+import { mockClientAccount } from './fixtures/client-account'
 import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => { await mockClientAccount(page) })
 
 const production = process.env.PLAYWRIGHT_PRODUCTION_PREVIEW === '1'
 

@@ -33,6 +33,8 @@ const RETIRED_MODELS: ReadonlyArray<{ provider: AIProvider; model: string; retir
   { provider: 'kimi', model: 'moonshot-v1-32k-vision-preview', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
   { provider: 'kimi', model: 'moonshot-v1-128k-vision-preview', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
 
+  { provider: 'claude', model: 'claude-sonnet-4-5', retiredOn: '2026-11-30', sourceUrl: 'https://platform.claude.com/docs/en/about-claude/model-deprecations' },
+  { provider: 'claude', model: 'claude-sonnet-4-5-20250929', retiredOn: '2026-11-30', sourceUrl: 'https://platform.claude.com/docs/en/about-claude/model-deprecations' },
   { provider: 'claude', model: 'claude-sonnet-4-20250514', retiredOn: '2026-06-15', sourceUrl: 'https://platform.claude.com/docs/en/about-claude/model-deprecations' },
   { provider: 'gemini', model: 'gemini-2.0-flash', retiredOn: '2026-06-01', sourceUrl: 'https://ai.google.dev/gemini-api/docs/deprecations' },
   { provider: 'doubao', model: 'doubao-1-5-pro-32k-250115', retiredOn: '2026-09-21', sourceUrl: 'https://docs.volcengine.com/docs/ark/model-deprecation-notice?lang=zh' },

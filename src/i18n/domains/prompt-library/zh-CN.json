@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "历史 · 纪年体系",
   "moduleHistoryKeywordRefine": "完善正式历史关键词",
   "moduleHistoryConsult": "历史条目考据",
-  "moduleHistoryStorm": "历史条目头脑风暴"
+  "moduleHistoryStorm": "历史条目头脑风暴",
+  "globalTemplatesLoading": "正在读取提示词模板…",
+  "globalTemplateReadFailed": "模板读取失败，请重新读取。"
 }

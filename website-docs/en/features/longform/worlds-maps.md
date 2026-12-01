@@ -1,5 +1,10 @@
 # Multiple worlds, locations, and maps
 
+## December 1: Markdown reading for resource overviews
+
+Saved overviews in Natural environment → Natural resources now render safe Markdown like the other long fields. Use Edit source and the original save flow before returning to reading. Reading does not rewrite source, line breaks or other resource categories and makes no model call (#904).
+
+
 ## November 29: Targeted power rules and growth-path creation
 
 Open World origin → Power system and select the Rule-details record first; identical names do not default to the first record. Overview, rule details, growth paths and legacy level text keep separate provenance. Paths are not children of the selected rule record. Stage diagrams retain stable identities, prerequisite edges, branches and joins (#751/#754/#798).

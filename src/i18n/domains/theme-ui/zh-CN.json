@@ -66,5 +66,7 @@
   "theme_starlight_dark_name": "星夜萤黄 · 全暗版",
   "theme_starlight_dark_description": "深蓝灰正文 / 柔灰文字 / 低亮萤黄",
   "theme_cosmic_glass_name": "星穹 · 透光版",
-  "theme_cosmic_glass_description": "整体星空 / 透光导航与辅助面板 / 稳定深色正文"
+  "theme_cosmic_glass_description": "整体星空 / 透光导航与辅助面板 / 稳定深色正文",
+  "theme_storyforge_copy_name": "青绿山水 · 副本",
+  "theme_storyforge_copy_description": "青绿山水的独立设计副本。"
 }

@@ -13,6 +13,13 @@ import { useDialog } from './Dialog'
 import { useToast } from './Toast'
 import PromptFailure from './PromptFailure'
 
+// Several field panels can mount after a hot update resets the in-memory
+// store. Share one initialization so they do not seed the database in parallel.
+let promptStoreRead: Promise<void> | null = null
+function readPromptStore(): Promise<void> {
+  return promptStoreRead ??= usePromptStore.getState().init().finally(() => { promptStoreRead = null })
+}
+
 interface Props {
   moduleKey: PromptModuleKey
   parameterValues: Record<string, unknown>
@@ -55,14 +62,26 @@ export default function PromptRunPanel({
   const dialog = useDialog()
   const toast = useToast()
   const templates = usePromptStore(s => s.templates)
+  const loaded = usePromptStore(s => s.loaded)
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const aiConfig = useAIConfigStore(s => s.config)
+  const [loadFailure, setLoadFailure] = useState<{ cause: unknown } | null>(null)
+  const [readAttempt, setReadAttempt] = useState(0)
+  const controlled = configuration !== undefined
+  useEffect(() => {
+    if (controlled || loaded) return
+    let active = true
+    setLoadFailure(null)
+    void readPromptStore().catch(cause => { if (active) setLoadFailure({ cause }) })
+    return () => { active = false }
+  }, [controlled, loaded, readAttempt])
   const globalTemplate = templates.find(t => t.moduleKey === moduleKey && t.scope === 'user' && t.isActive)
     ?? templates.find(t => t.moduleKey === moduleKey && t.scope === 'system' && t.isActive)
     ?? templates.find(t => t.moduleKey === moduleKey)
   // A saved Work snapshot is actual content, not a display-only global template lookup.
   const view = configuration ? { template: configuration.template, failure: configuration.failure ?? (configuration.error ? new Error(configuration.error) : undefined) }
-    : viewTemplate(globalTemplate, lang)
+    : !loaded ? { template: null, failure: loadFailure ? new PromptUiError('globalTemplateReadFailed', undefined, loadFailure.cause) : undefined }
+      : viewTemplate(globalTemplate, lang)
   const tpl = view.template
   const choices = configuration?.choices.filter(t => t.id != null && t.moduleKey === moduleKey).map(original => ({ original, ...viewTemplate(original, lang) }))
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -76,8 +95,9 @@ export default function PromptRunPanel({
   const perform = (operation: () => Promise<void>) => { void operation().catch(cause => toast.error(promptUiFailure('configurationFailed', cause))) }
 
   if (!tpl) return <div className="text-xs text-text-muted px-3 py-2 bg-bg-elevated rounded">
-    {view.failure !== undefined ? <PromptFailure cause={view.failure} /> : configuration ? <p role="status">{pt('configurationLoading')}</p> : <PromptFailure cause={new PromptUiError('missingModuleTemplate', { module: moduleKey })} />}
+    {view.failure !== undefined ? <PromptFailure cause={view.failure} /> : configuration || !loaded ? <p role="status">{pt(configuration ? 'configurationLoading' : 'globalTemplatesLoading')}</p> : <PromptFailure cause={new PromptUiError('missingModuleTemplate', { module: moduleKey })} />}
     {configuration && <button onClick={() => perform(configuration.onRetry)} className="mt-1 text-accent">{pt('retryRead')}</button>}
+    {!controlled && !loaded && loadFailure && <button type="button" onClick={() => setReadAttempt(value => value + 1)} className="mt-1 text-accent">{pt('retryRead')}</button>}
   </div>
 
   const params = tpl.parameters ?? []

@@ -67,5 +67,7 @@
   "theme_starlight_dark_name": "Noche de luciérnagas · Oscuro",
   "theme_starlight_dark_description": "Páginas azul grisáceo oscuro, texto gris suave y detalles amarillos tenues.",
   "theme_cosmic_glass_name": "Cristal estrellado",
-  "theme_cosmic_glass_description": "Fondo estrellado, navegación y paneles laterales translúcidos, con una superficie de escritura oscura y estable."
+  "theme_cosmic_glass_description": "Fondo estrellado, navegación y paneles laterales translúcidos, con una superficie de escritura oscura y estable.",
+  "theme_storyforge_copy_name": "Montañas de jade · Copia",
+  "theme_storyforge_copy_description": "Una copia independiente del diseño del tema «Montañas de jade»."
 }

@@ -1,5 +1,14 @@
 # Versions, upgrades, and data compatibility
 
+## December 1: Formal v4.0.11 and v4.0.10
+
+Latest stable [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) was published **November 30, 2026 at 19:48:48 UTC** (December 1 at 03:48 Beijing). Its tag fixes source `d9bc8d7c280f39a8d5b87170d8b5087afdac3909`; the independent [formal release run](https://github.com/yuanbw2025/storyforge/actions/runs/46477105082) succeeded. Database v16/full-backup v20 remain.
+
+[v4.0.10](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.10) was published November 30 at 07:57:19 UTC, fixed at `f645f138ad1e01f0a2344693b27826dc3030345c`. v4.0.11 adds scene/font themes, opacity defaults/image preservation, long-text Markdown, paste and diagnostic-write fixes. Cancelled/older failed release runs are not passing evidence.
+
+This review reaches mainline `b074eb64`; #910 official legacy-Sonnet notices postdate the fixed release, so version 4.0.11 alone does not establish inclusion. Choose Windows, either Mac architecture, Android, Arch or portable packages from the formal release and verify checksums. Save edits/export a full backup before replacing the application while retaining user directories; do not uninstall/clear data. Existing Mac ad-hoc signing/no notarization, permanent Android identity and legacy online-mirror boundaries remain documented below.
+
+
 ## November 29: Mainline follow-up and formal 4.0.9
 
 This review covers `22764e67` through `2d342326`. The actual formal v4.0.9 release, fixed `717e6a0b`, signing and upgrade facts retain the verified records below; database v16/backup v20 remain. #860 retired-category cleanup, #865–#871 independent World history and #882 Kimi protocol/default updates postdate the fixed release. Use their guides without inventing a new version date.

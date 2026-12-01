@@ -1,0 +1,113 @@
+/* Independent green landscape design copy. Keep future visual changes scoped to storyforge-copy. */
+:root[data-theme='storyforge-copy'], .theme-sample[data-theme-swatch='storyforge-copy'] {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', Georgia, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+  --sample-ink: #ecf0dc;
+  --accent-foreground: #ffffff;
+  --surface-blur: none;
+  --navigation-blur: none;
+  --bg-base: #e4eee7;
+  --bg-surface: #faf8f1;
+  --bg-elevated: #fffef9;
+  --bg-hover: #e5ecde;
+  --text-primary: #244842;
+  --text-secondary: #5d786a;
+  --text-muted: #718572;
+  --accent: #286a5d;
+  --accent-hover: #20584d;
+  --accent-muted: #a7c5b1;
+  --accent-soft: #dce6cf;
+  --success: #237348;
+  --warning: #946012;
+  --error: #ae3434;
+  --info: #326d89;
+  --border: #d1decd;
+  --border-hover: #a7c5b1;
+  --border-subtle: #dce5d5;
+  --shadow-sm: 0 2px 4px #24484208;
+  --shadow-md: 0 8px 24px #24484212;
+  --shadow-lg: 0 20px 60px #153e3729;
+  --editor-page-bg: #fffef9;
+  --editor-ruled-line: #dce5d5;
+  --editor-selection-bg: #cbdcc5;
+  --editor-selection-text: #244842;
+  --editor-ink-primary: #244842;
+  --editor-ink-strong: #153e37;
+  --editor-ink-cream: #6E421F;
+  --editor-ink-muted: #5d786a;
+  --editor-ink-gold: #8A5B00;
+  --editor-ink-orange: #B54708;
+  --editor-ink-red: #B91C1C;
+  --editor-ink-blue: #1D4ED8;
+  --editor-ink-green: #15803D;
+  --editor-ink-purple: #7E22CE;
+  --editor-mark-yellow: #FFE45C;
+  --editor-mark-red: #FFD6D6;
+  --editor-mark-blue: #D7E8FF;
+  --editor-mark-green: #D8F5DF;
+  --editor-mark-purple: #EAD7FF;
+  --editor-mark-brown: #F1E3CD;
+  --editor-mark-ink: #E9DAC3;
+}
+:root[data-theme='storyforge-copy'], .theme-sample[data-theme-swatch='storyforge-copy'] {
+  --shell-art: url('../../ui-preview/assets/shell.jpg');
+  --shell-background: var(--shell-art) left top / 100vw auto no-repeat #153e37;
+  --shell-base: #153e37;
+  --shell-wash: transparent;
+  --main-background: linear-gradient(115deg, #dcebe3, #edf0e2);
+  --hero-background: linear-gradient(90deg, #1d554aba, transparent 85%), var(--shell-art) center 27% / cover;
+  --preview-background: var(--shell-art) left top / 100vw auto no-repeat #153e37;
+  --preview-main-background: radial-gradient(ellipse at 80% 0%, #edf3e5, transparent 55%), linear-gradient(140deg, #dbe9e0, #e9efe4 65%, #dbe7de);
+}
+:root[data-theme='storyforge-copy'],
+.theme-sample[data-theme-swatch='storyforge-copy'] {
+  --shell-art: url('../assets/themes/jade-shanshui-complete.jpg');
+  --shell-background: var(--shell-art) center top / cover no-repeat #153e37;
+  --main-background: #edf3e533;
+  --hero-background: linear-gradient(90deg, #edf3e5a6, #edf3e526);
+  --preview-background: var(--shell-background);
+  --preview-main-background: var(--main-background);
+  --skin-paper: #faf8f1bf;
+  --skin-elevated: #fffef9f2;
+  --skin-note: #e5ecdebf;
+  --skin-ink: #244842;
+  --skin-muted: #365e50;
+  --text-secondary: #365e50;
+  --text-muted: #456a59;
+}
+
+:root[data-theme='storyforge-copy'] .longform-app > .lf-top {
+  background-image: linear-gradient(90deg, #153e37a6, #153e374d);
+}
+
+:root[data-theme='storyforge-copy'] .longform-app > .lf-sidebar {
+  background-image: linear-gradient(180deg, #153e3799, #153e3726);
+}
+:root[data-theme='storyforge-copy'][data-workspace-ink='light'] .lf-main {
+  --text-primary: #f4f3e4;
+  --text-secondary: #e5eddf;
+  --text-muted: #dbe7d4;
+  --skin-ink: #f4f3e4;
+  --skin-muted: #e5eddf;
+  color: var(--text-primary);
+  text-shadow: 0 1px 3px #071b17, 0 0 1px #071b17;
+}
+
+:root[data-theme='storyforge-copy'][data-workspace-ink='light'] .lf-main :is(
+  input, textarea, select, .theme-option, .theme-opacity-reset,
+  .sf-manuscript-editor, .cm-editor, .bg-bg-base, .bg-bg-elevated, .bg-bg-hover, .bg-accent-soft,
+  .lf-steps [aria-current], .lf-subtabs [aria-current],
+  [role='dialog'], [role='menu'], [role='listbox']
+) {
+  --text-primary: #244842;
+  --text-secondary: #365e50;
+  --text-muted: #456a59;
+  --skin-ink: #244842;
+  --skin-muted: #365e50;
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+:root[data-theme="storyforge-copy"] .home-app.home-today{background-size:auto,max(100vw,480px) auto}

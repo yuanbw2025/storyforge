@@ -1,3 +1,4 @@
+import { signInTestAccount, mockAccountService } from './account-smoke.mjs'
 /* global window */
 import { _electron as electron, expect } from '@playwright/test'
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises'
@@ -38,8 +39,10 @@ async function install(path) {
 }
 async function launch(source, expectedVersion) {
   app = await electron.launch({ executablePath, args: [], chromiumSandbox: process.platform === 'linux', env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile }, timeout: 60000 })
+  await mockAccountService(app.context())
   const page = await app.firstWindow()
   await page.waitForSelector('#root main, #root button', { timeout: 60000 })
+  await signInTestAccount(page)
   const consent = page.getByRole('button', { name: '同意协议并继续', exact: true })
   if (await consent.count()) {
     await page.getByLabel('我已阅读并同意《用户协议》').check()

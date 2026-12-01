@@ -188,3 +188,17 @@ Arch 使用同一 Electron 主进程、React 入口、三注册表与作品 owne
 
 
 对已生成的精确候选包补做 Arch 升级取证，使用独立的 `arch-upgrade-candidate.yml` 手动入口，并提供 `candidate_run` 与 `candidate_source`。它只读指定正式运行的不可变 `client-arch-x64` artifact；需要的 `actions: read` 仅属于该独立诊断。常规 `arch-client.yml` 不接受这两个诊断参数，也不嵌套诊断入口；正式调用链不因可选补验而增加权限，Arch 全部必需检查继续无条件执行。
+
+## 客户端邮箱身份（2026-12-01 增量）
+
+归属共享账号基础设施的产品研发，不属于作品生产阶段，不调用AI、不新增作品表。平台账号中心是身份与统计 owner；客户端独立本机键只保存安装编号及限定用途凭据，不进入 PROJECT_TABLES、Context Gateway、Field Registry 或作品备份。
+
+正常源码、portable、Android、Electron 共用 main.tsx 的 ClientAccountGate，默认启用。仅静态 no-AI showcase/独立玩家沿用既有产品边界；开发浏览器测试显式 DEV fixture 可跳过，生产构建忽略该测试开关。公开地址默认 accounts.storyforge-lab.com，不需要在打包机注入密码。自建服务可通过 VITE_STORYFORGE_ACCOUNTS_URL 指定完整 HTTPS origin，保存状态按 origin 隔离。
+
+客户端邮箱协议是自有第一方OTP接入，不伪称OAuth confidential client。单次随机proof经服务端专用HMAC隔离，复用中央邮件全局/邮箱/IP限流，最多5次猜码、10分钟到期。成功只发用途限定的不透明客户端凭据，不下发Supabase access/refresh、service role或管理密钥。仅能查询本人客户端身份、记录前台使用与退出；不能操作账号管理、社区内容或官网会话。
+
+首次登录成功之后可离线使用。远端故障不卸载编辑器；身份失效时停止账号上报并提示在设置重新登录。已有作品有明确恢复入口，不锁住导出；它不是防篡改/授权许可系统。切换账号不迁移、清空或自动共享本机作品。注销在线身份不删除本机作品。
+
+使用统计是联网前台观察：启动/恢复前台与近期交互、30分钟节流，同日同安装去重，再按账号去重。无离线补造、无后台轮询活跃。网站注册/网站活跃/客户端活跃/安装数分别呈现。匿名诊断设置维持原值。客户端会话连续90天无使用过期，账号版本撤销/停用/注销/恢复作业会撤销凭据；旧客户端、旧包不回改。
+
+验证：独立 account Playwright 配置启用真实门；普通产品场景使用 DEV-only 账号fixture。单元覆盖响应校验、限流、端点校验、存储隔离、离线/后台/前台统计；数据库迁移、RLS、撤销、聚合、到期清理、导出与关闭由 platform 仓库验证。正式发行由用户的独立打包任务执行。

@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "History · Calendar system",
   "moduleHistoryKeywordRefine": "Refine an adopted historical keyword",
   "moduleHistoryConsult": "History · Entry research",
-  "moduleHistoryStorm": "History · Entry brainstorming"
+  "moduleHistoryStorm": "History · Entry brainstorming",
+  "globalTemplatesLoading": "Loading prompt templates…",
+  "globalTemplateReadFailed": "Prompt templates could not be loaded. Please try again."
 }

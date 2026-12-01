@@ -27,6 +27,8 @@ import type { MasterAgentPlan } from '../../src/lib/agent/orchestrator'
 import type { WorkspaceScope } from '../../src/lib/types'
 import { currentWorldOriginCandidateFixtureV1 } from '../helpers/current-worldview-field'
 import { prepareRequiredMasterGatewayFixtureV1 } from '../helpers/master-agent-gateway'
+import { recoverLongformPhaseHandoffV1 } from '../../src/lib/agent/master-post-adoption'
+import { projectWorldviewImportedHistoryV2 } from '../../src/lib/agent/run/worldview-field-v2-durable'
 
 const plan: MasterAgentPlan = {
   summary: '补全潮汐世界来源。',
@@ -184,5 +186,34 @@ describe.sequential('R-HARNESS18 · Skill、Prompt 与 Tool 执行版本绑定',
   it('缺少当前 Skill 执行绑定的 RunContract 被拒绝', async () => {
     const { executionBindings: _removed, ...unbound } = contract()
     await expect(acceptAgentRunContractV1(unbound)).rejects.toThrow('必须冻结 runtimeBindingHash 或 executionBindings')
+  })
+
+  it('旧候选仅在视图中成为可复制历史，不阻断页面加载，也不放宽恢复和采纳校验', async () => {
+    const scope = await createWorkspace()
+    const conversationId = await createConversation(scope)
+    const result = await runDurableMasterAgentPlanV1({
+      scope, worldGroupId: null, conversationId, plan, budget: new AgentTeamBudgetTracker('balanced'),
+    }, generationDependency(scope))
+    const candidate = result.candidates[0]
+    expect((await projectWorldviewImportedHistoryV2(scope, [candidate.event]))[0]).toBe(candidate.event)
+    const oldPayload = JSON.parse(candidate.event.payload)
+    Object.assign(oldPayload.executionBinding, {
+      promptVersion: 'worldview-field-copilot-v1',
+      toolSchemaVersion: 'agent-read-tools-v21-narrative-query-v1',
+      toolSchemaHash: '78723a81dfb12f89ca7ab15e579fa4056508eec8694834f557ace62753d419d0',
+    })
+    await db.agentEvents.update(candidate.event.id!, { payload: JSON.stringify(oldPayload) })
+    const before = (await db.agentEvents.get(candidate.event.id!))!
+    const eventCount = await db.agentRunEvents.count()
+    await expect(recoverLongformPhaseHandoffV1(scope, conversationId)).resolves.toBeUndefined()
+    const [history] = await projectWorldviewImportedHistoryV2(scope, [before])
+    expect(history.kind).toBe('message')
+    expect(history.content).toContain('仅供查看和复制')
+    expect(history.content).toContain(before.content)
+    expect(history.payload).toBe(before.payload)
+    expect(await db.agentEvents.get(before.id!)).toEqual(before)
+    expect(await db.agentRunEvents.count()).toBe(eventCount)
+    await expect(restoreMasterAgentCandidatesV1({ scope, runId: result.runId }))
+      .rejects.toThrow('与当前 Skill/Prompt/Tool 版本不一致')
   })
 })

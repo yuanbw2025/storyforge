@@ -347,5 +347,7 @@
   "moduleHistoryCalendar": "Histoire · Système de calendrier",
   "moduleHistoryKeywordRefine": "Affiner un mot-clé historique adopté",
   "moduleHistoryConsult": "Histoire · Recherche sur une entrée",
-  "moduleHistoryStorm": "Histoire · Remue-méninges sur une entrée"
+  "moduleHistoryStorm": "Histoire · Remue-méninges sur une entrée",
+  "globalTemplatesLoading": "Chargement des modèles de prompts…",
+  "globalTemplateReadFailed": "Impossible de charger les modèles de prompts. Réessayez."
 }
