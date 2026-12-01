@@ -47,6 +47,7 @@ import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { readWorldviewCandidateV2, parseWorldviewResponseV2, worldviewExpansionOutputContractV1 } from '../worldview-expansion-runtime'
+import { projectLegacyCandidateVersionHistoryV1 } from '../candidate-version-history'
 
 const CATEGORY = 'agent.world-origin.worldview-field.v2'
 const VERIFIER = 'worldview-field-terminal-v2'
@@ -941,10 +942,11 @@ export function isWorldviewImportedHistoryV2(snapshot:AgentRunSnapshotV1):boolea
 /** In-memory conversation projection only. The original imported candidate,
  * raw artifacts, checkpoint and hashes remain immutable in registered tables. */
 export async function projectWorldviewImportedHistoryV2(scope:WorkspaceScope|undefined,events:AgentEvent[]):Promise<AgentEvent[]> {
-  if(!scope)return events
+  const compatibleEvents = projectLegacyCandidateVersionHistoryV1(events)
+  if(!scope)return compatibleEvents
   const imported=new Map<number,boolean>()
   const result:AgentEvent[]=[]
-  for(const event of events) {
+  for(const event of compatibleEvents) {
     let exact=false
     try {exact=JSON.parse(event.payload).skillId===WORLDVIEW_FIELD_SKILL_V2}catch{/* Other legacy events retain their existing view. */}
     if(event.kind!=='candidate'||!exact||event.durableRunId==null){result.push(event);continue}
