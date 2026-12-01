@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261202-release412-ws-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
+        "sha256": "387f8b45b3cb20654ba27b5ec7ba55862bd77e775cdc8f783ea71199fb4eb096",
+        "note": "Preserve the prior v4.0.12 candidate receipt before the ws security patch. Re-execute and compare every deterministic observation; corpus, gaps and thresholds remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-release411-v1.json",
         "sha256": "921cd1e3c3fb9e4bcb5e6d8a9da14c9c9061fd6a0d03356532e9d8937a74c8ce",
