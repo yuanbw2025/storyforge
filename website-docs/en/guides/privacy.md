@@ -1,5 +1,14 @@
 # Privacy
 
+## Client accounts and usage counts
+
+New clients verify email through Supabase Auth, with codes delivered by Brevo, using the same account as the website and community. The app keeps a separate login credential outside manuscript backups. The account service receives only the account, a random installation ID, version, platform, distribution and dates of online foreground use. It receives no manuscripts, work titles, prompts, model replies or keys.
+
+One account on several devices counts as one account, not necessarily one person. Website and client activity are shown separately. Unreported offline dates and historical use of old versions are not reconstructed. Daily records are retained for 13 months; the first-use record remains with the account and is deleted upon completed account closure. Online foreground use renews the client session; 90 consecutive days without use expire it. Sign-out, account suspension and all-device logout invalidate the relevant online credentials while keeping local work.
+
+Account usage counts are separate from optional diagnostics. Signing in does not turn on additional error-detail collection. Account export and closure remain available in the website account center.
+
+
 ## Works and model services
 
 Works are stored locally in your browser or installed client. Storage is separate across browsers, clients and devices; export complete backups regularly. A backup may contain private work, so keep it securely.

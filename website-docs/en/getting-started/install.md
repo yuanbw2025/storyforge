@@ -1,5 +1,16 @@
 # Install and launch
 
+## Email login in new clients
+
+Source and packaged versions containing this feature require email verification on first use. Existing community accounts work; verifying a new email creates an account. Downloads and Git clones remain public, and older packages are unchanged.
+
+1. Open the app, enter your email and select **Send code**.
+2. Enter the latest emailed code on the same screen and select **Verify and continue**. Check spam if it is missing, and wait for the countdown before resending.
+3. This device remembers your login. You can write offline afterward. A long period without connecting, signing out, or session revocation requires verification again.
+
+Use **StoryForge account** in settings to switch accounts or sign out. Accounts do not automatically sync, separate or erase local work. Use separate operating-system accounts on shared devices. If login is unavailable, **Open existing local work** gives access to saved projects for continued saving and export. Do not clear app data to troubleshoot login.
+
+
 ## Current stable version: v4.0.11
 
 Download [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.11-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).
