@@ -9,8 +9,12 @@ export async function mockAccountService(context) {
 }
 export async function signInTestAccount(page) {
   await mockAccountService(page.context())
+  // Native runners can start in English; the downstream smoke uses Chinese labels.
+  await page.evaluate(() => localStorage.setItem('sf_lang', 'zh-CN'))
+  await page.goto('http://localhost:17831/storyforge/home/settings')
   const heading = page.getByRole('heading', { name: '邮箱登录，开始创作' })
-  if (!await heading.count()) return // Older client or persisted signed-in session.
+  await expect(heading.or(page.getByRole('region', { name: '问题与故障反馈' }))).toBeVisible({ timeout: 60000 })
+  if (!await heading.isVisible()) return // Older client or persisted signed-in session.
   await page.getByLabel('邮箱', { exact: true }).fill('native@example.test')
   await page.getByRole('button', { name: '发送验证码', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('验证码已申请')
