@@ -1,11 +1,18 @@
 import { getModelCapacityLimitsV1 } from '../../lib/ai/model-capacity'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronDown, ChevronUp, RotateCcw, Save, Settings2 } from 'lucide-react'
 import { usePromptStore } from '../../stores/prompt'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { PromptModuleKey, PromptParameter, PromptTemplate } from '../../lib/types/prompt'
 import { useDialog } from './Dialog'
 import { useToast } from './Toast'
+
+// Several field panels can mount after a hot update resets the in-memory
+// store. Share one initialization so they do not seed the database in parallel.
+let promptStoreRead: Promise<void> | null = null
+function readPromptStore(): Promise<void> {
+  return promptStoreRead ??= usePromptStore.getState().init().finally(() => { promptStoreRead = null })
+}
 
 interface Props {
   /** 当前调用使用的 moduleKey */
@@ -58,9 +65,22 @@ function PromptRunPanelContent({
   const dialog = useDialog()
   const toast = useToast()
   const templates = usePromptStore(s => s.templates)
+  const loaded = usePromptStore(s => s.loaded)
   const cloneTemplate = usePromptStore(s => s.cloneTemplate)
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const aiConfig = useAIConfigStore(s => s.config)
+  const [loadError, setLoadError] = useState('')
+  const [readAttempt, setReadAttempt] = useState(0)
+  const controlled = configuration !== undefined
+  useEffect(() => {
+    if (controlled || loaded) return
+    let active = true
+    setLoadError('')
+    void readPromptStore().catch(cause => {
+      if (active) setLoadError(cause instanceof Error ? cause.message : String(cause))
+    })
+    return () => { active = false }
+  }, [controlled, loaded, readAttempt])
 
   // 找当前激活的模板
   const globalTemplate = templates.find(t => t.moduleKey === moduleKey && t.scope === 'user' && t.isActive)
@@ -79,8 +99,11 @@ function PromptRunPanelContent({
   if (!tpl) {
     return (
       <div className="text-xs text-text-muted px-3 py-2 bg-bg-elevated rounded">
-        {configuration ? configuration.error || '正在读取当前作品的模板配置…' : `⚠ 找不到 moduleKey=${moduleKey} 的模板`}
+        {configuration ? configuration.error || '正在读取当前作品的模板配置…'
+          : !loaded ? loadError ? `模板读取失败：${loadError}` : '正在读取提示词模板…'
+          : `⚠ 找不到 moduleKey=${moduleKey} 的模板`}
         {configuration && <button onClick={() => { void configuration.onRetry().catch(cause => toast.error(String(cause))) }} className="ml-2 text-accent">重新读取</button>}
+        {!controlled && !loaded && loadError && <button type="button" onClick={() => setReadAttempt(value => value + 1)} className="ml-2 text-accent">重新读取</button>}
       </div>
     )
   }
