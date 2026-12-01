@@ -1,11 +1,14 @@
 // Isolated acceptance fixture only; never included in the packaged application.
 import { expect } from '@playwright/test'
-export async function signInTestAccount(page) {
-  await page.route('https://accounts.storyforge-lab.com/account/client/**', route => route.fulfill({
+export async function mockAccountService(context) {
+  await context.route('https://accounts.storyforge-lab.com/account/client/**', route => route.fulfill({
     json: route.request().url().endsWith('/verify')
       ? { token: 'a'.repeat(43), userId: '36c67826-fcbb-43c7-9ad1-3b52ab709aa3', email: 'native@example.test' }
       : { accepted: true, cooldownSeconds: 60 },
   }))
+}
+export async function signInTestAccount(page) {
+  await mockAccountService(page.context())
   const heading = page.getByRole('heading', { name: '邮箱登录，开始创作' })
   if (!await heading.count()) return // Older client or persisted signed-in session.
   await page.getByLabel('邮箱', { exact: true }).fill('native@example.test')
