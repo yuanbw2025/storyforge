@@ -1,0 +1,322 @@
+{
+  "sourceCommit": "8352e8c0c",
+  "sourceSha256": "e0ae9f79c7aa4662a9ac232bf2b3020dc17a8ca6b65c1daae120ec6ece434253",
+  "products": {
+    "ttrpg": "跑团 CampaignPack",
+    "character-interaction": "角色互动",
+    "ai-town": "后日谈 AI 小镇",
+    "text-adventure": "文字冒险",
+    "avg": "AVG（含媒资）",
+    "text-open-world": "文字开放世界"
+  },
+  "facets": [
+    [
+      "storySources",
+      "storyResourceKeys",
+      "故事来源"
+    ],
+    [
+      "characters",
+      "characterResourceKeys",
+      "角色"
+    ],
+    [
+      "importantLocations",
+      "importantLocationResourceKeys",
+      "地点"
+    ],
+    [
+      "artifacts",
+      "artifactResourceKeys",
+      "道具"
+    ],
+    [
+      "codexEntries",
+      "codexEntryResourceKeys",
+      "设定 / 阵营"
+    ],
+    [
+      "storyArcs",
+      "storyArcResourceKeys",
+      "故事线"
+    ]
+  ],
+  "statuses": {
+    "consulting": "会谈中",
+    "brief-ready": "待授权",
+    "producing": "制作中",
+    "paused": "已暂停",
+    "preview-ready": "可预览",
+    "released": "已发布",
+    "stopped": "已停止",
+    "failed": "失败",
+    "archived": "已归档",
+    "authorized": "已授权",
+    "planning": "规划中",
+    "building": "构建中",
+    "integrating": "装配中",
+    "validating": "质检中",
+    "release-ready": "可发布",
+    "recovery-required": "需要处理",
+    "cancelled": "已取消",
+    "draft": "草稿",
+    "superseded": "已取代",
+    "waiting": "等待依赖",
+    "ready": "可执行",
+    "running": "执行中",
+    "retry-ready": "等待重试",
+    "completed": "已完成",
+    "blocked": "阻塞",
+    "stale": "旧 epoch",
+    "verification-required": "待核对",
+    "unknown.stable-status": "unknown.stable-status"
+  },
+  "artifacts": {
+    "design.game": "产品与核心循环设计",
+    "content.source-sufficiency": "来源充分性与改编审计",
+    "content.source-decision": "作者来源决策回执",
+    "content.story-bible": "故事圣经",
+    "content.cast-bible": "角色圣经与关系弧",
+    "content.adventure-architecture": "世界空间与叙事架构",
+    "content.narrative-arc-scenes": "三幕与场景卡",
+    "content.narrative-decision-plan": "玩家决定与跨场景回响",
+    "content.narrative-arc-plan": "分幕叙事弧与选择回响",
+    "content.main-quest-plan": "主线阶段与任务计划",
+    "content.quest-script.supplemental": "支线与区域事件脚本",
+    "content.quest-script": "任务脚本与结算规则",
+    "content.scene-script.act-1": "第一幕分场正文",
+    "content.scene-script.act-2": "第二幕分场正文",
+    "content.scene-script.act-3": "第三幕分场正文",
+    "content.dialogue-pass.act-1": "第一幕对白声音与知识边界审校",
+    "content.dialogue-pass.act-2": "第二幕对白声音与知识边界审校",
+    "content.dialogue-pass.act-3": "第三幕对白声音与知识边界审校",
+    "content.narrative": "主线与分支叙事",
+    "content.product-module": "角色属性、资源与装备系统",
+    "content.adventure-side-quests": "支线任务包",
+    "content.adventure-ambient-events": "区域与随机事件包",
+    "quality.adventure-review": "叙事质量确定性总报告",
+    "media.requirements": "美术需求清单",
+    "media.visual-bible": "冻结视觉圣经与角色锚点",
+    "media.vision-preflight": "真实图片输入能力预检",
+    "media.anchor-decision": "角色视觉锚点作者确认回执",
+    "media.audit": "美术需求、素材与运行引用审计",
+    "runtime.package": "装配后的可玩运行包",
+    "quality.autoplay": "确定性自动游玩报告",
+    "quality.visual-review": "独立多模态视觉质量审查",
+    "media.repair-feedback": "Visual QA 逐图返修证据",
+    "quality.report": "静态检查与自动质量报告",
+    "quality.playtest-plan": "真人试玩与发布验证计划",
+    "content.quest-script.main.act-1.single": "第1幕单解目标任务脚本",
+    "content.quest-script.main.act-2.multi": "第2幕多解目标任务脚本",
+    "content.scene-script.act-3.part-2": "第3幕分场正文 · 分包 2",
+    "quality.visual-review.batch-12": "独立多模态视觉质量审查 · 第 12 批",
+    "media.visual-quality-review.batch-12": "media.visual-quality-review.batch-12",
+    "content.adventure-quality-review.structure": "content.adventure-quality-review.structure",
+    "content.adventure-quality-review.act-2": "content.adventure-quality-review.act-2",
+    "media.visual.007": "media.visual.007",
+    "media.audio.019": "media.audio.019",
+    "unknown.stable-key": "unknown.stable-key"
+  },
+  "tasks": {
+    "content.source-sufficiency": {
+      "label": "来源充分性审查",
+      "owner": "来源与改编编辑"
+    },
+    "source.author-gate": {
+      "label": "来源作者决策闸门",
+      "owner": "确定性治理系统"
+    },
+    "content.design": {
+      "label": "产品设计与生产约束",
+      "owner": "创意总监"
+    },
+    "content.story-bible": {
+      "label": "故事圣经",
+      "owner": "故事架构师"
+    },
+    "content.cast-bible": {
+      "label": "角色圣经与关系弧",
+      "owner": "角色总监"
+    },
+    "content.adventure-architecture": {
+      "label": "空间与叙事架构",
+      "owner": "空间设计师"
+    },
+    "content.product-module": {
+      "label": "属性、资源与装备系统",
+      "owner": "通用玩法设计师"
+    },
+    "content.narrative-arc-scenes": {
+      "label": "三幕与场景卡",
+      "owner": "叙事设计师 · 结构 Run"
+    },
+    "content.narrative-decision-plan": {
+      "label": "玩家决定与跨场景回响",
+      "owner": "叙事设计师 · 决定 Run"
+    },
+    "content.narrative-arc-plan": {
+      "label": "分幕叙事弧与选择回响",
+      "owner": "确定性叙事弧装配器"
+    },
+    "content.main-quest-plan": {
+      "label": "主线阶段与目标拆分",
+      "owner": "主线任务设计师"
+    },
+    "content.adventure-side-quests": {
+      "label": "支线任务设计",
+      "owner": "支线任务设计师"
+    },
+    "content.adventure-ambient-events": {
+      "label": "区域与随机事件设计",
+      "owner": "Storylet 设计师"
+    },
+    "content.quest-script.supplemental": {
+      "label": "支线与事件脚本",
+      "owner": "任务脚本工程师 · 补充内容 Run"
+    },
+    "content.quest-script": {
+      "label": "任务脚本确定性装配",
+      "owner": "任务脚本装配器"
+    },
+    "content.scene-script.act-1": {
+      "label": "分场正文 1/3",
+      "owner": "第一幕分场叙事作者"
+    },
+    "content.scene-script.act-2": {
+      "label": "分场正文 2/3",
+      "owner": "第二幕分场叙事作者"
+    },
+    "content.scene-script.act-3": {
+      "label": "分场正文 3/3",
+      "owner": "第三幕分场叙事作者"
+    },
+    "content.dialogue-pass.act-1": {
+      "label": "对白审校 1/3",
+      "owner": "第一幕独立对白编辑"
+    },
+    "content.dialogue-pass.act-2": {
+      "label": "对白审校 2/3",
+      "owner": "第二幕独立对白编辑"
+    },
+    "content.dialogue-pass.act-3": {
+      "label": "对白审校 3/3",
+      "owner": "第三幕独立对白编辑"
+    },
+    "integration.narrative": {
+      "label": "三幕叙事确定性装配",
+      "owner": "叙事装配器"
+    },
+    "content.narrative": {
+      "label": "装配后的主线与分支叙事",
+      "owner": "叙事装配器"
+    },
+    "content.adventure-quality-review": {
+      "label": "叙事质量确定性总报告",
+      "owner": "确定性质量汇总器"
+    },
+    "system.chat-config": {
+      "label": "对话、记忆与互动规则",
+      "owner": "产品系统配置"
+    },
+    "media.chat-context": {
+      "label": "交接角色与场景依据",
+      "owner": "内容与系统交接"
+    },
+    "media.chat-design": {
+      "label": "统一人物造型与场景设计",
+      "owner": "媒资设计"
+    },
+    "media.chat-review": {
+      "label": "核对原图与故事用途",
+      "owner": "媒资检查"
+    },
+    "media.chat-author-gate": {
+      "label": "确认图片与绑定用途",
+      "owner": "作者确认"
+    },
+    "media.requirements": {
+      "label": "美术需求清单",
+      "owner": "美术总监"
+    },
+    "media.visual-bible.compile": {
+      "label": "冻结视觉圣经与角色锚点",
+      "owner": "确定性视觉圣经编译器"
+    },
+    "media.vision-preflight": {
+      "label": "真实图片输入能力预检",
+      "owner": "图片能力审计员 · 独立 Run"
+    },
+    "media.anchor-author-gate": {
+      "label": "角色视觉锚点作者确认",
+      "owner": "确定性治理系统"
+    },
+    "media.visual-quality-review": {
+      "label": "视觉质量审查总报告",
+      "owner": "确定性视觉审查汇总器"
+    },
+    "media.visual": {
+      "label": "受控图片生成与验收",
+      "owner": "媒资 Provider"
+    },
+    "media.audio": {
+      "label": "受控音频生成与验收",
+      "owner": "媒资 Provider"
+    },
+    "integration.package": {
+      "label": "确定性游戏装配",
+      "owner": "运行包编译器"
+    },
+    "qa.autoplay": {
+      "label": "确定性路线与状态自动游玩",
+      "owner": "自动游玩执行器"
+    },
+    "qa.release": {
+      "label": "静态检查与发布质量门",
+      "owner": "确定性质量系统"
+    },
+    "qa.playtest-strategy": {
+      "label": "真人试玩与发布验证计划",
+      "owner": "独立试玩总监"
+    },
+    "content.quest-script.main.act-1.single": {
+      "label": "第1幕单解目标脚本",
+      "owner": "任务脚本工程师 · 第1幕单解 Run"
+    },
+    "content.quest-script.main.act-2.multi": {
+      "label": "第2幕多解目标脚本",
+      "owner": "任务脚本工程师 · 第2幕多解 Run"
+    },
+    "content.scene-script.act-3.part-2": {
+      "label": "第3幕正文 2/2",
+      "owner": "分场叙事作者 · 第3幕分包 2 Run"
+    },
+    "quality.visual-review.batch-12": {
+      "label": "quality.visual-review.batch-12",
+      "owner": "已登记生产岗位"
+    },
+    "media.visual-quality-review.batch-12": {
+      "label": "视觉质量审查 · 第 12 批",
+      "owner": "Visual QA Director · 第 12 批 Run"
+    },
+    "content.adventure-quality-review.structure": {
+      "label": "叙事结构专业审查",
+      "owner": "连续性编辑 · 跨幕结构 Run"
+    },
+    "content.adventure-quality-review.act-2": {
+      "label": "第2幕叙事专业审查",
+      "owner": "连续性编辑 · 第2幕 Run"
+    },
+    "media.visual.007": {
+      "label": "视觉素材 7",
+      "owner": "媒资 Provider · 单项可恢复"
+    },
+    "media.audio.019": {
+      "label": "音频素材 19",
+      "owner": "媒资 Provider · 单项可恢复"
+    },
+    "unknown.stable-key": {
+      "label": "unknown.stable-key",
+      "owner": "已登记生产岗位"
+    }
+  }
+}

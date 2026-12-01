@@ -1,3 +1,9 @@
+import type { MessageParams } from '../../i18n/types'
+import { useTranslation } from '../../i18n'
+import {
+  productProductionText, type ProductProductionKey, productProductionLabels, productProductionSourceFacets,
+  productProductionSourceSummary, productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
+} from '../../i18n/product-production'
 import { listLocalWorldReferenceChoicesV1 } from '../../lib/world-engine/reference-cache'
 import { DeleteTextAdventureDraftButton } from './ProductDeleteButton'
 import { freezeWorldSourcePurposeV1, revalidateWorldSourcePurposeV1 } from '../../lib/world-engine/source-purpose-actions'
@@ -136,15 +142,6 @@ export { TextAdventureMediaThumbnail, visualReviewRepairTargets } from './TextAd
 
 type SupportedProduct = ProductionProductKindV1
 
-const PRODUCT_LABELS: Record<SupportedProduct, string> = {
-  ttrpg: '跑团 CampaignPack',
-  'character-interaction': '角色互动',
-  'ai-town': '后日谈 AI 小镇',
-  'text-adventure': '文字冒险',
-  avg: 'AVG（含媒资）',
-  'text-open-world': '文字开放世界',
-}
-
 import { DEFAULT_AI_TOWN_SETTINGS } from '../../lib/ai-town/authoring-contract'
 
 interface CommandActivityV1 {
@@ -163,19 +160,6 @@ const TtrpgOpenContentRevision = lazy(() => import('../ttrpg/TtrpgOpenContentRev
 const TextAdventurePackagePanel = lazy(() => import('./TextAdventurePackagePanel'))
 const TextOpenWorldPausedTaskRevision = lazy(() => import('../text-game/TextOpenWorldPausedTaskRevision'))
 const TextOpenWorldBudgetRecovery = lazy(() => import('../text-game/TextOpenWorldBudgetRecovery'))
-
-const SOURCE_SELECTION_FACETS = [
-  ['storySources', 'storyResourceKeys', '故事来源'],
-  ['characters', 'characterResourceKeys', '角色'],
-  ['importantLocations', 'importantLocationResourceKeys', '地点'],
-  ['artifacts', 'artifactResourceKeys', '道具'],
-  ['codexEntries', 'codexEntryResourceKeys', '设定 / 阵营'],
-  ['storyArcs', 'storyArcResourceKeys', '故事线'],
-] as const satisfies ReadonlyArray<[
-  keyof ProductProductionSourceOptionsV1,
-  keyof ProductProductionSourceSelectionV1,
-  string,
-]>
 
 function compactHash(value: string): string {
   return value ? `${value.slice(0, 10)}…${value.slice(-6)}` : '—'
@@ -202,153 +186,6 @@ function downloadJson(value: unknown, filename: string): void {
   anchor.download = filename
   anchor.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 0)
-}
-
-function frozenSourceFacetSummary(
-  draft: ProductProductionBriefV3,
-  options: ProductProductionSourceOptionsV1 | null,
-): string {
-  if (!options) return `语义资源 ${draft.source.selection.resourceKeys.length}`
-  const selected = new Set(draft.source.selection.resourceKeys)
-  return SOURCE_SELECTION_FACETS.map(([optionField, , label]) => (
-    `${label} ${options[optionField].filter(option => selected.has(option.resourceKey)).length}`
-  )).join(' · ')
-}
-
-function statusLabel(value: string): string {
-  return ({
-    consulting: '会谈中', 'brief-ready': '待授权', producing: '制作中', paused: '已暂停',
-    'preview-ready': '可预览', released: '已发布', stopped: '已停止', failed: '失败', archived: '已归档',
-    authorized: '已授权', planning: '规划中', building: '构建中', integrating: '装配中', validating: '质检中',
-    'release-ready': '可发布', 'recovery-required': '需要处理', cancelled: '已取消',
-    draft: '草稿', superseded: '已取代',
-    waiting: '等待依赖', ready: '可执行', running: '执行中', 'retry-ready': '等待重试', completed: '已完成',
-    blocked: '阻塞', stale: '旧 epoch', 'verification-required': '待核对',
-  } as Record<string, string>)[value] ?? value
-}
-
-function reviewArtifactLabel(key: string): string {
-  const questScriptPart = /^content\.quest-script\.main\.act-([1-3])\.(single|multi)$/.exec(key)
-  if (questScriptPart) return `第${questScriptPart[1]}幕${questScriptPart[2] === 'single' ? '单解' : '多解'}目标任务脚本`
-  const sceneScriptPart = /^content\.scene-script\.act-([1-3])\.part-([1-2])$/.exec(key)
-  if (sceneScriptPart) return `第${sceneScriptPart[1]}幕分场正文 · 分包 ${sceneScriptPart[2]}`
-  const visualReviewBatch = /^quality\.visual-review\.batch-([1-9]\d*)$/.exec(key)
-  if (visualReviewBatch) return `独立多模态视觉质量审查 · 第 ${visualReviewBatch[1]} 批`
-  return ({
-    'design.game': '产品与核心循环设计',
-    'content.source-sufficiency': '来源充分性与改编审计',
-    'content.source-decision': '作者来源决策回执',
-    'content.story-bible': '故事圣经',
-    'content.cast-bible': '角色圣经与关系弧',
-    'content.adventure-architecture': '世界空间与叙事架构',
-    'content.narrative-arc-scenes': '三幕与场景卡',
-    'content.narrative-decision-plan': '玩家决定与跨场景回响',
-    'content.narrative-arc-plan': '分幕叙事弧与选择回响',
-    'content.main-quest-plan': '主线阶段与任务计划',
-    'content.quest-script.supplemental': '支线与区域事件脚本',
-    'content.quest-script': '任务脚本与结算规则',
-    'content.scene-script.act-1': '第一幕分场正文',
-    'content.scene-script.act-2': '第二幕分场正文',
-    'content.scene-script.act-3': '第三幕分场正文',
-    'content.dialogue-pass.act-1': '第一幕对白声音与知识边界审校',
-    'content.dialogue-pass.act-2': '第二幕对白声音与知识边界审校',
-    'content.dialogue-pass.act-3': '第三幕对白声音与知识边界审校',
-    'content.narrative': '主线与分支叙事',
-    'content.product-module': '角色属性、资源与装备系统',
-    'content.adventure-side-quests': '支线任务包',
-    'content.adventure-ambient-events': '区域与随机事件包',
-    'quality.adventure-review': '叙事质量确定性总报告',
-    'media.requirements': '美术需求清单',
-    'media.visual-bible': '冻结视觉圣经与角色锚点',
-    'media.vision-preflight': '真实图片输入能力预检',
-    'media.anchor-decision': '角色视觉锚点作者确认回执',
-    'media.audit': '美术需求、素材与运行引用审计',
-    'runtime.package': '装配后的可玩运行包',
-    'quality.autoplay': '确定性自动游玩报告',
-    'quality.visual-review': '独立多模态视觉质量审查',
-    'media.repair-feedback': 'Visual QA 逐图返修证据',
-    'quality.report': '静态检查与自动质量报告',
-    'quality.playtest-plan': '真人试玩与发布验证计划',
-  } as Record<string, string>)[key] ?? key
-}
-
-function productionTaskPresentation(taskKey: string): { label: string; owner: string } {
-  const questScriptPart = /^content\.quest-script\.main\.act-([1-3])\.(single|multi)$/.exec(taskKey)
-  if (questScriptPart) return {
-    label: `第${questScriptPart[1]}幕${questScriptPart[2] === 'single' ? '单解' : '多解'}目标脚本`,
-    owner: `任务脚本工程师 · 第${questScriptPart[1]}幕${questScriptPart[2] === 'single' ? '单解' : '多解'} Run`,
-  }
-  const sceneScriptPart = /^content\.scene-script\.act-([1-3])\.part-([1-2])$/.exec(taskKey)
-  if (sceneScriptPart) return {
-    label: `第${sceneScriptPart[1]}幕正文 ${sceneScriptPart[2]}/2`,
-    owner: `分场叙事作者 · 第${sceneScriptPart[1]}幕分包 ${sceneScriptPart[2]} Run`,
-  }
-  const narrativeReviewBatch = /^content\.adventure-quality-review\.(structure|act-([1-3]))$/.exec(taskKey)
-  if (narrativeReviewBatch) return narrativeReviewBatch[1] === 'structure'
-    ? {
-        label: '叙事结构专业审查',
-        owner: '连续性编辑 · 跨幕结构 Run',
-      }
-    : {
-        label: `第${narrativeReviewBatch[2]}幕叙事专业审查`,
-        owner: `连续性编辑 · 第${narrativeReviewBatch[2]}幕 Run`,
-      }
-  const visualReviewBatch = /^media\.visual-quality-review\.batch-([1-9]\d*)$/.exec(taskKey)
-  if (visualReviewBatch) return {
-    label: `视觉质量审查 · 第 ${visualReviewBatch[1]} 批`,
-    owner: `Visual QA Director · 第 ${visualReviewBatch[1]} 批 Run`,
-  }
-  if (/^media\.visual\.\d{3}$/.test(taskKey)) return {
-    label: `视觉素材 ${Number(taskKey.slice(-3))}`,
-    owner: '媒资 Provider · 单项可恢复',
-  }
-  if (/^media\.audio\.\d{3}$/.test(taskKey)) return {
-    label: `音频素材 ${Number(taskKey.slice(-3))}`,
-    owner: '媒资 Provider · 单项可恢复',
-  }
-  const exact = ({
-    'content.source-sufficiency': ['来源充分性审查', '来源与改编编辑'],
-    'source.author-gate': ['来源作者决策闸门', '确定性治理系统'],
-    'content.design': ['产品设计与生产约束', '创意总监'],
-    'content.story-bible': ['故事圣经', '故事架构师'],
-    'content.cast-bible': ['角色圣经与关系弧', '角色总监'],
-    'content.adventure-architecture': ['空间与叙事架构', '空间设计师'],
-    'content.product-module': ['属性、资源与装备系统', '通用玩法设计师'],
-    'content.narrative-arc-scenes': ['三幕与场景卡', '叙事设计师 · 结构 Run'],
-    'content.narrative-decision-plan': ['玩家决定与跨场景回响', '叙事设计师 · 决定 Run'],
-    'content.narrative-arc-plan': ['分幕叙事弧与选择回响', '确定性叙事弧装配器'],
-    'content.main-quest-plan': ['主线阶段与目标拆分', '主线任务设计师'],
-    'content.adventure-side-quests': ['支线任务设计', '支线任务设计师'],
-    'content.adventure-ambient-events': ['区域与随机事件设计', 'Storylet 设计师'],
-    'content.quest-script.supplemental': ['支线与事件脚本', '任务脚本工程师 · 补充内容 Run'],
-    'content.quest-script': ['任务脚本确定性装配', '任务脚本装配器'],
-    'content.scene-script.act-1': ['分场正文 1/3', '第一幕分场叙事作者'],
-    'content.scene-script.act-2': ['分场正文 2/3', '第二幕分场叙事作者'],
-    'content.scene-script.act-3': ['分场正文 3/3', '第三幕分场叙事作者'],
-    'content.dialogue-pass.act-1': ['对白审校 1/3', '第一幕独立对白编辑'],
-    'content.dialogue-pass.act-2': ['对白审校 2/3', '第二幕独立对白编辑'],
-    'content.dialogue-pass.act-3': ['对白审校 3/3', '第三幕独立对白编辑'],
-    'integration.narrative': ['三幕叙事确定性装配', '叙事装配器'],
-    'content.narrative': ['装配后的主线与分支叙事', '叙事装配器'],
-    'content.adventure-quality-review': ['叙事质量确定性总报告', '确定性质量汇总器'],
-    'system.chat-config': ['对话、记忆与互动规则', '产品系统配置'],
-    'media.chat-context': ['交接角色与场景依据', '内容与系统交接'],
-    'media.chat-design': ['统一人物造型与场景设计', '媒资设计'],
-    'media.chat-review': ['核对原图与故事用途', '媒资检查'],
-    'media.chat-author-gate': ['确认图片与绑定用途', '作者确认'],
-    'media.requirements': ['美术需求清单', '美术总监'],
-    'media.visual-bible.compile': ['冻结视觉圣经与角色锚点', '确定性视觉圣经编译器'],
-    'media.vision-preflight': ['真实图片输入能力预检', '图片能力审计员 · 独立 Run'],
-    'media.anchor-author-gate': ['角色视觉锚点作者确认', '确定性治理系统'],
-    'media.visual-quality-review': ['视觉质量审查总报告', '确定性视觉审查汇总器'],
-    'media.visual': ['受控图片生成与验收', '媒资 Provider'],
-    'media.audio': ['受控音频生成与验收', '媒资 Provider'],
-    'integration.package': ['确定性游戏装配', '运行包编译器'],
-    'qa.autoplay': ['确定性路线与状态自动游玩', '自动游玩执行器'],
-    'qa.release': ['静态检查与发布质量门', '确定性质量系统'],
-    'qa.playtest-strategy': ['真人试玩与发布验证计划', '独立试玩总监'],
-  } as Record<string, [string, string]>)[taskKey]
-  return exact ? { label: exact[0], owner: exact[1] } : { label: taskKey, owner: '已登记生产岗位' }
 }
 
 function buildFailureSummary(value: string): string {
@@ -536,6 +373,14 @@ export default function ProductProductionStudio(props: {
   if (props.allowedProducts.length === 0) {
     throw new Error('[upper-product-production] 当前入口没有登记可生产产品')
   }
+  const { lang } = useTranslation()
+  const productText = useCallback((key: ProductProductionKey, params?: MessageParams) => productProductionText(lang, key, params), [lang])
+  const PRODUCT_LABELS = productProductionLabels(lang)
+  const SOURCE_SELECTION_FACETS = productProductionSourceFacets(lang)
+  const statusLabel = (value: string) => productProductionStatusLabel(value, lang)
+  const reviewArtifactLabel = (key: string) => productProductionArtifactLabel(key, lang)
+  const productionTaskPresentation = useCallback((key: string) => productProductionTaskPresentation(key, lang), [lang])
+  const frozenSourceFacetSummary = (draft: ProductProductionBriefV3, options: ProductProductionSourceOptionsV1 | null) => productProductionSourceSummary(draft, options, lang)
   const initialProduct = props.initialProduct && props.allowedProducts.includes(props.initialProduct)
     ? props.initialProduct : props.allowedProducts[0]
   const [releases, setReleases] = useState<WorldReferenceCatalogEntry[]>([])
@@ -558,7 +403,8 @@ export default function ProductProductionStudio(props: {
   )
   const [requiredFactsText, setRequiredFactsText] = useState('')
   const [forbiddenChangesText, setForbiddenChangesText] = useState('')
-  const [contentBoundariesText, setContentBoundariesText] = useState('不生成未授权的露骨或仇恨内容')
+  const [contentBoundaryDraft, setContentBoundariesText] = useState<string | null>(null)
+  const contentBoundariesText = contentBoundaryDraft ?? productText('doNotGenerateUnauthorizedExplicitOrHateful161')
   const [productType, setProductType] = useState<SupportedProduct>(initialProduct)
   const [qualityProfile, setQualityProfile] = useState<ProductProductionBriefV3['qualityProfile']>(props.chatSetup?.settings.qualityProfile ?? props.avgSetup?.settings.qualityProfile ?? 'prototype')
   const [visualLevel, setVisualLevel] = useState<'none' | 'key-scenes' | 'illustrated'>(
@@ -1956,7 +1802,7 @@ export default function ProductProductionStudio(props: {
       completedVisual,
       totalVisual: visual.length,
     }
-  }, [progress])
+  }, [progress, productionTaskPresentation])
   const blockerSummary = canRetryBlocker && details?.build
     ? buildFailureSummary(details.build.failureJson) : ''
   const blockerTaskKey = details?.build?.status === 'recovery-required'
@@ -1970,7 +1816,7 @@ export default function ProductProductionStudio(props: {
       : sceneRepair ? SCENE_SCRIPTS_REPAIR_SECTIONS_V1 : blockerTaskKey === 'p8f.quest-finalize' ? QUEST_FINALIZE_REPAIR_SECTIONS_V1 : []
   const repairCandidateTestId = itemRepair ? 'item-reward-repair-candidates' : economyRepair ? 'crafting-economy-repair-candidates'
     : npcRepair ? 'npc-runtime-repair-candidates' : sceneRepair ? 'scene-scripts-repair-candidates' : 'quest-finalize-repair-candidates'
-  const repairCandidateLabel = itemRepair ? '物品奖励' : economyRepair ? '配方经济' : npcRepair ? '人物运行' : sceneRepair ? '场景文字' : '任务履约'
+  const repairCandidateLabel = itemRepair ? '物品奖励' : economyRepair ? '配方经济' : npcRepair ? productText('characterRuntime345') : sceneRepair ? productText('sceneText346') : productText('questFulfillment347')
   const activeRepairCandidateSection = repairCandidateSections.includes(repairCandidateSection)
     ? repairCandidateSection : repairCandidateSections[0]!
   const currentRepairCandidatePage = repairCandidatePage?.taskKey === blockerTaskKey
@@ -2171,26 +2017,26 @@ export default function ProductProductionStudio(props: {
       return {
         ready: false,
         blockerCode: 'capability-unbound' as const,
-        blockerMessages: ['当前 Brief 无法解析，不能授权开工。'],
+        blockerMessages: [productText('theCurrentBriefCannotBeParsedProduction348')],
         requiredMediaRequirementKeys: [],
       }
     }
-  }, [capabilityReadiness, details?.brief])
+  }, [capabilityReadiness, details?.brief, productText])
 
   const productionDirectory = <>
-      <div className="flex items-center justify-between gap-2"><div><small className="font-mono text-[9px] text-accent">PRODUCT-PROD</small><h2 className="font-serif text-base">{props.embedded ? '角色聊天制作' : '游戏制作'}</h2></div><button aria-label="刷新制作列表" onClick={() => void refresh()} className="rounded border border-border p-2 text-text-muted"><RefreshCw className="h-3.5 w-3.5" /></button></div>
-      {!props.managedCreation && <button disabled={!catalogEntry.enterable} onClick={() => { invalidateCommandUi(); const nextScale = initialProduct === 'text-adventure' ? 'short-arc' : 'scene'; workspaceReadGeneration.current++; setSelectedProductionId(null); setDetails(null); progressReadReadyRef.current = true; setProgressReadState('ready'); setBriefRepairDraft(null); setProductType(initialProduct); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(initialProduct); setSuggestions([]); setSourceOptions(null); setSelectionDefaults({}); setSourceSelection(null); setDraft(null); setMessage(''); setError('') }} className="mt-4 flex w-full items-center justify-center gap-2 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent"><Plus className="h-3.5 w-3.5" />{props.embedded ? '新建制作版本' : '新建 Production'}</button>}
-      <div className="mt-4 grid gap-2">{productions.map(row => <button key={row.id} onClick={() => { if (selectedProductionIdRef.current !== row.id) invalidateCommandUi(); void refresh(row.id) }} className={`rounded border p-3 text-left ${selectedProductionId === row.id ? 'border-accent bg-accent/10' : 'border-border bg-bg-base'}`}><strong className="block truncate text-xs">{row.title}</strong><span className="mt-1 flex items-center justify-between text-[9px] text-text-muted"><code>{row.productionKey}</code><em className="not-italic text-accent">{statusLabel(row.status)}</em></span></button>)}{productions.length === 0 && <p className="rounded border border-dashed border-border p-4 text-[10px] leading-relaxed text-text-muted">还没有 Production。会谈只读取冻结 WorldRelease，不会在后台自动开始制作。</p>}</div></>
+      <div className="flex items-center justify-between gap-2"><div><small className="font-mono text-[9px] text-accent">PRODUCT-PROD</small><h2 className="font-serif text-base">{props.embedded ? productText('characterChatProduction349') : productText('gameProduction350')}</h2></div><button aria-label={productText('refreshProductionList351')} onClick={() => void refresh()} className="rounded border border-border p-2 text-text-muted"><RefreshCw className="h-3.5 w-3.5" /></button></div>
+      {!props.managedCreation && <button disabled={!catalogEntry.enterable} onClick={() => { invalidateCommandUi(); const nextScale = initialProduct === 'text-adventure' ? 'short-arc' : 'scene'; workspaceReadGeneration.current++; setSelectedProductionId(null); setDetails(null); progressReadReadyRef.current = true; setProgressReadState('ready'); setBriefRepairDraft(null); setProductType(initialProduct); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(initialProduct); setSuggestions([]); setSourceOptions(null); setSelectionDefaults({}); setSourceSelection(null); setDraft(null); setMessage(''); setError('') }} className="mt-4 flex w-full items-center justify-center gap-2 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent"><Plus className="h-3.5 w-3.5" />{props.embedded ? productText('createProductionVersion352') : productText('newProduction353')}</button>}
+      <div className="mt-4 grid gap-2">{productions.map(row => <button key={row.id} onClick={() => { if (selectedProductionIdRef.current !== row.id) invalidateCommandUi(); void refresh(row.id) }} className={`rounded border p-3 text-left ${selectedProductionId === row.id ? 'border-accent bg-accent/10' : 'border-border bg-bg-base'}`}><strong className="block truncate text-xs">{row.title}</strong><span className="mt-1 flex items-center justify-between text-[9px] text-text-muted"><code>{row.productionKey}</code><em className="not-italic text-accent">{statusLabel(row.status)}</em></span></button>)}{productions.length === 0 && <p className="rounded border border-dashed border-border p-4 text-[10px] leading-relaxed text-text-muted">{productText('noProductionYetConsultationOnlyReadsA354')}</p>}</div></>
   return <div className={`grid min-h-[720px] grid-cols-1 bg-bg-base text-text-primary ${(props.embedded || props.productionOnly) ? 'content-start' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`} data-testid="product-production-studio">
     {props.productionOnly ? null : props.embedded
-      ? <details className="border-b border-border p-5"><summary className="cursor-pointer text-sm">制作记录与新版本</summary><div className="mt-4">{productionDirectory}</div></details>
+      ? <details className="border-b border-border p-5"><summary className="cursor-pointer text-sm">{productText('productionRecordsAndNewVersions355')}</summary><div className="mt-4">{productionDirectory}</div></details>
       : <aside className="border-b border-border bg-bg-surface p-4 lg:border-b-0 lg:border-r">{productionDirectory}</aside>}
     <main className="min-w-0 p-5 md:p-8">
-      {!catalogEntry.enterable && <p role="status" className="mb-5 rounded border border-border p-3 text-xs text-text-muted">当前产品尚未开放创作；已保存版本、原始回答和回执仍可查看、导出或恢复。</p>}
+      {!catalogEntry.enterable && <p role="status" className="mb-5 rounded border border-border p-3 text-xs text-text-muted">{productText('creationIsNotYetAvailableForThis356')}</p>}
       {(message || error) && <div role={error ? 'alert' : 'status'} aria-live={error ? 'assertive' : 'polite'} className={`mb-5 flex items-start gap-2 rounded border p-3 text-xs ${error ? 'border-error/30 bg-error/5 text-error' : 'border-success/30 bg-success/5 text-success'}`}>{error ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />}<span>{error || message}</span></div>}
       {commandActivity && <div role="status" aria-live="polite" data-testid="product-production-command-activity" className={`mb-5 rounded border p-3 text-[10px] ${commandActivity.status === 'succeeded' ? 'border-success/30 bg-success/5 text-success' : commandActivity.status === 'conflict' ? 'border-error/30 bg-error/5 text-error' : 'border-accent/30 bg-accent/5 text-accent'}`}><strong>{commandActivity.label} · {commandActivity.status === 'pending' ? 'pending' : commandActivity.status === 'succeeded' ? 'succeeded' : 'conflict / failed'}</strong><span className="mt-1 block">{commandActivity.detail}</span></div>}
-      {(busy || productionRunning) && <div role="status" aria-live="polite" aria-busy="true" className="mb-5 flex items-center gap-2 text-xs text-accent"><Loader2 className="h-4 w-4 animate-spin" />{progressReadState === 'loading' ? '正在核验制作进度；本地修订稿会保留。' : productionRunning ? '内容、视觉、音频、装配与质检正在按 DAG 自动推进…' : '正在执行受治理的制作步骤…'}</div>}
-      {(details?.production.productType ?? productType) === 'text-adventure' && <Suspense fallback={<section className="mb-5 rounded border border-border bg-bg-elevated p-5 text-xs text-text-muted">正在载入文字冒险产品包校验器…</section>}><TextAdventurePackagePanel
+      {(busy || productionRunning) && <div role="status" aria-live="polite" aria-busy="true" className="mb-5 flex items-center gap-2 text-xs text-accent"><Loader2 className="h-4 w-4 animate-spin" />{progressReadState === 'loading' ? productText('verifyingProductionProgressLocalRevisionDraftsWill357') : productionRunning ? productText('contentVisualsAudioAssemblyAndQualityChecks358') : productText('executingAGovernedProductionStep359')}</div>}
+      {(details?.production.productType ?? productType) === 'text-adventure' && <Suspense fallback={<section className="mb-5 rounded border border-border bg-bg-elevated p-5 text-xs text-text-muted">{productText('loadingTheTextAdventurePackageValidator360')}</section>}><TextAdventurePackagePanel
         scope={props.scope}
         productReleaseId={details?.production.productType === 'text-adventure'
           ? details.production.currentProductReleaseId : null}
@@ -2200,16 +2046,13 @@ export default function ProductProductionStudio(props: {
       {!details && props.productionOnly
         ? lockedProductionUnavailable
           ? <section role="alert" data-testid="product-production-locked-target-unavailable" className="rounded border border-error/30 bg-error/5 p-5 text-sm text-error">
-              锁定的文字开放世界 Production 当前不可用。为避免误执行其他任务，制作工作台已保持关闭。
-            </section>
+              {productText('theLockedTextOpenWorldProductionIs361')}</section>
           : <section role="status" className="rounded border border-border bg-bg-elevated p-5 text-sm text-text-muted">
-              <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />正在恢复已创建的文字开放世界 Production…
-            </section>
+              <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />{productText('restoringTheExistingTextOpenWorldProduction362')}</section>
         : !details ? <>
-        <header className="mb-6 border-b border-border pb-5"><small className="font-mono text-[9px] tracking-widest text-accent">CONSULT → BRIEF → AUTHORIZE</small><h1 className="mt-2 font-serif text-2xl">从冻结世界版本开始制作</h1><p className="mt-2 max-w-3xl text-xs leading-6 text-text-muted">先选择来源和起点，系统生成可审查 Brief。只有点击“保存 Brief”并再次“授权开始”后，才会创建 Build。</p></header>
+        <header className="mb-6 border-b border-border pb-5"><small className="font-mono text-[9px] tracking-widest text-accent">CONSULT → BRIEF → AUTHORIZE</small><h1 className="mt-2 font-serif text-2xl">{productText('startProductionFromAFrozenWorldVersion363')}</h1><p className="mt-2 max-w-3xl text-xs leading-6 text-text-muted">{productText('chooseASourceAndStartingPointTo364')}</p></header>
         <fieldset disabled={!catalogEntry.enterable} style={{minWidth: 0, margin: 0, padding: 0, border: 0}} className="grid gap-4 rounded border border-border bg-bg-elevated p-5 md:grid-cols-2">
-          <label className="grid gap-2 text-[10px] text-text-muted">冻结 WorldRelease
-            <select aria-label="冻结 WorldRelease" value={pickedSource?.key ?? worldReleaseId ?? ''} onChange={event => {
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('frozenWorldrelease365')}<select aria-label={productText('frozenWorldrelease365')} value={pickedSource?.key ?? worldReleaseId ?? ''} onChange={event => {
               const key = event.target.value
               const choice = purposeChoices.find(row => row.sourceDeclarationHash && row.choiceKey === key)
               const releaseId = choice?.id ?? (Number(key) || null)
@@ -2226,50 +2069,50 @@ export default function ProductProductionStudio(props: {
                 const native = candidates.find(choice => !choice.sourceDeclarationHash && choice.purposeAllowed)
                 const keptFromSetup = (props.chatSetup ?? props.avgSetup)?.worldReleaseId === id && Boolean((props.chatSetup ?? props.avgSetup)?.sourcePurpose)
                 return [<option key={id} value={id} disabled={candidates.length > 0 && !native && !keptFromSetup}>
-                  v{release.reference.releaseVersion} · {release.label}{!native && keptFromSetup ? ' · 已确认来源' : !native && candidates.length ? ' · 请选择原包声明' : ''}
+                  v{release.reference.releaseVersion} · {release.label}{!native && keptFromSetup ? productText('confirmedSource366') : !native && candidates.length ? productText('selectTheOriginalPackageDeclaration367') : ''}
                 </option>, ...candidates.filter(choice => choice.sourceDeclarationHash).map(choice =>
                   <option key={choice.choiceKey} value={choice.choiceKey} disabled={!choice.purposeAllowed}>
-                    v{release.reference.releaseVersion} · {release.label} · {choice.authorName} · {choice.license} · {choice.attribution}{choice.purposeAllowed ? '' : ' · 不允许此用途'}
+                    v{release.reference.releaseVersion} · {release.label} · {choice.authorName} · {choice.license} · {choice.attribution}{choice.purposeAllowed ? '' : productText('notAllowedForThisPurpose368')}
                   </option>)]
               })}
             </select>
             {purposeChoices.find(row => row.choiceKey === pickedSource?.key)?.contentWarnings?.map((warning, index) => <span key={index}>{warning}</span>)}
           </label>
-          <label className="grid gap-2 text-[10px] text-text-muted">产品形态<select aria-label="产品形态" disabled={props.allowedProducts.length === 1} value={productType} onChange={event => { const next = event.target.value as SupportedProduct; if (!props.allowedProducts.includes(next)) return; const nextScale = next === 'text-adventure' ? 'short-arc' : 'scene'; setProductType(next); setPickedSource(null); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(next); setVisualLevel(next === 'avg' || next === 'ttrpg' || next === 'ai-town' || next === 'text-adventure' ? 'key-scenes' : 'none'); setAudioLevel(next === 'avg' ? 'music-sfx' : 'none'); setConfirmTtrpgDefaultMappings(false); void loadTtrpgProductionWizardV2().then(module => setTtrpgWizard(module.createDefaultTtrpgProductionWizardValueV2())); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-70">{props.allowedProducts.map(kind => <option key={kind} value={kind}>{PRODUCT_LABELS[kind]}</option>)}</select><span>{productType === 'ttrpg' ? '跑团使用自己的需求适配器、规则、战役、媒资和运行协议；世界事实只从冻结 WorldRelease 渐进读取。' : productType === 'text-adventure' ? '文字冒险拥有独立的叙事、规则、媒资、Build、Release 与运行状态；只读引用冻结 WorldRelease。' : '每种产品使用自己的需求适配器和生产图，共享中立世界协议但不共享业务表。'}</span></label>
-          <label className="grid gap-2 text-[10px] text-text-muted">制作质量<select value={qualityProfile} onChange={event => { setQualityProfile(event.target.value as ProductProductionBriefV3['qualityProfile']); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="prototype">{productType === 'character-interaction' ? '技术预览 · 使用真实图片' : '原型 · 内置占位素材'}</option><option value="internal">{productType === 'character-interaction' ? '内部评审' : '内部评审 · Agnes 就绪则生成图片'}</option><option value="commercial-candidate">{productType === 'character-interaction' ? '商业候选 · 完成质量门' : '商业候选 · 生成正式图片并完成质量门'}</option></select><span>文字复用设置中的全局配置或任务分流；图片复用全局 Agnes 配置并自动使用专用图片模型，无需重复填写 API Key。</span></label>
-          <label className="grid gap-2 text-[10px] text-text-muted">{productType === 'character-interaction' ? '作品名称' : '游戏标题'}<input value={title} onChange={event => setTitle(event.target.value)} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder="会谈后可修改" /></label>
-          <div className={`rounded border p-3 text-[10px] leading-5 md:col-span-2 ${capabilityReadiness.text.ready && requestedImageReady && requestedCommercialAudioReady ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="product-production-capability-readiness"><strong className="block text-xs">{capabilityReadiness.text.ready ? '文本生成能力已就绪' : '文本生成能力未就绪'}</strong><span>{capabilityReadiness.text.ready ? `将直接复用 ${capabilityReadiness.text.provider} / ${capabilityReadiness.text.model}，无需再次填写 API Key。` : capabilityReadiness.text.issue}</span>{['avg', 'ttrpg', 'ai-town', 'text-adventure', 'character-interaction'].includes(productType) && (productType === 'ttrpg' ? (ttrpgWizard?.maximumGeneratedAssets ?? 0) > 0 : visualLevel !== 'none') && <span className="block">{productType === 'ai-town' && qualityProfile === 'internal' && capabilityReadiness.authoredImagePackReady ? `原创媒资包已就绪：${capabilityReadiness.authoredImagePackManifestPath}；生产时逐文件校验 SHA-256、MIME 与尺寸。` : capabilityReadiness.image.ready ? `图片能力已就绪：复用同一 Agnes Key，自动调用 ${capabilityReadiness.image.model}。` : capabilityReadiness.mediaRelayReady ? `Agnes 图片不可用，将使用已绑定媒体中继${capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : ''}。` : capabilityReadiness.image.issue}</span>}{(productType === 'avg' || productType === 'ai-town') && audioLevel !== 'none' && <span className="block">{capabilityReadiness.mediaRelayReady ? `音乐与音效能力已绑定${capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : ''}。` : 'Agnes 当前公开接口未提供独立音乐/SFX 生成；选择商业音频时仍需绑定音频能力，或改为静音。'}</span>}</div>
-          <label className="grid gap-2 text-[10px] text-text-muted">玩家身份 / 主角<input value={playerRole} maxLength={300} onChange={event => { setPlayerRole(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder="例如：扮演港口守灯人；或与某角色同行" /></label>
-          <label className="grid gap-2 text-[10px] text-text-muted">游戏规模<select aria-label="游戏规模" value={scale} onChange={event => { const nextScale = event.target.value as ProductProductionScaleV1['scope']; setScale(nextScale); if (productType === 'text-adventure') setTextAdventureWizard(current => ({ ...current, targetPlayMinutes: nextScale === 'chapter' ? 60 : nextScale === 'short-arc' ? 45 : 20 })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="scene">单场景 · 约 20 分钟</option><option value="short-arc">短篇支线</option><option value="chapter">完整章节</option>{productType !== 'text-adventure' && <><option value="multi-chapter">多章节</option><option value="campaign">长线战役</option></>}</select></label>
-          <label className="grid gap-2 text-[10px] text-text-muted md:col-span-2">你想玩的第一幕与核心目标<textarea value={openingSituation} maxLength={2000} rows={4} onChange={event => { setOpeningSituation(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" placeholder="例如：主角在港口封锁前收到失踪导师的信号，必须决定先救人还是公开真相。" /><span>这是后续内容、美术和音频拆分共同遵守的用户目标，不会被 Agent 自行替换。</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('productType369')}<select aria-label={productText('productType369')} disabled={props.allowedProducts.length === 1} value={productType} onChange={event => { const next = event.target.value as SupportedProduct; if (!props.allowedProducts.includes(next)) return; const nextScale = next === 'text-adventure' ? 'short-arc' : 'scene'; setProductType(next); setPickedSource(null); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(next); setVisualLevel(next === 'avg' || next === 'ttrpg' || next === 'ai-town' || next === 'text-adventure' ? 'key-scenes' : 'none'); setAudioLevel(next === 'avg' ? 'music-sfx' : 'none'); setConfirmTtrpgDefaultMappings(false); void loadTtrpgProductionWizardV2().then(module => setTtrpgWizard(module.createDefaultTtrpgProductionWizardValueV2())); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-70">{props.allowedProducts.map(kind => <option key={kind} value={kind}>{PRODUCT_LABELS[kind]}</option>)}</select><span>{productType === 'ttrpg' ? productText('ttrpgUsesItsOwnRequirementsAdapterRules370') : productType === 'text-adventure' ? productText('textAdventureOwnsItsNarrativeRulesMedia371') : productText('eachProductUsesItsOwnRequirementsAdapter372')}</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('productionQuality373')}<select value={qualityProfile} onChange={event => { setQualityProfile(event.target.value as ProductProductionBriefV3['qualityProfile']); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="prototype">{productType === 'character-interaction' ? productText('technicalPreviewRealImages374') : productText('prototypeBuiltInPlaceholders375')}</option><option value="internal">{productType === 'character-interaction' ? productText('internalReview376') : productText('internalReviewGenerateImagesIfAgnesIs377')}</option><option value="commercial-candidate">{productType === 'character-interaction' ? productText('commercialCandidateCompleteQualityGates378') : productText('commercialCandidateProductionImagesAndCompleteQuality379')}</option></select><span>{productText('textUsesTheGlobalOrTaskRouted380')}</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productType === 'character-interaction' ? productText('workTitle381') : productText('gameTitle382')}<input value={title} onChange={event => setTitle(event.target.value)} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder={productText('youCanEditThisAfterConsultation383')} /></label>
+          <div className={`rounded border p-3 text-[10px] leading-5 md:col-span-2 ${capabilityReadiness.text.ready && requestedImageReady && requestedCommercialAudioReady ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="product-production-capability-readiness"><strong className="block text-xs">{capabilityReadiness.text.ready ? productText('textGenerationIsReady384') : productText('textGenerationIsNotReady385')}</strong><span>{capabilityReadiness.text.ready ? productText('reusingDirectlyNoNeedToEnterYour386', { p0: String(capabilityReadiness.text.provider), p1: String(capabilityReadiness.text.model) }) : capabilityReadiness.text.issue}</span>{['avg', 'ttrpg', 'ai-town', 'text-adventure', 'character-interaction'].includes(productType) && (productType === 'ttrpg' ? (ttrpgWizard?.maximumGeneratedAssets ?? 0) > 0 : visualLevel !== 'none') && <span className="block">{productType === 'ai-town' && qualityProfile === 'internal' && capabilityReadiness.authoredImagePackReady ? productText('originalMediaPackReadySha256Mime387', { p0: String(capabilityReadiness.authoredImagePackManifestPath) }) : capabilityReadiness.image.ready ? productText('imageGenerationReadyReusesTheSameAgnes388', { p0: String(capabilityReadiness.image.model) }) : capabilityReadiness.mediaRelayReady ? productText('agnesImagesAreUnavailableTheConnectedMedia389', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : capabilityReadiness.image.issue}</span>}{(productType === 'avg' || productType === 'ai-town') && audioLevel !== 'none' && <span className="block">{capabilityReadiness.mediaRelayReady ? productText('musicAndSoundEffectsCapabilityConnected390', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : productText('agnesCurrentlyHasNoSeparateMusicSfx391')}</span>}</div>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('playerRoleProtagonist392')}<input value={playerRole} maxLength={300} onChange={event => { setPlayerRole(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder={productText('forExampleAHarborLighthouseKeeperOr393')} /></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('gameScope394')}<select aria-label={productText('gameScope394')} value={scale} onChange={event => { const nextScale = event.target.value as ProductProductionScaleV1['scope']; setScale(nextScale); if (productType === 'text-adventure') setTextAdventureWizard(current => ({ ...current, targetPlayMinutes: nextScale === 'chapter' ? 60 : nextScale === 'short-arc' ? 45 : 20 })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="scene">{productText('singleSceneAbout20Minutes395')}</option><option value="short-arc">{productText('shortSideStory396')}</option><option value="chapter">{productText('fullChapter397')}</option>{productType !== 'text-adventure' && <><option value="multi-chapter">{productText('multipleChapters398')}</option><option value="campaign">{productText('longCampaign399')}</option></>}</select></label>
+          <label className="grid gap-2 text-[10px] text-text-muted md:col-span-2">{productText('yourOpeningActAndMainGoal400')}<textarea value={openingSituation} maxLength={2000} rows={4} onChange={event => { setOpeningSituation(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" placeholder={productText('forExampleBeforeTheHarborIsSealed401')} /><span>{productText('thisIsTheUserGoalSharedBy402')}</span></label>
           {productType === 'ai-town' && <fieldset className="grid gap-3 rounded border border-accent/30 bg-accent/5 p-4 md:col-span-2 md:grid-cols-3" data-testid="ai-town-production-settings">
-            <legend className="px-2 text-xs font-semibold text-accent">后日谈小镇专属设置</legend>
-            <label className="grid gap-1 text-[10px] text-text-muted">玩家身份<select value={aiTownSettings.playerRole} onChange={event => { setAiTownSettings(current => ({ ...current, playerRole: event.target.value as AiTownBriefSettingsV1['playerRole'] })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="new-resident">新居民</option><option value="caretaker">共同体照料者</option></select></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">玩家称呼<input value={aiTownSettings.playerName} maxLength={100} onChange={event => { setAiTownSettings(current => ({ ...current, playerName: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">小镇名称<input value={aiTownSettings.townTitle} maxLength={200} onChange={event => { setAiTownSettings(current => ({ ...current, townTitle: event.target.value })); setDraft(null) }} placeholder="留空则根据结局生成" className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2">玩家住处概念<input value={aiTownSettings.homeConcept} maxLength={500} onChange={event => { setAiTownSettings(current => ({ ...current, homeConcept: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">距原作结局（天）<input type="number" min={1} max={100000} value={aiTownSettings.elapsedDays} onChange={event => { setAiTownSettings(current => ({ ...current, elapsedDays: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">居民数量<input type="number" min={4} max={8} value={aiTownSettings.residentTarget} onChange={event => { setAiTownSettings(current => ({ ...current, residentTarget: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">主要地点<input type="number" min={4} max={12} value={aiTownSettings.majorLocationTarget} onChange={event => { setAiTownSettings(current => ({ ...current, majorLocationTarget: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">每日主动行动<input type="number" min={1} max={6} value={aiTownSettings.actionsPerDay} onChange={event => { setAiTownSettings(current => ({ ...current, actionsPerDay: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">感情线<select value={aiTownSettings.romance} onChange={event => { setAiTownSettings(current => ({ ...current, romance: event.target.value as AiTownBriefSettingsV1['romance'] })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="off">关闭</option><option value="canon-only">仅延续原作</option><option value="opt-in">玩家主动选择后开启</option></select></label>
-            <label className="grid gap-1 text-[10px] text-text-muted">离线最多推进<input type="number" min={1} max={3} disabled={!aiTownSettings.offlineEnabled} value={aiTownSettings.offlineMaximumDays} onChange={event => { setAiTownSettings(current => ({ ...current, offlineMaximumDays: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50" /></label>
-            <label className="flex items-center gap-2 rounded border border-border bg-bg-base p-2 text-[10px] text-text-muted"><input type="checkbox" checked={aiTownSettings.offlineEnabled} onChange={event => { setAiTownSettings(current => ({ ...current, offlineEnabled: event.target.checked })); setDraft(null) }} />允许确定性离线演化</label>
-            <label className="grid gap-1 text-[10px] text-text-muted">初始货币<input type="number" min={0} max={1000000000} value={aiTownSettings.startingMoney} onChange={event => { setAiTownSettings(current => ({ ...current, startingMoney: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2">资源 key（1–3 个，逗号分隔）<input value={aiTownSettings.resourceKeys.join(', ')} onChange={event => { setAiTownSettings(current => ({ ...current, resourceKeys: event.target.value.split(/[,，]/).map(value => value.trim()).filter(Boolean).slice(0, 3) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-3">共同建设目标<input value={aiTownSettings.sharedProjectConcept} maxLength={4000} onChange={event => { setAiTownSettings(current => ({ ...current, sharedProjectConcept: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
-            <div className="flex flex-wrap gap-3 text-[10px] text-text-muted md:col-span-3"><span>冻结媒资意图：</span>{([['portraits', '居民肖像'], ['expressions', '表情差分'], ['locationCards', '地点卡'], ['ambientAudio', '环境音']] as const).map(([key, label]) => <label key={key} className="flex items-center gap-1"><input type="checkbox" checked={aiTownSettings[key]} onChange={event => { setAiTownSettings(current => ({ ...current, [key]: event.target.checked })); setDraft(null) }} />{label}</label>)}<span className="text-accent">语义地图固定启用</span></div>
-            <p className="text-[9px] leading-5 text-text-muted md:col-span-3">重大死亡/永久离开/婚育/设施或世界规则变更固定需要作者确认；私密心智固定不可供玩家读取，这两项不能在界面放宽。</p>
+            <legend className="px-2 text-xs font-semibold text-accent">{productText('epilogueTownSettings403')}</legend>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('playerRole404')}<select value={aiTownSettings.playerRole} onChange={event => { setAiTownSettings(current => ({ ...current, playerRole: event.target.value as AiTownBriefSettingsV1['playerRole'] })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="new-resident">{productText('newResident405')}</option><option value="caretaker">{productText('communityCaretaker406')}</option></select></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('playerName407')}<input value={aiTownSettings.playerName} maxLength={100} onChange={event => { setAiTownSettings(current => ({ ...current, playerName: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('townName408')}<input value={aiTownSettings.townTitle} maxLength={200} onChange={event => { setAiTownSettings(current => ({ ...current, townTitle: event.target.value })); setDraft(null) }} placeholder={productText('leaveBlankToGenerateFromTheEnding409')} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2">{productText('playerHomeConcept410')}<input value={aiTownSettings.homeConcept} maxLength={500} onChange={event => { setAiTownSettings(current => ({ ...current, homeConcept: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('daysSinceTheOriginalEnding411')}<input type="number" min={1} max={100000} value={aiTownSettings.elapsedDays} onChange={event => { setAiTownSettings(current => ({ ...current, elapsedDays: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('residentCount412')}<input type="number" min={4} max={8} value={aiTownSettings.residentTarget} onChange={event => { setAiTownSettings(current => ({ ...current, residentTarget: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('mainLocations413')}<input type="number" min={4} max={12} value={aiTownSettings.majorLocationTarget} onChange={event => { setAiTownSettings(current => ({ ...current, majorLocationTarget: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('proactiveActionsPerDay414')}<input type="number" min={1} max={6} value={aiTownSettings.actionsPerDay} onChange={event => { setAiTownSettings(current => ({ ...current, actionsPerDay: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('romance415')}<select value={aiTownSettings.romance} onChange={event => { setAiTownSettings(current => ({ ...current, romance: event.target.value as AiTownBriefSettingsV1['romance'] })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="off">{productText('off416')}</option><option value="canon-only">{productText('continueTheOriginalOnly417')}</option><option value="opt-in">{productText('enableAfterExplicitPlayerChoice418')}</option></select></label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('maximumOfflineProgression419')}<input type="number" min={1} max={3} disabled={!aiTownSettings.offlineEnabled} value={aiTownSettings.offlineMaximumDays} onChange={event => { setAiTownSettings(current => ({ ...current, offlineMaximumDays: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50" /></label>
+            <label className="flex items-center gap-2 rounded border border-border bg-bg-base p-2 text-[10px] text-text-muted"><input type="checkbox" checked={aiTownSettings.offlineEnabled} onChange={event => { setAiTownSettings(current => ({ ...current, offlineEnabled: event.target.checked })); setDraft(null) }} />{productText('allowDeterministicOfflineEvolution420')}</label>
+            <label className="grid gap-1 text-[10px] text-text-muted">{productText('startingCurrency421')}<input type="number" min={0} max={1000000000} value={aiTownSettings.startingMoney} onChange={event => { setAiTownSettings(current => ({ ...current, startingMoney: Number(event.target.value) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-2">{productText('resourceKeys13CommaSeparated422')}<input value={aiTownSettings.resourceKeys.join(', ')} onChange={event => { setAiTownSettings(current => ({ ...current, resourceKeys: event.target.value.split(/[,，]/).map(value => value.trim()).filter(Boolean).slice(0, 3) })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <label className="grid gap-1 text-[10px] text-text-muted md:col-span-3">{productText('sharedConstructionGoal423')}<input value={aiTownSettings.sharedProjectConcept} maxLength={4000} onChange={event => { setAiTownSettings(current => ({ ...current, sharedProjectConcept: event.target.value })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label>
+            <div className="flex flex-wrap gap-3 text-[10px] text-text-muted md:col-span-3"><span>{productText('frozenMediaIntent424')}</span>{([['portraits', productText('residentPortraits425')], ['expressions', productText('expressionVariants426')], ['locationCards', productText('locationCards427')], ['ambientAudio', productText('ambientAudio428')]] as const).map(([key, label]) => <label key={key} className="flex items-center gap-1"><input type="checkbox" checked={aiTownSettings[key]} onChange={event => { setAiTownSettings(current => ({ ...current, [key]: event.target.checked })); setDraft(null) }} />{label}</label>)}<span className="text-accent">{productText('semanticMapAlwaysEnabled429')}</span></div>
+            <p className="text-[9px] leading-5 text-text-muted md:col-span-3">{productText('majorDeathsPermanentDeparturesMarriageOrChildbirth430')}</p>
           </fieldset>}
-          <label className="grid gap-2 text-[10px] text-text-muted">视觉目标<select aria-label="视觉目标" disabled={!['avg', 'ttrpg', 'ai-town', 'text-adventure'].includes(productType) && !(productType === 'character-interaction' && chatVisualAvailability.count > 0)} value={visualLevel} onChange={event => { setVisualLevel(event.target.value as 'none' | 'key-scenes' | 'illustrated'); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50"><option value="none">纯文字</option><option value="key-scenes">{productType === 'character-interaction' ? `角色与开场配图 · ${chatVisualAvailability.count} 张` : '关键场景 + 角色素材'}</option>{productType === 'text-adventure' && <option value="illustrated">丰富插图</option>}</select><span>{productType === 'character-interaction' ? (chatVisualAvailability.issue || '依据已确认的世界、角色和选定情境统一设计，再生成真实人物与场景图片。制作时保留设计依据；生成后检查原图并确认发布。') : productType === 'avg' || productType === 'ttrpg' || productType === 'ai-town' || productType === 'text-adventure' ? qualityProfile === 'prototype' ? '内容会自主拆分美术需求；原型档使用明确标记的安全占位素材。' : '内容拆分需求后，直接复用全局图片能力并行制作并接入玩家界面。' : '当前产品以专用文字舞台为主。'}</span></label>
-          <label className="grid gap-2 text-[10px] text-text-muted">音频目标<select disabled={productType !== 'avg' && productType !== 'ai-town'} value={audioLevel} onChange={event => { setAudioLevel(event.target.value as 'none' | 'music-sfx'); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50"><option value="none">静音</option><option value="music-sfx">{productType === 'ai-town' ? '小镇环境音' : '主题音 + 关键音效'}</option></select><span>{productType === 'character-interaction' ? '聊天页支持设备语音输入和角色朗读，无需在这里制作音频文件；可用音色由浏览器和设备提供。' : audioLevel === 'music-sfx' ? qualityProfile === 'commercial-candidate' ? '音乐与音效需要独立音频能力，并和内容、美术并行，完成后自动接入 Cue。' : '音频与内容、美术并行；未绑定外部音频时使用明确标记的程序化 WAV。' : '不制作音频，产品仍可完整游玩。'}</span></label>
-          {productType === 'ttrpg' && ttrpgWizard && <Suspense fallback={<p role="status" className="text-xs text-text-muted md:col-span-2">正在载入跑团制作向导…</p>}><TtrpgProductionWizard scope={props.scope} value={ttrpgWizard} sourceOptions={sourceOptions} sourceSelection={sourceSelection} onChange={next => { setTtrpgWizard(next); setConfirmTtrpgDefaultMappings(next.confirmAll); setDraft(null) }} /><label className="flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px] leading-5 text-text-muted md:col-span-2"><input type="checkbox" checked={confirmTtrpgDefaultMappings} onChange={event => { setConfirmTtrpgDefaultMappings(event.target.checked); setTtrpgWizard(current => current ? ({ ...current, confirmAll: event.target.checked }) : current); setDraft(null) }} className="mt-1" /><span><strong className="block text-xs text-text-primary">确认第一方规则默认映射</strong>同时确认九步向导末页列出的世界边界、规则许可、AI 身份披露和媒资权利；未确认时 Brief 保持阻塞。</span></label></Suspense>}
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('visualTarget431')}<select aria-label={productText('visualTarget431')} disabled={!['avg', 'ttrpg', 'ai-town', 'text-adventure'].includes(productType) && !(productType === 'character-interaction' && chatVisualAvailability.count > 0)} value={visualLevel} onChange={event => { setVisualLevel(event.target.value as 'none' | 'key-scenes' | 'illustrated'); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50"><option value="none">{productText('textOnly432')}</option><option value="key-scenes">{productType === 'character-interaction' ? productText('characterAndOpeningImagesImages433', { p0: String(chatVisualAvailability.count) }) : productText('keyScenesAndCharacterAssets434')}</option>{productType === 'text-adventure' && <option value="illustrated">{productText('richIllustrations435')}</option>}</select><span>{productType === 'character-interaction' ? (chatVisualAvailability.issue || productText('designCharactersAndScenesConsistentlyFromThe436')) : productType === 'avg' || productType === 'ttrpg' || productType === 'ai-town' || productType === 'text-adventure' ? qualityProfile === 'prototype' ? productText('contentWorkDerivesTheArtRequirementsThe437') : productText('afterContentDerivesTheRequirementsTheGlobal438') : productText('thisProductPrimarilyUsesADedicatedText439')}</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('audioTarget440')}<select disabled={productType !== 'avg' && productType !== 'ai-town'} value={audioLevel} onChange={event => { setAudioLevel(event.target.value as 'none' | 'music-sfx'); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50"><option value="none">{productText('silent441')}</option><option value="music-sfx">{productType === 'ai-town' ? productText('townAmbience442') : productText('themeMusicAndKeySoundEffects443')}</option></select><span>{productType === 'character-interaction' ? productText('chatSupportsDeviceSpeechInputAndCharacter444') : audioLevel === 'music-sfx' ? qualityProfile === 'commercial-candidate' ? productText('musicAndSoundEffectsRequireASeparate445') : productText('audioIsProducedAlongsideContentAndArt446') : productText('noAudioProductionTheProductRemainsFully447')}</span></label>
+          {productType === 'ttrpg' && ttrpgWizard && <Suspense fallback={<p role="status" className="text-xs text-text-muted md:col-span-2">{productText('loadingTheTtrpgProductionWizard448')}</p>}><TtrpgProductionWizard scope={props.scope} value={ttrpgWizard} sourceOptions={sourceOptions} sourceSelection={sourceSelection} onChange={next => { setTtrpgWizard(next); setConfirmTtrpgDefaultMappings(next.confirmAll); setDraft(null) }} /><label className="flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px] leading-5 text-text-muted md:col-span-2"><input type="checkbox" checked={confirmTtrpgDefaultMappings} onChange={event => { setConfirmTtrpgDefaultMappings(event.target.checked); setTtrpgWizard(current => current ? ({ ...current, confirmAll: event.target.checked }) : current); setDraft(null) }} className="mt-1" /><span><strong className="block text-xs text-text-primary">{productText('confirmFirstPartyRuleDefaults449')}</strong>{productText('alsoConfirmTheWorldBoundariesRuleLicenses450')}</span></label></Suspense>}
           {productType === 'text-adventure' && <TextAdventureProductionWizard value={textAdventureWizard} onChange={next => { setTextAdventureWizard(next); setDraft(null) }} />}
-          <details className="rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted md:col-span-2"><summary className="cursor-pointer text-xs text-text-primary">内容边界与世界约束（可选）</summary><div className="mt-3 grid gap-3 md:grid-cols-3"><label className="grid gap-1">必须保留的事实<textarea rows={3} value={requiredFactsText} onChange={event => { setRequiredFactsText(event.target.value); setDraft(null) }} placeholder="每行一项" className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">禁止改变<textarea rows={3} value={forbiddenChangesText} onChange={event => { setForbiddenChangesText(event.target.value); setDraft(null) }} placeholder="每行一项" className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">内容边界<textarea rows={3} value={contentBoundariesText} onChange={event => { setContentBoundariesText(event.target.value); setDraft(null) }} placeholder="每行一项" className="rounded border border-border bg-bg-elevated p-2" /></label></div></details>
-          <div className="flex flex-wrap gap-2 md:col-span-2"><button disabled={(busy || worldReleaseId == null) || (!catalogEntry.enterable)} onClick={consult} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><Sparkles className="h-3.5 w-3.5" />分析可玩起点</button>{suggestionKey && <button disabled={(busy || !openingSituation.trim() || !playerRole.trim()) || (!catalogEntry.enterable)} onClick={compileBrief} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><FileCheck2 className="h-3.5 w-3.5" />生成严格 Brief</button>}{draft && <button disabled={(busy || !title.trim()) || (!catalogEntry.enterable)} onClick={saveBrief} className="flex items-center gap-2 rounded border border-success/40 bg-success/10 px-4 py-2 text-xs text-success"><ShieldCheck className="h-3.5 w-3.5" />保存 Brief revision</button>}</div>
+          <details className="rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted md:col-span-2"><summary className="cursor-pointer text-xs text-text-primary">{productText('contentBoundariesAndWorldConstraintsOptional451')}</summary><div className="mt-3 grid gap-3 md:grid-cols-3"><label className="grid gap-1">{productText('factsToPreserve452')}<textarea rows={3} value={requiredFactsText} onChange={event => { setRequiredFactsText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('forbiddenChanges454')}<textarea rows={3} value={forbiddenChangesText} onChange={event => { setForbiddenChangesText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('contentBoundaries455')}<textarea rows={3} value={contentBoundariesText} onInput={event => { setContentBoundariesText(event.currentTarget.value); setDraft(null) }} onChange={event => { setContentBoundariesText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label></div></details>
+          <div className="flex flex-wrap gap-2 md:col-span-2"><button disabled={(busy || worldReleaseId == null) || (!catalogEntry.enterable)} onClick={consult} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><Sparkles className="h-3.5 w-3.5" />{productText('analyzePlayableStartingPoints456')}</button>{suggestionKey && <button disabled={(busy || !openingSituation.trim() || !playerRole.trim()) || (!catalogEntry.enterable)} onClick={compileBrief} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><FileCheck2 className="h-3.5 w-3.5" />{productText('generateStrictBrief457')}</button>}{draft && <button disabled={(busy || !title.trim()) || (!catalogEntry.enterable)} onClick={saveBrief} className="flex items-center gap-2 rounded border border-success/40 bg-success/10 px-4 py-2 text-xs text-success"><ShieldCheck className="h-3.5 w-3.5" />保存 Brief revision</button>}</div>
         </fieldset>
         {suggestions.length > 0 && <section className="mt-5">
-          <h2 className="mb-3 text-sm font-semibold">可追溯起点</h2>
+          <h2 className="mb-3 text-sm font-semibold">{productText('traceableStartingPoints458')}</h2>
           <div className="grid gap-3 md:grid-cols-2">{suggestions.map(item => <button key={item.suggestionKey} onClick={() => {
             setSuggestionKey(item.suggestionKey)
             setSourceSelection(structuredClone(selectionDefaults[item.suggestionKey]))
@@ -2277,10 +2120,10 @@ export default function ProductProductionStudio(props: {
             setPlayerRole(current => current.trim() ? current : item.protagonistRefs.length ? '扮演所选主角' : '扮演世界中的行动者')
             setDraft(null)
             setTitle(current => current.trim() ? current : `${item.title} · 游戏`)
-          }} className={`rounded border p-4 text-left ${item.suggestionKey === suggestionKey ? 'border-accent bg-accent/10' : 'border-border bg-bg-elevated'}`}><span className="flex justify-between gap-2"><strong className="text-sm">{item.title}</strong><code className="text-[9px] text-accent">{item.kind}</code></span><p className="mt-2 text-[10px] leading-5 text-text-muted">{item.rationale}</p><small className="mt-2 block text-[9px] text-text-muted">来源 {item.sourceRefs.join('、') || '自定义'} · 建议规模 {item.scale}</small></button>)}</div>
+          }} className={`rounded border p-4 text-left ${item.suggestionKey === suggestionKey ? 'border-accent bg-accent/10' : 'border-border bg-bg-elevated'}`}><span className="flex justify-between gap-2"><strong className="text-sm">{item.title}</strong><code className="text-[9px] text-accent">{item.kind}</code></span><p className="mt-2 text-[10px] leading-5 text-text-muted">{item.rationale}</p><small className="mt-2 block text-[9px] text-text-muted">{productText('source459')}{item.sourceRefs.join('、') || productText('custom460')} {productText('suggestedScope461')}{item.scale}</small></button>)}</div>
           {sourceOptions && sourceSelection && <details className="mt-4 rounded border border-border bg-bg-elevated p-4" data-testid="product-production-source-selector">
-            <summary className="cursor-pointer text-xs font-semibold">编辑本次进入游戏的冻结素材</summary>
-            <p className="mt-2 text-[10px] leading-5 text-text-muted">这里只能勾选当前 WorldRelease 通过中立网关公开的语义资源；取消资源不会删除世界数据。</p>
+            <summary className="cursor-pointer text-xs font-semibold">{productText('editTheFrozenMaterialsForThisGame462')}</summary>
+            <p className="mt-2 text-[10px] leading-5 text-text-muted">{productText('youCanSelectOnlySemanticResourcesExposed463')}</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">{SOURCE_SELECTION_FACETS.map(([optionField, selectionField, label]) => {
               const options = sourceOptions[optionField]
               if (options.length === 0) return null
@@ -2303,17 +2146,17 @@ export default function ProductProductionStudio(props: {
                 </label>)}</div>
               </fieldset>
             })}</div>
-            <button type="button" onClick={() => { setSourceSelection(structuredClone(selectionDefaults[suggestionKey])); setDraft(null) }} className="mt-4 rounded border border-border px-3 py-2 text-[10px] text-text-muted">恢复该起点的推荐素材</button>
+            <button type="button" onClick={() => { setSourceSelection(structuredClone(selectionDefaults[suggestionKey])); setDraft(null) }} className="mt-4 rounded border border-border px-3 py-2 text-[10px] text-text-muted">{productText('restoreThisStartingPointSRecommendedMaterials464')}</button>
           </details>}
         </section>}
         {draft && <section className="mt-5 rounded border border-border bg-bg-elevated p-5">
-          <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Brief v3 审查摘要</h2><code className="text-[9px] text-accent">{draft.intent.productType} / {draft.qualityProfile}</code></div>
+          <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">{productText('briefV3ReviewSummary465')}</h2><code className="text-[9px] text-accent">{draft.intent.productType} / {draft.qualityProfile}</code></div>
           <div className="mt-4 grid gap-3 text-[10px] md:grid-cols-3">
             <article className="rounded bg-bg-base p-3"><strong className="block text-xs">体验</strong><p className="mt-1 text-text-muted">{draft.intent.openingSituation}</p></article>
             <article className="rounded bg-bg-base p-3"><strong className="block text-xs">规模</strong><p className="mt-1 text-text-muted">{draft.aiTown ? `${draft.aiTown.town.residentTarget} 位居民 · ${draft.aiTown.town.majorLocationTarget} 个主要地点` : `${draft.scale.targetPlayMinutes} 分钟 · ${draft.scale.targetEndingCount} 结局`}</p>{draft.textAdventure && <p className="mt-1 text-text-muted">{draft.textAdventure.narrative.targetRegionCount} 大区域 / {draft.textAdventure.narrative.targetAreaCount} 区域 / {draft.textAdventure.narrative.targetLocationCount} 地点 / {draft.textAdventure.narrative.targetSceneCount} 场景</p>}</article>
             <article className="rounded bg-bg-base p-3"><strong className="block text-xs">完成合同</strong><p className="mt-1 text-text-muted">可玩预览 · 媒资覆盖 {Math.round(draft.completionContract.minimumMediaCoverage * 100)}% · {draft.media.imageCount} 张图片</p>{draft.textAdventure && <p className="mt-1 text-text-muted">主线 1 · 支线 {draft.textAdventure.narrative.targetSideQuestCount} · 区域事件 {draft.textAdventure.narrative.targetAmbientEventCount} · {draft.textAdventure.media.mode}</p>}</article>
           </div>
-          {draft.aiTown && <div className="mt-3 grid gap-2 text-[10px] md:grid-cols-3" data-testid="ai-town-brief-summary"><span className="rounded bg-bg-base p-2">结局后 {draft.aiTown.continuity.elapsedDays} 天 · {draft.aiTown.clock.actionsPerDay} 次行动/日</span><span className="rounded bg-bg-base p-2">离线 {draft.aiTown.autonomy.offlineEnabled ? `最多 ${draft.aiTown.autonomy.offlineMaximumDays} 日` : '关闭'}</span><span className="rounded bg-bg-base p-2">重大变化人工确认 · 私密心智隔离</span></div>}
+          {draft.aiTown && <div className="mt-3 grid gap-2 text-[10px] md:grid-cols-3" data-testid="ai-town-brief-summary"><span className="rounded bg-bg-base p-2">结局后 {draft.aiTown.continuity.elapsedDays} 天 · {draft.aiTown.clock.actionsPerDay} 次行动/日</span><span className="rounded bg-bg-base p-2">离线 {draft.aiTown.autonomy.offlineEnabled ? `最多 ${draft.aiTown.autonomy.offlineMaximumDays} 日` : productText('off416')}</span><span className="rounded bg-bg-base p-2">重大变化人工确认 · 私密心智隔离</span></div>}
           {selectedSuggestion && <p className="mt-4 text-[10px] text-text-muted">起点冲突：{selectedSuggestion.openingConflict}</p>}
           <p className="mt-2 text-[10px] text-text-muted" data-testid="product-production-source-selection-summary">本次通过世界网关冻结 {draft.source.selection.resourceKeys.length} 项语义资源（{frozenSourceFacetSummary(draft, sourceOptions)}）；上层叙事、媒资和运行状态均由产品 Build 自己拥有。</p>
           {draft.unresolvedDecisionKeys.length > 0 && <p className="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[10px] text-error">待确认：{draft.unresolvedDecisionKeys.join('、')}</p>}
@@ -2439,7 +2282,7 @@ export default function ProductProductionStudio(props: {
               <p>当前修订候选来自已签收内容，不是历史请求快照；读取不调用模型。提交时核对上下文，来源变化后须重新读取。</p>
               <label className="my-2 block">候选分类<select aria-label={`${repairCandidateLabel}修订候选分类`} value={activeRepairCandidateSection}
                 onChange={event => setRepairCandidateSection(event.target.value as RepairCandidateSectionV1)} className="ml-2 rounded border border-border bg-bg-base p-1">
-                {repairCandidateSections.map(section => <option key={section} value={section}>{({ scenes: '逐场景文字', actions: '行动说法', vendors: '商店', locations: '地点', factions: '势力', actors: '人物', contract: '合同与规模', sources: '物品来源', rewards: '奖励', ordinaryDeliveries: '普通交付', requirements: '内容需求', objectives: '目标操作', objectiveDescriptions: '全部目标说明', interactions: '地图交互', items: '物品', acquisitions: '领取来源', endings: '结局资格', recognition: '主线认可', consequences: '故事后果', knowledge: '传闻', achievements: '成就', quests: '任务', recipes: '配方', events: '事件', templates: '模板', regions: '地区' })[section]}</option>)}
+                {repairCandidateSections.map(section => <option key={section} value={section}>{({ scenes: '逐场景文字', actions: '行动说法', vendors: '商店', locations: productText('locations8'), factions: '势力', actors: '人物', contract: '合同与规模', sources: '物品来源', rewards: '奖励', ordinaryDeliveries: '普通交付', requirements: '内容需求', objectives: '目标操作', objectiveDescriptions: '全部目标说明', interactions: '地图交互', items: '物品', acquisitions: '领取来源', endings: '结局资格', recognition: '主线认可', consequences: '故事后果', knowledge: '传闻', achievements: '成就', quests: '任务', recipes: '配方', events: '事件', templates: '模板', regions: '地区' })[section]}</option>)}
               </select></label>
               <div className="flex gap-3"><button type="button" disabled={busy} onClick={() => inspectRepairCandidates()}>读取所选候选</button><button type="button" disabled={busy} onClick={() => inspectRepairCandidates(0, true)}>重新读取当前来源</button></div>
               {currentRepairCandidatePage && <><p className="my-2 break-all">上下文指纹：{currentRepairCandidatePage.contextSelectionHash} · {currentRepairCandidatePage.section} · 第 {currentRepairCandidatePage.page + 1} 页 / {Math.max(1, Math.ceil(currentRepairCandidatePage.total / currentRepairCandidatePage.pageSize))} 页 · {currentRepairCandidatePage.total} 项</p>
@@ -2520,7 +2363,7 @@ export default function ProductProductionStudio(props: {
             const presentation = productionTaskPresentation(task.taskKey)
             return <article key={task.taskKey} className="rounded border border-border bg-bg-base p-3"><span className="flex items-center justify-between gap-2"><strong className="text-[10px]">{presentation.label}</strong><em className={`not-italic text-[9px] ${task.status === 'completed' ? 'text-success' : task.status === 'blocked' ? 'text-error' : 'text-accent'}`}>{statusLabel(task.status)}</em></span><p className="mt-1 text-[9px] text-text-muted">{presentation.owner}</p><code className="mt-1 block text-[8px] text-text-muted">{task.taskKey}</code><p className="mt-2 text-[9px] text-text-muted">{task.lane} · attempt {task.attempt || '—'}{task.blocker ? ` · 阻塞：${task.blocker}` : ''}</p>{task.latestDurableBoundary && <p className="mt-1 text-[9px] text-text-muted">边界：{task.latestDurableBoundary.eventType} #{task.latestDurableBoundary.sequence}</p>}{task.checkpoint && <p className="mt-1 text-[9px] text-text-muted">checkpoint：{task.checkpoint.status} · {task.checkpoint.resumeKind}</p>}{task.runId && <button type="button" disabled={busy} onClick={() => inspectTaskEvidence(task.taskKey)} className="mt-2 rounded border border-border px-2 py-1 text-[9px] text-text-muted disabled:opacity-40">查看冻结证据</button>}{selectedBrief?.ttrpgOpen && task.runId && task.attempt > 0 && supportsProductProductionLocalRequestV1(task.taskKey) && <button type="button" disabled={busy} onClick={() => inspectOriginalLocalRequest(task.taskKey, task.runId!, task.attempt)} className="ml-2 mt-2 rounded border border-border px-2 py-1 text-[9px] text-text-muted disabled:opacity-40">查询原本机请求</button>}</article>
           })}</div>
-          {taskEvidence && <div className="mt-4 rounded border border-border bg-bg-base p-3" data-testid="product-production-task-evidence"><div className="flex items-center justify-between gap-2"><strong className="text-[10px]">{taskEvidence.taskKey} · 冻结证据</strong><button type="button" onClick={() => setTaskEvidence(null)} className="text-[9px] text-text-muted">关闭</button></div><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-[9px] leading-5 text-text-muted">{taskEvidence.text}</pre></div>}
+          {taskEvidence && <div className="mt-4 rounded border border-border bg-bg-base p-3" data-testid="product-production-task-evidence"><div className="flex items-center justify-between gap-2"><strong className="text-[10px]">{taskEvidence.taskKey} · 冻结证据</strong><button type="button" onClick={() => setTaskEvidence(null)} className="text-[9px] text-text-muted">{productText('off416')}</button></div><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-[9px] leading-5 text-text-muted">{taskEvidence.text}</pre></div>}
         </section>}
         {details?.production.productType === 'text-adventure' && reviewArtifacts.length > 0 && <section className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="text-adventure-author-workbench">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-sm font-semibold">文字冒险工件审查台</h2><p className="mt-1 text-[10px] leading-5 text-text-muted">每项均来自当前 Build 的已采纳或跨版本复用工件。展开可核对内容和来源 hash；试玩与发布仍是显式作者闸门。</p></div><span className="rounded bg-accent/10 px-2 py-1 text-[9px] text-accent">{reviewArtifacts.length} 项 · Build #{details.build?.buildNumber}</span></div>
@@ -2580,7 +2423,7 @@ export default function ProductProductionStudio(props: {
           </div>}
           {visualRepairTargets.length > 0 && visualReviewStatus !== 'passed' && <div className="mt-4 rounded border border-error/30 bg-error/5 p-4 text-[10px]" data-testid="text-adventure-visual-repair">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><strong className="text-xs text-error">Visual QA 退回 {visualRepairTargets.length} 张图片</strong><p className="mt-1 max-w-3xl leading-5 text-text-muted">系统会冻结下列逐图证据，只重生成这些图片；原始需求、角色锚点与其余已通过素材继续沿用。新 Build 会自动重跑需求绑定审计、独立多模态审图与装配。</p></div><button type="button" disabled={(busy || productionRunning || visualRepairAssets.length !== visualRepairTargets.length) || (!catalogEntry.enterable)} onClick={regenerateVisualReviewFailures} className="flex items-center gap-2 rounded border border-error/40 bg-error/10 px-4 py-2 text-xs text-error disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />按审查意见批量返修</button></div>
-            <ul className="mt-3 grid gap-2 md:grid-cols-2">{visualRepairTargets.map(target => <li key={target.artifactKey} className="rounded border border-border bg-bg-base p-3"><span className="flex items-center justify-between gap-2"><strong>{target.artifactKey}</strong><em className="not-italic text-error">{target.verdict}</em></span>{target.issues.length > 0 ? <ul className="mt-2 grid gap-1 text-text-muted">{target.issues.map((issue, index) => <li key={`${target.artifactKey}:${index}`}><strong className={issue.severity === 'blocking' ? 'text-error' : 'text-accent'}>{issue.severity === 'blocking' ? '阻塞' : '警告'}：</strong>{issue.detail}<span className="block pl-8">返修：{issue.recommendation}</span></li>)}</ul> : <p className="mt-2 text-text-muted">需按审图 verdict 重新生成并再次观察。</p>}</li>)}</ul>
+            <ul className="mt-3 grid gap-2 md:grid-cols-2">{visualRepairTargets.map(target => <li key={target.artifactKey} className="rounded border border-border bg-bg-base p-3"><span className="flex items-center justify-between gap-2"><strong>{target.artifactKey}</strong><em className="not-italic text-error">{target.verdict}</em></span>{target.issues.length > 0 ? <ul className="mt-2 grid gap-1 text-text-muted">{target.issues.map((issue, index) => <li key={`${target.artifactKey}:${index}`}><strong className={issue.severity === 'blocking' ? 'text-error' : 'text-accent'}>{issue.severity === 'blocking' ? productText('blocked37') : '警告'}：</strong>{issue.detail}<span className="block pl-8">返修：{issue.recommendation}</span></li>)}</ul> : <p className="mt-2 text-text-muted">需按审图 verdict 重新生成并再次观察。</p>}</li>)}</ul>
           </div>}
           <div className="mt-4 grid gap-3 rounded border border-border bg-bg-base p-3 text-[10px] md:grid-cols-2">
             <label className="grid gap-1"><span>作者图片许可</span><input value={mediaLicense} onChange={event => setMediaLicense(event.target.value)} maxLength={500} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>

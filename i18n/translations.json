@@ -200992,6 +200992,2826 @@
       "Version: {version} · Offline verfügbar",
       "Versione: {version} · Disponibile offline",
       "Versión: {version} · Disponible sin conexión"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgCampaignpack0",
+      "跑团 CampaignPack",
+      "TTRPG CampaignPack",
+      "CampaignPack de jeu de rôle",
+      "Pen-&-Paper-CampaignPack",
+      "CampaignPack GDR",
+      "CampaignPack de rol"
+    ],
+    [
+      "domain:product-production",
+      "/characterInteraction1",
+      "角色互动",
+      "Character interaction",
+      "Interaction avec les personnages",
+      "Charakterinteraktion",
+      "Interazione con i personaggi",
+      "Interacción con personajes"
+    ],
+    [
+      "domain:product-production",
+      "/epilogueAiTown2",
+      "后日谈 AI 小镇",
+      "Epilogue AI Town",
+      "Ville IA d’épilogue",
+      "Epilog-KI-Stadt",
+      "Città IA dell’epilogo",
+      "Ciudad IA del epílogo"
+    ],
+    [
+      "domain:product-production",
+      "/textAdventure3",
+      "文字冒险",
+      "Text adventure",
+      "Aventure textuelle",
+      "Textabenteuer",
+      "Avventura testuale",
+      "Aventura de texto"
+    ],
+    [
+      "domain:product-production",
+      "/avgIncludingMedia4",
+      "AVG（含媒资）",
+      "AVG (including media)",
+      "AVG (médias inclus)",
+      "AVG (einschließlich Medien)",
+      "AVG (contenuti multimediali inclusi)",
+      "AVG (con recursos multimedia)"
+    ],
+    [
+      "domain:product-production",
+      "/textOpenWorld5",
+      "文字开放世界",
+      "Text open world",
+      "Monde ouvert textuel",
+      "Textbasierte offene Welt",
+      "Mondo aperto testuale",
+      "Mundo abierto de texto"
+    ],
+    [
+      "domain:product-production",
+      "/storySources6",
+      "故事来源",
+      "Story sources",
+      "Sources narratives",
+      "Geschichtsquellen",
+      "Fonti narrative",
+      "Fuentes narrativas"
+    ],
+    [
+      "domain:product-production",
+      "/characters7",
+      "角色",
+      "Characters",
+      "Personnages",
+      "Figuren",
+      "Personaggi",
+      "Personajes"
+    ],
+    [
+      "domain:product-production",
+      "/locations8",
+      "地点",
+      "Locations",
+      "Lieux",
+      "Orte",
+      "Luoghi",
+      "Lugares"
+    ],
+    [
+      "domain:product-production",
+      "/props9",
+      "道具",
+      "Props",
+      "Accessoires",
+      "Requisiten",
+      "Oggetti di scena",
+      "Objetos de escena"
+    ],
+    [
+      "domain:product-production",
+      "/loreFactions10",
+      "设定 / 阵营",
+      "Lore / factions",
+      "Univers / factions",
+      "Hintergrund / Fraktionen",
+      "Ambientazione / fazioni",
+      "Ambientación / facciones"
+    ],
+    [
+      "domain:product-production",
+      "/storyArcs11",
+      "故事线",
+      "Story arcs",
+      "Arcs narratifs",
+      "Handlungsstränge",
+      "Archi narrativi",
+      "Arcos narrativos"
+    ],
+    [
+      "domain:product-production",
+      "/semanticResources12",
+      "语义资源 {p0}",
+      "Semantic resources: {p0}",
+      "Ressources sémantiques : {p0}",
+      "Semantische Ressourcen: {p0}",
+      "Risorse semantiche: {p0}",
+      "Recursos semánticos: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/inConsultation13",
+      "会谈中",
+      "In consultation",
+      "En concertation",
+      "In Abstimmung",
+      "In consultazione",
+      "En consulta"
+    ],
+    [
+      "domain:product-production",
+      "/awaitingAuthorization14",
+      "待授权",
+      "Awaiting authorization",
+      "En attente d’autorisation",
+      "Autorisierung ausstehend",
+      "In attesa di autorizzazione",
+      "Pendiente de autorización"
+    ],
+    [
+      "domain:product-production",
+      "/inProduction15",
+      "制作中",
+      "In production",
+      "En production",
+      "In Produktion",
+      "In produzione",
+      "En producción"
+    ],
+    [
+      "domain:product-production",
+      "/paused16",
+      "已暂停",
+      "Paused",
+      "En pause",
+      "Pausiert",
+      "In pausa",
+      "En pausa"
+    ],
+    [
+      "domain:product-production",
+      "/previewAvailable17",
+      "可预览",
+      "Preview available",
+      "Aperçu disponible",
+      "Vorschau verfügbar",
+      "Anteprima disponibile",
+      "Vista previa disponible"
+    ],
+    [
+      "domain:product-production",
+      "/released18",
+      "已发布",
+      "Released",
+      "Publié",
+      "Veröffentlicht",
+      "Pubblicato",
+      "Publicado"
+    ],
+    [
+      "domain:product-production",
+      "/stopped19",
+      "已停止",
+      "Stopped",
+      "Arrêté",
+      "Gestoppt",
+      "Interrotto",
+      "Detenido"
+    ],
+    [
+      "domain:product-production",
+      "/failed20",
+      "失败",
+      "Failed",
+      "Échec",
+      "Fehlgeschlagen",
+      "Non riuscito",
+      "Fallido"
+    ],
+    [
+      "domain:product-production",
+      "/archived21",
+      "已归档",
+      "Archived",
+      "Archivé",
+      "Archiviert",
+      "Archiviato",
+      "Archivado"
+    ],
+    [
+      "domain:product-production",
+      "/authorized22",
+      "已授权",
+      "Authorized",
+      "Autorisé",
+      "Autorisiert",
+      "Autorizzato",
+      "Autorizado"
+    ],
+    [
+      "domain:product-production",
+      "/planning23",
+      "规划中",
+      "Planning",
+      "Planification",
+      "In Planung",
+      "Pianificazione",
+      "Planificando"
+    ],
+    [
+      "domain:product-production",
+      "/building24",
+      "构建中",
+      "Building",
+      "Construction",
+      "Wird erstellt",
+      "Creazione in corso",
+      "En construcción"
+    ],
+    [
+      "domain:product-production",
+      "/assembling25",
+      "装配中",
+      "Assembling",
+      "Assemblage",
+      "Wird zusammengesetzt",
+      "Assemblaggio",
+      "Ensamblando"
+    ],
+    [
+      "domain:product-production",
+      "/qualityChecking26",
+      "质检中",
+      "Quality checking",
+      "Contrôle qualité",
+      "Qualitätsprüfung",
+      "Controllo qualità",
+      "Control de calidad"
+    ],
+    [
+      "domain:product-production",
+      "/readyToRelease27",
+      "可发布",
+      "Ready to release",
+      "Prêt à publier",
+      "Bereit zur Veröffentlichung",
+      "Pronto per la pubblicazione",
+      "Listo para publicar"
+    ],
+    [
+      "domain:product-production",
+      "/actionRequired28",
+      "需要处理",
+      "Action required",
+      "Action requise",
+      "Aktion erforderlich",
+      "Intervento richiesto",
+      "Acción necesaria"
+    ],
+    [
+      "domain:product-production",
+      "/cancelled29",
+      "已取消",
+      "Cancelled",
+      "Annulé",
+      "Abgebrochen",
+      "Annullato",
+      "Cancelado"
+    ],
+    [
+      "domain:product-production",
+      "/draft30",
+      "草稿",
+      "Draft",
+      "Brouillon",
+      "Entwurf",
+      "Bozza",
+      "Borrador"
+    ],
+    [
+      "domain:product-production",
+      "/superseded31",
+      "已取代",
+      "Superseded",
+      "Remplacé",
+      "Ersetzt",
+      "Sostituito",
+      "Sustituido"
+    ],
+    [
+      "domain:product-production",
+      "/waitingForDependencies32",
+      "等待依赖",
+      "Waiting for dependencies",
+      "En attente des dépendances",
+      "Wartet auf Abhängigkeiten",
+      "In attesa delle dipendenze",
+      "Esperando dependencias"
+    ],
+    [
+      "domain:product-production",
+      "/readyToRun33",
+      "可执行",
+      "Ready to run",
+      "Prêt à exécuter",
+      "Ausführungsbereit",
+      "Pronto per l’esecuzione",
+      "Listo para ejecutar"
+    ],
+    [
+      "domain:product-production",
+      "/running34",
+      "执行中",
+      "Running",
+      "En cours",
+      "Wird ausgeführt",
+      "In esecuzione",
+      "En ejecución"
+    ],
+    [
+      "domain:product-production",
+      "/awaitingRetry35",
+      "等待重试",
+      "Awaiting retry",
+      "En attente d’une nouvelle tentative",
+      "Erneuter Versuch ausstehend",
+      "In attesa di un nuovo tentativo",
+      "Pendiente de reintento"
+    ],
+    [
+      "domain:product-production",
+      "/completed36",
+      "已完成",
+      "Completed",
+      "Terminé",
+      "Abgeschlossen",
+      "Completato",
+      "Completado"
+    ],
+    [
+      "domain:product-production",
+      "/blocked37",
+      "阻塞",
+      "Blocked",
+      "Bloqué",
+      "Blockiert",
+      "Bloccato",
+      "Bloqueado"
+    ],
+    [
+      "domain:product-production",
+      "/oldEpoch38",
+      "旧 epoch",
+      "Old epoch",
+      "Ancien epoch",
+      "Veraltete Epoche",
+      "Epoch precedente",
+      "Epoch anterior"
+    ],
+    [
+      "domain:product-production",
+      "/awaitingVerification39",
+      "待核对",
+      "Awaiting verification",
+      "En attente de vérification",
+      "Überprüfung ausstehend",
+      "In attesa di verifica",
+      "Pendiente de verificación"
+    ],
+    [
+      "domain:product-production",
+      "/actObjectiveQuestScript40",
+      "第{p0}幕{p1}目标任务脚本",
+      "Act {p0}: {p1} objective quest script",
+      "Acte {p0} : script de quête à objectif {p1}",
+      "Akt {p0}: Questskript mit {p1} Ziel",
+      "Atto {p0}: script di missione con obiettivo {p1}",
+      "Acto {p0}: guion de misión con objetivo {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/singleSolution41",
+      "单解",
+      "single-solution",
+      "à solution unique",
+      "eindeutig lösbarem",
+      "a soluzione unica",
+      "de solución única"
+    ],
+    [
+      "domain:product-production",
+      "/multipleSolution42",
+      "多解",
+      "multiple-solution",
+      "à solutions multiples",
+      "mehrfach lösbarem",
+      "a soluzioni multiple",
+      "de varias soluciones"
+    ],
+    [
+      "domain:product-production",
+      "/actSceneProsePart43",
+      "第{p0}幕分场正文 · 分包 {p1}",
+      "Act {p0} scene prose · Part {p1}",
+      "Texte des scènes de l’acte {p0} · Partie {p1}",
+      "Szenentext für Akt {p0} · Teil {p1}",
+      "Testo delle scene dell’atto {p0} · Parte {p1}",
+      "Texto de escenas del acto {p0} · Parte {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/independentMultimodalVisualQualityReviewBatch44",
+      "独立多模态视觉质量审查 · 第 {p0} 批",
+      "Independent multimodal visual quality review · Batch {p0}",
+      "Évaluation visuelle multimodale indépendante · Lot {p0}",
+      "Unabhängige multimodale Bildqualitätsprüfung · Charge {p0}",
+      "Revisione visiva multimodale indipendente · Lotto {p0}",
+      "Revisión visual multimodal independiente · Lote {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/productAndCoreLoopDesign45",
+      "产品与核心循环设计",
+      "Product and core loop design",
+      "Conception du produit et de la boucle de jeu principale",
+      "Produkt- und Kernschleifendesign",
+      "Progettazione del prodotto e del ciclo di gioco principale",
+      "Diseño del producto y del ciclo de juego principal"
+    ],
+    [
+      "domain:product-production",
+      "/sourceSufficiencyAndAdaptationAudit46",
+      "来源充分性与改编审计",
+      "Source sufficiency and adaptation audit",
+      "Audit de suffisance des sources et d’adaptation",
+      "Prüfung von Quellenumfang und Adaption",
+      "Verifica della sufficienza delle fonti e dell’adattamento",
+      "Auditoría de suficiencia de fuentes y adaptación"
+    ],
+    [
+      "domain:product-production",
+      "/authorSourceDecisionReceipt47",
+      "作者来源决策回执",
+      "Author source decision receipt",
+      "Reçu de décision de l’auteur sur les sources",
+      "Beleg der Quellenentscheidung des Autors",
+      "Ricevuta della decisione dell’autore sulle fonti",
+      "Recibo de decisión del autor sobre las fuentes"
+    ],
+    [
+      "domain:product-production",
+      "/storyBible48",
+      "故事圣经",
+      "Story bible",
+      "Bible narrative",
+      "Story-Bibel",
+      "Bibbia narrativa",
+      "Biblia narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/castBibleAndRelationshipArcs49",
+      "角色圣经与关系弧",
+      "Cast bible and relationship arcs",
+      "Bible des personnages et arcs relationnels",
+      "Figurenbibel und Beziehungsbögen",
+      "Bibbia dei personaggi e archi relazionali",
+      "Biblia de personajes y arcos de relaciones"
+    ],
+    [
+      "domain:product-production",
+      "/worldSpaceAndNarrativeArchitecture50",
+      "世界空间与叙事架构",
+      "World space and narrative architecture",
+      "Espace du monde et architecture narrative",
+      "Räumliche Weltstruktur und Erzählarchitektur",
+      "Spazio del mondo e architettura narrativa",
+      "Espacio del mundo y arquitectura narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/threeActsAndSceneCards51",
+      "三幕与场景卡",
+      "Three acts and scene cards",
+      "Trois actes et fiches de scène",
+      "Drei Akte und Szenenkarten",
+      "Tre atti e schede delle scene",
+      "Tres actos y fichas de escenas"
+    ],
+    [
+      "domain:product-production",
+      "/playerDecisionsAndCrossSceneConsequences52",
+      "玩家决定与跨场景回响",
+      "Player decisions and cross-scene consequences",
+      "Décisions du joueur et répercussions entre scènes",
+      "Spielerentscheidungen und szenenübergreifende Folgen",
+      "Decisioni del giocatore e conseguenze tra scene",
+      "Decisiones del jugador y consecuencias entre escenas"
+    ],
+    [
+      "domain:product-production",
+      "/actLevelNarrativeArcsAndChoiceConsequences53",
+      "分幕叙事弧与选择回响",
+      "Act-level narrative arcs and choice consequences",
+      "Arcs narratifs par acte et conséquences des choix",
+      "Handlungsbögen nach Akt und Entscheidungsfolgen",
+      "Archi narrativi per atto e conseguenze delle scelte",
+      "Arcos narrativos por acto y consecuencias de las decisiones"
+    ],
+    [
+      "domain:product-production",
+      "/mainQuestStagesAndTaskPlan54",
+      "主线阶段与任务计划",
+      "Main quest stages and task plan",
+      "Étapes de la quête principale et plan des tâches",
+      "Phasen und Aufgabenplan der Hauptquest",
+      "Fasi della missione principale e piano delle attività",
+      "Fases de la misión principal y plan de tareas"
+    ],
+    [
+      "domain:product-production",
+      "/sideQuestAndRegionalEventScripts55",
+      "支线与区域事件脚本",
+      "Side quest and regional event scripts",
+      "Scripts des quêtes annexes et événements régionaux",
+      "Skripte für Nebenquests und regionale Ereignisse",
+      "Script di missioni secondarie ed eventi regionali",
+      "Guiones de misiones secundarias y eventos regionales"
+    ],
+    [
+      "domain:product-production",
+      "/questScriptsAndResolutionRules56",
+      "任务脚本与结算规则",
+      "Quest scripts and resolution rules",
+      "Scripts de quête et règles de résolution",
+      "Questskripte und Auswertungsregeln",
+      "Script di missione e regole di risoluzione",
+      "Guiones de misiones y reglas de resolución"
+    ],
+    [
+      "domain:product-production",
+      "/actISceneProse57",
+      "第一幕分场正文",
+      "Act I scene prose",
+      "Texte des scènes de l’acte I",
+      "Szenentext für Akt I",
+      "Testo delle scene dell’atto I",
+      "Texto de escenas del acto I"
+    ],
+    [
+      "domain:product-production",
+      "/actIiSceneProse58",
+      "第二幕分场正文",
+      "Act II scene prose",
+      "Texte des scènes de l’acte II",
+      "Szenentext für Akt II",
+      "Testo delle scene dell’atto II",
+      "Texto de escenas del acto II"
+    ],
+    [
+      "domain:product-production",
+      "/actIiiSceneProse59",
+      "第三幕分场正文",
+      "Act III scene prose",
+      "Texte des scènes de l’acte III",
+      "Szenentext für Akt III",
+      "Testo delle scene dell’atto III",
+      "Texto de escenas del acto III"
+    ],
+    [
+      "domain:product-production",
+      "/actIDialogueVoiceAndKnowledgeBoundary60",
+      "第一幕对白声音与知识边界审校",
+      "Act I dialogue voice and knowledge boundary review",
+      "Révision des voix et des limites de connaissance dans les dialogues de l’acte I",
+      "Prüfung von Dialogstimmen und Wissensgrenzen in Akt I",
+      "Revisione di voce e limiti di conoscenza nei dialoghi dell’atto I",
+      "Revisión de voces y límites de conocimiento en los diálogos del acto I"
+    ],
+    [
+      "domain:product-production",
+      "/actIiDialogueVoiceAndKnowledgeBoundary61",
+      "第二幕对白声音与知识边界审校",
+      "Act II dialogue voice and knowledge boundary review",
+      "Révision des voix et des limites de connaissance dans les dialogues de l’acte II",
+      "Prüfung von Dialogstimmen und Wissensgrenzen in Akt II",
+      "Revisione di voce e limiti di conoscenza nei dialoghi dell’atto II",
+      "Revisión de voces y límites de conocimiento en los diálogos del acto II"
+    ],
+    [
+      "domain:product-production",
+      "/actIiiDialogueVoiceAndKnowledgeBoundary62",
+      "第三幕对白声音与知识边界审校",
+      "Act III dialogue voice and knowledge boundary review",
+      "Révision des voix et des limites de connaissance dans les dialogues de l’acte III",
+      "Prüfung von Dialogstimmen und Wissensgrenzen in Akt III",
+      "Revisione di voce e limiti di conoscenza nei dialoghi dell’atto III",
+      "Revisión de voces y límites de conocimiento en los diálogos del acto III"
+    ],
+    [
+      "domain:product-production",
+      "/mainAndBranchingNarrative63",
+      "主线与分支叙事",
+      "Main and branching narrative",
+      "Récit principal et embranchements",
+      "Haupt- und Verzweigungserzählung",
+      "Narrazione principale e ramificata",
+      "Narrativa principal y ramificada"
+    ],
+    [
+      "domain:product-production",
+      "/characterAttributesResourcesAndEquipmentSystems64",
+      "角色属性、资源与装备系统",
+      "Character attributes, resources and equipment systems",
+      "Systèmes d’attributs, de ressources et d’équipement des personnages",
+      "Systeme für Figurenattribute, Ressourcen und Ausrüstung",
+      "Sistemi di attributi, risorse ed equipaggiamento dei personaggi",
+      "Sistemas de atributos, recursos y equipo de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/sideQuestPack65",
+      "支线任务包",
+      "Side quest pack",
+      "Pack de quêtes annexes",
+      "Nebenquest-Paket",
+      "Pacchetto di missioni secondarie",
+      "Paquete de misiones secundarias"
+    ],
+    [
+      "domain:product-production",
+      "/regionalAndRandomEventPack66",
+      "区域与随机事件包",
+      "Regional and random event pack",
+      "Pack d’événements régionaux et aléatoires",
+      "Paket regionaler und zufälliger Ereignisse",
+      "Pacchetto di eventi regionali e casuali",
+      "Paquete de eventos regionales y aleatorios"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicNarrativeQualitySummary67",
+      "叙事质量确定性总报告",
+      "Deterministic narrative quality summary",
+      "Rapport global déterministe sur la qualité narrative",
+      "Deterministischer Gesamtbericht zur Erzählqualität",
+      "Riepilogo deterministico della qualità narrativa",
+      "Informe determinista global de calidad narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/artRequirements68",
+      "美术需求清单",
+      "Art requirements",
+      "Liste des besoins artistiques",
+      "Grafikanforderungen",
+      "Requisiti artistici",
+      "Requisitos artísticos"
+    ],
+    [
+      "domain:product-production",
+      "/frozenVisualBibleAndCharacterAnchors69",
+      "冻结视觉圣经与角色锚点",
+      "Frozen visual bible and character anchors",
+      "Bible visuelle figée et repères des personnages",
+      "Eingefrorene visuelle Bibel und Figurenanker",
+      "Bibbia visiva congelata e riferimenti dei personaggi",
+      "Biblia visual congelada y referencias de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/realImageInputCapabilityPreflight70",
+      "真实图片输入能力预检",
+      "Real image input capability preflight",
+      "Précontrôle de la prise en charge d’images réelles",
+      "Vorabprüfung der Verarbeitung echter Bildeingaben",
+      "Verifica preliminare della capacità di ricevere immagini reali",
+      "Comprobación previa de la capacidad de recibir imágenes reales"
+    ],
+    [
+      "domain:product-production",
+      "/authorConfirmationReceiptForCharacterVisualAnchors71",
+      "角色视觉锚点作者确认回执",
+      "Author confirmation receipt for character visual anchors",
+      "Reçu de confirmation par l’auteur des repères visuels des personnages",
+      "Autorenbestätigung der visuellen Figurenanker",
+      "Ricevuta della conferma dell’autore sui riferimenti visivi dei personaggi",
+      "Recibo de confirmación del autor de referencias visuales de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/artRequirementsAssetsAndRuntimeReferenceAudit72",
+      "美术需求、素材与运行引用审计",
+      "Art requirements, assets and runtime reference audit",
+      "Audit des besoins artistiques, ressources et références d’exécution",
+      "Prüfung von Grafikanforderungen, Medien und Laufzeitreferenzen",
+      "Verifica di requisiti artistici, risorse e riferimenti in esecuzione",
+      "Auditoría de requisitos artísticos, recursos y referencias de ejecución"
+    ],
+    [
+      "domain:product-production",
+      "/assembledPlayableRuntimePackage73",
+      "装配后的可玩运行包",
+      "Assembled playable runtime package",
+      "Paquet jouable assemblé",
+      "Zusammengesetztes spielbares Laufzeitpaket",
+      "Pacchetto eseguibile giocabile assemblato",
+      "Paquete ejecutable jugable ensamblado"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicAutomatedPlaythroughReport74",
+      "确定性自动游玩报告",
+      "Deterministic automated playthrough report",
+      "Rapport de partie automatisée déterministe",
+      "Deterministischer Bericht zum automatischen Durchspielen",
+      "Rapporto deterministico di partita automatizzata",
+      "Informe determinista de partida automatizada"
+    ],
+    [
+      "domain:product-production",
+      "/independentMultimodalVisualQualityReview75",
+      "独立多模态视觉质量审查",
+      "Independent multimodal visual quality review",
+      "Évaluation visuelle multimodale indépendante",
+      "Unabhängige multimodale Bildqualitätsprüfung",
+      "Revisione visiva multimodale indipendente",
+      "Revisión visual multimodal independiente"
+    ],
+    [
+      "domain:product-production",
+      "/visualQaPerImageRepairEvidence76",
+      "Visual QA 逐图返修证据",
+      "Visual QA per-image repair evidence",
+      "Preuves de correction image par image de la QA visuelle",
+      "Nachweise der Bildkorrekturen aus der visuellen QA",
+      "Riscontri delle correzioni per immagine della QA visiva",
+      "Pruebas de corrección por imagen de QA visual"
+    ],
+    [
+      "domain:product-production",
+      "/staticChecksAndAutomatedQualityReport77",
+      "静态检查与自动质量报告",
+      "Static checks and automated quality report",
+      "Vérifications statiques et rapport qualité automatisé",
+      "Statische Prüfungen und automatischer Qualitätsbericht",
+      "Controlli statici e rapporto di qualità automatizzato",
+      "Comprobaciones estáticas e informe de calidad automatizado"
+    ],
+    [
+      "domain:product-production",
+      "/humanPlaytestingAndReleaseVerificationPlan78",
+      "真人试玩与发布验证计划",
+      "Human playtesting and release verification plan",
+      "Plan de test humain et de vérification de publication",
+      "Plan für menschliche Spieltests und Veröffentlichungsprüfung",
+      "Piano di prove con persone e verifica della pubblicazione",
+      "Plan de pruebas con personas y verificación de publicación"
+    ],
+    [
+      "domain:product-production",
+      "/actObjectiveScript79",
+      "第{p0}幕{p1}目标脚本",
+      "Act {p0}: {p1} objective script",
+      "Acte {p0} : script à objectif {p1}",
+      "Akt {p0}: Skript mit {p1} Ziel",
+      "Atto {p0}: script con obiettivo {p1}",
+      "Acto {p0}: guion con objetivo {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/questScriptEngineerActRun80",
+      "任务脚本工程师 · 第{p0}幕{p1} Run",
+      "Quest script engineer · Act {p0}, {p1} run",
+      "Ingénierie des scripts de quête · Acte {p0}, exécution {p1}",
+      "Questskript-Entwicklung · Akt {p0}, Lauf mit {p1} Ziel",
+      "Ingegnere degli script di missione · Atto {p0}, esecuzione {p1}",
+      "Ingeniería de guiones de misiones · Acto {p0}, ejecución {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/actProse281",
+      "第{p0}幕正文 {p1}/2",
+      "Act {p0} prose {p1}/2",
+      "Texte de l’acte {p0} {p1}/2",
+      "Text für Akt {p0} {p1}/2",
+      "Testo dell’atto {p0} {p1}/2",
+      "Texto del acto {p0} {p1}/2"
+    ],
+    [
+      "domain:product-production",
+      "/sceneWriterActPartRun82",
+      "分场叙事作者 · 第{p0}幕分包 {p1} Run",
+      "Scene writer · Act {p0}, part {p1} run",
+      "Rédaction des scènes · Acte {p0}, exécution de la partie {p1}",
+      "Szenenautor · Akt {p0}, Lauf für Teil {p1}",
+      "Autore delle scene · Atto {p0}, esecuzione della parte {p1}",
+      "Guionista de escenas · Acto {p0}, ejecución de la parte {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/professionalNarrativeStructureReview83",
+      "叙事结构专业审查",
+      "Professional narrative structure review",
+      "Révision professionnelle de la structure narrative",
+      "Fachprüfung der Erzählstruktur",
+      "Revisione specialistica della struttura narrativa",
+      "Revisión especializada de estructura narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/continuityEditorCrossActStructureRun84",
+      "连续性编辑 · 跨幕结构 Run",
+      "Continuity editor · Cross-act structure run",
+      "Édition de continuité · Exécution de la structure inter-actes",
+      "Kontinuitätsredaktion · Aktübergreifender Strukturlauf",
+      "Editor di continuità · Esecuzione della struttura tra atti",
+      "Edición de continuidad · Ejecución de estructura entre actos"
+    ],
+    [
+      "domain:product-production",
+      "/actProfessionalNarrativeReview85",
+      "第{p0}幕叙事专业审查",
+      "Act {p0} professional narrative review",
+      "Révision narrative professionnelle de l’acte {p0}",
+      "Fachprüfung der Erzählung für Akt {p0}",
+      "Revisione narrativa specialistica dell’atto {p0}",
+      "Revisión narrativa especializada del acto {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/continuityEditorActRun86",
+      "连续性编辑 · 第{p0}幕 Run",
+      "Continuity editor · Act {p0} run",
+      "Édition de continuité · Exécution de l’acte {p0}",
+      "Kontinuitätsredaktion · Lauf für Akt {p0}",
+      "Editor di continuità · Esecuzione dell’atto {p0}",
+      "Edición de continuidad · Ejecución del acto {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/visualQualityReviewBatch87",
+      "视觉质量审查 · 第 {p0} 批",
+      "Visual quality review · Batch {p0}",
+      "Évaluation de qualité visuelle · Lot {p0}",
+      "Bildqualitätsprüfung · Charge {p0}",
+      "Revisione della qualità visiva · Lotto {p0}",
+      "Revisión de calidad visual · Lote {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/visualQaDirectorBatchRun88",
+      "Visual QA Director · 第 {p0} 批 Run",
+      "Visual QA Director · Batch {p0} run",
+      "Direction QA visuelle · Exécution du lot {p0}",
+      "Leitung der visuellen QA · Lauf für Charge {p0}",
+      "Direttore QA visiva · Esecuzione del lotto {p0}",
+      "Dirección de QA visual · Ejecución del lote {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/visualAsset89",
+      "视觉素材 {p0}",
+      "Visual asset {p0}",
+      "Ressource visuelle {p0}",
+      "Bildressource {p0}",
+      "Risorsa visiva {p0}",
+      "Recurso visual {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/mediaProviderRecoverablePerItem90",
+      "媒资 Provider · 单项可恢复",
+      "Media provider · Recoverable per item",
+      "Fournisseur de médias · Reprise par élément",
+      "Medienanbieter · Je Element wiederherstellbar",
+      "Fornitore multimediale · Ripristinabile per elemento",
+      "Proveedor multimedia · Recuperable por elemento"
+    ],
+    [
+      "domain:product-production",
+      "/audioAsset91",
+      "音频素材 {p0}",
+      "Audio asset {p0}",
+      "Ressource audio {p0}",
+      "Audioressource {p0}",
+      "Risorsa audio {p0}",
+      "Recurso de audio {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/sourceSufficiencyReview92",
+      "来源充分性审查",
+      "Source sufficiency review",
+      "Évaluation de la suffisance des sources",
+      "Prüfung des Quellenumfangs",
+      "Revisione della sufficienza delle fonti",
+      "Revisión de suficiencia de fuentes"
+    ],
+    [
+      "domain:product-production",
+      "/sourceAndAdaptationEditor93",
+      "来源与改编编辑",
+      "Source and adaptation editor",
+      "Édition des sources et de l’adaptation",
+      "Quellen- und Adaptionsredaktion",
+      "Editor delle fonti e dell’adattamento",
+      "Edición de fuentes y adaptación"
+    ],
+    [
+      "domain:product-production",
+      "/authorSourceDecisionGate94",
+      "来源作者决策闸门",
+      "Author source decision gate",
+      "Validation des sources par l’auteur",
+      "Autorenfreigabe der Quellen",
+      "Passaggio di decisione dell’autore sulle fonti",
+      "Control de decisión del autor sobre fuentes"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicGovernanceSystem95",
+      "确定性治理系统",
+      "Deterministic governance system",
+      "Système de gouvernance déterministe",
+      "Deterministisches Governance-System",
+      "Sistema di governance deterministico",
+      "Sistema de gobernanza determinista"
+    ],
+    [
+      "domain:product-production",
+      "/productDesignAndProductionConstraints96",
+      "产品设计与生产约束",
+      "Product design and production constraints",
+      "Conception du produit et contraintes de production",
+      "Produktdesign und Produktionsvorgaben",
+      "Progettazione del prodotto e vincoli di produzione",
+      "Diseño del producto y restricciones de producción"
+    ],
+    [
+      "domain:product-production",
+      "/creativeDirector97",
+      "创意总监",
+      "Creative director",
+      "Direction créative",
+      "Kreativdirektion",
+      "Direttore creativo",
+      "Dirección creativa"
+    ],
+    [
+      "domain:product-production",
+      "/storyArchitect98",
+      "故事架构师",
+      "Story architect",
+      "Architecture narrative",
+      "Story-Architektur",
+      "Architetto narrativo",
+      "Arquitectura narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/castDirector99",
+      "角色总监",
+      "Cast director",
+      "Direction des personnages",
+      "Figurenleitung",
+      "Direttore dei personaggi",
+      "Dirección de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/spatialAndNarrativeArchitecture100",
+      "空间与叙事架构",
+      "Spatial and narrative architecture",
+      "Architecture spatiale et narrative",
+      "Raum- und Erzählarchitektur",
+      "Architettura spaziale e narrativa",
+      "Arquitectura espacial y narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/spatialDesigner101",
+      "空间设计师",
+      "Spatial designer",
+      "Conception spatiale",
+      "Raumgestaltung",
+      "Progettista degli spazi",
+      "Diseño espacial"
+    ],
+    [
+      "domain:product-production",
+      "/attributesResourcesAndEquipmentSystems102",
+      "属性、资源与装备系统",
+      "Attributes, resources and equipment systems",
+      "Systèmes d’attributs, de ressources et d’équipement",
+      "Attribut-, Ressourcen- und Ausrüstungssysteme",
+      "Sistemi di attributi, risorse ed equipaggiamento",
+      "Sistemas de atributos, recursos y equipo"
+    ],
+    [
+      "domain:product-production",
+      "/generalGameplayDesigner103",
+      "通用玩法设计师",
+      "General gameplay designer",
+      "Conception des mécaniques de jeu générales",
+      "Allgemeines Spieldesign",
+      "Progettista delle meccaniche di gioco generali",
+      "Diseño de mecánicas de juego generales"
+    ],
+    [
+      "domain:product-production",
+      "/narrativeDesignerStructureRun104",
+      "叙事设计师 · 结构 Run",
+      "Narrative designer · Structure run",
+      "Conception narrative · Exécution de la structure",
+      "Narratives Design · Strukturlauf",
+      "Progettista narrativo · Esecuzione della struttura",
+      "Diseño narrativo · Ejecución de estructura"
+    ],
+    [
+      "domain:product-production",
+      "/narrativeDesignerDecisionRun105",
+      "叙事设计师 · 决定 Run",
+      "Narrative designer · Decision run",
+      "Conception narrative · Exécution des décisions",
+      "Narratives Design · Entscheidungslauf",
+      "Progettista narrativo · Esecuzione delle decisioni",
+      "Diseño narrativo · Ejecución de decisiones"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicNarrativeArcAssembler106",
+      "确定性叙事弧装配器",
+      "Deterministic narrative arc assembler",
+      "Assemblage déterministe des arcs narratifs",
+      "Deterministischer Handlungsbogen-Assembler",
+      "Assemblatore deterministico degli archi narrativi",
+      "Ensamblador determinista de arcos narrativos"
+    ],
+    [
+      "domain:product-production",
+      "/mainQuestStagesAndObjectiveBreakdown107",
+      "主线阶段与目标拆分",
+      "Main quest stages and objective breakdown",
+      "Étapes de la quête principale et décomposition des objectifs",
+      "Hauptquest-Phasen und Zielaufteilung",
+      "Fasi della missione principale e suddivisione degli obiettivi",
+      "Fases de la misión principal y desglose de objetivos"
+    ],
+    [
+      "domain:product-production",
+      "/mainQuestDesigner108",
+      "主线任务设计师",
+      "Main quest designer",
+      "Conception de la quête principale",
+      "Hauptquest-Design",
+      "Progettista della missione principale",
+      "Diseño de la misión principal"
+    ],
+    [
+      "domain:product-production",
+      "/sideQuestDesign109",
+      "支线任务设计",
+      "Side quest design",
+      "Conception des quêtes annexes",
+      "Nebenquest-Design",
+      "Progettazione delle missioni secondarie",
+      "Diseño de misiones secundarias"
+    ],
+    [
+      "domain:product-production",
+      "/sideQuestDesigner110",
+      "支线任务设计师",
+      "Side quest designer",
+      "Conception des quêtes annexes",
+      "Nebenquest-Designer",
+      "Progettista delle missioni secondarie",
+      "Diseñador de misiones secundarias"
+    ],
+    [
+      "domain:product-production",
+      "/regionalAndRandomEventDesign111",
+      "区域与随机事件设计",
+      "Regional and random event design",
+      "Conception des événements régionaux et aléatoires",
+      "Gestaltung regionaler und zufälliger Ereignisse",
+      "Progettazione di eventi regionali e casuali",
+      "Diseño de eventos regionales y aleatorios"
+    ],
+    [
+      "domain:product-production",
+      "/storyletDesigner112",
+      "Storylet 设计师",
+      "Storylet designer",
+      "Conception des storylets",
+      "Storylet-Design",
+      "Progettista di storylet",
+      "Diseño de storylets"
+    ],
+    [
+      "domain:product-production",
+      "/sideQuestAndEventScripts113",
+      "支线与事件脚本",
+      "Side quest and event scripts",
+      "Scripts de quêtes annexes et d’événements",
+      "Nebenquest- und Ereignisskripte",
+      "Script di missioni secondarie ed eventi",
+      "Guiones de misiones secundarias y eventos"
+    ],
+    [
+      "domain:product-production",
+      "/questScriptEngineerSupplementalContentRun114",
+      "任务脚本工程师 · 补充内容 Run",
+      "Quest script engineer · Supplemental content run",
+      "Ingénierie des scripts de quête · Exécution du contenu complémentaire",
+      "Questskript-Entwicklung · Lauf für Zusatzinhalte",
+      "Ingegnere degli script di missione · Esecuzione di contenuti supplementari",
+      "Ingeniería de guiones de misiones · Ejecución de contenido complementario"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicQuestScriptAssembly115",
+      "任务脚本确定性装配",
+      "Deterministic quest script assembly",
+      "Assemblage déterministe des scripts de quête",
+      "Deterministische Questskript-Zusammensetzung",
+      "Assemblaggio deterministico degli script di missione",
+      "Ensamblaje determinista de guiones de misiones"
+    ],
+    [
+      "domain:product-production",
+      "/questScriptAssembler116",
+      "任务脚本装配器",
+      "Quest script assembler",
+      "Assemblage des scripts de quête",
+      "Questskript-Assembler",
+      "Assemblatore degli script di missione",
+      "Ensamblador de guiones de misiones"
+    ],
+    [
+      "domain:product-production",
+      "/sceneProse13117",
+      "分场正文 1/3",
+      "Scene prose 1/3",
+      "Texte des scènes 1/3",
+      "Szenentext 1/3",
+      "Testo delle scene 1/3",
+      "Texto de escenas 1/3"
+    ],
+    [
+      "domain:product-production",
+      "/actISceneWriter118",
+      "第一幕分场叙事作者",
+      "Act I scene writer",
+      "Rédaction des scènes de l’acte I",
+      "Szenenautor für Akt I",
+      "Autore delle scene dell’atto I",
+      "Guionista de escenas del acto I"
+    ],
+    [
+      "domain:product-production",
+      "/sceneProse23119",
+      "分场正文 2/3",
+      "Scene prose 2/3",
+      "Texte des scènes 2/3",
+      "Szenentext 2/3",
+      "Testo delle scene 2/3",
+      "Texto de escenas 2/3"
+    ],
+    [
+      "domain:product-production",
+      "/actIiSceneWriter120",
+      "第二幕分场叙事作者",
+      "Act II scene writer",
+      "Rédaction des scènes de l’acte II",
+      "Szenenautor für Akt II",
+      "Autore delle scene dell’atto II",
+      "Guionista de escenas del acto II"
+    ],
+    [
+      "domain:product-production",
+      "/sceneProse33121",
+      "分场正文 3/3",
+      "Scene prose 3/3",
+      "Texte des scènes 3/3",
+      "Szenentext 3/3",
+      "Testo delle scene 3/3",
+      "Texto de escenas 3/3"
+    ],
+    [
+      "domain:product-production",
+      "/actIiiSceneWriter122",
+      "第三幕分场叙事作者",
+      "Act III scene writer",
+      "Rédaction des scènes de l’acte III",
+      "Szenenautor für Akt III",
+      "Autore delle scene dell’atto III",
+      "Guionista de escenas del acto III"
+    ],
+    [
+      "domain:product-production",
+      "/dialogueReview13123",
+      "对白审校 1/3",
+      "Dialogue review 1/3",
+      "Révision des dialogues 1/3",
+      "Dialogprüfung 1/3",
+      "Revisione dei dialoghi 1/3",
+      "Revisión de diálogos 1/3"
+    ],
+    [
+      "domain:product-production",
+      "/actIIndependentDialogueEditor124",
+      "第一幕独立对白编辑",
+      "Act I independent dialogue editor",
+      "Révision indépendante des dialogues de l’acte I",
+      "Unabhängige Dialogredaktion für Akt I",
+      "Editor indipendente dei dialoghi dell’atto I",
+      "Edición independiente de diálogos del acto I"
+    ],
+    [
+      "domain:product-production",
+      "/dialogueReview23125",
+      "对白审校 2/3",
+      "Dialogue review 2/3",
+      "Révision des dialogues 2/3",
+      "Dialogprüfung 2/3",
+      "Revisione dei dialoghi 2/3",
+      "Revisión de diálogos 2/3"
+    ],
+    [
+      "domain:product-production",
+      "/actIiIndependentDialogueEditor126",
+      "第二幕独立对白编辑",
+      "Act II independent dialogue editor",
+      "Révision indépendante des dialogues de l’acte II",
+      "Unabhängige Dialogredaktion für Akt II",
+      "Editor indipendente dei dialoghi dell’atto II",
+      "Edición independiente de diálogos del acto II"
+    ],
+    [
+      "domain:product-production",
+      "/dialogueReview33127",
+      "对白审校 3/3",
+      "Dialogue review 3/3",
+      "Révision des dialogues 3/3",
+      "Dialogprüfung 3/3",
+      "Revisione dei dialoghi 3/3",
+      "Revisión de diálogos 3/3"
+    ],
+    [
+      "domain:product-production",
+      "/actIiiIndependentDialogueEditor128",
+      "第三幕独立对白编辑",
+      "Act III independent dialogue editor",
+      "Révision indépendante des dialogues de l’acte III",
+      "Unabhängige Dialogredaktion für Akt III",
+      "Editor indipendente dei dialoghi dell’atto III",
+      "Edición independiente de diálogos del acto III"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicThreeActNarrativeAssembly129",
+      "三幕叙事确定性装配",
+      "Deterministic three-act narrative assembly",
+      "Assemblage narratif déterministe des trois actes",
+      "Deterministische Zusammensetzung der Dreiakterzählung",
+      "Assemblaggio narrativo deterministico dei tre atti",
+      "Ensamblaje narrativo determinista de tres actos"
+    ],
+    [
+      "domain:product-production",
+      "/narrativeAssembler130",
+      "叙事装配器",
+      "Narrative assembler",
+      "Assemblage narratif",
+      "Erzähl-Assembler",
+      "Assemblatore narrativo",
+      "Ensamblador narrativo"
+    ],
+    [
+      "domain:product-production",
+      "/assembledMainAndBranchingNarrative131",
+      "装配后的主线与分支叙事",
+      "Assembled main and branching narrative",
+      "Récit principal et embranchements assemblés",
+      "Zusammengesetzte Haupt- und Verzweigungserzählung",
+      "Narrazione principale e ramificata assemblata",
+      "Narrativa principal y ramificada ensamblada"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicQualityAggregator132",
+      "确定性质量汇总器",
+      "Deterministic quality aggregator",
+      "Agrégateur qualité déterministe",
+      "Deterministischer Qualitätsaggregator",
+      "Aggregatore deterministico della qualità",
+      "Agregador determinista de calidad"
+    ],
+    [
+      "domain:product-production",
+      "/dialogueMemoryAndInteractionRules133",
+      "对话、记忆与互动规则",
+      "Dialogue, memory and interaction rules",
+      "Règles de dialogue, de mémoire et d’interaction",
+      "Dialog-, Gedächtnis- und Interaktionsregeln",
+      "Regole di dialogo, memoria e interazione",
+      "Reglas de diálogo, memoria e interacción"
+    ],
+    [
+      "domain:product-production",
+      "/productSystemConfiguration134",
+      "产品系统配置",
+      "Product system configuration",
+      "Configuration du système du produit",
+      "Produktsystem-Konfiguration",
+      "Configurazione del sistema del prodotto",
+      "Configuración del sistema del producto"
+    ],
+    [
+      "domain:product-production",
+      "/characterAndSceneHandoffEvidence135",
+      "交接角色与场景依据",
+      "Character and scene handoff evidence",
+      "Sources de passation des personnages et des scènes",
+      "Übergabenachweise für Figuren und Szenen",
+      "Riscontri di passaggio per personaggi e scene",
+      "Evidencias de traspaso de personajes y escenas"
+    ],
+    [
+      "domain:product-production",
+      "/contentAndSystemHandoff136",
+      "内容与系统交接",
+      "Content and system handoff",
+      "Passation des contenus et du système",
+      "Inhalts- und Systemübergabe",
+      "Passaggio di contenuti e sistema",
+      "Traspaso de contenido y sistema"
+    ],
+    [
+      "domain:product-production",
+      "/unifiedCharacterAndSceneDesign137",
+      "统一人物造型与场景设计",
+      "Unified character and scene design",
+      "Conception unifiée des personnages et des scènes",
+      "Einheitliches Figuren- und Szenendesign",
+      "Progettazione unificata di personaggi e scene",
+      "Diseño unificado de personajes y escenas"
+    ],
+    [
+      "domain:product-production",
+      "/mediaDesign138",
+      "媒资设计",
+      "Media design",
+      "Conception des médias",
+      "Mediengestaltung",
+      "Progettazione multimediale",
+      "Diseño multimedia"
+    ],
+    [
+      "domain:product-production",
+      "/verifyOriginalImagesAndNarrativePurpose139",
+      "核对原图与故事用途",
+      "Verify original images and narrative purpose",
+      "Vérifier les images originales et leur usage narratif",
+      "Originalbilder und Erzählzweck prüfen",
+      "Verifica delle immagini originali e dell’uso narrativo",
+      "Verificar imágenes originales y uso narrativo"
+    ],
+    [
+      "domain:product-production",
+      "/mediaInspection140",
+      "媒资检查",
+      "Media inspection",
+      "Vérification des médias",
+      "Medienprüfung",
+      "Verifica multimediale",
+      "Inspección multimedia"
+    ],
+    [
+      "domain:product-production",
+      "/confirmImagesAndUsageBindings141",
+      "确认图片与绑定用途",
+      "Confirm images and usage bindings",
+      "Confirmer les images et leurs usages associés",
+      "Bilder und Verwendungszuordnungen bestätigen",
+      "Conferma delle immagini e delle associazioni d’uso",
+      "Confirmar imágenes y usos vinculados"
+    ],
+    [
+      "domain:product-production",
+      "/authorConfirmation142",
+      "作者确认",
+      "Author confirmation",
+      "Confirmation de l’auteur",
+      "Autorenbestätigung",
+      "Conferma dell’autore",
+      "Confirmación del autor"
+    ],
+    [
+      "domain:product-production",
+      "/artDirector143",
+      "美术总监",
+      "Art director",
+      "Direction artistique",
+      "Art-Direktion",
+      "Direttore artistico",
+      "Dirección artística"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicVisualBibleCompiler144",
+      "确定性视觉圣经编译器",
+      "Deterministic visual bible compiler",
+      "Compilateur déterministe de la bible visuelle",
+      "Deterministischer Compiler der visuellen Bibel",
+      "Compilatore deterministico della bibbia visiva",
+      "Compilador determinista de la biblia visual"
+    ],
+    [
+      "domain:product-production",
+      "/imageCapabilityAuditorIndependentRun145",
+      "图片能力审计员 · 独立 Run",
+      "Image capability auditor · Independent run",
+      "Audit des capacités d’image · Exécution indépendante",
+      "Bildfähigkeitsprüfung · Unabhängiger Lauf",
+      "Revisore delle capacità di immagine · Esecuzione indipendente",
+      "Auditoría de capacidades de imagen · Ejecución independiente"
+    ],
+    [
+      "domain:product-production",
+      "/authorConfirmationOfCharacterVisualAnchors146",
+      "角色视觉锚点作者确认",
+      "Author confirmation of character visual anchors",
+      "Confirmation par l’auteur des repères visuels des personnages",
+      "Autorenbestätigung visueller Figurenanker",
+      "Conferma dell’autore dei riferimenti visivi dei personaggi",
+      "Confirmación del autor de referencias visuales de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/visualQualityReviewSummary147",
+      "视觉质量审查总报告",
+      "Visual quality review summary",
+      "Rapport global de qualité visuelle",
+      "Gesamtbericht der Bildqualitätsprüfung",
+      "Riepilogo della revisione visiva",
+      "Resumen de revisión de calidad visual"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicVisualReviewAggregator148",
+      "确定性视觉审查汇总器",
+      "Deterministic visual review aggregator",
+      "Agrégateur déterministe des évaluations visuelles",
+      "Deterministischer Aggregator der Bildprüfungen",
+      "Aggregatore deterministico delle revisioni visive",
+      "Agregador determinista de revisiones visuales"
+    ],
+    [
+      "domain:product-production",
+      "/controlledImageGenerationAndAcceptance149",
+      "受控图片生成与验收",
+      "Controlled image generation and acceptance",
+      "Génération et validation d’images contrôlées",
+      "Kontrollierte Bilderzeugung und Abnahme",
+      "Generazione e accettazione controllate delle immagini",
+      "Generación y aceptación controladas de imágenes"
+    ],
+    [
+      "domain:product-production",
+      "/mediaProvider150",
+      "媒资 Provider",
+      "Media provider",
+      "Fournisseur de médias",
+      "Medienanbieter",
+      "Fornitore multimediale",
+      "Proveedor multimedia"
+    ],
+    [
+      "domain:product-production",
+      "/controlledAudioGenerationAndAcceptance151",
+      "受控音频生成与验收",
+      "Controlled audio generation and acceptance",
+      "Génération et validation audio contrôlées",
+      "Kontrollierte Audioerzeugung und Abnahme",
+      "Generazione e accettazione controllate dell’audio",
+      "Generación y aceptación controladas de audio"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicGameAssembly152",
+      "确定性游戏装配",
+      "Deterministic game assembly",
+      "Assemblage déterministe du jeu",
+      "Deterministische Spielzusammensetzung",
+      "Assemblaggio deterministico del gioco",
+      "Ensamblaje determinista del juego"
+    ],
+    [
+      "domain:product-production",
+      "/runtimePackageCompiler153",
+      "运行包编译器",
+      "Runtime package compiler",
+      "Compilateur du paquet exécutable",
+      "Laufzeitpaket-Compiler",
+      "Compilatore del pacchetto eseguibile",
+      "Compilador del paquete ejecutable"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicRouteAndStatePlaythrough154",
+      "确定性路线与状态自动游玩",
+      "Deterministic route and state playthrough",
+      "Parcours automatisé déterministe des routes et états",
+      "Deterministischer Test von Routen und Zuständen",
+      "Partita deterministica di percorsi e stati",
+      "Partida determinista de rutas y estados"
+    ],
+    [
+      "domain:product-production",
+      "/automatedPlaythroughRunner155",
+      "自动游玩执行器",
+      "Automated playthrough runner",
+      "Exécuteur de parties automatisées",
+      "Ausführung automatischer Spieltests",
+      "Esecutore di partite automatizzate",
+      "Ejecutor de partidas automatizadas"
+    ],
+    [
+      "domain:product-production",
+      "/staticChecksAndReleaseQualityGate156",
+      "静态检查与发布质量门",
+      "Static checks and release quality gate",
+      "Vérifications statiques et contrôle qualité de publication",
+      "Statische Prüfungen und Qualitätsfreigabe zur Veröffentlichung",
+      "Controlli statici e verifica di qualità per la pubblicazione",
+      "Comprobaciones estáticas y control de calidad de publicación"
+    ],
+    [
+      "domain:product-production",
+      "/deterministicQualitySystem157",
+      "确定性质量系统",
+      "Deterministic quality system",
+      "Système qualité déterministe",
+      "Deterministisches Qualitätssystem",
+      "Sistema di qualità deterministico",
+      "Sistema de calidad determinista"
+    ],
+    [
+      "domain:product-production",
+      "/independentPlaytestDirector158",
+      "独立试玩总监",
+      "Independent playtest director",
+      "Direction indépendante des tests de jeu",
+      "Unabhängige Spieltestleitung",
+      "Direttore indipendente delle prove di gioco",
+      "Dirección independiente de pruebas de juego"
+    ],
+    [
+      "domain:product-production",
+      "/registeredProductionRole159",
+      "已登记生产岗位",
+      "Registered production role",
+      "Rôle de production enregistré",
+      "Registrierte Produktionsrolle",
+      "Ruolo di produzione registrato",
+      "Rol de producción registrado"
+    ],
+    [
+      "domain:product-production",
+      "/characterRuntime345",
+      "人物运行",
+      "Character runtime",
+      "Exécution des personnages",
+      "Figurenlaufzeit",
+      "Esecuzione dei personaggi",
+      "Ejecución de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/sceneText346",
+      "场景文字",
+      "Scene text",
+      "Texte des scènes",
+      "Szenentext",
+      "Testo delle scene",
+      "Texto de escenas"
+    ],
+    [
+      "domain:product-production",
+      "/questFulfillment347",
+      "任务履约",
+      "Quest fulfillment",
+      "Exécution des quêtes",
+      "Questerfüllung",
+      "Adempimento delle missioni",
+      "Cumplimiento de misiones"
+    ],
+    [
+      "domain:product-production",
+      "/theCurrentBriefCannotBeParsedProduction348",
+      "当前 Brief 无法解析，不能授权开工。",
+      "The current brief cannot be parsed. Production cannot be authorized.",
+      "Le brief actuel est illisible. La production ne peut pas être autorisée.",
+      "Das aktuelle Briefing kann nicht gelesen werden. Die Produktion kann nicht autorisiert werden.",
+      "Impossibile analizzare il brief attuale. La produzione non può essere autorizzata.",
+      "No se puede analizar el brief actual. No se puede autorizar la producción."
+    ],
+    [
+      "domain:product-production",
+      "/characterChatProduction349",
+      "角色聊天制作",
+      "Character chat production",
+      "Production de conversations avec les personnages",
+      "Produktion von Figurenchats",
+      "Produzione di chat con i personaggi",
+      "Producción de chats con personajes"
+    ],
+    [
+      "domain:product-production",
+      "/gameProduction350",
+      "游戏制作",
+      "Game production",
+      "Production du jeu",
+      "Spielproduktion",
+      "Produzione del gioco",
+      "Producción del juego"
+    ],
+    [
+      "domain:product-production",
+      "/refreshProductionList351",
+      "刷新制作列表",
+      "Refresh production list",
+      "Actualiser la liste des productions",
+      "Produktionsliste aktualisieren",
+      "Aggiorna elenco produzioni",
+      "Actualizar lista de producciones"
+    ],
+    [
+      "domain:product-production",
+      "/createProductionVersion352",
+      "新建制作版本",
+      "Create production version",
+      "Créer une version de production",
+      "Produktionsversion erstellen",
+      "Crea versione di produzione",
+      "Crear versión de producción"
+    ],
+    [
+      "domain:product-production",
+      "/newProduction353",
+      "新建 Production",
+      "New production",
+      "Nouvelle production",
+      "Neue Produktion",
+      "Nuova produzione",
+      "Nueva producción"
+    ],
+    [
+      "domain:product-production",
+      "/noProductionYetConsultationOnlyReadsA354",
+      "还没有 Production。会谈只读取冻结 WorldRelease，不会在后台自动开始制作。",
+      "No production yet. Consultation only reads a frozen WorldRelease and does not start production in the background.",
+      "Aucune production pour le moment. La concertation ne fait que lire une WorldRelease figée et ne lance pas de production en arrière-plan.",
+      "Noch keine Produktion. Die Abstimmung liest nur eine eingefrorene WorldRelease und startet keine Produktion im Hintergrund.",
+      "Nessuna produzione ancora. La consultazione legge solo una WorldRelease congelata e non avvia la produzione in background.",
+      "Todavía no hay producciones. La consulta solo lee una WorldRelease congelada y no inicia producción en segundo plano."
+    ],
+    [
+      "domain:product-production",
+      "/productionRecordsAndNewVersions355",
+      "制作记录与新版本",
+      "Production records and new versions",
+      "Historique de production et nouvelles versions",
+      "Produktionsaufzeichnungen und neue Versionen",
+      "Registri di produzione e nuove versioni",
+      "Registros de producción y nuevas versiones"
+    ],
+    [
+      "domain:product-production",
+      "/creationIsNotYetAvailableForThis356",
+      "当前产品尚未开放创作；已保存版本、原始回答和回执仍可查看、导出或恢复。",
+      "Creation is not yet available for this product. Saved versions, original responses and receipts remain available to view, export or recover.",
+      "La création n’est pas encore ouverte pour ce produit. Les versions enregistrées, réponses originales et reçus restent consultables, exportables ou récupérables.",
+      "Die Erstellung ist für dieses Produkt noch nicht freigegeben. Gespeicherte Versionen, Originalantworten und Belege können weiterhin angesehen, exportiert oder wiederhergestellt werden.",
+      "La creazione non è ancora disponibile per questo prodotto. Versioni salvate, risposte originali e ricevute restano consultabili, esportabili o recuperabili.",
+      "La creación todavía no está disponible para este producto. Las versiones guardadas, respuestas originales y recibos se pueden consultar, exportar o recuperar."
+    ],
+    [
+      "domain:product-production",
+      "/verifyingProductionProgressLocalRevisionDraftsWill357",
+      "正在核验制作进度；本地修订稿会保留。",
+      "Verifying production progress. Local revision drafts will be kept.",
+      "Vérification de l’avancement. Les brouillons de révision locaux seront conservés.",
+      "Der Produktionsfortschritt wird geprüft. Lokale Überarbeitungsentwürfe bleiben erhalten.",
+      "Verifica dell’avanzamento. Le bozze locali di revisione saranno conservate.",
+      "Verificando el progreso de producción. Se conservarán los borradores locales de revisión."
+    ],
+    [
+      "domain:product-production",
+      "/contentVisualsAudioAssemblyAndQualityChecks358",
+      "内容、视觉、音频、装配与质检正在按 DAG 自动推进…",
+      "Content, visuals, audio, assembly and quality checks are advancing automatically through the DAG…",
+      "Les contenus, visuels, sons, assemblages et contrôles qualité avancent automatiquement selon le DAG…",
+      "Inhalte, Bilder, Audio, Zusammenbau und Qualitätsprüfung werden automatisch gemäß DAG bearbeitet…",
+      "Contenuti, immagini, audio, assemblaggio e controlli qualità avanzano automaticamente nel DAG…",
+      "Contenido, imágenes, audio, ensamblaje y controles de calidad avanzan automáticamente por el DAG…"
+    ],
+    [
+      "domain:product-production",
+      "/executingAGovernedProductionStep359",
+      "正在执行受治理的制作步骤…",
+      "Executing a governed production step…",
+      "Exécution d’une étape de production encadrée…",
+      "Ein geregelter Produktionsschritt wird ausgeführt…",
+      "Esecuzione di una fase di produzione regolata…",
+      "Ejecutando una fase de producción controlada…"
+    ],
+    [
+      "domain:product-production",
+      "/loadingTheTextAdventurePackageValidator360",
+      "正在载入文字冒险产品包校验器…",
+      "Loading the text adventure package validator…",
+      "Chargement du validateur des paquets d’aventure textuelle…",
+      "Die Paketprüfung für Textabenteuer wird geladen…",
+      "Caricamento del validatore dei pacchetti di avventura testuale…",
+      "Cargando el validador de paquetes de aventuras de texto…"
+    ],
+    [
+      "domain:product-production",
+      "/theLockedTextOpenWorldProductionIs361",
+      "锁定的文字开放世界 Production 当前不可用。为避免误执行其他任务，制作工作台已保持关闭。",
+      "The locked text open world production is unavailable. The workbench stays closed to avoid running another task by mistake.",
+      "La production de monde ouvert textuel verrouillée est indisponible. L’atelier reste fermé pour éviter d’exécuter une autre tâche par erreur.",
+      "Die festgelegte Produktion der textbasierten offenen Welt ist nicht verfügbar. Die Werkbank bleibt geschlossen, damit keine andere Aufgabe versehentlich ausgeführt wird.",
+      "La produzione bloccata del mondo aperto testuale non è disponibile. L’area di lavoro resta chiusa per evitare l’esecuzione accidentale di un’altra attività.",
+      "La producción fijada del mundo abierto de texto no está disponible. El taller permanece cerrado para evitar ejecutar otra tarea por error."
+    ],
+    [
+      "domain:product-production",
+      "/restoringTheExistingTextOpenWorldProduction362",
+      "正在恢复已创建的文字开放世界 Production…",
+      "Restoring the existing text open world production…",
+      "Restauration de la production de monde ouvert textuel existante…",
+      "Die vorhandene Produktion der textbasierten offenen Welt wird wiederhergestellt…",
+      "Ripristino della produzione esistente del mondo aperto testuale…",
+      "Restaurando la producción existente del mundo abierto de texto…"
+    ],
+    [
+      "domain:product-production",
+      "/startProductionFromAFrozenWorldVersion363",
+      "从冻结世界版本开始制作",
+      "Start production from a frozen world version",
+      "Démarrer depuis une version figée du monde",
+      "Produktion aus einer eingefrorenen Weltversion beginnen",
+      "Avvia la produzione da una versione congelata del mondo",
+      "Iniciar producción desde una versión congelada del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/chooseASourceAndStartingPointTo364",
+      "先选择来源和起点，系统生成可审查 Brief。只有点击“保存 Brief”并再次“授权开始”后，才会创建 Build。",
+      "Choose a source and starting point to generate a reviewable brief. A build is created only after you save the brief and explicitly authorize production.",
+      "Choisissez une source et un point de départ pour générer un brief à examiner. Un build n’est créé qu’après l’enregistrement du brief et votre autorisation explicite de production.",
+      "Wählen Sie Quelle und Ausgangspunkt, um ein prüfbares Briefing zu erzeugen. Ein Build entsteht erst nach dem Speichern des Briefings und der ausdrücklichen Produktionsfreigabe.",
+      "Scegli fonte e punto di partenza per generare un brief da esaminare. Un build viene creato solo dopo il salvataggio del brief e l’autorizzazione esplicita della produzione.",
+      "Elige una fuente y un punto de partida para generar un brief revisable. Solo se crea un build después de guardar el brief y autorizar expresamente la producción."
+    ],
+    [
+      "domain:product-production",
+      "/frozenWorldrelease365",
+      "冻结 WorldRelease",
+      "Frozen WorldRelease",
+      "WorldRelease figée",
+      "Eingefrorene WorldRelease",
+      "WorldRelease congelata",
+      "WorldRelease congelada"
+    ],
+    [
+      "domain:product-production",
+      "/confirmedSource366",
+      " · 已确认来源",
+      " · Confirmed source",
+      " · Source confirmée",
+      " · Bestätigte Quelle",
+      " · Fonte confermata",
+      " · Fuente confirmada"
+    ],
+    [
+      "domain:product-production",
+      "/selectTheOriginalPackageDeclaration367",
+      " · 请选择原包声明",
+      " · Select the original package declaration",
+      " · Choisissez la déclaration du paquet d’origine",
+      " · Erklärung des Originalpakets auswählen",
+      " · Seleziona la dichiarazione del pacchetto originale",
+      " · Selecciona la declaración del paquete original"
+    ],
+    [
+      "domain:product-production",
+      "/notAllowedForThisPurpose368",
+      " · 不允许此用途",
+      " · Not allowed for this purpose",
+      " · Usage non autorisé",
+      " · Für diesen Zweck nicht erlaubt",
+      " · Non consentito per questo scopo",
+      " · No permitido para este fin"
+    ],
+    [
+      "domain:product-production",
+      "/productType369",
+      "产品形态",
+      "Product type",
+      "Type de produit",
+      "Produkttyp",
+      "Tipo di prodotto",
+      "Tipo de producto"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgUsesItsOwnRequirementsAdapterRules370",
+      "跑团使用自己的需求适配器、规则、战役、媒资和运行协议；世界事实只从冻结 WorldRelease 渐进读取。",
+      "TTRPG uses its own requirements adapter, rules, campaign, media and runtime protocols. World facts are read progressively from a frozen WorldRelease only.",
+      "Le jeu de rôle utilise son propre adaptateur de besoins, ses règles, sa campagne, ses médias et ses protocoles d’exécution. Les faits du monde sont lus progressivement uniquement depuis une WorldRelease figée.",
+      "Pen-&-Paper nutzt eigene Anforderungsadapter, Regeln, Kampagnen, Medien und Laufzeitprotokolle. Weltfakten werden schrittweise ausschließlich aus einer eingefrorenen WorldRelease gelesen.",
+      "Il GDR usa adattatore dei requisiti, regole, campagna, risorse e protocolli di esecuzione propri. I fatti del mondo vengono letti progressivamente solo da una WorldRelease congelata.",
+      "El rol usa su propio adaptador de requisitos, reglas, campaña, recursos y protocolos de ejecución. Los hechos del mundo se leen progresivamente solo de una WorldRelease congelada."
+    ],
+    [
+      "domain:product-production",
+      "/textAdventureOwnsItsNarrativeRulesMedia371",
+      "文字冒险拥有独立的叙事、规则、媒资、Build、Release 与运行状态；只读引用冻结 WorldRelease。",
+      "Text adventure owns its narrative, rules, media, builds, releases and runtime state. It references a frozen WorldRelease read-only.",
+      "L’aventure textuelle possède son récit, ses règles, ses médias, ses builds, ses publications et son état d’exécution. Elle référence une WorldRelease figée en lecture seule.",
+      "Das Textabenteuer besitzt eigene Erzählung, Regeln, Medien, Builds, Releases und Laufzeitdaten. Es liest eine eingefrorene WorldRelease ausschließlich schreibgeschützt.",
+      "L’avventura testuale possiede narrazione, regole, risorse, build, release e stato di esecuzione propri. Fa riferimento a una WorldRelease congelata in sola lettura.",
+      "La aventura de texto tiene narrativa, reglas, recursos, builds, versiones y estado de ejecución propios. Solo consulta una WorldRelease congelada en modo de lectura."
+    ],
+    [
+      "domain:product-production",
+      "/eachProductUsesItsOwnRequirementsAdapter372",
+      "每种产品使用自己的需求适配器和生产图，共享中立世界协议但不共享业务表。",
+      "Each product uses its own requirements adapter and production graph. Products share a neutral world protocol, not business tables.",
+      "Chaque produit utilise son propre adaptateur de besoins et graphe de production. Les produits partagent un protocole de monde neutre, sans partager leurs tables métier.",
+      "Jedes Produkt nutzt eigene Anforderungsadapter und Produktionsgraphen. Produkte teilen ein neutrales Weltprotokoll und behalten eigene Geschäftstabellen.",
+      "Ogni prodotto usa un adattatore dei requisiti e un grafo di produzione propri. Condividono un protocollo neutro del mondo e mantengono tabelle operative separate.",
+      "Cada producto usa su adaptador de requisitos y grafo de producción. Comparten un protocolo de mundo neutro y conservan sus propias tablas operativas."
+    ],
+    [
+      "domain:product-production",
+      "/productionQuality373",
+      "制作质量",
+      "Production quality",
+      "Qualité de production",
+      "Produktionsqualität",
+      "Qualità di produzione",
+      "Calidad de producción"
+    ],
+    [
+      "domain:product-production",
+      "/technicalPreviewRealImages374",
+      "技术预览 · 使用真实图片",
+      "Technical preview · Real images",
+      "Aperçu technique · Images réelles",
+      "Technische Vorschau · Echte Bilder",
+      "Anteprima tecnica · Immagini reali",
+      "Vista previa técnica · Imágenes reales"
+    ],
+    [
+      "domain:product-production",
+      "/prototypeBuiltInPlaceholders375",
+      "原型 · 内置占位素材",
+      "Prototype · Built-in placeholders",
+      "Prototype · Ressources de substitution intégrées",
+      "Prototyp · Integrierte Platzhalter",
+      "Prototipo · Segnaposto integrati",
+      "Prototipo · Recursos provisionales integrados"
+    ],
+    [
+      "domain:product-production",
+      "/internalReview376",
+      "内部评审",
+      "Internal review",
+      "Évaluation interne",
+      "Interne Prüfung",
+      "Revisione interna",
+      "Revisión interna"
+    ],
+    [
+      "domain:product-production",
+      "/internalReviewGenerateImagesIfAgnesIs377",
+      "内部评审 · Agnes 就绪则生成图片",
+      "Internal review · Generate images if Agnes is ready",
+      "Évaluation interne · Images générées si Agnes est prêt",
+      "Interne Prüfung · Bilder bei verfügbarem Agnes erzeugen",
+      "Revisione interna · Genera immagini se Agnes è pronto",
+      "Revisión interna · Genera imágenes si Agnes está disponible"
+    ],
+    [
+      "domain:product-production",
+      "/commercialCandidateCompleteQualityGates378",
+      "商业候选 · 完成质量门",
+      "Commercial candidate · Complete quality gates",
+      "Candidat commercial · Contrôles qualité complets",
+      "Kommerzieller Kandidat · Qualitätsprüfungen abschließen",
+      "Candidato commerciale · Completa i controlli qualità",
+      "Candidato comercial · Completar controles de calidad"
+    ],
+    [
+      "domain:product-production",
+      "/commercialCandidateProductionImagesAndCompleteQuality379",
+      "商业候选 · 生成正式图片并完成质量门",
+      "Commercial candidate · Production images and complete quality gates",
+      "Candidat commercial · Images définitives et contrôles qualité complets",
+      "Kommerzieller Kandidat · Finale Bilder und vollständige Qualitätsprüfungen",
+      "Candidato commerciale · Immagini definitive e controlli qualità completi",
+      "Candidato comercial · Imágenes definitivas y controles de calidad completos"
+    ],
+    [
+      "domain:product-production",
+      "/textUsesTheGlobalOrTaskRouted380",
+      "文字复用设置中的全局配置或任务分流；图片复用全局 Agnes 配置并自动使用专用图片模型，无需重复填写 API Key。",
+      "Text uses the global or task-routed configuration in Settings. Images reuse the global Agnes configuration and select the dedicated image model automatically. No need to enter your API key again.",
+      "Le texte utilise la configuration globale ou par tâche des paramètres. Les images réutilisent la configuration Agnes globale et sélectionnent automatiquement le modèle d’image dédié. Inutile de ressaisir la clé API.",
+      "Text nutzt die globale oder aufgabenbezogene Konfiguration in den Einstellungen. Bilder verwenden die globale Agnes-Konfiguration und wählen das Bildmodell automatisch. Der API-Schlüssel muss nicht erneut eingegeben werden.",
+      "Il testo usa la configurazione globale o per attività nelle impostazioni. Le immagini riutilizzano la configurazione globale Agnes e selezionano automaticamente il modello dedicato. Non occorre reinserire la chiave API.",
+      "El texto usa la configuración global o por tarea de Ajustes. Las imágenes reutilizan la configuración global de Agnes y eligen automáticamente el modelo específico. No necesitas volver a introducir la clave API."
+    ],
+    [
+      "domain:product-production",
+      "/workTitle381",
+      "作品名称",
+      "Work title",
+      "Titre de l’œuvre",
+      "Werktitel",
+      "Titolo dell’opera",
+      "Título de la obra"
+    ],
+    [
+      "domain:product-production",
+      "/gameTitle382",
+      "游戏标题",
+      "Game title",
+      "Titre du jeu",
+      "Spieltitel",
+      "Titolo del gioco",
+      "Título del juego"
+    ],
+    [
+      "domain:product-production",
+      "/youCanEditThisAfterConsultation383",
+      "会谈后可修改",
+      "You can edit this after consultation",
+      "Modifiable après la concertation",
+      "Nach der Abstimmung bearbeitbar",
+      "Modificabile dopo la consultazione",
+      "Se puede editar después de la consulta"
+    ],
+    [
+      "domain:product-production",
+      "/textGenerationIsReady384",
+      "文本生成能力已就绪",
+      "Text generation is ready",
+      "Génération de texte prête",
+      "Texterzeugung ist bereit",
+      "Generazione del testo pronta",
+      "Generación de texto disponible"
+    ],
+    [
+      "domain:product-production",
+      "/textGenerationIsNotReady385",
+      "文本生成能力未就绪",
+      "Text generation is not ready",
+      "Génération de texte indisponible",
+      "Texterzeugung ist nicht bereit",
+      "Generazione del testo non pronta",
+      "Generación de texto no disponible"
+    ],
+    [
+      "domain:product-production",
+      "/reusingDirectlyNoNeedToEnterYour386",
+      "将直接复用 {p0} / {p1}，无需再次填写 API Key。",
+      "Reusing {p0} / {p1} directly. No need to enter your API key again.",
+      "Réutilisation directe de {p0} / {p1}. Inutile de ressaisir la clé API.",
+      "{p0} / {p1} wird direkt weiterverwendet. Keine erneute Eingabe des API-Schlüssels nötig.",
+      "Riutilizzo diretto di {p0} / {p1}. Non occorre reinserire la chiave API.",
+      "Se reutiliza directamente {p0} / {p1}. No necesitas volver a introducir la clave API."
+    ],
+    [
+      "domain:product-production",
+      "/originalMediaPackReadySha256Mime387",
+      "原创媒资包已就绪：{p0}；生产时逐文件校验 SHA-256、MIME 与尺寸。",
+      "Original media pack ready: {p0}. SHA-256, MIME type and dimensions are verified per file during production.",
+      "Pack de médias originaux prêt : {p0}. SHA-256, type MIME et dimensions seront vérifiés fichier par fichier lors de la production.",
+      "Originalmedienpaket bereit: {p0}. SHA-256, MIME-Typ und Abmessungen werden bei der Produktion für jede Datei geprüft.",
+      "Pacchetto multimediale originale pronto: {p0}. SHA-256, tipo MIME e dimensioni vengono verificati per ogni file durante la produzione.",
+      "Paquete multimedia original listo: {p0}. Durante la producción se verifican SHA-256, tipo MIME y dimensiones de cada archivo."
+    ],
+    [
+      "domain:product-production",
+      "/imageGenerationReadyReusesTheSameAgnes388",
+      "图片能力已就绪：复用同一 Agnes Key，自动调用 {p0}。",
+      "Image generation ready: reuses the same Agnes key and selects {p0} automatically.",
+      "Génération d’images prête : même clé Agnes, appel automatique de {p0}.",
+      "Bilderzeugung bereit: gleicher Agnes-Schlüssel und automatische Verwendung von {p0}.",
+      "Generazione immagini pronta: stessa chiave Agnes e selezione automatica di {p0}.",
+      "Generación de imágenes disponible: misma clave Agnes y selección automática de {p0}."
+    ],
+    [
+      "domain:product-production",
+      "/agnesImagesAreUnavailableTheConnectedMedia389",
+      "Agnes 图片不可用，将使用已绑定媒体中继{p0}。",
+      "Agnes images are unavailable. The connected media relay{p0} will be used.",
+      "Les images Agnes sont indisponibles. Le relais de médias connecté{p0} sera utilisé.",
+      "Agnes-Bilder sind nicht verfügbar. Das verbundene Medien-Relay{p0} wird verwendet.",
+      "Le immagini Agnes non sono disponibili. Verrà usato il relay multimediale collegato{p0}.",
+      "Las imágenes de Agnes no están disponibles. Se usará el intermediario multimedia conectado{p0}."
+    ],
+    [
+      "domain:product-production",
+      "/musicAndSoundEffectsCapabilityConnected390",
+      "音乐与音效能力已绑定{p0}。",
+      "Music and sound effects capability connected{p0}.",
+      "Capacité musique et effets sonores connectée{p0}.",
+      "Funktion für Musik und Soundeffekte verbunden{p0}.",
+      "Capacità di musica ed effetti sonori collegata{p0}.",
+      "Capacidad de música y efectos sonoros conectada{p0}."
+    ],
+    [
+      "domain:product-production",
+      "/agnesCurrentlyHasNoSeparateMusicSfx391",
+      "Agnes 当前公开接口未提供独立音乐/SFX 生成；选择商业音频时仍需绑定音频能力，或改为静音。",
+      "Agnes currently has no separate music/SFX generation in its public API. Commercial audio still requires an audio capability, or you can choose silent mode.",
+      "L’API publique d’Agnes ne propose pas de génération séparée de musique ou d’effets sonores. L’audio commercial nécessite une capacité audio, ou choisissez le silence.",
+      "Die öffentliche Agnes-API bietet derzeit keine separate Musik-/SFX-Erzeugung. Für kommerzielles Audio ist weiterhin eine Audiofunktion nötig; alternativ wählen Sie stumm.",
+      "L’API pubblica di Agnes non offre una generazione separata di musica o effetti sonori. L’audio commerciale richiede una capacità audio; in alternativa scegli il silenzio.",
+      "La API pública de Agnes no ofrece generación independiente de música o efectos. El audio comercial requiere una capacidad de audio; como alternativa, elige silencio."
+    ],
+    [
+      "domain:product-production",
+      "/playerRoleProtagonist392",
+      "玩家身份 / 主角",
+      "Player role / protagonist",
+      "Rôle du joueur / protagoniste",
+      "Spielerrolle / Hauptfigur",
+      "Ruolo del giocatore / protagonista",
+      "Rol del jugador / protagonista"
+    ],
+    [
+      "domain:product-production",
+      "/forExampleAHarborLighthouseKeeperOr393",
+      "例如：扮演港口守灯人；或与某角色同行",
+      "For example: a harbor lighthouse keeper, or a companion to a character",
+      "Par exemple : gardien du phare du port ou compagnon d’un personnage",
+      "Zum Beispiel: Hafenleuchtturmwärter oder Begleiter einer Figur",
+      "Ad esempio: guardiano del faro del porto o compagno di un personaggio",
+      "Por ejemplo: farero del puerto o acompañante de un personaje"
+    ],
+    [
+      "domain:product-production",
+      "/gameScope394",
+      "游戏规模",
+      "Game scope",
+      "Ampleur du jeu",
+      "Spielumfang",
+      "Ampiezza del gioco",
+      "Alcance del juego"
+    ],
+    [
+      "domain:product-production",
+      "/singleSceneAbout20Minutes395",
+      "单场景 · 约 20 分钟",
+      "Single scene · About 20 minutes",
+      "Scène unique · Environ 20 minutes",
+      "Einzelne Szene · Etwa 20 Minuten",
+      "Scena singola · Circa 20 minuti",
+      "Una escena · Unos 20 minutos"
+    ],
+    [
+      "domain:product-production",
+      "/shortSideStory396",
+      "短篇支线",
+      "Short side story",
+      "Courte intrigue secondaire",
+      "Kurze Nebenhandlung",
+      "Breve storia secondaria",
+      "Historia secundaria breve"
+    ],
+    [
+      "domain:product-production",
+      "/fullChapter397",
+      "完整章节",
+      "Full chapter",
+      "Chapitre complet",
+      "Vollständiges Kapitel",
+      "Capitolo completo",
+      "Capítulo completo"
+    ],
+    [
+      "domain:product-production",
+      "/multipleChapters398",
+      "多章节",
+      "Multiple chapters",
+      "Plusieurs chapitres",
+      "Mehrere Kapitel",
+      "Più capitoli",
+      "Varios capítulos"
+    ],
+    [
+      "domain:product-production",
+      "/longCampaign399",
+      "长线战役",
+      "Long campaign",
+      "Campagne longue",
+      "Lange Kampagne",
+      "Campagna lunga",
+      "Campaña larga"
+    ],
+    [
+      "domain:product-production",
+      "/yourOpeningActAndMainGoal400",
+      "你想玩的第一幕与核心目标",
+      "Your opening act and main goal",
+      "Votre premier acte et votre objectif principal",
+      "Ihr erster Akt und Hauptziel",
+      "Atto iniziale e obiettivo principale",
+      "Tu acto inicial y objetivo principal"
+    ],
+    [
+      "domain:product-production",
+      "/forExampleBeforeTheHarborIsSealed401",
+      "例如：主角在港口封锁前收到失踪导师的信号，必须决定先救人还是公开真相。",
+      "For example: before the harbor is sealed off, the protagonist receives a signal from a missing mentor and must choose between rescuing someone and revealing the truth.",
+      "Par exemple : avant la fermeture du port, le protagoniste reçoit un signal de son mentor disparu et doit choisir entre sauver quelqu’un et révéler la vérité.",
+      "Zum Beispiel: Vor der Hafensperre erhält die Hauptfigur ein Signal des vermissten Mentors und muss zwischen Rettung und Enthüllung der Wahrheit wählen.",
+      "Ad esempio: prima che il porto venga isolato, il protagonista riceve un segnale dal mentore scomparso e deve scegliere se salvare qualcuno o rivelare la verità.",
+      "Por ejemplo: antes de que se cierre el puerto, el protagonista recibe una señal de su mentor desaparecido y debe elegir entre rescatar a alguien o revelar la verdad."
+    ],
+    [
+      "domain:product-production",
+      "/thisIsTheUserGoalSharedBy402",
+      "这是后续内容、美术和音频拆分共同遵守的用户目标，不会被 Agent 自行替换。",
+      "This is the user goal shared by later content, art and audio work. Agents cannot replace it on their own.",
+      "Cet objectif utilisateur s’impose aux travaux ultérieurs de contenu, d’art et d’audio. Les agents ne peuvent pas le remplacer de leur propre initiative.",
+      "Dieses Nutzerziel gilt für spätere Inhalts-, Grafik- und Audioarbeiten. Agenten dürfen es nicht eigenmächtig ersetzen.",
+      "Questo obiettivo dell’utente guida i successivi lavori su contenuti, grafica e audio. Gli agenti non possono sostituirlo autonomamente.",
+      "Este objetivo del usuario guía el trabajo posterior de contenido, arte y audio. Los agentes no pueden sustituirlo por iniciativa propia."
+    ],
+    [
+      "domain:product-production",
+      "/epilogueTownSettings403",
+      "后日谈小镇专属设置",
+      "Epilogue town settings",
+      "Paramètres de la ville d’épilogue",
+      "Einstellungen der Epilogstadt",
+      "Impostazioni della città dell’epilogo",
+      "Ajustes de la ciudad del epílogo"
+    ],
+    [
+      "domain:product-production",
+      "/playerRole404",
+      "玩家身份",
+      "Player role",
+      "Rôle du joueur",
+      "Spielerrolle",
+      "Ruolo del giocatore",
+      "Rol del jugador"
+    ],
+    [
+      "domain:product-production",
+      "/newResident405",
+      "新居民",
+      "New resident",
+      "Nouveau résident",
+      "Neuer Bewohner",
+      "Nuovo abitante",
+      "Nuevo residente"
+    ],
+    [
+      "domain:product-production",
+      "/communityCaretaker406",
+      "共同体照料者",
+      "Community caretaker",
+      "Responsable de la communauté",
+      "Gemeinschaftsbetreuer",
+      "Custode della comunità",
+      "Cuidador de la comunidad"
+    ],
+    [
+      "domain:product-production",
+      "/playerName407",
+      "玩家称呼",
+      "Player name",
+      "Nom du joueur",
+      "Spielername",
+      "Nome del giocatore",
+      "Nombre del jugador"
+    ],
+    [
+      "domain:product-production",
+      "/townName408",
+      "小镇名称",
+      "Town name",
+      "Nom de la ville",
+      "Stadtname",
+      "Nome della città",
+      "Nombre de la ciudad"
+    ],
+    [
+      "domain:product-production",
+      "/leaveBlankToGenerateFromTheEnding409",
+      "留空则根据结局生成",
+      "Leave blank to generate from the ending",
+      "Laissez vide pour générer depuis la fin du récit",
+      "Leer lassen, um den Namen aus dem Ende zu erzeugen",
+      "Lascia vuoto per generarlo dal finale",
+      "Déjalo vacío para generarlo a partir del final"
+    ],
+    [
+      "domain:product-production",
+      "/playerHomeConcept410",
+      "玩家住处概念",
+      "Player home concept",
+      "Concept du logement du joueur",
+      "Wohnkonzept des Spielers",
+      "Concetto dell’abitazione del giocatore",
+      "Concepto del hogar del jugador"
+    ],
+    [
+      "domain:product-production",
+      "/daysSinceTheOriginalEnding411",
+      "距原作结局（天）",
+      "Days since the original ending",
+      "Jours depuis la fin de l’œuvre d’origine",
+      "Tage seit dem ursprünglichen Ende",
+      "Giorni dal finale dell’opera originale",
+      "Días desde el final de la obra original"
+    ],
+    [
+      "domain:product-production",
+      "/residentCount412",
+      "居民数量",
+      "Resident count",
+      "Nombre de résidents",
+      "Bewohnerzahl",
+      "Numero di abitanti",
+      "Número de residentes"
+    ],
+    [
+      "domain:product-production",
+      "/mainLocations413",
+      "主要地点",
+      "Main locations",
+      "Lieux principaux",
+      "Hauptorte",
+      "Luoghi principali",
+      "Lugares principales"
+    ],
+    [
+      "domain:product-production",
+      "/proactiveActionsPerDay414",
+      "每日主动行动",
+      "Proactive actions per day",
+      "Actions spontanées par jour",
+      "Eigenständige Aktionen pro Tag",
+      "Azioni autonome al giorno",
+      "Acciones autónomas por día"
+    ],
+    [
+      "domain:product-production",
+      "/romance415",
+      "感情线",
+      "Romance",
+      "Relations amoureuses",
+      "Liebesbeziehungen",
+      "Relazioni romantiche",
+      "Relaciones románticas"
+    ],
+    [
+      "domain:product-production",
+      "/off416",
+      "关闭",
+      "Off",
+      "Désactivé",
+      "Aus",
+      "Disattivato",
+      "Desactivado"
+    ],
+    [
+      "domain:product-production",
+      "/continueTheOriginalOnly417",
+      "仅延续原作",
+      "Continue the original only",
+      "Prolonger uniquement l’œuvre d’origine",
+      "Nur die Vorlage fortführen",
+      "Continua solo l’opera originale",
+      "Continuar solo la obra original"
+    ],
+    [
+      "domain:product-production",
+      "/enableAfterExplicitPlayerChoice418",
+      "玩家主动选择后开启",
+      "Enable after explicit player choice",
+      "Activer après un choix explicite du joueur",
+      "Nach ausdrücklicher Spielerwahl aktivieren",
+      "Attiva dopo una scelta esplicita del giocatore",
+      "Activar tras una elección explícita del jugador"
+    ],
+    [
+      "domain:product-production",
+      "/maximumOfflineProgression419",
+      "离线最多推进",
+      "Maximum offline progression",
+      "Progression maximale hors ligne",
+      "Maximaler Offline-Fortschritt",
+      "Avanzamento offline massimo",
+      "Progreso máximo sin conexión"
+    ],
+    [
+      "domain:product-production",
+      "/allowDeterministicOfflineEvolution420",
+      "允许确定性离线演化",
+      "Allow deterministic offline evolution",
+      "Autoriser l’évolution déterministe hors ligne",
+      "Deterministische Offline-Entwicklung erlauben",
+      "Consenti evoluzione deterministica offline",
+      "Permitir evolución determinista sin conexión"
+    ],
+    [
+      "domain:product-production",
+      "/startingCurrency421",
+      "初始货币",
+      "Starting currency",
+      "Monnaie initiale",
+      "Startwährung",
+      "Valuta iniziale",
+      "Moneda inicial"
+    ],
+    [
+      "domain:product-production",
+      "/resourceKeys13CommaSeparated422",
+      "资源 key（1–3 个，逗号分隔）",
+      "Resource keys (1–3, comma-separated)",
+      "Clés de ressources (1 à 3, séparées par des virgules)",
+      "Ressourcenschlüssel (1–3, durch Kommas getrennt)",
+      "Chiavi risorse (1–3, separate da virgole)",
+      "Claves de recursos (1–3, separadas por comas)"
+    ],
+    [
+      "domain:product-production",
+      "/sharedConstructionGoal423",
+      "共同建设目标",
+      "Shared construction goal",
+      "Objectif de construction commun",
+      "Gemeinsames Bauziel",
+      "Obiettivo di costruzione comune",
+      "Objetivo de construcción compartido"
+    ],
+    [
+      "domain:product-production",
+      "/frozenMediaIntent424",
+      "冻结媒资意图：",
+      "Frozen media intent:",
+      "Intention média figée :",
+      "Eingefrorene Medienvorgabe:",
+      "Intento multimediale congelato:",
+      "Intención multimedia congelada:"
+    ],
+    [
+      "domain:product-production",
+      "/residentPortraits425",
+      "居民肖像",
+      "Resident portraits",
+      "Portraits des résidents",
+      "Bewohnerporträts",
+      "Ritratti degli abitanti",
+      "Retratos de residentes"
+    ],
+    [
+      "domain:product-production",
+      "/expressionVariants426",
+      "表情差分",
+      "Expression variants",
+      "Variantes d’expression",
+      "Ausdrucksvarianten",
+      "Varianti espressive",
+      "Variantes de expresión"
+    ],
+    [
+      "domain:product-production",
+      "/locationCards427",
+      "地点卡",
+      "Location cards",
+      "Fiches de lieu",
+      "Ortskarten",
+      "Schede dei luoghi",
+      "Fichas de lugares"
+    ],
+    [
+      "domain:product-production",
+      "/ambientAudio428",
+      "环境音",
+      "Ambient audio",
+      "Ambiances sonores",
+      "Umgebungsgeräusche",
+      "Audio ambientale",
+      "Sonido ambiental"
+    ],
+    [
+      "domain:product-production",
+      "/semanticMapAlwaysEnabled429",
+      "语义地图固定启用",
+      "Semantic map always enabled",
+      "Carte sémantique toujours activée",
+      "Semantische Karte immer aktiviert",
+      "Mappa semantica sempre attiva",
+      "Mapa semántico siempre activado"
+    ],
+    [
+      "domain:product-production",
+      "/majorDeathsPermanentDeparturesMarriageOrChildbirth430",
+      "重大死亡/永久离开/婚育/设施或世界规则变更固定需要作者确认；私密心智固定不可供玩家读取，这两项不能在界面放宽。",
+      "Major deaths, permanent departures, marriage or childbirth, and changes to facilities or world rules always require author confirmation. Private thoughts are never readable by the player. Neither boundary can be relaxed here.",
+      "Les décès majeurs, départs définitifs, mariages ou naissances et changements d’installations ou de règles du monde exigent toujours la confirmation de l’auteur. Les pensées privées ne sont jamais lisibles par le joueur. Ces limites ne peuvent pas être assouplies ici.",
+      "Bedeutende Todesfälle, dauerhafte Abreisen, Heirat oder Geburt sowie Änderungen an Einrichtungen oder Weltregeln erfordern immer eine Autorenbestätigung. Private Gedanken sind für Spieler nie lesbar. Beide Grenzen können hier nicht gelockert werden.",
+      "Decessi importanti, partenze definitive, matrimonio o nascite e modifiche a strutture o regole del mondo richiedono sempre la conferma dell’autore. I pensieri privati non sono leggibili dal giocatore. Nessuno dei due limiti può essere allentato qui.",
+      "Las muertes importantes, salidas permanentes, matrimonios o nacimientos y cambios en instalaciones o reglas del mundo siempre requieren confirmación del autor. El jugador nunca puede leer pensamientos privados. Ninguno de estos límites puede relajarse aquí."
+    ],
+    [
+      "domain:product-production",
+      "/visualTarget431",
+      "视觉目标",
+      "Visual target",
+      "Objectif visuel",
+      "Visuelles Ziel",
+      "Obiettivo visivo",
+      "Objetivo visual"
+    ],
+    [
+      "domain:product-production",
+      "/textOnly432",
+      "纯文字",
+      "Text only",
+      "Texte seul",
+      "Nur Text",
+      "Solo testo",
+      "Solo texto"
+    ],
+    [
+      "domain:product-production",
+      "/characterAndOpeningImagesImages433",
+      "角色与开场配图 · {p0} 张",
+      "Character and opening images · {p0} images",
+      "Images des personnages et de l’ouverture · {p0} images",
+      "Figuren- und Eröffnungsbilder · {p0} Bilder",
+      "Immagini dei personaggi e dell’apertura · {p0} immagini",
+      "Imágenes de personajes y apertura · {p0} imágenes"
+    ],
+    [
+      "domain:product-production",
+      "/keyScenesAndCharacterAssets434",
+      "关键场景 + 角色素材",
+      "Key scenes and character assets",
+      "Scènes clés et ressources de personnages",
+      "Schlüsselszenen und Figurenmedien",
+      "Scene chiave e risorse dei personaggi",
+      "Escenas clave y recursos de personajes"
+    ],
+    [
+      "domain:product-production",
+      "/richIllustrations435",
+      "丰富插图",
+      "Rich illustrations",
+      "Illustrations détaillées",
+      "Umfangreiche Illustrationen",
+      "Illustrazioni ricche",
+      "Ilustraciones abundantes"
+    ],
+    [
+      "domain:product-production",
+      "/designCharactersAndScenesConsistentlyFromThe436",
+      "依据已确认的世界、角色和选定情境统一设计，再生成真实人物与场景图片。制作时保留设计依据；生成后检查原图并确认发布。",
+      "Design characters and scenes consistently from the confirmed world, characters and selected situation, then generate real images. Keep the design evidence during production, inspect the originals and confirm publication afterward.",
+      "Concevez personnages et scènes de façon cohérente depuis le monde, les personnages et la situation confirmés, puis générez de vraies images. Conservez les sources de conception, vérifiez les originaux et confirmez ensuite la publication.",
+      "Gestalten Sie Figuren und Szenen einheitlich aus bestätigter Welt, Figuren und gewählter Situation und erzeugen Sie echte Bilder. Bewahren Sie die Entwurfsgrundlagen auf, prüfen Sie die Originalbilder und bestätigen Sie danach die Veröffentlichung.",
+      "Progetta personaggi e scene in modo coerente dal mondo, dai personaggi e dalla situazione confermati, poi genera immagini reali. Conserva le basi del progetto durante la produzione, controlla gli originali e conferma la pubblicazione.",
+      "Diseña personajes y escenas de forma coherente a partir del mundo, personajes y situación confirmados; después genera imágenes reales. Conserva las bases del diseño, revisa los originales y confirma la publicación."
+    ],
+    [
+      "domain:product-production",
+      "/contentWorkDerivesTheArtRequirementsThe437",
+      "内容会自主拆分美术需求；原型档使用明确标记的安全占位素材。",
+      "Content work derives the art requirements. The prototype tier uses clearly labeled safe placeholders.",
+      "Le travail narratif définit les besoins artistiques. Le niveau prototype utilise des substituts sûrs clairement signalés.",
+      "Die Inhaltsproduktion leitet Grafikanforderungen ab. Der Prototyp verwendet deutlich gekennzeichnete sichere Platzhalter.",
+      "Il lavoro sui contenuti definisce i requisiti artistici. Il livello prototipo usa segnaposto sicuri chiaramente indicati.",
+      "La producción de contenido deriva los requisitos artísticos. El nivel de prototipo usa recursos provisionales seguros y claramente señalados."
+    ],
+    [
+      "domain:product-production",
+      "/afterContentDerivesTheRequirementsTheGlobal438",
+      "内容拆分需求后，直接复用全局图片能力并行制作并接入玩家界面。",
+      "After content derives the requirements, the global image capability produces assets in parallel and connects them to the player interface.",
+      "Une fois les besoins définis par le contenu, la capacité d’image globale produit les ressources en parallèle et les intègre à l’interface joueur.",
+      "Nach Ableitung der Anforderungen erzeugt die globale Bildfunktion die Medien parallel und bindet sie in die Spieleroberfläche ein.",
+      "Dopo la definizione dei requisiti, la capacità globale di immagini produce le risorse in parallelo e le collega all’interfaccia del giocatore.",
+      "Una vez definidos los requisitos, la capacidad global de imágenes produce recursos en paralelo y los conecta con la interfaz del jugador."
+    ],
+    [
+      "domain:product-production",
+      "/thisProductPrimarilyUsesADedicatedText439",
+      "当前产品以专用文字舞台为主。",
+      "This product primarily uses a dedicated text stage.",
+      "Ce produit utilise principalement une scène textuelle dédiée.",
+      "Dieses Produkt nutzt hauptsächlich eine eigene Textbühne.",
+      "Questo prodotto usa principalmente uno spazio narrativo testuale dedicato.",
+      "Este producto usa principalmente un escenario textual específico."
+    ],
+    [
+      "domain:product-production",
+      "/audioTarget440",
+      "音频目标",
+      "Audio target",
+      "Objectif audio",
+      "Audioziel",
+      "Obiettivo audio",
+      "Objetivo de audio"
+    ],
+    [
+      "domain:product-production",
+      "/silent441",
+      "静音",
+      "Silent",
+      "Silence",
+      "Stumm",
+      "Silenzioso",
+      "Silencio"
+    ],
+    [
+      "domain:product-production",
+      "/townAmbience442",
+      "小镇环境音",
+      "Town ambience",
+      "Ambiance de la ville",
+      "Stadtatmosphäre",
+      "Ambiente della città",
+      "Ambiente de la ciudad"
+    ],
+    [
+      "domain:product-production",
+      "/themeMusicAndKeySoundEffects443",
+      "主题音 + 关键音效",
+      "Theme music and key sound effects",
+      "Thème musical et effets sonores clés",
+      "Titelmusik und wichtige Soundeffekte",
+      "Musica principale ed effetti sonori chiave",
+      "Música principal y efectos sonoros clave"
+    ],
+    [
+      "domain:product-production",
+      "/chatSupportsDeviceSpeechInputAndCharacter444",
+      "聊天页支持设备语音输入和角色朗读，无需在这里制作音频文件；可用音色由浏览器和设备提供。",
+      "Chat supports device speech input and character read-aloud without producing audio files here. Voices are provided by your browser and device.",
+      "Le chat permet la saisie vocale et la lecture des personnages sans produire de fichiers audio ici. Les voix sont fournies par votre navigateur et votre appareil.",
+      "Der Chat unterstützt Spracheingabe und das Vorlesen von Figuren ohne hier Audiodateien zu produzieren. Stimmen werden von Browser und Gerät bereitgestellt.",
+      "La chat supporta input vocale e lettura dei personaggi senza produrre file audio qui. Le voci sono fornite da browser e dispositivo.",
+      "El chat admite entrada de voz y lectura de personajes sin producir archivos de audio aquí. Las voces las proporcionan el navegador y el dispositivo."
+    ],
+    [
+      "domain:product-production",
+      "/musicAndSoundEffectsRequireASeparate445",
+      "音乐与音效需要独立音频能力，并和内容、美术并行，完成后自动接入 Cue。",
+      "Music and sound effects require a separate audio capability. They are produced alongside content and art and connected to cues when ready.",
+      "Musique et effets sonores nécessitent une capacité audio distincte. Ils sont produits en parallèle du contenu et de l’art, puis reliés aux cues une fois prêts.",
+      "Musik und Soundeffekte benötigen eine eigene Audiofunktion. Sie entstehen parallel zu Inhalten und Grafik und werden nach Fertigstellung den Cues zugeordnet.",
+      "Musica ed effetti sonori richiedono una capacità audio separata. Vengono prodotti insieme a contenuti e grafica e collegati ai cue quando pronti.",
+      "La música y los efectos requieren una capacidad de audio independiente. Se producen junto con contenido y arte y se vinculan a las señales al terminar."
+    ],
+    [
+      "domain:product-production",
+      "/audioIsProducedAlongsideContentAndArt446",
+      "音频与内容、美术并行；未绑定外部音频时使用明确标记的程序化 WAV。",
+      "Audio is produced alongside content and art. Without an external audio binding, clearly labeled procedural WAV files are used.",
+      "L’audio est produit en parallèle du contenu et de l’art. Sans service audio externe associé, des fichiers WAV procéduraux clairement signalés sont utilisés.",
+      "Audio entsteht parallel zu Inhalten und Grafik. Ohne externe Audioanbindung werden deutlich gekennzeichnete prozedurale WAV-Dateien verwendet.",
+      "L’audio viene prodotto insieme a contenuti e grafica. Senza un collegamento audio esterno vengono usati file WAV procedurali chiaramente indicati.",
+      "El audio se produce junto con contenido y arte. Sin un servicio de audio externo vinculado se usan archivos WAV procedimentales claramente señalados."
+    ],
+    [
+      "domain:product-production",
+      "/noAudioProductionTheProductRemainsFully447",
+      "不制作音频，产品仍可完整游玩。",
+      "No audio production. The product remains fully playable.",
+      "Aucune production audio. Le produit reste entièrement jouable.",
+      "Keine Audioproduktion. Das Produkt bleibt vollständig spielbar.",
+      "Nessuna produzione audio. Il prodotto resta interamente giocabile.",
+      "Sin producción de audio. El producto sigue siendo totalmente jugable."
+    ],
+    [
+      "domain:product-production",
+      "/loadingTheTtrpgProductionWizard448",
+      "正在载入跑团制作向导…",
+      "Loading the TTRPG production wizard…",
+      "Chargement de l’assistant de production de jeu de rôle…",
+      "Der Produktionsassistent für Pen-&-Paper wird geladen…",
+      "Caricamento della procedura guidata di produzione GDR…",
+      "Cargando el asistente de producción de rol…"
+    ],
+    [
+      "domain:product-production",
+      "/confirmFirstPartyRuleDefaults449",
+      "确认第一方规则默认映射",
+      "Confirm first-party rule defaults",
+      "Confirmer les correspondances de règles internes par défaut",
+      "Standardzuordnungen der eigenen Regeln bestätigen",
+      "Conferma le associazioni predefinite delle regole interne",
+      "Confirmar las asignaciones predeterminadas de reglas propias"
+    ],
+    [
+      "domain:product-production",
+      "/alsoConfirmTheWorldBoundariesRuleLicenses450",
+      "同时确认九步向导末页列出的世界边界、规则许可、AI 身份披露和媒资权利；未确认时 Brief 保持阻塞。",
+      "Also confirm the world boundaries, rule licenses, AI identity disclosure and media rights on the last page of the nine-step wizard. The brief stays blocked until confirmed.",
+      "Confirmez aussi les limites du monde, licences des règles, divulgation de l’identité IA et droits des médias sur la dernière page de l’assistant en neuf étapes. Le brief reste bloqué sans confirmation.",
+      "Bestätigen Sie auch Weltgrenzen, Regellizenzen, KI-Offenlegung und Medienrechte auf der letzten Seite des neunstufigen Assistenten. Bis zur Bestätigung bleibt das Briefing blockiert.",
+      "Conferma anche limiti del mondo, licenze delle regole, dichiarazione dell’identità IA e diritti sulle risorse nell’ultima pagina della procedura in nove passi. Il brief resta bloccato fino alla conferma.",
+      "Confirma también los límites del mundo, licencias de reglas, divulgación de identidad IA y derechos de recursos en la última página del asistente de nueve pasos. El brief permanece bloqueado hasta confirmar."
+    ],
+    [
+      "domain:product-production",
+      "/contentBoundariesAndWorldConstraintsOptional451",
+      "内容边界与世界约束（可选）",
+      "Content boundaries and world constraints (optional)",
+      "Limites de contenu et contraintes du monde (facultatif)",
+      "Inhaltsgrenzen und Weltvorgaben (optional)",
+      "Limiti di contenuto e vincoli del mondo (facoltativi)",
+      "Límites de contenido y restricciones del mundo (opcional)"
+    ],
+    [
+      "domain:product-production",
+      "/factsToPreserve452",
+      "必须保留的事实",
+      "Facts to preserve",
+      "Faits à préserver",
+      "Zu erhaltende Fakten",
+      "Fatti da preservare",
+      "Hechos que conservar"
+    ],
+    [
+      "domain:product-production",
+      "/oneItemPerLine453",
+      "每行一项",
+      "One item per line",
+      "Un élément par ligne",
+      "Ein Eintrag pro Zeile",
+      "Un elemento per riga",
+      "Un elemento por línea"
+    ],
+    [
+      "domain:product-production",
+      "/forbiddenChanges454",
+      "禁止改变",
+      "Forbidden changes",
+      "Modifications interdites",
+      "Verbotene Änderungen",
+      "Modifiche vietate",
+      "Cambios prohibidos"
+    ],
+    [
+      "domain:product-production",
+      "/contentBoundaries455",
+      "内容边界",
+      "Content boundaries",
+      "Limites de contenu",
+      "Inhaltsgrenzen",
+      "Limiti di contenuto",
+      "Límites de contenido"
+    ],
+    [
+      "domain:product-production",
+      "/analyzePlayableStartingPoints456",
+      "分析可玩起点",
+      "Analyze playable starting points",
+      "Analyser les points de départ jouables",
+      "Spielbare Ausgangspunkte analysieren",
+      "Analizza i punti di partenza giocabili",
+      "Analizar puntos de partida jugables"
+    ],
+    [
+      "domain:product-production",
+      "/generateStrictBrief457",
+      "生成严格 Brief",
+      "Generate strict brief",
+      "Générer un brief strict",
+      "Striktes Briefing erzeugen",
+      "Genera un brief rigoroso",
+      "Generar brief estricto"
+    ],
+    [
+      "domain:product-production",
+      "/traceableStartingPoints458",
+      "可追溯起点",
+      "Traceable starting points",
+      "Points de départ traçables",
+      "Nachvollziehbare Ausgangspunkte",
+      "Punti di partenza tracciabili",
+      "Puntos de partida trazables"
+    ],
+    [
+      "domain:product-production",
+      "/source459",
+      "来源",
+      "Source",
+      "Source",
+      "Quelle",
+      "Fonte",
+      "Fuente"
+    ],
+    [
+      "domain:product-production",
+      "/custom460",
+      "自定义",
+      "Custom",
+      "Personnalisé",
+      "Benutzerdefiniert",
+      "Personalizzato",
+      "Personalizado"
+    ],
+    [
+      "domain:product-production",
+      "/suggestedScope461",
+      "· 建议规模",
+      "· Suggested scope",
+      "· Ampleur suggérée",
+      "· Empfohlener Umfang",
+      "· Ampiezza suggerita",
+      "· Alcance sugerido"
+    ],
+    [
+      "domain:product-production",
+      "/editTheFrozenMaterialsForThisGame462",
+      "编辑本次进入游戏的冻结素材",
+      "Edit the frozen materials for this game",
+      "Modifier les sources figées de ce jeu",
+      "Eingefrorenes Material dieses Spiels bearbeiten",
+      "Modifica i materiali congelati per questo gioco",
+      "Editar materiales congelados para este juego"
+    ],
+    [
+      "domain:product-production",
+      "/youCanSelectOnlySemanticResourcesExposed463",
+      "这里只能勾选当前 WorldRelease 通过中立网关公开的语义资源；取消资源不会删除世界数据。",
+      "You can select only semantic resources exposed by this WorldRelease through the neutral gateway. Deselecting a resource does not delete world data.",
+      "Vous ne pouvez sélectionner que les ressources sémantiques exposées par cette WorldRelease via la passerelle neutre. Désélectionner une ressource ne supprime pas les données du monde.",
+      "Sie können nur semantische Ressourcen auswählen, die diese WorldRelease über das neutrale Gateway bereitstellt. Abwählen löscht keine Weltdaten.",
+      "Puoi selezionare solo le risorse semantiche esposte da questa WorldRelease tramite il gateway neutro. Deselezionare una risorsa non elimina dati del mondo.",
+      "Solo puedes seleccionar recursos semánticos expuestos por esta WorldRelease mediante la pasarela neutra. Desmarcar un recurso no borra datos del mundo."
+    ],
+    [
+      "domain:product-production",
+      "/restoreThisStartingPointSRecommendedMaterials464",
+      "恢复该起点的推荐素材",
+      "Restore this starting point’s recommended materials",
+      "Rétablir les sources recommandées pour ce point de départ",
+      "Empfohlenes Material dieses Ausgangspunkts wiederherstellen",
+      "Ripristina i materiali consigliati per questo punto di partenza",
+      "Restaurar materiales recomendados para este punto de partida"
+    ],
+    [
+      "domain:product-production",
+      "/briefV3ReviewSummary465",
+      "Brief v3 审查摘要",
+      "Brief v3 review summary",
+      "Résumé d’examen du brief v3",
+      "Prüfübersicht für Briefing v3",
+      "Riepilogo di revisione del brief v3",
+      "Resumen de revisión del brief v3"
+    ],
+    [
+      "domain:product-production",
+      "/doNotGenerateUnauthorizedExplicitOrHateful161",
+      "不生成未授权的露骨或仇恨内容",
+      "Do not generate unauthorized explicit or hateful content",
+      "Ne pas générer de contenu explicite ou haineux non autorisé",
+      "Keine nicht autorisierten expliziten oder hasserfüllten Inhalte erzeugen",
+      "Non generare contenuti espliciti o di odio non autorizzati",
+      "No generar contenido explícito o de odio no autorizado"
     ]
   ]
 }

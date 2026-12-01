@@ -10278,6 +10278,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-studio-126",
+      "date": "2026-12-02",
+      "baseCommit": "8352e8c0c",
+      "status": "shared-production-labels-and-creation-form-integrated;remaining-studio-and-project-pending",
+      "scope": [
+        "282 six-column master-table rows cover product/status/source/task/role/artifact labels and the shared creation form; one global language, original machine identities and fallback codes preserved.",
+        "Untouched content-boundary default follows locale; explicit equal-value input or clearing becomes an author draft. Brief compilation uses that displayed value. Existing author text, source selections and production ownership remain.",
+        "Pure presentation helpers avoid module-load translated caches. Active task memo updates by locale without rescheduling production."
+      ],
+      "evidence": [
+        {
+          "command": "Targeted mounted English source-to-Brief, foreign display/default switching and prior source/workspace/draft safeguards",
+          "result": "33 distinct checks passed: new4, original source-selector2/workspace-load3 and author-draft/recovery24. First switch failure exposed equal-default input handling; only affected input/Unicode checks rerun. No external model or paid/media operation."
+        },
+        {
+          "command": "Independent pre-change label fixture, strict App/test types, lint, resource/source checks and continuous routing",
+          "result": "Original six products/six facets/28statuses/44artifact labels/50task presentations match. Foreign numbered labels and codes checked without repeating flows. Master table13462rows, no missing translations/differences. Required checks include resource-only edits."
+        }
+      ],
+      "remaining": [
+        "Finish this same workbench: execution notices/errors, Brief summaries, repair/budget, media/playtest/release, child forms, service defaults and complete model/repair instructions.",
+        "Whole project and every foreign locale remain incomplete/ready:false. No new build, browser/native, human or release acceptance is inferred."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
