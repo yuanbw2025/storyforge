@@ -1,3 +1,6 @@
+import { getLang, useTranslation } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { comicUiTextV1 } from '../../i18n/comic-ui'
 import ComicFields from './ComicFields'
 import { nanoid } from 'nanoid'
 import { Check, ImagePlus, Merge, Plus, RefreshCw, Save, Scissors, Sparkles, Trash2, X } from 'lucide-react'
@@ -51,7 +54,7 @@ function newLettering(): ComicLetteringItemV1 {
   return {
     id: `letter_${nanoid(8)}`,
     kind: 'speech',
-    text: '对白',
+    text: comicUiTextV1(getLang(), 'msg_8b42c4b64e'),
     frame: { x: 0.58, y: 0.08, width: 0.34, height: 0.24 },
     direction: 'horizontal',
     fontFamily: 'storyforge-sans',
@@ -65,10 +68,10 @@ function newLettering(): ComicLetteringItemV1 {
   }
 }
 
-const SHOT_SIZES = [['extreme-wide', '大远景'], ['wide', '远景'], ['full', '全身'], ['medium', '中景'], ['close-up', '近景'], ['extreme-close-up', '特写'], ['insert', '插入镜头']] as const
-const SHOT_ANGLES = [['eye-level', '平视'], ['high', '俯拍'], ['low', '仰拍'], ['overhead', '顶视'], ['dutch', '倾斜镜头']] as const
-const SHOT_MOVEMENTS = [['static', '静态定格'], ['pan', '横移感'], ['tilt', '纵移感'], ['track', '跟随感'], ['zoom', '推拉感'], ['handheld', '手持感']] as const
-const LETTERING_KINDS = [['speech', '对白气泡'], ['thought', '思绪气泡'], ['caption', '旁白框'], ['sfx', '拟声字']] as const
+const SHOT_SIZES = (ownedLocale: LangCode) => ([['extreme-wide', comicUiTextV1(ownedLocale, 'msg_6c8fdaea6b')], ['wide', comicUiTextV1(ownedLocale, 'msg_813c670d5c')], ['full', comicUiTextV1(ownedLocale, 'msg_bdd621401a')], ['medium', comicUiTextV1(ownedLocale, 'msg_9f5579e35c')], ['close-up', comicUiTextV1(ownedLocale, 'msg_4c5520c4cf')], ['extreme-close-up', comicUiTextV1(ownedLocale, 'msg_1ea74a0fc8')], ['insert', comicUiTextV1(ownedLocale, 'msg_edb664a1e6')]] as const)
+const SHOT_ANGLES = (ownedLocale: LangCode) => ([['eye-level', comicUiTextV1(ownedLocale, 'msg_3f2e434fee')], ['high', comicUiTextV1(ownedLocale, 'msg_7d5f06405a')], ['low', comicUiTextV1(ownedLocale, 'msg_7c58bdb093')], ['overhead', comicUiTextV1(ownedLocale, 'msg_2462c4fc43')], ['dutch', comicUiTextV1(ownedLocale, 'msg_8e0b3ae226')]] as const)
+const SHOT_MOVEMENTS = (ownedLocale: LangCode) => ([['static', comicUiTextV1(ownedLocale, 'msg_2e925050b6')], ['pan', comicUiTextV1(ownedLocale, 'msg_6420817cf7')], ['tilt', comicUiTextV1(ownedLocale, 'msg_0fbe16da8a')], ['track', comicUiTextV1(ownedLocale, 'msg_745f7356c7')], ['zoom', comicUiTextV1(ownedLocale, 'msg_d5403ae39e')], ['handheld', comicUiTextV1(ownedLocale, 'msg_11c81ff6f4')]] as const)
+const LETTERING_KINDS = (ownedLocale: LangCode) => ([['speech', comicUiTextV1(ownedLocale, 'msg_46f83ed593')], ['thought', comicUiTextV1(ownedLocale, 'msg_9d76373f3f')], ['caption', comicUiTextV1(ownedLocale, 'msg_d1f013336a')], ['sfx', comicUiTextV1(ownedLocale, 'msg_b331769f24')]] as const)
 
 export default function ComicPanelInspector({
   readOnly=false,
@@ -91,7 +94,9 @@ export default function ComicPanelInspector({
   removeAsset,
   act,
 }: Props) {
-  if (!editingPanel) return <aside className="comic-inspector"><p>选择一格开始编辑。</p></aside>
+  useTranslation()
+
+  if (!editingPanel) return <aside className="comic-inspector"><p>{comicUiTextV1(getLang(), 'msg_3e237e3688')}</p></aside>
 
   const patchPanel = (patch: Partial<ComicPanel>) => setEditingPanel({ ...editingPanel, ...patch })
   const patchShot = (patch: Partial<ComicPanel['shot']>) => patchPanel({ shot: { ...editingPanel.shot, ...patch } })
@@ -103,47 +108,47 @@ export default function ComicPanelInspector({
   return (
     <aside className="comic-inspector"><fieldset disabled={readOnly}>
       <header>
-        <div><strong>格 {editingPanel.order + 1}</strong><small>{editingPanel.stableKey}</small></div>
+        <div><strong>{comicUiTextV1(getLang(), 'msg_250a12882d', { p0: String(editingPanel.order + 1) })}</strong><small>{editingPanel.stableKey}</small></div>
         <select value={editingPanel.status} onChange={(event) => patchPanel({ status: event.target.value as ComicPanel['status'] })}>
-          <option value="draft">草稿</option>
-          <option value="reviewed">已审定</option>
-          <option value="locked">锁定</option>
+          <option value="draft">{comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</option>
+          <option value="reviewed">{comicUiTextV1(getLang(), 'msg_28b7978380')}</option>
+          <option value="locked">{comicUiTextV1(getLang(), 'msg_ff9872a023')}</option>
         </select>
       </header>
       <section data-comic-content="layout">
-        <h3>画框与镜头</h3>
-        <p className="comic-section-hint">镜头要服务这一格唯一的可画瞬间，避免把连续动作塞进同一画面。</p>
+        <h3>{comicUiTextV1(getLang(), 'msg_f9bdca5ef4')}</h3>
+        <p className="comic-section-hint">{comicUiTextV1(getLang(), 'msg_b7df0212a4')}</p>
         <div className="comic-number-grid">
           {(['x', 'y', 'width', 'height'] as const).map((key) => (
             <label key={key}>{key}<input type="number" min={0} max={1} step={0.01} value={editingPanel.frame[key]} onChange={(event) => patchPanel({ frame: { ...editingPanel.frame, [key]: Number(event.target.value) } })} /></label>
           ))}
         </div>
         <div className="comic-select-grid">
-          <label className="comic-field"><span>景别</span><select value={editingPanel.shot.size} onChange={(event) => patchShot({ size: event.target.value as ComicPanel['shot']['size'] })}>{SHOT_SIZES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label className="comic-field"><span>机位</span><select value={editingPanel.shot.angle} onChange={(event) => patchShot({ angle: event.target.value as ComicPanel['shot']['angle'] })}>{SHOT_ANGLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label className="comic-field"><span>动势</span><select value={editingPanel.shot.movement} onChange={(event) => patchShot({ movement: event.target.value as ComicPanel['shot']['movement'] })}>{SHOT_MOVEMENTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_a17a09842c')}</span><select value={editingPanel.shot.size} onChange={(event) => patchShot({ size: event.target.value as ComicPanel['shot']['size'] })}>{SHOT_SIZES(getLang()).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_f43578c9ee')}</span><select value={editingPanel.shot.angle} onChange={(event) => patchShot({ angle: event.target.value as ComicPanel['shot']['angle'] })}>{SHOT_ANGLES(getLang()).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_e33276aef5')}</span><select value={editingPanel.shot.movement} onChange={(event) => patchShot({ movement: event.target.value as ComicPanel['shot']['movement'] })}>{SHOT_MOVEMENTS(getLang()).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         </div>
-        <label className="comic-field"><span>构图与视觉焦点</span><textarea value={editingPanel.shot.composition} onChange={(event) => patchShot({ composition: event.target.value })} placeholder="例如：人物置于右下三分点，门框形成前景，视线指向下一格" /></label>
-        <label className="comic-field"><span>这一格的定格瞬间</span><textarea value={editingPanel.moment ?? ''} onChange={e=>patchPanel({moment:e.target.value})}/></label>
-        <label className="comic-field"><span>叙事功能</span><select value={editingPanel.narrativeFunction ?? 'develop'} onChange={e=>patchPanel({narrativeFunction:e.target.value})}>{[['establish','建立场景'],['develop','推进'],['reveal','揭示'],['reaction','反应'],['turn','转折'],['climax','高潮'],['resolution','收束'],['transition','过渡']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-        <label className="comic-field"><span>这一格的可见动作</span><textarea value={editingPanel.action} onChange={(event) => patchPanel({ action: event.target.value })} placeholder="只写摄像机能看到的一瞬间" /></label>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_a1eb6f0724')}</span><textarea value={editingPanel.shot.composition} onChange={(event) => patchShot({ composition: event.target.value })} placeholder={comicUiTextV1(getLang(), 'msg_bffd22be4e')} /></label>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_75c33e56fd')}</span><textarea value={editingPanel.moment ?? ''} onChange={e=>patchPanel({moment:e.target.value})}/></label>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_7ab283ecc6')}</span><select value={editingPanel.narrativeFunction ?? 'develop'} onChange={e=>patchPanel({narrativeFunction:e.target.value})}>{[['establish',comicUiTextV1(getLang(), 'msg_1482f0f57e')],['develop',comicUiTextV1(getLang(), 'msg_e0ff6ac57a')],['reveal',comicUiTextV1(getLang(), 'msg_8fc24fdd45')],['reaction',comicUiTextV1(getLang(), 'msg_ccc8f43267')],['turn',comicUiTextV1(getLang(), 'msg_1545435365')],['climax',comicUiTextV1(getLang(), 'msg_24d894eab1')],['resolution',comicUiTextV1(getLang(), 'msg_16c15f5a54')],['transition',comicUiTextV1(getLang(), 'msg_b5d8ead366')]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_f9a6c0ee92')}</span><textarea value={editingPanel.action} onChange={(event) => patchPanel({ action: event.target.value })} placeholder={comicUiTextV1(getLang(), 'msg_6a9807761e')} /></label>
       </section>
       <section data-comic-content="media">
-        <h3>成图裁切</h3>
+        <h3>{comicUiTextV1(getLang(), 'msg_dbd3b74b21')}</h3>
         <div className="comic-select-grid">
-          <label>适配<select value={editingPanel.imageTransform.fit} onChange={(event) => patchTransform({ fit: event.target.value as ComicPanel['imageTransform']['fit'] })}><option value="cover">铺满裁切</option><option value="contain">完整显示</option></select></label>
+          <label>{comicUiTextV1(getLang(), 'msg_72891f7a3b')}<select value={editingPanel.imageTransform.fit} onChange={(event) => patchTransform({ fit: event.target.value as ComicPanel['imageTransform']['fit'] })}><option value="cover">{comicUiTextV1(getLang(), 'msg_2bd69f7646')}</option><option value="contain">{comicUiTextV1(getLang(), 'msg_530aa02103')}</option></select></label>
           {([
-            ['scale', '缩放', 0.1, 5, 0.05],
-            ['offsetX', '水平偏移', -1, 1, 0.01],
-            ['offsetY', '垂直偏移', -1, 1, 0.01],
-            ['rotation', '旋转角度', -180, 180, 1],
+            ['scale', comicUiTextV1(getLang(), 'msg_b762aec769'), 0.1, 5, 0.05],
+            ['offsetX', comicUiTextV1(getLang(), 'msg_df114744eb'), -1, 1, 0.01],
+            ['offsetY', comicUiTextV1(getLang(), 'msg_f39150c244'), -1, 1, 0.01],
+            ['rotation', comicUiTextV1(getLang(), 'msg_0798f8c3df'), -180, 180, 1],
           ] as const).map(([key, label, min, max, step]) => (
             <label key={key}>{label}<input type="number" min={min} max={max} step={step} value={editingPanel.imageTransform[key]} onChange={(event) => patchTransform({ [key]: Number(event.target.value) })} /></label>
           ))}
         </div>
       </section>
       <section data-comic-content="layout">
-        <h3>来源与连续性</h3>
+        <h3>{comicUiTextV1(getLang(), 'msg_6c63be8383')}</h3>
         <div className="comic-check-list">
           {units.map((unit) => (
             <label key={unit.id}>
@@ -175,36 +180,36 @@ export default function ComicPanelInspector({
                   />
                   {subject.label}
                 </label>
-                {continuity && <input value={continuity.note} placeholder="本格连续性备注" onChange={(event) => patchPanel({ continuityRefs: editingPanel.continuityRefs.map((ref) => ref.subjectKey === subject.stableKey ? { ...ref, note: event.target.value } : ref) })} />}
+                {continuity && <input value={continuity.note} placeholder={comicUiTextV1(getLang(), 'msg_5d2c5b3adc')} onChange={(event) => patchPanel({ continuityRefs: editingPanel.continuityRefs.map((ref) => ref.subjectKey === subject.stableKey ? { ...ref, note: event.target.value } : ref) })} />}
               </div>
             )
           })}
         </div>
       </section>
       <section data-comic-content="media">
-        <h3>视觉 Prompt</h3>
-        <h4>主体状态</h4><ComicFields value={editingPanel.subjectStates ?? []} options={{subjectKey:subjects.map(s=>({value:s.stableKey,label:s.label}))}} onChange={v=>patchPanel({subjectStates:v as ComicPanel['subjectStates']})}/><button disabled={!subjects.length} onClick={()=>patchPanel({subjectStates:[...(editingPanel.subjectStates??[]),{subjectKey:subjects[0].stableKey,costume:'',condition:'',props:[],position:''}]})}>添加主体状态</button>
-        <h4>画面保留区</h4><ComicFields value={editingPanel.protectedAreas??[]} onChange={v=>patchPanel({protectedAreas:v as ComicPanel['protectedAreas']})}/><button onClick={()=>patchPanel({protectedAreas:[...(editingPanel.protectedAreas??[]),{x:0.05,y:0.05,width:0.3,height:0.2}]})}>添加保留区</button>
-        <p className="comic-section-hint">系统会把镜头、相邻格、角色状态、视觉圣经和排字安全区编译进最终生图请求。</p>
-        <label className="comic-field"><span>本格补充指令</span><textarea value={editingPanel.visualPrompt} onChange={(event) => patchPanel({ visualPrompt: event.target.value })} /></label>
-        <label className="comic-field"><span>负向约束</span><textarea value={editingPanel.negativePrompt} onChange={(event) => patchPanel({ negativePrompt: event.target.value })} /></label>
+        <h3>{comicUiTextV1(getLang(), 'msg_a17a490a70')}</h3>
+        <h4>{comicUiTextV1(getLang(), 'msg_e4bef169c8')}</h4><ComicFields value={editingPanel.subjectStates ?? []} options={{subjectKey:subjects.map(s=>({value:s.stableKey,label:s.label}))}} onChange={v=>patchPanel({subjectStates:v as ComicPanel['subjectStates']})}/><button disabled={!subjects.length} onClick={()=>patchPanel({subjectStates:[...(editingPanel.subjectStates??[]),{subjectKey:subjects[0].stableKey,costume:'',condition:'',props:[],position:''}]})}>{comicUiTextV1(getLang(), 'msg_c18e3026ab')}</button>
+        <h4>{comicUiTextV1(getLang(), 'msg_bcd9b4d8fd')}</h4><ComicFields value={editingPanel.protectedAreas??[]} onChange={v=>patchPanel({protectedAreas:v as ComicPanel['protectedAreas']})}/><button onClick={()=>patchPanel({protectedAreas:[...(editingPanel.protectedAreas??[]),{x:0.05,y:0.05,width:0.3,height:0.2}]})}>{comicUiTextV1(getLang(), 'msg_b813becb52')}</button>
+        <p className="comic-section-hint">{comicUiTextV1(getLang(), 'msg_7418bcdff2')}</p>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_08e9ceb8f7')}</span><textarea value={editingPanel.visualPrompt} onChange={(event) => patchPanel({ visualPrompt: event.target.value })} /></label>
+        <label className="comic-field"><span>{comicUiTextV1(getLang(), 'msg_11f90573c9')}</span><textarea value={editingPanel.negativePrompt} onChange={(event) => patchPanel({ negativePrompt: event.target.value })} /></label>
       </section>
       <section data-comic-content="lettering">
-        <h3>本地排字</h3>
+        <h3>{comicUiTextV1(getLang(), 'msg_291e05b7f2')}</h3>
         {editingPanel.lettering.map((item, index) => (
           <article className="comic-lettering" key={item.id}>
             <div>
-              <select value={item.kind} onChange={(event) => patchLettering(index, { kind: event.target.value as ComicLetteringItemV1['kind'] })}>{LETTERING_KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-              <select value={item.direction} onChange={(event) => patchLettering(index, { direction: event.target.value as ComicLetteringItemV1['direction'] })}><option value="horizontal">横排</option><option value="vertical">竖排</option></select>
+              <select value={item.kind} onChange={(event) => patchLettering(index, { kind: event.target.value as ComicLetteringItemV1['kind'] })}>{LETTERING_KINDS(getLang()).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+              <select value={item.direction} onChange={(event) => patchLettering(index, { direction: event.target.value as ComicLetteringItemV1['direction'] })}><option value="horizontal">{comicUiTextV1(getLang(), 'msg_bf11c90e73')}</option><option value="vertical">{comicUiTextV1(getLang(), 'msg_1e845c0991')}</option></select>
               <button onClick={() => patchPanel({ lettering: editingPanel.lettering.filter((_, itemIndex) => itemIndex !== index) })}><Trash2 /></button>
             </div>
-            <textarea aria-label={`排字内容 ${index+1}`} value={item.text} onChange={(event) => patchLettering(index, { text: event.target.value })} />
+            <textarea aria-label={comicUiTextV1(getLang(), 'msg_f9bd99b2ed', { p0: String(index+1) })} value={item.text} onChange={(event) => patchLettering(index, { text: event.target.value })} />
             <div className="comic-select-grid">
-              <label>字体<select value={item.fontFamily} onChange={e=>patchLettering(index,{fontFamily:e.target.value as ComicLetteringItemV1['fontFamily']})}><option value="storyforge-sans">无衬线</option><option value="storyforge-serif">衬线</option></select></label>
-              {(['fontSize','strokeWidth','zIndex'] as const).map((k,i)=><label key={k}>{['字号','描边宽度','图层顺序'][i]}<input type="number" value={item[k]} onChange={e=>patchLettering(index,{[k]:Number(e.target.value)})}/></label>)}
-              {(['textColor','fillColor','strokeColor'] as const).map((k,i)=><label key={k}>{['文字颜色','填充颜色','描边颜色'][i]}<input value={item[k]} onChange={e=>patchLettering(index,{[k]:e.target.value})}/></label>)}
-              <label>气泡尾部<input type="checkbox" checked={!!item.tail} onChange={e=>patchLettering(index,{tail:e.target.checked?{x:0.5,y:0.8}:null})}/></label>
-              {item.tail&&(['x','y'] as const).map(k=><label key={k}>尾部 {k}<input type="number" min={0} max={1} step={0.01} value={item.tail![k]} onChange={e=>patchLettering(index,{tail:{...item.tail!,[k]:Number(e.target.value)}})}/></label>)}
+              <label>{comicUiTextV1(getLang(), 'msg_078838da42')}<select value={item.fontFamily} onChange={e=>patchLettering(index,{fontFamily:e.target.value as ComicLetteringItemV1['fontFamily']})}><option value="storyforge-sans">{comicUiTextV1(getLang(), 'msg_26ae4ba26a')}</option><option value="storyforge-serif">{comicUiTextV1(getLang(), 'msg_8059e059b3')}</option></select></label>
+              {(['fontSize','strokeWidth','zIndex'] as const).map((k,i)=><label key={k}>{[comicUiTextV1(getLang(), 'msg_f71561b5af'),comicUiTextV1(getLang(), 'msg_c0aa8919a8'),comicUiTextV1(getLang(), 'msg_7405cf3b52')][i]}<input type="number" value={item[k]} onChange={e=>patchLettering(index,{[k]:Number(e.target.value)})}/></label>)}
+              {(['textColor','fillColor','strokeColor'] as const).map((k,i)=><label key={k}>{[comicUiTextV1(getLang(), 'msg_f21ef4aba5'),comicUiTextV1(getLang(), 'msg_54f5431ad3'),comicUiTextV1(getLang(), 'msg_d86fd32b7c')][i]}<input value={item[k]} onChange={e=>patchLettering(index,{[k]:e.target.value})}/></label>)}
+              <label>{comicUiTextV1(getLang(), 'msg_65c869de29')}<input type="checkbox" checked={!!item.tail} onChange={e=>patchLettering(index,{tail:e.target.checked?{x:0.5,y:0.8}:null})}/></label>
+              {item.tail&&(['x','y'] as const).map(k=><label key={k}>{comicUiTextV1(getLang(), 'msg_88d9071fe8')}{k}<input type="number" min={0} max={1} step={0.01} value={item.tail![k]} onChange={e=>patchLettering(index,{tail:{...item.tail!,[k]:Number(e.target.value)}})}/></label>)}
             </div>
             <div className="comic-number-grid">
               {(['x', 'y', 'width', 'height'] as const).map((key) => (
@@ -213,20 +218,20 @@ export default function ComicPanelInspector({
             </div>
           </article>
         ))}
-        <button onClick={() => patchPanel({ lettering: [...editingPanel.lettering, newLettering()] })}><Plus />增加排字</button>
+        <button onClick={() => patchPanel({ lettering: [...editingPanel.lettering, newLettering()] })}><Plus />{comicUiTextV1(getLang(), 'msg_79b478bc5b')}</button>
       </section>
       <section data-comic-content="layout">
-        <h3>格结构操作</h3>
+        <h3>{comicUiTextV1(getLang(), 'msg_38f7082838')}</h3>
         <div className="comic-inline-actions">
-          <button onClick={() => void act(() => splitComicPanelV1({ scope, panelId: editingPanel.id!, expectedRevision: editingPanel.revision, direction: 'vertical' }))}><Scissors />左右拆格</button>
-          <button onClick={() => void act(() => splitComicPanelV1({ scope, panelId: editingPanel.id!, expectedRevision: editingPanel.revision, direction: 'horizontal' }))}><Scissors />上下拆格</button>
+          <button onClick={() => void act(() => splitComicPanelV1({ locale:getLang(), scope, panelId: editingPanel.id!, expectedRevision: editingPanel.revision, direction: 'vertical' }))}><Scissors />{comicUiTextV1(getLang(), 'msg_d8ad94279a')}</button>
+          <button onClick={() => void act(() => splitComicPanelV1({ scope, panelId: editingPanel.id!, expectedRevision: editingPanel.revision, direction: 'horizontal' }))}><Scissors />{comicUiTextV1(getLang(), 'msg_c2e5f0bf49')}</button>
           {(() => {
             const next = currentGroup?.panels[editingPanel.order + 1]
-            return next ? <button onClick={() => void act(() => mergeComicPanelsV1({ scope, firstPanelId: editingPanel.id!, secondPanelId: next.id!, expectedFirstRevision: editingPanel.revision, expectedSecondRevision: next.revision }))}><Merge />与下一格合并</button> : null
+            return next ? <button onClick={() => void act(() => mergeComicPanelsV1({ scope, firstPanelId: editingPanel.id!, secondPanelId: next.id!, expectedFirstRevision: editingPanel.revision, expectedSecondRevision: next.revision }))}><Merge />{comicUiTextV1(getLang(), 'msg_a66f3824d1')}</button> : null
           })()}
           {groups.length > 1 && (
             <select
-              aria-label="跨页移动"
+              aria-label={comicUiTextV1(getLang(), 'msg_7800466d9a')}
               defaultValue=""
               onChange={(event) => {
                 const target = groups.find((group) => group.page.id === Number(event.target.value))
@@ -241,35 +246,34 @@ export default function ComicPanelInspector({
                 event.currentTarget.value = ''
               }}
             >
-              <option value="">移至其他页…</option>
-              {groups.filter((group) => group.page.id !== currentGroup?.page.id && group.panels.length < 9).map((group) => <option key={group.page.id} value={group.page.id}>第 {group.page.order + 1} 页</option>)}
+              <option value="">{comicUiTextV1(getLang(), 'msg_6a3a2c5244')}</option>
+              {groups.filter((group) => group.page.id !== currentGroup?.page.id && group.panels.length < 9).map((group) => <option key={group.page.id} value={group.page.id}>{comicUiTextV1(getLang(), 'msg_548f02eaf5', { p0: String(group.page.order + 1) })}</option>)}
             </select>
           )}
         </div>
       </section>
-      <button className="comic-save-panel" onClick={savePanel} disabled={busy || editingPanel.status === 'locked'}><Save />保存格、排字与裁切</button>
+      <button className="comic-save-panel" onClick={savePanel} disabled={busy || editingPanel.status === 'locked'}><Save />{comicUiTextV1(getLang(), 'msg_bdad0c7626')}</button>
       <section data-comic-content="media">
-        <h3>图片候选</h3>
+        <h3>{comicUiTextV1(getLang(), 'msg_76de71ddb7')}</h3>
         <div className="comic-rights">
-          <textarea value={rights.declaration} onChange={(event) => rights.setDeclaration(event.target.value)} placeholder="来源与权利声明" />
-          <select value={rights.commercialUse} onChange={(event) => rights.setCommercialUse(event.target.value as ComicRightsState['commercialUse'])}><option value="unknown">商用未知</option><option value="allowed">允许商用</option><option value="restricted">限制商用</option></select>
-          <select value={rights.redistribution} onChange={(event) => rights.setRedistribution(event.target.value as ComicRightsState['redistribution'])}><option value="unknown">再分发未知</option><option value="allowed">允许再分发</option><option value="restricted">限制再分发</option></select>
+          <textarea value={rights.declaration} onChange={(event) => rights.setDeclaration(event.target.value)} placeholder={comicUiTextV1(getLang(), 'msg_7bc9b775ce')} />
+          <select value={rights.commercialUse} onChange={(event) => rights.setCommercialUse(event.target.value as ComicRightsState['commercialUse'])}><option value="unknown">{comicUiTextV1(getLang(), 'msg_3fac5aa74b')}</option><option value="allowed">{comicUiTextV1(getLang(), 'msg_5382c46c0d')}</option><option value="restricted">{comicUiTextV1(getLang(), 'msg_1d1c0aaddf')}</option></select>
+          <select value={rights.redistribution} onChange={(event) => rights.setRedistribution(event.target.value as ComicRightsState['redistribution'])}><option value="unknown">{comicUiTextV1(getLang(), 'msg_6f28105079')}</option><option value="allowed">{comicUiTextV1(getLang(), 'msg_d9630ea86d')}</option><option value="restricted">{comicUiTextV1(getLang(), 'msg_34f8d7edef')}</option></select>
         </div>
         <div className="comic-inline-actions">
-          <button onClick={() => void generateMedia(false)} disabled={busy}><Sparkles />生成/恢复</button>
-          <button onClick={() => void generateMedia(true)} disabled={busy}><RefreshCw />明确再生成</button>
-          {busy && abortRef.current && <button onClick={() => abortRef.current?.abort()}><X />取消请求</button>}
+          <button onClick={() => void generateMedia(false)} disabled={busy}><Sparkles />{comicUiTextV1(getLang(), 'msg_bfc137d2f8')}</button>
+          <button onClick={() => void generateMedia(true)} disabled={busy}><RefreshCw />{comicUiTextV1(getLang(), 'msg_0c91667a86')}</button>
+          {busy && abortRef.current && <button onClick={() => abortRef.current?.abort()}><X />{comicUiTextV1(getLang(), 'msg_6f88b3b88f')}</button>}
           <label className="comic-upload">
-            <ImagePlus />上传替换
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
+            <ImagePlus />{comicUiTextV1(getLang(), 'msg_458cfed686')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
           </label>
         </div>
         <div className="comic-gallery">
           {panelAssets.map((asset) => (
             <article key={asset.stableKey} className={editingPanel.selectedMediaAssetKey === asset.stableKey ? 'selected' : ''}>
-              {assetUrls[asset.stableKey] ? <img src={assetUrls[asset.stableKey]} alt="漫画格候选" /> : <div>验证图片中…</div>}
+              {assetUrls[asset.stableKey] ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(getLang(), 'msg_e866871fe5')} /> : <div>{comicUiTextV1(getLang(), 'msg_30883c0103')}</div>}
               <small>{asset.origin} · {asset.quality.width}×{asset.quality.height}</small>
-              <footer><button onClick={() => selectAsset(asset)}><Check />选用</button><button onClick={() => void removeAsset(asset)}><Trash2 /></button></footer>
+              <footer><button onClick={() => selectAsset(asset)}><Check />{comicUiTextV1(getLang(), 'msg_ecf4837014')}</button><button onClick={() => void removeAsset(asset)}><Trash2 /></button></footer>
             </article>
           ))}
         </div>

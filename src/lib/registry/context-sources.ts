@@ -1,3 +1,4 @@
+import { prepareComicGenerationLocaleV1, comicGenerationTextV1 } from '../../i18n/comic-generation'
 import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import { formatStoryTimelineContext, formatStoryTimelineTargetContext, formatCharacterRelationsContext, formatStoryArcsContext, formatRetrievedPassagesContext, formatCharacterPassagesContext } from '../narrative/context-text'
@@ -605,6 +606,9 @@ async function readScreenplayReviewIssuesContext(input: AssembleContextInput): P
 }
 
 async function readComicVisualBibleContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic' || !root.visualBible || root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) return ''
   const [subjects, assets] = await Promise.all([
@@ -613,9 +617,9 @@ async function readComicVisualBibleContext(input: AssembleContextInput): Promise
   ])
   const availableKeys = new Set(assets.filter(asset => asset.disposition === 'available').map(asset => asset.stableKey))
   return [
-    `【漫画视觉圣经｜manifest v${root.visualBibleSourceManifestVersion}】`,
+    comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_df86a79c5b', { p0: String(root.visualBibleSourceManifestVersion) }),
     JSON.stringify(root.visualBible),
-    '【视觉条目】',
+    comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_6f76fdef2f'),
     ...subjects.sort((left, right) => left.stableKey.localeCompare(right.stableKey)).map(subject => JSON.stringify({
       stableKey: subject.stableKey,
       kind: subject.kind,
@@ -629,20 +633,29 @@ async function readComicVisualBibleContext(input: AssembleContextInput): Promise
 }
 
 async function readComicScriptBeatsContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic') return ''
   const rows = await db.comicScriptBeats.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
-  return rows.length ? ['【已确认漫画脚本节拍】', ...rows.map(row => `${row.stableKey}｜第${row.chapterNumber}章｜${row.narrativeFunction}｜${row.visualAction}｜对白意图：${row.dialogueIntent || '-'}｜情绪：${row.emotion}｜facts ${row.causalFactKeys.join(',')}｜decisions ${row.decisionKeys.join(',')}｜sources ${row.sourceUnitKeys.join(',')}`)].join('\n') : ''
+  return rows.length ? [comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_fd8843dccb'), ...rows.map(row => comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_0f1c2fd45e', { p0: String(row.stableKey), p1: String(row.chapterNumber), p2: String(row.narrativeFunction), p3: String(row.visualAction), p4: String(row.dialogueIntent || '-'), p5: String(row.emotion), p6: String(row.causalFactKeys.join(',')), p7: String(row.decisionKeys.join(',')), p8: String(row.sourceUnitKeys.join(',')) }))].join('\n') : ''
 }
 
 async function readComicPagePlansContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic') return ''
   const rows = await db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
-  return rows.length ? ['【已确认漫画分页与页节奏】', ...rows.map(row => `${row.stableKey}｜页${row.pageNumber}｜第${row.chapterNumber}章｜${row.goal}｜beats ${row.beatKeys.join(',')}｜页末：${row.endReveal || '-'}｜翻页：${row.pageTurn}｜${row.expectedPanelCount}格｜文字预算${row.textBudget}字`)].join('\n') : ''
+  return rows.length ? [comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_07efce9e1d'), ...rows.map(row => comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_7c780f6410', { p0: String(row.stableKey), p1: String(row.pageNumber), p2: String(row.chapterNumber), p3: String(row.goal), p4: String(row.beatKeys.join(',')), p5: String(row.endReveal || '-'), p6: String(row.pageTurn), p7: String(row.expectedPanelCount), p8: String(row.textBudget) }))].join('\n') : ''
 }
 
 async function readComicSelectedMediaContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic') return ''
   const [pages, assets, subjects] = await Promise.all([
@@ -653,26 +666,32 @@ async function readComicSelectedMediaContext(input: AssembleContextInput): Promi
   const pageIds = pages.flatMap(page => page.id == null ? [] : [page.id]); const panels = pageIds.length ? await db.comicPanels.where('pageId').anyOf(pageIds).toArray() : []
   const selected = new Set([...panels.flatMap(panel => panel.selectedMediaAssetKey ? [panel.selectedMediaAssetKey] : []), ...subjects.flatMap(subject => subject.selectedMediaAssetKey ? [subject.selectedMediaAssetKey] : [])])
   const rows = assets.filter(asset => selected.has(asset.stableKey) && asset.disposition === 'available')
-  return rows.length ? ['【漫画已选媒资元数据｜不等同于视觉观察】', ...rows.map(asset => JSON.stringify({ assetKey: asset.stableKey, role: asset.role, origin: asset.origin, panelKey: panels.find(panel => panel.id === asset.panelId)?.stableKey ?? null, subjectKey: asset.subjectKey, contentHashEvidence: asset.requestHash ?? null, referenceAssetKeys: asset.referenceAssetKeys, providerReceipt: asset.providerReceipt, rights: asset.rights, quality: asset.quality }))].join('\n') : ''
+  return rows.length ? [comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_ef8b0feb68'), ...rows.map(asset => JSON.stringify({ assetKey: asset.stableKey, role: asset.role, origin: asset.origin, panelKey: panels.find(panel => panel.id === asset.panelId)?.stableKey ?? null, subjectKey: asset.subjectKey, contentHashEvidence: asset.requestHash ?? null, referenceAssetKeys: asset.referenceAssetKeys, providerReceipt: asset.providerReceipt, rights: asset.rights, quality: asset.quality }))].join('\n') : ''
 }
 
 async function readComicReviewIssuesContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic') return ''
   const rows = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).filter(row => row.status === 'open').toArray()
-  return rows.length ? ['【开放漫画审查问题】', ...rows.map(row => `${row.stableKey}｜${row.category}/${row.severity}｜page ${row.pageKey}${row.panelKey ? ` panel ${row.panelKey}` : ''}${row.subjectKey ? ` subject ${row.subjectKey}` : ''}${row.assetKey ? ` asset ${row.assetKey}` : ''}｜${row.problem}｜证据：${row.evidence}｜建议：${row.suggestion}`)].join('\n') : ''
+  return rows.length ? [comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_4e5faf2042'), ...rows.map(row => comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_b660e64711', { p0: String(row.stableKey), p1: String(row.category), p2: String(row.severity), p3: String(row.pageKey), p4: String(row.panelKey ? ` panel ${row.panelKey}` : ''), p5: String(row.subjectKey ? ` subject ${row.subjectKey}` : ''), p6: String(row.assetKey ? ` asset ${row.assetKey}` : ''), p7: String(row.problem), p8: String(row.evidence), p9: String(row.suggestion) }))].join('\n') : ''
 }
 
 async function readComicCurrentPagesContext(input: AssembleContextInput): Promise<string> {
+  const preparing=prepareComicGenerationLocaleV1(input.locale??'zh-CN')
+  await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
+
   const root = await requireTargetAdaptation(input)
   if (root.medium !== 'comic' || !input.comicPageIds?.length) return ''
   const pages = await db.comicPages.bulkGet(input.comicPageIds)
-  if (pages.some(page => !page || page.adaptationProjectId !== root.id || page.workId !== root.workId)) throw new Error('[comic-context] 页面选择越界')
+  if (pages.some(page => !page || page.adaptationProjectId !== root.id || page.workId !== root.workId)) throw new Error(comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_0338849bdb'))
   const pageIds = (pages as NonNullable<typeof pages[number]>[]).map(page => page.id!)
   const panels = await db.comicPanels.where('pageId').anyOf(pageIds).toArray()
-  return ['【当前漫画页格】', ...(pages as NonNullable<typeof pages[number]>[]).map(page => [
-    `--- ${page.stableKey}｜第 ${page.chapterNumber} 章｜页序 ${page.order + 1}｜${page.status} ---`,
-    `摘要：${page.summary}`,
+  return [comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_74529ad67d'), ...(pages as NonNullable<typeof pages[number]>[]).map(page => [
+    comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_f40f1cef95', { p0: String(page.stableKey), p1: String(page.chapterNumber), p2: String(page.order + 1), p3: String(page.status) }),
+    comicGenerationTextV1(input.locale ?? 'zh-CN', 'msg_543a452a36', { p0: String(page.summary) }),
     ...panels.filter(panel => panel.pageId === page.id).sort((left, right) => left.order - right.order).map(panel => JSON.stringify({
       stableKey: panel.stableKey,
       order: panel.order,

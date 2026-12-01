@@ -1,3 +1,7 @@
+import { comicOwnedDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
+import { getLang, useTranslation } from '../../i18n'
+
+import { comicUiTextV1, comicUiNoticeV1 } from '../../i18n/comic-ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Download, FileJson, Lock, Printer, RefreshCw, X } from 'lucide-react'
 import type {
@@ -46,68 +50,71 @@ export default function ComicQaPanel({
   safeName,
   act,
 }: Props) {
+  useTranslation()
+
   const [releases, setReleases] = useState<CreationReleaseV1[]>([])
   const reloadReleases = useCallback(async () => setReleases(await listComicReleasesV1(scope)), [scope])
   useEffect(() => { void reloadReleases() }, [reloadReleases])
   const publish = async (tier: 'storyboard' | 'visual') => {
-    await act(() => publishComicReleaseV1({ scope, expectedAdaptationRevision: adaptation.revision, tier }), tier === 'visual' ? '漫画视觉版已发布' : '漫画分镜版已发布')
+const ownedRequestLocale=getLang()
+
+    await act(() => publishComicReleaseV1({ locale:ownedRequestLocale, scope, expectedAdaptationRevision: adaptation.revision, tier }), comicUiNoticeV1(tier === 'visual' ? 'msg_92b3a8d324' : 'msg_481dbc6581'))
     await reloadReleases()
   }
   return (
     <section className="comic-qa">
       <header>
         <div>
-          <strong>确定性 QA</strong>
+          <strong>{comicUiTextV1(getLang(), 'msg_641aae3e37')}</strong>
           <small>
             {quality
-              ? `${quality.pageCount} 页 · ${quality.panelCount} 格 · ${quality.selectedPanelCount} 格已选片`
-              : '点击重新检查生成报告'}
+              ? comicUiTextV1(getLang(), 'msg_c7ccb46885', { p0: String(quality.pageCount), p1: String(quality.panelCount), p2: String(quality.selectedPanelCount) })
+              : comicUiTextV1(getLang(), 'msg_d48db2c9fd')}
           </small>
         </div>
         <button onClick={() => void runQuality()}>
           <RefreshCw />
-          重新检查
-        </button>
+          {comicUiTextV1(getLang(), 'msg_c25fb86b1e')}</button>
       </header>
       {quality && (
         <>
           <div className="comic-release-tiers">
             <article className={quality.canStoryboardRelease ? 'ready' : 'blocked'}>
-              <span>STORYBOARD RELEASE</span>
-              <strong>{quality.canStoryboardRelease ? '专业分镜版就绪' : '专业分镜版未就绪'}</strong>
-              <p>冻结脚本、分页、页格、阅读顺序、视觉锚点和本地排字，可直接交给画师继续制作。</p>
+              <span>{comicUiTextV1(getLang(), 'msg_adde11bb5d')}</span>
+              <strong>{quality.canStoryboardRelease ? comicUiTextV1(getLang(), 'msg_33148c3d6f') : comicUiTextV1(getLang(), 'msg_f38dcdc2d1')}</strong>
+              <p>{comicUiTextV1(getLang(), 'msg_6fb574f589')}</p>
             </article>
             <article className={quality.canVisualRelease ? 'ready' : 'blocked'}>
-              <span>VISUAL RELEASE</span>
-              <strong>{quality.canVisualRelease ? '视觉成品版就绪' : `${quality.visualBlockers.length} 项视觉阻断`}</strong>
-              <p>每格必须拥有已选成图，并通过角色连续性、作者验图、权利和媒资完整性检查。</p>
+              <span>{comicUiTextV1(getLang(), 'msg_079f109027')}</span>
+              <strong>{quality.canVisualRelease ? comicUiTextV1(getLang(), 'msg_2a56693b23') : comicUiTextV1(getLang(), 'msg_52f8605e92', { p0: String(quality.visualBlockers.length) })}</strong>
+              <p>{comicUiTextV1(getLang(), 'msg_e9821cda08')}</p>
             </article>
           </div>
           <div className={`comic-qa-summary ${quality.canStoryboardRelease ? 'valid' : 'invalid'}`}>
             {quality.canStoryboardRelease ? <Check /> : <X />}
-            <strong>{quality.canStoryboardRelease ? '可发布专业分镜版' : '分镜版发布已阻止'}</strong>
+            <strong>{quality.canStoryboardRelease ? comicUiTextV1(getLang(), 'msg_70adfa70c3') : comicUiTextV1(getLang(), 'msg_9d18f33fd0')}</strong>
             <span>
-              视觉版{quality.canVisualRelease ? '已就绪' : `仍有 ${quality.visualBlockers.length} 项阻断`} · {quality.issues.filter((issue) => issue.level === 'warning').length} 个警告
-            </span>
+              {comicUiTextV1(getLang(), 'msg_fedc7d0058', { p0: String(quality.canVisualRelease ? comicUiTextV1(getLang(), 'msg_ab27f80d04') : comicUiTextV1(getLang(), 'msg_b3dc73781b', { p0: String(quality.visualBlockers.length) })), p1: String(quality.issues.filter((issue) => issue.level === 'warning').length) })}</span>
           </div>
-          {!quality.canStoryboardRelease && <ul>{quality.storyboardBlockers.map((blocker, index) => <li key={`story-${index}`} className="error"><code>storyboard-gate</code><span>{blocker}</span></li>)}</ul>}
+          {!quality.canStoryboardRelease && <ul>{quality.storyboardBlockers.map((blocker, index) => <li key={`story-${index}`} className="error"><code>{comicUiTextV1(getLang(), 'msg_4ffcca55ec')}</code><span>{comicOwnedDiagnosticTextV1(getLang(),blocker)}</span></li>)}</ul>}
           <ul>
             {quality.issues.map((issue, index) => (
               <li key={`${issue.code}-${index}`} className={issue.level}>
                 <code>{issue.code}</code>
-                <span>{issue.message}</span>
+                <span>{comicOwnedDiagnosticTextV1(getLang(),issue.message)}</span>
                 <small>{[issue.pageKey, issue.panelKey].filter(Boolean).join(' / ')}</small>
               </li>
             ))}
           </ul>
         </>
       )}
-      <div className="comic-export-heading"><span>DELIVERY</span><strong>导出与不可变发布</strong><small>分镜资料与结构可以随时带走；成品图片导出遵守视觉 QA 门禁。</small></div>
+      <div className="comic-export-heading"><span>{comicUiTextV1(getLang(), 'msg_9f4029f12d')}</span><strong>{comicUiTextV1(getLang(), 'msg_59f00ac5fe')}</strong><small>{comicUiTextV1(getLang(), 'msg_6e606f6620')}</small></div>
       <div className="comic-export-grid">
         <button
           onClick={() => downloadText(
-            `${safeName(work.title)}-分镜脚本.md`,
+            comicUiTextV1(getLang(), 'msg_93b5c528c1', { p0: String(safeName(work.title)) }),
             renderComicStoryboardTextV1({
+              locale: getLang(),
               title: work.title,
               targetSpec: adaptation.targetSpec,
               pages: groups.map((group) => ({ ...group, assetDataUrls: {} })),
@@ -115,11 +122,10 @@ export default function ComicQaPanel({
           )}
         >
           <Download />
-          分镜脚本
-        </button>
+          {comicUiTextV1(getLang(), 'msg_4b81fe4792')}</button>
         <button
           onClick={() => downloadText(
-            `${safeName(work.title)}-结构.json`,
+            comicUiTextV1(getLang(), 'msg_0837987bbc', { p0: String(safeName(work.title)) }),
             JSON.stringify({
               version: 1,
               work: { title: work.title },
@@ -135,28 +141,23 @@ export default function ComicQaPanel({
           )}
         >
           <FileJson />
-          结构 JSON
-        </button>
+          {comicUiTextV1(getLang(), 'msg_7345322e1b')}</button>
         <button onClick={() => void exportArchive('png-zip')} disabled={busy}>
           <Download />
-          PNG ZIP
-        </button>
+          {comicUiTextV1(getLang(), 'msg_fad7422171')}</button>
         <button onClick={() => void exportArchive('webp-zip')} disabled={busy}>
           <Download />
-          WebP ZIP
-        </button>
+          {comicUiTextV1(getLang(), 'msg_4b9395bd97')}</button>
         <button onClick={() => void exportArchive('cbz')} disabled={busy}>
           <Download />
-          CBZ
-        </button>
+          {comicUiTextV1(getLang(), 'msg_042b51ad8e')}</button>
         <button onClick={() => void exportPdf()} disabled={busy}>
           <Printer />
-          PDF 打印
-        </button>
-        <button className="primary" onClick={() => void publish('storyboard')} disabled={busy || adaptation.status === 'complete' || !quality?.canStoryboardRelease}><Lock />发布不可变分镜版</button>
-        <button className="primary" onClick={() => void publish('visual')} disabled={busy || adaptation.status === 'complete' || !quality?.canVisualRelease}><Lock />发布不可变视觉版</button>
+          {comicUiTextV1(getLang(), 'msg_efed5ff970')}</button>
+        <button className="primary" onClick={() => void publish('storyboard')} disabled={busy || adaptation.status === 'complete' || !quality?.canStoryboardRelease}><Lock />{comicUiTextV1(getLang(), 'msg_2ec41bded4')}</button>
+        <button className="primary" onClick={() => void publish('visual')} disabled={busy || adaptation.status === 'complete' || !quality?.canVisualRelease}><Lock />{comicUiTextV1(getLang(), 'msg_93b86f8589')}</button>
       </div>
-      <div className="comic-release-list">{releases.length ? releases.map(release => { let tier = '版本'; try { tier = JSON.parse(release.manifestJson).tier === 'visual' ? '视觉版' : '分镜版' } catch { /* read codec will expose corruption when opened */ } return <article key={release.id}><strong>v{release.version} · {tier} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString()} · {release.contentHash.slice(0, 12)}</small></article> }) : <p>尚无发布版本。发布后 manifest 与视觉 Blob（仅视觉版）都由 Release 强引用冻结。</p>}</div>
+      <div className="comic-release-list">{releases.length ? releases.map(release => { let tier = comicUiTextV1(getLang(), 'msg_5f76b2bf82'); try { tier = JSON.parse(release.manifestJson).tier === 'visual' ? comicUiTextV1(getLang(), 'msg_07d87292af') : comicUiTextV1(getLang(), 'msg_d0c1f84a72') } catch { /* read codec will expose corruption when opened */ } return <article key={release.id}><strong>v{release.version} · {tier} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString(getLang())} · {release.contentHash.slice(0, 12)}</small></article> }) : <p>{comicUiTextV1(getLang(), 'msg_9060330cb8')}</p>}</div>
     </section>
   )
 }

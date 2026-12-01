@@ -1,3 +1,4 @@
+import { ComicMessageErrorV1 } from '../../i18n/comic-diagnostics'
 import { comicLetteringOverflowsV1 } from './renderers'
 import { db } from '../db/schema'
 import type { ComicMediaAsset, ComicPanel, ComicVisualSubject, WorkspaceScope } from '../types'
@@ -35,7 +36,7 @@ function push(issues: ComicQualityIssueV1[], issue: ComicQualityIssueV1): void {
 export async function inspectComicQualityV1(scopeInput: WorkspaceScope): Promise<ComicQualityReportV1> {
   const scope = await resolveScope({ scope: scopeInput })
   const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
-  if (!root?.id || root.medium !== 'comic') throw new Error('[comic-qa] 当前 Work 不是漫画改编')
+  if (!root?.id || root.medium !== 'comic') throw new ComicMessageErrorV1('msg_17c6bad96e')
   const key = [root.id, root.activeSourceManifestVersion] as [number, number]
   const [pages, assets, subjects, facts, decisions, beats, pagePlans, reviewIssues] = await Promise.all([
     db.comicPages.where('adaptationProjectId').equals(root.id).sortBy('order'),
@@ -97,11 +98,11 @@ export async function inspectComicQualityV1(scopeInput: WorkspaceScope): Promise
           try {
             assertComicMediaAssetV1(asset)
             const blob = await readImage(asset.blobObjectId)
-            if (blob.width !== asset.quality.width || blob.height !== asset.quality.height || blob.mimeType !== asset.quality.mimeType) throw new Error('asset 与 Blob 尺寸/MIME 不一致')
-            if (blob.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || blob.height < root.targetSpec.imageCapabilityRequirement.minimumHeight) throw new Error('所选成图低于目标规格最小尺寸')
-            if (asset.rights.commercialUse !== 'allowed' || asset.rights.redistribution !== 'allowed') throw new Error('所选成图未明确允许商用与再分发')
+            if (blob.width !== asset.quality.width || blob.height !== asset.quality.height || blob.mimeType !== asset.quality.mimeType) throw new ComicMessageErrorV1('msg_d6a3418748')
+            if (blob.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || blob.height < root.targetSpec.imageCapabilityRequirement.minimumHeight) throw new ComicMessageErrorV1('msg_fe1556a9ff')
+            if (asset.rights.commercialUse !== 'allowed' || asset.rights.redistribution !== 'allowed') throw new ComicMessageErrorV1('msg_fd8b26b584')
             const expectedReferences = panel.continuityRefs.flatMap(ref => subjectByKey.get(ref.subjectKey)?.selectedMediaAssetKey ?? [])
-            if (asset.origin === 'generated' && expectedReferences.some(key => !asset.referenceAssetKeys.includes(key))) throw new Error('生成请求未实际传输所选 Subject 参考图，不能作为视觉成品证据')
+            if (asset.origin === 'generated' && expectedReferences.some(key => !asset.referenceAssetKeys.includes(key))) throw new ComicMessageErrorV1('msg_5d71728ead')
           } catch (error) { push(issues, { level: 'error', code: 'selected-blob-invalid', pageKey: page.stableKey, panelKey: panel.stableKey, message: error instanceof Error ? error.message : '所选成图 Blob 校验失败。' }) }
         }
       }

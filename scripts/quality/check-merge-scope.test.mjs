@@ -1349,3 +1349,13 @@ test('screenplay language changes retain whole native production, frozen exports
     for(const suite of ['R-I18N-screenplay.test.tsx','R-033-original-import-entry.test.ts','R-033-original-current-work.test.ts'])assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
   }
 })
+
+test('comic resources, art, standalone movie and shared source reads select the complete product closure',()=>{
+  for(const file of ['src/i18n/domains/comic-ui/es.json','src/i18n/domains/comic-showcase/de.json','src/i18n/comic-image.ts',
+    'src/lib/comic/image-request-guard.ts','src/pages/ComicPage.tsx','src/hooks/useAdaptationSourceContent.ts',
+    'showcase/comic/before-the-gun/locales/fr/source-novel.md','public/demo-assets/last-letter/locales.json']){
+    const selected=plan([file],present)
+    for(const suite of ['R-I18N-comic.test.tsx','R-I18N-comic-lifecycle.test.ts','R-I18N-comic-reader.test.tsx','R-COMIC1-complete-workflow.test.ts','R-COMIC2-professional-pipeline.test.ts','R-ADAPTCORE1-source-manifest.test.ts'])assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
+    if(file==='src/hooks/useAdaptationSourceContent.ts')assert.ok(selected.units.includes('tests/regression/R-I18N-screenplay.test.tsx'))
+  }
+})

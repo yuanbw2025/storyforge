@@ -1,3 +1,4 @@
+import type { ComicUiNoticeV1 } from '../../i18n/comic-ui'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type {
   ComicMediaAsset,
@@ -34,7 +35,7 @@ export interface ComicSubjectDraft {
 
 export type ComicStudioAction = (
   action: () => Promise<unknown>,
-  success?: string,
+  success?: string | ComicUiNoticeV1,
 ) => Promise<void>
 
 export type StateSetter<T> = Dispatch<SetStateAction<T>>

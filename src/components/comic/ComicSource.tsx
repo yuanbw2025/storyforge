@@ -1,3 +1,6 @@
+import { getLang, useTranslation } from '../../i18n'
+
+import { comicUiTextV1 } from '../../i18n/comic-ui'
 import { useAdaptationSourceContent } from '../../hooks/useAdaptationSourceContent'
 import type { AdaptationProject, AdaptationSourceUnit, WorkspaceScope } from '../../lib/types'
 
@@ -6,24 +9,26 @@ export default function ComicSource({ scope, root, units }: {
   root: AdaptationProject
   units: AdaptationSourceUnit[]
 }) {
+  useTranslation()
+
   const { selected, content, error, busy, read } = useAdaptationSourceContent(scope, root)
-  const sourceKinds = { work: '作品信息', 'outline-node': '大纲', chapter: '正文' }
+  const sourceKinds = { work: comicUiTextV1(getLang(), 'msg_9c91ccc4c4'), 'outline-node': comicUiTextV1(getLang(), 'msg_79fadbc2db'), chapter: comicUiTextV1(getLang(), 'msg_d661c3d96d') }
   return <section className="cp-source">
-    <h3>本次改编的原作范围</h3>
-    <p>固定来源 v{root.activeSourceManifestVersion} · {units.length} 个单元。原小说与漫画分别保存。</p>
+    <h3>{comicUiTextV1(getLang(), 'msg_f9775106c5')}</h3>
+    <p>{comicUiTextV1(getLang(), 'msg_4014964d95', { p0: String(root.activeSourceManifestVersion), p1: String(units.length) })}</p>
     <div className="cp-source-layout">
-      <nav aria-label="原作来源单元">
+      <nav aria-label={comicUiTextV1(getLang(), 'msg_a6f2a6b98d')}>
         {units.map(unit => <button type="button" className={selected === unit.sourceUnitKey ? 'active' : ''}
           aria-pressed={selected === unit.sourceUnitKey} disabled={busy} key={unit.sourceUnitKey}
           onClick={() => void read(unit.sourceUnitKey)}>
           <span className="cp-source-unit-title">{unit.label}</span>
-          <small className="cp-source-unit-meta"><span>{sourceKinds[unit.sourceKind]}</span><span>{unit.wordCount} 字</span></small>
+          <small className="cp-source-unit-meta"><span>{sourceKinds[unit.sourceKind]}</span><span>{comicUiTextV1(getLang(), 'msg_f2cdc29eed', { p0: String(unit.wordCount) })}</span></small>
         </button>)}
       </nav>
-      <article aria-label="原作内容" aria-busy={busy}>
+      <article aria-label={comicUiTextV1(getLang(), 'msg_b6241a6f4a')} aria-busy={busy}>
         {error && <p role="alert">{error}</p>}
-        {busy ? <p role="status">读取原文…</p> : content ? <pre>{content}</pre>
-          : <p>{selected ? '此来源单元没有可显示的文本。' : '选择来源单元，查看原文证据。原作已变化时，请先核对更新提示。'}</p>}
+        {busy ? <p role="status">{comicUiTextV1(getLang(), 'msg_3d0ef515e0')}</p> : content ? <pre>{content}</pre>
+          : <p>{selected ? comicUiTextV1(getLang(), 'msg_5def0cf8cd') : comicUiTextV1(getLang(), 'msg_e1dc5b389a')}</p>}
       </article>
     </div>
   </section>

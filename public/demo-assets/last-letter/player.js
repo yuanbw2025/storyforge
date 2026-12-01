@@ -1,8 +1,20 @@
-
 'use strict';
+/* global document, localStorage, location, navigator, window, Image, requestAnimationFrame */
+const bootMessages=JSON.parse(document.getElementById('localeEmergency').textContent);
+const storageKey='sf_lang', codes=Object.keys(bootMessages);
+const matchLocale=value=>{if(typeof value!=='string')return null;const normalized=value.toLowerCase().replaceAll('_','-');return codes.find(code=>code.toLowerCase()===normalized)??codes.find(code=>code.split('-')[0].toLowerCase()===normalized.split('-')[0])??null};
+let saved;try{saved=localStorage.getItem(storageKey)}catch{/* Browser storage may be disabled. */}
+const requested=matchLocale(new URLSearchParams(location.search).get('lang'));
+let locale=requested??matchLocale(saved)??(navigator.languages??[navigator.language]).map(matchLocale).find(Boolean)??'en';
+if(requested)try{localStorage.setItem(storageKey,requested)}catch{/* Browser storage may be disabled. */}
+const showStartupFailure=()=>{const copy=bootMessages[locale];document.documentElement.lang=locale;document.title=copy.title+' · StoryForge';document.querySelector('main').hidden=true;document.getElementById('startup-failure').hidden=false;for(const key of ['title','message','reload','back'])document.getElementById('startup-'+key).textContent=copy[key];document.getElementById('startup-reload').onclick=()=>location.reload();document.documentElement.removeAttribute('data-locale-pending')};
+(async function initializeMovie(){
+let pack;try{const response=await fetch('./locales.json',{cache:'no-cache'});if(!response.ok)throw Error('MOVIE_LOCALE_LOAD_FAILED');pack=await response.json();if(pack.version!==1||pack.languageStorageKey!==storageKey||!pack.locales||codes.some(code=>!pack.locales[code]))throw Error('MOVIE_LOCALE_METADATA');const required=["title","originalTitle","documentTitle","motionStories","returnLink","cinemaLabel","canvasLabel","kicker","tagline","preparing","hint","compareBadge","progress","play","pause","restart","compare","resumeMotion","soundOn","soundOff","audioUnavailable","volume","fullscreen","browserFullscreen","meta","note","creditLine","place","sent","arrived","ending","end","framePreparing","playFilm","frameFailure","loadFailure","loadFailed","caption0","caption1","caption2","caption3","caption4","caption5","caption6","caption7","caption8"];for(const code of codes)if(required.some(key=>typeof pack.locales[code][key]!=='string'))throw Error('MOVIE_LOCALE_INCOMPLETE')}catch{showStartupFailure();return}
+const t=(key,params={})=>{const message=pack.locales[locale][key];if(typeof message!=='string')throw Error('MISSING_MOVIE_MESSAGE:'+key);return message.replace(/\{(p\d+)\}/g,(_match,key)=>{if(params[key]===undefined)throw Error('MISSING_MOVIE_PARAMETER:'+key);return String(params[key])})};
+
 const $=id=>document.getElementById(id),canvas=$('film'),ctx=canvas.getContext('2d',{alpha:false});
 const W=1920,H=1080,DURATION=50,images={},sound=$('sound');sound.volume=.85;
-let time=0,playing=false,started=false,ready=false,compare=false,staticTime=0,lastStamp=0,audioGood=true,playRequest=0;
+let time=0,playing=false,started=false,ready=false,compare=false,staticTime=0,lastStamp=0,audioGood=true,playRequest=0,loadedImages=0,loadFailure=null,fullscreenUnavailable=false;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const fade=(t,a,b,d=.7)=>smooth((t-a)/d)*smooth((b-t)/d);
@@ -33,35 +45,25 @@ function shot(index,t){const tt=compare?staticTime:t;let p=clamp((tt-scenes[inde
  if(index===4){portrait(tt,1.055+p*.045,-40-p*32,26+p*17,true);if(!compare)glow(1920,700,1000,'#ffc479',.075+p*.07)}
  if(index===5){plate('train',1.045+p*.02,0,-8);woman(tt,515,365,580);if(!compare){mist(t,1.4,true);rain(t,.55*(1-p),true);motes(t,.7)}vignette(.55);fill('#06101b',.18+p*.36)}
 }
-const captions=[
- [1.2,5.0,'这座车站，已经停运了十年。'],
- [5.1,7.85,'今晚，我却收到一张回程票。'],
- [8.8,12.5,'寄信人，是十年前离开的妈妈。'],
- [12.7,15.85,'停了十年的表，忽然走了。'],
- [17,20.3,'信上只有一句话：'],
- [20.4,23.9,'「别怕，最后一班车会等你。」'],
- [27.2,31.9,'远处，有人轻轻叫了我的名字。'],
- [34,37.8,'原来，她不是来带我走的。'],
- [38,41.8,'她只是想，再送我一次回家。']
-];
-function render(t){ctx.clearRect(0,0,W,H);fill('#04080c');let index=Math.min(5,scenes.findIndex((s,i)=>i<6&&t>=s&&t<scenes[i+1]));if(index<0)index=5;shot(index,t);
+const captions=[[1.2,5.0,'caption0'],[5.1,7.85,'caption1'],[8.8,12.5,'caption2'],[12.7,15.85,'caption3'],[17,20.3,'caption4'],[20.4,23.9,'caption5'],[27.2,31.9,'caption6'],[34,37.8,'caption7'],[38,41.8,'caption8']];
+function render(frameTime){ctx.clearRect(0,0,W,H);fill('#04080c');let index=Math.min(5,scenes.findIndex((s,i)=>i<6&&frameTime>=s&&frameTime<scenes[i+1]));if(index<0)index=5;shot(index,frameTime);
  // Brief editorial dissolves, with one headlight match flash at the arrival.
- if(!compare&&index>0){let d=t-scenes[index];if(d<.58){ctx.save();ctx.globalAlpha=1-smooth(d/.58);shot(index-1,scenes[index]-.001);ctx.restore()}}
- if(!compare&&t>=24&&t<24.55)fill('#f5d8ad',Math.sin((t-24)/.55*Math.PI)*.20);
+ if(!compare&&index>0){let d=frameTime-scenes[index];if(d<.58){ctx.save();ctx.globalAlpha=1-smooth(d/.58);shot(index-1,scenes[index]-.001);ctx.restore()}}
+ if(!compare&&frameTime>=24&&frameTime<24.55)fill('#f5d8ad',Math.sin((frameTime-24)/.55*Math.PI)*.20);
  // Cinematic framing with open, readable subtitle space.
  let top=ctx.createLinearGradient(0,0,0,220);top.addColorStop(0,'#02070db0');top.addColorStop(1,'transparent');ctx.fillStyle=top;ctx.fillRect(0,0,W,220);
  let bottom=ctx.createLinearGradient(0,830,0,H);bottom.addColorStop(0,'transparent');bottom.addColorStop(1,'#010408ed');ctx.fillStyle=bottom;ctx.fillRect(0,830,W,250);
  ctx.fillStyle='#03070a';ctx.fillRect(0,0,W,54);ctx.fillRect(0,H-54,W,54);
- if(t<7.8){let a=fade(t,.5,7.8,.8);text('山间旧站 · 23:59',112,142,19,'#b8cbd0','left',a,'sans-serif');ctx.save();ctx.globalAlpha=a*.6;ctx.fillStyle='#d0b883';ctx.fillRect(112,158,38,1);ctx.restore()}
- if(index===1){let a=fade(t,9,15.8,.65);text('十年前寄出',115,255,19,'#c4b28e','left',a,'sans-serif');text('今夜抵达',112,315,39,'#ede3ce','left',a)}
- for(let [a,b,s] of captions){let o=fade(t,a,b,.35);if(o>0)text(s,W/2,969,29,'#f1eadd','center',o)}
- if(t>=42){let a=smooth((t-42.8)/1.3);spaced('末班来信',W/2,485,87,22,'#f2e5cc',a);text('T H E   L A S T   L E T T E R',W/2,540,17,'#dfceb0','center',a,'sans-serif');text('有些告别，绕了很远的路，才终于抵达。',W/2,641,24,'#e2d9c8','center',smooth((t-44.2)/1.3));text('终',W/2,894,19,'#aeae9e','center',smooth((t-47)/1))}
- if(t<1)fill('#02060b',1-smooth(t));if(t>49)fill('#02060b',smooth((t-49)/1)*.22);
+ if(frameTime<7.8){let a=fade(frameTime,.5,7.8,.8);text(t('place'),112,142,19,'#b8cbd0','left',a,'sans-serif');ctx.save();ctx.globalAlpha=a*.6;ctx.fillStyle='#d0b883';ctx.fillRect(112,158,38,1);ctx.restore()}
+ if(index===1){let a=fade(frameTime,9,15.8,.65);text(t('sent'),115,255,19,'#c4b28e','left',a,'sans-serif');text(t('arrived'),112,315,39,'#ede3ce','left',a)}
+ for(let [a,b,s] of captions){let o=fade(frameTime,a,b,.35);if(o>0)text(t(s),W/2,969,29,'#f1eadd','center',o)}
+ if(frameTime>=42){let a=smooth((frameTime-42.8)/1.3);spaced(t('title'),W/2,485,87,22,'#f2e5cc',a);text(t('originalTitle'),W/2,540,17,'#dfceb0','center',a,'sans-serif');text(t('ending'),W/2,641,24,'#e2d9c8','center',smooth((frameTime-44.2)/1.3));text(t('end'),W/2,894,19,'#aeae9e','center',smooth((frameTime-47)/1))}
+ if(frameTime<1)fill('#02060b',1-smooth(frameTime));if(frameTime>49)fill('#02060b',smooth((frameTime-49)/1)*.22);
  // Fine deterministic texture is animated only during playback.
- if(!compare){ctx.save();ctx.globalAlpha=.018;ctx.fillStyle='#d0e1de';for(let i=0;i<800;i++){let seed=i+Math.floor(t*12)*311;ctx.fillRect(hash(seed)*W,hash(seed+921)*H,1.2,1.2)}ctx.restore()}
+ if(!compare){ctx.save();ctx.globalAlpha=.018;ctx.fillStyle='#d0e1de';for(let i=0;i<800;i++){let seed=i+Math.floor(frameTime*12)*311;ctx.fillRect(hash(seed)*W,hash(seed+921)*H,1.2,1.2)}ctx.restore()}
 }
 function poster(){portrait(18,1.015,0,0);vignette(.25);ctx.fillStyle='#03070a';ctx.fillRect(0,0,W,36);ctx.fillRect(0,H-36,W,36)}
-function updateUI(){let seconds=Math.min(50,Math.floor(time));$('clock').textContent=`00:${String(seconds).padStart(2,'0')} / 00:50`;$('seek').value=time;$('play').textContent=playing?'暂停':'播放';$('play').setAttribute('aria-label',playing?'暂停':'播放')}
+function updateUI(){let seconds=Math.min(50,Math.floor(time));$('clock').textContent=`00:${String(seconds).padStart(2,'0')} / 00:50`;$('seek').value=time;$('play').textContent=t(playing?'pause':'play');$('play').setAttribute('aria-label',t(playing?'pause':'play'))}
 async function play(){
   if(!ready)return;
   const request=++playRequest;
@@ -76,7 +78,7 @@ async function play(){
     });
     if(request!==playRequest)return;
     sound.currentTime=time;await sound.play();audioGood=true;
-  }catch(e){audioGood=false;$('mute').textContent='声音不可用';sound.pause()}
+  }catch{audioGood=false;$('mute').textContent=t('audioUnavailable');sound.pause()}
   if(request!==playRequest){sound.pause();return}
   playing=true;lastStamp=performance.now();updateUI();
 }
@@ -85,14 +87,27 @@ function pause(){++playRequest;playing=false;sound.pause();updateUI()}
 function seek(t){time=clamp(t,0,DURATION);sound.currentTime=time;staticTime=time;started=true;$('cover').classList.add('hide');render(time);updateUI()}
 function tick(stamp){let dt=Math.min(.15,(stamp-lastStamp)/1000);lastStamp=stamp;if(playing){time=audioGood&&!sound.paused?sound.currentTime:time+dt;if(time>=DURATION-.025){time=DURATION;pause()}render(time);updateUI()}requestAnimationFrame(tick)}
 $('start').onclick=play;$('play').onclick=()=>playing?pause():play();$('restart').onclick=()=>{seek(0);play()};$('seek').oninput=e=>seek(+e.target.value);
-$('mute').onclick=()=>{sound.muted=!sound.muted;$('mute').textContent=sound.muted?'声音 关':'声音 开';$('mute').setAttribute('aria-pressed',sound.muted)};
-$('volume').oninput=e=>{sound.volume=+e.target.value;sound.muted=false;$('mute').textContent='声音 开';$('mute').setAttribute('aria-pressed','false')};
-$('compare').onclick=()=>{compare=!compare;staticTime=time;$('compare').classList.toggle('active',compare);$('compare').textContent=compare?'恢复动效':'静帧对照';$('compare').setAttribute('aria-pressed',compare);$('badge').classList.toggle('show',compare);if(started)render(time)};
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('cinema').requestFullscreen()}catch(e){$('full').textContent='请使用浏览器全屏'}};
+$('mute').onclick=()=>{sound.muted=!sound.muted;$('mute').textContent=t(sound.muted?'soundOff':'soundOn');$('mute').setAttribute('aria-pressed',sound.muted)};
+$('volume').oninput=e=>{sound.volume=+e.target.value;sound.muted=false;$('mute').textContent=t('soundOn');$('mute').setAttribute('aria-pressed','false')};
+$('compare').onclick=()=>{compare=!compare;staticTime=time;$('compare').classList.toggle('active',compare);$('compare').textContent=t(compare?'resumeMotion':'compare');$('compare').setAttribute('aria-pressed',compare);$('badge').classList.toggle('show',compare);if(started)render(time)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('cinema').requestFullscreen()}catch{fullscreenUnavailable=true;$('full').textContent=t('browserFullscreen')}};
 document.addEventListener('keydown',e=>{if(!ready||e.altKey||e.ctrlKey||e.metaKey)return;if(['INPUT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();playing?pause():play()}if(e.code==='ArrowRight'){e.preventDefault();seek(time+5)}if(e.code==='ArrowLeft'){e.preventDefault();seek(time-5)}if(e.key==='f')$('full').click()});
 sound.addEventListener('ended',()=>{time=DURATION;pause();render(time)});
 window.movie={renderAt(t){pause();seek(t)},play,pause,get time(){return time},get ready(){return ready},get playing(){return playing},duration:DURATION};
-async function load(){try{let loaded=0;await Promise.all(['station','woman','watch','train','portrait','blink','train-layer','track-plate'].map(name=>new Promise((resolve,reject)=>{let im=new Image;im.onload=()=>{images[name]=im;loaded++;$('startLabel').textContent=`正在准备画面 ${loaded} / 8`;resolve()};im.onerror=()=>reject(new Error('画面加载失败：'+name));im.src='assets/'+name+'.webp'})));await document.fonts.ready;buildBlink();ready=true;poster();for(const id of ['start','play','restart','seek','compare'])$(id).disabled=false;$('startLabel').textContent='播放完整短片';requestAnimationFrame(tick)}catch(e){$('loadStatus').className='error';$('loadStatus').textContent=e.message+'。请保留 assets 文件夹，刷新后重试。';$('startLabel').textContent='加载失败'}}load();
+
+function renderLoadFailure(){ $('loadStatus').className='error';$('loadStatus').textContent=t('loadFailure',{p0:loadFailure?.assetName?t('frameFailure',{p0:loadFailure.assetName}):t('loadFailed')});$('startLabel').textContent=t('loadFailed') }
+function applyLocale(){
+ document.documentElement.lang=locale;document.title=t('documentTitle',{p0:t('title')});
+ for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n,{p0:node.dataset.i18n==='creditLine'?2026:DURATION});
+ for(const node of document.querySelectorAll('[data-i18n-aria]'))node.setAttribute('aria-label',t(node.dataset.i18nAria,{p0:t('title')}));
+ $('loadStatus').textContent=t('hint',{p0:DURATION});$('startLabel').textContent=t(ready?'playFilm':loadedImages?'framePreparing':'preparing',{p0:loadedImages,p1:8});
+ $('compare').textContent=t(compare?'resumeMotion':'compare');$('mute').textContent=t(!audioGood?'audioUnavailable':sound.muted?'soundOff':'soundOn');$('full').textContent=t(fullscreenUnavailable?'browserFullscreen':'fullscreen');
+ if(loadFailure)renderLoadFailure();updateUI();if(ready){if(started)render(time);else poster()}document.documentElement.removeAttribute('data-locale-pending');
+}
+window.addEventListener('storage',event=>{if(event.key!==storageKey)return;let storage;try{storage=localStorage}catch{return}if(event.storageArea!==storage)return;const next=matchLocale(event.newValue);if(!next||next===locale)return;locale=next;applyLocale()});
+async function load(){try{await Promise.all(['station','woman','watch','train','portrait','blink','train-layer','track-plate'].map(name=>new Promise((resolve,reject)=>{let im=new Image;im.onload=()=>{images[name]=im;loadedImages++;$('startLabel').textContent=t('framePreparing',{p0:loadedImages,p1:8});resolve()};im.onerror=()=>{const error=new Error('MOVIE_FRAME_LOAD_FAILED');error.assetName=name;reject(error)};im.src='assets/'+name+'.webp'})));await document.fonts.ready;buildBlink();ready=true;poster();for(const id of ['start','play','restart','seek','compare'])$(id).disabled=false;$('startLabel').textContent=t('playFilm');requestAnimationFrame(tick)}catch(e){$('loadStatus').className='error';loadFailure=e;renderLoadFailure()}}applyLocale();load();
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',pause);
+
+})().catch(showStartupFailure);

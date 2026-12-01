@@ -9848,6 +9848,304 @@
           "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
         }
       ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "6ae6e041a2415025fbb756e17b42ae2bb15c0c39dbbdf2ed69736f702297f938",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "4a5eca47ab7425af21519f1a4f6d803855311c2b5c785d5f6b429e4cbee9f1f0",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "7d1d9e2b83d2bead40b27143868af86ed5bb8254ea0633c48aaafe407221fc38",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "3e11679cdc694b08d6997ac81166489210a29216511dd1b59c58063de6e2cbb8",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "e6835eb65d55ae307a7f25e8c85fe332486c5dc1887536af62145e3b682e46fd",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "public/demo-assets/last-letter/index.html",
+      "contentHash": "5594bd32b847d0895f1ef321634277a9758ca31d76b33bdec2af897073ddebb4",
+      "literalHash": "cf2449dbc5efd63b1dee8e4ce8521c75d6aab34985fdc1dd518ff92c4d54d20a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The five Chinese emergency and JavaScript-disabled recovery messages are the validated zh-CN members of complete six-locale resources. The dependency-free resource gate checks the embedded emergency catalog and each noscript language; the real browser suite checks native startup failures.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/check-resources.mjs",
+          "sha256": "9ebef92dcfe6722bdfa59085b22089869310a5bff17e71bb058f09d306a24275"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/components/comic/ComicShowcase.tsx",
+      "contentHash": "2127509141eed5bad16ae860d63fac2c22ce5e59b7fdaa1ef1bcc8c7a3c3135d",
+      "literalHash": "70a4db241a9c885bd3cfdda0b56deef0362ef2f9c40d756d10bdd73a2109f28f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This template is the static standalone player URL with the existing global locale encoded as the lang query. It is routing syntax, not rendered product copy. The real gallery and player checks verify one shared locale and exact read-only navigation.",
+      "evidence": [
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        },
+        {
+          "path": "tests/e2e/comic-motion-showcase.spec.ts",
+          "sha256": "c22ea26d14fc8bc0a9e04c326a2a5396dfd6994d2a3099fbe74ab5c76595be60"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/image-request-guard.ts",
+      "contentHash": "cf2439009e5353b2c868d8a41021ed0d225b3b911a4ba62250f070d2e4221ca3",
+      "literalHash": "7c88d686fd817ab102615bb623071b63f07d362235bf99870acbc7098e85d440",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The comma-separated strings are the exact closed JSON submission key sets, supporting the legacy four-key record and the new truthful transported-hash alias. They never appear as product messages. Malformed, foreign-owner, archived and duplicate evidence is rejected.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-COMIC1-complete-workflow.test.ts",
+          "sha256": "4453eeb569736f2c35027662cd1643a7f0ba1916f0215fab310a9e2b81419b33"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/image-request-guard.ts",
+      "contentHash": "cf2439009e5353b2c868d8a41021ed0d225b3b911a4ba62250f070d2e4221ca3",
+      "literalHash": "1085426a7a5bc2109d699f95d914c1945d16fe54617557bd77ae13d4141cc2c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The comma-separated strings are the exact closed JSON submission key sets, supporting the legacy four-key record and the new truthful transported-hash alias. They never appear as product messages. Malformed, foreign-owner, archived and duplicate evidence is rejected.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-COMIC1-complete-workflow.test.ts",
+          "sha256": "4453eeb569736f2c35027662cd1643a7f0ba1916f0215fab310a9e2b81419b33"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "a3eaaac7b9fa57b068a7197c66ec4ba5a7bbfe22f111d9429504640ba5ef0ac7",
+      "literalHash": "2848eec2cf344920948761b3ebbc7b735a45911ca16010e23fbc3bb01349efa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These template segments are HTML print, @page/CSS and font-family syntax. Native titles, alternative text and page labels are resolved from catalogs; original author and frozen release text remain unchanged. Six-language full lifecycle exports exercise this path.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-lifecycle.test.ts",
+          "sha256": "2601cfa07c3092863f9f099a6c4d164dbe0706262abc870344cfae86db041343"
+        },
+        {
+          "path": "tests/regression/R-I18N-comic.test.tsx",
+          "sha256": "b7e082ead53f324b266b7879a2df5126db015aa2473f91467606e9672aeeb323"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "a3eaaac7b9fa57b068a7197c66ec4ba5a7bbfe22f111d9429504640ba5ef0ac7",
+      "literalHash": "acd266039248e7942b3dc29006865a88ac961b2799349d596d2aa634244dd7f3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These template segments are HTML print, @page/CSS and font-family syntax. Native titles, alternative text and page labels are resolved from catalogs; original author and frozen release text remain unchanged. Six-language full lifecycle exports exercise this path.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-lifecycle.test.ts",
+          "sha256": "2601cfa07c3092863f9f099a6c4d164dbe0706262abc870344cfae86db041343"
+        },
+        {
+          "path": "tests/regression/R-I18N-comic.test.tsx",
+          "sha256": "b7e082ead53f324b266b7879a2df5126db015aa2473f91467606e9672aeeb323"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "7e35346fdfdeb3d8a4201796487babf3dbb302dff7db49149623c9fb0cb93393",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "6032f15add3685881a3a75e7ef251833550e021b6bb4f07b4c9cd5f3025fa2ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "e6b353c593f5af2b89ba71149990bfaa42d60cfab5b29380f9a2f631a82487eb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "10cc1badace8406aa114da52306350cbd5f22aecc5ef2118647d08e51c85cf34",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "df66345c221d396fd21b399ca4dcabcfd19edf7f6c24de294c30fb278746d233",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/showcase-native.ts",
+      "contentHash": "5f27e64bb06ab07fcd3f039e1bb4b5de735b0458754bf9843ea273079957b06f",
+      "literalHash": "561053875f0dfd81f09de80b22e7a3297bb1b28112bd52b2a3b8304d4b596a2c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These strings are SVG lettering/image geometry, XML/ComicInfo metadata and byte-accurate PDF object/graphics syntax. All owned prose comes from the six-language comic-showcase catalogs; only original immutable raster artwork is reused. Real gallery font bounds and canonical export refusal are covered.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-comic-reader.test.tsx",
+          "sha256": "33b465e2a90073e5e2f848f3f6065ab4f4200c846fce4e3b356a3e92f4bccddb"
+        },
+        {
+          "path": "tests/e2e/comic-native-motion.spec.ts",
+          "sha256": "879abcba5716d2bccd411f83f5a58a5044bfa8093104753cc242e7941d9b04b6"
+        }
+      ]
     }
   ]
 }

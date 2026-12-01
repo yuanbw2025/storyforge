@@ -92,6 +92,25 @@ export function checkResources(root) {
   if (!domains.length) throw new Error('Missing product dictionaries')
   /** @type {Record<string, unknown>} */
   const sourceCatalogs = { core: catalogs, emergency }
+  // The read-only movie shares the app locale but boots without the app bundle.
+  const movie = read('public/demo-assets/last-letter/locales.json')
+  if (!record(movie) || movie.version !== 1 || movie.languageStorageKey !== 'sf_lang' || !record(movie.locales)) throw new Error('Invalid movie locale contract')
+  const movieHtml = fs.readFileSync(path.join(root, 'public/demo-assets/last-letter/index.html'), 'utf8')
+  const movieEmergencyText = movieHtml.match(/<script id="localeEmergency" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+  if (!movieEmergencyText) throw new Error('Missing independent movie emergency messages')
+  const movieEmergency = parseResourceJSON(movieEmergencyText, 'movie emergency')
+  if (!record(movieEmergency)) throw new Error('Invalid movie emergency messages')
+  for (const locale of locales) {
+    const messages = movieEmergency[locale]
+    if (!record(messages) || typeof messages.javascriptRequired !== 'string'
+      || !movieHtml.includes(`<p lang="${locale}">${messages.javascriptRequired}</p>`)) throw new Error(`Invalid movie noscript recovery: ${locale}`)
+  }
+  for (const [id, resources] of Object.entries({ 'public:comic-motion': movie.locales, 'public:comic-motion-emergency': movieEmergency })) {
+    const failures = validateMessageCatalogs(resources, locales)
+    if (failures.length) throw new Error(failures.map(issue => `${issue.code} ${id}:${issue.locale}:${issue.key}`).join('\n'))
+    for (const locale of locales) inspect(resources[locale], locale, id)
+    sourceCatalogs[id] = resources
+  }
   for (const domain of domains) {
     const files = fs.readdirSync(path.join(domainsRoot, domain)).filter(file => file.endsWith('.json')).sort()
     if (files.join('|') !== locales.map(locale => `${locale}.json`).sort().join('|')) throw new Error(`Domain locale files differ: ${domain}`)

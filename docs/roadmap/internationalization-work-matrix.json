@@ -571,17 +571,25 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "全部专业步骤、排字/字体/媒资和图像/包导出覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        "tests/regression/R-I18N-comic.test.tsx",
+        "tests/regression/R-I18N-comic-lifecycle.test.ts",
+        "tests/regression/R-I18N-comic-reader.test.tsx",
+        "tests/e2e/comic-native-motion.spec.ts",
+        "tests/e2e/comic-motion-showcase.spec.ts"
+      ],
+      "openIssues": [
+        "Core six-language integration is covered by deterministic product and headless browser checks; real-model, complete product/platform and independent native-language acceptance remain pending."
+      ]
     },
     {
       "id": "I18N-13",
@@ -1311,17 +1319,24 @@
       "entryRoute": "/comic/:pageId?",
       "sources": [
         "src/pages/ComicPage.tsx",
-        "src/components/comic/navigation.ts",
-        "src/lib/comic"
+        "src/components/comic",
+        "src/lib/comic",
+        "src/i18n/domains/comic-ui",
+        "src/i18n/domains/comic-diagnostics",
+        "src/i18n/domains/comic-generation",
+        "src/i18n/domains/comic-image",
+        "src/i18n/domains/comic-showcase",
+        "showcase/comic",
+        "public/demo-assets/last-letter"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "expanded",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1341,8 +1356,16 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
-      "openIssues": []
+      "evidence": [
+        "tests/regression/R-I18N-comic.test.tsx",
+        "tests/regression/R-I18N-comic-lifecycle.test.ts",
+        "tests/regression/R-I18N-comic-reader.test.tsx",
+        "tests/e2e/comic-native-motion.spec.ts",
+        "tests/e2e/comic-motion-showcase.spec.ts"
+      ],
+      "openIssues": [
+        "Core six-language integration is covered by deterministic product and headless browser checks; real-model, complete product/platform and independent native-language acceptance remain pending."
+      ]
     },
     {
       "productId": "independent.motion-drama",
@@ -10075,6 +10098,43 @@
       "remaining": [
         "Other products, shared deep diagnostics, clients/player, help, media, full six-language real-model and platform journeys.",
         "Full product/publication/release acceptance; foreign locales remain not ready."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "comic-119",
+      "date": "2026-12-01",
+      "baseCommit": "1fd2447e3",
+      "status": "comic-core-integrated;complete-product-and-platform-acceptance-pending",
+      "scope": [
+        "Six-language Comic UI, twelve full generation/repair stages, image instructions, finite diagnostics, defaults, cold recovery/adoption and frozen exports.",
+        "Four original comic books: all 25 owned artwork pages with native lettering; shared native PDF/CBZ; twenty complete source-novel editions.",
+        "Standalone motion showcase shares sf_lang, all subtitles/controls/accessibility/failure recovery and state-preserving cross-window switching.",
+        "Compatible image-request aliases prevent reissue across languages; malformed, partial, unknown, archived and foreign evidence blocks; actual request size limits remain."
+      ],
+      "evidence": [
+        {
+          "command": "Affected product/shared paths, exact legacy goldens, native twelve-stage cold lifecycle, original media/backup and source import; strict app/changed-test types, lint and source/resources/routing",
+          "result": "121 distinct passed unit cases across 16 files, 143 Node cases. Incremental source gate reports no unreviewed additions; full-project acceptance remains open."
+        },
+        {
+          "command": "Headless Chromium movie and live gallery; original playback/error/read-only paths; original artwork and native PDF/CBZ verification",
+          "result": "Eight distinct browser cases pass. Five foreign languages cover all 25 native pages with real font bounds; 125 native PNGs rendered/OCR; selected pages visually reviewed, full final gallery has no text-box overflow. Strict seven-page sample PDF/CBZ structure and native metadata pass. Successful browser checks explicitly headless with development-server open:false."
+        },
+        {
+          "command": "Final App/PWA build, passive-catalog/static-asset readback, original bundle budget; fresh deterministic narrative baseline",
+          "result": "Passed; 6x(813 UI +468 diagnostics +56 generation +71 image +72 showcase) messages match actual passive chunks. Static movie assets match source and remain outside precache. 776 current input fingerprints; all prior outcomes/gaps/unsupported/acceptance and old receipt bytes preserved. Unchanged adventure player not rebuilt."
+        }
+      ],
+      "remaining": [
+        "Motion-drama and other independent/derived products, shared deep diagnostics, clients/standalone player, six-language help/media/counting.",
+        "Complete real-model, product, platform and independent native-language acceptance; all foreign locales remain ready:false."
       ],
       "delivery": {
         "localBranch": true,

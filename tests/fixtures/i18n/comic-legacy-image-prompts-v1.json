@@ -1,0 +1,359 @@
+{
+  "sourceCommit": "1fd2447e3",
+  "cases": [
+    {
+      "kind": "panel",
+      "input": {
+        "root": {
+          "medium": "comic",
+          "targetSpec": {
+            "readingDirection": "ltr",
+            "colorMode": "color",
+            "artStyleBrief": "Original style 作者文风"
+          },
+          "visualBible": {
+            "artDirection": "Original direction 作者方向",
+            "linework": "Original line",
+            "palette": [
+              "#112233"
+            ],
+            "lighting": "Original light",
+            "periodAndMaterials": "Original materials",
+            "cameraLanguage": [
+              "Original camera"
+            ],
+            "prohibitedDepictions": [
+              "Original exclusion"
+            ]
+          }
+        },
+        "pagePanels": [
+          {
+            "stableKey": "panel.original",
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 0.5
+            },
+            "narrativeFunction": "develop",
+            "moment": "Original moment 作者瞬间",
+            "action": "Original action 作者动作",
+            "shot": {
+              "size": "wide",
+              "angle": "eye-level",
+              "movement": "static",
+              "composition": "Original composition"
+            },
+            "subjectStates": [
+              {
+                "subjectKey": "subject.original",
+                "costume": "Original costume",
+                "condition": "Original condition",
+                "props": [
+                  "Original prop"
+                ],
+                "position": "Original position"
+              }
+            ],
+            "continuityRefs": [
+              {
+                "subjectKey": "subject.original",
+                "note": "Original continuity note"
+              }
+            ],
+            "protectedAreas": [
+              {
+                "x": 0.1,
+                "y": 0.2,
+                "width": 0.3,
+                "height": 0.2
+              }
+            ],
+            "visualPrompt": "Original visual prompt 作者提示",
+            "negativePrompt": "Original negative prompt 作者禁项"
+          }
+        ],
+        "panel": {
+          "stableKey": "panel.original",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 0.5
+          },
+          "narrativeFunction": "develop",
+          "moment": "Original moment 作者瞬间",
+          "action": "Original action 作者动作",
+          "shot": {
+            "size": "wide",
+            "angle": "eye-level",
+            "movement": "static",
+            "composition": "Original composition"
+          },
+          "subjectStates": [
+            {
+              "subjectKey": "subject.original",
+              "costume": "Original costume",
+              "condition": "Original condition",
+              "props": [
+                "Original prop"
+              ],
+              "position": "Original position"
+            }
+          ],
+          "continuityRefs": [
+            {
+              "subjectKey": "subject.original",
+              "note": "Original continuity note"
+            }
+          ],
+          "protectedAreas": [
+            {
+              "x": 0.1,
+              "y": 0.2,
+              "width": 0.3,
+              "height": 0.2
+            }
+          ],
+          "visualPrompt": "Original visual prompt 作者提示",
+          "negativePrompt": "Original negative prompt 作者禁项"
+        },
+        "subjects": [
+          {
+            "stableKey": "subject.original",
+            "kind": "character",
+            "label": "Original label 作者原名",
+            "design": {
+              "description": "Original identity 作者身份",
+              "silhouette": "Original silhouette",
+              "facialFeatures": "Original face",
+              "hairAndCostume": "Original costume",
+              "palette": [
+                "#112233"
+              ],
+              "materials": [
+                "Original material"
+              ],
+              "distinguishingMarks": [
+                "Original mark"
+              ],
+              "prohibitedChanges": [
+                "Original invariant"
+              ]
+            }
+          }
+        ]
+      },
+      "output": "PRODUCTION TASK: FINISHED SEQUENTIAL ART COMIC PANEL\nCreate one polished, publication-ready comic panel, not a concept sheet, storyboard collage, poster, cover, or multi-panel page.\nFROZEN STORY MOMENT\nNarrative function: develop\nDepict exactly one frozen instant: Original moment 作者瞬间\nVisible action: Original action 作者动作\nCAMERA AND COMPOSITION\nShot: wide; angle: eye-level; camera energy: static\nComposition contract: Original composition\nPanel aspect ratio: 2.000:1; compose for this exact crop, with foreground, midground, and background separation where appropriate.\nReading direction: LTR. Lead the eye toward the next panel without adding arrows or interface graphics.\nTarget finish: color; Original style 作者文风.\nPANEL SEQUENCE CONTEXT — continuity only, do not combine moments\nPrevious panel: page opening\nNext panel: page ending\nLOCKED SUBJECT IDENTITIES\n- CHARACTER Original label 作者原名 [subject.original]\n  identity: Original identity 作者身份\n  silhouette: Original silhouette\n  face: Original face\n  canonical hair/costume: Original costume\n  distinguishing marks: Original mark\n  materials: Original material\n  never change: Original invariant\n  this panel state: costume=Original costume; condition=Original condition; props=Original prop; position=Original position\n  continuity lock: Original continuity note\nLETTERING SAFE AREAS\n- area 1: x=0.100, y=0.200, width=0.300, height=0.200\nKeep these normalized regions calm and low-detail for local lettering, but do not draw empty balloons or boxes.\nSTYLE BIBLE\nArt direction: Original direction 作者方向\nLinework: Original line\nPalette: #112233\nLighting: Original light\nPeriod and materials: Original materials\nCamera language: Original camera\nForbidden depictions: Original exclusion\nPanel-specific direction: Original visual prompt 作者提示\nOUTPUT RULES\nProfessional finished sequential art, decisive values, readable silhouette at thumbnail size, controlled detail, coherent anatomy, natural acting, stable faces and costumes, cinematic depth, clean crop.\nInclude only story-required subjects. Do not duplicate named characters or props. Keep important faces, hands, and story clues clear of crop edges and lettering-safe regions.\nNo text, no letters, no speech balloons, no captions, no sound-effect typography, no watermark, no signature, no logo, no UI, no panel border, no contact sheet, no split screen, no collage.\nAdditional negative constraints: Original negative prompt 作者禁项"
+    },
+    {
+      "kind": "subject",
+      "input": {
+        "root": {
+          "medium": "comic",
+          "targetSpec": {
+            "readingDirection": "ltr",
+            "colorMode": "color",
+            "artStyleBrief": "Original style 作者文风"
+          },
+          "visualBible": {
+            "artDirection": "Original direction 作者方向",
+            "linework": "Original line",
+            "palette": [
+              "#112233"
+            ],
+            "lighting": "Original light",
+            "periodAndMaterials": "Original materials",
+            "cameraLanguage": [
+              "Original camera"
+            ],
+            "prohibitedDepictions": [
+              "Original exclusion"
+            ]
+          }
+        },
+        "subject": {
+          "stableKey": "subject.original",
+          "kind": "character",
+          "label": "Original label 作者原名",
+          "design": {
+            "description": "Original identity 作者身份",
+            "silhouette": "Original silhouette",
+            "facialFeatures": "Original face",
+            "hairAndCostume": "Original costume",
+            "palette": [
+              "#112233"
+            ],
+            "materials": [
+              "Original material"
+            ],
+            "distinguishingMarks": [
+              "Original mark"
+            ],
+            "prohibitedChanges": [
+              "Original invariant"
+            ]
+          }
+        }
+      },
+      "output": "PRODUCTION TASK: PROFESSIONAL COMIC VISUAL DEVELOPMENT SHEET\nCreate one clean reference sheet for the exact same character: Original label 作者原名.\nShow the exact same character in front, three-quarter, profile, and full-body turnaround views, plus two controlled expression or identifying-detail studies.\nThis is a reusable production reference, not a dramatic story scene, cover, poster, or unrelated image collection.\nIdentity: Original identity 作者身份\nSilhouette: Original silhouette\nFacial features: Original face\nCanonical hair and costume: Original costume\nSubject palette: #112233\nMaterials: Original material\nDistinguishing marks: Original mark\nNever change: Original invariant\nArt direction: Original direction 作者方向\nTarget finish: color; Original style 作者文风.\nLinework: Original line\nLighting: neutral studio lighting that preserves Original light as a style cue without changing identity.\nPeriod and materials: Original materials\nPlain unobtrusive background, consistent scale and design logic in every view, generous spacing between studies, no cropped studies.\nNo text, no labels, no letters, no watermark, no signature, no logo, no UI, no speech balloons, no unrelated subjects, no unrequested design variants."
+    },
+    {
+      "kind": "subject",
+      "input": {
+        "root": {
+          "medium": "comic",
+          "targetSpec": {
+            "readingDirection": "ltr",
+            "colorMode": "color",
+            "artStyleBrief": "Original style 作者文风"
+          },
+          "visualBible": {
+            "artDirection": "Original direction 作者方向",
+            "linework": "Original line",
+            "palette": [
+              "#112233"
+            ],
+            "lighting": "Original light",
+            "periodAndMaterials": "Original materials",
+            "cameraLanguage": [
+              "Original camera"
+            ],
+            "prohibitedDepictions": [
+              "Original exclusion"
+            ]
+          }
+        },
+        "subject": {
+          "stableKey": "subject.original",
+          "kind": "location",
+          "label": "Original label 作者原名",
+          "design": {
+            "description": "Original identity 作者身份",
+            "silhouette": "Original silhouette",
+            "facialFeatures": "Original face",
+            "hairAndCostume": "Original costume",
+            "palette": [
+              "#112233"
+            ],
+            "materials": [
+              "Original material"
+            ],
+            "distinguishingMarks": [
+              "Original mark"
+            ],
+            "prohibitedChanges": [
+              "Original invariant"
+            ]
+          }
+        }
+      },
+      "output": "PRODUCTION TASK: PROFESSIONAL COMIC VISUAL DEVELOPMENT SHEET\nCreate one clean reference sheet for the exact same location: Original label 作者原名.\nShow the exact same location in an establishing view, reverse view, key approach, functional interior angle, and material or landmark detail. Preserve one coherent floor plan, scale, entrances, and landmarks across every view.\nThis is a reusable production reference, not a dramatic story scene, cover, poster, or unrelated image collection.\nIdentity: Original identity 作者身份\nSilhouette: Original silhouette\nFacial features: Original face\nCanonical construction and appearance: Original costume\nSubject palette: #112233\nMaterials: Original material\nDistinguishing marks: Original mark\nNever change: Original invariant\nArt direction: Original direction 作者方向\nTarget finish: color; Original style 作者文风.\nLinework: Original line\nLighting: neutral studio lighting that preserves Original light as a style cue without changing identity.\nPeriod and materials: Original materials\nPlain unobtrusive background, consistent scale and design logic in every view, generous spacing between studies, no cropped studies.\nNo text, no labels, no letters, no watermark, no signature, no logo, no UI, no speech balloons, no unrelated subjects, no unrequested design variants."
+    },
+    {
+      "kind": "subject",
+      "input": {
+        "root": {
+          "medium": "comic",
+          "targetSpec": {
+            "readingDirection": "ltr",
+            "colorMode": "color",
+            "artStyleBrief": "Original style 作者文风"
+          },
+          "visualBible": {
+            "artDirection": "Original direction 作者方向",
+            "linework": "Original line",
+            "palette": [
+              "#112233"
+            ],
+            "lighting": "Original light",
+            "periodAndMaterials": "Original materials",
+            "cameraLanguage": [
+              "Original camera"
+            ],
+            "prohibitedDepictions": [
+              "Original exclusion"
+            ]
+          }
+        },
+        "subject": {
+          "stableKey": "subject.original",
+          "kind": "prop",
+          "label": "Original label 作者原名",
+          "design": {
+            "description": "Original identity 作者身份",
+            "silhouette": "Original silhouette",
+            "facialFeatures": "Original face",
+            "hairAndCostume": "Original costume",
+            "palette": [
+              "#112233"
+            ],
+            "materials": [
+              "Original material"
+            ],
+            "distinguishingMarks": [
+              "Original mark"
+            ],
+            "prohibitedChanges": [
+              "Original invariant"
+            ]
+          }
+        }
+      },
+      "output": "PRODUCTION TASK: PROFESSIONAL COMIC VISUAL DEVELOPMENT SHEET\nCreate one clean reference sheet for the exact same prop: Original label 作者原名.\nShow the exact same prop in front, side, rear, and three-quarter orthographic views, plus one in-use scale view and one construction or mechanism detail.\nThis is a reusable production reference, not a dramatic story scene, cover, poster, or unrelated image collection.\nIdentity: Original identity 作者身份\nSilhouette: Original silhouette\nFacial features: Original face\nCanonical construction and appearance: Original costume\nSubject palette: #112233\nMaterials: Original material\nDistinguishing marks: Original mark\nNever change: Original invariant\nArt direction: Original direction 作者方向\nTarget finish: color; Original style 作者文风.\nLinework: Original line\nLighting: neutral studio lighting that preserves Original light as a style cue without changing identity.\nPeriod and materials: Original materials\nPlain unobtrusive background, consistent scale and design logic in every view, generous spacing between studies, no cropped studies.\nNo text, no labels, no letters, no watermark, no signature, no logo, no UI, no speech balloons, no unrelated subjects, no unrequested design variants."
+    },
+    {
+      "kind": "subject",
+      "input": {
+        "root": {
+          "medium": "comic",
+          "targetSpec": {
+            "readingDirection": "ltr",
+            "colorMode": "color",
+            "artStyleBrief": "Original style 作者文风"
+          },
+          "visualBible": {
+            "artDirection": "Original direction 作者方向",
+            "linework": "Original line",
+            "palette": [
+              "#112233"
+            ],
+            "lighting": "Original light",
+            "periodAndMaterials": "Original materials",
+            "cameraLanguage": [
+              "Original camera"
+            ],
+            "prohibitedDepictions": [
+              "Original exclusion"
+            ]
+          }
+        },
+        "subject": {
+          "stableKey": "subject.original",
+          "kind": "style",
+          "label": "Original label 作者原名",
+          "design": {
+            "description": "Original identity 作者身份",
+            "silhouette": "Original silhouette",
+            "facialFeatures": "Original face",
+            "hairAndCostume": "Original costume",
+            "palette": [
+              "#112233"
+            ],
+            "materials": [
+              "Original material"
+            ],
+            "distinguishingMarks": [
+              "Original mark"
+            ],
+            "prohibitedChanges": [
+              "Original invariant"
+            ]
+          }
+        }
+      },
+      "output": "PRODUCTION TASK: PROFESSIONAL COMIC VISUAL DEVELOPMENT SHEET\nCreate one clean reference sheet for the exact same style: Original label 作者原名.\nShow one coherent visual language applied to the same neutral narrative motif at wide, medium, and close-up scale, plus line, value, texture, and palette studies. Preserve one consistent finish rather than unrelated samples.\nThis is a reusable production reference, not a dramatic story scene, cover, poster, or unrelated image collection.\nIdentity: Original identity 作者身份\nSilhouette: Original silhouette\nFacial features: Original face\nCanonical construction and appearance: Original costume\nSubject palette: #112233\nMaterials: Original material\nDistinguishing marks: Original mark\nNever change: Original invariant\nArt direction: Original direction 作者方向\nTarget finish: color; Original style 作者文风.\nLinework: Original line\nLighting: neutral studio lighting that preserves Original light as a style cue without changing identity.\nPeriod and materials: Original materials\nPlain unobtrusive background, consistent scale and design logic in every view, generous spacing between studies, no cropped studies.\nNo text, no labels, no letters, no watermark, no signature, no logo, no UI, no speech balloons, no unrelated subjects, no unrequested design variants."
+    }
+  ]
+}

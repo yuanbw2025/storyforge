@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ComicMessageErrorV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import { nanoid } from 'nanoid'
 import Dexie from 'dexie'
 import { canonicalStringify } from '../agent/run/hash'
@@ -42,9 +44,9 @@ async function requireComic(scopeInput: WorkspaceScope, requireEditable = false)
     db.works.get(scope.workId),
     db.adaptationProjects.where('workId').equals(scope.workId).first(),
   ])
-  if (!work || effectiveWorkKind(work) !== 'comic' || !adaptation?.id || adaptation.medium !== 'comic') throw new Error('[comic] 当前 Work 不是有效漫画改编')
-  if (adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId) throw new Error('[comic] 改编根越过当前 scope')
-  if (requireEditable && adaptation.status === 'complete') throw new Error('[comic] 漫画已正式完稿；请先重新打开审校')
+  if (!work || effectiveWorkKind(work) !== 'comic' || !adaptation?.id || adaptation.medium !== 'comic') throw new ComicMessageErrorV1('msg_3909d4ced5')
+  if (adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId) throw new ComicMessageErrorV1('msg_52766c5e7b')
+  if (requireEditable && adaptation.status === 'complete') throw new ComicMessageErrorV1('msg_4bb1f634bf')
   return { scope, adaptation: adaptation as AdaptationProject & { id: number } }
 }
 
@@ -70,7 +72,7 @@ async function dependencies(adaptation: AdaptationProject & { id: number }, mani
 }
 
 export function comicPanelFramesV1(count: number): ComicPanel['frame'][] {
-  if (!Number.isInteger(count) || count < 1 || count > 9) throw new Error('[comic] 每页格数必须为 1～9')
+  if (!Number.isInteger(count) || count < 1 || count > 9) throw new ComicMessageErrorV1('msg_c8e681c6ff')
   if (count === 1) return [{ x: 0, y: 0, width: 1, height: 1 }]
   if (count === 2) return [{ x: 0, y: 0, width: 1, height: 0.49 }, { x: 0, y: 0.51, width: 1, height: 0.49 }]
   const columns = count <= 4 ? 2 : 3
@@ -96,14 +98,14 @@ export async function listComicPages(scopeInput: WorkspaceScope): Promise<Array<
 
 export async function createComicPage(scopeInput: WorkspaceScope, draft: ComicPageDraftV1): Promise<{ page: ComicPage; panels: ComicPanel[] }> {
   const { scope, adaptation } = await requireComic(scopeInput, true)
-  if (!['producing', 'review'].includes(adaptation.status)) throw new Error('[comic] 请先确认 Brief、Plan、视觉圣经并进入生产')
-  if ((await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged') throw new Error('[comic] 来源已变化或缺失；旧页面仍可编辑，但不能创建新页面')
-  if (!draft.panels.length || draft.panels.length > 9) throw new Error('[comic] 每页必须包含 1～9 格')
+  if (!['producing', 'review'].includes(adaptation.status)) throw new ComicMessageErrorV1('msg_95d33a26a3')
+  if ((await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged') throw new ComicMessageErrorV1('msg_b99c2250b5')
+  if (!draft.panels.length || draft.panels.length > 9) throw new ComicMessageErrorV1('msg_4666f51399')
   const deps = await dependencies(adaptation)
   const now = Date.now()
   return db.transaction('rw', scopeTransactionTables(db.comicPages, db.comicPanels, db.adaptationProjects, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), async () => {
     const current = await db.adaptationProjects.get(adaptation.id)
-    if (!current || current.revision !== adaptation.revision || current.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new Error('[comic] 改编根已变化，请刷新')
+    if (!current || current.revision !== adaptation.revision || current.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new ComicMessageErrorV1('msg_0459b15d9e')
     const existing = await db.comicPages.where('adaptationProjectId').equals(adaptation.id).toArray()
     const page: ComicPage = stampNewRecord(scope, 'comicPages', {
       projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id,
@@ -113,7 +115,7 @@ export async function createComicPage(scopeInput: WorkspaceScope, draft: ComicPa
       status: 'storyboarded', revision: 1, createdAt: now, updatedAt: now,
     }, { owner: 'work' })
     assertComicPageV1(page, current)
-    if (existing.some(row => row.stableKey === page.stableKey)) throw new Error('[comic] 页面 stableKey 重复')
+    if (existing.some(row => row.stableKey === page.stableKey)) throw new ComicMessageErrorV1('msg_110db78212')
     const pageId = await db.comicPages.add(page) as number
     const savedPage = { ...page, id: pageId }
     const panels = draft.panels.map((item, order): ComicPanel => stampNewRecord(scope, 'comicPanels', {
@@ -127,7 +129,7 @@ export async function createComicPage(scopeInput: WorkspaceScope, draft: ComicPa
       imageTransform: { fit: 'cover', scale: 1, offsetX: 0, offsetY: 0, rotation: 0 },
       status: 'draft', revision: 1, createdAt: now, updatedAt: now,
     }, { owner: 'work' }))
-    if (new Set(panels.map(panel => panel.stableKey)).size !== panels.length) throw new Error('[comic] 格 stableKey 重复')
+    if (new Set(panels.map(panel => panel.stableKey)).size !== panels.length) throw new ComicMessageErrorV1('msg_cf111f64ce')
     panels.forEach(panel => assertComicPanelV1({ panel, page: savedPage, adaptation: current, sourceUnitIds: deps.sourceUnitIds, subjectKeys: deps.subjectKeys }))
     assertPagePanelLayoutV1(savedPage, panels)
     const panelIds = await db.comicPanels.bulkAdd(panels, { allKeys: true }) as number[]
@@ -144,9 +146,9 @@ export async function updateComicPage(input: {
   const { scope, adaptation } = await requireComic(input.scope, true)
   return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
     const page = await db.comicPages.get(input.pageId)
-    if (!page || !await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 页面不存在或越界')
-    if (page.revision !== input.expectedRevision) throw new Error('[comic] 页面已变化，请刷新')
-    if (page.status === 'locked' && input.patch.status !== 'reviewed') throw new Error('[comic] 锁定页面必须先解锁')
+    if (!page || !await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new ComicMessageErrorV1('msg_5a1aebd83c')
+    if (page.revision !== input.expectedRevision) throw new ComicMessageErrorV1('msg_2a82ed6269')
+    if (page.status === 'locked' && input.patch.status !== 'reviewed') throw new ComicMessageErrorV1('msg_4add246b01')
     const next = { ...page, ...input.patch, summary: input.patch.summary?.trim() ?? page.summary, revision: page.revision + 1, updatedAt: Date.now() }
     assertComicPageV1(next, adaptation)
     assertPagePanelLayoutV1(next, await db.comicPanels.where('pageId').equals(page.id!).toArray())
@@ -166,13 +168,13 @@ export async function updateComicPanel(input: {
   return db.transaction('rw', scopeTransactionTables(db.comicPages, db.comicPanels, db.comicMediaAssets, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), async () => {
     const panel = await db.comicPanels.get(input.panelId)
     const page = panel ? await db.comicPages.get(panel.pageId) : null
-    if (!panel || !page || !await assertRecordInScope(scope, 'comicPanels', panel, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 格不存在或越界')
-    if (panel.revision !== input.expectedRevision) throw new Error('[comic] 格已变化，请刷新')
-    if (panel.status === 'locked' && input.patch.status !== 'reviewed') throw new Error('[comic] 锁定格必须先解锁')
+    if (!panel || !page || !await assertRecordInScope(scope, 'comicPanels', panel, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new ComicMessageErrorV1('msg_f16deecbec')
+    if (panel.revision !== input.expectedRevision) throw new ComicMessageErrorV1('msg_bb8d32afb8')
+    if (panel.status === 'locked' && input.patch.status !== 'reviewed') throw new ComicMessageErrorV1('msg_631779121c')
     const next: ComicPanel = { ...panel, ...structuredClone(input.patch), action: input.patch.action?.trim() ?? panel.action, visualPrompt: input.patch.visualPrompt?.trim() ?? panel.visualPrompt, negativePrompt: input.patch.negativePrompt?.trim() ?? panel.negativePrompt, narrativeReviewRevision: null, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: panel.revision + 1, updatedAt: Date.now() }
     if (next.selectedMediaAssetKey) {
       const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, next.selectedMediaAssetKey]).first()
-      if (!asset || asset.disposition !== 'available' || asset.role !== 'panel-render' || asset.panelId !== panel.id) throw new Error('[comic] 所选成图不存在或不属于当前格')
+      if (!asset || asset.disposition !== 'available' || asset.role !== 'panel-render' || asset.panelId !== panel.id) throw new ComicMessageErrorV1('msg_10d884a965')
     }
     assertComicPanelV1({ panel: next, page, adaptation, sourceUnitIds: deps.sourceUnitIds, subjectKeys: deps.subjectKeys })
     const siblings = (await db.comicPanels.where('pageId').equals(page.id!).toArray()).map(row => row.id === panel.id ? next : row)
@@ -184,10 +186,10 @@ export async function updateComicPanel(input: {
 
 export async function reorderComicPages(input: { scope: WorkspaceScope; orderedPageIds: number[] }): Promise<ComicPage[]> {
   const { adaptation } = await requireComic(input.scope, true)
-  if (new Set(input.orderedPageIds).size !== input.orderedPageIds.length) throw new Error('[comic] 页面排序包含重复 ID')
+  if (new Set(input.orderedPageIds).size !== input.orderedPageIds.length) throw new ComicMessageErrorV1('msg_0f9cf5fcb7')
   return db.transaction('rw', db.comicPages, async () => {
     const pages = await db.comicPages.where('adaptationProjectId').equals(adaptation.id).toArray()
-    if (pages.length !== input.orderedPageIds.length || pages.some(page => !input.orderedPageIds.includes(page.id!))) throw new Error('[comic] 页面排序必须覆盖全部页面')
+    if (pages.length !== input.orderedPageIds.length || pages.some(page => !input.orderedPageIds.includes(page.id!))) throw new ComicMessageErrorV1('msg_efcd28497e')
     const byId = new Map(pages.map(page => [page.id!, page])); const now = Date.now()
     const next = input.orderedPageIds.map((id, order) => ({ ...byId.get(id)!, order, revision: byId.get(id)!.revision + 1, updatedAt: now }))
     await db.comicPages.bulkPut(pages.map((page, index) => ({ ...page, order: -(index + 1) })))
@@ -197,12 +199,12 @@ export async function reorderComicPages(input: { scope: WorkspaceScope; orderedP
 
 export async function reorderComicPanels(input: { scope: WorkspaceScope; pageId: number; orderedPanelIds: number[] }): Promise<ComicPanel[]> {
   const { scope, adaptation } = await requireComic(input.scope, true)
-  if (new Set(input.orderedPanelIds).size !== input.orderedPanelIds.length) throw new Error('[comic] 格排序包含重复 ID')
+  if (new Set(input.orderedPanelIds).size !== input.orderedPanelIds.length) throw new ComicMessageErrorV1('msg_24ef612541')
   return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
     const page = await db.comicPages.get(input.pageId)
-    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.status === 'locked') throw new Error('[comic] 页面不存在、越界或已锁定')
+    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.status === 'locked') throw new ComicMessageErrorV1('msg_8b9902e1f4')
     const panels = await db.comicPanels.where('pageId').equals(page.id!).toArray()
-    if (panels.length !== input.orderedPanelIds.length || panels.some(panel => !input.orderedPanelIds.includes(panel.id!)) || panels.some(panel => panel.status === 'locked')) throw new Error('[comic] 格排序必须覆盖全部未锁定格')
+    if (panels.length !== input.orderedPanelIds.length || panels.some(panel => !input.orderedPanelIds.includes(panel.id!)) || panels.some(panel => panel.status === 'locked')) throw new ComicMessageErrorV1('msg_13c17c53c4')
     const byId = new Map(panels.map(panel => [panel.id!, panel])); const now = Date.now()
     const next = input.orderedPanelIds.map((id, order) => ({ ...byId.get(id)!, order, revision: byId.get(id)!.revision + 1, updatedAt: now }))
     assertPagePanelLayoutV1(page, next)
@@ -215,9 +217,9 @@ export async function applyComicPageTemplateV1(input: { scope: WorkspaceScope; p
   const { scope, adaptation } = await requireComic(input.scope, true)
   return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
     const page = await db.comicPages.get(input.pageId)
-    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.revision !== input.expectedPageRevision || page.status === 'locked') throw new Error('[comic] 页面不存在、越界、已变化或已锁定')
+    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.revision !== input.expectedPageRevision || page.status === 'locked') throw new ComicMessageErrorV1('msg_2082095888')
     const panels = await db.comicPanels.where('pageId').equals(page.id!).sortBy('order')
-    if (!panels.length || panels.some(panel => panel.status === 'locked')) throw new Error('[comic] 页面没有可套用模板的未锁定格')
+    if (!panels.length || panels.some(panel => panel.status === 'locked')) throw new ComicMessageErrorV1('msg_4bf6843f56')
     const frames = comicPanelFramesV1(panels.length); const now = Date.now()
     const next = panels.map((panel, index) => ({ ...panel, frame: frames[index], revision: panel.revision + 1, updatedAt: now }))
     assertPagePanelLayoutV1(page, next)
@@ -225,28 +227,28 @@ export async function applyComicPageTemplateV1(input: { scope: WorkspaceScope; p
   })
 }
 
-export async function splitComicPanelV1(input: { scope: WorkspaceScope; panelId: number; expectedRevision: number; direction: 'horizontal' | 'vertical' }): Promise<ComicPanel[]> {
+export async function splitComicPanelV1(input: { locale?: LangCode; scope: WorkspaceScope; panelId: number; expectedRevision: number; direction: 'horizontal' | 'vertical' }): Promise<ComicPanel[]> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   const deps = await dependencies(adaptation)
   return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
     const panel = await db.comicPanels.get(input.panelId); const page = panel ? await db.comicPages.get(panel.pageId) : null
-    if (!panel || !page || panel.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || page.status === 'locked') throw new Error('[comic] 格不存在、越界、已变化或已锁定')
+    if (!panel || !page || panel.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || page.status === 'locked') throw new ComicMessageErrorV1('msg_0132556d88')
     const siblings = await db.comicPanels.where('pageId').equals(page.id!).sortBy('order')
-    if (siblings.length >= 9) throw new Error('[comic] 每页最多 9 格')
+    if (siblings.length >= 9) throw new ComicMessageErrorV1('msg_5d5a519288')
     const gap = .01
     const firstFrame = { ...panel.frame }; const secondFrame = { ...panel.frame }
     if (input.direction === 'vertical') {
-      if (panel.frame.width < .1) throw new Error('[comic] 格太窄，不能再纵向拆分')
+      if (panel.frame.width < .1) throw new ComicMessageErrorV1('msg_fd980d1f46')
       firstFrame.width = panel.frame.width / 2 - gap / 2; secondFrame.width = firstFrame.width; secondFrame.x = panel.frame.x + firstFrame.width + gap
     } else {
-      if (panel.frame.height < .1) throw new Error('[comic] 格太矮，不能再横向拆分')
+      if (panel.frame.height < .1) throw new ComicMessageErrorV1('msg_5a58839a8b')
       firstFrame.height = panel.frame.height / 2 - gap / 2; secondFrame.height = firstFrame.height; secondFrame.y = panel.frame.y + firstFrame.height + gap
     }
     const now = Date.now()
     const first = { ...panel, frame: firstFrame, revision: panel.revision + 1, updatedAt: now }
     const second: ComicPanel = stampNewRecord(scope, 'comicPanels', {
       ...panel, id: undefined, stableKey: `${panel.stableKey}_split_${nanoid(6)}`, order: panel.order + 1, frame: secondFrame,
-      action: `${panel.action}（拆分后的延续）`, lettering: [], selectedMediaAssetKey: null,
+      action: comicDiagnosticTextV1(input.locale ?? 'zh-CN', 'msg_635015d0ad', { p0: panel.action }), lettering: [], selectedMediaAssetKey: null,
       status: 'draft', revision: 1, createdAt: now, updatedAt: now,
     }, { owner: 'work' })
     const next = siblings.flatMap(row => row.id === panel.id ? [first, second] : row.order > panel.order ? [{ ...row, order: row.order + 1, revision: row.revision + 1, updatedAt: now }] : [row])
@@ -265,8 +267,8 @@ export async function mergeComicPanelsV1(input: { scope: WorkspaceScope; firstPa
   return db.transaction('rw', db.comicPages, db.comicPanels, db.comicMediaAssets, async () => {
     const [first, second] = await Promise.all([db.comicPanels.get(input.firstPanelId), db.comicPanels.get(input.secondPanelId)])
     const page = first ? await db.comicPages.get(first.pageId) : null
-    if (!first || !second || !page || first.pageId !== second.pageId || first.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || first.revision !== input.expectedFirstRevision || second.revision !== input.expectedSecondRevision || first.status === 'locked' || second.status === 'locked' || page.status === 'locked') throw new Error('[comic] 待合并格不存在、越界、已变化或已锁定')
-    if (await db.comicMediaAssets.where('panelId').equals(second.id!).count()) throw new Error('[comic] 第二格已有图片候选，请先清理再合格')
+    if (!first || !second || !page || first.pageId !== second.pageId || first.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || first.revision !== input.expectedFirstRevision || second.revision !== input.expectedSecondRevision || first.status === 'locked' || second.status === 'locked' || page.status === 'locked') throw new ComicMessageErrorV1('msg_04af2f31e7')
+    if (await db.comicMediaAssets.where('panelId').equals(second.id!).count()) throw new ComicMessageErrorV1('msg_effbe3e6fa')
     const x = Math.min(first.frame.x, second.frame.x); const y = Math.min(first.frame.y, second.frame.y)
     const frame = { x, y, width: Math.max(first.frame.x + first.frame.width, second.frame.x + second.frame.width) - x, height: Math.max(first.frame.y + first.frame.height, second.frame.y + second.frame.height) - y }
     const now = Date.now(); const letteringIds = new Set(first.lettering.map(item => item.id))
@@ -291,11 +293,11 @@ export async function moveComicPanelV1(input: { scope: WorkspaceScope; panelId: 
   return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
     const panel = await db.comicPanels.get(input.panelId)
     const [sourcePage, targetPage] = await Promise.all([panel ? db.comicPages.get(panel.pageId) : null, db.comicPages.get(input.targetPageId)])
-    if (!panel || !sourcePage || !targetPage || panel.workId !== scope.workId || sourcePage.adaptationProjectId !== adaptation.id || targetPage.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || sourcePage.status === 'locked' || targetPage.status === 'locked') throw new Error('[comic] 跨页移动目标不存在、越界、已变化或已锁定')
-    if (sourcePage.id === targetPage.id) throw new Error('[comic] 同页移动请使用格排序或直接编辑 frame')
+    if (!panel || !sourcePage || !targetPage || panel.workId !== scope.workId || sourcePage.adaptationProjectId !== adaptation.id || targetPage.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || sourcePage.status === 'locked' || targetPage.status === 'locked') throw new ComicMessageErrorV1('msg_6345c37452')
+    if (sourcePage.id === targetPage.id) throw new ComicMessageErrorV1('msg_18b6b26da4')
     const [sourceRows, targetRows] = await Promise.all([db.comicPanels.where('pageId').equals(sourcePage.id!).sortBy('order'), db.comicPanels.where('pageId').equals(targetPage.id!).sortBy('order')])
-    if (sourceRows.length <= 1) throw new Error('[comic] 不能把源页最后一格移走')
-    if (targetRows.length >= 9 || input.targetOrder < 0 || input.targetOrder > targetRows.length) throw new Error('[comic] 目标页格数或插入位置非法')
+    if (sourceRows.length <= 1) throw new ComicMessageErrorV1('msg_a0e889882b')
+    if (targetRows.length >= 9 || input.targetOrder < 0 || input.targetOrder > targetRows.length) throw new ComicMessageErrorV1('msg_4d0cd89d26')
     const now = Date.now()
     const nextSource = sourceRows.filter(row => row.id !== panel.id).map((row, order) => order === row.order ? row : { ...row, order, revision: row.revision + 1, updatedAt: now })
     const moved: ComicPanel = { ...panel, pageId: targetPage.id!, order: input.targetOrder, frame: structuredClone(input.targetFrame), revision: panel.revision + 1, updatedAt: now }
@@ -332,14 +334,14 @@ export function comicVisualSubjectReviewSignatureV1(subject: ComicVisualSubject)
 export async function invalidateComicVisualReviewsInTransactionV1(input: {
   scope: WorkspaceScope; adaptationProjectId: number; changedSubjectKeys: ReadonlySet<string>; allPanels?: boolean
 }): Promise<void> {
-  if (Dexie.currentTransaction?.db !== db || Dexie.currentTransaction.mode !== 'readwrite') throw new Error('[comic] 视觉审查失效必须在同一写事务内执行')
+  if (Dexie.currentTransaction?.db !== db || Dexie.currentTransaction.mode !== 'readwrite') throw new ComicMessageErrorV1('msg_cac0b251ae')
   if (!input.allPanels && !input.changedSubjectKeys.size) return
   const pages = await readComicRemovalPagesV1(input.scope, input.adaptationProjectId)
   const panels = pages.size ? await db.comicPanels.where('pageId').anyOf([...pages.keys()]).filter(panel => input.allPanels === true
     || [...panel.continuityRefs, ...(panel.subjectStates ?? [])].some(ref => input.changedSubjectKeys.has(ref.subjectKey))).toArray() : []
   for (const panel of panels) {
-    if (!await assertRecordInScope(input.scope, 'comicPanels', panel, { owner: 'work' })) throw new Error('[comic] 视觉审查引用越过当前作品作用域')
-    if (panel.status === 'locked' || pages.get(panel.pageId)?.status === 'locked') throw new Error('[comic] 视觉条目被锁定页格引用，请先解锁')
+    if (!await assertRecordInScope(input.scope, 'comicPanels', panel, { owner: 'work' })) throw new ComicMessageErrorV1('msg_5fc0f1de89')
+    if (panel.status === 'locked' || pages.get(panel.pageId)?.status === 'locked') throw new ComicMessageErrorV1('msg_7060b28478')
   }
   const updatedAt = Date.now()
   await db.comicPanels.bulkPut(panels.map(panel => ({ ...panel,
@@ -354,18 +356,18 @@ export async function saveComicVisualSubject(input: {
 }): Promise<ComicVisualSubject> {
   input = structuredClone(input)
   const { scope, adaptation } = await requireComic(input.scope, true)
-  if ((await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged' && input.subjectId == null) throw new Error('[comic] 来源 stale 时不能新增视觉条目')
+  if ((await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged' && input.subjectId == null) throw new ComicMessageErrorV1('msg_74b590e656')
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicVisualSubjects, db.comicPages, db.comicPanels,
     db.comicMediaAssets, db.workCharacterBindings, db.adaptationSourceUnits, db.characters, db.geographies), async () => {
     const currentRoot = await db.adaptationProjects.get(adaptation.id)
     if (!currentRoot || currentRoot.revision !== adaptation.revision || currentRoot.status === 'complete'
       || currentRoot.activeSourceManifestVersion !== adaptation.activeSourceManifestVersion
-      || currentRoot.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new Error('[comic] 改编根或来源已变化，请刷新')
+      || currentRoot.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new ComicMessageErrorV1('msg_9665badfa8')
     const previous = input.subjectId == null ? null : await db.comicVisualSubjects.get(input.subjectId)
     if (input.subjectId != null && (!previous || previous.adaptationProjectId !== adaptation.id
-      || !await assertRecordInScope(scope, 'comicVisualSubjects', previous, { owner: 'work' }))) throw new Error('[comic] 视觉条目不存在或越界')
-    if (previous && previous.revision !== input.expectedRevision) throw new Error('[comic] 视觉条目已变化，请刷新')
-    if (previous && previous.stableKey !== input.draft.stableKey) throw new Error('[comic] 已有视觉主体的稳定 key 不可修改；显示名称可编辑')
+      || !await assertRecordInScope(scope, 'comicVisualSubjects', previous, { owner: 'work' }))) throw new ComicMessageErrorV1('msg_f4f897ff40')
+    if (previous && previous.revision !== input.expectedRevision) throw new ComicMessageErrorV1('msg_d2019e2a2a')
+    if (previous && previous.stableKey !== input.draft.stableKey) throw new ComicMessageErrorV1('msg_b14ea06418')
     const now = Date.now()
     const subject: ComicVisualSubject = stampNewRecord(scope, 'comicVisualSubjects', {
       ...(previous ?? {}), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id,
@@ -376,7 +378,7 @@ export async function saveComicVisualSubject(input: {
       createdAt: previous?.createdAt ?? now, updatedAt: now,
     }, { owner: 'work' })
     const visualChanged = !previous || comicVisualSubjectReviewSignatureV1(previous) !== comicVisualSubjectReviewSignatureV1(subject)
-    if (previous?.status === 'locked' && (subject.status !== 'reviewed' || visualChanged || subject.label !== previous.label)) throw new Error('[comic] 锁定视觉条目必须先单独解锁，再编辑设定')
+    if (previous?.status === 'locked' && (subject.status !== 'reviewed' || visualChanged || subject.label !== previous.label)) throw new ComicMessageErrorV1('msg_92e8b73317')
     const deps = await dependencies(adaptation)
     const [characters, workBindings] = await Promise.all([
       readOwnedRows(scope, 'characters', { owner: 'world' }),
@@ -389,16 +391,16 @@ export async function saveComicVisualSubject(input: {
       for (const geography of geographies) {
         let locations: unknown
         try { locations = JSON.parse(geography.locations) }
-        catch { throw new Error('[comic] 地点来源无法解析') }
-        if (!Array.isArray(locations)) throw new Error('[comic] 地点来源不是有效列表')
+        catch { throw new ComicMessageErrorV1('msg_8bc5ba44fa') }
+        if (!Array.isArray(locations)) throw new ComicMessageErrorV1('msg_69150298bf')
         for (const location of locations) if (location && typeof location === 'object' && 'id' in location
           && typeof location.id === 'string') locationRefKeys.add(location.id)
       }
     }
     // Check the persisted references before a draft can clear them or change kind.
     // A reference already cleared by the governed deletion lifecycle stays nullable.
-    if (previous?.characterId != null && !deps.bindings.some(binding => binding.characterId === previous.characterId)) throw new Error('[comic] 已有角色绑定已失效或越过目标 Work/World')
-    if (previous?.locationRefKey && !locationRefKeys.has(previous.locationRefKey)) throw new Error('[comic] 已有地点绑定已失效或越过目标 World')
+    if (previous?.characterId != null && !deps.bindings.some(binding => binding.characterId === previous.characterId)) throw new ComicMessageErrorV1('msg_d7ed5cee2d')
+    if (previous?.locationRefKey && !locationRefKeys.has(previous.locationRefKey)) throw new ComicMessageErrorV1('msg_23e0b5f31d')
     const allowMissingExternalRef = previous != null && previous.kind === subject.kind && (subject.kind === 'character'
       ? previous.characterId == null && subject.characterId == null
       : subject.kind === 'location' && !previous.locationRefKey && !subject.locationRefKey)
@@ -408,10 +410,10 @@ export async function saveComicVisualSubject(input: {
       const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, subject.selectedMediaAssetKey]).first()
       const role = { character: 'character-sheet', location: 'location-sheet', prop: 'prop-sheet', style: 'style-reference' }[subject.kind]
       if (!asset || asset.adaptationProjectId !== adaptation.id || asset.subjectKey !== subject.stableKey || asset.role !== role
-        || asset.disposition !== 'available' || !await assertRecordInScope(scope, 'comicMediaAssets', asset, { owner: 'work' })) throw new Error('[comic] 已选参考图已失效或不属于当前主体类型')
+        || asset.disposition !== 'available' || !await assertRecordInScope(scope, 'comicMediaAssets', asset, { owner: 'work' })) throw new ComicMessageErrorV1('msg_ac621fc46f')
     }
     const duplicate = await db.comicVisualSubjects.where('[workId+stableKey]').equals([scope.workId, subject.stableKey]).first()
-    if (duplicate && duplicate.id !== previous?.id) throw new Error('[comic] 视觉条目 stableKey 重复')
+    if (duplicate && duplicate.id !== previous?.id) throw new ComicMessageErrorV1('msg_da03a1af3f')
     const id = await db.comicVisualSubjects.put(subject) as number
     await invalidateComicVisualReviewsInTransactionV1({ scope, adaptationProjectId: adaptation.id,
       changedSubjectKeys: new Set(visualChanged ? [subject.stableKey] : []) })
@@ -427,24 +429,24 @@ export async function deleteComicVisualSubject(input: { scope: WorkspaceScope; s
   const { scope, adaptation } = await requireComic(command.scope, true)
   const blobObjectIds = await db.transaction('rw', comicMediaRemovalTransactionTablesV1(), async () => {
     const current = await requireComic(scope, true)
-    if (current.adaptation.id !== adaptation.id) throw new Error('[comic] 改编根已变化，请刷新')
+    if (current.adaptation.id !== adaptation.id) throw new ComicMessageErrorV1('msg_0459b15d9e')
     const subject = await db.comicVisualSubjects.get(command.subjectId)
     if (!subject || subject.adaptationProjectId !== adaptation.id
-      || !await assertRecordInScope(scope, 'comicVisualSubjects', subject, { owner: 'work' })) throw new Error('[comic] 视觉条目不存在或越界')
-    if (subject.status === 'locked') throw new Error('[comic] 锁定视觉条目必须先解锁')
+      || !await assertRecordInScope(scope, 'comicVisualSubjects', subject, { owner: 'work' })) throw new ComicMessageErrorV1('msg_f4f897ff40')
+    if (subject.status === 'locked') throw new ComicMessageErrorV1('msg_3ae0a899f8')
     const pages = await readComicRemovalPagesV1(scope, adaptation.id)
     const [panels, assets] = await Promise.all([
       db.comicPanels.where('workId').equals(scope.workId).filter(panel => pages.has(panel.pageId)
         && (panel.continuityRefs.some(ref => ref.subjectKey === subject.stableKey) || (panel.subjectStates ?? []).some(state => state.subjectKey === subject.stableKey))).toArray(),
       db.comicMediaAssets.where('workId').equals(scope.workId).filter(asset => asset.adaptationProjectId === adaptation.id && asset.subjectKey === subject.stableKey).toArray(),
     ])
-    if ((panels.length || assets.length || subject.selectedMediaAssetKey) && !command.clearReferences) throw new Error('[comic] 视觉条目仍被格或媒体引用，请显式清理引用')
+    if ((panels.length || assets.length || subject.selectedMediaAssetKey) && !command.clearReferences) throw new ComicMessageErrorV1('msg_58a97165a3')
     for (const panel of panels) {
       const page = pages.get(panel.pageId)
       if (!await assertRecordInScope(scope, 'comicPanels', panel, { owner: 'work' })
         || !page || page.adaptationProjectId !== adaptation.id
-        || !await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' })) throw new Error('[comic] 连续性引用越过当前漫画作用域')
-      if (panel.status === 'locked' || page.status === 'locked') throw new Error('[comic] 视觉条目被锁定页格引用，请先解锁')
+        || !await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' })) throw new ComicMessageErrorV1('msg_943f195678')
+      if (panel.status === 'locked' || page.status === 'locked') throw new ComicMessageErrorV1('msg_7060b28478')
     }
     const blobs = await removeComicMediaRowsInTransactionV1({ scope, adaptationProjectId: adaptation.id,
       assetKeys: assets.map(asset => asset.stableKey), clearReferences: command.clearReferences })
@@ -452,7 +454,7 @@ export async function deleteComicVisualSubject(input: { scope: WorkspaceScope; s
     // Asset cleanup may also have cleared a selected image on these rows.
     const currentPanels = await db.comicPanels.bulkGet(panels.map(panel => panel.id!))
     await db.comicPanels.bulkPut(currentPanels.map(panel => {
-      if (!panel) throw new Error('[comic] 连续性引用已失效')
+      if (!panel) throw new ComicMessageErrorV1('msg_b6723e91c4')
       return { ...panel, continuityRefs: panel.continuityRefs.filter(ref => ref.subjectKey !== subject.stableKey),
         subjectStates: (panel.subjectStates ?? []).filter(state => state.subjectKey !== subject.stableKey),
         narrativeReviewRevision: null, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null,
@@ -471,10 +473,10 @@ export async function deleteComicPage(input: { scope: WorkspaceScope; pageId: nu
   const { scope, adaptation } = await requireComic(input.scope, true)
   const blobObjectIds = await db.transaction('rw', db.comicPages, db.comicPanels, db.comicMediaAssets, async () => {
     const page = await db.comicPages.get(input.pageId)
-    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 页面不存在或越界')
-    if (page.status === 'locked') throw new Error('[comic] 锁定页面必须先解锁')
+    if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id) throw new ComicMessageErrorV1('msg_5a1aebd83c')
+    if (page.status === 'locked') throw new ComicMessageErrorV1('msg_4add246b01')
     const panels = await db.comicPanels.where('pageId').equals(page.id!).toArray()
-    if (panels.some(panel => panel.status === 'locked')) throw new Error('[comic] 页面包含锁定格，必须先解锁')
+    if (panels.some(panel => panel.status === 'locked')) throw new ComicMessageErrorV1('msg_0d23e84af2')
     const panelIds = panels.map(panel => panel.id!)
     const assets = panelIds.length ? await db.comicMediaAssets.where('panelId').anyOf(panelIds).toArray() : []
     if (panelIds.length) {

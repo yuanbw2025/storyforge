@@ -48,7 +48,7 @@ test('non-code scan detects encoded Han and binds the complete changed line', ()
 
 test('dispositions cover native/client/player/public sources and explicitly separate validated resources and engineering evidence', () => {
   for (const file of ['src/App.tsx', 'public/players/player.html', 'android/app/src/main/res/values/strings.xml', 'packaging/x.svg', 'website-docs/start.md', 'tools/runtime/player.ts', 'examples/demo.json', 'showcase/x.tsx', 'ui-preview/index.tsx', 'scripts/desktop/start.sh']) assert.equal(sourceArea(file), 'product-source', file)
-  for (const file of ['src/i18n/domains/test/fr.json', 'src/i18n/locales/zh-CN.json', 'src/i18n/prompts/es.json', 'src/i18n/emergency.json']) assert.equal(sourceArea(file), 'validated-language-resource', file)
+  for (const file of ['src/i18n/domains/test/fr.json', 'src/i18n/locales/zh-CN.json', 'src/i18n/prompts/es.json', 'src/i18n/emergency.json', 'public/demo-assets/last-letter/locales.json']) assert.equal(sourceArea(file), 'validated-language-resource', file)
   assert.equal(sourceArea('src/i18n/new-source.ts'), 'product-source')
   assert.equal(sourceArea('src/i18n/domains/test/not-a-locale.json'), 'product-source')
   assert.equal(sourceArea('tests/fixtures/original.json'), 'engineering-evidence')

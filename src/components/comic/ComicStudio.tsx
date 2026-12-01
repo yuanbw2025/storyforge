@@ -1,3 +1,9 @@
+import { comicConfigNoticeV1 } from '../../i18n/comic-ui'
+import { comicOptionTextV1, type ComicUiNoticeV1 } from '../../i18n/comic-ui'
+import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
+import { getLang, useTranslation } from '../../i18n'
+
+import { comicUiTextV1, comicFailureTextV1, comicUiNoticeV1, ComicUiErrorV1 } from '../../i18n/comic-ui'
 import {readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
 import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator';
 import {registerPendingDraftFlusherV1} from '../../lib/authoring/pending-edit-coordinator';
@@ -69,10 +75,7 @@ import {
   renderComicPageSvgV1,
   renderComicPrintHtmlV1,
 } from "../../lib/comic/renderers";
-import {
-  getAIConfigRequiredMessage,
-  isAIConfigReady,
-} from "../../lib/ai/config-readiness";
+import { isAIConfigReady } from "../../lib/ai/config-readiness"
 import { useAIConfigStore } from "../../stores/ai-config";
 import { useDialog } from "../shared/Dialog";
 import ComicPanelInspector from "./ComicPanelInspector";
@@ -119,6 +122,8 @@ function safeName(value: string): string {
 }
 
 export default function ComicStudio({ scope, page }: Props) {
+  useTranslation()
+
   const [adaptation, setAdaptation] = useState<AdaptationProject | null>(null);
   const [work, setWork] = useState<Work | null>(null);
   const [units, setUnits] = useState<AdaptationSourceUnit[]>([]);
@@ -156,7 +161,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const [newPanelCount, setNewPanelCount] = useState(4);
   const [assetUrls, setAssetUrls] = useState<Record<string, string>>({});
   const [rightsDeclaration, setRightsDeclaration] = useState(
-    "作者确认拥有该图片的使用权，或已核对生成服务条款。",
+    comicUiTextV1(getLang(), 'msg_4c97f133cc'),
   );
   const [commercialUse, setCommercialUse] =
     useState<MediaRightsV1["commercialUse"]>("unknown");
@@ -165,8 +170,9 @@ export default function ComicStudio({ scope, page }: Props) {
   const [allowLimitedConsistency, setAllowLimitedConsistency] = useState(false);
   const [imageModel, setImageModel] = useState("gpt-image-1");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [failure, setError] = useState<unknown>('');
+  const error = comicFailureTextV1(getLang(), failure)
+  const [notification,setMessage]=useState<string | ComicUiNoticeV1>("");
   const [dragPageId, setDragPageId] = useState<number | null>(null);
   const [dragPanelId, setDragPanelId] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -179,7 +185,7 @@ export default function ComicStudio({ scope, page }: Props) {
       db.works.get(scope.workId),
     ]);
     if (!root?.id || root.medium !== "comic" || !targetWork)
-      throw new Error("当前作品不是有效漫画改编。");
+      throw new ComicUiErrorV1('msg_7e3fd8c7e2');
     const [
       sourceUnits,
       pageGroups,
@@ -247,13 +253,13 @@ export default function ComicStudio({ scope, page }: Props) {
 
   useEffect(() => {
     void reload().catch((cause) =>
-      setError(cause instanceof Error ? cause.message : "读取漫画失败"),
+      setError(cause),
     );
   }, [reload]);
   useEffect(() => {
     if (!['review','versions'].includes(page ?? '') || !adaptation) return;
     let cancelled=false;
-    void inspectComicQualityV1(scope).then(report=>{if(!cancelled)setQuality(report)}).catch(c=>{if(!cancelled)setError(String(c))});
+    void inspectComicQualityV1(scope).then(report=>{if(!cancelled)setQuality(report)}).catch(c=>{if(!cancelled)setError(c)});
     return ()=>{cancelled=true};
   }, [scope,page,adaptation,groups]);
   const currentGroup = useMemo(
@@ -277,7 +283,7 @@ export default function ComicStudio({ scope, page }: Props) {
       currentGroup?.panels.find((row) => row.id === selectedPanelId) ?? null;
     let cancelled=false;
     setEditingPanel(panel ? structuredClone(panel) : null);
-    if(panel)void readComicAuthorDraft(scope,`panel:${panel.id}:r${panel.revision}`).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(String(c)));
+    if(panel)void readComicAuthorDraft(scope,`panel:${panel.id}:r${panel.revision}`,getLang()).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(c));
     return ()=>{cancelled=true};
   }, [currentGroup, selectedPanelId,scope]);
   const draftPrefix=`comic:${scope.workId}:`;
@@ -285,12 +291,12 @@ export default function ComicStudio({ scope, page }: Props) {
   const updatePanelDraft: typeof setEditingPanel = nextValue => {
     const next=typeof nextValue==='function'?nextValue(editingPanel):nextValue;
     setEditingPanel(next);
-    if(next) { const key=`panel:${next.id}:r${next.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)}); }
+    if(next) { const key=`panel:${next.id}:r${next.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text,getLang()),onError:c=>setError(c)}); }
   };
   useEffect(() => {
     const subject = subjects.find((row) => row.id === selectedSubjectId);
     let cancelled=false;
-    if(subject)void readComicAuthorDraft(scope,`subject:${subject.id}:r${subject.revision}`).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(String(c)));
+    if(subject)void readComicAuthorDraft(scope,`subject:${subject.id}:r${subject.revision}`,getLang()).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(c));
     if (subject)
       setSubjectDraft({
         stableKey: subject.stableKey,
@@ -307,7 +313,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const updateSubjectDraft: typeof setSubjectDraft = nextValue => {
     const next=typeof nextValue==='function'?nextValue(subjectDraft):nextValue;setSubjectDraft(next);
     const subject=subjects.find(s=>s.id===selectedSubjectId);
-    if(subject){const key=`subject:${subject.id}:r${subject.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)});}
+    if(subject){const key=`subject:${subject.id}:r${subject.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text,getLang()),onError:c=>setError(c)});}
   };
 
 
@@ -338,7 +344,8 @@ export default function ComicStudio({ scope, page }: Props) {
     };
   }, [scope, visibleAssets]);
 
-  const act = async (action: () => Promise<unknown>, success?: string) => {
+  const message=comicOptionTextV1(getLang(),notification)
+  const act = async (action: () => Promise<unknown>, success?: string | ComicUiNoticeV1) => {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -348,7 +355,7 @@ export default function ComicStudio({ scope, page }: Props) {
       await reload();
       if (success) setMessage(success);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "操作失败");
+      setError(cause);
     } finally {
       setBusy(false);
     }
@@ -365,10 +372,10 @@ export default function ComicStudio({ scope, page }: Props) {
 
   if (!adaptation || !work)
     return (
-      <div className="comic-loading">{error || "正在打开漫画工作台…"}</div>
+      <div className="comic-loading">{error || comicUiTextV1(getLang(), 'msg_22e64176d5')}</div>
     );
   if (adaptation.medium !== "comic")
-    return <div className="comic-loading">当前改编媒介不是漫画。</div>;
+    return <div className="comic-loading">{comicUiTextV1(getLang(), 'msg_bbee0f9f62')}</div>;
   const productionReady = ["producing", "review", "complete"].includes(
     adaptation.status,
   );
@@ -377,9 +384,9 @@ export default function ComicStudio({ scope, page }: Props) {
       <div className="comic-studio">
         <header className="comic-top">
           <div className="comic-title-block">
-            <span>STORYFORGE · COMIC DEVELOPMENT</span>
+            <span>{comicUiTextV1(getLang(), 'msg_08c3d8d1f9')}</span>
             <h2>{work.title}</h2>
-            <p>先冻结 Brief、章页计划与视觉圣经，再进入页格生产。</p>
+            <p>{comicUiTextV1(getLang(), 'msg_1065eba514')}</p>
           </div>
         </header>
         <ComicPipelinePanel
@@ -395,7 +402,9 @@ export default function ComicStudio({ scope, page }: Props) {
       </div>
     );
 
-  const sourceStatus = <section className="cp-source-status"><div><strong>{adaptation.status==='complete'?'当前作品已发布':freshness?.status==='changed'?'原作已变化':freshness?.status==='missing'?'原作已删除，已有内容保留':'原作来源已固定'}</strong><span>来源版本 {adaptation.activeSourceManifestVersion} · {units.length} 个单元</span></div>{freshness?.changes.length? <details><summary>查看来源差异</summary>{freshness.changes.map((c,i)=><p key={i}>{c.label} · {c.kind}</p>)}</details>:null}{adaptation.status==='complete'?<button onClick={()=>void act(()=>reopenAdaptationProductionV1({scope,expectedRevision:adaptation.revision}))}>重新打开审校</button>:freshness?.status==='changed'?<button onClick={()=>void(async()=>{await flushPendingEditsV1();if(await dialog.confirm({title:'确认同步原作？',message:'同步会追加来源版本，需要重新确认分析、方案与受影响的制作内容。旧来源版本与发布记录保留。',confirmText:'确认同步'}))await act(()=>resyncAdaptationSource({adaptationProjectId:adaptation.id!,expectedRevision:adaptation.revision}))})()}>确认同步</button>:null}</section>;
+  const sourceStatus = <section className="cp-source-status"><div><strong>{adaptation.status==='complete'?comicUiTextV1(getLang(), 'msg_bbf77debdd'):freshness?.status==='changed'?comicUiTextV1(getLang(), 'msg_9bbd8fcfee'):freshness?.status==='missing'?comicUiTextV1(getLang(), 'msg_be5e21cb6b'):comicUiTextV1(getLang(), 'msg_c8e7f92663')}</strong><span>{comicUiTextV1(getLang(), 'msg_2fee58ba8e', { p0: String(adaptation.activeSourceManifestVersion), p1: String(units.length) })}</span></div>{freshness?.changes.length? <details><summary>{comicUiTextV1(getLang(), 'msg_ccb46074b3')}</summary>{freshness.changes.map((c,i)=><p key={i}>{c.label} · {c.kind}</p>)}</details>:null}{adaptation.status==='complete'?<button onClick={()=>void act(()=>reopenAdaptationProductionV1({scope,expectedRevision:adaptation.revision}))}>{comicUiTextV1(getLang(), 'msg_09b03e8aeb')}</button>:freshness?.status==='changed'?<button onClick={()=>void(async()=>{
+
+await flushPendingEditsV1();if(await dialog.confirm({title:comicDialogNoticeV1('msg_a534edc426'),message:comicDialogNoticeV1('msg_83901e8d0b'),confirmText:comicDialogNoticeV1('msg_8e26a7b7a9')}))await act(()=>resyncAdaptationSource({adaptationProjectId:adaptation.id!,expectedRevision:adaptation.revision}))})()}>{comicUiTextV1(getLang(), 'msg_8e26a7b7a9')}</button>:null}</section>;
   const stageMap:Record<string,ComicProfessionalStageV1[]>={facts:['source-analysis'],causal:['causal-graph'],brief:['adaptation-brief'],decisions:['decision-pass'],script:['script-adaptation'],rhythm:['page-rhythm'],layout:['panel-plan'],lettering:['page-review'],visual:['visual-bible'],references:[],media:['image-request','targeted-repair'],review:['visual-continuity-review','page-review','targeted-repair'],versions:[],preview:[],source:[]};
   const pipeline=<ComicPipelinePanel scope={scope} adaptation={adaptation} sourceUnits={units} pages={groups.map(g=>g.page)} panels={groups.flatMap(g=>g.panels)} subjectCount={subjects.length} onChanged={reload} stages={page?stageMap[page]:undefined}/>;
   if(page==='source')return <div className="comic-studio">{sourceStatus}<ComicSourcePanel scope={scope} root={adaptation} units={units} onChanged={reload}/>{error&&<p role="alert">{error}</p>}</div>;
@@ -404,12 +413,12 @@ export default function ComicStudio({ scope, page }: Props) {
   const viewTab=page?(page==='references'?'visual':['review','versions'].includes(page)?'qa':'storyboard'):tab;
   const sourceLabel =
     freshness?.status === "unchanged"
-      ? "来源未变化"
+      ? comicUiTextV1(getLang(), 'msg_23b19ec48b')
       : freshness?.status === "changed"
-        ? "来源已变化"
+        ? comicUiTextV1(getLang(), 'msg_dfc5fae191')
         : freshness?.status === "missing"
-          ? "来源已删除，既有成品仍可编辑导出"
-          : "已脱离来源";
+          ? comicUiTextV1(getLang(), 'msg_9dfd904fb1')
+          : comicUiTextV1(getLang(), 'msg_74f8ed3d02');
   const isComplete = adaptation.status === "complete";
   const panelAssets = assets
     .filter(
@@ -431,6 +440,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const renderPagePreview = (group: ComicPageGroup): string => {
     try {
       return renderComicPageSvgV1({
+        locale: getLang(),
         page: group.page,
         panels: group.panels,
         targetSpec: adaptation.targetSpec,
@@ -449,7 +459,7 @@ export default function ComicStudio({ scope, page }: Props) {
     const unit =
       units.find((item) => item.sourceKind === "chapter") ?? units[0];
     if (!unit?.id) {
-      setError("缺少可用来源单元。");
+      setError(comicUiNoticeV1('msg_b2aa210d64'));
       return;
     }
     const frames = comicPanelFramesV1(newPanelCount);
@@ -460,7 +470,7 @@ export default function ComicStudio({ scope, page }: Props) {
             adaptation.targetSpec.chapterCount,
             currentGroup?.page.chapterNumber ?? 1,
           ),
-          summary: "新页面：建立节奏、动作与翻页点。",
+          summary: comicUiTextV1(getLang(), 'msg_4556171ab2'),
           panels: frames.map((frame, index) => ({
             frame,
             shot: {
@@ -469,7 +479,7 @@ export default function ComicStudio({ scope, page }: Props) {
               movement: "static",
               composition: "",
             },
-            action: `格 ${index + 1} 的可见动作。`,
+            action: comicUiTextV1(getLang(), 'msg_0ebbc872ab', { p0: String(index + 1) }),
             visualPrompt: "",
             negativePrompt: "text, letters, speech bubbles, watermark",
             continuityRefs: [],
@@ -477,7 +487,7 @@ export default function ComicStudio({ scope, page }: Props) {
             sourceUnitIds: [unit.id!],
           })),
         }),
-      "已创建页面",
+      comicUiNoticeV1('msg_bab959470a'),
     );
   };
   const savePanel = () =>
@@ -507,15 +517,17 @@ export default function ComicStudio({ scope, page }: Props) {
             status: editingPanel.status,
           },
         }); },
-      "格已保存",
+      comicUiNoticeV1('msg_451b9244da'),
     );
   const generateMedia = async (regenerate: boolean, subject = false) => {
+const ownedRequestLocale=getLang()
+
     if (busy) return;
     if (!isAIConfigReady(aiConfig)) {
-      setError(getAIConfigRequiredMessage(aiConfig));
+      setError(comicConfigNoticeV1(aiConfig));
       return;
     }
-    if(regenerate && !await dialog.confirm({title:"确认重新生成图片？",message:"这会发起新的图片请求，可能产生新的费用。请先确认上一请求的结果。",confirmText:"明确再生成"}))return;
+    if(regenerate && !await dialog.confirm({title:comicDialogNoticeV1('msg_b1ac9f6689'),message:comicDialogNoticeV1('msg_b8a0223dff'),confirmText:comicDialogNoticeV1('msg_0c91667a86')}))return;
     await flushPendingEditsV1();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -525,8 +537,9 @@ export default function ComicStudio({ scope, page }: Props) {
     try {
       let capabilityWarnings: string[] = [];
       if (subject) {
-        if (!selectedSubject?.id) throw new Error("请先选择视觉条目");
+        if (!selectedSubject?.id) throw new ComicUiErrorV1('msg_86a2ea8546');
         const result = await generateComicSubjectCandidatesV1({
+          locale: ownedRequestLocale,
           scope,
           subjectId: selectedSubject.id,
           expectedSubjectRevision: selectedSubject.revision,
@@ -540,8 +553,9 @@ export default function ComicStudio({ scope, page }: Props) {
         });
         capabilityWarnings = result.capabilityWarnings;
       } else {
-        if (!editingPanel?.id) throw new Error("请先选择漫画格");
+        if (!editingPanel?.id) throw new ComicUiErrorV1('msg_f05d8bfb49');
         const result = await generateComicPanelCandidatesV1({
+          locale: ownedRequestLocale,
           scope,
           panelId: editingPanel.id,
           expectedPanelRevision: editingPanel.revision,
@@ -557,15 +571,15 @@ export default function ComicStudio({ scope, page }: Props) {
       }
       await reload();
       setMessage(capabilityWarnings.length
-        ? `图片候选已提交，尚未自动选片。能力提示：${capabilityWarnings.join("；")}`
-        : "图片候选已验证并提交；尚未自动选片。");
+        ? comicUiNoticeV1('msg_5d7a853d12', undefined, { p0: capabilityWarnings })
+        : comicUiNoticeV1('msg_66bd83a0a5'));
     } catch (cause) {
       setError(
         controller.signal.aborted
-          ? "图片生成已取消，未提交候选。"
+          ? comicUiNoticeV1('msg_db45d12702')
           : cause instanceof Error
-            ? cause.message
-            : "图片生成失败",
+            ? cause
+            : comicUiNoticeV1('msg_086b435285'),
       );
     } finally {
       abortRef.current = null;
@@ -573,6 +587,8 @@ export default function ComicStudio({ scope, page }: Props) {
     }
   };
   const upload = async (file: File, subject = false) => {
+
+
     const buffer = await file.arrayBuffer();
     await act(
       () =>
@@ -583,7 +599,7 @@ export default function ComicStudio({ scope, page }: Props) {
           subjectId: subject ? selectedSubject?.id : undefined,
           rights: rights("author-upload"),
         }),
-      "图片已校验并作为候选导入",
+      comicUiNoticeV1('msg_796c835468'),
     );
   };
   const selectAsset = (asset: ComicMediaAsset, subject = false) =>
@@ -598,14 +614,16 @@ export default function ComicStudio({ scope, page }: Props) {
             ? selectedSubject!.revision
             : editingPanel!.revision,
         }),
-      "已选择图片",
+      comicUiNoticeV1('msg_2821696ef6'),
     );
   const removeAsset = async (asset: ComicMediaAsset) => {
+
+
     if (
       !(await dialog.confirm({
-        title: "删除图片候选？",
-        message: "系统会先清理稳定引用，再用两阶段回收删除无引用二进制。",
-        confirmText: "删除候选",
+        title: comicDialogNoticeV1('msg_02c94f43f8'),
+        message: comicDialogNoticeV1('msg_6d9cd8aa7a'),
+        confirmText: comicDialogNoticeV1('msg_f87886059a'),
         tone: "danger",
       }))
     )
@@ -617,7 +635,7 @@ export default function ComicStudio({ scope, page }: Props) {
           assetKey: asset.stableKey,
           clearReferences: true,
         }),
-      "候选已删除并完成引用复查",
+      comicUiNoticeV1('msg_c56cdcf8bc'),
     );
   };
   const runQuality = async () => {
@@ -628,7 +646,7 @@ export default function ComicStudio({ scope, page }: Props) {
       setQuality(report);
       setTab("qa");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "QA 失败");
+      setError(cause);
     } finally {
       setBusy(false);
     }
@@ -637,12 +655,7 @@ export default function ComicStudio({ scope, page }: Props) {
     const report = await inspectComicQualityV1(scope);
     setQuality(report);
     if (!report.canFormalExport)
-      throw new Error(
-        `正式导出被 QA 阻止：${report.issues
-          .filter((issue) => issue.level === "error")
-          .map((issue) => issue.message)
-          .join("；")}`,
-      );
+      throw new ComicUiErrorV1('msg_1fcfc0d458', undefined, { p0: report.issues.filter(issue => issue.level === 'error').map(issue => issue.message) });
     const urls = new Map<string, string>();
     for (const group of groups)
       for (const panel of group.panels)
@@ -666,36 +679,38 @@ export default function ComicStudio({ scope, page }: Props) {
     };
   };
   const exportArchive = async (format: "png-zip" | "webp-zip" | "cbz") => {
+    const locale = getLang()
     setBusy(true);
     setError("");
     try {
-      const blob = await renderComicArchiveV1({ ...(await book()), format });
+      const blob = await renderComicArchiveV1({ ...(await book()), locale, format });
       downloadBlob(
         `${safeName(work.title)}.${format === "cbz" ? "cbz" : "zip"}`,
         blob,
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "导出失败");
+      setError(cause);
     } finally {
       setBusy(false);
     }
   };
   const exportPdf = async () => {
+    const locale = getLang()
     const popup = window.open("", "_blank");
     if (!popup) {
-      setError("浏览器阻止了打印窗口。");
+      setError(comicUiNoticeV1('msg_f1dbc1f0b4'));
       return;
     }
     setBusy(true);
     setError("");
     try {
-      popup.document.write(await renderComicPrintHtmlV1(await book()));
+      popup.document.write(await renderComicPrintHtmlV1({ ...await book(), locale }));
       popup.document.close();
       popup.focus();
       setTimeout(() => popup.print(), 250);
     } catch (cause) {
       popup.close();
-      setError(cause instanceof Error ? cause.message : "PDF 打印导出失败");
+      setError(cause);
     } finally {
       setBusy(false);
     }
@@ -716,7 +731,7 @@ export default function ComicStudio({ scope, page }: Props) {
             sourceUnitIds: sourceIds,
           },
         }),
-      "视觉条目已保存",
+      comicUiNoticeV1('msg_9a86a62f25'),
     );
   };
 
@@ -724,23 +739,21 @@ export default function ComicStudio({ scope, page }: Props) {
     <div className={`comic-studio ${page ? "comic-routed comic-page-"+page : ""}`}>
       <header className="comic-top">
         <div className="comic-title-block">
-          <span>STORYFORGE · COMIC PRODUCTION</span>
+          <span>{comicUiTextV1(getLang(), 'msg_3eb7613ea6')}</span>
           <h2>{work.title}</h2>
           <p>
-            固定页漫画 · {adaptation.targetSpec.readingDirection.toUpperCase()} 阅读 ·{" "}
-            {adaptation.targetSpec.colorMode} · {adaptation.targetSpec.pageSize.width}×{adaptation.targetSpec.pageSize.height}{adaptation.targetSpec.pageSize.unit}
-          </p>
-          <div className="comic-production-stats" aria-label="漫画制作概况">
-            <span><strong>{groups.length}</strong> 页</span>
-            <span><strong>{groups.reduce((sum, group) => sum + group.panels.length, 0)}</strong> 格</span>
-            <span><strong>{selectedMediaCount}</strong> 格已选片</span>
-            <span><strong>{subjects.length}</strong> 视觉锚点</span>
+            {comicUiTextV1(getLang(), 'msg_474b0af943', { p0: String(adaptation.targetSpec.readingDirection.toUpperCase()), p1: String(" "), p2: String(adaptation.targetSpec.colorMode), p3: String(adaptation.targetSpec.pageSize.width), p4: String(adaptation.targetSpec.pageSize.height), p5: String(adaptation.targetSpec.pageSize.unit) })}</p>
+          <div className="comic-production-stats" aria-label={comicUiTextV1(getLang(), 'msg_9c8b74ded5')}>
+            <span><strong>{groups.length}</strong> {comicUiTextV1(getLang(), 'msg_d24d3c9946')}</span>
+            <span><strong>{groups.reduce((sum, group) => sum + group.panels.length, 0)}</strong> {comicUiTextV1(getLang(), 'msg_06f2f8e0a8')}</span>
+            <span><strong>{selectedMediaCount}</strong> {comicUiTextV1(getLang(), 'msg_2e23207a94')}</span>
+            <span><strong>{subjects.length}</strong> {comicUiTextV1(getLang(), 'msg_d826a41d92')}</span>
           </div>
         </div>
         <div className={`comic-source ${freshness?.status ?? ""}`}>
           <span className="comic-status-kicker">{isComplete ? 'RELEASE LOCKED' : 'SOURCE STATUS'}</span>
-          <strong>{isComplete ? "正式完稿 · 当前只读" : sourceLabel}</strong>
-          <small>来源快照 manifest v{adaptation.activeSourceManifestVersion}</small>
+          <strong>{isComplete ? comicUiTextV1(getLang(), 'msg_477036e214') : sourceLabel}</strong>
+          <small>{comicUiTextV1(getLang(), 'msg_334bc15572', { p0: String(adaptation.activeSourceManifestVersion) })}</small>
           {isComplete ? (
             <button
               onClick={() =>
@@ -750,13 +763,12 @@ export default function ComicStudio({ scope, page }: Props) {
                       scope,
                       expectedRevision: adaptation.revision,
                     }),
-                  "已重新打开审校",
+                  comicUiNoticeV1('msg_06e8d4f1e6'),
                 )
               }
             >
               <Unlock />
-              重新打开审校
-            </button>
+              {comicUiTextV1(getLang(), 'msg_09b03e8aeb')}</button>
           ) : (
             freshness?.status === "changed" && (
               <button
@@ -770,42 +782,41 @@ export default function ComicStudio({ scope, page }: Props) {
                 }
               >
                 <RefreshCw />
-                确认同步
-              </button>
+                {comicUiTextV1(getLang(), 'msg_8e26a7b7a9')}</button>
             )
           )}
         </div>
       </header>
       {page&&sourceStatus}
       <nav className="comic-toolbar">
-        <div className="comic-mode-tabs" role="group" aria-label="漫画工作区">
+        <div className="comic-mode-tabs" role="group" aria-label={comicUiTextV1(getLang(), 'msg_250a647830')}>
         <button
           className={tab === "storyboard" ? "active" : ""}
           onClick={() => setTab("storyboard")}
         >
           <Layers3 />
-          <span><strong>漫画页面</strong><small>分镜 · 成图 · 排字</small></span>
+          <span><strong>{comicUiTextV1(getLang(), 'msg_8934787cf1')}</strong><small>{comicUiTextV1(getLang(), 'msg_544678a0f8')}</small></span>
         </button>
         <button
           className={tab === "visual" ? "active" : ""}
           onClick={() => setTab("visual")}
         >
           <Sparkles />
-          <span><strong>视觉圣经</strong><small>角色 · 场景 · 道具</small></span>
+          <span><strong>{comicUiTextV1(getLang(), 'msg_cf0cd95a2c')}</strong><small>{comicUiTextV1(getLang(), 'msg_83defc4abe')}</small></span>
         </button>
         <button
           className={tab === "qa" ? "active" : ""}
           onClick={() => void runQuality()}
         >
           <Check />
-          <span><strong>审校与发布</strong><small>QA · 导出 · Release</small></span>
+          <span><strong>{comicUiTextV1(getLang(), 'msg_1d4cd562e9')}</strong><small>{comicUiTextV1(getLang(), 'msg_a550c32dea')}</small></span>
         </button>
         </div>
         <div className="comic-provider-settings">
         <label>
-          <span>图片模型</span>
+          <span>{comicUiTextV1(getLang(), 'msg_48156e412e')}</span>
           <input
-            aria-label="图片模型"
+            aria-label={comicUiTextV1(getLang(), 'msg_48156e412e')}
             value={imageModel}
             onChange={(event) => setImageModel(event.target.value)}
           />
@@ -818,7 +829,7 @@ export default function ComicStudio({ scope, page }: Props) {
               setAllowLimitedConsistency(event.target.checked)
             }
           />
-          <span title="当前 OpenAI 兼容接口只发送文字描述；勾选表示接受参考图、seed 或局部重绘能力不足，并会在候选元数据中保留警告。">允许有限一致性</span>
+          <span title={comicUiTextV1(getLang(), 'msg_768261f2f7')}>{comicUiTextV1(getLang(), 'msg_8ec14d3831')}</span>
         </label>
         </div>
       </nav>
@@ -826,11 +837,9 @@ export default function ComicStudio({ scope, page }: Props) {
         <div className="comic-layout">
           <aside className="comic-pages">
             <header>
-              <div><span>PAGE BOARD</span><strong>页面导航</strong></div>
+              <div><span>{comicUiTextV1(getLang(), 'msg_1d52f059af')}</span><strong>{comicUiTextV1(getLang(), 'msg_297b541908')}</strong></div>
               <small>
-                {groups.length} 页 /{" "}
-                {groups.reduce((sum, group) => sum + group.panels.length, 0)} 格
-              </small>
+                {comicUiTextV1(getLang(), 'msg_b7ced40e6a', { p0: String(groups.length), p1: String(" "), p2: String(groups.reduce((sum, group) => sum + group.panels.length, 0)) })}</small>
             </header>
             <div className="comic-create-page">
               <select
@@ -841,8 +850,7 @@ export default function ComicStudio({ scope, page }: Props) {
               >
                 {Array.from({ length: 9 }, (_, index) => (
                   <option key={index + 1} value={index + 1}>
-                    {index + 1} 格模板
-                  </option>
+                    {comicUiTextV1(getLang(), 'msg_ca8537b668', { p0: String(index + 1) })}</option>
                 ))}
               </select>
               <button
@@ -850,8 +858,7 @@ export default function ComicStudio({ scope, page }: Props) {
                 disabled={busy || freshness?.status !== "unchanged"}
               >
                 <Plus />
-                新页
-              </button>
+                {comicUiTextV1(getLang(), 'msg_dc8e659632')}</button>
             </div>
             {groups.map((group, index) => (
               <button
@@ -877,12 +884,11 @@ export default function ComicStudio({ scope, page }: Props) {
               >
                 <div className="comic-page-thumbnail" style={{ aspectRatio: `${adaptation.targetSpec.pageSize.width} / ${adaptation.targetSpec.pageSize.height}` }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: renderPagePreview(group) }} />
                 <div className="comic-page-copy">
-                  <span>PAGE {String(index + 1).padStart(2, '0')}</span>
+                  <span>{comicUiTextV1(getLang(), 'msg_c62ae84fb2')}{String(index + 1).padStart(2, '0')}</span>
                   <strong>
-                    第 {group.page.chapterNumber} 章 · {group.panels.length} 格
-                  </strong>
-                  <small>{group.page.summary || "未写页面摘要"}</small>
-                  <em>{group.panels.filter(panel => !!panel.selectedMediaAssetKey).length}/{group.panels.length} 已选片</em>
+                    {comicUiTextV1(getLang(), 'msg_8aea2ab76d', { p0: String(group.page.chapterNumber), p1: String(group.panels.length) })}</strong>
+                  <small>{group.page.summary || comicUiTextV1(getLang(), 'msg_2d3a0d22c4')}</small>
+                  <em>{comicUiTextV1(getLang(), 'msg_a204a4fa6f', { p0: String(group.panels.filter(panel => !!panel.selectedMediaAssetKey).length), p1: String(group.panels.length) })}</em>
                 </div>
                 {group.page.status === "locked" && <Lock />}
               </button>
@@ -893,19 +899,19 @@ export default function ComicStudio({ scope, page }: Props) {
               <>
                 <header className="comic-canvas-heading">
                   <div>
-                    <span>CHAPTER {currentGroup.page.chapterNumber} · PAGE {currentPageIndex + 1}</span>
-                    <strong>{currentGroup.page.summary || '未命名页面'}</strong>
-                    <small>直接点击画布中的格进行编辑；文字始终由本地排字层保持可编辑。</small>
+                    <span>{comicUiTextV1(getLang(), 'msg_1a82800bb2')}{currentGroup.page.chapterNumber} {comicUiTextV1(getLang(), 'msg_32442131bc')}{currentPageIndex + 1}</span>
+                    <strong>{currentGroup.page.summary || comicUiTextV1(getLang(), 'msg_31c3baada7')}</strong>
+                    <small>{comicUiTextV1(getLang(), 'msg_b83b7d4014')}</small>
                   </div>
                   <div className="comic-canvas-navigation">
-                    <button aria-label="上一页" disabled={currentPageIndex <= 0} onClick={() => setSelectedPageId(groups[currentPageIndex - 1]?.page.id ?? null)}><ChevronLeft /></button>
+                    <button aria-label={comicUiTextV1(getLang(), 'msg_c9b9ae7a61')} disabled={currentPageIndex <= 0} onClick={() => setSelectedPageId(groups[currentPageIndex - 1]?.page.id ?? null)}><ChevronLeft /></button>
                     <span>{currentPageIndex + 1} / {groups.length}</span>
-                    <button aria-label="下一页" disabled={currentPageIndex < 0 || currentPageIndex >= groups.length - 1} onClick={() => setSelectedPageId(groups[currentPageIndex + 1]?.page.id ?? null)}><ChevronRight /></button>
+                    <button aria-label={comicUiTextV1(getLang(), 'msg_8a8542f696')} disabled={currentPageIndex < 0 || currentPageIndex >= groups.length - 1} onClick={() => setSelectedPageId(groups[currentPageIndex + 1]?.page.id ?? null)}><ChevronRight /></button>
                   </div>
                 </header>
                 <div className="comic-page-controls">
                   <input
-                    aria-label="页面摘要"
+                    aria-label={comicUiTextV1(getLang(), 'msg_5896880fc8')}
                     value={currentGroup.page.summary}
                     onChange={(event) =>
                       setGroups((rows) =>
@@ -938,9 +944,9 @@ export default function ComicStudio({ scope, page }: Props) {
                       )
                     }
                   >
-                    <option value="storyboarded">分镜中</option>
-                    <option value="reviewed">已审定</option>
-                    <option value="locked">锁定</option>
+                    <option value="storyboarded">{comicUiTextV1(getLang(), 'msg_3539c32c44')}</option>
+                    <option value="reviewed">{comicUiTextV1(getLang(), 'msg_28b7978380')}</option>
+                    <option value="locked">{comicUiTextV1(getLang(), 'msg_ff9872a023')}</option>
                   </select>
                   <button
                     onClick={() =>
@@ -955,8 +961,7 @@ export default function ComicStudio({ scope, page }: Props) {
                     }
                   >
                     <Save />
-                    保存页
-                  </button>
+                    {comicUiTextV1(getLang(), 'msg_e87fa84877')}</button>
                   <button
                     onClick={() =>
                       void act(() =>
@@ -968,18 +973,19 @@ export default function ComicStudio({ scope, page }: Props) {
                       )
                     }
                   >
-                    套用模板
-                  </button>
+                    {comicUiTextV1(getLang(), 'msg_765be150d6')}</button>
                   <button
                     className="danger"
                     onClick={() =>
                       void (async () => {
+
+
                         if (
                           await dialog.confirm({
-                            title: "删除漫画页？",
+                            title: comicDialogNoticeV1('msg_ab04eb22ae'),
                             message:
-                              "页内格和图片候选会同时删除；无引用 Blob 将经过两阶段回收。",
-                            confirmText: "删除页面",
+                              comicDialogNoticeV1('msg_83295c76f7'),
+                            confirmText: comicDialogNoticeV1('msg_24a6ab1e7a'),
                             tone: "danger",
                           })
                         )
@@ -996,7 +1002,7 @@ export default function ComicStudio({ scope, page }: Props) {
                   </button>
                   <label className="comic-zoom-control">
                     <Eye />
-                    <input aria-label="画布缩放" type="range" min="55" max="120" step="5" value={canvasZoom} onChange={event => setCanvasZoom(Number(event.target.value))} />
+                    <input aria-label={comicUiTextV1(getLang(), 'msg_c4508b687c')} type="range" min="55" max="120" step="5" value={canvasZoom} onChange={event => setCanvasZoom(Number(event.target.value))} />
                     <span>{canvasZoom}%</span>
                   </label>
                 </div>
@@ -1004,12 +1010,12 @@ export default function ComicStudio({ scope, page }: Props) {
                   {previewSvg && (
                     <div className="comic-page-board" style={{ width: `${canvasZoom}%`, aspectRatio: `${adaptation.targetSpec.pageSize.width} / ${adaptation.targetSpec.pageSize.height}` }}>
                       <div className="comic-page-preview" dangerouslySetInnerHTML={{ __html: previewSvg }} />
-                      <div className="comic-page-hitboxes" aria-label="页面格选择层">
+                      <div className="comic-page-hitboxes" aria-label={comicUiTextV1(getLang(), 'msg_081460a41a')}>
                         {currentGroup.panels.map((panel, index) => (
                           <button
                             key={panel.id}
                             type="button"
-                            aria-label={`选择第 ${index + 1} 格：${panel.moment ?? panel.action}`}
+                            aria-label={comicUiTextV1(getLang(), 'msg_e034591cc3', { p0: String(index + 1), p1: String(panel.moment ?? panel.action) })}
                             className={panel.id === selectedPanelId ? 'active' : ''}
                             style={{ left: `${panel.frame.x * 100}%`, top: `${panel.frame.y * 100}%`, width: `${panel.frame.width * 100}%`, height: `${panel.frame.height * 100}%` }}
                             onClick={() => setSelectedPanelId(panel.id!)}
@@ -1020,7 +1026,7 @@ export default function ComicStudio({ scope, page }: Props) {
                   )}
                 </div>
                 <div className="comic-panel-strip">
-                  <span>阅读顺序</span>
+                  <span>{comicUiTextV1(getLang(), 'msg_593f0f466b')}</span>
                   {currentGroup.panels.map((panel, index) => (
                     <button
                       key={panel.id}
@@ -1048,7 +1054,7 @@ export default function ComicStudio({ scope, page }: Props) {
                       onClick={() => setSelectedPanelId(panel.id!)}
                     >
                       <span>{index + 1}</span>
-                      <small>{panel.shot.size} · {panel.status === 'locked' ? '锁定' : panel.status === 'reviewed' ? '已审' : '草稿'}</small>
+                      <small>{panel.shot.size} · {panel.status === 'locked' ? comicUiTextV1(getLang(), 'msg_ff9872a023') : panel.status === 'reviewed' ? comicUiTextV1(getLang(), 'msg_392b88a4a6') : comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</small>
                       {panel.selectedMediaAssetKey ? <Check /> : <Images />}
                     </button>
                   ))}
@@ -1056,8 +1062,7 @@ export default function ComicStudio({ scope, page }: Props) {
               </>
             ) : (
               <div className="comic-empty">
-                新建页面或让 AI 生成可编辑分镜。
-              </div>
+                {comicUiTextV1(getLang(), 'msg_2eacea9e1c')}</div>
             )}
           </main>
           <ComicPanelInspector

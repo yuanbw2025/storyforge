@@ -22,7 +22,8 @@ const sha = value => createHash('sha256').update(value).digest('hex')
 export function sourceArea(file) {
   if (/^(?:docs|tests)\//.test(file) || /(?:^|\/)AGENTS\.md$/.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) return 'engineering-evidence'
   if (/^src\/i18n\/(?:locales|domains\/[^/]+|preview|prompts|workflows)\/(?:zh-CN|en|fr|de|it|es|catalog)\.json$/.test(file)
-    || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json') return 'validated-language-resource'
+    || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json'
+    || file === 'public/demo-assets/last-letter/locales.json') return 'validated-language-resource'
   if (/^(?:src|public|android|packaging|showcase|ui-preview|services|tools|examples|website-docs)\//.test(file)
     || /\.(?:html|svg|xml)$/.test(file) || /^scripts\/(?:desktop|distribution)\//.test(file)) return 'product-source'
   return 'engineering-tooling'

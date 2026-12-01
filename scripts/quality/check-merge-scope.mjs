@@ -85,10 +85,19 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.includes('src/hooks/useAdaptationSourceContent.ts')) units.push('tests/regression/R-I18N-adaptation-source-reader.test.tsx')
+  if (paths.some(path => /^src\/(?:components\/comic\/|lib\/comic\/|i18n\/(?:domains\/comic-(?:ui|generation|diagnostics|image|showcase)\/|comic-))/.test(path)
+    || /^(?:showcase\/comic\/|public\/demo-assets\/last-letter\/)/.test(path)
+    || ['src/pages/ComicPage.tsx', 'src/hooks/useAdaptationSourceContent.ts', 'src/components/examples/SourceExamples.tsx', 'src/lib/registry/context-sources.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-comic.test.tsx', 'tests/regression/R-I18N-comic-lifecycle.test.ts', 'tests/regression/R-I18N-comic-reader.test.tsx',
+      'tests/regression/R-COMIC1-complete-workflow.test.ts', 'tests/regression/R-COMIC2-professional-pipeline.test.ts',
+      'tests/regression/R-COMIC3-showcase-placement.test.tsx', 'tests/regression/R-COMIC4-ui-integration.test.ts', 'tests/regression/R-COMIC5-layout-fields.test.tsx',
+      'tests/regression/R-B31B-COMIC-INPUT-BUDGET-V1.test.ts', 'tests/regression/R-ADAPTCORE1-source-manifest.test.ts', 'tests/regression/R-ADAPTFOUNDATION1-shared-analysis.test.ts')
+  }
   if (paths.some(path => /^src\/(?:components\/screenplay\/|lib\/screenplay\/|lib\/adaptation\/|i18n\/(?:domains\/screenplay-(?:ui|generation|diagnostics)\/|screenplay-))/.test(path)
     || /^showcase\/screenplay\//.test(path)
     || ['src/pages/ScreenplayPage.tsx', 'src/lib/examples/screenplay-editions.ts', 'src/components/examples/SourceExamples.tsx',
-      'src/lib/registry/context-sources.ts', 'tests/fixtures/i18n/screenplay-legacy-prompts-v1.json'].includes(path))) {
+      'src/lib/registry/context-sources.ts', 'src/hooks/useAdaptationSourceContent.ts', 'tests/fixtures/i18n/screenplay-legacy-prompts-v1.json'].includes(path))) {
     units.push('tests/regression/R-I18N-screenplay.test.tsx', 'tests/regression/R-I18N-screenplay-reader.test.tsx',
       'tests/regression/R-SCREEN1A-screenplay-scenes.test.ts', 'tests/regression/R-SCREEN2-professional-pipeline.test.ts',
       'tests/regression/R-SCREEN3-showcase-placement.test.tsx', 'tests/regression/R-SCREEN4-ui-integration.test.ts',
