@@ -1,7 +1,5 @@
 # 暖宣主题字体
 
-- `ma-shan-zheng-regular.woff2`：Ma Shan Zheng Regular，统一用于「暖宣淡墨」的界面与默认正文。
-  来源：[Google Fonts](https://github.com/google/fonts/tree/main/ofl/mashanzheng)。
 - `lxgw-wenkai-tc-regular.woff2`：LXGW WenKai TC Regular，统一用于「暖宣文楷」的界面与默认正文，支持简体中文。
   来源：[Google Fonts](https://fonts.google.com/specimen/LXGW+WenKai+TC)、
   [字体项目](https://github.com/lxgw/LxgwWenkaiTC)。
