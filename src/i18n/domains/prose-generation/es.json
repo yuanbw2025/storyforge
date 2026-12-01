@@ -74,5 +74,6 @@
   "consistencyCognitionHeading": "[Conjunto cerrado de auditoría del conocimiento de personajes]",
   "consistencyLifecycleHeading": "[Conjunto cerrado de auditoría del estado vital (antes del inicio del capítulo de destino)]",
   "consistencyCitationType": "{type}: {ids}",
-  "consistencyCitationJoin": "; "
+  "consistencyCitationJoin": "; ",
+  "sourceIntegrityConstraint": "Respeta los requisitos explícitos del autor y conserva fielmente las citas del texto de origen y los nombres propios. No modifiques los campos del esquema, los marcadores de posición ni los identificadores estables."
 }

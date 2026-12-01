@@ -74,5 +74,6 @@
   "consistencyCognitionHeading": "[Ensemble fermé d’audit des connaissances des personnages]",
   "consistencyLifecycleHeading": "[Ensemble fermé d’audit de l’état de vie (avant le début du chapitre cible)]",
   "consistencyCitationType": "{type}: {ids}",
-  "consistencyCitationJoin": "; "
+  "consistencyCitationJoin": "; ",
+  "sourceIntegrityConstraint": "Respectez les exigences explicites de l’auteur et conservez fidèlement les citations et les noms propres. Ne modifiez pas les champs du schéma, les paramètres de substitution ni les identifiants stables."
 }

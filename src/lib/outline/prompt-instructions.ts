@@ -51,7 +51,7 @@ export async function captureOutlineRequestInstructionsV1(moduleKey: OutlineRequ
   await prepareOutlineRequestLocaleV1(locale)
   const template = structuredClone(resolveBuiltinPrompt(original, locale))
   const messages = Object.freeze({ ...OUTLINE_REQUEST_CATALOGS[locale] })
-  const languageConstraint = translateProseGeneration(locale, 'languageOutputConstraint')
+  const languageConstraint = translateProseGeneration(locale, 'sourceIntegrityConstraint')
   const writtenProgressPrefix = registeredContextTranslator(locale)('progressHeading', { title: '__OUTLINE_TITLE__' }).split('__OUTLINE_TITLE__')[0]
   const genrePresentation = captureWorkGenrePresentationV1(locale)
   const persisted = template.id != null && template.id > 0

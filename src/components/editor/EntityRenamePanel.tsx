@@ -1,3 +1,7 @@
+import { editorDialogNoticeV1, editorNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1, editorFailureTextV1 } from '../../i18n/editor-ui'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang, useTranslation } from '../../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { db } from '../../lib/db/schema'
@@ -10,17 +14,7 @@ import { useCharacterStore } from '../../stores/character'
 import { useCodexStore } from '../../stores/codex'
 import { useLocationStore } from '../../stores/location'
 import { useStateCardStore } from '../../stores/state-card'
-import {
-  buildEntityRenamePreview,
-  executeEntityRename,
-  listRenamableEntities,
-  undoEntityRename,
-  type EntityRenamePreview,
-  type EntityRenameTarget,
-  type EntityRenameUndoPatch,
-  type RenamableEntity,
-  type RenamableEntityKind,
-} from '../../lib/editor/entity-rename'
+import { buildEntityRenamePreview, executeEntityRename, listRenamableEntities, undoEntityRename, type EntityRenamePreview, type EntityRenameTarget, type EntityRenameUndoPatch, type RenamableEntity, type RenamableEntityKind } from '../../lib/editor/entity-rename'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
 
@@ -29,11 +23,11 @@ interface Props {
   onSelectOutlineNode: (outlineNodeId: number) => void
 }
 
-const KIND_LABELS: Record<RenamableEntityKind, string> = {
-  character: '角色',
-  location: '地点',
-  codexEntry: '词条',
-}
+const KIND_LABELS = (ownedLocale: LangCode): Record<RenamableEntityKind, string> => ({
+  character: editorUiTextV1(ownedLocale, 'EntityRenamePanel_c47b54e8'),
+  location: editorUiTextV1(ownedLocale, 'EntityRenamePanel_253ac66f'),
+  codexEntry: editorUiTextV1(ownedLocale, 'EntityRenamePanel_aad9c1ad'),
+})
 
 function formatTime(ts: number): string {
   const date = new Date(ts)
@@ -52,6 +46,8 @@ function parseEntityKey(value: string): EntityRenameTarget | null {
 }
 
 export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Props) {
+  useTranslation()
+
   const dialog = useDialog()
   const { toast } = useToast()
   const createSnapshot = useBackupStore(state => state.createSnapshot)
@@ -65,7 +61,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
     setRoots(undefined)
     const subscription = liveQuery(async () => await db.projects.get(projectId)).subscribe({
       next: setRoots,
-      error: cause => { setRoots(undefined); toast('error', `改名作用域读取失败：${String(cause)}`) },
+      error: cause => { setRoots(undefined); toast('error', editorUiTextV1(getLang(), 'EntityRenamePanel_98cac3ea', { p0: String(String(cause)) })) },
     })
     return () => subscription.unsubscribe()
   }, [projectId, toast])
@@ -124,7 +120,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
         if (active) setEntities(items)
       })
       .catch(error => {
-        if (active) toast('error', `实体加载失败：${error instanceof Error ? error.message : String(error)}`)
+        if (active) toast('error', editorUiTextV1(getLang(), 'EntityRenamePanel_0c57d422', { p0: String(error instanceof Error ? editorFailureTextV1(getLang(), error) : String(error)) }))
       })
     return () => {
       active = false
@@ -145,15 +141,17 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
   }
 
   const buildPreview = async () => {
+    const ownedRequestLocale = getLang()
+
     if (!scope) return
     const owner = scope
     const target = parseEntityKey(selectedKey)
     if (!target) {
-      toast('error', '请先选择要改名的实体')
+      toast('error', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_74ec1579'))
       return
     }
     if (!newName.trim()) {
-      toast('error', '请输入新名称')
+      toast('error', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_7b69cb86'))
       return
     }
     const current = beginRequest()
@@ -163,24 +161,26 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
       const next = await buildEntityRenamePreview(owner, target, newName)
       if (current() && isCurrent(owner)) setPreview(next)
     } catch (error) {
-      if (current()) toast('error', `预览失败：${error instanceof Error ? error.message : String(error)}`)
+      if (current()) toast('error', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_4f7dd1a2', { p0: String(error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : String(error)) }))
     } finally {
       if (current()) setActivity(null)
     }
   }
 
   const applyRename = async () => {
+    const ownedRequestLocale = getLang()
+
     if (!preview || preview.blockers.length || !isCurrent(preview.scope)) return
     const current = beginRequest()
     const ok = await dialog.confirm({
-      title: `确认将「${preview.entity.name}」改为「${preview.newName}」？`,
-      message: [
-        `正文将替换 ${preview.chapterReplacementCount} 处，结构化记录将更新 ${preview.changes.filter(change => change.target !== 'chapters').length} 条。`,
-        `另有 ${preview.manualReview.length} 条自由文本仅列入人工复核，不会自动改写。`,
-        '执行前会创建项目快照，正文、主档和冗余显示名将在同一事务中提交。',
-      ].join('\n'),
-      confirmText: '创建快照并改名',
-      cancelText: '取消',
+      title: editorDialogNoticeV1(editorNoticeV1('EntityRenamePanel_1f4a0818', { p0: String(preview.entity.name), p1: String(preview.newName) }), getLang),
+      message: editorDialogNoticeV1([
+        editorNoticeV1('EntityRenamePanel_cae11c9f', { p0: String(preview.chapterReplacementCount), p1: String(preview.changes.filter(change => change.target !== 'chapters').length) }),
+        editorNoticeV1('EntityRenamePanel_5693d0cd', { p0: String(preview.manualReview.length) }),
+        editorNoticeV1('EntityRenamePanel_21d05890'),
+      ].join('\n'), getLang),
+      confirmText: editorDialogNoticeV1(editorNoticeV1('EntityRenamePanel_348d808a'), getLang),
+      cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: 'danger',
     })
     if (!ok || !current()) return
@@ -196,7 +196,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
         newName: preview.newName,
         expectedBaseline: preview.baseline,
         createSnapshot,
-        label: `实体改名前自动快照 ${formatTime(Date.now())}`,
+        label: editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_f7e92b18', { p0: String(formatTime(Date.now())) }),
       })
       if (!current() || !isCurrent(preview.scope)) return
       setUndoPatch(result.undoPatch)
@@ -209,25 +209,27 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
       setSelectedKey(renamed ? entityKey(renamed) : '')
       setNewName('')
       setPreview(null)
-      toast('success', `改名完成：同步 ${result.changedRecords} 条记录，正文替换 ${result.chapterReplacements} 处`)
+      toast('success', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_e8c0f4fc', { p0: String(result.changedRecords), p1: String(result.chapterReplacements) }))
     } catch (error) {
-      if (current()) toast('error', `改名失败：${error instanceof Error ? error.message : String(error)}`)
+      if (current()) toast('error', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_bca8618c', { p0: String(error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : String(error)) }))
     } finally {
       if (current()) setActivity(null)
     }
   }
 
   const undoRename = async () => {
+    const ownedRequestLocale = getLang()
+
     if (!undoPatch || !isCurrent(undoPatch.scope)) return
     const current = beginRequest()
     const ok = await dialog.confirm({
-      title: '撤销上次实体改名？',
-      message: [
-        `将把「${undoPatch.newName}」恢复为「${undoPatch.oldName}」。`,
-        '只有相关记录都未被再次修改时才会执行；否则请使用已创建的项目快照。',
-      ].join('\n'),
-      confirmText: '原子撤销',
-      cancelText: '取消',
+      title: editorDialogNoticeV1(editorNoticeV1('EntityRenamePanel_d217d996'), getLang),
+      message: editorDialogNoticeV1([
+        editorNoticeV1('EntityRenamePanel_3c48ac96', { p0: String(undoPatch.newName), p1: String(undoPatch.oldName) }),
+        editorNoticeV1('EntityRenamePanel_f0e28d0f'),
+      ].join('\n'), getLang),
+      confirmText: editorDialogNoticeV1(editorNoticeV1('EntityRenamePanel_cbc6a1e3'), getLang),
+      cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: 'danger',
     })
     if (!ok || !current()) return
@@ -244,9 +246,9 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
       setNewName('')
       setPreview(null)
       setUndoPatch(null)
-      toast('success', '已撤销上次实体改名')
+      toast('success', editorUiTextV1(ownedRequestLocale, 'EntityRenamePanel_fd9e4c43'))
     } catch (error) {
-      if (current()) toast('error', `撤销失败：${error instanceof Error ? error.message : String(error)}`)
+      if (current()) toast('error', editorUiTextV1(ownedRequestLocale, 'FindReplacePanel_7bbc5a26', { p0: String(error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : String(error)) }))
     } finally {
       if (current()) setActivity(null)
     }
@@ -257,7 +259,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
       <div className="space-y-3">
         <div className="grid gap-2 md:grid-cols-2">
           <label className="space-y-1">
-            <span className="text-[11px] text-text-muted">选择稳定实体</span>
+            <span className="text-[11px] text-text-muted">{editorUiTextV1(getLang(), 'EntityRenamePanel_7266389c')}</span>
             <select
               value={selectedKey}
               disabled={activity === 'write'}
@@ -268,23 +270,23 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
               }}
               className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
             >
-              <option value="">选择角色、地点或词条</option>
+              <option value="">{editorUiTextV1(getLang(), 'EntityRenamePanel_98c03c1e')}</option>
               {entities.map(entity => (
                 <option key={entityKey(entity)} value={entityKey(entity)}>
-                  {KIND_LABELS[entity.kind]} · {entity.label}（{entity.detail}）
+                  {KIND_LABELS(getLang())[entity.kind]} · {entity.label}（{entity.detail}）
                 </option>
               ))}
             </select>
           </label>
           <label className="space-y-1">
-            <span className="text-[11px] text-text-muted">新名称</span>
+            <span className="text-[11px] text-text-muted">{editorUiTextV1(getLang(), 'EntityRenamePanel_92ddb51d')}</span>
             <input
               value={newName}
               onChange={event => {
                 setNewName(event.target.value)
                 invalidatePreview()
               }}
-              placeholder={selected ? `将「${selected.name}」改为…` : '先选择实体'}
+              placeholder={selected ? editorUiTextV1(getLang(), 'EntityRenamePanel_b5a7e84a', { p0: String(selected.name) }) : editorUiTextV1(getLang(), 'EntityRenamePanel_95444a12')}
               disabled={!selected || activity === 'write'}
               className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary outline-none focus:border-accent disabled:opacity-50"
             />
@@ -297,16 +299,14 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
             disabled={busy || !scope || !selected || !newName.trim()}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50"
           >
-            <Eye className="h-3.5 w-3.5" /> 预览影响范围
-          </button>
+            <Eye className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'EntityRenamePanel_77a04454')}</button>
           {preview && !preview.blockers.length && (
             <button
               onClick={() => void applyRename()}
               disabled={busy || !isCurrent(preview.scope)}
               className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
             >
-              <ShieldCheck className="h-3.5 w-3.5" /> 创建快照并改名
-            </button>
+              <ShieldCheck className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'EntityRenamePanel_348d808a')}</button>
           )}
           {undoPatch && (
             <button
@@ -314,14 +314,13 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
               disabled={busy || !isCurrent(undoPatch.scope)}
               className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs text-warning hover:bg-warning/20 disabled:opacity-50"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> 撤销上次实体改名
-            </button>
+              <RotateCcw className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'EntityRenamePanel_406305d5')}</button>
           )}
         </div>
 
         <div className="rounded-lg border border-border bg-bg-base p-3 text-[11px] leading-5 text-text-muted">
-          <p>物品不进入智能改名：当前物品以“持有人 + 名称”聚合，没有独立稳定 ID。贸然全局改名可能合并不同角色的同名物品。</p>
-          <p>大纲、档案描述、事实引文等自由文本只列入复核，不会在缺少语义判断时自动改写。</p>
+          <p>{editorUiTextV1(getLang(), 'EntityRenamePanel_634bf488')}</p>
+          <p>{editorUiTextV1(getLang(), 'EntityRenamePanel_95c4236e')}</p>
         </div>
 
         {preview && (
@@ -335,7 +334,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
             {!preview.blockers.length && (
               <div className="flex gap-2 rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>未发现名称归属冲突，可按本预览安全执行。</span>
+                <span>{editorUiTextV1(getLang(), 'EntityRenamePanel_cfcedf79')}</span>
               </div>
             )}
             {preview.warnings.map(warning => (
@@ -349,38 +348,37 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
       </div>
 
       <aside className="rounded-lg border border-border bg-bg-base p-3">
-        <p className="mb-2 text-xs font-medium text-text-secondary">影响预览</p>
-        {!preview && <p className="py-8 text-center text-xs text-text-muted">选择实体并生成预览后显示。</p>}
+        <p className="mb-2 text-xs font-medium text-text-secondary">{editorUiTextV1(getLang(), 'EntityRenamePanel_0ce4c40f')}</p>
+        {!preview && <p className="py-8 text-center text-xs text-text-muted">{editorUiTextV1(getLang(), 'EntityRenamePanel_a898f965')}</p>}
         {preview && (
           <div className="max-h-80 space-y-3 overflow-y-auto pr-1 text-[11px]">
             <section>
-              <p className="font-medium text-text-secondary">正文</p>
-              <p className="text-text-muted">{preview.chapterReplacementCount} 处 / {preview.chapterMatches.length} 章</p>
+              <p className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d661c3d9')}</p>
+              <p className="text-text-muted">{preview.chapterReplacementCount} {editorUiTextV1(getLang(), 'FindReplacePanel_ec8ba123')}{preview.chapterMatches.length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</p>
               {preview.chapterMatches.map(match => (
                 <button
                   key={match.chapterId}
                   onClick={() => onSelectOutlineNode(match.outlineNodeId)}
                   className="mt-1 block w-full truncate text-left text-accent hover:underline"
                 >
-                  {match.title} · {match.count} 处
-                </button>
+                  {match.title} · {match.count} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</button>
               ))}
             </section>
             <section>
-              <p className="font-medium text-text-secondary">结构化同步</p>
+              <p className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'EntityRenamePanel_30036b3c')}</p>
               {preview.structuredCounts.map(item => (
-                <p key={item.label} className="text-text-muted">{item.label} · {item.count} 条</p>
+                <p key={item.label} className="text-text-muted">{item.label} · {item.count} {editorUiTextV1(getLang(), 'ChapterEditor_f004f1d8')}</p>
               ))}
             </section>
             <section>
-              <p className="font-medium text-text-secondary">人工复核 · {preview.manualReview.length} 条</p>
+              <p className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'EntityRenamePanel_48786639')}{preview.manualReview.length} {editorUiTextV1(getLang(), 'ChapterEditor_f004f1d8')}</p>
               {preview.manualReview.slice(0, 12).map((item, index) => (
                 <p key={`${item.source}-${item.label}-${index}`} className="mt-1 text-text-muted">
                   {item.source} · {item.label}：{item.detail}
                 </p>
               ))}
               {preview.manualReview.length > 12 && (
-                <p className="mt-1 text-text-muted">另有 {preview.manualReview.length - 12} 条。</p>
+                <p className="mt-1 text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_268ec690')}{preview.manualReview.length - 12} {editorUiTextV1(getLang(), 'EntityRenamePanel_a2e6dacd')}</p>
               )}
             </section>
           </div>

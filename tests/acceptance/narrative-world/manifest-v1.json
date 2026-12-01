@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-shortform117-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-prose116-v1.json",
+        "sha256": "5e5c865b45b96fc682d7a5fe13b7276f1a099b575e953f9044996ef3ed3ba546",
+        "note": "Preserve the original before shortform/editor integration and the explicit new-request output-policy change. All measured outcomes and acceptance flags remain unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-node-context115-v1.json",
         "sha256": "b295c950ba3b207b3495a1b821a2cde7024cf497d592587c3bfa44ebee2cbf0d",

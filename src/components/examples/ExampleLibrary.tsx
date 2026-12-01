@@ -1,5 +1,9 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { getLang, useTranslation } from '../../i18n'
+import { exampleTranslatorV1, exampleFailureTextV1, type ExampleMessageKey } from '../../i18n/examples'
+import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
 import './examples.css'
 
 const Stories = lazy(() => import('../short-novel/ShortNovelShowcase'))
@@ -10,48 +14,50 @@ const Town = lazy(() => import('../community/CommunityPrototypeGallery'))
 const Ttrpg = lazy(() => import('../../pages/TtrpgCommunityPage'))
 const Sources = lazy(() => import('./SourceExamples'))
 export type ExampleKind = 'long' | 'short' | 'script' | 'comic' | 'motion' | 'avg' | 'ttrpg' | 'town'
-const categories: [ExampleKind, string, string][] = [
-  ['short', '小说 · 盐从记忆里长出来', '4 篇完整短篇，直接阅读全文。'],
-  ['script', '剧本 · 夜班末站', '4 套完整剧本，阅读并下载 Fountain。'],
-  ['comic', '漫画 · 雨停之前 / 末班来信', '4 套页漫与 1 部动态样片，阅读或播放。'],
-  ['motion', '漫剧 · 末班车回声', '前期制作包，查看分镜与逐镜执行方案。'],
-  ['avg', 'AVG · 雾港：失潮钟声', '内置完整故事，无需 API 即可游玩。'],
-  ['ttrpg', '跑团 · 雾港：最后一盏灯', '导入独立游戏存档，体验内置冒险。'],
-  ['town', 'AI 小镇 · 回潮镇', '安装社区原型，拜访居民、体验小镇生活。'],
-  ['long', '长篇工作台 · 原作体验', '用已有改编原作创建可编辑的体验副本。'],
+const CATEGORY_KEYS: [ExampleKind, ExampleMessageKey, ExampleMessageKey][] = [
+  ['short', 'shortTitle', 'shortHelp'], ['script', 'scriptTitle', 'scriptHelp'],
+  ['comic', 'comicTitle', 'comicHelp'], ['motion', 'motionTitle', 'motionHelp'],
+  ['avg', 'avgCategory', 'avgHelp'], ['ttrpg', 'ttrpgTitle', 'ttrpgHelp'],
+  ['town', 'townTitle', 'townHelp'], ['long', 'longTitle', 'longHelp'],
 ]
 
 export function ExampleShelf() {
-  return <section className="lf-paper example-shelf" aria-label="示例作品">
-    <div className="example-heading"><div><small>STORYFORGE COLLECTION</small><h3>先读一个故事，或走进一个世界</h3><p>项目自带的示例作品，随时阅读与体验。</p></div><Link className="lf-action" to="/home/examples">浏览全部示例</Link></div>
-    <div className="example-grid">{categories.map(([id, title, description]) => <Link className="example-tile" key={id} to={`/home/examples?type=${id}`}><small>内置示例</small><h4>{title}</h4><p>{description}</p><span>打开作品 →</span></Link>)}</div>
+  const { lang } = useTranslation(), t = exampleTranslatorV1(lang)
+  return <section className="lf-paper example-shelf" aria-label={t('shelfAria')}>
+    <div className="example-heading"><div><small>{t('collection')}</small><h3>{t('shelfTitle')}</h3><p>{t('shelfDescription')}</p></div><Link className="lf-action" to="/home/examples">{t('browse')}</Link></div>
+    <div className="example-grid">{CATEGORY_KEYS.map(([id, title, description]) => <Link className="example-tile" key={id} to={`/home/examples?type=${id}`}><small>{t('builtIn')}</small><h4>{t(title)}</h4><p>{t(description)}</p><span>{t('open')}</span></Link>)}</div>
   </section>
 }
 
 export default function ExampleLibrary({ kind = 'short', showNavigation = false }: { kind?: ExampleKind; showNavigation?: boolean }) {
+  const { lang } = useTranslation(), t = exampleTranslatorV1(lang)
   const navigate = useNavigate()
   const [copying, setCopying] = useState(false)
-  const [error, setError] = useState('')
-  const copyStory = async (story: { title: string; source: string; promise: string }) => {
+  const [error, setError] = useState<unknown>('')
+  const errorText = exampleFailureTextV1(lang, error)
+  const copyStory = async (story: { title: string; source: string; promise: string; locale?: LangCode }) => {
     if (copying) return
+    // The selected edition and its locale are captured before saving pending edits.
+    const locale = story.locale ?? getLang(), copyText = shortNovelTranslatorV1(locale)
     setCopying(true); setError('')
     try {
       const { flushPendingEditsV1 } = await import('../../lib/authoring/pending-edit-coordinator')
       await flushPendingEditsV1()
       const { createWorkspace } = await import('../../lib/workspace/create-workspace')
-      const result = await createWorkspace({ name: `${story.title}（体验副本）`, genres: [], description: story.promise, targetWordCount: 6000, status: 'drafting' }, { kind: 'novel', novelProfile: 'short', preferredChapterCount: 3, initialChapterContent: story.source })
+      const targetWordCount = Math.min(25000, Math.max(6000, Math.ceil(story.source.replace(/\s+/g, '').length / 1000) * 1000))
+      const result = await createWorkspace({ name: copyText('sampleCopyName', { p0: story.title }), genres: [], description: story.promise, targetWordCount, status: 'drafting' }, { locale, kind: 'novel', novelProfile: 'short', preferredChapterCount: 3, initialChapterContent: story.source })
       const { useProjectStore } = await import('../../stores/project')
       await useProjectStore.getState().loadProjects()
       navigate(`/short/editor?project=${result.project.id}`)
-    } catch (cause) { setError(String(cause)) }
+    } catch (cause) { setError(cause) }
     finally { setCopying(false) }
   }
-  return <section className="example-library" aria-label="内置示例作品">
-    <header className="example-heading"><div>{!showNavigation && <h3>示例作品</h3>}<p>可直接阅读与体验。创建体验副本或游戏存档时，会单独保存到本机。</p></div></header>
-    {showNavigation && <nav className="example-tabs" aria-label="示例类型">{categories.map(([id, title]) => <Link key={id} aria-current={kind === id ? 'page' : undefined} to={`/home/examples?type=${id}`}>{title.split(' · ')[0]}</Link>)}</nav>}
-    {error && <p role="alert">{error}</p>}
-    <Suspense fallback={<p role="status">正在打开示例作品…</p>}>
-      {kind === 'long' ? <Sources /> : kind === 'short' ? <Stories copyError={error} copying={copying} onCopy={story => void copyStory(story)} /> : kind === 'script' ? <Scripts /> : kind === 'comic' ? <Comics /> : kind === 'motion' ? <><p>这是前期制作示例，尚无成片视频。</p><Motion /></> : kind === 'town' ? <Town productType="ai-town" onImported={release => navigate(`/town/play?project=${release.projectId}&work=${release.workId}`)} /> : kind === 'ttrpg' ? <Ttrpg embedded /> : <article className="lf-paper example-game"><img src={`${import.meta.env.BASE_URL}demo-assets/mist-harbor/mist-bg-harbor.webp`} alt="" /><div><small>内置 AVG · 无需 API</small><h3>雾港：失潮钟声</h3><p>提起旧铜灯，走进一座正在遗忘姓名的城。选择路线，发现雾港的不同结局。</p><Link className="lf-action lf-action-primary" to="/play/mist-harbor">开始体验雾港</Link></div></article>}
+  return <section className="example-library" aria-label={t('aria')}>
+    <header className="example-heading"><div>{!showNavigation && <h3>{t('works')}</h3>}<p>{t('help')}</p></div></header>
+    {showNavigation && <nav className="example-tabs" aria-label={t('categories')}>{CATEGORY_KEYS.map(([id, title]) => <Link key={id} aria-current={kind === id ? 'page' : undefined} to={`/home/examples?type=${id}`}>{t(title).split(' · ')[0]}</Link>)}</nav>}
+    {errorText && <p role="alert">{errorText}</p>}
+    <Suspense fallback={<p role="status">{t('loading')}</p>}>
+      {kind === 'long' ? <Sources /> : kind === 'short' ? <Stories copyError={errorText} copying={copying} onCopy={story => void copyStory(story)} /> : kind === 'script' ? <Scripts /> : kind === 'comic' ? <Comics /> : kind === 'motion' ? <><p>{t('motionNotice')}</p><Motion /></> : kind === 'town' ? <Town productType="ai-town" onImported={release => navigate(`/town/play?project=${release.projectId}&work=${release.workId}`)} /> : kind === 'ttrpg' ? <Ttrpg embedded /> : <article className="lf-paper example-game"><img src={`${import.meta.env.BASE_URL}demo-assets/mist-harbor/mist-bg-harbor.webp`} alt="" /><div><small>{t('avgBadge')}</small><h3>{t('avgTitle')}</h3><p>{t('avgDescription')}</p><Link className="lf-action lf-action-primary" to="/play/mist-harbor">{t('avgStart')}</Link></div></article>}
     </Suspense>
   </section>
 }

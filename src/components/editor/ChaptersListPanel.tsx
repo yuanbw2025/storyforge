@@ -1,3 +1,10 @@
+import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
+import { useActiveWork } from '../../hooks/useActiveWork'
+import { shortNovelCardForLocaleV1 } from '../../i18n/short-novel'
+import { editorToastNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang, useTranslation } from '../../i18n'
 /**
  * 章节管理面板 — 合并原"章节列表"+"细纲"+"正文"为一体
  *
@@ -14,16 +21,12 @@ import PanelLayout from '../shared/PanelLayout'
 import ScenePanel from '../outline/ScenePanel'
 import ChapterEditor from './ChapterEditor'
 import FindReplacePanel from './FindReplacePanel'
-import { buildBestChapterByOutlineMap } from '../../lib/chapters/selectors'
-import { groupOutlineChaptersByTopLevelVolume } from '../../lib/outline/canonical-outline-walk'
+import { buildBestChapterByOutlineMap, chapterContentWordCount } from '../../lib/chapters/selectors'
+import { groupOutlineChaptersByTopLevelVolume, walkOutlineChaptersInCanonicalOrder } from '../../lib/outline/canonical-outline-walk'
 import type { Project, ChapterStatus } from '../../lib/types'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useToast } from '../shared/Toast'
-import {
-  INITIAL_RECORD_TARGET_CLASS,
-  initialRecordTargetAttributes,
-  useInitialRecordTarget,
-} from '../shared/initial-record-target'
+import { INITIAL_RECORD_TARGET_CLASS, initialRecordTargetAttributes, useInitialRecordTarget } from '../shared/initial-record-target'
 
 interface Props {
   project: Project
@@ -32,13 +35,13 @@ interface Props {
   onOpenDetailedOutline?: (nodeId: number) => void
 }
 
-const STATUS_LABELS: Record<ChapterStatus, string> = {
-  outline:  '仅大纲',
-  draft:    '初稿',
-  revised:  '已修改',
-  polished: '已润色',
-  final:    '定稿',
-}
+const STATUS_LABELS = (ownedLocale: LangCode): Record<ChapterStatus, string> => ({
+  outline:  editorUiTextV1(ownedLocale, 'ChapterEditorHeader_0db41c9d'),
+  draft:    editorUiTextV1(ownedLocale, 'ChapterEditorHeader_32820769'),
+  revised:  editorUiTextV1(ownedLocale, 'ChapterEditorHeader_682d211b'),
+  polished: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_9989106e'),
+  final:    editorUiTextV1(ownedLocale, 'ChapterEditorHeader_d30238cc'),
+})
 
 const STATUS_DOT: Record<ChapterStatus, string> = {
   outline:  'bg-text-muted/40',
@@ -49,6 +52,9 @@ const STATUS_DOT: Record<ChapterStatus, string> = {
 }
 
 export default function ChaptersListPanel({ project, initialNodeId, onOpenDetailedOutline }: Props) {
+  const activeWork = useActiveWork(project)
+  useTranslation()
+
   const { nodes, loadAll: loadOutline } = useOutlineStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const activeGroupId = useWorldGroupStore(state => state.activeGroupId)
@@ -61,6 +67,8 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
   currentProjectId.current = project.id
   const toast = useToast()
   const selectNode = async (nodeId: number) => {
+
+
     const revision = ++selectionRevision.current
     if (nodeId === selectedNodeId) return
     const sourceProjectId = project.id
@@ -68,7 +76,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
       await flushPendingEditsV1()
       if (revision === selectionRevision.current && currentProjectId.current === sourceProjectId) setSelectedNodeId(nodeId)
     } catch (error) {
-      toast.error(`切换前保存失败：${error instanceof Error ? error.message : '修改已保留，请重试。'}`)
+      toast.error(editorToastNoticeV1(editorNoticeV1('ChaptersListPanel_370f39d5', { p0: error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChaptersListPanel_54b064da') }), getLang))
     }
   }
 
@@ -99,6 +107,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   // 按卷或未分卷区段展示章节（从 outlineNodes 读取）
   const chapterGroups = useMemo(() => groupOutlineChaptersByTopLevelVolume(nodes), [nodes])
+  const chapterOrdinals = useMemo(() => new Map(walkOutlineChaptersInCanonicalOrder(nodes).chapters.map(item => [item.outlineNode.id, item.ordinal])), [nodes])
   const chapterByOutline = useMemo(() => buildBestChapterByOutlineMap(chapters), [chapters])
 
   // 自动展开包含选中章节的展示区段
@@ -144,19 +153,24 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
     <div className="flex flex-col h-full">
       {/* 统计 */}
       <div className="px-3 py-2 text-[10px] text-text-muted border-b border-border">
-        共 {totalChapters} 章 · {totalWords.toLocaleString()} 字
-        <p className="mt-1">新增、删除与调整章节顺序，请到「大纲与章纲」。</p>
+        {editorUiTextV1(getLang(), 'editorChapterCount', { count: totalChapters })}{' · '}{editorUiTextV1(getLang(), 'editorCharacterCount', { count: totalWords })}<p className="mt-1">{editorUiTextV1(getLang(), 'ChaptersListPanel_5875fae7')}</p>
       </div>
 
       {/* 按卷或未分卷区段展示章节 */}
       <div className="flex-1 overflow-y-auto">
         {chapterGroups.length === 0 ? (
           <div className="text-center py-8 text-text-muted text-xs px-3">
-            还没有章节。先在「大纲」里添加章节。
-          </div>
+            {editorUiTextV1(getLang(), 'ChaptersListPanel_9ad10dea')}</div>
         ) : (
           chapterGroups.map(grp => {
             const groupExpanded = expandedGroups.has(grp.key)
+            const groupHasContent = grp.chapters.some(chapter => {
+              const record = chapter.id == null ? undefined : chapterByOutline.get(chapter.id)
+              return Boolean(chapter.summary.trim()) || Boolean(record && chapterContentWordCount(record) > 0)
+            })
+            const groupTitle = grp.volume
+              ? activeWork?.novelProfile === 'short' ? shortNovelDefaultTitleV1(getLang(), activeWork, grp.volume, 0, groupHasContent) : grp.volume.title
+              : editorUiTextV1(getLang(), 'ChaptersListPanel_3d4f0aa2')
             return (
               <div key={grp.key}>
                 {/* 卷标题 */}
@@ -165,7 +179,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
                   className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left text-xs font-medium text-text-secondary hover:bg-bg-hover border-b border-border/50"
                 >
                   {groupExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-                  <span className="truncate flex-1">{grp.volume?.title ?? '未分卷章节'}</span>
+                  <span className="truncate flex-1">{groupTitle}</span>
                   <span className="text-text-muted">{grp.chapters.length}</span>
                 </button>
 
@@ -188,14 +202,14 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
                     >
                       <span className="text-[10px] text-text-muted w-4 shrink-0 text-right">{idx + 1}</span>
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[status]}`}
-                        title={STATUS_LABELS[status]} />
+                        title={STATUS_LABELS(getLang())[status]} />
                       <div className="min-w-0 flex-1">
                         <p className={`text-xs truncate ${active ? 'text-accent font-medium' : 'text-text-primary'}`}>
-                          {ch.title}
+                          {activeWork?.novelProfile === 'short' ? shortNovelDefaultTitleV1(getLang(), activeWork, ch, chapterOrdinals.get(ch.id) ?? idx + 1, Boolean(chRec && chapterContentWordCount(chRec) > 0)) : ch.title}
                         </p>
                         <div className="flex items-center gap-1.5">
                           {wc > 0 && (
-                            <span className="text-[9px] text-text-muted">{wc.toLocaleString()} 字</span>
+                            <span className="text-[9px] text-text-muted">{wc.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'ChapterEditor_c55038b2')}</span>
                           )}
                           {chRec?.summary && (
                             <span className="text-[9px] text-accent/60" title={chRec.summary}>📝</span>
@@ -219,7 +233,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
     <PanelLayout
       mobileStack
       sidebar={sidebarContent}
-      sidebarTitle="📖 章节"
+      sidebarTitle={editorUiTextV1(getLang(), 'ChaptersListPanel_e22289f8')}
       defaultWidth={200}
       minWidth={150}
       maxWidth={320}
@@ -238,8 +252,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
                 }`}
               >
                 <Search className="h-3.5 w-3.5" />
-                查找替换
-              </button>
+                {editorUiTextV1(getLang(), 'ChaptersListPanel_d688f871')}</button>
             </div>
             {showFindReplace && (
               <FindReplacePanel
@@ -256,13 +269,13 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
           </div>
           {/* 场景细纲（可折叠） */}
           <div className="px-4 pt-2 pb-2">
-            {onOpenDetailedOutline && <button type="button" className="mb-2 text-xs text-accent" onClick={() => onOpenDetailedOutline(selectedNode.id!)}>查看本章细纲</button>}
+            {onOpenDetailedOutline && <button type="button" className="mb-2 text-xs text-accent" onClick={() => onOpenDetailedOutline(selectedNode.id!)}>{editorUiTextV1(getLang(), 'ChaptersListPanel_cb97f531')}</button>}
             <ScenePanel
               key={`${project.id}:${project.activeWorkId}:${selectedNode.id}`}
               project={project}
               outlineNodeId={selectedNode.id!}
               chapterTitle={selectedNode.title}
-              chapterSummary={selectedNode.summary}
+              chapterSummary={activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), selectedNode.summary) : selectedNode.summary}
             />
           </div>
 
@@ -276,8 +289,8 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
           <div className="text-4xl opacity-20">📝</div>
           <p className="text-sm">
             {totalChapters > 0
-              ? '从左侧选择一个章节开始写作'
-              : '先在「大纲」里生成章节，然后回来写作'}
+              ? editorUiTextV1(getLang(), 'ChaptersListPanel_e4d21e9b')
+              : editorUiTextV1(getLang(), 'ChaptersListPanel_9e0bbfaf')}
           </p>
         </div>
       )}

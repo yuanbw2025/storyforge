@@ -1313,3 +1313,23 @@ test('registered world-state projections verify all eighteen actual sources, ori
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), path)
   }
 })
+
+test('short-story resources, complete editions and creation changes select native production, cold drafts and reader checks', () => {
+  for (const file of ['src/i18n/domains/short-novel/de.json', 'src/i18n/domains/examples/fr.json',
+    'src/lib/short-novel/card.ts', 'src/lib/agent/run/short-novel-durable.ts', 'src/lib/workspace/create-workspace.ts',
+    'showcase/short-novel/tide-radio/locales/it.md', 'showcase/short-novel/localization-manifest.json']) {
+    const selected = plan([file], present)
+    for (const target of ['R-I18N-short-novel.test.tsx', 'R-I18N-short-novel-reader.test.tsx', 'R-SHORT-author-draft-refresh.test.tsx']) {
+      assert.ok(selected.units.includes('tests/regression/' + target), file + ': ' + target)
+    }
+  }
+})
+test('shared editor resources and extensions retain language-switch, undo and unsaved-decision checks', () => {
+  for (const file of ['src/i18n/domains/editor-ui/es.json', 'src/i18n/editor-ui.ts',
+    'src/components/editor/ChapterEditor.tsx', 'src/lib/editor/rich-editor-schema.ts']) {
+    const selected = plan([file], present)
+    for (const target of ['R-I18N-editor-ui.test.tsx', 'R-EDITOR3-rich-editor-lifecycle.test.tsx', 'R-SFQA081-reconciliation-save.test.tsx']) {
+      assert.ok(selected.units.includes('tests/regression/' + target), file + ': ' + target)
+    }
+  }
+})

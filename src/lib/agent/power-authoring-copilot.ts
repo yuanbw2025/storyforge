@@ -234,7 +234,7 @@ export async function preparePowerAuthoringCopilotV1(input: {
     t('generation_author', { request: input.authorRequest }), t('generation_target', { target: JSON.stringify(request.target) }),
     t('generation_ids', { ids: JSON.stringify(request.allocatedStageIds) }), t('generation_context', { context: assembled.text }),
     t('generation_example', { example: JSON.stringify({ version: 1, value: example }) }),
-  ].join('\n\n') }], locale)
+  ].join('\n\n') }], locale, !request.instructionLanguage)
   const runRaw = async (sent: ChatMessage[], result?: ChatResult) => {
     await assertFresh()
     const observedResult = result ?? {}

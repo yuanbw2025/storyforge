@@ -5,6 +5,8 @@ import { allocateWorkspace, workspaceCreationTransactionTablesV1 as allocationTa
 
 
 export interface CreateWorkspaceOptions {
+  /** Captured UI locale for newly created owned defaults; omission preserves legacy callers. */
+  locale?: import('../../i18n/catalog').LangCode
   /** ARCH-01: defaults to an independent authored work. */
   purpose?: WorkspacePurpose
   kind?: WorkKind

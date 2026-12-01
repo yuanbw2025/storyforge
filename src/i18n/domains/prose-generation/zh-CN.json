@@ -73,5 +73,6 @@
   "consistencyCognitionHeading": "【角色认知审计闭集】",
   "consistencyLifecycleHeading": "【角色存亡审计闭集（目标章开始前）】",
   "consistencyCitationType": "{type}：{ids}",
-  "consistencyCitationJoin": "；"
+  "consistencyCitationJoin": "；",
+  "sourceIntegrityConstraint": "遵守作者明确提出的要求，准确保留引用原文和专名；不得改写 schema 字段、占位符或稳定标识符。"
 }

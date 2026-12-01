@@ -1,13 +1,15 @@
+import { useMemo } from 'react'
+import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang, useTranslation } from '../../i18n'
 /**
  * 表格形式的计划-正文对账组件
  * 支持：本地状态管理、批量保存、撤销更改
  */
 import { useState, useCallback, useEffect, useRef } from 'react'
-import {
-  Check, X, RefreshCw, HelpCircle, ChevronDown, ChevronUp,
-  AlertTriangle, FileText, Calendar, GitBranch, EyeOff,
-  Bookmark, Sparkles, Save, Undo2, Loader2
-} from 'lucide-react'
+import { Check, X, RefreshCw, HelpCircle, ChevronDown, ChevronUp, AlertTriangle, FileText, Calendar, GitBranch, EyeOff, Bookmark, Sparkles, Save, Undo2, Loader2 } from 'lucide-react'
 import type { ChapterPlanReconciliation } from '../../lib/types/outline'
 
 interface Props {
@@ -44,70 +46,70 @@ export interface ReconciliationActionMap {
   }
 }
 
-const SECTION_CONFIGS: Array<{
+const SECTION_CONFIGS = (ownedLocale: LangCode): Array<{
   key: string
   title: string
   icon: typeof Check
   color: string
   description: string
   defaultAction?: 'confirm' | 'apply' | 'dismissed'
-}> = [
+}> => ([
   {
     key: 'completedGoals',
-    title: '✅ 已完成',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_dcb15d7e'),
     icon: Check,
     color: 'green',
-    description: '原计划要做，正文确实完成了',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_fdc4e07f'),
     defaultAction: 'confirm',
   },
   {
     key: 'unfinishedGoals',
-    title: '❌ 未完成',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_117f0343'),
     icon: X,
     color: 'red',
-    description: '原计划要做，但正文没完成。可能推迟了或取消了',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_1eedfec7'),
     defaultAction: 'dismissed',
   },
   {
     key: 'deviations',
-    title: '⚠️ 实际偏移',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_727a330f'),
     icon: AlertTriangle,
     color: 'yellow',
-    description: '原计划没有，但正文确实发生了（意外事件）',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_22b3e9e2'),
   },
   {
     key: 'newConstraints',
-    title: '📌 新增约束',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_70927acb'),
     icon: FileText,
     color: 'blue',
-    description: '正文造成的新限制、伏笔或状态变化',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_204aea1a'),
     defaultAction: 'apply',
   },
   {
     key: 'nextChapterImpacts',
-    title: '🔗 下一章影响',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_c7d7c971'),
     icon: Calendar,
     color: 'purple',
-    description: '这一章的内容对下一章的连锁反应',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_547ebc46'),
     defaultAction: 'apply',
   },
   {
     key: 'foreshadowingRevealed',
-    title: '👁️ 伏笔提前暴露',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_eebd10d8'),
     icon: EyeOff,
     color: 'orange',
-    description: '原计划在后面章节揭示的内容，现在提前暴露了',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_ca37f218'),
     defaultAction: 'dismissed',
   },
   {
     key: 'delayedPlot',
-    title: '⏰ 情节推迟',
+    title: editorUiTextV1(ownedLocale, 'ReconciliationTable_b1442769'),
     icon: GitBranch,
     color: 'cyan',
-    description: '原计划在本章发生的情节，推迟到后面了',
+    description: editorUiTextV1(ownedLocale, 'ReconciliationTable_c2193fa6'),
     defaultAction: 'apply',
   },
-]
+])
 
 const STATUS_COLORS: Record<ItemAction, string> = {
   pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30',
@@ -117,13 +119,13 @@ const STATUS_COLORS: Record<ItemAction, string> = {
   foreshadowed: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
 }
 
-const STATUS_LABELS: Record<ItemAction, string> = {
-  pending: '待处理',
-  confirmed: '已接受',
-  applied: '已同步',
-  dismissed: '已排除',
-  foreshadowed: '已设为伏笔',
-}
+const STATUS_LABELS = (ownedLocale: LangCode): Record<ItemAction, string> => ({
+  pending: editorUiTextV1(ownedLocale, 'ReconciliationTable_999a459c'),
+  confirmed: editorUiTextV1(ownedLocale, 'ReconciliationTable_f0c489dc'),
+  applied: editorUiTextV1(ownedLocale, 'ReconciliationTable_04062edb'),
+  dismissed: editorUiTextV1(ownedLocale, 'ReconciliationTable_c6f3c8b8'),
+  foreshadowed: editorUiTextV1(ownedLocale, 'ReconciliationTable_27dbc3c4'),
+})
 
 export function ReconciliationTable({
   reconciliation,
@@ -132,18 +134,26 @@ export function ReconciliationTable({
   onSave,
   onForeshadow,
 }: Props) {
+  const { lang: editorDisplayLocale } = useTranslation()
+
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
     new Set(['completedGoals', 'unfinishedGoals', 'deviations'])
   )
   const [showHelp, setShowHelp] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const saveInFlight = useRef(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveErrorNotice, setSaveError] = useState<EditorUiStateV1>(null)
+  const saveError = editorUiStateTextV1(getLang(), saveErrorNotice)
   const [saveSuccess, setSaveSuccess] = useState(false)
-  const [foreshadowSuccess, setForeshadowSuccess] = useState<string | null>(null)
+  const [foreshadowSuccessNotice, setForeshadowSuccess] = useState<EditorUiStateV1>(null)
+  const foreshadowSuccess = editorUiStateTextV1(getLang(), foreshadowSuccessNotice)
 
   // 用于追踪更改的状态
-  const [sections, setSections] = useState<ReconciliationSection[]>([])
+  const [sectionsState, setSections] = useState<ReconciliationSection[]>([])
+  const sections = useMemo(() => {
+    const labels = SECTION_CONFIGS(editorDisplayLocale)
+    return sectionsState.map(section => { const label = labels.find(value => value.key === section.key); return { ...section, title: label?.title ?? section.title, description: label?.description ?? section.description } })
+  }, [sectionsState, editorDisplayLocale])
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
   // 初始化
@@ -154,7 +164,7 @@ export function ReconciliationTable({
       // 当前格式以 section:action 为键，支持同一分区内不同条目选择不同动作。
       const savedActions = reconciliation.actions || {}
 
-      for (const config of SECTION_CONFIGS) {
+      for (const config of SECTION_CONFIGS('zh-CN')) {
         const items = (reconciliation[config.key as keyof ChapterPlanReconciliation] || []) as Array<{
           text: string
           evidenceQuotes?: Array<{ quote: string; source?: string }>
@@ -239,6 +249,8 @@ export function ReconciliationTable({
   }, [sections])
 
   const handleItemAction = async (sectionKey: string, itemIndex: number, action: ItemAction) => {
+
+
     if (saveInFlight.current) return
     const section = sections.find(s => s.key === sectionKey)
     const item = section?.items[itemIndex]
@@ -251,7 +263,7 @@ export function ReconciliationTable({
           index: itemIndex,
           text: item.text,
         })
-        setForeshadowSuccess(`✓ 已设为伏笔`)
+        setForeshadowSuccess(editorNoticeV1('ReconciliationTable_95a7c0eb'))
         setTimeout(() => setForeshadowSuccess(null), 2000)
       } catch (err) {
         console.error('Failed to save foreshadow:', err)
@@ -277,6 +289,8 @@ export function ReconciliationTable({
   }
 
   const handleSave = async () => {
+
+
     if (saveInFlight.current) return
     const actionMap = getActionMap()
 
@@ -293,7 +307,7 @@ export function ReconciliationTable({
       setSaveSuccess(true)
       setTimeout(() => setSaveSuccess(false), 3000)
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : '对账未保存，输入已保留。')
+      setSaveError(err instanceof Error ? editorFailureNoticeV1(err) : editorNoticeV1('ReconciliationTable_49307e48'))
     } finally {
       saveInFlight.current = false
       setIsSaving(false)
@@ -344,10 +358,10 @@ export function ReconciliationTable({
   const renderItemActions = (section: ReconciliationSection, itemIndex: number) => {
     const currentItem = section.items[itemIndex]
     const actions: Array<{ key: ItemAction; label: string; icon: typeof Check; tooltip: string }> = [
-      { key: 'confirmed', label: '接受', icon: Check, tooltip: '接受此事实，AI 后续会参考（正常权重）' },
-      { key: 'applied', label: '同步', icon: RefreshCw, tooltip: '同步到章纲，AI 后续会重点参考（高权重）' },
-      { key: 'foreshadowed', label: '伏笔', icon: Bookmark, tooltip: '保存为伏笔，留待后续章节揭示' },
-      { key: 'dismissed', label: '排除', icon: X, tooltip: '排除此条目，AI 可能不会重点参考' },
+      { key: 'confirmed', label: editorUiTextV1(getLang(), 'ReconciliationTable_329fcec6'), icon: Check, tooltip: editorUiTextV1(getLang(), 'ReconciliationTable_1f969322') },
+      { key: 'applied', label: editorUiTextV1(getLang(), 'ReconciliationTable_dcfe516d'), icon: RefreshCw, tooltip: editorUiTextV1(getLang(), 'ReconciliationTable_2ac19b9f') },
+      { key: 'foreshadowed', label: editorUiTextV1(getLang(), 'ReconciliationTable_0d643c55'), icon: Bookmark, tooltip: editorUiTextV1(getLang(), 'ReconciliationTable_237d4970') },
+      { key: 'dismissed', label: editorUiTextV1(getLang(), 'ReconciliationTable_ac83d397'), icon: X, tooltip: editorUiTextV1(getLang(), 'ReconciliationTable_e507ac1a') },
     ]
 
     return (
@@ -393,13 +407,11 @@ export function ReconciliationTable({
           <div className="flex items-center gap-2">
             {pendingCount > 0 && (
               <span className="px-1.5 py-0.5 text-xs rounded bg-yellow-500/20 text-yellow-400">
-                {pendingCount} 待处理
-              </span>
+                {pendingCount} {editorUiTextV1(getLang(), 'ReconciliationTable_999a459c')}</span>
             )}
             {changedCount > 0 && (
               <span className="px-1.5 py-0.5 text-xs rounded bg-green-500/20 text-green-400">
-                {changedCount} 已处理
-              </span>
+                {changedCount} {editorUiTextV1(getLang(), 'ReconciliationTable_59f6c836')}</span>
             )}
             {isExpanded ? (
               <ChevronUp className="w-4 h-4 text-text-muted" />
@@ -427,7 +439,7 @@ export function ReconciliationTable({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`px-1.5 py-0.5 text-xs rounded ${STATUS_COLORS[item.status]}`}>
-                        {STATUS_LABELS[item.status]}
+                        {STATUS_LABELS(getLang())[item.status]}
                       </span>
                       <span className="text-xs text-text-muted">#{index + 1}</span>
                     </div>
@@ -469,13 +481,13 @@ export function ReconciliationTable({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-amber-300">📊 计划—正文对账</span>
+              <span className="text-sm font-medium text-amber-300">{editorUiTextV1(getLang(), 'ReconciliationTable_94482e5b')}</span>
               <span className="text-xs text-text-muted">{chapterTitle}</span>
             </div>
 
             {nextChapterTitle && (
               <span className="text-xs text-text-muted">
-                → 下一章: {nextChapterTitle}
+                {editorUiTextV1(getLang(), 'ReconciliationTable_5c123ee3')}{nextChapterTitle}
               </span>
             )}
           </div>
@@ -485,14 +497,12 @@ export function ReconciliationTable({
             {hasUnsavedChanges && (
               <span className="flex items-center gap-1 px-2 py-1 text-xs rounded-full bg-amber-500/20 text-amber-400 animate-pulse">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                有未保存更改
-              </span>
+                {editorUiTextV1(getLang(), 'ReconciliationTable_46611c8a')}</span>
             )}
             {saveSuccess && (
               <span className="flex items-center gap-1 px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">
                 <Check className="w-3 h-3" />
-                已保存
-              </span>
+                {editorUiTextV1(getLang(), 'ChapterEditor_1bd91a7d')}</span>
             )}
             {foreshadowSuccess && (
               <div className="flex items-center gap-1 px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400 animate-pulse">
@@ -502,8 +512,7 @@ export function ReconciliationTable({
             )}
             {getPendingCount() > 0 && (
               <span className="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-400">
-                {getPendingCount()} 待处理
-              </span>
+                {getPendingCount()} {editorUiTextV1(getLang(), 'ReconciliationTable_999a459c')}</span>
             )}
 
             {/* Help Button */}
@@ -511,79 +520,55 @@ export function ReconciliationTable({
               <button
                 onClick={() => setShowHelp(!showHelp)}
                 className="p-1 rounded hover:bg-bg-elevated text-text-muted hover:text-text-secondary transition-colors"
-                title="查看说明"
+                title={editorUiTextV1(getLang(), 'ReconciliationTable_878a8ab1')}
               >
                 <HelpCircle className="w-4 h-4" />
               </button>
 
               {showHelp && (
                 <div className="absolute right-0 z-20 w-80 p-3 mt-2 text-xs rounded-lg bg-bg-card border border-border shadow-xl">
-                  <h4 className="mb-2 font-medium text-text-primary">对账说明</h4>
+                  <h4 className="mb-2 font-medium text-text-primary">{editorUiTextV1(getLang(), 'ReconciliationTable_51b065eb')}</h4>
                   <div className="space-y-2 text-text-secondary">
                     <p>
-                      <strong className="text-green-400">✅ 已完成</strong>:
-                      原计划要做的事，正文确实完成了。
-                    </p>
+                      <strong className="text-green-400">{editorUiTextV1(getLang(), 'ReconciliationTable_dcb15d7e')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_59b5629a')}</p>
                     <p>
-                      <strong className="text-red-400">❌ 未完成</strong>:
-                      原计划要做，但正文没完成。可能推迟了或取消了。
-                    </p>
+                      <strong className="text-red-400">{editorUiTextV1(getLang(), 'ReconciliationTable_117f0343')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_96b35e03')}</p>
                     <p>
-                      <strong className="text-yellow-400">⚠️ 实际偏移</strong>:
-                      原计划没有，但正文确实发生了（意外事件）。
-                    </p>
+                      <strong className="text-yellow-400">{editorUiTextV1(getLang(), 'ReconciliationTable_727a330f')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_9e88c9c9')}</p>
                     <p>
-                      <strong className="text-blue-400">📌 新增约束</strong>:
-                      正文造成的新限制、伏笔或状态变化。
-                    </p>
+                      <strong className="text-blue-400">{editorUiTextV1(getLang(), 'ReconciliationTable_70927acb')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_bd4cf29e')}</p>
                     <p>
-                      <strong className="text-purple-400">🔗 下一章影响</strong>:
-                      这一章的内容对下一章的连锁反应。
-                    </p>
+                      <strong className="text-purple-400">{editorUiTextV1(getLang(), 'ReconciliationTable_c7d7c971')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_02b17d67')}</p>
                     <p>
-                      <strong className="text-orange-400">👁️ 伏笔提前暴露</strong>:
-                      原计划在后面章节揭示的内容，现在提前暴露了。
-                    </p>
+                      <strong className="text-orange-400">{editorUiTextV1(getLang(), 'ReconciliationTable_eebd10d8')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_035b8347')}</p>
                     <p>
-                      <strong className="text-cyan-400">⏰ 情节推迟</strong>:
-                      原计划在本章发生的情节，推迟到后面了。
-                    </p>
+                      <strong className="text-cyan-400">{editorUiTextV1(getLang(), 'ReconciliationTable_b1442769')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_7dffe723')}</p>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-border">
-                    <h5 className="mb-1 font-medium text-text-primary">操作说明</h5>
+                    <h5 className="mb-1 font-medium text-text-primary">{editorUiTextV1(getLang(), 'ReconciliationTable_25b37d5c')}</h5>
                     <div className="space-y-2 text-text-secondary">
                       <p>
-                        <strong className="text-green-400">✓ 接受</strong>:
-                        接受此事实，AI 后续会参考（正常权重）
-                      </p>
+                        <strong className="text-green-400">{editorUiTextV1(getLang(), 'ReconciliationTable_345e0b88')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_37143e94')}</p>
                       <p>
-                        <strong className="text-blue-400">↻ 同步</strong>:
-                        同步到章纲，AI 后续会重点参考（高权重）
-                      </p>
+                        <strong className="text-blue-400">{editorUiTextV1(getLang(), 'ReconciliationTable_74ae95f8')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_44852d78')}</p>
                       <p>
-                        <strong className="text-purple-400">🔖 伏笔</strong>:
-                        保存为伏笔，标记为"待揭示"，后续章节 AI 会主动寻找揭示机会
-                      </p>
+                        <strong className="text-purple-400">{editorUiTextV1(getLang(), 'ReconciliationTable_65eaf0cf')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_0e08aa00')}</p>
                       <p>
-                        <strong className="text-gray-400">✗ 排除</strong>:
-                        排除此条目，AI 可能不会重点参考
-                      </p>
+                        <strong className="text-gray-400">{editorUiTextV1(getLang(), 'ReconciliationTable_5a54eb2b')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_d46b4944')}</p>
                     </div>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-border bg-purple-500/10 p-2 rounded">
                     <p className="text-text-secondary">
-                      <strong className="text-purple-400">💡 伏笔说明:</strong>
-                      将当前事件设为伏笔后，它会被添加到全书的伏笔库中。AI 在生成后续章节时，会自动从伏笔库中选择合适的时机来揭示它，形成完整的叙事闭环。
-                    </p>
+                      <strong className="text-purple-400">{editorUiTextV1(getLang(), 'ReconciliationTable_5f8bc63f')}</strong>
+                      {editorUiTextV1(getLang(), 'ReconciliationTable_d1a7689c')}</p>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-border bg-amber-500/10 p-2 rounded">
                     <p className="text-text-secondary">
-                      <strong className="text-amber-400">💡 工作流:</strong>
-                      先处理完所有条目，然后点击底部的<strong>"保存更改"</strong>按钮。这样可以避免不必要的刷新！
-                    </p>
+                      <strong className="text-amber-400">{editorUiTextV1(getLang(), 'ReconciliationTable_1d67ed93')}</strong>
+                      {editorUiTextV1(getLang(), 'ReconciliationTable_b7043d59')}<strong>{editorUiTextV1(getLang(), 'ReconciliationTable_ca2ccb69')}</strong>{editorUiTextV1(getLang(), 'ReconciliationTable_923279fd')}</p>
                   </div>
                 </div>
               )}
@@ -601,8 +586,8 @@ export function ReconciliationTable({
           </div>
         ) : (
           <div className="py-4 text-center text-text-muted">
-            <p className="text-sm">暂无对账内容</p>
-            <p className="text-xs mt-1">生成章节记忆后会自动进行对账</p>
+            <p className="text-sm">{editorUiTextV1(getLang(), 'ReconciliationTable_35ac0902')}</p>
+            <p className="text-xs mt-1">{editorUiTextV1(getLang(), 'ReconciliationTable_dfb0f8aa')}</p>
           </div>
         )}
 
@@ -611,33 +596,29 @@ export function ReconciliationTable({
           <div className="mt-4 pt-3 border-t border-amber-500/20">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs text-text-muted">
-                已处理 <strong className="text-text-primary">{getTotalChangedCount()}</strong> /
-                {sections.reduce((sum, s) => sum + s.items.length, 0)} 项
-              </div>
+                {editorUiTextV1(getLang(), 'ReconciliationTable_59f6c836')}<strong className="text-text-primary">{getTotalChangedCount()}</strong> /
+                {sections.reduce((sum, s) => sum + s.items.length, 0)} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_49ccde43')}</div>
 
               {/* Quick Actions */}
               <div className="flex gap-2">
                 <button
                   onClick={() => handleGlobalAction('confirm-all')}
                   className="px-2 py-1 text-xs rounded bg-green-500/10 text-green-400 hover:bg-green-500/20 transition-colors"
-                  title="全部设为接受"
+                  title={editorUiTextV1(getLang(), 'ReconciliationTable_45572cef')}
                 >
-                  全部接受
-                </button>
+                  {editorUiTextV1(getLang(), 'ReconciliationTable_084977c8')}</button>
                 <button
                   onClick={() => handleGlobalAction('apply-all')}
                   className="px-2 py-1 text-xs rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors"
-                  title="全部设为同步"
+                  title={editorUiTextV1(getLang(), 'ReconciliationTable_7ad035d8')}
                 >
-                  全部同步
-                </button>
+                  {editorUiTextV1(getLang(), 'ReconciliationTable_970783bd')}</button>
                 <button
                   onClick={() => handleGlobalAction('dismiss-all')}
                   className="px-2 py-1 text-xs rounded bg-gray-500/10 text-gray-400 hover:bg-gray-500/20 transition-colors"
-                  title="全部设为排除"
+                  title={editorUiTextV1(getLang(), 'ReconciliationTable_ced2542d')}
                 >
-                  全部排除
-                </button>
+                  {editorUiTextV1(getLang(), 'ReconciliationTable_712f5f70')}</button>
               </div>
             </div>
 
@@ -650,8 +631,7 @@ export function ReconciliationTable({
                 className="flex items-center gap-1 px-3 py-1.5 text-xs rounded border border-border text-text-muted hover:text-text-secondary hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Undo2 className="w-3 h-3" />
-                重置更改
-              </button>
+                {editorUiTextV1(getLang(), 'ReconciliationTable_816cfb8d')}</button>
 
               <button
                 onClick={handleSave}
@@ -661,13 +641,11 @@ export function ReconciliationTable({
                 {isSaving ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    保存中...
-                  </>
+                    {editorUiTextV1(getLang(), 'ChapterEditorHeader_917b1c1f')}</>
                 ) : (
                   <>
                     <Save className="w-3.5 h-3.5" />
-                    保存更改
-                    {getTotalChangedCount() > 0 && (
+                    {editorUiTextV1(getLang(), 'ReconciliationTable_ecf0ea01')}{getTotalChangedCount() > 0 && (
                       <span className="px-1.5 py-0.5 bg-white/20 rounded">
                         {getTotalChangedCount()}
                       </span>
@@ -683,12 +661,11 @@ export function ReconciliationTable({
       {/* Footer */}
       <div className="px-4 py-2 bg-bg-surface border-t border-amber-500/20 text-xs text-text-muted">
         <div className="flex items-center justify-between">
-          <span>生成时间: {new Date(reconciliation.generatedAt).toLocaleString()}</span>
+          <span>{editorUiTextV1(getLang(), 'ReconciliationTable_a6330ec4')}{new Date(reconciliation.generatedAt).toLocaleString(getLang())}</span>
           {reconciliation.proposedOutlineSummary && (
             <span className="flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-blue-400" />
-              AI 已生成候选章纲
-            </span>
+              {editorUiTextV1(getLang(), 'ReconciliationTable_0eedcd75')}</span>
           )}
         </div>
       </div>

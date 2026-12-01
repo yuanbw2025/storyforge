@@ -54,13 +54,13 @@ it('projects all six canonical portrait states without changing source labels, p
   }
 })
 it('keeps native error and master presenters passive so compiled leaf chunks cannot initialize stores through their base class', () => {
-  const allowed = new Set(['./catalog', './types', './domain-error', './core', './character-authoring-source', './world-field-labels', './world-field-generation-catalogs', './master-ui', './story-core-presentation', './story-arc-generation-source', './prompt-library', '../lib/agent/harness-evidence', './content-signature.mjs', './message-contract.mjs', '@noble/hashes/sha2.js'])
-  for (const file of ['character-authoring-source', 'world-field-labels', 'world-field-generation-catalogs', 'story-arc-generation-source', 'domain-error', 'master-ui', 'master-ui-errors', 'voice-errors', 'master-message-presentation', 'master-budget-messages', 'master-evidence', 'prompt-evidence', 'prompt-library', 'prompt-library-labels', 'master-candidate-label', 'story-core-presentation']) {
+  const allowed = new Set(['./catalog', './types', './domain-error', './core', './character-authoring-source', './prose-authoring-source', './world-field-labels', './world-field-generation-catalogs', './master-ui', './story-core-presentation', './story-arc-generation-source', './prompt-library', '../lib/agent/harness-evidence', './content-signature.mjs', './message-contract.mjs', '@noble/hashes/sha2.js'])
+  for (const file of ['character-authoring-source', 'prose-authoring-source', 'world-field-labels', 'world-field-generation-catalogs', 'story-arc-generation-source', 'domain-error', 'master-ui', 'master-ui-errors', 'voice-errors', 'master-message-presentation', 'master-budget-messages', 'master-evidence', 'prompt-evidence', 'prompt-library', 'prompt-library-labels', 'master-candidate-label', 'story-core-presentation']) {
     const source = ts.createSourceFile(file, fs.readFileSync(`src/i18n/${file}.ts`, 'utf8'), ts.ScriptTarget.Latest, true)
     for (const node of source.statements.filter(ts.isImportDeclaration)) {
       if (node.importClause?.isTypeOnly) continue
       const path = (node.moduleSpecifier as ts.StringLiteral).text
-      expect(allowed.has(path) || /^\.\/domains\/(master-ui|voice-errors|prose-generation|prompt-library|character-authoring|world-field-generation|story-arc-generation)\/[^/]+\.json$/.test(path), `${file}: ${path}`).toBe(true)
+      expect(allowed.has(path) || /^\.\/domains\/(master-ui|voice-errors|prose-generation|prose-authoring|prompt-library|character-authoring|world-field-generation|story-arc-generation)\/[^/]+\.json$/.test(path), `${file}: ${path}`).toBe(true)
     }
   }
   const evidence = ts.createSourceFile('harness-evidence.ts', fs.readFileSync('src/lib/agent/harness-evidence.ts', 'utf8'), ts.ScriptTarget.Latest, true)

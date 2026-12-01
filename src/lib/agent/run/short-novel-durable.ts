@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { ShortNovelMessageErrorV1 } from '../../../i18n/short-novel'
 import { parseLegacyModelJsonV1 } from '../../ai/legacy-model-json'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from './creation-response-evidence'
 import { chat, type ChatResult } from '../../ai/client'
@@ -156,18 +158,18 @@ function findIssue(review: ShortNovelReviewV1 | null, issueKey?: string): ShortN
   return review?.issues.find(issue => issue.stableKey === issueKey)
 }
 
-async function assertPrerequisites(input: { scope: WorkspaceScope; artifactKind: ShortNovelArtifactKindV1; chapterKey?: string; issueKey?: string }) {
-  const [production, manuscript] = await Promise.all([ensureShortNovelProductionV1(input.scope), buildShortNovelManuscriptSnapshotV1(input.scope)])
-  if (input.artifactKind !== 'brief' && !production.briefConfirmedAt) throw new Error('[short-novel-run] 请先确认创作 Brief')
-  if (!['brief', 'story-design'].includes(input.artifactKind) && !production.designConfirmedAt) throw new Error('[short-novel-run] 请先确认故事设计')
+async function assertPrerequisites(input: { scope: WorkspaceScope; locale?: LangCode; artifactKind: ShortNovelArtifactKindV1; chapterKey?: string; issueKey?: string }) {
+  const [production, manuscript] = await Promise.all([ensureShortNovelProductionV1(input.scope, input.locale), buildShortNovelManuscriptSnapshotV1(input.scope)])
+  if (input.artifactKind !== 'brief' && !production.briefConfirmedAt) throw new ShortNovelMessageErrorV1('run_assertPrerequisites_cbb90a')
+  if (!['brief', 'story-design'].includes(input.artifactKind) && !production.designConfirmedAt) throw new ShortNovelMessageErrorV1('run_assertPrerequisites_da5e39')
   if (['chapter-draft', 'targeted-rewrite', 'continuity-review'].includes(input.artifactKind)) await assertShortNovelPlanV1(input.scope)
   if (['chapter-draft', 'targeted-rewrite'].includes(input.artifactKind)) {
-    if (!input.chapterKey || !manuscript.chapters.some(chapter => chapter.stableKey === input.chapterKey)) throw new Error('[short-novel-run] 目标章节不存在')
+    if (!input.chapterKey || !manuscript.chapters.some(chapter => chapter.stableKey === input.chapterKey)) throw new ShortNovelMessageErrorV1('run_assertPrerequisites_3f3012')
   }
   const issue = findIssue(production.latestReview, input.issueKey)
   if (input.artifactKind === 'targeted-rewrite') {
-    if (!issue || issue.status !== 'open') throw new Error('[short-novel-run] 定向重写必须绑定一个 open 审校问题')
-    if (!issue.chapterKeys.includes(input.chapterKey!)) throw new Error('[short-novel-run] 审校问题没有指向目标章节')
+    if (!issue || issue.status !== 'open') throw new ShortNovelMessageErrorV1('run_assertPrerequisites_66a607')
+    if (!issue.chapterKeys.includes(input.chapterKey!)) throw new ShortNovelMessageErrorV1('run_assertPrerequisites_bce549')
   }
   return { production, manuscript, issue }
 }
@@ -175,6 +177,7 @@ async function assertPrerequisites(input: { scope: WorkspaceScope; artifactKind:
 export async function generateShortNovelCandidateV1<K extends ShortNovelArtifactKindV1>(input: {
   scope: WorkspaceScope
   artifactKind: K
+  locale?: LangCode
   authorInstruction?: string
   chapterKey?: string
   issueKey?: string
@@ -184,8 +187,8 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1<K> }> {
   const callbackReceiver = input
   const runAI = input.runAI
-  input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
-  if (!input.aiConfig && !input.runAI) throw new Error('[short-novel-run] 缺少 AI 配置')
+  input = { ...input, scope: { ...input.scope }, locale: input.locale ?? 'zh-CN', aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
+  if (!input.aiConfig && !input.runAI) throw new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_d872f6')
   const { production, manuscript, issue } = await assertPrerequisites(input)
   const config = ARTIFACT_CONFIG[input.artifactKind]
   const skill = getAgentSkillV1(config.skillId)
@@ -195,14 +198,14 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
   try {
     const assembled = await assembleContext({
       projectId: input.scope.projectId,
-      scope: input.scope,
+      scope: input.scope, locale: input.locale,
       sourceKeys: [...skill.contextSourceKeys],
       modelConfig: input.aiConfig, provider: input.aiConfig?.provider,
       model: input.aiConfig?.model,
     })
     const manifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: config.stepId, attempt: 1, projectId: input.scope.projectId, worldGroupId: null, declaredSourceKeys: [...skill.contextSourceKeys], assembled, readerVersion: `${config.skillId}-context-v1` })
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: config.stepId, attempt: 1, manifestHash: manifest.manifestHash })
-    const messages = buildShortNovelPromptV1({ kind: input.artifactKind, context: assembled.text, authorInstruction: input.authorInstruction ?? '', chapterKey: input.chapterKey, issue })
+    const messages = buildShortNovelPromptV1({ locale: input.locale, kind: input.artifactKind, context: assembled.text, authorInstruction: input.authorInstruction ?? '', chapterKey: input.chapterKey, issue })
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt: 1,
       contextManifestHash: manifest.manifestHash, messages })
     snapshot = prepared.snapshot
@@ -215,13 +218,13 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       try { snapshot = await append(input.scope, failed.snapshot, 'run.paused', { reason: `short-${input.artifactKind}-model-outcome-unknown`, recoverable: false }) }
       catch (persistenceFailure) {
-        throw Object.assign(new Error('[short-novel-run] 请求结果未知，任务暂停证据未能完整保存。'), { cause: failed.report, persistenceFailures: [persistenceFailure] })
+        throw Object.assign(new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_94b043'), { cause: failed.report, persistenceFailures: [persistenceFailure] })
       }
       throw failed.report
     }
     snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw, result })
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: config.stepId, attempt: 1, outputHash: await hashCanonicalValue({ raw }) })
-    if (input.signal?.aborted) throw new Error('[short-novel] 生成已取消，未保存候选')
+    if (input.signal?.aborted) throw new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_e9e514')
     let payload: ShortNovelCandidatePayloadMapV1[K]
     try { payload = parsePayload(input.artifactKind, parseShortNovelModelJsonV1(raw)) } catch (error) {
       snapshot = await append(input.scope, snapshot, 'step.failed', { stepId: config.stepId, attempt: 1, code: `short-${input.artifactKind}-protocol-failed`, retryable: false, category: 'protocol', action: 'fail' })
@@ -230,10 +233,10 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
     }
     if (input.artifactKind === 'brief') {
       const brief = payload as ShortNovelBriefV1
-      if (brief.targetWordCount !== manuscript.work.targetWordCount || brief.chapterCount !== manuscript.chapters.length) throw new Error('[short-novel-run] Brief 的目标字数/章节数必须与当前 Work 骨架一致')
+      if (brief.targetWordCount !== manuscript.work.targetWordCount || brief.chapterCount !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_9fa0b9')
     }
-    if (input.artifactKind === 'scene-plan' && (payload as ShortNovelChapterPlanV1[]).length !== manuscript.chapters.length) throw new Error('[short-novel-run] 章节计划数量与当前骨架不一致')
-    if (['chapter-draft', 'targeted-rewrite'].includes(input.artifactKind) && (payload as ShortNovelChapterDraftV1).chapterKey !== input.chapterKey) throw new Error('[short-novel-run] 模型返回了非目标章节')
+    if (input.artifactKind === 'scene-plan' && (payload as ShortNovelChapterPlanV1[]).length !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_60b50c')
+    if (['chapter-draft', 'targeted-rewrite'].includes(input.artifactKind) && (payload as ShortNovelChapterDraftV1).chapterKey !== input.chapterKey) throw new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_b9680c')
     const body = {
       version: 1 as const,
       kind: 'short-novel-structured-candidate' as const,
@@ -264,34 +267,34 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
         await append(input.scope, current, 'run.failed', { code: `short-${input.artifactKind}-execution-failed`, retryable: false })
       }
     } catch (persistenceFailure) {
-      throw Object.assign(new Error('[short-novel-run] 原失败与任务状态未能完整保存，请检查原错误及存储。'), { cause: error, persistenceFailures: [persistenceFailure] })
+      throw Object.assign(new ShortNovelMessageErrorV1('run_generateShortNovelCandidateV1_cff2b8'), { cause: error, persistenceFailures: [persistenceFailure] })
     }
     throw error
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ShortNovelStructuredCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[short-novel-run] 候选检查点无效')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ShortNovelMessageErrorV1('run_parseCandidate_42c776')
   const candidate = value as ShortNovelStructuredCandidateV1
-  if (candidate.version !== 1 || candidate.kind !== 'short-novel-structured-candidate' || candidate.portable !== false || !(candidate.artifactKind in ARTIFACT_CONFIG)) throw new Error('[short-novel-run] 候选类型无效')
+  if (candidate.version !== 1 || candidate.kind !== 'short-novel-structured-candidate' || candidate.portable !== false || !(candidate.artifactKind in ARTIFACT_CONFIG)) throw new ShortNovelMessageErrorV1('run_parseCandidate_cb25d2')
   const payload = parsePayload(candidate.artifactKind, candidate.payload)
-  if (await hashCanonicalValue(payload) !== candidate.payloadHash) throw new Error('[short-novel-run] 候选 payload hash 不匹配')
+  if (await hashCanonicalValue(payload) !== candidate.payloadHash) throw new ShortNovelMessageErrorV1('run_parseCandidate_a30c49')
   const { candidateHash: _candidateHash, ...body } = candidate
-  if (await hashCanonicalValue(body) !== candidate.candidateHash) throw new Error('[short-novel-run] 候选 hash 不匹配')
+  if (await hashCanonicalValue(body) !== candidate.candidateHash) throw new ShortNovelMessageErrorV1('run_parseCandidate_8de040')
   return candidate
 }
 
 async function latestState(scope: WorkspaceScope, runId: number): Promise<{ candidate: ShortNovelStructuredCandidateV1; intent: ShortNovelAdoptionIntentV1 | null }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('[short-novel-run] 运行缺少可验证检查点')
+  if (!checkpoint) throw new ShortNovelMessageErrorV1('run_latestState_819057')
   const value = checkpoint.resumePayload
   if (value && typeof value === 'object' && !Array.isArray(value) && (value as { kind?: string }).kind === 'short-novel-adoption-intent') {
     const intent = value as ShortNovelAdoptionIntentV1
     const candidate = await parseCandidate(intent.candidate)
     const authorPayload = parsePayload(candidate.artifactKind, intent.authorPayload)
-    if (await hashCanonicalValue(authorPayload) !== intent.authorPayloadHash) throw new Error('[short-novel-run] 作者 payload hash 不匹配')
+    if (await hashCanonicalValue(authorPayload) !== intent.authorPayloadHash) throw new ShortNovelMessageErrorV1('run_latestState_b0a301')
     const { intentHash: _intentHash, ...body } = intent
-    if (await hashCanonicalValue(body) !== intent.intentHash) throw new Error('[short-novel-run] 采纳意图 hash 不匹配')
+    if (await hashCanonicalValue(body) !== intent.intentHash) throw new ShortNovelMessageErrorV1('run_latestState_a169e8')
     return { candidate, intent }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -321,8 +324,8 @@ export async function readPendingShortNovelCandidateV1(input: { scope: Workspace
 
 async function assertFresh(scope: WorkspaceScope, candidate: ShortNovelStructuredCandidateV1): Promise<void> {
   const [production, manuscript] = await Promise.all([ensureShortNovelProductionV1(scope), buildShortNovelManuscriptSnapshotV1(scope)])
-  if (production.revision !== candidate.productionRevision) throw new Error('[short-novel-run] 生产状态已变化，候选已 stale')
-  if (manuscript.manuscriptHash !== candidate.manuscriptHash) throw new Error('[short-novel-run] 手稿已变化，候选已 stale')
+  if (production.revision !== candidate.productionRevision) throw new ShortNovelMessageErrorV1('run_assertFresh_a1d1ac')
+  if (manuscript.manuscriptHash !== candidate.manuscriptHash) throw new ShortNovelMessageErrorV1('run_assertFresh_339d4f')
 }
 
 async function formalStateAlreadyMatches(scope: WorkspaceScope, intent: ShortNovelAdoptionIntentV1): Promise<boolean> {
@@ -361,17 +364,17 @@ async function writeFormal(scope: WorkspaceScope, intent: ShortNovelAdoptionInte
 async function verifyPostState(scope: WorkspaceScope, intent: ShortNovelAdoptionIntentV1): Promise<string> {
   const [production, manuscript] = await Promise.all([ensureShortNovelProductionV1(scope), buildShortNovelManuscriptSnapshotV1(scope)])
   const payload = intent.authorPayload
-  if (intent.candidate.artifactKind === 'brief' && canonicalStringify(production.brief) !== canonicalStringify(payload)) throw new Error('[short-novel-run] Brief 正式状态不匹配')
-  if (intent.candidate.artifactKind === 'story-design' && canonicalStringify(production.storyDesign) !== canonicalStringify(payload)) throw new Error('[short-novel-run] 故事设计正式状态不匹配')
+  if (intent.candidate.artifactKind === 'brief' && canonicalStringify(production.brief) !== canonicalStringify(payload)) throw new ShortNovelMessageErrorV1('run_verifyPostState_1821c6')
+  if (intent.candidate.artifactKind === 'story-design' && canonicalStringify(production.storyDesign) !== canonicalStringify(payload)) throw new ShortNovelMessageErrorV1('run_verifyPostState_b547c4')
   if (intent.candidate.artifactKind === 'scene-plan') {
     const plan = payload as ShortNovelChapterPlanV1[]
-    if (manuscript.chapters.length !== plan.length || manuscript.chapters.some((chapter, index) => chapter.title !== plan[index].title || !chapter.summary.includes(plan[index].turn))) throw new Error('[short-novel-run] 章节计划正式状态不匹配')
+    if (manuscript.chapters.length !== plan.length || manuscript.chapters.some((chapter, index) => chapter.title !== plan[index].title || !chapter.summary.includes(plan[index].turn))) throw new ShortNovelMessageErrorV1('run_verifyPostState_de9029')
   }
-  if (intent.candidate.artifactKind === 'continuity-review' && canonicalStringify(production.latestReview) !== canonicalStringify(payload)) throw new Error('[short-novel-run] 审校正式状态不匹配')
+  if (intent.candidate.artifactKind === 'continuity-review' && canonicalStringify(production.latestReview) !== canonicalStringify(payload)) throw new ShortNovelMessageErrorV1('run_verifyPostState_9119e4')
   if (['chapter-draft', 'targeted-rewrite'].includes(intent.candidate.artifactKind)) {
     const draft = payload as ShortNovelChapterDraftV1
     const chapter = manuscript.chapters.find(item => item.stableKey === draft.chapterKey)
-    if (!chapter || chapter.title !== draft.title || chapter.contentHtml !== plainTextToHtml(draft.content)) throw new Error('[short-novel-run] 章节正文正式状态不匹配')
+    if (!chapter || chapter.title !== draft.title || chapter.contentHtml !== plainTextToHtml(draft.content)) throw new ShortNovelMessageErrorV1('run_verifyPostState_3a8fbf')
   }
   return hashCanonicalValue({ productionRevision: production.revision, phase: production.phase, manuscriptHash: manuscript.manuscriptHash, artifactKind: intent.candidate.artifactKind, payloadHash: intent.authorPayloadHash })
 }
@@ -380,7 +383,7 @@ export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKin
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate as ShortNovelStructuredCandidateV1<K>
-  if (!targets(input.scope, candidate)) throw new Error('[short-novel-run] 候选越过当前 Work')
+  if (!targets(input.scope, candidate)) throw new ShortNovelMessageErrorV1('run_adoptShortNovelCandidateV1_4a4fd3')
   const config = ARTIFACT_CONFIG[candidate.artifactKind]
   let intent = state.intent
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -396,7 +399,7 @@ export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKin
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
     snapshot = await append(input.scope, snapshot, 'adoption.started', { stepId: config.stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
   }
-  if (!intent || snapshot.projection.steps[config.stepId]?.confirmation !== 'adopt') throw new Error('[short-novel-run] 候选不在可恢复采纳状态')
+  if (!intent || snapshot.projection.steps[config.stepId]?.confirmation !== 'adopt') throw new ShortNovelMessageErrorV1('run_adoptShortNovelCandidateV1_27afce')
   let adoptionHash = snapshot.projection.steps[config.stepId]?.adoptionHash
   if (!adoptionHash) {
     await writeFormal(input.scope, intent)
@@ -431,7 +434,7 @@ export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKin
 export async function rejectShortNovelCandidateV1(input: { scope: WorkspaceScope; runId: number }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
-  if (!targets(input.scope, candidate) || snapshot.projection.state !== 'awaiting_confirmation' || intent) throw new Error('[short-novel-run] 候选不在等待确认状态')
+  if (!targets(input.scope, candidate) || snapshot.projection.state !== 'awaiting_confirmation' || intent) throw new ShortNovelMessageErrorV1('run_rejectShortNovelCandidateV1_2d7617')
   const stepId = ARTIFACT_CONFIG[candidate.artifactKind].stepId
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'reject' })
   return append(input.scope, snapshot, 'run.cancelled', { reason: `author-rejected-${candidate.artifactKind}` })
@@ -449,22 +452,22 @@ export async function listShortNovelTasksV1(scope: WorkspaceScope) {
 }
 export async function closeShortNovelTaskV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
-  if (!snapshot.contract.executionBindings?.some(binding => binding.stepId.startsWith('short:'))) throw new Error('不是短篇创作任务')
-  if (!['running', 'paused', 'awaiting_confirmation'].includes(snapshot.projection.state)) throw new Error('任务已结束')
+  if (!snapshot.contract.executionBindings?.some(binding => binding.stepId.startsWith('short:'))) throw new ShortNovelMessageErrorV1('run_closeShortNovelTaskV1_80832a')
+  if (!['running', 'paused', 'awaiting_confirmation'].includes(snapshot.projection.state)) throw new ShortNovelMessageErrorV1('run_closeShortNovelTaskV1_b20c55')
   let state: Awaited<ReturnType<typeof latestState>> | null = null
   try { state = await latestState(scope, runId) } catch { /* A failed pre-candidate run has no checkpoint. */ }
-  if (state?.intent) throw new Error('此任务已记录采纳意图，请先继续完成采纳')
+  if (state?.intent) throw new ShortNovelMessageErrorV1('run_closeShortNovelTaskV1_ff87e7')
   const inFlight = snapshot.projection.state === 'running' && snapshot.events.some(event => (
     event.type === 'model.requested' && event.generation === snapshot.projection.generation
     && snapshot.projection.steps[event.payload.stepId]?.attempt === event.payload.attempt
     && !snapshot.events.some(response => response.type === 'model.responded' && response.generation === event.generation
       && response.payload.stepId === event.payload.stepId && response.payload.attempt === event.payload.attempt)
   ))
-  if (inFlight) throw new Error('模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。')
+  if (inFlight) throw new ShortNovelMessageErrorV1('run_closeShortNovelTaskV1_17e592')
   return append(scope, snapshot, 'run.cancelled', { reason: 'author-closed-short-task' })
 }
 export async function resumeShortNovelAdoptionV1(scope: WorkspaceScope, runId: number) {
   const state = await latestState(scope, runId)
-  if (!state.intent) throw new Error('尚未记录作者采纳意图，请先检查候选并确认')
+  if (!state.intent) throw new ShortNovelMessageErrorV1('run_resumeShortNovelAdoptionV1_f3c65b')
   return adoptShortNovelCandidateV1({ scope, runId })
 }

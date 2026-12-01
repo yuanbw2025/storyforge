@@ -1,3 +1,5 @@
+import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
 /** Internal root allocation; authoring and verified installation are its only callers. */
 import { writeOriginalNovelChaptersV1 } from '../../stores/original-novel-import'
 import { db } from '../db/schema'
@@ -48,13 +50,14 @@ async function createShortNovelSkeleton(
   initialChapterSummary: string | undefined,
   initialChapterContent: string | undefined,
   now: number,
+  locale: LangCode,
 ): Promise<void> {
   const structure = deriveShortNovelStructure(targetWordCount, preferredChapterCount)
   const volume: OutlineNode = stampNewRecord(scope, 'outlineNodes', {
     projectId: scope.projectId,
     parentId: null,
     type: 'volume',
-    title: '短篇正文',
+    title: shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_06fb8a'),
     summary: '',
     order: 0,
     createdAt: now,
@@ -63,7 +66,7 @@ async function createShortNovelSkeleton(
   const volumeId = await db.outlineNodes.add(volume) as number
 
   for (let index = 0; index < structure.chapterCount; index += 1) {
-    const title = `第${index + 1}章`
+    const title = shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_54de93', { p0: index + 1 })
     const outline: OutlineNode = stampNewRecord(scope, 'outlineNodes', {
       projectId: scope.projectId,
       parentId: volumeId,
@@ -159,7 +162,7 @@ export async function allocateWorkspace(
     const workId = await db.works.add(work) as number
     const scope = { projectId, worldId, workId }
     if (work.kind === 'novel' && work.novelProfile === 'short') {
-      await createShortNovelSkeleton(scope, work.targetWordCount, options.preferredChapterCount, initialChapterSummary, initialChapterContent, now)
+      await createShortNovelSkeleton(scope, work.targetWordCount, options.preferredChapterCount, initialChapterSummary, initialChapterContent, now, options.locale ?? 'zh-CN')
       await db.shortNovelProductions.add(buildShortNovelProductionRecordV1(scope, now))
     }
     if (importedNovelText) {

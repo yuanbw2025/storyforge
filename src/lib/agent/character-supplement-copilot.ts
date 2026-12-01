@@ -356,7 +356,7 @@ function buildMessages(input: CharacterSupplementCopilotInputV1): ChatMessage[] 
     content: [input.inputGuidance, t('generation_author', { request: input.authorRequest }), t('generation_targetCharacter', { name: input.characterName }),
       t('generation_fields', { fields: requested }), t('generation_context', { context: input.assembled.text || t('generation_noContext') }),
       t('generation_output', { example: JSON.stringify({ version: 1, patch: jsonShape }, null, 2) })].join('\n\n'),
-  }], locale)
+  }], locale, !input.snapshot.request.instructionLanguage)
 }
 
 function candidateIssues(

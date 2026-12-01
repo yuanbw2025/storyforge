@@ -74,5 +74,6 @@
   "consistencyCognitionHeading": "[Insieme chiuso di verifica delle conoscenze dei personaggi]",
   "consistencyLifecycleHeading": "[Insieme chiuso di verifica dello stato vitale (prima dell’inizio del capitolo di destinazione)]",
   "consistencyCitationType": "{type}: {ids}",
-  "consistencyCitationJoin": "; "
+  "consistencyCitationJoin": "; ",
+  "sourceIntegrityConstraint": "Rispetta le richieste esplicite dell’autore e conserva fedelmente le citazioni del testo di origine e i nomi propri. Non modificare i campi dello schema, i segnaposto o gli identificatori stabili."
 }

@@ -309,7 +309,7 @@ function buildMessages(input: CharacterDrivenCopilotInputV1): ChatMessage[] {
     t('driven_request', { request: input.authorRequest }),
     t('driven_hard'),
   ].join('\n'))
-  return appendLanguageOutputConstraint(constrained, locale)
+  return appendLanguageOutputConstraint(constrained, locale, input.instructionLocale === undefined && input.instructionResourceVersion === undefined)
 }
 
 async function adoptCandidate(input: {

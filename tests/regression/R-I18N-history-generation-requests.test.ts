@@ -103,13 +103,13 @@ it.each(SUPPORTED_LOCALES)('%s builds every complete history mode with native ow
     expect(result.snapshot).toEqual(row.snapshot)
     expect(messages.filter(message => message.role === 'system')).toHaveLength(1)
     expect(messages.map(message => message.content).join('\n')).toContain(row.input.authorRequest)
-    expect(messages.at(-1)!.content).toContain(translateProseGeneration(locale, 'languageOutputConstraint'))
+    expect(messages[messages.length - 1].content).toContain(translateProseGeneration(locale, 'sourceIntegrityConstraint'))
     expect(result.contextGatewayExecution.session.locale).toBe(locale)
     if (result.promptExecutionEvidence) expect(result.promptExecutionEvidence.renderedPromptHash).toBe(await hashCanonicalValue(messages))
     if (locale !== 'zh-CN') {
       for (const message of messages) expect(ownedText(message.content, row)).not.toMatch(/\p{Script=Han}/u)
       expect(result.label).not.toMatch(/\p{Script=Han}/u)
-      expect(ownedText(gatewaySpy.mock.calls.at(-1)![0].query!, row)).not.toMatch(/\p{Script=Han}/u)
+      expect(ownedText(gatewaySpy.mock.calls[gatewaySpy.mock.calls.length - 1][0].query!, row)).not.toMatch(/\p{Script=Han}/u)
     }
   }
   expect(await Promise.all(Object.keys(gold.tables).map(async name => [name, await db.table(name).toArray()]))).toEqual(before)

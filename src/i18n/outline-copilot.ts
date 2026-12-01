@@ -22,7 +22,7 @@ export async function captureOutlineCopilotResourcesV1(locale: LangCode) {
   const { getAgentSkillV1 } = await import('../lib/agent/skill-registry')
   return structuredClone({
     messages: OUTLINE_COPILOT_CATALOGS[locale], brief: NARRATIVE_BRIEF_CATALOGS[locale], fixed: OUTLINE_REQUEST_CATALOGS[locale],
-    languageConstraint: translateProseGeneration(locale, 'languageOutputConstraint'),
+    languageConstraint: translateProseGeneration(locale, 'sourceIntegrityConstraint'),
     progressHeading: registeredContextTranslator(locale)('progressHeading', { title: '__OUTLINE_TITLE__' }),
     genrePresentation: captureWorkGenrePresentationV1(locale),
     policies: (['outline.compose', 'outline.volumes', 'outline.chapters'] as const).map(id => getAgentSkillV1(id).inputPolicy),

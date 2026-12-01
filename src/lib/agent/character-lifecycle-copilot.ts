@@ -300,7 +300,7 @@ function messages(input: CharacterLifecycleNodeInputV1): ChatMessage[] {
         version: 1, characterId: input.snapshot.character.id, fromStatus: input.snapshot.character.narrativeStatus, targetStatus: input.snapshot.request.targetStatus,
         reason: t('generation_reasonExample'), ending: t('generation_endingExample'), activeChapterRange: t('generation_rangeExample'),
       }, null, 2) })].join('\n\n'),
-  }], locale)
+  }], locale, !input.snapshot.request.instructionLanguage)
 }
 
 async function adoptCandidate(input: {

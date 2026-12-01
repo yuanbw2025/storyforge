@@ -35,7 +35,7 @@ it.each(SUPPORTED_LOCALES)('%s renders both complete V1 requests in the captured
     expect(text).toContain(original)
     expect(text).toContain('SOURCE_GATEWAY')
     expect(text).toContain(translateProseGeneration(locale, 'sceneExecution'))
-    expect(text).toContain(translateProseGeneration(locale, 'languageOutputConstraint'))
+    expect(text).toContain(translateProseGeneration(locale, 'sourceIntegrityConstraint'))
     expect(text).toContain(PROSE_AUTHORING_MESSAGES[locale].authorPriority)
     for (const source of Object.values(continuity)) expect(text).toContain(source)
     if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)

@@ -30,7 +30,7 @@ export async function captureOutlineRulesInstructionVersionV1(moduleKey: Outline
   }
   return hashCanonicalValue({ format: 'outline-rules-instructions-v1', moduleKey,
     messages: Object.fromEntries(Object.entries(OUTLINE_RULES_GENERATION_CATALOGS[locale]).filter(([key]) => key !== 'errorInstructionChanged')),
-    languageConstraint: translateProseGeneration(locale, 'languageOutputConstraint'),
+    languageConstraint: translateProseGeneration(locale, 'sourceIntegrityConstraint'),
     systemFictionDefault: createSystemFictionElementsV1(), systemFictionFieldKeys: SYSTEM_FICTION_ELEMENT_FIELDS.map(field => field.key),
     characterMessages: outlineRulesCharacterMessageResources(locale),
     contentMessages: captureOutlineRulesContentV1(locale).messages,

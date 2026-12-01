@@ -58,7 +58,7 @@ export async function capturePowerInstructionLanguageV1(locale: LangCode): Promi
   return { version: 1, locale, resourceVersion: await hashCanonicalValue({
     format: 'power-authoring-instructions-v1',
     messages: Object.fromEntries(Object.entries(POWER_AUTHORING_CATALOGS[locale]).filter(([key]) => /^(?:generation_|label_)/.test(key))),
-    languageConstraint: translateProseGeneration(locale, 'languageOutputConstraint'),
+    languageConstraint: translateProseGeneration(locale, 'sourceIntegrityConstraint'),
   }) }
 }
 export async function assertCurrentPowerInstructionLanguageV1(value: PowerInstructionLanguageV1): Promise<void> {

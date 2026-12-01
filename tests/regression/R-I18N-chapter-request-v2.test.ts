@@ -38,9 +38,18 @@ beforeEach(()=>{
 })
 afterEach(()=>{expect(fetch).not.toHaveBeenCalled();usePromptStore.setState(original,true);setLang('zh-CN');window.history.replaceState(null,'','/');vi.unstubAllGlobals();vi.unstubAllEnvs();vi.restoreAllMocks()})
 
-it('preserves all twelve genuine original Chinese V2 requests byte for byte, including legacy wrappers, counts and custom omissions',()=>{
+it('new Chinese starts remove only the historical forced-language guard from all twelve original requests',()=>{
  expect(baseline.cases).toHaveLength(12)
- for(const sample of baseline.cases){const {input}=prepareCase(sample,true);expect(digest(buildChapterTaskRequestV2({...input,locale:'zh-CN'})),sample.caseId).toBe(sample.sha256)}
+ for(const sample of baseline.cases){
+  const {input}=prepareCase(sample,true), request=buildChapterTaskRequestV2({...input,locale:'zh-CN'})
+  const neutral=translateProseGeneration('zh-CN','sourceIntegrityConstraint')
+  expect(request.messages.some(row=>row.content.includes(SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT))).toBe(false)
+  expect(request.messages.some(row=>row.content.includes(neutral))).toBe(true)
+  // The captured historical fixture is immutable. Only the explicitly changed
+  // new-start policy is reversed for this comparison; every other byte matches.
+  const originalShape={...request,messages:request.messages.map(row=>({...row,content:row.content.replace(neutral,SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)}))}
+  expect(digest(originalShape),sample.caseId).toBe(sample.sha256)
+ }
 })
 
 it.each(SUPPORTED_LOCALES)('keeps %s shared descriptions compatible with ten genuine original component/reference/approximate cases',async locale=>{
@@ -62,7 +71,8 @@ it.each(SUPPORTED_LOCALES)('assembles complete fixed %s V2 requests for every re
   expect(request.lengthPlan).toEqual(input.lengthPlan);expect(input).toEqual(before);expect(template).toEqual(source)
   expect(text.split(input.gatewayContext)).toHaveLength(2);expect(text.split(input.userHint)).toHaveLength(2)
   if(input.operation==='continue')expect(text.split(input.existingContent)).toHaveLength(2)
-  expect(text).toContain(translateProseGeneration(locale,'languageOutputConstraint'))
+  expect(text).toContain(translateProseGeneration(locale,'sourceIntegrityConstraint'))
+  expect(text).not.toContain(translateProseGeneration(locale,'languageOutputConstraint'))
   expect(text).toContain(translateProseGeneration(locale,'sceneExecution'))
   expect(text).toContain(describeProseLengthPlan(locale,input.lengthPlan));expect(text).not.toContain('{{')
   if(locale!=='zh-CN')expect(text).not.toMatch(/\p{Script=Han}/u)
@@ -134,7 +144,8 @@ it('keeps the original scene execution and Chinese output guard as exact source 
  expect(SCENE_EXECUTION_GUIDANCE_V1).toBe(PROSE_GENERATION_CATALOGS['zh-CN'].sceneExecution)
  expect(SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT).toBe(PROSE_GENERATION_CATALOGS['zh-CN'].languageOutputConstraint)
  const messages=[{role:'system' as const,content:'AUTHOR_SYSTEM'},{role:'user' as const,content:'AUTHOR_INPUT'}],before=structuredClone(messages)
- expect(appendLanguageOutputConstraint(messages,'zh-CN')).toEqual(appendSimplifiedChineseOutputConstraint(messages));expect(messages).toEqual(before)
+ expect(appendSimplifiedChineseOutputConstraint(messages)[messages.length - 1].content).toContain(SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)
+ expect(appendLanguageOutputConstraint(messages,'zh-CN')[messages.length - 1].content).not.toContain(SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT);expect(messages).toEqual(before)
  expect(appendLanguageOutputConstraint([messages[0]],'en')).toEqual([messages[0]])
 })
 

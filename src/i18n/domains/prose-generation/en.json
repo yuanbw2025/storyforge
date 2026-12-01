@@ -74,5 +74,6 @@
   "consistencyCognitionHeading": "[Closed character-knowledge audit set]",
   "consistencyLifecycleHeading": "[Closed character life-status audit set (before the target chapter begins)]",
   "consistencyCitationType": "{type}: {ids}",
-  "consistencyCitationJoin": "; "
+  "consistencyCitationJoin": "; ",
+  "sourceIntegrityConstraint": "Follow the author’s explicit requirements and preserve quoted source text and proper names accurately. Keep schema fields, placeholders and stable identifiers unchanged."
 }

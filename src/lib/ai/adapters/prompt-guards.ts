@@ -16,8 +16,10 @@ export function appendSimplifiedChineseOutputConstraint(messages: ChatMessage[])
   return appendUserConstraint(messages, SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)
 }
 
-/** Explicit captured language; the legacy Chinese function keeps its original contract. */
-export function appendLanguageOutputConstraint(messages: ChatMessage[], locale: LangCode): ChatMessage[] {
+/** New requests use native instructions without imposing an output language.
+ * The historical Chinese-only renderer above remains available for frozen readers. */
+export function appendLanguageOutputConstraint(messages: ChatMessage[], locale: LangCode, legacyUnboundRequest = false): ChatMessage[] {
+  if (legacyUnboundRequest) return appendSimplifiedChineseOutputConstraint(messages)
   if (!messages.some(message => message.role === 'user')) return messages.map(message => ({ ...message }))
-  return appendUserConstraint(messages, translateProseGeneration(locale, 'languageOutputConstraint'))
+  return appendUserConstraint(messages, translateProseGeneration(locale, 'sourceIntegrityConstraint'))
 }

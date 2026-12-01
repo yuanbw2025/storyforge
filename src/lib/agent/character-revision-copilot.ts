@@ -496,7 +496,7 @@ function buildMessages(input: CharacterRevisionCopilotInputV1): ChatMessage[] {
     input.inputGuidance,
     t('revision_request', { request: input.authorRequest }),
     t('revision_hard'),
-  ].join('\n\n')), locale)
+  ].join('\n\n')), locale, input.instructionLocale === undefined && input.instructionResourceVersion === undefined)
 }
 
 function candidateIssues(candidate: CharacterRevisionCandidateV1): GenerationGateIssue[] {

@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { shortNovelTranslatorV1, shortNovelOwnedLabelV1, shortNovelFailureTextV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
+import { useEffect } from 'react'
 import { useExampleReader } from '../examples/useExampleReader'
 import { useCallback } from 'react'
 import { useMemo, useState, type CSSProperties } from 'react'
@@ -8,7 +12,10 @@ import saltStory from '../../../showcase/short-novel/salt-grows-from-memory/stor
 import tideStory from '../../../showcase/short-novel/tide-radio/story.md?raw'
 import './short-novel-showcase.css'
 
-interface ShowcaseStory {
+const EDITIONS = import.meta.glob<string>('../../../showcase/short-novel/*/locales/*.md', { query: '?raw', import: 'default' })
+
+export interface ShowcaseStory {
+  locale?: LangCode
   slug: string
   title: string
   genre: string
@@ -86,30 +93,52 @@ function StoryDocument({ source, title }: { source: string; title: string }) {
 }
 
 export default function ShortNovelShowcase({ onCopy, copying = false, copyError }: { onCopy?: (story: ShowcaseStory) => void; copying?: boolean; copyError?: string }) {
-  const [selected, setSelected] = useState<ShowcaseStory | null>(null)
-  const close = useCallback(() => setSelected(null), [])
+  const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
+  const [edition, setEdition] = useState<{ locale: LangCode; sources: Record<string, string>; error?: unknown }>({ locale: 'zh-CN', sources: {} })
+  useEffect(() => {
+    if (lang === 'zh-CN') return
+    let current = true
+    void Promise.all(SHORT_NOVEL_SHOWCASES.map(async story => {
+      const read = EDITIONS['../../../showcase/short-novel/' + story.slug + '/locales/' + lang + '.md']
+      if (!read) throw new Error('MISSING_BUILTIN_STORY_EDITION')
+      return [story.slug, await read()] as const
+    })).then(rows => { if (current) setEdition({ locale: lang, sources: Object.fromEntries(rows) }) })
+      .catch(error => { if (current) setEdition({ locale: lang, sources: {}, error }) })
+    return () => { current = false }
+  }, [lang])
+  const loaded = lang === 'zh-CN' || edition.locale === lang && !edition.error
+  const stories = loaded ? SHORT_NOVEL_SHOWCASES.map(story => ({ ...story, locale: lang,
+    title: shortNovelOwnedLabelV1(lang, story.title), genre: shortNovelOwnedLabelV1(lang, story.genre), promise: shortNovelOwnedLabelV1(lang, story.promise),
+    source: lang === 'zh-CN' ? story.source : edition.sources[story.slug],
+    length: lang === 'zh-CN' ? story.length : t('sampleLength', { p0: edition.sources[story.slug]?.replace(/\s+/g, '').length ?? 0 }),
+  })) : []
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const selected = stories.find(story => story.slug === selectedSlug) ?? null
+  const setSelected = (story: ShowcaseStory | null) => setSelectedSlug(story?.slug ?? null)
+  const close = useCallback(() => setSelectedSlug(null), [])
   useExampleReader(Boolean(selected), close)
 
   return <section className="short-showcase" data-testid="short-novel-showcase" aria-labelledby="short-showcase-title">
     <header className="short-showcase-heading">
-      <div><span>COMMUNITY SELECTION</span><h2 id="short-showcase-title">从完整成品开始感受短篇能力</h2></div>
-      <p>四种题材、四套叙事机制。每篇都经过分章生产、全篇审校和冻结发布，不是提示词片段。</p>
+      <div><span>{t('communitySelection')}</span><h2 id="short-showcase-title">{t('sampleHeading')}</h2></div>
+      <p>{t('sampleIntroduction')}</p>
     </header>
+    {!loaded && <p role="status">{edition.locale === lang && edition.error ? shortNovelFailureTextV1(lang, edition.error) : t('exampleOpening')}</p>}
     <div className="short-showcase-grid">
-      {SHORT_NOVEL_SHOWCASES.map((story, index) => <article
+      {stories.map((story, index) => <article
         className="short-showcase-card"
         key={story.slug}
         style={{ '--showcase-accent': story.accent } as CSSProperties}
       >
         <div className="short-showcase-cover" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><BookOpenText /><strong>{story.title}</strong></div>
-        <div className="short-showcase-copy"><span>{story.genre}</span><h3>{story.title}</h3><p>{story.promise}</p><small>{story.chapters} 章 · {story.length} · 完整终稿</small></div>
-        <button type="button" onClick={() => setSelected(story)} aria-label={`阅读完整样例《${story.title}》`}>阅读完整样例<ArrowRight /></button>
+        <div className="short-showcase-copy"><span>{story.genre}</span><h3>{story.title}</h3><p>{story.promise}</p><small>{story.chapters} {t('chaptersSeparator')}{story.length} {t('completeDraftSuffix')}</small></div>
+        <button type="button" onClick={() => setSelected(story)} aria-label={t('readSampleAria', { p0: story.title })}>{t('readSample')}<ArrowRight /></button>
       </article>)}
     </div>
     {selected && <div className="short-showcase-modal" role="dialog" aria-modal="true" aria-labelledby="short-showcase-reader-title" onMouseDown={event => { if (event.currentTarget === event.target) setSelected(null) }}>
       <article>
-        <header><div><span>{selected.genre}</span><h2 id="short-showcase-reader-title">《{selected.title}》</h2><small>{selected.chapters} 章 · {selected.length}</small></div><div>{onCopy && <button className="short-copy-button" type="button" disabled={copying} onClick={() => onCopy(selected)}>{copying ? '创建中…' : '创建短篇体验副本'}</button>}<button type="button" onClick={() => downloadStory(selected)}><Download />下载 Markdown</button><button type="button" className="icon" aria-label="关闭阅读器" onClick={() => setSelected(null)}><X /></button></div></header>
-        <div className="short-showcase-reading-body">{onCopy && <p className="short-copy-hint">体验副本会把全文保存为首章导入草稿，可在工作台继续拆分、编辑。</p>}{copyError && <p role="alert">{copyError}</p>}<StoryDocument source={selected.source} title={selected.title} /></div>
+        <header><div><span>{selected.genre}</span><h2 id="short-showcase-reader-title">{selected.title}</h2><small>{selected.chapters} {t('chaptersSeparator')}{selected.length}</small></div><div>{onCopy && <button className="short-copy-button" type="button" disabled={copying} onClick={() => onCopy(selected)}>{copying ? t('creating') : t('createSampleCopy')}</button>}<button type="button" onClick={() => downloadStory(selected)}><Download />{t('downloadMarkdown')}</button><button type="button" className="icon" aria-label={t('closeReader')} onClick={() => setSelected(null)}><X /></button></div></header>
+        <div className="short-showcase-reading-body">{onCopy && <p className="short-copy-hint">{t('sampleCopyHelp')}</p>}{copyError && <p role="alert">{copyError}</p>}<StoryDocument source={selected.source} title={selected.title} /></div>
       </article>
     </div>}
   </section>

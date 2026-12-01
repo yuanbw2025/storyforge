@@ -530,7 +530,7 @@
       },
       "evidence": [],
       "openIssues": [
-        "Complete ShortformPage, ShortNovelStudio/Fields/History/Showcase, generation/repair prompts, registered contexts, service diagnostics, releases and exports together; no foreign locale accepted yet."
+        "Shortform pages, forms, native requests, frozen candidate recovery, release/export wrappers and twenty example editions are integrated. Complete six-language real-model, whole-App, platform and author acceptance remain pending; shared and other product gaps stay open."
       ]
     },
     {
@@ -9994,6 +9994,38 @@
       "remaining": [
         "Prose target-selection errors, specialized run diagnostics and remaining editor UI; longform relation/organization/fact internals remain open.",
         "Full shortform and other independent/derived products, clients/player, help/media/counting and six-language real-model/product/platform acceptance remain open."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "shortform-editor-117",
+      "date": "2026-12-01",
+      "baseCommit": "44611e8d5c059f43be3752878db4845d01c8a1e7",
+      "status": "shortform-and-shared-editor-integrated;complete-product-and-platform-acceptance-pending",
+      "scope": [
+        "Shortform creation, six-stage instructions and forms, frozen candidates/recovery, release/export wrappers and twenty complete native example editions.",
+        "Shared editor UI, live notices, placeholders and defaults without changing author content, selection, undo or unsaved decisions.",
+        "New requests remove forced output-language rules; legacy requests remain immutable. Canon short-card presentation preserves canonical source content and hashes."
+      ],
+      "evidence": [
+        {
+          "command": "Affected request, durable production, reader, default/restore and editor checks; strict types, lint, resources and continuous routing",
+          "result": "Fixed model returns and isolated databases exercise native requests and author confirmation; no real-model, human or platform acceptance inferred."
+        },
+        {
+          "command": "Consolidated App/PWA bundle verification",
+          "result": "Resolved premature loading of short-story dictionaries; original bundle budgets pass. Unchanged standalone player was not rebuilt."
+        }
+      ],
+      "remaining": [
+        "Other products and shared deep diagnostics; clients/player, help, media, full six-language real-model and platform journeys.",
+        "Full publication/release acceptance; every foreign locale remains not ready."
       ],
       "delivery": {
         "localBranch": true,

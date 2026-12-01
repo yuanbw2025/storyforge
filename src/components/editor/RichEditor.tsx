@@ -1,3 +1,7 @@
+
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+
+import { getLang, useTranslation } from '../../i18n'
 import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import { getHTMLFromFragment } from '@tiptap/core'
@@ -7,14 +11,8 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
 import { countWords } from '../../lib/utils/html'
 import { loadEditorTypography, saveEditorTypography, applyEditorTypography, type EditorTypography } from '../../lib/editor-typography'
-import {
-  filterEditorEntityReferences,
-  type EditorEntityReference,
-} from '../../lib/editor/entity-reference'
-import {
-  resolveColorForInput,
-  type PendingTextStyle,
-} from '../../lib/editor/rich-editor-theme'
+import { filterEditorEntityReferences, type EditorEntityReference } from '../../lib/editor/entity-reference'
+import { resolveColorForInput, type PendingTextStyle } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
 
@@ -70,9 +68,13 @@ interface Props {
  * - value 与命令式写入统一使用当前正文 HTML 协议
  */
 const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
-  { value, onChange, placeholder = '开始写作...', className = '', minHeight = 400, disabled = false, showToolbar = true, entityReferences = [], contentHeader },
+  { value, onChange, placeholder = editorUiTextV1(getLang(), 'ChapterEditor_1a746989'), className = '', minHeight = 400, disabled = false, showToolbar = true, entityReferences = [], contentHeader },
   ref,
 ) {
+  useTranslation()
+
+  const placeholderRef = useRef(placeholder)
+  placeholderRef.current = placeholder
   // 避免 onChange 引起 editor 重建
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
@@ -136,7 +138,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   }
 
   const editor = useEditor({
-    extensions: richEditorExtensionsV1(placeholder),
+    extensions: richEditorExtensionsV1(() => placeholderRef.current),
     content: value,
     editable: !disabled,
     editorProps: {
@@ -170,6 +172,11 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       updateEntityMenu(editor)
     },
   })
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(editor.state.tr.setMeta('i18n-placeholder', true).setMeta('addToHistory', false))
+  }, [editor, placeholder])
+
 
   function updateEntityMenu(currentEditor: Editor) {
     if (disabled || entityReferencesRef.current.length === 0) {

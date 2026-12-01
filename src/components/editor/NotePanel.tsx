@@ -1,3 +1,8 @@
+import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+
+import { getLang, useTranslation } from '../../i18n'
 /**
  * 便签面板 — Phase H3
  *
@@ -19,11 +24,14 @@ interface Props {
 }
 
 export default function NotePanel({ projectId, chapterId, onClose }: Props) {
+  useTranslation()
+
   const { notes: liveNotes, loadedScope, loadAll, addNote, updateNote, deleteNote, togglePin } = useNoteStore()
   const scope = useContext(AuthorRecordSaveScopeV1)
   const owner = scope ? `${scope.projectId}:${scope.worldId}:${scope.workId}` : String(projectId)
   const [view, setView] = useState({ owner, scope, projectId })
-  const [error, setError] = useState('')
+  const [errorNotice, setError] = useState<EditorUiStateV1>('')
+  const error = editorUiStateTextV1(getLang(), errorNotice)
   const [retry, setRetry] = useState(0)
   const switching = owner !== view.owner
   const latest = useRef({ owner, scope, projectId }); latest.current = { owner, scope, projectId }
@@ -35,14 +43,14 @@ export default function NotePanel({ projectId, chapterId, onClose }: Props) {
     if (!switching) return
     let active = true
     void flushPendingEditsV1().then(() => { if (active) { retained.current = []; setView(latest.current); setError('') } })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : '便签输入尚未保存。') })
+      .catch(cause => { if (active) setError(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('NotePanel_1bcd8272')) })
     return () => { active = false }
   }, [owner, switching, retry])
   const [filter, setFilter] = useState<'all' | 'chapter' | 'global'>('all')
 
   useEffect(() => {
     let active = true
-    void loadAll(view.scope ?? view.projectId).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : '便签读取失败。') })
+    void loadAll(view.scope ?? view.projectId).catch(cause => { if (active) setError(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('NotePanel_4753cb5c')) })
     return () => { active = false }
   }, [view, loadAll, retry])
 
@@ -53,26 +61,25 @@ export default function NotePanel({ projectId, chapterId, onClose }: Props) {
       : notes
 
   const command = (action: () => void | Promise<unknown>) => {
-    void flushPendingEditsV1().then(action).then(() => setError('')).catch(cause => setError(cause instanceof Error ? cause.message : '便签操作未完成。'))
+    void flushPendingEditsV1().then(action).then(() => setError('')).catch(cause => setError(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('NotePanel_d4ac0828')))
   }
   const handleAdd = () => command(async () => {
     await addNote(view.projectId, '', filter === 'chapter' ? chapterId : undefined, 'yellow', view.scope ?? undefined)
   })
 
   return (
-    <div className="bg-bg-surface border border-border rounded-xl overflow-hidden shadow-lg" aria-label="章节便签面板">
-      {error && <p role="alert" className="p-3 text-xs text-error">{error}<button className="ml-2 underline" onClick={() => setRetry(value => value + 1)}>重新读取便签</button></p>}
+    <div className="bg-bg-surface border border-border rounded-xl overflow-hidden shadow-lg" aria-label={editorUiTextV1(getLang(), 'NotePanel_f055bc19')}>
+      {error && <p role="alert" className="p-3 text-xs text-error">{error}<button className="ml-2 underline" onClick={() => setRetry(value => value + 1)}>{editorUiTextV1(getLang(), 'NotePanel_5b4f0a36')}</button></p>}
       <AuthorRecordSaveScopeV1.Provider value={view.scope}>
       <fieldset disabled={switching} inert={switching} className="min-w-0 border-0 p-0">
       {/* 头部 */}
       <div className="flex items-center justify-between px-4 py-2 bg-bg-elevated border-b border-border">
-        <h3 className="text-sm font-bold text-text-primary">📝 便签</h3>
+        <h3 className="text-sm font-bold text-text-primary">{editorUiTextV1(getLang(), 'NotePanel_332452a5')}</h3>
         <div className="flex items-center gap-2">
           <button onClick={handleAdd}
             className="flex items-center gap-1 px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover transition-colors">
-            <Plus className="w-3 h-3" /> 新便签
-          </button>
-          <button aria-label="关闭便签" onClick={() => command(onClose)} className="p-1 text-text-muted hover:text-text-primary rounded">
+            <Plus className="w-3 h-3" /> {editorUiTextV1(getLang(), 'NotePanel_cbff54d8')}</button>
+          <button aria-label={editorUiTextV1(getLang(), 'NotePanel_6e4d423e')} onClick={() => command(onClose)} className="p-1 text-text-muted hover:text-text-primary rounded">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -88,18 +95,17 @@ export default function NotePanel({ projectId, chapterId, onClose }: Props) {
               filter === f ? 'bg-accent/10 text-accent' : 'text-text-muted hover:text-text-primary'
             }`}
           >
-            {f === 'all' ? '全部' : f === 'chapter' ? '本章' : '通用'}
+            {f === 'all' ? editorUiTextV1(getLang(), 'NotePanel_5c55a679') : f === 'chapter' ? editorUiTextV1(getLang(), 'NotePanel_f45ad6f6') : editorUiTextV1(getLang(), 'NotePanel_835b700e')}
           </button>
         ))}
-        <span className="text-[10px] text-text-muted ml-auto">{filteredNotes.length} 条</span>
+        <span className="text-[10px] text-text-muted ml-auto">{filteredNotes.length} {editorUiTextV1(getLang(), 'ChapterEditor_f004f1d8')}</span>
       </div>
 
       {/* 便签列表 */}
       <div className="p-3 space-y-2 max-h-[50vh] overflow-y-auto">
         {filteredNotes.length === 0 ? (
           <div className="text-center py-6 text-text-muted text-xs">
-            暂无便签，点击「新便签」创建
-          </div>
+            {editorUiTextV1(getLang(), 'NotePanel_26bd691a')}</div>
         ) : (
           filteredNotes.map(note => (
             <NoteCard
@@ -126,14 +132,17 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
   onDelete: () => void
   onTogglePin: () => void
 }) {
+  useTranslation()
+
   const localSave = useAuthorRecordSavesV1('notes', note)
   const colorStyle = NOTE_COLORS[note.color] || NOTE_COLORS.yellow
-  const [error, setError] = useState('')
+  const [errorNotice, setError] = useState<EditorUiStateV1>('')
+  const error = editorUiStateTextV1(getLang(), errorNotice)
 
   return (
     <div className={`rounded-lg p-3 ${colorStyle.bg} ${colorStyle.text} transition-all`}>
       <div className="flex items-start gap-2">
-        <AcknowledgedTextField markdownRead label={`便签${note.id}内容`} value={note.content} rows={2} placeholder="写点什么..." localSave={localSave('content')}
+        <AcknowledgedTextField markdownRead label={editorUiTextV1(getLang(), 'NotePanel_2eebd5d2', { p0: String(note.id) })} value={note.content} rows={2} placeholder={editorUiTextV1(getLang(), 'NotePanel_b6a4ce4d')} localSave={localSave('content')}
           className={`w-full bg-transparent resize-none outline-none text-xs ${colorStyle.text} placeholder:opacity-50`}
           onCommit={(content, _expected, intent) => intent && scope
             ? useNoteStore.getState().updateNote(note.id!, { content }, { scope, confirmation: intent })
@@ -141,12 +150,12 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
         <div className="flex flex-col gap-0.5 shrink-0">
           <button onClick={onTogglePin}
             className={`p-1 rounded transition-colors ${note.pinned ? 'text-accent' : 'opacity-40 hover:opacity-100'}`}
-            title={note.pinned ? '取消置顶' : '置顶'}>
+            title={note.pinned ? editorUiTextV1(getLang(), 'NotePanel_c92179b7') : editorUiTextV1(getLang(), 'NotePanel_173f88d2')}>
             <Pin className="w-3 h-3" />
           </button>
           <button onClick={onDelete}
             className="p-1 opacity-40 hover:opacity-100 rounded transition-colors"
-            title="删除">
+            title={editorUiTextV1(getLang(), 'EmotionBeatCard_2f9daa82')}>
             <Trash2 className="w-3 h-3" />
           </button>
         </div>
@@ -157,8 +166,8 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
         {(Object.keys(NOTE_COLORS) as NoteColor[]).map(color => (
           <button
             key={color}
-            aria-label={`便签颜色${NOTE_COLORS[color].label}`}
-            onClick={() => { void onUpdate({ color }).then(() => setError('')).catch(cause => setError(cause instanceof Error ? cause.message : '便签颜色未保存。')) }}
+            aria-label={editorUiTextV1(getLang(), 'NotePanel_6d49d315', { p0: String(NOTE_COLORS[color].label) })}
+            onClick={() => { void onUpdate({ color }).then(() => setError('')).catch(cause => setError(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('NotePanel_089c14db'))) }}
             className={`w-4 h-4 rounded-full border-2 transition-all ${
               note.color === color ? 'border-current scale-110' : 'border-transparent opacity-50 hover:opacity-100'
             }`}
@@ -166,7 +175,7 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
           />
         ))}
         {note.chapterId && (
-          <span className="text-[10px] opacity-60 ml-auto">📌 章节便签</span>
+          <span className="text-[10px] opacity-60 ml-auto">{editorUiTextV1(getLang(), 'NotePanel_981dcc2a')}</span>
         )}
       </div>
     </div>

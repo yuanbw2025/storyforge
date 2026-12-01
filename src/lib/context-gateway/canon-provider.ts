@@ -1,3 +1,4 @@
+import { shortNovelModelCardV1 } from '../short-novel/card'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import { codexCategoryDisplayName, codexUiTranslator } from '../../i18n/codex-ui'
 import { codexFieldPresentation, renderCodexFieldSchemaPresentation } from '../../i18n/codex-fields'
@@ -379,10 +380,19 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: Nativ
     if (!isMeaningful(value, exact)) continue
     const contextRule = definition.field ?? FIELD_BY_TARGET.get(spec.name)?.find(field => field.field === definition.key)
     if (contextRule?.contextEnabled && !contextRule.contextEnabled(value)) continue
+    // A compiled short-story card has owned field labels but author-owned values.
+    // Native presentation can replace only that complete known wrapper; canonical
+    // content, source refs, revision and hashes still point to the original row.
+    let shortCardDisplay: string | undefined
+    if (native && spec.name === 'outlineNodes' && definition.key === 'summary' && typeof row.workId === 'number') {
+      const candidate = shortNovelModelCardV1(native.locale, exact)
+      if (candidate !== exact && (await db.works.get(row.workId))?.novelProfile === 'short') shortCardDisplay = candidate
+    }
     projected.push({
       key: definition.key,
       label: labelForField(definition.field, definition.key),
       ...(native ? { displayLabel: nativeFieldLabel(spec, definition.field, definition.key, native) } : {}),
+      ...(shortCardDisplay !== undefined ? { displayContent: shortCardDisplay } : {}),
       ...(native && spec.name === 'codexCategories' && definition.key === 'name'
         ? { displayContent: codexCategoryDisplayName(native.locale, codexCategoryPresentationIdentity(row)) } : {}),
       ...(native && spec.name === 'codexCategories' && definition.key === 'fieldSchema' && typeof row.fieldSchema === 'string'

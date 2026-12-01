@@ -67,7 +67,7 @@ export async function captureCharacterInstructionLanguageV1(locale: LangCode): P
   return { version: 1, locale, resourceVersion: await hashCanonicalValue({
     format: 'character-authoring-instructions-v1',
     messages: Object.fromEntries(Object.entries(CHARACTER_AUTHORING_CATALOGS[locale]).filter(([key]) => /^(?:generation_|dim_)/.test(key))),
-    languageConstraint: translateProseGeneration(locale, 'languageOutputConstraint'),
+    languageConstraint: translateProseGeneration(locale, 'sourceIntegrityConstraint'),
   }) }
 }
 export async function assertCurrentCharacterInstructionLanguageV1(value: CharacterInstructionLanguageV1): Promise<void> {

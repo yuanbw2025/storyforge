@@ -1,10 +1,11 @@
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
-import { changeLanguage, setLang } from '../../src/i18n'
+import { changeLanguage, setLang, getLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { translateContextPreview as t, displayContextPreviewFailure, contextPreviewOriginalDiagnostic, ContextPreviewError } from '../../src/i18n/context-preview'
 import { prepareCanonContextLocale } from '../../src/i18n/canon-context'
@@ -70,7 +71,7 @@ it.each(SUPPORTED_LOCALES)('%s localizes preview controls, captions and aria whi
     const clone = host.cloneNode(true) as HTMLElement
     clone.querySelector('[data-context-packet-content]')!.remove(); clone.querySelectorAll('[data-i18n-origin="author"]').forEach(n => n.remove())
     expect(clone.textContent).not.toMatch(/\p{Script=Han}/u)
-    for (const control of host.querySelectorAll('[aria-label]')) { let text = control.getAttribute('aria-label')!; for (const card of f.cards) text = text.replaceAll(card.entityName, ''); expect(text).not.toMatch(/\p{Script=Han}/u) }
+    for (const control of host.querySelectorAll('[aria-label]')) { let text = control.getAttribute('aria-label')!; for (const card of f.cards) text = text.split(card.entityName).join(''); expect(text).not.toMatch(/\p{Script=Han}/u) }
   }
 })
 
@@ -86,7 +87,7 @@ it.each(SUPPORTED_LOCALES)('%s retains known failure identities, author values a
     const diagnostic = contextPreviewOriginalDiagnostic(cause)
     if (diagnostic) { expect(host.querySelector('[data-i18n-origin="original-diagnostic"]')!.textContent).toBe(diagnostic); expect(host.querySelector('details')!.open).toBe(false) }
     else expect(host.querySelector('[data-i18n-origin="original-diagnostic"]')).toBeNull()
-    if (locale !== 'zh-CN') expect(host.querySelector('[role="alert"]')!.textContent!.replaceAll('作者 {name} 😀', '').replaceAll('作者 {title} 😀', '').replaceAll('作者 {resource} 😀', '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(host.querySelector('[role="alert"]')!.textContent!.split('作者 {name} 😀').join('').split('作者 {title} 😀').join('').split('作者 {resource} 😀').join('')).not.toMatch(/\p{Script=Han}/u)
   }
 })
 
@@ -100,7 +101,7 @@ it.each(SUPPORTED_LOCALES.filter(l => l !== 'zh-CN'))('%s refreshes the real edi
     return value
   })
   const { root, host } = mount(); await act(async () => renderEditor(root, f))
-  await act(async () => button(host, '上下文').click())
+  await act(async () => button(host, editorUiTextV1(getLang(), 'ChapterEditorHeader_6fc38ef3')).click())
   await settle(() => !!host.querySelector('[data-testid="context-preview-packet"]'))
   await act(async () => button(host, t('zh-CN', 'expandFocus')).click())
   const extra = byAria(host, t('zh-CN', 'cardAria', { name: f.cards[1].entityName }))
@@ -133,9 +134,9 @@ it.each(SUPPORTED_LOCALES)('%s shows native damaged-card recovery in the real ed
   const warning = host.querySelector('[data-testid="state-card-data-warning"]')!
   expect(warning).not.toBeNull(); expect(warning.textContent).toContain(t(locale, 'repairState'))
   expect(warning.textContent).toContain(stateFieldsFailureText(locale, (() => { try { readStateCardFields(f.cards[1]) } catch (error) { return error } })()))
-  await act(async () => button(host, '上下文').click())
+  await act(async () => button(host, editorUiTextV1(getLang(), 'ChapterEditorHeader_6fc38ef3')).click())
   await settle(() => !!host.querySelector('section[aria-label] [role="alert"]'))
-  if (locale !== 'zh-CN') expect(warning.textContent!.replaceAll(f.cards[1].entityName, '')).not.toMatch(/\p{Script=Han}/u)
+  if (locale !== 'zh-CN') expect(warning.textContent!.split(f.cards[1].entityName).join('')).not.toMatch(/\p{Script=Han}/u)
   expect((await db.stateCards.get(f.cards[1].id!))!.fields).toBe('{private-broken')
 })
 

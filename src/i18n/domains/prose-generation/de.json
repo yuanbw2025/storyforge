@@ -73,5 +73,6 @@
   "consistencyCognitionHeading": "[Geschlossene Prüfmenge zum Figurenwissen]",
   "consistencyLifecycleHeading": "[Geschlossene Prüfmenge zum Lebensstatus (vor Beginn des Zielkapitels)]",
   "consistencyCitationType": "{type}: {ids}",
-  "consistencyCitationJoin": "; "
+  "consistencyCitationJoin": "; ",
+  "sourceIntegrityConstraint": "Befolge die ausdrücklichen Vorgaben der Autorin oder des Autors und bewahre zitierte Quelltexte sowie Eigennamen unverändert. Ändere keine Schemafelder, Platzhalter oder stabilen Kennungen."
 }

@@ -259,7 +259,7 @@ function buildMessages(input: CreativeRulesCopilotInputV1): ChatMessage[] {
     t('rules_author', { request: input.authorRequest, supplemental }),
     t('rules_context', { text: input.assembled.text || t('emptyContext') }),
     ...creativeRulesConstraints(input),
-  ].join('\n\n')), locale)
+  ].join('\n\n')), locale, input.instructionLocale === undefined && input.instructionResourceVersion === undefined)
 }
 
 async function adoptCandidate(input: {

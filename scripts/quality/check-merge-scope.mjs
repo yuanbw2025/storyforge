@@ -85,6 +85,20 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/(?:components\/short-novel\/|lib\/short-novel\/|i18n\/(?:domains\/(?:short-novel|examples)\/|(?:short-novel|examples)\.))/.test(path)
+    || /^showcase\/short-novel\//.test(path)
+    || ['src/pages/ShortformPage.tsx', 'src/components/examples/ExampleLibrary.tsx', 'src/lib/agent/run/short-novel-durable.ts',
+      'src/lib/workspace/create-workspace.ts', 'src/lib/workspace/workspace-allocation.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-short-novel.test.tsx', 'tests/regression/R-I18N-short-novel-reader.test.tsx',
+      'tests/regression/R-SHORT1-workflow-prompt-template.test.ts', 'tests/regression/R-SHORT2-professional-production.test.ts',
+      'tests/regression/R-SHORT3-showcase-placement.test.tsx', 'tests/regression/R-SHORT-author-draft-refresh.test.tsx',
+      'tests/regression/R-NOVELPROFILE1-SHORT1-work-profile.test.ts')
+  }
+  if (paths.some(path => /^src\/(?:components\/editor\/|i18n\/(?:domains\/editor-ui\/|editor-ui\.))/.test(path)
+    || path === 'src/lib/editor/rich-editor-schema.ts')) {
+    units.push('tests/regression/R-I18N-editor-ui.test.tsx', 'tests/regression/R-EDITOR3-rich-editor-lifecycle.test.tsx',
+      'tests/regression/R-SFQA081-reconciliation-save.test.tsx')
+  }
   if (paths.some(path => /^src\/i18n\/(?:domains\/(?:prose-authoring|prose-generation|narrative-brief|registered-context|node-context|canon-context|work-intent|master-generation|history-generation)\/|prose-authoring(?:-source)?\.|builtin-prompts\.|prompts\/)/.test(path)
     || ['src/i18n/catalog-source-hashes.json', 'src/i18n/context-preview.ts', 'src/stores/prompt.ts',
       'src/lib/agent/information-boundary.ts', 'src/lib/agent/information-boundary-language.ts', 'src/lib/agent/prose-author-intent.ts',

@@ -97,13 +97,14 @@ it.each(SUPPORTED_LOCALES)('%s reports author priority from a real native chapte
   expect(host.textContent).toContain(displayMasterUI(locale === 'fr' ? 'de' : 'fr', 'influenceAuthorPriority'))
 })
 
-it('recognizes each real output-guard producer without changing its source messages', async () => {
+it('does not report a forced output language for new native requests, and preserves legacy witnesses', async () => {
   const messages: ChatMessage[] = [{ role: 'system', content: 'Existing instructions' }, { role: 'user', content: 'Author 原文 {text}' }]
   const before = JSON.stringify(messages)
   for (const locale of SUPPORTED_LOCALES) {
     await prepareProseGenerationLocale(locale)
     const actual = appendLanguageOutputConstraint(messages, locale)
-    expect(promptOutputConstraintLocalesV1(actual)).toEqual([locale])
+    expect(promptOutputConstraintLocalesV1(actual)).toEqual([])
+    expect(promptOutputConstraintLocalesV1([{ role: 'user', content: OUTPUT_LANGUAGE_CONSTRAINT_WITNESSES_V1[locale] }])).toEqual([locale])
     expect(JSON.stringify(messages)).toBe(before)
   }
 })
