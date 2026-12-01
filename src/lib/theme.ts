@@ -38,12 +38,6 @@ export const THEME_OPTIONS = [
     "group": "混合"
   },
   {
-    "id": "warm-xuan",
-    "name": "暖宣淡墨",
-    "description": "统一毛笔楷书、暖白宣纸与淡墨山影。",
-    "group": "浅色"
-  },
-  {
     "id": "warm-xuan-wenkai",
     "name": "暖宣文楷",
     "description": "霞鹜文楷 TC、暖白宣纸与淡墨山影。",
@@ -158,7 +152,7 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
 const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = {
   storyforge: 100, 'river-mountains': 100, inkwash: 100, 'rain-study': 100, 'forest-dawn': 100, ember: 100,
-  'warm-xuan': 100, 'warm-xuan-wenkai': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
+  'warm-xuan-wenkai': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
   'jade-stones': 100, 'cinnabar-ink': 100, 'qinglan-lake': 100,
 }
 export const MIN_WORKSPACE_OPACITY = 0
@@ -231,6 +225,8 @@ export function subscribeThemeWorkspaceOpacity(onChange: () => void) {
 }
 
 export function resolveStoryForgeTheme(savedTheme: string | null): StoryForgeTheme {
+  // Retired brush theme: keep existing devices on the requested standard green theme.
+  if (savedTheme === 'warm-xuan') return 'storyforge'
   return THEME_OPTIONS.find(theme => theme.id === savedTheme)?.id ?? DEFAULT_THEME
 }
 export function applyStoryForgeTheme(theme: StoryForgeTheme) {
