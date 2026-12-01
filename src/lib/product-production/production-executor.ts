@@ -5444,37 +5444,37 @@ export function productProductionTaskSystemV1(
     qualityReviewReferenceRetryDirective +
     qualityReviewAuthorityRetryDirective +
     qualityReviewShapeRetryDirective
-  if (taskKey === 'production.supervision') return `${common}\n你是文字冒险制作主管（Showrunner）。你不代写故事、角色、任务、场景、对白、规则或美术，只把冻结 Brief 转换为可审计的六阶段执行约束、风险登记和作者闸门。` +
-    'stages 必须严格按 G1 到 G6 输出；全部十九个专业 Agent 必须且只能被分配一次，不得把多个专业职责改挂到同一个 Agent。exitCriteria 必须是可观察证据，stopConditions 必须说明何时暂停，不得写空泛口号。' +
-    'responsibleAgentIds 必须逐字复制以下冻结分组，不得使用岗位简称、翻译、增删或调换：' +
+  if (taskKey === 'production.supervision') return pt('executor453', { p0: common }) +
+    pt('executor454') +
+    pt('executor455') +
     'G1=["text-adventure-showrunner","text-adventure-source-editor","text-adventure-creative-director"]；' +
     'G2=["text-adventure-story-architect","text-adventure-cast-director","text-adventure-space-designer","text-adventure-game-designer","text-adventure-narrative-designer","text-adventure-ending-route-designer"]；' +
     'G3=["text-adventure-main-quest-designer","text-adventure-side-quest-designer","text-adventure-storylet-designer","text-adventure-quest-scripter","text-adventure-scene-writer","text-adventure-dialogue-editor"]；' +
     'G4=["text-adventure-continuity-editor","text-adventure-art-director"]；' +
     'G5=["text-adventure-visual-qa-director"]；G6=["text-adventure-playtest-director"]。' +
-    `登记 Agent=${JSON.stringify(TEXT_ADVENTURE_PRODUCTION_AGENT_IDS)}。` +
-    '输出字段必须精确为：{"schema":"storyforge.text-adventure-production-supervision-artifact","version":1,"productionPromise":"...","stages":[{"key":"g1-source-and-direction|g2-architecture-and-quests|g3-scripts-and-dialogue|g4-quality-and-media|g5-assembly-and-automation|g6-human-validation-and-release","objective":"...","responsibleAgentIds":["text-adventure-showrunner"],"exitCriteria":["..."],"stopConditions":["..."]}],"risks":[{"key":"risk.some-key","severity":"warning|blocking","ownerAgentId":"text-adventure-showrunner","evidence":"...","mitigation":"..."}],"authorGates":[{"key":"gate.some-key","afterStageKey":"g1-source-and-direction","decision":"..."}],"nonGoals":["..."]}。stages 必须恰好六项且 key 顺序与枚举顺序一致；risks 至少三项，authorGates 至少三项，nonGoals 至少三项。'
-  if (taskKey === 'content.source-sufficiency') return `${common}\n你是来源编辑，只审查冻结 SourcePlan 能否支撑这次文字冒险生产，不创作剧情正文。` +
-    '逐域标记充分、部分、缺失或冲突；resourceKeys 只能引用授权清单。缺少但可在产品私域补齐的内容登记 privateAdditions。' +
-    '本岗位必须完整读取所有已选冻结资源后再判断缺口；索引或摘要未列出的字段不等于世界缺失。角色外貌、语言习惯、经历等已存在的事实必须沿用，不能把改写这些事实列为私域补充。未读、超出读取预算与来源真实缺失必须区分。' +
-    '只有冻结来源彼此直接矛盾，或连世界前提、玩家身份、开局冲突这些不可由上层产品改写的锚点都完全缺失时，才允许 blocking。' +
-    '角色弧、关系演变、秘密揭示顺序、证据/线索编排、任务钩子、结局触发条件、场景视觉锚点、游戏内通用物品与事件细节，均由后续故事、角色、任务、美术岗位在产品私域设计；它们缺失时只能是 warning/privateAdditions，绝不能据此阻断。' +
-    'WorldRelease 允许只有稳定语义锚点而没有上层游戏脚本；当来源已经给出前提、主要人物、空间、规则和核心冲突时，应选择 ready-with-private-additions，让作者审查补充清单。' +
-    '输出字段必须精确为：{"schema":"storyforge.text-adventure-source-sufficiency-artifact","version":1,"decision":"ready|ready-with-private-additions|blocked","adaptationStrategy":"adapt-rich|expand-sparse|author-outline","coverage":[{"domain":"world-premise|time-and-era|space|characters|organizations|conflicts|history|rules-and-abilities|items|visual-anchors|boundaries","status":"sufficient|partial|missing|conflicting","resourceKeys":[],"rationale":"..."}],"gaps":[{"key":"stable-key","severity":"warning|blocking","description":"...","affectedStages":["content.story-bible"]}],"privateAdditions":[{"key":"stable-key","kind":"character|location-detail|event|item|rule-detail","title":"...","rationale":"..."}],"authorDecisionRequired":false}。' +
-    `授权 resourceKeys=${JSON.stringify(brief.source.selection.resourceKeys)}。decision=blocked 当且仅当存在 blocking gap 或 conflicting coverage；decision 不是 ready 时 authorDecisionRequired 必须为 true。`
+    pt('executor456', { p0: JSON.stringify(TEXT_ADVENTURE_PRODUCTION_AGENT_IDS) }) +
+    pt('executor457')
+  if (taskKey === 'content.source-sufficiency') return pt('executor458', { p0: common }) +
+    pt('executor459') +
+    pt('executor460') +
+    pt('executor461') +
+    pt('executor462') +
+    pt('executor463') +
+    pt('executor464') +
+    pt('executor465', { p0: JSON.stringify(brief.source.selection.resourceKeys) })
   if (taskKey === 'content.design') return pt('executor466', { p0: common, p1: brief.textAdventure ? pt('executor467') : '' }) +
     '{"schema":"storyforge.product-design-artifact","version":1,"title":"...","logline":"...","playerGoal":"...","coreLoop":["..."],"sourceAnchors":["..."],"invariants":["..."],"tone":["..."],"targetPlayMinutes":1,"targetEndingCount":1}。' +
     pt('executor468', { p0: JSON.stringify([...brief.source.startingPoint.sourceRefs, `world:${brief.source.worldContentHash}`]), p1: brief.scale.targetPlayMinutes, p2: brief.scale.targetEndingCount })
   const adventure = brief.textAdventure
   if (taskKey === 'content.story-bible') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const endingKeys = textAdventureNarrativeSkeletonV1(brief).endingKeys
-    return `${common}\n你是故事架构师。把冻结来源、来源审查与产品设计凝结成故事圣经；只允许把补充事实登记为 productPrivateFacts，不得伪装成 WorldRelease 事实。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-story-bible-artifact","version":1,"title":"...","premise":"...","playerFantasy":"...","thematicQuestion":"...","emotionalPromise":"...","centralConflict":"...","canonFacts":["..."],"productPrivateFacts":[],"prohibitions":["..."],"setupPayoffs":[{"key":"setup.some-key","setup":"...","payoff":"...","introducedAct":1,"resolvedAct":3}],"endings":[{"key":"ending.some-key","title":"...","dramaticAnswer":"...","requiredConsequences":["...","..."]}]}。' +
-      `canonFacts 至少 3 项、prohibitions 至少 1 项、setupPayoffs 至少 2 项；endings 必须恰好按顺序使用 ${JSON.stringify(endingKeys)}，每个结局必须回答主题问题并要求至少两个前序后果。`
+    return pt('executor470', { p0: common }) +
+      pt('executor471') +
+      pt('executor472', { p0: JSON.stringify(endingKeys) })
   }
   if (taskKey === 'content.cast-bible') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const minimumNpcs = brief.qualityProfile === 'commercial-candidate'
       ? Math.max(5, Math.ceil(brief.scale.targetPlayMinutes / 12)) : 1
     const requiredCastSlots = [
@@ -5484,27 +5484,27 @@ export function productProductionTaskSystemV1(
         role: index < Math.min(2, minimumNpcs) ? 'major-npc' : 'supporting-npc',
       })),
     ]
-    return `${common}\n你是角色总监。必须创建恰好一个 player 和恰好 ${minimumNpcs} 个有独立欲望、恐惧、秘密、动机、声音、知识边界、关系变化与视觉锚点的 NPC。` +
-      `characters 数组必须恰好包含 ${requiredCastSlots.length} 个对象，并按顺序逐字使用以下 key/role 槽位：${JSON.stringify(requiredCastSlots)}。先建立全部 ${requiredCastSlots.length} 个对象再逐项填写；任何槽位缺失都不得提交。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-cast-bible-artifact","version":1,"characters":[{"key":"character.some-key","role":"player|major-npc|supporting-npc","sourceResourceKey":null,"name":"...","publicIdentity":"...","desire":"...","fear":"...","secret":"...","motivation":"...","voice":"...","initialKnowledge":["..."],"forbiddenKnowledge":["..."],"relationshipArc":["初始关系","变化结果"],"visualAnchor":"..."}]}。' +
-      `sourceResourceKey 只能为 null 或以下授权 key：${JSON.stringify(brief.source.selection.resourceKeys)}；null 表示产品私域角色。优先用上游来源审查和故事圣经中已命名的核心角色填充 major-npc 槽位，不得把多名角色压缩成一个对象，也不得使用“某人”“NPC”“待定”作为正式姓名。player 槽位的 forbiddenKnowledge 在确实没有额外禁止知识时允许为 []，NPC 的 forbiddenKnowledge 仍至少一项。每个角色的 relationshipArc 必须包含 2–4 个非空且互不重复的阶段，至少明确“初始关系”和“由玩家行动造成的变化结果”，包括配角，绝不允许只写 1 项。输出前逐个检查 relationshipArc.length >= 2，再检查 characters.length === ${requiredCastSlots.length}、player 数量 === 1、NPC 数量 === ${minimumNpcs}。`
+    return pt('executor474', { p0: common, p1: minimumNpcs }) +
+      pt('executor475', { p0: requiredCastSlots.length, p1: JSON.stringify(requiredCastSlots), p2: requiredCastSlots.length }) +
+      pt('executor476') +
+      pt('executor477', { p0: JSON.stringify(brief.source.selection.resourceKeys), p1: requiredCastSlots.length, p2: minimumNpcs })
   }
   if (taskKey === 'content.adventure-architecture') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
-    return `${common}\n你是文字冒险项目的文案主管，负责先冻结宏观叙事骨架、四级空间和视觉圣经，不写调查/法庭/生存/恋爱等专用机制。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-architecture-artifact","version":1,"title":"...","premise":"...","emotionalPromise":"...","themes":["..."],"regions":[{"title":"大区域","description":"...","areas":[{"title":"区域","description":"...","locations":[{"title":"地点","description":"...","tags":["generic-tag"]}]}]}],"visualBible":{"style":"...","palette":["...","...","..."],"compositionRules":["...","..."],"characterAnchorNotes":["..."]}}。' +
-      '每个 locations[] 对象都必须且只能含 title、description、tags 三个字段，tags 至少一项，不得在任何一个地点上省略。' +
-      `至少 ${adventure.narrative.targetRegionCount} 个大区域、${adventure.narrative.targetAreaCount} 个区域、${adventure.narrative.targetLocationCount} 个地点；大区域不是酒馆或广场，区域和地点必须形成合理层级。` +
-      `总体验 ${brief.scale.targetPlayMinutes} 分钟，核心情绪承诺=${adventure.experience.emotionalTarget}；来源处理=${adventure.sourceTreatment}。` +
-      '所有专有题材只出现在内容文字和 tags 中，不得变成底层机制字段。'
+    if (!adventure) return pt('executor469', { p0: common })
+    return pt('executor479', { p0: common }) +
+      pt('executor480') +
+      pt('executor481') +
+      pt('executor482', { p0: adventure.narrative.targetRegionCount, p1: adventure.narrative.targetAreaCount, p2: adventure.narrative.targetLocationCount }) +
+      pt('executor483', { p0: brief.scale.targetPlayMinutes, p1: adventure.experience.emotionalTarget, p2: adventure.sourceTreatment }) +
+      pt('executor484')
   }
   if (taskKey === 'content.narrative-arc-scenes') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const skeleton = textAdventureNarrativeSkeletonV1(brief)
     const actSceneKeys = [0, 1, 2].map(index => textAdventureActSceneKeysV1(brief, index))
     const locationTitles = textAdventureLocationTitles.length > 0
       ? textAdventureLocationTitles
-      : Array.from({ length: adventure.narrative.targetLocationCount }, (_, index) => `地点 ${index + 1}`)
+      : Array.from({ length: adventure.narrative.targetLocationCount }, (_, index) => pt('executor486', { p0: index + 1 }))
     const locationPlan = planTextAdventureNarrativeLocationsV1(
       skeleton.sceneKeys.length,
       locationTitles.length,
@@ -5514,18 +5514,18 @@ export function productProductionTaskSystemV1(
       locationOrdinal: locationPlan[sceneIndex].locationOrdinal,
       locationTitle: locationTitles[locationPlan[sceneIndex].locationIndex],
     }))
-    return `${common}\n你是叙事结构设计师，只负责把故事圣经、角色圣经、空间架构与系统约束拆成三幕和场景卡；玩家决定由下一个独立 Run 设计。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-narrative-arc-scenes-artifact","version":1,"acts":[{"key":"act.1","title":"...","targetMinutes":20,"goal":"...","irreversibleTurn":"...","sceneCards":[{"key":"scene.001","title":"...","locationOrdinal":1,"purpose":"...","conflict":"...","entryState":"...","exitState":"...","castKeys":["character.some-key"],"setupKeys":[],"payoffKeys":[]}]}],"endings":[{"endingKey":"ending.some-key","sceneKey":"scene.012"}]}。' +
-      `必须恰好三幕 act.1/act.2/act.3；各幕 sceneCards 数量必须依次为 ${JSON.stringify(actSceneKeys.map(keys => keys.length))}，并依次精确使用 ${JSON.stringify(actSceneKeys)}，总计 ${adventure.narrative.targetSceneCount} 张，不得增删。先逐字复制全部 scene key 槽位并按幕核对数量，再填写每张卡内容；不得把某幕的卡放入另一幕。targetMinutes 合计约 ${brief.scale.targetPlayMinutes} 分钟。` +
-      `endings 必须依次复用 ${JSON.stringify(skeleton.endingKeys)} 且全部从 ${skeleton.sceneKeys[skeleton.sceneKeys.length - 1]} 汇出；角色、铺垫和回收必须逐字复用上游稳定 key。` +
-      `合法角色 key 白名单=${JSON.stringify(textAdventureCastKeys)}；castKeys 的每一项必须逐字来自这个数组，严禁填写角色姓名、称谓、英文转写、角色类型或自造 key。` +
-      `合法铺垫回收 key 白名单=${JSON.stringify(textAdventureSetupPayoffKeys)}；setupKeys/payoffKeys 只能逐字来自这个数组，不适用时必须为 []，严禁根据内容另造近义 key。` +
-      `场景与地点的冻结映射=${JSON.stringify(frozenSceneLocations)}；每张场景卡必须逐项复制对应 locationOrdinal，不得自选地点、使用最小目标规模猜上限或填写地点标题。即使你在内部采用五幕、英雄旅程或其他理论，也必须压缩为且只输出 act.1、act.2、act.3 三个对象，禁止输出第4幕、第5幕或幕外附录；提交前必须确认 acts.length === 3，并分别核对三幕 sceneCards.length 与冻结数组完全相等。` +
-      '每个 sceneCard.title 必须逐字包含冻结映射中的 locationTitle，再加本场独有的冲突或事件短语；不得把另一个地点写进 title。若修复反馈指出 content.narrative 的 locationOrdinal、场景标题或地点内容错位，必须在本结构工件中把 title、purpose、entryState、exitState 全部改回冻结 locationTitle，绝不能修改冻结 locationOrdinal 迎合旧文案。' +
-      '这是结构规划工件，不是正文：每个场景 title 最多 30 个中文字符，purpose/conflict/entryState/exitState 各用 20–90 个中文字符；每幕 goal/irreversibleTurn 各用 40–120 个中文字符。禁止写对白或长篇背景复述；后续三个分场叙事作者会扩写足量正文。'
+    return pt('executor487', { p0: common }) +
+      pt('executor488') +
+      pt('executor489', { p0: JSON.stringify(actSceneKeys.map(keys => keys.length)), p1: JSON.stringify(actSceneKeys), p2: adventure.narrative.targetSceneCount, p3: brief.scale.targetPlayMinutes }) +
+      pt('executor490', { p0: JSON.stringify(skeleton.endingKeys), p1: skeleton.sceneKeys[skeleton.sceneKeys.length - 1] }) +
+      pt('executor491', { p0: JSON.stringify(textAdventureCastKeys) }) +
+      pt('executor492', { p0: JSON.stringify(textAdventureSetupPayoffKeys) }) +
+      pt('executor493', { p0: JSON.stringify(frozenSceneLocations) }) +
+      pt('executor494') +
+      pt('executor495')
   }
   if (taskKey === 'content.narrative-decision-plan') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const skeleton = textAdventureNarrativeSkeletonV1(brief)
     const decisionSceneKeys = skeleton.statefulDecisionSceneKeys
     const decisionIdentityPlan = decisionSceneKeys.map((sceneKey, decisionIndex) => ({
@@ -5536,14 +5536,14 @@ export function productProductionTaskSystemV1(
         optionIndex => `flag.decision.${decisionIndex + 1}.${optionIndex}`,
       ),
     }))
-    return `${common}\n你是同一位叙事设计师的决定设计 Run，只负责为已经冻结的三幕场景卡设计玩家决定，不得改写场景、地点或结局。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-narrative-decision-plan-artifact","version":1,"decisions":[{"key":"decision.some-key","sceneKey":"scene.001","prompt":"...","options":[{"key":"option.some-key","label":"...","cost":"...","persistentEffectKey":"flag.some-key","echoSceneKeys":["scene.002","scene.003"],"echoTextByScene":{"scene.002":"本路线在此处发生的具体回响正文","scene.003":"另一个后续场景中的具体回响正文"}}]}]}。' +
-      `decisions 必须恰好 ${decisionSceneKeys.length} 项；稳定身份冻结映射=${JSON.stringify(decisionIdentityPlan)}，必须逐项复制 decisionKey→key、sceneKey、optionKeys→两个 option.key、persistentEffectKeys→两个 option.persistentEffectKey，不得错位、跳号或自造身份。系统还会按数组序号再次冻结这些纯机器身份；它们不得承载世界事实。` +
-      '逐项以 sceneKey 对照已冻结场景卡的 title、purpose、conflict、entryState 与 exitState：prompt 只能描述该场已经成立的情境，label/cost 只能回应这个当场冲突，不得提前搬用后续地点、人物发现或终局抉择。若返修建议要求移动 decision.sceneKey，必须保留冻结 sceneKey，改写错位的 prompt、label、cost 与回响，使语义回到该场；反馈编号与引用摘录冲突时，以引用的实际内容为线索审查全部 decisions，不能误改本来正确的条目。' +
-      `每个决定恰好两个立场、代价或手段显著不同的选项；每个 option.echoSceneKeys 必须包含至少两个在该 decision.sceneKey 之后出现的冻结场景 key，禁止引用决定当场或已经走过的场景。冻结场景顺序=${JSON.stringify(skeleton.sceneKeys)}。prompt、label、cost 必须简洁具体。每个 option.echoTextByScene 的键必须精确覆盖 echoSceneKeys，每段最多600字，直接写玩家在该场景观察到的具体反应或记起的细节，因不同选择而异。不得套用“后果显现”“只属于这条路线的回应”等占位模板，不得在回响里宣告尚未执行的任务成功、凭空发放物品或替玩家选择。正文必须适用于持有本 option 条件的全部后续路径，不得假定其他决定的取值。`
+    return pt('executor497', { p0: common }) +
+      pt('executor498') +
+      pt('executor499', { p0: decisionSceneKeys.length, p1: JSON.stringify(decisionIdentityPlan) }) +
+      pt('executor500') +
+      pt('executor501', { p0: JSON.stringify(skeleton.sceneKeys) })
   }
   if (taskKey === 'content.ending-route-plan') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const endingCount = Math.max(2, Math.trunc(brief.scale.targetEndingCount))
     const prefixPartitionTemplate = Array.from({ length: endingCount }, (_, endingIndex) => ({
       endingOrdinal: endingIndex + 1,
@@ -5560,55 +5560,55 @@ export function productProductionTaskSystemV1(
       endingCount,
       decisions: textAdventureEndingRouteDecisions,
     })
-    return `${common}\n你是独立的结局路线设计师。你不改写故事、场景、决定或结局，只把已冻结玩家决定的持久效果编译成语义正确、可执行的结局进入条件。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-ending-route-plan-artifact","version":1,"routes":[{"endingKey":"ending.some-key","requiredEffectKeys":["flag.decision.1.1"],"rationale":"说明这条行动链为何导向该结局"}]}。' +
-      'routes 必须按故事圣经 endings 的原顺序不重不漏覆盖全部结局；endingKey 只能逐字复用已登记结局 key，requiredEffectKeys 只能逐字复用 narrative-arc-plan 中 options[].persistentEffectKey。每个结局至少需要一个持久效果条件。' +
-      '全部 routes 必须共同形成互斥且完备的状态分区：对你引用到的每个二选一决定，无论玩家选择哪一项，都必须恰好匹配一个结局；不得出现同时命中多个结局、没有结局可进或永远不可达的路线。系统会穷举验证全部组合，任何重叠或缺口都会拒绝工件。' +
-      `本次恰有 ${endingCount} 个结局。必须选择恰好 ${endingCount - 1} 个彼此不同的二选一决定，并严格使用前缀分区；抽象模板=${JSON.stringify(prefixPartitionTemplate)}。D1 必须是最靠近结局且能首先分开结局方向的决定，D2 等只细分仍未归属的 A 分支；每个 Dn.A/Dn.B 必须替换为同一个真实 decision 的两个互斥 persistentEffectKey。不得在模板之外增加第三个决定或漏掉模板条件。` +
-      '集合包含关系也是重叠：若某条路线的 requiredEffectKeys 是另一条路线的真子集，两条会同时命中，绝对禁止。例如三结局的合法形状只能是 [D1.B]、[D1.A,D2.B]、[D1.A,D2.A]（A/B 可交换，但同一 D 的 A/B 必须互斥）；[D1.A] 与 [D1.A,D2.A] 必然重叠。' +
-      '优先选择靠近结局且与 ending.requiredConsequences、dramaticAnswer 具有直接因果关系的决定；只有在一个后期决定不足以区分全部结局时，才追加更早的决定。不得为了凑数使用无关的早期选择，不得把最后菜单本身当作决定，也不得新增 flag、否定条件、OR 条件或第三选项。' +
-      `冻结决定与互斥效果候选=${JSON.stringify(textAdventureEndingRouteDecisions)}。不得只凭 effect key 编号猜测含义，必须同时核对 label、sceneKey 与结局后果。` +
+    return pt('executor503', { p0: common }) +
+      pt('executor504') +
+      pt('executor505') +
+      pt('executor506') +
+      pt('executor507', { p0: endingCount, p1: endingCount - 1, p2: JSON.stringify(prefixPartitionTemplate) }) +
+      pt('executor508') +
+      pt('executor509') +
+      pt('executor510', { p0: JSON.stringify(textAdventureEndingRouteDecisions) }) +
       retryPartitionDirective +
-      'rationale 必须逐条说明所选行动链如何落实该结局的必要后果，不能只复述结局标题。提交前自行穷举所引用决定的所有选项组合，确认每个组合恰好进入一个 endingKey。'
+      pt('executor511')
   }
   const dialoguePassActIndex = textAdventureDialoguePassActIndex(taskKey)
   if (dialoguePassActIndex != null) {
-    return `${common}\n你是第 ${dialoguePassActIndex + 1} 幕的独立对白编辑，不是分场作者。逐条审校本幕全部 dialogue beat 和玩家选择文案，确保角色声音可区分、信息不越过角色知识边界、台词服务当下目的并含自然回应；删去互相朗读背景、情绪直说、同声同气、说明书腔、混合语言残片和无意义重复。` +
-      '你只能修订 dialogue beat 的 text，以及 choice 的 text/description；不得改场景、结局、任务、条件、效果、资源或状态。输入已为 speakingCharacters、dialogueBeats 和 choices 分配从 1 开始的冻结序号；不得自造序号或抄写 key 作为输出引用。你必须按 speakingCharacters 逐个检查声音和知识边界，但角色覆盖工件由规则层根据真实输入生成，不要回传 characterAssessments。' +
-      '使用序号差量协议：reviewedCharacterCount、reviewedBeatCount、reviewedChoiceCount 必须逐字复制输入 reviewContract 中的三个冻结数值，表示已逐项审校；禁止使用样例数字或自行计数。beatReviews 只输出真正需修订的 beatOrdinal，choiceReviews 只输出真正需修订的 choiceOrdinal；序号必须直接复制输入，不得越界、重复或跳过实际需修订项。禁止回显 keep 项的原文、理由或对象，禁止输出 characterAssessments 或 summary，它们由规则层生成。修订文案必须实际变化，issueTags 不得含 none。rationale 每项不超过 50 个中文字。' +
-      '每条 revisedText 必须保持该 beat 冻结 speakerKey 的身份、当下目的和知识边界，只能润色同一条原对白；严禁把同幕另一 speaker 的整段台词逐字或实质复制过来，也不得把两名角色的话合并进一个 beat。若不能安全修订就不输出该 beatReview，交由独立质量门继续阻断。' +
-      'issueTags 只能使用 none|voice-collapse|knowledge-breach|exposition|no-subtext|emotion-label|unnatural|mixed-language|continuity|player-intent。' +
-      `输出字段必须精确为：{"schema":"storyforge.text-adventure-dialogue-pass-artifact","version":1,"actKey":"act.${dialoguePassActIndex + 1}","reviewedCharacterCount":2,"reviewedBeatCount":18,"reviewedChoiceCount":6,"beatReviews":[{"beatOrdinal":3,"issueTags":["exposition"],"rationale":"...","revisedText":"..."}],"choiceReviews":[{"choiceOrdinal":2,"issueTags":["player-intent"],"rationale":"...","revisedText":"...","revisedDescription":"..."}]}。示例数量和序号只展示类型，必须改成本次输入的真实数值。`
+    return pt('executor512', { p0: common, p1: dialoguePassActIndex + 1 }) +
+      pt('executor513') +
+      pt('executor514') +
+      pt('executor515') +
+      pt('executor516') +
+      pt('executor517', { p0: dialoguePassActIndex + 1 })
   }
   if (taskKey === 'content.main-quest-plan') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const minimumStages = brief.qualityProfile === 'commercial-candidate'
       ? Math.max(3, Math.ceil(brief.scale.targetPlayMinutes / 20)) : 1
     const minimumObjectives = brief.qualityProfile === 'commercial-candidate'
       ? Math.max(8, Math.ceil(brief.scale.targetPlayMinutes / 7.5)) : 1
     const identityPlan = textAdventureMainQuestIdentityPlan
       ?? planTextAdventureMainQuestIdentityV1(brief, textAdventureSceneConstraints)
-    return `${common}\n你是主线任务设计师。把叙事弧拆成恰好一条主线任务；这不是一句任务摘要，而是可供脚本编译的阶段、目标与通用解法合同。` +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-quest-plan-artifact","version":1,"bundleKind":"main","quests":[{"key":"quest.main","title":"...","description":"...","characterKeys":["character.some-key"],"stages":[{"key":"stage.1","title":"...","objectiveKeys":["objective.1"]}],"objectives":[{"key":"objective.1","stageKey":"stage.1","title":"...","narrativePurpose":"...","sceneKeys":["scene.001"],"locationOrdinal":1,"alternatives":[{"key":"alternative.1","actionKind":"look|move|talk|take|give|use|inspect|attempt|rest|quest-action","targetCharacterKey":null,"cost":"...","successConsequence":"...","failureForwardConsequence":"...","persistentEffectKeys":["flag.some-key"]}]}]}]}。' +
-      '根对象只能包含 schema、version、bundleKind、quests 四个字段；requiredActionKinds 和 nonPlayerCastKeys 只是冻结输入约束，严禁复制到根对象、quest、stage、objective 或 alternative 中。' +
-      `本次不是“至少大概达到”，而是预分配了恰好 ${identityPlan.stages.length} 个阶段和恰好 ${identityPlan.objectives.length} 个目标。冻结主线槽位=${JSON.stringify(identityPlan)}。先一次性建立 ${identityPlan.objectives.length} 个 objectives 对象，再填写内容；不得提交 1–2 个示例目标、不得省略后续槽位。stages 必须逐项复制 stages[].stageKey→key 与 objectiveKeys；objectives 必须逐项复制 objectives[].objectiveKey→key、stageKey、sceneKey→唯一 sceneKeys 项、locationOrdinal 和 alternativeKeys→alternatives[].key。每个槽位列出的 requiredActionKinds 必须在该目标的 alternatives 中逐项出现；talk 只能使用该槽位 nonPlayerCastKeys 中的角色。提交前必须显式自检 quests[0].stages.length === ${identityPlan.stages.length} 且 quests[0].objectives.length === ${identityPlan.objectives.length}，并从第 1 项数到第 ${identityPlan.objectives.length} 项。` +
-      '每个 objective 的 title、narrativePurpose、cost、successConsequence 与 failureForwardConsequence 都必须发生在冻结 sceneKey 对应的场景卡及 locationOrdinal 中，并承接该卡的 entryState/exitState。若返修建议要求移动 sceneKey、stageKey 或 locationOrdinal，必须保留冻结槽位，改写错位的玩家可见任务语义；不得把后续海底井、灯塔或终局内容提前塞入酒馆、档案库等前置场景。' +
-      'objective.title 和 narrativePurpose 如果显式写地点，只能使用本槽位的冻结地点全名或不含其他地名的功能描述。「档案库」「观潮台」「灯塔顶端」等自然简称仍会被视为已登记地点引用，不得用简称把目标偷偷搬到另一地点。' +
-      '只要返修清单点名任意一个目标发生地或场景语义错位，就必须把全部 objective 逐项重新对照各自冻结场景的 title、purpose、conflict、entryState 与 exitState；不得只修被点名目标，也不得保留其他目标中同类的提前剧透、错置人物或错置地点。' +
-      `alternatives 的数量也是冻结拓扑，不是建议：各目标必须按顺序分别输出 ${JSON.stringify(identityPlan.objectives.map(objective => objective.alternativeKeys.length))} 个 alternatives，总数恰好 ${identityPlan.objectives.reduce((sum, objective) => sum + objective.alternativeKeys.length, 0)} 个。每个 alternative.key 必须逐字复制对应槽位 alternativeKeys；不得只保留每个目标的第一种解法。对于拥有两个槽位的目标，两种 actionKind、代价和结果必须可辨识地不同。` +
-      'successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整简体中文，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或英文标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence="flag.quest.main.teacher.hint.received=true"；正确示例：successConsequence="守钟人交出导师留下的线索，新的追查目标因此开放。"。' +
-      `商业候选要求至少 ${minimumStages} 阶段、${minimumObjectives} 目标，至少两个目标有 2 种通用解法，并且全部 alternatives 合计必须至少各出现一次 give 与 use；take 会作为这些物品行动的确定性准备步骤进入运行包，talk 必须至少出现一次以验证正式 NPC 互动。prototype 也必须至少一阶段一目标。quests[0] 必须同时包含 key/title/description/characterKeys/stages/objectives 六个同级字段；objectives 必须是 quests[0] 的完整数组，绝不能嵌进 stages 或省略。每个 stage 只含 key/title/objectiveKeys，stage.objectiveKeys 必须不重不漏精确覆盖同级 objectives。所有 stage 及其 objectiveKeys 必须按场景约束数组中的 sceneKey 顺序单调推进；一个 stage 必须占据连续场景区间，后续 stage 不得返回前一 stage 已越过的场景。每个主线 objective.sceneKeys 必须恰好包含一个场景 key：一个 objective 表示该场景中的一次可结算目标，跨场景推进只能由同一 stage 内连续多个 objective 或后续 stage 表达。合法角色 key=${JSON.stringify(textAdventureCastKeys)}；场景的冻结地点与出场角色约束=${JSON.stringify(textAdventureSceneConstraints)}。sceneKeys 只能复用该约束中的场景；locationOrdinal 必须复制所引用场景共同绑定的地点编号。characterKeys 将由系统确定性投影为全部所选场景 castKeys 的并集，不得用姓名、称谓或自造 key 表达人物。每个场景的 nonPlayerCastKeys 是 talk 目标的唯一白名单：talk.targetCharacterKey 必须逐字从目标场景的 nonPlayerCastKeys 选择；该数组为空时该场景严禁生成 talk，必须设计非 talk 行动；其他行动的 targetCharacterKey 必须为 null。每个 alternative 都必须显式包含至少一个 persistentEffectKeys；该字段只记录行动已经发生，系统会冻结其机器 key。每种失败结果都必须推进到可继续的新局面。输出前必须核对 Object.keys(quests[0]).sort() 恰为 ["characterKeys","description","key","objectives","stages","title"]。`
+    return pt('executor519', { p0: common }) +
+      pt('executor520') +
+      pt('executor521') +
+      pt('executor522', { p0: identityPlan.stages.length, p1: identityPlan.objectives.length, p2: JSON.stringify(identityPlan), p3: identityPlan.objectives.length, p4: identityPlan.stages.length, p5: identityPlan.objectives.length, p6: identityPlan.objectives.length }) +
+      pt('executor523') +
+      pt('executor524') +
+      pt('executor525') +
+      pt('executor526', { p0: JSON.stringify(identityPlan.objectives.map(objective => objective.alternativeKeys.length)), p1: identityPlan.objectives.reduce((sum, objective) => sum + objective.alternativeKeys.length, 0) }) +
+      pt('executor527') +
+      pt('executor528', { p0: minimumStages, p1: minimumObjectives, p2: JSON.stringify(textAdventureCastKeys), p3: JSON.stringify(textAdventureSceneConstraints) })
   }
   const sceneScriptBoundary = textAdventureSceneScriptBoundary(taskKey)
   if (sceneScriptBoundary != null) {
     if (!adventure || textAdventureLocationTitles.length < 1) {
-      return `${common}\n缺少文字冒险专用 Brief 或已确认空间架构，停止。`
+      return pt('executor529', { p0: common })
     }
     if (textAdventureSceneRepairPatchPlanV1(taskKey, contextText)) {
-      return `${common}\n你是专职分场叙事作者，本次只修复已验收底稿中质量审查点名的精确字段。` +
-        '不得重写整幕、不得借机润色未点名内容、不得改动稳定 key、数组结构、顺序、场景图、任务规则或状态效果。' +
-        '先逐项读取 blockingIssues，再定位合法锚点；若一个场景问题涉及多句玩家旁白或多处角色归属，必须用多个字段补丁完整修复，不能只改第一句。' +
-        '修订文本应保留原事件、信息量、情绪推进和篇幅，只消除人称、角色身份、知识边界、因果顺序、亲属关系或选择文案缺陷。'
+      return pt('executor530', { p0: common }) +
+        pt('executor531') +
+        pt('executor532') +
+        pt('executor533')
     }
     return `${common}\n${textAdventureSceneScriptContract({
       brief,
@@ -5649,7 +5649,7 @@ export function productProductionTaskSystemV1(
     `{"schema":"storyforge.product-module-artifact","version":1,"productType":"${PRODUCTION_PRODUCT_KINDS_V1.join('|')}","interfaceStyle":"...","interactionNotes":["..."],"presentationPolicy":{"pacing":"slow|balanced|fast","transitionMs":500,"backgroundStrategy":"none|key-scenes"}}。` +
     pt('executor551', { p0: brief.intent.productType })
   if (taskKey === 'content.adventure-side-quests' || taskKey === 'content.adventure-ambient-events') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const side = taskKey === 'content.adventure-side-quests'
     const kind = side ? 'side' : 'ambient'
     const count = side ? adventure.narrative.targetSideQuestCount : adventure.narrative.targetAmbientEventCount
@@ -5667,7 +5667,7 @@ export function productProductionTaskSystemV1(
       `不得把题材专用机制写成字段。${adventure.narrative.failForward ? '失败文本和效果必须开启新局面，而不是死路。' : ''}`
   }
   if (isTextAdventureQuestScriptModelTask(taskKey)) {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
    const boundary = textAdventureQuestScriptBoundary(taskKey)
     const runBoundary = boundary == null
       ? `本 Run 只编译支线与区域事件：mainObjectiveScripts 必须为空；sideQuestScripts 恰好 ${textAdventureQuestScriptIdentityPlan?.sideQuestScripts.length ?? 0} 项，ambientEventScripts 恰好 ${textAdventureQuestScriptIdentityPlan?.ambientEventScripts.length ?? 0} 项。按上游顺序建立全部 entry 后再填 stages，不得仅提交首条。`
@@ -5690,7 +5690,7 @@ export function productProductionTaskSystemV1(
       'sideQuestScripts 与 ambientEventScripts 必须分别精确覆盖上游条目及其全部阶段，actionKind/abilityKey 必须逐字沿用阶段且 abilityKey 存在于 systems；失败文本必须产生代价、新信息或替代推进，不得写“失败了，请重试”。所有玩家可见结算文本必须具体落实对应人物、地点、阶段目标和后果。'
   }
   if (qualityReviewScope != null) {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     const scoreKeys = TEXT_ADVENTURE_QUALITY_REVIEW_SCORE_KEYS_BY_SCOPE_V1[qualityReviewScope]
     const scoreShape = Object.fromEntries(scoreKeys.map(scoreKey => [scoreKey, 1]))
     const actNumber = qualityReviewScope === 'structure'
@@ -5753,7 +5753,7 @@ export function productProductionTaskSystemV1(
       qualityReviewBoundsRetryDirective
   }
   if (taskKey === 'qa.playtest-strategy') {
-    if (!adventure) return `${common}\n缺少文字冒险专用 Brief，停止。`
+    if (!adventure) return pt('executor469', { p0: common })
     return `${common}\n你是独立 Playtest Director。你不生产或改写剧情，不执行运行状态，也无权批准发布；只能基于当前 RuntimePackage、确定性自动游玩报告和质量报告，制定可执行的真人/浏览器验收矩阵，并指出阻塞风险。` +
       '输出字段必须精确为：{"schema":"storyforge.text-adventure-playtest-strategy-artifact","version":1,"routeCases":[{"caseKey":"playtest.golden","kind":"golden-route|alternate-route|failure-forward|each-ending|random-long-run|resource-edge|side-quest-skip|side-quest-complete|refresh-resume|save-load-branch|ai-offline|media-offline|corruption-recovery|export-import|delete-lifecycle","executionMode":"deterministic-autoplay|real-browser|human-playtest","objective":"...","steps":["..."],"expectedAssertions":["..."],"evidenceRefs":["quality.autoplay#autoplay.golden-route"],"required":true}],"humanSessions":[{"sessionKey":"human.independent-golden","participantRole":"author|independent-player","routeKind":"golden-route|alternate-route|failure-forward","timingRequired":true,"prompts":["..."],"passCriteria":["..."]}],"blockingRisks":[{"riskKey":"risk.some-key","evidenceRef":"quality.report#gate-id","detail":"...","requiredResolution":"..."}],"recommendation":"eligible-for-human-validation|blocked"}。' +
       'Build 身份由确定性系统从 Run Contract 写入，模型不得输出 buildNumber；routeCases 必须不重不漏各覆盖一次上述 15 种 kind，全部 required=true，每项包含具体操作步骤、预期状态/界面断言与真实证据引用。' +

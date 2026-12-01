@@ -10502,6 +10502,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "text-adventure-instructions-133",
+      "date": "2026-12-02",
+      "baseCommit": "1da62949c",
+      "status": "professional-planning-and-dialogue-instructions-integrated;scene-contracts-and-repair-functions-pending",
+      "scope": [
+        "72 six-column master rows;14488 total;82 existing instruction literals replaced, including shared missing-Brief messages. Complete showrunner/source/story/cast/spatial/three-act/decision/ending/dialogue/main-quest and precise-field-repair instructions.",
+        "All full JSON examples retained; only8 natural-language sample values translated. Stable schema/version/keys/enums/topology/counts/permissions preserved. Frozen source/author content retained. No transport, data owner, schema, table, runtime or authorization changes."
+      ],
+      "evidence": [
+        {
+          "command": "Pre-edit original formatter capture, complete prompt compatibility/resource/protocol checks",
+          "result": "13 original complete Chinese SHA-256 values match. Two distinct deterministic cases pass; other-language checks render resource columns and compare actual JSON example trees without model/business reruns. One temporary capture command only generated pre-edit fixture, not a production acceptance case."
+        },
+        {
+          "command": "Strict App/new-test types, source/tool lint, master/resource, routing and changed-source checks",
+          "result": "14488rows;missing0;catalog differences0. Source13paths0unreviewed. One selected continuous-routing contract passes. Initial forbidden-name example word TBD tripped unfinished-text gate; replaced with complete synonym, no gate relaxation. No browser/provider or repeated client/build checks."
+        }
+      ],
+      "remaining": [
+        "Normal scene-writing contract, remaining systems/quest-script/quality/playtest instructions, dedicated repair functions and visual blueprints; formal-start locale timing after UI switch; specialized AVG/TTRPG/character-interaction prompts.",
+        "All remaining product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

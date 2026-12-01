@@ -102,6 +102,7 @@ export function plan(paths, exists = existsSync) {
       'src/lib/product-production/source-contracts.ts', 'src/lib/adventure/language-quality.ts',
       'tests/fixtures/i18n/product-executor-legacy-20261202.json'].includes(path))) {
     units.push('tests/regression/R-I18N-product-executor.test.ts')
+    units.push('tests/regression/R-I18N-text-adventure-prompts.test.ts')
     typeConfigs.push('tsconfig.json')
   }
   if (paths.some(path => /^src\/i18n\/(?:product-production\.|domains\/(?:product-production|registered-context)\/|registered-context\.)/.test(path)

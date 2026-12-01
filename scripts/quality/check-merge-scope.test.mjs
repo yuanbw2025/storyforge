@@ -14,7 +14,9 @@ test('generic production instructions retain the shared English wire and legacy 
     'src/lib/product-production/production-executor.ts', 'src/lib/product-production/scheduler.ts',
     'src/lib/product-production/source-contracts.ts',
     'src/lib/adventure/language-quality.ts', 'tests/fixtures/i18n/product-executor-legacy-20261202.json']) {
-    assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-product-executor.test.ts'), path)
+    const selected = plan([path], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-product-executor.test.ts'), path)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-text-adventure-prompts.test.ts'), path)
   }
 })
 

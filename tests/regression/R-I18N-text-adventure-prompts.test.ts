@@ -1,0 +1,90 @@
+import { createHash } from 'node:crypto'
+import { expect, it } from 'vitest'
+import legacy from '../fixtures/i18n/text-adventure-prompts-20261202.json'
+import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
+import { productProductionTaskSystemV1 } from '../../src/lib/product-production/production-executor'
+import { PRODUCT_PRODUCTION_MESSAGES, productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
+
+const brief = parseProductProductionBriefV3(legacy.brief)
+function prompt(task: string, locale?: 'en' | 'fr' | 'de' | 'it' | 'es') {
+  return productProductionTaskSystemV1(task, { ...brief, ...(locale ? { instructionLocale: locale } : {}) },
+    1, legacy.locations, legacy.cast, 'Ari', legacy.setups, legacy.scenes)
+}
+function originalStrings(value: unknown): string[] {
+  if (typeof value === 'string') return /\p{Script=Han}/u.test(value) ? [value] : []
+  if (!value || typeof value !== 'object') return []
+  return Object.values(value).flatMap(originalStrings)
+}
+// Read protocol examples from the complete rendered message, with JSON string
+// escapes respected. No model, database, provider or browser calls are needed.
+function schemas(text: string): unknown[] {
+  const found: unknown[] = []
+  let offset = 0
+  while ((offset = text.indexOf('{"schema":', offset)) >= 0) {
+    let depth = 0, quoted = false, escaped = false, end = offset
+    for (; end < text.length; end++) {
+      const c = text[end]
+      if (quoted) {
+        if (escaped) escaped = false
+        else if (c === '\\') escaped = true
+        else if (c === '"') quoted = false
+      } else if (c === '"') quoted = true
+      else if (c === '{') depth++
+      else if (c === '}' && --depth === 0) break
+    }
+    found.push(JSON.parse(text.slice(offset, end + 1)))
+    offset = end + 1
+  }
+  return found
+}
+function compareProtocol(original: unknown, translated: unknown) {
+  if (typeof original === 'string' && /\p{Script=Han}/u.test(original)) {
+    expect(typeof translated).toBe('string')
+    expect(translated).not.toMatch(/\p{Script=Han}/u)
+    return
+  }
+  if (Array.isArray(original)) {
+    expect(Array.isArray(translated)).toBe(true)
+    expect((translated as unknown[]).length).toBe(original.length)
+    original.forEach((v, i) => compareProtocol(v, (translated as unknown[])[i]))
+  } else if (original && typeof original === 'object') {
+    expect(translated).toBeTruthy()
+    expect(Object.keys(translated as object)).toEqual(Object.keys(original))
+    for (const [key, value] of Object.entries(original)) compareProtocol(value, (translated as Record<string, unknown>)[key])
+  } else expect(translated).toBe(original)
+}
+
+it('preserves thirteen original complete Chinese task prompts and checks the other columns without rerunning production', () => {
+  const originals = originalStrings(brief)
+  for (const [task, hash] of Object.entries(legacy.hashes)) {
+    const chinese = prompt(task)
+    expect(createHash('sha256').update(chinese).digest('hex'), task).toBe(hash)
+    const protocol = schemas(chinese)
+    expect(protocol.length, task).toBeGreaterThan(0)
+    for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      const translated = prompt(task, locale)
+      // Historical Brief values remain original even in a translated view.
+      const ownedText = originals.reduce((text, value) => text.split(value).join('[original]'), translated)
+      expect(ownedText, locale + ':' + task).not.toMatch(/\p{Script=Han}/u)
+      const translatedProtocol = schemas(translated)
+      expect(translatedProtocol.length, locale + ':' + task).toBe(protocol.length)
+      protocol.forEach((schema, i) => compareProtocol(schema, translatedProtocol[i]))
+    }
+  }
+})
+
+it('translates schema examples and preserves complete-message interpolation as data', () => {
+  const original = 'Original e\u0301 {p0} “作者原文”\n<registered-context>'
+  for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+    expect(productProductionText(locale, 'executor453', { p0: original })).toContain(original)
+    expect(productProductionText(locale, 'executor486', { p0: 17 })).toContain('17')
+    for (const key of ['executor476', 'executor480', 'executor498', 'executor504'] as const satisfies ProductProductionKey[]) {
+      expect(productProductionText(locale, key)).not.toMatch(/\p{Script=Han}/u)
+    }
+    for (const [key, source] of Object.entries(PRODUCT_PRODUCTION_MESSAGES['zh-CN'])) {
+      if (!/^executor(?:45[3-9]|46[0-5]|469|47[0-9]|48[0-9]|49[0-9]|5[0-2][0-9]|53[0-3])$/.test(key)) continue
+      expect(PRODUCT_PRODUCTION_MESSAGES[locale][key as ProductProductionKey]).toBeTruthy()
+      expect(source).toBeTruthy()
+    }
+  }
+})
