@@ -3724,7 +3724,10 @@ type TextAdventureSceneLocalizationFailureV1 = {
 function textAdventureSceneLocalizationRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  // This persisted diagnostic belongs to the legacy Latin-in-Chinese rule.
+  if (locale !== 'zh-CN') return ''
   if (!/^content\.(?:scene-script\.act-[1-3]\.part-[1-2]|quest-script(?:\.main\.act-[1-3]\.(?:single|multi)|\.supplemental)|adventure-(?:side-quests|ambient-events))$/.test(taskKey)) return ''
   const failures: TextAdventureSceneLocalizationFailureV1[] = []
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -3766,9 +3769,8 @@ function textAdventureSceneLocalizationRetryDirectiveV1(
   const unique = [...new Map(failures.map(failure => (
     [`${failure.path}:${failure.tokens.join(',')}`, failure] as const
   ))).values()].slice(0, 8)
-  return `本次重试另有一份由确定性语言质量门生成、且 targetTaskKey 与当前任务精确相等的强制返修清单=${JSON.stringify(unique)}。` +
-    '逐项打开清单里的 JSON 字段路径，把所列拉丁词改写成保持原叙事含义的自然简体中文；不得原样保留、转义、插入空格或拆字来绕过检查。' +
-    '修完清单后还要重新扫描本次输出的全部玩家可见字段：除 AI、HP、MP 等最多两个字母的已允许缩写外，任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化；机器 key、schema、kind 和字段名不得翻译。'
+  return productionInstructionTextV1(locale, 'executor315', { p0: JSON.stringify(unique) }) +
+    productionInstructionTextV1(locale, 'executor316') + productionInstructionTextV1(locale, 'executor317')
 }
 
 type TextAdventureSceneVolumeRetryV1 = {
@@ -5357,7 +5359,7 @@ export function productProductionTaskSystemV1(
   const qualityReviewScope = textAdventureQualityReviewScopeFromTaskKeyV1(taskKey)
   const qualityReviewTask = qualityReviewScope != null
   const sceneLocalizationRetryDirective = textAdventureSceneLocalizationRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const sceneVolumeRetryDirective = textAdventureSceneVolumeRetryDirectiveV1(
     taskKey, contextText,

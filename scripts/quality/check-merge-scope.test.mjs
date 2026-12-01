@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('explicit language start retains frozen source authority without rerunning authorization for copy columns', () => {
+  for (const path of ['src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts',
+    'src/lib/types/product-production.ts', 'src/i18n/product-production.ts', 'src/components/product/ProductProductionStudio.tsx']) {
+    assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-production-start.test.ts'), path)
+  }
+  assert.ok(!plan(['src/i18n/domains/product-production/fr.json'], present).units.includes('tests/regression/R-I18N-production-start.test.ts'))
+  assert.ok(plan(['tests/fixtures/i18n/text-adventure-language-retry-20261202.json'], present).units.includes('tests/regression/R-I18N-text-adventure-prompts.test.ts'))
+})
+
 test('generic production instructions retain the shared English wire and legacy language-rule checks', () => {
   for (const path of ['tests/fixtures/i18n/text-adventure-prompts-20261202.json',
     'tests/fixtures/i18n/text-adventure-execution-prompts-20261202.json']) {

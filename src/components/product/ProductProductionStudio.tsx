@@ -1178,7 +1178,7 @@ export default function ProductProductionStudio(props: {
     if (props.authorOptIn === false) throw new ProductProductionUiError(notice('confirmThatAutomaticProductionIsEnabledFor216'))
     if (!details) throw new ProductProductionUiError(notice('theCurrentProductionIsMissing217'))
     const productionId = details.production.id!
-    await authorizeProductProductionStartV1({ scope: props.scope, details })
+    await authorizeProductProductionStartV1({ scope: props.scope, details, locale: lang })
     await refresh(productionId)
     setMessage(notice('authorAuthorizationRecordedAndBuildCreatedProduction218'))
   }, notice('authorizeAndStartProduction219'))

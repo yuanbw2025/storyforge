@@ -59,6 +59,7 @@ import type {
 import { assertRecordInScope, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from './hash'
 import { parseProductProductionBriefV3, parseProductProductionCommandV1 } from './contracts'
+import { productProductionText } from '../../i18n/product-production'
 import { selectChatNarrativeCandidateV1, parseChatSituationCandidatesV1, type ChatNarrativeProductionSourceV1 } from '../character-interaction/narrative-production'
 import {
   createConfirmedProductBriefV1,
@@ -3696,7 +3697,33 @@ export async function executeProductProductionCommand(input: {
     } else {
       if (command.brief.aiTown) await assertAiTownWorldSourceSelectionHashV1(command.brief.aiTown.sourceSelection)
       if (command.brief.intent.productType === 'character-interaction') preparedChatConsultationWitness = await readChatConsultationLineageWitnessV1(scope)
-      preparedSourcePlan = await createProductProductionSourcePlanV1({
+      const previous = command.parentRevision === null ? undefined : await db.productProductionBriefs
+        .where('[productionId+revision]').equals([production.id, command.parentRevision]).first()
+      let prior: ReturnType<typeof parseProductProductionBriefV3> | undefined
+      if (previous && await assertRecordInScope(scope, 'productProductionBriefs', previous, { owner: 'work' })) {
+        try {
+          const value = JSON.parse(previous.briefJson)
+          if (value?.schema === 'storyforge.product-production-brief' && value.version === 3) prior = parseProductProductionBriefV3(value)
+        } catch {
+          // Only a valid canonical parent can reuse authority. An ordinary
+          // explicit replacement still follows its existing full compiler.
+        }
+      }
+      if (previous && prior) {
+        const { instructionLocale: beforeLocale, ...before } = prior
+        const { instructionLocale: afterLocale, ...after } = command.brief
+        if (beforeLocale !== afterLocale
+          && await hashProductProductionValueV2(before) === await hashProductProductionValueV2(after)) {
+          if (await hashProductProductionValueV2(prior) !== previous.briefHash) {
+            reject('source-stale', productProductionText('zh-CN', 'instructionStartChanged'))
+          }
+          // Language alone must not upgrade an adapter, selection or permission.
+          preparedSourcePlan = await refreezeProductProductionEvolutionSourcePlanV2({
+            previous, nextBrief: command.brief, createdAt: now,
+          })
+        }
+      }
+      preparedSourcePlan ??= await createProductProductionSourcePlanV1({
         scope,
         productionKey: production.productionKey,
         brief: command.brief,

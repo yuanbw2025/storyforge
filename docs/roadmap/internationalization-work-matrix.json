@@ -10564,6 +10564,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-start-locale-135",
+      "date": "2026-12-02",
+      "baseCommit": "8c88ae54a",
+      "status": "generic-explicit-start-language-captured;specialized-and-repair-closures-pending",
+      "scope": [
+        "Six new master rows;14579 total. Explicit generic Start captures UI language through an immutable Brief revision and the original authorization command. Existing source authority is refrozen with new binding hashes, not recompiled or expanded.",
+        "Three legacy retry instructions are table-backed; the historical Latin-in-Chinese repair does not apply to foreign prose. No new setting/table/schema or output-language constraint."
+      ],
+      "evidence": [
+        {
+          "command": "English explicit Start and retained compatibility/failure checks",
+          "result": "Three distinct Start cases pass using isolated DB and blocked network: captured English, immutable parent/source authority, backup round-trip; stale/invalid/preflight failures; omitted-locale legacy compatibility. One new exact legacy retry formatting case passes. Other columns resource checks only, no production/model replay."
+        },
+        {
+          "command": "Strict App/changed-test types, targeted lint, resources, routing and changed-source checks",
+          "result": "14579 rows,missing0,differences0. One selected routing contract passes; source changes have no unreviewed additions. No provider/browser/native/player or repeated build."
+        }
+      ],
+      "remaining": [
+        "Specialized AVG assembly Start must forward the captured language and authorized Brief; dedicated repair, specialized products, context/media/defaults and finite diagnostics.",
+        "Remaining product/client/player/help/media/counting and final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

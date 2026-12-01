@@ -1391,5 +1391,11 @@
   "executor310": "终幕冻结结局后果逐字清单={p0}。这是验收合同而非参考资料：必须先逐一建立 {p1} 个 ending，并让每个 ending 自己的 summary 与 beats.text 合并文本逐字、完整包含其 requiredConsequences 的每一项；禁止改写、缩写、概括、移到其他 ending 或只兑现清单前几项。为了让玩家获得清晰的结局因果回顾，每一项 requiredConsequences 必须各自新增为一个独立的 kind=system、speakerKey=null 的 ending beat，其 text 只逐字复制该项原句；自然叙事与角色反应另写 narration/dialogue beat，不要把策划语句硬塞进对白。完成后按 endingKey 逐项回查清单再提交。每个 ending 还必须至少包含一个由 role 非 player 的正式 NPC 说出的 dialogue beat，形成角色回响。",
   "executor311": "禁止复制句子灌水，禁止写“略”“待补充”“同上”，禁止新增专用机制字段；失败推进、任务结算与持久效果由确定性编译器处理。",
   "executor312": "输出字段必须精确为：{{\"schema\":\"storyforge.text-adventure-scene-script-bundle-artifact\",\"version\":1,\"actKey\":\"act.1\",\"moduleTitle\":\"...\",\"scenes\":[{{\"sceneKey\":\"scene.001\",\"title\":\"...\",\"summary\":\"...\",\"beats\":[{{\"beatKey\":\"beat.act-1.001\",\"kind\":\"narration|dialogue|action|system\",\"speakerKey\":null,\"text\":\"...\",\"order\":0}}]}}],\"choices\":[{{\"choiceKey\":\"choice.001\",\"sourceNodeKey\":\"scene.001\",\"targetNodeKey\":\"scene.002\",\"text\":\"...\",\"description\":\"...\",\"unavailableReason\":\"...\",\"order\":0}}],\"endings\":[{{\"endingKey\":\"ending.001\",\"title\":\"...\",\"summary\":\"...\",\"beats\":[{{\"beatKey\":\"beat.act-3.ending-001.001\",\"kind\":\"narration|dialogue|action|system\",\"speakerKey\":null,\"text\":\"...\",\"order\":0}}]}}]}}。非终幕 endings 必须是空数组。",
-  "executor313": "提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 {p0}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。"
+  "executor313": "提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 {p0}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。",
+  "instructionStartChanged": "制作方案或版本已变化，请重新读取后再开始。",
+  "instructionStartPreparationFailed": "无法为本次制作准备所选语言，请重新读取制作记录后再开始。",
+  "instructionStartReceiptInvalid": "无法核对更新后的设置，请重新读取制作记录后再开始。",
+  "executor315": "本次重试另有一份由确定性语言质量门生成、且 targetTaskKey 与当前任务精确相等的强制返修清单={p0}。",
+  "executor316": "逐项打开清单里的 JSON 字段路径，把所列拉丁词改写成保持原叙事含义的自然简体中文；不得原样保留、转义、插入空格或拆字来绕过检查。",
+  "executor317": "修完清单后还要重新扫描本次输出的全部玩家可见字段：除 AI、HP、MP 等最多两个字母的已允许缩写外，任何匹配 [A-Za-z]{{3,}} 的 ASCII 词都必须本地化；机器 key、schema、kind 和字段名不得翻译。"
 }

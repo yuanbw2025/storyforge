@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { expect, it } from 'vitest'
 import legacy from '../fixtures/i18n/text-adventure-prompts-20261202.json'
 import executionLegacy from '../fixtures/i18n/text-adventure-execution-prompts-20261202.json'
+import retryLegacy from '../fixtures/i18n/text-adventure-language-retry-20261202.json'
 import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
 import { productProductionTaskSystemV1, planTextAdventureMainQuestIdentityV1 } from '../../src/lib/product-production/production-executor'
 import { PRODUCT_PRODUCTION_MESSAGES, productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
@@ -116,4 +117,21 @@ it('preserves remaining execution prompts and checks native scene, script, revie
       }
     }
   }
+})
+
+it('keeps the exact legacy language repair but never applies its Latin-word rule to English prose', () => {
+  const task = 'content.scene-script.act-1.part-1'
+  const feedback = { schema: 'storyforge.text-adventure-repair-feedback', version: 1, targetTaskKey: task,
+    blockingIssues: [], lastTaskFailures: [{ taskKey: task,
+      detail: '文字冒险玩家可见字段混入未本地化外语:scenes[0].beats[0].text:sealed',
+    }],
+  }
+  const expected = retryLegacy['315'].replace('{p0}', JSON.stringify([{ path: 'scenes[0].beats[0].text', tokens: ['sealed'] }])) + retryLegacy['316'] + retryLegacy['317']
+  const render = (locale?: 'en', targetTaskKey = task) => productProductionTaskSystemV1(task,
+    { ...brief, ...(locale ? { instructionLocale: locale } : {}) }, 2, legacy.locations, legacy.cast,
+    'Ari', legacy.setups, legacy.scenes, undefined, undefined, [], [], [], [], JSON.stringify({ ...feedback, targetTaskKey }))
+  expect(render()).toContain(expected)
+  expect(render('en')).not.toContain(expected)
+  expect(render('en')).not.toContain('把所列拉丁词改写')
+  expect(render(undefined, 'content.scene-script.act-2.part-1')).not.toContain(expected)
 })

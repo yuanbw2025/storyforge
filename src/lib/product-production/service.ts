@@ -1,4 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
+import { parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError } from '../../i18n/product-production'
 export { productStartingPointContentV1 } from './consultation'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import type { SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
@@ -1289,10 +1290,16 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
 export async function authorizeProductProductionStartV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
+  locale?: LangCode
 }): Promise<void> {
+  const locale = input.locale === undefined ? undefined : parseProductInstructionLocaleV1(input.locale)
   const brief = input.details.brief
   if (!brief) throw new Error('[product-production-service] 缺少当前 Brief')
   const parsedBrief = parseProductProductionBriefV3(brief.briefJson)
+  const productionId = input.details.production.id!
+  let expectedStateRevision = input.details.production.stateRevision
+  let briefRevision = brief.revision
+  let briefHash = brief.briefHash
   if (parsedBrief.avgSoundPlanning) {
     await (await import('../avg/sound-planning-workspace')).assertAvgSoundPreparationMatchesBriefV1({
       scope: input.scope, productionId: input.details.production.id!, brief: parsedBrief,
@@ -1305,12 +1312,43 @@ export async function authorizeProductProductionStartV1(input: {
   if (!readiness.ready) {
     throw new Error(`[product-production-service] capability-unbound: ${readiness.blockerMessages.join('；')}`)
   }
+  if (locale !== undefined && locale !== (parsedBrief.instructionLocale ?? 'zh-CN')) {
+    const [currentProduction, currentBrief] = await Promise.all([
+      db.productProductions.get(productionId),
+      db.productProductionBriefs.where('[productionId+revision]').equals([productionId, briefRevision]).first(),
+    ])
+    if (!currentProduction || !currentBrief || currentProduction.status !== 'brief-ready'
+      || currentProduction.stateRevision !== expectedStateRevision || currentProduction.currentBriefRevision !== briefRevision
+      || currentBrief.status !== 'draft' || currentBrief.briefHash !== briefHash || currentBrief.briefJson !== brief.briefJson
+      || !await assertRecordInScope(input.scope, 'productProductions', currentProduction, { owner: 'work' })
+      || !await assertRecordInScope(input.scope, 'productProductionBriefs', currentBrief, { owner: 'work' })) {
+      throw new ProductProductionUiError(notice('instructionStartChanged'))
+    }
+    // Explicit Start owns this technical revision. It preserves all authored
+    // fields and freezes a new SourcePlan instead of modifying an old Brief.
+    const { instructionLocale: _previousLocale, ...content } = parsedBrief
+    const localizedBrief: ProductProductionBriefV3 = locale === 'zh-CN' ? content : { ...content, instructionLocale: locale }
+    const saved = await executeProductProductionCommand({
+      scope: input.scope, productionId,
+      command: { type: 'save-brief-revision', commandId: commandId('brief-language'),
+        expectedStateRevision, parentRevision: briefRevision, brief: localizedBrief },
+    })
+    if (!saved.ok) throw new ProductProductionUiError(notice('instructionStartPreparationFailed'), saved.result.message ?? saved.errorCode)
+    const revision = saved.result.briefRevision, hash = saved.result.briefHash
+    if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 1
+      || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) {
+      throw new ProductProductionUiError(notice('instructionStartReceiptInvalid'))
+    }
+    expectedStateRevision = saved.stateRevision
+    briefRevision = revision
+    briefHash = hash
+  }
   const receipt = await executeProductProductionCommand({
-    scope: input.scope, productionId: input.details.production.id!,
+    scope: input.scope, productionId,
     command: {
       type: 'authorize-start', commandId: commandId('authorize'),
-      expectedStateRevision: input.details.production.stateRevision,
-      briefRevision: brief.revision, briefHash: brief.briefHash,
+      expectedStateRevision,
+      briefRevision, briefHash,
       authorizationNonce: `author.${crypto.randomUUID()}`,
     },
   })
