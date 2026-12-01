@@ -1,5 +1,15 @@
 # Changelog
 
+## December 1: Scene themes, long text and formal releases
+
+- **Appearance:** unified Ember scene; restored Green original panorama with separate River mountains; completed Ink mountains; added Rainy study/Forest dawn, seven ink themes and Warm xuan Wenkai. First use defaults to Ember. Fourteen of 25 themes support 0–100% surface opacity, currently defaulting to 100% while retaining saved preferences. The two Warm xuan fonts are distinct. See [quick start](/en/getting-started/quick-start) (#885/#888/#890/#891/#894/#895/#896/#898/#899/#901/#902/#907).
+- **Display boundaries:** transparent decoration retains toolbar text, overlays, home work images and formal game high-contrast surfaces (#900/#906). Resource overview, secondary-character introduction, author notes and notes gain safe Markdown without changing source/saving. See [world settings](/en/features/longform/worlds-maps), [prose](/en/features/longform/writing) (#904/#905).
+- **Prose/desktop:** cancelling large paste before confirmation no longer causes an unhandled rejection. Diagnostic records retry transient file locks within bounds; withdrawal/new context invalidates old retries. See [troubleshooting](/en/guides/troubleshooting) (#892/#909).
+- **Models/releases:** official legacy-Sonnet notices apply to exact targets without replacing saved connections (#910). See [compatibility](/en/updates/compatibility), [installation](/en/getting-started/install) for actual 4.0.10/4.0.11 times, fixed tags and upgrade scope.
+
+Reviewed 26 mainline merges from successful baseline `335e634c` through `b074eb64`. #884/#903 only archive statistics; #887/#897 prepare versions; #889/#893/#908 correct engineering/baseline/current reading operations rather than adding product features. Existing product/release evidence was only read, not rerun. [Development records](/en/updates/development-status) preserve unmerged scope.
+
+
 ## November 29: History creation, power systems, imports and real persistence
 
 - **History creation:** separate/joint overview/calendar drafting, current templates, new/supplemental/bridging events, selected-field refinement of original events/keywords, multiple recommendations → independent drafts → explicit formal creation, recovery and keyboard closing. See [planning/history](/en/features/longform/planning) (#803/#808/#811/#812/#817/#821/#823/#825/#830/#835/#837/#839/#842/#853).
