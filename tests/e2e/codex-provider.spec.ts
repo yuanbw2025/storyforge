@@ -1,4 +1,7 @@
+import { mockClientAccount } from './fixtures/client-account'
 import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => { await mockClientAccount(page) })
 
 test('Codex reuses login, saves a keyless preset and survives reload without account logout', async ({ page }) => {
   const calls: string[] = []
