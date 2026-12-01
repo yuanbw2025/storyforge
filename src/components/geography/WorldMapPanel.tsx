@@ -144,6 +144,7 @@ export default function WorldMapPanel({ project }: Props) {
         aiConfig,
         atlasDraft: viewMode === 'atlas',
         groundedAtlas: viewMode === 'atlas',
+        proceduralLayout: viewMode === 'atlas',
         onDurableBoundary: async (boundary, snapshot) => {
           if (boundary === 'sources.reused' && isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) setSourcesReused(true)
           if (boundary === 'model.requested' && isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
@@ -323,7 +324,7 @@ export default function WorldMapPanel({ project }: Props) {
             {busy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                {sourcesReused ? '已恢复地理资料，正在绘制地图' : '正在生成并校验地图'}（第 {generationCalls || 1} 次请求）…
+                {sourcesReused ? '已恢复地理资料，程序正在布局' : '正在生成并校验地图'}{generationCalls > 0 ? `（第 ${generationCalls} 次请求）` : ''}…
               </>
             ) : voronoiConfig ? (
               <>
@@ -358,7 +359,7 @@ export default function WorldMapPanel({ project }: Props) {
         <div className="mb-3 p-3 bg-accent/10 border border-accent/20 rounded-lg">
           <div className="text-xs text-amber-400 mb-1">地图候选尚未写入</div>
           <div className="text-sm text-text-primary mb-1">
-            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? '世界大地图 · 地理位置为模型推测' : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
+            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? `世界大地图 · 地理位置为${candidate.mapConfig.atlasLayout === 'procedural-v1' ? '程序' : '模型'}推测` : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
           </div>
           <div className="text-xs text-text-muted mb-2">
             命名实体 {candidate.mapConfig.spatialEntities?.length ?? 0} 个，空间关系 {candidate.mapConfig.atlasSourcePlan?.relations.length ?? candidate.mapConfig.spatialRelations?.length ?? 0} 条。确认前主地图和正式数据保持不变。
@@ -375,7 +376,7 @@ export default function WorldMapPanel({ project }: Props) {
             </button>
           </div>
           <details className="mt-3"><summary>预览候选地图与配置</summary>
-            <div className="h-[420px] mt-3"><Suspense fallback={<p>加载候选地图…</p>}>{candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? <WorldAtlasPreview config={candidate.mapConfig}/> : <WorldMapVoronoi config={candidate.mapConfig} readOnly />}</Suspense></div>
+            <div className="mt-3"><Suspense fallback={<p>加载候选地图…</p>}>{candidate.mapConfig.atlasDraft || candidate.mapConfig.atlasScene ? <WorldAtlasPreview config={candidate.mapConfig}/> : <div className="h-[420px]"><WorldMapVoronoi config={candidate.mapConfig} readOnly /></div>}</Suspense></div>
             <pre className="text-xs whitespace-pre-wrap overflow-auto max-h-64">{JSON.stringify(candidate.mapConfig,null,2)}</pre>
           </details>
         </div>
@@ -398,11 +399,11 @@ export default function WorldMapPanel({ project }: Props) {
             {viewMode === 'atlas' && voronoiConfig
               ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference}
                   ownerKey={project.workspaceUid && activeWorldId != null ? project.workspaceUid + ':map:' + activeWorldId : undefined}
-                  navigation={<select aria-label="选择地图" value={activeWorldId ?? ''}
+                  navigation={nodes.length > 1 ? <select aria-label="选择地图" value={activeWorldId ?? ''}
                     className="bg-bg-base border border-border rounded px-2 py-1 max-w-64"
                     onChange={event => useWorldNodeStore.getState().setActiveWorld(Number(event.target.value))}>
                     {nodes.map(node => <option key={node.id} value={node.id}>{node.name}</option>)}
-                  </select>}/>
+                  </select> : undefined}/>
               : <WorldMapVoronoi
               key={activeWorldId ?? 'default'}
               config={voronoiConfig}

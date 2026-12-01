@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { resolveAIConfigPresetV1, useAIConfigStore } from '../../stores/ai-config'
 import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { DEFAULT_ATLAS_LAYERS } from '../../lib/world-map/atlas/layers'
@@ -46,6 +47,13 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const [stale, setStale] = useState<AtlasPaintPackageV2>()
   const [fingerprint, setFingerprint] = useState<{ key: string; hash: string }>()
   const [enabled, setEnabled] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const modal = dialog.current
+    if (opened && modal && !modal.open) modal.showModal()
+    else if (!opened && modal?.open) modal.close()
+  }, [opened])
   const candidate = candidateState?.key === key ? candidateState : undefined
   const accepted = acceptedState?.key === key ? acceptedState : undefined
   const controller = useRef<AbortController | null>(null), epoch = useRef(0)
@@ -154,29 +162,38 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     catch (cause) { if (currentKey.current === capturedKey) { setSaved(false); setError(String(cause)) } }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
-  return <section aria-label="地图美术增强" className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
-    <div className="flex flex-wrap items-center gap-3">
-      <label>制作方式 <select aria-label="地图制作方式" value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
+  return <>
+    <button type="button" aria-haspopup="dialog" onClick={() => setOpened(true)}>
+      {busy ? '美术处理中…' : candidate ? '查看美术候选' : stale ? '增强图已过期' : 'AI 美术增强'}
+      {enabled && accepted && <span className="ml-1 text-accent">· 已启用</span>}
+      {error && <span className="ml-1 text-red-500" title={error}>!</span>}
+    </button>
+    {createPortal(<dialog ref={dialog} aria-label="地图美术增强" className="sf-atlas-art-dialog"
+      onCancel={() => setOpened(false)} onClose={() => setOpened(false)}>
+      <header><h3>AI 美术增强</h3><button type="button" aria-label="关闭美术增强" onClick={() => setOpened(false)}>关闭</button></header>
+      <div className="sf-atlas-art-body">
+      <p className="text-sm text-text-muted">在当前地图上增强绘画细节，比较候选后再使用。地名、城镇与路线仍由程序叠加。</p>
+      {accepted && <div className="sf-atlas-art-row">
+      <label>当前显示 <select aria-label="地图制作方式" value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
         const value = event.target.value === 'ai'; setEnabled(value); rememberMode(value)
         onChange(value ? accepted?.image : undefined, value ? accepted?.art : undefined)
       }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native">程序绘制</option><option value="ai">AI 美术增强</option></select></label>
-      <strong role="status">当前显示：{enabled && accepted ? accepted.art.version === 2 ? accepted.art.rendering === 'complete-v3' ? 'AI 完整绘画' : 'AI 分层地貌合成' : '旧版图片底图' : '程序绘制'}</strong>
-      <label>绘画显示 <select aria-label="地图绘画合成" disabled={busy || restoring} value={candidate?.art.version === 2 ? candidate.art.rendering : accepted?.art.version === 2 ? accepted.art.rendering : composition}
-        onChange={event => { void changeComposition(event.target.value as AtlasPaintPackageV2['rendering']) }}>
-        <option value="complete-v3">完整绘画底图</option><option value="masked-v2">分层地貌合成</option>
-      </select></label>
       {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? '已保存到本机' : '仅本次查看'}</span>}
-      {restoring && <span>正在恢复本机增强图…</span>}
-    </div>
-    <details className="mt-2" open={enabled && !accepted || undefined}>
-      <summary className="cursor-pointer">图片连接与增强候选</summary>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label>图片连接 <select aria-label="地图图片连接" value={connection.presetId} disabled={busy} onChange={event => {
+      </div>}
+      {restoring && <span role="status">正在恢复本机增强图…</span>}
+      <div className="sf-atlas-art-row">
+        <label className="flex-1">图片连接 <select aria-label="地图图片连接" value={connection.presetId} disabled={busy} onChange={event => {
           const id = event.target.value, preset = presets.find(p => p.id === id)
           changeConnection(defaultAtlasImageConnection(id === '$current' ? globalConfig : preset?.config, id))
         }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="">选择已有连接预设</option>
           <option value="$current">当前写作连接（随写作连接变化）</option>
           {presets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <button type="button" className="sf-atlas-art-primary" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : '生成增强候选'}</button>
+        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}>停止等待</button>}
+      </div>
+      <p className="text-xs text-text-muted">{problem || `${connection.model} · 使用所选服务额度，一次生成一个候选。结果未经确认不会替换地图。`}</p>
+      <details><summary className="cursor-pointer text-text-secondary">高级设置</summary>
+      <div className="sf-atlas-art-advanced">
         <label>图片接口 <select aria-label="地图图片接口" value={connection.protocol} disabled={busy} onChange={event => changeConnection({ ...connection,
           protocol: event.target.value as AtlasImageConnection['protocol'], capability: 'unknown' })} className="rounded border border-border bg-bg-base px-2 py-1">
           <option value="agnes">Agnes 参考图</option><option value="openai-edit">OpenAI 兼容图片编辑</option><option value="gemini-interactions">Gemini 原生 Interactions</option></select></label>
@@ -186,12 +203,14 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           capability: event.target.value as AtlasImageConnection['capability'] })} className="rounded border border-border bg-bg-base px-2 py-1">
           <option value="unknown">尚未确认</option><option value="text">仅文本</option><option value="vision">仅看图／理解图片</option>
           <option value="text-to-image">仅文生图</option><option value="reference-image">支持参考图重绘</option></select></label>
-        <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : '生成增强候选'}</button>
-        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}>停止等待</button>}
+        <label>绘画显示 <select aria-label="地图绘画合成" disabled={busy || restoring} value={candidate?.art.version === 2 ? candidate.art.rendering : accepted?.art.version === 2 ? accepted.art.rendering : composition}
+          onChange={event => { void changeComposition(event.target.value as AtlasPaintPackageV2['rendering']) }}>
+          <option value="complete-v3">完整绘画底图</option><option value="masked-v2">分层地貌合成</option>
+        </select></label>
       </div>
-      <p className="mt-2 text-xs text-text-muted">{problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。'} 图片连接可与写作连接不同；新连接请先在模型设置中保存为预设。</p>
-    </details>
-    <div className="mt-2 flex flex-wrap items-center gap-4">
+      <p className="mt-2 text-xs text-text-muted">图片连接独立于写作连接。自定义接口需确认参考图重绘能力；仅文本或看图接口不能用于增强。</p>
+      </details>
+    <div className="sf-atlas-art-files">
       <label className="cursor-pointer">导入底图或底图包<input aria-label="导入绘画底图" type="file" accept="image/png,image/jpeg,image/webp,.json" className="sr-only" disabled={busy || restoring} onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if (!file || busy || fingerprint?.key !== key) return
         const ticket = ++epoch.current; setError(''); setBusy(true)
@@ -219,5 +238,6 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}>使用此底图</button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
         <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}>导出候选包</button></div>
     </div>}
-  </section>
+    </div></dialog>, document.body)}
+  </>
 }

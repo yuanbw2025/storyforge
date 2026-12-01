@@ -50,9 +50,9 @@ export default function WorldTreeSidebar({ projectId }: Props) {
   )
 
   return (
-    <nav aria-label="世界树" className="shrink-0 rounded-lg border border-border bg-bg-elevated mb-3">
+    <nav aria-label="世界树" className="shrink-0 rounded-lg border border-border bg-bg-elevated mb-2 flex items-start">
       {/* 标题 */}
-      <div className="flex items-center justify-between px-3 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-2">
         <span className="text-sm font-medium text-text-secondary">世界树{collapsed && <span className="ml-3 font-normal">{nodes.find(node => node.id === activeWorldId)?.name}</span>}</span>
         <div className="flex items-center gap-0.5">
           <button
@@ -74,7 +74,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
       </div>
 
       {/* 树列表 */}
-      {!collapsed && <div className="max-h-44 overflow-y-auto border-t border-border p-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+      {!collapsed && <div className="min-w-0 flex-1 max-h-44 overflow-y-auto border-l border-border p-1.5 grid grid-cols-1 lg:grid-cols-2 gap-2">
         {tree.length === 0 ? (
           <div className="px-2 py-4 text-center text-text-muted text-[10px]">暂无世界</div>
         ) : (

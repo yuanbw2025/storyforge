@@ -372,6 +372,8 @@ export interface MapGenConfig {
   /** One map with switchable full-canvas planes, not a grid of map panels. */
   atlasScene?: import('../atlas/scene').AtlasScene
   atlasSourcePlan?: import('../atlas/source-plan').AtlasSourcePlan
+  /** Layout method is provenance, never a claim of measured coordinates. */
+  atlasLayout?: 'procedural-v1'
   atlasQuality?: import('../atlas/source-plan').AtlasQuality
   /** 画布宽度 */
   width?: number

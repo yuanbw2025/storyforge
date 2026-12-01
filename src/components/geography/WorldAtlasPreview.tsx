@@ -21,6 +21,7 @@ import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { atlasPlaneOwnerKey, parseAtlasScene } from '../../lib/world-map/atlas/scene'
 import AtlasQualitySummary from './AtlasQualitySummary'
 import { atlasAreaFootprint } from '../../lib/world-map/atlas/footprint'
+import './world-atlas.css'
 
 interface Props {
   config: MapGenConfig
@@ -47,7 +48,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   useEffect(() => {
     if (!expanded) return
     const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setExpanded(false)
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setExpanded(false)
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
@@ -255,23 +256,22 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     <div
       className={
         expanded
-          ? 'fixed inset-0 z-[150] flex flex-col bg-bg-base'
-          : 'flex flex-col h-full min-h-[460px] bg-bg-base'
+          ? 'sf-atlas fixed inset-0 z-[150] flex flex-col bg-bg-base'
+          : 'sf-atlas flex flex-col bg-bg-base'
       }
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm border-b border-border bg-bg-base text-text-primary">
+      <div className="sf-atlas-toolbar" aria-label="地图工具栏">
         {expanded && <strong className="mr-auto">{config.mapName}</strong>}
         {navigation}
-        {scene && <label className="flex items-center gap-2">位面
+        {scene && <label><span className="sf-atlas-field-label">位面</span>
           <select aria-label="地图位面" value={plane?.name ?? scene.primaryPlane}
             onChange={event => setPlaneName(event.target.value)}
             className="bg-bg-base border border-border rounded px-2 py-1">
             {scene.planes.map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
           </select>
         </label>}
-        <strong>{reference ? '作者参考布局' : '设定自动布局'}</strong>
-        <label className="flex items-center gap-2">
-          <span>画风</span>
+        <label>
+          <span className="sf-atlas-field-label">画风</span>
           <select aria-label="地图画风" className="bg-bg-base border border-border rounded px-2 py-1"
             value={viewStyle} onChange={(event) => {
               const style = event.target.value as AtlasViewStyle
@@ -283,17 +283,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             <option value="painted">连续绘画</option>
           </select>
         </label>
-        {viewStyle === 'illustrated' && <label className="flex items-center gap-2">山林素材
-          <select aria-label="绘本山林素材" className="bg-bg-base border border-border rounded px-2 py-1"
-            value={symbolStyle} onChange={event => {
-              const style = event.target.value as AtlasSymbolStyle
-              setSymbolStyle(style)
-              try { localStorage.setItem('storyforge-atlas-symbols', style) } catch { /* View-only preference. */ }
-            }}>
-            <option value="watercolor">欧式插画</option><option value="ink">中式插画</option>
-          </select>
-        </label>}
-        <label className="flex items-center gap-2">文字大小
+        <label><span className="sf-atlas-field-label">文字</span>
           <input aria-label="地图文字大小" type="range" min="1" max="1.8" step="0.1" value={textScale}
             onChange={event => setTextScale(Number(event.target.value))} className="w-20" />
           <output>{Math.round(textScale * 100)}%</output>
@@ -355,12 +345,24 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             </fieldset>
           )}
         </div>
+        <AtlasQualitySummary quality={config.atlasQuality} plane={plane?.name} compact />
+        {geometry && <AtlasPaintControls key={viewOwnerKey} geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={viewOwnerKey}
+          seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
         <button onClick={() => setExpanded((v) => !v)}>
           {expanded ? (onReference ? '返回工作台' : '收起地图') : '展开地图'}
         </button>
         <button onClick={exportMap} disabled={!terrain}>
-          导出图集
+          导出 PNG
         </button>
+        <details className="relative sf-atlas-more"><summary>更多</summary><div className="sf-atlas-popover">
+        <span className="px-2 text-xs text-text-muted">{reference ? '作者参考布局' : config.atlasLayout === 'procedural-v1' ? '程序地理布局' : '设定自动布局'}</span>
+        {viewStyle === 'illustrated' && <label>山林素材
+          <select aria-label="绘本山林素材" value={symbolStyle} onChange={event => {
+            const style = event.target.value as AtlasSymbolStyle
+            setSymbolStyle(style)
+            try { localStorage.setItem('storyforge-atlas-symbols', style) } catch { /* View-only preference. */ }
+          }}><option value="watercolor">欧式插画</option><option value="ink">中式插画</option></select>
+        </label>}
         {onReference && (
           <label className="cursor-pointer">
             {loading ? '保存中…' : '导入参考布局'}
@@ -389,10 +391,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             />
           </label>
         )}
+        </div></details>
       </div>
-      <div className="px-4 py-2 border-b border-border"><AtlasQualitySummary quality={config.atlasQuality} plane={plane?.name}/></div>
-      {geometry && <AtlasPaintControls key={viewOwnerKey} geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={viewOwnerKey}
-        seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
       {schematicOnly && <p role="status" className="px-4 py-2 text-sm text-text-muted">
         {plane?.name ?? config.mapName}尚无可制图的地理信息，当前为空间示意。
       </p>}
@@ -401,8 +401,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
         ref={viewport}
         tabIndex={0}
         aria-label="二维世界图集，滚轮缩放，拖动平移，Home 返回全图"
-        className="block w-full flex-1 min-h-0 cursor-grab touch-none"
-        style={{ height: 0 }}
+        className={`block w-full min-h-0 cursor-grab touch-none ${expanded ? 'flex-1' : ''}`}
+        style={expanded ? { height: 0 } : { aspectRatio: geometry ? `${geometry.width} / ${geometry.height}` : '12 / 7' }}
       />
     </div>
   )

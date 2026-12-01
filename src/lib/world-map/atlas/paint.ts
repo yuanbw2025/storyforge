@@ -669,7 +669,8 @@ export function drawLabels(
     for (const [dx, dy] of labelPositions) {
       const tx = Math.max(10, Math.min(g.width - width - 10, x + dx)),
         ty = Math.max(size + 10, Math.min(g.height - 12, y + dy)),
-        box = { x: tx - 1.5, y: ty - size, w: width + 3, h: size + 2 }
+        padding = 3 / (options.screenScale ?? 1),
+        box = { x: tx - padding, y: ty - size - padding, w: width + padding * 2, h: size + padding * 2 }
       if (
         occupied.some(
           (b) =>
@@ -680,7 +681,7 @@ export function drawLabels(
       occupied.push(box)
       labeledNames.add(f.name)
       c.lineJoin = 'round'
-      c.lineWidth = size * (sketch ? 0.14 : 0.22)
+      c.lineWidth = size * (sketch ? 0.12 : 0.16)
       c.strokeStyle = sketch ? '#ebddb9ef' : '#fff4dfdf'
       c.strokeText(f.name, tx, ty)
       c.fillStyle = water ? (sketch ? '#365b61' : '#154555') : area ? '#3d3020' : city ? '#201c18' : sketch ? '#5d513b' : '#263d36'
