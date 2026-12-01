@@ -75,11 +75,12 @@ const config:AIConfig={provider:'custom',model:'b02-inert-synthetic',baseUrl:'ht
 const template:PromptTemplate={id:100,scope:'user',moduleKey:'worldview.dimension',promptType:'generate',name:'B02 test',description:'fixture',
   systemPrompt:'保正式事实，只输出当前字段对象。',userPromptTemplate:'{{dimension}} {{userHint}} {{worldContext}}',variables:['dimension','userHint','worldContext'],isActive:true,createdAt:1,updatedAt:1}
 const priorTemplates=usePromptStore.getState().templates
+const priorPromptLoaded=usePromptStore.getState().loaded
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}})
 let restoreLocks:(()=>void)|undefined
 beforeEach(async()=>{restoreLocks=installEvalWebLocksFixtureV1();await db.delete();await db.open();resetModelCapacityForTestsV1();
-  useAIConfigStore.setState({config,presets:[],taskRoutes:{}});usePromptStore.setState({templates:[structuredClone(template)]});vi.stubGlobal('location',{hostname:'localhost'})})
-afterEach(async()=>{await unmountControls();restoreLocks?.();usePromptStore.setState({templates:priorTemplates});vi.restoreAllMocks();vi.unstubAllGlobals();db.close()})
+  useAIConfigStore.setState({config,presets:[],taskRoutes:{}});usePromptStore.setState({templates:[structuredClone(template)],loaded:true});vi.stubGlobal('location',{hostname:'localhost'})})
+afterEach(async()=>{await unmountControls();restoreLocks?.();usePromptStore.setState({templates:priorTemplates,loaded:priorPromptLoaded});vi.restoreAllMocks();vi.unstubAllGlobals();db.close()})
 async function fixture(intent:AuthorLengthIntentV1|null=null) {
   const {scope}=await seedCurrentWorkspace('B02 完整单字段')
   const now=Date.now(),worldviewId=await db.worldviews.add(stampNewRecord(scope,'worldviews',{projectId:scope.projectId,
