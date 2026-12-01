@@ -199232,6 +199232,296 @@
       "Die Prompt-Vorlagen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
       "Impossibile caricare i modelli di prompt. Riprova.",
       "No se pudieron cargar las plantillas de instrucciones. Vuelve a intentarlo."
+    ],
+    [
+      "domain:client-account",
+      "/accountTitle",
+      "StoryForge 账号",
+      "StoryForge account",
+      "Compte StoryForge",
+      "StoryForge-Konto",
+      "Account StoryForge",
+      "Cuenta de StoryForge"
+    ],
+    [
+      "domain:client-account",
+      "/signInUsage",
+      "需要登录以记录本次客户端使用。作品仍保存在本机。",
+      "Sign in to record client usage. Your work stays on this device.",
+      "Connectez-vous pour enregistrer l’utilisation du client. Vos œuvres restent sur cet appareil.",
+      "Melden Sie sich an, um die Client-Nutzung zu erfassen. Ihre Werke bleiben auf diesem Gerät.",
+      "Accedi per registrare l’utilizzo del client. Le tue opere restano su questo dispositivo.",
+      "Inicia sesión para registrar el uso del cliente. Tus obras permanecen en este dispositivo."
+    ],
+    [
+      "domain:client-account",
+      "/switchAccount",
+      "切换账号",
+      "Switch account",
+      "Changer de compte",
+      "Konto wechseln",
+      "Cambia account",
+      "Cambiar de cuenta"
+    ],
+    [
+      "domain:client-account",
+      "/emailLogin",
+      "邮箱登录",
+      "Sign in with email",
+      "Se connecter par e-mail",
+      "Mit E-Mail anmelden",
+      "Accedi con e-mail",
+      "Iniciar sesión con correo electrónico"
+    ],
+    [
+      "domain:client-account",
+      "/signOut",
+      "退出登录",
+      "Sign out",
+      "Se déconnecter",
+      "Abmelden",
+      "Esci dall’account",
+      "Cerrar sesión"
+    ],
+    [
+      "domain:client-account",
+      "/localNotice",
+      "切换或退出账号不会删除本地作品。登录不上传手稿或模型配置。",
+      "Switching accounts or signing out does not delete local work. Login uploads no manuscripts or model settings.",
+      "Changer de compte ou se déconnecter ne supprime pas les œuvres locales. La connexion ne transmet aucun manuscrit ni paramètre de modèle.",
+      "Ein Kontowechsel oder das Abmelden löscht keine lokalen Werke. Bei der Anmeldung werden weder Manuskripte noch Modelleinstellungen hochgeladen.",
+      "Cambiare account o uscire non elimina le opere locali. L’accesso non carica manoscritti né impostazioni del modello.",
+      "Cambiar de cuenta o cerrar sesión no borra las obras locales. Al iniciar sesión no se suben manuscritos ni ajustes del modelo."
+    ],
+    [
+      "domain:client-account",
+      "/stateFailure",
+      "无法更新本地登录状态，请重试。",
+      "Unable to update local login state. Please retry.",
+      "Impossible de mettre à jour l’état de connexion local. Réessayez.",
+      "Der lokale Anmeldestatus konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+      "Impossibile aggiornare lo stato di accesso locale. Riprova.",
+      "No se pudo actualizar el estado local de la sesión. Vuelve a intentarlo."
+    ],
+    [
+      "domain:client-account",
+      "/limited",
+      "发送次数较多，请等倒计时结束。已收到的验证码仍可填写。",
+      "Please wait before resending. You can still enter a code you already received.",
+      "Attendez la fin du compte à rebours avant de renvoyer un code. Vous pouvez toujours saisir un code déjà reçu.",
+      "Warten Sie vor dem erneuten Senden, bis der Countdown abgelaufen ist. Einen bereits erhaltenen Code können Sie weiterhin eingeben.",
+      "Attendi la fine del conto alla rovescia prima di richiedere un altro codice. Puoi ancora inserire un codice già ricevuto.",
+      "Espera a que termine la cuenta atrás antes de volver a enviar. Puedes introducir un código que ya hayas recibido."
+    ],
+    [
+      "domain:client-account",
+      "/invalidCode",
+      "验证码无效或已过期，请核对最新邮件。",
+      "The code is invalid or expired. Check the latest email.",
+      "Le code est invalide ou a expiré. Consultez le dernier e-mail reçu.",
+      "Der Code ist ungültig oder abgelaufen. Prüfen Sie die neueste E-Mail.",
+      "Il codice non è valido o è scaduto. Controlla l’e-mail più recente.",
+      "El código no es válido o ha caducado. Revisa el correo más reciente."
+    ],
+    [
+      "domain:client-account",
+      "/inactive",
+      "账号暂时无法登录，请到官网账号中心查看。",
+      "This account cannot sign in. Visit the account center.",
+      "Ce compte ne peut pas se connecter pour le moment. Consultez le centre de gestion du compte sur le site officiel.",
+      "Mit diesem Konto ist derzeit keine Anmeldung möglich. Besuchen Sie die Kontoverwaltung auf der offiziellen Website.",
+      "Questo account non può accedere al momento. Visita il centro account sul sito ufficiale.",
+      "Esta cuenta no puede iniciar sesión por ahora. Consulta el centro de cuentas en el sitio oficial."
+    ],
+    [
+      "domain:client-account",
+      "/storage",
+      "本机存储不可用，无法保持登录。请允许此应用保存数据后重试。",
+      "Local storage is unavailable. Allow this app to save data and retry.",
+      "Le stockage local est indisponible et la connexion ne peut pas être conservée. Autorisez l’application à enregistrer des données, puis réessayez.",
+      "Der lokale Speicher ist nicht verfügbar; die Anmeldung kann nicht gespeichert werden. Erlauben Sie der Anwendung das Speichern von Daten und versuchen Sie es erneut.",
+      "Lo spazio di archiviazione locale non è disponibile e l’accesso non può essere mantenuto. Consenti all’applicazione di salvare i dati e riprova.",
+      "El almacenamiento local no está disponible y no se puede conservar la sesión. Permite que la aplicación guarde datos y vuelve a intentarlo."
+    ],
+    [
+      "domain:client-account",
+      "/unavailable",
+      "暂时无法连接发信服务，请稍后重试。没有收到邮件时无需反复点击。",
+      "The account service is unavailable. Please retry later rather than repeatedly requesting mail.",
+      "Le service d’envoi est temporairement indisponible. Réessayez plus tard. Il est inutile de multiplier les demandes si vous ne recevez pas d’e-mail.",
+      "Der Versanddienst ist vorübergehend nicht erreichbar. Versuchen Sie es später erneut, statt wiederholt E-Mails anzufordern.",
+      "Il servizio di invio non è disponibile al momento. Riprova più tardi senza richiedere ripetutamente altre e-mail.",
+      "El servicio de envío no está disponible temporalmente. Inténtalo más tarde sin solicitar correos repetidamente."
+    ],
+    [
+      "domain:client-account",
+      "/codeRequested",
+      "验证码已申请，请查收邮箱（包括垃圾箱），在下方填写最新验证码。",
+      "Code requested. Check your inbox and spam folder, then enter the latest code below.",
+      "Le code a été demandé. Vérifiez votre boîte de réception et les courriers indésirables, puis saisissez le dernier code ci-dessous.",
+      "Der Code wurde angefordert. Prüfen Sie Ihren Posteingang und Spam-Ordner und geben Sie unten den neuesten Code ein.",
+      "Codice richiesto. Controlla la posta in arrivo e lo spam, poi inserisci qui sotto il codice più recente.",
+      "Código solicitado. Revisa la bandeja de entrada y el correo no deseado e introduce el código más reciente abajo."
+    ],
+    [
+      "domain:client-account",
+      "/title",
+      "邮箱登录，开始创作",
+      "Sign in and start writing",
+      "Connectez-vous et commencez à écrire",
+      "Anmelden und mit dem Schreiben beginnen",
+      "Accedi e inizia a scrivere",
+      "Inicia sesión y empieza a escribir"
+    ],
+    [
+      "domain:client-account",
+      "/intro",
+      "可使用已有社区账号。首次验证邮箱会自动创建账号，软件继续免费使用。",
+      "Use your existing community account. Verifying a new email creates an account. The app remains free.",
+      "Utilisez votre compte communautaire existant. La vérification d’une nouvelle adresse e-mail crée un compte. L’application reste gratuite.",
+      "Verwenden Sie Ihr bestehendes Community-Konto. Beim ersten Bestätigen einer neuen E-Mail-Adresse wird ein Konto erstellt. Die Anwendung bleibt kostenlos.",
+      "Usa il tuo account della community. La prima verifica di un nuovo indirizzo e-mail crea un account. L’applicazione resta gratuita.",
+      "Usa tu cuenta existente de la comunidad. Al verificar una dirección de correo nueva se crea una cuenta. La aplicación sigue siendo gratuita."
+    ],
+    [
+      "domain:client-account",
+      "/email",
+      "邮箱",
+      "Email",
+      "Adresse e-mail",
+      "E-Mail-Adresse",
+      "E-mail",
+      "Correo electrónico"
+    ],
+    [
+      "domain:client-account",
+      "/sendCode",
+      "发送验证码",
+      "Send code",
+      "Envoyer le code",
+      "Code senden",
+      "Invia codice",
+      "Enviar código"
+    ],
+    [
+      "domain:client-account",
+      "/resendWait",
+      "{seconds} 秒后可重发",
+      "{seconds}s before resend",
+      "Renvoyer dans {seconds} s",
+      "Erneut senden in {seconds} s",
+      "Invia di nuovo tra {seconds} s",
+      "Volver a enviar en {seconds} s"
+    ],
+    [
+      "domain:client-account",
+      "/codeLabel",
+      "邮件中的验证码",
+      "Code from your email",
+      "Code reçu par e-mail",
+      "Code aus Ihrer E-Mail",
+      "Codice ricevuto via e-mail",
+      "Código del correo electrónico"
+    ],
+    [
+      "domain:client-account",
+      "/working",
+      "正在处理…",
+      "Working…",
+      "Traitement en cours…",
+      "Wird verarbeitet…",
+      "Elaborazione in corso…",
+      "Procesando…"
+    ],
+    [
+      "domain:client-account",
+      "/verify",
+      "验证并进入",
+      "Verify and continue",
+      "Vérifier et continuer",
+      "Bestätigen und fortfahren",
+      "Verifica e continua",
+      "Verificar y continuar"
+    ],
+    [
+      "domain:client-account",
+      "/privacyDisclosure",
+      "登录后可离线创作。仅记录账号、随机安装标识、版本、平台及联网使用日期，用于统计用户；不上传作品、提示词或模型密钥。",
+      "Write offline after signing in. We record your account, random installation ID, version, platform and online usage dates to count users. No manuscripts, prompts or model keys are uploaded.",
+      "Vous pouvez écrire hors ligne après la connexion. Seuls le compte, un identifiant d’installation aléatoire, la version, la plateforme et les dates d’utilisation en ligne sont enregistrés pour compter les utilisateurs. Aucun manuscrit, prompt ou identifiant secret de modèle n’est transmis.",
+      "Nach der Anmeldung können Sie offline schreiben. Zur Nutzerzählung werden nur Konto, zufällige Installationskennung, Version, Plattform und Daten der Online-Nutzung erfasst. Werke, Prompts und Modellschlüssel werden nicht hochgeladen.",
+      "Dopo l’accesso puoi scrivere offline. Per contare gli utenti registriamo solo account, identificativo casuale di installazione, versione, piattaforma e date di utilizzo online. Non vengono caricati manoscritti, prompt o chiavi del modello.",
+      "Después de iniciar sesión puedes escribir sin conexión. Para contar usuarios solo registramos la cuenta, un identificador aleatorio de instalación, la versión, la plataforma y las fechas de uso en línea. No se suben manuscritos, instrucciones ni claves del modelo."
+    ],
+    [
+      "domain:client-account",
+      "/privacy",
+      "隐私说明",
+      "Privacy",
+      "Confidentialité",
+      "Datenschutz",
+      "Privacy",
+      "Privacidad"
+    ],
+    [
+      "domain:client-account",
+      "/terms",
+      "使用条款",
+      "Terms",
+      "Conditions d’utilisation",
+      "Nutzungsbedingungen",
+      "Condizioni d’uso",
+      "Condiciones de uso"
+    ],
+    [
+      "domain:client-account",
+      "/backToWriting",
+      "返回创作",
+      "Back to writing",
+      "Revenir à l’écriture",
+      "Zurück zum Schreiben",
+      "Torna alla scrittura",
+      "Volver a escribir"
+    ],
+    [
+      "domain:client-account",
+      "/openExisting",
+      "先打开本机已有作品",
+      "Open existing local work",
+      "Ouvrir les œuvres locales existantes",
+      "Vorhandene lokale Werke öffnen",
+      "Apri le opere locali esistenti",
+      "Abrir las obras locales existentes"
+    ],
+    [
+      "domain:client-account",
+      "/localBanner",
+      "本机作品仍可继续使用。登录后记录账号使用情况。",
+      "Local work remains available. Sign in to record account usage.",
+      "Les œuvres locales restent accessibles. Connectez-vous pour enregistrer l’utilisation du compte.",
+      "Lokale Werke bleiben verfügbar. Melden Sie sich an, um die Kontonutzung zu erfassen.",
+      "Le opere locali restano disponibili. Accedi per registrare l’utilizzo dell’account.",
+      "Las obras locales siguen disponibles. Inicia sesión para registrar el uso de la cuenta."
+    ],
+    [
+      "domain:client-account",
+      "/signIn",
+      "登录",
+      "Sign in",
+      "Se connecter",
+      "Anmelden",
+      "Accedi",
+      "Iniciar sesión"
+    ],
+    [
+      "domain:client-account",
+      "/loginDialog",
+      "StoryForge 登录",
+      "StoryForge login",
+      "Connexion à StoryForge",
+      "StoryForge-Anmeldung",
+      "Accesso a StoryForge",
+      "Inicio de sesión de StoryForge"
     ]
   ]
 }

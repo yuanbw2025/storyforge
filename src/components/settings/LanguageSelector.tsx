@@ -3,7 +3,7 @@ import { isLangCode, selectableLocales } from '../../i18n/catalog'
 import { isLanguagePreviewEnabled, useTranslation } from '../../i18n'
 
 /** Incomplete languages require an explicit development URL opt-in. */
-export default function LanguageSelector() {
+export default function LanguageSelector({ compact = false }: { compact?: boolean } = {}) {
   const { lang, t, changeLanguage } = useTranslation()
   const preview = isLanguagePreviewEnabled()
   const locales = selectableLocales(preview)
@@ -26,16 +26,20 @@ export default function LanguageSelector() {
     }
   }
 
-  return <section className="mb-6 rounded-xl border border-border bg-bg-surface p-4" aria-labelledby="language-heading">
-    <h3 id="language-heading" className="text-sm font-semibold text-text-primary">{t('language.heading')}</h3>
-    {preview && <p className="mt-2 text-xs text-text-muted" role="note">{t('language.previewNotice')}</p>}
-    <label className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-text-secondary">
-      {t('language.select')}
-      <select value={lang} disabled={pending} onChange={event => { void choose(event.target.value) }} className="rounded border border-border bg-bg-base px-3 py-2">
-        {locales.map(locale => <option key={locale.code} value={locale.code} data-i18n-locale-name={locale.code}>{locale.name}</option>)}
+  const controls = <>
+    <label className={compact ? 'flex items-center text-sm text-text-secondary' : 'mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-text-secondary'}>
+      {!compact && t('language.select')}
+      <select aria-label={t('language.select')} value={lang} disabled={pending} onChange={event => { void choose(event.target.value) }} className="rounded border border-border bg-bg-base px-3 py-2">
+        {locales.map(locale => <option key={locale.code} value={locale.code} lang={locale.htmlLang} data-i18n-locale-name={locale.code}>{locale.name}</option>)}
       </select>
     </label>
     {pending && <p className="mt-2 text-xs text-text-muted" role="status">{t('language.changing')}</p>}
     {failed && <p className="mt-2 text-xs text-error" role="alert">{t('language.changeFailed')}</p>}
+  </>
+  if (compact) return <div>{controls}</div>
+  return <section className="mb-6 rounded-xl border border-border bg-bg-surface p-4" aria-labelledby="language-heading">
+    <h3 id="language-heading" className="text-sm font-semibold text-text-primary">{t('language.heading')}</h3>
+    {preview && <p className="mt-2 text-xs text-text-muted" role="note">{t('language.previewNotice')}</p>}
+    {controls}
   </section>
 }

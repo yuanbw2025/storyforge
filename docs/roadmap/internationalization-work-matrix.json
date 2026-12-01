@@ -10210,6 +10210,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "main-account-123-124",
+      "date": "2026-12-02",
+      "baseCommit": "ff9a7e28c",
+      "status": "main-e651-integrated-and-six-language-account-ui;whole-project-pending",
+      "scope": [
+        "Ordinary merge0079d4478 preserves main e651f31ea account gating, candidate-version protections, NSIS hook, template readiness and theme retirement together with existing internationalization.",
+        "29 complete account messages plus four prompt/theme additions in the one master table; the compact control reuses the global language controller and readiness directory.",
+        "Stable notices, email/code/proof, open dialogs, account state and author content survive switching without sending another request. Native service protocol remains unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Affected main safeguards and mounted account/service/language checks, strict App/test types, lint, resources and continuous routing",
+          "result": "19 merge cases and17 account/language cases pass. Mocked requests exercise one English business path, other column display, waiting/switching, nonce integrity and local-work recovery. No actual mail or model call."
+        },
+        {
+          "command": "Headless account display, player/App/PWA builds and original budget",
+          "result": "French 320x568 modal clipping is corrected (title top -56.5 to94px), horizontal width320px, final layout-only browser check passes and screenshot inspected. Initial complete browser script failed after a development-preview marker was lost on a route transition; it is not counted as a full browser pass and its mail flow was not repeated. Player24.34s/App43.44s and original bundle budgets pass."
+        }
+      ],
+      "remaining": [
+        "Actual account email content, external legal pages, shared feedback, remaining product/player/native/help/media/counting and final integration under the common-path policy.",
+        "Whole project is incomplete and every foreign locale remains ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
