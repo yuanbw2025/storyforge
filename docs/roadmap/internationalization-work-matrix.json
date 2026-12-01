@@ -10405,6 +10405,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "product-surfaces-130",
+      "date": "2026-12-02",
+      "baseCommit": "bec38c20f",
+      "status": "fixed-child-panels-and-world-sharing-ui-integrated;service-content-and-formal-requests-pending",
+      "scope": [
+        "179 new six-column master rows;14261 total. Media review/purpose/score/category labels, revision files/default notes, package dossiers/actions, destructive questions and World sharing/readonly-source copy.",
+        "One language selection and existing dynamic dialog callbacks. Unknown diagnostic originals are explicitly folded; finite producer diagnostics remain pending. World/Work/build/release/media ownership, original wires/attribution, schema, permissions, limits and existing NFC parsing remain unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Affected child-panel, package, World-sharing and studio UI checks; selected continuous-routing test",
+          "result": "19 distinct UI cases pass, combining first and only affected final executions; one clarified case title maps to the same original case. One Node routing contract passes. English uses the shared flow; other locales switch existing forms/dialogs without extra dispatch. Real isolated World source wires re-export exactly; deletion/package calls are mocked where recorded, not real deletion acceptance."
+        },
+        {
+          "command": "Types/lint/resources/source checks and actual App/PWA build/budget/catalog readback",
+          "result": "14261 master rows, no missing translations or catalog differences. Strict App/modified-test types and source/tool lint pass; changed-source review remains bounded. Initial combined dictionary gzip186.5KiB exceeds180KiB, fixed with per-locale generated cache chunks. Final build38.60s, original budgets pass, six compiled dictionary objects exactly equal source JSON1081entries each. No repeated player/native build or external model."
+        }
+      ],
+      "remaining": [
+        "Service-provided defaults and specific trust/capability/recovery diagnostics, full system/user/repair requests and other child/product surfaces. Generic errors with exact originals are not full diagnostic localization.",
+        "All remaining product/client/player/help/media/counting and final integrated acceptance. All foreign locales ready:false; no deployment/release, front browser or model calls."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

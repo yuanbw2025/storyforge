@@ -286,3 +286,18 @@ export function productProductionLaneLabel(code: string, locale: LangCode): stri
   const keys: Record<ProductProductionTaskLaneV1, ProductProductionKey> = { planning: 'planHeading', content: 'production763', visual: 'production765', audio: 'production766', integration: 'production767', qa: 'qualityHeading' }
   return Object.prototype.hasOwnProperty.call(keys, code) ? text(locale, keys[code as ProductProductionTaskLaneV1]) : code
 }
+
+const visualLabelKeys: Record<string, ProductProductionKey> = {
+  accept: 'visualAccept', revise: 'visualRevise', replace: 'visualReplace',
+  'human-review': 'visualHumanReview', 'not-applicable-text-fallback': 'visualTextFallback',
+  requirementFit: 'visualRequirementFit', identityContinuity: 'visualIdentityContinuity',
+  styleContinuity: 'visualStyleContinuity', composition: 'visualComposition',
+  technicalCleanliness: 'visualTechnicalCleanliness', identity: 'visualIdentity', setting: 'visualSetting',
+  style: 'visualStyle', spoiler: 'visualSpoiler', artifact: 'visualArtifact', text: 'visualText',
+  accessibility: 'visualAccessibility', blocking: 'blockingIssue', warning: 'production726',
+  background: 'mediaBackground', portrait: 'mediaPortrait', cg: 'mediaCg', cover: 'mediaCover',
+  item: 'mediaItem', icon: 'mediaIcon',
+}
+export function productProductionVisualLabel(code: string, locale: LangCode): string {
+  return Object.prototype.hasOwnProperty.call(visualLabelKeys, code) ? text(locale, visualLabelKeys[code]) : code
+}

@@ -210041,6 +210041,1796 @@
       "Briefing r{p0}",
       "Brief r{p0}",
       "Brief r{p0}"
+    ],
+    [
+      "domain:product-production",
+      "/panels0",
+      "图片校验失败",
+      "Image verification failed",
+      "Échec de vérification de l’image",
+      "Bildprüfung fehlgeschlagen",
+      "Verifica dell’immagine non riuscita",
+      "Falló la verificación de imagen"
+    ],
+    [
+      "domain:product-production",
+      "/panels1",
+      "正在校验图片…",
+      "Verifying image…",
+      "Vérification de l’image…",
+      "Bild wird geprüft…",
+      "Verifica dell’immagine…",
+      "Verificando la imagen…"
+    ],
+    [
+      "domain:product-production",
+      "/panels2",
+      "放大查看 {p0}",
+      "Enlarge {p0}",
+      "Agrandir {p0}",
+      "{p0} vergrößern",
+      "Ingrandisci {p0}",
+      "Ampliar {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/panels3",
+      "放大原图",
+      "Enlarge original image",
+      "Agrandir l’image originale",
+      "Originalbild vergrößern",
+      "Ingrandisci l’immagine originale",
+      "Ampliar la imagen original"
+    ],
+    [
+      "domain:product-production",
+      "/panels4",
+      "{p0} 原图审查",
+      "{p0} original image review",
+      "Revue de l’image originale {p0}",
+      "Originalbildprüfung: {p0}",
+      "Revisione dell’immagine originale {p0}",
+      "Revisión de la imagen original {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/panels5",
+      "· 原比例完整图",
+      "· Complete image at original proportions",
+      "· Image complète aux proportions d’origine",
+      "· Vollständiges Bild im ursprünglichen Seitenverhältnis",
+      "· Immagine completa nelle proporzioni originali",
+      "· Imagen completa con proporciones originales"
+    ],
+    [
+      "domain:product-production",
+      "/panels6",
+      "新窗口打开",
+      "Open in new window",
+      "Ouvrir dans une nouvelle fenêtre",
+      "In neuem Fenster öffnen",
+      "Apri in una nuova finestra",
+      "Abrir en otra ventana"
+    ],
+    [
+      "domain:product-production",
+      "/panels7",
+      "关闭",
+      "Close",
+      "Fermer",
+      "Schließen",
+      "Chiudi",
+      "Cerrar"
+    ],
+    [
+      "domain:product-production",
+      "/panels8",
+      "封面与开场背景",
+      "Cover and opening background",
+      "Couverture et décor d’ouverture",
+      "Cover und Eröffnungshintergrund",
+      "Copertina e sfondo iniziale",
+      "Portada y fondo inicial"
+    ],
+    [
+      "domain:product-production",
+      "/panels9",
+      "主角视觉锚点",
+      "Protagonist visual anchor",
+      "Référence visuelle du protagoniste",
+      "Visueller Anker der Hauptfigur",
+      "Riferimento visivo del protagonista",
+      "Referencia visual del protagonista"
+    ],
+    [
+      "domain:product-production",
+      "/panels10",
+      "区域地图",
+      "Regional map",
+      "Carte régionale",
+      "Regionskarte",
+      "Mappa regionale",
+      "Mapa regional"
+    ],
+    [
+      "domain:product-production",
+      "/panels11",
+      "第一幕主线转折 CG",
+      "Act 1 main-story turning-point CG",
+      "Illustration du tournant principal de l’acte 1",
+      "CG des Hauptwendepunkts in Akt 1",
+      "CG della svolta principale dell’atto 1",
+      "CG del giro principal del acto 1"
+    ],
+    [
+      "domain:product-production",
+      "/panels12",
+      "次级区域锚点",
+      "Secondary region anchor",
+      "Référence de la région secondaire",
+      "Anker der Nebenregion",
+      "Riferimento della regione secondaria",
+      "Referencia de la región secundaria"
+    ],
+    [
+      "domain:product-production",
+      "/panels13",
+      "第一件重要物品",
+      "First important item",
+      "Premier objet important",
+      "Erster wichtiger Gegenstand",
+      "Primo oggetto importante",
+      "Primer objeto importante"
+    ],
+    [
+      "domain:product-production",
+      "/panels14",
+      "核心配角视觉锚点",
+      "Key supporting character visual anchor",
+      "Référence visuelle du second rôle clé",
+      "Visueller Anker der zentralen Nebenfigur",
+      "Riferimento visivo del personaggio secondario chiave",
+      "Referencia visual del secundario clave"
+    ],
+    [
+      "domain:product-production",
+      "/panels15",
+      "第二幕主线转折 CG",
+      "Act 2 main-story turning-point CG",
+      "Illustration du tournant principal de l’acte 2",
+      "CG des Hauptwendepunkts in Akt 2",
+      "CG della svolta principale dell’atto 2",
+      "CG del giro principal del acto 2"
+    ],
+    [
+      "domain:product-production",
+      "/panels16",
+      "辅助角色视觉锚点",
+      "Supporting character visual anchor",
+      "Référence visuelle d’un personnage auxiliaire",
+      "Visueller Anker einer weiteren Nebenfigur",
+      "Riferimento visivo di un personaggio di supporto",
+      "Referencia visual de un personaje de apoyo"
+    ],
+    [
+      "domain:product-production",
+      "/panels17",
+      "第三幕主线转折 CG",
+      "Act 3 main-story turning-point CG",
+      "Illustration du tournant principal de l’acte 3",
+      "CG des Hauptwendepunkts in Akt 3",
+      "CG della svolta principale dell’atto 3",
+      "CG del giro principal del acto 3"
+    ],
+    [
+      "domain:product-production",
+      "/panels18",
+      "第二件重要物品",
+      "Second important item",
+      "Deuxième objet important",
+      "Zweiter wichtiger Gegenstand",
+      "Secondo oggetto importante",
+      "Segundo objeto importante"
+    ],
+    [
+      "domain:product-production",
+      "/panels19",
+      "结局后果 CG",
+      "Ending consequence CG",
+      "Illustration des conséquences de la fin",
+      "CG der Endfolgen",
+      "CG delle conseguenze del finale",
+      "CG de las consecuencias del final"
+    ],
+    [
+      "domain:product-production",
+      "/panels20",
+      "插图职责",
+      "Illustration role",
+      "Rôle de l’illustration",
+      "Aufgabe der Illustration",
+      "Ruolo dell’illustrazione",
+      "Cometido de la ilustración"
+    ],
+    [
+      "domain:product-production",
+      "/panels21",
+      "职责：",
+      "Role:",
+      "Rôle :",
+      "Aufgabe:",
+      "Ruolo:",
+      "Cometido:"
+    ],
+    [
+      "domain:product-production",
+      "/panels22",
+      "场景 / 节拍：",
+      "Scene / beat:",
+      "Scène / temps fort :",
+      "Szene / Handlungsschritt:",
+      "Scena / passaggio:",
+      "Escena / momento:"
+    ],
+    [
+      "domain:product-production",
+      "/panels23",
+      "请求 / 实际尺寸：",
+      "Requested / actual dimensions:",
+      "Dimensions demandées / réelles :",
+      "Angeforderte / tatsächliche Maße:",
+      "Dimensioni richieste / effettive:",
+      "Dimensiones solicitadas / reales:"
+    ],
+    [
+      "domain:product-production",
+      "/panels24",
+      "替代文本：",
+      "Alternative text:",
+      "Texte alternatif :",
+      "Alternativtext:",
+      "Testo alternativo:",
+      "Texto alternativo:"
+    ],
+    [
+      "domain:product-production",
+      "/panels25",
+      "角色锚点：",
+      "Character anchors:",
+      "Références des personnages :",
+      "Charakteranker:",
+      "Riferimenti dei personaggi:",
+      "Referencias de personajes:"
+    ],
+    [
+      "domain:product-production",
+      "/panels26",
+      "无",
+      "None",
+      "Aucun",
+      "Keine",
+      "Nessuno",
+      "Ninguno"
+    ],
+    [
+      "domain:product-production",
+      "/panels27",
+      "硬约束：",
+      "Hard constraints:",
+      "Contraintes impératives :",
+      "Verbindliche Vorgaben:",
+      "Vincoli obbligatori:",
+      "Restricciones obligatorias:"
+    ],
+    [
+      "domain:product-production",
+      "/panels28",
+      "等待审查",
+      "Awaiting review",
+      "Revue en attente",
+      "Prüfung ausstehend",
+      "In attesa di revisione",
+      "Pendiente de revisión"
+    ],
+    [
+      "domain:product-production",
+      "/panels29",
+      "建议：",
+      "Recommendation:",
+      "Recommandation :",
+      "Empfehlung:",
+      "Raccomandazione:",
+      "Recomendación:"
+    ],
+    [
+      "domain:product-production",
+      "/panels30",
+      "未报告问题",
+      "No issues reported",
+      "Aucun problème signalé",
+      "Keine Probleme gemeldet",
+      "Nessun problema segnalato",
+      "No se informaron problemas"
+    ],
+    [
+      "domain:product-production",
+      "/panels31",
+      "修订文件超过大小限制",
+      "Revision file exceeds the size limit",
+      "Le fichier de révision dépasse la taille limite",
+      "Überarbeitungsdatei überschreitet die Größenbegrenzung",
+      "Il file di revisione supera il limite di dimensione",
+      "El archivo de revisión supera el límite de tamaño"
+    ],
+    [
+      "domain:product-production",
+      "/panels32",
+      "修订文件格式或原版本不匹配",
+      "Revision file format or original build does not match",
+      "Le format ou le build d’origine du fichier de révision ne correspond pas",
+      "Format oder ursprünglicher Build der Überarbeitungsdatei stimmt nicht überein",
+      "Il formato o il build originale del file di revisione non corrisponde",
+      "El formato o el build original del archivo de revisión no coincide"
+    ],
+    [
+      "domain:product-production",
+      "/panels33",
+      "修订项目超出文字范围或重复",
+      "Revision entries are duplicated or outside the text scope",
+      "Les éléments de révision sont répétés ou dépassent le périmètre textuel",
+      "Überarbeitungseinträge sind doppelt oder außerhalb des Textbereichs",
+      "Gli elementi di revisione sono duplicati o fuori dall’ambito testuale",
+      "Las revisiones están duplicadas o fuera del ámbito textual"
+    ],
+    [
+      "domain:product-production",
+      "/panels34",
+      "原稿已变化，请重新下载当前版本",
+      "The original has changed. Download the current version again.",
+      "L’original a changé. Téléchargez à nouveau la version actuelle.",
+      "Das Original wurde geändert. Laden Sie die aktuelle Version erneut herunter.",
+      "L’originale è cambiato. Scarica nuovamente la versione attuale.",
+      "El original ha cambiado. Vuelve a descargar la versión actual."
+    ],
+    [
+      "domain:product-production",
+      "/panels35",
+      "文件没有内容修改",
+      "The file contains no content changes",
+      "Le fichier ne contient aucune modification de contenu",
+      "Die Datei enthält keine Inhaltsänderungen",
+      "Il file non contiene modifiche al contenuto",
+      "El archivo no contiene cambios de contenido"
+    ],
+    [
+      "domain:product-production",
+      "/panels36",
+      "文字修订",
+      "Text revision",
+      "Révision du texte",
+      "Textüberarbeitung",
+      "Revisione del testo",
+      "Revisión del texto"
+    ],
+    [
+      "domain:product-production",
+      "/panels37",
+      "文字修订-Build{p0}.json",
+      "text-revision-Build{p0}.json",
+      "revision-texte-Build{p0}.json",
+      "Textueberarbeitung-Build{p0}.json",
+      "revisione-testo-Build{p0}.json",
+      "revision-texto-Build{p0}.json"
+    ],
+    [
+      "domain:product-production",
+      "/panels38",
+      "修订定稿并保留插图（高级）",
+      "Revise final content and retain illustrations (advanced)",
+      "Réviser le contenu final et conserver les illustrations (avancé)",
+      "Endfassung überarbeiten und Illustrationen erhalten (erweitert)",
+      "Rivedi il contenuto finale mantenendo le illustrazioni (avanzato)",
+      "Revisar el contenido final conservando las ilustraciones (avanzado)"
+    ],
+    [
+      "domain:product-production",
+      "/panels39",
+      "适用于调整故事文字、任务和选择，保留现有角色、地点及美术设计。导入修改稿后会创建新版本，重新校验正文、审校对白、检查连贯性与插图，并重跑自动游玩。旧版本和存档保留，真人验收仍需另行完成。",
+      "Use this to change story text, quests and choices while retaining character, location and art designs. Importing a revision creates a new build, revalidates prose, reviews dialogue, checks continuity and illustrations, and reruns automatic playthroughs. Old versions and saves are retained; human acceptance is still required separately.",
+      "Permet de modifier le texte, les quêtes et les choix en conservant la conception des personnages, des lieux et des visuels. L’import crée un nouveau build, revalide le texte, révise les dialogues, contrôle continuité et illustrations, puis relance les parcours automatiques. Anciennes versions et sauvegardes sont conservées ; la validation humaine reste distincte.",
+      "Damit ändern Sie Handlungstext, Aufträge und Entscheidungen unter Erhalt von Figuren-, Schauplatz- und Grafikentwürfen. Der Import erstellt einen neuen Build, prüft Text, Dialoge, Kontinuität und Illustrationen erneut und wiederholt automatische Durchläufe. Alte Versionen und Spielstände bleiben erhalten; die menschliche Abnahme ist weiterhin gesondert erforderlich.",
+      "Consente di modificare storia, missioni e scelte mantenendo i progetti di personaggi, luoghi e grafica. L’importazione crea un nuovo build, riconvalida il testo, rivede i dialoghi, verifica continuità e illustrazioni e ripete i percorsi automatici. Vecchie versioni e salvataggi vengono conservati; l’accettazione umana resta separata.",
+      "Permite cambiar texto, misiones y elecciones conservando los diseños de personajes, lugares y arte. Importar una revisión crea un build nuevo, revalida el texto, revisa diálogos, coherencia e ilustraciones y repite recorridos automáticos. Se conservan versiones y partidas anteriores; la aceptación humana sigue siendo independiente."
+    ],
+    [
+      "domain:product-production",
+      "/panels40",
+      "下载可编辑的当前定稿",
+      "Download editable current final content",
+      "Télécharger le contenu final actuel modifiable",
+      "Bearbeitbare aktuelle Endfassung herunterladen",
+      "Scarica il contenuto finale attuale modificabile",
+      "Descargar el contenido final actual editable"
+    ],
+    [
+      "domain:product-production",
+      "/panels41",
+      "导入修订文件",
+      "Import revision file",
+      "Importer le fichier de révision",
+      "Überarbeitungsdatei importieren",
+      "Importa il file di revisione",
+      "Importar un archivo de revisión"
+    ],
+    [
+      "domain:product-production",
+      "/panels42",
+      "导入文字冒险修订文件",
+      "Import text-adventure revision file",
+      "Importer une révision d’aventure textuelle",
+      "Textabenteuer-Überarbeitungsdatei importieren",
+      "Importa una revisione dell’avventura testuale",
+      "Importar una revisión de aventura de texto"
+    ],
+    [
+      "domain:product-production",
+      "/panels46",
+      "本次保留原有插图与美术设计；我了解新版本仍需独立审图和真人验收。",
+      "I am retaining the original illustrations and art design and understand the new build still needs independent image review and human acceptance.",
+      "Je conserve les illustrations et la conception visuelle d’origine et comprends que le nouveau build doit encore passer une revue visuelle indépendante et une validation humaine.",
+      "Ich behalte Originalillustrationen und Grafikentwürfe bei und verstehe, dass der neue Build weiterhin eine unabhängige Bildprüfung und menschliche Abnahme benötigt.",
+      "Mantengo illustrazioni e grafica originali e comprendo che il nuovo build richiede ancora revisione visiva indipendente e accettazione umana.",
+      "Conservo las ilustraciones y el diseño artístico originales y entiendo que el nuevo build aún requiere revisión visual independiente y aceptación humana."
+    ],
+    [
+      "domain:product-production",
+      "/panels47",
+      "创建修订版并重新审校",
+      "Create revision build and review again",
+      "Créer un build révisé et relancer la revue",
+      "Überarbeiteten Build erstellen und erneut prüfen",
+      "Crea il build di revisione e riesamina",
+      "Crear un build de revisión y volver a revisar"
+    ],
+    [
+      "domain:product-production",
+      "/panels48",
+      "最短路线",
+      "Shortest route",
+      "Parcours le plus court",
+      "Kürzester Pfad",
+      "Percorso più breve",
+      "Ruta más corta"
+    ],
+    [
+      "domain:product-production",
+      "/panels49",
+      "{p0} 分钟",
+      "{p0} min",
+      "{p0} min",
+      "{p0} Min.",
+      "{p0} min",
+      "{p0} min"
+    ],
+    [
+      "domain:product-production",
+      "/panels50",
+      "可见文本",
+      "Visible text",
+      "Texte visible",
+      "Sichtbarer Text",
+      "Testo visibile",
+      "Texto visible"
+    ],
+    [
+      "domain:product-production",
+      "/panels51",
+      "路线 / 结局",
+      "Routes / endings",
+      "Parcours / fins",
+      "Pfade / Enden",
+      "Percorsi / finali",
+      "Rutas / finales"
+    ],
+    [
+      "domain:product-production",
+      "/panels52",
+      "对白 / 决策",
+      "Dialogue / decisions",
+      "Dialogues / décisions",
+      "Dialoge / Entscheidungen",
+      "Dialoghi / decisioni",
+      "Diálogos / decisiones"
+    ],
+    [
+      "domain:product-production",
+      "/panels53",
+      "主线阶段 / 目标",
+      "Main-story stages / objectives",
+      "Étapes principales / objectifs",
+      "Haupthandlungsphasen / Ziele",
+      "Fasi principali / obiettivi",
+      "Etapas principales / objetivos"
+    ],
+    [
+      "domain:product-production",
+      "/panels54",
+      "大区 / 地点 / 场景",
+      "Regions / locations / scenes",
+      "Régions / lieux / scènes",
+      "Regionen / Orte / Szenen",
+      "Regioni / luoghi / scene",
+      "Regiones / lugares / escenas"
+    ],
+    [
+      "domain:product-production",
+      "/panels55",
+      "支线 / 事件",
+      "Side quests / events",
+      "Quêtes secondaires / événements",
+      "Nebenaufträge / Ereignisse",
+      "Missioni secondarie / eventi",
+      "Misiones secundarias / eventos"
+    ],
+    [
+      "domain:product-production",
+      "/panels56",
+      "冻结插图",
+      "Frozen illustrations",
+      "Illustrations figées",
+      "Eingefrorene Illustrationen",
+      "Illustrazioni congelate",
+      "Ilustraciones congeladas"
+    ],
+    [
+      "domain:product-production",
+      "/panels57",
+      "作者实测",
+      "Author measurements",
+      "Mesures de l’auteur",
+      "Autorenmessungen",
+      "Misurazioni dell’autore",
+      "Mediciones del autor"
+    ],
+    [
+      "domain:product-production",
+      "/panels58",
+      "{p0} 分钟 / {p1} 有效行动",
+      "{p0} min / meaningful actions: {p1}",
+      "{p0} min / actions significatives : {p1}",
+      "{p0} Min. / sinnvolle Aktionen: {p1}",
+      "{p0} min / azioni significative: {p1}",
+      "{p0} min / acciones significativas: {p1}"
+    ],
+    [
+      "domain:product-production",
+      "/panels59",
+      "独立玩家实测",
+      "Independent player measurements",
+      "Mesures du joueur indépendant",
+      "Messungen der unabhängigen Testperson",
+      "Misurazioni del giocatore indipendente",
+      "Mediciones del jugador independiente"
+    ],
+    [
+      "domain:product-production",
+      "/panels60",
+      "独立播放器模板尚未构建，请先构建项目后再导出。",
+      "The standalone player template has not been built. Build the project before exporting.",
+      "Le modèle du lecteur autonome n’a pas été compilé. Compilez le projet avant l’export.",
+      "Die Vorlage des eigenständigen Players wurde noch nicht erstellt. Bauen Sie das Projekt vor dem Export.",
+      "Il modello del lettore autonomo non è stato compilato. Compila il progetto prima di esportare.",
+      "No se ha compilado la plantilla del reproductor independiente. Compila el proyecto antes de exportar."
+    ],
+    [
+      "domain:product-production",
+      "/panels61",
+      "独立网页游戏已下载。解压后可上传静态网站，玩家无需安装 StoryForge；作品尚未自动公开。",
+      "Standalone web game downloaded. Extract it and upload it to static hosting; players do not need StoryForge installed. The work has not been automatically published.",
+      "Jeu web autonome téléchargé. Décompressez-le et placez-le sur un hébergement statique ; les joueurs n’ont pas besoin de StoryForge. L’œuvre n’a pas été publiée automatiquement.",
+      "Eigenständiges Webspiel heruntergeladen. Entpacken und auf statischem Hosting bereitstellen; Spieler benötigen keine StoryForge-Installation. Das Werk wurde nicht automatisch veröffentlicht.",
+      "Gioco web autonomo scaricato. Estrailo e caricalo su un hosting statico; i giocatori non devono installare StoryForge. L’opera non è stata pubblicata automaticamente.",
+      "Juego web independiente descargado. Extráelo y súbelo a un alojamiento estático; los jugadores no necesitan instalar StoryForge. La obra no se publicó automáticamente."
+    ],
+    [
+      "domain:product-production",
+      "/panels62",
+      "社区候选资格已离线复验，完整产品包已下载。下载不会自动公开作品。",
+      "Community-candidate eligibility verified offline and complete product package downloaded. Downloading does not automatically publish the work.",
+      "Éligibilité à la candidature communautaire vérifiée hors ligne et paquet complet téléchargé. Le téléchargement ne publie pas automatiquement l’œuvre.",
+      "Community-Kandidateneignung offline geprüft und vollständiges Produktpaket heruntergeladen. Der Download veröffentlicht das Werk nicht automatisch.",
+      "Idoneità alla candidatura comunitaria verificata offline e pacchetto completo scaricato. Il download non pubblica automaticamente l’opera.",
+      "Idoneidad de candidatura comunitaria verificada sin conexión y paquete completo descargado. La descarga no publica automáticamente la obra."
+    ],
+    [
+      "domain:product-production",
+      "/panels63",
+      "请选择 {p0} 产品包。",
+      "Select a {p0} product package.",
+      "Sélectionnez un paquet produit {p0}.",
+      "Wählen Sie ein Produktpaket {p0}.",
+      "Seleziona un pacchetto prodotto {p0}.",
+      "Selecciona un paquete de producto {p0}."
+    ],
+    [
+      "domain:product-production",
+      "/panels64",
+      "产品包大小无效；上限为 {p0} MiB。",
+      "Invalid product package size; maximum {p0} MiB.",
+      "Taille de paquet produit invalide ; maximum {p0} MiB.",
+      "Ungültige Produktpaketgröße; höchstens {p0} MiB.",
+      "Dimensione del pacchetto prodotto non valida; massimo {p0} MiB.",
+      "Tamaño del paquete de producto no válido; máximo {p0} MiB."
+    ],
+    [
+      "domain:product-production",
+      "/panels65",
+      "产品包不是合法 JSON。",
+      "The product package is not valid JSON.",
+      "Le paquet produit n’est pas un JSON valide.",
+      "Das Produktpaket ist kein gültiges JSON.",
+      "Il pacchetto prodotto non è JSON valido.",
+      "El paquete de producto no es JSON válido."
+    ],
+    [
+      "domain:product-production",
+      "/panels66",
+      "已复验并导入“{p0}”；这是本地可玩副本，不代表远程作者身份或社区推荐。",
+      "Verified and imported “{p0}” as a local playable copy. This does not establish the remote author’s identity or community recommendation.",
+      "« {p0} » vérifié et importé comme copie jouable locale. Cela ne prouve ni l’identité de l’auteur distant ni une recommandation communautaire.",
+      "„{p0}“ geprüft und als lokal spielbare Kopie importiert. Dies bestätigt weder die Identität des entfernten Autors noch eine Community-Empfehlung.",
+      "“{p0}” verificato e importato come copia giocabile locale. Non attesta l’identità dell’autore remoto né una raccomandazione comunitaria.",
+      "«{p0}» verificado e importado como copia local jugable. Esto no acredita la identidad del autor remoto ni una recomendación comunitaria."
+    ],
+    [
+      "domain:product-production",
+      "/panels67",
+      "删除本地导入副本？",
+      "Delete local imported copy?",
+      "Supprimer la copie locale importée ?",
+      "Lokal importierte Kopie löschen?",
+      "Eliminare la copia locale importata?",
+      "¿Eliminar la copia local importada?"
+    ],
+    [
+      "domain:product-production",
+      "/panels68",
+      "将删除“{p0}”及其全部本地存档。原创世界、其他 Release 和共享媒资不会被删除。",
+      "Delete “{p0}” and all its local saves. Original worlds, other releases and shared media are retained.",
+      "Supprimer « {p0} » et toutes ses sauvegardes locales. Les mondes originaux, autres versions publiées et médias partagés sont conservés.",
+      "„{p0}“ und alle zugehörigen lokalen Spielstände löschen. Ursprüngliche Welten, andere Releases und gemeinsam genutzte Medien bleiben erhalten.",
+      "Elimina “{p0}” e tutti i suoi salvataggi locali. Mondi originali, altre versioni e media condivisi vengono conservati.",
+      "Eliminar «{p0}» y todas sus partidas locales. Se conservan mundos originales, otras versiones y medios compartidos."
+    ],
+    [
+      "domain:product-production",
+      "/panels69",
+      "删除副本",
+      "Delete copy",
+      "Supprimer la copie",
+      "Kopie löschen",
+      "Elimina la copia",
+      "Eliminar copia"
+    ],
+    [
+      "domain:product-production",
+      "/panels70",
+      "已删除本地导入副本及 {p0} 个存档；回收 {p1} 个无引用媒资对象，仍被其他产品引用的 {p2} 个已保留。",
+      "Local imported copy deleted. Saves removed: {p0}; unreferenced media objects reclaimed: {p1}; media objects still referenced by other products retained: {p2}.",
+      "Copie locale importée supprimée. Sauvegardes supprimées : {p0} ; médias sans référence récupérés : {p1} ; médias conservés car utilisés par d’autres produits : {p2}.",
+      "Lokal importierte Kopie gelöscht. Entfernte Spielstände: {p0}; freigegebene unreferenzierte Medienobjekte: {p1}; wegen anderer Produktverweise erhaltene Medienobjekte: {p2}.",
+      "Copia locale importata eliminata. Salvataggi rimossi: {p0}; oggetti multimediali non referenziati recuperati: {p1}; oggetti conservati perché usati da altri prodotti: {p2}.",
+      "Copia local importada eliminada. Partidas eliminadas: {p0}; objetos multimedia sin referencias recuperados: {p1}; objetos conservados por referencias de otros productos: {p2}."
+    ],
+    [
+      "domain:product-production",
+      "/panels71",
+      "完整产品包与社区候选档案",
+      "Complete product package and community-candidate dossier",
+      "Paquet produit complet et dossier de candidature communautaire",
+      "Vollständiges Produktpaket und Community-Kandidatendossier",
+      "Pacchetto prodotto completo e dossier di candidatura comunitaria",
+      "Paquete completo del producto y expediente de candidatura comunitaria"
+    ],
+    [
+      "domain:product-production",
+      "/panels72",
+      "导出会重新核验商业 Brief、真实内容规模、自动游玩、作者与独立玩家双角色完整试玩、浏览器性能及全部冻结媒资；上传先离线复验，再原子写入当前 Work。两者都不会自动向社区公开。",
+      "Export rechecks the commercial brief, actual content scale, automatic playthroughs, complete author and independent-player sessions, browser performance and all frozen media. Upload is verified offline before an atomic write to the current work. Neither action automatically publishes to the community.",
+      "L’export revérifie le brief commercial, l’étendue réelle du contenu, les parcours automatiques, les sessions complètes de l’auteur et du joueur indépendant, les performances du navigateur et tous les médias figés. L’import est vérifié hors ligne avant une écriture atomique dans l’œuvre actuelle. Aucune action ne publie automatiquement dans la communauté.",
+      "Der Export prüft kommerzielles Briefing, tatsächlichen Inhaltsumfang, automatische Durchläufe, vollständige Autoren- und unabhängige Testsitzungen, Browserleistung und alle eingefrorenen Medien erneut. Der Upload wird vor atomarem Schreiben in das aktuelle Werk offline geprüft. Keine Aktion veröffentlicht automatisch in der Community.",
+      "L’esportazione ricontrolla brief commerciale, dimensione reale dei contenuti, percorsi automatici, sessioni complete di autore e giocatore indipendente, prestazioni del browser e tutti i media congelati. Il caricamento viene verificato offline prima della scrittura atomica nell’opera attuale. Nessuna azione pubblica automaticamente nella comunità.",
+      "La exportación vuelve a comprobar el brief comercial, el alcance real del contenido, recorridos automáticos, sesiones completas del autor y del jugador independiente, rendimiento del navegador y medios congelados. La subida se verifica sin conexión antes de escribir atómicamente en la obra actual. Ninguna acción publica automáticamente en la comunidad."
+    ],
+    [
+      "domain:product-production",
+      "/panels73",
+      "复验并导出产品包",
+      "Verify and export product package",
+      "Vérifier et exporter le paquet produit",
+      "Produktpaket prüfen und exportieren",
+      "Verifica ed esporta il pacchetto prodotto",
+      "Verificar y exportar el paquete"
+    ],
+    [
+      "domain:product-production",
+      "/panels74",
+      "导出独立网页游戏",
+      "Export standalone web game",
+      "Exporter le jeu web autonome",
+      "Eigenständiges Webspiel exportieren",
+      "Esporta il gioco web autonomo",
+      "Exportar el juego web independiente"
+    ],
+    [
+      "domain:product-production",
+      "/panels75",
+      "上传产品包",
+      "Upload product package",
+      "Importer un paquet produit",
+      "Produktpaket hochladen",
+      "Carica un pacchetto prodotto",
+      "Subir un paquete de producto"
+    ],
+    [
+      "domain:product-production",
+      "/panels76",
+      "上传文字冒险产品包",
+      "Upload text-adventure product package",
+      "Importer un paquet d’aventure textuelle",
+      "Textabenteuer-Produktpaket hochladen",
+      "Carica un pacchetto di avventura testuale",
+      "Subir un paquete de aventura de texto"
+    ],
+    [
+      "domain:product-production",
+      "/panels77",
+      "当前没有可导出的正式文字冒险 Release；仍可上传其他作者交付的完整产品包并在本机游玩。",
+      "No formal text-adventure release is available for export. You can still upload complete packages delivered by other authors and play them locally.",
+      "Aucune version publiée d’aventure textuelle n’est exportable. Vous pouvez importer les paquets complets d’autres auteurs et y jouer localement.",
+      "Kein formales Textabenteuer-Release zum Export vorhanden. Sie können weiterhin vollständige Pakete anderer Autoren hochladen und lokal spielen.",
+      "Non è disponibile una versione formale dell’avventura testuale da esportare. Puoi comunque caricare pacchetti completi di altri autori e giocarli localmente.",
+      "No hay una versión formal de aventura de texto para exportar. Aún puedes subir paquetes completos de otros autores y jugarlos localmente."
+    ],
+    [
+      "domain:product-production",
+      "/panels78",
+      "本地导入副本",
+      "Local imported copies",
+      "Copies locales importées",
+      "Lokal importierte Kopien",
+      "Copie locali importate",
+      "Copias locales importadas"
+    ],
+    [
+      "domain:product-production",
+      "/panels79",
+      "删除仅作用于选定的导入 Release、由它创建的本地会话和产品私域媒资。原创世界、原创 Build/Release 以及仍被其他产品引用的 Blob 保持不变。",
+      "Deletion affects only the selected imported release, its local sessions and product-private media. Original worlds, original builds/releases and blobs still referenced by other products are retained.",
+      "La suppression concerne uniquement la version importée choisie, ses sessions locales et ses médias privés. Les mondes originaux, builds/publications d’origine et blobs encore utilisés ailleurs sont conservés.",
+      "Das Löschen betrifft nur das gewählte importierte Release, dessen lokale Sitzungen und produktprivate Medien. Ursprüngliche Welten und Builds/Releases sowie weiterhin von anderen Produkten referenzierte Blobs bleiben erhalten.",
+      "L’eliminazione riguarda solo la versione importata selezionata, le sue sessioni locali e i media privati del prodotto. Mondi e build/versioni originali e blob usati da altri prodotti restano invariati.",
+      "La eliminación solo afecta a la versión importada elegida, sus sesiones locales y medios privados. Se conservan mundos y builds/versiones originales y blobs que otros productos aún referencian."
+    ],
+    [
+      "domain:product-production",
+      "/panels80",
+      "删除本地副本",
+      "Delete local copy",
+      "Supprimer la copie locale",
+      "Lokale Kopie löschen",
+      "Elimina la copia locale",
+      "Eliminar copia local"
+    ],
+    [
+      "domain:product-production",
+      "/panels81",
+      "具备社区提交资格：",
+      "Eligible for community submission:",
+      "Éligible à une soumission communautaire :",
+      "Für Community-Einreichung geeignet:",
+      "Idoneo all’invio alla comunità:",
+      "Apto para presentar a la comunidad:"
+    ],
+    [
+      "domain:product-production",
+      "/panels84",
+      "CC BY 4.0 · 署名",
+      "CC BY 4.0 · Attribution",
+      "CC BY 4.0 · Attribution",
+      "CC BY 4.0 · Namensnennung",
+      "CC BY 4.0 · Attribuzione",
+      "CC BY 4.0 · Atribución"
+    ],
+    [
+      "domain:product-production",
+      "/panels85",
+      "CC BY-SA 4.0 · 署名相同方式共享",
+      "CC BY-SA 4.0 · Attribution, ShareAlike",
+      "CC BY-SA 4.0 · Attribution, partage dans les mêmes conditions",
+      "CC BY-SA 4.0 · Namensnennung, gleiche Bedingungen",
+      "CC BY-SA 4.0 · Attribuzione, condividi allo stesso modo",
+      "CC BY-SA 4.0 · Atribución, compartir igual"
+    ],
+    [
+      "domain:product-production",
+      "/panels86",
+      "CC BY-NC 4.0 · 署名非商业",
+      "CC BY-NC 4.0 · Attribution, NonCommercial",
+      "CC BY-NC 4.0 · Attribution, pas d’utilisation commerciale",
+      "CC BY-NC 4.0 · Namensnennung, nicht kommerziell",
+      "CC BY-NC 4.0 · Attribuzione, non commerciale",
+      "CC BY-NC 4.0 · Atribución, no comercial"
+    ],
+    [
+      "domain:product-production",
+      "/panels87",
+      "保留所有权利 · 仅授权查看",
+      "All rights reserved · viewing only",
+      "Tous droits réservés · consultation uniquement",
+      "Alle Rechte vorbehalten · nur Ansicht",
+      "Tutti i diritti riservati · sola visualizzazione",
+      "Todos los derechos reservados · solo lectura"
+    ],
+    [
+      "domain:product-production",
+      "/panels88",
+      "复制并改编世界",
+      "Copy and adapt world",
+      "Copier et adapter le monde",
+      "Welt kopieren und bearbeiten",
+      "Copia e adatta il mondo",
+      "Copiar y adaptar el mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels89",
+      "跑团",
+      "TTRPG",
+      "Jeu de rôle sur table",
+      "Pen-&-Paper-Rollenspiel",
+      "Gioco di ruolo da tavolo",
+      "Rol de mesa"
+    ],
+    [
+      "domain:product-production",
+      "/panels90",
+      "角色互动",
+      "Character interaction",
+      "Interaction avec les personnages",
+      "Figureninteraktion",
+      "Interazione con i personaggi",
+      "Interacción con personajes"
+    ],
+    [
+      "domain:product-production",
+      "/panels91",
+      "AI 小镇",
+      "AI town",
+      "Ville IA",
+      "KI-Stadt",
+      "Cittadina IA",
+      "Ciudad de IA"
+    ],
+    [
+      "domain:product-production",
+      "/panels92",
+      "文字冒险",
+      "Text adventure",
+      "Aventure textuelle",
+      "Textabenteuer",
+      "Avventura testuale",
+      "Aventura de texto"
+    ],
+    [
+      "domain:product-production",
+      "/panels93",
+      "文字开放世界",
+      "Text open world",
+      "Monde ouvert textuel",
+      "Offene Textwelt",
+      "Mondo aperto testuale",
+      "Mundo abierto de texto"
+    ],
+    [
+      "domain:product-production",
+      "/panels94",
+      "所选世界已变化，请重新选择。",
+      "The selected world changed. Select it again.",
+      "Le monde choisi a changé. Sélectionnez-le à nouveau.",
+      "Die gewählte Welt wurde geändert. Wählen Sie sie erneut aus.",
+      "Il mondo selezionato è cambiato. Selezionalo di nuovo.",
+      "El mundo seleccionado cambió. Vuelve a seleccionarlo."
+    ],
+    [
+      "domain:product-production",
+      "/panels95",
+      "纯语义世界分享包已生成；不包含任何产品制作、媒资或运行记录。",
+      "Semantic-only world package generated. Product production, media and runtime records are excluded.",
+      "Paquet purement sémantique du monde généré. Production de produits, médias et enregistrements d’exécution en sont exclus.",
+      "Rein semantisches Weltpaket erstellt. Produktproduktion, Medien und Laufzeitdaten sind ausgeschlossen.",
+      "Pacchetto puramente semantico del mondo generato. Produzione, media e registri di esecuzione sono esclusi.",
+      "Paquete puramente semántico del mundo generado. No incluye producción, medios ni registros de ejecución."
+    ],
+    [
+      "domain:product-production",
+      "/panels96",
+      "世界分享包超过 32 MiB 文件预算。",
+      "World package exceeds the 32 MiB file budget.",
+      "Le paquet du monde dépasse la limite de 32 MiB.",
+      "Das Weltpaket überschreitet das Dateibudget von 32 MiB.",
+      "Il pacchetto del mondo supera il limite di 32 MiB.",
+      "El paquete del mundo supera el límite de 32 MiB."
+    ],
+    [
+      "domain:product-production",
+      "/panels97",
+      "无法读取分享包：",
+      "Cannot read world package:",
+      "Impossible de lire le paquet du monde :",
+      "Weltpaket kann nicht gelesen werden:",
+      "Impossibile leggere il pacchetto del mondo:",
+      "No se puede leer el paquete del mundo:"
+    ],
+    [
+      "domain:product-production",
+      "/panels98",
+      "已保存只读来源；世界内容未改写，也未开始产品制作。",
+      "Read-only source saved. World content is unchanged and product production has not started.",
+      "Source en lecture seule enregistrée. Le contenu du monde reste inchangé et aucune production n’a démarré.",
+      "Schreibgeschützte Quelle gespeichert. Weltinhalte sind unverändert und die Produktproduktion wurde nicht gestartet.",
+      "Fonte in sola lettura salvata. Il contenuto del mondo resta invariato e la produzione non è iniziata.",
+      "Fuente de solo lectura guardada. El contenido del mundo no ha cambiado ni se ha iniciado la producción."
+    ],
+    [
+      "domain:product-production",
+      "/panels99",
+      "已导入为新的本地世界副本，原有项目未被覆盖。",
+      "Imported as a new local world copy. Existing projects were not overwritten.",
+      "Importé comme nouvelle copie locale du monde. Les projets existants n’ont pas été écrasés.",
+      "Als neue lokale Weltkopie importiert. Bestehende Projekte wurden nicht überschrieben.",
+      "Importato come nuova copia locale del mondo. I progetti esistenti non sono stati sovrascritti.",
+      "Importado como una copia local nueva del mundo. No se sobrescribieron proyectos existentes."
+    ],
+    [
+      "domain:product-production",
+      "/panels100",
+      "所选原来源包已导出；保留原始署名、用途和警告，未重新署名打包。",
+      "Selected original source package exported with original attribution, uses and warnings preserved; it was not repackaged under a new attribution.",
+      "Paquet source d’origine choisi exporté avec attribution, usages et avertissements conservés, sans nouvelle attribution.",
+      "Gewähltes ursprüngliches Quellenpaket mit ursprünglicher Namensnennung, Nutzungserlaubnissen und Warnungen exportiert; keine neue Zuschreibung oder Umverpackung.",
+      "Pacchetto fonte originale selezionato esportato conservando attribuzione, usi e avvisi originali, senza riconfezionarlo con una nuova attribuzione.",
+      "Paquete fuente original seleccionado exportado conservando atribución, usos y advertencias originales, sin reempaquetarlo con otra atribución."
+    ],
+    [
+      "domain:product-production",
+      "/panels101",
+      "世界发布与导入",
+      "World publishing and import",
+      "Publication et import de mondes",
+      "Weltveröffentlichung und Import",
+      "Pubblicazione e importazione di mondi",
+      "Publicación e importación de mundos"
+    ],
+    [
+      "domain:product-production",
+      "/panels102",
+      "发布与导入世界",
+      "Publish and import worlds",
+      "Publier et importer des mondes",
+      "Welten veröffentlichen und importieren",
+      "Pubblica e importa mondi",
+      "Publicar e importar mundos"
+    ],
+    [
+      "domain:product-production",
+      "/panels103",
+      "不上传 · 本地文件包",
+      "No upload · local file package",
+      "Sans téléversement · fichier local",
+      "Kein Upload · lokales Dateipaket",
+      "Nessun caricamento remoto · pacchetto locale",
+      "Sin subida remota · paquete local"
+    ],
+    [
+      "domain:product-production",
+      "/panels104",
+      "生成世界分享包",
+      "Generate world package",
+      "Générer le paquet du monde",
+      "Weltpaket erstellen",
+      "Genera il pacchetto del mondo",
+      "Generar un paquete del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels107",
+      "先在“版本与封存”发布世界版本，才能生成分享包。",
+      "Publish a world version in “Versions and sealing” before generating a package.",
+      "Publiez une version du monde dans « Versions et scellement » avant de générer un paquet.",
+      "Veröffentlichen Sie vor dem Erstellen eines Pakets eine Weltversion unter „Versionen und Versiegelung“.",
+      "Pubblica una versione del mondo in “Versioni e sigillatura” prima di generare un pacchetto.",
+      "Publica una versión del mundo en «Versiones y sellado» antes de generar un paquete."
+    ],
+    [
+      "domain:product-production",
+      "/panels108",
+      "产品制作、媒资、会话、API 配置和运行存档不会进入文件。",
+      "Product production, media, sessions, API configuration and runtime saves are excluded.",
+      "Production, médias, sessions, configuration API et sauvegardes d’exécution sont exclus.",
+      "Produktproduktion, Medien, Sitzungen, API-Konfiguration und Laufzeitspielstände sind ausgeschlossen.",
+      "Produzione, media, sessioni, configurazione API e salvataggi di esecuzione sono esclusi.",
+      "No incluye producción, medios, sesiones, configuración de API ni partidas de ejecución."
+    ],
+    [
+      "domain:product-production",
+      "/panels109",
+      "分享版本",
+      "Share version",
+      "Version à partager",
+      "Zu teilende Version",
+      "Versione da condividere",
+      "Versión para compartir"
+    ],
+    [
+      "domain:product-production",
+      "/panels110",
+      "分享世界版本",
+      "World version to share",
+      "Version du monde à partager",
+      "Zu teilende Weltversion",
+      "Versione del mondo da condividere",
+      "Versión del mundo para compartir"
+    ],
+    [
+      "domain:product-production",
+      "/panels111",
+      "选择已发布版本",
+      "Select published version",
+      "Choisir une version publiée",
+      "Veröffentlichte Version auswählen",
+      "Seleziona una versione pubblicata",
+      "Seleccionar una versión publicada"
+    ],
+    [
+      "domain:product-production",
+      "/panels112",
+      "作者署名",
+      "Author attribution",
+      "Attribution de l’auteur",
+      "Autorennennung",
+      "Attribuzione dell’autore",
+      "Atribución del autor"
+    ],
+    [
+      "domain:product-production",
+      "/panels113",
+      "例如：林岚",
+      "Example: Alex Morgan",
+      "Exemple : Camille Martin",
+      "Beispiel: Alex Müller",
+      "Esempio: Andrea Rossi",
+      "Ejemplo: Alex García"
+    ],
+    [
+      "domain:product-production",
+      "/panels114",
+      "许可",
+      "License",
+      "Licence",
+      "Lizenz",
+      "Licenza",
+      "Licencia"
+    ],
+    [
+      "domain:product-production",
+      "/panels115",
+      "允许的二创用途",
+      "Permitted derivative uses",
+      "Usages dérivés autorisés",
+      "Erlaubte abgeleitete Nutzungen",
+      "Usi derivati consentiti",
+      "Usos derivados permitidos"
+    ],
+    [
+      "domain:product-production",
+      "/panels116",
+      "内容警告（可选）",
+      "Content warnings (optional)",
+      "Avertissements de contenu (facultatif)",
+      "Inhaltswarnungen (optional)",
+      "Avvisi sui contenuti (facoltativi)",
+      "Advertencias de contenido (opcionales)"
+    ],
+    [
+      "domain:product-production",
+      "/panels117",
+      "逗号分隔，例如：战争、灾难",
+      "Comma-separated, e.g. war, disaster",
+      "Séparés par des virgules, ex. guerre, catastrophe",
+      "Durch Kommas getrennt, z. B. Krieg, Katastrophe",
+      "Separati da virgole, es. guerra, disastro",
+      "Separadas por comas, p. ej. guerra, desastre"
+    ],
+    [
+      "domain:product-production",
+      "/panels118",
+      "最多 12 条，每条最多 200 字；超出时会保留输入并提示，不生成文件。",
+      "At most 12 entries, 200 characters each. Excess input is retained with a warning and no file is generated.",
+      "12 entrées maximum, de 200 caractères chacune. Tout dépassement conserve la saisie avec un avertissement, sans générer de fichier.",
+      "Höchstens 12 Einträge mit je 200 Zeichen. Bei Überschreitung bleibt die Eingabe mit einem Hinweis erhalten; es wird keine Datei erzeugt.",
+      "Al massimo 12 voci, 200 caratteri ciascuna. In caso di superamento, l’input viene conservato con un avviso e non viene generato alcun file.",
+      "Como máximo 12 entradas de 200 caracteres cada una. Si se supera, se conserva la entrada con un aviso y no se genera ningún archivo."
+    ],
+    [
+      "domain:product-production",
+      "/panels119",
+      "下载世界分享包",
+      "Download world package",
+      "Télécharger le paquet du monde",
+      "Weltpaket herunterladen",
+      "Scarica il pacchetto del mondo",
+      "Descargar el paquete del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels120",
+      "导入本地世界包",
+      "Import local world package",
+      "Importer un paquet de monde local",
+      "Lokales Weltpaket importieren",
+      "Importa un pacchetto del mondo locale",
+      "Importar un paquete local del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels121",
+      "先核对原始署名、许可和逐项用途。可将来源只读保存到当前世界；创建可编辑副本还需明确允许世界改编。",
+      "Check original attribution, license and each permitted use first. Save a read-only source to the current world; an editable copy additionally requires explicit permission to adapt the world.",
+      "Vérifiez d’abord l’attribution, la licence et chaque usage autorisé. Enregistrez une source en lecture seule dans le monde actuel ; une copie modifiable exige aussi l’autorisation explicite d’adapter le monde.",
+      "Prüfen Sie zuerst ursprüngliche Namensnennung, Lizenz und jede Nutzungserlaubnis. Speichern Sie eine schreibgeschützte Quelle in der aktuellen Welt; eine bearbeitbare Kopie benötigt zusätzlich die ausdrückliche Erlaubnis zur Weltbearbeitung.",
+      "Controlla prima attribuzione originale, licenza e ogni uso consentito. Salva una fonte in sola lettura nel mondo attuale; una copia modificabile richiede anche il permesso esplicito di adattare il mondo.",
+      "Revisa primero la atribución original, la licencia y cada uso permitido. Guarda una fuente de solo lectura en el mundo actual; una copia editable requiere además permiso explícito para adaptar el mundo."
+    ],
+    [
+      "domain:product-production",
+      "/panels122",
+      "选择世界分享包",
+      "Select world package",
+      "Choisir un paquet de monde",
+      "Weltpaket auswählen",
+      "Seleziona un pacchetto del mondo",
+      "Seleccionar un paquete del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels123",
+      "正在读取并校验，可重新选择文件。",
+      "Reading and validating; you may choose another file.",
+      "Lecture et validation ; vous pouvez choisir un autre fichier.",
+      "Lesen und Prüfen; Sie können eine andere Datei wählen.",
+      "Lettura e verifica; puoi scegliere un altro file.",
+      "Leyendo y validando; puedes elegir otro archivo."
+    ],
+    [
+      "domain:product-production",
+      "/panels124",
+      "已保存的只读来源",
+      "Saved read-only sources",
+      "Sources en lecture seule enregistrées",
+      "Gespeicherte schreibgeschützte Quellen",
+      "Fonti salvate in sola lettura",
+      "Fuentes de solo lectura guardadas"
+    ],
+    [
+      "domain:product-production",
+      "/panels125",
+      "同一世界版本的不同来源声明分别保留。请明确选择一份查看或导出；此处选择不开始产品制作，也不改变已有作品的来源。",
+      "Different source declarations for the same world version are retained separately. Explicitly select one to view or export. This selection does not start production or change existing work sources.",
+      "Les déclarations distinctes d’une même version du monde sont conservées séparément. Sélectionnez-en une pour la consulter ou l’exporter. Ce choix ne lance pas de production et ne modifie pas les sources des œuvres existantes.",
+      "Verschiedene Quellenerklärungen derselben Weltversion bleiben getrennt erhalten. Wählen Sie ausdrücklich eine zum Anzeigen oder Exportieren. Diese Auswahl startet keine Produktion und ändert keine Quellen bestehender Werke.",
+      "Le diverse dichiarazioni della stessa versione del mondo vengono conservate separatamente. Selezionane esplicitamente una da visualizzare o esportare. La scelta non avvia produzione né cambia le fonti delle opere esistenti.",
+      "Las declaraciones distintas de la misma versión del mundo se conservan por separado. Elige explícitamente una para verla o exportarla. Esta elección no inicia producción ni cambia las fuentes de obras existentes."
+    ],
+    [
+      "domain:product-production",
+      "/panels126",
+      "先选择一个本地世界，才能保存和查看它的只读来源。",
+      "Select a local world before saving and viewing its read-only sources.",
+      "Choisissez un monde local avant d’enregistrer et consulter ses sources en lecture seule.",
+      "Wählen Sie vor dem Speichern und Anzeigen schreibgeschützter Quellen eine lokale Welt.",
+      "Seleziona un mondo locale prima di salvare e visualizzare le sue fonti in sola lettura.",
+      "Selecciona un mundo local antes de guardar y ver sus fuentes de solo lectura."
+    ],
+    [
+      "domain:product-production",
+      "/panels127",
+      "来源声明",
+      "Source declaration",
+      "Déclaration de source",
+      "Quellenerklärung",
+      "Dichiarazione della fonte",
+      "Declaración de fuente"
+    ],
+    [
+      "domain:product-production",
+      "/panels128",
+      "选择来源声明",
+      "Select source declaration",
+      "Choisir une déclaration de source",
+      "Quellenerklärung auswählen",
+      "Seleziona una dichiarazione della fonte",
+      "Seleccionar una declaración de fuente"
+    ],
+    [
+      "domain:product-production",
+      "/panels129",
+      "请选择来源声明",
+      "Please select a source declaration",
+      "Veuillez choisir une déclaration de source",
+      "Bitte eine Quellenerklärung auswählen",
+      "Seleziona una dichiarazione della fonte",
+      "Selecciona una declaración de fuente"
+    ],
+    [
+      "domain:product-production",
+      "/panels130",
+      "正在核验保存的原来源包…",
+      "Verifying saved original source packages…",
+      "Vérification des paquets sources d’origine enregistrés…",
+      "Gespeicherte ursprüngliche Quellenpakete werden geprüft…",
+      "Verifica dei pacchetti fonte originali salvati…",
+      "Verificando los paquetes fuente originales guardados…"
+    ],
+    [
+      "domain:product-production",
+      "/panels131",
+      "来源库校验失败：",
+      "Source library verification failed:",
+      "Échec de vérification de la bibliothèque de sources :",
+      "Quellenbibliotheksprüfung fehlgeschlagen:",
+      "Verifica della libreria delle fonti non riuscita:",
+      "Falló la verificación de la biblioteca de fuentes:"
+    ],
+    [
+      "domain:product-production",
+      "/panels132",
+      "当前世界尚未保存只读来源。",
+      "This world has no saved read-only sources yet.",
+      "Ce monde n’a pas encore de source en lecture seule enregistrée.",
+      "Für diese Welt sind noch keine schreibgeschützten Quellen gespeichert.",
+      "Questo mondo non ha ancora fonti salvate in sola lettura.",
+      "Este mundo aún no tiene fuentes guardadas de solo lectura."
+    ],
+    [
+      "domain:product-production",
+      "/panels133",
+      "来源声明：",
+      "Source declaration:",
+      "Déclaration de source :",
+      "Quellenerklärung:",
+      "Dichiarazione della fonte:",
+      "Declaración de fuente:"
+    ],
+    [
+      "domain:product-production",
+      "/panels134",
+      "下载所选原来源包",
+      "Download selected original source package",
+      "Télécharger le paquet source d’origine choisi",
+      "Gewähltes ursprüngliches Quellenpaket herunterladen",
+      "Scarica il pacchetto fonte originale selezionato",
+      "Descargar el paquete fuente original seleccionado"
+    ],
+    [
+      "domain:product-production",
+      "/panels135",
+      "作者：",
+      "Author:",
+      "Auteur :",
+      "Autor:",
+      "Autore:",
+      "Autor:"
+    ],
+    [
+      "domain:product-production",
+      "/panels136",
+      "原始署名要求：",
+      "Original attribution requirements:",
+      "Exigences d’attribution d’origine :",
+      "Ursprüngliche Namensnennungsvorgaben:",
+      "Requisiti di attribuzione originali:",
+      "Requisitos de atribución originales:"
+    ],
+    [
+      "domain:product-production",
+      "/panels137",
+      "来源署名要求",
+      "Source attribution requirements",
+      "Exigences d’attribution de la source",
+      "Namensnennungsvorgaben der Quelle",
+      "Requisiti di attribuzione della fonte",
+      "Requisitos de atribución de la fuente"
+    ],
+    [
+      "domain:product-production",
+      "/panels138",
+      "未填写额外署名说明",
+      "No additional attribution instructions provided",
+      "Aucune instruction d’attribution supplémentaire",
+      "Keine zusätzlichen Namensnennungsvorgaben angegeben",
+      "Nessuna istruzione aggiuntiva di attribuzione",
+      "No se proporcionaron instrucciones de atribución adicionales"
+    ],
+    [
+      "domain:product-production",
+      "/panels139",
+      "允许",
+      "Allowed",
+      "Autorisé",
+      "Erlaubt",
+      "Consentito",
+      "Permitido"
+    ],
+    [
+      "domain:product-production",
+      "/panels140",
+      "不允许",
+      "Not allowed",
+      "Non autorisé",
+      "Nicht erlaubt",
+      "Non consentito",
+      "No permitido"
+    ],
+    [
+      "domain:product-production",
+      "/panels141",
+      "警告：",
+      "Warnings:",
+      "Avertissements :",
+      "Warnungen:",
+      "Avvisi:",
+      "Advertencias:"
+    ],
+    [
+      "domain:product-production",
+      "/panels142",
+      "分享包预检通过",
+      "Package preflight passed",
+      "Contrôle préalable du paquet validé",
+      "Paketvorprüfung bestanden",
+      "Controllo preliminare del pacchetto superato",
+      "Comprobación previa del paquete superada"
+    ],
+    [
+      "domain:product-production",
+      "/panels143",
+      "分享包预检未通过",
+      "Package preflight failed",
+      "Contrôle préalable du paquet non validé",
+      "Paketvorprüfung fehlgeschlagen",
+      "Controllo preliminare del pacchetto non superato",
+      "Falló la comprobación previa del paquete"
+    ],
+    [
+      "domain:product-production",
+      "/panels144",
+      "只读保存不会创建可编辑世界副本，也不会开始产品制作。",
+      "Saving read-only does not create an editable world copy or start product production.",
+      "L’enregistrement en lecture seule ne crée pas de copie modifiable du monde et ne lance aucune production.",
+      "Schreibgeschütztes Speichern erstellt keine bearbeitbare Weltkopie und startet keine Produktproduktion.",
+      "Salvare in sola lettura non crea una copia modificabile del mondo né avvia la produzione.",
+      "Guardar en modo de lectura no crea una copia editable del mundo ni inicia producción."
+    ],
+    [
+      "domain:product-production",
+      "/panels145",
+      "请先选择一个本地世界作为保存位置。",
+      "First select a local world as the save destination.",
+      "Choisissez d’abord un monde local comme destination.",
+      "Wählen Sie zuerst eine lokale Welt als Speicherziel.",
+      "Seleziona prima un mondo locale come destinazione.",
+      "Selecciona primero un mundo local como destino."
+    ],
+    [
+      "domain:product-production",
+      "/panels146",
+      "保存为只读来源",
+      "Save as read-only source",
+      "Enregistrer comme source en lecture seule",
+      "Als schreibgeschützte Quelle speichern",
+      "Salva come fonte in sola lettura",
+      "Guardar como fuente de solo lectura"
+    ],
+    [
+      "domain:product-production",
+      "/panels147",
+      "以下导入将创建新的可编辑世界副本，仍需通过来源校验。",
+      "This import creates a new editable world copy, still subject to source validation.",
+      "Cet import crée une nouvelle copie modifiable du monde, toujours soumise à la validation des sources.",
+      "Dieser Import erstellt eine neue bearbeitbare Weltkopie, weiterhin unter Quellenprüfung.",
+      "L’importazione crea una nuova copia modificabile del mondo, ancora soggetta alla verifica delle fonti.",
+      "Esta importación crea una copia nueva y editable del mundo, aún sujeta a validación de fuentes."
+    ],
+    [
+      "domain:product-production",
+      "/panels148",
+      "原声明不允许复制并改编世界；仍可只读保存和查看原来源。",
+      "The original declaration does not permit copying or adapting the world. You may still save and view the original source read-only.",
+      "La déclaration originale n’autorise ni copie ni adaptation du monde. Vous pouvez conserver et consulter la source en lecture seule.",
+      "Die ursprüngliche Erklärung erlaubt kein Kopieren oder Bearbeiten der Welt. Sie können die Originalquelle weiterhin schreibgeschützt speichern und ansehen.",
+      "La dichiarazione originale non consente di copiare o adattare il mondo. Puoi comunque salvare e leggere la fonte originale in sola lettura.",
+      "La declaración original no permite copiar ni adaptar el mundo. Aún puedes guardar y ver la fuente original en modo de lectura."
+    ],
+    [
+      "domain:product-production",
+      "/panels149",
+      "确认导入纯语义世界",
+      "Confirm semantic-only world import",
+      "Confirmer l’import du monde purement sémantique",
+      "Import der rein semantischen Welt bestätigen",
+      "Conferma l’importazione del mondo puramente semantico",
+      "Confirmar la importación puramente semántica del mundo"
+    ],
+    [
+      "domain:product-production",
+      "/panels150",
+      "删除失败，请刷新后重试。",
+      "Deletion failed. Refresh and retry.",
+      "Échec de suppression. Actualisez et réessayez.",
+      "Löschen fehlgeschlagen. Aktualisieren und erneut versuchen.",
+      "Eliminazione non riuscita. Aggiorna e riprova.",
+      "Falló la eliminación. Actualiza y vuelve a intentarlo."
+    ],
+    [
+      "domain:product-production",
+      "/panels151",
+      "删除作品“{p0}”？",
+      "Delete work “{p0}”?",
+      "Supprimer l’œuvre « {p0} » ?",
+      "Werk „{p0}“ löschen?",
+      "Eliminare l’opera “{p0}”?",
+      "¿Eliminar la obra «{p0}»?"
+    ],
+    [
+      "domain:product-production",
+      "/panels152",
+      "删除作品",
+      "Delete work",
+      "Supprimer l’œuvre",
+      "Werk löschen",
+      "Elimina l’opera",
+      "Eliminar obra"
+    ],
+    [
+      "domain:product-production",
+      "/panels153",
+      "将永久删除这部作品的方案、制作版本、媒资、发布记录与存档。世界和其他作品保留。此操作不可撤销，建议先导出备份。",
+      "Permanently delete this work’s plans, builds, media, releases and saves. The world and other works are retained. This cannot be undone; export a backup first.",
+      "Supprimer définitivement les plans, builds, médias, versions publiées et sauvegardes de cette œuvre. Le monde et les autres œuvres sont conservés. Action irréversible ; exportez d’abord une sauvegarde.",
+      "Pläne, Builds, Medien, Releases und Spielstände dieses Werks dauerhaft löschen. Die Welt und andere Werke bleiben erhalten. Dies ist unwiderruflich; exportieren Sie zuerst eine Sicherung.",
+      "Elimina definitivamente piani, build, media, versioni e salvataggi di quest’opera. Il mondo e le altre opere vengono conservati. L’azione è irreversibile; esporta prima un backup.",
+      "Eliminar permanentemente los planes, builds, medios, versiones y partidas de esta obra. Se conservan el mundo y otras obras. Es irreversible; exporta primero un respaldo."
+    ],
+    [
+      "domain:product-production",
+      "/panels154",
+      "删除制作草稿“{p0}”？",
+      "Delete production draft “{p0}”?",
+      "Supprimer le brouillon de production « {p0} » ?",
+      "Produktionsentwurf „{p0}“ löschen?",
+      "Eliminare la bozza di produzione “{p0}”?",
+      "¿Eliminar el borrador de producción «{p0}»?"
+    ],
+    [
+      "domain:product-production",
+      "/panels155",
+      "删除草稿",
+      "Delete draft",
+      "Supprimer le brouillon",
+      "Entwurf löschen",
+      "Elimina la bozza",
+      "Eliminar borrador"
+    ],
+    [
+      "domain:product-production",
+      "/panels156",
+      "只删除这份尚未开始制作的方案。原小说、世界及其他制作记录保留；已有执行记录的版本不能在这里删除。",
+      "Delete only this plan whose production has not started. The original novel, world and other production records are retained. Versions with execution records cannot be deleted here.",
+      "Supprimer uniquement ce plan dont la production n’a pas commencé. Le roman original, le monde et les autres productions sont conservés. Les versions ayant des traces d’exécution ne peuvent être supprimées ici.",
+      "Nur diesen noch nicht gestarteten Produktionsplan löschen. Ursprünglicher Roman, Welt und andere Produktionsaufzeichnungen bleiben erhalten. Versionen mit Ausführungsdaten können hier nicht gelöscht werden.",
+      "Elimina solo questo piano la cui produzione non è iniziata. Romanzo originale, mondo e altri registri di produzione vengono conservati. Le versioni con registri di esecuzione non possono essere eliminate qui.",
+      "Eliminar solo este plan cuya producción no ha comenzado. Se conservan la novela original, el mundo y otros registros de producción. Las versiones con registros de ejecución no se pueden eliminar aquí."
+    ],
+    [
+      "domain:product-production",
+      "/loadedRevisions",
+      "已载入 {p0} 项修改，将保留 {p1} 张插图。",
+      "Loaded revisions: {p0}; illustrations retained: {p1}.",
+      "Modifications chargées : {p0} ; illustrations conservées : {p1}.",
+      "Geladene Änderungen: {p0}; erhaltene Illustrationen: {p1}.",
+      "Modifiche caricate: {p0}; illustrazioni conservate: {p1}.",
+      "Cambios cargados: {p0}; ilustraciones conservadas: {p1}."
+    ],
+    [
+      "domain:product-production",
+      "/worldVersionExport",
+      "导出不可变版本 v{p0} 的纯语义世界内容。",
+      "Export semantic-only world content from immutable version v{p0}.",
+      "Exporter le contenu purement sémantique du monde depuis la version immuable v{p0}.",
+      "Rein semantische Weltinhalte aus unveränderlicher Version v{p0} exportieren.",
+      "Esporta il contenuto puramente semantico del mondo dalla versione immutabile v{p0}.",
+      "Exportar el contenido puramente semántico del mundo desde la versión inmutable v{p0}."
+    ],
+    [
+      "domain:product-production",
+      "/localPublishing",
+      "本地发布",
+      "Local publishing",
+      "Publication locale",
+      "Lokale Veröffentlichung",
+      "Pubblicazione locale",
+      "Publicación local"
+    ],
+    [
+      "domain:product-production",
+      "/candidateSubmission",
+      "本地资格通过不等于已获推荐；远程社区仍需作者显式提交和人工审核。候选包 {p0} · 纯文字降级可完整通关。",
+      "Local eligibility is not a recommendation; remote community submission still requires the author’s explicit action and human review. Candidate package: {p0} · Text-only fallback supports a complete playthrough.",
+      "L’éligibilité locale n’est pas une recommandation ; la communauté distante exige toujours un envoi explicite de l’auteur et une revue humaine. Paquet candidat : {p0} · Le mode texte seul permet un parcours complet.",
+      "Lokale Eignung ist keine Empfehlung; die entfernte Community verlangt weiterhin ausdrückliche Einreichung durch den Autor und menschliche Prüfung. Kandidatenpaket: {p0} · Vollständig im reinen Textmodus spielbar.",
+      "L’idoneità locale non è una raccomandazione; la comunità remota richiede ancora invio esplicito dell’autore e revisione umana. Pacchetto candidato: {p0} · La modalità solo testo consente un percorso completo.",
+      "La idoneidad local no es una recomendación; la comunidad remota aún exige envío explícito del autor y revisión humana. Paquete candidato: {p0} · El modo solo texto permite completar la partida."
+    ],
+    [
+      "domain:product-production",
+      "/visualQaHeading",
+      "视觉质检：",
+      "Visual QA:",
+      "Contrôle visuel :",
+      "Bildprüfung:",
+      "Controllo visivo:",
+      "Control visual:"
+    ],
+    [
+      "domain:product-production",
+      "/visualAccept",
+      "接受",
+      "Accept",
+      "Accepter",
+      "Annehmen",
+      "Accetta",
+      "Aceptar"
+    ],
+    [
+      "domain:product-production",
+      "/visualRevise",
+      "修订",
+      "Revise",
+      "Réviser",
+      "Überarbeiten",
+      "Rivedi",
+      "Revisar"
+    ],
+    [
+      "domain:product-production",
+      "/visualReplace",
+      "替换",
+      "Replace",
+      "Remplacer",
+      "Ersetzen",
+      "Sostituisci",
+      "Sustituir"
+    ],
+    [
+      "domain:product-production",
+      "/visualHumanReview",
+      "人工审查",
+      "Human review",
+      "Revue humaine",
+      "Menschliche Prüfung",
+      "Revisione umana",
+      "Revisión humana"
+    ],
+    [
+      "domain:product-production",
+      "/visualTextFallback",
+      "纯文字降级，无需审图",
+      "Text-only fallback; image review not applicable",
+      "Mode texte seul ; revue d’image sans objet",
+      "Reiner Textmodus; Bildprüfung nicht anwendbar",
+      "Modalità solo testo; revisione immagini non applicabile",
+      "Modo solo texto; revisión de imágenes no aplicable"
+    ],
+    [
+      "domain:product-production",
+      "/visualRequirementFit",
+      "需求符合度",
+      "Requirement fit",
+      "Conformité aux exigences",
+      "Anforderungserfüllung",
+      "Conformità ai requisiti",
+      "Cumplimiento de requisitos"
+    ],
+    [
+      "domain:product-production",
+      "/visualIdentityContinuity",
+      "身份连续性",
+      "Identity continuity",
+      "Continuité d’identité",
+      "Identitätskontinuität",
+      "Continuità dell’identità",
+      "Continuidad de identidad"
+    ],
+    [
+      "domain:product-production",
+      "/visualStyleContinuity",
+      "风格连续性",
+      "Style continuity",
+      "Continuité stylistique",
+      "Stilkontinuität",
+      "Continuità stilistica",
+      "Continuidad de estilo"
+    ],
+    [
+      "domain:product-production",
+      "/visualComposition",
+      "构图",
+      "Composition",
+      "Composition",
+      "Komposition",
+      "Composizione",
+      "Composición"
+    ],
+    [
+      "domain:product-production",
+      "/visualTechnicalCleanliness",
+      "技术洁净度",
+      "Technical cleanliness",
+      "Propreté technique",
+      "Technische Fehlerfreiheit",
+      "Pulizia tecnica",
+      "Limpieza técnica"
+    ],
+    [
+      "domain:product-production",
+      "/visualIdentity",
+      "身份",
+      "Identity",
+      "Identité",
+      "Identität",
+      "Identità",
+      "Identidad"
+    ],
+    [
+      "domain:product-production",
+      "/visualSetting",
+      "设定",
+      "Setting",
+      "Univers",
+      "Schauplatz",
+      "Ambientazione",
+      "Ambientación"
+    ],
+    [
+      "domain:product-production",
+      "/visualStyle",
+      "风格",
+      "Style",
+      "Style",
+      "Stil",
+      "Stile",
+      "Estilo"
+    ],
+    [
+      "domain:product-production",
+      "/visualSpoiler",
+      "剧透",
+      "Spoiler",
+      "Divulgâchage",
+      "Spoiler",
+      "Spoiler",
+      "Revelación"
+    ],
+    [
+      "domain:product-production",
+      "/visualArtifact",
+      "图像伪影",
+      "Image artifact",
+      "Artefact d’image",
+      "Bildartefakt",
+      "Artefatto dell’immagine",
+      "Artefacto de imagen"
+    ],
+    [
+      "domain:product-production",
+      "/visualText",
+      "图中文字",
+      "Text in image",
+      "Texte dans l’image",
+      "Text im Bild",
+      "Testo nell’immagine",
+      "Texto en la imagen"
+    ],
+    [
+      "domain:product-production",
+      "/visualAccessibility",
+      "无障碍",
+      "Accessibility",
+      "Accessibilité",
+      "Barrierefreiheit",
+      "Accessibilità",
+      "Accesibilidad"
+    ],
+    [
+      "domain:product-production",
+      "/mediaBackground",
+      "背景",
+      "Background",
+      "Décor",
+      "Hintergrund",
+      "Sfondo",
+      "Fondo"
+    ],
+    [
+      "domain:product-production",
+      "/mediaPortrait",
+      "人物立绘",
+      "Character portrait",
+      "Portrait de personnage",
+      "Figurenporträt",
+      "Ritratto del personaggio",
+      "Retrato del personaje"
+    ],
+    [
+      "domain:product-production",
+      "/mediaCg",
+      "剧情插图",
+      "Story illustration",
+      "Illustration narrative",
+      "Handlungsillustration",
+      "Illustrazione narrativa",
+      "Ilustración narrativa"
+    ],
+    [
+      "domain:product-production",
+      "/mediaCover",
+      "封面",
+      "Cover",
+      "Couverture",
+      "Cover",
+      "Copertina",
+      "Portada"
+    ],
+    [
+      "domain:product-production",
+      "/mediaItem",
+      "物品插图",
+      "Item illustration",
+      "Illustration d’objet",
+      "Gegenstandsillustration",
+      "Illustrazione dell’oggetto",
+      "Ilustración del objeto"
+    ],
+    [
+      "domain:product-production",
+      "/mediaIcon",
+      "图标",
+      "Icon",
+      "Icône",
+      "Symbol",
+      "Icona",
+      "Icono"
+    ],
+    [
+      "domain:product-production",
+      "/worldUseAvg",
+      "AVG",
+      "Visual novel",
+      "Roman visuel",
+      "Visual Novel",
+      "Romanzo visivo",
+      "Novela visual"
     ]
   ]
 }

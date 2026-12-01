@@ -1,3 +1,5 @@
+import { getLang, setLang } from '../../src/i18n'
+import { productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,6 +18,7 @@ import { createSfqa021WorldSharingCarrierV1 as fixture } from '../helpers/sfqa02
 let root: Root, host: HTMLDivElement
 const releasePending: (() => void)[] = []
 const imported = vi.fn()
+const native = (key: ProductProductionKey) => productProductionText(getLang(), key)
 function deferred() {
   let resolve!: () => void
   const promise = new Promise<void>(done => { resolve = done })
@@ -53,10 +56,10 @@ async function chooseFile(file: File) {
 }
 async function ready(wire: string) {
   await chooseFile(inputFile(wire))
-  await waitFor(() => host.querySelector('[data-testid="world-package-preview"]')?.textContent?.includes('分享包预检通过') === true, 'verified file preview')
+  await waitFor(() => host.querySelector('[data-testid="world-package-preview"]')?.textContent?.includes(native('panels142')) === true, 'verified file preview')
 }
 function sourceSelect() {
-  const value = host.querySelector<HTMLSelectElement>('select[aria-label="选择来源声明"]')
+  const value = host.querySelector<HTMLSelectElement>(`select[aria-label="${native('panels128')}"]`)
   if (!value) throw Error('Missing explicit R:D source picker')
   return value
 }
@@ -77,17 +80,20 @@ async function packetB(f: Awaited<ReturnType<typeof fixture>>) {
 }
 
 beforeEach(async () => {
+  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1')
+  setLang('zh-CN')
   await db.delete(); await db.open(); imported.mockReset()
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('F3 isolated UI forbids network/model requests'))
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
 afterEach(async () => {
   await act(async () => { releasePending.splice(0).forEach(resolve => resolve()); await Promise.resolve() })
-  await act(async () => root.unmount()); host.remove(); db.close(); vi.restoreAllMocks()
+  await act(async () => root.unmount()); host.remove(); db.close(); setLang('zh-CN'); history.replaceState(null, '', '/'); vi.unstubAllEnvs(); vi.restoreAllMocks()
 })
 
 describe('SFQA021 F3 · real World source library UI', () => {
   it('installs remix=false readonly without domain writes, retains both same-R declarations and exact original exports, and still shares its independent own R', async () => {
+    setLang('en')
     const f = await fixture(3), target = await owner('来源库当前世界')
     const revision = await createWorldRevision({ scope: target.scope, label: '独立作者原版', formatVersion: 3 })
     const ownRelease = await publishWorldRevision(revision.id!)
@@ -97,40 +103,51 @@ describe('SFQA021 F3 · real World source library UI', () => {
     const ownDownload = vi.spyOn(packages, 'downloadWorldPackage').mockImplementation(() => {})
     const wireA = JSON.stringify(f.pkg, null, 2) + '\n', b = await packetB(f), wireB = JSON.stringify(b)
     await mount(target.project); await ready(wireA)
-    expect(button('确认导入纯语义世界').disabled).toBe(true)
-    await click('保存为只读来源')
-    await waitFor(() => Boolean(host.textContent?.includes('已保存只读来源')), 'real readonly install acknowledged')
+    expect(button(native('panels149')).disabled).toBe(true)
+    await click(native('panels146'))
+    await waitFor(() => Boolean(host.textContent?.includes(native('panels98'))), 'real readonly install acknowledged')
     await waitFor(() => sourceSelect().options.length === 2, 'one verified source plus empty choice')
-    expect(sourceSelect().value).toBe(''); expect(button('下载所选原来源包').disabled).toBe(true)
+    expect(sourceSelect().value).toBe(''); expect(button(native('panels134')).disabled).toBe(true)
     expect(await db.projects.count()).toBe(beforeRoots); expect(await db.worlds.get(target.scope.worldId)).toEqual(beforeWorld)
     expect(await Promise.all(PROJECT_TABLES.filter(spec => spec.worldSemantic).map(spec => spec.table.toArray()))).toEqual(semanticBefore)
     expect(await db.worldDerivations.count()).toBe(0); expect(await db.agentRuns.count()).toBe(0); expect(imported).not.toHaveBeenCalled()
     const choicesA = await receipts.listWorldSourceReceiptsV1(target.scope), keyA = choicesA[0].key
     await selectSource(keyA)
-    expect(sourceDetails()?.textContent).toContain('跑团：允许')
-    expect(sourceDetails()?.querySelector('[aria-label="来源署名要求"]')?.textContent).toBe(f.pkg.manifest.attribution)
-    await click('下载所选原来源包')
+    expect(sourceDetails()?.textContent).toContain(native('panels89') + native('labelSeparator') + native('panels139'))
+    expect(sourceDetails()?.querySelector(`[aria-label="${native('panels137')}"]`)?.textContent).toBe(f.pkg.manifest.attribution)
+    await click(native('panels134'))
     await waitFor(() => download.mock.calls.length === 1, 'actual selected raw wire exporter')
     expect(download.mock.calls[0][0]).toBe(wireA)
-    await ready(wireB); await click('保存为只读来源')
+    await ready(wireB); await click(native('panels146'))
     await waitFor(() => sourceSelect().options.length === 3, 'two distinct same-R declarations')
-    expect(sourceSelect().value).toBe(keyA); expect(sourceDetails()?.textContent).toContain('跑团：允许')
+    expect(sourceSelect().value).toBe(keyA); expect(sourceDetails()?.textContent).toContain(native('panels89') + native('labelSeparator') + native('panels139'))
     const choices = await receipts.listWorldSourceReceiptsV1(target.scope), second = choices.find(choice => choice.key !== keyA)
     if (!second) throw Error('Missing real second D')
     expect(choices[0].releaseUid).toBe(choices[1].releaseUid)
-    await selectSource(second.key); expect(sourceDetails()?.textContent).toContain('跑团：不允许')
-    expect(sourceDetails()?.textContent).toContain('AVG：允许')
-    await click('下载所选原来源包'); await waitFor(() => download.mock.calls.length === 2, 'exact second raw export')
+    await selectSource(second.key); expect(sourceDetails()?.textContent).toContain(native('panels89') + native('labelSeparator') + native('panels140'))
+    expect(sourceDetails()?.textContent).toContain(native('worldUseAvg') + native('labelSeparator') + native('panels139'))
+    await click(native('panels134')); await waitFor(() => download.mock.calls.length === 2, 'exact second raw export')
     expect(download.mock.calls[1][0]).toBe(wireB)
-    const author = host.querySelector<HTMLInputElement>('input[placeholder="例如：林岚"]')!
+    const author = host.querySelector<HTMLInputElement>(`input[placeholder="${native('panels113')}"]`)!
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(author, '独立作者')
       author.dispatchEvent(new Event('input', { bubbles: true }))
     })
-    await waitFor(() => !button('下载世界分享包').disabled, 'independent own R share available')
-    await click('下载世界分享包'); await waitFor(() => ownDownload.mock.calls.length === 1, 'existing own-R create API still usable')
+    await waitFor(() => !button(native('panels119')).disabled, 'independent own R share available')
+    await click(native('panels119')); await waitFor(() => ownDownload.mock.calls.length === 1, 'existing own-R create API still usable')
     expect(ownDownload.mock.calls[0][0].manifest.releaseHash).toBe(ownRelease.contentHash)
     expect(ownDownload.mock.calls[0][0].manifest.authorName).toBe('独立作者')
+    const reads = vi.spyOn(receipts, 'listWorldSourceReceiptsV1')
+    for (const locale of ['fr', 'de', 'it', 'es'] as const) {
+      await act(async () => setLang(locale))
+      expect(sourceSelect().value).toBe(second.key)
+      expect(host.textContent).toContain(native('panels124'))
+      expect(sourceDetails()?.querySelector(`[aria-label="${native('panels137')}"]`)?.textContent).toBe(b.manifest.attribution)
+      expect(author.value).toBe('独立作者')
+    }
+    expect(reads).not.toHaveBeenCalled()
+    expect(ownDownload).toHaveBeenCalledTimes(1)
+    expect(download).toHaveBeenCalledTimes(2)
   })
 
   it('requires an explicit World for readonly installation and rejects invalid or over-budget files without any write', async () => {

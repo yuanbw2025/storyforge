@@ -110,6 +110,12 @@ export function plan(paths, exists = existsSync) {
       'tests/regression/R-PRODUCTPROD1E-workspace-load-ui.test.tsx', 'tests/regression/R-QUALITY005-studio-first-production-refresh.test.tsx')
     typeConfigs.push('tsconfig.json')
   }
+  if (paths.some(path => /^src\/i18n\/(?:product-production\.|domains\/product-production\/)/.test(path)
+    || /^src\/components\/product\/(?:TextAdventureMediaReview|TextAdventureContentRevisionPanel|TextAdventurePackagePanel|WorldSharingPanel|ProductDeleteButton|ProductProductionNotice)\.tsx$/.test(path))) {
+    units.push('tests/regression/R-I18N-product-surfaces.test.tsx', 'tests/regression/R-TEXTADV7-package-panel.test.tsx',
+      'tests/regression/R-SFQA021-world-sharing-readonly-entry.test.tsx')
+    typeConfigs.push('tsconfig.json')
+  }
   if (paths.some(path => /^src\/(?:components\/account\/|lib\/account\/client-account\.|i18n\/(?:client-account\.|domains\/client-account\/))/.test(path)
     || path === 'src/components/settings/LanguageSelector.tsx')) {
     units.push('tests/regression/R-I18N-client-account-ui.test.tsx', 'tests/regression/R-CLIENT-ACCOUNT-email-login.test.ts',

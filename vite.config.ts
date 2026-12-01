@@ -220,7 +220,8 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/native-client\/[^/]+\.json$/.test(id)) return 'i18n-native-client'
   if (/\/src\/i18n\/domains\/client-account\/[^/]+\.json$/.test(id)) return 'i18n-client-account'
   if (/\/src\/i18n\/domains\/client-feedback\/[^/]+\.json$/.test(id)) return 'i18n-client-feedback'
-  if (/\/src\/i18n\/domains\/product-production\/[^/]+\.json$/.test(id)) return 'i18n-product-production'
+  const productionLocale = /\/src\/i18n\/domains\/product-production\/([^/]+)\.json$/.exec(id)
+  if (productionLocale) return `i18n-product-production-${productionLocale[1]}`
   if (/\/src\/i18n\/domains\/story-arc-generation\/[^/]+\.json$/.test(id)) return 'i18n-story-arc-generation'
   if (/\/src\/i18n\/domains\/theme-ui\/[^/]+\.json$/.test(id)) return 'i18n-theme-ui'
   if (/\/src\/i18n\/domains\/detail-ui\/[^/]+\.json$/.test(id)) return 'i18n-detail-ui'

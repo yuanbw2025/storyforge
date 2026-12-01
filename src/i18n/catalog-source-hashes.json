@@ -912,13 +912,13 @@
       }
     },
     "domain:product-production": {
-      "sourceHash": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a",
+      "sourceHash": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d",
       "translationSourceHashes": {
-        "en": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a",
-        "fr": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a",
-        "de": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a",
-        "it": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a",
-        "es": "ff34e84b9fbed938f15ef67341949057e5bb49872a7b4f53dc5f2749899c468a"
+        "en": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d",
+        "fr": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d",
+        "de": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d",
+        "it": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d",
+        "es": "b41e68fff8ea114eb50afa90ae63f67a3f544b4dd2c5fc2e9e13294f62980e5d"
       }
     }
   }

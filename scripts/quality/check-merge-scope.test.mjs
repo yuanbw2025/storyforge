@@ -1359,3 +1359,15 @@ test('comic resources, art, standalone movie and shared source reads select the 
     if(file==='src/hooks/useAdaptationSourceContent.ts')assert.ok(selected.units.includes('tests/regression/R-I18N-screenplay.test.tsx'))
   }
 })
+
+test('product translations retain revision consent, destructive dialogs, package and World source consumers', () => {
+  for (const path of ['src/i18n/domains/product-production/fr.json', 'src/i18n/product-production.ts',
+    'src/components/product/ProductProductionNotice.tsx', 'src/components/product/TextAdventureMediaReview.tsx',
+    'src/components/product/TextAdventureContentRevisionPanel.tsx', 'src/components/product/TextAdventurePackagePanel.tsx',
+    'src/components/product/WorldSharingPanel.tsx', 'src/components/product/ProductDeleteButton.tsx']) {
+    const selected = plan([path], present)
+    for (const unit of ['R-I18N-product-surfaces.test.tsx', 'R-TEXTADV7-package-panel.test.tsx',
+      'R-SFQA021-world-sharing-readonly-entry.test.tsx']) assert.ok(selected.units.includes('tests/regression/' + unit), path + ': ' + unit)
+    assert.ok(selected.typeConfigs.includes('tsconfig.json'))
+  }
+})
