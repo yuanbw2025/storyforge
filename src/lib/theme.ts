@@ -14,6 +14,12 @@ export const THEME_OPTIONS = [
     "group": "浅色"
   },
   {
+    "id": "storyforge-copy",
+    "name": "青绿山水 · 副本",
+    "description": "青绿山水的独立设计副本。",
+    "group": "浅色"
+  },
+  {
     "id": "river-mountains",
     "name": "碧水群山",
     "description": "写实群山与碧水长河，可调纸面底板。",
@@ -36,12 +42,6 @@ export const THEME_OPTIONS = [
     "name": "林间晨雾",
     "description": "林间溪流与清晨金光，可调纸面底板。",
     "group": "混合"
-  },
-  {
-    "id": "warm-xuan",
-    "name": "暖宣淡墨",
-    "description": "统一毛笔楷书、暖白宣纸与淡墨山影。",
-    "group": "浅色"
   },
   {
     "id": "warm-xuan-wenkai",
@@ -157,8 +157,8 @@ export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 /** Device-only surface preferences; they never enter Work/World backups. */
 const WORKSPACE_OPACITY_KEY = 'storyforge-workspace-opacity-v1'
 const WORKSPACE_OPACITY_DEFAULTS: Partial<Record<StoryForgeTheme, number>> = {
-  storyforge: 100, 'river-mountains': 100, inkwash: 100, 'rain-study': 100, 'forest-dawn': 100, ember: 100,
-  'warm-xuan': 100, 'warm-xuan-wenkai': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
+  storyforge: 100, 'storyforge-copy': 100, 'river-mountains': 100, inkwash: 100, 'rain-study': 100, 'forest-dawn': 100, ember: 100,
+  'warm-xuan-wenkai': 100, 'celadon-ink': 100, 'fountain-blue': 100, 'sepia-paper': 100,
   'jade-stones': 100, 'cinnabar-ink': 100, 'qinglan-lake': 100,
 }
 export const MIN_WORKSPACE_OPACITY = 0
@@ -196,7 +196,7 @@ function restoreWorkspaceOpacity(theme: StoryForgeTheme) {
 function applyWorkspaceOpacityStyles(theme: StoryForgeTheme, value: number) {
   document.documentElement.setAttribute('data-workspace-opacity', String(value))
   document.documentElement.style.setProperty('--workspace-panel-opacity', `${value}%`)
-  if ((theme === 'storyforge' || theme === 'river-mountains' || theme === 'forest-dawn') && value < 50) document.documentElement.setAttribute('data-workspace-ink', 'light')
+  if ((theme === 'storyforge' || theme === 'storyforge-copy' || theme === 'river-mountains' || theme === 'forest-dawn') && value < 50) document.documentElement.setAttribute('data-workspace-ink', 'light')
   else document.documentElement.removeAttribute('data-workspace-ink')
 }
 
@@ -231,6 +231,8 @@ export function subscribeThemeWorkspaceOpacity(onChange: () => void) {
 }
 
 export function resolveStoryForgeTheme(savedTheme: string | null): StoryForgeTheme {
+  // Retired brush theme: keep existing devices on the requested standard green theme.
+  if (savedTheme === 'warm-xuan') return 'storyforge'
   return THEME_OPTIONS.find(theme => theme.id === savedTheme)?.id ?? DEFAULT_THEME
 }
 export function applyStoryForgeTheme(theme: StoryForgeTheme) {
