@@ -1,3 +1,6 @@
+import { atlasBiomeArea } from './footprint'
+import { drawAtlasSettlement } from './settlements'
+import { drawAtlasRegions } from './regions'
 import { DEFAULT_ATLAS_LAYERS, type AtlasLayers } from './layers'
 import { stamp } from './symbols'
 import { terrainWash } from './relief'
@@ -389,7 +392,7 @@ export function drawTerrain(
         top = Math.min(...ys),
         bottom = Math.max(...ys)
       const patch = line(f.points, true)
-      if (k !== 'ridge' && f.points.length >= 5 && right - left > 22 && bottom - top > 20) {
+      if (k !== 'ridge' && atlasBiomeArea(f)) {
         const spacing = k === 'wood' ? 8 : 12
         for (let v = top; v < bottom; v += spacing)
           for (let u = left; u < right; u += spacing) {
@@ -443,6 +446,7 @@ export function drawTerrain(
       c.setLineDash([])
     }
   c.restore()
+  if (layers.regionAreas) drawAtlasRegions(c, g, seed, false, layers.waterBodies)
   // Roads include bridges and sea routes, so their lines must cross water.
   if (layers.roads) for (const f of features) if (f.kind === 'road' || f.kind === 'seaRoute') {
     const path = line(f.points)
@@ -595,7 +599,7 @@ export function drawLabels(
       ? [(Math.min(...f.points.map(p => p[0])) + Math.max(...f.points.map(p => p[0]))) / 2,
         Math.min(...f.points.map(p => p[1])) + 18]
       : f.kind === 'region' ? atlasRegionLabelPoint(f.points)
-      : f.kind === 'water' || (['wood', 'marsh', 'desert'].includes(f.kind) && f.points.length >= 5)
+      : f.kind === 'water' || atlasBiomeArea(f)
       ? f.points.reduce(([x, y], [u, v]) => [x + u / f.points.length, y + v / f.points.length], [0, 0])
       : f.points[Math.floor(f.points.length / 2)]
     const fortress = f.kind === 'fortress'
@@ -605,29 +609,14 @@ export function drawLabels(
       area = f.kind === 'region' || f.kind === 'land' || realm,
       water = f.kind === 'sea' || f.kind === 'water'
     if (f.kind === 'water' && !layers.waterBodies) continue
-    if (landmark && layers.burgIcons) {
-      const r = 2.6 / Math.sqrt(zoom)
-      c.fillStyle = '#f2e4c0'
-      c.strokeStyle = '#675344'
-      c.lineWidth = 0.8 / Math.sqrt(zoom)
-      const marker = line(
-        [
-          [x, y - r],
-          [x + r, y],
-          [x, y + r],
-          [x - r, y],
-        ],
-        true,
-      )
-      c.fill(marker)
-      c.stroke(marker)
-    }
+    if (landmark && layers.burgIcons) drawAtlasSettlement(c, f, zoom, sketch)
     if (!sketch && city && layers.burgIcons && options.sheet && f.rank < 2)
       stamp(c, options.sheet, fortress ? 6 : f.rank === 0 ? 4 : 5, x, y, f.rank === 0 ? 24 : 15)
     if (!sketch && city && layers.burgIcons && f.rank === 0 && !illustrated) {
       castle(c, x, y)
     }
     if (city && layers.burgIcons) {
+      if (sketch || !options.sheet || f.rank === 2) drawAtlasSettlement(c, f, zoom, sketch)
       const r = (f.rank === 0 ? 2.65 : 1.65) / Math.sqrt(zoom)
       c.fillStyle = sketch ? '#ebddb9' : '#ffefc5'
       c.strokeStyle = sketch ? '#584833' : '#664e3d'
@@ -671,9 +660,9 @@ export function drawLabels(
     const labelPositions =
       city || landmark
         ? [
-            [5, 1],
-            [-width - 5, 1],
-            [-width / 2, -size * 0.65],
+            [10, 3],
+            [-width - 10, 3],
+            [-width / 2, -size * 0.8 - 8],
             [-width / 2, size * 1.4],
           ]
         : [[-width / 2, 0], [-width / 2, size * 1.4], [-width / 2, -size * 1.4]]

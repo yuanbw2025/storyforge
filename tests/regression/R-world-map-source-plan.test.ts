@@ -33,7 +33,8 @@ describe('有据地理关系成为项目自动制图能力', () => {
     expect(atlasRingContains(city.points[0], island.points)).toBe(true)
     expect(features.find(f => f.name === '北国')?.kind).toBe('region')
     expect(features.some(f => f.name === '幽雾')).toBe(false)
-    expect(features.filter(f => f.kind === 'wood' && f.name === '').length).toBe(3)
+    expect(features.filter(f => f.kind === 'wood' && f.points.length >= 3).length).toBe(3)
+    expect(features.find(f => f.name === '松林')?.points.length).toBeGreaterThan(3)
     expect(features.find(f => f.name === '岚谷')!.points[0][1]).toBeLessThan(city.points[0][1])
     expect(map.atlasQuality?.changes.some(c => c.action.includes('岛面'))).toBe(true)
     expect(map.atlasQuality?.changes.every(c => source.includes(c.quote))).toBe(true)
@@ -97,6 +98,12 @@ describe('有据地理关系成为项目自动制图能力', () => {
     expect(features.some(f => f.name === '云洲' && f.kind === 'land')).toBe(true)
     expect(features.some(f => f.name === '青屿' && f.kind === 'land')).toBe(true)
     expect(map.atlasQuality?.issues.some(i => i.severity === 'error')).toBe(false)
+  })
+  it('已有带状林地保持端点，不用补面覆盖作者提供的线状范围',()=>{
+    const raw=proposal()
+    raw.planes[0].features.push(['wood','松林',1,'120,140 320,160'])
+    const map=parseAtlasDraft(JSON.stringify(raw),source,{requireSourcePlan:true})
+    expect(map.atlasScene!.planes[0].geometry.features.find(f=>f.name==='松林')?.points).toEqual([[120,140],[320,160]])
   })
   it('纠正错误引用段落；未支持的归属和模型新增地名不成为世界事实', () => {
     const raw = proposal()

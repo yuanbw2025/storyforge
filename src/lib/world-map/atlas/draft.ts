@@ -5,6 +5,7 @@ import { parseAtlasScene } from './scene'
 import { atlasSourceAnchors, parseAtlasSourcePlan } from './source-plan'
 import { refineAtlasScene } from './refine'
 import { normalizeAtlasRows } from './normalize'
+import { atlasMissingMaterials } from './coverage'
 
 /** In this experimental view the model proposes spatial composition. Coordinates
  * remain inferred, including when a feature's name occurs in the source. */
@@ -23,7 +24,7 @@ landscapes 每行 ["位面名","所属地点","wood/ridge/marsh/desert","sparse/
 先判断空间结构：资料没有独立位面时，planes 只放一个主体空间；资料确有独立位面、诸天或秘境时，用不同 planes 保存各自完整地理，不把它们画成并排矩形。primaryPlane 选择作品主要活动的主体世界，打开地图先完整显示它；目标名称已指向某个位面或地区时，只生成那个目标。合并同一空间的别名、尊称和简称，不因名称不同重复创建位面。只有确为独立空间的名称才可用作 plane.name。planes 最多16项，全部图层合计最多300个要素；优先保证主体地图的地形和地点覆盖。
 每个 plane 有独立的1200×700完整画布，左上0,0，右下1200,700，内部北向上。所有要素必须在该画布内。主地图要充分使用整幅画布，不为其它位面预留分格或空白。主体大陆至少30个轮廓折点，包含自然的海湾、半岛、岛屿与海峡；海岸不要画成几何圆饼。大洲和每座海岛用 land 闭环，允许大陆沿画布边缘延伸。湖泊、内海和海峡用 water 多边形表现真实水面。资料中重要的山脉、森林、沼泽和荒漠必须用地形要素绘制，不只是写地名。每个图层至少有一个 land；没有可确认陆地轮廓的幽冥或特殊空间可用一个覆盖完整画布的 realm 示意面，禁止一个图层出现多个 realm 分区框。
 所有坐标都是交给作者确认的推测布局。尊重资料中的沿岸、岛屿、河口、山口、道路和疆域关系；不得编造地名、聚落、道路或原文未支持的空间联系。未命名的自然地形用空名称。只有原文给出某处空间入口时，才在对应地点用 landmark 标出通往其它位面的入口；没有入口坐标依据时不要随意造传送点。城镇、山门、国家和岛屿不要混为同一种要素。已知地名在各自图层只出现一次。
-features 每行固定四项：类型、中文地名、标注级别0/1/2（0最重要）、坐标字符串。每个点为 x,y，点之间用空格。city=城镇点；fortress=关隘或要塞点；landmark=山门寺院遗迹等地标点；sea=水域文字点。这四类必须且只能有一个坐标。region=地区文字锚点或至少三点的范围面，范围只定位文字，不生成陆地或国界，不能用两点折线。land、realm、water 是至少三点的面，不接受两个对角点简写矩形。ridge=山脊线；river=从源到口的河流线；road=道路；seaRoute=海上航线；wall=人工城墙；border=国界；province=省界；passage=空间通路；rift=天然天壑。线至少两点。wood=林带；marsh=湿地；desert=荒漠，优先至少五点面，狭窄带可用两点线。只有资料明确政治疆界时才画 border/province。
+features 每行固定四项：类型、中文地名、标注级别0/1/2（0最重要）、坐标字符串。每个点为 x,y，点之间用空格。city=城镇点；fortress=关隘或要塞点；landmark=山门寺院遗迹等地标点；sea=水域文字点。这四类必须且只能有一个坐标。region=地区文字锚点或至少三点的范围面，范围只定位文字，不生成陆地或国界，不能用两点折线。land、realm、water 是至少三点的面，不接受两个对角点简写矩形。ridge=山脊线；river=从源到口的河流线；road=道路；seaRoute=海上航线；wall=人工城墙；border=国界；province=省界；passage=空间通路；rift=天然天壑。线至少两点。wood=林带；marsh=湿地；desert=荒漠，非共线的三点及以上表示面积范围，狭窄带使用两点线。森林、荒漠和湿地应画出连片范围，不能只有地名标记。只有资料明确政治疆界时才画 border/province。
 海港须紧贴通海水面，河港与河道共用位置，山口沿山链的缺口，陆地上的聚落和地标不能落在海中。道路仅在资料支持的地点间绘制。资料没有确定的轮廓或相对坐标时，可以推测合理地形形状，但全部保留为候选，不能冒充官方地图或测绘。`,
     },
     {
@@ -47,9 +48,10 @@ const semanticKind: Partial<Record<AtlasKind, SpatialEntityKind>> = {
   landmark: 'landmark',
   rift: 'landmark',
 }
-export function atlasReviewPrompt(source: string, target: string, draft: string): ChatMessage[] {
+export function atlasReviewPrompt(source: string, target: string, draft: string, diagnostics = ''): ChatMessage[] {
   const messages = atlasDraftPrompt(source, target)
   return [messages[0], { role: 'user', content: messages[1].content + '\n\n待复核布局（只作候选，不能当作事实来源）：\n' + draft
+    + '\n\n程序初检（属于制图检查结果，不是新世界事实）：\n' + diagnostics
     + '\n请逐项对照原文纠错，并返回同格式完整 JSON。重点：方位关系描述主体相对于对象的方向；“甲南方到达乙”应为甲在乙北方，不能反写。关系不明确就留空，不因名称或同段共现而认定归属。核对每个引文，quote 字段只填 @g编号；名称和上级必须真正在该段出现。避免把联盟覆盖整个世界、把州郡放入别国、把海岛画成文字点。凡缺少陆地轮廓或区域范围应补齐合理推测形状，保留所有有据重要地点。不要删掉原文条件来让几何检查通过；修改相关轮廓使父子归属、方位和落水检查同时满足。最后保留整体连续地图构图，不拼版。' }]
 }
 export function parseAtlasDraft(raw: string, source: string, options: { existingNamesOnly?: boolean; requireSourcePlan?: boolean } = {}): MapGenConfig {
@@ -76,7 +78,12 @@ export function parseAtlasDraft(raw: string, source: string, options: { existing
       planes: configs.map(({ name, config }: { name: string; config: MapGenConfig }) => ({ name, geometry: config.atlasDraft })),
     })
     const refined = sourcePlan ? refineAtlasScene(scene, sourcePlan, 'atlas-' + doc.mapName) : undefined
-    if (refined) { scene = refined.scene; refined.quality.changes.unshift(...formatChanges); refined.quality.issues.unshift(...evidenceIssues) }
+    if (refined) {
+      scene = refined.scene; refined.quality.changes.unshift(...formatChanges); refined.quality.issues.unshift(...evidenceIssues)
+      for(const gap of atlasMissingMaterials(scene,sourcePlan!)) if(!refined.quality.issues.some(i=>i.plane===gap.plane && i.name===gap.name)) {
+        refined.quality.issues.push({plane:gap.plane,name:gap.name,severity:'warning',message:gap.message})
+      }
+    }
     const entities = new Map<string, NonNullable<MapGenConfig['spatialEntities']>[number]>()
     for (const plane of scene.planes) for (const f of plane.geometry.features) {
       const kind = semanticKind[f.kind]

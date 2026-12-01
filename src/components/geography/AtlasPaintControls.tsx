@@ -39,6 +39,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const problem = atlasImageConnectionProblem(connection, config)
     || (aspect < 1 / 3 || aspect > 6 ? '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。' : '')
   const [busy, setBusy] = useState(false), [restoring, setRestoring] = useState(false)
+  const [composition, setComposition] = useState<AtlasPaintPackageV2['rendering']>('complete-v3')
   const [error, setError] = useState(''), [saved, setSaved] = useState(false)
   const [candidateState, setCandidate] = useState<Candidate>()
   const [acceptedState, setAccepted] = useState<Surface>()
@@ -86,7 +87,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     const image = new Image(); image.src = art.image; await image.decode()
     if (epoch.current !== ticket) return
     const render = (enhance: boolean) => {
-      const terrain = enhance ? art.version === 2 ? drawEnhancedAtlas(geometry, seed, image, style, DEFAULT_ATLAS_LAYERS, sheet)
+      const terrain = enhance ? art.version === 2 ? drawEnhancedAtlas(geometry, seed, image, style, DEFAULT_ATLAS_LAYERS, sheet, art.rendering)
         : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, image, 'painted')
         : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, undefined, style)
       const canvas = document.createElement('canvas'); canvas.width = terrain.width; canvas.height = terrain.height
@@ -105,7 +106,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     const timer = window.setTimeout(() => abort.abort(Error('已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
     try {
       const terrain = drawTerrain(geometry, seed, sheet, { ...DEFAULT_ATLAS_LAYERS, rivers: false, roads: false,
-        borders: false, provinces: false, walls: false, rifts: false, passages: false }, undefined, style, false)
+        borders: false, provinces: false, regionAreas: false, walls: false, rifts: false, passages: false }, undefined, style, false)
       const ratio = 1536 / Math.max(geometry.width, geometry.height)
       const width = Math.round(geometry.width * ratio), height = Math.round(geometry.height * ratio)
       const reference = document.createElement('canvas'); reference.width = width; reference.height = height
@@ -114,7 +115,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       if (epoch.current !== ticket) return
       const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config),
         imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
-      await prepare(art, ticket)
+      await prepare({ ...art, rendering: composition }, ticket)
     } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
     finally {
       clearTimeout(timer); if (controller.current === abort) controller.current = null
@@ -141,13 +142,29 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
   const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), '世界地图-增强底图.json')
+  const changeComposition = async (rendering: AtlasPaintPackageV2['rendering']) => {
+    setComposition(rendering)
+    if (candidate?.art.version === 2) { await prepare({ ...candidate.art, rendering }, epoch.current); return }
+    if (!accepted || accepted.art.version !== 2) return
+    const capturedKey = key, art = { ...accepted.art, rendering }, next = { ...accepted, art }
+    setAccepted(next); if (enabled) onChange(next.image, art)
+    if (!ownerKey) return
+    setBusy(true); setError('')
+    try { await saveAtlasView(ownerKey, art); if (currentKey.current === capturedKey) setSaved(true) }
+    catch (cause) { if (currentKey.current === capturedKey) { setSaved(false); setError(String(cause)) } }
+    finally { if (currentKey.current === capturedKey) setBusy(false) }
+  }
   return <section aria-label="地图美术增强" className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
     <div className="flex flex-wrap items-center gap-3">
       <label>制作方式 <select aria-label="地图制作方式" value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
         const value = event.target.value === 'ai'; setEnabled(value); rememberMode(value)
         onChange(value ? accepted?.image : undefined, value ? accepted?.art : undefined)
       }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native">程序绘制</option><option value="ai">AI 美术增强</option></select></label>
-      <strong role="status">当前显示：{enabled && accepted ? accepted.art.version === 2 ? 'AI 增强（地貌范围约束）' : '旧版图片底图' : '程序绘制'}</strong>
+      <strong role="status">当前显示：{enabled && accepted ? accepted.art.version === 2 ? accepted.art.rendering === 'complete-v3' ? 'AI 完整绘画' : 'AI 分层地貌合成' : '旧版图片底图' : '程序绘制'}</strong>
+      <label>绘画显示 <select aria-label="地图绘画合成" disabled={busy || restoring} value={candidate?.art.version === 2 ? candidate.art.rendering : accepted?.art.version === 2 ? accepted.art.rendering : composition}
+        onChange={event => { void changeComposition(event.target.value as AtlasPaintPackageV2['rendering']) }}>
+        <option value="complete-v3">完整绘画底图</option><option value="masked-v2">分层地貌合成</option>
+      </select></label>
       {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? '已保存到本机' : '仅本次查看'}</span>}
       {restoring && <span>正在恢复本机增强图…</span>}
     </div>
@@ -191,12 +208,14 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     </div>
     {stale && <div role="status" className="mt-2 text-amber-500">地形已变更，旧增强图已暂停使用，当前显示程序地图。可重新生成候选，或先<button onClick={() => exportPackage(stale)}>导出旧底图包</button><button disabled={busy} onClick={() => { void remove() }}>移除旧图</button>。</div>}
     {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted">旧版底图的山林和水面已合在图片内，仅本次查看；可导出保留。移除后恢复独立图层。</p>}
-    {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
+    {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">{accepted.art.rendering === 'complete-v3'
+      ? '完整保留绘画细节；山林与地表合在图内，需切换分层合成或程序绘制后单独筛选。美术地貌细节为模型推测，需核对。'
+      : '山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。'} 本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}
       {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}>清除本机查看缓存</button>}</p>}
     {candidate && <div className="mt-3"><p>比较原版与增强候选。文字、道路、河流和城镇仍由程序绘制，图片不会修改世界设定。</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption>程序原版</figcaption><img src={candidate.original} alt="程序地图原版" className="max-h-72 max-w-full"/></figure>
-        <figure><figcaption>AI 增强候选（已约束地貌范围）</figcaption><img src={candidate.preview} alt="带程序文字的绘画底图候选" className="max-h-72 max-w-full"/></figure></div>
+        <figure><figcaption>{candidate.art.version === 2 && candidate.art.rendering === 'complete-v3' ? 'AI 完整绘画候选（核对地貌细节）' : 'AI 分层地貌候选'}</figcaption><img src={candidate.preview} alt="带程序文字的绘画底图候选" className="max-h-72 max-w-full"/></figure></div>
       <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}>使用此底图</button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
         <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}>导出候选包</button></div>
     </div>}

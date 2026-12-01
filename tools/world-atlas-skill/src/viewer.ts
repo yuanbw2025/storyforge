@@ -73,6 +73,7 @@ async function main() {
         ...DEFAULT_ATLAS_LAYERS,
         rivers: false,
         roads: false,
+        regionAreas: false,
         borders: false,
         provinces: false,
         walls: false,
@@ -97,6 +98,7 @@ async function main() {
   }
   function render(style: any, chosenLayers = layers) {
     const active = useEnhancement && enhanced.has(style);
+    if(active && job.paints?.find((art: any)=>art.style===style)?.rendering==='complete-v3') chosenLayers={...chosenLayers,terrain:true,mountains:true,forests:true};
     const terrain = active
       ? drawEnhancedAtlas(
           geometry,
@@ -105,6 +107,7 @@ async function main() {
           style,
           chosenLayers,
           sheet,
+          job.paints?.find((art: any) => art.style === style)?.rendering,
         )
       : drawTerrain(
           geometry,
@@ -245,10 +248,14 @@ async function main() {
   function update() {
     job.textScale = Number(size.value);
     current = render(select.value);
-    status.textContent =
-      useEnhancement && enhanced.has(select.value)
-        ? "当前显示：AI 增强（地貌范围约束）"
-        : "当前显示：程序绘制";
+    const active = useEnhancement && enhanced.has(select.value);
+    const complete = active && job.paints?.find((art: any) => art.style === select.value)?.rendering === 'complete-v3';
+    status.textContent = active ? complete ? '当前显示：AI 完整绘画（山林合在图内）' : '当前显示：AI 分层地貌合成' : '当前显示：程序绘制';
+    for (const box of details.querySelectorAll<HTMLInputElement>('input[data-layer]')) {
+      const baked = complete && ['terrain','mountains','forests'].includes(box.dataset.layer!);
+      box.disabled = baked; box.checked = baked || layers[box.dataset.layer!];
+      box.title = baked ? '切换为程序绘制后可单独筛选此图层' : '';
+    }
     redraw();
   }
   select.onchange = update;

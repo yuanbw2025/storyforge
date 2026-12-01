@@ -1,3 +1,7 @@
+import { atlasBiomeArea } from './footprint'
+import { drawAtlasRegions } from './regions'
+import { paintedSurface } from './painted-surface'
+import type { AtlasPaintPackageV2 } from './paint-package'
 import { drawTerrain } from './paint'
 import { along, atlasSurfacePaths, line, watercourse } from './paths'
 import type { AtlasGeometry } from './geometry'
@@ -20,8 +24,7 @@ export function atlasMaterialMask(g: AtlasGeometry, seed: string, kind: Material
   c.clip(land, fillRule); for (const outside of outsideWaters) c.clip(outside, 'nonzero')
   c.fillStyle = '#fff'
   for (const f of g.features) if (f.kind === kind) {
-    const xs = f.points.map(p => p[0]), ys = f.points.map(p => p[1])
-    if (kind !== 'ridge' && f.points.length >= 5 && Math.max(...xs) - Math.min(...xs) > 22 && Math.max(...ys) - Math.min(...ys) > 20) {
+    if (kind !== 'ridge' && atlasBiomeArea(f)) {
       c.fill(line(f.points, true))
     } else {
       const radius = kind === 'ridge' ? 30 : kind === 'wood' ? 22 : 30
@@ -53,9 +56,9 @@ export function atlasMaterialMask(g: AtlasGeometry, seed: string, kind: Material
  * A high-pass-only overlay discarded modeled slopes and retained old symbols.
  * Lowland color remains a reduced wash; geographic paths and layers stay canonical. */
 export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLImageElement,
-  style: AtlasViewStyle, layers: AtlasLayers, sheet?: HTMLImageElement) {
+  style: AtlasViewStyle, layers: AtlasLayers, sheet?: HTMLImageElement, rendering: AtlasPaintPackageV2['rendering'] = 'masked-v2') {
   const canvas = drawTerrain(g, seed, sheet, { ...layers, mountains: false, forests: false,
-    rivers: false, roads: false, borders: false, provinces: false, walls: false, passages: false, rifts: false }, undefined, style)
+    rivers: false, roads: false, regionAreas: false, borders: false, provinces: false, walls: false, passages: false, rifts: false }, undefined, style)
   const c = canvas.getContext('2d')!, sx = canvas.width / g.width, sy = canvas.height / g.height
   c.setTransform(sx, 0, 0, sy, 0, 0)
   const { land, outsideWaters, fillRule } = atlasSurfacePaths(g, seed, layers.waterBodies)
@@ -65,8 +68,16 @@ export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLIma
   material.height = Math.ceil(g.height * materialScale)
   const mc = material.getContext('2d')!
   mc.drawImage(image, 0, 0, material.width, material.height)
+  const complete = rendering === 'complete-v3'
+  const fullSurface = complete ? paintedSurface(image, g, seed) : undefined
+  if (fullSurface) {
+    // Only ocean-coloured pixels may supply sea texture. The original land/water
+    // paths still decide the coastline and prevent newly painted islands.
+    c.drawImage(fullSurface.water,0,0,g.width,g.height)
+  }
   c.save(); c.clip(land, fillRule); for (const outside of outsideWaters) c.clip(outside, 'nonzero')
-  if (layers.terrain) {
+  if (fullSurface) c.drawImage(fullSurface.land,0,0,g.width,g.height)
+  if (!complete && layers.terrain) {
     // Repeated reduction removes object silhouettes before colour blending.
     const wash = document.createElement('canvas'); wash.width = 24; wash.height = Math.max(1, Math.round(24 * g.height / g.width))
     wash.getContext('2d')!.drawImage(image, 0, 0, wash.width, wash.height)
@@ -76,7 +87,7 @@ export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLIma
   }
   for (const [kind, visible] of [['ridge', layers.mountains], ['wood', layers.forests],
     ['desert', layers.terrain], ['marsh', layers.terrain]] as const) {
-    if (!visible) continue
+    if (!visible || complete) continue
     const mask = atlasMaterialMask(g, seed, kind)
     const piece = document.createElement('canvas'); piece.width = mask.width; piece.height = mask.height
     const pc = piece.getContext('2d')!
@@ -99,6 +110,7 @@ export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLIma
     }
   }
   c.restore()
+  if (layers.regionAreas) drawAtlasRegions(c, g, seed, style === 'sketch', layers.waterBodies)
   for (const f of g.features) {
     const p = line(f.points)
     if ((f.kind === 'road' || f.kind === 'seaRoute') && layers.roads) {

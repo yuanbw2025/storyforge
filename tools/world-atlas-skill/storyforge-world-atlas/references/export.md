@@ -4,7 +4,7 @@
 
 --style 可选 all、sketch、illustrated、painted。--symbols 可选 watercolor（默认）或 ink（中式插画素材）。--text-scale 调整文字大小，范围 0.7～1.8。三种画风共用同一世界和坐标，导出回执记录原工程哈希和修订。
 
---layers 可指向仅含布尔值的 JSON，例如 `{"forests":false,"roads":false}`。支持 terrain、coastlines、mountains、forests、rivers、roads、borders、provinces、burgIcons、fortresses、walls、passages、rifts、waterBodies、stateLabels、burgLabels、scaleBar、vignette。程序地图与新增强图共用筛选。
+--layers 可指向仅含布尔值的 JSON，例如 `{"forests":false,"roads":false}`。支持 regionAreas（地区推测范围，非已确认国界）、terrain、coastlines、mountains、forests、rivers、roads、borders、provinces、burgIcons、fortresses、walls、passages、rifts、waterBodies、stateLabels、burgLabels、scaleBar、vignette。程序地图与分层增强图共用筛选；完整绘画底图中的山林和地表合在图片内，切回程序绘制后才能单独筛选。
 
 离线 HTML 可选画风、图层、字号，拖动平移，滚轮缩放，双击回全图，并下载当前 PNG 和完整世界工程；界面内的选择只改变查看，不改写磁盘上的世界工程。世界设定及待确认项在下方展开。嵌入字体、素材和脚本，不需 CDN 或模型连接。画面和 PNG 来自同一个制图实现。
 

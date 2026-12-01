@@ -396,6 +396,8 @@ async function main() {
     return;
   }
   if (command === "enhance") {
+    const composition = f.composition || 'layered';
+    if (!['layered','complete'].includes(composition)) throw Error('composition 仅支持 layered 或 complete');
     const reference = await readJson(required(f, "reference"));
     if (
       reference.format !== "storyforge.atlas-reference" ||
@@ -429,7 +431,7 @@ async function main() {
       style: reference.style,
       symbols: reference.symbols,
       image: result.image,
-      rendering: "masked-v2",
+      rendering: composition === 'complete' ? 'complete-v3' : 'masked-v2',
       source: {
         provider: "host-image-tool",
         model: f.model || "作者导入图片",

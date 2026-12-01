@@ -14,7 +14,7 @@ test("real canvas preserves paintings inside authored masks and removes hidden t
     const module = join(temp, "render.js");
     await build({
       stdin: {
-        contents: `export {drawEnhancedAtlas} from './src/lib/world-map/atlas/enhance';export {continuousTerrain} from './src/lib/world-map/atlas/continuous';export {DEFAULT_ATLAS_LAYERS} from './src/lib/world-map/atlas/layers'`,
+        contents: `export {drawTerrain} from './src/lib/world-map/atlas/paint';export {drawEnhancedAtlas} from './src/lib/world-map/atlas/enhance';export {continuousTerrain} from './src/lib/world-map/atlas/continuous';export {DEFAULT_ATLAS_LAYERS} from './src/lib/world-map/atlas/layers'`,
         resolveDir: resolve("."),
       },
       bundle: true,
@@ -71,7 +71,6 @@ test("real canvas preserves paintings inside authored masks and removes hidden t
               [200, 300],
               [360, 300],
               [360, 400],
-              [280, 420],
               [200, 400],
             ],
           },
@@ -99,6 +98,10 @@ test("real canvas preserves paintings inside authored masks and removes hidden t
         ).slice(0, 3);
       const rows = [];
       for (const style of ["sketch", "illustrated", "painted"]) {
+        const native=api.drawTerrain(g,'stable',undefined,api.DEFAULT_ATLAS_LAYERS,undefined,style);
+        const nativeHidden=api.drawTerrain(g,'stable',undefined,{...api.DEFAULT_ATLAS_LAYERS,forests:false},undefined,style);
+        let nativeInteriorDifference=0;
+        for(let y=330;y<370;y+=3)for(let x=260;x<300;x+=3){const a=pixel(native,x,y),b=pixel(nativeHidden,x,y);nativeInteriorDifference+=a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)}
         const shown = api.drawEnhancedAtlas(
           g,
           "stable",
@@ -121,6 +124,8 @@ test("real canvas preserves paintings inside authored masks and removes hidden t
           hiddenWater: pixel(hidden, 10, 200),
           plain: pixel(shown, 650, 350),
           hiddenPlain: pixel(hidden, 650, 350),
+          completePlain: pixel(api.drawEnhancedAtlas(g, 'stable', image, style, api.DEFAULT_ATLAS_LAYERS, undefined, 'complete-v3'),650,350),
+          nativeInteriorDifference,
         });
       }
       const a = api.continuousTerrain(g, "stable", api.DEFAULT_ATLAS_LAYERS);
@@ -161,6 +166,8 @@ test("real canvas preserves paintings inside authored masks and removes hidden t
       assert.notDeepEqual(r.wood, r.hiddenWood);
       assert.deepEqual(r.water, r.hiddenWater);
       assert.deepEqual(r.plain, r.hiddenPlain);
+      assert.deepEqual(r.completePlain, [216,116,67],r.style+' discards complete painted lowland detail');
+      assert.ok(r.nativeInteriorDifference>300,r.style+' loses the interior of a four-corner woodland');
     }
     assert.ok(result.repeat);
     assert.ok(result.rename);

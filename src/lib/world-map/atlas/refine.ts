@@ -149,6 +149,22 @@ export function refineAtlasScene(input: AtlasScene, plan: AtlasSourcePlan, seed:
         const p = anchor(f); f.kind = expected; f.points = [p]
         change(plane.name, place.name, '按设定区分国家、城镇、宗门或要塞', place.quote)
       }
+      if (['wood','marsh','desert'].includes(expected) && f.kind === expected && f.points.length === 1) {
+        const center = pick(anchor(f), parent), b = parent ? bounds(parent) : undefined
+        const rng = seedRandom(seed + plane.name + place.name + ':biome-area')
+        let radius = b && parent!.points.length >= 3 ? Math.min(65,(b.right-b.left)*0.28,(b.bottom-b.top)*0.28) : 32
+        let ring: Point[] = []
+        if (center) for (let n=0;n<10;n++) {
+          ring=Array.from({length:12},(_,i)=>{const t=i*Math.PI/6,r=radius*(0.8+rng()*0.2)
+            return [center[0]+Math.cos(t)*r,center[1]+Math.sin(t)*r*0.7] as Point})
+          if(ring.every(p=>inside(p,parent)))break
+          radius*=0.72
+        }
+        if(center && radius>=3 && ring.every(p=>inside(p,parent))) {
+          f.points=ring
+          change(plane.name,place.name,'将仅有标记的地貌补为连片制图范围；面积与边缘形状为程序推测',place.quote)
+        } else issue(plane.name,place.name,'warning','此地貌仍缺少可绘制范围，未用地名文字冒充面积表现。')
+      }
       if (f.kind === 'region' && f.points.length >= 3
         && (!parent || areaKinds.has(parent.kind) && parent.points.length >= 3)
         && !f.points.every(p => inside(p, parent))) {

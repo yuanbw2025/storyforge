@@ -1,3 +1,6 @@
+import { atlasBiomeArea } from './footprint'
+import { drawAtlasRegions } from './regions'
+import { atlasRidgeProfiles } from './landforms'
 import { seedRandom } from '../engine/random'
 import type { AtlasGeometry, Point } from './geometry'
 import type { AtlasLayers } from './layers'
@@ -79,6 +82,16 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
   for (const outside of outsideWaters) c.clip(outside, 'nonzero')
   c.fillStyle = paper; c.fillRect(0, 0, w, h)
   const glyphs: { kind: 'ridge' | 'wood'; x: number; y: number; height: number; tilt: number }[] = []
+  if (layers.mountains) for (const f of features) if (f.kind === 'ridge') {
+    for (const profile of atlasRidgeProfiles(f, seed)) {
+      if(profile.strength===1)continue
+      for(let band=0;band<3;band++) {
+        const offset=band*2.8
+        const contour=profile.points.map(([x,y],i)=>[x+offset*(i/2),y+offset] as Point)
+        stroke(c,line(contour),'#a18c624f',0.4)
+      }
+    }
+  }
   for (const feature of features) {
     const { kind, points } = feature
     if ((kind !== 'ridge' || !layers.mountains) && (kind !== 'wood' || !layers.forests) &&
@@ -103,7 +116,7 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     }
     const xs = points.map(p => p[0]), ys = points.map(p => p[1])
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
-    if (kind !== 'ridge' && points.length >= 5 && right - left > 22 && bottom - top > 20) {
+    if (kind !== 'ridge' && atlasBiomeArea(feature)) {
       const patch = line(points, true), step = kind === 'wood' ? 12 : 14
       for (let y = top; y < bottom; y += step) for (let x = left; x < right; x += step) {
         const u = x + rng() * step, v = y + rng() * step
@@ -129,6 +142,7 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     c.setLineDash([0.6, 3]); stroke(c, path, paper, 1.5); c.setLineDash([])
   }
   c.restore()
+  if (layers.regionAreas) drawAtlasRegions(c, g, seed, true, layers.waterBodies)
   if (layers.roads) for (const f of features) if (f.kind === 'road' || f.kind === 'seaRoute') {
     const path = line(f.points)
     stroke(c, path, '#e8dcbcc7', 2.7)

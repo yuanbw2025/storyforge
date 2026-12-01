@@ -3,7 +3,7 @@ import type { AtlasGeometry } from './geometry'
 import type { AtlasViewStyle } from './view-style'
 import type { AtlasSymbolStyle } from './symbols'
 
-export const ATLAS_PAINT_REVISION = 'atlas-masked-20261119-v2'
+export const ATLAS_PAINT_REVISION = 'atlas-paint-20261201-v3'
 export interface AtlasPaintPackageV2 {
   kind: 'storyforge.atlas-paint'
   version: 2
@@ -11,7 +11,7 @@ export interface AtlasPaintPackageV2 {
   style: AtlasViewStyle
   symbols: AtlasSymbolStyle
   image: string
-  rendering: 'masked-v2'
+  rendering: 'masked-v2' | 'complete-v3'
   source: { provider: string; model: string; createdAt: number; promptRevision: string }
 }
 /** Labels, routes and settlement edits are independent overlays. Only material geography
@@ -23,7 +23,7 @@ export function atlasTerrainHash(g: AtlasGeometry, seed: string): Promise<string
 }
 export function assertAtlasPaintPackageV2(value: unknown): asserts value is AtlasPaintPackageV2 {
   const v = value as AtlasPaintPackageV2
-  if (!v || v.kind !== 'storyforge.atlas-paint' || v.version !== 2 || v.rendering !== 'masked-v2'
+  if (!v || v.kind !== 'storyforge.atlas-paint' || v.version !== 2 || !['masked-v2','complete-v3'].includes(v.rendering)
     || !/^[a-f0-9]{64}$/.test(v.geometryHash) || !['sketch', 'illustrated', 'painted'].includes(v.style)
     || !['watercolor', 'ink'].includes(v.symbols) || typeof v.image !== 'string'
     || v.image.length > 36 * 1024 * 1024 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v.image)

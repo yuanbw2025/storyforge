@@ -1,3 +1,5 @@
+import { atlasBiomeArea } from './footprint'
+import { atlasRidgeProfiles } from './landforms'
 import type { AtlasFeature, AtlasGeometry } from './geometry'
 import type { AtlasLayers } from './layers'
 import { along, line } from './paths'
@@ -45,9 +47,7 @@ export function continuousTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     }
   }
   const patch = (f: AtlasFeature, field: Float32Array, radius: number) => {
-    const xs = f.points.map(p => p[0]), ys = f.points.map(p => p[1])
-    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
-    if (f.points.length >= 5 && right - left > 22 && bottom - top > 20) {
+    if (atlasBiomeArea(f)) {
       const mask = document.createElement('canvas'); mask.width = w; mask.height = h
       const c = mask.getContext('2d')!; c.scale(ratio, ratio); c.fillStyle = '#fff'; c.fill(line(f.points, true))
       // Feather inward: vegetation may soften its edge but cannot claim land
@@ -63,8 +63,9 @@ export function continuousTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
   for (const f of g.features) {
     if (f.kind === 'ridge' && layers.mountains) {
       const r = seedRandom(seed + JSON.stringify(f.points) + '-ridge')
-      along(f.points, 5, (x, y) => {
-        const radius = /丘陵|高地/.test(f.name) ? 24 : 36 + r() * 9, amplitude = /丘陵|高地/.test(f.name) ? 0.45 : 0.86 + r() * 0.14
+      for (const profile of atlasRidgeProfiles(f, seed)) along(profile.points, 5, (x, y) => {
+        const radius = /丘陵|高地/.test(f.name) ? profile.radius * 0.7 : profile.radius + r() * 5
+        const amplitude = profile.strength * (/丘陵|高地/.test(f.name) ? 0.45 : 0.86 + r() * 0.14)
         splat(ridge, x, y, radius, amplitude)
         if (/雪|霜|冰|寒/.test(f.name)) splat(cold, x, y, radius, amplitude)
       })
@@ -94,10 +95,10 @@ export function continuousTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, u = x / ratio, v = y / ratio
     // Lowlands stay quiet so watersheds, settlements and authored biomes read first.
-    const fertility = noise(u * 0.012 + 11, v * 0.012) * 0.65 + noise(u * 0.045, v * 0.045) * 0.35
-    let red = layers.terrain ? 212 - fertility * 24 : 224
-    let green = layers.terrain ? 201 - fertility * 20 : 215
-    let blue = layers.terrain ? 148 - fertility * 16 : 179
+    const fertility = noise(u * 0.009 + 11, v * 0.009) * 0.72 + noise(u * 0.035, v * 0.035) * 0.28
+    let red = layers.terrain ? 219 - fertility * 64 : 224
+    let green = layers.terrain ? 205 - fertility * 33 : 215
+    let blue = layers.terrain ? 146 - fertility * 31 : 179
     let t = desert[k] * 0.95
     red += (218 - red) * t; green += (174 - green) * t; blue += (105 - blue) * t
     t = wet[k] * 0.82

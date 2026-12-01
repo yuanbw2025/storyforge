@@ -259,7 +259,7 @@ async function promptEvidence(contextText: string, nodeName: string, atlas = fal
   if (atlas) {
     const messages = atlasDraftPrompt(contextText, nodeName)
     const template = { layout: atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}'),
-      review: atlasReviewPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', '{{MODEL_DRAFT}}') }
+      review: atlasReviewPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', '{{MODEL_DRAFT}}', '{{DRAFT_DIAGNOSTICS}}') }
     return {
       messages,
       promptTemplateHash: await hashCanonicalValue(template),
@@ -480,7 +480,14 @@ export async function generateWorldMapConfigCandidateV1(input: {
       const recorded = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id,
         resumePayload: { version: 1, kind: 'world-map-layout-before-review', raw, promptHash: prompt.promptHash } })
       snapshot = recorded.snapshot
-      const review = atlasReviewPrompt(assembled.text, node.name, raw)
+      let diagnostics: string
+      try {
+        const checked = parseAtlasDraft(raw, assembled.text, { existingNamesOnly: true, requireSourcePlan: true })
+        diagnostics = JSON.stringify({ issues: checked.atlasQuality?.issues, layers: checked.atlasScene?.planes.map(p=>({
+          name:p.name, features:p.geometry.features.reduce<Record<string,number>>((counts,f)=>{counts[f.kind]=(counts[f.kind]??0)+1;return counts},{})
+        })) })
+      } catch (error) { diagnostics = error instanceof Error ? error.message : '初稿无法解析，需按协议重新组织。' }
+      const review = atlasReviewPrompt(assembled.text, node.name, raw, diagnostics)
       snapshot = await append(input.scope, snapshot, 'model.requested', {
         stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1,
         bindingHash: await hashCanonicalValue({ binding: snapshot.contract.executionBindings?.[0], phase: 'review', review }),

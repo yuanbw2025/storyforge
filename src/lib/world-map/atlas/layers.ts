@@ -8,6 +8,7 @@ export interface AtlasLayers extends Required<LayerVisibility> {
   passages: boolean
   rifts: boolean
   waterBodies: boolean
+  regionAreas: boolean
 }
 
 export const DEFAULT_ATLAS_LAYERS: AtlasLayers = {
@@ -29,10 +30,12 @@ export const DEFAULT_ATLAS_LAYERS: AtlasLayers = {
   passages: true,
   rifts: true,
   waterBodies: true,
+  regionAreas: true,
 }
 
 export const ATLAS_LAYER_LABELS: Record<keyof AtlasLayers, string> = {
   terrain: '地形底色',
+  regionAreas: '地区范围（制图推测，非国界）',
   coastlines: '海岸线',
   mountains: '山脉',
   forests: '森林',

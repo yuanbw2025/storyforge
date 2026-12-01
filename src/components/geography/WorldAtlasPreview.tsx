@@ -20,6 +20,7 @@ import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { atlasPlaneOwnerKey, parseAtlasScene } from '../../lib/world-map/atlas/scene'
 import AtlasQualitySummary from './AtlasQualitySummary'
+import { atlasAreaFootprint } from '../../lib/world-map/atlas/footprint'
 
 interface Props {
   config: MapGenConfig
@@ -110,21 +111,24 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     && geometry.features.every(f => f.kind === 'realm' || f.kind === 'region')
   const geometryKey = JSON.stringify(geometry) + (config.seed || 'atlas') + viewStyle + symbolStyle + (viewOwnerKey || '')
   const painted = paintedState?.key === geometryKey ? paintedState.image : undefined
+  const completePainting = !!painted && paintedState?.art?.version === 2 && paintedState.art.rendering === 'complete-v3'
+  const displayLayers = useMemo(() => completePainting ? { ...layers, terrain: true, mountains: true, forests: true } : layers, [completePainting,layers])
   const handlePaintedChange = useCallback((image: HTMLImageElement | undefined, art?: AtlasPaintPreview) => {
     setPainted(image ? { key: geometryKey, image, art } : undefined)
   }, [geometryKey])
   const terrain = useMemo(
     () => (geometry ? painted && paintedState?.art?.version === 2
-      ? drawEnhancedAtlas(geometry, config.seed || 'atlas', painted, viewStyle, layers, sheet)
-      : drawTerrain(geometry, config.seed || 'atlas', sheet, layers, painted, viewStyle) : undefined),
-    [geometry, config.seed, sheet, layers, viewStyle, painted, paintedState?.art],
+      ? drawEnhancedAtlas(geometry, config.seed || 'atlas', painted, viewStyle, displayLayers, sheet, paintedState.art.rendering)
+      : drawTerrain(geometry, config.seed || 'atlas', sheet, displayLayers, painted, viewStyle) : undefined),
+    [geometry, config.seed, sheet, displayLayers, viewStyle, painted, paintedState?.art],
   )
   const kmPerPixel =
     config.kmPerPixel ??
     (config.mapWidthKm && geometry ? config.mapWidthKm / geometry.width : undefined)
   const hasLayer = (key: keyof AtlasLayers) => {
+    if(key === 'regionAreas') return Boolean(geometry?.features.some(f=>f.kind==='region' && atlasAreaFootprint(f.points)))
     const kinds: Partial<Record<keyof AtlasLayers, string[]>> = {
-      borders: ['border'], provinces: ['province'], fortresses: ['fortress'],
+      borders: ['border'], provinces: ['province'], fortresses: ['fortress'], regionAreas: ['region'],
       coastlines: ['land', 'water'], passages: ['passage'], rifts: ['rift'], waterBodies: ['water'],
       mountains: ['ridge'], forests: ['wood'], rivers: ['river'], roads: ['road', 'seaRoute'],
       walls: ['wall'], stateLabels: ['region'], burgIcons: ['city', 'fortress', 'landmark'],
@@ -224,9 +228,9 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     c.rect(0, 0, geometry.width, geometry.height)
     c.clip()
     c.drawImage(terrain, 0, 0, geometry.width, geometry.height)
-    drawLabels(c, geometry, cam.zoom, !!sheet, { layers, sheet, kmPerPixel, screenScale: k, textScale,
+    drawLabels(c, geometry, cam.zoom, !!sheet, { layers: displayLayers, sheet, kmPerPixel, screenScale: k, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
-  }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
+  }, [geometry, terrain, revision, displayLayers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
   const exportMap = () => {
     if (!terrain || !geometry) return
     const out = document.createElement('canvas')
@@ -235,7 +239,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     const c = out.getContext('2d')!
     c.drawImage(terrain, 0, 0)
     c.scale(out.width / geometry.width, out.height / geometry.height)
-    drawLabels(c, geometry, 1, !!sheet, { layers, sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
+    drawLabels(c, geometry, 1, !!sheet, { layers: displayLayers, sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
     out.toBlob((blob) => {
       if (!blob) return
@@ -325,7 +329,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
               <legend className="sr-only">地图图层</legend>
               {(Object.entries(ATLAS_LAYER_LABELS) as [keyof AtlasLayers, string][]).map(
                 ([key, label]) => {
-                  const baked = !!painted && paintedState?.art?.version !== 2 && ['terrain', 'mountains', 'forests', 'waterBodies'].includes(key)
+                  const baked = !!painted && (paintedState?.art?.version !== 2 || paintedState.art.rendering === 'complete-v3') && ['terrain', 'mountains', 'forests'].includes(key)
                   const available = !baked &&
                     hasLayer(key) &&
                     (key !== 'scaleBar' ||
