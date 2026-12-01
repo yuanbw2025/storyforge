@@ -1,9 +1,9 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const { mkdtemp, mkdir, writeFile, readFile, rm } = require('node:fs/promises')
-const { tmpdir } = require('node:os')
-const path = require('node:path')
-const { stageNativeNsis } = require('./native-nsis.cjs')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { stageNativeNsis } from './native-nsis.cjs'
 test('native NSIS layout retains the Bin compiler, DLLs and elevation helper without substituting the root launcher', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'storyforge-nsis-layout-'))
   try {
