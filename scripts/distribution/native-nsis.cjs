@@ -7,13 +7,16 @@ async function prepareNativeNsis(context) {
   const { getMakeNsisPath } = require('app-builder-lib/out/toolsets/windows')
   const compiler = await getMakeNsisPath('1.2.1')
   if (path.basename(compiler.path) !== 'makensis.cmd') throw new Error('Unexpected NSIS toolset entrypoint')
-  const source = path.join(path.dirname(compiler.path), 'windows')
+  const bundle = path.dirname(compiler.path)
   const destination = path.resolve(context.appDir, 'release', 'nsis-native')
-  // This is the exact same NSISDIR used by the upstream wrapper. Keep all resources.
-  await fs.cp(source, destination, { recursive: true })
-  await fs.mkdir(path.join(destination, 'Bin'), { recursive: true })
-  await fs.copyFile(path.join(source, 'makensis.exe'), path.join(destination, 'Bin', 'makensis.exe'))
+  await stageNativeNsis(bundle, destination)
   process.env.ELECTRON_BUILDER_NSIS_DIR = destination
   return true
 }
-module.exports = { prepareNativeNsis }
+async function stageNativeNsis(bundle, destination) {
+  // Preserve the real Bin compiler and its DLLs; the root executable is only a launcher.
+  await fs.cp(path.join(bundle, 'windows'), destination, { recursive: true })
+  // electron-builder resolves elevation from the override root, outside NSISDIR upstream.
+  await fs.copyFile(path.join(bundle, 'elevate.exe'), path.join(destination, 'elevate.exe'))
+}
+module.exports = { prepareNativeNsis, stageNativeNsis }
