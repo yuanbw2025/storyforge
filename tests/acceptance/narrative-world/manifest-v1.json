@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-comic119-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261202-i18n-account124-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-comic119-v1.json",
+        "sha256": "431d11b0ca74749a95844a80ce6140f9d9688bc659762bfbc8f4a67d88f82989",
+        "note": "Preserve the Comic119 receipt before native/account work and main v4.0.12 integration. Fresh merged-branch measurement preserves all deterministic observations, gaps, unsupported cases and acceptance flags."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
         "sha256": "387f8b45b3cb20654ba27b5ec7ba55862bd77e775cdc8f783ea71199fb4eb096",
