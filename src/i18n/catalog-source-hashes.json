@@ -832,13 +832,13 @@
       }
     },
     "domain:motion-ui": {
-      "sourceHash": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c",
+      "sourceHash": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a",
       "translationSourceHashes": {
-        "en": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c",
-        "fr": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c",
-        "de": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c",
-        "it": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c",
-        "es": "d25a7033ac70c50bf5d7a70a915f85a8b895ec5907a055fb3fa54293ebd0a67c"
+        "en": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a",
+        "fr": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a",
+        "de": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a",
+        "it": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a",
+        "es": "5b3869f1f21711c2309abcf7fe49188fe63d4cfafe28e1d9a8e0644c6d29989a"
       }
     },
     "domain:motion-diagnostics": {

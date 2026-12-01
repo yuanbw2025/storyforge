@@ -214,6 +214,9 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/comic-generation\/[^/]+\.json$/.test(id)) return 'i18n-comic-generation'
   if (/\/src\/i18n\/domains\/comic-image\/[^/]+\.json$/.test(id)) return 'i18n-comic-image'
   if (/\/src\/i18n\/domains\/comic-showcase\/[^/]+\.json$/.test(id)) return 'i18n-comic-showcase'
+  // The registry reads the Chinese instruction source synchronously. Keep this
+  // passive data outside context code; foreign instruction bodies stay lazy.
+  if (id.endsWith('/src/i18n/domains/motion-generation/zh-CN.json')) return 'i18n-motion-generation-source'
   if (/\/src\/i18n\/domains\/story-arc-generation\/[^/]+\.json$/.test(id)) return 'i18n-story-arc-generation'
   if (/\/src\/i18n\/domains\/theme-ui\/[^/]+\.json$/.test(id)) return 'i18n-theme-ui'
   if (/\/src\/i18n\/domains\/detail-ui\/[^/]+\.json$/.test(id)) return 'i18n-detail-ui'

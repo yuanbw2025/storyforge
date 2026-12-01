@@ -10146,7 +10146,45 @@
         "released": false
       }
     }
+    , {
+      "id": "motion-120",
+      "date": "2026-12-02",
+      "baseCommit": "6bbafd719",
+      "status": "motion-core-and-full-showcase-integrated;whole-project-pending",
+      "scope": [
+        "One six-column master translation table projects existing runtime formats without changing author data or identifiers.",
+        "Motion UI, eight complete generation/repair stages, native defaults and diagnostics, frozen recovery/adoption, four provider packs and delivery.",
+        "Complete native showcase bodies in all six columns; shared reader/download, pending/failure/retry and stale-locale protection. Explicit author edits survive language switching."
+      ],
+      "evidence": [
+        {
+          "command": "One English shared durable production/recovery/adoption/release/export path, affected Chinese compatibility and resource/UI contracts",
+          "result": "Passed using fixed model callbacks and isolated databases; no external model calls or real-model quality claim. Master table has 12931 rows, no missing translation or runtime differences."
+        },
+        {
+          "command": "One English headless browser case, App/PWA build and unchanged bundle budgets",
+          "result": "Both actual reader entrances, desktop/mobile display and exact full download pass. All six full Markdown bodies match built assets; original budgets pass after isolating passive source instruction data. Minor subsequent French/Italian label refinements pass resource checks; no redundant build per language column."
+        }
+      ],
+      "remaining": [
+        "Shared startup/recovery, other remaining products, clients/player, help/media/counting and release acceptance under the updated common-path verification policy.",
+        "Whole project remains incomplete and all foreign locales remain ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    }
   ],
+  "verificationPolicy": {
+    "confirmed": "2026-12-02",
+    "translationSource": "i18n/translations.json: one row per message or complete instruction, six language columns",
+    "sharedPath": "English verifies the shared business/model path; retain affected Chinese compatibility checks.",
+    "otherLocales": "Check translation completeness, parameters/controls, loading and display. Repeat a product/platform/model flow only for an observed language-specific defect. Earlier batch test counts do not prescribe future repetitions."
+  },
   "latestDiscovery": {
     "commit": "9cc5ef12fd7426adc68b899f4ed5b683f4965eec",
     "files": 19466,

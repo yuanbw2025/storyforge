@@ -602,5 +602,9 @@
   "enum_animated_comic": "Cómic animado",
   "enum_illustrated_motion": "Ilustración animada",
   "enum_hybrid": "Híbrido",
-  "failure": "No se pudo completar la operación. Revisa el contenido actual y vuelve a intentarlo."
+  "failure": "No se pudo completar la operación. Revisa el contenido actual y vuelve a intentarlo.",
+  "showcaseQuotedTitle": "«{title}»",
+  "showcasePackHeading": "Paquete de ejecución de «{title}»",
+  "showcaseScaleSample": "{scale} · Ejemplo original de validación",
+  "showcaseLoadFailure": "No se pudo cargar el paquete de ejecución completo. Vuelve a intentarlo."
 }

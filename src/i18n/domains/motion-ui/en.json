@@ -602,5 +602,9 @@
   "enum_animated_comic": "Animated comic",
   "enum_illustrated_motion": "Illustrated motion",
   "enum_hybrid": "Hybrid",
-  "failure": "The operation could not be completed. Check the current content and try again."
+  "failure": "The operation could not be completed. Check the current content and try again.",
+  "showcaseQuotedTitle": "“{title}”",
+  "showcasePackHeading": "“{title}” production execution pack",
+  "showcaseScaleSample": "{scale} · Original acceptance example",
+  "showcaseLoadFailure": "The complete execution pack could not be loaded. Try again."
 }

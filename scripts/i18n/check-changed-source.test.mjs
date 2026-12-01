@@ -31,7 +31,7 @@ for (const [name, source] of [
 })
 
 test('comments, imports, machine keys, style helpers and translated lookups do not become UI strings', () => {
-  assert.deepEqual(literals('// 保存\nimport x from "./a long path"; const a = { "machine key": 1, name: "outline.plan" }; const namespace="domain:node-catalog"; const b = <div className="flex gap-2">{t("common.save")}</div>; const c=cn("flex gap-2", "text-red-500"); const d=<input type="text" className={`flex gap-2 ${color}`} />; throw new Error("E_MISSING");'), [])
+  assert.deepEqual(literals('// 保存\nimport x from "./a long path"; const load = () => import("./locales/en.md?raw"); const a = { "machine key": 1, name: "outline.plan" }; const namespace="domain:node-catalog"; const b = <div className="flex gap-2">{t("common.save")}</div>; const c=cn("flex gap-2", "text-red-500"); const d=<input type="text" className={`flex gap-2 ${color}`} />; throw new Error("E_MISSING");'), [])
 })
 
 test('retains per-file multiplicity and decoded value identity, while detecting edits and duplication', () => {

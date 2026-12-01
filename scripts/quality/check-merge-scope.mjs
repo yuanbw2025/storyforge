@@ -67,6 +67,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }
   if(paths.some(path=>path==='i18n/translations.json' || /^scripts\/i18n\/translation-table(?:\.test)?\.mjs$/.test(path)))nodeTests.add('scripts/i18n/translation-table.test.mjs')
+  if(paths.some(path=>/^showcase\/motion-drama\//.test(path)||/^src\/(?:components\/motion-drama\/|lib\/motion-drama\/|i18n\/(?:domains\/motion-|motion-))/.test(path)||path==='src/pages/MotionMaterialsPage.tsx')) {
+    // English exercises the common pipeline; all columns retain resource checks.
+    // Browser/layout acceptance remains an explicit headless run when relevant.
+    nodeTests.add('scripts/i18n/translation-table.test.mjs')
+  }
   if (paths.some(path => /^src\/i18n\/prompts\//.test(path)
     || /^scripts\/i18n\/prompt-resource-chunks\./.test(path) || ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) {
     nodeTests.add('scripts/i18n/prompt-resource-chunks.test.mjs')
@@ -86,6 +91,7 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if(paths.some(path=>/^showcase\/motion-drama\//.test(path)||/^src\/(?:components\/motion-drama\/|lib\/motion-drama\/|i18n\/(?:domains\/motion-|motion-))/.test(path)||path==='src/pages/MotionMaterialsPage.tsx'))units.push('tests/regression/R-I18N-motion-contracts.test.ts','tests/regression/R-I18N-motion-ui.test.tsx','tests/regression/R-I18N-motion-reader.test.tsx','tests/regression/R-MOTIONDRAMA1-preproduction.test.ts','tests/regression/R-MOTIONDRAMA2-showcase-placement.test.tsx','tests/regression/R-MOTIONDRAMA3-material-integration.test.ts','tests/regression/R-B31C-MOTIONDRAMA-INPUT-BUDGET-V1.test.ts')
   if (paths.includes('src/hooks/useAdaptationSourceContent.ts')) units.push('tests/regression/R-I18N-adaptation-source-reader.test.tsx')
   if (paths.some(path => /^src\/(?:components\/comic\/|lib\/comic\/|i18n\/(?:domains\/comic-(?:ui|generation|diagnostics|image|showcase)\/|comic-))/.test(path)
     || /^(?:showcase\/comic\/|public\/demo-assets\/last-letter\/)/.test(path)

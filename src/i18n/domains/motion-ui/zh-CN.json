@@ -602,5 +602,9 @@
   "enum_animated_comic": "动画漫剧",
   "enum_illustrated_motion": "插画动效",
   "enum_hybrid": "混合形式",
-  "failure": "操作未完成，请检查当前内容后重试。"
+  "failure": "操作未完成，请检查当前内容后重试。",
+  "showcaseQuotedTitle": "《{title}》",
+  "showcasePackHeading": "《{title}》生产执行包",
+  "showcaseScaleSample": "{scale} · 原创验收样例",
+  "showcaseLoadFailure": "完整执行包加载失败，请重试。"
 }

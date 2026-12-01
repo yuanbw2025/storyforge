@@ -602,5 +602,9 @@
   "enum_animated_comic": "Animierter Comic",
   "enum_illustrated_motion": "Animierte Illustration",
   "enum_hybrid": "Mischform",
-  "failure": "Der Vorgang konnte nicht abgeschlossen werden. Prüfe den aktuellen Inhalt und versuche es erneut."
+  "failure": "Der Vorgang konnte nicht abgeschlossen werden. Prüfe den aktuellen Inhalt und versuche es erneut.",
+  "showcaseQuotedTitle": "„{title}“",
+  "showcasePackHeading": "Produktionsausführungspaket für „{title}“",
+  "showcaseScaleSample": "{scale} · Eigenes Abnahmebeispiel",
+  "showcaseLoadFailure": "Das vollständige Ausführungspaket konnte nicht geladen werden. Versuche es erneut."
 }

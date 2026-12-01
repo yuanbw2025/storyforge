@@ -49,6 +49,18 @@ export async function discoverCatalogs(root) {
   for (const name of fs.readdirSync(path.join(base, 'domains')).sort()) {
     if (fs.statSync(path.join(base, 'domains', name)).isDirectory()) files('domain:' + name, path.join(base, 'domains', name))
   }
+  const motionSample=path.join(root,'showcase/motion-drama/last-train-echo/seedance-execution-pack.md')
+  if(fs.existsSync(motionSample)) {
+    const directory=path.join(path.dirname(motionSample),'locales')
+    const values=Object.fromEntries(LOCALES.map(locale=>{
+      const file=locale==='zh-CN'?motionSample:path.join(directory,locale+'.md')
+      return [locale,fs.existsSync(file)?{body:fs.readFileSync(file,'utf8')}:{}]
+    }))
+    groups.push({id:'raw:motion-showcase',rawText:true,values,write(locale,value){
+      if(locale==='zh-CN')return
+      if(value.body!==undefined){fs.mkdirSync(directory,{recursive:true});fs.writeFileSync(path.join(directory,locale+'.md'),value.body)}
+    }})
+  }
   const movieFile=path.join(root,'public/demo-assets/last-letter/locales.json')
   if(fs.existsSync(movieFile)) {
     const movie=read(movieFile)
@@ -135,6 +147,7 @@ export function catalogsFromTable(table, groups) {
     const [id, key] = row, identity = id + '\0' + key, group = known.get(id)
     if (!group || seen.has(identity)) throw Error('Unknown or duplicate translation key: ' + id + key)
     if(group.atomic && (!Object.hasOwn(group.values['zh-CN'],unescape(key.slice(1))) || !same(row[2],group.values['zh-CN'][unescape(key.slice(1))]))) throw Error('Edit the registered Chinese built-in source before refreshing its table row')
+    if(group.rawText && (key!=='/body' || row[2]!==group.values['zh-CN'].body || row.slice(3).some(value=>value!==null&&(typeof value!=='string'||!value.trim()||/\p{Script=Han}/u.test(value))))) throw Error('Invalid owned sample translation: '+id)
     seen.add(identity)
     for (const [index, locale] of LOCALES.entries()) {
       const value = row[index + 2]

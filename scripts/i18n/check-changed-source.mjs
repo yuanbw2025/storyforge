@@ -45,7 +45,8 @@ export function codeLiterals(file, text, ts) {
       const value = node.text.trim(), parent = node.parent
       const key = parent && ts.isPropertyAssignment(parent) ? parent.name.getText(ast).replace(/^['"]|['"]$/g, '') : ''
       const attribute = parent && ts.isJsxAttribute(parent) ? parent.name.getText(ast) : ''
-      const moduleSpecifier = parent && (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent))
+      const moduleSpecifier = parent && (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent)
+        || ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword)
       const propertyName = parent && ((ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent) || ts.isMethodDeclaration(parent)) && parent.name === node)
       let ancestor = parent, style = styleAttributes.has(attribute)
       for (let depth = 0; ancestor && depth < 4; depth++, ancestor = ancestor.parent) {

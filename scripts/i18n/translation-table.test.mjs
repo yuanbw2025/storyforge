@@ -52,3 +52,11 @@ test('legacy built-in source is read-only while its foreign columns remain edita
   table.rows[0][2].name='Changed legacy source'
   assert.throws(()=>catalogsFromTable(table,[source]))
 })
+test('owned full-text editions reject changed originals, nontext cells and untranslated target text',()=>{
+  const source={id:'raw:sample',rawText:true,values:Object.fromEntries(LOCALES.map(locale=>[locale,{body:locale==='zh-CN'?'完整原文':'Complete edition'}]))}
+  const table=tableFromCatalogs([source])
+  for(const mutate of [row=>row[2]='changed original',row=>row[3]='残留中文',row=>row[4]={body:'wrong cell type'}]){
+    const bad=structuredClone(table);mutate(bad.rows[0]);assert.throws(()=>catalogsFromTable(bad,[source]))
+  }
+  assert.deepEqual(catalogsFromTable(table,[source]).values.get('raw:sample'),source.values)
+})
