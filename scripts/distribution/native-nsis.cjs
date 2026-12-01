@@ -1,7 +1,8 @@
 const path = require('node:path')
 const fs = require('node:fs/promises')
 
-/** Preserve the checksum-verified NSIS toolset, invoking its executable without cmd.exe re-parsing quoted arguments. */
+/** Preserve the checksum-verified NSIS toolset, invoking its executable without cmd.exe re-parsing quoted arguments.
+ * @param {import('app-builder-lib/out/core').BeforeBuildContext} context */
 async function prepareNativeNsis(context) {
   if (process.platform !== 'win32' || context.platform.nodeName !== 'win32' || process.env.ELECTRON_BUILDER_NSIS_DIR) return true
   const { getMakeNsisPath } = require('app-builder-lib/out/toolsets/windows')
@@ -13,6 +14,8 @@ async function prepareNativeNsis(context) {
   process.env.ELECTRON_BUILDER_NSIS_DIR = destination
   return true
 }
+/** @param {string} bundle
+ * @param {string} destination */
 async function stageNativeNsis(bundle, destination) {
   // Preserve the real Bin compiler and its DLLs; the root executable is only a launcher.
   await fs.cp(path.join(bundle, 'windows'), destination, { recursive: true })
