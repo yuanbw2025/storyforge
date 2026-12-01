@@ -39,6 +39,7 @@ import {
   authorizeProductProductionStartV1,
   archiveProductProductionV1,
   beginProductProductionEvolutionV1,
+  productStartingPointContentV1,
   canRecoverTextAdventureProductionBudgetV1,
   canRepairTextAdventureRuntimeCopyV1,
   canRepairTextAdventureVisualContractV1,
@@ -398,7 +399,8 @@ export default function ProductProductionStudio(props: {
   const [sourceSelection, setSourceSelection] = useState<ProductProductionSourceSelectionV1 | null>(null)
   const [titleValue, setTitle] = useState<ProductProductionUiText>(props.chatSetup?.title ?? props.avgSetup?.title ?? '')
   const title = productProductionUiDisplay(titleValue, lang)
-  const [openingSituation, setOpeningSituation] = useState(props.chatSetup?.settings.openingSituation ?? props.avgSetup?.settings.openingSituation ?? '')
+  const [openingSituationValue, setOpeningSituation] = useState<ProductProductionUiText>(props.chatSetup?.settings.openingSituation ?? props.avgSetup?.settings.openingSituation ?? '')
+  const openingSituation = productProductionUiDisplay(openingSituationValue, lang)
   const [playerRoleValue, setPlayerRole] = useState<ProductProductionUiText>(props.chatSetup?.settings.playerRole ?? props.avgSetup?.settings.playerRole ?? '')
   const playerRole = productProductionUiDisplay(playerRoleValue, lang)
   const [scale, setScale] = useState<ProductProductionScaleV1['scope']>(
@@ -928,7 +930,7 @@ export default function ProductProductionStudio(props: {
     if (worldReleaseId == null) throw new ProductProductionUiError(notice('publishAWorldreleaseFirst174'))
     const sourceChoice = briefSaveViewRef.current
     await verifyPurpose(worldReleaseId)
-    const result = await consultProductProductionStartV1({ scope: props.scope, worldReleaseId, productType })
+    const result = await consultProductProductionStartV1({ scope: props.scope, worldReleaseId, productType, locale: lang })
     if (!stillOwnsSourceChoice(sourceChoice)) return false
     setSuggestions(result.suggestions)
     setSourceOptions(result.sourceOptions)
@@ -938,8 +940,8 @@ export default function ProductProductionStudio(props: {
     setSourceSelection(preferred ? structuredClone(result.selectionDefaults[preferred.suggestionKey]) : null)
     // 起点建议只补空值。作者在分析前已输入的标题、主角、规模和目标是本轮
     // 生产的最高优先级指令，不能被“推荐项”静默替换。
-    setTitle(current => typeof current !== 'string' || current.trim() ? current : preferred?.title ? notice('game175', { p0: preferred.title }) : notice('newWorldGame176'))
-    setOpeningSituation(current => current.trim() ? current : preferred?.openingConflict ?? '')
+    setTitle(current => typeof current !== 'string' || current.trim() ? current : preferred?.title ? notice('game175', { p0: productStartingPointContentV1(preferred, 'title') }) : notice('newWorldGame176'))
+    setOpeningSituation(current => typeof current !== 'string' || current.trim() ? current : preferred ? productStartingPointContentV1(preferred, 'openingConflict') : '')
     setPlayerRole(current => typeof current !== 'string' || current.trim()
       ? current
       : preferred?.protagonistRefs.length ? notice('playTheSelectedProtagonist177') : notice('playAnActorInTheWorld178'))
@@ -968,7 +970,7 @@ export default function ProductProductionStudio(props: {
     const sourceChoice = briefSaveViewRef.current
     const sourcePurpose = await verifyPurpose(worldReleaseId)
     const next = await compileProductProductionBriefV3({
-      scope: props.scope, worldReleaseId, sourcePurpose, suggestionKey, productType, qualityProfile,
+      scope: props.scope, worldReleaseId, sourcePurpose, suggestionKey, productType, qualityProfile, locale: lang,
       scale, visualLevel, audioLevel, playerRole, openingSituation,
       ...(productType === "character-interaction" && props.chatSetup ? {characterChat:{...props.chatSetup.settings,playerRole,openingSituation,qualityProfile}} : {}),
       ...(productType === 'avg' && props.avgSetup ? { avg: {...props.avgSetup.settings,playerRole,openingSituation,visualLevel: visualLevel === 'illustrated' ? 'key-scenes' : visualLevel,audioLevel,qualityProfile} } : {}),
@@ -2093,7 +2095,7 @@ export default function ProductProductionStudio(props: {
           <div className={`rounded border p-3 text-[10px] leading-5 md:col-span-2 ${capabilityReadiness.text.ready && requestedImageReady && requestedCommercialAudioReady ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="product-production-capability-readiness"><strong className="block text-xs">{capabilityReadiness.text.ready ? productText('textGenerationIsReady384') : productText('textGenerationIsNotReady385')}</strong><span>{capabilityReadiness.text.ready ? productText('reusingDirectlyNoNeedToEnterYour386', { p0: String(capabilityReadiness.text.provider), p1: String(capabilityReadiness.text.model) }) : capabilityReadiness.text.issue}</span>{['avg', 'ttrpg', 'ai-town', 'text-adventure', 'character-interaction'].includes(productType) && (productType === 'ttrpg' ? (ttrpgWizard?.maximumGeneratedAssets ?? 0) > 0 : visualLevel !== 'none') && <span className="block">{productType === 'ai-town' && qualityProfile === 'internal' && capabilityReadiness.authoredImagePackReady ? productText('originalMediaPackReadySha256Mime387', { p0: String(capabilityReadiness.authoredImagePackManifestPath) }) : capabilityReadiness.image.ready ? productText('imageGenerationReadyReusesTheSameAgnes388', { p0: String(capabilityReadiness.image.model) }) : capabilityReadiness.mediaRelayReady ? productText('agnesImagesAreUnavailableTheConnectedMedia389', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : capabilityReadiness.image.issue}</span>}{(productType === 'avg' || productType === 'ai-town') && audioLevel !== 'none' && <span className="block">{capabilityReadiness.mediaRelayReady ? productText('musicAndSoundEffectsCapabilityConnected390', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : productText('agnesCurrentlyHasNoSeparateMusicSfx391')}</span>}</div>
           <label className="grid gap-2 text-[10px] text-text-muted">{productText('playerRoleProtagonist392')}<input value={playerRole} maxLength={300} onInput={event => { setPlayerRole(event.currentTarget.value); setDraft(null) }} onChange={event => { setPlayerRole(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder={productText('forExampleAHarborLighthouseKeeperOr393')} /></label>
           <label className="grid gap-2 text-[10px] text-text-muted">{productText('gameScope394')}<select aria-label={productText('gameScope394')} value={scale} onChange={event => { const nextScale = event.target.value as ProductProductionScaleV1['scope']; setScale(nextScale); if (productType === 'text-adventure') setTextAdventureWizard(current => ({ ...current, targetPlayMinutes: nextScale === 'chapter' ? 60 : nextScale === 'short-arc' ? 45 : 20 })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="scene">{productText('singleSceneAbout20Minutes395')}</option><option value="short-arc">{productText('shortSideStory396')}</option><option value="chapter">{productText('fullChapter397')}</option>{productType !== 'text-adventure' && <><option value="multi-chapter">{productText('multipleChapters398')}</option><option value="campaign">{productText('longCampaign399')}</option></>}</select></label>
-          <label className="grid gap-2 text-[10px] text-text-muted md:col-span-2">{productText('yourOpeningActAndMainGoal400')}<textarea value={openingSituation} maxLength={2000} rows={4} onChange={event => { setOpeningSituation(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" placeholder={productText('forExampleBeforeTheHarborIsSealed401')} /><span>{productText('thisIsTheUserGoalSharedBy402')}</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted md:col-span-2">{productText('yourOpeningActAndMainGoal400')}<textarea value={openingSituation} onInput={event => { setOpeningSituation(event.currentTarget.value); setDraft(null) }} maxLength={2000} rows={4} onChange={event => { setOpeningSituation(event.target.value); setDraft(null) }} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" placeholder={productText('forExampleBeforeTheHarborIsSealed401')} /><span>{productText('thisIsTheUserGoalSharedBy402')}</span></label>
           {productType === 'ai-town' && <fieldset className="grid gap-3 rounded border border-accent/30 bg-accent/5 p-4 md:col-span-2 md:grid-cols-3" data-testid="ai-town-production-settings">
             <legend className="px-2 text-xs font-semibold text-accent">{productText('epilogueTownSettings403')}</legend>
             <label className="grid gap-1 text-[10px] text-text-muted">{productText('playerRole404')}<select value={aiTownSettings.playerRole} onChange={event => { setAiTownSettings(current => ({ ...current, playerRole: event.target.value as AiTownBriefSettingsV1['playerRole'] })); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="new-resident">{productText('newResident405')}</option><option value="caretaker">{productText('communityCaretaker406')}</option></select></label>
@@ -2125,11 +2127,11 @@ export default function ProductProductionStudio(props: {
           <div className="grid gap-3 md:grid-cols-2">{suggestions.map(item => <button key={item.suggestionKey} onClick={() => {
             setSuggestionKey(item.suggestionKey)
             setSourceSelection(structuredClone(selectionDefaults[item.suggestionKey]))
-            setOpeningSituation(current => current.trim() ? current : item.openingConflict)
+            setOpeningSituation(current => typeof current !== 'string' || current.trim() ? current : productStartingPointContentV1(item, 'openingConflict'))
             setPlayerRole(current => typeof current !== 'string' || current.trim() ? current : item.protagonistRefs.length ? notice('playTheSelectedProtagonist177') : notice('playAnActorInTheWorld178'))
             setDraft(null)
-            setTitle(current => typeof current !== 'string' || current.trim() ? current : notice('game175', { p0: item.title }))
-          }} className={`rounded border p-4 text-left ${item.suggestionKey === suggestionKey ? 'border-accent bg-accent/10' : 'border-border bg-bg-elevated'}`}><span className="flex justify-between gap-2"><strong className="text-sm">{item.title}</strong><code className="text-[9px] text-accent">{item.kind}</code></span><p className="mt-2 text-[10px] leading-5 text-text-muted">{item.rationale}</p><small className="mt-2 block text-[9px] text-text-muted">{productText('source459')}{item.sourceRefs.join(productText('listSeparator')) || productText('custom460')} {productText('suggestedScope461')}{item.scale}</small></button>)}</div>
+            setTitle(current => typeof current !== 'string' || current.trim() ? current : notice('game175', { p0: productStartingPointContentV1(item, 'title') }))
+          }} className={`rounded border p-4 text-left ${item.suggestionKey === suggestionKey ? 'border-accent bg-accent/10' : 'border-border bg-bg-elevated'}`}><span className="flex justify-between gap-2"><strong className="text-sm">{productProductionUiDisplay(productStartingPointContentV1(item, 'title'), lang)}</strong><code className="text-[9px] text-accent">{item.kind}</code></span><p className="mt-2 text-[10px] leading-5 text-text-muted">{productProductionUiDisplay(productStartingPointContentV1(item, 'rationale'), lang)}</p><small className="mt-2 block text-[9px] text-text-muted">{productText('source459')}{item.sourceRefs.join(productText('listSeparator')) || productText('custom460')} {productText('suggestedScope461')}{item.scale}</small></button>)}</div>
           {sourceOptions && sourceSelection && <details className="mt-4 rounded border border-border bg-bg-elevated p-4" data-testid="product-production-source-selector">
             <summary className="cursor-pointer text-xs font-semibold">{productText('editTheFrozenMaterialsForThisGame462')}</summary>
             <p className="mt-2 text-[10px] leading-5 text-text-muted">{productText('youCanSelectOnlySemanticResourcesExposed463')}</p>
@@ -2166,7 +2168,7 @@ export default function ProductProductionStudio(props: {
             <article className="rounded bg-bg-base p-3"><strong className="block text-xs">{productText('summaryCompletion')}</strong><p className="mt-1 text-text-muted">{productText('summaryCompletionBody', { coverage: Math.round(draft.completionContract.minimumMediaCoverage * 100), images: draft.media.imageCount })}</p>{draft.textAdventure && <p className="mt-1 text-text-muted">{productText('summaryQuests', { sideQuests: draft.textAdventure.narrative.targetSideQuestCount, events: draft.textAdventure.narrative.targetAmbientEventCount, mediaMode: productProductionMediaModeLabel(draft.textAdventure.media.mode, lang) })}</p>}</article>
           </div>
           {draft.aiTown && <div className="mt-3 grid gap-2 text-[10px] md:grid-cols-3" data-testid="ai-town-brief-summary"><span className="rounded bg-bg-base p-2">{productText('summaryTownTime', { days: draft.aiTown.continuity.elapsedDays, actions: draft.aiTown.clock.actionsPerDay })}</span><span className="rounded bg-bg-base p-2">{productText('summaryOffline', { status: draft.aiTown.autonomy.offlineEnabled ? productText('summaryOfflineDays', { count: draft.aiTown.autonomy.offlineMaximumDays }) : productText('off416') })}</span><span className="rounded bg-bg-base p-2">{productText('summaryTownBoundaries')}</span></div>}
-          {selectedSuggestion && <p className="mt-4 text-[10px] text-text-muted">{productText('summaryConflict', { conflict: selectedSuggestion.openingConflict })}</p>}
+          {selectedSuggestion && <p className="mt-4 text-[10px] text-text-muted">{productText('summaryConflict', { conflict: productProductionUiDisplay(productStartingPointContentV1(selectedSuggestion, 'openingConflict'), lang) })}</p>}
           <p className="mt-2 text-[10px] text-text-muted" data-testid="product-production-source-selection-summary">{productText('summaryFrozenSources', { count: draft.source.selection.resourceKeys.length, facets: frozenSourceFacetSummary(draft, sourceOptions) })}</p>
           {draft.unresolvedDecisionKeys.length > 0 && <p className="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[10px] text-error">{productText('summaryPending', { decisions: draft.unresolvedDecisionKeys.join(productText('listSeparator')) })}</p>}
         </section>}

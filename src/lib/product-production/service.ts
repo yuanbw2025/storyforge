@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+export { productStartingPointContentV1 } from './consultation'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import type { SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
 import { canonicalProductProductionJsonV2 } from './hash'
@@ -1068,6 +1070,7 @@ export async function listProductProductionWorkspaceV1(
 }
 
 export async function consultProductProductionStartV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   worldReleaseId: number
   productType?: ProductionProductKindV1

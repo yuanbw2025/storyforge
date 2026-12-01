@@ -10436,6 +10436,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "product-direction-131",
+      "date": "2026-12-02",
+      "baseCommit": "568fbc5bf",
+      "status": "s2-defaults-and-avg-consultation-integrated;formal-s3-requests-pending",
+      "scope": [
+        "104 new six-column master rows;14365 total. Starting-point copy, software defaults, finite errors, complete AVG consultation system/user wrappers and UI.",
+        "Stable suggestion IDs derive from original source identities; transient presentation preserves author edits. Optional Brief instructionLocale is captured at compilation, omitted on legacy/Chinese compiler output and validated/hashed/exported through existing paths. Formal S3 start timing and full executor wiring remain pending."
+      ],
+      "evidence": [
+        {
+          "command": "Bounded affected UI, consultation and isolated Brief/export checks; continuous routing contract",
+          "result": "14 distinct cases and one Node routing contract pass. Shared English business flow, affected Chinese prompt compatibility; other columns only resource/control/display checks. Initial NFC fixture expectation corrected without parser changes; only failed case rerun."
+        },
+        {
+          "command": "Strict App/modified-test types, source/tool lint, master/resource and changed-source checks",
+          "result": "14365 rows; zero missing translations or generated differences. No client/player build, browser, real provider or additional per-language business run."
+        }
+      ],
+      "remaining": [
+        "Formal S3 full system/user/repair prompts and run locale capture, remaining product child panels and finite producer diagnostics.",
+        "Remaining product/client/player/help/media/counting and final integration; all foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

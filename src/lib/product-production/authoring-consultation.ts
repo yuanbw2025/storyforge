@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText, parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey } from '../../i18n/product-production'
+import type { MessageParams } from '../../i18n/types'
 import { chat, resolveRequestConfig } from "../ai/client";
 import { assertCurrentProductEntryV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
 import { assembleContext } from "../registry/assemble-context";
@@ -20,6 +23,7 @@ export interface AuthoringConversationTurn<S> {
     archived?: boolean;
 }
 export interface AuthoringConsultationInput {
+    locale?: LangCode;
     scope: WorkspaceScope;
     question: string;
     config?: AIConfig;
@@ -41,13 +45,16 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
     }>;
     parse: (value: unknown) => S;
 }) {
+    const locale = parseProductInstructionLocaleV1(input.locale === undefined ? 'zh-CN' : input.locale);
+    const productText = (key: ProductProductionKey, params?: MessageParams) => productProductionText(locale, key, params);
+    const prompt = port.prompt;
     const productId = port.productId;
     assertCurrentProductEntryV1(productId);
     const STEP = port.step, VERIFIER = port.verifier;
     const readDraft = port.read, saveConversation = port.save, parseSettings = port.parse;
     const question = input.question.trim();
     if (!question || question.length > 5000)
-        throw new Error("请填写 1～5000 字的问题");
+        throw new ProductProductionUiError(notice('direction54'));
     const initial = await readDraft(input.scope);
     const skill = getAgentSkillV1(port.skillId);
     const assembled = await assembleContext({
@@ -55,9 +62,10 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         scope: input.scope,
         sourceKeys: [...skill.contextSourceKeys],
         inputBudgetMaxTokens: 20000,
+        locale,
     });
     if (assembled.overBudgetAfterTrim)
-        throw new Error("会谈超过上下文容量，请先保存当前方案并开始新会谈");
+        throw new ProductProductionUiError(notice('direction55'));
     const binding = createAgentSkillExecutionBindingV1(skill);
     const resolved = input.config
         ? resolveRequestConfig({ ...input.config }, {
@@ -67,15 +75,15 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         })
         : null;
     if (!input.runAI && !resolved)
-        throw new Error("请先配置全局 AI");
+        throw new ProductProductionUiError(notice('direction56'));
     const messages: ChatMessage[] = [
         {
             role: "system",
-            content: port.prompt,
+            content: prompt,
         },
         {
             role: "user",
-            content: `登记上下文：\n${assembled.text}\n作者本轮问题：\n${question}`,
+            content: productText('direction57', { p0: assembled.text, p1: question }),
         },
     ];
     let snapshot = await createAgentRunV1({
@@ -187,7 +195,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
             typeof parsed.answer !== "string" ||
             !parsed.answer.trim() ||
             parsed.answer.length > 12000)
-            throw new Error("Agent 回复格式无效，未应用任何方案变更");
+            throw new ProductProductionUiError(notice('direction58'));
         const candidate = {
             ...turn,
             answer: parsed.answer,

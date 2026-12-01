@@ -630,5 +630,6 @@
   "stateHistoryCategory_institution": "Institutionen und Ämter",
   "stateHistoryCategory_culture": "Kultur und Bräuche",
   "stateHistoryCategory_economy": "Gesellschaft und Wirtschaft",
-  "stateHistoryCategory_architecture": "Geografie und Architektur"
+  "stateHistoryCategory_architecture": "Geografie und Architektur",
+  "labelAvgAuthoring": "Autoreneinstellungen und Gespräch zur Visual Novel"
 }

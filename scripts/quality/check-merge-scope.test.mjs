@@ -8,6 +8,17 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('product direction resources retain the shared English consultation and brief lifecycle', () => {
+  for (const path of ['src/i18n/domains/product-production/es.json', 'src/i18n/domains/registered-context/fr.json',
+    'src/lib/product-production/contracts.ts', 'src/lib/product-production/authoring-consultation.ts',
+    'src/lib/product-production/consultation.ts', 'src/lib/types/product-production.ts',
+    'src/lib/avg/consultation.ts', 'src/components/avg/Consultation.tsx']) {
+    const selected = plan([path], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-product-direction.test.ts'), path)
+    assert.ok(selected.units.includes('tests/regression/R-AVG4-consultation.test.ts'), path)
+  }
+})
+
 test('prose changes retain native full requests, legacy protocols, paid correction, cold adoption and original data boundaries', () => {
   for (const path of ['src/i18n/prose-authoring.ts', 'src/i18n/prose-authoring-source.ts', 'src/i18n/domains/prose-authoring/it.json',
     'src/i18n/domains/prose-generation/fr.json', 'src/i18n/domains/node-context/de.json', 'src/i18n/prompts/en.json',

@@ -1,4 +1,4 @@
-import type { LangCode } from './catalog'
+import { isLangCode, type LangCode } from './catalog'
 import { LocalizedDomainError } from './domain-error'
 import type { MessageParams } from './types'
 import type { ProductionProductKindV1, ProductProductionCommandTypeV1, ProductProductionTaskLaneV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
@@ -300,4 +300,10 @@ const visualLabelKeys: Record<string, ProductProductionKey> = {
 }
 export function productProductionVisualLabel(code: string, locale: LangCode): string {
   return Object.prototype.hasOwnProperty.call(visualLabelKeys, code) ? text(locale, visualLabelKeys[code]) : code
+}
+
+/** Closed technical metadata; never a separate user-facing language setting. */
+export function parseProductInstructionLocaleV1(value: unknown): LangCode {
+  if (!isLangCode(value)) throw new ProductProductionUiError(productProductionMessage('unsupportedInstructionLocale', { p0: String(value) }))
+  return value
 }

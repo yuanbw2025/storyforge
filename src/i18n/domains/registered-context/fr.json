@@ -630,5 +630,6 @@
   "stateHistoryCategory_institution": "Institutions et fonctions officielles",
   "stateHistoryCategory_culture": "Culture et coutumes",
   "stateHistoryCategory_economy": "Société et économie",
-  "stateHistoryCategory_architecture": "Géographie et architecture"
+  "stateHistoryCategory_architecture": "Géographie et architecture",
+  "labelAvgAuthoring": "Réglages et conversation de l’auteur du roman visuel"
 }

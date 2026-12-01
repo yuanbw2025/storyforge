@@ -510,6 +510,8 @@ export interface TextAdventureProductionBriefV1 {
 }
 
 export interface ProductProductionBriefV3 {
+  /** System instruction locale captured when compiling this Brief; absent on legacy Chinese briefs. */
+  instructionLocale?: import("../../i18n/catalog").LangCode;
   schema: "storyforge.product-production-brief";
   version: 3;
   source: {

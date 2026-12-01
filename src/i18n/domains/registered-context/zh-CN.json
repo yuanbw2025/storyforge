@@ -630,5 +630,6 @@
   "stateHistoryCategory_institution": "制度与官职",
   "stateHistoryCategory_culture": "文化与风俗",
   "stateHistoryCategory_economy": "社会与经济",
-  "stateHistoryCategory_architecture": "地理与建筑"
+  "stateHistoryCategory_architecture": "地理与建筑",
+  "labelAvgAuthoring": "AVG 作者方案与会谈"
 }

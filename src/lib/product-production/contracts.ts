@@ -1,3 +1,4 @@
+import { parseProductInstructionLocaleV1 } from '../../i18n/product-production'
 import { parseWorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { parseAvgAssemblyBrief, AVG_ASSEMBLY_GATE_IDS_V1 } from '../avg/assembly-contract'
 import { assertAvgVisualProductionPolicyV2 } from '../avg/media-production-policy'
@@ -316,6 +317,7 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
     'schema', 'version', 'source', 'intent', 'scale', 'media', 'consultationBudget',
     'productionBudget', 'qualityProfile', 'capabilityRequirements', 'externalDataPolicy',
     'fallbackPolicy', 'completionContract', 'unresolvedDecisionKeys',
+    ...(Object.prototype.hasOwnProperty.call(row, 'instructionLocale') ? ['instructionLocale'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'characterChat') ? ['characterChat'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'characterChatProfiles') ? ['characterChatProfiles'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'characterChatSourceUnits') ? ['characterChatSourceUnits'] : []),
@@ -378,6 +380,7 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
     ...(row.characterChatProfiles !== undefined ? {characterChatProfiles: parseChatRoleProfileSetV1(row.characterChatProfiles)} : {}),
     ...(row.characterChatSourceUnits !== undefined ? {characterChatSourceUnits: parseChatSourceUnitSetV1(row.characterChatSourceUnits)} : {}),
     schema: 'storyforge.product-production-brief', version: 3,
+    ...(Object.prototype.hasOwnProperty.call(row, 'instructionLocale') ? { instructionLocale: parseProductInstructionLocaleV1(row.instructionLocale) } : {}),
     source: {
       worldReleaseId: positiveId(source.worldReleaseId, 'source.worldReleaseId'),
       worldContentHash: source.worldContentHash,

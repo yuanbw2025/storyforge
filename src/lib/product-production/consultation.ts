@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText, productProductionUiDisplay, productProductionMessage as notice, ProductProductionUiError, parseProductInstructionLocaleV1, type ProductProductionKey, type ProductProductionUiText } from '../../i18n/product-production'
+import type { MessageParams } from '../../i18n/types'
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import {chatVisualMediaProfileV1} from '../character-interaction/visual-intent'
 import { parseChatAuthoringSettings, type ChatAuthoringSettings } from '../character-interaction/authoring-contract'
@@ -57,13 +60,32 @@ function sourceRefDiscriminator(sourceRefs: readonly string[]): string {
   }).filter(Boolean).join('-') || 'source'
 }
 
-function suggestion(input: Omit<ProductStartingPointSuggestionV1, 'suggestionKey'>): ProductStartingPointSuggestionV1 {
-  // World resource keys share a deliberately long release-hash prefix. Using
-  // a prefix-truncated slug here therefore collapsed distinct resources onto
-  // the same suggestion key. The final segment is the resource coordinate
-  // hash, so it is both portable across ID remaps and unique inside a release.
+type SuggestionCopy = {
+  title: ProductProductionUiText
+  rationale: ProductProductionUiText
+  openingConflict: ProductProductionUiText
+  risks: ProductProductionUiText[]
+}
+// Presentation stays transient: DTOs, hashes and frozen source records contain strings only.
+const suggestionCopies = new WeakMap<ProductStartingPointSuggestionV1, SuggestionCopy>()
+export function productStartingPointContentV1(item: ProductStartingPointSuggestionV1, field: 'title' | 'rationale' | 'openingConflict'): ProductProductionUiText {
+  return suggestionCopies.get(item)?.[field] ?? item[field]
+}
+function suggestion(input: Omit<ProductStartingPointSuggestionV1, 'suggestionKey' | keyof SuggestionCopy> & SuggestionCopy, locale: LangCode, identityLabel = ''): ProductStartingPointSuggestionV1 {
   const sourceDiscriminator = input.sourceRefs.length ? `:${sourceRefDiscriminator(input.sourceRefs)}` : ''
-  return { suggestionKey: `${input.kind}:${stableSlug(input.title)}${sourceDiscriminator}`, ...input }
+  // Legacy Chinese wrappers contain no ASCII letters: their old slug is exactly
+  // the source label slug. Keep it independent of every translation column.
+  const canonicalTitle = identityLabel
+  const result: ProductStartingPointSuggestionV1 = {
+    ...input,
+    suggestionKey: `${input.kind}:${stableSlug(canonicalTitle)}${sourceDiscriminator}`,
+    title: productProductionUiDisplay(input.title, locale),
+    rationale: productProductionUiDisplay(input.rationale, locale),
+    openingConflict: productProductionUiDisplay(input.openingConflict, locale),
+    risks: input.risks.map(value => productProductionUiDisplay(value, locale)),
+  }
+  suggestionCopies.set(result, { title: input.title, rationale: input.rationale, openingConflict: input.openingConflict, risks: input.risks })
+  return result
 }
 
 function productFit(kind: ProductStartingPointSuggestionV1['kind']): ProductionProductKindV1[] {
@@ -142,17 +164,17 @@ function normalizeAuthorSelection(input: {
   const next = structuredClone(startingSelection)
   for (const field of AUTHOR_SELECTION_FIELDS) {
     const submitted = input.authorSelection[field]
-    if (!Array.isArray(submitted)) throw new Error(`[product-production] 冻结素材选择缺少 ${field}`)
+    if (!Array.isArray(submitted)) throw new ProductProductionUiError(notice('direction0', { p0: field }))
     if (submitted.some(value => typeof value !== 'string' || (input.source.worldReference.version === 2
       ? !/^world-narrative:[a-f0-9]{64}$/.test(value) : !value.startsWith('world-release:')))) {
-      throw new Error(`[product-production] 冻结素材选择 ${field} 包含非法世界资源 key`)
+      throw new ProductProductionUiError(notice('direction1', { p0: field }))
     }
     if (new Set(submitted).size !== submitted.length) {
-      throw new Error(`[product-production] 冻结素材选择 ${field} 包含重复世界资源 key`)
+      throw new ProductProductionUiError(notice('direction2', { p0: field }))
     }
     const allowed = new Set(input.source.selectionCatalog[field])
     if (submitted.some(value => !allowed.has(value))) {
-      throw new Error(`[product-production] 冻结素材选择 ${field} 包含不属于当前 WorldRelease 的资源`)
+      throw new ProductProductionUiError(notice('direction3', { p0: field }))
     }
     next[field] = [...submitted].sort()
   }
@@ -239,67 +261,69 @@ export async function suggestProductStartingPoints(input: {
   scope: WorkspaceScope
   worldReleaseId: number
   productType?: string
+  locale?: LangCode
 }): Promise<ProductConsultationSuggestionSetV1> {
+  const locale = parseProductInstructionLocaleV1(input.locale === undefined ? 'zh-CN' : input.locale)
   const scope = await resolveScope({ scope: input.scope })
   let source: ConsultationSourceV1
   try {
     source = await loadProductProductionConsultationSourceV2({ scope, worldReleaseId: input.worldReleaseId, productType: input.productType })
   } catch (cause) {
-    const detail = cause instanceof Error ? cause.message : String(cause)
-    throw new Error(`[product-production] WorldRelease 已被篡改、不属于当前作用域或不符合纯语义契约：${detail}`)
+    const detail = cause instanceof Error ? cause : new Error(String(cause))
+    throw new ProductProductionUiError(notice('direction4', { p0: detail }), detail)
   }
   const result: ProductStartingPointSuggestionV1[] = []
   const main = source.opportunities.storySources[0]
   if (main) result.push(suggestion({
-    kind: 'mainline', title: `从「${main.label}」当前故事开始`,
-    rationale: '来源明确、核心人物和冲突通常最完整，适合最快形成可玩纵切。',
+    kind: 'mainline', title: notice('direction5', { p0: main.label }),
+    rationale: notice('direction6'),
     sourceRefs: [main.resourceKey], protagonistRefs: [],
-    openingConflict: `围绕「${main.label}」选择一个尚未解决的即时危机作为开场。`,
+    openingConflict: notice('direction7', { p0: main.label }),
     recommendedProductTypes: productFit('mainline'), scale: 'chapter',
-    risks: ['主线范围容易过大，需要冻结本次只做的章节或短弧。'],
-  }))
+    risks: [notice('direction8')],
+  }, locale, main.label))
   const branch = source.opportunities.storyArcs[0]
     ?? source.opportunities.storySources.find(item => item.resourceKey !== main?.resourceKey)
   if (branch) result.push(suggestion({
-    kind: 'branch', title: `从支线「${branch.label}」切入`,
-    rationale: branch.summary || '支线更适合做成独立目标、探索和不同结局。',
+    kind: 'branch', title: notice('direction9', { p0: branch.label }),
+    rationale: branch.summary || notice('direction10'),
     sourceRefs: [branch.resourceKey],
-    protagonistRefs: [], openingConflict: `让玩家在「${branch.label}」最紧迫的节点介入。`,
+    protagonistRefs: [], openingConflict: notice('direction11', { p0: branch.label }),
     recommendedProductTypes: productFit('branch'), scale: 'short-arc',
-    risks: ['需要确认支线与主线的时间位置及不可改变的事实。'],
-  }))
+    risks: [notice('direction12')],
+  }, locale, branch.label))
   else if (main) result.push(suggestion({
-    kind: 'branch', title: `从「${main.label}」旁边的一条未展开支线开始`,
-    rationale: '保留主线事实，但让玩家从一个较小、可独立收束的目标进入世界。',
+    kind: 'branch', title: notice('direction13', { p0: main.label }),
+    rationale: notice('direction14'),
     sourceRefs: [main.resourceKey], protagonistRefs: [],
-    openingConflict: '选择一个受主线影响、但尚未被正文解决的人物或地点危机。',
+    openingConflict: notice('direction15'),
     recommendedProductTypes: productFit('branch'), scale: 'short-arc',
-    risks: ['需要用户明确这条新支线不能改写哪些主线结果。'],
-  }))
+    risks: [notice('direction16')],
+  }, locale, main.label))
   for (const character of source.opportunities.characters.slice(0, 2)) result.push(suggestion({
-    kind: 'character', title: `跟随角色「${character.label}」开始`,
-    rationale: character.summary || '角色视角适合聚焦关系、秘密和个人选择。',
+    kind: 'character', title: notice('direction17', { p0: character.label }),
+    rationale: character.summary || notice('direction18'),
     sourceRefs: [character.resourceKey], protagonistRefs: [character.resourceKey],
-    openingConflict: `从「${character.label}」必须立即做出代价选择的时刻开始。`,
+    openingConflict: notice('direction19', { p0: character.label }),
     recommendedProductTypes: productFit('character'), scale: 'short-arc',
-    risks: ['必须确认玩家扮演该角色，还是与该角色互动。'],
-  }))
+    risks: [notice('direction20')],
+  }, locale, character.label))
   const history = source.opportunities.historicalTimelineEvents[0]
   if (history && result.length < 5) result.push(suggestion({
-    kind: 'history', title: `从历史事件「${history.label}」开始`,
-    rationale: history.summary || '历史节点适合做成调查、模拟或多视角重演。',
+    kind: 'history', title: notice('direction21', { p0: history.label }),
+    rationale: history.summary || notice('direction22'),
     sourceRefs: [history.resourceKey], protagonistRefs: [],
-    openingConflict: `从「${history.label}」发生前最后一个可改变局部结果的时刻开始。`,
+    openingConflict: notice('direction23', { p0: history.label }),
     recommendedProductTypes: productFit('history'), scale: 'chapter',
-    risks: ['只能改变局部体验；Brief 必须列出不能改写的既定历史。'],
-  }))
+    risks: [notice('direction24')],
+  }, locale, history.label))
   result.push(suggestion({
-    kind: 'custom', title: '自定义主角与故事起点',
-    rationale: '如果现有选项都不符合目标，可以只把冻结世界当作设定基础。',
-    sourceRefs: [], protagonistRefs: [], openingConflict: '由用户描述想玩的第一幕和核心冲突。',
+    kind: 'custom', title: notice('direction25'),
+    rationale: notice('direction26'),
+    sourceRefs: [], protagonistRefs: [], openingConflict: notice('direction27'),
     recommendedProductTypes: productFit('custom'), scale: 'scene',
-    risks: ['需要补齐主角、起点、规模、必守事实和内容边界后才能开始制作。'],
-  }))
+    risks: [notice('direction28')],
+  }, locale, ''))
   const suggestions = result.slice(0, 6)
   if (source.worldReference.version === 2) for (const item of suggestions) {
     item.recommendedProductTypes = item.recommendedProductTypes.filter(type => type === 'character-interaction' || type === 'avg')
@@ -325,6 +349,7 @@ export async function suggestProductStartingPoints(input: {
  * authorize production.
  */
 export interface ProductProductionBriefDraftInputV3 {
+  locale?: LangCode
   scope: WorkspaceScope
   worldReleaseId: number
   sourcePurpose?: WorldSourcePurposeProofV1
@@ -364,6 +389,8 @@ export async function draftTtrpgOpenProductionCommonBriefV3(
 async function draftProductProductionBriefValueV3(
   input: ProductProductionBriefDraftInputV3, openMode: boolean,
 ): Promise<ProductProductionBriefV3> {
+  const locale = parseProductInstructionLocaleV1(input.locale === undefined ? 'zh-CN' : input.locale)
+  const productText = (key: ProductProductionKey, params?: MessageParams) => productProductionText(locale, key, params)
   const scope = await resolveScope({ scope: input.scope })
   // Only the author's existing product-specific selection can supply D
   // implicitly here. A library/catalog lookup never chooses a declaration.
@@ -377,25 +404,25 @@ async function draftProductProductionBriefValueV3(
     const selected = await readChatDraftV1(scope).catch(() => undefined)
     if (selected?.worldReleaseId === input.worldReleaseId) sourcePurpose = selected.sourcePurpose
   }
-  const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: input.worldReleaseId, productType: input.productType })
+  const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: input.worldReleaseId, productType: input.productType, locale })
   const selected = suggestions.suggestions.find(item => item.suggestionKey === input.suggestionKey)
-  if (!selected) throw new Error('[product-production] 起点建议不属于当前冻结 WorldRelease')
+  if (!selected) throw new ProductProductionUiError(notice('direction29'))
   const source = await loadProductProductionConsultationSourceV2({
     scope,
     worldReleaseId: input.worldReleaseId,
     productType: input.productType,
   })
   if (source.release.contentHash !== suggestions.worldContentHash) {
-    throw new Error('[product-production] 会谈期间 WorldRelease 来源发生变化')
+    throw new ProductProductionUiError(notice('direction30'))
   }
   const selectedScale = input.scale ?? selected.scale
   const qualityProfile = input.qualityProfile ?? 'prototype'
   const characterChat = input.characterChat ? parseChatAuthoringSettings(input.characterChat) : undefined
   const characterChatProfiles = characterChat && characterChat.version !== 1 ? await readChatRoleProfilesV1(scope) : undefined
   const characterChatSourceUnits = characterChat?.version === 3 ? await readChatSourceUnitSetV1(scope) : undefined
-  if(characterChat && input.productType !== 'character-interaction') throw new Error('角色聊天方案不能用于其他产品')
+  if(characterChat && input.productType !== 'character-interaction') throw new ProductProductionUiError(notice('direction31'))
   const avg = input.avg ? parseAvgAuthoringSettingsV1(input.avg) : undefined
-  if (avg && input.productType !== 'avg') throw new Error('AVG 方案不能用于其他产品')
+  if (avg && input.productType !== 'avg') throw new ProductProductionUiError(notice('direction32'))
   const scale = { scope: selectedScale, ...SCALE_DEFAULTS[selectedScale], ...(avg ? { targetPlayMinutes: avg.targetPlayMinutes, targetEndingCount: avg.targetEndingCount } : {}), ...(characterChat ? {targetPlayMinutes: characterChat.targetPlayMinutes} : {}) }
   if (openMode) scale.targetEndingCount = 0
   const selectedCatalog = normalizeAuthorSelection({
@@ -405,25 +432,25 @@ async function draftProductProductionBriefValueV3(
     const keys = characterChat.characters.map(c => c.sourceKey)
     const castCount = keys.length + (characterChat.version === 3 ? characterChat.privateCharacters?.length ?? 0 : 0)
     if (!castCount || (characterChat.mode === 'single' && castCount !== 1)) {
-      throw new Error('请在角色与场景中选择参与者；单角色模式需要恰好一名角色。')
+      throw new ProductProductionUiError(notice('direction33'))
     }
     const available = new Set(source.selectionOptions.characters.map(c => c.resourceKey))
-    if (keys.some(key => !available.has(key))) throw new Error('角色设置包含当前世界版本中不存在的人物，请重新选择。')
-    if (characterChat.version === 3 && characterChat.narrative.playerCharacterKey && !available.has(characterChat.narrative.playerCharacterKey)) throw new Error('玩家人物不属于当前冻结世界，请重新选择。')
+    if (keys.some(key => !available.has(key))) throw new ProductProductionUiError(notice('direction34'))
+    if (characterChat.version === 3 && characterChat.narrative.playerCharacterKey && !available.has(characterChat.narrative.playerCharacterKey)) throw new ProductProductionUiError(notice('direction35'))
     selectedCatalog.characterResourceKeys = keys
   }
   if (input.productType === 'ai-town') {
     const residentTarget = input.aiTown?.residentTarget ?? 6
     const majorLocationTarget = input.aiTown?.majorLocationTarget ?? 4
-    if (!Number.isInteger(residentTarget) || residentTarget < 4 || residentTarget > 8) throw new Error('[product-production] AI 小镇居民目标必须是 4..8')
-    if (!Number.isInteger(majorLocationTarget) || majorLocationTarget < 4 || majorLocationTarget > 12) throw new Error('[product-production] AI 小镇主要地点目标必须是 4..12')
+    if (!Number.isInteger(residentTarget) || residentTarget < 4 || residentTarget > 8) throw new ProductProductionUiError(notice('direction36'))
+    if (!Number.isInteger(majorLocationTarget) || majorLocationTarget < 4 || majorLocationTarget > 12) throw new ProductProductionUiError(notice('direction37'))
     selectedCatalog.characterResourceKeys = selectedCatalog.characterResourceKeys.slice(0, residentTarget)
     selectedCatalog.importantLocationResourceKeys = selectedCatalog.importantLocationResourceKeys.slice(0, majorLocationTarget)
     if (selectedCatalog.characterResourceKeys.length < 4) {
-      throw new Error('[product-production] AI 小镇首版需要从冻结 WorldRelease 选择至少 4 名角色')
+      throw new ProductProductionUiError(notice('direction38'))
     }
     if (selectedCatalog.storyResourceKeys.length + selectedCatalog.storyArcResourceKeys.length < 1) {
-      throw new Error('[product-production] 严格后日谈需要至少一个冻结故事终局/故事弧资源')
+      throw new ProductProductionUiError(notice('direction39'))
     }
   }
   const media = mediaProfile({
@@ -454,10 +481,10 @@ async function draftProductProductionBriefValueV3(
     roleBindings,
   })
   if (characterChat && characterChat.version !== 1) {
-    if (!characterChat.sourceReview) throw new Error('请先检查并确认角色来源资料')
+    if (!characterChat.sourceReview) throw new ProductProductionUiError(notice('direction40'))
     const catalog = await loadProductProductionWorldSourceCatalogV2({scope, worldReleaseId: input.worldReleaseId, selection, chatSourceReview: true,
       chatPrivateCharacters: characterChat.version === 3 ? characterChat.privateCharacters : undefined})
-    if (!catalog.chatSourceProjection) throw new Error('角色来源投影未就绪')
+    if (!catalog.chatSourceProjection) throw new ProductProductionUiError(notice('direction41'))
     readPreparedChatSourceProjectionViewV1({draft: catalog.chatSourceProjection, review: characterChat.sourceReview, viewerKey: 'player'})
     if (characterChatProfiles) validateChatRoleProfilesForSourceV1(characterChatProfiles, catalog.chatSourceProjection, characterChat.sourceReview)
     if (characterChatSourceUnits) validateChatSourceUnitSetForProjectionV1(characterChatSourceUnits, catalog.chatSourceProjection, characterChat.sourceReview)
@@ -466,9 +493,9 @@ async function draftProductProductionBriefValueV3(
     scope, selection, worldContentHash: source.release.contentHash,
     title: input.ttrpg?.campaign?.title ?? selected.title,
     premise: input.openingSituation?.trim() || selected.openingConflict,
-    tone: input.tone?.length ? input.tone : ['沉浸', '清晰'],
+    tone: input.tone?.length ? input.tone : [productText('direction42'), productText('direction43')],
     scale,
-    contentBoundaries: input.contentBoundaries?.length ? input.contentBoundaries : ['不生成未授权的露骨或仇恨内容'],
+    contentBoundaries: input.contentBoundaries?.length ? input.contentBoundaries : [productText('direction44')],
     confirmDefaultMappings: input.confirmTtrpgDefaultMappings === true,
     draft: input.ttrpg,
   }) : null
@@ -487,13 +514,13 @@ async function draftProductProductionBriefValueV3(
       schema: 'storyforge.ai-town-production-brief' as const,
       version: 1 as const,
       sourceSelection,
-      player: { role: settings?.playerRole ?? 'new-resident' as const, name: settings?.playerName.trim() || input.playerRole?.trim() || '新居民', homeConcept: settings?.homeConcept.trim() || '一间靠近公共空间、可安全休息的小屋' },
+      player: { role: settings?.playerRole ?? 'new-resident' as const, name: settings?.playerName.trim() || input.playerRole?.trim() || productText('direction45'), homeConcept: settings?.homeConcept.trim() || productText('direction46') },
       continuity: { mode: 'strict-post-canon' as const, elapsedDays: settings?.elapsedDays ?? 90, romance: settings?.romance ?? 'off' as const },
-      town: { title: settings?.townTitle.trim() || `${selected.title} · 后日谈小镇`, premise: input.openingSituation?.trim() || '原作结束三个月后，人物在新的共同体里重新安顿生活。', majorLocationTarget: settings?.majorLocationTarget ?? 4, residentTarget: selectedCatalog.characterResourceKeys.length },
+      town: { title: settings?.townTitle.trim() || productText('direction47', { p0: selected.title }), premise: input.openingSituation?.trim() || productText('direction48'), majorLocationTarget: settings?.majorLocationTarget ?? 4, residentTarget: selectedCatalog.characterResourceKeys.length },
       clock: { slots: ['morning', 'late-morning', 'noon', 'afternoon', 'evening', 'midnight'], actionsPerDay: settings?.actionsPerDay ?? 3 },
       autonomy: { level: 'observational-high' as const, offlineEnabled: settings?.offlineEnabled ?? true, offlineMaximumDays: settings?.offlineMaximumDays ?? 3 },
-      management: { resourceKeys: settings?.resourceKeys ?? ['materials', 'food', 'care'], startingMoney: settings?.startingMoney ?? 200, sharedProjectConcept: settings?.sharedProjectConcept.trim() || '修复一处让居民能够共同生活与相遇的公共设施' },
-      safety: { boundaries: [...new Set(input.contentBoundaries?.length ? input.contentBoundaries : ['不生成未授权的露骨或仇恨内容'])], majorChangeConfirmation: true as const, privateMindPlayerAccess: 'none' as const },
+      management: { resourceKeys: settings?.resourceKeys ?? ['materials', 'food', 'care'], startingMoney: settings?.startingMoney ?? 200, sharedProjectConcept: settings?.sharedProjectConcept.trim() || productText('direction49') },
+      safety: { boundaries: [...new Set(input.contentBoundaries?.length ? input.contentBoundaries : [productText('direction44')])], majorChangeConfirmation: true as const, privateMindPlayerAccess: 'none' as const },
       media: { portraits: settings?.portraits ?? true, expressions: settings?.expressions ?? true, locationCards: settings?.locationCards ?? true, map: true as const, ambientAudio: settings?.ambientAudio ?? false },
       authorConfirmed: true,
     }
@@ -633,6 +660,7 @@ async function draftProductProductionBriefValueV3(
   }
   const value: ProductProductionBriefV3 = {
     schema: 'storyforge.product-production-brief', version: 3,
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     ...(avg ? { avg } : {}),
     ...(characterChat ? { characterChat } : {}),
     ...(characterChatProfiles ? {characterChatProfiles} : {}),
@@ -648,15 +676,15 @@ async function draftProductProductionBriefValueV3(
     },
     intent: {
       productType: input.productType,
-      playerRole: explicitPlayerRole || (selected.protagonistRefs.length ? '所选主角' : '世界中的行动者'),
+      playerRole: explicitPlayerRole || (selected.protagonistRefs.length ? productText('direction50') : productText('direction51')),
       protagonistRefs: selected.protagonistRefs,
       openingSituation: explicitOpeningSituation || selected.openingConflict,
       coreExperience: [...new Set(input.coreExperience?.length
-        ? input.coreExperience : ['有后果的选择', '基于冻结世界事实的叙事'])],
+        ? input.coreExperience : [productText('direction52'), productText('direction53')])],
       requiredFacts: [...new Set(input.requiredFacts ?? [])],
       forbiddenChanges: [...new Set(input.forbiddenChanges ?? [])],
-      contentBoundaries: [...new Set(input.contentBoundaries?.length ? input.contentBoundaries : ['不生成未授权的露骨或仇恨内容'])],
-      tone: [...new Set(input.tone?.length ? input.tone : ['沉浸', '清晰'])],
+      contentBoundaries: [...new Set(input.contentBoundaries?.length ? input.contentBoundaries : [productText('direction44')])],
+      tone: [...new Set(input.tone?.length ? input.tone : [productText('direction42'), productText('direction43')])],
     },
     scale,
     media,

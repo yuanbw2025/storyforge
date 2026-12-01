@@ -630,5 +630,6 @@
   "stateHistoryCategory_institution": "Institutions and official posts",
   "stateHistoryCategory_culture": "Culture and customs",
   "stateHistoryCategory_economy": "Society and economy",
-  "stateHistoryCategory_architecture": "Geography and architecture"
+  "stateHistoryCategory_architecture": "Geography and architecture",
+  "labelAvgAuthoring": "Visual-novel author settings and conversation"
 }
