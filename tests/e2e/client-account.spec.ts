@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+async function localProjects(page: Page) {
+  return page.evaluate(() => new Promise<string>((resolve, reject) => {
+    const open = indexedDB.open('storyforge-core')
+    open.onerror = () => reject(new Error('Local test database unavailable'))
+    open.onsuccess = () => {
+      const db = open.result, query = db.transaction('projects').objectStore('projects').getAll()
+      query.onsuccess = () => { resolve(JSON.stringify(query.result)); db.close() }
+      query.onerror = () => { db.close(); reject(new Error('Local projects unavailable')) }
+    }
+  }))
+}
 const session={token:'a'.repeat(43),userId:'36c67826-fcbb-43c7-9ad1-3b52ab709aa3',email:'reader@example.test'}
 test('normal source build requires email, verifies, resumes offline and preserves local work across logout',async({page,context})=>{
   const activity:unknown[]=[], errors:string[]=[]
@@ -25,17 +36,21 @@ test('normal source build requires email, verifies, resumes offline and preserve
   await page.getByLabel('新长篇名称').fill('登录升级保留验证')
   await page.getByRole('button',{name:'创建并进入工作台',exact:true}).click()
   await page.locator('[data-workspace-ready=longform]').waitFor()
-  const localBefore=await page.evaluate(async()=>{const{db}=await import('/storyforge/src/lib/db/schema.ts');return JSON.stringify(await db.projects.toArray())})
+  const localBefore=await localProjects(page)
   await page.reload();await page.locator('[data-workspace-ready=longform]').waitFor()
   await context.setOffline(true)
   // Offline operation does not replace an already mounted editor with a login wall.
   await expect(page.locator('[data-workspace-ready=longform]')).toBeVisible()
   await context.setOffline(false)
-  await page.evaluate(async()=>{const{signOutClient}=await import('/storyforge/src/lib/account/client-account.ts');await signOutClient()})
+  const workspaceUrl = page.url()
+  await page.goto('/storyforge/home/settings')
+  await page.getByRole('button', { name: '退出登录', exact: true }).click()
   await expect(page.getByRole('heading',{name:'邮箱登录，开始创作'})).toBeVisible()
   await page.getByRole('button',{name:'先打开本机已有作品'}).click()
+  await page.goto(workspaceUrl)
+  await page.getByRole('button',{name:'先打开本机已有作品'}).click()
   await page.locator('[data-workspace-ready=longform]').waitFor()
-  const localAfter=await page.evaluate(async()=>{const{db}=await import('/storyforge/src/lib/db/schema.ts');return JSON.stringify(await db.projects.toArray())})
+  const localAfter=await localProjects(page)
   expect(localAfter).toBe(localBefore)
   expect(activity.length).toBeGreaterThan(0)
   for(const event of activity)expect(Object.keys(event as object).sort()).toEqual(['build','distribution','platform'])

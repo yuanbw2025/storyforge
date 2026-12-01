@@ -1,5 +1,10 @@
 # Changelog
 
+## Upcoming clients: email login
+
+First use verifies an email to register or sign in. Login is remembered and offline writing remains available, with a recovery entry for existing local work. Login uploads no manuscripts or model settings; client activity is counted separately by account. Downloads and Git clones remain public, and older packages are unchanged. See [installation and login](/en/getting-started/install) and [privacy](/en/guides/privacy). Implementation: [e935fe0ec](https://github.com/yuanbw2025/storyforge/commit/e935fe0ec).
+
+
 ## December 1: Scene themes, long text and formal releases
 
 - **Appearance:** unified Ember scene; restored Green original panorama with separate River mountains; completed Ink mountains; added Rainy study/Forest dawn, seven ink themes and Warm xuan Wenkai. First use defaults to Ember. Fourteen of 25 themes support 0–100% surface opacity, currently defaulting to 100% while retaining saved preferences. The two Warm xuan fonts are distinct. See [quick start](/en/getting-started/quick-start) (#885/#888/#890/#891/#894/#895/#896/#898/#899/#901/#902/#907).
