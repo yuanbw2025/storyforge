@@ -1,4 +1,4 @@
-import { signInTestAccount } from './account-smoke.mjs'
+import { signInTestAccount, mockAccountService } from './account-smoke.mjs'
 import { _electron as electron } from '@playwright/test'
 import { mkdtemp, rm, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -15,6 +15,7 @@ const launch = async () => {
     ...(executablePath ? { executablePath: resolve(executablePath), args: [] } : { args: ['scripts/desktop/main.mjs'] }),
     env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile }, timeout: 60000,
   })
+  await mockAccountService(app.context())
   nativeProcess = app.process()
   return app
 }
