@@ -1,3 +1,4 @@
+import { signInTestAccount } from './account-smoke.mjs'
 import { _electron as electron } from '@playwright/test'
 import { mkdtemp, rm, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -26,6 +27,7 @@ try {
   console.log(JSON.stringify({ check: 'actual-desktop-runtime', ...await runtimePolicy.verifyRunningRuntime(app, { packaged: !!executablePath }) }))
   let page = await app.firstWindow()
   await page.waitForSelector('#root main, #root button', { timeout: 60000 })
+  await signInTestAccount(page)
   assert.ok(!(await page.locator('#root').innerText()).includes('StoryForge 无法启动'))
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined')
   console.log('Native smoke: checking optional agreement')
@@ -62,6 +64,7 @@ try {
   app = await launch()
   page = await app.firstWindow()
   await page.waitForSelector('#root main, #root button', { timeout: 60000 })
+  await signInTestAccount(page)
   assert.equal(await page.evaluate(() => localStorage.getItem('client-upgrade-probe')), 'preserve-me')
   assert.equal(await page.getByRole('button', { name: '同意协议并继续', exact: true }).count(), 0)
   assert.equal(await page.evaluate("localStorage.getItem('storyforge-client-agreement-v1')"), null)

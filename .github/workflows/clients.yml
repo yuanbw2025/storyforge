@@ -32,8 +32,8 @@ on:
 permissions:
   contents: read
 env:
-  PREVIOUS_CLIENT_REF: f645f138ad1e01f0a2344693b27826dc3030345c
-  PREVIOUS_CLIENT_VERSION: 4.0.10
+  PREVIOUS_CLIENT_REF: d9bc8d7c280f39a8d5b87170d8b5087afdac3909
+  PREVIOUS_CLIENT_VERSION: 4.0.11
   # Public build-time coordinates only. The sharing UI stays hidden until the
   # production service is verified and STORYFORGE_COMMUNITY_SHARING is set to 1.
   VITE_STORYFORGE_COMMUNITY_SHARING: ${{ vars.STORYFORGE_COMMUNITY_SHARING }}
