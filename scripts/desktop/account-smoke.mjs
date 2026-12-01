@@ -1,5 +1,7 @@
+/* global localStorage */
 // Isolated acceptance fixture only; never included in the packaged application.
 import { expect } from '@playwright/test'
+/** @param {import('@playwright/test').BrowserContext} context */
 export async function mockAccountService(context) {
   await context.route('https://accounts.storyforge-lab.com/account/client/**', route => route.fulfill({
     json: route.request().url().endsWith('/verify')
@@ -7,6 +9,7 @@ export async function mockAccountService(context) {
       : { accepted: true, cooldownSeconds: 60 },
   }))
 }
+/** @param {import('@playwright/test').Page} page */
 export async function signInTestAccount(page) {
   await mockAccountService(page.context())
   // Native runners can start in English; the downstream smoke uses Chinese labels.

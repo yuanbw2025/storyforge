@@ -4278,7 +4278,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgOpenSituationInput']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenSituationInput'],
       allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-10-16',
+    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN10-situation-generation-harness'],
   },
   {
@@ -4294,7 +4294,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgOpenPublicSituationInput']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenPublicSituationInput'],
       allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-10-16',
+    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN9-public-situation-context', 'R-TTRPGOPEN9-public-situation-request', 'R-TTRPGOPEN10-public-situation-authorization', 'R-TTRPGOPEN10-public-situation-input', 'R-TTRPGOPEN10-public-situation-delivery', 'R-TTRPGOPEN10-public-situation-harness'],
   },
   {
@@ -4477,7 +4477,7 @@ export const AGENT_SKILLS = [
       partial: {handling: 'require-upstream', instruction: '全部候选及原文须完整交付，不能只审引用。'},
       complete: {handling: 'grounded-transform', instruction: '独立逐项判断忠实性、原子性、独立可读、既有事实和整段覆盖；保留拒绝原因，不修改或采纳候选。'},
     }}, contextCompression: compressionPolicy(['chat.source-units-review']),
-    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-10-16', regressionTests: ['R-CHAT-02-source-units'],
+    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-12-02', regressionTests: ['R-CHAT-02-source-units'],
   },
   {
     version: 1,

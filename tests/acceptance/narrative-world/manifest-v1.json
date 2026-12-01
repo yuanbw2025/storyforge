@@ -25,6 +25,11 @@
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
+        "sha256": "387f8b45b3cb20654ba27b5ec7ba55862bd77e775cdc8f783ea71199fb4eb096",
+        "note": "Preserve the exact upstream v4.0.12 receipt measured before this internationalization integration. This receipt does not attest to the merged branch input fingerprints."
+      },
+      {
         "path": "tests/acceptance/narrative-world/baseline-20261201-i18n-screenplay118-v1.json",
         "sha256": "e62f520d5596ceb18047afea8fb5652387d95acdcdc9ba7584ffbaa2707694a1",
         "note": "Preserve the screenplay measurement before native Comic UI, complete requests, image aliases, source readers and owned editions. Freshly measure final deterministic inputs; do not alter outcomes, known gaps or acceptance flags."
@@ -2134,7 +2139,10 @@
       {
         "path": "tests/acceptance/narrative-world/baseline-20261129-world061-analysis-v1.json",
         "sha256": "bc8f6f3c0331453d2b1412b36fefefc6b9caa464d9a8316839d0311a0f8b06fb",
-        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
+        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt.",
+        "upstreamNotes": [
+          "Preserve pre-v4.0.10 receipt. Re-execution changes only package version fingerprints; all observations and known gaps are unchanged."
+        ]
       },
       {
         "path": "tests/acceptance/narrative-world/ir-contract-20261129-world061-analysis-v1.json",
@@ -2164,7 +2172,10 @@
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-release411-v1.json",
         "sha256": "921cd1e3c3fb9e4bcb5e6d8a9da14c9c9061fd6a0d03356532e9d8937a74c8ce",
-        "note": "Preserve original branch/main dated receipt before internationalization source/input union110."
+        "note": "Preserve original branch/main dated receipt before internationalization source/input union110.",
+        "upstreamNotes": [
+          "Preserve v4.0.11 receipt. Re-execution for v4.0.12 changes only package/version and dependency-lock fingerprints; all observations, known gaps and thresholds remain unchanged."
+        ]
       },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261130-release410-freshness-v2.json",
@@ -2261,6 +2272,7 @@
     "src/components/world-engine/NarrativeCompilationPanel.tsx",
     "src/hooks/useAIStream.ts",
     "src/i18n/author-save.ts",
+    "src/i18n/browser-locale.ts",
     "src/i18n/catalog-sha256.browser.mjs",
     "src/i18n/catalog-sha256.node.mjs",
     "src/i18n/catalog-source-hashes.json",
@@ -2504,6 +2516,7 @@
     "src/i18n/world-field-labels.ts",
     "src/lib/adventure/production-artifacts-v2.ts",
     "src/lib/agent/ai-entry-registry.json",
+    "src/lib/agent/candidate-version-history.ts",
     "src/lib/agent/canon-validator.ts",
     "src/lib/agent/character-driven-copilot.ts",
     "src/lib/agent/character-revision-copilot.ts",
@@ -2662,6 +2675,8 @@
     "src/lib/outline/prompt-instructions.ts",
     "src/lib/outline/workshop-presentation.ts",
     "src/lib/outline/workshop.ts",
+    "src/lib/platform/client-language.ts",
+    "src/lib/platform/client-updates.ts",
     "src/lib/product-platform/workspace-install.ts",
     "src/lib/product-production/commands.ts",
     "src/lib/product-production/original-response-author-source.ts",
