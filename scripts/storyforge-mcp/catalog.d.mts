@@ -8,10 +8,13 @@ type Release = { releaseId: number; releaseHash: string }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
+type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
 
 export interface McpToolArguments {
   storyforge_workspace_get: Record<string, never>
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
+  storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
+  storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {
     product: 'longform' | 'short-novel' | 'world-engine'
     title: string
@@ -19,12 +22,24 @@ export interface McpToolArguments {
     targetWordCount?: number
   }
   storyforge_project_import_backup: RequestKey
+  storyforge_project_import_original: RequestKey
   storyforge_project_export_backup: RequestKey
+  storyforge_project_export_workspace_package: RequestKey
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
+  storyforge_work_run_list: { beforeRunId?: number }
+  storyforge_work_run_get: { runId: number }
   storyforge_work_release_list: { beforeVersion?: number }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
+  storyforge_product_catalog_list: Record<string, never>
+  storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
+  storyforge_product_production_get: { productionId: number }
+  storyforge_product_production_control: RequestKey & {
+    productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
+  }
+  storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }
+  storyforge_product_release_export: RequestKey & Release
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
   storyforge_world_map_generate: RequestKey & WorldNode & ExpectedRevision & { mode: 'voronoi' | 'atlas' }
   storyforge_world_map_adopt: RequestKey & Candidate

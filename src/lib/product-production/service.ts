@@ -1041,6 +1041,20 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
   return receipt
 }
 
+export async function listProductProductionRecordsV1(
+  scope: WorkspaceScope,
+  allowedProducts: readonly ProductionProductKindV1[],
+): Promise<ProductProductionRecordV1[]> {
+  const owned = await resolveScope({ scope })
+  const rows = await db.productProductions.where('workId').equals(owned.workId).toArray()
+  const productions: ProductProductionRecordV1[] = []
+  for (const row of rows) {
+    if (allowedProducts.includes(row.productType)
+      && await assertRecordInScope(owned, 'productProductions', row, { owner: 'work' })) productions.push(row)
+  }
+  return productions.sort((left, right) => right.updatedAt - left.updatedAt)
+}
+
 export async function listProductProductionWorkspaceV1(
   scopeInput: WorkspaceScope,
   allowedProducts: readonly ProductionProductKindV1[],
@@ -1050,20 +1064,14 @@ export async function listProductProductionWorkspaceV1(
   productions: ProductProductionRecordV1[]
 }> {
   const scope = await resolveScope({ scope: scopeInput })
-  const [worldReleases, rows] = await Promise.all([
+  const [worldReleases, productions] = await Promise.all([
     option.narrativePreview && allowedProducts.length === 1 && ['character-interaction', 'avg'].includes(allowedProducts[0])
       ? listWorldReferenceCatalog(scope) : listWorldReferenceCatalogV1(scope),
-    db.productProductions.where('workId').equals(scope.workId).toArray(),
+    listProductProductionRecordsV1(scope, allowedProducts),
   ])
-  const productions: ProductProductionRecordV1[] = []
-  for (const row of rows) {
-    if (allowedProducts.includes(row.productType)
-      && await assertRecordInScope(scope, 'productProductions', row, { owner: 'work' })) productions.push(row)
-  }
   worldReleases.sort((left, right) => (
     right.reference.releaseVersion - left.reference.releaseVersion || right.createdAt - left.createdAt
   ))
-  productions.sort((left, right) => right.updatedAt - left.updatedAt)
   return { worldReleases, productions }
 }
 

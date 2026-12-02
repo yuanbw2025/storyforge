@@ -12,7 +12,7 @@ export async function prepareMcpBackup(file: File) {
     const { valid, projectName, version, recordCount, warnings, errors } = inspectProjectBackup(data)
     if (!valid) throw Error(errors.join('；'))
     return {
-      data, fileName: file.name, byteSize: file.size, digest: hash.digestHex(),
+      kind: 'backup' as const, data, fileName: file.name, byteSize: file.size, digest: hash.digestHex(),
       preview: { projectName, version, recordCount, warnings },
     }
   } finally {

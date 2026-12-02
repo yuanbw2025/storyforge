@@ -3245,6 +3245,7 @@ async function assertProductProductionCommandEntryV1(
 
 async function executeTransaction(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
+  assertCommitAuthority?: () => Promise<void>
   preparedChatConsultationWitness?: string
   preparedLocalNoDispatchBooking?: Awaited<ReturnType<typeof prepareProductProductionLocalNoDispatchBookingV1>> | null
   preparedTtrpgContentRevision?: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionV1>> | null
@@ -3310,6 +3311,7 @@ async function executeTransaction(input: {
       : []),
   )
   return db.transaction('rw', transactionTables, async () => {
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     let production: ProductProductionRecordV1 & { id: number }
     if (command.type === 'create-intent' || command.type === 'create-text-open-world-intent') {
       const existing = await db.productProductions.where('[workId+productionKey]').equals([scope.workId, command.productionKey]).first()
@@ -3483,6 +3485,7 @@ async function executeTransaction(input: {
         now,
       })
       const resultJson = safeJson(applied.result)
+      if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, { status: 'succeeded', resultJson, completedAt: now })
       return {
         ok: true, commandId: command.commandId, commandType: command.type, productionId: production.id,
@@ -3491,6 +3494,7 @@ async function executeTransaction(input: {
     } catch (cause) {
       if (!(cause instanceof ExpectedCommandFailure)) throw cause
       const result = { message: cause.message }
+      if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, {
         status: 'failed', resultJson: safeJson(result), errorCode: cause.code, completedAt: now,
       })
@@ -3512,6 +3516,8 @@ function notifyProductionChanged(receipt: ProductProductionCommandReceiptV1): vo
 /** The only public mutation entry for user/Agent/UI production control. */
 export async function executeProductProductionCommand(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
+  /** Optional owner and author-connection check using the current transaction. */
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId?: number
   command: ProductProductionCommandV1 | unknown
@@ -3569,6 +3575,7 @@ export async function executeProductProductionCommand(input: {
     if (existing) {
       const replay = await executeTransaction({
         saltRidgeInstall: input.saltRidgeInstall,
+        assertCommitAuthority: input.assertCommitAuthority,
         scope,
         productionId: input.productionId,
         command,
@@ -3599,6 +3606,7 @@ export async function executeProductProductionCommand(input: {
     if (production?.id != null && existing) {
       const replay = await executeTransaction({
         saltRidgeInstall: input.saltRidgeInstall,
+        assertCommitAuthority: input.assertCommitAuthority,
         scope,
         command,
         payloadHash,
@@ -4001,6 +4009,7 @@ export async function executeProductProductionCommand(input: {
   // replay that winner (including payload/scope checks); never re-run mutation.
   const request = {
     saltRidgeInstall: input.saltRidgeInstall,
+    assertCommitAuthority: input.assertCommitAuthority,
     preparedChatConsultationWitness,
     preparedLocalNoDispatchBooking,
     preparedTtrpgContentRevision,

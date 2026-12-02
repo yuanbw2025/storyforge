@@ -24,6 +24,7 @@ import { CURRENT_PRODUCT_RESOURCE_KEYS, currentProductSelection } from '../helpe
 import { createFixtureProductReleaseManifestV1 } from '../helpers/product-release-v1'
 import { seedCurrentProject } from '../helpers/current-workspace'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { checkMcpProductRelease, exportMcpProductRelease, listMcpProductReleases } from '../../src/lib/storyforge-mcp/production'
 
 async function workspace(name: string) {
   const now = Date.now()
@@ -136,6 +137,27 @@ describe('PLATFORM-1C · Marketplace ProductDistributionBundle', () => {
     await db.open()
   })
   afterEach(() => db.close())
+
+  it('exposes an authored immutable release to MCP without re-exporting installed copies', async () => {
+    const source = await workspace('MCP 作者工作区')
+    const target = await workspace('MCP 安装工作区')
+    const fixture = await publishedFixture(source.scope)
+    const { releases } = await listMcpProductReleases(source, { productType: 'avg' })
+    expect(releases).toEqual([expect.objectContaining({ releaseId: fixture.releaseId, canExport: true })])
+    const request = { ...releases[0], requestKey: 'export-installed-fixture' }
+    await expect(checkMcpProductRelease(target, request)).rejects.toMatchObject({ state: 'not_available' })
+    await expect(checkMcpProductRelease(source, { ...request, releaseHash: '0'.repeat(64) })).rejects.toMatchObject({ state: 'conflict' })
+    const file = await exportMcpProductRelease(source, request)
+    const bundle = await verifyProductDistributionBundleV2(JSON.parse(await file.blob.text()))
+    expect(file.bundleHash).toBe(bundle.bundleHash)
+    expect(file.release.releaseHash).toBe(bundle.productRelease.contentHash)
+    expect(bundle.media).toHaveLength(1)
+    const imported = await importLocalProductBundleV1({ scope: target.scope, bundle, productType: 'avg' })
+    const installed = await listMcpProductReleases(target, {})
+    expect(installed.releases).toEqual([expect.objectContaining({ releaseId: imported.id, canExport: false })])
+    await expect(checkMcpProductRelease(target, { ...request, releaseId: imported.id!, releaseHash: imported.contentHash }))
+      .rejects.toMatchObject({ state: 'not_available' })
+  })
 
   it('冻结自包含 ProductRelease、世界来源证明与产品媒资，导入后无需复制 WorldRelease 即可运行', async () => {
     const source = await workspace('创作者工作区')

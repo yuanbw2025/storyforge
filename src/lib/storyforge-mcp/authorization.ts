@@ -48,7 +48,7 @@ export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
   return {
     projectId: scope.projectId, workspaceUid: project.workspaceUid, purpose: project.workspacePurpose,
     work: { id: scope.workId, code: work.code, title: work.title, kind: work.kind, status: work.status, updatedAt: work.updatedAt },
-    world: { id: scope.worldId, code: world.code, name: world.name, identityKind: world.identityKind },
+    world: { id: scope.worldId, code: world.code, name: world.name, identityKind: world.identityKind, updatedAt: world.updatedAt },
   }
 }
 

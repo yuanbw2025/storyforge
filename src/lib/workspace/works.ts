@@ -224,7 +224,10 @@ export async function updateWorkspace(projectId: number, data: WorkspacePatch): 
 }
 
 /** Update author-selected Work metadata; queued callers freeze scope before admission. */
-export async function updateActiveWork(projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope): Promise<Work> {
+export async function updateActiveWork(
+  projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope,
+  assertCommitAuthority?: (work: Work) => Promise<void>,
+): Promise<Work> {
   const scope = await resolveScope({ projectId, scope: frozenScope })
   return db.transaction('rw', scopeTransactionTables(db.chapters), async () => {
     const work = await db.works.get(scope.workId)
@@ -257,8 +260,9 @@ export async function updateActiveWork(projectId: number, data: ActiveWorkPatch,
       }
       workPatch.currentWordCount = actualWordCount
     }
-    const updatedAt = Date.now()
     if (!Object.keys(workPatch).length) return work
+    if (assertCommitAuthority) await assertCommitAuthority(work)
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
     await db.works.update(work.id!, { ...workPatch, updatedAt })
     return { ...work, ...workPatch, updatedAt }
   })

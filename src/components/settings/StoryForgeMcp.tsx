@@ -31,11 +31,17 @@ const McpContext = createContext<SettingsContext | null>(null)
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
+  storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
+  storyforge_workspace_update_metadata: '修改作品或世界资料',
   storyforge_project_import_backup: '导入完整项目备份',
+  storyforge_project_import_original: '将原文导入为独立长篇',
   storyforge_project_export_backup: '导出完整项目备份',
+  storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_release_export: '导出作品发布版本',
+  storyforge_product_release_export: '导出产品发布游戏包',
+  storyforge_product_production_control: '更改产品制作状态',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -46,6 +52,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
 }
 const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
+const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
+const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -55,7 +63,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
-  const importing = approval.name === 'storyforge_project_import_backup'
+  const importingBackup = approval.name === 'storyforge_project_import_backup'
+  const importingOriginal = approval.name === 'storyforge_project_import_original'
+  const importing = importingBackup || importingOriginal
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
@@ -87,35 +97,56 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.format && <p className="mt-2 text-sm">{zh ? '导出格式' : 'Export format'} <strong>{approval.format}</strong></p>}
     {approval.view && <p className="mt-2 text-sm">{zh ? VIEW_NAMES[approval.view] : approval.view}</p>}
-    {approval.name === 'storyforge_project_export_backup' && <p className="mt-2 text-sm text-text-secondary">
-      {zh ? '确认后，已连接的客户端可以读取完整备份，其中可能包括未公开的正文和项目资料。'
-        : 'The connected client will be able to read the full backup, which may include private manuscripts and project data.'}
+    {approval.search && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? '类型' : 'Content type'} · {zh ? SEARCH_NAMES[approval.search.kind ?? 'all'] : approval.search.kind ?? 'all'}</p>
+      <p>{zh ? '搜索词' : 'Search text'} · {approval.search.query}</p>
+    </div>}
+    {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{zh ? '新名称' : 'New title'} · {approval.metadata.title}</p>
+      <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>
+    </div>}
+    {approval.production && <p className="mt-2 text-sm">
+      {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
+      {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
+    </p>}
+    {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
+      {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
+        : 'After approval, the connected client can read the manuscripts and project data in the export.'}
     </p>}
     {importing && <label className="mt-3 block text-sm">
-      {zh ? '选择要导入的 StoryForge JSON 备份' : 'Choose the StoryForge JSON backup to import'}
+      {importingBackup
+        ? (zh ? '选择要导入的 StoryForge JSON 备份' : 'Choose the StoryForge JSON backup to import')
+        : (zh ? '选择要导入的 TXT 或 Markdown 原文' : 'Choose the TXT or Markdown manuscript')}
       <input
-        aria-label={zh ? '选择 MCP 导入备份' : 'Choose MCP import backup'}
+        aria-label={importingBackup
+          ? (zh ? '选择 MCP 导入备份' : 'Choose MCP import backup')
+          : (zh ? '选择 MCP 导入原文' : 'Choose MCP import manuscript')}
         className="mt-2 block w-full text-sm"
-        type="file" accept=".json,application/json" disabled={reading}
+        type="file" accept={importingBackup ? '.json,application/json' : '.txt,.md,text/plain,text/markdown'} disabled={reading}
         onChange={event => {
           const file = event.target.files?.[0]
           if (!file) return
           setReading(true)
           setError('')
-          void app.selectBackup(approval.operationId, file)
+          void app.selectImportFile(approval.operationId, file)
             .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
             .finally(() => setReading(false))
         }}
       />
     </label>}
     {approval.file && <div className="mt-3 space-y-1 break-words text-sm">
-      <p><strong>{approval.file.fileName}</strong> · {approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
+      <p><strong>{approval.file.fileName}</strong></p>
       {approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
-      <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
-      {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      {approval.file.kind === 'backup' ? <>
+        <p>{approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
+        <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
+        {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      </> : <p>{zh
+        ? `将创建独立长篇并写入 ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
+        : `Creates a new long novel with ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
       <details><summary>SHA-256</summary><code className="break-all">{approval.file.digest}</code></details>
     </div>}
-    {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验备份…' : 'Validating backup…'}</p>}
+    {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验文件…' : 'Validating file…'}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     <div className="mt-5 flex flex-wrap gap-2">
       <button type="button" className="lf-action" autoFocus onClick={withdraw}>{zh ? '拒绝请求' : 'Decline request'}</button>
