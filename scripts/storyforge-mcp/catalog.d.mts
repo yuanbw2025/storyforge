@@ -4,7 +4,8 @@ import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
+export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
@@ -21,10 +22,15 @@ type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outli
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
 type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
 type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama' | 'ttrpg' | 'character-interaction' | 'ai-town' | 'avg'
+export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
+  | { setting: 'theme'; value: string }
+  | { setting: 'workspaceOpacity'; value: number | null }
 
 export interface McpToolArguments {
   storyforge_library_list: { query?: string; kind?: LibraryKind; order?: 'recent' | 'title'; offset?: number }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
+  storyforge_device_appearance_get: Record<string, never>
+  storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
   storyforge_workspace_get: Record<string, never>
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }

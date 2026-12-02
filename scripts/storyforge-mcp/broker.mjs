@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
+import { MCP_GRANT_SCOPES } from './catalog.mjs'
 
-export const MCP_GRANT_SCOPES = Object.freeze(['library', 'project-create', 'project-import', 'workspace-read', 'workspace-author'])
 export const MCP_GRANT_DURATION_MS = 60 * 60 * 1000
 const POLL_WAIT_MS = 15_000
 const PRESENCE_MS = 45_000

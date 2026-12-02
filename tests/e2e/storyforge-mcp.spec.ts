@@ -13,7 +13,7 @@ interface ToolResponse {
 async function openHome(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('storyforge_guide_completed', 'e2e')
-    localStorage.setItem('sf_lang', 'zh-CN')
+    if (!localStorage.getItem('sf_lang')) localStorage.setItem('sf_lang', 'zh-CN')
     Object.defineProperty(navigator.clipboard, 'writeText', {
       value: async (text: string) => { (window as Window & { suiteClipboard?: string }).suiteClipboard = text },
     })
@@ -81,6 +81,67 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
     return { projectId: scope.projectId, worldNodeId: root.id, nodeName: root.name, backup: await exportProjectJSON(scope.projectId) }
   }, { purpose, title })
 }
+
+test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const client = await connect(page, '授权调整本机外观')
+  try {
+    expect((await client.listTools()).tools.map(tool => tool.name)).toEqual([
+      'storyforge_device_appearance_get', 'storyforge_device_appearance_set',
+      'storyforge_operation_get', 'storyforge_operation_cancel',
+    ])
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    expect((await invoke(client, 'library_list')).state).toBe('not_available')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const get = () => invoke(client, 'device_appearance_get')
+    const current = await get()
+    expect(current.result).toMatchObject({ language: 'zh-CN', theme: 'ember', workspaceOpacity: 100 })
+    expect((await invoke(client, 'device_appearance_set', {
+      requestKey: 'appearance-invalid-theme', expectedRevision: current.result?.revision, change: { setting: 'theme', value: 'unknown-theme' },
+    })).state).toBe('invalid_input')
+    const stale = await invoke(client, 'device_appearance_set', {
+      requestKey: 'appearance-stale-theme', expectedRevision: current.result?.revision, change: { setting: 'theme', value: 'rain-study' },
+    })
+    await expect(dialog.getByText('将改为 · 雨夜书斋', { exact: true })).toBeVisible()
+    expect((await get()).result?.theme).toBe('ember')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/theme.ts'
+      const { applyStoryForgeTheme } = await import(path) as typeof import('../../src/lib/theme')
+      applyStoryForgeTheme('storyforge')
+    })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect((await get()).result?.theme).toBe('storyforge')
+
+    const change = async (requestKey: string, setting: string, value: unknown) => {
+      const state = await get()
+      const operation = await invoke(client, 'device_appearance_set', {
+        requestKey, expectedRevision: state.result?.revision, change: { setting, value },
+      })
+      expect(operation.state).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, operation.operationId!, 'committed')
+    }
+    const opted = await change('appearance-opacity-37', 'workspaceOpacity', 37)
+    expect(opted.result).toMatchObject({ value: 37, workspaceOpacity: 37, theme: 'storyforge' })
+    await expect(page.locator('html')).toHaveAttribute('data-workspace-opacity', '37')
+    const reset = await change('appearance-opacity-default', 'workspaceOpacity', null)
+    expect(reset.result).toMatchObject({ value: 100, workspaceOpacity: 100 })
+    const theme = await change('appearance-set-rain-study', 'theme', 'rain-study')
+    expect(theme.result?.theme).toBe('rain-study')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'rain-study')
+    const language = await change('appearance-set-english', 'language', 'en')
+    expect(language.result?.language).toBe('en')
+    await expect(page.getByRole('button', { name: 'Copy MCP JSON', exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Authorize device appearance changes', exact: true })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'rain-study')
+  } finally {
+    await client.close()
+  }
+})
 
 test('MCP library grants find native works and can open a selected work only after author approval', async ({ page }) => {
   test.setTimeout(120_000)

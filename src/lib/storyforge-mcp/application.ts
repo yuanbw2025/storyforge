@@ -7,6 +7,7 @@ import { generateWorkspaceUid } from '../memory/identity'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
+import type { previewMcpAppearance } from './appearance'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace, type McpAuthorization,
@@ -45,6 +46,7 @@ interface PendingRequest {
   target?: string
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
+  appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   shortNovel?: ShortNovelConsent
   sharing?: PackageConsent
   file?: PreparedImport
@@ -70,6 +72,7 @@ export interface McpApproval {
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
+  appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
 }
@@ -113,7 +116,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, shortNovel, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -137,6 +140,7 @@ export class McpApplication {
       } : undefined,
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       shortNovel,
+      appearance,
       sharing,
       file: file && filePreview(file),
     })))
@@ -155,6 +159,11 @@ export class McpApplication {
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
+        case 'storyforge_device_appearance_get': {
+          const { describeMcpAppearance } = await import('./appearance')
+          result = { state: 'available', result: await describeMcpAppearance() }
           break
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
@@ -383,6 +392,10 @@ export class McpApplication {
       const { checkMcpLibraryItem } = await import('./library')
       const { item } = await checkMcpLibraryItem(command.args)
       pending.target = item.title
+    }
+    if (command.name === 'storyforge_device_appearance_set') {
+      const { previewMcpAppearance } = await import('./appearance')
+      pending.appearance = await previewMcpAppearance(command.args)
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
@@ -618,6 +631,10 @@ export class McpApplication {
       const item = await openMcpLibraryItem(this.auth, command.args)
       await this.navigateToNativeView(item.path)
       return { state: 'completed', result: { item } }
+    }
+    if (command.name === 'storyforge_device_appearance_set') {
+      const { setMcpAppearance } = await import('./appearance')
+      return { state: 'committed', result: await setMcpAppearance(this.auth, command.args) }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_work_append_original') {

@@ -32,6 +32,7 @@ const McpContext = createContext<SettingsContext | null>(null)
 
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
+  storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
@@ -79,6 +80,17 @@ const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
 const SHORT_NOVEL_STAGES = {
   brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
   'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
+}
+const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string }>> = {
+  library: { zh: '本机作品与世界列表', en: 'Local library' },
+  'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
+  'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
+  'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
+}
+const APPEARANCE_NAMES = {
+  language: { zh: '语言', en: 'Language' },
+  theme: { zh: '主题外观', en: 'Theme' },
+  workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
 }
 
 function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>; zh: boolean }) {
@@ -176,6 +188,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? '新名称' : 'New title'} · {approval.metadata.title}</p>
       <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>
+    </div>}
+    {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{APPEARANCE_NAMES[approval.appearance.setting][zh ? 'zh' : 'en']}</p>
+      <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
+      <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
@@ -384,10 +401,7 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
     <h3 className="font-semibold text-text-primary">StoryForge MCP</h3>
     {connection ? <>
       <p className="my-2 text-sm text-text-secondary">
-        {connection.app.auth.workspace?.title ?? (connection.app.auth.capability === 'library'
-          ? (zh ? '本机作品与世界列表' : 'Local library')
-          : connection.app.auth.capability === 'project-create'
-            ? (zh ? '创建新工作区' : 'Create a workspace') : (zh ? '导入新工作区' : 'Import a new workspace'))}
+        {connection.app.auth.workspace?.title ?? LOCAL_GRANT_TITLES[connection.app.auth.capability]?.[zh ? 'zh' : 'en']}
         {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
       </p>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -417,6 +431,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         </button>
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('project-create') }}>
           {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
+        </button>
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-appearance') }}>
+          {zh ? '授权调整本机外观' : 'Authorize device appearance changes'}
         </button>
       </div>
     </>}

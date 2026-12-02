@@ -5,7 +5,8 @@ const author = ['workspace-author']
 const imports = ['project-import']
 const creation = ['project-create']
 const library = ['library']
-const all = [...workspace, ...imports, ...creation, ...library]
+const appearance = ['device-appearance']
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...appearance])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -33,6 +34,11 @@ const atlasLayers = z.strictObject(Object.fromEntries([
 ].map(layer => [layer, z.boolean().optional()])))
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
 const shortNovelCandidate = { runId: id, candidateHash: hash }
+const appearanceChange = z.discriminatedUnion('setting', [
+  z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
+  z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
+  z.strictObject({ setting: z.literal('workspaceOpacity'), value: z.number().int().min(0).max(100).nullable() }),
+])
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -51,6 +57,12 @@ const registry = Object.freeze({
   storyforge_library_open: tool(library, 'Open a selected library item in StoryForge',
     'Ask the author to open one native workbench or world. Use the exact identity and revision from library_list.',
     { requestKey, itemType: z.enum(['work', 'world']), itemId: id, expectedUpdatedAt: id, workspaceUid: z.string().min(1).max(128) }),
+  storyforge_device_appearance_get: tool(appearance, 'Read the device’s StoryForge appearance',
+    'Read the actual language, active theme, current workspace opacity and available theme choices in the connected StoryForge application.',
+    {}, { readOnlyHint: true }),
+  storyforge_device_appearance_set: tool(appearance, 'Update a StoryForge appearance preference',
+    'Ask the author to change exactly one preference in the connected application. Use the current appearance revision. Set workspaceOpacity to null to restore the active theme’s default.',
+    { requestKey, expectedRevision: hash, change: appearanceChange }, { destructiveHint: true }),
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),
@@ -222,10 +234,10 @@ const registry = Object.freeze({
   storyforge_world_source_export: tool(workspace, 'Export an exact stored world source declaration',
     'After author approval, export the original package of the chosen declaration. Its attribution, license and allowed uses stay part of the original file.',
     { requestKey, declarationHash: hash }, { readOnlyHint: true }),
-  storyforge_operation_get: tool(all, 'Read a StoryForge operation',
+  storyforge_operation_get: tool(MCP_GRANT_SCOPES, 'Read a StoryForge operation',
     'Read the actual operation state and any native workspace, run, candidate or attachment references permitted by this connection.',
     { operationId: opId }, { readOnlyHint: true }),
-  storyforge_operation_cancel: tool(all, 'Cancel a pending StoryForge operation',
+  storyforge_operation_cancel: tool(MCP_GRANT_SCOPES, 'Cancel a pending StoryForge operation',
     'Withdraw a pending author request. Returns the actual operation state when work or a commit has already started.',
     { operationId: opId }),
   storyforge_attachment_read: tool(workspace, 'Read bytes from a StoryForge attachment',
