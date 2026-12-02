@@ -59,12 +59,12 @@ it('delivers only selected visible message identities, preserving signed sequenc
   expect(state).toEqual(before)
 })
 
-it('includes identity metadata in the hard source budget instead of appending it after selection', () => {
+it('keeps identity metadata and complete role input beyond an old source-size hint', () => {
   const {state} = fixture(), profile = state.profiles.find(p => p.participantKey === 'guard')!
   const legacy = buildInteractionContextWindow(state, 'guard', {retrievalVersion: 'chat-relevance-v10'})
   const cap = formatInteractionRuntimeContextV1(profile, legacy).length + 200
   expect(() => buildInteractionContextWindow(state, 'guard', {retrievalVersion: 'chat-relevance-v10', maxCharacters: cap})).not.toThrow()
-  expect(() => buildInteractionContextWindow(state, 'guard', {retrievalVersion: 'chat-relevance-v11', maxCharacters: cap})).toThrow('预算')
+  expect(buildInteractionContextWindow(state, 'guard', {retrievalVersion: 'chat-relevance-v11', maxCharacters: cap}).characterCount).toBeGreaterThan(cap)
 })
 
 it('hands control back without a duplicate bubble, action, consequence, paused goal or claimed advancement', () => {

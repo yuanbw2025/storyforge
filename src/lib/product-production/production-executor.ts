@@ -7038,16 +7038,16 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   const openingSchemaTokens = openingJsonSchema ? estimateChatRequestOptionsTokens({jsonSchema: openingJsonSchema}) : 0
   if (chatOpeningVersion?.scopedReview && !input.authorDraftJson) {
     const remaining = input.attemptBudgetReservation ?? input.task.budgetReservation
-    if (remaining.modelCalls < 1 || remaining.outputTokens < 1 || remaining.durationMs <= elapsed(startedAt)) {
-      throw new ProductProductionDraftRejectedErrorV1('[chat-opening-review] 剩余调用、输入、输出或时间预算不足，未请求模型', zeroUsage(elapsed(startedAt)))
+    if (remaining.modelCalls < 1 || remaining.durationMs <= elapsed(startedAt)) {
+      throw new ProductProductionDraftRejectedErrorV1('[chat-opening-review] 剩余调用或时间预算不足，未请求模型', zeroUsage(elapsed(startedAt)))
     }
   }
   if (chatOpeningVersion?.targetedRepair && !input.authorDraftJson) {
     try {
       const remaining = input.attemptBudgetReservation
-      if (!remaining || remaining.modelCalls < 1 || remaining.outputTokens < 1
+      if (!remaining || remaining.modelCalls < 1
         || remaining.durationMs <= elapsed(startedAt)) {
-        throw new Error('[chat-opening-repair] 剩余调用、输入、输出或时间预算不足，未请求模型')
+        throw new Error('[chat-opening-repair] 剩余调用或时间预算不足，未请求模型')
       }
       if (input.attempt === 2) {
         openingRepair = await requireDeliveredChatOpeningRepairV1(input)

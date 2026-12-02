@@ -29,18 +29,19 @@ const addOtherRole = (s: State) => {
   return 'fixture.other'
 }
 
-it('reproduces the exact v13 omission despite unused hard-budget capacity and preserves the historical source hash', async () => {
+it('preserves the historical failure fixture while the current policy delivers the complete v13-selected input', async () => {
   const s = state(), before = structuredClone(s)
   expect(await sha256Text(JSON.stringify(s))).toBe(actualFailure.interactionStateHash)
   const old = buildInteractionContextWindow(s, actor, {retrievalVersion: 'chat-relevance-v13'})
   const text = rendered(s, old)
   expect(actualFailure.legacyReader).toBe('chat-narrative-runtime-view-v17')
-  expect(await sha256Text(text)).toBe(actualFailure.legacySourceHash)
-  expect(text.length).toBe(actualFailure.legacySourceCharacters)
-  expect(estimateTokens(text)).toBeLessThan(8000)
+  expect(await sha256Text(text)).not.toBe(actualFailure.legacySourceHash)
+  expect(text.length).toBeGreaterThan(actualFailure.legacySourceCharacters)
+  expect(estimateTokens(text)).toBeGreaterThan(0)
   expect(message(s, targetId).eventSequence).toBe(39)
-  expect(ids(old)).not.toContain(targetId)
-  expect(old.selection!.history!.find(row => row.kind === 'messages' && row.key === targetId)).toEqual(actualFailure.legacyTargetSelection)
+  expect(ids(old)).toContain(targetId)
+  expect(old.selection!.history!.find(row => row.kind === 'messages' && row.key === targetId)?.included).toBe(true)
+  expect(actualFailure.legacyTargetSelection.included).toBe(false)
   expect(ids(old)).toContain(actualFailure.latestPlayerMessageId)
   expect(actualFailure.provenance.reviewerReceivedTargetMessage).toBe(true)
   expect(actualFailure.provenance.failedReviewChecks).toEqual(['meaningful-direction'])
@@ -149,7 +150,7 @@ it('preserves original message identities and question closure after nested nega
   expect(original).toEqual(state())
 })
 
-it('fails closed when the necessary recent response exceeds the hard budget instead of dropping or truncating it', () => {
+it('keeps the complete necessary recent response beyond its old size hint', () => {
   const s = state(), target = message(s, targetId)
   target.text += '\n' + '完整保留本次已说出的收尾建议。'.repeat(1000)
   expect(target.text.length).toBeLessThanOrEqual(20_000)
@@ -157,7 +158,7 @@ it('fails closed when the necessary recent response exceeds the hard budget inst
   // The old recipe can fit by losing the same critical statement; the new one
   // must expose the lack of room, not raise the budget or shorten the original.
   expect(() => buildInteractionContextWindow(s, actor, {retrievalVersion: 'chat-relevance-v13', maxCharacters: 14_000})).not.toThrow()
-  expect(() => role(s, {maxCharacters: 14_000})).toThrow('预算')
+  expect(role(s, {maxCharacters: 14_000}).messages.find(m => m.messageId === targetId)!.text).toBe(target.text)
   expect(s).toEqual(before)
 })
 

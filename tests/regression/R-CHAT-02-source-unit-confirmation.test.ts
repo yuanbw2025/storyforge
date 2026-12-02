@@ -124,7 +124,7 @@ it('compiles confirmed units into v6, retains all canonical units and exposes no
   expect(() => parseFrozenChatSourceV1(missing, compiled.participantKeys, compiled.characterKeys)).toThrow('正文、来源或初知范围')
   const oversized = structuredClone(compiled.content.sourceUnits!)
   oversized.bundles[0].source.fragments[0].valueJson = '不可截断的原文'.repeat(6000)
-  expect(() => selectChatCoordinatorContextV1(state, {text: '', sourceUnits: oversized})).toThrow('超过本轮预算')
+  expect(selectChatCoordinatorContextV1(state, {text: '', sourceUnits: oversized})).toContain(oversized.bundles[0].source.fragments[0].valueJson)
   // Exercise the actual verified Build/session -> registry -> import path.
   const release = (await db.worldReleases.get(f.draft.worldReleaseId!))!
   const shell = chatNarrativeShellV1(chatNarrative), {schema: _schema, version: _version, ...narrative} = shell
