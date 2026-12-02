@@ -10750,6 +10750,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "chat-base-production-instructions-141",
+      "date": "2026-12-02",
+      "baseCommit": "058f0454d",
+      "status": "base-prompts-and-art-design-resource-backed;advanced-opening-policies-pending",
+      "scope": [
+        "13 master rows;14855 total. Complete base generation/review, source-v6, agency/development rules, targeted/patch repair, art-design instructions and native JSON examples.",
+        "Existing constant exports preserve legacy Chinese; pure locale getters and actual executor base/art branches use frozen Brief locale. Stable source, identity, knowledge, author selection and repair authority unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "R-I18N-chat-production-prompts.test.ts; resource generation/check",
+          "result": "1pure resource/protocol compatibility case passes; complete pre-edit hashes and13message hashes retained, five native columns and exact JSON machine trees verified. Initial literal-brace formatting error corrected using existing escaping; no checker relaxation."
+        },
+        {
+          "command": "Strict App/new-test types, targeted lint, changed-source and actual routing inspection",
+          "result": "Pass. Reuses prior English shared executor evidence; no business/model/native/player/browser/build executions per language."
+        }
+      ],
+      "remaining": [
+        "Advanced source-reference/continuation/perspective generation and independent/relational review full prompt closures.",
+        "Character-chat UI/context/diagnostics and remaining whole-project product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

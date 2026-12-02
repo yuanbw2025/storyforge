@@ -1,13 +1,15 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
 import {sha256Text} from '../ai/chapter-memory/text-normalization'
 import {parseChatSituationCandidatesV1, validateChatSituationOptionSubsetV1, type ChatNarrativeProductionSourceV1, type ChatSituationCandidatesV1} from './narrative-production'
 import {planChatOpeningRepairV1, type ChatOpeningRepairV1} from './opening-repair'
 
 export const CHAT_OPENING_REPAIR_GATE_V2 = 'chat.opening-targeted-repair.v2'
-export const CHAT_OPENING_REPAIR_PROMPT_V2 = `
-所有开场都要遵守：threads.participantKeys 是可调度 AI 角色名单，只能填写 participants 中的 participantKey，不能含 player；玩家可在 audienceKeys 中。threads.evidenceFactKeys 的每条依据必须对该事项 audienceKeys 的所有知情者可见；角色独有的秘密可支撑该角色自身目标，但不能成为公开事项的依据。不要用扩大事实知情者来消除这类错误。
-若 product-production.repair-feedback 含 version=2 的 automaticOpeningRepair，本次只输出修复补丁，不再输出或重写完整候选。读取同一包中的原响应与错误。原有开场全部保留；recoverRootOption=true 时，系统会将原响应顶层错位的完整开场原样移入 options 末尾，再应用 repairs。applyRepairs 必须逐项列出全部 repairs.path；系统只会应用这些已由冻结来源核实的 expectedValue，无需你抄写原文。appendedOptions 只写 missingOptions 个新增完整开场，格式遵守上述单个 option 规则，与保留开场有实质区别，身份不重复。禁止添加修改标题、剧情、目标、知情范围或其它字段的操作。
-修复时唯一顶层结构为 {"schema":"storyforge.chat-opening-repair-patch","version":1,"rawResponseHash":"修复包中的原响应hash","recoverRootOption":false,"applyRepairs":["修复包中全部repairs.path"],"appendedOptions":[]}；recoverRootOption 必须等于修复包同名字段，缺少开场时 appendedOptions 必须补齐，missingOptions=0 时为空数组。补丁应用后仍须完整校验、独立开场审查和作者选择。没有 version=2 修复包时正常生成完整开场候选。`
+export function chatOpeningRepairPromptV2(locale: LangCode = 'zh-CN'): string {
+  return productProductionText(locale, 'chatOpeningInstruction11')
+}
+export const CHAT_OPENING_REPAIR_PROMPT_V2 = chatOpeningRepairPromptV2()
 
 export interface ChatOpeningRepairV2 extends Omit<ChatOpeningRepairV1, 'version'> {
   version: 2

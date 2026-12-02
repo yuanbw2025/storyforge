@@ -1,10 +1,14 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
 import {sha256Text} from '../ai/chapter-memory/text-normalization'
 import {parseChatSituationCandidatesV1, validateChatNarrativeProductionSourceV1, type ChatNarrativeProductionSourceV1} from './narrative-production'
 
 export const CHAT_OPENING_REPAIR_GATE_V1 = 'chat.opening-targeted-repair.v1'
-export const CHAT_OPENING_REPAIR_PROMPT_V1 = `
-若 product-production.repair-feedback 含 automaticOpeningRepair，本次是同一候选的唯一一次定向修复。读取 previous.evidence 中的原始响应和具体错误；只改 repairs 指定的字段为 expectedValue，并在末尾补齐 missingOptions 个不同开场。已有候选的身份、顺序、剧情、目标、知情范围和其他字段必须完整保留。不能删掉来源引用、改成私域事实、扩大知情范围或重新创作已有开场来绕过错误。仍输出完整的原候选 JSON；修复后还须通过完整校验、独立开场审查和作者选择。没有该修复包时正常生成开场。`
+export function chatOpeningRepairPromptV1(locale: LangCode = 'zh-CN'): string {
+  return productProductionText(locale, 'chatOpeningInstruction10')
+}
+export const CHAT_OPENING_REPAIR_PROMPT_V1 = chatOpeningRepairPromptV1()
 
 type ObjectValue = Record<string, unknown>
 function object(value: unknown): value is ObjectValue {

@@ -1,0 +1,40 @@
+{
+  "hashes": {
+    "agencyCreation": "b18353c07eafd5adde60f3f4b4cb2a9f3446e7b10e4fe6b48655392390cfce8d",
+    "agencyReview": "64c7097b459b30ffc1f991b94abfe67ae15a3ec36470147ca3d02d73723e029c",
+    "developmentReview": "f83c9f9ceda1c78f8dcc81dfc4bfeec63125db51e323b54180794f7fd452cf50",
+    "repairV1": "2c3f72dc0efd7ccea30fb3758e572bd24564eb3bbcfcbe9ab3930e627b68a61d",
+    "repairV2": "5a4c4c2700ca818f2ffe513b7d34a4720387723669341391ab8a0f108b1d4731",
+    "visual": "415220291a334bd5d95994ea17720c761696cf8954948fdd9d8f320ec4eab2b2",
+    "reviewV1": "2dde131ecacfb9a1c81c60df7a0c60dd5c4bc90eb366a1e941cb00d751ef2a8f",
+    "reviewV2": "c76b57644260fa826a0c463bd37e700a710f51b3047a943eb3e6498907f46d66",
+    "production:false:false": "8fbf9070e610f26a9a2e926bd28d6b071c1f439ba7ed2ae5fffcdedd63b177c1",
+    "production:false:true": "4e39eb98db3ea0c63932d722cbe8707b611fae82e26b08f6fffab2a256dbd288",
+    "production:true:false": "4d32f6eec104de2aee609f76a5be02f934993bd37f178de3fe93f68943588da5",
+    "production:true:true": "a668e6e759b6fe44dd6b5f12b08eed40cbb67f192ef17236a7083e4dad38c317",
+    "chatOpeningContinuationProductionPromptV1": "b5d989d3ed5ce9ec516092271b0b52eede68be37c2500ea8119e8588314affc6",
+    "chatOpeningContinuationReviewPromptV1": "ba6e867739cd0a2ccf213e93d8935d91b3357fdf6924cd78604315935a511aff",
+    "chatOpeningScopedReviewPromptV1": "dcde27efd9f92b871a4b47b83d351fcd5abbfa859687aab959d9517757127099",
+    "chatOpeningIndependentReviewPromptV1": "7fdcf42cb92cc5b900f2a7746cb179784527ba2002eecd922fdfafe448ad7979",
+    "chatOpeningBackgroundProductionPromptV1": "947f29d7842ad1bcc068b740f94551f2adbf2b95fe0651a4f901b88c594630de",
+    "chatOpeningBackgroundReviewPromptV1": "e4c70d59e02cafc07ff4b90563f6189711ecac09fd6f16d391ecf8470c55f0dd",
+    "chatOpeningBackgroundProductionPromptV2": "e266d7bbf4799f9af45a8c90e2dc351ebefd2514f994c15987ed3240d65dbe49",
+    "chatOpeningBackgroundReviewPromptV2": "758655509c5c0c3cdc32d85d4eacf0710f370c2df7ea13945fd423712d0f52b7",
+    "chatOpeningBackgroundReviewPromptV3": "14b7f981c8b159d3a5cd636ef9c0db92a20bc1dec19a7579b0ed5517562547b9"
+  },
+  "messages": {
+    "chatOpeningInstruction0": "9e8c23a28c3081de103d42ca387a7adc7f9e5c9aa08889b03e8749756f62d243",
+    "chatOpeningInstruction1": "8fbf9070e610f26a9a2e926bd28d6b071c1f439ba7ed2ae5fffcdedd63b177c1",
+    "chatOpeningInstruction2": "2dde131ecacfb9a1c81c60df7a0c60dd5c4bc90eb366a1e941cb00d751ef2a8f",
+    "chatOpeningInstruction3": "6ca450b5b466f956abe0f20063db8937dfdd95fad2462f8aaf99fca24f4bfefe",
+    "chatOpeningInstruction4": "752518a6ca6ff1e2ddd31424ae5d2cb1c406d1bbc4970abb4cca58122d13a364",
+    "chatOpeningInstruction5": "2574c8375ab20f1719e9dd8d581375a119ec1b3d5f371cda72be0db174e1ce06",
+    "chatOpeningInstruction6": "1bfb32616718c1a245c5482f0b59b272d3b496837602c9f4cb12950d2b911a54",
+    "chatOpeningInstruction7": "b18353c07eafd5adde60f3f4b4cb2a9f3446e7b10e4fe6b48655392390cfce8d",
+    "chatOpeningInstruction8": "64c7097b459b30ffc1f991b94abfe67ae15a3ec36470147ca3d02d73723e029c",
+    "chatOpeningInstruction9": "f83c9f9ceda1c78f8dcc81dfc4bfeec63125db51e323b54180794f7fd452cf50",
+    "chatOpeningInstruction10": "2c3f72dc0efd7ccea30fb3758e572bd24564eb3bbcfcbe9ab3930e627b68a61d",
+    "chatOpeningInstruction11": "5a4c4c2700ca818f2ffe513b7d34a4720387723669341391ab8a0f108b1d4731",
+    "chatOpeningInstruction12": "415220291a334bd5d95994ea17720c761696cf8954948fdd9d8f320ec4eab2b2"
+  }
+}
