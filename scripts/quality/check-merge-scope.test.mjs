@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('open tabletop prompt columns reuse the shared wire without repeating delivery for foreign copy', () => {
+  for (const path of ['src/lib/ttrpg/open-production-prompts.ts',
+    'tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json', 'src/i18n/domains/product-production/de.json']) {
+    assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-ttrpg-prompts.test.ts'), path)
+  }
+  assert.ok(plan(['src/lib/ttrpg/open-production-prompts.ts'], present).units.includes('tests/regression/R-TTRPGOPEN2-production-delivery-v2.test.ts'))
+  assert.ok(!plan(['src/i18n/domains/product-production/de.json'], present).units.includes('tests/regression/R-TTRPGOPEN2-production-delivery-v2.test.ts'))
+})
+
 test('explicit language start retains frozen source authority without rerunning authorization for copy columns', () => {
   for (const path of ['src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts',
     'src/lib/types/product-production.ts', 'src/i18n/product-production.ts', 'src/components/product/ProductProductionStudio.tsx']) {

@@ -13,9 +13,10 @@ import { estimateTtrpgOpenProductionTextV3 } from '../../src/lib/ttrpg/open-prod
 import { ttrpgOpenProductionSystemPromptV1, ttrpgOpenProductionSystemPromptV2, ttrpgOpenProductionSystemPromptV3 } from '../../src/lib/ttrpg/open-production-prompts'
 import { TTRPG_OPEN_PRODUCTION_SKILL_IDS_V1, type TtrpgOpenProductionTaskKeyV2 } from '../../src/lib/ttrpg/open-production-bindings'
 
-async function authorized(input: { inputPerTask?: number; legacy?: boolean; profile?: 2 | 3 } = {}) {
+async function authorized(input: { inputPerTask?: number; legacy?: boolean; profile?: 2 | 3; locale?: 'en' } = {}) {
   const data = await openProductionFixtureV1(), { scope, productionId, brief } = data
   if (input.inputPerTask) brief.productionBudget.maximumInputTokens = input.inputPerTask * 4
+  if (input.locale) brief.instructionLocale = input.locale
   const original = (await db.productProductions.get(productionId))!
   const saved = await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
     commandId: 'wire.v2.save', expectedStateRevision: original.stateRevision,
@@ -85,6 +86,30 @@ describe('R-TTRPGOPEN2 actual delivery rejects unsafe input before POST and pres
     expect(build.failureJson).toContain('世界读取正文与逐资源来源锚点不一致')
     const child = result.tasks.find(task => task.taskKey === 'ttrpg.open.source-facts')!
     expect((await readAgentRunV1(data.scope, child.runId!)).events.some(event => event.type === 'model.requested')).toBe(false)
+  })
+
+  it('delivers one captured English system through the registered scheduler and provider boundary', async () => {
+    const data = await authorized({ profile: 3, locale: 'en' })
+    const systems: string[] = []
+    const execute = createConfiguredProductProductionExecutorV1({ production: data.production, brief: data.brief,
+      runText: async request => {
+        systems.push(request.system)
+        expect(request.system).toBe(ttrpgOpenProductionSystemPromptV3('ttrpg.open.source-facts', 'en'))
+        expect(request.system).not.toMatch(/\p{Script=Han}/u)
+        expect(request.instructionLocale).toBe('en')
+        expect(request.contextText).toContain('storyforge.ttrpg-open-production-world-reads')
+        throw new ProductProductionResultUnknownErrorV1()
+      } })
+    data.brief.instructionLocale = 'fr'
+    const result = await runProductProductionUntilBlockedV1({ scope: data.scope, productionId: data.productionId,
+      executor: execute, capabilityBindings: data.capabilityBindings, suppliedPlan: data.plan })
+    expect(systems).toHaveLength(1)
+    expect(result.buildStatus).toBe('recovery-required')
+    const build = (await db.productBuilds.get(data.build.id!))!
+    expect(build.failureJson).toContain('task-result-unknown')
+    const frozen = await db.productProductionBriefs.where('[productionId+revision]')
+      .equals([data.productionId, build.briefRevision]).first()
+    expect(JSON.parse(frozen!.briefJson).instructionLocale).toBe('en')
   })
 
   it('keeps an old unknown provider result, prompt, Plan and budget hold unchanged across repeated scheduling', async () => {

@@ -1,0 +1,20 @@
+{
+  "baseCommit": "d0a4b2868",
+  "hashes": {
+    "v1:ttrpg.open.source-facts": "aeac52fd9e3e3f550e87a62cb0f44ac741d30e76c5cd7ea3c05a2a8e488b13e1",
+    "v2:ttrpg.open.source-facts": "7c1c5349d1e6e181ed61937a7dc9852bb3a488397842db582b89fc92223bf852",
+    "v3:ttrpg.open.source-facts": "f2d34ce90276beee7926c0e6e8ea7d8637c746774f9f75b7fcae059eb9a90602",
+    "v1:ttrpg.open.rule-system": "bdcb6a690afb8d85138f795a6d0346513caf550c8bcc78d72214206417cc3afd",
+    "v2:ttrpg.open.rule-system": "3edcd3279318d9e711a10784802965a33fddc3546c9bcdd967575f6795c2c8dd",
+    "v3:ttrpg.open.rule-system": "c88a23c2a7216d05feb3c24ba0011e120e6ce5eb3f02511f024e44e87e965913",
+    "v1:ttrpg.open.situation-layer": "970e47bd3c49e7e0a931fe8f91aac3bcadc2d11c91dee71ab5843a7fbf8e9d48",
+    "v2:ttrpg.open.situation-layer": "aaad682a9d95aee312cb097c879ee1045a56a2d7804bd1bff35d793cf604b944",
+    "v3:ttrpg.open.situation-layer": "08cfe1552c3d3c5488b70eaec4103455db0795d672418924c0c3a5cb46091a63",
+    "v3:ttrpg.open.media-plan": "4e0a49add39ab683dc818dca805eba34e8eb2eb07f723e4d144cfee0982f3987"
+  },
+  "types": {
+    "ttrpg.open.source-facts": "4a6fbab8d00ab8b808d1e00bb8e88a424839e841f9d9366b141512b120813814",
+    "ttrpg.open.rule-system": "b63aa36db2e6355c498f817d923edbbb4e2b24653dfdb0be02308a1a8a7ef24c",
+    "ttrpg.open.situation-layer": "de1827e8e4483350cdb5bb16d2371251f8676e86c71cd2e747c82d63beafc199"
+  }
+}

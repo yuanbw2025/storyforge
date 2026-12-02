@@ -5313,8 +5313,8 @@ async function runClaimedTaskCore(input: {
   const contractSourceKeys = taskContractContextSourceKeys(input.task)
   const openV3 = isTtrpgOpenProductionTaskV3(input.task)
   const openSystem = isTtrpgOpenProductionTaskV3(input.task)
-    ? ttrpgOpenProductionSystemPromptV3(input.task.taskKey)
-    : isTtrpgOpenProductionTaskV2(input.task) ? ttrpgOpenProductionSystemPromptV2(input.task.taskKey) : null
+    ? ttrpgOpenProductionSystemPromptV3(input.task.taskKey, input.instructionLocale)
+    : isTtrpgOpenProductionTaskV2(input.task) ? ttrpgOpenProductionSystemPromptV2(input.task.taskKey, input.instructionLocale) : null
   const openSystemTokens = openSystem ? openV3 ? estimateTtrpgOpenProductionTextV3(openSystem) : estimateTokens(openSystem) : 0
   const openMaximumOutputTokens = openSystem ? Math.min(input.task.budgetReservation.outputTokens,
     requireFixedBudgetValueV1(getAgentSkillV1(input.task.skillId!).maxOutputTokens), attemptBudgetReservation.outputTokens) : null

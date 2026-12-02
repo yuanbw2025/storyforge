@@ -10626,6 +10626,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "ttrpg-production-prompts-137",
+      "date": "2026-12-02",
+      "baseCommit": "d0a4b2868",
+      "status": "versioned-open-ttrpg-instructions-integrated;legacy-media-and-product-surface-pending",
+      "scope": [
+        "38 new master rows;14719 total. Complete V1/V2/V3 source-fact/rule/situation and V3 media-plan instructions plus finite pre-request format diagnostics. Native columns omit the previous fixed Chinese-output clause; legacy Chinese messages unchanged.",
+        "Scheduler budget calculation and actual executor use the same captured locale. Exact TypeScript wire documentation, machine identities, authority, source and permission semantics retained."
+      ],
+      "evidence": [
+        {
+          "command": "Legacy/native prompt formatter and targeted English delivery/budget checks",
+          "result": "4 distinct cases pass.10 complete legacy system hashes and3 wire-type hashes unchanged. Other columns only render resources/types. One isolated English registered-scheduler/fake-provider-boundary execution retains captured locale and result-unknown protection;2 existing frozen-input ceiling cases pass. No real provider/model call."
+        },
+        {
+          "command": "Strict App/changed-test types, source/tool lint, resources, source and continuous routing",
+          "result": "14719 rows,missing0,differences0;16 source paths0unreviewed. One selected routing case passes after correcting initial temporal-dead-zone insertion; only failed route repeated. Source edits select delivery; foreign copy edits do not. No browser/native/player or repeated build."
+        }
+      ],
+      "remaining": [
+        "Legacy V1 dedicated open-media planner and remaining TTRPG UI/context/errors; specialized AVG/character-interaction prompts and remaining media/defaults.",
+        "Specialized AVG assembly Start timing; remaining product/client/player/help/media/counting and final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
