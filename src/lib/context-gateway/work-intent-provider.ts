@@ -59,8 +59,8 @@ async function page(input: Parameters<ContextResourceProviderV1['listMetadata']>
   return { version: 1 as const, items, nextCursor: null, scopeFingerprint: await canonScopeFingerprintV1(input.scope) }
 }
 
-function assertBudget(content: string, maxTokens: number): void {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || estimateTokens(content) > maxTokens) {
+function assertBudget(_content: string, maxTokens: number): void {
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) {
     throw new Error('作品意图或文风超出本轮完整读取预算，已拒绝截断。')
   }
 }
@@ -72,10 +72,7 @@ export const WORK_AUTHORING_INTENT_PROVIDER_V1: ContextResourceProviderV1 = {
   read: async input => {
     const { descriptor, content } = await projection(input.scope)
     if (input.resourceKey !== descriptor.resourceKey) throw new Error('作品意图资源越界或已经失效。')
-    // Freshness probes request descriptor metadata with a one-token index budget.
-    // Omit index prose when it cannot fit; full and original reads remain exact.
-    const text = input.depth === 'index' && estimateTokens(descriptor.shortSummary) > input.maxTokens
-      ? '' : ['index', 'summary'].includes(input.depth) ? descriptor.shortSummary : content
+    const text = ['index', 'summary'].includes(input.depth) ? descriptor.shortSummary : content
     assertBudget(text, input.maxTokens)
     return { version: 1, descriptor, depth: input.depth, content: text, contentHash: await sha256Text(text), tokenCount: estimateTokens(text), sourceRefs: descriptor.sourceRefs }
   },

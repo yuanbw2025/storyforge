@@ -68,7 +68,7 @@ const queryDecoder = objectV1<WorldQueryV1>({
   kinds: arrayV1(enumV1(NARRATIVE_KINDS_V1)), entityKeys: keys, storyArcKeys: keys, time: nullableV1(time),
   evidenceDepth: enumV1(['metadata', 'atomic', 'original']),
   relationExpansion: objectV1({ kinds: arrayV1(enumV1(NARRATIVE_INDEX_EDGE_KINDS_V1)), maxHops: integer(0, 3), maxNodes: integer(1, 500) }),
-  causalDepth: integer(0, 3), budget: objectV1({ maxTokens: integer(1, 100_000), maxRecords: integer(1, 500), maxEvidenceBytes: integer(0, 4 * 1024 * 1024) }),
+  causalDepth: integer(0, 3), budget: objectV1({ maxTokens: integer(1, Number.MAX_SAFE_INTEGER), maxRecords: integer(1, 500), maxEvidenceBytes: integer(0, 4 * 1024 * 1024) }),
   cursor: nullableV1(keyV1),
 })
 
@@ -92,7 +92,7 @@ export function parseWorldQueryGrantV1(value: unknown): WorldQueryGrantV1 {
     purpose: enumV1(['author-review', 'product-preparation', 'product-production', 'product-runtime']), views: arrayV1(enumV1(WORLD_QUERY_VIEWS_V1)), perspective,
     audienceKeys: keys, allowedSemanticIds: nullableV1(uniqueKeysV1), branchKey: keyV1, knowledgeThrough: nullableV1(timePointDecoderV1),
     disclosedThrough: nullableV1(objectV1({ sequenceKey: keyV1, unitKey: keyV1, audienceKey: keyV1 })),
-    maxTokens: integer(1, 100_000), maxRecords: integer(1, 500), maxEvidenceBytes: integer(0, 4 * 1024 * 1024), policyRevision: keyV1 })(value, 'grant')
+    maxTokens: integer(1, Number.MAX_SAFE_INTEGER), maxRecords: integer(1, 500), maxEvidenceBytes: integer(0, 4 * 1024 * 1024), policyRevision: keyV1 })(value, 'grant')
   if (!grant.views.length || new Set(grant.views).size !== grant.views.length) worldQueryFailV1('grant', '读取授权视图无效')
   if ((grant.sourcePlanHash === null) !== ['author-review', 'product-preparation'].includes(grant.purpose)) worldQueryFailV1('grant', '产品读取必须绑定冻结来源计划')
   if (grant.purpose === 'product-preparation' && (grant.perspective.kind !== 'author'

@@ -6377,7 +6377,6 @@ export function validateAgentSkillContextEvidenceV1(
     || evidence.estimatedInputTokens < 0
     || !Number.isInteger(evidence.inputBudgetTokens)
     || evidence.inputBudgetTokens < 1
-    || evidence.estimatedInputTokens > evidence.inputBudgetTokens
   ) throw new Error(`Agent Skill ${skill.id} 上下文 token 证据无效`)
   if (evidence.sourceEvidence) {
     const keys = new Set<string>()

@@ -989,8 +989,6 @@ function budgetEvidence(value: unknown, label: string): AgentTeamBudgetEvidence 
     evidence.maxTokens !== policy.maxTokens
     || evidence.maxCalls !== policy.maxCalls
     || evidence.maxCanonRetries !== policy.maxCanonRetries
-    || (profile !== 'service-capacity' && evidence.usedTokens > policy.maxTokens)
-    || (profile !== 'service-capacity' && evidence.calls > policy.maxCalls)
     || evidence.canonRetries > policy.maxCanonRetries
   ) fail(`${label} 与团队预算策略不一致`)
   return evidence

@@ -1,4 +1,3 @@
-import { requireFixedBudgetValueV1 } from './finite-budget'
 import { hashCanonicalValue } from './run/hash'
 import { usePromptStore } from '../../stores/prompt'
 import { INSPIRATION_PREPARATION_MODULES } from '../inspiration/preparation-contract'
@@ -353,7 +352,6 @@ export async function prepareInspirationCopilot(input: {
     // cap. Without an explicit override the wire follows the connection's
     // evidenced capacity (0/absent = automatic).
     const explicitMaxTokens = rendered.generationOverrides.maxTokens
-    if (explicitMaxTokens != null && explicitMaxTokens > requireFixedBudgetValueV1(skill.maxOutputTokens)) throw new Error(`模板配置的输出上限超过当前任务预算${requireFixedBudgetValueV1(skill.maxOutputTokens)} tokens，请降低后重新生成；未调用模型。`)
     nodeInput.frozenPromptMessages = rendered.messages
     nodeInput.generationOverrides = { ...rendered.generationOverrides }
     nodeInput.promptExecutionEvidence = { ...rendered.evidence, effectiveMaxTokens: explicitMaxTokens ?? null }

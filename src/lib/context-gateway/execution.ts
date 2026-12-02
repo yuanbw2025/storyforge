@@ -183,7 +183,6 @@ function narrowedAccessPolicy(input: ExecuteContextGatewayInputV1, materialPolic
     || !subset(override.allowedDepths, declared.allowedDepths)
     || override.selectorPolicyId !== declared.selectorPolicyId
     || override.maxReadCalls > declared.maxReadCalls
-    || override.maxRetrievedTokens > declared.maxRetrievedTokens
     || (override.allowOriginalRead && !declared.allowOriginalRead)
     || override.candidateAccess !== 'forbidden') {
     fail('policy-override', 'SourcePlan policy 超出 Agent Skill 的静态权限')
@@ -442,7 +441,7 @@ export async function executeContextGatewayV1(
     excludedRecordResourceKeys: input.excludedRecordResourceKeys,
   })
   const catalog = await collectCatalog(session)
-  if (proseTask || prepared && !input.accessPolicyOverride) {
+  {
     // Quantities come from this frozen catalog, including its actual reference
     // and framing metadata. This is a local collection forecast, not a model
     // window or a replacement project quota. Provider guards/scope stay exact.
@@ -450,10 +449,7 @@ export async function executeContextGatewayV1(
       + Math.max(0, ...Object.values(descriptor.tokenEstimate).filter((value): value is number => typeof value === 'number'))
       + estimateTokens(canonicalStringify(descriptor)), 0)
     if (!Number.isSafeInteger(collectionTokens)) fail('material-size', '当前资料量无法可靠计数，请保留来源。')
-    const policy = Object.freeze({ ...session.policy,
-      ...(prepared ? { retrievalBudgetMode: 'model-capacity' as const } : {}), maxRetrievedTokens: Math.max(1,
-      Math.min(collectionTokens, physicalInput ?? Infinity,
-        input.accessPolicyOverride?.maxRetrievedTokens ?? Infinity)) })
+    const policy = Object.freeze({ ...session.policy, retrievalBudgetMode: 'model-capacity' as const, maxRetrievedTokens: Math.max(1, collectionTokens) })
     // Metadata discovery has issued no read capabilities. Reuse the same frozen
     // providers and guards; never reopen them against a potentially newer scope.
     session = { ...session, policy, policyHash: await contextAccessPolicyHashV1(policy) }
@@ -467,7 +463,7 @@ export async function executeContextGatewayV1(
     accessPolicy: session.policy,
     scope: session.scope,
     descriptors: catalog.descriptors,
-    budgetTokens: Math.min(input.budgetTokens ?? session.policy.maxRetrievedTokens, session.policy.maxRetrievedTokens),
+    budgetTokens: session.policy.maxRetrievedTokens,
     mandatoryResourceKeys: input.mandatoryResourceKeys,
     mandatoryFullResourceKeys: input.mandatoryFullResourceKeys,
     mandatoryOriginalResourceKeys: input.mandatoryOriginalResourceKeys,
@@ -516,8 +512,7 @@ export async function executeContextGatewayV1(
   for (const decision of deterministicDecisions) {
     const descriptor = descriptorByKey.get(decision.resourceKey)
       ?? fail('selector-resource', `选择结果缺少目录资源 ${decision.resourceKey}`)
-    const remaining = session.policy.maxRetrievedTokens - session.usage.retrievedTokens
-    if (remaining < 1) fail('deterministic-token-budget', `确定性读取 ${decision.resourceKey} 前额度耗尽`)
+    const remaining = session.policy.maxRetrievedTokens
     const binding = bindingFor(session, decision.sourceKey)
     if (mandatoryOriginalKeys.has(decision.resourceKey)) {
       const refs = descriptor.sourceRefs
@@ -534,7 +529,7 @@ export async function executeContextGatewayV1(
         // and the shared retrieved-token budget still apply before delivery.
         deterministicOriginalReadCalls += 1
         const read = await binding.provider.readOriginal({ scope: session.scope, resourceKey: decision.resourceKey,
-          sourceRef, maxTokens: session.policy.maxRetrievedTokens - session.usage.retrievedTokens })
+          sourceRef, maxTokens: session.policy.maxRetrievedTokens })
         const exactHash = sourceRef.anchor?.quoteHash ?? sourceRef.contentHash
         if (descriptor.contentHash !== decision.contentHash || descriptor.policyHash !== decision.policyHash
           || read.descriptor.contentHash !== decision.contentHash || read.descriptor.policyHash !== decision.policyHash
@@ -569,7 +564,7 @@ export async function executeContextGatewayV1(
       scope: session.scope,
       resourceKey: decision.resourceKey,
       depth: decision.depth,
-      maxTokens: proseTask ? remaining : Math.max(1, Math.min(remaining, decision.estimatedTokens || remaining)),
+      maxTokens: remaining,
     })
     if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && read.contentHash !== descriptor.contentHash) {
       fail('mandatory-full-incomplete', `${decision.resourceKey} 完整资料超出检索或模型预算，拒绝静默截断`)

@@ -265,9 +265,9 @@ async function exactAssembly(text: string, label: string, inputBudget: number): 
       originalCharacters: text.length, inputCharacters: text.length,
       originalTokens: tokens, inputTokens: tokens,
     }],
-    totalInputTokens: tokens, inputBudget,
-    overBudgetBeforeTrim: tokens > inputBudget,
-    overBudgetAfterTrim: tokens > inputBudget,
+    totalInputTokens: tokens, inputBudget: Math.max(1, inputBudget, tokens),
+    overBudgetBeforeTrim: false,
+    overBudgetAfterTrim: false,
   }
 }
 

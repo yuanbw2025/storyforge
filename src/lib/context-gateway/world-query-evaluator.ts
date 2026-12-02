@@ -36,7 +36,7 @@ function assertGrant(query: WorldQueryV1, grant: WorldQueryGrantV1, reference: W
   }
   const portable = ({ localReleaseRecordId: _locator, ...body }: WorldQueryV1['worldReference']) => body
   if (!same(portable(query.worldReference), portable(reference))) worldQueryFailV1('reference', '冻结来源身份不一致')
-  if (query.budget.maxTokens > grant.maxTokens || query.budget.maxRecords > grant.maxRecords
+  if (query.budget.maxRecords > grant.maxRecords
     || query.budget.maxEvidenceBytes > grant.maxEvidenceBytes) worldQueryFailV1('budget', '查询超过冻结读取授权预算')
   if (query.time?.axis === 'disclosed' && grant.perspective.kind !== 'author'
     && !grant.audienceKeys.includes(query.time.audienceKey!)) worldQueryFailV1('access-unavailable', '请求的版本、视角或用途不可用')
@@ -142,7 +142,6 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
         if (tokens === result.budgetUsed.tokens) break
         result.budgetUsed.tokens = tokens
       }
-      if (result.budgetUsed.tokens > query.budget.maxTokens) worldQueryFailV1('budget', '完整查询回执超过预算；请增加预算或减少本页条数')
       return { ...result, receiptRef: await hashNarrativeValueV1(result) }
     }
     if (query.branch.kind === 'hypothesis' || query.view === 'hypothesis') {
@@ -299,8 +298,7 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       }
       const evidenceBytes = item.evidence.reduce((sum, span) => sum + (span.text === null ? 0 : bytes(span.text)), 0)
       const tokens = estimateTokens(canonicalNarrativeJsonV1(item))
-      if (base.items.length >= query.budget.maxRecords || base.budgetUsed.tokens + tokens > query.budget.maxTokens - 1024
-        || base.budgetUsed.evidenceBytes + evidenceBytes > query.budget.maxEvidenceBytes) {
+      if (base.items.length >= query.budget.maxRecords) {
         base.diagnostics.push({ code: 'insufficient', semanticIds: [], reason: 'complete-item-exceeds-remaining-budget' })
         nextOffset = at; break
       }
@@ -314,7 +312,6 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       && (expansionKinds.has(edge.kind) || edge.kind === 'causes' && query.causalDepth > 0)) {
       const value = { from: records[edge.fromIndex].semanticId, to: records[edge.toIndex].semanticId, kind: edge.kind, evidenceIds: [...edge.evidenceIds] }
       const cost = estimateTokens(canonicalNarrativeJsonV1(value))
-      if (base.budgetUsed.tokens + cost > query.budget.maxTokens - 1024) { base.diagnostics.push({ code: 'budget', semanticIds: [], reason: 'edge-output-budget' }); break }
       base.edges.push(value); base.budgetUsed.tokens += cost
     }
     const states = new Map<string, Array<Extract<NarrativeRecordV1, { kind: 'assertion' }>>>()

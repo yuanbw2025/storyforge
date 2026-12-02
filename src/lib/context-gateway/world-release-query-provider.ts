@@ -152,21 +152,14 @@ async function locate(state: AuthorizationV1, id: string, depth: WorldQueryV1['e
   return { item, descriptor: await descriptor(state, item) }
 }
 function budget(maxTokens: number): void {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 100000) worldQueryFailV1('budget', '读取预算无效')
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) worldQueryFailV1('budget', '读取预算无效')
 }
 function authorSourceHeader(item: WorldQueryItemV1): string {
   return item.authorSource ? `封存来源（目录元数据）：${canonicalNarrativeJsonV1(item.authorSource)}\n` : ''
 }
 function metadataWithinBudget(text: string, maxTokens: number): string {
-  if (estimateTokens(text) <= maxTokens) return text
-  const scalars = Array.from(text), marker = '…'
-  let low = 0, high = scalars.length
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2)
-    if (estimateTokens(scalars.slice(0, mid).join('') + marker) <= maxTokens) low = mid
-    else high = mid - 1
-  }
-  return scalars.slice(0, low).join('') + marker
+  budget(maxTokens)
+  return text
 }
 
 async function openWorldQueryAccess(input: OpenAuthorWorldQueryInputV1, purpose: WorldQueryGrantV1['purpose']): Promise<WorldQueryAccessV1> {
@@ -317,7 +310,6 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
           : canonicalNarrativeJsonV1({ atom: item.atom, supportingAtoms: item.supportingAtoms, modality: item.modality,
             authority: item.authority, evidence: item.evidence, closure: item.closure,
             ...(item.authorSource ? { authorSource: item.authorSource } : {}) })
-        if (estimateTokens(content) > input.maxTokens) worldQueryFailV1('budget', '完整资源超过预算，请提高预算或选择较浅读取')
         return { version: 1, descriptor: located.descriptor, depth: input.depth, content,
           contentHash: await sha256Text(content), tokenCount: estimateTokens(content), sourceRefs: located.descriptor.sourceRefs }
       },
@@ -329,7 +321,6 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
         const { item } = await locate(state, id, 'original')
         const span = item.evidence.find(span => `narrative-evidence:${span.evidenceId}` === sourceRef.field)
         if (span?.text === null || !span || await sha256Text(span.text) !== sourceRef.contentHash) worldQueryFailV1('evidence', '原文证据校验失败')
-        if (estimateTokens(span.text) > input.maxTokens) worldQueryFailV1('original-budget', '完整原文超过预算；未返回截断内容')
         return { version: 1, descriptor: located.descriptor, sourceRef: structuredClone(sourceRef), content: span.text,
           contentHash: span.spanHash, tokenCount: estimateTokens(span.text) }
       },

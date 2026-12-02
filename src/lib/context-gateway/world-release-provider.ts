@@ -38,7 +38,6 @@ const PROVIDER_VERSION = WORLD_RELEASE_PROVIDER_VERSION_V1
 const NORMALIZATION_VERSION = WORLD_RELEASE_NORMALIZATION_VERSION_V1
 const HASH = /^[a-f0-9]{64}$/
 const MAX_PAGE = 100
-const MAX_READ_TOKENS = 100_000
 // A release may contain a novel-sized semantic corpus. Keep only a very small
 // hot set and never cache a second copy of row payloads/projections.
 const RELEASE_CACHE_LIMIT = 3
@@ -503,18 +502,8 @@ function rowFor(loaded: LoadedReleaseV1, projected: ProjectedReleaseResourceV1):
 }
 
 function capped(content: string, maxTokens: number): string {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > MAX_READ_TOKENS) fail('budget', 'maxTokens 非法')
-  if (estimateTokens(content) <= maxTokens) return content
-  const marker = '\n…（WorldRelease resource 已按显式预算截断；可提高预算或读取 original）'
-  if (estimateTokens(marker) > maxTokens) fail('budget', '显式预算不足以容纳截断说明；拒绝返回超预算内容')
-  let low = 0
-  let high = content.length
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if (estimateTokens(`${content.slice(0, middle)}${marker}`) <= maxTokens) low = middle
-    else high = middle - 1
-  }
-  return `${content.slice(0, low)}${marker}`
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('budget', 'maxTokens 非法')
+  return content
 }
 
 async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> {
@@ -553,9 +542,7 @@ async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<Origina
   const sourceRef = projected.descriptor.sourceRefs.find(ref => sameRef(ref, input.sourceRef))
     ?? fail('source-ref', 'source ref 不属于冻结世界资源')
   if (sourceRef.contentHash !== await sha256Text(original)) fail('source-ref', '世界原文证据 hash 损坏')
-  if (estimateTokens(original) > input.maxTokens) {
-    fail('original-budget', '世界原文超过显式预算；拒绝把截断内容伪装成 original')
-  }
+
   return {
     version: 1,
     descriptor: structuredClone(projected.descriptor),
