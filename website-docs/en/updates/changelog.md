@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 · Screenshots beside the interactive tutorials
+
+Added 25 actual app screenshots to the [TTRPG](/en/guides/ttrpg-first-campaign), [text adventure](/en/guides/text-adventure-first-game) and [text open world](/en/guides/open-world-first-game) tutorials. Captions identify controls, sample states and expected results; full-size images open on click, with Chinese/English instructions synchronized. The source is main `ace5cebe`.
+
+Actual UI operation also filled missing project enablement and Analyze starting points → Generate strict Brief → Save Brief revision steps. The world-to-TTRPG route now explains automatic draft creation. Corrected Mist Harbor: Tide Bells to AVG, kept built-in play distinct from authored production, and redacted the model endpoint domain.
+
+
 ## 2026-12-02 · Three complete interactive-game tutorials
 
 Added dedicated walkthroughs for [TTRPG campaigns](/en/guides/ttrpg-first-campaign), [text adventures](/en/guides/text-adventure-first-game) and [text open worlds](/en/guides/open-world-first-game). Each follows a bounded sample objective through preparation, exact UI actions, review, player progress, recovery and revision.

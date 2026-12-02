@@ -1,5 +1,7 @@
 # Make and play your first TTRPG campaign
 
+Screenshots were captured in the actual local app on 2 December 2026, using an isolated fictional workspace and bundled games. The UI shown is Simplified Chinese; captions identify the controls. Click an image for full size. Author forms, preflight checks and bundled player sessions are labeled separately. Model endpoint information is redacted where shown.
+
 This tutorial takes your own world through campaign planning, production review, publication, a first action and session continuation. **TTRPG is currently a preview.** Start with a short campaign and a clear objective before expanding. To try an existing adventure first, choose one in the library and read the [examples guide](/en/guides/examples); its progress is separate from your authored campaign.
 
 ## What you will make
@@ -15,13 +17,28 @@ You should finish with four kinds of records: a saved production plan, a checked
 3. Configure the text model and task routing in [model settings](/en/getting-started/model-config). AI production, AI game mastering and open-mode requests may cost money. A supplied no-API example does not make your own campaign model-free.
 4. Download a [complete backup](/en/guides/backup-restore). Local saving, publishing a game and saving a backup file are separate operations.
 
+[![In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+
+*Figure 1: In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.*
+
 ## 2. Create a campaign and select the exact world
 
 Open **TTRPG → Library**, choose **New campaign** and enter its name. On the **World Engine** page, select the sealed version and inspect the resources this campaign may read. Resolve missing required characters or locations first.
 
+You can also hand the sealed version to TTRPG from the world page and select it in the source page. Selecting it creates a campaign draft; continue that draft in Workbench rather than creating a duplicate.
+
 Use the ordinary campaign route for your first attempt. **New open TTRPG (preview)** is a separate experimental route, not a way to reveal more buttons. Ordinary and open campaigns use different rule-pack, production and runtime paths; do not mix their formats.
 
 **Checkpoint:** the selected campaign is your new record, and the source is the exact sealed version—not a similarly named world draft or another work’s record.
+
+[![In Library, use New campaign (新建战役), or Continue production (继续制作) for an existing draft. The open-trial switch is separate.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+
+*Figure 2: In Library, use New campaign (新建战役), or Continue production (继续制作) for an existing draft. The open-trial switch is separate.*
+
+
+[![Verify world name/version on the source page, choose Select this version (选择此版本), then enter Workbench.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+
+*Figure 3: Verify world name/version on the source page, choose Select this version (选择此版本), then enter Workbench.*
 
 ## 3. Save the production plan page by page
 
@@ -29,9 +46,24 @@ In **Workbench**, complete the pages below. These examples keep scope manageable
 
 1. **Campaign vision:** One night investigating the blackout, emphasizing investigation and negotiation, with leads after failure. Check before saving: Player identity, opening location and objective.
 
+[![Fill opening objective and player identity in Campaign vision. Save production plan (保存制作方案) saves configuration.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+
+*Figure 4: Fill opening objective and player identity in Campaign vision. Save production plan (保存制作方案) saves configuration.*
+
+
 2. **Rules and house rules:** A suitable rule set offered by the UI; initially keep default house rules. Check before saving: Checks, resources and advancement come from the selected rules, not invented prose.
 
+[![Choose Base rules (基础规则) here; house-rule changes have their own whitelist. Keep defaults for a first attempt.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+
+*Figure 5: Choose Base rules (基础规则) here; house-rule changes have their own whitelist. Keep defaults for a first attempt.*
+
+
 3. **Host and seats:** AI GM, human GM or hybrid host, plus actual player seats. Check before saving: Which seats are human or AI and who controls each character.
+
+[![In Host and seats (主持与席位), choose the host and inspect each human/AI seat, character source and private goal.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+
+*Figure 6: In Host and seats (主持与席位), choose the host and inspect each human/AI seat, character source and private goal.*
+
 
 4. **Character creation:** An applicable world template, quick sheet, manual sheet or AI-generated sheet. Check before saving: Stats, skills and equipment match the rules, beyond the character biography.
 
@@ -44,6 +76,10 @@ In **Workbench**, complete the pages below. These examples keep scope manageable
 If you need help organizing the plan, use **Plan consultation**, compare suggestions, then revise the form. At **Confirm production plan**, review and **Save production plan**, then generate or compare the review plan as prompted.
 
 **Saving configuration, saving a review plan and starting production are separate actions.** After configuration changes, the old review plan remains old. If configuration is marked changed, update the plan before starting.
+
+[![The confirmation page summarizes rules, seats, story and media. Review rights/boundaries, save, then generate/update the review plan.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+
+*Figure 7: The confirmation page summarizes rules, seats, story and media. Review rights/boundaries, save, then generate/update the review plan.*
 
 ## 4. Start explicitly and inspect actual outputs
 
@@ -62,6 +98,15 @@ In **Release and versions**, inspect checks and publication requirements, then p
 Open **Play → TTRPG tabletop**, select that release and create or enter a session as prompted. Verify your controlled seat and character. Before play, review rules, initial state and information boundaries. Library entries, production versions, sessions and progress are separate records; entering another session is not resuming the original.
 
 An **Online room** page does not establish public multiplayer availability. Public deployment remains limited; use the local session route actually available.
+
+[![Pre-session character selection in the bundled Mist Harbor TTRPG. This is an existing game, not a production result for the tutorial draft.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+
+*Figure 8: Pre-session character selection in the bundled Mist Harbor TTRPG. This is an existing game, not a production result for the tutorial draft.*
+
+
+[![The same bundled adventure’s Session agreements (开团约定). Read boundaries/AI authorization before starting; AI hosting has not been authorized in this image.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+
+*Figure 9: The same bundled adventure’s Session agreements (开团约定). Read boundaries/AI authorization before starting; AI hosting has not been authorized in this image.*
 
 ## 6. Complete a real first action
 

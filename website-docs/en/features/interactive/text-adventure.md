@@ -24,7 +24,7 @@ For revisions, choose the correct library version and inspect affected content t
 
 ## Choose play or production
 
-For immediate play, open [Fog Harbor: The Lost-Tide Bells](/en/guides/examples) from Home → Example works. No model API is needed.
+For bundled works, open [the examples directory](/en/guides/examples) from Home → Example works. Fog Harbor: The Lost-Tide Bells is a no-API AVG. Text adventures use their own released game packages and player.
 
 The Text adventure entry includes Works and playtests (作品与试玩), Product direction (产品定向), Automatic production (自动制作), Quality and assets (质量与素材), Publish and export (发布与导出), and Start adventure (开始冒险). Select the correct workspace and work first. Formal production requires explicit authorization and valid world sources. If an older build only shows a development entry, check [versions](/en/updates/compatibility).
 

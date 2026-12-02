@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2026-12-02 · 互动教程配实际界面截图
+
+为[跑团](/guides/ttrpg-first-campaign)、[文字冒险](/guides/text-adventure-first-game)和[文字开放世界](/guides/open-world-first-game)补充25张实际项目截图，按步骤说明按钮、填写位置与结果，点击可看大图，同步中英文。截图依据主干 `ace5cebe`。
+
+实际操作同时补齐项目启用，以及“分析可玩起点 → 生成严格 Brief → 保存 Brief revision”的遗漏步骤，说明世界交接跑团会建立草稿；修正《雾港：失潮钟声》属于AVG的事实。内置作品游玩与作者制作分开配图，模型连接域名已遮挡。
+
+
 ## 2026-12-02 · 三类互动产品完整实操教程
 
 新增独立的[跑团教程](/guides/ttrpg-first-campaign)、[文字冒险教程](/guides/text-adventure-first-game)和[文字开放世界教程](/guides/open-world-first-game)，以有限范围的示例目标逐步说明准备、实际入口、字段填写、审查、玩家存档、恢复与修订。
