@@ -1,6 +1,7 @@
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
+import { ProductProductionDraftRejectedErrorV1 } from '../product-production/scheduler'
 import { resolveTextOpenWorldVendorServiceV1 } from './npc-runtime-catalog-production'
 import { db } from '../db/schema'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
@@ -3411,6 +3412,9 @@ export function createTextOpenWorldQuestFinalizeExecutorV1(options: {
     const inputTokens = execution.authorDraftJson != null ? 0 : context.objectiveEvidenceContract
       ? assertModelInputBudget(context, execution.contextText, (execution.attemptBudgetReservation ?? execution.task.budgetReservation).inputTokens)
       : estimateTokens(prompt.system + prompt.user + execution.contextText)
+    if (execution.authorDraftJson == null && (execution.attemptBudgetReservation ?? execution.task.budgetReservation).modelCalls < 1) {
+      throw new ProductProductionDraftRejectedErrorV1('P8F没有剩余模型调用授权，未调用模型', {modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0})
+    }
     const model = await runModel({
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,

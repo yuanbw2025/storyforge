@@ -52,6 +52,13 @@ async function sourceInputBudgetFixture(falseZeroUsage = false) {
   const production = (await db.productProductions.get(creator.productionId))!
   const executor = createTextOpenWorldProductionExecutorV1({ production, brief: creator.start.executionBrief,
     taskExecutors: { 'p1.source-curation': async input => {
+      // Retain an exact historical refusal for recovery coverage; current P1 no longer enforces token forecasts.
+      if (!falseZeroUsage && input.buildId === creator.buildId && input.attempt === 2) {
+        throw new ProductProductionDraftRejectedErrorV1(
+          'P1本次attempt剩余预算不能覆盖未执行批次:source-curation.batch.001',
+          { modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0 },
+        )
+      }
       try { return await source(input) } catch (error) {
         if (!falseZeroUsage) throw error
         throw new ProductProductionDraftRejectedErrorV1(
@@ -103,10 +110,10 @@ it('recovers a zero-call P1 input-budget refusal after an earlier paid attempt i
   }
   // The resumed real P1 executor must accept the derived Plan authority and
   // dispatch its synthetic provider, then preserve its own bounded rejection.
-  expect(f.runModel).toHaveBeenCalledTimes(2)
+  expect(f.runModel).toHaveBeenCalledTimes(3)
   const childFailure = JSON.parse((await db.productBuilds.get(child.id!))!.failureJson)
-  expect(childFailure.code).toBe('task-draft-rejected')
-  expect(childFailure.detail).toContain('P1本次attempt剩余预算')
+  expect(childFailure.code).toBe('task-executor-failed')
+  expect(childFailure.detail).toMatch(/字段|格式|协议|source-curation/)
   expect(await db.productBuilds.get(f.buildId)).toEqual(f.build)
   const projectId = await importProjectJSON(await exportProjectJSON(f.scope.projectId))
   const importedScope = await resolveScope({ projectId })

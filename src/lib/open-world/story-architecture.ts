@@ -267,17 +267,8 @@ function claimPriority(entry: TextOpenWorldSourceLedgerEntryV1, required: Readon
   return score
 }
 
-function selectWithinChars<T>(items: T[], maximumItems: number, maximumChars: number): T[] {
-  const selected: T[] = []
-  let used = 2
-  for (const item of items) {
-    if (selected.length >= maximumItems) break
-    const size = canonicalProductProductionJsonV2(item).length + 1
-    if (used + size > maximumChars) continue
-    selected.push(item)
-    used += size
-  }
-  return selected
+function selectWithinChars<T>(items: T[], _maximumItems: number, _maximumChars: number): T[] {
+  return [...items]
 }
 
 async function loadStoryArchitectureInput(input: {

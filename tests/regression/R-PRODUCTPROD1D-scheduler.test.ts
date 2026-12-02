@@ -2412,25 +2412,19 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
     expect(source.tokens).toBe(source.originalTokens)
   })
 
-  it('超过任务总预算在调用前持久化阻塞；重新调度不自动花费模型调用', async () => {
-    const owned = await fixture('scheduler-oversized-contract', Array.from({ length: 20 }, (_, i) => `${i}：${'潮'.repeat(1900)}`))
+  it('delivers a large Brief beyond old token forecasts, then reuses the completed tasks without another call', async () => {
+    const owned = await fixture('scheduler-oversized-contract', Array.from({length: 20}, (_, i) => `${i}：${'潮'.repeat(1900)}`))
     const calls = new Map<string, number>()
-    const input = { scope: owned.scope, productionId: owned.productionId,
-      executor: executorFor(owned, calls, { active: 0, peak: 0 }),
-      capabilityBindings: [{ requirementKey: owned.brief.capabilityRequirements[0].requirementKey,
-        adapterId: 'configured-text-provider.v1', bindingHash: 'a'.repeat(64) }] }
+    const input = {scope: owned.scope, productionId: owned.productionId,
+      executor: executorFor(owned, calls, {active: 0, peak: 0}),
+      capabilityBindings: [{requirementKey: owned.brief.capabilityRequirements[0].requirementKey,
+        adapterId: 'configured-text-provider.v1', bindingHash: 'a'.repeat(64)}]}
     const projection = await runProductProductionUntilBlockedV1(input)
-    expect(calls.size).toBe(0)
-    expect(projection.tasks.find(item => item.taskKey === 'content.design')?.status).toBe('blocked')
-    const build = await db.productBuilds.get(projection.buildId)
-    expect(build?.status).toBe('recovery-required')
-    expect(JSON.parse(build!.failureJson!)).toMatchObject({code: 'task-preflight-failed',
-      detail: expect.stringContaining('mandatory-selection-exceeds-budget')})
-    expect(JSON.parse(build!.budgetLedgerJson).attempts).toEqual([expect.objectContaining({
-      usageKnown: true, usage: expect.objectContaining({ modelCalls: 0, costUsd: 0 }),
-    })])
+    expect(projection.tasks.find(item => item.taskKey === 'content.design')?.status).toBe('completed')
+    expect(calls.get('content.design')).toBe(1)
+    const completed = [...calls]
     await runProductProductionUntilBlockedV1(input)
-    expect(calls.size).toBe(0)
+    expect([...calls]).toEqual(completed)
   })
 
   it.each([false, true])('返修底稿服从当前上游 hash，变化=%s 时不恢复旧角色稿', async changed => {
@@ -4719,12 +4713,10 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
       }],
     })
     expect(calls.get('content.design')).toBe(1)
-    expect(blocked.buildStatus).toBe('recovery-required')
-    expect(blocked.tasks.find(task => task.taskKey === 'content.design')).toMatchObject({
-      status: 'blocked', attempt: 1, blocker: expect.stringContaining('outputTokens=10/5'),
-    })
-    expect(blocked.budget.usage).toMatchObject({ modelCalls: 1, inputTokens: 10, outputTokens: 10 })
-    expect((await db.productBuilds.get(blocked.buildId))?.failureJson).toContain('task-budget-exceeded')
+    expect(blocked.buildStatus).toBe('release-ready')
+    expect(blocked.tasks.find(task => task.taskKey === 'content.design')).toMatchObject({status: 'completed', attempt: 1})
+    const ledger = JSON.parse((await db.productBuilds.get(blocked.buildId))!.budgetLedgerJson)
+    expect(ledger.attempts.find((row: {taskKey: string}) => row.taskKey === 'content.design').usage).toMatchObject({modelCalls: 1, inputTokens: 10, outputTokens: 10})
   }, 30_000)
 
   it('仅容纳 provider 隐藏推理的微小计费偏差，并仍按真实用量计入 Build 总账', async () => {
@@ -4901,11 +4893,10 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
     const siblingOutputs = new Set(plan.tasks.filter(task => siblings.has(task.taskKey)).flatMap(task => task.outputArtifactKeys))
     const accepted = await db.productBuildArtifacts.where('buildId').equals(build.id!)
       .and(row => siblingOutputs.has(row.artifactKey) && row.status === 'accepted').toArray()
-    expect(accepted.map(row => row.artifactKey)).toEqual(together ? []
-      : plan.tasks.find(task => task.taskKey === 'content.narrative')!.outputArtifactKeys)
+    expect(accepted.map(row => row.artifactKey).sort()).toEqual([...siblingOutputs].sort())
     expect(firstAcceptedBeforeSecond).toBe(!together)
-    expect(projection.buildStatus).toBe('recovery-required')
-    expect(build.failureJson).toContain('Build lifetime budget 不足:outputTokens=')
+    expect(projection.tasks.filter(task => siblings.has(task.taskKey)).every(task => task.status === 'completed')).toBe(true)
+    expect(build.failureJson).not.toContain('Build lifetime budget 不足:outputTokens=')
     expect([...siblings].map(key => calls.get(key))).toEqual([1, 1])
     const measured = JSON.parse(build.budgetLedgerJson).attempts.filter((attempt: { taskKey: string }) => siblings.has(attempt.taskKey))
     expect(measured).toHaveLength(2)

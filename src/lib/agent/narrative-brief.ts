@@ -114,7 +114,7 @@ function escapeRegExp(value: string): string {
 function labeledValue(text: string, labels: readonly string[]): string {
   for (const label of labels) {
     const match = text.match(new RegExp(`(?:^|[；\\n])${escapeRegExp(label)}：([^；\\n]+)`, 'm'))
-    if (match?.[1]?.trim()) return match[1].trim().slice(0, MAX_FIELD_CHARS)
+    if (match?.[1]?.trim()) return match[1].trim()
   }
   return ''
 }
@@ -123,7 +123,7 @@ function firstContentLine(text: string): string {
   return text.split('\n')
     .map(line => line.trim())
     .find(line => line && !line.startsWith('【'))
-    ?.slice(0, MAX_FIELD_CHARS) ?? ''
+    ?? ''
 }
 
 function open(label: string): string {

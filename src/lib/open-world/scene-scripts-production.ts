@@ -3192,6 +3192,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       try {
         for (const fragment of fragments) {
           if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+          if (paidUsage.modelCalls >= activeReservation.modelCalls) fail('P9没有剩余模型调用授权，未继续请求')
           parsed.push(await runGovernedFragment({
             execution,
             fragment,

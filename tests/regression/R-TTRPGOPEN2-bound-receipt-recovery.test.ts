@@ -93,17 +93,20 @@ describe('R-TTRPGOPEN2 original local request recovery into its owned candidate'
   })
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
 
-  it('keeps an unknown bridge bounded before any request despite a legacy manual window', async () => {
+  it('lets an unknown bridge dispatch once despite its legacy manual window, retaining the failed request', async () => {
     resetModelCapacityForTestsV1()
     const f = await createSavedOpenDesignFixtureV1(), before = await protectedRows()
-    const fetcher = vi.fn()
+    const fetcher = vi.fn(async (input: string | URL | Request) => {
+      if (String(input).endsWith('/status')) return Response.json({state: 'ready'})
+      throw new Error('SIMULATED-PROVIDER-UNAVAILABLE')
+    })
     vi.stubGlobal('fetch', fetcher)
-    await expect(generateTtrpgOpenAuthoringDesignCandidateV1({ ...f,
-      aiConfig: { ...config, modelCapacity: undefined, contextWindow: 131_072 },
-    })).rejects.toThrow(/当前连接输入预算不足.*尚未发送请求/)
-    expect(fetcher).not.toHaveBeenCalled()
+    await expect(generateTtrpgOpenAuthoringDesignCandidateV1({...f,
+      aiConfig: {...config, modelCapacity: undefined, contextWindow: 131_072},
+    })).rejects.toThrow()
+    expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith('/requests'))).toHaveLength(1)
     expect(await protectedRows()).toBe(before)
-    expect(await db.agentRunEvents.toCollection().filter(row => row.type === 'model.requested').count()).toBe(0)
+    expect(await db.agentRunEvents.toCollection().filter(row => row.type === 'model.requested').count()).toBe(1)
   })
 
   it('saves the exact reference before one normal POST and raw plus usage before owner handoff; adoption is still separate', async () => {
@@ -188,7 +191,7 @@ describe('R-TTRPGOPEN2 original local request recovery into its owned candidate'
     const b = await bridge(); await expect(b.generate()).rejects.toThrow()
     b.change({ usage: { inputTokens: 100, outputTokens: 16_001, totalTokens: 16_101 } })
     const c = (await recoverTtrpgOpenDesignOriginalReceiptV1({ scope: b.f.scope, runId: b.state().runId })).candidate!
-    expect(c.artifact.status).toBe('blocked'); expect(c.artifact.issues[0].code).toBe('ttrpg-design-budget')
+    expect(c.artifact.status).toBe('ready'); expect(c.artifact.issues.some(i => i.code === 'ttrpg-design-budget')).toBe(false)
     expect(b.state()).toMatchObject({ infer: 1, ack: 1 }); expect(await protectedRows()).toBe(b.before)
   })
   it('does not read a local receipt for a foreign or imported Work', async () => {

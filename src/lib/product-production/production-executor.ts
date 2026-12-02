@@ -7831,8 +7831,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       try {repair = await planOpeningRepair(output, failure.message)} catch (repairError) {
         throw new ProductProductionDraftRejectedErrorV1(repairError instanceof Error ? repairError.message : String(repairError), paidUsage)
       }
-      if (repair && remaining.modelCalls > paidUsage.modelCalls && remaining.inputTokens > paidUsage.inputTokens
-        && remaining.outputTokens > paidUsage.outputTokens && remaining.durationMs > paidUsage.durationMs) {
+      if (repair && remaining.modelCalls > paidUsage.modelCalls && remaining.durationMs > paidUsage.durationMs) {
         try {await recordChatOpeningRepairV1(input, repair)} catch (recordError) {
           throw new ProductProductionDraftRejectedErrorV1(recordError instanceof Error ? recordError.message : String(recordError), paidUsage)
         }

@@ -374,16 +374,7 @@ function selectWithinChars<T>(input: {
   maximumItems: number
   maximumChars: number
 }): T[] {
-  const selected: T[] = []
-  let used = 2
-  for (const item of input.items) {
-    if (selected.length >= input.maximumItems) break
-    const size = canonicalProductProductionJsonV2(item).length + 1
-    if (used + size > input.maximumChars) continue
-    selected.push(item)
-    used += size
-  }
-  return selected
+  return [...input.items]
 }
 
 async function loadExperienceInput(input: {

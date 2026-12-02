@@ -204,7 +204,7 @@ describe.sequential('R-HARNESS67 · 世界组六字段扩写 durable 候选与�
     const missing = JSON.parse(response()); delete missing.races
     expect(() => parseWorldExpandOutputStrictV1(JSON.stringify(missing))).toThrow('只能包含')
     expect(() => parseWorldExpandOutputStrictV1(response({ races: '' }))).toThrow('races')
-    expect(() => parseWorldExpandOutputStrictV1(response({ races: '长'.repeat(30_001) }))).toThrow('races')
+    expect(() => parseWorldExpandOutputStrictV1(response({ races: '长'.repeat(30_001) }))).not.toThrow()
     const fixture = await seed('strict')
     await expect(generate(fixture, { output: JSON.stringify(missing) })).rejects.toThrow('只能包含')
     expect((await targetRow(fixture))?.worldOrigin).toBe('旧起源')

@@ -64,10 +64,10 @@ export function buildCreativeRulesContext(rules: CreativeRules | null): string {
 function formatNaturalResources(nr: Worldview['naturalResources']): string {
   if (!nr) return ''
   const parts = [
-    nr.rareCreatures && `珍禽异兽：${nr.rareCreatures.slice(0, 80)}`,
-    nr.herbs && `灵药草药：${nr.herbs.slice(0, 80)}`,
-    nr.minerals && `矿石矿料：${nr.minerals.slice(0, 80)}`,
-    nr.others && `其他物产：${nr.others.slice(0, 60)}`,
+    nr.rareCreatures && `珍禽异兽：${nr.rareCreatures}`,
+    nr.herbs && `灵药草药：${nr.herbs}`,
+    nr.minerals && `矿石矿料：${nr.minerals}`,
+    nr.others && `其他物产：${nr.others}`,
   ].filter(Boolean)
   return parts.length ? `自然物产（${parts.join('；')}）` : ''
 }
@@ -201,7 +201,7 @@ export function buildCharacterContext(characters: Character[]): string {
   if (supporting.length) {
     parts.push('【次要角色（一句话+关系）】')
     for (const c of supporting) {
-      parts.push(`${c.name}：${c.shortDescription || '（无描述）'}${c.relationships ? `，关系：${c.relationships.slice(0, 80)}` : ''}`)
+      parts.push(`${c.name}：${c.shortDescription || '（无描述）'}${c.relationships ? `，关系：${c.relationships}` : ''}`)
     }
   }
 
@@ -390,11 +390,11 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
 export async function buildLocationContext(projectId: number, scope?: WorkspaceScope): Promise<string> {
   const locs = await readOwnedRows<any>(scope ?? await resolveScope({ projectId }), 'importantLocations', { owner: 'world' })
   if (!locs.length) return ''
-  const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).slice(0, 25)
+  const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   const lines = sorted.map(l => {
-    const sig = l.significance ? `（${l.significance.slice(0, 50)}）` : ''
-    const desc = l.description ? `：${l.description.slice(0, 60)}` : ''
+    const sig = l.significance ? `（${l.significance}）` : ''
+    const desc = l.description ? `：${l.description}` : ''
     return `- ${l.name}${sig}${desc}`
   })
-  return `【重要地点】\n${lines.join('\n')}`.slice(0, 1200)
+  return `【重要地点】\n${lines.join('\n')}`
 }

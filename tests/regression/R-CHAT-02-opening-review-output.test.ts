@@ -152,7 +152,7 @@ it.each(['accepted', 'provider-ignored-schema', 'semantic-rejection', 'schema-bu
       capabilityBindings: [{requirementKey, adapterId: 'configured-text.v1', bindingHash}],
       executor: input => {
         if (scenario !== 'schema-budget' || input.task.taskKey !== 'content.chat-opening-review') return configured(input)
-        // The text alone fits exactly; the additional wire schema must stop before payment.
+        // An old token forecast must not prevent delivery of the complete wire schema.
         return configured({...input, attemptBudgetReservation: {...input.attemptBudgetReservation!,
           inputTokens: estimateTokens(input.contextText + chatOpeningBackgroundReviewPromptV3())}})
       },
@@ -161,19 +161,19 @@ it.each(['accepted', 'provider-ignored-schema', 'semantic-rejection', 'schema-bu
     const details = await readProductProductionDetailsV1(f.scope, productionId)
     const report = await db.productBuildArtifacts.where('projectId').equals(f.scope.projectId)
       .filter(row => row.artifactKey === 'quality.chat-openings').last()
-    expect(requests).toHaveLength(scenario === 'schema-budget' ? 1 : 2)
-    if (['schema-budget', 'provider-ignored-schema', 'output-limit', 'independent-retry'].includes(scenario)) {
+    expect(requests).toHaveLength(2)
+    if (['provider-ignored-schema', 'output-limit', 'independent-retry'].includes(scenario)) {
       expect(report).toBeUndefined()
       expect(JSON.parse(details.build!.failureJson).taskKey).toBe('content.chat-opening-review')
     } else {
       const result = JSON.parse(report!.payloadJson)
       expect(result.options[0].checks.find((c: {check: string}) => c.check === 'knowledge-and-player-boundaries').passed)
-        .toBe(scenario === 'accepted')
+        .toBe(['accepted', 'schema-budget'].includes(scenario))
     }
     if (rawReview) expect(await db.agentRunArtifacts.where('projectId').equals(f.scope.projectId)
       .filter(row => row.artifactKind === 'raw-response' && row.content === rawReview).count()).toBeGreaterThan(0)
     await execute()
-    expect(requests).toHaveLength(scenario === 'schema-budget' ? 1 : 2)
+    expect(requests).toHaveLength(2)
     if (scenario === 'output-limit') {
       expect(JSON.parse(details.build!.failureJson)).toMatchObject({
         code: 'task-draft-rejected', detail: expect.stringContaining('输出达到上限'),

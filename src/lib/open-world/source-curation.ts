@@ -320,13 +320,10 @@ function batchUnitsByBudget(input: {
   maximumModelCalls: number
   totalInputTokens: number
 }): Array<Array<{ unit: TextOpenWorldSourcePinUnitV1; tokens: number }>> {
-  const calls = integer(input.maximumModelCalls, 'maximumModelCalls', 1, MAX_MODEL_CALLS)
-  const unitsPerBatch = Math.max(1, Math.ceil(input.units.length / calls))
-  const batches: Array<Array<{ unit: TextOpenWorldSourcePinUnitV1; tokens: number }>> = []
-  for (let index = 0; index < input.units.length; index += unitsPerBatch) {
-    batches.push(input.units.slice(index, index + unitsPerBatch))
-  }
-  return batches
+  integer(input.maximumModelCalls, 'maximumModelCalls', 1, MAX_MODEL_CALLS)
+  // The authorized call count is a ceiling, never a target. Deliver the complete
+  // selected source in one request instead of creating extra paid batches.
+  return input.units.length ? [[...input.units]] : []
 }
 
 async function novelBatches(input: {
@@ -1588,8 +1585,7 @@ async function executeCuration(input: {
       if (feedback) systems.set(batch.batchKey, systemPrompt(batch, feedback))
     }
   }
-  if (activeReservation.modelCalls < freshBatchKeys.size
-    || activeReservation.outputTokens < freshBatchKeys.size) {
+  if (activeReservation.modelCalls < freshBatchKeys.size) {
     throw new ProductProductionDraftRejectedErrorV1(
       `P1本次attempt剩余模型预算不足:${freshBatchKeys.size}/${activeReservation.modelCalls}/${activeReservation.outputTokens}`,
       zeroUsage(),
@@ -1599,15 +1595,8 @@ async function executeCuration(input: {
     for (const batch of batches) {
       const freshRemaining = freshBatchKeys.size
       const remainingModelCalls = Math.max(0, activeReservation.modelCalls - usage.modelCalls)
-      const remainingInputTokens = Math.max(0, activeReservation.inputTokens - usage.inputTokens)
-      const remainingOutputTokens = Math.max(0, activeReservation.outputTokens - usage.outputTokens)
-      const remainingFreshInput = batches
-        .filter(candidate => freshBatchKeys.has(candidate.batchKey))
-        .reduce((sum, candidate) => sum + estimateTokens(candidate.contextText + systems.get(candidate.batchKey)!), 0)
       if (freshBatchKeys.has(batch.batchKey)
-        && (remainingModelCalls < freshRemaining
-          || remainingInputTokens < remainingFreshInput
-          || remainingOutputTokens < freshRemaining)) {
+        && remainingModelCalls < freshRemaining) {
         // This guard runs before a new provider dispatch. Give the scheduler
         // exact zero incremental usage; the catch below adds already observed
         // calls once. A generic error would reserve unknown provider usage.
@@ -1616,9 +1605,7 @@ async function executeCuration(input: {
           zeroUsage(),
         )
       }
-      const maximumOutputTokens = freshBatchKeys.has(batch.batchKey)
-        ? Math.min(originalMaximumOutputTokens, Math.floor(remainingOutputTokens / freshRemaining))
-        : originalMaximumOutputTokens
+      const maximumOutputTokens = originalMaximumOutputTokens
       const result = await runDurableBatchModel({
         execution: input.execution,
         batch,

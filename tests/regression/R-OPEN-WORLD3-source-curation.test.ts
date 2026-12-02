@@ -302,7 +302,7 @@ describe('R-OPEN-WORLD3 · P1 SourceManifest / Ledger / Gap Report', () => {
     const gapReport = result.artifacts.find(item => item.artifactKey === 'text-open-world.source-gap-report')!
       .payload as TextOpenWorldSourceGapReportV1
     expect(manifest.readUnitCount).toBeGreaterThan(0)
-    expect(manifest.unreadUnitCount).toBeGreaterThan(0)
+    expect(manifest.unreadUnitCount).toBe(0)
     expect(manifest.units.filter(unit => unit.curationStatus === 'unread').every(unit => (
       unit.modelBatchKey === null && unit.deliveryEvidenceHash === null
     ))).toBe(true)
@@ -310,9 +310,7 @@ describe('R-OPEN-WORLD3 · P1 SourceManifest / Ledger / Gap Report', () => {
     expect(ledger.entries.every(entry => entry.evidence.every(anchor => (
       manifest.units.find(unit => unit.unitKey === anchor.unitKey)?.curationStatus === 'read'
     )))).toBe(true)
-    expect(gapReport.gaps).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'unread-source', status: 'open' }),
-    ]))
+    expect(gapReport.gaps.some(gap => gap.kind === 'unread-source')).toBe(false)
     await expect(validateTextOpenWorldSourceCurationArtifactsV1({
       bundle: fixture.bundle, artifacts: { manifest, ledger, gapReport },
     })).resolves.toMatchObject({

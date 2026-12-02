@@ -28,12 +28,14 @@ export async function loadTtrpgOpenVoiceRawBasisForKernelV1(input: TtrpgOpenVoic
   const scope = p.object(m.scope, 'original manifest scope'), sources = p.list(m.sources, 'original voice source', (value, label) => p.object(value, label), 1, 1)
   const [project,world,work] = await Promise.all([db.projects.get(b.input.scope.projectId),db.worlds.get(b.input.scope.worldId),db.works.get(b.input.scope.workId)])
   const source = sources[0]
+  p.integer(m.totalInputTokens, 'original input token count', 0, Number.MAX_SAFE_INTEGER)
+  p.integer(m.inputBudget, 'original input forecast', 1, Number.MAX_SAFE_INTEGER)
   if (canonicalStringify(m) !== content || m.runId !== snapshot.run.id || m.stepId !== stepId || m.attempt !== 1
     || scope.projectId !== b.input.scope.projectId || scope.worldGroupId !== null || scope.workspaceUid !== project?.workspaceUid
     || scope.worldCode !== world?.code || scope.workCode !== work?.code || !project || !world || !work
     || source.key !== 'ttrpgOpenVoiceText' || source.status !== 'included' || source.delivery !== 'full'
     || source.contentHash !== b.original.request.part.textHash || source.readerVersion !== 'ttrpg.open.local-voice-source-v1'
-    || m.manifestHash !== contexts[0].payload.manifestHash || p.number(m.totalInputTokens, 'original input tokens', 0, 8000) > p.number(m.inputBudget, 'original input budget', 1, 8000)) p.fail('原语音 Manifest 与准确来源/作用域/预算不一致')
+    || m.manifestHash !== contexts[0].payload.manifestHash ) p.fail('原语音 Manifest 与准确来源/作用域/预算不一致')
   const rawEvents = snapshot.events.filter(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'raw-response' && e.payload.stepId === stepId && e.payload.attempt === 1)
   const responses = snapshot.events.filter(e => e.type === 'model.responded')
   if (rawEvents.length > 1 || responses.length > 1) p.fail('原语音原始返回证据重复或冲突，保留并停止')

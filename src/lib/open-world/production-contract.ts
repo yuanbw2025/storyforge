@@ -793,15 +793,13 @@ export function estimateTextOpenWorldSourceLockCheckpointBytesV1(input: {
   sourceUnitCount: number
   sourceTotalChars?: number
 }): number {
-  if (!Number.isSafeInteger(input.sourceUnitCount) || input.sourceUnitCount < 1
-    || input.sourceUnitCount > TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumUnits) {
-    fail(`P0来源单元数必须在1到${TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumUnits}之间`)
+  if (!Number.isSafeInteger(input.sourceUnitCount) || input.sourceUnitCount < 1) {
+    fail('P0来源单元数必须为正整数')
   }
   const sourceTotalChars = input.sourceTotalChars
     ?? TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumTotalChars
-  if (!Number.isSafeInteger(sourceTotalChars) || sourceTotalChars < 0
-    || sourceTotalChars > TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumTotalChars) {
-    fail(`P0来源字符数必须在0到${TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumTotalChars}之间`)
+  if (!Number.isSafeInteger(sourceTotalChars) || sourceTotalChars < 0) {
+    fail('P0来源字符数必须为非负安全整数')
   }
   const required = SOURCE_LOCK_FIXED_ENVELOPE_BYTES
     + input.sourceUnitCount * SOURCE_LOCK_UNIT_ENVELOPE_BYTES
@@ -966,9 +964,8 @@ export async function createTextOpenWorldProductionPlanV1(input: {
           ? 'text-open-world.source-pin-unit'
           : `text-open-world.source-pin-unit.${String(index + 1).padStart(5, '0')}`
       ))
-  if (sourceUnitKeys.length === 0
-    || sourceUnitKeys.length > TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumUnits) {
-    fail(`文字开放世界来源选择必须在1到${TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumUnits}个单元之间`)
+  if (sourceUnitKeys.length === 0) {
+    fail('文字开放世界来源选择不能为空')
   }
   if (new Set(sourceUnitKeys).size !== sourceUnitKeys.length
     || sourceUnitKeys.some((key, index) => key !== (index === 0
