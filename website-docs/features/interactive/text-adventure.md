@@ -3,7 +3,10 @@ productId: upper.text-adventure
 status: preview
 lastVerified: 2026-12-02
 ---
+
 # 文字冒险
+
+第一次制作请从[文字冒险完整实操教程](/guides/text-adventure-first-game)开始，逐步完成来源、简报、生产、审图、试玩、发布及两种游戏导出。
 
 ## 新手先核对这四个对象
 

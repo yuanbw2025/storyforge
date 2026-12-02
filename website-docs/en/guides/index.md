@@ -1,5 +1,9 @@
 # Usage guides
 
+- [Make and play your first TTRPG campaign](/en/guides/ttrpg-first-campaign)
+- [Make your first text adventure](/en/guides/text-adventure-first-game)
+- [Make your first text open world](/en/guides/open-world-first-game)
+
 
 - [Home, task center, covers and appearance](/en/guides/workspace)
 - [Companion, discussion, voice input and reading](/en/guides/assistant)

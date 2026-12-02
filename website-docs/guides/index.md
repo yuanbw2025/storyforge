@@ -1,5 +1,9 @@
 # 使用指南
 
+- [制作并跑完第一次跑团](/guides/ttrpg-first-campaign)
+- [制作第一款文字冒险](/guides/text-adventure-first-game)
+- [制作第一个文字开放世界](/guides/open-world-first-game)
+
 
 - [首页、任务中心、作品封面与外观](/guides/workspace)
 - [炉娘、自由讨论与语音输入/朗读](/guides/assistant)

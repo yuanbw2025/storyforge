@@ -3,7 +3,10 @@ productId: upper.text-adventure
 status: preview
 lastVerified: 2026-12-02
 ---
+
 # Text adventure
+
+For your first work, follow the [complete text adventure walkthrough](/en/guides/text-adventure-first-game): source, brief, production, image review, playtesting, publication and game exports.
 
 ## Distinguish four objects before starting
 
