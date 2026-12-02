@@ -1,5 +1,21 @@
 # AI generation, candidate confirmation, and recovery
 
+## Track one concrete operation through its states
+
+For “Revise only chapter-one dialogue; preserve events,” save the manuscript, select the correct chapter and specify the dialogue range, characters and facts to preserve. Generate, inspect the candidate, edit incorrect lines and wait for “Candidate saved locally · not adopted.” Explicitly adopt, then return to chapter one to verify the formal text and retain a backup.
+
+| Visible state | What it proves | What to do |
+| --- | --- | --- |
+| Running / receiving text | Processing is ongoing | Wait or explicitly stop; do not duplicate the task |
+| Candidate unsaved / saving | Refresh recovery is not assured | Wait for actual save feedback |
+| Candidate saved · not adopted | Draft output is recoverable | Review, edit or reject |
+| Awaiting author confirmation | A decision is required | Check scope before confirming |
+| Adopted | The decision executed | Verify the actual target field |
+| Failed / unknown / stale | This run cannot be treated as success | Inspect stage, original response and cause before recovery |
+
+Recovering a saved response is not regeneration. “Continue” may also run later, unexecuted model steps; read the action description first. Only actions explicitly restoring existing responses avoid a new request. Resolve authentication, balance, permissions or unknown outcomes before retrying.
+
+
 ## A normal generation cycle
 
 1. Select the correct work, chapter, or scene and define this task.

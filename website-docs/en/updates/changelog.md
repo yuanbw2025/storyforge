@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 · Detailed panel walkthroughs and shared operations
+
+Added [Home, tasks and covers](/en/guides/workspace), [companion/discussion/voice](/en/guides/assistant) and [post-chapter tools](/en/guides/longform-tools), covering state extraction, inventory history, timeline, cultivation, scene research, retrieval and saved-result verification.
+
+Expanded longform preparation, prose, revision, character-driven planning, facts/foreshadowing, references, style, maps, nodes and disk synchronization. Creation and interactive guides now include page-specific actions, example inputs, checks and local recovery. AVG explains both preset paths, rules versus choice labels, asset binding and cue timing. Import/export, prompts, usage and feedback forms include operational steps.
+
+Updated both languages and navigation, corrected community submission guidance, marked the discontinued group-bot guide as history, and explained knowledge-base sign-in and tutorial discovery.
+
+
 ## December 2, 2026 · Task-based operating tutorials
 
 Added [tutorial directory](/en/guides/tutorials), [your first AVG](/en/guides/avg-first-game) and [AVG images/audio](/en/guides/avg-ai-media). AVG now explains world sealing, engineering presets, dialogue/rules/media, individual candidates, assembly/playtesting, saves/revision and closed experimental capabilities.

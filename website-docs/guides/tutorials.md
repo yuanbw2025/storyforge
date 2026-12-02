@@ -1,5 +1,11 @@
 # 操作教程：按任务开始
 
+
+- [首页、任务中心、作品封面与外观](/guides/workspace)
+- [炉娘、自由讨论与语音输入/朗读](/guides/assistant)
+- [章后工具：状态、物品、年表、修炼与考证](/guides/longform-tools)
+
+
 先选择你想完成的任务，再沿对应教程操作。下面的路径是学习顺序，不是自动执行按钮。预览产品、实验媒资和默认隐藏的社区市场不会因文档存在而自动开放。
 
 ## 先分清六个状态
@@ -58,7 +64,7 @@
 - [无需API的示例](/guides/examples)
 - [主题、字体与透明度](/getting-started/quick-start)
 - [安装、开发、发布插件](/workshop/)
-- [群机器人](/guides/qqbot)
+- [群机器人历史说明（已停用）](/guides/qqbot)
 - [问题排查与Bug反馈](/guides/troubleshooting)
 - [隐私与本机数据](/guides/privacy)
 

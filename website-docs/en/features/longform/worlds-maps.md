@@ -1,5 +1,16 @@
 # Multiple worlds, locations, and maps
 
+## Walkthrough: define places before checking a map
+
+1. Confirm the active world under **Work overview → Multiple worlds**. A single-world story does not need extra worlds just to draw a map.
+2. Under **Locations and maps**, describe places needed for the scene with terrain, adjacency and travel constraints: “The old port is on the east bank at the river mouth; salt fields lie north; the lighthouse is reached along the causeway.” Adjectives such as “grand” do not specify geography.
+3. Check each location’s world and name against the manuscript. Inspect records when names repeat across different planes.
+4. Save settings before using map tools. Configure an image connection if generation requires it. Check rivers, routes, adjacency and scale in the resulting preview; attractive artwork alone does not establish correctness.
+5. A map is a visual reference. Editing it does not automatically revise location entries, travel in prose or a frozen world. Update affected content explicitly, then save and back up.
+
+For a shareable world, continue through **Derive world → Review in world engine → Seal**. A map image is not a world version, and a world’s semantic sharing scope is not a bundle of every product image.
+
+
 ## When multiple worlds help
 
 If worlds, planes, or eras have different rules, locations, and character affiliations, manage their scopes and passages under Work overview → Multi-world settings (作品概况 → 多世界设置).

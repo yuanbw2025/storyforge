@@ -1,5 +1,11 @@
 # 使用指南
 
+
+- [首页、任务中心、作品封面与外观](/guides/workspace)
+- [炉娘、自由讨论与语音输入/朗读](/guides/assistant)
+- [章后工具：状态、物品、年表、修炼与考证](/guides/longform-tools)
+
+
 从[按任务查操作教程](/guides/tutorials)选择产品，按前置准备、实际操作、结果确认和恢复路径完成任务。AVG另有[作者组装](/guides/avg-first-game)和[图像与声音](/guides/avg-ai-media)两条实操教程。
 
 
@@ -7,7 +13,7 @@
 
 | 任务 | 阅读 |
 | --- | --- |
-| 在 QQ 群答疑、看更新与文字生图 | [故事熔炉 bot 使用说明](/guides/qqbot) |
+| 查看已停用群机器人的旧指令 | [历史使用说明](/guides/qqbot) |
 | 安装插件、用 AI 开发和分享功能 | [插件与创意工坊](/workshop/) |
 | 接入自己的模型 | [模型与 API 配置](/getting-started/model-config) |
 | 导入小说、参考资料或备份 | [导入与参考资料](/guides/import) |

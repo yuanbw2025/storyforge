@@ -1,5 +1,21 @@
 # Longform: settings, characters, and story design
 
+## A minimal preparation you can fill in
+
+For “A daughter returns to the old platform before the storm,” make these inputs support one another before expanding the world:
+
+1. **Work overview:** set title, description, genre and target length; verify the active work rather than the folder name.
+2. **Inspiration and positioning:** distinguish exploratory ideas from chosen direction. Use organize/compare/deepen actions for a specific gap, then explicitly adopt useful candidates.
+3. **Story core:** state whom she seeks, why she must return now, the obstacle, cost of failure and final choice.
+4. **Creative rules:** use checkable constraints: “Third-person limited; only the daughter’s knowledge; do not reveal the father’s location in chapter one.” Rules constrain writing, not replace plot.
+5. **Characters:** create the cast, then inspect names, motives and history in main/supporting/NPC/extra categories. Select only fields intended for enrichment.
+6. **Relationship network:** select the correct pair and describe actual tension, such as “No contact, but both kept the other’s key.” Check direction and description.
+7. **World/settings:** add only relevant geography, society and background history: trains, tide, platform and earlier broken promise. Background history and the prose-event timeline are different.
+8. **Outline:** turn these conditions into chapter-one goals, then scene detail and prose. Repair specific gaps without generating a whole encyclopedia first.
+
+Wait for formal fields to save; inspect AI candidates before adoption. Reopen the relevant character or story core to verify persistence. Add power systems, maps and multiple worlds only when needed.
+
+
 ## Confirming that edits were saved
 
 Fields using save acknowledgement in work details, characters, world settings and outlines retain your current input and show a saving indicator. Finish IME composition before switching away. If saving fails, keep the page and input, retry saving that field, and confirm the error clears. Inspect the newer record before resolving a concurrent-edit conflict. Malformed source fields retain their data and pause editing until recovery.

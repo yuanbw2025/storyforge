@@ -1,5 +1,17 @@
 # Longform: outlines, scene beats, and prose
 
+## Write the first chapter in this order
+
+1. Create/select a volume and chapter in the outline, then state the change achieved by its end. A title is not an outline; specify goal, obstacle and turn.
+2. Select the same chapter under scene detail, arrange scenes in order and inspect cast, place, action and ending state. Review batch candidates individually against their target chapters.
+3. Recheck the title under **Prose → Chapters and prose**. Write manually or inspect model, sources and local requirements before generating.
+4. Read the candidate for identity, time continuity and the intended ending. Save edits, explicitly adopt, then inspect actual prose content.
+5. Select a scope before continuation/rewrite, with concrete instructions such as “Dialogue only; no new characters.” For whole-chapter review or targeted revision, inspect evidence and replacement scope first.
+6. Save and perform post-chapter maintenance. Confirm state, items, facts and timeline individually through the [post-chapter tools](/en/guides/longform-tools), then keep an external backup.
+
+If a chapter is missing, check work, volume and filters. Disabled controls may indicate missing outlines, unsaved drafts, pending candidates or malformed state. Preserve writing before troubleshooting instead of repeatedly creating chapters or resending generation.
+
+
 ## Outline diagnosis and selective rewriting
 
 Open AI chapter-outline diagnosis, start diagnosis, then expand an issue to choose AI repair, manual editing or ignore. A valid empty issue list reports that this diagnosis located no issue so the author can continue reviewing the original. Empty responses, invalid reports and call failures show their actual errors. Inspect any received raw response before explicitly restarting diagnosis or rewriting.

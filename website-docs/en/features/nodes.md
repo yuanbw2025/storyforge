@@ -1,9 +1,21 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-11-27
+lastVerified: 2026-12-02
 ---
 # Node authoring
+
+## Walkthrough: generate one field and verify it in step mode
+
+1. Open **Node authoring** for the same longform work. Start with one small official field node, such as a story-core field, and check its target rather than building an entire book graph immediately.
+2. Inspect node settings. Connect registered source nodes through compatible input ports and verify that their content belongs to the intended work. Wire colors alone are insufficient.
+3. State what to preserve and the specific gap to fill in generation requirements. For a custom template, connect a Prompt template node, select the template, complete required variables and save the graph. Local template changes do not change global defaults.
+4. Choose “Run to this node” and inspect actual inputs and output. A connected graph may be structurally executable while narratively wrong.
+5. Read and edit the candidate, wait for it to save, then explicitly adopt it. Return to the same field in step mode to verify formal content. Output on the canvas alone is not evidence of adoption.
+6. If source or target content changed, stop and inspect the stale warning. Presentation-only changes such as coordinates or display titles do not justify overwriting the manuscript.
+
+When blocked, inspect port semantics, missing variables or the original recoverable run. If conversion of an old prompt workflow reports incompatibilities, preserve the original and configure unsupported parts manually.
+
 
 ## Field versions and recovery
 

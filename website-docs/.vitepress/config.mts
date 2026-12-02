@@ -89,9 +89,12 @@ const zhSidebar = [
     items: [
       { text: '使用指南概览', link: '/guides/' },
       { text: '按任务查操作教程', link: '/guides/tutorials' },
+      { text: '首页、任务与封面', link: '/guides/workspace' },
+      { text: '炉娘、讨论与语音', link: '/guides/assistant' },
+      { text: '章后工具逐步操作', link: '/guides/longform-tools' },
       { text: '制作第一个AVG', link: '/guides/avg-first-game' },
       { text: 'AVG图像与声音', link: '/guides/avg-ai-media' },
-      { text: 'QQ 群机器人使用说明', link: '/guides/qqbot' },
+      { text: '群机器人历史说明（已停用）', link: '/guides/qqbot' },
       { text: '内置作品与示例', link: '/guides/examples' },
       { text: '导入小说与参考资料', link: '/guides/import' },
       { text: 'AI 候选、确认与恢复', link: '/guides/ai-workflow' },

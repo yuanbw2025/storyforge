@@ -1,5 +1,15 @@
 # Projects, works, and worlds
 
+## Choose the right creation entry
+
+- **Write a novel:** create a longform or shortform work with a title and goal; a shared world is not required.
+- **Study someone else’s writing:** use project references rather than importing their characters/prose as your own formal content.
+- **Adapt your novel:** choose source scope in screenplay, comic or motion-drama production and retain a separate adaptation work.
+- **Produce an interactive experience:** prepare/seal a world, then choose its version and start direction/production inside the target product.
+
+If a different browser has no works, export a full backup from the original environment. Creating the same title does not recover data. Selecting a folder does not import every work inside it. See [Home and workspace operations](/en/guides/workspace).
+
+
 | Name | Meaning | Not the same as |
 | --- | --- | --- |
 | Project / Workspace | Local organization and management container | A novel's title, prose, or ownership itself |

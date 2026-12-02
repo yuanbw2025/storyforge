@@ -1,5 +1,19 @@
 # Character-driven plotting
 
+## Walkthrough: turn a character change into a volume-and-chapter plan
+
+**Open Longform workbench → Character-driven plot.** Save at least one character under Characters and relationships first. This tool plans actions driven by a character; it does not write future events into the character card as accomplished facts.
+
+1. Choose book planning, create a plan and give it a recognizable name, such as “Lin: from concealment to responsibility.” Use “Copy as a new version” when comparing alternatives.
+2. Select an existing character with “Add character.” If you populate fields from the character card, check them. A deleted character may leave a historical snapshot; verify identity before continuing.
+3. Describe a concrete starting situation: “Knows the bridge is cracked but conceals it to keep the job.” Describe the intended final choice: “Publishes the evidence and accepts the consequences of closing the bridge.” “Cowardly → brave” alone does not explain the actions.
+4. Put scope into additional requirements: “Plan volume one only; do not reveal the witness before chapter three; preserve existing chapter one.” Wait for input to save before generating or switching plans.
+5. Expand the proposed volumes and chapters. Check motivation, choice, cost and consequence. Select only the volumes you intend to adopt and check existing outline content before applying them.
+6. Return to the outline to verify the actual saved chapters. Separately choose “Set as current reference” if later AI tasks should use this character plan. **Adopting outline content and enabling a reference are separate decisions.**
+
+For an existing manuscript, use the revision path and identify facts to preserve first. On save failure, stale candidates or changed character data, inspect the original plan. Reopening the same saved input and candidates confirms persistence.
+
+
 ## Planning and revision
 
 New-work planning develops character arcs and plot plans; revision adjusts an existing work. Decide whether you are exploring a possibility or replacing established planning.

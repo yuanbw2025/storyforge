@@ -1,5 +1,16 @@
 # Using Prompts and creative methods
 
+## Walkthrough: select a template for the intended task
+
+1. Open **Longform workbench → Prompts → Prompt library** and choose the task module, such as prose, characters or world settings. Scope determines compatible uses; a template is not valid for every generation button.
+2. Inspect a built-in template or copy it into your own version. Preserve required fields and variables when changing instructions. Variables designate actual inputs, not placeholders for the model to guess.
+3. Explicitly activate your template if it should become the module default, then check the current template in the feature page. Saving alone does not replace the default.
+4. For one-off changes, use that feature’s additional requirements or current-template controls. Where supported, a fixed snapshot remains unchanged when global defaults later change.
+5. Run a small task and inspect candidate structure. When fields are missing, check the template and variables instead of converting structured output to prose and forcing adoption.
+
+Knowledge-base prompts can be read by an external Agent but are not automatically installed. A node’s local template is separate from global activation; output from old prompt experiments is not directly adopted as formal work content.
+
+
 ## Choose the current task
 
 - Starting an idea: use [P00 Creative brief](/en/prompts/c/c-01) to organize goals and gaps.

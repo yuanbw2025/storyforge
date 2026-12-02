@@ -1,5 +1,24 @@
 # Make your first AVG from your own text and assets
 
+## First, play both preset paths before changing them
+
+**Linear reading and stage:** assemble the default rules once. “Lights off” leads through “Turn on the light” to “Lights on”; boolean `lit` changes from false to true and stage tone from night to day. Verify this path before changing text, titles or backgrounds so rule errors can be separated from new-media issues.
+
+**Choices, knowledge and objects:** from the desk, open inventory, inspect the envelope, present it to the keeper, then confirm handover. Inspection gives the player seal knowledge; presentation gives it to the keeper; only then is handover enabled. “Continue keeping it” is another ending. Test both paths and inspect item, knowledge and relationship state.
+
+### Change rules, not only choice labels
+
+System rules expose variable initial values, numeric bounds and scene titles. Initial values affect a new game, not existing saves. A choice’s displayed text does not change transitions, conditions or effects.
+
+For scenes or conditions, expand **Advanced configuration: complete rules, scripts and presentation** and modify a valid configuration incrementally. Preserve schema/version and references. Changing a scene key also requires consistent script, entry and action references. Apply and save before assembly; fix validation failures in the draft.
+
+### Make media actually appear on stage
+
+Import an asset with name, purpose, provenance and license, then add a background, actor, CG or sound cue under presentation. Select **dialogue position, before/during/after timing, asset and duration**; actor cues also require character and horizontal position. Relevant controls are disabled without compatible assets. Uploading alone does not place media on stage.
+
+Bind one background to the opening line, assemble and playtest, then add cues incrementally. Check the [image/audio guide](/en/guides/avg-ai-media) for currently available voice-production controls. Do not edit stored data to bypass closed experiments.
+
+
 Use System and effects assembly (experimental) to create a preview you can play, save and resume in StoryForge. Start with author text and legitimately imported assets; experimental image/audio factories are not prerequisites. AVG remains preview software, without a promise of one-click commercial games or standalone installers.
 
 ## Expected results

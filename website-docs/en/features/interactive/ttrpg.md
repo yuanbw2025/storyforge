@@ -5,6 +5,15 @@ lastVerified: 2026-12-02
 ---
 # TTRPGs and AI game mastering
 
+## Take and verify the first turn
+
+Define rules, host and seats during direction. At the table, verify the player character and its knowledge, then describe **goal + method + target**: “Inspect the warehouse lock for recent tampering; observe without breaking in.” Do not submit “the investigation succeeds” as an accomplished outcome.
+
+Answer clarification with missing targets, resources or assumptions. Review proposed intent, allowed action and cost before confirming through the UI. Inspect narration, rule judgment and effects, then check actual character/items/rules state. Planning suggestions are not events that already occurred in the session.
+
+Resume through **Sessions and continuation**, selecting the original record and checking role/seat, instead of creating another campaign. After cancellation or timeout, inspect the original turn and receipt: do not repeat settled actions; investigate unknown results first. Troubleshoot narration audio separately rather than deleting a session.
+
+
 ## Start a first campaign session
 
 1. Create in the TTRPG library and select a sealed world; planning can precede selection but a world draft is not a formal source.

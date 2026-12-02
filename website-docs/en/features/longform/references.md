@@ -1,5 +1,18 @@
 # Project references, work analysis, and retrieval
 
+## Walkthrough: study a reference work
+
+1. Open **Longform workbench → Inspiration and references → Project references and analysis**. Create or select an entry, then fill title, author, reference type and notes. For a story reference, state “Study the timing of clues; do not reuse characters or plot.”
+2. Upload source text or use a reference prepared through document import. Check the original and target work. Inspect matching-name or matching-file warnings before continuing; they do not merge records.
+3. Choose shallow analysis for an initial chapter-recognition check or deep, block-by-block reading for more detailed study. Deep analysis can require more time and paid requests.
+4. Set source type, intended use and provenance notes, then confirm the declaration. Research material and unknown sources cannot select restricted creative-reference or continuation uses. A dropdown choice does not create permission.
+5. Track stages and successful or failed blocks. Resume the original run after interruption. Preserve the file and run when the outcome is unknown rather than repeatedly restarting whole-book analysis.
+6. Select the completed analysis version, read the report and pre-activation differences, then explicitly make it current. Viewing a report alone does not activate it.
+7. Try a narrowly scoped writing task and inspect its actual references. If a reference was not used, check purpose and source selection rather than pasting the whole reference into every prompt.
+
+An analysis report is not Canon for your manuscript. Public sharing requires a separate preview and review of selected text and quotations; do not upload private originals, unselected notes or an entire third-party novel with the report.
+
+
 ## Sharing novels and book analysis publicly
 
 Select public chapters at the novel entry, or select analysis content under Document parsing → Project references → Work analysis. Confirm chapters, analysis entries, description and genres separately. Inspect the exact generated public preview, enter a public pen name and license, and confirm publication rights. Email OTP signs into the community account while local writing remains independently available.

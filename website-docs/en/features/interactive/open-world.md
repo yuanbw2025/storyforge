@@ -1,9 +1,18 @@
 ---
 productId: upper.text-open-world
 status: preview
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
 # Text open world
+
+## Where to begin checking your own work
+
+Start with a bounded region, cast and goal. “Open world” does not mean the model produces unlimited content automatically. Prepare input through explicit novel-to-world derivation, world review/sealing and this product’s direction, then authorize production with a clear scope.
+
+Inspect actual regions, relationships, rules and quest candidates before media and runtime conditions. Play a checked production version and verify allowed movement, interaction and state changes. Read rejected or unknown-action feedback instead of forcing settlement by editing saves.
+
+Perform an interruption check: retain a save, return to the library, reopen that save and verify location, quest progress and items. New production versions, local revisions and player saves are separate; a generated version does not automatically upgrade an old save. Judge 3D demonstrations and general authoring capability against their respective limits below.
+
 
 ## Starting production from a novel
 

@@ -1,9 +1,23 @@
 ---
 productId: upper.text-adventure
 status: preview
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
 # Text adventure
+
+## Distinguish four objects before starting
+
+| Object | Use |
+| --- | --- |
+| Production draft | Save source, direction, rules and unfinished content |
+| Production candidates | Review text, rules and art before confirmation |
+| Product version | Freeze after checks; verify this version for playtest/export |
+| Player save | Preserve choices, state and progress for that version |
+
+Begin with a short goal such as “Find the lighthouse key before the tide.” Plan reachable places, characters, actions and end conditions. Play one path, checking that illegal actions are rejected and legal ones change the intended state. Save, exit and resume the original save to inspect inventory and known clues.
+
+For revisions, choose the correct library version and inspect affected content through local revision. Do not regenerate retained art without reason. Follow the standalone-web export procedure below and check opening/save/load in a fresh environment. A backup package is not a standalone web game.
+
 
 ## Choose play or production
 

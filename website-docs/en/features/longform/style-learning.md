@@ -1,5 +1,14 @@
 # Style learning and interactive calibration
 
+## Choosing samples and evaluating the result
+
+Prepare a short before-and-after pair for the same writing task. For example, change “She was furious and felt betrayed” to “She put the key on the corner of the table and did not look at him again,” with the note “Express emotion through action and pauses; preserve the event and add no new motive.” This illustrates a decision, not a required style for every work.
+
+Check the current work, save representative chapters or edit pairs, then learn. If a pending profile turns “less explanation” into “no interior thought,” correct it before confirmation. Verify the formal profile and enable injection separately. Calibrate with comparable subject matter and length rather than judging a battle scene against dialogue samples.
+
+When results disappoint, record specific deviations and improve samples before relearning. Disable injection to compare while preserving the profile. Deletion also removes this work’s samples and calibration feedback; retain a backup first.
+
+
 ## Run one learning and calibration cycle
 
 1. Save representative polished chapters/edit pairs with reasons rather than unreviewed AI output.

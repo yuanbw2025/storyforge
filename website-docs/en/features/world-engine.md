@@ -5,6 +5,23 @@ lastVerified: 2026-12-02
 ---
 # World engine
 
+## Fill a world and decide whether it is ready to seal
+
+Start with a small world for one session: “A river-mouth town where the causeway floods nightly and the lighthouse keeper conceals an accident.” You need not populate an entire encyclopedia first.
+
+| Category | Supply concrete content | Check |
+| --- | --- | --- |
+| Rules/origin | Possibilities, costs and impossibilities | Constraints affect events, not just atmosphere |
+| Nature/geography | Places, distance, terrain and travel | Characters can arrive within the story’s time |
+| Society | Factions, institutions, customs and resources | Who decides and who pays the cost |
+| People/relationships | Identity, motives, relationships and secrets | Public information differs from character knowledge |
+| History/facts | Past events, time and evidence | Rumors and plans are not confirmed events |
+
+Check the world and partition before editing, and wait for saving before switching. Under versions/sealing, inspect validation results, repair missing sources, references or scope in their original entries, then seal. **Completion is a selectable fixed version, not merely text in an editor.**
+
+Select that version in the data outlet and spot-check actual character, place and rule text. Choose the same version inside a specific product and complete that product’s direction, production and review. For sharing, review attribution, license and scope, then test import in an isolated workspace without overwriting the sole original.
+
+
 ## From world draft to a usable source version
 
 1. Choose/create a world in My worlds or explicitly derive one from longform/short fiction. Inspect it here; later novel edits do not sync automatically.
