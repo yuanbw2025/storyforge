@@ -15,7 +15,6 @@ import { signInTestAccount } from '../desktop/account-smoke.mjs'
 const uncheckedExecutable = process.argv[2]
 if (!uncheckedExecutable) throw Error('Supply the packaged StoryForge executable for smoke testing.')
 const executablePath = resolve(uncheckedExecutable)
-const origin = 'http://localhost:17831/storyforge/'
 const model = 'storyforge-desktop-map-fixture'
 const profile = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-'))
 let mapName = ''
@@ -50,8 +49,13 @@ try {
     env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile, STORYFORGE_TEST_BACKGROUND: '1' },
   })
   const page = await app.firstWindow()
-  assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
-  await signInTestAccount(page)
+  assert.ok(await app.evaluate(({ app, BrowserWindow }) =>
+    (app.dock?.isVisible() ?? false) === false
+      && BrowserWindow.getAllWindows().every(window => !window.isVisible() && !window.isFocusable())))
+  await page.waitForURL(url => url.protocol === 'http:' && url.hostname === 'localhost'
+    && url.port !== '17831' && url.pathname.startsWith('/storyforge/'))
+  const origin = new URL('/storyforge/', page.url()).href
+  await signInTestAccount(page, origin)
   const baseUrl = 'http://127.0.0.1:' + modelServer.address().port + '/v1'
   await page.addInitScript(({ baseUrl, model }) => {
     localStorage.setItem('sf_lang', 'zh-CN')
@@ -115,15 +119,13 @@ try {
   let backup
   for (const entry of cases) {
     const { product, workspace } = entry
-    const mapPath = product === 'longform'
-      ? 'workspace/' + workspace.projectId + '?module=world-map'
-      : 'world/map?project=' + workspace.projectId + '&module=world-map'
-    await client.close()
-    await page.goto(origin + mapPath)
-    await expect(page.getByRole('button', { name: 'AI 生成地图', exact: true })).toBeVisible({ timeout: 30_000 })
     await chooseGrant('授权操作当前工作区', workspace.projectId)
     const { tools } = await client.listTools()
     assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
+    const navigation = await invoke('workspace_open', { requestKey: 'desktop-open-map-' + product, page: 'map' })
+    await approve()
+    await settled(navigation.operationId, 'completed')
+    await expect(page.getByRole('button', { name: 'AI 生成地图', exact: true })).toBeVisible({ timeout: 30_000 })
     const { result: { nodes } } = await invoke('world_map_get')
     const [root] = nodes
     mapName = root.name
@@ -168,7 +170,8 @@ try {
   assert.equal((await invoke('project_import_backup', { requestKey })).operationId, imported.operationId)
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
-  console.log(JSON.stringify({ packagedApp: true, modelCalls, mapProducts: cases.map(entry => entry.product),
+  assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
+  console.log(JSON.stringify({ packagedApp: true, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
 } finally {
   await client?.close()

@@ -11,13 +11,14 @@ import { installFileSystemPermissions } from './file-system-permissions.mjs'
 import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
-// This identity, profile and origin are part of the data contract. Never randomize them.
-const origin = 'http://localhost:17831'
+// The installed user's profile and origin are part of the data contract.
+const desktopPort = 17831
 const testProfile = process.env.STORYFORGE_TEST_USER_DATA
 const backgroundSmoke = Boolean(testProfile && process.env.STORYFORGE_TEST_BACKGROUND === '1')
 app.setName('StoryForge')
 app.setPath('userData', testProfile || join(app.getPath('appData'), 'StoryForge'))
 app.setAppUserModelId('com.storyforge.client')
+if (backgroundSmoke && process.platform === 'darwin') app.setActivationPolicy('accessory')
 /** @type {import('electron').BrowserWindow | undefined} */
 let window
 let server
@@ -43,9 +44,16 @@ else {
     if (backgroundSmoke) app.dock?.hide()
     server = createPortableServer({ webRoot: join(root, '../../dist'),
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })
-    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(17831, '127.0.0.1', resolve) })
+    await new Promise((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(backgroundSmoke ? 0 : desktopPort, '127.0.0.1', resolve)
+    })
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Unexpected desktop server address')
+    const origin = 'http://localhost:' + address.port
     const mainWindow = new BrowserWindow({
       width: 1440, height: 960, minWidth: 800, minHeight: 600, show: false,
+      focusable: !backgroundSmoke,
       autoHideMenuBar: true, title: 'StoryForge',
       webPreferences: {
         preload: join(root, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true,
@@ -71,6 +79,7 @@ else {
       return app.isPackaged && !process.env.STORYFORGE_TEST_USER_DATA
     })
     function openExternal(url) {
+      if (backgroundSmoke) return
       try {
         const target = new URL(url)
         if (['https:', 'http:'].includes(target.protocol) && !target.username && !target.password) void shell.openExternal(target.href)
