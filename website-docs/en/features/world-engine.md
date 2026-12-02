@@ -1,33 +1,22 @@
 ---
 productId: world-engine
 status: released
-lastVerified: 2026-11-29
+lastVerified: 2026-12-02
 ---
 # World engine
 
-## November 29: World history without borrowing a longform identity
+## From world draft to a usable source version
 
-A world draft's history page can independently read formal sources for its World/partition, save keyword author drafts, draft overview/calendar/events/keywords, and perform research/brainstorming, recovery and field-level adoption. Check world/partition before starting an action; overview stays read-only. Runs/candidates bind the real World without borrowing a longform Work, chapter, runtime instance or sealed version, or reading Work-private sources (#803/#865/#866/#869/#870/#871).
+1. Choose/create a world in My worlds or explicitly derive one from longform/short fiction. Inspect it here; later novel edits do not sync automatically.
 
-New content first becomes drafts/candidates and changes selected history fields only after explicit adoption. Changed sources, cross-partition or mixed identities reject writes. Recovery does not resend; backup import rebinds identities through the registered lifecycle without treating old terminal receipts as current validation. See [history operations](/en/features/longform/planning). Independent World AI extensions postdate fixed v4.0.9 and do not establish full 061 or upper-product runtime completion.
+2. Edit relevant world-setting categories for rules/characters/places/history needed by the work. Check world/partition and actual saved content before changing categories.
 
+3. Open Versions and sealing or Check and seal, inspect scope/sources/gaps and resolve blockers before sealing. An immutable version is the downstream source; saving a draft alone is not sealing.
 
-## November 23: compiling long sealed-world sources
+4. Inspect the version’s directory/source in Data outlet, then select it inside the desired interactive product. World edits need a new sealed version; old games/saves do not switch automatically.
 
-Mainline world compilation no longer rejects full sources, incremental baselines or result checkpoints at the former 32 MiB content cap. Sealing/publication still require author action. Actual transfer/storage/compilation failures preserve checkpoints and old releases for cancellation or explicit recovery, without hidden resend or silently changing executors after a dispatched Worker fails.
+5. Use Share and import after checking attribution/license/purposes/content scope. Project backup, world-sharing package and playable game are different deliveries.
 
-Compilation remains deterministic with no model call. Source/result hashes, versions and final-write checks remain; original works, world ownership and media are unchanged. Sharing packages retain independent capacity/structure rules. Large-package engineering checks are not memory/performance acceptance on every device. Based on #575.
-
-## November 19: prioritize the editor
-
-The world library/editor removes repeated descriptions, badges and empty tool areas. Draft statistics move into an expandable overview and the AI copilot remains in the header. Mobile navigation is compact; independent longform properties retain their own layout. Save confirmation, sealed versions and sharing/copying keep existing paths. Based on #482. See [maps](/en/features/longform/worlds-maps) for styles and separate base-map saving.
-
-## November 13: saving, recovery and usage checks
-
-When deriving a world from a novel, only chapter references proven to belong to the same work/scope are rebound in the new workspace. Uncertain references retain their values and review notes; historical sealed content stays unchanged. A read-only cached world is distinct from the author's local sealed version. Before production, check source purpose, version and required material, resolving missing/mismatched items as prompted. Material disabled by the author stays out of formal context. Sources: [#307](https://github.com/yuanbw2025/storyforge/pull/307), [#377](https://github.com/yuanbw2025/storyforge/pull/377), [#380](https://github.com/yuanbw2025/storyforge/pull/380), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
-
-
-Build reusable settings, characters, relationships, and rules, then seal definite versions for other products to reference. Entry: World engine → My worlds → New world (世界引擎 → 我的世界 → 新建世界).
 
 ## Sources of a world
 
@@ -76,3 +65,27 @@ World version one can support a campaign while you edit version two. Existing wo
 World versions contain semantic material, not upper-level products' images, runtime state, or private player evolution.
 
 Continue: [Projects, works, and worlds](/en/concepts/work-world) · [Sealing, production, and release](/en/concepts/versions).
+
+## November 29: World history without borrowing a longform identity
+
+A world draft's history page can independently read formal sources for its World/partition, save keyword author drafts, draft overview/calendar/events/keywords, and perform research/brainstorming, recovery and field-level adoption. Check world/partition before starting an action; overview stays read-only. Runs/candidates bind the real World without borrowing a longform Work, chapter, runtime instance or sealed version, or reading Work-private sources (#803/#865/#866/#869/#870/#871).
+
+New content first becomes drafts/candidates and changes selected history fields only after explicit adoption. Changed sources, cross-partition or mixed identities reject writes. Recovery does not resend; backup import rebinds identities through the registered lifecycle without treating old terminal receipts as current validation. See [history operations](/en/features/longform/planning). Independent World AI extensions postdate fixed v4.0.9 and do not establish full 061 or upper-product runtime completion.
+
+
+## November 23: compiling long sealed-world sources
+
+Mainline world compilation no longer rejects full sources, incremental baselines or result checkpoints at the former 32 MiB content cap. Sealing/publication still require author action. Actual transfer/storage/compilation failures preserve checkpoints and old releases for cancellation or explicit recovery, without hidden resend or silently changing executors after a dispatched Worker fails.
+
+Compilation remains deterministic with no model call. Source/result hashes, versions and final-write checks remain; original works, world ownership and media are unchanged. Sharing packages retain independent capacity/structure rules. Large-package engineering checks are not memory/performance acceptance on every device. Based on #575.
+
+## November 19: prioritize the editor
+
+The world library/editor removes repeated descriptions, badges and empty tool areas. Draft statistics move into an expandable overview and the AI copilot remains in the header. Mobile navigation is compact; independent longform properties retain their own layout. Save confirmation, sealed versions and sharing/copying keep existing paths. Based on #482. See [maps](/en/features/longform/worlds-maps) for styles and separate base-map saving.
+
+## November 13: saving, recovery and usage checks
+
+When deriving a world from a novel, only chapter references proven to belong to the same work/scope are rebound in the new workspace. Uncertain references retain their values and review notes; historical sealed content stays unchanged. A read-only cached world is distinct from the author's local sealed version. Before production, check source purpose, version and required material, resolving missing/mismatched items as prompted. Material disabled by the author stays out of formal context. Sources: [#307](https://github.com/yuanbw2025/storyforge/pull/307), [#377](https://github.com/yuanbw2025/storyforge/pull/377), [#380](https://github.com/yuanbw2025/storyforge/pull/380), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
+
+
+Build reusable settings, characters, relationships, and rules, then seal definite versions for other products to reference. Entry: World engine → My worlds → New world (世界引擎 → 我的世界 → 新建世界).

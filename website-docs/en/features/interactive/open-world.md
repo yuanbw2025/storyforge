@@ -5,22 +5,6 @@ lastVerified: 2026-11-25
 ---
 # Text open world
 
-## November 25: filtering and runtime capacity
-
-Open-world libraries offer title filtering/Clear search. Creator, source, launch, detail and save areas are more compact; the selected work/runtime precedes independent built-in examples while examples remain available. Journey, version, save and explicit-start rules are unchanged. Based on #590.
-
-Runtime/private-evolution input follows evidenced connection capacity with conservative unknown-capacity references. Release calibration uses the registered Skill output value without an extra small cap. Calibration remains read-only and does not establish player, model-quality or commercial acceptance. Based on #639/#641.
-
-## November 13: saving, recovery and usage checks
-
-Before formal production, check the selected sealed protagonist and ending count. Old single-ending plans remain readable/exportable and their existing tasks can be stopped. New editing, budget or media operations require the current 2–12 endings and explicit reconfirmation. NPC edits match original demand identities rather than list positions; ambiguous mappings are rejected. Long character replies remain available to the next dialogue and explicit memory saves. Late results after switching saves do not interrupt the new save's input. Interrupted confirmed commands recover within their original save. Sources: [#308](https://github.com/yuanbw2025/storyforge/pull/308), [#354](https://github.com/yuanbw2025/storyforge/pull/354), [#364](https://github.com/yuanbw2025/storyforge/pull/364), [#417](https://github.com/yuanbw2025/storyforge/pull/417), [#431](https://github.com/yuanbw2025/storyforge/pull/431).
-
-
-> Preview. Dedicated production, player UI, and runtime AI are connected; general production still requires real-provider calibration and human acceptance of both ending paths.
-
-Text open world combines regional exploration, character schedules, quests, combat, inventory, and ongoing change. New production reads an author-confirmed, sealed world version. Product assets and play results belong to the product and do not automatically update the world or original work.
-
-
 ## Starting production from a novel
 
 Open an independent longform or short story and choose Derive a world draft from the novel first. Check the scope and explicitly confirm. The current scope includes all confirmed semantics. Inspect, confirm and seal the draft on the world page, then select its WorldRelease for product direction and explicitly start production. The novel and derived world are maintained separately afterward, without automatic synchronization.
@@ -92,3 +76,18 @@ Historical Salt Ridge browser evidence was not obtained in this development envi
 The catalog still marks this product as a preview. Engineering checks, automated play, and a showcase do not replace real-service calibration, long sessions, or independent human acceptance. [Back up](/en/guides/backup-restore) important work.
 
 Evidence: [Dedicated entry](https://github.com/yuanbw2025/storyforge/commit/541c9d04) · [Salt Ridge showcase](https://github.com/yuanbw2025/storyforge/commit/a4bc3f62).
+
+## November 25: filtering and runtime capacity
+
+Open-world libraries offer title filtering/Clear search. Creator, source, launch, detail and save areas are more compact; the selected work/runtime precedes independent built-in examples while examples remain available. Journey, version, save and explicit-start rules are unchanged. Based on #590.
+
+Runtime/private-evolution input follows evidenced connection capacity with conservative unknown-capacity references. Release calibration uses the registered Skill output value without an extra small cap. Calibration remains read-only and does not establish player, model-quality or commercial acceptance. Based on #639/#641.
+
+## November 13: saving, recovery and usage checks
+
+Before formal production, check the selected sealed protagonist and ending count. Old single-ending plans remain readable/exportable and their existing tasks can be stopped. New editing, budget or media operations require the current 2–12 endings and explicit reconfirmation. NPC edits match original demand identities rather than list positions; ambiguous mappings are rejected. Long character replies remain available to the next dialogue and explicit memory saves. Late results after switching saves do not interrupt the new save's input. Interrupted confirmed commands recover within their original save. Sources: [#308](https://github.com/yuanbw2025/storyforge/pull/308), [#354](https://github.com/yuanbw2025/storyforge/pull/354), [#364](https://github.com/yuanbw2025/storyforge/pull/364), [#417](https://github.com/yuanbw2025/storyforge/pull/417), [#431](https://github.com/yuanbw2025/storyforge/pull/431).
+
+
+> Preview. Dedicated production, player UI, and runtime AI are connected; general production still requires real-provider calibration and human acceptance of both ending paths.
+
+Text open world combines regional exploration, character schedules, quests, combat, inventory, and ongoing change. New production reads an author-confirmed, sealed world version. Product assets and play results belong to the product and do not automatically update the world or original work.

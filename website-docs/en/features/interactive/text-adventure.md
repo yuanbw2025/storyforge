@@ -5,25 +5,6 @@ lastVerified: 2026-11-25
 ---
 # Text adventure
 
-## November 25: search, layout and runtime input
-
-Text-adventure libraries filter locally by title, show matching counts/no-result feedback and offer Clear search. Configuration, toolbars, covers/details and save summaries use tighter spacing while retaining full titles/descriptions. Filtering does not mutate works, versions or sessions; start/detail/save actions remain. Based on #588.
-
-Runtime intent/dialogue tasks use evidenced connection capacity for input, retaining 16k as an unknown-capacity reference. Admission, character permissions, read-only world access and recovery remain checked; no new action is automatically taken for the player. Based on #641.
-
-## November 19: draft deletion and libraries
-
-TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
-
-## November 13: saving, recovery and usage checks
-
-If an action starts in save A before switching to B, its late intent remains owned by A and neither switches the view back nor clears B's input. Main-location conflicts recover within the correct original task/scope; review saved characters/locations before continuing. Usage already observed after stopping production or changing rounds remains charged to the original task. Unknown outcomes stay pending rather than automatically resending. Preference-save failures retain the current selection. Sources: [#315](https://github.com/yuanbw2025/storyforge/pull/315), [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#362](https://github.com/yuanbw2025/storyforge/pull/362), [#384](https://github.com/yuanbw2025/storyforge/pull/384).
-
-
-> Preview. Professional production, asset review, publishing, and deterministic runtime are implemented; real-model content quality, human playtesting, and the first community-recommended finished work still require dedicated acceptance.
-
-Text adventures combine action choices, inventory, abilities, quests, and endings. Each work references a frozen world version and owns its production artifacts, images, releases, and play progress.
-
 ## Choose play or production
 
 For immediate play, open [Fog Harbor: The Lost-Tide Bells](/en/guides/examples) from Home → Example works. No model API is needed.
@@ -88,3 +69,22 @@ The same main-branch update adds Export standalone web game (导出独立网页�
 Saves remain in the current browser and site storage, isolated by package identity. Moving addresses, browsers, or exporting a new version does not automatically migrate old saves; keep the old package for existing playthroughs. If the player-template build is missing, use a current build containing it rather than modifying the package to bypass checks. Technical delivery does not establish real-model quality or human acceptance of any particular work.
 
 Evidence: [Production flow](https://github.com/yuanbw2025/storyforge/commit/237f1912) · [Product packages](https://github.com/yuanbw2025/storyforge/commit/ecc178b8) · [Mainline production path](https://github.com/yuanbw2025/storyforge/commit/fdc5b87c).
+
+## November 25: search, layout and runtime input
+
+Text-adventure libraries filter locally by title, show matching counts/no-result feedback and offer Clear search. Configuration, toolbars, covers/details and save summaries use tighter spacing while retaining full titles/descriptions. Filtering does not mutate works, versions or sessions; start/detail/save actions remain. Based on #588.
+
+Runtime intent/dialogue tasks use evidenced connection capacity for input, retaining 16k as an unknown-capacity reference. Admission, character permissions, read-only world access and recovery remain checked; no new action is automatically taken for the player. Based on #641.
+
+## November 19: draft deletion and libraries
+
+TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
+
+## November 13: saving, recovery and usage checks
+
+If an action starts in save A before switching to B, its late intent remains owned by A and neither switches the view back nor clears B's input. Main-location conflicts recover within the correct original task/scope; review saved characters/locations before continuing. Usage already observed after stopping production or changing rounds remains charged to the original task. Unknown outcomes stay pending rather than automatically resending. Preference-save failures retain the current selection. Sources: [#315](https://github.com/yuanbw2025/storyforge/pull/315), [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#362](https://github.com/yuanbw2025/storyforge/pull/362), [#384](https://github.com/yuanbw2025/storyforge/pull/384).
+
+
+> Preview. Professional production, asset review, publishing, and deterministic runtime are implemented; real-model content quality, human playtesting, and the first community-recommended finished work still require dedicated acceptance.
+
+Text adventures combine action choices, inventory, abilities, quests, and endings. Each work references a frozen world version and owns its production artifacts, images, releases, and play progress.

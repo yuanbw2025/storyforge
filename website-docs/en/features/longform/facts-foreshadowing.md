@@ -1,29 +1,5 @@
 # Foreshadowing, facts, knowledge, and states
 
-## November 29: Retain failed foreshadowing, note and state-card drafts
-
-Foreshadowing names/descriptions/notes, note content and state-card persistence require the current work, record and actual field write. Changing items, filters/views, collapsing or deleting first waits for draft barriers. Failures stay in the original edit session for explicit retry. Foreshadowing descriptions/notes support safe Markdown; reading is not proof that a candidate was formally adopted (#746/#750/#761).
-
-
-## November 25: story-timeline regeneration output
-
-Impact-driven story-timeline regeneration uses the registered Skill output limit without halving it again. Existing candidate, source and downstream checks remain; a larger output window does not replace author review of facts and chronology. Based on #643.
-
-## November 13: saving, recovery and usage checks
-
-Concurrent confirmation of conflicting facts preserves the first valid save and requires review of the other result, rather than creating contradictory current facts. If prose changes after inventory/timeline extraction, adoption rechecks the original text; repeated confirmation keeps the first valid receipt. Unrelated session records no longer reset Canon pagination, while real source edits still require rereading. Sources: [#350](https://github.com/yuanbw2025/storyforge/pull/350), [#357](https://github.com/yuanbw2025/storyforge/pull/357), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
-
-
-Use Foreshadowing board (伏笔看板), Facts and knowledge (事实与认知), States and inventory (状态与物品), and Story timeline (故事年表) in the longform workbench. They answer different questions and do not replace each other.
-
-| Record | Question |
-| --- | --- |
-| Foreshadowing | What has been planted; when should it be echoed or paid off? |
-| Facts | What does prose evidence support, and during which time range? |
-| Character knowledge | Which character already knows what? |
-| States and inventory | Current states, possessions, acquisition, and consumption |
-| Story timeline | In what order did plot events occur? |
-
 ## Foreshadowing in writing
 
 Maintain content, status, and chapter links so later tasks can see what needs setup, response, or payoff. Planning a payoff does not mean the prose has delivered it; verify the status after actually writing it.
@@ -49,3 +25,27 @@ The story timeline describes when events happen, not when you edited files. Cros
 Correct the prose first, then check related facts, states, foreshadowing, and summaries. Impact analysis locates affected downstream content; the author decides what to revise. It does not automatically rewrite the book.
 
 Related: [Continuity and post-chapter review](/en/features/longform/continuity) · [Works and worlds](/en/concepts/work-world).
+
+## November 29: Retain failed foreshadowing, note and state-card drafts
+
+Foreshadowing names/descriptions/notes, note content and state-card persistence require the current work, record and actual field write. Changing items, filters/views, collapsing or deleting first waits for draft barriers. Failures stay in the original edit session for explicit retry. Foreshadowing descriptions/notes support safe Markdown; reading is not proof that a candidate was formally adopted (#746/#750/#761).
+
+
+## November 25: story-timeline regeneration output
+
+Impact-driven story-timeline regeneration uses the registered Skill output limit without halving it again. Existing candidate, source and downstream checks remain; a larger output window does not replace author review of facts and chronology. Based on #643.
+
+## November 13: saving, recovery and usage checks
+
+Concurrent confirmation of conflicting facts preserves the first valid save and requires review of the other result, rather than creating contradictory current facts. If prose changes after inventory/timeline extraction, adoption rechecks the original text; repeated confirmation keeps the first valid receipt. Unrelated session records no longer reset Canon pagination, while real source edits still require rereading. Sources: [#350](https://github.com/yuanbw2025/storyforge/pull/350), [#357](https://github.com/yuanbw2025/storyforge/pull/357), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
+
+
+Use Foreshadowing board (伏笔看板), Facts and knowledge (事实与认知), States and inventory (状态与物品), and Story timeline (故事年表) in the longform workbench. They answer different questions and do not replace each other.
+
+| Record | Question |
+| --- | --- |
+| Foreshadowing | What has been planted; when should it be echoed or paid off? |
+| Facts | What does prose evidence support, and during which time range? |
+| Character knowledge | Which character already knows what? |
+| States and inventory | Current states, possessions, acquisition, and consumption |
+| Story timeline | In what order did plot events occur? |

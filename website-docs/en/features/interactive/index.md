@@ -1,6 +1,6 @@
 # Interactive products: produce, then play
 
-These products own their production workflows, assets, and saves, and all remain previews. They usually reference definite world versions; text open world also accepts an explicitly selected novel range through its own production flow.
+These products own their production workflows, assets, and saves, and all remain previews. They reference sealed world versions. Starting text open world from a novel also requires explicit derivation into a world draft, inspection and sealing.
 
 | Product | Experience | Main current limitation |
 | --- | --- | --- |

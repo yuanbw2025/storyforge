@@ -1,30 +1,25 @@
 ---
 productId: upper.ttrpg
 status: preview
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
 # TTRPGs and AI game mastering
 
-## November 25: complete semantic intent and clarification
+## Start a first campaign session
 
-Open-TTRPG goals, methods, outcomes, target references, resources and assumptions retain tails beyond old text/count caps; clarification is no longer limited to 2,000 characters. Duplicate references, unknown fields, wrong types and invalid rules are still rejected. Full descriptions grant no execution authority: review candidates/permitted actions and explicitly confirm. Original-response, recovery and single-dispatch rules remain. Based on #645. PR #574 is still open but other commits cover parts of it, so open status is not a complete missing-feature list.
+1. Create in the TTRPG library and select a sealed world; planning can precede selection but a world draft is not a formal source.
 
-## November 23: full intent-candidate responses
+2. Complete campaign vision, rules/house rules, host/seats, character creation, structure, information/consensus and media plan. Define secrets, hosting and player characters before plan consultation.
 
-New open-TTRPG intent candidates retain complete returned original/editable text instead of only the first 120k characters. Historical bytes/hashes stay unchanged. Invalid long replies remain reviewable, reload does not redispatch, and manual clarification preserves the model original. Restoring full backup content grants no execution authority; semantic parsing, rules and author confirmation still apply. Based on #571; broader semantic-intent follow-up #574 remains unmerged and is not counted here.
+3. Confirm/start production and inspect campaign/scenes, character sheets and maps/handbooks. Review candidates, resolve missing items and complete Check and playtest.
 
-## November 19: draft deletion and libraries
+4. Preserve an eligible version under Release, then Play → Tabletop. Verify session/seat, enter the turn’s action and inspect adjudication/effects; free description is not automatic success.
 
-TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
+5. Inspect state under Characters, items and rules/Tabletop and maps and resume through Sessions. Check the original turn after service failure rather than resending unknown actions.
 
-TTRPG library creation, search and trial controls are compact, keeping works/examples visible. Help expands on demand and narrow screens retain controls. Production, frozen versions, saves and start confirmation are unchanged. Based on #475.
+6. An Online room page does not establish public multiplayer availability. Audio/local generation depends on device and enabled capabilities. Preserve the session and follow current limits when unavailable.
 
-## November 13: saving, recovery and usage checks
-
-A continuation session inherits its parent campaign's workspace and world group; different groups cannot be mixed. Repeated/concurrent confirmation creates one valid child save, and failure to save initial events rolls back the operation. Wait for save confirmation before leaving; the leave action stays unavailable during saving. Resuming paused production retains completed results rather than resending old requests. Sources: [#326](https://github.com/yuanbw2025/storyforge/pull/326), [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
-
-
-> Preview: production, rule adjudication, AI hosting, and saves exist. The complete multiplayer experience is unfinished; public online multiplayer is not deployed.
+At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
 
 
 ## Room operations and timeout recovery
@@ -64,3 +59,24 @@ The system distinguishes information available to the host, players, and NPCs. A
 An Online room page does not mean public multiplayer is available. Complete media, field-by-field output editing, and multiplayer services still have boundaries.
 
 Continue: [Sealing and release](/en/concepts/versions) · [Model configuration](/en/getting-started/model-config).
+
+## November 25: complete semantic intent and clarification
+
+Open-TTRPG goals, methods, outcomes, target references, resources and assumptions retain tails beyond old text/count caps; clarification is no longer limited to 2,000 characters. Duplicate references, unknown fields, wrong types and invalid rules are still rejected. Full descriptions grant no execution authority: review candidates/permitted actions and explicitly confirm. Original-response, recovery and single-dispatch rules remain. Based on #645. PR #574 is still open but other commits cover parts of it, so open status is not a complete missing-feature list.
+
+## November 23: full intent-candidate responses
+
+New open-TTRPG intent candidates retain complete returned original/editable text instead of only the first 120k characters. Historical bytes/hashes stay unchanged. Invalid long replies remain reviewable, reload does not redispatch, and manual clarification preserves the model original. Restoring full backup content grants no execution authority; semantic parsing, rules and author confirmation still apply. Based on #571; broader semantic-intent follow-up #574 remains unmerged and is not counted here.
+
+## November 19: draft deletion and libraries
+
+TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
+
+TTRPG library creation, search and trial controls are compact, keeping works/examples visible. Help expands on demand and narrow screens retain controls. Production, frozen versions, saves and start confirmation are unchanged. Based on #475.
+
+## November 13: saving, recovery and usage checks
+
+A continuation session inherits its parent campaign's workspace and world group; different groups cannot be mixed. Repeated/concurrent confirmation creates one valid child save, and failure to save initial events rolls back the operation. Wait for save confirmation before leaving; the leave action stays unavailable during saving. Resuming paused production retains completed results rather than resending old requests. Sources: [#326](https://github.com/yuanbw2025/storyforge/pull/326), [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
+
+
+> Preview: production, rule adjudication, AI hosting, and saves exist. The complete multiplayer experience is unfinished; public online multiplayer is not deployed.

@@ -1,21 +1,5 @@
 # Export, delivery, and sharing
 
-## November 25: actual Markdown export
-
-Longform Markdown export serializes actual chapter content, retaining headings, lists and prose. Safe formatting without an equivalent Markdown representation may remain as HTML fragments, with a file notice to use full project backup for complete-format recovery. Unsafe/unrepresentable legacy HTML explicitly rejects export without changing originals; use a TXT reading copy or full backup. Open exports and check tails, lists and key formatting. Markdown files do not replace complete recovery packages. Based on #593.
-
-First decide whether the goal is reading, further work in another tool, or future recovery of the entire project.
-
-| Product | Main delivery | Check before delivery |
-| --- | --- | --- |
-| Longform | Markdown/TXT prose, JSON backup | Chapter order and actual prose |
-| Short fiction | Markdown/TXT/JSON | Completion, prose, review, and version |
-| Screenplay | Fountain/FDX/print | Scenes, formatting, sources, and dual review |
-| Comic | PNG/WebP/CBZ/PDF, subject to version conditions | Storyboard or visual edition, images, and lettering |
-| Motion-comic materials | Prompt/reference tool-adaptation package | Shots, asset versions, target-tool constraints |
-| World | World sharing package | Semantic scope, provenance, attribution, license |
-| Interactive work | Product releases and saves | Production completeness and actual play state |
-
 ## Recommended delivery sequence
 
 1. Check the selected work and version.
@@ -35,3 +19,19 @@ Check rights to source text, images, audio, and references. Full backups may con
 Motion-comic packages still require an external video tool. Finished comic storyboards do not mean all visual-edition images are present.
 
 Continue: [Version meanings](/en/concepts/versions) · [Privacy](/en/guides/privacy).
+
+## November 25: actual Markdown export
+
+Longform Markdown export serializes actual chapter content, retaining headings, lists and prose. Safe formatting without an equivalent Markdown representation may remain as HTML fragments, with a file notice to use full project backup for complete-format recovery. Unsafe/unrepresentable legacy HTML explicitly rejects export without changing originals; use a TXT reading copy or full backup. Open exports and check tails, lists and key formatting. Markdown files do not replace complete recovery packages. Based on #593.
+
+First decide whether the goal is reading, further work in another tool, or future recovery of the entire project.
+
+| Product | Main delivery | Check before delivery |
+| --- | --- | --- |
+| Longform | Markdown/TXT prose, JSON backup | Chapter order and actual prose |
+| Short fiction | Markdown/TXT/JSON | Completion, prose, review, and version |
+| Screenplay | Fountain/FDX/print | Scenes, formatting, sources, and dual review |
+| Comic | PNG/WebP/CBZ/PDF, subject to version conditions | Storyboard or visual edition, images, and lettering |
+| Motion-comic materials | Prompt/reference tool-adaptation package | Shots, asset versions, target-tool constraints |
+| World | World sharing package | Semantic scope, provenance, attribution, license |
+| Interactive work | Product releases and saves | Production completeness and actual play state |

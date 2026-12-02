@@ -1,29 +1,24 @@
 ---
 productId: upper.character-interaction
 status: preview
-lastVerified: 2026-11-27
+lastVerified: 2026-12-02
 ---
 # Character chat
 
-## November 27 follow-up: recover original responses and usage evidence
+## From character source to resumable conversation
 
-Recovery of an already returned action choice reuses its response and manifest accounting evidence and rechecks sources, without requesting the model again to rebuild the display. Shared per-source/role proportions no longer silently clip complete selected materials. Proven service windows, explicit consumption authorization, scene action units, versions and character-knowledge permissions remain. Keep the original task when the outcome is unknown; it is not automatically resent. This fix does not establish long-running interaction or acceptance of every historical contract. Based on #681.
+1. Create in Character chat library, choose a sealed world and set interaction goal, characters/scene and memory/boundaries. Define what the character may know.
 
+2. Review direction in Plan consultation, confirm and explicitly start. Inspect character snapshots/scene/rules; verify image/audio requirements separately from text service.
 
-## November 25: dialogue input and full read-aloud text
+3. Complete Check/playtest, resolve blockers and preserve the exact release, then Play → Start conversation. Send the first message and wait for the turn to finish.
 
-Except for the action-choice family with its own frozen evidence constraints, dialogue Skills use evidenced bound-connection capacity rather than a uniform old 16k window. Unknown capacity keeps conservative references. The action-choice family's 16k evidence boundary remains, along with character knowledge, history isolation, explicit actions and save recovery. Based on #636.
+4. Inspect promises/secrets/relationship changes in Relations and memory. Choose your session or branch under Sessions and branches; branch progress does not rewrite source-world characters.
 
-Read-aloud cleanup retains complete messages instead of silently taking only 2,000 characters. Actual TTS per-call limits may explicitly reject long text. Dictation and recording/image/audio resource limits remain. For an explicit length error, split text yourself after checking the full original message. Based on #642.
+5. For unknown dialogue/image outcomes inspect the original record/recovery notice. Read saved images and handle genuine failures by their slots. Recheck changed sources without bringing another save’s result into this session.
 
-## November 13: saving, recovery and usage checks
+At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
 
-When an image was saved but final verification was interrupted, reload to view the original image. Explicit completion finishes that task's remaining verification without requesting the same image again. Confirmed generation failures and unknown outcomes remain distinct; unknown results are not automatically resent. Production uses the confirmed source plan, requiring review after source changes and keeping other saves' private material out of the current conversation. Sources: [#368](https://github.com/yuanbw2025/storyforge/pull/368), [#381](https://github.com/yuanbw2025/storyforge/pull/381).
-
-
-> Preview: text conversations and the single-character illustrated technical flow are connected, with enhanced entries hidden by default. Stable multi-turn dialogue, cross-image character consistency, and long-term behavior remain unverified.
-
-Entry: Character chat → Library (角色聊天 → 作品库). Let defined characters interact within a background and scene while preserving independent relationships and memories.
 
 ## Produce and start a conversation
 
@@ -85,3 +80,23 @@ Select a formal save, open “Check a new version for this save” (为当前存
 If authorship or usage statements change, both the original and target statements are shown before confirmation. An upgrade retains the original save and continues dialogue in a separate copy. “Return to the original save” (返回原存档) returns to its original progress without merging new conversations from the two saves. Unsent drafts stay in the original save; return there to rewrite inherited messages. Resolve unfinished generation or pending situations before checking an upgrade.
 
 Continue: [Works and worlds](/en/concepts/work-world) · [AI candidates](/en/guides/ai-workflow).
+
+## November 27 follow-up: recover original responses and usage evidence
+
+Recovery of an already returned action choice reuses its response and manifest accounting evidence and rechecks sources, without requesting the model again to rebuild the display. Shared per-source/role proportions no longer silently clip complete selected materials. Proven service windows, explicit consumption authorization, scene action units, versions and character-knowledge permissions remain. Keep the original task when the outcome is unknown; it is not automatically resent. This fix does not establish long-running interaction or acceptance of every historical contract. Based on #681.
+
+
+## November 25: dialogue input and full read-aloud text
+
+Except for the action-choice family with its own frozen evidence constraints, dialogue Skills use evidenced bound-connection capacity rather than a uniform old 16k window. Unknown capacity keeps conservative references. The action-choice family's 16k evidence boundary remains, along with character knowledge, history isolation, explicit actions and save recovery. Based on #636.
+
+Read-aloud cleanup retains complete messages instead of silently taking only 2,000 characters. Actual TTS per-call limits may explicitly reject long text. Dictation and recording/image/audio resource limits remain. For an explicit length error, split text yourself after checking the full original message. Based on #642.
+
+## November 13: saving, recovery and usage checks
+
+When an image was saved but final verification was interrupted, reload to view the original image. Explicit completion finishes that task's remaining verification without requesting the same image again. Confirmed generation failures and unknown outcomes remain distinct; unknown results are not automatically resent. Production uses the confirmed source plan, requiring review after source changes and keeping other saves' private material out of the current conversation. Sources: [#368](https://github.com/yuanbw2025/storyforge/pull/368), [#381](https://github.com/yuanbw2025/storyforge/pull/381).
+
+
+> Preview: text conversations and the single-character illustrated technical flow are connected, with enhanced entries hidden by default. Stable multi-turn dialogue, cross-image character consistency, and long-term behavior remain unverified.
+
+Entry: Character chat → Library (角色聊天 → 作品库). Let defined characters interact within a background and scene while preserving independent relationships and memories.

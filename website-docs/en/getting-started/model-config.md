@@ -1,53 +1,5 @@
 # Models and APIs
 
-## December 1: Legacy Sonnet notices follow the exact connection
-
-Exact official legacy Sonnet 4.5 connections now show retirement notices, without applying the same status indiscriminately to private compatible endpoints, other providers or Bedrock. Saved models, addresses, credentials, defaults and transport are not automatically replaced. Check the actual service/original request rather than implicitly switching or regenerating. This #910 mainline follow-up is outside fixed v4.0.11 and does not establish availability of a real connection (#886/#910).
-
-
-## November 29: New Kimi defaults and legacy-model notices
-
-New Kimi connections default to `kimi-k3`; saved legacy models, addresses, credentials, presets and routes are not migrated automatically. Notices apply only to registered official endpoints/same-origin proxies, without assuming private compatible addresses share that lifecycle. K3 follows its fixed sampling protocol without sending the retained temperature. Explicit output constraints use the appropriate parameter; unknown independent output capability does not invent a cap. Reasoning/prose remain separate, with actual usage and request receipts checked (#882).
-
-Legacy DeepSeek notices for official/registered Volcano endpoints are updated too, without automatic model changes or hidden retries. For authentication, balance or 400/404 errors, check the original connection and notice rather than repeatedly generating. Actual service availability and content quality still require verification (#735).
-
-
-## November 27 follow-up: complete sources and unknown capacity
-
-New tasks assemble all selected registered materials without silently clipping them by old per-source/role quotas or source proportions. Proven model capacity governs physical-window checks. Unknown capacity no longer pretends to be a 4k/8k window: a complete request may be attempted, but the service may still reject it. Actual overflow determines semantic compression; entering a larger number cannot bypass service limits.
-
-Ordinary, streaming and domain requests remove additional fixed output caps. The subsequently merged #695 also makes new requests ignore old `maxTokens` saved globally, in connection presets or per call. Output follows verified service capacity; the service decides when independent output capability is unknown. Settings no longer offer the old cap slider. Specify a desired word count in the particular creative task. Field structure, source permissions, versions, balance, author authorization and actual usage remain checked. Historical tasks recover under their frozen contracts; unknown requests are not automatically resent. Based on #681/#695; see [usage](/en/guides/token-cost) for charges and resending.
-
-Work covers use a separate Work cover image connection, currently a saved official Agnes preset with the `agnes-image-2.1-flash` recipe. A text connection does not automatically provide image permission. See [work covers](/en/features/longform/planning) for generation and local recovery.
-
-
-## November 25: capacity follows the actual connection
-
-Multiple longform, independent-creation and interactive-product paths now allocate input from evidenced capacity of the actual routed connection, reserving output/safety space. Some unknown-capacity paths retain old values only as conservative references. Full requests must pass admission; a large reference cannot force a request into a small window. Automatic output does not fabricate a small author limit. Explicit author/template overrides, Skill governance and service limits remain. Product-specific scope is in each guide.
-
-World queries retain task-remaining and Provider record/byte/token boundaries. Semantic compression sizes output from actual overage while preserving source anchors. Historical runs restore under their own frozen contracts/tool identities; unknown requests are not resent. This does not remove every product/evaluation limit. Based on #605–#615/#625/#627/#629–#632/#636/#638/#639/#641/#643/#649/#650.
-
-## November 23: service capacity and complete-content boundaries
-
-New tasks using the admitted service-capacity policy no longer truncate plans/materials at old software call-count, item-count or candidate-length quotas. Necessary semantic compression no longer mistakes this policy's zero software quota for exhausted calls. Actual service windows/output capability, permissions, balance and author authorization remain; unknown capacity stays unknown, not unlimited or free. Explicit finite caller budgets, accumulated usage and frozen historical constraints still apply. Based on #566/#567/#569.
-
-Applicable paths retain complete returned raw responses, author edits and structured evidence including their tails. Disconnected/incomplete responses keep their actual status without fabricated missing content. Independent products' explicit limits are not universally removed. See [settings](/en/features/longform/worlds-maps) and [imports](/en/guides/import) for length and recovery.
-
-## November 19: automatic capacity and compact configuration
-
-Context capacity is discovered from evidence for the actual selected connection; the manual window field is removed. Preview and dispatch share input/output allocations. If capacity is unknown or insufficient, check the connection and model rather than entering a larger number. Task routing, provider/key/endpoint fields and the main Agent's six roles use compact rows, stacking on narrow screens and wrapping long names while retaining saved choices. Based on #469/#470/#471/#472.
-
-Expand / Rewrite / Polish selection is clearer across themes. Legacy Gemini descriptions now point to Google official API retirement/automatic-routing notices. Check official notices, parameters and costs; do not apply them to private compatible endpoints. Saved models are not automatically replaced. Based on #494/#502.
-
-## November 13: saving, recovery and usage checks
-
-After changing a service endpoint, a late model list from the old endpoint does not overwrite the current catalog. Check the current endpoint, model and capabilities when refreshing. Text and vision tasks use the provider/configuration actually authorized for that operation. Observed usage remains after interrupted/stopped streaming; estimates stay separate from provider measurements, and unknown usage is not shown as verified zero cost. Sources: [#340](https://github.com/yuanbw2025/storyforge/pull/340), [#358](https://github.com/yuanbw2025/storyforge/pull/358), [#402](https://github.com/yuanbw2025/storyforge/pull/402), [#314](https://github.com/yuanbw2025/storyforge/pull/314).
-
-
-AI generation requires your own model service. You can begin with manual writing and built-in works that need no API.
-
-
-
 ## Custom relay connections in the desktop client
 
 After configuring a custom model service, check the original endpoint and parameters separately for model lists, streaming chat and embeddings. Mainline desktop clients now provide a restricted HTTP connection path for CORS-blocked requests in these three categories. Web clients follow browser connection restrictions. Authentication failures, cancellation and rejected redirects retain their actual results. Correct the configuration based on the error before explicitly retrying. New Doubao configurations also have an updated default model and official retirement notices; authors continue to review existing configurations. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
@@ -111,3 +63,49 @@ Semantic retrieval presets in deployed builds use the provider's direct endpoint
 Never put API keys in work descriptions, Prompts, or public feedback. Your model provider determines billing.
 
 Continue: [Costs and tokens](/en/guides/token-cost) · [Troubleshooting](/en/guides/troubleshooting).
+
+## December 1: Legacy Sonnet notices follow the exact connection
+
+Exact official legacy Sonnet 4.5 connections now show retirement notices, without applying the same status indiscriminately to private compatible endpoints, other providers or Bedrock. Saved models, addresses, credentials, defaults and transport are not automatically replaced. Check the actual service/original request rather than implicitly switching or regenerating. This #910 mainline follow-up is outside fixed v4.0.11 and does not establish availability of a real connection (#886/#910).
+
+
+## November 29: New Kimi defaults and legacy-model notices
+
+New Kimi connections default to `kimi-k3`; saved legacy models, addresses, credentials, presets and routes are not migrated automatically. Notices apply only to registered official endpoints/same-origin proxies, without assuming private compatible addresses share that lifecycle. K3 follows its fixed sampling protocol without sending the retained temperature. Explicit output constraints use the appropriate parameter; unknown independent output capability does not invent a cap. Reasoning/prose remain separate, with actual usage and request receipts checked (#882).
+
+Legacy DeepSeek notices for official/registered Volcano endpoints are updated too, without automatic model changes or hidden retries. For authentication, balance or 400/404 errors, check the original connection and notice rather than repeatedly generating. Actual service availability and content quality still require verification (#735).
+
+
+## November 27 follow-up: complete sources and unknown capacity
+
+New tasks assemble all selected registered materials without silently clipping them by old per-source/role quotas or source proportions. Proven model capacity governs physical-window checks. Unknown capacity no longer pretends to be a 4k/8k window: a complete request may be attempted, but the service may still reject it. Actual overflow determines semantic compression; entering a larger number cannot bypass service limits.
+
+Ordinary, streaming and domain requests remove additional fixed output caps. The subsequently merged #695 also makes new requests ignore old `maxTokens` saved globally, in connection presets or per call. Output follows verified service capacity; the service decides when independent output capability is unknown. Settings no longer offer the old cap slider. Specify a desired word count in the particular creative task. Field structure, source permissions, versions, balance, author authorization and actual usage remain checked. Historical tasks recover under their frozen contracts; unknown requests are not automatically resent. Based on #681/#695; see [usage](/en/guides/token-cost) for charges and resending.
+
+Work covers use a separate Work cover image connection, currently a saved official Agnes preset with the `agnes-image-2.1-flash` recipe. A text connection does not automatically provide image permission. See [work covers](/en/features/longform/planning) for generation and local recovery.
+
+
+## November 25: capacity follows the actual connection
+
+Multiple longform, independent-creation and interactive-product paths now allocate input from evidenced capacity of the actual routed connection, reserving output/safety space. Some unknown-capacity paths retain old values only as conservative references. Full requests must pass admission; a large reference cannot force a request into a small window. Automatic output does not fabricate a small author limit. Explicit author/template overrides, Skill governance and service limits remain. Product-specific scope is in each guide.
+
+World queries retain task-remaining and Provider record/byte/token boundaries. Semantic compression sizes output from actual overage while preserving source anchors. Historical runs restore under their own frozen contracts/tool identities; unknown requests are not resent. This does not remove every product/evaluation limit. Based on #605–#615/#625/#627/#629–#632/#636/#638/#639/#641/#643/#649/#650.
+
+## November 23: service capacity and complete-content boundaries
+
+New tasks using the admitted service-capacity policy no longer truncate plans/materials at old software call-count, item-count or candidate-length quotas. Necessary semantic compression no longer mistakes this policy's zero software quota for exhausted calls. Actual service windows/output capability, permissions, balance and author authorization remain; unknown capacity stays unknown, not unlimited or free. Explicit finite caller budgets, accumulated usage and frozen historical constraints still apply. Based on #566/#567/#569.
+
+Applicable paths retain complete returned raw responses, author edits and structured evidence including their tails. Disconnected/incomplete responses keep their actual status without fabricated missing content. Independent products' explicit limits are not universally removed. See [settings](/en/features/longform/worlds-maps) and [imports](/en/guides/import) for length and recovery.
+
+## November 19: automatic capacity and compact configuration
+
+Context capacity is discovered from evidence for the actual selected connection; the manual window field is removed. Preview and dispatch share input/output allocations. If capacity is unknown or insufficient, check the connection and model rather than entering a larger number. Task routing, provider/key/endpoint fields and the main Agent's six roles use compact rows, stacking on narrow screens and wrapping long names while retaining saved choices. Based on #469/#470/#471/#472.
+
+Expand / Rewrite / Polish selection is clearer across themes. Legacy Gemini descriptions now point to Google official API retirement/automatic-routing notices. Check official notices, parameters and costs; do not apply them to private compatible endpoints. Saved models are not automatically replaced. Based on #494/#502.
+
+## November 13: saving, recovery and usage checks
+
+After changing a service endpoint, a late model list from the old endpoint does not overwrite the current catalog. Check the current endpoint, model and capabilities when refreshing. Text and vision tasks use the provider/configuration actually authorized for that operation. Observed usage remains after interrupted/stopped streaming; estimates stay separate from provider measurements, and unknown usage is not shown as verified zero cost. Sources: [#340](https://github.com/yuanbw2025/storyforge/pull/340), [#358](https://github.com/yuanbw2025/storyforge/pull/358), [#402](https://github.com/yuanbw2025/storyforge/pull/402), [#314](https://github.com/yuanbw2025/storyforge/pull/314).
+
+
+AI generation requires your own model service. You can begin with manual writing and built-in works that need no API.

@@ -1,16 +1,5 @@
 # Character-driven plotting
 
-## November 29: Persist character relations and driven plans
-
-Main-character header name/synopsis, dimension descriptions and relations show actual local persistence. Relation edits retain complete source and original World ownership, with drafts/retry on failure. Character-driven starting state, target state and author instructions wait for the original Work draft before plan changes. Specialized completion/state/volume/chapter candidates show Saved, not adopted; they are not formal records (#740/#742/#764/#768/#773).
-
-
-## November 25: character candidates and state evolution
-
-Character creation, supplementation, revision, character-driven work and state-evolution copilots use the bound connection for output instead of adding old small dispatch caps. Author-template limits still undergo Skill checks; absent limits are not recorded as author choices. Review and explicitly adopt candidates; state evolution retains scope/version checks. Based on #606/#608/#632.
-
-Entry: Longform workbench → Character-driven (角色驱动). Derive plots from desires, contradictions, and change, then use a selected plan for outlining or later writing.
-
 ## Planning and revision
 
 New-work planning develops character arcs and plot plans; revision adjusts an existing work. Decide whether you are exploring a possibility or replacing established planning.
@@ -46,3 +35,14 @@ Existing chapters establish written facts. If a new arc conflicts with them, dec
 This tool supports planning character-driven events; it cannot guarantee psychologically convincing changes. The author must judge whether actions arise from the character and whether turns have sufficient setup.
 
 Related: [Story design](/en/features/longform/planning) · [Revision and continuity](/en/features/longform/continuity).
+
+## November 29: Persist character relations and driven plans
+
+Main-character header name/synopsis, dimension descriptions and relations show actual local persistence. Relation edits retain complete source and original World ownership, with drafts/retry on failure. Character-driven starting state, target state and author instructions wait for the original Work draft before plan changes. Specialized completion/state/volume/chapter candidates show Saved, not adopted; they are not formal records (#740/#742/#764/#768/#773).
+
+
+## November 25: character candidates and state evolution
+
+Character creation, supplementation, revision, character-driven work and state-evolution copilots use the bound connection for output instead of adding old small dispatch caps. Author-template limits still undergo Skill checks; absent limits are not recorded as author choices. Review and explicitly adopt candidates; state evolution retains scope/version checks. Based on #606/#608/#632.
+
+Entry: Longform workbench → Character-driven (角色驱动). Derive plots from desires, contradictions, and change, then use a selected plan for outlining or later writing.

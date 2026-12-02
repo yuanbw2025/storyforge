@@ -1,29 +1,5 @@
 # Using Prompts and creative methods
 
-## November 29: History templates and failed genre-pack switching
-
-Adjust overview, calendar and joint-history methods in their Current template panels. Actual templates/overrides enter frozen requests; changing defaults later does not rewrite old candidates. Templates do not grant extra sources or write fields (#811/#837). If a genre-pack batch switch encounters deleted/moved templates, it reports an incomplete switch with some templates possibly switched. Inspect actual activation before continuing instead of assuming all or none changed (#716).
-
-
-## November 27 follow-up: long prompts and safe source reading
-
-Shared long-content paths no longer truncate prompt examples/candidates with old count and text caps. Complete selected materials still require source permissions, structure and real service-capability checks; new requests ignore old API output caps under #695, while content-length targets in creative tasks remain. Setting, reference and Codex long text can be read as safe Markdown, with explicit source editing. Preserve full constraints, steps and output formats when editing existing prompts/methods; formatting is not permission to abbreviate them. Reading sends no model request, and failed saves retain drafts. Based on #681/#688/#693/#694; see [settings](/en/features/longform/worlds-maps) for applicable fields.
-
-
-## November 27: default templates, fixed versions and text drafts
-
-Reverse inspiration saves separate single-/multiworld template snapshots, parameters and temperature for the current work. Expand Current template and inspect Follow default versus Fixed version. Following reads the module's latest system default; a fixed version retains its content without requiring the global template ID to exist. See [inspiration/planning](/en/features/longform/planning).
-
-Temporary text is retained in this work/module's draft, without automatically creating a global template. Explicit Save as my version saves and uses a new version. Unmatched drafts after switching require author action and are not silently applied/deleted. Configuration failures remain visible and generation waits for saving. Candidate recovery keeps the original frozen request. Other pages/preparation actions retain their own template rules. Based on #581/#682.
-
-## November 21: application templates versus method documents
-
-Organization, comparison, deepening and uncertain/defined positioning each have a prompt-library module; configuration/examples follow the current action. World/history/rule/style/research/entry methods live in editable built-in templates and respect the author's active version without hidden appended methods. Temporary System/User edits belong to the current session; recovered candidates use the frozen request. Based on #531/#556.
-
-User templates and activation remain intact. System checks still enforce protocol fields, permissions, sources and budgets. Reference analysis is an exception using built-in code methods; see [references](/en/features/longform/references). Copyable knowledge-base methods are not automatically installed as application templates.
-
-The knowledge base's Prompt materials are method assets to read, copy, and adapt. They are not the same entry as the app's default Prompts, model settings, or formal generation actions.
-
 ## Choose the current task
 
 - Starting an idea: use [P00 Creative brief](/en/prompts/c/c-01) to organize goals and gaps.
@@ -55,3 +31,27 @@ Prompt library → Scope → Forge Writing Workshop (熔炉写作工坊) offers 
 Workflow nodes can select a template under This node's template (本节点模板). Supply materials explicitly; when an upstream output supplies prose material, bind the target variable to `text`. Use Hints for AI (给 AI 的提示) for style, protected facts, and length. Workshop templates do not automatically read the whole work.
 
 Diagnose first, then choose a targeted revision. The four “去 AI 味·” prose templates can be activated for the prose tool; diagnostic and style reports belong in separate workflow runs. Check short original-text evidence in Accurate handoff (准确交接); do not promote speculation into established fact. See [Workshop instructions and index](/en/prompts/a/a-index).
+
+## November 29: History templates and failed genre-pack switching
+
+Adjust overview, calendar and joint-history methods in their Current template panels. Actual templates/overrides enter frozen requests; changing defaults later does not rewrite old candidates. Templates do not grant extra sources or write fields (#811/#837). If a genre-pack batch switch encounters deleted/moved templates, it reports an incomplete switch with some templates possibly switched. Inspect actual activation before continuing instead of assuming all or none changed (#716).
+
+
+## November 27 follow-up: long prompts and safe source reading
+
+Shared long-content paths no longer truncate prompt examples/candidates with old count and text caps. Complete selected materials still require source permissions, structure and real service-capability checks; new requests ignore old API output caps under #695, while content-length targets in creative tasks remain. Setting, reference and Codex long text can be read as safe Markdown, with explicit source editing. Preserve full constraints, steps and output formats when editing existing prompts/methods; formatting is not permission to abbreviate them. Reading sends no model request, and failed saves retain drafts. Based on #681/#688/#693/#694; see [settings](/en/features/longform/worlds-maps) for applicable fields.
+
+
+## November 27: default templates, fixed versions and text drafts
+
+Reverse inspiration saves separate single-/multiworld template snapshots, parameters and temperature for the current work. Expand Current template and inspect Follow default versus Fixed version. Following reads the module's latest system default; a fixed version retains its content without requiring the global template ID to exist. See [inspiration/planning](/en/features/longform/planning).
+
+Temporary text is retained in this work/module's draft, without automatically creating a global template. Explicit Save as my version saves and uses a new version. Unmatched drafts after switching require author action and are not silently applied/deleted. Configuration failures remain visible and generation waits for saving. Candidate recovery keeps the original frozen request. Other pages/preparation actions retain their own template rules. Based on #581/#682.
+
+## November 21: application templates versus method documents
+
+Organization, comparison, deepening and uncertain/defined positioning each have a prompt-library module; configuration/examples follow the current action. World/history/rule/style/research/entry methods live in editable built-in templates and respect the author's active version without hidden appended methods. Temporary System/User edits belong to the current session; recovered candidates use the frozen request. Based on #531/#556.
+
+User templates and activation remain intact. System checks still enforce protocol fields, permissions, sources and budgets. Reference analysis is an exception using built-in code methods; see [references](/en/features/longform/references). Copyable knowledge-base methods are not automatically installed as application templates.
+
+The knowledge base's Prompt materials are method assets to read, copy, and adapt. They are not the same entry as the app's default Prompts, model settings, or formal generation actions.

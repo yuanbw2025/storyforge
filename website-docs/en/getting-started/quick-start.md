@@ -1,18 +1,5 @@
 # Quick start
 
-## December 1: Themes, fonts and workspace surfaces
-
-Open General settings → Theme appearance. First use or an unknown theme value selects the first-listed Ember theme; valid saved choices still restore. The current 25 themes include Green landscape, River mountains, Ink mountains, Rainy study, Forest dawn, Celadon ink, Fountain blue, Sepia paper, Jade stones, Cinnabar ink, Qinglan lake and Warm xuan Wenkai, alongside existing choices (#885/#888/#895/#896/#898/#899/#907).
-
-The 14 supported scene themes offer Workspace surface opacity: 0% reveals the complete background, 100% uses opaque surfaces. Current initial/reset defaults are 100%. Each theme remembers local preferences independently, including saved zero values; earlier 60%/75% defaults are historical. Text, inputs, overlays, product-owned images and game high-contrast surfaces retain independent readable backgrounds (#890/#891/#894/#899/#900/#906).
-
-Green landscape · Copy is an independent design copy with the same initial appearance as Green landscape and separate appearance preferences. Future visual changes use the copy while the original is preserved.
-
-The Warm xuan brush-font theme has been removed; devices with that saved selection restore Green landscape. Warm xuan Wenkai continues to use self-hosted LXGW WenKai TC. Explicit author prose-font choices still take priority. Changing themes does not rewrite manuscripts, layout or work data.
-
-
-Complete a first manual writing cycle. AI generation time and cost depend on your provider.
-
 ## 1. Open the app
 
 Use the web address or local-source instructions in [Install and launch](/en/getting-started/install). This site documents the app; create works inside StoryForge itself.
@@ -46,3 +33,16 @@ Use the data-backup entry in “Versions and export” (版本与导出) to down
 Browser autosave is different from a disk backup. Before changing browsers/devices or moving from the web app to a local instance, read [Backup and recovery](/en/guides/backup-restore).
 
 Next: [Complete longform guide](/en/features/longform/) · [Other products](/en/getting-started/choose-product)
+
+## December 1: Themes, fonts and workspace surfaces
+
+Open General settings → Theme appearance. First use or an unknown theme value selects the first-listed Ember theme; valid saved choices still restore. The current 25 themes include Green landscape, River mountains, Ink mountains, Rainy study, Forest dawn, Celadon ink, Fountain blue, Sepia paper, Jade stones, Cinnabar ink, Qinglan lake and Warm xuan Wenkai, alongside existing choices (#885/#888/#895/#896/#898/#899/#907).
+
+The 14 supported scene themes offer Workspace surface opacity: 0% reveals the complete background, 100% uses opaque surfaces. Current initial/reset defaults are 100%. Each theme remembers local preferences independently, including saved zero values; earlier 60%/75% defaults are historical. Text, inputs, overlays, product-owned images and game high-contrast surfaces retain independent readable backgrounds (#890/#891/#894/#899/#900/#906).
+
+Green landscape · Copy is an independent design copy with the same initial appearance as Green landscape and separate appearance preferences. Future visual changes use the copy while the original is preserved.
+
+The Warm xuan brush-font theme has been removed; devices with that saved selection restore Green landscape. Warm xuan Wenkai continues to use self-hosted LXGW WenKai TC. Explicit author prose-font choices still take priority. Changing themes does not rewrite manuscripts, layout or work data.
+
+
+Complete a first manual writing cycle. AI generation time and cost depend on your provider.

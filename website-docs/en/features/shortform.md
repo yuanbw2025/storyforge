@@ -1,24 +1,26 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-11-29
+lastVerified: 2026-12-02
 ---
 # Short fiction
 
-## November 29: Short-fiction drafts and readback
+## From a new work to the first export
 
-A background refresh of the same revision no longer replaces the author’s in-progress draft with an older record. Switching works or actual revisions still rechecks the corresponding identity. Save edits before generating, adopting or changing stages, retaining input on failure (#759).
+1. Create under Short fiction → Library, entering a one-line story, audience, length and boundaries; no world is required.
 
+2. In Creative intent enter requirements or ask AI to complete them. Additional instructions apply to this step. Inspect the AI candidate and Author confirm and adopt; generation completion alone is not stage completion.
 
-## November 25: complete short-fiction candidates
+3. Review goals/conflict/turning points/ending in Story design, then chapter responsibilities and lengths in Chapter cards. Resolve unconfirmed upstream work before writing from a stale plan.
 
-Long candidate fields, keep/avoid items, escalation levels, review findings and chapter prose no longer lose tails to old shared count/length caps. Input/output follow material, work targets and actual service capability. The chosen 5,000–25,000-character, 3–8-chapter planning skeleton remains, as do structural labels, dependencies, stale checks and author adoption. The six-stage workflow, versions and derivation are unchanged. Based on #596.
+4. In Prose select the target chapter from the selector, enter instructions, generate/edit its candidate and explicitly adopt. Check length/continuity chapter by chapter. Rejecting a candidate does not complete the chapter.
 
-## November 23: compact tabs and title editing
+5. After completing the manuscript use Whole-work review, inspect chapter evidence and select targeted rewriting. Recheck reports after text changes rather than publishing from an obsolete review.
 
-Edit the work title/synopsis in the header toolbar with existing save handlers. Ten authoring tabs and secondary version-backup, additional-requirement and find/replace pages use tighter spacing. Chapter generation uses a compact dropdown and mobile forms use one column. Candidate editing/reload recovery/explicit adoption retain existing paths; layout changes do not generate or rewrite prose. Based on #580.
+6. In Release resolve missing chapters, pending candidates and serious issues. Freeze and export Markdown/TXT/JSON, checking opening, ending and chapter order in the file. Continue editing draft does not rewrite an older release.
 
-For standalone stories of roughly 5,000–25,000 Chinese characters across 3–8 chapters. Entry: Short fiction → Library → New short fiction (短篇 → 作品库 → 新建短篇). The current engineering loop includes creation, review, targeted rewriting, versions, and export.
+At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+
 
 ## Preparation
 
@@ -50,3 +52,18 @@ Targeted rewriting fixes specific chapters while retaining confirmed content els
 **Generation finished, but publishing is blocked?** Check missing chapters, unadopted candidates, stale reviews, and unresolved serious issues; handle each as prompted.
 
 Continue: [AI generation and adoption](/en/guides/ai-workflow) · [Export and delivery](/en/guides/export).
+
+## November 29: Short-fiction drafts and readback
+
+A background refresh of the same revision no longer replaces the author’s in-progress draft with an older record. Switching works or actual revisions still rechecks the corresponding identity. Save edits before generating, adopting or changing stages, retaining input on failure (#759).
+
+
+## November 25: complete short-fiction candidates
+
+Long candidate fields, keep/avoid items, escalation levels, review findings and chapter prose no longer lose tails to old shared count/length caps. Input/output follow material, work targets and actual service capability. The chosen 5,000–25,000-character, 3–8-chapter planning skeleton remains, as do structural labels, dependencies, stale checks and author adoption. The six-stage workflow, versions and derivation are unchanged. Based on #596.
+
+## November 23: compact tabs and title editing
+
+Edit the work title/synopsis in the header toolbar with existing save handlers. Ten authoring tabs and secondary version-backup, additional-requirement and find/replace pages use tighter spacing. Chapter generation uses a compact dropdown and mobile forms use one column. Candidate editing/reload recovery/explicit adoption retain existing paths; layout changes do not generate or rewrite prose. Based on #580.
+
+For standalone stories of roughly 5,000–25,000 Chinese characters across 3–8 chapters. Entry: Short fiction → Library → New short fiction (短篇 → 作品库 → 新建短篇). The current engineering loop includes creation, review, targeted rewriting, versions, and export.

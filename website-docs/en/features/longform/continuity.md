@@ -1,28 +1,5 @@
 # Longform: continuity, post-chapter review, and revision
 
-## November 27 follow-up: complete review content and automatic output
-
-Prose review and consistency Fast/Deep Audit remove remaining text-length and issue-count quotas, retaining complete valid results. Automatic output in shared requests follows actual service capability. #695 additionally removes old API output settings and remaining limits on long prose-copilot instructions and whole-chapter quality review/recheck lengths and counts, retaining complete long reports for saving and recovery. More output does not prove correct conclusions: inspect sources, quotations and proposed edits before deciding what to adopt. Physical-window, permission, version and original-response recovery checks remain. Based on #681/#695; new tasks and historical frozen contracts are checked separately. See [usage](/en/guides/token-cost) for cost.
-
-
-## November 27: consistency review retains actual connection capacity
-
-Explicit consistency review retains service-address/prepared-capacity evidence from the current model configuration, using one snapshot for input assembly and dispatch. Custom/local connections no longer fall back to a small unknown-model window merely because the address was lost. Truly insufficient windows still reject full material. Check connection, material and errors; failed/interrupted requests are not automatically resent. Authors still assess review reports. Based on #672.
-
-## November 25: post-chapter processing and full handoff
-
-New organization/memory tasks size input/output from chapter material and actual model capacity. Valid states, reconciliations and citations retain full results; direct handoff no longer takes only six citations, and summaries scale with information. Check authorization and usage; explicit finite budgets may still block a task before dispatch. New tasks use V2, while historical tasks restore under their frozen identities. Adoption, version and no-resend rules remain. Based on #595/#598.
-
-## November 19: inventory/timeline adoption stalls
-
-A shared digest-ordering path that could leave inventory or story-timeline adoption waiting indefinitely is fixed. Atomic writes/rollback, source checks and author confirmation remain. For unknown outcomes, inspect the original task's candidate and receipt rather than dispatching another model request over the evidence. This does not establish one cause for every historical stall. Based on #498.
-
-## November 13: saving, recovery and usage checks
-
-Re-saving chapter reconciliation no longer appends entries already synchronized to the outline. Reload to continue remaining choices; changed prose, outline or report requires another review. Consistency citations are checked against original content, position and source; repeated or untraceable quotations cannot confirm a finding. Recovered character/setting/inventory adoption uses the existing candidate and saved receipt. Changed sources pause for review instead of resending an old request. Sources: [#374](https://github.com/yuanbw2025/storyforge/pull/374), [#385](https://github.com/yuanbw2025/storyforge/pull/385), [#405](https://github.com/yuanbw2025/storyforge/pull/405).
-
-
-
 ## When a continuity report cannot locate a quote uniquely
 
 Check a report against the cited chapter prose. A quote occurring more than once, including overlapping repetitions, cannot establish a unique evidence span. Use a longer verbatim sentence containing a name, number or surrounding context; if it remains ambiguous, do not adopt that issue conclusion. [PR #246](https://github.com/yuanbw2025/storyforge/pull/246) strengthens this evidence check and binds source-reading capabilities to the original scope, policy and resource identity. It does not automatically edit prose or establish acceptance of literary quality.
@@ -86,3 +63,24 @@ Check whether the detail belongs to this work, is confirmed, precedes this chapt
 Repeated generation may not fix an omission and adds cost. Submit the issue and relevant chapters as [feedback](/en/feedback/bug).
 
 For checking memory files on disk, see the [local memory workspace](/en/features/memory-workspace).
+
+## November 27 follow-up: complete review content and automatic output
+
+Prose review and consistency Fast/Deep Audit remove remaining text-length and issue-count quotas, retaining complete valid results. Automatic output in shared requests follows actual service capability. #695 additionally removes old API output settings and remaining limits on long prose-copilot instructions and whole-chapter quality review/recheck lengths and counts, retaining complete long reports for saving and recovery. More output does not prove correct conclusions: inspect sources, quotations and proposed edits before deciding what to adopt. Physical-window, permission, version and original-response recovery checks remain. Based on #681/#695; new tasks and historical frozen contracts are checked separately. See [usage](/en/guides/token-cost) for cost.
+
+
+## November 27: consistency review retains actual connection capacity
+
+Explicit consistency review retains service-address/prepared-capacity evidence from the current model configuration, using one snapshot for input assembly and dispatch. Custom/local connections no longer fall back to a small unknown-model window merely because the address was lost. Truly insufficient windows still reject full material. Check connection, material and errors; failed/interrupted requests are not automatically resent. Authors still assess review reports. Based on #672.
+
+## November 25: post-chapter processing and full handoff
+
+New organization/memory tasks size input/output from chapter material and actual model capacity. Valid states, reconciliations and citations retain full results; direct handoff no longer takes only six citations, and summaries scale with information. Check authorization and usage; explicit finite budgets may still block a task before dispatch. New tasks use V2, while historical tasks restore under their frozen identities. Adoption, version and no-resend rules remain. Based on #595/#598.
+
+## November 19: inventory/timeline adoption stalls
+
+A shared digest-ordering path that could leave inventory or story-timeline adoption waiting indefinitely is fixed. Atomic writes/rollback, source checks and author confirmation remain. For unknown outcomes, inspect the original task's candidate and receipt rather than dispatching another model request over the evidence. This does not establish one cause for every historical stall. Based on #498.
+
+## November 13: saving, recovery and usage checks
+
+Re-saving chapter reconciliation no longer appends entries already synchronized to the outline. Reload to continue remaining choices; changed prose, outline or report requires another review. Consistency citations are checked against original content, position and source; repeated or untraceable quotations cannot confirm a finding. Recovered character/setting/inventory adoption uses the existing candidate and saved receipt. Changed sources pause for review instead of resending an old request. Sources: [#374](https://github.com/yuanbw2025/storyforge/pull/374), [#385](https://github.com/yuanbw2025/storyforge/pull/385), [#405](https://github.com/yuanbw2025/storyforge/pull/405).

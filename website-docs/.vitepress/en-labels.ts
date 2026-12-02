@@ -1,5 +1,8 @@
 // Keep navigation structure in config.mts; this dictionary only translates labels.
 export const enLabels: Record<string, string> = {
+  '按任务查操作教程': 'Find tutorials by task',
+  '制作第一个AVG': 'Make your first AVG',
+  'AVG图像与声音': 'AVG images and audio',
   '插件与创意工坊': 'Plugins and Workshop',
   '工坊能力与入口': 'Capabilities and entry points',
   '安装与使用插件': 'Install and use plugins',
