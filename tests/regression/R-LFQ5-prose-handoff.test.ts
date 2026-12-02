@@ -101,12 +101,13 @@ describe('LFQ5 · 正文的完整实际资料与预算', () => {
     expect((await db.chapters.get(f.chapterId))?.content).toBe('')
   })
 
-  it('完整资料超过真实模型窗口时零 dispatch，展示预算错误；不静默把长备注变短', async () => {
+  it('完整资料不再被本地窗口拦截，服务端错误不造成裁剪或重发', async () => {
     const f = await seed(); const result = await assembly(f)
     const messages = buildChapterContentPrompt('第一章', '章纲', result.text, '', '', '', undefined, { requiredGatewayContext: result.text })
-    const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock)
-    await expect(chat(messages, await finiteServiceConfigFixtureV1(1500, 500), { contextOverflowPolicy: 'reject' })).rejects.toThrow(/实际上下文窗口|上下文窗口不足/)
-    expect(fetchMock).not.toHaveBeenCalled()
+    const fetchMock = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({error: 'service context rejection'}, {status: 400})); vi.stubGlobal('fetch', fetchMock)
+    await expect(chat(messages, await finiteServiceConfigFixtureV1(1500, 500), { contextOverflowPolicy: 'reject' })) .rejects.toThrow('400')
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).messages).toEqual(messages)
   })
 
   it('长备注超过默认发现上限仍完整交付，总预算不足才拒绝', async () => {

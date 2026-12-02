@@ -135,11 +135,12 @@ it('admits the exact V317 expression request without trimming messages or enlarg
   const messages = budgetCase.messages as ChatMessage[], current = chatActionRequestOptionsV1(producer, 'codex')!
   const check = (options: typeof prior) => trimMessagesToFit(messages, 'codex', 'gpt-6.1-sol', 4000, undefined, estimateChatRequestOptionsTokens(options))
   const old = check(prior), compact = check(current)
-  expect(old.trimmed).toBe(true)
+  expect(old.trimmed).toBe(false)
+  expect(old.messages).toEqual(messages)
   expect(compact.trimmed).toBe(false)
   expect(compact.messages).toEqual(messages)
   expect(compact.protectedEnvelopePreserved).toBe(true)
-  expect(compact.inputBudget).toBe(old.inputBudget)
+  expect(compact.totalInputTokens).toBeLessThan(old.totalInputTokens)
   expect(estimateChatRequestOptionsTokens(current)).toBeLessThan(estimateChatRequestOptionsTokens(prior))
 })
 
