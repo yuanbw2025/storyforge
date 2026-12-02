@@ -4,6 +4,7 @@ import { collectCodeText, collectRepositorySource, sourceDisposition } from './c
 import { findHan } from './inventory.mjs'
 import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
+import { inspectSourceMessage } from './translation-controls.mjs'
 
 test('collects complete templates, nested fallback text and JSX while retaining owner and protocol boundaries', () => {
   const source = '// 工程注释\nconst value = `第 ${count} 页：${name ?? "未知"}`;\nconst view = <p title="标题">保存</p>;\ntype Status = "已完成";'
@@ -255,6 +256,46 @@ test('retains bound Markdown parser names and exact package license metadata wit
   for (const copy of ['Readable profile description', 'Top level display metadata', 'Readable package description']) assert.ok(result.rows.some(row => row[3] === copy))
   assert.equal(result.indexed[0].retainedTokens.filter(row => row.kind === 'package-license-metadata-identity').length, 1)
   assert.ok(collect('scripts/ttrpg-local-tts/unrelated-profile.json').rows.some(row => row[3] === 'License :: OSI Approved :: MIT License'))
+})
+
+test('keeps complete Markdown fences and internal blank lines with original UTF16 offsets', () => {
+  const fence = '```python\r\n# 内部说明\r\n\r\nraise RuntimeError("不得执行")\r\n```'
+  const source = '前文😀\r\n\r\n' + fence + '\r\n\r\n后文继续。'
+  const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [{ path: 'public/guide.md', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  assert.deepEqual(result.rows.map(row => row[2]), ['前文😀', fence, '后文继续。'])
+  const records = result.indexed[0].occurrences
+  assert.deepEqual(records.map(row => row.line), [1, 3, 9])
+  assert.equal(records[1].start, source.indexOf('```python'))
+  assert.equal(source.slice(records[1].start, records[1].end), fence)
+  assert.ok(inspectSourceMessage(result.rows[1][2]).reviews.some(issue => issue.code === 'CODE_FENCE_REQUIRES_REVIEW'))
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+})
+
+test('keeps longer Markdown fences intact and an unclosed fence through end of file', () => {
+  const closed = '  ````text\n完整提示词。\n\n```\n内段必须同属围栏。\n  `````'
+  const unclosed = '```javascript\n未闭合代码。\n\n不得作为普通段落。'
+  const source = '普通段落。\n\n' + closed + '\n\n后续段落。\n\n' + unclosed
+  const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [{ path: 'public/fences.md', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  assert.deepEqual(result.rows.map(row => row[2]), ['普通段落。', closed, '后续段落。', unclosed])
+  for (const [index, text] of [[1, closed], [3, unclosed]]) {
+    const record = result.indexed[0].occurrences[index]
+    assert.equal(source.slice(record.start, record.end), text)
+    assert.equal(inspectSourceMessage(text).reviewRequired, true)
+  }
+  assert.ok(inspectSourceMessage(unclosed).reviews.some(issue => issue.code === 'BACKTICK_UNCLOSED'))
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+})
+
+test('retains RegExp template rules and their parameter spans while collecting ordinary error templates', () => {
+  const source = 'const first = new RegExp(`${name}(?:的)?开口`); const second = RegExp(`${alias}回应`); throw new Error(`无效：${name}`)'
+  const result = collectCodeText('src/Rules.ts', source, { includeEnglish: true })
+  assert.deepEqual(result.records.map(row => row.text), ['无效：{p0}'])
+  const rules = result.retained.filter(row => row.kind === 'matching-rule')
+  assert.deepEqual(rules.map(row => source.slice(row.start, row.end)), ['`${name}(?:的)?开口`', '`${alias}回应`'])
+  assert.deepEqual(rules.map(row => row.params), [['name'], ['alias']])
+  assert.deepEqual(rules.map(row => source.slice(row.paramLocations[0].start, row.paramLocations[0].end)), ['name', 'alias'])
 })
 
 test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {

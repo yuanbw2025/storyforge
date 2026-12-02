@@ -223,6 +223,7 @@ function literalPurpose(node, tree, roles) {
   const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined
   if (call) {
     const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.indexOf(value) ?? -1
+    if (name === 'RegExp' && argument === 0) return { retain: 'matching-rule' }
     const role = roles?.roleForArgument(call, argument)
     if (role) return { retain: role }
     if (/^console\.(?:log|error|warn|debug|info|trace)$/.test(name)) return { retain: 'engineering-diagnostic' }
@@ -277,8 +278,8 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const bilingual = new Set([...bilingualHelpers, ...localBilingualHelpers])
   const roles = createSourceCodeRoles(tree)
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
-  function retain(node, kind) {
-    if (findHan(node.getText(tree)).length || includeEnglish && kind === 'markdown-parser-rule-identity') retained.push({ start: node.getStart(tree), end: node.end, kind })
+  function retain(node, kind, extra = {}) {
+    if (findHan(node.getText(tree)).length || includeEnglish && kind === 'markdown-parser-rule-identity') retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)
@@ -354,7 +355,9 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       const parts = messageParts(node), frame = messageFrame(parts, tree)
       for (const part of parts) if (part.literal) literalRanges.push([part.literal.getStart(tree), part.literal.end])
       const purpose = literalPurpose(node, tree, roles)
-      if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
+      if (findHan(node.getText(tree)).length && purpose.retain) {
+        retain(node, purpose.retain, purpose.retain === 'matching-rule' ? { params: frame.params, paramLocations: frame.paramLocations } : {}); return
+      }
       if (add(node, frame.text, 'concatenation', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })) {
         for (const part of parts) if (part.expression) visit(part.expression)
         return
@@ -364,7 +367,9 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       for (const literal of [node.head, ...node.templateSpans.map(span => span.literal)]) literalRanges.push([literal.getStart(tree), literal.end])
       const frame = messageFrame(messageParts(node), tree)
       const purpose = literalPurpose(node, tree, roles)
-      if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
+      if (findHan(node.getText(tree)).length && purpose.retain) {
+        retain(node, purpose.retain, purpose.retain === 'matching-rule' ? { params: frame.params, paramLocations: frame.paramLocations } : {}); return
+      }
       add(node, frame.text, 'template', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })
       for (const span of node.templateSpans) visit(span.expression)
       return
@@ -610,15 +615,47 @@ function jsonText(file, source, { includeEnglish = false } = {}) {
   return { records, retained, parseErrors: 0 }
 }
 
+function* paragraphBlocks(source, start = 0, end = source.length) {
+  let cursor = start
+  for (const block of source.slice(start, end).split(/(\r?\n\s*\r?\n)/)) {
+    yield { start: cursor, end: cursor + block.length }; cursor += block.length
+  }
+}
+
+// The repository's Markdown uses backtick fences. Keep each complete fence as
+// one source span, including internal blank lines; this is not a Markdown parser.
+function* markdownBlocks(source) {
+  let cursor = 0, fence
+  for (const match of source.matchAll(/[^\n]*(?:\n|$)/g)) {
+    if (!match[0]) continue
+    const line = match[0].replace(/\r?\n$/, '')
+    if (!fence) {
+      const opening = line.match(/^ {0,3}(`{3,})([^`]*)$/)
+      if (opening) {
+        yield* paragraphBlocks(source, cursor, match.index)
+        fence = { start: match.index, length: opening[1].length }
+      }
+    } else {
+      const closing = line.match(/^ {0,3}(`{3,})[ \t]*$/)
+      if (closing && closing[1].length >= fence.length) {
+        cursor = match.index + line.length
+        yield { start: fence.start, end: cursor }; fence = undefined
+      }
+    }
+  }
+  if (fence) { yield { start: fence.start, end: source.length }; cursor = source.length }
+  yield* paragraphBlocks(source, cursor)
+}
+
 function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
     // Complete paragraphs retain links, examples and prose context; no sentence fragments.
-    const records = []; let cursor = 0
-    for (const block of source.split(/(\r?\n\s*\r?\n)/)) {
-      if (han.test(block) || includeEnglish && projectEnglish(block, { purpose: 'document-paragraph' }, 'text-block')) records.push({ start: cursor, end: cursor + block.length,
-        line: source.slice(0, cursor).split('\n').length, kind: 'text-block', text: block, params: [],
+    const records = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
+    for (const { start, end } of blocks) {
+      const block = source.slice(start, end)
+      if (han.test(block) || includeEnglish && projectEnglish(block, { purpose: 'document-paragraph' }, 'text-block')) records.push({ start, end,
+        line: source.slice(0, start).split('\n').length, kind: 'text-block', text: block, params: [],
         ...(!han.test(block) ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
-      cursor += block.length
     }
     return { records, parseErrors: 0 }
   }
