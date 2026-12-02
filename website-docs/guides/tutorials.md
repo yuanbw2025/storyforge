@@ -1,5 +1,9 @@
 # 操作教程：按任务开始
 
+- [制作并跑完第一次跑团](/guides/ttrpg-first-campaign)
+- [制作第一款文字冒险](/guides/text-adventure-first-game)
+- [制作第一个文字开放世界](/guides/open-world-first-game)
+
 
 - [首页、任务中心、作品封面与外观](/guides/workspace)
 - [炉娘、自由讨论与语音输入/朗读](/guides/assistant)
@@ -40,13 +44,13 @@
 | [漫剧前期](/features/motion-drama) | 来源 → 圣经 → 逐集剧本 → 分镜参考帧 → 提示词包 → 外部工具 |
 | [世界引擎](/features/world-engine) | 世界草稿 → 语义编辑 → 核对 → 封存版本 → 数据出口/分享 |
 | [节点创作](/features/nodes) | 选作品 → 画布接线 → 配置输入 → 运行节点 → 看候选 → 返回正式作品 |
-| [跑团](/features/interactive/ttrpg) | 冻结世界 → 席位/规则/共识 → 制作 → 发布 → 桌面 → 续团 |
+| [跑团](/guides/ttrpg-first-campaign) | 冻结世界 → 席位/规则/共识 → 制作 → 发布 → 桌面 → 续团 |
 | [角色聊天](/features/interactive/character-chat) | 冻结世界 → 角色/场景/边界 → 制作发布 → 开始对话 → 分支记忆 |
 | [AI小镇](/features/interactive/ai-town) | 冻结世界 → 居民地点/日程 → 制作发布 → 进入小镇 → 查看变化 |
 | [AVG作者组装](/guides/avg-first-game) | 选择世界 → 改预设/导入素材 → 逐项确认 → 组装 → 试玩/存档 |
 | [AVG图像与声音](/guides/avg-ai-media) | 保存需求 → 核对开放能力 → 明确调用 → 逐项审图/审听 → 绑定演出 |
-| [文字冒险](/features/interactive/text-adventure) | 产品定向 → 专业生产 → 图片确认 → 完整试玩 → 正式版本 → 产品包 |
-| [文字开放世界](/features/interactive/open-world) | 封存来源 → 制作 → 独立模型校准 → 真人多路线 → 发布 → 玩家存档 |
+| [文字冒险](/guides/text-adventure-first-game) | 产品定向 → 专业生产 → 图片确认 → 完整试玩 → 正式版本 → 产品包 |
+| [文字开放世界](/guides/open-world-first-game) | 封存来源 → 制作 → 独立模型校准 → 真人多路线 → 发布 → 玩家存档 |
 | [本地记忆工作区](/features/memory-workspace) | 绑定文件夹 → 检查差异 → 区分冲突 → 明确同步 → 回读 |
 
 ## 通用操作手册

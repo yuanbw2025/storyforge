@@ -3,7 +3,10 @@ productId: upper.ttrpg
 status: preview
 lastVerified: 2026-12-02
 ---
+
 # 跑团与 AI KP
+
+第一次制作请从[跑团完整实操教程](/guides/ttrpg-first-campaign)开始，按规则与席位、制作审查、发布、行动和续团逐步操作。
 
 ## 第一回合怎样行动，怎样核对结果
 

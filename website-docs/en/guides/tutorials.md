@@ -1,5 +1,9 @@
 # Operating tutorials: start with your task
 
+- [Make and play your first TTRPG campaign](/en/guides/ttrpg-first-campaign)
+- [Make your first text adventure](/en/guides/text-adventure-first-game)
+- [Make your first text open world](/en/guides/open-world-first-game)
+
 
 - [Home, task center, covers and appearance](/en/guides/workspace)
 - [Companion, discussion, voice input and reading](/en/guides/assistant)
@@ -40,13 +44,13 @@ Independent longform, short fiction and adaptations use their own entry flows. T
 | [Motion-drama preproduction](/en/features/motion-drama) | Source → bibles → episode scripts → shots/reference frames → prompt package → external tools |
 | [World engine](/en/features/world-engine) | World draft → semantic editing → review → seal → outlet/share |
 | [Node authoring](/en/features/nodes) | Select work → wire graph → configure inputs → execute → inspect candidate → formal work |
-| [TTRPG](/en/features/interactive/ttrpg) | Sealed world → seats/rules/consensus → produce → release → tabletop → resume |
+| [TTRPG](/en/guides/ttrpg-first-campaign) | Sealed world → seats/rules/consensus → produce → release → tabletop → resume |
 | [Character chat](/en/features/interactive/character-chat) | Sealed world → character/scene/boundaries → produce/release → chat → branches/memory |
 | [AI town](/en/features/interactive/ai-town) | Sealed world → residents/places/schedules → produce/release → enter → inspect changes |
 | [AVG author assembly](/en/guides/avg-first-game) | Select world → edit preset/import → confirm items → assemble → preview/save |
 | [AVG images/audio](/en/guides/avg-ai-media) | Save requirements → check enabled capability → authorize calls → review/listen → stage binding |
-| [Text adventure](/en/features/interactive/text-adventure) | Direction → professional production → image approval → complete playtest → formal release → bundle |
-| [Text open world](/en/features/interactive/open-world) | Sealed source → produce → independent calibration → human routes → release → saves |
+| [Text adventure](/en/guides/text-adventure-first-game) | Direction → professional production → image approval → complete playtest → formal release → bundle |
+| [Text open world](/en/guides/open-world-first-game) | Sealed source → produce → independent calibration → human routes → release → saves |
 | [Local memory workspace](/en/features/memory-workspace) | Bind folder → inspect differences → resolve conflicts → explicitly sync → read back |
 
 ## Shared operating manuals

@@ -3,7 +3,10 @@ productId: upper.ttrpg
 status: preview
 lastVerified: 2026-12-02
 ---
+
 # TTRPGs and AI game mastering
+
+For your first campaign, follow the [complete TTRPG walkthrough](/en/guides/ttrpg-first-campaign): rules/seats, production review, publication, actions and continuation.
 
 ## Take and verify the first turn
 

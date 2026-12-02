@@ -3,7 +3,10 @@ productId: upper.text-open-world
 status: preview
 lastVerified: 2026-12-02
 ---
+
 # Text open world
+
+For your first work, follow the [complete text open world walkthrough](/en/guides/open-world-first-game): sealed source, brief, production, pre-release quality/graybox checks, publication and post-release human acceptance.
 
 ## Where to begin checking your own work
 
@@ -45,7 +48,7 @@ The main stories use frozen scripts supplied with the repository, without free-f
 3. Confirm the goal, gameplay, scale, budget, and production brief; resolve required inputs and model configuration.
 4. Explicitly authorize production. Inspect progress and pending artifacts; use the current task's recovery guidance after interruptions.
 5. Review the story, protagonist, map, quests, gameplay, and assets. Edit or repair the relevant artifacts and recheck affected dependencies.
-6. Complete quality checks and playtest evidence, then freeze a publishable product version. Production previews remain separate from the formal game library.
+6. Complete pre-release hard gates, independent calibration, graybox play and the final quality conclusion, then publish the frozen product version. Use actual sessions of that release for subsequent human dual-ending acceptance. Production previews remain separate from the formal game library.
 
 Production may use your model and image services. Budget, failure, and quality gates must not be bypassed by editing stored data.
 
@@ -54,7 +57,7 @@ Production may use your model and image services. Budget, failure, and quality g
 Save a [full backup](/en/guides/backup-restore) of the work you actually produced, and note the current build, published release, and saves to retest. Progress in a showcase cannot replace acceptance records for your own build.
 
 1. In AI settings, assign an independent preset to **Review and validation (审查校验)**. Its provider/model combination must differ from the production generator; changing only the API key does not establish independence. Check both identities under **Independent model and data calibration (独立模型与数据校准)** in the production workspace. After explicitly accepting the cost of this call, select **Run one independent calibration and freeze the receipt (运行一次独立校准并冻结回执)**. Inspect scores, repetition, authored duration, usage, and costs. Record frozen-price estimates separately from actual provider charges.
-2. After calibration passes, the author personally completes two to six routes in the current build, reaching at least two different endings and covering actions, exploration, combat, progression, and recovery. Actually use free input and obtain at least one runtime AI response. Under **Complete human playtest with two endings (真人双结局完整试玩)**, select the relevant saves and enter active play time excluding idle time, all ten ratings and observations, costs, and waiting experience. Confirm the four human declarations and freeze the receipt. If provider charges are unavailable, select **The provider did not supply attributable costs (服务商未提供可归因费用)**.
+2. First complete pre-release quality and graybox checks and publish the initial release. After calibration passes, the author personally completes two to six routes in that published release, reaching at least two different endings and covering actions, exploration, combat, progression, and recovery. Actually use free input and obtain at least one runtime AI response. Under **Complete human playtest with two endings (真人双结局完整试玩)**, select the relevant saves and enter active play time excluding idle time, all ten ratings and observations, costs, and waiting experience. Confirm the four human declarations and freeze the receipt. If provider charges are unavailable, select **The provider did not supply attributable costs (服务商未提供可归因费用)**.
 3. Update acceptance starts with a problem actually observed in a published release. Register the issue, save the complete playtest receipt indicating that repair is required, and create a successor build through the existing local repair entry. Recheck affected artifacts and publication requirements, then explicitly publish a direct successor to that source release. Preserve the original release and saves.
 4. Complete the two-ending playtest again in the repaired release, retesting every original issue and low-rated criterion. Open **Human update verification for the repaired release (修复版真人更新验证)**, enter observations, and link the routes actually completed. Open the old save to verify that it still runs its original release, or, when the system confirms compatibility, test an explicitly created migration child save. Confirm the four update declarations and freeze the update receipt.
 

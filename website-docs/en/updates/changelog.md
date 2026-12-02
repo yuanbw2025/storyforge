@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 · Three complete interactive-game tutorials
+
+Added dedicated walkthroughs for [TTRPG campaigns](/en/guides/ttrpg-first-campaign), [text adventures](/en/guides/text-adventure-first-game) and [text open worlds](/en/guides/open-world-first-game). Each follows a bounded sample objective through preparation, exact UI actions, review, player progress, recovery and revision.
+
+TTRPG covers rules, seats, character creation, first adjudicated actions, continuation and the separate open preview. Text adventure covers source treatment, production artifacts, individual image review, main/alternate routes, formal packages and standalone web export. Text open world distinguishes pre-release independent calibration/graybox checks from post-release human dual-ending acceptance, then explains successor releases and old-save verification. Chinese and English navigation and feature-page links are synchronized; steps were checked against main `42bed2c7`.
+
+
 ## 2026-12-02 · Follow-up review of installation, backups and model settings
 
 [Backup guidance](/en/guides/backup-restore) now consistently states database v16 / backup v20 and walks through restoring and inspecting a separate copy. Dated historical records remain. [Model configuration](/en/getting-started/model-config) explains fields, presets, routing, failure checks and the distinction between retired output settings and current service capacity.
