@@ -29,9 +29,96 @@ const identityProperties = new Set(['id', 'key', 'schema', 'schemaId', 'assetId'
 const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
 const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
+const visibleProperties = new Set(['name', 'title', 'label', 'description', 'placeholder', 'defaultValue', 'message', 'error', 'helpText', 'tooltip', 'systemPrompt', 'userPrompt', 'instruction', 'text', 'content', 'aria-label', 'aria-description', 'alt'])
+const technicalNames = new Set(['StoryForge', 'Codex', 'OpenAI', 'GitHub', 'JSON', 'WAV', 'MP3', 'MP4', 'PNG', 'JPEG', 'JPG', 'WebP', 'SVG', 'PDF', 'ZIP', 'CPU', 'GPU', 'RAM', 'Hz', 'kHz', 'MHz', 'KB', 'MB', 'GB', 'dB', 'BPM', 'FPS', 'HTTP', 'HTTPS', 'URL', 'URI', 'UTF-8', 'UUID', 'ID', 'UID', 'S1', 'S2', 'S3'])
+const styleCalls = new Set(['cn', 'clsx', 'classNames', 'twMerge', 'cva'])
+
+function projectEnglish(text, purpose, kind) {
+  const value = text.replace(/\{p\d+\}/g, '').trim()
+  if (!/\p{Letter}/u.test(value) || technicalNames.has(value) || /^\d+[KkMmGg]$/.test(value)) return false
+  if (/^[A-Z][A-Z\d]*_[A-Z\d_]+$/.test(value)) return false
+  if (/^[a-z]+(?:[A-Z][A-Za-z\d]*)+$/.test(value) || /^[\w$]+(?:[.:/][\w$.-]+)+$/.test(value)) return false
+  const pathValue = text.replace(/\{p\d+\}/g, '0').trim()
+  if (!['jsx-text', 'jsx-message'].includes(kind) && /^[A-Za-z\d_$]+(?:\[\d*\]|[.:/][\w$./:-]*)+$/.test(pathValue)) return false
+  if (/^[a-z\d]+(?:[-_][a-z\d]+)+$/.test(value) && !['jsx-text', 'jsx-message'].includes(kind)) return false
+  const sentence = /\p{Letter}{2,}[ ,;:!?]+\p{Letter}{2,}/u.test(value)
+  return sentence || ['jsx-text', 'jsx-message'].includes(kind)
+    || purpose.purpose === 'validation-or-error-message'
+    || purpose.purpose === 'protocol-display-label'
+    || ['project-fixed-metadata', 'ui-attribute'].includes(purpose.purpose) && visibleProperties.has(purpose.context)
+    || purpose.purpose === 'ui-attribute' && purpose.context === 'value'
+    || /^set(?:Error|Notice|Message|Status|Title|Label|Name|Description|Summary)$/.test(purpose.context ?? '')
+    || /^[A-Z][a-z]+$/.test(value)
+}
+const inlineTags = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'br', 'button', 'cite', 'code', 'del', 'em', 'i', 'input', 'kbd', 'mark', 'meter', 'output', 'progress', 'q', 's', 'samp', 'select', 'small', 'span', 'strong', 'sub', 'sup', 'textarea', 'time', 'u', 'var', 'wbr'])
+
+// JSX's first/last lines retain intentional edge spaces. Interior indentation
+// is removed and surviving lines are joined with one space, as in TS emission.
+function jsxWhitespace(text) {
+  return text.split(/\r\n|[\n\r\u2028\u2029]/).map((line, i, lines) => {
+    const start = i ? line.trimStart() : line
+    return i < lines.length - 1 ? start.trimEnd() : start
+  }).filter(Boolean).join(' ')
+}
+
+/** Decode only JSX literals using the installed compiler, without executing it. */
+function jsxValues(tree) {
+  const nodes = [], values = new WeakMap()
+  function visit(node) {
+    if ((ts.isJsxText(node) || ts.isStringLiteralLike(node) && ts.isJsxAttribute(node.parent)) && /&(?:#\w+|\w+);/.test(node.text)) nodes.push(node)
+    ts.forEachChild(node, visit)
+  }
+  visit(tree)
+  if (!nodes.length) return values
+  const elements = nodes.map(node => ts.isJsxText(node) ? '<span>' + node.text + '</span>' : '<span title=' + node.getText(tree) + ' />')
+  const output = ts.transpileModule('const values=[' + elements.join(',') + '];', { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ESNext } }).outputText
+  const emitted = ts.createSourceFile('jsx-literals.js', output, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  const calls = emitted.statements[0]?.declarationList?.declarations[0]?.initializer?.elements
+  if (!calls || calls.length !== nodes.length) throw new Error('Unable to collect decoded JSX literals')
+  nodes.forEach((node, i) => {
+    const value = ts.isJsxText(node) ? calls[i].arguments[2] : calls[i].arguments[1]?.properties[0]?.initializer
+    if (value && !ts.isStringLiteralLike(value)) throw new Error('Unexpected JSX literal emission')
+    values.set(node, value?.text ?? '')
+  })
+  return values
+}
+
+function hasTextOperand(node) {
+  if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return true
+  if (ts.isParenthesizedExpression(node)) return hasTextOperand(node.expression)
+  return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken
+    && (hasTextOperand(node.left) || hasTextOperand(node.right))
+}
+
+function messageParts(node) {
+  if (ts.isStringLiteralLike(node)) return [{ text: node.text, literal: node }]
+  if (ts.isTemplateExpression(node)) return [{ text: node.head.text, literal: node.head }, ...node.templateSpans.flatMap(span => [{ expression: span.expression }, { text: span.literal.text, literal: span.literal }])]
+  if (ts.isParenthesizedExpression(node) && hasTextOperand(node.expression)) return messageParts(node.expression)
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken && hasTextOperand(node)) {
+    return [...messageParts(node.left), ...messageParts(node.right)]
+  }
+  return [{ expression: node }]
+}
+
+function messageFrame(parts, tree) {
+  const params = [], paramLocations = [], text = [], encoded = []
+  for (const part of parts) {
+    if (part.text !== undefined) { text.push(part.text); encoded.push(escape(part.text)) }
+    else {
+      const parameter = '{p' + params.length + '}'
+      params.push(part.expression.getText(tree)); text.push(parameter); encoded.push(parameter)
+      paramLocations.push({ start: part.expression.getStart(tree), end: part.expression.end, kind: ts.SyntaxKind[part.expression.kind] })
+    }
+  }
+  return { text: text.join(''), encodedText: encoded.join(''), params, paramLocations }
+}
 
 /** Syntactic identities are retained; this never inspects user input at runtime. */
 function literalPurpose(node, tree) {
+  for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+    if (ts.isJsxAttribute(ancestor) && ['className', 'class', 'style', 'data-testid', 'data-test-id'].includes(ancestor.name.getText(tree))) return { retain: 'style-or-test-identity' }
+    if (ts.isCallExpression(ancestor) && styleCalls.has(ancestor.expression.getText(tree))) return { retain: 'style-or-test-identity' }
+  }
   let value = node, parent = node.parent
   while (parent && (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent)
     || ts.isSatisfiesExpression(parent) || ts.isNonNullExpression(parent))) { value = parent; parent = parent.parent }
@@ -44,17 +131,30 @@ function literalPurpose(node, tree) {
   if (ts.isPropertyAssignment(parent) && parent.initializer === value) {
     const name = parent.name.getText(tree).replace(/^["']|["']$/g, '')
     if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
-    if (displayProperties.has(name)) return displayLabel(name)
+    if (displayProperties.has(name)) {
+      const original = node.getText(tree)
+      if (!findHan(original).length && !/\s/.test(original.replace(/^['"`]|['"`]$/g, ''))) return { retain: 'protocol-identity-value' }
+      return displayLabel(name)
+    }
   }
   if (ts.isJsxAttribute(parent)) {
     const name = parent.name.getText(tree)
-    if (name === 'value' && parent.parent?.parent?.tagName?.getText(tree) === 'option') return displayLabel('option-value')
+    const element = parent.parent?.parent
+    if (name === 'value' && element?.tagName?.getText(tree) === 'option') {
+      if (findHan(node.getText(tree)).length) return { purpose: 'option-value-contract', context: 'option-value',
+        sourceAction: 'preserve-until-contract-confirmed', binding: 'requires-value-contract-review' }
+      const children = ts.isJsxOpeningElement(element) ? element.parent.children : []
+      if (children.some(child => !ts.isJsxText(child) || child.text.trim())) return { retain: 'jsx-identity-or-resource' }
+      return displayLabel('option-value')
+    }
     if (['id', 'name', 'key', 'className', 'href', 'src'].includes(name) || name.startsWith('data-')) return { retain: 'jsx-identity-or-resource' }
+    if (!['title', 'alt', 'placeholder', 'value', 'defaultValue', 'label', 'children'].includes(name) && !name.startsWith('aria-')) return { retain: 'jsx-identity-or-resource' }
     return { purpose: 'ui-attribute', context: name }
   }
   const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined
   if (call) {
     const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.indexOf(value) ?? -1
+    if (/^console\.(?:log|error|warn|debug|info|trace)$/.test(name)) return { retain: 'engineering-diagnostic' }
     if (ts.isPropertyAccessExpression(expression)) {
       const member = expression.name.text
       if (argument === 0 && ['get', 'has', 'delete', 'includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf', 'match', 'matchAll', 'search', 'split', 'replace', 'replaceAll'].includes(member)) return { retain: 'lookup-or-matching-rule' }
@@ -95,19 +195,50 @@ export function sourceDisposition(file, status) {
 }
 
 /** Source text is collected without evaluating an application module or rewriting a value. */
-export function collectCodeText(file, source) {
+export function collectCodeText(file, source, { includeEnglish = false } = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   const records = [], retained = [], comments = new Set(), literalRanges = []
+  const jsx = jsxValues(tree), groupedText = new WeakSet()
+  const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind) {
     if (findHan(node.getText(tree)).length) retained.push({ start: node.getStart(tree), end: node.end, kind })
   }
-  function add(node, text, kind, params = []) {
-    if (!han.test(text)) return
+  function add(node, text, kind, params = [], extra = {}) {
     const purpose = literalPurpose(node, tree)
-    if (purpose.retain) { retain(node, purpose.retain); return }
+    const chinese = han.test(text)
+    if (!chinese && (!includeEnglish || !projectEnglish(text, purpose, kind))) return false
+    if (purpose.retain) { retain(node, purpose.retain); return false }
     const start = node.getStart(tree), end = node.end
     const line = tree.getLineAndCharacterOfPosition(start).line + 1
-    records.push({ start, end, line, kind, text, params, binding: 'requires-review', ...purpose })
+    records.push({ start, end, line, kind, text, params, binding: 'requires-review',
+      ...(!chinese ? { sourceLanguage: 'en' } : {}), ...purpose, ...extra })
+    return true
+  }
+  function jsxMessages(node) {
+    const children = node.children
+    if (!children) return
+    const groups = []; let group = []
+    for (const child of children) {
+      const tag = ts.isJsxElement(child) ? child.openingElement.tagName : ts.isJsxSelfClosingElement(child) ? child.tagName : undefined
+      const inline = ts.isJsxText(child) || ts.isJsxExpression(child) || ts.isJsxFragment(child)
+        || tag && (inlineTags.has(tag.getText(tree)) || /^[A-Z]/.test(tag.getText(tree)))
+      if (inline) group.push(child)
+      else { groups.push(group); group = [] }
+    }
+    groups.push(group)
+    for (const group of groups) {
+      const parts = group.flatMap(child => ts.isJsxText(child) ? [{ text: jsxText(child) }]
+        : ts.isJsxExpression(child) ? child.expression ? [{ expression: child.expression }] : [] : [{ expression: child }])
+      if (!parts.some(part => part.expression) || !parts.some(part => part.text && (han.test(part.text)
+        || includeEnglish && projectEnglish(part.text, { purpose: 'ui-text' }, 'jsx-text')))) continue
+      const frame = messageFrame(parts, tree)
+      if (add(node, frame.text, 'jsx-message', frame.params, { encodedText: frame.encodedText,
+        start: group[0].pos, end: group.at(-1).end, line: tree.getLineAndCharacterOfPosition(group[0].pos).line + 1,
+        purpose: 'ui-complete-message', binding: 'requires-react-node-message',
+        sourceAction: 'replace-child-range-preserving-slots', paramKinds: frame.params.map(() => 'react-node'), paramLocations: frame.paramLocations })) {
+        for (const child of group) if (ts.isJsxText(child)) groupedText.add(child)
+      }
+    }
   }
   function visit(node) {
     if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node) || ts.isJsxText(node)
@@ -122,11 +253,23 @@ export function collectCodeText(file, source) {
     }
     if (ts.isIdentifier(node) && han.test(node.text)) retain(node, 'stable-identifier')
     if (ts.isRegularExpressionLiteral(node) && findHan(node.getText(tree)).length) { retain(node, 'matching-rule'); return }
+    if (ts.isJsxElement(node) || ts.isJsxFragment(node)) jsxMessages(node)
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken && hasTextOperand(node)) {
+      const parts = messageParts(node), frame = messageFrame(parts, tree)
+      for (const part of parts) if (part.literal) literalRanges.push([part.literal.getStart(tree), part.literal.end])
+      const purpose = literalPurpose(node, tree)
+      if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
+      if (add(node, frame.text, 'concatenation', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })) {
+        for (const part of parts) if (part.expression) visit(part.expression)
+        return
+      }
+    }
     if (ts.isTemplateExpression(node)) {
       for (const literal of [node.head, ...node.templateSpans.map(span => span.literal)]) literalRanges.push([literal.getStart(tree), literal.end])
-      const params = node.templateSpans.map(span => span.expression.getText(tree))
-      const text = node.head.text + node.templateSpans.map((span, i) => `{p${i}}` + span.literal.text).join('')
-      add(node, text, 'template', params)
+      const frame = messageFrame(messageParts(node), tree)
+      const purpose = literalPurpose(node, tree)
+      if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
+      add(node, frame.text, 'template', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })
       for (const span of node.templateSpans) visit(span.expression)
       return
     }
@@ -142,10 +285,10 @@ export function collectCodeText(file, source) {
       if (p && (ts.isNewExpression(p) || ts.isCallExpression(p)) && p.expression.getText(tree) === 'RegExp') {
         retain(node, 'matching-rule'); return
       }
-      add(node, node.text, ts.isJsxAttribute(p) ? 'jsx-attribute' : 'string')
+      add(node, jsx.get(node) ?? node.text, ts.isJsxAttribute(p) ? 'jsx-attribute' : 'string')
       return
     }
-    if (ts.isJsxText(node)) { add(node, node.text.trim(), 'jsx-text'); return }
+    if (ts.isJsxText(node)) { if (!groupedText.has(node)) add(node, jsxText(node).trim(), 'jsx-text'); return }
     ts.forEachChild(node, visit)
   }
   visit(tree)
@@ -167,6 +310,7 @@ export function collectCodeText(file, source) {
   while (scanner.scan() !== ts.SyntaxKind.EndOfFileToken) {
     if ([ts.SyntaxKind.SingleLineCommentTrivia, ts.SyntaxKind.MultiLineCommentTrivia].includes(scanner.getToken())) {
       const start = scanner.getTokenPos(), end = scanner.getTextPos(), id = start + ':' + end
+      if (literalRanges.some(([a, b]) => start >= a && start < b)) continue
       if (!comments.has(id) && findHan(source.slice(start, end)).length) {
         comments.add(id); retained.push({ start, end, kind: 'engineering-comment' })
       }
@@ -314,7 +458,7 @@ function plainText(file, source) {
   return { records, retained, parseErrors: 0 }
 }
 
-function messageText(row) {
+function messageText(row, locale = 'zh-CN') {
   const values = []
   function visit(value) {
     if (typeof value === 'string') {
@@ -322,12 +466,12 @@ function messageText(row) {
       if (row[0].startsWith('domain:') || row[0] === 'core') {
         try {
           const params = Object.fromEntries(messageParameters(value).map(name => [name, `{${name}}`]))
-          values.push(formatMessage('zh-CN', row[1], value, params))
+          values.push(formatMessage(locale, row[1], value, params))
         } catch { /* Template/control resources are not UI messages. */ }
       }
     } else if (value && typeof value === 'object') for (const child of Object.values(value)) visit(child)
   }
-  visit(row[2]); return [...new Set(values)]
+  visit(row[locale === 'en' ? 3 : 2]); return [...new Set(values)]
 }
 
 function gitFiles() {
@@ -336,22 +480,27 @@ function gitFiles() {
   return [...new Set([...list(['--cached']), ...list(['--others', '--exclude-standard'])])].sort()
 }
 
-export function collectRepositorySource({ table, files, readFile, reviews = new Map() }) {
+export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
   const known = new Map(), newRows = new Map(), indexed = []
-  for (const row of table.rows) if (row[0] !== pendingCatalog) for (const text of messageText(row)) {
-    if (!known.has(text)) known.set(text, [])
-    known.get(text).push([row[0], row[1]])
+  for (const row of table.rows) if (row[0] !== pendingCatalog) for (const locale of ['zh-CN', 'en']) for (const text of messageText(row, locale)) {
+    const id = locale + '\0' + text
+    if (!known.has(id)) known.set(id, [])
+    known.get(id).push([row[0], row[1]])
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
   function register(file, record) {
-    const { text, ...position } = record, matches = known.get(text)
-    const encoded = record.kind === 'template'
+    const { text, encodedText, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
+    const matches = known.get(sourceLanguage + '\0' + text)
+    const encoded = encodedText ?? (record.kind === 'template'
       ? text.split(/(\{p\d+\})/).map(part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
+    )
     const key = '/source_' + sha(encoded).slice(0, 24)
     if (!matches) {
-      const row = [pendingCatalog, key, encoded, null, null, null, null, null], old = previous.get(key)
-      if (old && old[2] === encoded) row.splice(3, 5, ...old.slice(3))
-      if (newRows.has(key) && newRows.get(key)[2] !== encoded) throw new Error('Source key collision')
+      const sourceColumn = sourceLanguage === 'en' ? 3 : 2
+      const row = [pendingCatalog, key, null, null, null, null, null, null], old = previous.get(key)
+      row[sourceColumn] = encoded
+      if (old && old[sourceColumn] === encoded) row.splice(2, 6, ...old.slice(2))
+      if (newRows.has(key) && newRows.get(key)[sourceColumn] !== encoded) throw new Error('Source key collision')
       newRows.set(key, row)
     }
     const occurrence = { ...position, textHash: sha(text),
@@ -385,7 +534,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       delete file.hanLines; delete file.hanSpans
       continue
     }
-    if (!entry.han?.length) continue
+    if (!entry.han?.length && !(includeEnglish && code.test(entry.path))) continue
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
@@ -396,7 +545,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     const sourceLines = source.split('\n')
     // A complete exact-line review can identify immutable JSON witnesses. It
     // cannot exempt unrelated strings merely because the file has some review.
-    if (entry.path.endsWith('.json') && entry.han.every(hit => {
+    if (entry.path.endsWith('.json') && entry.han?.length && entry.han.every(hit => {
       const key = sha(sourceLines[hit.line - 1].trim()), count = machineLines.get(key) ?? 0
       if (!count) return false
       machineLines.set(key, count - 1); return true
@@ -405,7 +554,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       file.hanLineCount = file.hanLines.length
       continue
     }
-    const result = code.test(entry.path) ? collectCodeText(entry.path, source)
+    const result = code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
       : entry.path.endsWith('.json') ? jsonText(entry.path, source)
         : entry.path.endsWith('.css') ? cssText(source)
           : /\.ya?ml$/.test(entry.path) ? yamlText(source)
@@ -434,7 +583,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     file.uncollectedHanLines = file.hanLines.filter(line => !covered.has(line))
     const lineStarts = [0]
     for (let i = source.indexOf('\n'); i >= 0; i = source.indexOf('\n', i + 1)) lineStarts.push(i + 1)
-    for (const hit of entry.han) {
+    for (const hit of entry.han ?? []) {
       const spans = (hit.spans ?? []).filter(span => {
         const start = lineStarts[hit.line - 1] + span.column - 1, end = start + span.length
         return !ranges.some(([a, b]) => start >= a && end <= b)
@@ -570,7 +719,7 @@ function main() {
     if (!validatedReviews.has(review.file)) validatedReviews.set(review.file, [])
     validatedReviews.get(review.file).push(review)
   }
-  const result = collectRepositorySource({ table, files, reviews: validatedReviews, readFile: file => {
+  const result = collectRepositorySource({ table, files, reviews: validatedReviews, includeEnglish: true, readFile: file => {
     if (archiveSources.has(file)) return archiveSources.get(file)
     const bytes = fs.readFileSync(path.join(root, file))
     if (sha(bytes) !== sourceEntries.get(file).sha256) throw new Error('Source changed during collection: ' + file)
@@ -585,6 +734,7 @@ function main() {
     reusedOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.reusedExistingTranslation).length, 0),
     parseErrorFiles: result.indexed.filter(file => file.parseErrors).length,
     bindingReviewOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => /requires-/.test(row.binding)).length, 0),
+    englishSourceOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.sourceLanguage === 'en').length, 0),
     retainedCodeTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens?.length ?? 0), 0),
     localeRuleReviewTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens ?? []).filter(token => /matching-rule|requires-locale-review/.test(token.kind)).length, 0),
     uncollectedHanLines: result.indexed.reduce((n, file) => n + file.uncollectedHanLines.length, 0),
@@ -613,6 +763,7 @@ function main() {
       sourceState: 'working-copy-content-hashes', inventoryBaseHead: inventory.head,
       phase: 'collecting-not-yet-translating', table: 'i18n/translations.json',
       pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, areas: [...groups.keys()].sort(),
+      offsetUnits: 'start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units',
       boundaries: ['Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.',
         'Collected candidates require syntax/ownership binding review before integration; missing translations stay null.',
         'Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted.'] }, null, 2) + '\n')

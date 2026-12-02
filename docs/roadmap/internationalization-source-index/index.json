@@ -1,6 +1,6 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "0b392f3611375770893fb2bfaeaab96ef703be27",
+  "head": "9d40f756dd4c498975d0a80b87b55e2e91ee44dd",
   "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "ccd007c816ee58e1ddf452288ff85212a7b7d2d3",
   "phase": "collecting-not-yet-translating",
@@ -10,14 +10,15 @@
   "summary": {
     "files": 24531,
     "chineseFiles": 13419,
-    "projectFilesWithOccurrences": 2556,
-    "occurrences": 73455,
-    "newTableRows": 58228,
-    "reusedOccurrences": 7517,
+    "projectFilesWithOccurrences": 2750,
+    "occurrences": 81724,
+    "newTableRows": 65329,
+    "reusedOccurrences": 7518,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 73455,
-    "retainedCodeTokens": 5468,
-    "localeRuleReviewTokens": 689,
+    "bindingReviewOccurrences": 81724,
+    "englishSourceOccurrences": 9241,
+    "retainedCodeTokens": 5626,
+    "localeRuleReviewTokens": 688,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 4138,
@@ -26,7 +27,7 @@
     "classifiedMediaFiles": 163,
     "mediaRequiringLocalizedResources": 17,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 18,
+    "reusedSourceReviewFiles": 33,
     "mediaOrArchiveReviewFiles": 177
   },
   "areas": [
@@ -43,6 +44,7 @@
     "tooling-services",
     "website-and-preview"
   ],
+  "offsetUnits": "start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units",
   "boundaries": [
     "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
     "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",

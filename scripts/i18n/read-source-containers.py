@@ -119,16 +119,49 @@ def python_text(source):
             value = body[0].value
             if isinstance(value, ast.Constant) and isinstance(value.value, str):
                 docstrings.add(id(value))
-    for node in ast.walk(tree):
+    def text_operand(node):
+        return (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                or isinstance(node, ast.JoinedStr)
+                or isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add)
+                and (text_operand(node.left) or text_operand(node.right)))
+
+    def message_parts(node, containers):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return [('text', node.value, node)]
         if isinstance(node, ast.JoinedStr):
-            params, parts = [], []
-            for value in node.values:
-                if isinstance(value, ast.Constant):
-                    parts.append(value.value)
+            containers.add(id(node))
+            return [('text', value.value, value) if isinstance(value, ast.Constant)
+                    else ('expression', ast.unparse(value), value) for value in node.values]
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) and text_operand(node):
+            containers.add(id(node))
+            return message_parts(node.left, containers) + message_parts(node.right, containers)
+        return [('expression', ast.get_source_segment(source, node) or ast.unparse(node), node)]
+
+    framed = set()
+    for node in ast.walk(tree):
+        if id(node) in framed:
+            continue
+        if isinstance(node, ast.JoinedStr) or isinstance(node, ast.BinOp) and text_operand(node):
+            parent = parents.get(id(node))
+            if isinstance(parent, ast.Dict) and any(node is key for key in parent.keys):
+                retained.append(span(node, 'property-or-lookup-identity'))
+                framed.update(id(child) for child in ast.walk(node))
+                continue
+            params, parts, encoded, locations, containers = [], [], [], [], set()
+            for kind, value, child in message_parts(node, containers):
+                if kind == 'text':
+                    parts.append(value)
+                    encoded.append(value.replace('{', '{{').replace('}', '}}'))
+                    framed.add(id(child))
                 else:
-                    parts.append('{p' + str(len(params)) + '}')
-                    params.append(ast.unparse(value))
-            records.append({**span(node, 'template'), 'text': ''.join(parts), 'params': params,
+                    placeholder = '{p' + str(len(params)) + '}'
+                    params.append(value); parts.append(placeholder); encoded.append(placeholder)
+                    locations.append(span(child, type(child).__name__))
+            # Only flattened nodes belong to this frame. Message expressions
+            # inside a call argument still need their own source records.
+            framed.update(containers)
+            records.append({**span(node, 'template'), 'text': ''.join(parts), 'encodedText': ''.join(encoded),
+                            'params': params, 'paramLocations': locations,
                             'language': 'python', 'binding': 'requires-syntax-review'})
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             parent = parents.get(id(node))
@@ -139,6 +172,8 @@ def python_text(source):
             if id(node) in docstrings:
                 kind = 'engineering-comment'
             elif isinstance(parent, ast.Dict) and any(node is key for key in parent.keys):
+                kind = 'property-or-lookup-identity'
+            elif isinstance(parent, ast.Subscript) and parent.slice is node:
                 kind = 'property-or-lookup-identity'
             elif re.match(r'(?i)^(?:r|rf|fr)[\"\x27]', raw):
                 kind = 'matching-rule'

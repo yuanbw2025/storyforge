@@ -19,7 +19,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 function validateRow(row) {
   if (!Array.isArray(row) || row.length !== columns.length || typeof row[0] !== 'string' || typeof row[1] !== 'string' || !row[1].startsWith('/') || /~(?![01])/u.test(row[1])) throw Error('Invalid translation table row')
   if (row[0] === SOURCE_COLLECTION_CATALOG && (!/^\/source_[a-f0-9]{24}$/.test(row[1])
-    || typeof row[2] !== 'string' || !row[2].trim()
+    || !(typeof row[2] === 'string' && row[2].trim() || row[2] === null && typeof row[3] === 'string' && row[3].trim())
     || row.slice(3).some(value => value !== null && typeof value !== 'string'))) throw Error('Invalid collected source row')
 }
 

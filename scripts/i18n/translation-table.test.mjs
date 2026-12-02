@@ -60,6 +60,9 @@ test('refresh preserves collected source columns without projecting them into ru
   assert.throws(()=>catalogsFromTable(duplicate,[source]),/duplicate/)
   const invalid=structuredClone(before);invalid.rows.at(-1)[3]={text:'wrong cell'}
   assert.throws(()=>tableFromCatalogs([source],invalid),/Invalid collected/)
+  const english=tableFromCatalogs([source]);english.rows.push([SOURCE_COLLECTION_CATALOG,'/source_abcdef0123456789abcdef01',null,'Original project instruction',null,null,null,null])
+  assert.deepEqual(tableFromCatalogs([source],english).rows.at(-1),english.rows.at(-1))
+  assert.equal(catalogsFromTable(english,[source]).missing.filter(key=>key.endsWith(':zh-CN')).length,1)
 })
 test('missing translation remains explicit and never becomes Chinese fallback',()=>{
   const source=group();delete source.values.es['a/b~c']
