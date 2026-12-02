@@ -28,7 +28,8 @@ async function until(check:()=>void){
   const deadline=Date.now()+3000
   for(;;){try{check();return}catch(error){if(Date.now()>deadline)throw error}await act(async()=>new Promise(resolve=>setTimeout(resolve,5)))}
 }
-it('switching an untouched builtin shows native loading, while an explicit author edit stays original even when it matches a builtin',async()=>{
+it('keeps prompt input unchanged across language switches and initializes another stage in the current language',async()=>{
+  await act(async()=>setLang('en'))
   const source=await createWorkspace({name:'Inspector',description:'A ticket returns.',genres:[],status:'drafting',targetWordCount:5000},{kind:'novel',novelProfile:'short',locale:'en'})
   const chapter=(await readOwnedRows<Chapter>(source.scope,'chapters'))[0]
   await db.chapters.update(chapter.id!,{content:'<p>An inspector finds a ticket. A train arrives.</p>'})
@@ -38,26 +39,22 @@ it('switching an untouched builtin shows native loading, while an explicit autho
   await until(()=>expect(host.querySelector('.motion-library-button')).not.toBeNull())
   await act(async()=>host.querySelector<HTMLButtonElement>('.motion-library-button')!.click())
   const field=()=>host.querySelector<HTMLTextAreaElement>('.motion-prompt-library>textarea')!
-  await until(()=>{expect(field()?.disabled).toBe(false);expect(field().value).toMatch(/\p{Script=Han}/u)})
-  const original=prompts.resolveMotionDramaPromptV1
-  let release!:()=>void
-  const barrier=new Promise<void>(resolve=>{release=resolve})
-  const resolve=vi.spyOn(prompts,'resolveMotionDramaPromptV1').mockImplementation((...args)=>args[3]==='en'?barrier.then(()=>original(...args)):original(...args))
-  await act(async()=>setLang('en'))
-  expect(field().value).toBe('');expect(field().disabled).toBe(true)
-  expect(host.querySelector('.motion-prompt-library [role="status"]')?.textContent).toContain('Loading')
-  await act(async()=>release())
-  await until(()=>{expect(field().disabled).toBe(false);expect(field().value.length).toBeGreaterThan(300);expect(field().value).not.toMatch(/\p{Script=Han}/u)})
-  const builtin=field().value
+  await until(()=>{expect(field()?.disabled).toBe(false);expect(field().value.length).toBeGreaterThan(300);expect(field().value).not.toMatch(/\p{Script=Han}/u)})
+  const builtin=field().value, resolve=vi.spyOn(prompts,'resolveMotionDramaPromptV1')
+  await act(async()=>setLang('zh-CN'))
+  expect(field().disabled).toBe(false);expect(field().value).toBe(builtin)
+  expect(resolve).not.toHaveBeenCalled()
   const input=async(value:string)=>act(async()=>{
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(field(),value)
     field().dispatchEvent(new Event('input',{bubbles:true}))
   })
-  await input(builtin+' Author change.');await input(builtin)
-  await act(async()=>setLang('fr'))
-  expect(field().disabled).toBe(false);expect(field().value).toBe(builtin)
-  await act(async()=>{await Promise.all(resolve.mock.results.map(result=>result.value))})
-  expect(field().value).toBe(builtin)
+  await input('AUTHOR PROMPT 原文 {p0}');await act(async()=>setLang('en'))
+  expect(field().value).toBe('AUTHOR PROMPT 原文 {p0}')
+  expect(resolve).not.toHaveBeenCalled()
+  const stage=host.querySelector<HTMLSelectElement>('.motion-prompt-controls>select')!
+  await act(async()=>{stage.value='asset-bible';stage.dispatchEvent(new Event('change',{bubbles:true}))})
+  await until(()=>{expect(resolve).toHaveBeenCalled();expect(field().value.length).toBeGreaterThan(300);expect(field().value).not.toMatch(/\p{Script=Han}/u)})
+  expect(resolve.mock.calls[resolve.mock.calls.length - 1]?.[3]).toBe('en')
 })
 
 it('new-form defaults follow the locale and explicit edits keep authorship even when matching a compiled default',async()=>{

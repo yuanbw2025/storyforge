@@ -17,9 +17,9 @@ export function formatInspirationGenerationRequestV1(input: {
   if (input.directionChoice != null && !choice) throw new Error('I18N_INVALID_INSPIRATION_DIRECTION')
   const direction = choice && input.mode === (choice.kind === 'position-open' ? 'position-defined' : 'deepen')
     ? t(choice.kind === 'position-open' ? 'inspirationPositionDirectionRequest' : 'inspirationComparedDirectionRequest', { index: choice.index, title: choice.title }) : ''
-  const hint = [input.userHint ?? '', direction].filter(Boolean).join('\n').trim()
+  const hint = [input.userHint ?? '', direction].filter(Boolean).join('\n')
   return [t(preparation ? 'inspirationPreparationRequest' : 'inspirationReverseRequest', { mode: input.mode }),
-    ...(hint ? [t('inspirationAuthorRequirements', { hint })] : []),
+    ...(hint.trim() ? [t('inspirationAuthorRequirements', { hint })] : []),
     ...(direction && choice ? [`inspirationDirectionIndex=${choice.index}`] : []),
   ].join('\n')
 }

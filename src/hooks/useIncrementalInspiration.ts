@@ -9,7 +9,7 @@ import { localizeInspirationPromptSelectionV1 } from '../lib/inspiration/prompt-
 import { usePromptStore } from '../stores/prompt'
 import type { PromptTemplate } from '../lib/types/prompt'
 import { InspirationUIErrorV1 } from '../i18n/inspiration-errors'
-import { legacyInspirationDirectionViewV1, parseInspirationDirectionChoiceV1, type InspirationDirectionChoiceV1 } from '../lib/inspiration/direction-choice'
+import { appendInspirationDirectionV1, parseInspirationDirectionChoiceV1, type InspirationDirectionChoiceV1 } from '../lib/inspiration/direction-choice'
 import { isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInspirationWorkspaceStore } from '../stores/inspiration-workspace'
@@ -70,41 +70,17 @@ export function useIncrementalInspiration(
   }, [draftKey])
 
   const [inspiration, setInspiration] = useState('')
-  const [userHint, setUserHintState] = useState('')
-  const [savedDirectionChoice, setDirectionChoice] = useState<InspirationDirectionChoiceV1 | null>(null)
-  const [directionTouched, setDirectionTouched] = useState(false)
-  const legacyDirection = useMemo(() => legacyInspirationDirectionViewV1(userHint), [userHint])
-  const directionChoice = savedDirectionChoice ?? legacyDirection?.choice ?? null
-  const authoredHint = legacyDirection?.hint ?? userHint
-  const setUserHint = (text: string) => {
-    if (legacyDirection) { setDirectionChoice(directionChoice); setDirectionTouched(true) }
-    setUserHintState(text)
-  }
-  const persistDirectionChoice = (choice: InspirationDirectionChoiceV1 | null, nextAction = action) => {
-    if (!isCurrentView(viewKey)) return false
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(draftKey) || '{}')
-      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new InspirationUIErrorV1('errorDirectionDraft')
-      localStorage.setItem(draftKey, JSON.stringify({ ...saved, action: nextAction,
-        userHint: authoredHint, inspirationDirectionChoiceV1: choice }))
-      return true
-    } catch (cause) { setFusionError(cause, 'saveFailed'); return false }
-  }
-  const selectDirectionChoice = (input: InspirationDirectionChoiceV1) => {
+  const [userHint, setUserHint] = useState('')
+  const selectDirectionChoice = async (input: InspirationDirectionChoiceV1) => {
     const choice = parseInspirationDirectionChoiceV1(input)
     if (!choice) return
-    const nextAction = choice.kind === 'position-open' ? 'position-defined' : 'deepen'
-    if (!persistDirectionChoice(choice, nextAction)) return
-    if (legacyDirection) setUserHintState(legacyDirection.hint)
-    setDirectionChoice(choice)
-    setDirectionTouched(true)
-    setActionState(nextAction)
-  }
-  const clearDirectionChoice = () => {
-    if (!persistDirectionChoice(null)) return
-    if (legacyDirection) setUserHintState(legacyDirection.hint)
-    setDirectionChoice(null)
-    setDirectionTouched(true)
+    const locale = getLang(), selectedView = viewKey
+    try {
+      await prepareMasterGenerationLocale(locale)
+      if (!isCurrentView(selectedView)) return
+      setUserHint(current => appendInspirationDirectionV1(current, choice, locale))
+      setAction(choice.kind === 'position-open' ? 'position-defined' : 'deepen')
+    } catch (cause) { if (isCurrentView(selectedView)) setFusionError(cause, 'saveFailed') }
   }
   const [result, setResult] = useState<ReverseResult | null>(null)
   const [preparationResult, setPreparationResult] = useState<InspirationPreparationResult | null>(null)
@@ -195,9 +171,7 @@ export function useIncrementalInspiration(
         const draft = JSON.parse(saved)
         if ((draft.action === 'full' || isInspirationPreparationMode(draft.action)) && !copilot.pendingCandidates.some(candidate => candidate.payload.skillId === 'inspiration.prepare')) setAction(draft.action)
         setInspiration(draft.inspiration || '')
-        setUserHintState(draft.userHint || '')
-        setDirectionChoice(parseInspirationDirectionChoiceV1(draft.inspirationDirectionChoiceV1))
-        setDirectionTouched(false)
+        setUserHint(draft.userHint || '')
         if (draft.result) applyResult(draft.result, 'single')
         if (draft.mwResult) {
           applyResult(draft.mwResult, 'multiworld')
@@ -221,7 +195,6 @@ export function useIncrementalInspiration(
           inspiration,
           action,
           userHint,
-          ...(savedDirectionChoice || directionTouched ? { inspirationDirectionChoiceV1: savedDirectionChoice } : {}),
           result,
           mwResult,
           mwAdopted,
@@ -230,7 +203,7 @@ export function useIncrementalInspiration(
       } catch { /* ignore */ }
     }, 500)
     return () => clearTimeout(timer)
-  }, [draftKey, action, inspiration, userHint, savedDirectionChoice, directionTouched, result, mwResult, mwAdopted])
+  }, [draftKey, action, inspiration, userHint, result, mwResult, mwAdopted])
 
   const acceptGeneratedResult = (output: string) => {
     const latest = latestInspirationVersion(
@@ -304,7 +277,6 @@ export function useIncrementalInspiration(
     // Capture actual instructions before fragment persistence or catalog loading
     // can yield. Neither the active template nor language is read after this.
     const captured = createPromptExecutionRequestV1(structuredClone(promptExecution ?? { moduleKey }))
-    const capturedDirection = directionChoice ? structuredClone(directionChoice) : null
     let template: PromptTemplate | undefined, captureFailure: { cause: unknown } | undefined
     if (!captured.selection) {
       try { template = structuredClone(usePromptStore.getState().getActive(moduleKey, 'zh-CN')) }
@@ -330,7 +302,7 @@ export function useIncrementalInspiration(
       if (!current()) return
       setPreparationResult(null); setResult(null); setMwResult(null); setMwAdopted(false)
       setPendingDiff(null); setFusionError(''); onGenerationStarted()
-      const request = formatInspirationGenerationRequestV1({ mode, userHint: authoredHint, directionChoice: capturedDirection, locale })
+      const request = formatInspirationGenerationRequestV1({ mode, userHint, locale })
       await copilot.submitTargetedRequest(request, {
         agentId: 'inspiration',
         skillId: isInspirationPreparationMode(mode) ? 'inspiration.prepare' : 'inspiration.reverse',
@@ -408,9 +380,9 @@ export function useIncrementalInspiration(
     workspace,
     inspiration,
     setInspiration,
-    userHint: authoredHint,
+    userHint,
     setUserHint,
-    directionChoice, selectDirectionChoice, clearDirectionChoice,
+    selectDirectionChoice,
     result,
     mwResult,
     mwAdopted,

@@ -10,6 +10,7 @@ import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { flushPendingEditsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 import { readShortAuthorDraft } from '../../src/lib/short-novel/author-drafts'
+import { shortNovelDefaultTitleV1 } from '../../src/lib/short-novel/defaults'
 import { shortNovelTranslatorV1 } from '../../src/i18n/short-novel'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -73,24 +74,30 @@ it('the open reader follows all six languages and copies the complete selected e
   }
   expect(copies).toHaveLength(6)
 })
-it('a new form switches owned defaults, then preserves an author edit and its cold-restored draft', async () => {
-  const created = await createWorkspace({ name: 'Author work', genres: [], description: '', targetWordCount: 5000, status: 'drafting' }, { kind: 'novel', novelProfile: 'short', locale: 'fr' })
+it('a new English form keeps initialized defaults and preserves authored or cleared input through a display switch and cold restore', async () => {
+  const created = await createWorkspace({ name: 'Author work', genres: [], description: '', targetWordCount: 5000, status: 'drafting' }, { kind: 'novel', novelProfile: 'short', locale: 'en' })
   const draw = () => <MemoryRouter><ShortNovelStudio project={created.project} scope={created.scope} activeStage="brief" structured /></MemoryRouter>
   const audience = () => host.querySelector<HTMLInputElement>('[data-short-field="audience"] input')!
-  await act(async () => { setLang('fr'); root.render(draw()) })
-  await until(() => expect(audience()?.value).toBe(shortNovelTranslatorV1('fr')('defaultAudience')))
+  await act(async () => { setLang('en'); root.render(draw()) })
+  await until(() => expect(audience()?.value).toBe(shortNovelTranslatorV1('en')('defaultAudience')))
   const production = await db.shortNovelProductions.where('workId').equals(created.scope.workId).first()
-  await act(async () => setLang('de'))
-  expect(audience().value).toBe(shortNovelTranslatorV1('de')('defaultAudience'))
-  // Matching a compiled default does not make an authored value owned again.
-  const original = shortNovelTranslatorV1('fr')('defaultAudience')
+  const storedWork = (await db.works.get(created.scope.workId))!
+  const storedChapter = (await db.outlineNodes.where('projectId').equals(created.scope.projectId).toArray()).find(node => node.workId === created.scope.workId && node.type === 'chapter')!
+  await act(async () => setLang('fr'))
+  expect(audience().value).toBe(shortNovelTranslatorV1('en')('defaultAudience'))
+  expect(shortNovelDefaultTitleV1('fr', storedWork, storedChapter, 1, false)).toBe(storedChapter.title)
+  const original = '作者指定的读者 e\u0301 {literal}'
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(audience(), original); audience().dispatchEvent(new Event('input', { bubbles: true })) })
-  await act(async () => { await flushPendingEditsV1(); setLang('es') })
+  await act(async () => { await flushPendingEditsV1(); setLang('en') })
   expect(audience().value).toBe(original)
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(audience(), ''); audience().dispatchEvent(new Event('input', { bubbles: true })) })
+  await act(async () => { await flushPendingEditsV1(); setLang('fr') })
+  expect(audience().value).toBe('')
   const stored = await readShortAuthorDraft(created.scope, `brief:r${production!.revision}`)
-  expect(JSON.parse(JSON.parse(stored!).text).audience).toBe(original)
+  expect(JSON.parse(JSON.parse(stored!).text).audience).toBe('')
   await act(async () => root.render(null)); db.close(); await db.open()
   await act(async () => root.render(draw()))
-  await until(() => expect(audience()?.value).toBe(original))
+  await until(() => expect(audience()?.value).toBe(''))
+  expect(await db.outlineNodes.get(storedChapter.id!)).toEqual(storedChapter)
   expect((await db.shortNovelProductions.where('workId').equals(created.scope.workId).first())?.brief).toBeNull()
 })

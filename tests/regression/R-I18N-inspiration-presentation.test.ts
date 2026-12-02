@@ -10,7 +10,7 @@ import { inspirationWorldTypeLabelV1, inspirationCharacterAxesLabelV1 } from '..
 import { InspirationUIErrorV1, type InspirationErrorKindV1 } from '../../src/i18n/inspiration-errors'
 import { authorSaveOriginalDiagnostic } from '../../src/i18n/author-save'
 import { prepareMasterGenerationLocale } from '../../src/i18n/master-generation'
-import { legacyInspirationDirectionViewV1, parseInspirationDirectionChoiceV1 } from '../../src/lib/inspiration/direction-choice'
+import { parseInspirationDirectionChoiceV1 } from '../../src/lib/inspiration/direction-choice'
 import { inspirationDirectionIndexFromRequest } from '../../src/lib/inspiration/preparation'
 import { characterAxesLabel } from '../../src/lib/character/character-axes'
 
@@ -49,24 +49,15 @@ it.each(SUPPORTED_LOCALES)('%s exports all seven modes with native headings and 
   }
 })
 
-it('recognizes only complete old direction wrappers, including multiline/quoted titles, without modifying stored author text', async () => {
+it('keeps old direction wrappers inside the original hint without extracting or normalizing them', () => {
   expect(directionsGold.rows).toHaveLength(24)
   for (const row of directionsGold.rows) {
-    const author = 'Original author 原文\r\n{hint} $&', hint = author + '\n' + row.output
-    const view = legacyInspirationDirectionViewV1(hint)!
-    expect(view.hint).toBe(author)
-    expect(view.choice).toEqual({ kind: row.mode, index: row.index, title: row.title })
+    const author = '  Original author 原文\r\n{hint} $&', hint = author + '\n' + row.output + '  '
     const mode = row.mode === 'position-open' ? 'position-defined' : 'deepen'
-    expect(formatInspirationGenerationRequestV1({ mode, userHint: author, directionChoice: view.choice }))
-      .toBe(formatInspirationGenerationRequestV1({ mode, userHint: hint }) + `\ninspirationDirectionIndex=${row.index}`)
-    expect(hint).toBe(author + '\n' + row.output)
+    expect(formatInspirationGenerationRequestV1({ mode, userHint: hint })).toContain(hint)
   }
-  const valid = directionsGold.rows[0].output
-  for (const raw of ['【准备方向选择】AUTHOR ORIGINAL', valid.replace('保留作者原有要求', 'AUTHOR MODIFIED'), valid + '\n' + valid,
-    valid + '\ninspirationDirectionIndex=4']) expect(legacyInspirationDirectionViewV1(raw)).toBeNull()
   for (const value of [{ kind: 'compare', index: 5, title: 'x' }, { kind: 'compare', index: '2', title: 'x' },
     { kind: 'compare', index: 2, title: 'x', locale: 'en' }, { kind: 'compare', index: 1, title: '' }]) expect(parseInspirationDirectionChoiceV1(value)).toBeNull()
-  await expect(prepareMasterGenerationLocale('en')).resolves.toBeUndefined()
 })
 
 it.each(SUPPORTED_LOCALES)('%s keeps trusted selection after arbitrary author/title markers, and never mutates the local choice', async locale => {

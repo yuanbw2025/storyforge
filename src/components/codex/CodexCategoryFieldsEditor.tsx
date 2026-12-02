@@ -96,7 +96,7 @@ export default function CodexCategoryFieldsEditor({ category, onClose, onSave }:
             <div key={definition.key} className="border border-border rounded-lg p-2 space-y-1.5 bg-bg-base">
               <div className="flex items-center gap-1.5">
                 <CInput
-                  value={display.label}
+                  value={definition.label}
                   aria-label={t('fieldNameAria', { name: display.label })}
                   onChange={event => update(index, { label: event.target.value })}
                   placeholder={t('fieldNamePlaceholder')}
@@ -124,7 +124,7 @@ export default function CodexCategoryFieldsEditor({ category, onClose, onSave }:
                 {options.map((option, optionIndex) => {
                   const params = { name: display.label, index: optionIndex + 1 }
                   return <div key={optionIndex} className="flex items-center gap-1">
-                    <CInput value={display.optionLabel(option)} aria-label={t('optionAria', params)}
+                    <CInput value={option} aria-label={t('optionAria', params)}
                       onChange={event => update(index, { options: options.map((value, at) => at === optionIndex ? event.target.value : value) })}
                       className="min-w-0 flex-1 px-2 py-1 text-xs rounded bg-bg-elevated border border-border" />
                     <button type="button" onClick={() => optionMove(optionIndex, -1)} disabled={optionIndex === 0} aria-label={t('optionUp', params)} className="p-1 disabled:opacity-30"><ChevronUp className="w-3.5 h-3.5" /></button>

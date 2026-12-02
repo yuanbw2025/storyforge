@@ -9,6 +9,7 @@ import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { resolveReadScopeLike, assertRecordInScope } from '../../src/lib/workspace/scope'
 import * as scopeApi from '../../src/lib/workspace/scope'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { legacyOverviewFlowText } from '../helpers/node-flow-legacy-text'
 import { emptyAuthoringGraph } from '../../src/lib/node-authoring/contracts'
 
 beforeEach(async () => {
@@ -31,10 +32,10 @@ it.each(SUPPORTED_LOCALES)('%s retains exact header origins, authored edits and 
   const author = '作者 {{count}} <b>原文</b> é 😀'
   const edited = editNodeFlowTextV1(before, 'name', author)
   await useNodeFlowStore.getState().saveFlow(edited)
-  const raw = (await db.nodeFlows.get(id))!; expect(raw.name).toBe(author); expect(raw.systemTextV1!.name).toBeUndefined(); expect(raw.systemTextV1!.description).toEqual(before.systemTextV1!.description)
+  const raw = (await db.nodeFlows.get(id))!; expect(raw.name).toBe(author); expect(raw.systemTextV1).toEqual(before.systemTextV1)
   expect(fetch).not.toHaveBeenCalled()
 })
-it('captures default creation language before an owner-read wait and detaches an external author edit before persisting', async () => {
+it('captures default creation language before an owner-read wait and stores external author edits verbatim', async () => {
   const workspace = await seedCurrentWorkspace('Default header capture'), original = scopeApi.resolveScopeLike
   let release!: () => void; const barrier = new Promise<void>(resolve => { release = resolve })
   vi.spyOn(scopeApi, 'resolveScopeLike').mockImplementation(async (...args) => { await barrier; return original(...args) })
@@ -42,15 +43,15 @@ it('captures default creation language before an owner-read wait and detaches an
   setLang('fr'); release()
   const id = await creating, stored = (await db.nodeFlows.get(id))!
   expect(stored.name).toBe(nodeWorkspaceTranslator('en')('untitledFlow'))
-  expect(stored.systemTextV1!.name!.locale).toBe('en')
-  expect(nodeFlowTextFieldV1(stored, 'name', 'fr')).toBe(nodeWorkspaceTranslator('fr')('untitledFlow'))
+  expect(stored.systemTextV1).toBeUndefined()
+  expect(nodeFlowTextFieldV1(stored, 'name', 'fr')).toBe(stored.name)
   const author = '作者直接改写'; await useNodeFlowStore.getState().saveFlow({ ...stored, name: author })
-  const saved = (await db.nodeFlows.get(id))!; expect(saved.systemTextV1!.name).toBeUndefined()
+  const saved = (await db.nodeFlows.get(id))!; expect(saved.systemTextV1).toBeUndefined()
   expect(nodeFlowTextFieldV1(saved, 'name', 'es')).toBe(author)
 })
 it('rejects malformed portable origins before leaving any imported project or flow rows', async () => {
   const workspace = await seedCurrentWorkspace('Invalid portable header')
-  await useNodeFlowStore.getState().createFlow(workspace.scope.projectId, null, newOverviewNodeFlowTextV1('en', 0))
+  await useNodeFlowStore.getState().createFlow(workspace.scope.projectId, null, legacyOverviewFlowText('en', 0))
   const data = await exportProjectJSON(workspace.scope.projectId)
   const projects = await db.projects.toArray(), flows = await db.nodeFlows.toArray()
   const invalid = data.nodeFlows[0].systemTextV1!.name as unknown as { locale: string }; invalid.locale = 'unsupported'

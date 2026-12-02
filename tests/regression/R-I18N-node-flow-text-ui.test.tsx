@@ -9,12 +9,9 @@ import { db } from '../../src/lib/db/schema'
 import { useNodeFlowStore } from '../../src/stores/node-flow'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../src/lib/authoring/pending-edit-coordinator'
-import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
-import { newOverviewNodeFlowTextV1, newChainNodeFlowTextV1, nodeFlowTextFieldV1 } from '../../src/i18n/node-flow-text'
+import { legacyOverviewFlowText } from '../helpers/node-flow-legacy-text'
 import { nodeWorkspaceTranslator } from '../../src/i18n/node-workspace-source'
-import { AUTHORING_OFFICIAL_TEMPLATES } from '../../src/lib/node-authoring/templates'
-import { AuthorSaveGuardErrorV1, PendingEditFlushErrorV1 } from '../../src/lib/authoring/save-errors'
 
 let host: HTMLDivElement, root: Root | undefined, compositionActive = false
 const previousUrl = location.href
@@ -50,70 +47,39 @@ afterEach(async () => {
   await act(async () => { root?.unmount(); root = undefined; setLang('zh-CN') })
   host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); await db.delete(); localStorage.clear(); history.replaceState(null, '', previousUrl)
 })
-it('switches stored default headers, description hints and an open confirmation without rewriting rows, losing focus or translating author edits', async () => {
-  const workspace = await seedCurrentWorkspace('Original work'), text = newOverviewNodeFlowTextV1('zh-CN', 1905)
+it('keeps stored English headers, author edits and legacy origins unchanged when the UI language changes', async () => {
+  const workspace = await seedCurrentWorkspace('Original work'), text = legacyOverviewFlowText('en')
+  await act(async () => setLang('en'))
   const id = await useNodeFlowStore.getState().createFlow(workspace.scope.projectId, null, text)
   await render(workspace.project)
   await settle(() => expect(host.querySelector('.node-flow-name')).not.toBeNull())
   const input = host.querySelector<HTMLInputElement>('.node-flow-name')!, before = await snapshot(); input.focus()
-  for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => setLang(locale))
-    expect(host.querySelector('.node-flow-name')).toBe(input); expect(document.activeElement).toBe(input)
-    expect(input.value).toBe(nodeFlowTextFieldV1(text, 'name', locale))
-    expect(input.getAttribute('title')).toBe(nodeFlowTextFieldV1(text, 'description', locale))
-    expect(input.getAttribute('aria-description')).toBe(nodeFlowTextFieldV1(text, 'description', locale))
-    const savedButton = host.querySelector<HTMLButtonElement>('.node-library > div > button')!
-    expect(savedButton.textContent).toBe(input.value); expect(savedButton.title).toBe(input.title)
-    expect(await snapshot()).toEqual(before)
-  }
-  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="' + nodeWorkspaceTranslator('es')('deleteCurrentGraph') + '"]')!.click())
-  await settle(() => expect(host.querySelector('[role=dialog]')).not.toBeNull())
-  const dialog = host.querySelector('[role=dialog]')!
-  for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => setLang(locale))
-    expect(dialog.textContent).toContain(nodeWorkspaceTranslator(locale)('deleteFlowTitle', { name: nodeFlowTextFieldV1(text, 'name', locale) }))
-    if (locale !== 'zh-CN') expect(dialog.textContent).not.toMatch(/\p{Script=Han}/u)
-    expect(await snapshot()).toEqual(before)
-  }
-  await act(async () => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
-  const identical = input.value
-  await inputText(input, identical); await act(async () => { await flushPendingEditsV1() })
-  expect((await db.nodeFlows.get(id))!.name).toBe(identical)
-  expect((await db.nodeFlows.get(id))!.systemTextV1!.name).toBeUndefined()
-  const author = '作者 {{name}} <b>原字</b> é 😀'
-  await inputText(input, author); await act(async () => { await flushPendingEditsV1() })
-  const stored = (await db.nodeFlows.get(id))!
-  expect(stored.name).toBe(author); expect(stored.systemTextV1!.name).toBeUndefined(); expect(stored.systemTextV1!.description).toEqual(text.systemTextV1.description)
-  const edited = await snapshot()
-  for (const locale of SUPPORTED_LOCALES) { await act(async () => setLang(locale)); expect(input.value).toBe(author); expect(await snapshot()).toEqual(edited) }
-  expect(fetch).not.toHaveBeenCalled()
-}, 30_000)
-it('keeps composition input across a language switch and blocks saving until composition ends', async () => {
-  const workspace = await seedCurrentWorkspace('Original work'), text = newChainNodeFlowTextV1('en')
-  const id = await useNodeFlowStore.getState().createFlow(workspace.scope.projectId, null, text)
-  await act(async () => setLang('en')); await render(workspace.project)
-  await settle(() => expect(host.querySelector('.node-flow-name')).not.toBeNull())
-  const input = host.querySelector<HTMLInputElement>('.node-flow-name')!, before = await snapshot(); input.focus()
-  await act(async () => input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))); compositionActive = true
   await act(async () => setLang('fr'))
-  expect(input.value).toBe(text.name); expect(document.activeElement).toBe(input)
-  await inputText(input, '作者输入中 {{name}}')
-  let failure: unknown
-  await act(async () => { try { await flushPendingEditsV1() } catch (cause) { failure = cause } })
-  expect(failure).toBeInstanceOf(PendingEditFlushErrorV1)
-  expect((failure as PendingEditFlushErrorV1).failures.some(cause => cause instanceof AuthorSaveGuardErrorV1 && cause.kind === 'inlineComposing')).toBe(true)
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 750)) })
-  expect(await snapshot()).toEqual(before)
+  expect(input.value).toBe(text.name); expect(input.title).toBe(text.description)
+  expect(document.activeElement).toBe(input); expect(await snapshot()).toEqual(before)
+  const author = '作者输入中 {{name}} é 😀'
+  await act(async () => input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))); compositionActive = true
+  await inputText(input, author)
+  await act(async () => setLang('en'))
+  expect(input.value).toBe(author)
   await act(async () => input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))); compositionActive = false
   await act(async () => { await flushPendingEditsV1() })
-  expect((await db.nodeFlows.get(id))!.name).toBe('作者输入中 {{name}}')
-  expect((await db.nodeFlows.get(id))!.systemTextV1!.name).toBeUndefined()
+  const stored = (await db.nodeFlows.get(id))!
+  expect(stored.name).toBe(author); expect(stored.systemTextV1).toEqual(text.systemTextV1)
+  const saved = await snapshot()
+  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="' + nodeWorkspaceTranslator('en')('deleteCurrentGraph') + '"]')!.click())
+  await settle(() => expect(host.querySelector('[role=dialog]')).not.toBeNull())
+  const dialog = host.querySelector('[role=dialog]')!
+  await act(async () => setLang('fr'))
+  expect(dialog.textContent).toContain(nodeWorkspaceTranslator('fr')('deleteFlowTitle', { name: author }))
+  expect(input.value).toBe(author); expect(await snapshot()).toEqual(saved)
+  await act(async () => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   expect(fetch).not.toHaveBeenCalled()
-}, 30_000)
-it('captures an official creation before a pending save and translates its current header and toast independently of stored creation bytes', async () => {
+}, 15_000)
+it('stores official defaults once in the click language while readonly notices follow the current UI language', async () => {
   const workspace = await seedCurrentWorkspace('Original work')
   await act(async () => setLang('en')); await render(workspace.project)
-  const source = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === 'long-novel')!, en = nodeWorkspaceTranslator('en')
+  const en = nodeWorkspaceTranslator('en')
   await settle(() => expect([...host.querySelectorAll('button')].some(button => button.textContent?.startsWith(en('official_long__dash__novel_name')))).toBe(true))
   let release!: () => void; const barrier = new Promise<void>(resolve => { release = resolve })
   const unregister = registerPendingDraftFlusherV1(() => barrier)
@@ -123,16 +89,11 @@ it('captures an official creation before a pending save and translates its curre
     expect(await db.nodeFlows.count()).toBe(0)
     release(); unregister()
     await settle(async () => expect(await db.nodeFlows.count()).toBe(1))
-    await settle(() => expect(host.querySelector<HTMLInputElement>('.node-flow-name')?.value).toBe(nodeWorkspaceTranslator('fr')('official_long__dash__novel_name')))
+    await settle(() => expect(host.querySelector<HTMLInputElement>('.node-flow-name')?.value).toBe(en('official_long__dash__novel_name')))
     const stored = (await db.nodeFlows.toArray())[0]
-    expect(stored.name).toBe(en('official_long__dash__novel_name')); expect(stored.systemTextV1!.name!.locale).toBe('en')
+    expect(stored.name).toBe(en('official_long__dash__novel_name')); expect(stored.systemTextV1).toBeUndefined()
     expect(stored.description).toBe(en('official_long__dash__novel_description'))
-    expect(source.name).not.toBe(stored.name)
-    for (const locale of ['fr', 'de', 'es'] as const) {
-      await act(async () => setLang(locale))
-      expect(host.textContent).toContain(nodeWorkspaceTranslator(locale)('templateCreated', { name: nodeFlowTextFieldV1(stored, 'name', locale) }))
-      expect((await db.nodeFlows.get(stored.id!))!).toEqual(stored)
-    }
+    expect(host.textContent).toContain(nodeWorkspaceTranslator('fr')('templateCreated', { name: stored.name }))
     expect(fetch).not.toHaveBeenCalled()
   } finally { release(); unregister() }
-}, 30_000)
+}, 15_000)

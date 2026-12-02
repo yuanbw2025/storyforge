@@ -60,7 +60,7 @@ function InspirationPanelContent({ project }: Props) {
     setInspiration,
     userHint,
     setUserHint,
-    directionChoice, selectDirectionChoice, clearDirectionChoice,
+    selectDirectionChoice,
     result,
     mwResult,
     mwAdopted,
@@ -473,7 +473,6 @@ function InspirationPanelContent({ project }: Props) {
 
         {/* ── 补充说明 ────────────────────────────── */}
         <section>
-          {directionChoice && <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-text-secondary"><span>{inspirationUIPartsV1(lang, 'selectedDirection', { index: directionChoice.index, title: directionChoice.title }).map((part, index) => part.kind === 'parameter' && part.name === 'title' ? <span key={index} data-i18n-origin="model-original">{part.text}</span> : part.text)}</span><button onClick={clearDirectionChoice} className="text-accent">{t('clearDirection')}</button></div>}
           <label className="block text-xs text-text-muted mb-1">{t('additional')}</label>
           <AutoResizeTextarea
             data-i18n-origin="author-original"

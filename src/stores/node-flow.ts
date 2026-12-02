@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { getLang, type LangCode } from '../i18n'
-import { newBlankNodeFlowTextV1, assertNewNodeFlowTextV1, editNodeFlowTextV1 } from '../i18n/node-flow-text'
-import { messageCatalogSourceHash } from '../i18n/catalog-source-contract.mjs'
+import { newBlankNodeFlowTextV1, assertNewNodeFlowTextV1 } from '../i18n/node-flow-text'
 import { parseNodeFlowSystemTextV1, type NodeFlowSystemTextV1 } from '../lib/node-authoring/flow-text-contract'
 import { assertCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { db } from '../lib/db/schema'
@@ -61,7 +60,7 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     options = options == null ? options : structuredClone(options)
     const blank = options?.name == null ? newBlankNodeFlowTextV1(options?.locale ?? getLang()) : undefined
     const text = { name: options?.name ?? blank!.name, description: options?.description ?? '',
-      ...(blank || options?.systemTextV1 ? { systemTextV1: { ...blank?.systemTextV1, ...options?.systemTextV1 } as NodeFlowSystemTextV1 } : {}) }
+      ...(options?.systemTextV1 ? { systemTextV1: options.systemTextV1 } : {}) }
     assertNewNodeFlowTextV1(text)
     const scope = await resolveScopeLike(projectId)
     const now = Date.now()
@@ -82,11 +81,7 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
   saveFlow: async flow => {
     assertCurrentProductEntryV1('authoring.nodes')
     flow = structuredClone(flow)
-    if (flow.systemTextV1) {
-      const source = parseNodeFlowSystemTextV1(flow.systemTextV1)
-      for (const field of ['name', 'description'] as const) if (source[field]
-        && source[field].valueHash !== messageCatalogSourceHash(flow[field])) flow = editNodeFlowTextV1(flow, field, flow[field])
-    }
+    if (flow.systemTextV1) parseNodeFlowSystemTextV1(flow.systemTextV1)
     // 草稿阶段允许缺少连线、必需输入或暂时存在循环；运行前会进行完整图校验。
     // 这里只验证 JSON 外壳，避免作者尚未完成的节点图无法被持久化。
     parseAuthoringGraph(flow.graphJson)

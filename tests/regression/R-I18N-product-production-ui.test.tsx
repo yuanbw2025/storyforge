@@ -3,7 +3,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ProductProductionStudio from '../../src/components/product/ProductProductionStudio'
 import { getLang, setLang } from '../../src/i18n'
-import type { LangCode } from '../../src/i18n/catalog'
 import {
   PRODUCT_PRODUCTION_MESSAGES as messages, productProductionLabels, productProductionSourceFacets,
   productProductionStatusLabel, productProductionLaneLabel, productProductionCommandLabel, productProductionArtifactLabel, productProductionTaskPresentation, productProductionText,
@@ -127,28 +126,28 @@ it('uses one English source-selection and brief compilation path without startin
   expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
 })
 
-it('switches the same creation form and untouched default without rereading or writing; explicit author edits stay verbatim', async () => {
+it('keeps initialized defaults and authored or empty input stable across display switches without rereading or writing', async () => {
   await mount()
   const input = control(messages.en.gameTitle382) as HTMLInputElement
   const boundary = control(messages.en.contentBoundaries455) as HTMLTextAreaElement
   await fill(input, '作者原稿 e\u0301 {untouched}')
+  const initialBoundary = boundary.value
+  expect(initialBoundary).toBe(messages.en.doNotGenerateUnauthorizedExplicitOrHateful161)
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
   const tableCounts = await Promise.all([db.productBuilds.count(), db.productProductions.count()])
-  for (const locale of ['fr', 'de', 'it', 'es'] as LangCode[]) {
-    const own = messages[locale]
-    await act(async () => setLang(locale))
-    expect(getLang()).toBe(locale)
-    expect(control(own.gameTitle382)).toBe(input)
-    expect(control(own.contentBoundaries455)).toBe(boundary)
-    expect(input.value).toBe('作者原稿 e\u0301 {untouched}')
-    expect(boundary.value).toBe(own.doNotGenerateUnauthorizedExplicitOrHateful161)
-    const types = control(own.productType369) as HTMLSelectElement
-    expect([...types.options].map(option => option.value)).toEqual(['text-adventure', 'avg', 'text-open-world'])
-    expect([...types.options].map(option => option.textContent)).toEqual(['text-adventure', 'avg', 'text-open-world'].map(code => productProductionLabels(locale)[code as 'avg']))
-  }
-  await fill(boundary, messages.es.doNotGenerateUnauthorizedExplicitOrHateful161)
+  await act(async () => setLang('fr'))
+  expect(getLang()).toBe('fr')
+  expect(control(messages.fr.gameTitle382)).toBe(input)
+  expect(control(messages.fr.contentBoundaries455)).toBe(boundary)
+  expect(input.value).toBe('作者原稿 e\u0301 {untouched}')
+  expect(boundary.value).toBe(initialBoundary)
+  const types = control(messages.fr.productType369) as HTMLSelectElement
+  expect([...types.options].map(option => option.value)).toEqual(['text-adventure', 'avg', 'text-open-world'])
+  expect([...types.options].map(option => option.textContent)).toEqual(['text-adventure', 'avg', 'text-open-world'].map(code => productProductionLabels('fr')[code as 'avg']))
+  const authoredBoundary = '作者边界 e\u0301 {raw}'
+  await fill(boundary, authoredBoundary)
   await act(async () => setLang('en'))
-  expect(boundary.value).toBe(messages.es.doNotGenerateUnauthorizedExplicitOrHateful161)
+  expect(boundary.value).toBe(authoredBoundary)
   await fill(boundary, '')
   await act(async () => setLang('fr'))
   expect(boundary.value).toBe('')
@@ -188,27 +187,23 @@ it('keeps generated defaults and a pending save stable across display changes wi
   const originalTitle = title.value
   const { suggestions } = await vi.mocked(consultProductProductionStartV1).mock.results[0].value as Awaited<ReturnType<typeof consultProductProductionStartV1>>
   const selected = suggestions.find(item => item.recommendedProductTypes.includes('avg')) ?? suggestions[0]
-  const sourceTitle = (locale: LangCode) => productProductionUiDisplay(productStartingPointContentV1(selected, 'title'), locale)
-  expect(originalTitle).toBe(messages.en.game175.replace('{p0}', sourceTitle('en')))
+  const sourceTitle = productProductionUiDisplay(productStartingPointContentV1(selected, 'title'), 'en')
+  expect(originalTitle).toBe(messages.en.game175.replace('{p0}', sourceTitle))
   const opening = control(messages.en.yourOpeningActAndMainGoal400) as HTMLTextAreaElement
   expect(role.value).toMatch(/^Play /)
-  const roleKey = role.value === messages.en.playTheSelectedProtagonist177 ? 'playTheSelectedProtagonist177' : 'playAnActorInTheWorld178'
+  const originalRole = role.value, originalOpening = opening.value
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
-  for (const locale of ['fr', 'de', 'it', 'es'] as const) {
-    await act(async () => setLang(locale))
-    expect(control(messages[locale].gameTitle382)).toBe(title)
-    expect(title.value).toBe(messages[locale].game175.replace('{p0}', sourceTitle(locale)))
-    expect(role.value).toBe(messages[locale][roleKey])
-    expect(opening.value).toBe(productProductionUiDisplay(productStartingPointContentV1(selected, 'openingConflict'), locale))
-    expect(host!.textContent).toContain(messages[locale].stateReverifiedAgainstThePersistedProjection172)
-  }
+  await act(async () => setLang('fr'))
+  expect(control(messages.fr.gameTitle382)).toBe(title)
+  expect(title.value).toBe(originalTitle)
+  expect(role.value).toBe(originalRole)
+  expect(opening.value).toBe(originalOpening)
+  expect(host!.textContent).toContain(messages.fr.stateReverifiedAgainstThePersistedProjection172)
   expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
   expect(consultProductProductionStartV1).toHaveBeenCalledTimes(1)
-  await fill(opening, opening.value)
-  await fill(role, role.value)
   await act(async () => setLang('en'))
-  expect(role.value).toBe(messages.es[roleKey])
-  expect(opening.value).toBe(productProductionUiDisplay(productStartingPointContentV1(selected, 'openingConflict'), 'es'))
+  expect(role.value).toBe(originalRole)
+  expect(opening.value).toBe(originalOpening)
   await act(async () => button(messages.en.generateStrictBrief457).click())
   await vi.waitFor(() => expect(host!.textContent).toContain(messages.en.briefV3ReviewSummary465))
   const actual = await vi.importActual<typeof import('../../src/lib/product-production/service')>('../../src/lib/product-production/service')
@@ -224,7 +219,7 @@ it('keeps generated defaults and a pending save stable across display changes wi
   const stored = await db.productProductions.get(saved!)
   const briefBefore = await db.productProductionBriefs.toArray()
   await act(async () => setLang('fr'))
-  expect(title.value).toBe(messages.fr.game175.replace('{p0}', sourceTitle('fr')))
+  expect(title.value).toBe(originalTitle)
   expect(host!.querySelector('[data-testid="product-production-command-activity"]')?.textContent).toContain(messages.fr.waitingForADurableReceipt169)
   release()
   await vi.waitFor(() => expect(host!.textContent).toContain(messages.fr.productionAndBriefRevisionSavedNoBuild197))

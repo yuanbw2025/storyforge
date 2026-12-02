@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import gold from '../fixtures/i18n/node-flow-text-source-v1.json'
+import { legacyOverviewFlowText } from '../helpers/node-flow-legacy-text'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { newBlankNodeFlowTextV1, newChainNodeFlowTextV1, newOverviewNodeFlowTextV1, newOfficialNodeFlowTextV1, nodeFlowTextFieldV1, editNodeFlowTextV1, assertNewNodeFlowTextV1, NodeFlowTextErrorV1 } from '../../src/i18n/node-flow-text'
 import { nodeWorkspaceFailureText } from '../../src/i18n/node-workspace'
@@ -14,42 +15,34 @@ const expected = (locale: typeof SUPPORTED_LOCALES[number], key: string, count?:
   const messages: Record<string, string> = gold.messages[locale]
   return messages[key].replace('{count}', count === undefined ? '{count}' : new Intl.NumberFormat(locale).format(count))
 }
-it.each(SUPPORTED_LOCALES)('%s creates every default header with source-bound portable text and displays it in all six languages', creator => {
-  const texts = [newBlankNodeFlowTextV1(creator), newChainNodeFlowTextV1(creator), newOverviewNodeFlowTextV1(creator, 0), newOverviewNodeFlowTextV1(creator, 1905),
-    ...AUTHORING_OFFICIAL_TEMPLATES.map(template => newOfficialNodeFlowTextV1(creator, template))]
+it('initializes English graph fields once without generating field-origin metadata', () => {
+  const texts = [newBlankNodeFlowTextV1('en'), newChainNodeFlowTextV1('en'), newOverviewNodeFlowTextV1('en', 0), newOverviewNodeFlowTextV1('en', 1905),
+    ...AUTHORING_OFFICIAL_TEMPLATES.map(template => newOfficialNodeFlowTextV1('en', template))]
+  expect(texts[0].name).toBe(expected('en', 'untitledFlow'))
+  expect(texts[3].description).toBe(expected('en', 'overviewDescription', 1905))
   for (const text of texts) {
+    expect(text).not.toHaveProperty('systemTextV1')
     const flow = row(text), before = JSON.stringify(flow)
     expect(() => assertNewNodeFlowTextV1(flow)).not.toThrow()
-    expect(parseNodeFlowSystemTextV1(JSON.parse(JSON.stringify(text.systemTextV1)))).toEqual(text.systemTextV1)
-    for (const field of ['name', 'description'] as const) {
-      const ref = text.systemTextV1[field]
-      if (!ref) { expect(text[field]).toBe(''); continue }
-      expect(text[field]).toBe(expected(creator, ref.key, ref.params?.count))
-      expect(ref.sourceHash).toBe(messageCatalogSourceHash((gold.messages['zh-CN'] as Record<string, string>)[ref.key]))
-      for (const locale of SUPPORTED_LOCALES) expect(nodeFlowTextFieldV1(flow, field, locale)).toBe(expected(locale, ref.key, ref.params?.count))
-    }
+    for (const field of ['name', 'description'] as const) for (const locale of SUPPORTED_LOCALES) expect(nodeFlowTextFieldV1(flow, field, locale)).toBe(text[field])
     expect(JSON.stringify(flow)).toBe(before)
   }
 })
-it('preserves legacy and authored values, detaches an explicit identical edit, and never claims arbitrary author text from a forged digest', () => {
-  const source = row(newChainNodeFlowTextV1('zh-CN')), author = '作者 {{name}} <i>é</i> é 😀'
-  const edited = editNodeFlowTextV1(source, 'name', source.name)
-  expect(edited.systemTextV1!.name).toBeUndefined()
-  expect(edited.systemTextV1!.description).toEqual(source.systemTextV1!.description)
+it('retains legacy metadata and exact edited fields without applying a language projection', () => {
+  const source = row(legacyOverviewFlowText()), author = '作者 {{name}} <i>é</i> é 😀'
+  expect(parseNodeFlowSystemTextV1(source.systemTextV1)).toEqual(source.systemTextV1)
+  const edited = editNodeFlowTextV1(source, 'name', author)
+  expect(edited.systemTextV1).toEqual(source.systemTextV1)
+  expect(nodeFlowTextFieldV1(source, 'name', 'fr')).toBe(source.name)
+  expect(nodeFlowTextFieldV1(edited, 'name', 'fr')).toBe(author)
+  expect(nodeFlowTextFieldV1(edited, 'description', 'fr')).toBe(source.description)
   const forged = structuredClone(source); forged.name = author; forged.systemTextV1!.name!.valueHash = messageCatalogSourceHash(author)
   expect(() => assertNewNodeFlowTextV1(forged)).toThrow(NodeFlowTextErrorV1)
-  for (const locale of SUPPORTED_LOCALES) {
-    expect(nodeFlowTextFieldV1({ ...source, systemTextV1: undefined }, 'name', locale)).toBe(source.name)
-    expect(nodeFlowTextFieldV1(edited, 'name', locale)).toBe(source.name)
-    expect(nodeFlowTextFieldV1(edited, 'description', locale)).toBe(expected(locale, 'creationChainDescription'))
-    expect(nodeFlowTextFieldV1(forged, 'name', locale)).toBe(author)
-    expect(nodeFlowTextFieldV1({ ...forged, systemTextV1: { version: 2 } as unknown as NodeFlow['systemTextV1'] }, 'name', locale)).toBe(author)
-    expect(nodeFlowTextFieldV1(editNodeFlowTextV1(source, 'description', author), 'description', locale)).toBe(author)
-    expect(nodeWorkspaceFailureText(locale, new NodeFlowTextErrorV1(), 'errorCreate')).toBe(nodeWorkspaceTranslator(locale)('errorSave'))
-  }
+  expect(nodeFlowTextFieldV1(forged, 'name', 'en')).toBe(author)
+  expect(nodeWorkspaceFailureText('en', new NodeFlowTextErrorV1(), 'errorCreate')).toBe(nodeWorkspaceTranslator('en')('errorSave'))
 })
 it('checks the complete optional schema, field roles, six locales, hashes and numeric overview interpolation without tightening old rows', () => {
-  const base = newOverviewNodeFlowTextV1('en', 1905).systemTextV1
+  const base = legacyOverviewFlowText().systemTextV1
   for (const patch of [{ version: 2 }, { unknown: true }, { name: null }, { name: { ...base.name, locale: 'en-US' } },
     { name: { ...base.name, locale: 'ko' } }, { name: { ...base.name, sourceHash: 'x'.repeat(64) } }, { name: { ...base.name, valueHash: 'A'.repeat(64) } },
     { name: { ...base.name, key: 'overviewDescription' } }, { name: { ...base.name, domain: 'node-defaults' } },

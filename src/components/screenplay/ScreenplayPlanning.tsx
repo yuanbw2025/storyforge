@@ -27,9 +27,6 @@ export default function ScreenplayPlanning({scope,root,units,stage,onChanged}:{s
  const [value,setValue]=useState<any>(null),[options,setOptions]=useState<Record<string,FieldOption[]>>({}),[busy,setBusy]=useState(false),[failure,setError]=useState<unknown>(''),[loaded,setLoaded]=useState(false)
   const error = screenplayFailureTextV1(getLang(), failure)
  const dialog=useDialog();const edit=useRef(0);const prefix=`screenplay:${scope.workId}:`;const draftKey=`planning:${stage}:r${root.revision}`
- const freshDefaults=useRef(new Set<string>())
- const defaults=emptyScreenplayBrief(getLang())
- const displayedValue=stage==='brief'&&value?{...value,...Object.fromEntries([...freshDefaults.current].map(key=>[key,defaults[key as keyof typeof defaults]]))}:value
  useEffect(()=>registerPendingDraftFlusherV1(()=>flushCandidateDraftsV1(prefix)),[prefix])
  // Same-revision parent refreshes must not hide the editable form or discard newer input.
  useEffect(()=>{let cancelled=false;const initial=edit.current
@@ -40,18 +37,17 @@ export default function ScreenplayPlanning({scope,root,units,stage,onChanged}:{s
  setOptions({sourceUnitKeys:sourceOptions,sourceFactKeys:factOptions,causalFactKeys:factOptions,fromFactKey:factOptions,toFactKey:factOptions,decisionKeys:decisions.map(x=>({value:x.stableKey,label:x.rationale})),beatKey:p.beats.map(x=>({value:x.stableKey,label:x.sectionTitle+' · '+x.objective})),targetKeys:cardOptions})
  const collections:any={facts,edges:a.edges.filter(x=>x.authorStatus==='confirmed'),decisions,beats:p.beats,cards:p.sceneCards}
  const formal=stage==='brief'?(root.brief??emptyScreenplayBrief(getLang())):stage==='settings'?root.targetSpec:collections[stage].map((row:any)=>Object.fromEntries(keys[stage].map(key=>[key,row[key]])))
- freshDefaults.current=new Set(stage==='brief'&&!saved&&!root.brief?['audience','targetScale','narrativePerspective','costLimit']:[])
  setValue(saved?JSON.parse(saved):formal);setLoaded(true)
  }).catch(c=>setError(c));return()=>{cancelled=true}
  },[scope,root,stage,draftKey,units])
- const change=(next:any)=>{for(const key of freshDefaults.current)if(next[key]!==displayedValue[key])freshDefaults.current.delete(key);edit.current++;setValue(next);queueCandidateDraftV1({key:prefix+draftKey,draft:JSON.stringify(next),debounceMs:250,persist:text=>saveScreenplayAuthorDraft(scope,draftKey,text),onError:c=>setError(c)})}
+ const change=(next:any)=>{edit.current++;setValue(next);queueCandidateDraftV1({key:prefix+draftKey,draft:JSON.stringify(next),debounceMs:250,persist:text=>saveScreenplayAuthorDraft(scope,draftKey,text),onError:c=>setError(c)})}
  const add=()=>{
  const id=crypto.randomUUID();const source=options.sourceUnitKeys?.[0]?.value;const fact=options.sourceFactKeys?.[0]?.value;const n=Array.isArray(value)?value.length:0
  const templates:any={facts:{stableKey:id,kind:'event',statement:'',subjectKeys:[],sourceUnitKeys:source?[source]:[],confidence:1},edges:{stableKey:id,fromFactKey:fact??'',toFactKey:options.sourceFactKeys?.[1]?.value??fact??'',relation:'cause',rationale:'',sourceUnitKeys:source?[source]:[]},decisions:{stableKey:id,action:'keep',sourceFactKeys:fact?[fact]:[],targetKeys:[],rationale:''},beats:{stableKey:id,sectionKey:'act-1',sectionTitle:screenplayUiTextV1(getLang(), 'msg_3c6bc0557b'),scope:'act',episodeNumber:1,order:n,objective:'',conflict:'',turn:'',outcome:'',causalFactKeys:fact?[fact]:[],decisionKeys:options.decisionKeys?.[0]?[options.decisionKeys[0].value]:[],sourceUnitKeys:source?[source]:[],estimatedSeconds:60},cards:{stableKey:id,beatKey:options.beatKey?.[0]?.value??'',episodeNumber:1,sceneNumber:n+1,order:n,purpose:'',conflict:'',entryState:'',exitState:'',visibleAction:'',informationReveal:'',sourceUnitKeys:source?[source]:[],estimatedSeconds:60}}
  change([...(value??[]),templates[stage]])
  }
  const save=async()=>{
- const ownedRequestLocale = getLang();const submittedValue=displayedValue
+ const ownedRequestLocale = getLang();const submittedValue=value
 setBusy(true);setError('');try{
  await flushPendingEditsV1();let allowReplaceDownstream=false
  if(stage==='facts'){
@@ -77,5 +73,5 @@ setBusy(true);setError('');try{
  else await adoptScreenplaySceneCardsV1({...common,candidates:value,allowReplaceDownstream})
  await onChanged()
  }catch(c){setError(c)}finally{setBusy(false)}}
- return <section className="sp-planning"><header><h3>{titles(getLang())[stage]}</h3><p>{screenplayUiTextV1(getLang(), 'msg_b91410c50a')}</p></header>{error&&<p role="alert">{error}</p>}{!loaded?<p>{screenplayUiTextV1(getLang(), 'msg_c4c8fce516')}</p>:<fieldset disabled={busy||root.status==='complete'}><ScreenplayFields value={displayedValue} onChange={change} options={options}/>{Array.isArray(value)&&<button onClick={add}>{screenplayUiTextV1(getLang(), 'msg_bdb86a1198', { p0: String(titles(getLang())[stage]) })}</button>}<button className="primary" onClick={()=>void save()}>{screenplayUiTextV1(getLang(), 'msg_16fc57e5da', { p0: String(titles(getLang())[stage]) })}</button></fieldset>}</section>
+ return <section className="sp-planning"><header><h3>{titles(getLang())[stage]}</h3><p>{screenplayUiTextV1(getLang(), 'msg_b91410c50a')}</p></header>{error&&<p role="alert">{error}</p>}{!loaded?<p>{screenplayUiTextV1(getLang(), 'msg_c4c8fce516')}</p>:<fieldset disabled={busy||root.status==='complete'}><ScreenplayFields value={value} onChange={change} options={options}/>{Array.isArray(value)&&<button onClick={add}>{screenplayUiTextV1(getLang(), 'msg_bdb86a1198', { p0: String(titles(getLang())[stage]) })}</button>}<button className="primary" onClick={()=>void save()}>{screenplayUiTextV1(getLang(), 'msg_16fc57e5da', { p0: String(titles(getLang())[stage]) })}</button></fieldset>}</section>
 }

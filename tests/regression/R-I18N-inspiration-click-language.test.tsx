@@ -7,7 +7,6 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
 import { formatInspirationGenerationRequestV1 } from '../../src/i18n/inspiration-request'
 import { inspirationDirectionIndexFromRequest } from '../../src/lib/inspiration/preparation'
-import * as builtin from '../../src/i18n/builtin-prompts'
 import { parsePromptTemplateSelectionV1, verifyPromptTemplateSelectionV1 } from '../../src/lib/agent/prompt-execution'
 import { isInspirationPreparationMode } from '../../src/lib/inspiration/preparation'
 import { db } from '../../src/lib/db/schema'
@@ -108,62 +107,50 @@ it('stops the preparation barrier without submitting or retrying when the author
   expect(controller.ai.isStreaming).toBe(false); expect(controller.inspiration).toBe('CANCELLED_AUTHOR_INPUT')
 })
 
-it.each(SUPPORTED_LOCALES)('%s persists explicit direction and original requirements before a fast reload, then freezes the selection before a language/template barrier', async locale => {
+it('appends an English direction once to the original hint without creating selection metadata', async () => {
   const project = await mount('compare', true)
   const draftKey = `sf-inspiration-draft-v2-${project.id}-${project.activeWorldId}:${project.activeWorkId}`
   const title = controller.preparationResult!.proposals[1].title
-  act(() => {
-    controller.setUserHint('AUTHOR_REQUIREMENTS 原文')
-  })
-  act(() => controller.selectDirectionChoice({ kind: 'compare', index: 2, title }))
+  const original = '  AUTHOR_REQUIREMENTS 原文 \r\n【准备方向选择】灵感方向选择=1。保留原有备注。  '
+  act(() => { controller.setUserHint(original); setLang('en') })
+  await act(async () => { await controller.selectDirectionChoice({ kind: 'compare', index: 2, title }) })
+  const selected = controller.userHint
+  expect(selected.startsWith(original + '\n')).toBe(true)
+  expect(inspirationDirectionIndexFromRequest(selected)).toBe(2)
+  expect(selected).toContain(title)
+  await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(draftKey)!).userHint).toBe(selected))
   const saved = JSON.parse(localStorage.getItem(draftKey)!)
-  expect(saved.action).toBe('deepen')
-  expect(saved.userHint).toBe('AUTHOR_REQUIREMENTS 原文')
-  expect(saved.inspirationDirectionChoiceV1).toEqual({ kind: 'compare', index: 2, title })
-  await act(async () => root!.unmount()); root = createRoot(host)
-  await act(async () => root!.render(<Harness project={project} />))
-  await vi.waitFor(async () => {
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
-    expect(controller.mode).toBe('deepen'); expect(controller.workspace.loading).toBe(false)
-  })
-  expect(controller.directionChoice).toEqual(saved.inspirationDirectionChoiceV1)
-  expect(controller.userHint).toBe('AUTHOR_REQUIREMENTS 原文')
+  expect(saved.action).toBe('deepen'); expect(saved).not.toHaveProperty('inspirationDirectionChoiceV1')
+  await act(async () => setLang('fr'))
+  expect(controller.userHint).toBe(selected)
+  await act(async () => setLang('en'))
   act(() => controller.setSelectedFragmentIds(new Set(['selected'])))
-  let release!: () => void, entered!: () => void
-  const gate = new Promise<void>(resolve => { release = resolve }), ready = new Promise<void>(resolve => { entered = resolve })
-  gates.push(release)
-  const prepare = builtin.prepareBuiltinPromptLocale
-  vi.spyOn(builtin, 'prepareBuiltinPromptLocale').mockImplementation(async code => { entered(); await gate; await prepare(code) })
-  setLang(locale)
-  let pending!: Promise<void>
-  await act(async () => { pending = controller.generate(); await ready })
-  controller.directionChoice!.index = 4
-  setLang(locale === 'fr' ? 'es' : 'fr')
-  await act(async () => { release(); await pending })
-  expect(model.submit).toHaveBeenCalledOnce()
-  expect(model.submit.mock.calls[0][2]).toBe(locale)
-  expect(inspirationDirectionIndexFromRequest(model.submit.mock.calls[0][0])).toBe(2)
-  expect(model.submit.mock.calls[0][0]).toContain('AUTHOR_REQUIREMENTS 原文')
+  await act(async () => { await controller.generate() })
+  expect(model.submit).toHaveBeenCalledOnce(); expect(model.submit.mock.calls[0][2]).toBe('en')
+  const request = model.submit.mock.calls[0][0]
+  expect(request).toBe(formatInspirationGenerationRequestV1({ mode: 'deepen', userHint: selected, locale: 'en' }))
+  expect(request).toContain(original); expect(inspirationDirectionIndexFromRequest(request)).toBe(2)
   expect(await db.agentRuns.count()).toBe(0)
 })
 
-it('projects a legacy direction without rewriting its stored author hint during language changes, and clears it explicitly', async () => {
+it('restores the entire legacy hint and retains optional saved metadata without interpreting or rewriting it', async () => {
   const project = await mount('deepen', true)
   const key = `sf-inspiration-draft-v2-${project.id}-${project.activeWorldId}:${project.activeWorkId}`
-  const raw = 'AUTHOR_ORIGINAL 原文\n【准备方向选择】灵感方向选择=2。从最近已确认方向比较中选择第2项“Original title 原文”，沿此方向深化；保留作者原有要求。'
-  localStorage.setItem(key, JSON.stringify({ action: 'deepen', userHint: raw, preservedUnknown: { original: '原文' } }))
+  const raw = '  AUTHOR_ORIGINAL 原文\r\n【准备方向选择】灵感方向选择=2。从最近已确认方向比较中选择第2项“Original title 原文”，沿此方向深化；保留作者原有要求。  '
+  const choice = { kind: 'compare', index: 2, title: 'Original title 原文' }
+  localStorage.setItem(key, JSON.stringify({ action: 'deepen', userHint: raw, inspirationDirectionChoiceV1: choice, preservedUnknown: { original: '原文' } }))
   await act(async () => root!.unmount()); root = createRoot(host)
   await act(async () => root!.render(<Harness project={project} />))
   await vi.waitFor(async () => {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
-    expect(controller.userHint).toBe('AUTHOR_ORIGINAL 原文')
+    expect(controller.userHint).toBe(raw)
   })
-  expect(controller.directionChoice).toEqual({ kind: 'compare', index: 2, title: 'Original title 原文' })
-  for (const locale of ['en', 'fr', 'de'] as const) act(() => setLang(locale))
-  expect(JSON.parse(localStorage.getItem(key)!).userHint).toBe(raw)
-  act(() => controller.clearDirectionChoice())
-  expect(controller.directionChoice).toBeNull()
-  const cleared = JSON.parse(localStorage.getItem(key)!)
-  expect(cleared.userHint).toBe('AUTHOR_ORIGINAL 原文'); expect(cleared.inspirationDirectionChoiceV1).toBeNull()
-  expect(cleared.preservedUnknown).toEqual({ original: '原文' })
+  await act(async () => setLang('en'))
+  expect(controller.userHint).toBe(raw)
+  act(() => controller.setUserHint(raw + '\nAUTHOR ADDED'))
+  await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(key)!).userHint).toBe(raw + '\nAUTHOR ADDED'))
+  const saved = JSON.parse(localStorage.getItem(key)!)
+  expect(saved.inspirationDirectionChoiceV1).toEqual(choice)
+  expect(saved.preservedUnknown).toEqual({ original: '原文' })
+  expect(model.submit).not.toHaveBeenCalled()
 })

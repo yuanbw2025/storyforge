@@ -60,6 +60,35 @@ async function edit(input: HTMLInputElement | HTMLSelectElement, value: string) 
     input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
   })
 }
+it('an English schema editor preserves stored input through a display switch and saves authored or cleared values', async () => {
+  await act(async () => setLang('en'))
+  const cat = category(), before = JSON.stringify(cat), definitions = parseFieldSchema(cat.fieldSchema)
+  const save = vi.fn<(schema: string) => void>()
+  await act(async () => root.render(<CodexCategoryFieldsEditor category={cat} onClose={vi.fn()} onSave={save} />))
+  const inputs = [...host.querySelectorAll<HTMLInputElement>('input')]
+  const initial = inputs.map(input => input.value)
+  const firstName = inputs[0], rank = definitions.find(field => field.key === 'rank')!
+  expect(firstName.value).toBe(definitions[0].label)
+  const rankLabel = codexFieldPresentation('en', cat, rank).label
+  const firstOption = host.querySelector<HTMLInputElement>('input[aria-label="' + codexUiTranslator('en')('optionAria', { name: rankLabel, index: 1 }) + '"]')!
+  expect(firstOption.value).toBe(rank.options![0])
+  await act(async () => { await changeLanguage('fr') })
+  expect([...host.querySelectorAll('input')]).toEqual(inputs)
+  expect(inputs.map(input => input.value)).toEqual(initial)
+  expect(save).not.toHaveBeenCalled()
+  const authored = definitions[0].label + ' e\u0301 {literal}'
+  await edit(firstName, authored); await edit(firstOption, '')
+  await act(async () => { await changeLanguage('en') })
+  expect(firstName.value).toBe(authored); expect(firstOption.value).toBe('')
+  await button(codexUiTranslator('en')('save'))
+  expect(save).toHaveBeenCalledTimes(1)
+  const expected = definitions.map(field => ({ ...field,
+    ...(field.key === definitions[0].key ? { label: authored } : {}),
+    ...(field.key === rank.key ? { options: ['', ...rank.options!.slice(1)] } : {}),
+  }))
+  expect(parseFieldSchema(save.mock.calls[0][0])).toEqual(expected)
+  expect(JSON.stringify(cat)).toBe(before)
+})
 it.each(SUPPORTED_LOCALES)('%s renders and saves all 19 built-in schemas without translating persisted metadata', async locale => {
   await act(async () => setLang(locale))
   const save = vi.fn()
