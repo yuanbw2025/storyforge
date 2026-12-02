@@ -60,6 +60,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_export_native: '导出已保存的世界地图',
   storyforge_world_map_atlas_png: '导出所选画风和图层的地图 PNG',
   storyforge_world_map_basemap_export: '导出已采纳的地图底图包',
+  storyforge_world_map_reference_import: '导入地图参考布局',
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
@@ -91,6 +92,28 @@ const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
   theme: { zh: '主题外观', en: 'Theme' },
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
+}
+const FILE_CHOOSERS = {
+  backup: {
+    zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
+    en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
+    accept: '.json,application/json',
+  },
+  original: {
+    zh: ['选择要导入的 TXT 或 Markdown 原文', '选择 MCP 导入原文'],
+    en: ['Choose the TXT or Markdown manuscript', 'Choose MCP import manuscript'],
+    accept: '.txt,.md,text/plain,text/markdown',
+  },
+  'world-package': {
+    zh: ['选择 StoryForge 世界分享包', '选择 MCP 世界分享包'],
+    en: ['Choose a StoryForge world package', 'Choose MCP world package'],
+    accept: '.json,application/json',
+  },
+  'atlas-reference': {
+    zh: ['选择地图参考布局 JSON', '选择 MCP 地图参考布局'],
+    en: ['Choose the atlas reference layout JSON', 'Choose MCP atlas reference layout'],
+    accept: '.json,application/json',
+  },
 }
 
 function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>; zh: boolean }) {
@@ -138,7 +161,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const attachingSource = approval.name === 'storyforge_world_source_attach'
   const choosingWorldPackage = approval.name === 'storyforge_project_import_world_package' || attachingSource
   const importingOriginal = approval.name === 'storyforge_project_import_original' || appending
-  const importing = importingBackup || importingOriginal || choosingWorldPackage
+  const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
+  const filePicker = importingBackup ? FILE_CHOOSERS.backup : importingOriginal ? FILE_CHOOSERS.original
+    : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
@@ -211,20 +236,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}
     </p>}
-    {importing && <label className="mt-3 block text-sm">
-      {importingBackup
-        ? (zh ? '选择要导入的 StoryForge JSON 备份' : 'Choose the StoryForge JSON backup to import')
-        : choosingWorldPackage
-          ? (zh ? '选择 StoryForge 世界分享包' : 'Choose a StoryForge world package')
-          : (zh ? '选择要导入的 TXT 或 Markdown 原文' : 'Choose the TXT or Markdown manuscript')}
+    {filePicker && <label className="mt-3 block text-sm">
+      {filePicker[zh ? 'zh' : 'en'][0]}
       <input
-        aria-label={importingBackup
-          ? (zh ? '选择 MCP 导入备份' : 'Choose MCP import backup')
-          : choosingWorldPackage
-            ? (zh ? '选择 MCP 世界分享包' : 'Choose MCP world package')
-            : (zh ? '选择 MCP 导入原文' : 'Choose MCP import manuscript')}
+        aria-label={filePicker[zh ? 'zh' : 'en'][1]}
         className="mt-2 block w-full text-sm"
-        type="file" accept={importingOriginal ? '.txt,.md,text/plain,text/markdown' : '.json,application/json'} disabled={reading}
+        type="file" accept={filePicker.accept} disabled={reading}
         onChange={event => {
           const file = event.target.files?.[0]
           if (!file) return
@@ -248,6 +265,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           ? (zh ? '保存原始分享包和来源回执。' : 'Store the original package and its source receipt.')
           : (zh ? '导入后将创建独立的可编辑世界。' : 'Import creates a separate editable world.')}</p>
         <WorldPackageConsent declaration={approval.file.preview.declaration} zh={zh} />
+      </> : approval.file.kind === 'atlas-reference' ? <>
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {zh ? '个地图要素' : 'map features'}</p>
+        <p className="break-all">{zh ? '布局校验' : 'Layout hash'} <code>{approval.file.preview.referenceHash}</code></p>
       </> : <p>{zh
         ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
         : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
@@ -267,10 +287,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
-      <button type="button" className="lf-action lf-action-primary" disabled={reading || (importing && !approval.file)}
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
-          : importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+          : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
   </dialog>

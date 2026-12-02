@@ -81,6 +81,7 @@ export interface McpToolArguments {
   storyforge_world_map_atlas_describe: AtlasView
   storyforge_world_map_atlas_png: RequestKey & AtlasView & { layers?: Partial<AtlasLayers>; textScale?: number; artHash?: string }
   storyforge_world_map_basemap_export: RequestKey & AtlasView & { artHash: string }
+  storyforge_world_map_reference_import: RequestKey & WorldNode & ExpectedRevision
   storyforge_world_release_list: { beforeVersion?: number }
   storyforge_world_release_describe: Release
   storyforge_world_release_search: Release & { query?: string; cursor?: string }

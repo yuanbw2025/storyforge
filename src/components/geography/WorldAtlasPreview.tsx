@@ -6,13 +6,14 @@ import {
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { MapGenConfig } from '../../lib/world-map/engine'
-import { parseAtlasReference, type AtlasGeometry } from '../../lib/world-map/atlas/geometry'
+import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { inspectCityPlacement } from '../../lib/world-map/atlas/inspect'
 import { loadAtlasSymbols, type AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 import { resolveAtlasStyle, type AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
 import { drawLabels } from '../../lib/world-map/atlas/paint'
 import AtlasPaintControls from './AtlasPaintControls'
 import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../../lib/world-map/atlas/view-render'
+import { readAtlasReferenceFileV1 } from '../../lib/world-map/atlas/reference'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { createAtlasPng } from '../../lib/world-map/png-export'
 
@@ -336,8 +337,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                 setLoading(true)
                 setError('')
                 try {
-                  if (file.size > 2_000_000) throw Error('参考布局文件超过 2 MB。')
-                  const ref = parseAtlasReference(JSON.parse(await file.text()))
+                  const ref = await readAtlasReferenceFileV1(file)
                   await onReference(ref)
                   setAuto(false)
                 } catch (cause) {

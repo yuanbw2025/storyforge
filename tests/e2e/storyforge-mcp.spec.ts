@@ -1172,19 +1172,38 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       })
       await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
       const exported = await waitForOperation(client, request.operationId!, 'completed')
-      const attachment = exported.result?.attachment as { id: string; sha256: string; mimeType: string; size: number }
+      const attachment = exported.result?.attachment as McpTestAttachment
       expect(attachment.mimeType).toBe('image/png')
-      const chunks: Buffer[] = []
-      let offset: number | null = 0
-      while (offset != null) {
-        const part = await invoke(client, 'attachment_read', { attachmentId: attachment.id, offset, length: 49_152 })
-        chunks.push(Buffer.from(part.result?.data as string, 'base64'))
-        offset = part.result?.nextOffset as number | null
-      }
-      const png = Buffer.concat(chunks)
+      const png = await readMcpAttachment(client, attachment)
       expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
-      expect(png.length).toBe(attachment.size)
-      expect(createHash('sha256').update(png).digest('hex')).toBe(attachment.sha256)
+
+      const layout = { version: 1, width: 640, height: 360, features: [
+        { kind: 'land', name: '回风群岛', points: [[20, 30], [580, 45], [520, 350], [146, 310]], rank: 1 },
+        { kind: 'city', name: '听潮港', points: [[248, 206]], rank: 1 },
+      ] }
+      const layoutFile = Buffer.from(JSON.stringify(layout, null, 2))
+      const importArgs = { worldNodeId, expectedRevision: saved.result?.revision, requestKey: 'import-native-map-reference' }
+      const reference = await invoke(client, 'world_map_reference_import', importArgs)
+      expect(reference.state).toBe('awaiting_author')
+      const fileInput = dialog.getByLabel('选择 MCP 地图参考布局', { exact: true })
+      const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+      await fileInput.setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+      await expect(dialog.getByRole('alert')).toBeVisible()
+      await expect(confirm).toBeDisabled()
+      await fileInput.setInputFiles({ name: 'reference.json', mimeType: 'application/json', buffer: layoutFile })
+      await expect(dialog.getByText('640 × 360 · 2 个地图要素', { exact: true })).toBeVisible()
+      expect((await invoke(client, 'world_map_get', { worldNodeId })).result?.revision).toBe(saved.result?.revision)
+      const filePreview = await invoke(client, 'operation_get', { operationId: reference.operationId })
+      await confirm.click()
+      const importedReference = await waitForOperation(client, reference.operationId!, 'committed')
+      expect(importedReference.result).toMatchObject({ worldNodeId, referenceHash: filePreview.result?.referenceHash,
+        sourceSha256: createHash('sha256').update(layoutFile).digest('hex'), width: 640, height: 360 })
+      expect(importedReference.result?.revision).not.toBe(saved.result?.revision)
+      expect(await invoke(client, 'world_map_reference_import', importArgs)).toMatchObject({ operationId: reference.operationId, state: 'committed' })
+      const checked = await invoke(client, 'world_map_atlas_describe', {
+        worldNodeId, expectedRevision: importedReference.result?.revision, style: 'sketch', symbols: 'ink', geometry: 'saved-reference',
+      })
+      expect(checked.result).toMatchObject({ geometry: 'saved-reference', width: 640, height: 360, hasSavedReference: true })
     } finally {
       await client.close()
     }

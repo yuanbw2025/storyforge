@@ -9,6 +9,7 @@ import { FIELD_BY_TARGET } from '../../src/lib/registry/field-registry'
 import { ADOPTION_BY_TARGET } from '../../src/lib/registry/adoption-schema'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../src/lib/registry/adopt'
+import { saveAtlasReferenceV1 } from '../../src/lib/world-map/atlas/reference'
 import { parseVoronoiMapConfig } from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import * as mapAdapter from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import {
@@ -132,6 +133,25 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     })).rejects.toThrow('authorization revoked')
     expect(revoke).toHaveBeenCalledOnce()
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('rolls back a reference layout at the commit boundary and preserves the map configuration', async () => {
+    const fixture = await seed()
+    const mapConfigJSON = JSON.stringify({ seed: 'original-map', landRatio: 0.7 })
+    await db.worldNodes.update(fixture.worldNodeId, { mapConfigJSON })
+    const target = { id: fixture.worldNodeId, mapConfigJSON }
+    const layout = {
+      version: 1 as const, width: 600, height: 400,
+      features: [{ kind: 'land' as const, name: '冻雨岛', rank: 1, points: [[20, 30], [560, 100], [220, 370]] as [number, number][] }],
+    }
+    const revoked = async () => { throw Error('reference authorization revoked') }
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout, revoked)).rejects.toThrow('reference authorization revoked')
+    expect((await db.worldNodes.get(target.id))?.mapConfigJSON).toBe(mapConfigJSON)
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout)).resolves.toBe(true)
+    const saved = JSON.parse((await db.worldNodes.get(target.id))!.mapConfigJSON!)
+    expect(saved).toEqual({ seed: 'original-map', landRatio: 0.7, atlasReference: layout })
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout)).resolves.toBe(false)
+    expect((await db.worldNodes.get(fixture.siblingNodeId))?.mapConfigJSON).toBeUndefined()
   })
 
   it('三注册表与 Skill 闭合，四个登记来源进入模型而候选确认前零正式写入', async () => {

@@ -660,7 +660,7 @@ async function adoptRegisteredRecordFieldWithCas(
     if (!('worldHistoryAnalysis' in input) && !await validateReferencePatch(patch, input, adoption, result)) return
     patch.updatedAt = Date.now()
     await tableSpec.table.update(input.recordId!, patch as any)
-    await cas.assertCommitAuthority?.()
+    if (cas.assertCommitAuthority) await Dexie.waitFor(cas.assertCommitAuthority())
     result.written.push({ id: input.recordId!, fields: [cas.field] })
   })
   return result

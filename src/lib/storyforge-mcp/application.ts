@@ -8,6 +8,7 @@ import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import type { previewMcpAppearance } from './appearance'
+import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace, type McpAuthorization,
@@ -23,7 +24,7 @@ import {
 } from './world-map'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage
+type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -36,7 +37,7 @@ const MAX_PENDING_APPROVALS = 8
 function requiresAuthorFile(name: RequestedCommand['name']) {
   return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
-    || name === 'storyforge_world_source_attach'
+    || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
 }
 
 interface PendingRequest {
@@ -75,6 +76,7 @@ export interface McpApproval {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
+    | Omit<PreparedMcpAtlasReference, 'layout'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -84,6 +86,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   }
   if (file.kind === 'world-package') {
     const { wire: _wire, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'atlas-reference') {
+    const { layout: _layout, ...preview } = file
     return preview
   }
   const { original: _original, ...preview } = file
@@ -329,6 +335,12 @@ export class McpApplication {
         return { state: 'committed', operationId: row.id, result: { ...source, sourceSha256: row.nativeSourceSha256 } }
       }
     }
+    if (row.name === 'storyforge_world_map_reference_import' && row.nativeNodeId && row.nativeLayoutHash && row.nativeSourceSha256) {
+      const { readMcpAtlasReference } = await import('./atlas-reference')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpAtlasReference(owner, row.nativeNodeId, row.nativeLayoutHash).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: { ...actual, sourceSha256: row.nativeSourceSha256 } }
+    }
     if (row.nativeProductionId) {
       const { readMcpProductionControl } = await import('./production')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -428,6 +440,7 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
       if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
+      if (command.name === 'storyforge_world_map_reference_import' && !node.mapConfigJSON) throw mcpUnavailable()
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
     }
@@ -524,10 +537,20 @@ export class McpApplication {
     pending.file = undefined
     this.publishApprovals()
     const name = pending.command.name
-    const prepared = name === 'storyforge_project_import_backup' ? await prepareMcpBackup(file)
-      : name === 'storyforge_project_import_world_package' || name === 'storyforge_world_source_attach'
-        ? await (await import('./world-sharing')).prepareMcpWorldPackage(file, name === 'storyforge_project_import_world_package')
-        : await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
+    let prepared: PreparedImport
+    switch (name) {
+      case 'storyforge_project_import_backup':
+        prepared = await prepareMcpBackup(file)
+        break
+      case 'storyforge_project_import_world_package':
+      case 'storyforge_world_source_attach':
+        prepared = await (await import('./world-sharing')).prepareMcpWorldPackage(file, name === 'storyforge_project_import_world_package')
+        break
+      case 'storyforge_world_map_reference_import':
+        prepared = await (await import('./atlas-reference')).prepareMcpAtlasReference(file)
+        break
+      default: prepared = await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
+    }
     assertMcpAuthorization(this.auth)
     if (this.pending.get(id) !== pending || pending.fileSelection !== selection) return
     pending.file = prepared
@@ -559,6 +582,7 @@ export class McpApplication {
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
       ...(file?.kind === 'world-package' ? { nativeSourceDeclarationHash: file.preview.declaration.declarationHash } : {}),
+      ...(file?.kind === 'atlas-reference' ? { nativeLayoutHash: file.preview.referenceHash } : {}),
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
       ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
@@ -581,7 +605,8 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeSourceDeclarationHash
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
+        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -778,6 +803,11 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_world_map_reference_import') {
+      if (file?.kind !== 'atlas-reference') throw mcpUnavailable()
+      const { importMcpAtlasReference } = await import('./atlas-reference')
+      return { state: 'committed', result: await importMcpAtlasReference(owner, this.auth, file, command.args) }
     }
     const node = await readMcpMapNode(owner, command.args.worldNodeId)
     const path = worldMapMcpPath(owner)

@@ -249,17 +249,8 @@ export default function WorldMapPanel({ project }: Props) {
 
   const saveReference = async (atlasReference: NonNullable<MapGenConfig['atlasReference']>) => {
     if (!scope || !activeNode?.id || !activeNode.mapConfigJSON) throw Error('地图配置尚未就绪。')
-    const { adopt, hashAdoptFieldValueV1 } = await import('../../lib/registry/adopt')
-    const mapConfigJSON = JSON.stringify({ ...JSON.parse(activeNode.mapConfigJSON), atlasReference })
-    const result = await adopt({
-      projectId: scope.projectId, scope, target: 'worldNodes', recordId: activeNode.id, mode: 'replace',
-      data: { mapConfigJSON },
-      compareAndSet: {
-        kind: 'record-field-value-hash', field: 'mapConfigJSON',
-        expectedHash: await hashAdoptFieldValueV1(activeNode.mapConfigJSON),
-      },
-    })
-    if (!result.written.some(row => row.id === activeNode.id && row.fields.includes('mapConfigJSON'))) {
+    const { saveAtlasReferenceV1 } = await import('../../lib/world-map/atlas/reference')
+    if (!await saveAtlasReferenceV1(scope, { id: activeNode.id, mapConfigJSON: activeNode.mapConfigJSON }, atlasReference)) {
       throw Error('地图已改变或保存失败，请重新打开核对。')
     }
     if (isCurrentTarget(activeNode.id, scopedGroupId)) await loadNodes(scope, scopedGroupId)
