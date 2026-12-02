@@ -96,7 +96,7 @@ describe('R-TTRPGOPEN14 common Oracle source without model or fact authority', {
     expect(await sha256Text(body.content)).toBe(row.contentHash); expect(body.sourceRefs).toHaveLength(2)
     expect((await pinned.provider.searchMetadata({ scope: s.scope, query: 'COMMON-ORACLE-GM-PROFILE-CANARY', limit: 1000 })).items).toEqual([])
     await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'summary', maxTokens: 16000 })).rejects.toThrow(/完整/)
-    await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(pinned.provider.readOriginal({ scope: s.scope, resourceKey: row.resourceKey, maxTokens: 16000 })).rejects.toThrow()
     await postTtrpgOpenTableMessageV1({ ...await openEnvelopeV1(s.f.sessionId, 'common.oracle.changed'), viewerKey: OPEN_HUMAN_VIEWER, submissionKey: 'common.oracle.changed', request: { kind: 'out-of-character', text: '读取后进度已变化', audience: 'party' } })
     await expect(pinned.provider.listMetadata({ scope: s.scope, limit: 1000 })).rejects.toThrow(/已变化/)

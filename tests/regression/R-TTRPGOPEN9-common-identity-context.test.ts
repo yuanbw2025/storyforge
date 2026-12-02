@@ -97,7 +97,7 @@ describe('R-TTRPGOPEN9 all-current-player model identity intersection', { timeou
     const s = await setup(); await share(s)
     const scope = { ...s.f.scope, productRuntimeSessionId: s.f.sessionId, runtimeActorKey: 'gm' }, pin = await provider().openReadSession!(scope)
     const rows = (await pin.provider.listMetadata({ scope, limit: 1000 })).items, row = rows.find(row => row.title === '新守灯人')!
-    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/完整资源/)
+    await expect(pin.provider.read({ scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(pin.provider.readOriginal({ scope, resourceKey: row.resourceKey, maxTokens: 10000 })).rejects.toThrow(/禁止/)
     await expect(pin.provider.read({ scope: { ...scope, runtimeActorKey: 'hero' }, resourceKey: row.resourceKey, depth: 'full', maxTokens: 10000 })).rejects.toThrow(/更换/)
     const seat = (await readTtrpgSessionParticipantsV2(s.f.sessionId)).find(row => row.actorKey === 'companion.1')!

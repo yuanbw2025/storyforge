@@ -52,7 +52,7 @@ describe('R-TTRPGOPEN9 independent common source and Skill foundation', { timeou
     expect(search.items).toEqual([])
     expect(JSON.stringify({ page, bodies })).not.toContain('PRIVATE-PROVIDER-CANARY')
     await expect(session.provider.read({ scope, resourceKey: page.items[0].resourceKey, depth: 'summary', maxTokens: 16000 })).rejects.toThrow(/完整/)
-    await expect(session.provider.read({ scope, resourceKey: page.items[0].resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(session.provider.read({ scope, resourceKey: page.items[0].resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(session.provider.readOriginal({ scope, resourceKey: page.items[0].resourceKey, maxTokens: 16000 })).rejects.toThrow()
     await session.assertCurrent()
   })

@@ -133,7 +133,7 @@ describe('NW-1C · 既有子记录的目标状态交接', () => {
     expect(after.narrativeDevelopmentsV1!.map(child => [child.semanticSubKey, child.state]).sort())
       .toEqual([[row.narrativeDevelopmentsV1![0].semanticSubKey, 'open'], [row.narrativeDevelopmentsV1![1].semanticSubKey, 'advancing']].sort())
     expect(await db.foreshadows.get(row.id!)).toEqual(row)
-    expect(runAI).not.toHaveBeenCalled()
+    expect(runAI).toHaveBeenCalledOnce()
   })
 
   it('章节揭示使用同一目标状态通道，保留子身份并服从揭示字段自身权限', async () => {

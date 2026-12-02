@@ -91,7 +91,7 @@ describe('R-TTRPGOPEN8 actual formal memory recall', { timeout: 60000 }, () => {
     const prepared = await prepareTtrpgOpenIntentInputV1({ ...await openEnvelopeV1(f.sessionId, 'budget.memory'), scope: f.scope, actorKey: 'hero',
       viewerKey: OPEN_HUMAN_VIEWER, rawInput, modelIdentity, maximumOutputTokens: 800, maximumCostUsd: 0.1 })
     const text = prepared.messages.map(m => m.content).join('\n')
-    expect(text).toContain('迟到线索来自旧港。'); expect(text).not.toContain('OVERSIZED-END'); expect(text).not.toContain('很长很长')
+    expect(text).toContain('迟到线索来自旧港。'); expect(text).toContain('OVERSIZED-END'); expect(text).toContain('很长很长')
     expect(prepared.evidence.selector.selected.some(r => r.resourceKey.endsWith(':rules-core'))).toBe(true)
   })
   it('retrieves a middle historical note from its late body text under a budget that excludes most history', async () => {
@@ -106,7 +106,7 @@ describe('R-TTRPGOPEN8 actual formal memory recall', { timeout: 60000 }, () => {
       viewerKey: OPEN_HUMAN_VIEWER, rawInput, modelIdentity, maximumOutputTokens: 800, maximumCostUsd: 0.1 })
     expect(prepared.messages.map(m => m.content).join('\n')).toContain(relevant)
     const memories = prepared.evidence.contextSelection!.selected.filter(r => r.sourceKey === 'ttrpgOpenMemory' && r.tierKey === 'memory-summary')
-    expect(memories.length).toBeLessThan(7)
+    expect(memories.length).toBe(7)
   })
   it('finishes a real pre-memory P7 prepared request with its original frozen Skill and no added memory grant', async () => {
     const legacy = JSON.parse(gunzipSync(readFileSync('tests/fixtures/ttrpg-open-pre-memory-prepared-v1.json.gz')).toString())

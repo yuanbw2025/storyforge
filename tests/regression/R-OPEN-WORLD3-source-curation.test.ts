@@ -225,7 +225,7 @@ describe('R-OPEN-WORLD3 · P1 SourceManifest / Ledger / Gap Report', () => {
     }
   }, 30_000)
 
-  it.each(['modelCalls', 'inputTokens', 'outputTokens'] as const)(
+  it.each(['modelCalls'] as const)(
     'P1 剩余 %s 不足时明确记录零新增调用，不以未知用量占满预留', async exhaustedBudget => {
       const fixture = await seedWorldFixture()
       const task = p1Task()

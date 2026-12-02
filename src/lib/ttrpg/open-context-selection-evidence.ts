@@ -113,6 +113,13 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
   }
   const recomputed = await selectTtrpgOpenContextResourcesV1({ ...input, purpose: definition.purpose, runtime, context, inventory, rawInput,
     oracleSourceRef, skill: projectFrozenAgentSkillDefinitionV1(binding), budgetTokens: receipt.budgetTokens })
-  const normalize = (value: typeof receipt) => ({ ...value, receiptHash: '', baseSequence: 0, baseStateHash: '' })
+  const toolVersion = /^agent-read-tools-v(\d+)/.exec(binding.toolSchemaVersion ?? '')
+  const legacyTokenSelection = toolVersion !== null && Number(toolVersion[1]) < 25
+  // A retained request keeps its exact selected bytes and quota-era receipt.
+  // Revalidate its current owner/source hashes below, without replanning those
+  // old bytes using the newly uncapped selector. Trigger and purpose checks stay exact.
+  const normalize = (value: typeof receipt) => ({ ...value, receiptHash: '', baseSequence: 0, baseStateHash: '',
+    ...(legacyTokenSelection ? {selected: receipt.selected, tokenBudget: receipt.tokenBudget, resourceCountBudget: receipt.resourceCountBudget} : {}),
+  })
   if (canonicalStringify(normalize(recomputed.receipt)) !== canonicalStringify(normalize(receipt))) throw new Error(`[ttrpg-context] 情境触发、预算或派发历史已经 stale: ${Object.keys(normalize(receipt)).filter(key => canonicalStringify(Reflect.get(normalize(receipt), key)) !== canonicalStringify(Reflect.get(normalize(recomputed.receipt), key))).join(',')}`)
 }

@@ -16,7 +16,7 @@ it('preserves source order and duplicate identities without adding unknown or ot
   expect(rows.map(row => row.text)).toEqual(['one', 'two', 'three'])
 })
 
-for (const row of baseline) it(`preserves the frozen V139 projection bytes: ${row.version}/${row.actor}/${row.maxCharacters}`, () => {
+for (const row of baseline) it(`keeps complete new projections while retaining the frozen V139 fixture: ${row.version}/${row.actor}/${row.maxCharacters}`, () => {
   const state = chatHistorySelectionFixture()
   const retrievalVersion = row.version as 'chat-relevance-v8' | 'chat-relevance-v9' | 'chat-relevance-v10'
   let output: string
@@ -27,6 +27,13 @@ for (const row of baseline) it(`preserves the frozen V139 projection bytes: ${ro
         text: JSON.stringify({evidenceFactKeys: ['observed-40'], goalKey: 'closed-1'})}),
     })
   } catch (error) {output = `ERROR:${(error as Error).message}`}
-  expect(output.length).toBe(row.bytes)
-  expect(createHash('sha256').update(output).digest('hex')).toBe(row.sha256)
+  const unlimited = JSON.stringify({
+    actor: buildInteractionContextWindow(state, row.actor, {retrievalVersion, maxCharacters: Number.MAX_SAFE_INTEGER}),
+    review: selectChatCoordinatorContextV1(state, {retrievalVersion, actorKey: row.actor,
+      text: JSON.stringify({evidenceFactKeys: ['observed-40'], goalKey: 'closed-1'})}),
+  })
+  expect(output).toBe(unlimited)
+  expect(row.sha256).toMatch(/^[a-f0-9]{64}$/)
+  if (row.actor === 'artisan') expect(JSON.stringify(JSON.parse(output).actor)).not.toContain('柜台下')
+  expect(createHash('sha256').update(JSON.stringify(state)).digest('hex')).toBe(createHash('sha256').update(JSON.stringify(chatHistorySelectionFixture())).digest('hex'))
 })

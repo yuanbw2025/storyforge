@@ -152,7 +152,7 @@ describe('R-TTRPGOPEN3 real session fact owner, gates and retirement', () => {
     const body = await TTRPG_OPEN_FACTS_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 10000 })
     expect(body.content).toContain('HERO-PRIVATE-FACT')
     for (const hidden of ['GM-PRIVATE-FACT', 'factPolicy', 'confirmationStateHash', 'oracleSourceRef']) expect(body.content).not.toContain(hidden)
-    await expect(TTRPG_OPEN_FACTS_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(TTRPG_OPEN_FACTS_PROVIDER_V1.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(TTRPG_OPEN_FACTS_PROVIDER_V1.readOriginal({ scope, resourceKey: descriptor.resourceKey, sourceRef: descriptor.sourceRefs[0], maxTokens: 10000 })).rejects.toThrow(/原始/)
   })
   it('does not widen a private predecessor during supersession or grant old party truth to a later actor', async () => {

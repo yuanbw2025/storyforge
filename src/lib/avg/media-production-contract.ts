@@ -68,7 +68,7 @@ export function avgMediaChoiceArtifactKeyV1(requirementKey: string): string { re
 export function avgVisualReviewArtifactKeyV1(requirementKey:string):string{return `avg.review.visual.${requirementKey}`}
 
 function texts(value: unknown, label: string): string[] {
-  return avgList(value, label, (value, path) => avgText(value, path, 2000), 100)
+  return avgList(value, label, (value, path) => avgText(value, path, Number.POSITIVE_INFINITY), 100)
 }
 function requirementKey(value: unknown): string {
   avgText(value, 'requirementKey', 80)

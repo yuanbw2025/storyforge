@@ -111,17 +111,17 @@ it.each(([11, 12, 13, 14, 15] as const).flatMap(version => ([...(['accepted', 's
     }})
   await execute()
   const report = await db.productBuildArtifacts.where('projectId').equals(f.scope.projectId).filter(row => row.artifactKey === 'quality.chat-openings').last()
-  if (scenario === 'accepted' || scenario === 'semantic-rejection') {
-    expect(JSON.parse(report!.payloadJson).options[0].checks[0].passed).toBe(scenario === 'accepted')
+  if (scenario === 'accepted' || scenario === 'semantic-rejection' || scenario === 'schema-budget') {
+    expect(JSON.parse(report!.payloadJson).options[0].checks[0].passed).toBe(scenario !== 'semantic-rejection')
     expect(report!.payloadJson).not.toContain('refId')
   } else {
     expect(report).toBeUndefined()
     expect(JSON.parse((await readProductProductionDetailsV1(f.scope, productionId)).build!.failureJson).taskKey).toBe('content.chat-opening-review')
   }
-  expect(requests).toHaveLength(['missing-delivery', 'tampered-delivery', 'schema-budget'].includes(scenario) ? 1 : 2)
+  expect(requests).toHaveLength(['missing-delivery', 'tampered-delivery'].includes(scenario) ? 1 : 2)
   if (rawReview) expect(await db.agentRunArtifacts.where('projectId').equals(f.scope.projectId).filter(row => row.artifactKind === 'raw-response' && row.content === rawReview).count()).toBeGreaterThan(0)
   await execute()
-  expect(requests).toHaveLength(['missing-delivery', 'tampered-delivery', 'schema-budget'].includes(scenario) ? 1 : 2)
+  expect(requests).toHaveLength(['missing-delivery', 'tampered-delivery'].includes(scenario) ? 1 : 2)
   const source = CONTEXT_SOURCES.find(source => source.key === 'product-production.chat-opening-review-inputs')!
   expect(source).toMatchObject({protectedFromTrim: true})
   await expect(source.read({projectId: f.scope.projectId, scope: f.scope, productProductionId: productionId, productBuildId: delivered!.buildId,

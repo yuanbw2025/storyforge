@@ -134,7 +134,7 @@ export async function selectTtrpgOpenContextResourcesV1(input: {
     || selectedKnowledge.has(Number(row.resourceKey.slice(row.resourceKey.lastIndexOf('.') + 1)))))
     .filter(row => row.sourceKey !== guidanceKey || !row.resourceKey.includes(':trigger.') || triggered.has(row.resourceKey.slice(row.resourceKey.lastIndexOf(':') + 1)))
     // New situation production reads the closed grammar and current facts, not authored-template examples.
-    .filter(row => !(situation || publicSituation) || !row.resourceKey.includes(':situation-definition.'))
+    .filter(row => !(situation || publicSituation) || row.priority === 'must-read' || !row.resourceKey.includes(':situation-definition.'))
   const ruleRows = eligible.filter(row => row.sourceKey === 'ttrpgOpenAuthority' && /:(action|check)\./.test(row.resourceKey))
   const scope = { ...input.scope, productRuntimeSessionId: input.sessionId, runtimeActorKey: input.actorKey }
   const rules = ruleRows.length ? await selectContextResourcesV1({ taskKind: input.skill.contextTaskKind,

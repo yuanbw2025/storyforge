@@ -32,7 +32,8 @@ describe('R-open-truncation · 放开内部截断', () => {
       sourceKeys: ['manualText'],
       manualSourceText: '完整原文'.repeat(100),
     } as any)
-    expect(r.inputBudget).toBeGreaterThan(48000)
+    expect(r.text).toContain('完整原文'.repeat(100))
+    expect(r.overBudgetAfterTrim).toBe(false)
   })
 
   it('旧 inputBudgetTokens 不再限制未确认模型窗口的完整输入', async () => {

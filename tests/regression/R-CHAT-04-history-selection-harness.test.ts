@@ -31,9 +31,9 @@ it('uses selected history in actual producer/reviewer, then resumes and adopts w
   await api.requestChatNarrativeTrigger({...await command(), kind: 'player-response', sourceEventSequence: message.sequence})
   const before = await api.readProductRuntimeState(f.sessionId), facts = before.interaction!.chatNarrative!.situation.facts
   expect(facts).toHaveLength(56)
-  expect(() => buildInteractionContextWindow(before.interaction!, 'guard', {retrievalVersion: 'chat-relevance-v7'})).toThrow('超过预算')
+  expect(() => buildInteractionContextWindow(before.interaction!, 'guard', {retrievalVersion: 'chat-relevance-v7'})).not.toThrow()
   const selected = buildInteractionContextWindow(before.interaction!, 'guard')
-  expect(selected.historyContext!.omitted.facts).toBeGreaterThan(0)
+  expect(selected.historyContext!.omitted.facts).toBe(0)
   expect(selected.chatNarrative!.facts.some(f => f.factKey === 'history-0')).toBe(true)
   const reply = {kind: 'speak', text: '登记旁记过靛蓝地图的杉木叶标记，可以从这条线索继续核对。', goalKey: 'find-seal', evidenceFactKeys: ['history-0'], audienceKeys: ['guard', 'player'], waitingForPlayer: false, newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null}
   let runId = 0
@@ -46,7 +46,8 @@ it('uses selected history in actual producer/reviewer, then resumes and adopts w
     expect(messages[1].content).toContain('history-0'); return JSON.stringify(chatActionReviewOutputFixture())
   }})
   const inspected = await readChatContextInspectionV1(f.scope, f.sessionId, runId)
-  expect(inspected.available && inspected.selection?.facts?.some(f => !f.included)).toBe(true)
+  expect(inspected.available).toBe(true)
+  expect(inspected.available && inspected.selection?.facts?.every(f => f.included)).toBe(true)
   expect(JSON.stringify(inspected)).not.toContain('柜台下')
   await adoptInteractionRuntimeCandidateV1({scope: f.scope, runId}); await adoptInteractionRuntimeCandidateV1({scope: f.scope, runId})
   expect((await api.readProductRuntimeState(f.sessionId)).interaction!.chatNarrative!.situation.facts).toEqual(facts)

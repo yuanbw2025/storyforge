@@ -80,7 +80,7 @@ describe('R-TTRPGOPEN12 read-only entity source, original consultation and recip
     expect(JSON.stringify(page)).not.toContain('ENTITY-SOURCE-OWN-PRIVATE-TEMPLATE')
     expect((await pinned.provider.searchMetadata({ scope: s.scope, query: 'ENTITY-SOURCE-GM-TEMPLATE', limit: 1000 })).items).toEqual([])
     await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'summary', maxTokens: 16000 })).rejects.toThrow(/完整/)
-    await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/预算/)
+    await expect(pinned.provider.read({ scope: s.scope, resourceKey: row.resourceKey, depth: 'full', maxTokens: 1 })).resolves.toMatchObject({depth: 'full'})
     await expect(pinned.provider.readOriginal({ scope: s.scope, resourceKey: row.resourceKey, maxTokens: 16000 })).rejects.toThrow()
     await expect(provider.fingerprint({ ...s.scope, runtimeActorKey: 'hero' })).rejects.toThrow(/主持视图/)
     await postTtrpgOpenTableMessageV1({ ...await openEnvelopeV1(s.f.sessionId, 'entity.source.changed'), viewerKey: OPEN_HUMAN_VIEWER,
