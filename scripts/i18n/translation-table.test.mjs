@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {LOCALES,tableFromCatalogs,catalogsFromTable,projectNativeClientResources} from './translation-table.mjs'
+import {LOCALES,SOURCE_COLLECTION_CATALOG,tableFromCatalogs,catalogsFromTable,projectNativeClientResources} from './translation-table.mjs'
 import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -43,6 +43,23 @@ test('refresh retains edits to a foreign column and discovers new source rows',(
   const after=tableFromCatalogs([source],before)
   assert.equal(after.rows[0][3],before.rows[0][3])
   assert.equal(after.rows.length,5)
+})
+test('refresh preserves collected source columns without projecting them into runtime catalogs',()=>{
+  const source=group(),before=tableFromCatalogs([source])
+  const pending=[SOURCE_COLLECTION_CATALOG,'/source_0123456789abcdef01234567','完整未接入指令 {value}','Complete instruction {value}',null,null,null,null]
+  before.rows.push(pending)
+  const after=tableFromCatalogs([source],before)
+  assert.deepEqual(after.rows.at(-1),pending)
+  const result=catalogsFromTable(after,[source])
+  assert.deepEqual(result.unbound,[SOURCE_COLLECTION_CATALOG+pending[1]])
+  assert.equal(result.missing.length,4)
+  assert.equal(result.values.has(SOURCE_COLLECTION_CATALOG),false)
+  assert.deepEqual(result.values.get('core'),source.values)
+  const duplicate=structuredClone(before);duplicate.rows.push(pending)
+  assert.throws(()=>tableFromCatalogs([source],duplicate),/Duplicate collected/)
+  assert.throws(()=>catalogsFromTable(duplicate,[source]),/duplicate/)
+  const invalid=structuredClone(before);invalid.rows.at(-1)[3]={text:'wrong cell'}
+  assert.throws(()=>tableFromCatalogs([source],invalid),/Invalid collected/)
 })
 test('missing translation remains explicit and never becomes Chinese fallback',()=>{
   const source=group();delete source.values.es['a/b~c']

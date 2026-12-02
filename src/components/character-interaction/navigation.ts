@@ -1,8 +1,13 @@
-export const CHAT_PAGES = [
-    ['library', '作品库', '作品库'], ['source', '世界引擎', '世界引擎'],
-    ['vision', '互动目标', 'S2 · 产品定向'], ['cast', '角色与场景', 'S2 · 产品定向'], ['memory', '记忆与边界', 'S2 · 产品定向'], ['agent', '方案会谈', 'S2 · 产品定向'], ['confirm', '确认制作方案', 'S2 · 产品定向'],
-    ['production', '制作流程', 'S3 · 产品执行'], ['characters', '人物快照', 'S3 · 产品执行'], ['scenes', '场景与规则', 'S3 · 产品执行'], ['media', '人物与场景素材', 'S3 · 产品执行'], ['review', '检查与试玩', 'S3 · 产品执行'], ['release', '发布与版本', 'S3 · 产品执行'],
-    ['play', '开始对话', '游玩'], ['memory-review', '关系与记忆', '游玩'], ['history', '会话与分支', '游玩']
-] as const;
-export const CHAT_PRIMARY = [['library', '作品库', 'library'], ['source', '世界引擎', 'source'], ['workbench', '制作台', 'vision'], ['release', '发布与版本', 'release'], ['player', '游玩', 'play']] as const;
+import type { LangCode } from '../../i18n/catalog'
+import { characterInteractionText } from '../../i18n/character-interaction'
+export function chatPages(locale: LangCode = 'zh-CN') { return [
+    ['library', characterInteractionText(locale, 'chatPage79'), characterInteractionText(locale, 'chatPage79')], ['source', characterInteractionText(locale, 'chatPage80'), characterInteractionText(locale, 'chatPage80')],
+    ['vision', characterInteractionText(locale, 'chatPage81'), characterInteractionText(locale, 'chatPage18')], ['cast', characterInteractionText(locale, 'chatPage82'), characterInteractionText(locale, 'chatPage18')], ['memory', characterInteractionText(locale, 'chatPage83'), characterInteractionText(locale, 'chatPage18')], ['agent', characterInteractionText(locale, 'chatPage84'), characterInteractionText(locale, 'chatPage18')], ['confirm', characterInteractionText(locale, 'chatPage85'), characterInteractionText(locale, 'chatPage18')],
+    ['production', characterInteractionText(locale, 'chatPage86'), characterInteractionText(locale, 'chatPage19')], ['characters', characterInteractionText(locale, 'chatPage87'), characterInteractionText(locale, 'chatPage19')], ['scenes', characterInteractionText(locale, 'chatPage88'), characterInteractionText(locale, 'chatPage19')], ['media', characterInteractionText(locale, 'chatPage89'), characterInteractionText(locale, 'chatPage19')], ['review', characterInteractionText(locale, 'chatPage90'), characterInteractionText(locale, 'chatPage19')], ['release', characterInteractionText(locale, 'chatPage91'), characterInteractionText(locale, 'chatPage19')],
+    ['play', characterInteractionText(locale, 'chatPage92'), characterInteractionText(locale, 'chatPage20')], ['memory-review', characterInteractionText(locale, 'chatPage93'), characterInteractionText(locale, 'chatPage20')], ['history', characterInteractionText(locale, 'chatPage94'), characterInteractionText(locale, 'chatPage20')]
+] as const; }
+export function chatPrimaryPages(locale: LangCode = 'zh-CN') { return [['library', characterInteractionText(locale, 'chatPage79'), 'library'], ['source', characterInteractionText(locale, 'chatPage80'), 'source'], ['workbench', characterInteractionText(locale, 'chatPage95'), 'vision'], ['release', characterInteractionText(locale, 'chatPage91'), 'release'], ['player', characterInteractionText(locale, 'chatPage20'), 'play']] as const; }
 export const chatPrimary = (id: string) => id === 'source' || id === 'library' || id === 'release' ? id : ['play', 'memory-review', 'history'].includes(id) ? 'player' : 'workbench';
+
+export const CHAT_PAGES = chatPages()
+export const CHAT_PRIMARY = chatPrimaryPages()

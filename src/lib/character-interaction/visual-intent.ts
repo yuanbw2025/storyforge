@@ -1,3 +1,4 @@
+import { characterInteractionText } from '../../i18n/character-interaction'
 import {canonicalProductProductionJsonV2} from '../product-production/hash'
 import type {FrozenInteractionRuntimeV2, ProductProductionMediaProfileV1} from '../types'
 import type {ChatAuthoringSettings} from './authoring-contract'
@@ -19,7 +20,7 @@ export interface ChatVisualIntentV2 extends Omit<ChatVisualIntentV1, 'version'> 
 export type ChatVisualIntent = ChatVisualIntentV1 | ChatVisualIntentV2
 export const DEFAULT_CHAT_VISUAL_INTENT_V2: ChatVisualIntentV2 = {
   version: 2, characters: [], openingBackground: '',
-  style: '细腻的叙事插画，统一人物造型与场景光线；服装与时代、职业相符', runtimeImages: true,
+  style: characterInteractionText('zh-CN', 'chatPage113'), runtimeImages: true,
 }
 
 function fail(message: string): never {throw new Error(`[chat-visual-intent] ${message}`)}

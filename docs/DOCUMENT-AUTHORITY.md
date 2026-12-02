@@ -34,6 +34,8 @@
 
 - `docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md`：L2 全项目六语言施工方案；覆盖全部产品、完整 AI 请求、原生/独立运行表面、文档媒资、数据兼容与零系统中文残留验收。
 - `docs/roadmap/internationalization-work-matrix.json`：国际化工作包、产品/表面、基线路由/导航与 AI 入口的执行台账；pending 不代表实现或验收完成。
+- `docs/roadmap/internationalization-source-index/index.json` 及同目录十二个区域 JSON 分片：由全仓扫描生成的文字位置、已有译文引用、待译候选及保留/待审项清单；属于施工发现证据，不授予业务权限，也不代表国际化完成。
+  分片登记：`docs/roadmap/internationalization-source-index/ai-context-governance.json`、`docs/roadmap/internationalization-source-index/application.json`、`docs/roadmap/internationalization-source-index/assets-examples-packages.json`、`docs/roadmap/internationalization-source-index/engineering-documents.json`、`docs/roadmap/internationalization-source-index/github-and-distribution.json`、`docs/roadmap/internationalization-source-index/language-resources.json`、`docs/roadmap/internationalization-source-index/native-clients.json`、`docs/roadmap/internationalization-source-index/public-knowledge-base.json`、`docs/roadmap/internationalization-source-index/root-and-other.json`、`docs/roadmap/internationalization-source-index/tests-and-fixtures.json`、`docs/roadmap/internationalization-source-index/tooling-services.json`、`docs/roadmap/internationalization-source-index/website-and-preview.json`。
 
 - `docs/roadmap/CODEX-PROVIDER.md`：Codex 本机登录复用、隔离、传输恢复与提供商验收契约。
 

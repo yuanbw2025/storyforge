@@ -1,0 +1,44 @@
+{
+  "schema": "storyforge-i18n-source-index.v1",
+  "head": "ccd007c816ee58e1ddf452288ff85212a7b7d2d3",
+  "phase": "collecting-not-yet-translating",
+  "table": "i18n/translations.json",
+  "pendingCatalog": "domain:project-source",
+  "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
+  "summary": {
+    "files": 24531,
+    "chineseFiles": 13419,
+    "projectFilesWithOccurrences": 2562,
+    "occurrences": 73954,
+    "newTableRows": 58333,
+    "reusedOccurrences": 7835,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 73954,
+    "retainedCodeTokens": 45299,
+    "localeRuleReviewTokens": 538,
+    "uncollectedHanLines": 0,
+    "archiveMembers": 4138,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "mediaOrArchiveReviewFiles": 196
+  },
+  "areas": [
+    "ai-context-governance",
+    "application",
+    "assets-examples-packages",
+    "engineering-documents",
+    "github-and-distribution",
+    "language-resources",
+    "native-clients",
+    "public-knowledge-base",
+    "root-and-other",
+    "tests-and-fixtures",
+    "tooling-services",
+    "website-and-preview"
+  ],
+  "boundaries": [
+    "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
+    "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",
+    "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
+  ]
+}

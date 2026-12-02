@@ -10834,5 +10834,24 @@
     "semanticReview": "pending",
     "compressedSHA256": "caabaee3bcbfabfac6e93b1c2e90a01b79058d8daa0f2d82fffe3ae11b1a44f4",
     "artifactId": "history-copilot-errors-9cc5ef12f"
+  },
+  "currentExecution": {
+    "date": "2026-12-02",
+    "phase": "inventory-and-table-collection",
+    "sequence": [
+      "correct-uncommitted-scope",
+      "complete-source-inventory-and-master-table",
+      "translate-five-columns",
+      "integrate-language-lookups",
+      "concentrated-checks",
+      "ongoing-maintenance"
+    ],
+    "languageRule": "Use the one setting for all project-provided UI, default text and instructions. User content in any language stays unchanged; no input language detection, restriction or rewriting.",
+    "excludedExpansion": "Removed uncommitted dynamic Work-field replacement and edit tracking; original V2/V3 draft creation APIs restored.",
+    "master": "i18n/translations.json",
+    "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
+    "pendingCatalog": "domain:project-source",
+    "translationStatus": "New source candidates retain null foreign columns; collection and ownership/syntax review must finish before translation and integration.",
+    "verification": "Static source/parser/resource metadata checks only in this phase. No repeated business/model runs per language. Prior evidence is reused where unaffected."
   }
 }

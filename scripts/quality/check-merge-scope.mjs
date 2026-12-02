@@ -63,6 +63,9 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => ['scripts/i18n/inventory.mjs', 'scripts/i18n/collect-source-text.mjs', 'scripts/i18n/read-source-containers.py'].includes(path))) {
+    nodeTests.add('scripts/i18n/collect-source-text.test.mjs')
+  }
   const nativeLanguage = paths.some(path => /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)
@@ -97,6 +100,14 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  const chatPageSources = ['src/pages/CharacterChatPage.tsx', 'src/components/character-interaction/navigation.ts',
+    'src/components/character-interaction/WorkflowGuide.tsx', 'src/lib/character-interaction/draft-service.ts',
+    'src/lib/character-interaction/default-settings.ts', 'src/i18n/character-interaction.ts',
+    'src/lib/character-interaction/authoring-contract.ts', 'src/lib/character-interaction/narrative-setup.ts',
+    'src/lib/character-interaction/visual-intent.ts']
+  if (paths.some(path => chatPageSources.includes(path)
+    || path === 'tests/fixtures/i18n/chat-page-20261202.json'
+    || /^src\/i18n\/domains\/character-interaction\//.test(path))) units.push('tests/regression/R-I18N-chat-page-resources.test.ts')
   const chatAdvancedInstructionSources = ['opening-reference-prompt', 'opening-option-repair', 'opening-continuation',
     'opening-perspectives', 'opening-review-relations', 'opening-review-proof-citations', 'opening-review-keyed',
     'opening-review-references'].map(name => `src/lib/character-interaction/${name}.ts`)

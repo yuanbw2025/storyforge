@@ -1,3 +1,4 @@
+import { characterInteractionText } from '../../i18n/character-interaction'
 import type { ChatNarrativePermissionsV1 } from '../types/chat-narrative'
 import { parseChatNarrativePermissionsV1 } from './narrative-contract'
 
@@ -14,7 +15,7 @@ export interface ChatNarrativeSetupV1 {
 }
 
 export const DEFAULT_CHAT_NARRATIVE_SETUP_V1: ChatNarrativeSetupV1 = {
-  personaName: '你', location: '', timeLabel: '', openingCount: 3,
+  personaName: characterInteractionText('zh-CN', 'chatPage112'), location: '', timeLabel: '', openingCount: 3,
   permissions: {
     mode: 'story', triggers: ['scene-start', 'player-response', 'continue', 'return', 'player-seed'],
     allowedNewFactKinds: ['observation', 'object'], maxNewFactsPerAction: 2,

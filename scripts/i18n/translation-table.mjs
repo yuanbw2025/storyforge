@@ -7,6 +7,7 @@ import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
 
 export const LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+export const SOURCE_COLLECTION_CATALOG = 'domain:project-source'
 const columns = ['catalog', 'key', ...LOCALES]
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -14,6 +15,13 @@ const same = isDeepStrictEqual
 const escape = key => key.replaceAll('~', '~0').replaceAll('/', '~1')
 const unescape = key => key.replaceAll('~1', '/').replaceAll('~0', '~')
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+function validateRow(row) {
+  if (!Array.isArray(row) || row.length !== columns.length || typeof row[0] !== 'string' || typeof row[1] !== 'string' || !row[1].startsWith('/') || /~(?![01])/u.test(row[1])) throw Error('Invalid translation table row')
+  if (row[0] === SOURCE_COLLECTION_CATALOG && (!/^\/source_[a-f0-9]{24}$/.test(row[1])
+    || typeof row[2] !== 'string' || !row[2].trim()
+    || row.slice(3).some(value => value !== null && typeof value !== 'string'))) throw Error('Invalid collected source row')
+}
 
 /** Plurals remain one message, allowing each language's own plural categories. */
 function leaves(value, prefix = '', result = new Map()) {
@@ -133,6 +141,14 @@ export function tableFromCatalogs(groups, previous) {
         before && !same(before[2],source) ? null : before && before[index + 3] != null ? before[index + 3] : maps[locale].get(key) ?? null)])
     }
   }
+  // Collection rows have no runtime catalog yet. Refreshing registered runtime
+  // resources must preserve both their source and any in-progress translations.
+  const pending = new Set()
+  for (const row of previous?.rows ?? []) if (row[0] === SOURCE_COLLECTION_CATALOG) {
+    validateRow(row)
+    if (pending.has(row[1])) throw Error('Duplicate collected source key: ' + row[1])
+    pending.add(row[1]); rows.push(row)
+  }
   return structuredClone({ version: 1, columns, rows })
 }
 
@@ -142,10 +158,17 @@ export function catalogsFromTable(table, groups) {
   const values = new Map(groups.map(group => [group.id, Object.fromEntries(LOCALES.map(locale => [locale, {}]))]))
   const seen = new Set()
   const missing = []
+  const unbound = []
   for (const row of table.rows) {
-    if (!Array.isArray(row) || row.length !== columns.length || typeof row[0] !== 'string' || typeof row[1] !== 'string' || !row[1].startsWith('/') || /~(?![01])/u.test(row[1])) throw Error('Invalid translation table row')
+    validateRow(row)
     const [id, key] = row, identity = id + '\0' + key, group = known.get(id)
-    if (!group || seen.has(identity)) throw Error('Unknown or duplicate translation key: ' + id + key)
+    if (seen.has(identity)) throw Error('Unknown or duplicate translation key: ' + id + key)
+    if (id === SOURCE_COLLECTION_CATALOG) {
+      seen.add(identity); unbound.push(id + key)
+      for (const [index, locale] of LOCALES.entries()) if (row[index + 2] == null) missing.push(id + key + ':' + locale)
+      continue
+    }
+    if (!group) throw Error('Unknown or duplicate translation key: ' + id + key)
     if(group.atomic && (!Object.hasOwn(group.values['zh-CN'],unescape(key.slice(1))) || !same(row[2],group.values['zh-CN'][unescape(key.slice(1))]))) throw Error('Edit the registered Chinese built-in source before refreshing its table row')
     if(group.rawText && (key!=='/body' || row[2]!==group.values['zh-CN'].body || row.slice(3).some(value=>value!==null&&(typeof value!=='string'||!value.trim()||/\p{Script=Han}/u.test(value))))) throw Error('Invalid owned sample translation: '+id)
     seen.add(identity)
@@ -157,7 +180,7 @@ export function catalogsFromTable(table, groups) {
     }
   }
   for (const row of tableFromCatalogs(groups).rows) if (!seen.has(row[0] + '\0' + row[1])) throw Error('Missing table source: ' + row[0] + row[1])
-  return { values, missing }
+  return { values, missing, unbound }
 }
 
 /** Native processes read generated assets, without loading the web application. */
@@ -187,7 +210,8 @@ async function main() {
     return
   }
   if (!['--check', '--write'].includes(mode)) throw Error('Use --extract, --refresh, --write or --check')
-  const { values, missing } = catalogsFromTable(read(file), groups)
+  const { values, missing, unbound } = catalogsFromTable(read(file), groups)
+  if (mode === '--write' && unbound.length) throw Error(`Complete collection, translation and runtime binding before generating resources: ${unbound.length} unbound source rows`)
   const differences = []
   for (const group of groups) {
     for (const locale of LOCALES) if (!same(group.values[locale], values.get(group.id)[locale])) differences.push(group.id + ':' + locale)
@@ -210,8 +234,8 @@ async function main() {
     const next=JSON.stringify(manifest,null,2)+'\n'
     if(fs.readFileSync(file,'utf8')!==next)fs.writeFileSync(file,next)
   }
-  console.log(JSON.stringify({ rows: read(file).rows.length, missingTranslations: missing.length, catalogDifferences: differences.length }))
-  if (mode === '--check' && (missing.length || differences.length)) {
+  console.log(JSON.stringify({ rows: read(file).rows.length, missingTranslations: missing.length, unboundSourceRows: unbound.length, catalogDifferences: differences.length }))
+  if (mode === '--check' && (missing.length || differences.length || unbound.length)) {
     if (differences.length) console.error('Regenerate runtime catalogs: ' + differences.join(', '))
     process.exitCode = 1
   }

@@ -18,3 +18,21 @@ npm run check:i18n
 公共业务链路用英文验证，中文保留必要兼容检查。其余语言补齐列并检查译文、参数、切换和显示差异，不重复运行整套业务或模型测试。
 
 客户端的 `domain:native-client` 同时生成桌面与 Android 的原生 JSON，副本禁止单独编辑。总表检查会拦截缺失或过期副本；修改公开语言就绪状态后也须重新生成。原生格式当前支持完整字符串与命名参数；新增结构类型须先实现对应原生解析与检查。
+
+
+当前按“完整盘点与归表 → 集中翻译 → 统一接入 → 集中检查”执行。总表中的 `domain:project-source` 为未接入候选，缺译明确为 `null`，不得当作应用可用资源或用中文兜底。当前阶段不运行总表投影来制造不完整运行资源；归表脚本不会替换源码或触碰作品数据。位置、用途、复用关系及尚待核对的项由 `docs/roadmap/internationalization-source-index/` 记录。
+
+`i18n:refresh` 会保留未接入候选及已编辑的外语列；它们不需要空的运行时词典来占位。候选未完成接入时，`i18n:generate` 会在写入任何运行资源之前拒绝执行，`check:i18n` 也不会报为通过。整理阶段不放宽最终缺译与覆盖检查。
+
+全仓盘点与归表命令：
+
+```sh
+node scripts/i18n/inventory.mjs --out /absolute/path/inventory.json
+node scripts/i18n/collect-source-text.mjs --inventory /absolute/path/inventory.json --write
+```
+
+归表需要 Node 依赖及 Python 3 标准库。TypeScript/JSX、JSON、CSS、YAML、Python、HTML/Vue/SVG 使用语法结构提取；完整指令和段落保留全文。ZIP/SFPlugin 只在内存中读取成员，位置写成 `容器路径!/成员路径`，不解压、不导入、不执行包内代码；文件数与容器成员数分别报告。源码读取前后的哈希必须一致。协议键、字段查找、注释和匹配规则分类登记，匹配规则仍须检查其语言适用性，不能直接翻译或删除。
+
+可用 `--media /absolute/path/image-ocr.json` 导入离线图片 OCR 发现；格式为含 `path`、原图 `sha256`、`lines: [{text, confidence, box}]` 的数组。清单只保存散列、位置、数量及精确匹配的既有总表引用；原识别文字留在仓库外。后续收集会保留同图哈希的 OCR 发现。OCR 未命中不等于图片无文字，命中也不等于内容可翻译，仍须核对截图中的作品、原始反馈与项目固定界面，准备对应语言的图片或显示资源。音频、字体、图标等其它媒资仍有单独待审项。
+
+生成清单不是另一张翻译表；译文仍只在 `translations.json` 的六个语言列维护。候选经归属和语法核对、翻译补齐后再统一分配到运行词典并接入。`parseErrorFiles: 0`、`uncollectedHanLines: 0` 只表示发现结果已落入候选或保留分类，不能代替归属复核、翻译、接入和实际显示检查。
