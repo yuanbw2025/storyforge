@@ -39,6 +39,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
+  storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
@@ -109,6 +110,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
     </p>}
+    {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? '新世界' : 'New world'} · {approval.derivation.worldName}</p>
+      <p>{approval.derivation.publish
+        ? (zh ? '复制已确认的语义内容、封存初始修订并发布到本机。' : 'Copy confirmed source content, seal its initial revision and publish it locally.')
+        : (zh ? '复制已确认的语义内容并封存初始修订。' : 'Copy confirmed source content and seal its initial revision.')}</p>
+      <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
+    </div>}
     {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}

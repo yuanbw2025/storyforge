@@ -2,7 +2,7 @@ import Dexie from 'dexie'
 import { verifyWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { db } from '../db/schema'
 import type { WorkspaceScope, WorldDerivationV1, WorldRelease, WorldRevision } from '../types'
-import { nameDerivedWorldV1, type DeriveNovelToWorldInput, type DerivedNovelWorldResult } from './derivation'
+import { nameDerivedWorldV1, NovelWorldDerivationConflictError, type DeriveNovelToWorldInput, type DerivedNovelWorldResult } from './derivation'
 import { importProjectJSON } from '../export/json-export'
 import { deriveRegisteredSemanticRowsV1 } from '../export/registry-export'
 import { generateWorkspaceUid } from '../memory/identity'
@@ -74,12 +74,12 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   const source = await captureIndependent(sourceScope, request.selectedTables)
   if (request.expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(request.expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
-    if (!expected.fresh) throw Error('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+    if (!expected.fresh) throw new NovelWorldDerivationConflictError('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
   }
   const sourceJson = sourceState(source), sourceContentHash = await hashNarrativeValueV1(source.transfer)
   const projection = await projectNarrativeDomainCaptureV1(source.capture, { branchKey: 'canon' })
 
-  const workspaceUid = generateWorkspaceUid(), worldCode = generateWorldCode(), workCode = source.work.code
+  const workspaceUid = request.destinationWorkspaceUid ?? generateWorkspaceUid(), worldCode = generateWorldCode(), workCode = source.work.code
   const targetName = request.targetName?.trim() || `${source.work.title} · 世界`
   const description = source.work.description || `由作品《${source.work.title}》的已确认语义内容显式派生。`
   const transfer = structuredClone(source.transfer)
@@ -113,10 +113,11 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   }))
   let result: DerivedNovelWorldResult | undefined
   await importProjectJSON(backup, { finalizeInTransaction: async targetProjectId => {
+    if (request.assertCommitAuthority) await request.assertCommitAuthority()
     // Source read and every target write share the registered import transaction.
     // No Worker, network or whole-release verification holds this transaction.
     if (sourceState(await captureIndependent(sourceScope, request.selectedTables)) !== sourceJson) {
-      throw Error('[derivation:stale] 派生期间源作品已变化，请重新审阅后派生')
+      throw new NovelWorldDerivationConflictError('[derivation:stale] 派生期间源作品已变化，请重新审阅后派生')
     }
     const targetScope = await resolveScope({ projectId: targetProjectId })
     const targetProject = (await db.projects.get(targetProjectId))!
@@ -154,6 +155,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
       await db.worlds.update(targetScope.worldId, { currentVersion: 1, updatedAt: now })
     }
     await db.worldDerivations.update(id, { targetRevisionId: revision.id!, targetReleaseId: release?.id ?? null })
+    if (request.assertCommitAuthority) await request.assertCommitAuthority()
     result = { sourceScope, targetScope, targetProjectId, revision, release,
       derivation: { ...row, id, targetRevisionId: revision.id!, targetReleaseId: release?.id ?? null } }
   } })

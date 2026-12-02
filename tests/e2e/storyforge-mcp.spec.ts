@@ -325,6 +325,69 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   }
 })
 
+test('MCP derives independent worlds from confirmed long and short novels and preserves their source owners', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const long = await createFixture(page, 'independent-work', '原始长篇小说')
+  const previewNovel = await createFixture(page, 'independent-work', '原始预览小说')
+  const shortId = await page.evaluate(async () => {
+    const url = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(url) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({
+      name: '原始短篇小说', description: '', genres: [], status: 'drafting', targetWordCount: 8_000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })
+    return scope.projectId
+  })
+  for (const item of [
+    { projectId: long.projectId, title: '原始长篇小说', type: 'long-novel', publish: true, formatVersion: 3 },
+    { projectId: shortId, title: '原始短篇小说', type: 'short-novel', publish: false, formatVersion: 3 },
+    { projectId: previewNovel.projectId, title: '原始预览小说', type: 'long-novel', publish: false, formatVersion: 4 },
+  ]) {
+    await page.goto('./home/settings?project=' + item.projectId + (item.formatVersion === 4 ? '&narrative-preview=1' : ''))
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const proof = await invoke(client, 'work_world_preview')
+      expect(proof.result).toMatchObject({ title: item.title, scope: 'all-confirmed-canon', formatVersion: item.formatVersion })
+      const args = { sourcePreviewHash: proof.result?.sourcePreviewHash, targetName: item.title + '衍生世界', publish: item.publish }
+      const stale = await invoke(client, 'work_world_derive', {
+        ...args, sourcePreviewHash: '0'.repeat(64), requestKey: 'reject-wrong-novel-proof',
+      })
+      expect(stale.state).toBe('conflict')
+      const request = await invoke(client, 'work_world_derive', { ...args, requestKey: 'derive-native-novel-world' })
+      expect(request.state).toBe('awaiting_author')
+      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      await expect(dialog.getByText('新世界 · ' + args.targetName, { exact: true })).toBeVisible()
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const verified = await waitForOperation(client, request.operationId!, 'committed')
+      expect(verified.result).toMatchObject({
+        derivation: { sourceKind: item.type, sourceWorkCode: proof.result?.sourceWorkCode },
+        workspace: { name: args.targetName, worldCode: expect.stringMatching(/^W-/) },
+        revision: { revision: 1, contentHash: expect.stringMatching(/^[0-9a-f]{64}$/) },
+        release: item.publish ? expect.objectContaining({ version: 1 }) : null,
+      })
+      expect((await invoke(client, 'workspace_get')).result).toMatchObject({
+        projectId: item.projectId, purpose: 'independent-work', work: { title: item.title },
+      })
+      expect(await invoke(client, 'work_world_derive', { ...args, requestKey: 'derive-native-novel-world' })).toMatchObject({
+        state: 'committed', operationId: request.operationId, result: verified.result,
+      })
+      if (item.formatVersion === 3 && item.publish) {
+        const pending = await invoke(client, 'work_world_derive', { ...args, requestKey: 'derive-native-novel-stale-approval' })
+        expect(pending.state).toBe('awaiting_author')
+        await page.evaluate(async projectId => {
+          const url = '/storyforge/src/lib/workspace/works.ts'
+          const { updateActiveWork } = await import(url) as typeof import('../../src/lib/workspace/works')
+          await updateActiveWork(projectId, { title: '作者在确认前更新了长篇标题' })
+        }, item.projectId)
+        await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+        await waitForOperation(client, pending.operationId!, 'conflict')
+      }
+    } finally {
+      await client.close()
+    }
+  }
+})
+
 test('MCP freezes and publishes the exact author-confirmed world snapshot', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -29,6 +29,7 @@ export interface McpReceipt {
   nativeWorkspaceUid?: string
   nativeSourceSha256?: string
   nativeOriginalChapterCount?: number
+  nativeDerivedRelease?: boolean
   nativeProductionId?: number
   nativeRunId?: number
   nativeNodeId?: number
@@ -67,7 +68,7 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 }
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeSourceSha256' |
-  'nativeOriginalChapterCount' | 'nativeProductionId' | 'nativeRunId' | 'nativeNodeId'>>
+  'nativeOriginalChapterCount' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeRunId' | 'nativeNodeId'>>
 
 export async function updateMcpReceipt(input: {
   id: string

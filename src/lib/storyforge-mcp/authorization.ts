@@ -64,7 +64,7 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
     workspaceUid: owner.project.workspaceUid,
     title: owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title,
   }
-  const narrativePreview = owner.project.workspacePurpose === 'world-engine' && worldNarrativePreviewEnabled()
+  const narrativePreview = worldNarrativePreviewEnabled()
   return {
     capability, workspace, narrativePreview,
     scopeKey: [capability, account.id, workspace.workspaceUid, workspace.worldId, workspace.workId,

@@ -30,6 +30,8 @@ export interface McpToolArguments {
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_run_list: { beforeRunId?: number }
   storyforge_work_run_get: { runId: number }
+  storyforge_work_world_preview: Record<string, never>
+  storyforge_work_world_derive: RequestKey & { sourcePreviewHash: string; targetName?: string; publish?: boolean }
   storyforge_work_release_list: { beforeVersion?: number }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
   storyforge_product_catalog_list: Record<string, never>
