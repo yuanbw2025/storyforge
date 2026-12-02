@@ -1,7 +1,6 @@
 import { listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
-import { resolveRequestConfig } from '../ai/client'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkspaceUid } from '../memory/identity'
@@ -14,6 +13,7 @@ import {
 } from './authorization'
 import { McpAttachments } from './attachments'
 import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
@@ -25,6 +25,10 @@ type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
+type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
+  path: string
+  sourceHash?: string
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -40,7 +44,8 @@ interface PendingRequest {
   title: string
   target?: string
   mapPath?: string
-  model?: Awaited<ReturnType<typeof captureMapModel>>
+  model?: Awaited<ReturnType<typeof captureMcpModel>>
+  shortNovel?: ShortNovelConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -64,6 +69,7 @@ export interface McpApproval {
   production?: { action: string; expectedStateRevision: number }
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
+  shortNovel?: ShortNovelConsent
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
 }
@@ -87,19 +93,6 @@ function issue(error: unknown): McpResult {
     : { state: 'failed', message: 'The native StoryForge action failed. Review the application for details.' }
 }
 
-async function captureMapModel() {
-  const requested = useAIConfigStore.getState().config
-  const { config } = resolveRequestConfig(requested, { category: 'geography.world-map' })
-  let destination: string = config.provider
-  try { destination = new URL(config.baseUrl).origin } catch { /* The native provider may have no HTTP endpoint. */ }
-  return {
-    model: config.model, provider: config.provider, destination,
-    hash: await hashCanonicalValue({
-      provider: config.provider, model: config.model, baseUrl: config.baseUrl, apiKey: config.apiKey,
-    }),
-  }
-}
-
 export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
   private readonly executing = new Set<string>()
@@ -120,7 +113,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, shortNovel, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -143,6 +136,7 @@ export class McpApplication {
         sourcePreviewHash: command.args.sourcePreviewHash,
       } : undefined,
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
+      shortNovel,
       sharing,
       file: file && filePreview(file),
     })))
@@ -178,6 +172,11 @@ export class McpApplication {
         case 'storyforge_short_novel_release_preview': {
           const { previewMcpShortNovelRelease } = await import('./short-novel')
           result = { state: 'available', result: await previewMcpShortNovelRelease(owner!) }
+          break
+        }
+        case 'storyforge_short_novel_get': {
+          const { readMcpShortNovelStatus } = await import('./short-novel')
+          result = { state: 'available', result: await readMcpShortNovelStatus(owner!) }
           break
         }
         case 'storyforge_work_chapter_list': {
@@ -281,7 +280,18 @@ export class McpApplication {
     if (attachment && !this.attachments.has(attachment.id)) {
       return { state: 'not_available', operationId: row.id, message: 'The attachment is no longer available to this connection.' }
     }
+    if (row.name === 'storyforge_short_novel_candidate_generate' && row.nativeRunId
+      && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
+      const { readMcpShortNovelGeneration } = await import('./short-novel')
+      const native = await readMcpShortNovelGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      if (native) return { ...native, operationId: row.id }
+    }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.nativeRunId && (row.name === 'storyforge_short_novel_candidate_adopt' || row.name === 'storyforge_short_novel_candidate_reject')) {
+      const { recoverMcpShortNovelDecision } = await import('./short-novel')
+      const native = await recoverMcpShortNovelDecision(await readAuthorizedWorkspace(this.auth), { ...row, nativeRunId: row.nativeRunId })
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.nativeWorkspaceUid && row.name === 'storyforge_work_world_derive') {
       const { readMcpDerivedWorld } = await import('./derivation')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -408,7 +418,7 @@ export class McpApplication {
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
     }
-    if (command.name === 'storyforge_world_map_generate') pending.model = await captureMapModel()
+    if (command.name === 'storyforge_world_map_generate') pending.model = await captureMcpModel('geography.world-map')
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { checkMcpAtlasArtifact } = await import('./atlas')
       await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
@@ -428,6 +438,22 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       await requireMcpShortNovelPublish(owner, command.args)
       pending.target = [owner.work.title, command.args.label].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_short_novel_candidate_generate') {
+      const { checkMcpShortNovelGeneration } = await import('./short-novel')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { category, path, chapterTitle } = await checkMcpShortNovelGeneration(owner, command.args)
+      pending.model = await captureMcpModel(category)
+      pending.target = [owner.work.title, chapterTitle].filter(Boolean).join(' / ')
+      pending.shortNovel = { ...command.args, path }
+    }
+    if (command.name === 'storyforge_short_novel_candidate_read' || command.name === 'storyforge_short_novel_candidate_adopt'
+      || command.name === 'storyforge_short_novel_candidate_reject') {
+      const { checkMcpShortNovelAdoption, checkMcpShortNovelCandidate } = await import('./short-novel')
+      const check = command.name === 'storyforge_short_novel_candidate_adopt' ? checkMcpShortNovelAdoption : checkMcpShortNovelCandidate
+      const { metadata } = await check(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.shortNovel = { stage: metadata.stage, path: metadata.path,
+        chapterKey: metadata.chapterKey ?? undefined, issueKey: metadata.issueKey ?? undefined }
     }
     if (command.name === 'storyforge_product_release_export') {
       const { checkMcpProductRelease } = await import('./production')
@@ -525,7 +551,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
-      ...('runId' in command.args ? { nativeRunId: command.args.runId } : {}),
+      ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
     }
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey: this.auth.scopeKey, expectedState: 'running', patch })
@@ -607,6 +633,27 @@ export class McpApplication {
     if (command.name === 'storyforge_short_novel_release_publish') {
       const { publishMcpShortNovel } = await import('./short-novel')
       return { state: 'committed', result: await publishMcpShortNovel(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_short_novel_candidate_generate') {
+      const { generateMcpShortNovel } = await import('./short-novel')
+      const generated = await generateMcpShortNovel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const updated = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!updated) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result: generated }
+    }
+    if (command.name === 'storyforge_short_novel_candidate_read') {
+      const { checkMcpShortNovelCandidate } = await import('./short-novel')
+      const { candidate, metadata } = await checkMcpShortNovelCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(candidate, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: {
+        ...metadata, attachment: await this.attachments.add(blob, 'short-novel-candidate-' + metadata.runId + '.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_short_novel_candidate_adopt' || command.name === 'storyforge_short_novel_candidate_reject') {
+      const { decideMcpShortNovelCandidate } = await import('./short-novel')
+      return decideMcpShortNovelCandidate(owner, this.auth, command.args, command.name === 'storyforge_short_novel_candidate_adopt' ? 'adopt' : 'reject')
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
@@ -738,9 +785,7 @@ export class McpApplication {
       const recoverable = await run.readRecoverableWorldMapConfigRunV1(target)
       if (recoverable) throw new McpActionError('conflict', 'Review the existing map run in StoryForge before starting another.')
       const assertModelConfirmed = async () => {
-        if (pending.model?.hash !== (await captureMapModel()).hash) {
-          throw new McpActionError('conflict', 'The model connection changed. Request a new author confirmation.')
-        }
+        await assertMcpModelUnchanged(pending.model)
         await assertWorkspaceCommitAuthority(this.auth)
       }
       await assertModelConfirmed()

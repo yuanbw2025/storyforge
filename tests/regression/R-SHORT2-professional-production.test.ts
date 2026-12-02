@@ -352,6 +352,22 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
     expect((await ensureShortNovelProductionV1(scope)).brief).toBeNull()
   })
 
+  it('rolls back the formal short-novel candidate when its authority is revoked in the write transaction', async () => {
+    const { scope } = await seedCurrentWorkspace('确认短篇候选', { targetWordCount: 5000, novelProfile: 'short' })
+    const generated = await generateShortNovelCandidateV1({ scope, artifactKind: 'brief', runAI: async () => JSON.stringify(brief) })
+    let checks = 0
+    await expect(adoptShortNovelCandidateV1({
+      scope, runId: generated.snapshot.run.id, expectedCandidateHash: generated.candidate.candidateHash,
+      assertCommitAuthority: async () => {},
+      assertAuthorDraftUnchanged: async () => { if (++checks === 2) throw Error('author revoked before commit') },
+    })).rejects.toThrow('author revoked before commit')
+    expect(checks).toBe(2)
+    expect((await ensureShortNovelProductionV1(scope)).brief).toBeNull()
+    const recovery = await resumeShortNovelAdoptionV1(scope, generated.snapshot.run.id)
+    expect(recovery.snapshot.projection.state).toBe('completed')
+    expect((await ensureShortNovelProductionV1(scope)).brief).toEqual(brief)
+  })
+
   it('未确认和过期章卡阻止生成，修改设计保留正文，人工 Brief 也校验章数', async () => {
     const {scope}=await seedCurrentWorkspace('章卡依赖',{targetWordCount:5000,novelProfile:'short'})
     await expect(confirmShortNovelBriefV1({scope,expectedRevision:1,brief:{...brief,chapterCount:4}})).rejects.toThrow('章节')

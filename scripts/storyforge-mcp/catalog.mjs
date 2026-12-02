@@ -31,6 +31,8 @@ const atlasLayers = z.strictObject(Object.fromEntries([
   'terrain', 'coastlines', 'rivers', 'roads', 'borders', 'provinces', 'stateLabels', 'burgIcons', 'burgLabels',
   'scaleBar', 'vignette', 'mountains', 'forests', 'fortresses', 'walls', 'passages', 'rifts', 'waterBodies',
 ].map(layer => [layer, z.boolean().optional()])))
+const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
+const shortNovelCandidate = { runId: id, candidateHash: hash }
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -115,6 +117,22 @@ const registry = Object.freeze({
   storyforge_short_novel_release_preview: tool(workspace, 'Check the authorized short novel’s publication status',
     'Read native manuscript and review readiness, publication blockers and the exact preview hash for the current short novel.',
     {}, { readOnlyHint: true }),
+  storyforge_short_novel_get: tool(workspace, 'Read the short novel’s native authoring state',
+    'Read the current production phase, exact source hash, chapter identities, review issue status and pending candidate.',
+    {}, { readOnlyHint: true }),
+  storyforge_short_novel_candidate_generate: tool(author, 'Generate a registered short-novel candidate',
+    'Ask the author to confirm the model, stage and exact saved source. Use chapterKey for chapter drafting and targeted rewriting, and supply an open issueKey for a rewrite. Poll the native run for a candidate.',
+    { requestKey, stage: shortNovelStage, sourceHash: hash, authorInstruction: z.string().trim().max(10_000).optional(),
+      chapterKey: z.string().regex(/^chapter-[1-9][0-9]{0,5}$/).optional(), issueKey: z.string().trim().min(1).max(256).optional() }),
+  storyforge_short_novel_candidate_read: tool(workspace, 'Read the exact short-novel candidate',
+    'After author approval, disclose the native structured candidate with its source and run evidence as a verified JSON attachment.',
+    { requestKey, ...shortNovelCandidate }, { readOnlyHint: true }),
+  storyforge_short_novel_candidate_adopt: tool(author, 'Adopt the exact unchanged short-novel candidate',
+    'Ask the author to adopt a pending candidate through the native verification and write path. If author edits are present, review them in the short-novel workbench.',
+    { requestKey, ...shortNovelCandidate }, { destructiveHint: true }),
+  storyforge_short_novel_candidate_reject: tool(author, 'Reject the exact short-novel candidate',
+    'Ask the author to reject the pending candidate and close its native run without applying it to the novel.',
+    { requestKey, ...shortNovelCandidate }, { destructiveHint: true }),
   storyforge_short_novel_release_publish: tool(author, 'Publish the reviewed short novel locally',
     'Ask the author to publish the exact short novel shown in the latest readiness preview as an immutable local version.',
     { requestKey, previewHash: hash, label: z.string().trim().min(1).max(200).optional() }),

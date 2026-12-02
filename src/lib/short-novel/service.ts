@@ -49,6 +49,22 @@ export interface ShortNovelCompletionReportV1 {
 }
 
 export class ShortNovelPublicationConflictError extends Error {}
+export class ShortNovelCandidateConflictError extends Error {}
+
+export interface ShortNovelCandidateCommitV1 {
+  manuscriptHash: string
+  assertCommitAuthority: () => Promise<void>
+}
+
+function shortNovelCandidateTables() {
+  return scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters, db.agentConversations, db.agentEvents)
+}
+
+async function assertShortNovelCandidateSource(scope: WorkspaceScope, guard: ShortNovelCandidateCommitV1) {
+  const current = await Dexie.waitFor(buildShortNovelManuscriptSnapshotV1(scope))
+  if (current.manuscriptHash !== guard.manuscriptHash) throw new ShortNovelCandidateConflictError('[short-novel] 手稿已变化，候选已失效')
+  await Dexie.waitFor(guard.assertCommitAuthority())
+}
 
 async function readShortNovelSourceGuardV1(scope: WorkspaceScope): Promise<string> {
   const [work, outlines, chapters] = await Promise.all([
@@ -187,46 +203,61 @@ async function updateProductionV1(input: {
   scope: WorkspaceScope
   expectedRevision: number
   patch: Partial<ShortNovelProductionV1>
+  candidateCommit?: ShortNovelCandidateCommitV1
 }): Promise<ShortNovelProductionV1 & { id: number }> {
-  return db.transaction('rw', db.shortNovelProductions, db.works, db.worlds, async () => {
+  const guard = input.candidateCommit
+  return db.transaction('rw', guard ? shortNovelCandidateTables() : [db.shortNovelProductions, db.works, db.worlds], async () => {
     const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
     if (input.patch.brief && input.patch.brief.targetWordCount !== work.targetWordCount) throw new Error('[short-novel] 作品目标已变化，请刷新后重新确认')
     const current = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
     if (!current?.id || current.projectId !== input.scope.projectId || current.worldId !== input.scope.worldId) throw new Error('[short-novel] 生产根不存在或越界')
     if (current.revision !== input.expectedRevision) throw new Error('[short-novel] 生产状态已变化，请刷新后重试')
+    if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const next = { ...input.patch, revision: current.revision + 1, updatedAt: Date.now() }
     await db.shortNovelProductions.update(current.id, next)
     if (input.patch.phase && input.patch.phase !== 'complete') await db.works.update(input.scope.workId, { status: 'drafting', updatedAt: next.updatedAt })
+    if (guard) await Dexie.waitFor(guard.assertCommitAuthority())
     return { ...current, ...next } as ShortNovelProductionV1 & { id: number }
   })
 }
 
-export async function confirmShortNovelBriefV1(input: { scope: WorkspaceScope; expectedRevision: number; brief: ShortNovelBriefV1 }): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function confirmShortNovelBriefV1(input: {
+  scope: WorkspaceScope; expectedRevision: number; brief: ShortNovelBriefV1; candidateCommit?: ShortNovelCandidateCommitV1
+}): Promise<ShortNovelProductionV1 & { id: number }> {
   const brief = parseShortNovelBriefV1(input.brief)
   const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
   if (brief.targetWordCount !== work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
   const snapshot = await buildShortNovelManuscriptSnapshotV1(input.scope)
   if (brief.chapterCount !== snapshot.chapters.length) throw new Error('[short-novel] Brief 章节数必须与当前骨架一致')
-  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, patch: { planConfirmedHash: null, brief, briefConfirmedAt: Date.now(), storyDesign: null, designConfirmedAt: null, latestReview: null, reviewedManuscriptHash: null, phase: 'design' } })
+  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
+    patch: { planConfirmedHash: null, brief, briefConfirmedAt: Date.now(), storyDesign: null, designConfirmedAt: null, latestReview: null, reviewedManuscriptHash: null, phase: 'design' } })
 }
 
-export async function confirmShortNovelStoryDesignV1(input: { scope: WorkspaceScope; expectedRevision: number; storyDesign: ShortNovelStoryDesignV1 }): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function confirmShortNovelStoryDesignV1(input: {
+  scope: WorkspaceScope; expectedRevision: number; storyDesign: ShortNovelStoryDesignV1; candidateCommit?: ShortNovelCandidateCommitV1
+}): Promise<ShortNovelProductionV1 & { id: number }> {
   const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
   if (!production?.briefConfirmedAt) throw new Error('[short-novel] 请先确认创作 Brief')
-  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, patch: { planConfirmedHash: null, storyDesign: parseShortNovelStoryDesignV1(input.storyDesign), designConfirmedAt: Date.now(), latestReview: null, reviewedManuscriptHash: null, phase: 'planning' } })
+  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
+    patch: { planConfirmedHash: null, storyDesign: parseShortNovelStoryDesignV1(input.storyDesign), designConfirmedAt: Date.now(), latestReview: null, reviewedManuscriptHash: null, phase: 'planning' } })
 }
 
-export async function adoptShortNovelChapterPlanV1(input: { scope: WorkspaceScope; expectedRevision: number; plan: ShortNovelChapterPlanV1[] }): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function adoptShortNovelChapterPlanV1(input: {
+  scope: WorkspaceScope; expectedRevision: number; plan: ShortNovelChapterPlanV1[]; candidateCommit?: ShortNovelCandidateCommitV1
+}): Promise<ShortNovelProductionV1 & { id: number }> {
   const plan = parseShortNovelChapterPlanV1(input.plan)
   const before = await buildShortNovelManuscriptSnapshotV1(input.scope)
   const totalBudget = plan.reduce((sum, item) => sum + item.targetWordCount, 0)
   if (Math.abs(totalBudget - before.work.targetWordCount) > Math.max(500, before.work.targetWordCount * 0.1)) throw new Error('[short-novel] 章节预算总和必须接近作品目标字数')
   if (plan.length !== before.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
-  return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters), async () => {
+  const guard = input.candidateCommit
+  const tables = guard ? shortNovelCandidateTables() : scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters)
+  return db.transaction('rw', tables, async () => {
     const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
     if (work.targetWordCount !== before.work.targetWordCount) throw new Error('[short-novel] 作品目标已变化，请刷新后重新确认')
     const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
     if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new Error('[short-novel] 生产状态已变化或故事设计尚未确认')
+    if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const nodes = await readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' })
     const chapterRows = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
     const walk = walkOutlineChaptersInCanonicalOrder(nodes)
@@ -245,16 +276,22 @@ export async function adoptShortNovelChapterPlanV1(input: { scope: WorkspaceScop
     const next = { planConfirmedHash, phase: 'drafting' as const, latestReview: null, reviewedManuscriptHash: null, revision: production.revision + 1, updatedAt: now }
     await db.shortNovelProductions.update(production.id, next)
     await db.works.update(input.scope.workId, { status: 'drafting', updatedAt: now })
+    if (guard) await Dexie.waitFor(guard.assertCommitAuthority())
     return { ...production, ...next } as ShortNovelProductionV1 & { id: number }
   })
 }
 
-export async function adoptShortNovelChapterDraftV1(input: { scope: WorkspaceScope; expectedRevision: number; draft: ShortNovelChapterDraftV1; rewrite?: boolean }): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function adoptShortNovelChapterDraftV1(input: {
+  scope: WorkspaceScope; expectedRevision: number; draft: ShortNovelChapterDraftV1; rewrite?: boolean; candidateCommit?: ShortNovelCandidateCommitV1
+}): Promise<ShortNovelProductionV1 & { id: number }> {
   const draft = parseShortNovelChapterDraftV1(input.draft)
-  return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters), async () => {
+  const guard = input.candidateCommit
+  const tables = guard ? shortNovelCandidateTables() : scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters)
+  return db.transaction('rw', tables, async () => {
     await Dexie.waitFor(assertShortNovelPlanV1(input.scope))
     const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
     if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new Error('[short-novel] 生产状态已变化或故事设计尚未确认')
+    if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const nodes = await readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' })
     const chapters = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
     const walk = walkOutlineChaptersInCanonicalOrder(nodes)
@@ -271,17 +308,21 @@ export async function adoptShortNovelChapterDraftV1(input: { scope: WorkspaceSco
     const best = buildBestChapterByOutlineMap(chapters)
     const currentWordCount = walk.chapters.reduce((total, item) => { const row = best.get(item.outlineNode.id!); return total + (row?.id === chapter.id ? countWords(draft.content) : row ? chapterContentWordCount(row) : 0) }, 0)
     await db.works.update(input.scope.workId, { status: 'drafting', currentWordCount, updatedAt: now })
+    if (guard) await Dexie.waitFor(guard.assertCommitAuthority())
     return { ...production, ...next } as ShortNovelProductionV1 & { id: number }
   })
 }
 
-export async function adoptShortNovelReviewV1(input: { scope: WorkspaceScope; expectedRevision: number; expectedManuscriptHash: string; review: ShortNovelReviewV1 }): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function adoptShortNovelReviewV1(input: {
+  scope: WorkspaceScope; expectedRevision: number; expectedManuscriptHash: string; review: ShortNovelReviewV1; candidateCommit?: ShortNovelCandidateCommitV1
+}): Promise<ShortNovelProductionV1 & { id: number }> {
   const review = parseShortNovelReviewV1(input.review)
   const current = await buildShortNovelManuscriptSnapshotV1(input.scope)
   if (current.manuscriptHash !== input.expectedManuscriptHash) throw new Error('[short-novel] 手稿已变化，审校候选已 stale')
   assertShortNovelReviewEvidenceV1(review, current.chapters)
   const phase = review.issues.some(issue => issue.severity === 'critical' && issue.status === 'open') ? 'review' : 'release-ready'
-  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, patch: { latestReview: review, reviewedManuscriptHash: current.manuscriptHash, phase } })
+  return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
+    patch: { latestReview: review, reviewedManuscriptHash: current.manuscriptHash, phase } })
 }
 
 function quotedEvidenceSpansV1(evidence: string): string[] {

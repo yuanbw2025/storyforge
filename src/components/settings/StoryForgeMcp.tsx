@@ -47,6 +47,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_short_novel_release_publish: '发布短篇的本机版本',
+  storyforge_short_novel_candidate_generate: '生成短篇创作候选',
+  storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
+  storyforge_short_novel_candidate_adopt: '采纳选定的短篇创作候选',
+  storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -72,6 +76,10 @@ const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
 }
 const ATLAS_STYLES = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
 const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
+const SHORT_NOVEL_STAGES = {
+  brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
+  'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
+}
 
 function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>; zh: boolean }) {
   const changes = Object.entries(atlas.layers ?? {}) as [keyof AtlasLayers, boolean][]
@@ -138,9 +146,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '应用会使用此工作区当前配置的模型和地图资料，可能产生模型费用。生成结果会保留为待采纳的候选。'
         : 'This uses the workspace’s configured model and map sources and may incur model charges. The output awaits adoption.'}
     </p>}
+    {approval.name === 'storyforge_short_novel_candidate_generate' && <p className="mt-2 text-sm text-text-secondary">
+      {zh ? '应用会使用所列模型读取已保存的短篇资料，可能产生模型费用。生成的候选等待作者采纳。'
+        : 'The listed model will receive saved short-novel material and may incur model charges. The result awaits author adoption.'}
+    </p>}
     {approval.model && <p className="mt-2 break-words text-sm">
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}
     </p>}
+    {approval.shortNovel && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{zh ? SHORT_NOVEL_STAGES[approval.shortNovel.stage] : approval.shortNovel.stage}</p>
+      {approval.shortNovel.chapterKey && <p>{zh ? '目标章节' : 'Chapter'} · {approval.shortNovel.chapterKey}</p>}
+      {approval.shortNovel.issueKey && <p>{zh ? '审校问题' : 'Review issue'} · {approval.shortNovel.issueKey}</p>}
+      {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
+      {approval.shortNovel.sourceHash && <p className="break-all">{zh ? '短篇来源校验' : 'Short novel source hash'} <code>{approval.shortNovel.sourceHash}</code></p>}
+    </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
     </p>}
@@ -226,6 +245,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(approval.mapPath!)
       }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
+      {approval.shortNovel && <button type="button" className="lf-action" onClick={() => {
+        dialog.current?.close()
+        onReview()
+        navigate(approval.shortNovel!.path)
+      }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || (importing && !approval.file)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')

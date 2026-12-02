@@ -90,6 +90,7 @@ export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
   payload: AgentRunEventPayloadByTypeV1[T]
   expectedLastSequence?: number
   now?: number
+  assertCommitAuthority?: () => Promise<void>
 }
 
 const RESERVED_EVENT_TYPES = new Set<AgentRunEventTypeV1>([
@@ -1073,12 +1074,12 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
         createdAt: input.now ?? Date.now(),
         payload: input.payload,
       })
-      return appendAgentRunEventWithSettlementInTransactionV1({
-        snapshot,
-        event,
-        scope: input.scope,
-        workspaceDirty: true,
-      })
+      const append = () => appendAgentRunEventWithSettlementInTransactionV1({ snapshot, event, scope: input.scope, workspaceDirty: true })
+      if (!input.assertCommitAuthority) return append()
+      await Dexie.waitFor(input.assertCommitAuthority())
+      const updated = await append()
+      await Dexie.waitFor(input.assertCommitAuthority())
+      return updated
     },
   ))
 }

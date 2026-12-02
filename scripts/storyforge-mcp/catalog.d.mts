@@ -2,6 +2,7 @@ import type { CommunityWorldLicense, WorldPackageUse } from '../../src/lib/types
 import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
 import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
+import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
 
@@ -49,6 +50,13 @@ export interface McpToolArguments {
   storyforge_work_world_derive: RequestKey & { sourcePreviewHash: string; targetName?: string; publish?: boolean }
   storyforge_work_release_list: { beforeVersion?: number }
   storyforge_short_novel_release_preview: Record<string, never>
+  storyforge_short_novel_get: Record<string, never>
+  storyforge_short_novel_candidate_generate: RequestKey & {
+    stage: ShortNovelArtifactKindV1; sourceHash: string; authorInstruction?: string; chapterKey?: string; issueKey?: string
+  }
+  storyforge_short_novel_candidate_read: RequestKey & { runId: number; candidateHash: string }
+  storyforge_short_novel_candidate_adopt: RequestKey & { runId: number; candidateHash: string }
+  storyforge_short_novel_candidate_reject: RequestKey & { runId: number; candidateHash: string }
   storyforge_short_novel_release_publish: RequestKey & { previewHash: string; label?: string }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
   storyforge_product_catalog_list: Record<string, never>

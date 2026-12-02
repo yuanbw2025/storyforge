@@ -1,0 +1,24 @@
+import { useAIConfigStore } from '../../stores/ai-config'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { resolveRequestConfig } from '../ai/client'
+import { McpActionError } from './authorization'
+
+export async function captureMcpModel(category: string) {
+  const requested = useAIConfigStore.getState().config
+  const { config } = resolveRequestConfig(requested, { category })
+  let destination: string = config.provider
+  try { destination = new URL(config.baseUrl).origin } catch { /* The native provider may have no HTTP endpoint. */ }
+  return {
+    model: config.model, provider: config.provider, destination, category,
+    hash: await hashCanonicalValue({
+      provider: config.provider, model: config.model, baseUrl: config.baseUrl, apiKey: config.apiKey,
+      temperature: config.temperature,
+    }),
+  }
+}
+
+export async function assertMcpModelUnchanged(confirmed: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
+  if (!confirmed || confirmed.hash !== (await captureMcpModel(confirmed.category)).hash) {
+    throw new McpActionError('conflict', 'The model connection changed. Request a new author confirmation.')
+  }
+}

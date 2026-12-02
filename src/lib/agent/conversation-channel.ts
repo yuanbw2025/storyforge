@@ -37,6 +37,18 @@ function assertWorldChannel(scope: AgentAuthorChannelScopeV1, purpose: string, w
   })
 }
 
+function findActiveConversation(rows: AgentConversation[], purpose: string, worldGroupId: number | null) {
+  return rows.filter(row => row.status === 'active' && (row.worldGroupId ?? null) === worldGroupId && row.purpose === purpose)
+    .sort((left, right) => right.updatedAt - left.updatedAt)[0]
+}
+
+/** A read-only lookup uses the same active conversation and ownership as the writer. */
+export async function readActiveAgentConversationV1(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
+  if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, purpose, worldGroupId)
+  const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
+  return findActiveConversation(rows, purpose, worldGroupId)
+}
+
 // Original conversation owner/append writer, kept free of Master/registry
 // initialization so domain draft channels can reuse it without a module cycle.
 export async function getOrCreateAgentConversation(input: {
@@ -58,13 +70,7 @@ export async function getOrCreateAgentConversation(input: {
     // conversation concurrently. Serialize the lookup/create pair so one
     // purpose cannot split into parallel ledgers.
     const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
-    const current = rows
-      .filter(row => (
-        row.status === 'active'
-        && (row.worldGroupId ?? null) === input.worldGroupId
-        && row.purpose === purpose
-      ))
-      .sort((left, right) => right.updatedAt - left.updatedAt)[0]
+    const current = findActiveConversation(rows, purpose, input.worldGroupId)
     if (current) return current
 
     const now = Date.now()

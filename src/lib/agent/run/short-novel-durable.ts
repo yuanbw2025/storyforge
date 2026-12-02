@@ -22,7 +22,9 @@ import {
   confirmShortNovelBriefV1,
   confirmShortNovelStoryDesignV1,
   ensureShortNovelProductionV1,
-  assertShortNovelPlanV1,
+  readShortNovelProductionV1,
+  shortNovelPlanHashV1,
+  type ShortNovelCandidateCommitV1,
 } from '../../short-novel/service'
 import {
   parseShortNovelBriefV1,
@@ -92,6 +94,12 @@ const ARTIFACT_CONFIG = {
   'targeted-rewrite': { skillId: 'short.targeted-rewrite', stepId: 'short:targeted-rewrite', category: 'short-novel.targeted-rewrite', verifier: 'short-novel-targeted-rewrite-terminal-v1' },
 } as const
 
+export function shortNovelModelCategoryV1(artifactKind: ShortNovelArtifactKindV1) {
+  return ARTIFACT_CONFIG[artifactKind].category
+}
+
+export class ShortNovelRunConflictError extends Error {}
+
 export function parseShortNovelModelJsonV1(raw: string): unknown {
   return parseLegacyModelJsonV1(raw, '[short-novel-run]')
 }
@@ -104,8 +112,13 @@ function parsePayload<K extends ShortNovelArtifactKindV1>(kind: K, value: unknow
   return parseShortNovelChapterDraftV1(value) as ShortNovelCandidatePayloadMapV1[K]
 }
 
-async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown): Promise<AgentRunSnapshotV1> {
-  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence } as never)
+async function append(
+  scope: WorkspaceScope, snapshot: AgentRunSnapshotV1,
+  type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown, assertCommitAuthority?: () => Promise<void>,
+): Promise<AgentRunSnapshotV1> {
+  return appendAgentRunEventV1({
+    scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority,
+  } as never)
 }
 
 /** Run budget ceiling derived from the manuscript material and the work's
@@ -156,11 +169,20 @@ function findIssue(review: ShortNovelReviewV1 | null, issueKey?: string): ShortN
   return review?.issues.find(issue => issue.stableKey === issueKey)
 }
 
-async function assertPrerequisites(input: { scope: WorkspaceScope; artifactKind: ShortNovelArtifactKindV1; chapterKey?: string; issueKey?: string }) {
-  const [production, manuscript] = await Promise.all([ensureShortNovelProductionV1(input.scope), buildShortNovelManuscriptSnapshotV1(input.scope)])
+export async function readShortNovelRunSourceV1(input: {
+  scope: WorkspaceScope; artifactKind: ShortNovelArtifactKindV1; chapterKey?: string; issueKey?: string; existingOnly?: boolean
+}) {
+  const [production, manuscript] = await Promise.all([
+    input.existingOnly ? readShortNovelProductionV1(input.scope) : ensureShortNovelProductionV1(input.scope),
+    buildShortNovelManuscriptSnapshotV1(input.scope),
+  ])
+  if (!production) throw Error('[short-novel-run] 缺少短篇生产状态')
   if (input.artifactKind !== 'brief' && !production.briefConfirmedAt) throw new Error('[short-novel-run] 请先确认创作 Brief')
   if (!['brief', 'story-design'].includes(input.artifactKind) && !production.designConfirmedAt) throw new Error('[short-novel-run] 请先确认故事设计')
-  if (['chapter-draft', 'targeted-rewrite', 'continuity-review'].includes(input.artifactKind)) await assertShortNovelPlanV1(input.scope)
+  if (['chapter-draft', 'targeted-rewrite', 'continuity-review'].includes(input.artifactKind)
+    && (!production.planConfirmedHash || production.planConfirmedHash !== await shortNovelPlanHashV1(production, manuscript))) {
+    throw Error('[short-novel] 章节卡尚未确认或已经失效，请在章节卡页面重新确认；原有正文仍保留')
+  }
   if (['chapter-draft', 'targeted-rewrite'].includes(input.artifactKind)) {
     if (!input.chapterKey || !manuscript.chapters.some(chapter => chapter.stableKey === input.chapterKey)) throw new Error('[short-novel-run] 目标章节不存在')
   }
@@ -172,6 +194,21 @@ async function assertPrerequisites(input: { scope: WorkspaceScope; artifactKind:
   return { production, manuscript, issue }
 }
 
+interface ShortNovelRunAuthorityV1 {
+  productionRevision: number
+  manuscriptHash: string
+  assertMayRequestModel: () => Promise<void>
+  onRunCreated: (runId: number) => Promise<void>
+}
+
+function assertShortNovelRunSource(
+  authority: ShortNovelRunAuthorityV1, { production, manuscript }: Awaited<ReturnType<typeof readShortNovelRunSourceV1>>,
+) {
+  if (production.revision !== authority.productionRevision || production.phase === 'complete' || manuscript.manuscriptHash !== authority.manuscriptHash) {
+    throw new ShortNovelRunConflictError('[short-novel-run] 当前创作状态或手稿已经变化，请重新预览和确认')
+  }
+}
+
 export async function generateShortNovelCandidateV1<K extends ShortNovelArtifactKindV1>(input: {
   scope: WorkspaceScope
   artifactKind: K
@@ -181,15 +218,22 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
   aiConfig?: AIConfig
   runAI?: RunAI
   signal?: AbortSignal
+  authority?: ShortNovelRunAuthorityV1
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1<K> }> {
   const callbackReceiver = input
-  const runAI = input.runAI
+  const { runAI, authority } = input
   input = { ...input, scope: { ...input.scope }, aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
   if (!input.aiConfig && !input.runAI) throw new Error('[short-novel-run] 缺少 AI 配置')
-  const { production, manuscript, issue } = await assertPrerequisites(input)
+  const initial = await readShortNovelRunSourceV1({ ...input, existingOnly: Boolean(authority) })
+  const { production, manuscript, issue } = initial
+  if (authority) {
+    assertShortNovelRunSource(authority, initial)
+    await authority.assertMayRequestModel()
+  }
   const config = ARTIFACT_CONFIG[input.artifactKind]
   const skill = getAgentSkillV1(config.skillId)
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: runContract(input.scope, input.artifactKind, manuscript) })
+  if (authority) await authority.onRunCreated(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: config.stepId })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: config.stepId, attempt: 1 })
   try {
@@ -206,11 +250,15 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt: 1,
       contextManifestHash: manifest.manifestHash, messages })
     snapshot = prepared.snapshot
+    if (authority) assertShortNovelRunSource(authority, await readShortNovelRunSourceV1({ ...input, existingOnly: true }))
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: config.stepId, attempt: 1, bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]) })
+    if (authority) await authority.assertMayRequestModel()
     const result: ChatResult = {}
     let raw: string
     try {
-      raw = await (runAI ? runAI.call(callbackReceiver, messages) : chat(messages, input.aiConfig!, { category: config.category, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' }, input.signal, result))
+      raw = await (runAI ? runAI.call(callbackReceiver, messages) : chat(messages, input.aiConfig!, {
+        category: config.category, projectId: input.scope.projectId, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
+      }, input.signal, result))
     } catch (error) {
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       try { snapshot = await append(input.scope, failed.snapshot, 'run.paused', { reason: `short-${input.artifactKind}-model-outcome-unknown`, recoverable: false }) }
@@ -301,7 +349,26 @@ function targets(scope: WorkspaceScope, candidate: ShortNovelStructuredCandidate
   return candidate.projectId === scope.projectId && candidate.worldId === scope.worldId && candidate.workId === scope.workId
 }
 
-export async function readPendingShortNovelCandidateV1(input: { scope: WorkspaceScope; artifactKind?: ShortNovelArtifactKindV1 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1 } | null> {
+export async function readShortNovelCandidateByRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.projection.state !== 'awaiting_confirmation') return null
+  const state = await latestState(scope, runId)
+  return targets(scope, state.candidate) && !state.intent ? { snapshot, candidate: state.candidate } : null
+}
+
+export async function readShortNovelDecisionEvidenceV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const { candidate, intent } = await latestState(scope, runId)
+  if (!targets(scope, candidate)) return null
+  const step = snapshot.projection.steps[ARTIFACT_CONFIG[candidate.artifactKind].stepId]
+  return { snapshot, candidate, confirmation: step?.confirmation, authorPayloadHash: intent?.authorPayloadHash }
+}
+
+export async function readPendingShortNovelCandidateV1(input: {
+  scope: WorkspaceScope
+  artifactKind?: ShortNovelArtifactKindV1
+  repairCheckpoint?: boolean
+}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1 } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => ['awaiting_confirmation', 'running'].includes(row.status) && row.contractJson?.includes('short:'))
     .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
@@ -312,7 +379,9 @@ export async function readPendingShortNovelCandidateV1(input: { scope: Workspace
       const state = await latestState(input.scope, row.id)
       if (!targets(input.scope, state.candidate) || state.intent || (input.artifactKind && state.candidate.artifactKind !== input.artifactKind)) continue
       const stepId = ARTIFACT_CONFIG[state.candidate.artifactKind].stepId
-      if (!snapshot.projection.steps[stepId]?.candidateHash && snapshot.projection.steps[stepId]?.status === 'running') snapshot = await append(input.scope, snapshot, 'candidate.persisted', { stepId, attempt: 1, candidateHash: state.candidate.candidateHash, requiresConfirmation: true })
+      if (input.repairCheckpoint !== false && !snapshot.projection.steps[stepId]?.candidateHash && snapshot.projection.steps[stepId]?.status === 'running') {
+        snapshot = await append(input.scope, snapshot, 'candidate.persisted', { stepId, attempt: 1, candidateHash: state.candidate.candidateHash, requiresConfirmation: true })
+      }
       if (snapshot.projection.state === 'awaiting_confirmation') return { snapshot, candidate: state.candidate }
     } catch { /* damaged/stale runs are not usable candidates */ }
   }
@@ -347,15 +416,16 @@ async function formalStateAlreadyMatches(scope: WorkspaceScope, intent: ShortNov
   return !!chapter && chapter.title === draft.title && chapter.contentHtml === plainTextToHtml(draft.content)
 }
 
-async function writeFormal(scope: WorkspaceScope, intent: ShortNovelAdoptionIntentV1): Promise<void> {
+async function writeFormal(scope: WorkspaceScope, intent: ShortNovelAdoptionIntentV1, candidateCommit?: ShortNovelCandidateCommitV1): Promise<void> {
   const { candidate, authorPayload } = intent
   if (await formalStateAlreadyMatches(scope, intent)) return
   await assertFresh(scope, candidate)
-  if (candidate.artifactKind === 'brief') await confirmShortNovelBriefV1({ scope, expectedRevision: candidate.productionRevision, brief: authorPayload as ShortNovelBriefV1 })
-  else if (candidate.artifactKind === 'story-design') await confirmShortNovelStoryDesignV1({ scope, expectedRevision: candidate.productionRevision, storyDesign: authorPayload as ShortNovelStoryDesignV1 })
-  else if (candidate.artifactKind === 'scene-plan') await adoptShortNovelChapterPlanV1({ scope, expectedRevision: candidate.productionRevision, plan: authorPayload as ShortNovelChapterPlanV1[] })
-  else if (candidate.artifactKind === 'continuity-review') await adoptShortNovelReviewV1({ scope, expectedRevision: candidate.productionRevision, expectedManuscriptHash: candidate.manuscriptHash, review: authorPayload as ShortNovelReviewV1 })
-  else await adoptShortNovelChapterDraftV1({ scope, expectedRevision: candidate.productionRevision, draft: authorPayload as ShortNovelChapterDraftV1, rewrite: candidate.artifactKind === 'targeted-rewrite' })
+  const options = { scope, expectedRevision: candidate.productionRevision, candidateCommit }
+  if (candidate.artifactKind === 'brief') await confirmShortNovelBriefV1({ ...options, brief: authorPayload as ShortNovelBriefV1 })
+  else if (candidate.artifactKind === 'story-design') await confirmShortNovelStoryDesignV1({ ...options, storyDesign: authorPayload as ShortNovelStoryDesignV1 })
+  else if (candidate.artifactKind === 'scene-plan') await adoptShortNovelChapterPlanV1({ ...options, plan: authorPayload as ShortNovelChapterPlanV1[] })
+  else if (candidate.artifactKind === 'continuity-review') await adoptShortNovelReviewV1({ ...options, expectedManuscriptHash: candidate.manuscriptHash, review: authorPayload as ShortNovelReviewV1 })
+  else await adoptShortNovelChapterDraftV1({ ...options, draft: authorPayload as ShortNovelChapterDraftV1, rewrite: candidate.artifactKind === 'targeted-rewrite' })
 }
 
 async function verifyPostState(scope: WorkspaceScope, intent: ShortNovelAdoptionIntentV1): Promise<string> {
@@ -376,16 +446,27 @@ async function verifyPostState(scope: WorkspaceScope, intent: ShortNovelAdoption
   return hashCanonicalValue({ productionRevision: production.revision, phase: production.phase, manuscriptHash: manuscript.manuscriptHash, artifactKind: intent.candidate.artifactKind, payloadHash: intent.authorPayloadHash })
 }
 
-export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKindV1>(input: { scope: WorkspaceScope; runId: number; authorPayload?: ShortNovelCandidatePayloadMapV1[K] }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1<K>; receiptHash: string }> {
+export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKindV1>(input: {
+  scope: WorkspaceScope
+  runId: number
+  authorPayload?: ShortNovelCandidatePayloadMapV1[K]
+  expectedCandidateHash?: string
+  assertCommitAuthority?: () => Promise<void>
+  assertAuthorDraftUnchanged?: () => Promise<void>
+}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ShortNovelStructuredCandidateV1<K>; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate as ShortNovelStructuredCandidateV1<K>
   if (!targets(input.scope, candidate)) throw new Error('[short-novel-run] 候选越过当前 Work')
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) {
+    throw new ShortNovelRunConflictError('[short-novel-run] 选定候选已变化')
+  }
   const config = ARTIFACT_CONFIG[candidate.artifactKind]
   let intent = state.intent
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   if (snapshot.projection.state === 'awaiting_confirmation') {
     await assertFresh(input.scope, candidate)
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     if (!intent) {
       const authorPayload = parsePayload(candidate.artifactKind, input.authorPayload ?? candidate.payload)
       const authorPayloadHash = await hashCanonicalValue(authorPayload)
@@ -393,13 +474,22 @@ export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKin
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
       snapshot = (await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })).snapshot
     }
-    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
+    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId: config.stepId, candidateHash: candidate.candidateHash, decision: 'adopt' }, input.assertCommitAuthority)
     snapshot = await append(input.scope, snapshot, 'adoption.started', { stepId: config.stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
   }
   if (!intent || snapshot.projection.steps[config.stepId]?.confirmation !== 'adopt') throw new Error('[short-novel-run] 候选不在可恢复采纳状态')
   let adoptionHash = snapshot.projection.steps[config.stepId]?.adoptionHash
   if (!adoptionHash) {
-    await writeFormal(input.scope, intent)
+    const { assertCommitAuthority, assertAuthorDraftUnchanged } = input
+    const guard = assertCommitAuthority && {
+      manuscriptHash: candidate.manuscriptHash,
+      assertCommitAuthority: async () => {
+        // Start both reads in the write transaction before awaiting either.
+        if (assertAuthorDraftUnchanged) await Promise.all([assertCommitAuthority(), assertAuthorDraftUnchanged()])
+        else await assertCommitAuthority()
+      },
+    }
+    await writeFormal(input.scope, intent, guard)
     const postStateHash = await verifyPostState(input.scope, intent)
     adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, postStateHash })
     snapshot = await append(input.scope, snapshot, 'adoption.committed', { stepId: config.stepId, candidateHash: candidate.candidateHash, adoptionHash })
@@ -428,12 +518,20 @@ export async function adoptShortNovelCandidateV1<K extends ShortNovelArtifactKin
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
 
-export async function rejectShortNovelCandidateV1(input: { scope: WorkspaceScope; runId: number }): Promise<AgentRunSnapshotV1> {
+export async function rejectShortNovelCandidateV1(input: {
+  scope: WorkspaceScope
+  runId: number
+  expectedCandidateHash?: string
+  assertCommitAuthority?: () => Promise<void>
+}): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
   if (!targets(input.scope, candidate) || snapshot.projection.state !== 'awaiting_confirmation' || intent) throw new Error('[short-novel-run] 候选不在等待确认状态')
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) {
+    throw new ShortNovelRunConflictError('[short-novel-run] 选定候选已变化')
+  }
   const stepId = ARTIFACT_CONFIG[candidate.artifactKind].stepId
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'reject' })
+  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'reject' }, input.assertCommitAuthority)
   return append(input.scope, snapshot, 'run.cancelled', { reason: `author-rejected-${candidate.artifactKind}` })
 }
 

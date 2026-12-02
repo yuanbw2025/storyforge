@@ -421,6 +421,132 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   }
 })
 
+test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({
+      provider: 'ollama', apiKey: '', model: 'storyforge-short-fixture',
+      baseUrl: 'http://localhost:1234/v1', temperature: 0, maxTokens: 0,
+    }))
+  })
+  await installBrowserServiceCapacityFixtureV1(page, {
+    provider: 'ollama', baseUrl: 'http://localhost:1234/v1', model: 'storyforge-short-fixture',
+  }, 64000)
+  const brief = {
+    version: 1, premise: '灯船在雨夜找到一个没有主人的港口。', coreChange: '守船人决定给失去码头的人留一盏灯。',
+    dominantEmotion: '清冷转为温暖', pointOfView: 'third-limited', tense: 'past', audience: '中文短篇读者',
+    storyPromise: '在结尾写清谁点亮了最后一盏灯。', mustKeep: ['雨夜', '灯船'], forbidden: ['梦醒结束'],
+    targetWordCount: 5000, chapterCount: 3,
+  }
+  const design = {
+    version: 1, protagonist: '看守灯船的老乔。', desire: '有人可以回港。', pressure: '冬雨涨水，渡船找不到河口。',
+    escalation: ['雾起', '风使油灯熄灭', '一条空船从上游漂来'],
+    irreversibleTurn: '老乔把最后的灯油倒进船灯。', climaxChoice: '留在灯船上引路。', endingImage: '早晨雨落在码头的绳结上。',
+    aftertaste: '给予别人归途也给自己找到方向。', thematicQuestion: '谁有权点亮废港的灯？',
+  }
+  let calls = 0
+  await page.route('http://localhost:1234/v1/chat/completions', async route => {
+    const content = JSON.stringify(++calls === 1 ? brief : design)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const url = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(url) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({
+      name: '回港的灯船', description: '', genres: [], status: 'drafting', targetWordCount: 5000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const status = await invoke(client, 'short_novel_get')
+    expect(status.result).toMatchObject({ briefConfirmed: false, designConfirmed: false, pendingCandidate: null })
+    expect(await invoke(client, 'short_novel_candidate_generate', {
+      stage: 'chapter-draft', sourceHash: status.result?.sourceHash, requestKey: 'short-missing-chapter',
+    })).toMatchObject({ state: 'invalid_input' })
+    const args = { stage: 'brief', sourceHash: status.result?.sourceHash, authorInstruction: '保留雨夜的灯船。', requestKey: 'short-generate-brief' }
+    const request = await invoke(client, 'short_novel_candidate_generate', args)
+    expect(request).toMatchObject({ state: 'awaiting_author' })
+    await expect(dialog.getByText('保留雨夜的灯船。', { exact: true })).toBeVisible()
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
+    expect(calls).toBe(1)
+    expect(generated.result).toMatchObject({ stage: 'brief', manuscriptHash: status.result?.manuscriptHash,
+      contextManifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: false, pendingCandidate: generated.result })
+    const candidate = { runId: generated.result?.runId, candidateHash: generated.result?.candidateHash }
+    const read = await invoke(client, 'short_novel_candidate_read', { ...candidate, requestKey: 'short-read-exact-brief' })
+    expect(read).toMatchObject({ state: 'awaiting_author' })
+    expect(read.result).toBeUndefined()
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+    const original = JSON.parse(bytes.toString()) as { modelOutputHash: string; productionRevision: number; payload: typeof brief }
+    expect(original.payload).toEqual(brief)
+
+    const pendingAdopt = await invoke(client, 'short_novel_candidate_adopt', { ...candidate, requestKey: 'short-stale-author-edit' })
+    const draftKey = 'candidate:' + original.modelOutputHash + ':' + original.productionRevision
+    const writeDraft = (content: object) => page.evaluate(async ({ scope, draftKey, content }) => {
+      const url = '/storyforge/src/lib/short-novel/author-drafts.ts'
+      const { saveShortAuthorDraft } = await import(url) as typeof import('../../src/lib/short-novel/author-drafts')
+      await saveShortAuthorDraft(scope, draftKey, JSON.stringify(content))
+    }, { scope, draftKey, content })
+    await writeDraft({ ...brief, premise: '作者改动的方向仍待确认。' })
+    await approve()
+    await waitForOperation(client, pendingAdopt.operationId!, 'conflict')
+    expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: false })
+    await writeDraft(brief)
+    const adoption = await invoke(client, 'short_novel_candidate_adopt', { ...candidate, requestKey: 'short-adopt-exact-brief' })
+    await approve()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ candidateHash: candidate.candidateHash, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await page.evaluate(async operationId => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const opening = indexedDB.open('storyforge-external-mcp')
+        opening.onsuccess = () => resolve(opening.result)
+        opening.onerror = () => reject(opening.error)
+      })
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tx = database.transaction('receipts', 'readwrite')
+          tx.oncomplete = () => resolve()
+          tx.onabort = () => reject(tx.error)
+          const store = tx.objectStore('receipts')
+          const existing = store.get(operationId)
+          existing.onsuccess = () => store.put({ ...existing.result, state: 'running', result: undefined, message: undefined })
+        })
+      } finally { database.close() }
+    }, adoption.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: adoption.operationId })).toMatchObject({
+      state: 'committed', result: { candidateHash: candidate.candidateHash, receiptHash: adopted.result?.receiptHash },
+    })
+    expect(await invoke(client, 'short_novel_candidate_generate', args)).toMatchObject({ state: 'committed', operationId: request.operationId })
+    expect(calls).toBe(1)
+
+    const nextSource = await invoke(client, 'short_novel_get')
+    expect(nextSource.result).toMatchObject({ briefConfirmed: true, designConfirmed: false, pendingCandidate: null })
+    const next = await invoke(client, 'short_novel_candidate_generate', {
+      stage: 'story-design', sourceHash: nextSource.result?.sourceHash, requestKey: 'short-generate-design',
+    })
+    await approve()
+    const nextCandidate = await waitForOperation(client, next.operationId!, 'candidate_ready')
+    const rejected = await invoke(client, 'short_novel_candidate_reject', {
+      runId: nextCandidate.result?.runId, candidateHash: nextCandidate.result?.candidateHash, requestKey: 'short-reject-design',
+    })
+    await approve()
+    await waitForOperation(client, rejected.operationId!, 'cancelled')
+    expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: true, designConfirmed: false, pendingCandidate: null })
+    expect(calls).toBe(2)
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP derives independent worlds from confirmed long and short novels and preserves their source owners', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
