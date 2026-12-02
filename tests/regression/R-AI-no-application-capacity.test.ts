@@ -1,3 +1,4 @@
+import {buildRollingContext} from '../../src/lib/import/unified-merge'
 import {expect, it} from 'vitest'
 import {productProductionTaskUsageBudgetViolationsV1} from '../../src/lib/product-production/contracts'
 import {parseLegacyModelJsonV1} from '../../src/lib/ai/legacy-model-json'
@@ -33,4 +34,15 @@ it('does not shorten the legacy import source or install a replacement output ce
 it('parses complete large model JSON instead of rejecting the old two-million-character threshold', () => {
   const body = {text: '原'.repeat(2_000_001), end: 'retained'}
   expect(parseLegacyModelJsonV1(JSON.stringify(body), 'test')).toEqual(body)
+})
+
+it('delivers earlier import identities and complete continuity text beyond the old rolling context caps', () => {
+  const description = '完整描述'.repeat(300)
+  const input = {characters: Array.from({length: 45}, (_, index) => ({name: `人物${index}`, shortDescription: description})),
+    worldview: {races: description}, history: {overview: description},
+    codexCandidates: Array.from({length: 35}, (_, index) => ({name: `词条${index}`}))} as Parameters<typeof buildRollingContext>[0]
+  const context = buildRollingContext(input)
+  expect(context).toContain('人物0')
+  expect(context).toContain('词条0')
+  expect(context).toContain(description)
 })

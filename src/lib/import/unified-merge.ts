@@ -200,7 +200,7 @@ export function mergeUnified(
 }
 
 /**
- * 构造给下一块的 ~1500 字滚动上下文，
+ * 构造给下一块的完整已识别上下文，
  * 帮 AI 避免把同一个角色在不同块识别成不同名字。
  */
 export function buildRollingContext(merged: UnifiedParseResult): string {
@@ -208,11 +208,11 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
   // 已识别角色
   if (Array.isArray(merged.characters) && merged.characters.length > 0) {
     lines.push(`【已识别角色（${merged.characters.length} 名）】`)
-    const recent = merged.characters.slice(-40) // 只取最近 40 个，避免无限增长
+    const recent = merged.characters
     for (const c of recent) {
       const name = String(c.name || '')
       const role = String(c.roleWeight || '')
-      const desc = String(c.shortDescription || '').slice(0, 30)
+      const desc = String(c.shortDescription || '')
       lines.push(`- ${name}（${role}）${desc ? '：' + desc : ''}`)
     }
   }
@@ -223,7 +223,7 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
     const keep: string[] = []
     for (const k of keys) {
       const v = wv[k]
-      if (typeof v === 'string' && v.trim()) keep.push(`${k}=${v.trim().slice(0, 80)}`)
+      if (typeof v === 'string' && v.trim()) keep.push(`${k}=${v.trim()}`)
     }
     if (keep.length > 0) {
       lines.push('【已识别世界观要点】')
@@ -232,11 +232,11 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
   }
   if (merged.history?.overview?.trim()) {
     lines.push('【已识别历史要点】')
-    lines.push(merged.history.overview.trim().slice(0, 160))
+    lines.push(merged.history.overview.trim())
   }
   if (merged.codexCandidates?.length) {
     lines.push(`【已识别词条候选（${merged.codexCandidates.length} 条）】`)
-    lines.push(merged.codexCandidates.slice(-30).map(candidate => candidate.name).join('、'))
+    lines.push(merged.codexCandidates.map(candidate => candidate.name).join('、'))
   }
   return lines.join('\n')
 }
