@@ -68,6 +68,10 @@ export interface ImportSession {
   projectId: number
   /** 新任务创建时确认的落点；旧记录仍可读取，但缺失时不得执行。 */
   targetScope?: WorkspaceScope
+  /** Optional local admission key for verifying a committed file and session after a lost response. */
+  admissionUid?: string
+  /** Exact original bytes when the file and session were confirmed and archived together. */
+  originalSha256?: string
   /** 上传文件名 */
   filename: string
   /** 原文件的快速匹配标识；正式续跑另用逐块 SHA-256 核对原文。 */

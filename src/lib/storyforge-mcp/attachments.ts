@@ -1,5 +1,5 @@
-import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
-import { mcpUnavailable } from './authorization'
+import { hashNarrativeBlobV1 } from '../narrative-domain/sha256'
+import { McpActionError, mcpUnavailable } from './authorization'
 
 interface AttachmentInfo {
   id: string
@@ -10,35 +10,27 @@ interface AttachmentInfo {
   expiresAt: number
 }
 
+export async function hashMcpFile(blob: Blob, signal: AbortSignal) {
+  try {
+    return await hashNarrativeBlobV1(blob, signal)
+  } catch (error) {
+    if (signal.aborted) throw mcpUnavailable()
+    throw error
+  }
+}
+
 export class McpAttachments {
   private readonly files = new Map<string, { blob: Blob; info: AttachmentInfo }>()
 
-  async add(blob: Blob, filename: string, signal: AbortSignal) {
+  async add(blob: Blob, filename: string, signal: AbortSignal, expectedSha256?: string) {
     if (signal.aborted) throw mcpUnavailable()
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
     }
     if (this.files.size >= 8) throw Error('已有 8 个可读取的附件，请等待附件过期。')
-    const hash = createNarrativeSha256V1()
-    let sha256: string
-    try {
-      const reader = blob.stream().getReader()
-      try {
-        for (;;) {
-          if (signal.aborted) {
-            await reader.cancel()
-            throw mcpUnavailable()
-          }
-          const chunk = await reader.read()
-          if (chunk.done) break
-          hash.update(chunk.value)
-        }
-      } finally {
-        reader.releaseLock()
-      }
-      sha256 = hash.digestHex()
-    } finally {
-      hash.destroy()
+    const sha256 = await hashMcpFile(blob, signal)
+    if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
+      throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
     }
     const info: AttachmentInfo = {
       id: 'file_' + crypto.randomUUID(), filename, mimeType: blob.type,

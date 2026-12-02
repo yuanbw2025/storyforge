@@ -64,3 +64,23 @@ export function createNarrativeSha256V1() {
     },
   }
 }
+
+export async function hashNarrativeBlobV1(blob: Blob, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  const reader = blob.stream().getReader()
+  const hash = createNarrativeSha256V1()
+  try {
+    for (;;) {
+      const chunk = await reader.read()
+      if (signal?.aborted) {
+        await reader.cancel()
+        signal.throwIfAborted()
+      }
+      if (chunk.done) return hash.digestHex()
+      hash.update(chunk.value)
+    }
+  } finally {
+    reader.releaseLock()
+    hash.destroy()
+  }
+}

@@ -53,7 +53,10 @@ function validateReviewedResult(value: UnifiedParseResult): UnifiedParseResult {
   return normalizeUnified(value)
 }
 
-export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportChunkInputV1) {
+export async function confirmDocumentImportChunkV1(
+  input: ConfirmDocumentImportChunkInputV1,
+  assertCommitAuthority?: () => Promise<void>,
+) {
   input = structuredClone(input)
   const session = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   const scope = session.targetScope
@@ -164,6 +167,7 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
       }
       if (finished) next.finalReport = buildFinalReport({ ...live, ...next })
       if (!await db.importSessions.update(input.sessionId, next)) throw new Error('原导入会话已删除。')
+      if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
       return { receipt, changed: true, publishedReferenceId }
     }))
   if (committed.changed) {

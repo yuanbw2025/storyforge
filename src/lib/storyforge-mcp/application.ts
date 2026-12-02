@@ -13,8 +13,9 @@ import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
-import { McpAttachments } from './attachments'
+import { hashMcpFile, McpAttachments } from './attachments'
 import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import type { PreparedMcpDocument } from './document-import'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { PreparedMcpWorldPackage } from './world-sharing'
@@ -24,7 +25,7 @@ import {
 } from './world-map'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
+type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference | PreparedMcpDocument
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -40,6 +41,16 @@ type AdaptationConsent = {
   title?: string
   targetSpec?: object
 }
+type DocumentConsent = {
+  target?: 'project' | 'reference'
+  worldGroupName?: string
+  depth?: 'quick' | 'deep'
+  filename?: string
+  chunkIndex?: number
+  charCount?: number
+  hash?: string
+  candidateResult?: object
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -47,6 +58,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
   return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
+    || name === 'storyforge_document_import_prepare'
 }
 
 interface PendingRequest {
@@ -59,6 +71,7 @@ interface PendingRequest {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   shortNovel?: ShortNovelConsent
   adaptation?: AdaptationConsent
+  document?: DocumentConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -84,10 +97,11 @@ export interface McpApproval {
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
   adaptation?: AdaptationConsent
+  document?: DocumentConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
-    | Omit<PreparedMcpAtlasReference, 'layout'>
+    | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
@@ -101,6 +115,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   }
   if (file.kind === 'atlas-reference') {
     const { layout: _layout, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'document') {
+    const { file: _file, extracted: _extracted, ...preview } = file
     return preview
   }
   const { original: _original, ...preview } = file
@@ -133,11 +151,11 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
-      candidate: 'candidateHash' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
+      candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
       creation: command.name === 'storyforge_workspace_create' ? {
         product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
       } : undefined,
@@ -158,6 +176,7 @@ export class McpApplication {
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       shortNovel,
       adaptation,
+      document,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -224,6 +243,21 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_document_import_list': {
+          const { listMcpDocumentImports } = await import('./document-import')
+          result = { state: 'available', result: await listMcpDocumentImports(owner!, command.args.beforeSessionId) }
+          break
+        }
+        case 'storyforge_document_import_get': {
+          const { getMcpDocumentImport } = await import('./document-import')
+          result = { state: 'available', result: await getMcpDocumentImport(owner!, command.args) }
+          break
+        }
+        case 'storyforge_document_reference_list': {
+          const { listMcpDocumentReferences } = await import('./document-import')
+          result = { state: 'available', result: await listMcpDocumentReferences(owner!, command.args.afterReferenceId) }
           break
         }
         case 'storyforge_work_run_list': {
@@ -329,6 +363,33 @@ export class McpApplication {
       if (native) return { ...native, operationId: row.id }
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.name === 'storyforge_document_import_prepare' && row.nativeSourceSha256) {
+      const { readMcpPreparedDocument } = await import('./document-import')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpPreparedDocument(owner, row.id.slice(3), row.nativeSourceSha256, this.auth.signal).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_document_import_cancel' && row.nativeDocumentSessionId) {
+      const { readMcpCancelledDocument } = await import('./document-import')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpCancelledDocument(owner, row.nativeDocumentSessionId).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeDocumentSessionId && row.nativeDocumentChunkIndex !== undefined) {
+      const api = await import('./document-import')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const sessionId = row.nativeDocumentSessionId, chunkIndex = row.nativeDocumentChunkIndex
+      if (row.name === 'storyforge_document_import_parse_next' && row.nativeDocumentSourceTextHash) {
+        const actual = await api.recoverMcpDocumentCandidate(owner, sessionId, chunkIndex, row.nativeDocumentSourceTextHash)
+          .catch(() => undefined)
+        if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
+      }
+      if (row.name === 'storyforge_document_import_candidate_adopt' && row.nativeDocumentCandidateHash) {
+        const actual = await api.recoverMcpDocumentAdoption(owner, { sessionId, chunkIndex, candidateHash: row.nativeDocumentCandidateHash })
+          .catch(() => undefined)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
+    }
     if (row.name === 'storyforge_adaptation_create' && row.nativeAdaptationWorkCode) {
       const { readMcpCreatedAdaptation } = await import('./adaptation')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -458,6 +519,45 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       assertMcpOriginalAppendOwner(owner)
       pending.target = owner.work.title
+    }
+    if (command.name === 'storyforge_document_import_prepare') {
+      const { checkMcpDocumentTarget } = await import('./document-import')
+      const { kind: target, ...selection } = await checkMcpDocumentTarget(await readAuthorizedWorkspace(this.auth), command.args.target)
+      pending.document = { target, ...selection }
+    }
+    if (command.name === 'storyforge_document_import_parse_next') {
+      const { checkMcpDocumentNext } = await import('./document-import')
+      const { session, chunk } = await checkMcpDocumentNext(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: session.importTarget, filename: session.filename, chunkIndex: chunk.index,
+        charCount: chunk.charCount, hash: chunk.sourceTextHash }
+      pending.model = await captureMcpModel('import.parse-chunk')
+    }
+    if (command.name === 'storyforge_document_import_candidate_read' || command.name === 'storyforge_document_import_candidate_adopt') {
+      const { readMcpDocumentCandidate } = await import('./document-import')
+      const { session, candidate } = await readMcpDocumentCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: session.importTarget, filename: session.filename, chunkIndex: candidate.chunkIndex,
+        hash: candidate.candidateHash,
+        candidateResult: command.name === 'storyforge_document_import_candidate_adopt' ? candidate.result : undefined }
+    }
+    if (command.name === 'storyforge_document_import_original_export') {
+      const { readMcpOriginalDocument } = await import('./document-import')
+      const { session, file: original } = await readMcpOriginalDocument(await readAuthorizedWorkspace(this.auth), command.args.sessionId, this.auth.signal)
+      const hash = session.sourceSha256 ?? await hashMcpFile(original.blob, this.auth.signal)
+      if (command.args.expectedSha256 !== undefined && command.args.expectedSha256 !== hash) {
+        throw new McpActionError('conflict', 'The document does not match the requested original file digest.')
+      }
+      pending.document = { filename: original.filename, hash }
+    }
+    if (command.name === 'storyforge_document_import_cancel') {
+      const { readMcpDocumentRevision } = await import('./document-import')
+      const session = await readMcpDocumentRevision(await readAuthorizedWorkspace(this.auth), command.args)
+      if (session.status === 'done') throw new McpActionError('conflict', 'This native import already completed.')
+      pending.document = { target: session.importTarget, filename: session.filename }
+    }
+    if (command.name === 'storyforge_document_import_report_export') {
+      const { readMcpDocumentReport } = await import('./document-import')
+      const { session } = await readMcpDocumentReport(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: session.target, filename: session.title }
     }
     if (command.name === 'storyforge_work_world_derive') {
       const { checkMcpNovelWorldPreview } = await import('./derivation')
@@ -596,6 +696,9 @@ export class McpApplication {
       case 'storyforge_world_map_reference_import':
         prepared = await (await import('./atlas-reference')).prepareMcpAtlasReference(file)
         break
+      case 'storyforge_document_import_prepare':
+        prepared = await (await import('./document-import')).prepareMcpDocument(file, this.auth.signal)
+        break
       default: prepared = await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
     }
     assertMcpAuthorization(this.auth)
@@ -634,6 +737,11 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
       ...(command.name === 'storyforge_adaptation_create' ? { nativeAdaptationWorkCode: generateWorkCode() } : {}),
+      ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
+        ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
+      ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_document_import_parse_next' ? { nativeDocumentSourceTextHash: command.args.sourceTextHash } : {}),
+      ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
@@ -654,7 +762,8 @@ export class McpApplication {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
-        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode
+        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId
+        || command.name === 'storyforge_document_import_prepare'
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -714,6 +823,52 @@ export class McpApplication {
       if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()
       const { appendMcpOriginal } = await import('./original-import')
       return { state: 'committed', result: await appendMcpOriginal(this.auth, owner, file, row.nativeVolumeUid) }
+    }
+    if (command.name === 'storyforge_document_import_prepare') {
+      if (file?.kind !== 'document') throw mcpUnavailable()
+      const { createMcpDocumentImport } = await import('./document-import')
+      return { state: 'committed', result: await createMcpDocumentImport(owner, this.auth, file, command.args.target, row.id.slice(3)) }
+    }
+    if (command.name === 'storyforge_document_import_parse_next') {
+      const { parseMcpDocumentNext } = await import('./document-import')
+      return { state: 'candidate_ready', result: await parseMcpDocumentNext(owner, this.auth, command.args, pending.model) }
+    }
+    if (command.name === 'storyforge_document_import_candidate_read') {
+      const { readMcpDocumentCandidate } = await import('./document-import')
+      const { candidate } = await readMcpDocumentCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(candidate, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: candidate.sessionId, chunkIndex: candidate.chunkIndex,
+        candidateHash: candidate.candidateHash,
+        attachment: await this.attachments.add(blob, 'document-candidate-' + candidate.runId + '.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_document_import_candidate_adopt') {
+      const { adoptMcpDocumentCandidate } = await import('./document-import')
+      return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_document_import_cancel') {
+      const { cancelMcpDocument } = await import('./document-import')
+      return { state: 'committed', result: await cancelMcpDocument(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_document_import_report_export') {
+      const { session, report } = await (await import('./document-import')).readMcpDocumentReport(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([report], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { session,
+        attachment: await this.attachments.add(blob, 'storyforge-import-' + session.sessionId + '-report.txt', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_document_import_original_export') {
+      const { readMcpOriginalDocument } = await import('./document-import')
+      const { session, file: original } = await readMcpOriginalDocument(owner, command.args.sessionId, this.auth.signal)
+      if (!pending.document?.hash || original.filename !== pending.document.filename) {
+        throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
+      }
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { session,
+        attachment: await this.attachments.add(original.blob, original.filename, this.auth.signal, pending.document.hash),
+      } }
     }
     if (command.name === 'storyforge_work_world_derive') {
       if (!row.nativeWorkspaceUid) throw mcpUnavailable()

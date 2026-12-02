@@ -50,6 +50,16 @@ export interface McpToolArguments {
   storyforge_project_import_original: RequestKey
   storyforge_project_import_world_package: RequestKey
   storyforge_work_append_original: RequestKey
+  storyforge_document_import_list: { beforeSessionId?: number }
+  storyforge_document_import_get: { sessionId: number; offset?: number }
+  storyforge_document_import_prepare: RequestKey & { target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' } }
+  storyforge_document_import_parse_next: RequestKey & { sessionId: number; chunkIndex: number; sourceTextHash: string }
+  storyforge_document_import_candidate_read: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
+  storyforge_document_import_candidate_adopt: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
+  storyforge_document_import_cancel: RequestKey & { sessionId: number; expectedUpdatedAt: number }
+  storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }
+  storyforge_document_import_original_export: RequestKey & { sessionId: number; expectedSha256?: string }
+  storyforge_document_reference_list: { afterReferenceId?: number }
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }

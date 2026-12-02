@@ -11,6 +11,7 @@ import type { ImportFileBlob } from '../lib/types/import-file'
 import type { WorkspaceScope } from '../lib/types/world-ownership'
 import { resolveScope, scopeTransactionTables } from '../lib/workspace/scope'
 import { sha256BinaryV1 } from '../lib/media/blob-store'
+import { hashNarrativeBlobV1 } from '../lib/narrative-domain/sha256'
 
 interface ImportSessionStore {
   /** 当前激活的 session（null = 没跑任何任务） */
@@ -25,7 +26,11 @@ interface ImportSessionStore {
   /** 清除内存中的 current（不删除 DB） */
   clear: () => void
   /** 创建新 session 并持久化 */
-  create: (data: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
+  create: (data: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'>, options?: {
+    original: File
+    signal?: AbortSignal
+    assertCommitAuthority: () => Promise<void>
+  }) => Promise<number>
   /** 覆盖更新（部分字段） */
   patch: (sessionId: number, partial: Partial<ImportSession>) => Promise<void>
   /** 更新某个 chunk 的状态 */
@@ -79,6 +84,10 @@ export class ImportSessionAuthorityError extends Error {
 
 const SHA256 = /^[a-f0-9]{64}$/
 
+function importFileRecord(sessionId: number, filename: string, blob: Blob, fileHash: string): ImportFileBlob {
+  return { sessionId, filename, fileSize: blob.size, fileHash, blob, createdAt: now() }
+}
+
 export async function hashImportChunkTextV1(text: string): Promise<string> {
   return sha256BinaryV1(new TextEncoder().encode(text).buffer)
 }
@@ -119,6 +128,7 @@ function sameChunkIdentity(left: ChunkState, right: ChunkState): boolean {
 
 function sameImportIdentity(left: ImportSession, right: ImportSession): boolean {
   return left.id === right.id && left.projectId === right.projectId && sameScope(left.targetScope, right.targetScope) &&
+    left.admissionUid === right.admissionUid && left.originalSha256 === right.originalSha256 &&
     left.fileHash === right.fileHash && left.totalChars === right.totalChars &&
     left.totalChunks === right.totalChunks && left.chunkSize === right.chunkSize && left.importTarget === right.importTarget &&
     left.targetWorldGroupId === right.targetWorldGroupId && left.analysisDepth === right.analysisDepth &&
@@ -192,11 +202,17 @@ export async function bindImportChunkParseRunV1(
   })
 }
 
-export async function cancelImportSessionInScopeV1(input: { sessionId: number; projectId: number }): Promise<void> {
+export async function cancelImportSessionInScopeV1(input: { sessionId: number; projectId: number }, options?: {
+  expectedUpdatedAt: number
+  assertCommitAuthority: () => Promise<void>
+}): Promise<void> {
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(input.sessionId, input.projectId))
+    if (options && row.updatedAt !== options.expectedUpdatedAt)
+      throw new ImportSessionAuthorityError('导入已经变化；请重新查看原任务。')
     if (row.status === 'cancelled' || row.status === 'done') return
     await db.importSessions.update(input.sessionId, { status: 'cancelled', updatedAt: Date.now() })
+    if (options) await Dexie.waitFor(options.assertCommitAuthority())
   })
 }
 
@@ -262,9 +278,18 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
 
   clear: () => set({ current: null }),
 
-  create: async (input) => {
+  create: async (input, options) => {
     const data = structuredClone(input)
-    const row = await db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
+    const original = options?.original
+    if (data.admissionUid !== undefined || data.originalSha256 !== undefined || options) {
+      if (!original || data.filename !== original.name ||
+        !data.admissionUid || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.admissionUid) ||
+        !data.originalSha256 || await hashNarrativeBlobV1(original, options?.signal) !== data.originalSha256) {
+        throw new ImportSessionAuthorityError('导入缺少可验证的本机原件。')
+      }
+    }
+    const tables = scopeTransactionTables(db.importSessions, db.worldGroups, ...(original ? [db.importFiles] : []))
+    const row = await db.transaction('rw', tables, async () => {
       await requireImportProject(data.projectId)
       const current = await resolveScope({ projectId: data.projectId })
       if (data.targetScope && !sameScope(current, data.targetScope))
@@ -274,6 +299,10 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
         throw new ImportSessionAuthorityError('导入缺少冻结的分块原文证据。')
       await assertImportTarget(candidate, current)
       const id = await db.importSessions.add(candidate) as number
+      if (original && options) {
+        await db.importFiles.add(importFileRecord(id, original.name, original, candidate.fileHash))
+        await Dexie.waitFor(options.assertCommitAuthority())
+      }
       return { ...candidate, id }
     })
     set({ current: row })
@@ -338,17 +367,15 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
   },
 
   saveBlob: async (sessionId, filename, blob, fileHash) => {
-    const row: ImportFileBlob = {
-      sessionId,
-      filename,
-      fileSize: blob.size,
-      fileHash,
-      blob,
-      createdAt: now(),
-    }
+    const row = importFileRecord(sessionId, filename, blob, fileHash)
+    const expected = await db.importSessions.get(sessionId)
+    const originalSha256 = expected?.originalSha256 ? await hashNarrativeBlobV1(blob) : undefined
     await db.transaction('rw', db.projects, db.importSessions, db.importFiles, async () => {
       const session = await requireImportSession(sessionId)
-      if (row.fileHash !== session.fileHash) throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
+      if (row.fileHash !== session.fileHash || (session.originalSha256 &&
+        (session.originalSha256 !== originalSha256 || session.filename !== filename))) {
+        throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
+      }
       await db.importFiles.put(row)
     })
   },

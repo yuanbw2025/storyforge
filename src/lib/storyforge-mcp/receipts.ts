@@ -37,6 +37,10 @@ export interface McpReceipt {
   nativeNodeId?: number
   nativeLayoutHash?: string
   nativeAdaptationWorkCode?: string
+  nativeDocumentSessionId?: number
+  nativeDocumentChunkIndex?: number
+  nativeDocumentCandidateHash?: string
+  nativeDocumentSourceTextHash?: string
 }
 
 // These are local operation records. They contain no credentials, backup
@@ -73,7 +77,8 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeSourceSha256' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' |
-  'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode'>>
+  'nativeRunId' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
+  'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash'>>
 
 export async function updateMcpReceipt(input: {
   id: string

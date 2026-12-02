@@ -1,0 +1,288 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, readImportSessionAuthorityV1, useImportSessionStore,
+  verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
+import { readAgentRunV1 } from '../agent/run/event-store'
+import { verifyVerificationReceiptIntegrityV1 } from '../agent/run/verification-receipt'
+import { db } from '../db/schema'
+import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
+import { quickHash } from '../import/chunker'
+import { registerChunkTexts } from '../import/chunk-text-registry'
+import { planNewBlobDocumentImportV1, planNewDocumentImportV1 } from '../import/document-import-plan'
+import { confirmDocumentImportChunkV1 } from '../import/document-parse-adoption'
+import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
+import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../import/frozen-source-recovery'
+import { readOwnedImportOriginalV1 } from '../import/original-file'
+import { runSession } from '../import/pipeline'
+import { workPath } from '../home/catalog'
+import type { ImportSession, Reference } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { hashMcpFile } from './attachments'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, captureMcpModel } from './model'
+import { assertMcpOriginalAppendOwner } from './original-import'
+
+type Owner = WorkspaceOwnershipResolution
+type Target = McpToolArguments['storyforge_document_import_prepare']['target']
+type Next = McpToolArguments['storyforge_document_import_parse_next']
+type Candidate = McpToolArguments['storyforge_document_import_candidate_read']
+
+async function extractDocument(file: File, signal: AbortSignal) {
+  if (isLargeImportTextFileV1(file)) {
+    const source = await openImportBlobTextSourceV1(file, { signal })
+    if (!source.hasText) throw new Error('原文件没有可解析的正文。')
+    return { kind: 'streamed' as const, source, characters: source.totalChars, excerpt: source.preview, diagnostics: {} }
+  }
+  const { extractTextFromFile, textLayerReportLineV1 } = await import('../doc-parser')
+  const result = await extractTextFromFile(file, { signal })
+  if (result.status === 'empty') throw new Error(textLayerReportLineV1({
+    filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status,
+  }))
+  return { kind: 'text' as const, text: result.text, characters: result.rawChars, excerpt: result.text, diagnostics: {
+    pageCount: result.pageCount, sheetCount: result.sheetCount, notices: result.formatNotices, warnings: result.warnings,
+  } }
+}
+
+export async function prepareMcpDocument(file: File, signal: AbortSignal) {
+  const extracted = await extractDocument(file, signal)
+  const digest = await hashMcpFile(file, signal)
+  return { kind: 'document' as const, file, extracted, fileName: file.name, byteSize: file.size, digest,
+    sourceSnippet: extracted.excerpt.slice(0, 1_000),
+    preview: { characters: extracted.characters, ...extracted.diagnostics } }
+}
+
+export type PreparedMcpDocument = Awaited<ReturnType<typeof prepareMcpDocument>>
+
+export async function checkMcpDocumentTarget(owner: Owner, target: Target) {
+  assertMcpOriginalAppendOwner(owner)
+  if (target.kind === 'reference') return { kind: target.kind, depth: target.depth ?? 'quick' }
+  const worldGroupId = target.worldGroupId ?? null
+  await verifyImportProjectTargetGroupV1(owner.scope, worldGroupId).catch(() => { throw mcpUnavailable() })
+  const group = worldGroupId === null ? undefined : await db.worldGroups.get(worldGroupId)
+  if (worldGroupId !== null && (!group || group.projectId !== owner.scope.projectId || group.worldId !== owner.scope.worldId)) throw mcpUnavailable()
+  return { kind: target.kind, worldGroupId, worldGroupName: group?.name }
+}
+
+function belongsToWork(owner: Owner, session: ImportSession) {
+  return session.projectId === owner.scope.projectId && session.targetScope?.projectId === owner.scope.projectId
+    && session.targetScope.worldId === owner.scope.worldId && session.targetScope.workId === owner.scope.workId
+}
+
+function describeSession(owner: Owner, session: ImportSession) {
+  return {
+    sessionId: session.id, title: session.filename, target: session.importTarget, status: session.status,
+    targetWorldGroupId: session.targetWorldGroupId ?? null, analysisDepth: session.analysisDepth ?? null,
+    updatedAt: session.updatedAt, totalChars: session.totalChars, totalChunks: session.totalChunks,
+    finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
+    publishedReferenceId: session.publishedReferenceId ?? null, hasFrozenRanges: hasFrozenImportIdentityV1(session),
+    sourceSha256: session.originalSha256, path: workPath(owner, 'import-doc'),
+  }
+}
+
+async function readMcpDocumentSession(owner: Owner, sessionId: number) {
+  assertMcpOriginalAppendOwner(owner)
+  const row = await db.importSessions.get(sessionId)
+  if (!row?.id || !belongsToWork(owner, row)) throw mcpUnavailable()
+  return { ...row, id: row.id }
+}
+
+export async function listMcpDocumentImports(owner: Owner, beforeSessionId?: number) {
+  assertMcpOriginalAppendOwner(owner)
+  const items = await db.importSessions.where('projectId').equals(owner.scope.projectId).reverse()
+    .filter(session => belongsToWork(owner, session) && (beforeSessionId === undefined || (session.id ?? 0) < beforeSessionId))
+    .limit(26).toArray()
+  return { imports: items.slice(0, 25).map(session => describeSession(owner, session)),
+    nextBeforeSessionId: items.length > 25 ? items[24].id : null }
+}
+
+export async function getMcpDocumentImport(owner: Owner, { sessionId, offset = 0 }: McpToolArguments['storyforge_document_import_get']) {
+  const session = await readMcpDocumentSession(owner, sessionId)
+  const chunks = session.chunks.slice(offset, offset + 25).map(chunk => ({
+    index: chunk.index, label: chunk.label, startChar: chunk.startChar, endChar: chunk.endChar, charCount: chunk.charCount,
+    sourceTextHash: chunk.sourceTextHash, status: chunk.status, attempts: chunk.attempts, runId: chunk.durableParse?.runId,
+    receiptHash: chunk.durableParse?.confirmation?.receipt.receiptHash,
+  }))
+  return { ...describeSession(owner, session), chunks,
+    nextChunkIndex: session.chunks.find(chunk => chunk.status !== 'done')?.index ?? null,
+    nextOffset: offset + chunks.length < session.chunks.length ? offset + chunks.length : null }
+}
+
+export async function readMcpPreparedDocument(owner: Owner, admissionUid: string, expectedSha256: string, signal: AbortSignal) {
+  assertMcpOriginalAppendOwner(owner)
+  const session = await db.importSessions.where('projectId').equals(owner.scope.projectId)
+    .filter(row => row.admissionUid === admissionUid && belongsToWork(owner, row)).first()
+  if (!session?.id || session.originalSha256 !== expectedSha256) return undefined
+  await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal })
+  return { ...describeSession(owner, session), sourceSha256: expectedSha256 }
+}
+
+export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorization, file: PreparedMcpDocument, target: Target, admissionUid: string) {
+  const destination = await checkMcpDocumentTarget(owner, target)
+  assertMcpAuthorization(auth)
+  const settings = { scope: owner.scope, importTarget: destination.kind, targetWorldGroupId: destination.worldGroupId ?? null }
+  const source = file.extracted
+  const plans = source.kind === 'streamed'
+    ? (await planNewBlobDocumentImportV1({ ...settings, source: source.source, signal: auth.signal })).map(plan => ({
+      index: plan.index, startChar: plan.startChar, endChar: plan.endChar, charCount: plan.charCount,
+      label: plan.label, sourceTextHash: plan.sourceTextHash,
+    }))
+    : await Promise.all((await planNewDocumentImportV1({ ...settings, text: source.text })).map(async plan => ({
+      index: plan.index, startChar: plan.startChar, endChar: plan.endChar, charCount: plan.charCount,
+      label: plan.label, sourceTextHash: await hashImportChunkTextV1(plan.text),
+    })))
+  if (!plans.length) throw new McpActionError('invalid_input', 'The document has no usable native parse ranges.')
+  assertMcpAuthorization(auth)
+  const id = await useImportSessionStore.getState().create({
+    projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest,
+    filename: file.fileName, fileHash: source.kind === 'streamed' ? source.source.fileHash : quickHash(source.text),
+    totalChars: file.preview.characters, totalChunks: plans.length, chunkSize: plans.reduce((largest, chunk) => Math.max(largest, chunk.charCount), 1),
+    chunks: plans.map(chunk => ({ ...chunk, status: 'pending', attempts: 0 })),
+    merged: { worldview: {}, characters: [], outline: [], codexCandidates: [] }, rollingContext: '',
+    importTarget: destination.kind, targetWorldGroupId: settings.targetWorldGroupId, analysisDepth: destination.depth, status: 'pending',
+  }, { original: file.file, signal: auth.signal, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const actual = await readMcpPreparedDocument(owner, admissionUid, file.digest, auth.signal)
+  if (actual?.sessionId !== id) throw new Error('The native import and original file could not be verified.')
+  return actual
+}
+
+async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }) {
+  const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal: auth.signal })
+    .catch(() => { throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.') })
+  const file = new File([original.blob], original.filename, { type: original.blob.type })
+  const source = await extractDocument(file, auth.signal)
+  if (source.kind === 'streamed') {
+    await verifyBlobImportSourceV1(source.source, session, auth.signal)
+    await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
+    assertMcpAuthorization(auth)
+    registerBlobImportSourceV1(session.id, source.source, session.chunks)
+  } else {
+    const plans = await recoverFrozenImportSourceV1(source.text, session)
+    await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
+    assertMcpAuthorization(auth)
+    registerChunkTexts(session.id, plans)
+  }
+}
+
+export async function checkMcpDocumentNext(owner: Owner, input: Next) {
+  const session = await readMcpDocumentSession(owner, input.sessionId)
+  const chunk = session.chunks.find(item => item.status !== 'done')
+  if (!hasFrozenImportIdentityV1(session) || session.status === 'done' || session.status === 'cancelled' ||
+    chunk?.index !== input.chunkIndex || chunk.sourceTextHash !== input.sourceTextHash || chunk.durableParse ||
+    chunk.status !== 'pending' || chunk.attempts !== 0) {
+    throw new McpActionError('conflict', 'The selected document chunk changed or has already run. Read the native import status.')
+  }
+  return { session, chunk }
+}
+
+export async function parseMcpDocumentNext(owner: Owner, auth: McpAuthorization, input: Next,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
+  const { session } = await checkMcpDocumentNext(owner, input)
+  const assertBeforeDispatch = async () => {
+    assertMcpAuthorization(auth)
+    await assertMcpModelUnchanged(model)
+  }
+  await assertBeforeDispatch()
+  await restoreMcpOriginal(owner, auth, session)
+  await runSession({ projectId: owner.scope.projectId, sessionId: input.sessionId, signal: auth.signal },
+    { expectedChunkIndex: input.chunkIndex, assertBeforeDispatch })
+  const result = await recoverMcpDocumentCandidate(owner, input.sessionId, input.chunkIndex, input.sourceTextHash)
+  if (result) return result
+  throw new Error('The native document parse did not produce a verified candidate. Check the import report.')
+}
+
+export async function recoverMcpDocumentCandidate(owner: Owner, sessionId: number, chunkIndex: number, sourceTextHash: string) {
+  const session = await readMcpDocumentSession(owner, sessionId)
+  const evidence = await readDocumentImportChunkEvidenceV1({ projectId: owner.scope.projectId, sessionId, chunkIndex })
+  const candidate = evidence?.candidate
+  if (candidate?.sourceTextHash !== sourceTextHash) return undefined
+  return { ...describeSession(owner, session), chunkIndex, sourceTextHash, candidateHash: candidate.candidateHash, runId: candidate.runId }
+}
+
+export async function readMcpDocumentCandidate(owner: Owner, input: Candidate) {
+  const session = await readMcpDocumentSession(owner, input.sessionId)
+  const { sessionId, chunkIndex, candidateHash } = input
+  const evidence = await readDocumentImportChunkEvidenceV1({ projectId: owner.scope.projectId, sessionId, chunkIndex })
+  if (!evidence?.candidate || evidence.candidate.candidateHash !== candidateHash) {
+    throw new McpActionError('conflict', 'The document candidate changed or is unavailable.')
+  }
+  return { session, candidate: evidence.candidate }
+}
+
+export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candidate, 'sessionId' | 'chunkIndex' | 'candidateHash'>) {
+  const session = await readMcpDocumentSession(owner, input.sessionId)
+  const chunk = session.chunks[input.chunkIndex]
+  const link = chunk?.durableParse
+  const receipt = link?.confirmation?.receipt
+  if (chunk?.status !== 'done' || !link?.runId || !receipt || !receipt.candidateHashes.includes(input.candidateHash) ||
+    !await verifyVerificationReceiptIntegrityV1(receipt)) return undefined
+  const { projection } = await readAgentRunV1(owner.scope, link.runId)
+  if (projection.state !== 'completed' || projection.terminalReceiptHash !== receipt.receiptHash) return undefined
+  const reference = session.publishedReferenceId === undefined ? undefined : await db.references.get(session.publishedReferenceId)
+  if (session.publishedReferenceId !== undefined && (!reference || reference.importSessionId !== session.id ||
+    !await assertRecordInScope(owner.scope, 'references', reference, { owner: 'work' }))) return undefined
+  return { ...describeSession(owner, session), chunkIndex: input.chunkIndex, candidateHash: input.candidateHash, receiptHash: receipt.receiptHash,
+    reference: reference && describeReference(reference) }
+}
+
+export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthorization, input: Candidate) {
+  const { session } = await readMcpDocumentCandidate(owner, input)
+  await restoreMcpOriginal(owner, auth, session)
+  const { sessionId, chunkIndex, candidateHash } = input
+  const receipt = await confirmDocumentImportChunkV1({ projectId: owner.scope.projectId, sessionId, chunkIndex, candidateHash },
+    () => assertWorkspaceCommitAuthority(auth))
+  const actual = await recoverMcpDocumentAdoption(owner, input)
+  if (actual?.receiptHash !== receipt.receiptHash) throw new Error('The native document adoption could not be verified.')
+  return actual
+}
+
+export async function readMcpOriginalDocument(owner: Owner, sessionId: number, signal: AbortSignal) {
+  const session = await readMcpDocumentSession(owner, sessionId)
+  const file = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId, signal }).catch(() => { throw mcpUnavailable() })
+  return { session: describeSession(owner, session), file }
+}
+
+type DocumentRevision = { sessionId: number; expectedUpdatedAt: number }
+
+export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevision) {
+  const session = await readMcpDocumentSession(owner, input.sessionId)
+  if (session.updatedAt !== input.expectedUpdatedAt) {
+    throw new McpActionError('conflict', 'The native import changed. Read its latest revision.')
+  }
+  return session
+}
+
+export async function readMcpCancelledDocument(owner: Owner, sessionId: number) {
+  const session = await readMcpDocumentSession(owner, sessionId)
+  return session.status === 'cancelled' ? describeSession(owner, session) : undefined
+}
+
+export async function cancelMcpDocument(owner: Owner, auth: McpAuthorization, input: DocumentRevision) {
+  const session = await readMcpDocumentRevision(owner, input)
+  if (session.status === 'done') throw new McpActionError('conflict', 'This native import already completed.')
+  await cancelImportSessionInScopeV1({ sessionId: input.sessionId, projectId: owner.scope.projectId },
+    { expectedUpdatedAt: input.expectedUpdatedAt, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const actual = await readMcpCancelledDocument(owner, input.sessionId)
+  if (!actual) throw new Error('The native import cancellation could not be verified.')
+  return actual
+}
+
+export async function readMcpDocumentReport(owner: Owner, input: DocumentRevision) {
+  const session = await readMcpDocumentRevision(owner, input)
+  if (session.status !== 'done' || !session.finalReport) throw mcpUnavailable()
+  return { session: describeSession(owner, session), report: session.finalReport }
+}
+
+function describeReference(reference: Reference) {
+  return { referenceId: reference.id, title: reference.title, type: reference.type,
+    sourceSessionId: reference.importSessionId, analysisDepth: reference.analysisDepth, analysisStatus: reference.analysisStatus,
+    updatedAt: reference.updatedAt }
+}
+
+export async function listMcpDocumentReferences(owner: Owner, afterReferenceId = 0) {
+  assertMcpOriginalAppendOwner(owner)
+  const owned = await readOwnedRows<Reference>(owner.scope, 'references', { owner: 'work' })
+  const items = owned.filter(reference => (reference.id ?? 0) > afterReferenceId)
+    .sort((a, b) => a.id! - b.id!).slice(0, 26)
+  return { references: items.slice(0, 25).map(describeReference),
+    nextAfterReferenceId: items.length > 25 ? items[24].id : null }
+}

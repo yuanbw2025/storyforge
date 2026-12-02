@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
+import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -41,6 +42,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_import_original: '将原文导入为独立长篇',
   storyforge_project_import_world_package: '导入可编辑的独立世界副本',
   storyforge_work_append_original: '将原文追加到当前长篇',
+  storyforge_document_import_prepare: '准备文档导入并保存原件',
+  storyforge_document_import_parse_next: '用模型解析下一原文分块',
+  storyforge_document_import_candidate_read: '向连接的客户端披露文档候选',
+  storyforge_document_import_candidate_adopt: '采纳选定的文档解析候选',
+  storyforge_document_import_cancel: '取消所选文档导入并保留原件',
+  storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
+  storyforge_document_import_original_export: '向连接的客户端导出原件',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_work_export_text: '导出当前小说正文',
@@ -107,6 +115,11 @@ const FILE_CHOOSERS = {
     en: ['Choose the TXT or Markdown manuscript', 'Choose MCP import manuscript'],
     accept: '.txt,.md,text/plain,text/markdown',
   },
+  document: {
+    zh: ['选择要导入解析的文档', '选择 MCP 解析文档'],
+    en: ['Choose the document to prepare for import', 'Choose an MCP source document'],
+    accept: ACCEPT_ATTR,
+  },
   'world-package': {
     zh: ['选择 StoryForge 世界分享包', '选择 MCP 世界分享包'],
     en: ['Choose a StoryForge world package', 'Choose MCP world package'],
@@ -165,8 +178,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorldPackage = approval.name === 'storyforge_project_import_world_package' || attachingSource
   const importingOriginal = approval.name === 'storyforge_project_import_original' || appending
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
+  const choosingDocument = approval.name === 'storyforge_document_import_prepare'
   const filePicker = importingBackup ? FILE_CHOOSERS.backup : importingOriginal ? FILE_CHOOSERS.original
-    : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference'] : undefined
+    : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
+      : choosingDocument ? FILE_CHOOSERS.document : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
@@ -234,6 +249,24 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.adaptation.targetSpec, null, 2)}</pre>
       </details>}
     </div>}
+    {approval.document && <div className="mt-2 space-y-1 break-words text-sm">
+      {approval.document.filename && <p>{approval.document.filename}</p>}
+      {approval.document.target && <p>{approval.document.target === 'reference'
+        ? (zh ? '当前作品的项目参考' : 'Reference in the current work')
+        : (zh ? '当前作品与世界' : 'Current work and world')}
+      {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
+      {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
+      {approval.document.chunkIndex !== undefined && <p>{zh ? '分块' : 'Chunk'} {approval.document.chunkIndex + 1}
+        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? '字符' : 'characters'}</>}</p>}
+      {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
+      {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
+        ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
+        : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
+      {approval.document.candidateResult && <details open>
+        <summary>{zh ? '查看本次采纳的完整候选' : 'Review the exact candidate'}</summary>
+        <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.document.candidateResult, null, 2)}</pre>
+      </details>}
+    </div>}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
@@ -270,7 +303,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </label>}
     {approval.file && <div className="mt-3 space-y-1 break-words text-sm">
       <p><strong>{approval.file.fileName}</strong></p>
-      {approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
+      {'projectName' in approval.file.preview && approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
       {approval.file.kind === 'backup' ? <>
         <p>{approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
         <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
@@ -283,6 +316,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'atlas-reference' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {zh ? '个地图要素' : 'map features'}</p>
         <p className="break-all">{zh ? '布局校验' : 'Layout hash'} <code>{approval.file.preview.referenceHash}</code></p>
+      </> : approval.file.kind === 'document' ? <>
+        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
+          {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
+          {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
+        {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
+        {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{zh ? '部分页面文字极少' : 'Some pages have very little text.'}</p>}
+        <details>
+          <summary>{zh ? '查看开头的抽取结果' : 'Preview the extracted opening'}</summary>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>
+        </details>
       </> : <p>{zh
         ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
         : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}

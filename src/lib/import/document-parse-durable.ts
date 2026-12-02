@@ -143,7 +143,10 @@ async function markFailed(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, c
   return append(scope, snapshot, 'run.failed', { code, retryable: false })
 }
 
-export async function createDocumentImportChunkCandidateV1(input: ChunkInput & { signal?: AbortSignal; sourceText?: string }): Promise<DocumentImportChunkCandidateV1> {
+export async function createDocumentImportChunkCandidateV1(
+  input: ChunkInput & { signal?: AbortSignal; sourceText?: string },
+  options?: { assertBeforeDispatch: () => Promise<void> },
+): Promise<DocumentImportChunkCandidateV1> {
   input = { ...input }
   input.signal?.throwIfAborted()
   const session = await sessionFor(input), scope = session.targetScope
@@ -184,6 +187,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   if (!admission.fits) fail('完整请求超出当前模型或文档解析任务预算；未创建付费尝试，原文分块保持不变。')
   const frozenResolution = { ...resolved, config: admission.config }
   input.signal?.throwIfAborted()
+  if (options) await options.assertBeforeDispatch()
   const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex)
   const runtimeBindingHash = await bindingHash(session, input.chunkIndex, claimKey)
   let snapshot = await createAgentRunV1({
@@ -220,6 +224,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
     const link = current.chunks[input.chunkIndex]?.durableParse
     if (current.status === 'cancelled' || current.status === 'done' || link?.claimKey !== claimKey || link.runId !== snapshot.run.id ||
       getChunkText(session.id, input.chunkIndex) !== text) fail('原分块或落点已变化。')
+    if (options) await options.assertBeforeDispatch()
     input.signal?.throwIfAborted()
   }
   // The frozen entry validates its digest asynchronously. The shared transport
@@ -232,13 +237,14 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
     throw retained.report
   }
   let raw: string
+  const dispatchMetadata = options ? { ...metadata, transportRetryPolicy: 'none' as const } : metadata
   try {
     raw = entryId === 'import.reference-chunk.parse.private'
       ? await executeFrozenFormalAIEntryV1('import.reference-chunk.parse.private', formalEntry, skill,
-      'src/lib/import/document-parse-durable.ts', messages, config, { ...metadata, category: 'import.parse-chunk' },
+      'src/lib/import/document-parse-durable.ts', messages, config, { ...dispatchMetadata, category: 'import.parse-chunk' },
       input.signal, result, providerOptions, frozenResolution)
       : await executeFrozenFormalAIEntryV1('import.document-chunk.parse', formalEntry, skill,
-      'src/lib/import/document-parse-durable.ts', messages, config, { ...metadata, category: 'import.parse-chunk' },
+      'src/lib/import/document-parse-durable.ts', messages, config, { ...dispatchMetadata, category: 'import.parse-chunk' },
       input.signal, result, providerOptions, frozenResolution)
   } catch (error) {
     const retained = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })

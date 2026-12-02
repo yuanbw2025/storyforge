@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash } from 'node:crypto'
+import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 
 interface ToolResponse {
@@ -320,6 +321,136 @@ test('MCP creates and appends author-selected manuscripts and exports the native
   } finally {
     await client.close()
   }
+})
+
+test('MCP freezes an XLSX original, parses its native reference candidate and adopts it after separate approvals', async ({ page }) => {
+  test.setTimeout(150_000)
+  const model = 'storyforge-document-fixture'
+  const baseUrl = 'http://localhost:1234/v1'
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  let calls = 0
+  const adoptionText = '工作表保存了未公开的渡口货单。'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { messages: { content: string }[] }
+    expect(request.messages.some(message => message.content.includes('隐秘关系'))).toBe(true)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify({
+      worldview: { worldOrigin: adoptionText }, characters: [], outline: [],
+    }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '文档归属的长篇')
+  const foreign = await createFixture(page, 'independent-work', '不应读取文档的长篇')
+  await page.goto('./home/settings?project=' + work.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const action = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const file = dialog.getByLabel('选择 MCP 解析文档')
+    const confirmImport = dialog.getByRole('button', { name: '确认导入', exact: true })
+    const args = { requestKey: 'native-xlsx-prepare', target: { kind: 'reference', depth: 'quick' } }
+    const stage = await invoke(client, 'document_import_prepare', args)
+    expect(stage.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/当前作品的项目参考/)).toBeVisible()
+    await file.setInputFiles({ name: '空原文.txt', mimeType: 'text/plain', buffer: Buffer.from('  ') })
+    await expect(dialog.getByRole('alert')).toContainText('无可复制文本')
+    await expect(confirmImport).toBeDisabled()
+    const bytes = Buffer.from(await xlsxImportFixtureV1())
+    const digest = createHash('sha256').update(bytes).digest('hex')
+    await file.setInputFiles({ name: '潮汐清单.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: bytes })
+    await expect(dialog.getByText(/2 个工作表/).first()).toBeVisible()
+    const preview = await invoke(client, 'operation_get', { operationId: stage.operationId })
+    expect(preview.result).toMatchObject({ sha256: digest, size: bytes.length, sheetCount: 2 })
+    expect(JSON.stringify(preview.result)).not.toContain('隐秘关系')
+    await confirmImport.click()
+    const prepared = await waitForOperation(client, stage.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ status: 'pending', target: 'reference', totalChunks: 1, sourceSha256: digest })
+    const sessionId = prepared.result?.sessionId as number
+    expect(await invoke(client, 'document_import_prepare', args)).toMatchObject({ operationId: stage.operationId, state: 'committed' })
+    expect((await invoke(client, 'document_import_list')).result).toMatchObject({ imports: [{ sessionId }] })
+    expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [] })
+    expect(calls).toBe(0)
+
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    const current = await invoke(client, 'document_import_get', { sessionId })
+    expect(current.result).toMatchObject({ sessionId, sourceSha256: digest, nextChunkIndex: 0 })
+    const [{ sourceTextHash }] = current.result?.chunks as { sourceTextHash: string }[]
+    const next = { sessionId, chunkIndex: 0, sourceTextHash }
+    const request = await invoke(client, 'document_import_parse_next', { ...next, requestKey: 'native-xlsx-parse-next' })
+    expect(request.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/storyforge-document-fixture/)).toBeVisible()
+    expect(calls).toBe(0)
+    await action()
+    const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ sessionId, chunkIndex: 0, sourceTextHash })
+    expect(calls).toBe(1)
+    expect(await invoke(client, 'document_import_parse_next', { ...next, requestKey: 'native-xlsx-second-send' })).toMatchObject({ state: 'conflict' })
+    expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [] })
+
+    const candidate = { sessionId, chunkIndex: 0, candidateHash: generated.result?.candidateHash }
+    const disclose = await invoke(client, 'document_import_candidate_read', { ...candidate, requestKey: 'native-xlsx-candidate-read' })
+    expect(disclose.state).toBe('awaiting_author')
+    expect(disclose.result).toBeUndefined()
+    await action()
+    const read = await waitForOperation(client, disclose.operationId!, 'completed')
+    const exact = JSON.parse((await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString()) as object
+    expect(exact).toMatchObject({ ...candidate, sourceTextHash, result: { worldview: { worldOrigin: adoptionText } } })
+    const adopt = await invoke(client, 'document_import_candidate_adopt', { ...candidate, requestKey: 'native-xlsx-candidate-adopt' })
+    expect(adopt.state).toBe('awaiting_author')
+    await expect(dialog.getByText(new RegExp(adoptionText))).toBeVisible()
+    await action()
+    const committed = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ sessionId, status: 'done', finishedChunks: 1,
+      receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), reference: { sourceSessionId: sessionId, title: '潮汐清单' } })
+    expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [committed.result?.reference] })
+    expect(calls).toBe(1)
+    const report = await invoke(client, 'document_import_report_export', {
+      sessionId, expectedUpdatedAt: committed.result?.updatedAt, requestKey: 'native-xlsx-original-report',
+    })
+    expect(report.state).toBe('awaiting_author')
+    await action()
+    const completedReport = await waitForOperation(client, report.operationId!, 'completed')
+    expect((await readMcpAttachment(client, completedReport.result?.attachment as McpTestAttachment)).toString()).toContain('潮汐清单.xlsx')
+
+    const disclosure = await invoke(client, 'document_import_original_export', { sessionId, expectedSha256: digest, requestKey: 'native-xlsx-original' })
+    expect(disclosure.state).toBe('awaiting_author')
+    expect(disclosure.result).toBeUndefined()
+    await action()
+    const exported = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const attachment = exported.result?.attachment as McpTestAttachment
+    expect(attachment.sha256).toBe(digest)
+    expect(await readMcpAttachment(client, attachment)).toEqual(bytes)
+
+    const unused = await invoke(client, 'document_import_prepare', {
+      requestKey: 'native-text-to-cancel', target: { kind: 'project' },
+    })
+    expect(unused.state).toBe('awaiting_author')
+    await file.setInputFiles({ name: '旧版大纲.md', mimeType: 'text/markdown', buffer: Buffer.from('# 渡口草稿') })
+    await expect(confirmImport).toBeEnabled()
+    await confirmImport.click()
+    const unusedSession = await waitForOperation(client, unused.operationId!, 'committed')
+    const cancellation = { sessionId: unusedSession.result?.sessionId, expectedUpdatedAt: unusedSession.result?.updatedAt }
+    const stale = { ...cancellation, expectedUpdatedAt: (cancellation.expectedUpdatedAt as number) - 1, requestKey: 'native-stale-cancellation' }
+    expect((await invoke(client, 'document_import_cancel', stale)).state).toBe('conflict')
+    const cancellationRequest = await invoke(client, 'document_import_cancel', { ...cancellation, requestKey: 'native-text-cancel' })
+    expect(cancellationRequest.state).toBe('awaiting_author')
+    await action()
+    expect((await waitForOperation(client, cancellationRequest.operationId!, 'committed')).result)
+      .toMatchObject({ sessionId: cancellation.sessionId, status: 'cancelled', sourceSha256: unusedSession.result?.sourceSha256 })
+    expect(calls).toBe(1)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + foreign.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'document_import_get', { sessionId })).state).toBe('not_available')
+    expect((await invoke(client, 'document_import_original_export', { sessionId, requestKey: 'native-foreign-original' })).state).toBe('not_available')
+    expect((await invoke(client, 'document_reference_list')).result).toEqual({ references: [], nextAfterReferenceId: null })
+  } finally { await client.close() }
 })
 
 test('MCP reads and controls a native product production without crossing into a second World', async ({ page }) => {

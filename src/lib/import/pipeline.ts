@@ -75,7 +75,10 @@ export async function readPendingDocumentImportV1(input: { sessionId: number; pr
 
 /** An explicit start/continue can submit at most one previously unsent chunk.
  * Pending/unknown/returned attempts are read-only and never replayed. */
-export async function runSession(args: { sessionId: number; projectId: number; signal?: AbortSignal }): Promise<void> {
+export async function runSession(
+  args: { sessionId: number; projectId: number; signal?: AbortSignal },
+  options?: { expectedChunkIndex: number; assertBeforeDispatch: () => Promise<void> },
+): Promise<void> {
   args = { ...args }
   args.signal?.throwIfAborted()
   const { sessionId, projectId } = args
@@ -87,6 +90,8 @@ export async function runSession(args: { sessionId: number; projectId: number; s
   if (session.status === 'cancelled' || session.status === 'done')
     throw new ImportSessionAuthorityError('已结束的导入不能再次发送模型请求。')
   const first = session.chunks.find(chunk => chunk.status !== 'done')
+  if (options && first?.index !== options.expectedChunkIndex)
+    throw new ImportSessionAuthorityError('当前分块与已确认的下一块不一致；请重新查看导入。')
   const attach = (phase: 'running' | 'paused' | 'failed' | 'done') => status.attachSession({
     sessionId, filename: session.filename, totalChunks: session.totalChunks, phase,
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
@@ -120,7 +125,7 @@ export async function runSession(args: { sessionId: number; projectId: number; s
     attach('running')
     status.setActiveChunk(first.index, 1)
     await createDocumentImportChunkCandidateV1({ ...args, chunkIndex: first.index,
-      signal: controller.signal, sourceText: await source.read(first.index) })
+      signal: controller.signal, sourceText: await source.read(first.index) }, options)
     status.setActiveChunk(null)
     status.setPhase('paused')
     status.pushActivity('success', `第 ${first.index + 1} 块解析完成，等待你审查并确认。`, first.index)
