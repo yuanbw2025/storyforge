@@ -1,5 +1,17 @@
 # Saving, backup, and recovery
 
+## Walkthrough: restore a complete backup as a checkable copy
+
+1. Save current edits in the original environment. Open **Home → Data and backups**, verify the workspace and export complete project JSON. Confirm download completion and retain an untouched copy.
+2. Open the same data entry in the target browser/client and choose full-backup import. **Do not use prose TXT, product-release JSON or a workspace package in this entry.**
+3. Read format/reference validation before the “Import complete backup?” confirmation. This path creates a separate workspace copy and retains existing works. Do not edit version numbers or table lists to force validation.
+4. Open the restored work from the library. Check first/last chapters, recent edits, characters, world references and key images, then candidates/runs you need to continue.
+5. Plugin data can be restored, but executable plugin packages must be retained separately and reinstalled at matching versions. Check original attachments separately as described below.
+6. Move regular work only after readback. **An import-success message does not replace inspecting prose and media.** Keep the original environment and backup rather than uninstalling or clearing data to test recovery.
+
+Current main uses **database v16 / complete backup v20**. These are different version identifiers. Older numbers retained under dated history describe their historical versions.
+
+
 ## Deletion blocked by historical references
 
 If local outline or prose deletion reports a historical run reference, retain the original content and run history, then export and inspect a backup. The local deletion is rejected atomically to prevent dangling targets in future complete backups. Unreferenced content and whole-work/project deletion follow their respective confirmation flows. Preserve an already damaged backup for separate investigation. The repair merged with [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
@@ -54,7 +66,7 @@ Keep the original backup and folder; do not delete the old environment before ve
 
 Workspace import rebinds identities of local objects. Some historical run receipts may consequently become “Needs review.” This explicitly signals changed references; it does not mean historical evidence was deleted. Do not treat an old success status as current-project verification.
 
-Current main uses complete project backup format **18** and database **v14**. Import strictly validates v14, v15, both historical v16 shapes, v17, and current v18 before registered conversion. Conversion only adds missing new-table empty collections; it does not invent memories or author confirmation. Arbitrary old JSON is not supported. Preserve rejected originals and error details; see [compatibility](/en/updates/compatibility). Do not alter versions, add empty tables, or remove fields manually to force import.
+Current complete export uses **v20** with database **v16**. Import validates registered v14–v19 and current v20 formats before conversion. It only adds empty collections for newly introduced tables, not invented memories or author decisions. Arbitrary old JSON is unsupported. Preserve rejected originals and errors; see [compatibility](/en/updates/compatibility). Do not change versions, add tables or remove fields to force import.
 
 ## Changing browser, device, or address
 

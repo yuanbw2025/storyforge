@@ -5,6 +5,15 @@ lastVerified: 2026-11-25
 ---
 # AVG and visual novels
 
+## Choose an available path first
+
+- For your own dialogue and existing media, follow the [first assembly tutorial](/en/guides/avg-first-game), test both presets, then edit text, rules and stage bindings.
+- For generated images or line voice, inspect [media-production availability](/en/guides/avg-ai-media). Generation, adoption or prototype acceptance may be closed. Old readable records/playable audio do not enable new production.
+- To continue a story, choose the original save under saves/routes and check its product version. A new revision does not overwrite old saves.
+
+The experimental procedure below applies only when its production capability is enabled. Preserve drafts/media when closed; do not force it by editing backups, rule versions or run records.
+
+
 First follow [your first AVG from text/assets](/en/guides/avg-first-game) to a playable preview, then add [images/audio](/en/guides/avg-ai-media). This page retains the overview/history; the walkthroughs explain buttons, adoption order and blockers.
 
 

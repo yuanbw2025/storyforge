@@ -1,5 +1,15 @@
 # Built-in works and examples
 
+## Try an example step by step
+
+1. Open **Home → Example works**, select a product and read its model requirements. No-API examples do not require a model key; first-use email login is a separate matter.
+2. Open a reading example directly. Where offered, read the confirmation before creating an experience copy or explicitly starting. Not every example copies into your library.
+3. In interactive examples, play a short path, save, exit and resume the original save. Check clues and location. Starting a new journey is different from continuing.
+4. Edit only through a supported independent copy or your own work; a showcase player is not a general creator. Migrate progress through complete backup.
+
+Begin with the no-API Lost-Tide Bells if useful. The TTRPG Last Light uses AI KP and needs your own model connection. Preserve saves when investigating image/network errors; do not clear site data.
+
+
 ## Movement and resources in bundled examples
 
 Movement in Tide Marks and Aphelion uses actual elapsed time, avoiding the former per-frame cap at low frame rates. Keyboard, touch joystick and click navigation retain collision checks. Salt Ridge checks individual published resource hashes and preserves the version of existing journeys. Retain saves and actual errors when investigating stalls or missing resources rather than clearing browser data. Sources: [#342](https://github.com/yuanbw2025/storyforge/pull/342), [#375](https://github.com/yuanbw2025/storyforge/pull/375).

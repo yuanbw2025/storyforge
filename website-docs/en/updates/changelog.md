@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 · Follow-up review of installation, backups and model settings
+
+[Backup guidance](/en/guides/backup-restore) now consistently states database v16 / backup v20 and walks through restoring and inspecting a separate copy. Dated historical records remain. [Model configuration](/en/getting-started/model-config) explains fields, presets, routing, failure checks and the distinction between retired output settings and current service capacity.
+
+[Installation/update](/en/getting-started/install) covers installers versus portable/source packages, checksums and Git updates that preserve local edits. Examples explain starts, saves and copies; privacy text corrects agreement reading and source-activity reporting. Current maturity appears before dated notes, AVG clarifies experiment admission, and plugin guides identify merged PR/main-checkout facts. Both languages were checked against actual main `b3676f7b` code and PR state.
+
+
 ## 2026-12-02 · Detailed panel walkthroughs and shared operations
 
 Added [Home, tasks and covers](/en/guides/workspace), [companion/discussion/voice](/en/guides/assistant) and [post-chapter tools](/en/guides/longform-tools), covering state extraction, inventory history, timeline, cultivation, scene research, retrieval and saved-result verification.

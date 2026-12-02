@@ -1,5 +1,20 @@
 # Install and launch
 
+## Choose a run method before downloading
+
+- **Use it directly:** choose an installer or portable ZIP for your device. Extract the complete portable folder and run its launcher; do not run source-install commands.
+- **Update with Git or develop:** use the source route below with Node.js 24. A Source code ZIP is not a portable package with a bundled runtime.
+- **Explore the interface:** use the experience page below, checking capability and data-location limits before real writing.
+
+Compare the exact downloaded filename and digest against release `SHA256SUMS.txt`. Windows: `Get-FileHash "downloaded-file" -Algorithm SHA256`; macOS: `shasum -a 256 "downloaded-file"`; Linux: `sha256sum "downloaded-file"`. Investigate mismatches before installing.
+
+## Update an existing Git checkout
+
+Save work and export a complete backup, then run `git status --short --branch` in the source folder. Preserve local edits/custom branches and inspect differences with your Agent before updating. For a clean checkout tracking the intended remote branch, run `git fetch --all --prune`, then `git pull --ff-only`. If fast-forward is refused, inspect divergence rather than resetting or force-pushing. Run `npm ci` after dependency changes and restart at the original address.
+
+Package upgrades must retain application data. Moving from browser to client requires explicit export/import; the same account does not migrate manuscripts automatically.
+
+
 ## Email login in new clients
 
 Source and packaged versions containing this feature require email verification on first use. Existing community accounts work; verifying a new email creates an account. Downloads and Git clones remain public, and older packages are unchanged.

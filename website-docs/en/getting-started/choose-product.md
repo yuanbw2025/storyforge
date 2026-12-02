@@ -1,12 +1,12 @@
 # Choose a product
 
-> Applies to the current main branch; checked October 4, 2026. Tagged releases may not include these entries.
+> Checked against the product catalog at main `b3676f7b`, December 2, 2026. See [current capabilities](/en/features/current-capabilities).
 
 Decide what you want to deliver, then choose a product. Fiction can start directly, without completing the world engine.
 
 ![Current app home: products across the top; workspaces and settings in the sidebar](/assets/current/home-current.png)
 
-<p class="source-note">Current UI example from an isolated repository demo captured on September 15, 2026. Work names are illustrative.</p>
+<p class="source-note">Historical interface example captured September 15, 2026; work names are illustrative. Use this page’s links/tutorials for current entries.</p>
 
 | Your goal | Recommended entry | Main output |
 | --- | --- | --- |
