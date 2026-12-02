@@ -10852,6 +10852,13 @@
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
     "translationStatus": "New source candidates retain null foreign columns; collection and ownership/syntax review must finish before translation and integration.",
-    "verification": "Static source/parser/resource metadata checks only in this phase. No repeated business/model runs per language. Prior evidence is reused where unaffected."
+    "verification": "Static source/parser/resource metadata checks only in this phase. No repeated business/model runs per language. Prior evidence is reused where unaffected.",
+    "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
+    "remainingInventory": [
+      "Review non-Han fixed English copy separately from brands, units, styles and machine keys.",
+      "Collect complete JSX message frames where text and dynamic expressions form one sentence.",
+      "Finish semantic binding and use the asset classifications to prepare locale editions after translation."
+    ],
+    "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance."
   }
 }

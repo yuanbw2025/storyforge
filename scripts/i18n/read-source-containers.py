@@ -35,13 +35,15 @@ def markup_text(source):
             for name, value in attrs:
                 if value is None:
                     continue
-                match = re.search(r'(?<![\w:.-])' + re.escape(name) + r'\s*=\s*([\"\x27])(.*?)\1', raw, re.S)
+                match = re.search(r'(?<![\w:.-])' + re.escape(name) + r'\s*=\s*(?:([\"\x27])(.*?)\1|([^\s\"\x27>]+))', raw, re.S)
                 if not match:
                     continue
-                a = start + len(raw[:match.start(2)].encode('utf-16-le')) // 2
-                b = start + len(raw[:match.end(2)].encode('utf-16-le')) // 2
+                group = 2 if match.group(2) is not None else 3
+                a = start + len(raw[:match.start(group)].encode('utf-16-le')) // 2
+                b = start + len(raw[:match.end(group)].encode('utf-16-le')) // 2
                 if name.startswith((':', '@', 'v-')):
-                    segments.append({'start': a, 'end': b, 'text': value, 'kind': 'vue-expression'})
+                    segments.append({'start': a, 'end': b, 'text': value, 'kind': 'vue-expression',
+                                     'encoded': match.group(group) != value})
                 else:
                     records.append({'start': a, 'end': b, 'line': self.getpos()[0], 'kind': 'markup-attribute',
                                     'text': value, 'params': [], 'binding': 'requires-syntax-review'})
@@ -57,7 +59,13 @@ def markup_text(source):
 
         def handle_data(self, data):
             start = offset(self.getpos())
-            end = start + len(data.encode('utf-16-le')) // 2
+            line, column = self.getpos()
+            character_start = sum(len(line) for line in lines[:line - 1]) + column
+            character_end = source.find('<', character_start)
+            if character_end < 0:
+                character_end = len(source)
+            original = source[character_start:character_end]
+            end = start + len((data if self.raw_tag else original).encode('utf-16-le')) // 2
             if self.raw_tag:
                 tag, kind, lang = self.raw_tag
                 segments.append({'start': start, 'end': end, 'text': data,
@@ -70,7 +78,8 @@ def markup_text(source):
                         records.append({'start': start, 'end': end, 'line': self.getpos()[0], 'kind': 'markup-text',
                                         'text': data[cursor:match.start()].strip(), 'params': [], 'binding': 'requires-syntax-review'})
                     a = start + len(data[:match.start(1)].encode('utf-16-le')) // 2
-                    segments.append({'start': a, 'text': match[1], 'kind': 'vue-expression'})
+                    segments.append({'start': start if original != data else a, 'end': end,
+                                     'text': match[1], 'kind': 'vue-expression', 'encoded': original != data})
                     cursor = match.end()
                 records.append({'start': start, 'end': end, 'line': self.getpos()[0], 'kind': 'markup-text',
                                 'text': data[cursor:].strip(), 'params': [], 'binding': 'requires-syntax-review'})

@@ -9,6 +9,7 @@ import { parseDocument, isMap, isSeq, isScalar } from 'yaml'
 import { decodeText, findHan, areaFor } from './inventory.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
+import { parseReviews } from './check-changed-source.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -24,6 +25,50 @@ const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|archi
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
 const sourceMap = /\.(?:map|lock)$/i
+const identityProperties = new Set(['id', 'key', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
+const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
+const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
+
+/** Syntactic identities are retained; this never inspects user input at runtime. */
+function literalPurpose(node, tree) {
+  let value = node, parent = node.parent
+  while (parent && (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent)
+    || ts.isSatisfiesExpression(parent) || ts.isNonNullExpression(parent))) { value = parent; parent = parent.parent }
+  if (parent && ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) { value = parent; parent = parent.parent }
+  if (!parent) return { purpose: 'project-fixed-text' }
+  if (ts.isBinaryExpression(parent) && comparisons.has(parent.operatorToken.kind)) return { retain: 'comparison-identity' }
+  if (ts.isCaseClause(parent) && parent.expression === value) return { retain: 'enum-or-case-identity' }
+  const displayLabel = context => ({ purpose: 'protocol-display-label', context, sourceAction: 'retain-machine-value', binding: 'requires-display-mapping' })
+  if (ts.isEnumMember(parent)) return displayLabel('enum-initializer')
+  if (ts.isPropertyAssignment(parent) && parent.initializer === value) {
+    const name = parent.name.getText(tree).replace(/^["']|["']$/g, '')
+    if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
+    if (displayProperties.has(name)) return displayLabel(name)
+  }
+  if (ts.isJsxAttribute(parent)) {
+    const name = parent.name.getText(tree)
+    if (name === 'value' && parent.parent?.parent?.tagName?.getText(tree) === 'option') return displayLabel('option-value')
+    if (['id', 'name', 'key', 'className', 'href', 'src'].includes(name) || name.startsWith('data-')) return { retain: 'jsx-identity-or-resource' }
+    return { purpose: 'ui-attribute', context: name }
+  }
+  const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined
+  if (call) {
+    const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.indexOf(value) ?? -1
+    if (ts.isPropertyAccessExpression(expression)) {
+      const member = expression.name.text
+      if (argument === 0 && ['get', 'has', 'delete', 'includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf', 'match', 'matchAll', 'search', 'split', 'replace', 'replaceAll'].includes(member)) return { retain: 'lookup-or-matching-rule' }
+    }
+    if (/(?:^|\.)(?:Error|\w*Error|fail|\w*Fail\w*|reject|invalid|error)$/.test(name)) return { purpose: 'validation-or-error-message', context: name, argument }
+    return { purpose: 'project-fixed-text', context: name, argument }
+  }
+  if (ts.isJsxText(node)) return { purpose: 'ui-text' }
+  if (ts.isPropertyAssignment(parent)) {
+    const name = parent.name.getText(tree)
+    return { purpose: /prompt|instruction|userHint|systemPrompt/i.test(name) ? 'built-in-instruction' : 'project-fixed-metadata', context: name }
+  }
+  return { purpose: 'project-fixed-text', context: ts.SyntaxKind[parent.kind] }
+}
 
 export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
@@ -31,7 +76,6 @@ export function sourceDisposition(file, status) {
   if (protectedPaths.test(file)) return 'private-configuration-retained'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
-  if (status === 'archive-indexed') return 'archive-indexed-requires-binding-review'
   if (authoredWork.test(file) && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file)
     || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$|^public\/games\/[^/]+\/game\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
@@ -44,6 +88,7 @@ export function sourceDisposition(file, status) {
   if (file.startsWith('src/i18n/') && file.endsWith('.json')
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
     || file === 'public/demo-assets/last-letter/locales.json') return 'registered-language-resource'
+  if (status === 'archive-indexed') return 'archive-indexed-requires-binding-review'
   if (status !== 'text-scanned') return /\.(?:woff2?|ttf|otf|ico|icns)$/i.test(file) ? 'font-or-icon-review' : 'binary-archive-or-media-review'
   if (sourceMap.test(file)) return 'generated-or-lock-retained'
   return 'project-source'
@@ -53,12 +98,16 @@ export function sourceDisposition(file, status) {
 export function collectCodeText(file, source) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   const records = [], retained = [], comments = new Set(), literalRanges = []
-  function retain(node, kind) { retained.push({ start: node.getStart(tree), end: node.end, kind }) }
+  function retain(node, kind) {
+    if (findHan(node.getText(tree)).length) retained.push({ start: node.getStart(tree), end: node.end, kind })
+  }
   function add(node, text, kind, params = []) {
     if (!han.test(text)) return
+    const purpose = literalPurpose(node, tree)
+    if (purpose.retain) { retain(node, purpose.retain); return }
     const start = node.getStart(tree), end = node.end
     const line = tree.getLineAndCharacterOfPosition(start).line + 1
-    records.push({ start, end, line, kind, text, params, binding: 'requires-review' })
+    records.push({ start, end, line, kind, text, params, binding: 'requires-review', ...purpose })
   }
   function visit(node) {
     if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node) || ts.isJsxText(node)
@@ -74,6 +123,7 @@ export function collectCodeText(file, source) {
     if (ts.isIdentifier(node) && han.test(node.text)) retain(node, 'stable-identifier')
     if (ts.isRegularExpressionLiteral(node) && findHan(node.getText(tree)).length) { retain(node, 'matching-rule'); return }
     if (ts.isTemplateExpression(node)) {
+      for (const literal of [node.head, ...node.templateSpans.map(span => span.literal)]) literalRanges.push([literal.getStart(tree), literal.end])
       const params = node.templateSpans.map(span => span.expression.getText(tree))
       const text = node.head.text + node.templateSpans.map((span, i) => `{p${i}}` + span.literal.text).join('')
       add(node, text, 'template', params)
@@ -195,8 +245,9 @@ function markupText(file, source) {
     const lineOffset = source.slice(0, segment.start).split('\n').length - 1
     for (const [rows, target] of [[parsed.records, result.records], [parsed.retained ?? [], result.retained]]) {
       for (const row of rows) target.push({ ...row,
-        ...(row.start !== undefined ? { start: segment.start + row.start, end: segment.start + row.end }
+        ...(row.start !== undefined && !segment.encoded ? { start: segment.start + row.start, end: segment.start + row.end }
           : { start: segment.start, end: segment.end }),
+        ...(segment.encoded && row.start !== undefined ? { decodedRange: [row.start, row.end] } : {}),
         ...(row.line ? { line: lineOffset + row.line } : {}), segment: segment.kind })
     }
   }
@@ -211,10 +262,12 @@ function jsonText(file, source) {
   function visit(item, pointer) {
     if (typeof item === 'string' && han.test(item)) {
       records.push({ pointer, line: null, kind: 'json-value', text: item, params: [], binding: 'requires-owner-review' })
+    } else if (typeof item === 'string' && findHan(item).length) {
+      retained.push({ pointer, kind: 'encoded-json-value-requires-locale-review' })
     } else if (Array.isArray(item)) item.forEach((child, i) => visit(child, pointer + '/' + i))
     else if (item && typeof item === 'object') for (const [key, child] of Object.entries(item)) {
       const next = pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')
-      if (han.test(key)) retained.push({ pointer: next, kind: 'json-identity-or-field-key' })
+      if (findHan(key).length) retained.push({ pointer: next, kind: 'json-identity-or-field-key' })
       visit(child, next)
     }
   }
@@ -232,6 +285,21 @@ function plainText(file, source) {
       cursor += block.length
     }
     return { records, parseErrors: 0 }
+  }
+  if (file.endsWith('.desktop')) {
+    const records = [], retained = []; let offset = 0
+    for (const [index, line] of source.split('\n').entries()) {
+      const match = line.match(/^([^#;=]+)=([\s\S]*)$/)
+      if (findHan(line).length) {
+        if (match && /^(?:Name|GenericName|Comment|Keywords)(?:\[[\w@-]+\])?$/.test(match[1]) && han.test(match[2])) {
+          records.push({ start: offset + match[1].length + 1, end: offset + line.length, line: index + 1,
+            pointer: '/' + match[1], kind: 'desktop-localized-value', text: match[2], params: [],
+            sourceAction: /\[/.test(match[1]) ? 'retain-explicit-locale-value' : 'localize-default-value', binding: 'requires-native-projection' })
+        } else retained.push({ start: offset, end: offset + line.length, kind: /^\s*[#;]/.test(line) ? 'engineering-comment' : 'desktop-identity-requires-locale-review' })
+      }
+      offset += line.length + 1
+    }
+    return { records, retained, parseErrors: 0 }
   }
   // Non-JS languages and markup stay queued for exact syntax-aware binding.
   const records = [], retained = []
@@ -268,23 +336,49 @@ function gitFiles() {
   return [...new Set([...list(['--cached']), ...list(['--others', '--exclude-standard'])])].sort()
 }
 
-export function collectRepositorySource({ table, files, readFile }) {
+export function collectRepositorySource({ table, files, readFile, reviews = new Map() }) {
   const known = new Map(), newRows = new Map(), indexed = []
   for (const row of table.rows) if (row[0] !== pendingCatalog) for (const text of messageText(row)) {
     if (!known.has(text)) known.set(text, [])
     known.get(text).push([row[0], row[1]])
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
+  function register(file, record) {
+    const { text, ...position } = record, matches = known.get(text)
+    const encoded = record.kind === 'template'
+      ? text.split(/(\{p\d+\})/).map(part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
+    const key = '/source_' + sha(encoded).slice(0, 24)
+    if (!matches) {
+      const row = [pendingCatalog, key, encoded, null, null, null, null, null], old = previous.get(key)
+      if (old && old[2] === encoded) row.splice(3, 5, ...old.slice(3))
+      if (newRows.has(key) && newRows.get(key)[2] !== encoded) throw new Error('Source key collision')
+      newRows.set(key, row)
+    }
+    const occurrence = { ...position, textHash: sha(text),
+      references: matches ?? [[pendingCatalog, key]], reusedExistingTranslation: Boolean(matches) }
+    file.occurrences.push(occurrence)
+    return occurrence
+  }
   for (const entry of files) {
     const disposition = sourceDisposition(entry.path, entry.status)
     const file = { path: entry.path, sha256: entry.sha256, area: entry.area,
       disposition, hanLines: entry.han?.map(hit => hit.line) ?? [],
       hanSpans: entry.han?.map(hit => [hit.line, hit.spans?.map(span => [span.column, span.length, ...(span.form === 'literal' ? [] : [span.form])]) ?? []]) ?? [],
       pathHasHan: entry.pathHasHan,
-      occurrences: [], uncollectedHanLines: [] }
+      occurrences: [], uncollectedHanLines: [], uncollectedHanSpans: [] }
     if (entry.container) file.container = entry.container
     if (entry.archiveMembers) file.archiveMembers = entry.archiveMembers
     if (entry.mediaDiscovery) file.mediaDiscovery = entry.mediaDiscovery
+    if (entry.mediaReview) {
+      const { fixedText, ...review } = entry.mediaReview
+      file.mediaReview = { ...review, ...(fixedText ? { fixedText: [] } : {}) }
+    }
+    for (const caption of entry.mediaReview?.fixedText ?? []) {
+      if (!han.test(caption.text)) continue
+      const occurrence = register(file, { ...caption, params: [], kind: 'asset-overlay', purpose: 'project-fixed-artwork-caption',
+        positionUnit: 'normalized rectangle; bottom origin', binding: 'requires-localized-asset', sourceAction: 'localize-project-overlay-only' })
+      file.mediaReview.fixedText.push({ box: caption.box, textHash: occurrence.textHash, references: occurrence.references })
+    }
     indexed.push(file)
     if (disposition !== 'project-source') {
       file.hanLineCount = file.hanLines.length
@@ -293,6 +387,24 @@ export function collectRepositorySource({ table, files, readFile }) {
     }
     if (!entry.han?.length) continue
     const source = readFile(entry.path)
+    const previousReviews = reviews.get(entry.path) ?? []
+    if (previousReviews.length) file.existingReviews = previousReviews
+    const machineLines = new Map()
+    for (const review of previousReviews.filter(review => review.category === 'machine-contract')) {
+      machineLines.set(review.literalHash, (machineLines.get(review.literalHash) ?? 0) + review.count)
+    }
+    const sourceLines = source.split('\n')
+    // A complete exact-line review can identify immutable JSON witnesses. It
+    // cannot exempt unrelated strings merely because the file has some review.
+    if (entry.path.endsWith('.json') && entry.han.every(hit => {
+      const key = sha(sourceLines[hit.line - 1].trim()), count = machineLines.get(key) ?? 0
+      if (!count) return false
+      machineLines.set(key, count - 1); return true
+    })) {
+      file.disposition = 'verified-machine-contract-retained'
+      file.hanLineCount = file.hanLines.length
+      continue
+    }
     const result = code.test(entry.path) ? collectCodeText(entry.path, source)
       : entry.path.endsWith('.json') ? jsonText(entry.path, source)
         : entry.path.endsWith('.css') ? cssText(source)
@@ -300,29 +412,18 @@ export function collectRepositorySource({ table, files, readFile }) {
             : entry.path.endsWith('.py') ? pythonText(source)
               : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source) : plainText(entry.path, source)
     file.parseErrors = result.parseErrors
-    const covered = new Set()
+    const covered = new Set(), ranges = []
     file.retainedTokens = result.retained ?? []
     for (const token of file.retainedTokens) if (token.start !== undefined) {
+      ranges.push([token.start, token.end])
       const first = source.slice(0, token.start).split('\n').length
       const last = first + source.slice(token.start, token.end).split('\n').length - 1
       for (let line = first; line <= last; line++) covered.add(line)
     }
     for (const record of result.records) {
-      const { text, ...position } = record
-      const matches = known.get(text)
-      const encoded = record.kind === 'template'
-        ? text.split(/(\{p\d+\})/).map(part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
-      const key = '/source_' + sha(encoded).slice(0, 24)
-      if (!matches) {
-        const row = [pendingCatalog, key, encoded, null, null, null, null, null]
-        const old = previous.get(key)
-        if (old && old[2] === encoded) row.splice(3, 5, ...old.slice(3))
-        if (newRows.has(key) && newRows.get(key)[2] !== encoded) throw new Error('Source key collision')
-        newRows.set(key, row)
-      }
-      file.occurrences.push({ ...position, textHash: sha(text),
-        references: matches ?? [[pendingCatalog, key]], reusedExistingTranslation: Boolean(matches) })
+      register(file, record)
       if (record.start !== undefined) {
+        ranges.push([record.start, record.end])
         const start = source.slice(0, record.start).split('\n').length
         const end = start + source.slice(record.start, record.end).split('\n').length - 1
         for (let line = start; line <= end; line++) covered.add(line)
@@ -331,7 +432,18 @@ export function collectRepositorySource({ table, files, readFile }) {
     // Comments, regexes, identifiers, type contracts and encoded/unsupported
     // syntax are visible review items, never silently declared translated.
     file.uncollectedHanLines = file.hanLines.filter(line => !covered.has(line))
-    if (entry.path.endsWith('.json') && !result.parseErrors) file.uncollectedHanLines = [] // Exact JSON value pointers and retained key pointers cover the document.
+    const lineStarts = [0]
+    for (let i = source.indexOf('\n'); i >= 0; i = source.indexOf('\n', i + 1)) lineStarts.push(i + 1)
+    for (const hit of entry.han) {
+      const spans = (hit.spans ?? []).filter(span => {
+        const start = lineStarts[hit.line - 1] + span.column - 1, end = start + span.length
+        return !ranges.some(([a, b]) => start >= a && end <= b)
+      })
+      if (spans.length) file.uncollectedHanSpans.push({ line: hit.line, spans })
+    }
+    // JSON is exhaustively walked by scalar value and key pointer, including
+    // encoded identity values. These pointers replace raw character offsets.
+    if (entry.path.endsWith('.json') && !result.parseErrors) { file.uncollectedHanLines = []; file.uncollectedHanSpans = [] }
   }
   return { indexed, rows: [...newRows.values()] }
 }
@@ -343,6 +455,7 @@ function main() {
   if (inventoryArg < 0 || !args[inventoryArg + 1]) throw new Error('Usage: collect-source-text.mjs --inventory /absolute/inventory.json [--write]')
   const inventory = JSON.parse(fs.readFileSync(args[inventoryArg + 1], 'utf8'))
   const tableFile = path.join(root, 'i18n/translations.json'), table = JSON.parse(fs.readFileSync(tableFile, 'utf8'))
+  const tableByIdentity = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const entries = new Map(inventory.files.map(entry => [entry.path, entry]))
   // Generated reports and the unbound output scaffold are not source inputs;
   // excluding them prevents recursive inventories and self-hash drift.
@@ -387,7 +500,17 @@ function main() {
   const media = new Map()
   if (fs.existsSync(previousIndex)) for (const area of JSON.parse(fs.readFileSync(previousIndex, 'utf8')).areas) {
     for (const file of JSON.parse(fs.readFileSync(path.join(root, reportDirectory, area + '.json'), 'utf8')).files) {
-      if (file.mediaDiscovery) media.set(file.path, { sha256: file.sha256, discovery: file.mediaDiscovery })
+      let review = file.mediaReview
+      if (review?.fixedText) review = { ...review, fixedText: review.fixedText.map(caption => {
+        if (typeof caption.text === 'string') return caption
+        const text = (caption.references ?? []).flatMap(reference => {
+          const row = tableByIdentity.get(reference.join('\0'))
+          return row ? messageText(row) : []
+        }).find(value => sha(value) === caption.textHash)
+        if (text === undefined) throw new Error('Asset caption source is missing or changed in the master: ' + file.path)
+        return { text, box: caption.box }
+      }) }
+      if (file.mediaDiscovery || review) media.set(file.path, { sha256: file.sha256, discovery: file.mediaDiscovery, review })
     }
   }
   const mediaArg = args.indexOf('--media')
@@ -401,7 +524,9 @@ function main() {
     for (const image of JSON.parse(fs.readFileSync(args[mediaArg + 1], 'utf8'))) {
       const relative = path.isAbsolute(image.path) ? path.relative(root, image.path) : image.path
       if (relative.startsWith('../') || path.isAbsolute(relative)) throw new Error('Media evidence is outside source root')
-      media.set(relative, { sha256: image.sha256, discovery: {
+      const previous = media.get(relative)
+      media.set(relative, { sha256: image.sha256,
+        ...(previous?.sha256 === image.sha256 && previous.review ? { review: previous.review } : {}), discovery: {
         method: 'Apple Vision accurate offline OCR; zh-Hans, zh-Hant, en-US; no language correction',
         status: image.error ? 'ocr-error-requires-review' : 'ocr-only-requires-visual-owner-review',
         recognizedLines: image.lines?.length ?? 0,
@@ -413,12 +538,39 @@ function main() {
       } })
     }
   }
+  const assetReviewArg = args.indexOf('--asset-reviews')
+  if (assetReviewArg >= 0) {
+    if (!args[assetReviewArg + 1]) throw new Error('Missing --asset-reviews JSON path')
+    for (const review of JSON.parse(fs.readFileSync(args[assetReviewArg + 1], 'utf8'))) {
+      if (!review.path || path.isAbsolute(review.path) || review.path.split('/').includes('..')
+        || !/^[a-f0-9]{64}$/.test(review.sha256) || !review.classification || !review.reason || !review.method
+        || (review.fixedText ?? []).some(row => typeof row.text !== 'string' || !row.text.trim()
+          || !Array.isArray(row.box) || row.box.length !== 4 || row.box.some(n => !Number.isFinite(n) || n < 0 || n > 1))) throw new Error('Invalid asset review')
+      for (const proof of review.evidence ?? []) {
+        if (!proof.path || path.isAbsolute(proof.path) || proof.path.split('/').includes('..')
+          || !/^[a-f0-9]{64}$/.test(proof.sha256) || sha(fs.readFileSync(path.join(root, proof.path))) !== proof.sha256) throw new Error('Stale asset source evidence: ' + proof.path)
+      }
+      const previous = media.get(review.path)
+      media.set(review.path, { sha256: review.sha256, review: { ...review, path: undefined, sha256: undefined },
+        ...(previous?.sha256 === review.sha256 && previous.discovery ? { discovery: previous.discovery } : {}) })
+    }
+  }
   for (const file of files) {
     const evidence = media.get(file.path)
-    if (evidence?.sha256 === file.sha256) file.mediaDiscovery = evidence.discovery
+    if (evidence?.sha256 === file.sha256) {
+      if (evidence.discovery) file.mediaDiscovery = evidence.discovery
+      if (evidence.review) file.mediaReview = evidence.review
+    }
   }
   const sourceEntries = new Map(files.map(file => [file.path, file]))
-  const result = collectRepositorySource({ table, files, readFile: file => {
+  const validatedReviews = new Map()
+  for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
+    if (sourceEntries.get(review.file)?.sha256 !== review.contentHash
+      || !review.evidence.every(proof => sourceEntries.get(proof.path)?.sha256 === proof.sha256)) continue
+    if (!validatedReviews.has(review.file)) validatedReviews.set(review.file, [])
+    validatedReviews.get(review.file).push(review)
+  }
+  const result = collectRepositorySource({ table, files, reviews: validatedReviews, readFile: file => {
     if (archiveSources.has(file)) return archiveSources.get(file)
     const bytes = fs.readFileSync(path.join(root, file))
     if (sha(bytes) !== sourceEntries.get(file).sha256) throw new Error('Source changed during collection: ' + file)
@@ -436,9 +588,14 @@ function main() {
     retainedCodeTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens?.length ?? 0), 0),
     localeRuleReviewTokens: result.indexed.reduce((n, file) => n + (file.retainedTokens ?? []).filter(token => /matching-rule|requires-locale-review/.test(token.kind)).length, 0),
     uncollectedHanLines: result.indexed.reduce((n, file) => n + file.uncollectedHanLines.length, 0),
+    uncollectedHanSpans: result.indexed.reduce((n, file) => n + file.uncollectedHanSpans.reduce((n, hit) => n + hit.spans.length, 0), 0),
     archiveMembers: files.filter(file => file.container).length,
     offlineOcrImages: result.indexed.filter(file => file.mediaDiscovery).length,
     offlineOcrImagesWithHan: result.indexed.filter(file => file.mediaDiscovery?.hanLines.length).length,
+    classifiedMediaFiles: result.indexed.filter(file => file.mediaReview).length,
+    mediaRequiringLocalizedResources: result.indexed.filter(file => /needs-localized|needs-localization/.test(file.mediaReview?.classification ?? '')).length,
+    unclassifiedMediaFiles: result.indexed.filter(file => ['binary-archive-or-media-review', 'font-or-icon-review'].includes(file.disposition) && !file.mediaReview).length,
+    reusedSourceReviewFiles: result.indexed.filter(file => file.existingReviews).length,
     mediaOrArchiveReviewFiles: result.indexed.filter(file => /review$/.test(file.disposition)).length }
   if (write) {
     const nextRows = [...table.rows.filter(row => row[0] !== pendingCatalog), ...result.rows]
@@ -452,7 +609,9 @@ function main() {
         + records.map(record => JSON.stringify(record)).join(',\n') + '\n]}\n')
     }
     fs.writeFileSync(path.join(target, 'index.json'), JSON.stringify({ schema: 'storyforge-i18n-source-index.v1',
-      head: inventory.head, phase: 'collecting-not-yet-translating', table: 'i18n/translations.json',
+      head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
+      sourceState: 'working-copy-content-hashes', inventoryBaseHead: inventory.head,
+      phase: 'collecting-not-yet-translating', table: 'i18n/translations.json',
       pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, areas: [...groups.keys()].sort(),
       boundaries: ['Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.',
         'Collected candidates require syntax/ownership binding review before integration; missing translations stay null.',
