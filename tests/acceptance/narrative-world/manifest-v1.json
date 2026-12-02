@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261202-service-capacity-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
+        "sha256": "6113eb5ddc0f31b000ada1974e69e2ee90cdcca004c3452c436312e150ec5f25",
+        "note": "Preserve the previous receipt before retiring application token quotas. Corpus, findings, query/edit outcomes and thresholds are unchanged; budget controls now verify complete reads without token rejection."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-ws-v2.json",
         "sha256": "61b0d1939898afa29d35fd31a64fc8b27d5685a313756f0ea0da007f24b4ba4c",
