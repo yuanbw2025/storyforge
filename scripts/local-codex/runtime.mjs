@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
+import { isAbsolute, join, resolve } from 'node:path'
 
 // Reuse Codex's credential store; never read/copy its tokens or modify its config.
 export const ISOLATION = {
@@ -88,8 +88,13 @@ export class CodexTurnError extends Error {
   }
 }
 export class CodexRuntime {
-  constructor({ executable = process.env.STORYFORGE_CODEX_BIN || 'codex', spawnProcess = spawn } = {}) {
+  constructor({
+    executable = process.env.STORYFORGE_CODEX_BIN || 'codex',
+    spawnProcess = spawn,
+    useGlobalInstructions = process.env.STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS === '1',
+  } = {}) {
     this.executable = executable; this.spawnProcess = spawnProcess
+    this.useGlobalInstructions = useGlobalInstructions === true
     this.pending = new Map(); this.listeners = new Set(); this.sequence = 0
   }
   async start() {
@@ -101,6 +106,12 @@ export class CodexRuntime {
     this.cwd = mkdtempSync(join(tmpdir(), 'storyforge-codex-'))
     const overrides = Object.entries({ ...ISOLATION, ...disabledServers }).flatMap(([k, v]) => ['-c', `${k}=${toml(v)}`])
     const env = { ...process.env }
+    // Check the global sources for the same Codex home the child inherits.
+    const codexHome = env.CODEX_HOME ? resolve(this.cwd, env.CODEX_HOME) : join(homedir(), '.codex')
+    this.globalInstructionSources = new Set([
+      join(codexHome, 'AGENTS.md'),
+      join(codexHome, 'AGENTS.override.md'),
+    ])
     // Do not inherit a paid API override or a parent chat's execution identity.
     for (const key of ['OPENAI_API_KEY', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_THREAD_ID', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE', 'OPENAI_BASE_URL']) delete env[key]
     this.child = this.spawnProcess(this.executable, ['app-server', '--listen', 'stdio://', ...overrides], {
@@ -213,7 +224,22 @@ export class CodexRuntime {
         ].join('\n\n'),
       })
       threadId = started.thread.id
-      if (started.model !== input.model || started.modelProvider !== 'storyforge-subscription' || !Array.isArray(started.instructionSources) || started.instructionSources.length) throw new Error('Codex 模型或上下文隔离检查失败；已停止生成。')
+      if (started.model !== input.model || started.modelProvider !== 'storyforge-subscription') {
+        throw new Error('Codex 实际模型或提供商与 StoryForge 的请求不一致；未发送生成请求。')
+      }
+      const { instructionSources } = started
+      if (!Array.isArray(instructionSources)) {
+        throw new Error('Codex 未返回可核验的指令来源列表；未发送生成请求。')
+      }
+      if (instructionSources.length) {
+        const [source] = instructionSources
+        const isGlobalSource = instructionSources.length === 1 && typeof source === 'string'
+          && isAbsolute(source) && this.globalInstructionSources.has(source)
+        if (!isGlobalSource) throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
+        if (!this.useGlobalInstructions) {
+          throw new Error('Codex 会话加载了本机全局指令。当前 StoryForge 服务未启用该来源；未发送生成请求。')
+        }
+      }
       if (signal.aborted) throw new Error('请求已取消。')
       const completion = new Promise((resolve, reject) => {
         const abort = (reason = '请求已取消；未完成内容不会成为正式候选。') => {
