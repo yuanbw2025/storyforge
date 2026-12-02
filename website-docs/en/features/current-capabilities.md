@@ -1,5 +1,20 @@
 # Current capabilities and maturity
 
+## Examples are not general-purpose capability
+
+[Fog Harbor: The Lost-Tide Bells (雾港：失潮钟声)](/en/guides/examples) is a prepared, no-API work with text-adventure and AVG modes. Being fully playable does not mean all general-purpose game-production capabilities are complete.
+
+## Shared boundaries
+
+- Core creative data is primarily local; back up before changing environments.
+- AI uses your model service and may incur charges; authors review and confirm candidates.
+- World/work references have explicit versions; later changes do not automatically synchronize everywhere.
+- There is no promise that AI never forgets, works never contradict themselves, or commercial-ready results are automatic.
+
+Engineering evidence: [Product catalog](https://github.com/yuanbw2025/storyforge/blob/c101170c/src/lib/product/product-catalog.ts) · [Capability baseline](https://github.com/yuanbw2025/storyforge/blob/c101170c/docs/roadmap/CAPABILITY-BASELINE.md).
+
+All local branches were also inspected. [Pending development](/en/updates/development-status) separates unmerged work, local-only changes, and historical changes whose equivalence still needs review; these are not counted as delivered mainline capabilities above.
+
 ## November 27 follow-up: covers, complete materials and source editing
 
 Longform work cards now generate one AI cover, preview it for explicit adoption, and recover returned images or saved responses. See [work covers](/en/features/longform/planning) for current image connections and charges. Old quotas in shared long-content, node and review paths are removed; check automatic output, unknown service capacity and historical tasks in [model configuration](/en/getting-started/model-config). Setting/reference/Codex long fields expand safe Markdown reading and source editing. Project-reference import adds within-work duplicate hints, and My feedback updates offline status promptly. #695 removes old API output settings and remaining review caps; #696 candidate reading waits for actual draft persistence (#681/#685/#688/#689/#691/#692/#693/#694/#695/#696).
@@ -34,18 +49,3 @@ This review reaches `c101170c`. Product maturity has not been promoted merely be
 | [AVG](/en/features/interactive/avg) | Preview | Image/audio production, local processing, presentation, prototypes, and recovery; professional narrative/audiovisual quality needs per-work acceptance |
 | [Text open world](/en/features/interactive/open-world) | Preview / in development | Dedicated production, player UI, runtime AI, and Salt Ridge showcase are connected; real-provider calibration and human acceptance of both endings remain |
 | Community marketplace | Experimental | Hidden by default; public accounts, cloud sync, and commercial services are not current commitments |
-
-## Examples are not general-purpose capability
-
-[Fog Harbor: The Lost-Tide Bells (雾港：失潮钟声)](/en/guides/examples) is a prepared, no-API work with text-adventure and AVG modes. Being fully playable does not mean all general-purpose game-production capabilities are complete.
-
-## Shared boundaries
-
-- Core creative data is primarily local; back up before changing environments.
-- AI uses your model service and may incur charges; authors review and confirm candidates.
-- World/work references have explicit versions; later changes do not automatically synchronize everywhere.
-- There is no promise that AI never forgets, works never contradict themselves, or commercial-ready results are automatic.
-
-Engineering evidence: [Product catalog](https://github.com/yuanbw2025/storyforge/blob/c101170c/src/lib/product/product-catalog.ts) · [Capability baseline](https://github.com/yuanbw2025/storyforge/blob/c101170c/docs/roadmap/CAPABILITY-BASELINE.md).
-
-All local branches were also inspected. [Pending development](/en/updates/development-status) separates unmerged work, local-only changes, and historical changes whose equivalence still needs review; these are not counted as delivered mainline capabilities above.

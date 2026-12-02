@@ -1,47 +1,5 @@
 # Longform: outlines, scene beats, and prose
 
-## December 1: Read character introductions, author notes and notes
-
-Secondary-character introductions, chapter author notes and note content now support safe Markdown reading. Editing retains complete source and original domain saving; names, identifiers, enums and active input are not rendered automatically. Failed saves keep drafts (#905). Cancelling a large paste before confirmation ends normally without changing prose/database. Actual parsing failures remain visible rather than becoming adoptable drafts (#892).
-
-
-## November 29: Confirm prose, note and summary persistence
-
-Automatic drafts, manual prose saves and status saves verify the current chapter and actual update. Missing/cross-work chapters or zero-row updates no longer report success. New input and composition tails entered while waiting remain; failures keep the draft for explicit retry. Volume/chapter summaries, outline previews, author notes, scene outlines and story arcs/stages also show actual field persistence; wait before closing (#732/#740/#743/#758/#767).
-
-Character/outline/scene long descriptions, work synopsis, creative rules and world candidates expand safe Markdown reading with original source editors. Names, numbers, enums and JSON do not automatically become Markdown. A normal same-field rerender no longer cancels the first edit click; double-click selection protection remains. Dense long-chapter input avoids unnecessary index allocation; measured performance is not acceptance on every device (#699/#701/#702/#703/#725/#810).
-
-
-## November 27 follow-up: long prose instructions and automatic output
-
-The prose copilot accepts complete long instructions without requiring the tail to be removed for an old fixed length cap. New requests do not reuse old API output caps from global, preset or per-call configurations. Output follows verified service capability; the service decides when that capability is unknown. To control manuscript length, use the task's length target and inspect the actual draft; a target does not guarantee completion in one response.
-
-Whole-chapter quality reviews/rechecks preserve complete long reports, strengths and issue lists. Report structure, quotation positions, work permissions and author adoption remain checked. Unknown original requests are not automatically resent; historical tasks recover from saved evidence. Based on #695; see [usage](/en/guides/token-cost) for charges.
-
-
-## November 27: duplicated-prose review and Markdown adoption
-
-When a model repeats prose around a reasoning separator, the full response now remains a reviewable candidate. Do not adopt the duplicated whole: compare both portions, use the offered Keep later portion action to create an author-revised candidate, then explicitly adopt. Reload retains the original response; selecting a portion adds no model request. Incomplete replies/other validation failures retain their actual status. Based on #668.
-
-Generation/continuation candidates in Markdown preview/source first pass existing version checks and the adoption transaction, then synchronize the current session. They no longer silently return because a rich-text reference is absent. Failures retain originals/candidates; resolve the message before retrying. Long-chapter input caches unchanged fragments to reduce whole-document reparsing per key; save, undo/redo and formatting retain their rules. Based on #671/#677.
-
-## November 25: three editing modes and prose length
-
-Independent longform chapters offer Rich text, Live preview and Markdown source. New empty chapters default to preview; existing nonempty chapters retain rich text. Short fiction, world narratives and unresolved ownership do not admit this switch. Source and preview share undo history; switching to rich text first saves the draft and starts a new undo segment. If saving fails, retain the draft and resolve the message before switching. Headings support levels one through six.
-
-Large pastes show a character count and Confirm/Cancel paste. Confirmation enters the existing draft/save flow; cancellation, chapter changes or leaving do not leave a partial paste. Selection AI in Markdown still uses candidate review and explicit adoption; unsupported ranges reject previews. Externally committed prose synchronizes into the same session; resolve conflicts while retaining unsaved drafts. Based on #591/#603/#609/#612/#620; #616 supplies path evidence, not another feature.
-
-Generation/continuation use length controls and actual body/new-fragment counts. Revisions for unmet explicit intent must improve deviation; complete rounds and the best draft are recoverable. Unknown requests are not resent; edit and explicitly adopt. Prose copilots, whole-volume plans and outlines use actual connection capacity while retaining explicit author limits. Based on #592/#597/#602/#604. See [models](/en/getting-started/model-config) for budget semantics.
-
-## November 13: saving, recovery and usage checks
-
-Before renaming an entity, review affected content for the initiating work and confirm explicitly. Switching works or editing the new name requires a fresh preview. Prose, state and undo records check the original work and stable identities instead of including another work’s chapters. Source: [#352](https://github.com/yuanbw2025/storyforge/pull/352).
-
-Zero-width search advances safely through prose containing emoji. After recovering a review/revision candidate, switching chapters or workspaces immediately hides the previous chapter's prose, candidate and adopt/finish actions. Return to its original chapter to continue the saved candidate. Review input remains chapter-owned and late results do not refresh another chapter. Context preview shows the actual content fixed for this operation. Sources: [#302](https://github.com/yuanbw2025/storyforge/pull/302), [#404](https://github.com/yuanbw2025/storyforge/pull/404), [#442](https://github.com/yuanbw2025/storyforge/pull/442).
-
-
-
-
 ## Outline diagnosis and selective rewriting
 
 Open AI chapter-outline diagnosis, start diagnosis, then expand an issue to choose AI repair, manual editing or ignore. A valid empty issue list reports that this diagnosis located no issue so the author can continue reviewing the original. Empty responses, invalid reports and call failures show their actual errors. Inspect any received raw response before explicitly restarting diagnosis or rewriting.
@@ -174,3 +132,42 @@ In generation previews and run details, expand Prompt and style sources / overri
 When generating detailed chapter plans in chunks from Outline and chapter plans, preserve existing candidates. If a predecessor snapshot or source notice appears, read the error, check the target chapter and related content, address the cause, then explicitly retry from the original action. Do not clear the work or disable validation. Review and adopt the completed candidate explicitly.
 
 [PR #171](https://github.com/yuanbw2025/storyforge/pull/171) preserves the predecessor candidate text needed by chunked generation, fixing interruptions caused by missing snapshots after context truncation. Actual candidate or source changes still block the operation and require another review.
+
+## December 1: Read character introductions, author notes and notes
+
+Secondary-character introductions, chapter author notes and note content now support safe Markdown reading. Editing retains complete source and original domain saving; names, identifiers, enums and active input are not rendered automatically. Failed saves keep drafts (#905). Cancelling a large paste before confirmation ends normally without changing prose/database. Actual parsing failures remain visible rather than becoming adoptable drafts (#892).
+
+
+## November 29: Confirm prose, note and summary persistence
+
+Automatic drafts, manual prose saves and status saves verify the current chapter and actual update. Missing/cross-work chapters or zero-row updates no longer report success. New input and composition tails entered while waiting remain; failures keep the draft for explicit retry. Volume/chapter summaries, outline previews, author notes, scene outlines and story arcs/stages also show actual field persistence; wait before closing (#732/#740/#743/#758/#767).
+
+Character/outline/scene long descriptions, work synopsis, creative rules and world candidates expand safe Markdown reading with original source editors. Names, numbers, enums and JSON do not automatically become Markdown. A normal same-field rerender no longer cancels the first edit click; double-click selection protection remains. Dense long-chapter input avoids unnecessary index allocation; measured performance is not acceptance on every device (#699/#701/#702/#703/#725/#810).
+
+
+## November 27 follow-up: long prose instructions and automatic output
+
+The prose copilot accepts complete long instructions without requiring the tail to be removed for an old fixed length cap. New requests do not reuse old API output caps from global, preset or per-call configurations. Output follows verified service capability; the service decides when that capability is unknown. To control manuscript length, use the task's length target and inspect the actual draft; a target does not guarantee completion in one response.
+
+Whole-chapter quality reviews/rechecks preserve complete long reports, strengths and issue lists. Report structure, quotation positions, work permissions and author adoption remain checked. Unknown original requests are not automatically resent; historical tasks recover from saved evidence. Based on #695; see [usage](/en/guides/token-cost) for charges.
+
+
+## November 27: duplicated-prose review and Markdown adoption
+
+When a model repeats prose around a reasoning separator, the full response now remains a reviewable candidate. Do not adopt the duplicated whole: compare both portions, use the offered Keep later portion action to create an author-revised candidate, then explicitly adopt. Reload retains the original response; selecting a portion adds no model request. Incomplete replies/other validation failures retain their actual status. Based on #668.
+
+Generation/continuation candidates in Markdown preview/source first pass existing version checks and the adoption transaction, then synchronize the current session. They no longer silently return because a rich-text reference is absent. Failures retain originals/candidates; resolve the message before retrying. Long-chapter input caches unchanged fragments to reduce whole-document reparsing per key; save, undo/redo and formatting retain their rules. Based on #671/#677.
+
+## November 25: three editing modes and prose length
+
+Independent longform chapters offer Rich text, Live preview and Markdown source. New empty chapters default to preview; existing nonempty chapters retain rich text. Short fiction, world narratives and unresolved ownership do not admit this switch. Source and preview share undo history; switching to rich text first saves the draft and starts a new undo segment. If saving fails, retain the draft and resolve the message before switching. Headings support levels one through six.
+
+Large pastes show a character count and Confirm/Cancel paste. Confirmation enters the existing draft/save flow; cancellation, chapter changes or leaving do not leave a partial paste. Selection AI in Markdown still uses candidate review and explicit adoption; unsupported ranges reject previews. Externally committed prose synchronizes into the same session; resolve conflicts while retaining unsaved drafts. Based on #591/#603/#609/#612/#620; #616 supplies path evidence, not another feature.
+
+Generation/continuation use length controls and actual body/new-fragment counts. Revisions for unmet explicit intent must improve deviation; complete rounds and the best draft are recoverable. Unknown requests are not resent; edit and explicitly adopt. Prose copilots, whole-volume plans and outlines use actual connection capacity while retaining explicit author limits. Based on #592/#597/#602/#604. See [models](/en/getting-started/model-config) for budget semantics.
+
+## November 13: saving, recovery and usage checks
+
+Before renaming an entity, review affected content for the initiating work and confirm explicitly. Switching works or editing the new name requires a fresh preview. Prose, state and undo records check the original work and stable identities instead of including another work’s chapters. Source: [#352](https://github.com/yuanbw2025/storyforge/pull/352).
+
+Zero-width search advances safely through prose containing emoji. After recovering a review/revision candidate, switching chapters or workspaces immediately hides the previous chapter's prose, candidate and adopt/finish actions. Return to its original chapter to continue the saved candidate. Review input remains chapter-owned and late results do not refresh another chapter. Context preview shows the actual content fixed for this operation. Sources: [#302](https://github.com/yuanbw2025/storyforge/pull/302), [#404](https://github.com/yuanbw2025/storyforge/pull/404), [#442](https://github.com/yuanbw2025/storyforge/pull/442).

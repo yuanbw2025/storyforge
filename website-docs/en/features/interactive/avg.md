@@ -5,22 +5,8 @@ lastVerified: 2026-11-25
 ---
 # AVG and visual novels
 
-## November 25: compact library and production pages
+First follow [your first AVG from text/assets](/en/guides/avg-first-game) to a playable preview, then add [images/audio](/en/guides/avg-ai-media). This page retains the overview/history; the walkthroughs explain buttons, adoption order and blockers.
 
-The library has compact New/search tools, no-result feedback and Clear search. Long titles wrap; production/assembly reduce repeated spacing and examples use an AVG-private compact wrapper. Player stage/text sizing, save conflicts, explicit start, candidate confirmation and publication retain their behavior. Based on #585.
-
-## November 19: draft deletion and libraries
-
-TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
-
-## November 13: saving, recovery and usage checks
-
-Quick save reports completion only after its checkpoint is actually written, and remains available during audio-state updates. Recovery/continuation does not regenerate saved results; changed assets are rechecked against their version. Local foreground processing checks the actual installed tool and result; missing valid output cannot be represented by an old image or placeholder. Sources: [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#401](https://github.com/yuanbw2025/storyforge/pull/401), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
-
-
-> Preview: author workbench, production revision, release, and player saves are connected. Generated literary and audiovisual quality still require per-work acceptance.
-
-Entry: AVG → Library (AVG → 作品库). Try the [no-API built-in work](/en/guides/examples) first to understand the stage and choices.
 
 ## Recommended workflow
 
@@ -54,3 +40,20 @@ Use a [complete backup](/en/guides/backup-restore) for transfer and inspect medi
 Built-in works use prepared story and assets to demonstrate a playable result. This does not mean arbitrary worlds automatically produce comparable quality. Audiovisual assets require lawful sources and actual service support.
 
 Continue: [Shared interactive workflow](/en/features/interactive/) · [Backup and recovery](/en/guides/backup-restore).
+
+## November 25: compact library and production pages
+
+The library has compact New/search tools, no-result feedback and Clear search. Long titles wrap; production/assembly reduce repeated spacing and examples use an AVG-private compact wrapper. Player stage/text sizing, save conflicts, explicit start, candidate confirmation and publication retain their behavior. Based on #585.
+
+## November 19: draft deletion and libraries
+
+TTRPG and AVG libraries provide confirmed deletion; text-adventure production permits deletion only of unexecuted drafts. Back up and check the target first: confirmation is irreversible. Original worlds/novels and other works are retained. Executed, changed or out-of-scope targets are rejected; refreshing does not bypass those checks. Based on #466.
+
+## November 13: saving, recovery and usage checks
+
+Quick save reports completion only after its checkpoint is actually written, and remains available during audio-state updates. Recovery/continuation does not regenerate saved results; changed assets are rechecked against their version. Local foreground processing checks the actual installed tool and result; missing valid output cannot be represented by an old image or placeholder. Sources: [#320](https://github.com/yuanbw2025/storyforge/pull/320), [#401](https://github.com/yuanbw2025/storyforge/pull/401), [#429](https://github.com/yuanbw2025/storyforge/pull/429).
+
+
+> Preview: author workbench, production revision, release, and player saves are connected. Generated literary and audiovisual quality still require per-work acceptance.
+
+Entry: AVG → Library (AVG → 作品库). Try the [no-API built-in work](/en/guides/examples) first to understand the stage and choices.

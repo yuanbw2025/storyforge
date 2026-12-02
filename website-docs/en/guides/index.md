@@ -1,5 +1,8 @@
 # Usage guides
 
+Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
+
+
 Find the task you want to complete:
 
 | Task | Read |

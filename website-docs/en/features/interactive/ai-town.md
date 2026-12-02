@@ -1,30 +1,24 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-11-25
+lastVerified: 2026-12-02
 ---
 # Epilogue AI town
 
-## November 25: director-task input capacity
+## Build and observe a town life cycle
 
-Director tasks assemble resident state, events and memory using evidenced bound-connection capacity, with the same budget in the contract and request. The 20k value remains an unknown/default reference; it does not enlarge author limits or bypass admission. Knowledge, event versions, explicit start and life-save rules remain; larger capacity does not establish long-run quality or cost acceptance. Based on #638.
+1. Create in AI town library, select a sealed world and state player identity/goal in Ending and life. Start with a few residents and one cycle.
 
-## November 23: library search and compact authoring
+2. Specify residence, work/rest schedules and interaction boundaries in Residents/places and Schedule/life rules. Check world/media sources and consult on gaps.
 
-New and search sit in the library toolbar. Use Clear search when no work matches; an empty library still offers a new production plan or community works. Current page/work titles remain visible with long-title wrapping. Forms, actions and community cards use tighter spacing, with single-column mobile forms. Player name retains its editable, resizable textarea and original 1,000-character limit. Work versions and life saves remain separate; source selection, explicit start, save-conflict handling and publication keep their existing rules. Based on [#582](https://github.com/yuanbw2025/storyforge/pull/582).
+3. Confirm/start production and inspect residents, schedules/events, town/facilities and candidates. Resolve missing dependencies before playtesting; visible names are not a release.
 
-## November 21: source-consultation readback
+4. Save an eligible release and Play → Enter town. Advance time/action once and inspect locations/events/conversation against confirmed schedules.
 
-When source consultation and saved-draft hydration finish in the same batch, newly loaded world-resource selections are no longer overwritten by old empty selections. Work switching/explicit loading still update the target form. Confirm saving after changing sources; frozen worlds and formal start remain unchanged. Based on [#519](https://github.com/yuanbw2025/storyforge/pull/519).
+5. Inspect relationships/history under Neighborhood changes/Town archive and resume the same life save. Offline catch-up is not continuous server simulation. Review one cycle’s usage/behavior before extending it.
 
-## November 13: saving, recovery and usage checks
+At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
 
-Runtime actions such as resident movement use the product's available-action entry points, rejecting mismatched destinations, permissions or versions. A generic event entry cannot replace these checks. Saved branches keep complete events and original session ownership; late results do not enter another save. Sources: [#316](https://github.com/yuanbw2025/storyforge/pull/316), [#326](https://github.com/yuanbw2025/storyforge/pull/326).
-
-
-> Preview: schedules, resident relationships, events, checkpoints, and replay exist. Long-term real-model behavior, media quality, and cost still require focused validation.
-
-Explore how characters live after the original ending. Entry: AI town → Library (AI 小镇 → 作品库).
 
 ## Produce a town
 
@@ -46,3 +40,24 @@ Offline catch-up does not mean a server continuously runs your world, nor does i
 Start with a few residents and clear schedules to verify one life cycle. Inspect usage and behavior before extending the run. Runtime, images, and audio may have different settings and costs; example assets are not a guarantee for every provider.
 
 Continue: [Costs and tokens](/en/guides/token-cost) · [Versions and saves](/en/concepts/versions).
+
+## November 25: director-task input capacity
+
+Director tasks assemble resident state, events and memory using evidenced bound-connection capacity, with the same budget in the contract and request. The 20k value remains an unknown/default reference; it does not enlarge author limits or bypass admission. Knowledge, event versions, explicit start and life-save rules remain; larger capacity does not establish long-run quality or cost acceptance. Based on #638.
+
+## November 23: library search and compact authoring
+
+New and search sit in the library toolbar. Use Clear search when no work matches; an empty library still offers a new production plan or community works. Current page/work titles remain visible with long-title wrapping. Forms, actions and community cards use tighter spacing, with single-column mobile forms. Player name retains its editable, resizable textarea and original 1,000-character limit. Work versions and life saves remain separate; source selection, explicit start, save-conflict handling and publication keep their existing rules. Based on [#582](https://github.com/yuanbw2025/storyforge/pull/582).
+
+## November 21: source-consultation readback
+
+When source consultation and saved-draft hydration finish in the same batch, newly loaded world-resource selections are no longer overwritten by old empty selections. Work switching/explicit loading still update the target form. Confirm saving after changing sources; frozen worlds and formal start remain unchanged. Based on [#519](https://github.com/yuanbw2025/storyforge/pull/519).
+
+## November 13: saving, recovery and usage checks
+
+Runtime actions such as resident movement use the product's available-action entry points, rejecting mismatched destinations, permissions or versions. A generic event entry cannot replace these checks. Saved branches keep complete events and original session ownership; late results do not enter another save. Sources: [#316](https://github.com/yuanbw2025/storyforge/pull/316), [#326](https://github.com/yuanbw2025/storyforge/pull/326).
+
+
+> Preview: schedules, resident relationships, events, checkpoints, and replay exist. Long-term real-model behavior, media quality, and cost still require focused validation.
+
+Explore how characters live after the original ending. Entry: AI town → Library (AI 小镇 → 作品库).

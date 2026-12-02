@@ -88,6 +88,9 @@ const zhSidebar = [
     collapsed: false,
     items: [
       { text: '使用指南概览', link: '/guides/' },
+      { text: '按任务查操作教程', link: '/guides/tutorials' },
+      { text: '制作第一个AVG', link: '/guides/avg-first-game' },
+      { text: 'AVG图像与声音', link: '/guides/avg-ai-media' },
       { text: 'QQ 群机器人使用说明', link: '/guides/qqbot' },
       { text: '内置作品与示例', link: '/guides/examples' },
       { text: '导入小说与参考资料', link: '/guides/import' },

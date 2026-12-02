@@ -1,5 +1,12 @@
 # Changelog
 
+## December 2, 2026 · Task-based operating tutorials
+
+Added [tutorial directory](/en/guides/tutorials), [your first AVG](/en/guides/avg-first-game) and [AVG images/audio](/en/guides/avg-ai-media). AVG now explains world sealing, engineering presets, dialogue/rules/media, individual candidates, assembly/playtesting, saves/revision and closed experimental capabilities.
+
+Short fiction, screenplay, comic, motion drama, TTRPG, character chat, town, longform, world engine, style and local memory gain actionable steps/result checks. Operating instructions precede retained dated updates. The directory connects existing node, text-game, import/export, model/candidate, backup, cost and plugin manuals. Drafts, candidates, formal works, previews, releases and saves remain distinct; preview/experimental entries are not claimed complete.
+
+
 ## 2026-12-02 · v4.0.12 stable release
 
 - **Getting started**: Sign in with an email code or an existing community account. Reopen existing local works from the sign-in page and write offline after sign-in. Signing out or switching accounts does not delete works.

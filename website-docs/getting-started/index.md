@@ -1,5 +1,8 @@
 # 开始使用
 
+从[按任务查操作教程](/guides/tutorials)选择产品，按前置准备、实际操作、结果确认和恢复路径完成任务。AVG另有[作者组装](/guides/avg-first-game)和[图像与声音](/guides/avg-ai-media)两条实操教程。
+
+
 第一次使用建议按下面顺序完成一次小创作：
 
 1. [StoryForge 是什么](/getting-started/what-is-storyforge)：了解本地优先、作者确认和不同产品。

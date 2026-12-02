@@ -1,9 +1,24 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-10-19
+lastVerified: 2026-12-02
 ---
 # Step-by-step longform
+
+## Finish a first chapter before expanding the novel
+
+1. In the longform library choose New longform, enter a title and Create and enter workbench. Fill synopsis/genre/target length and wait for local saving; a world-engine world is not a prerequisite.
+
+2. Prepare inspiration, world/characters, story core and creative rules as needed. For existing text distinguish original chapter import, setting extraction and reference analysis instead of treating them as one import.
+
+3. In Outline/chapter outline define the volume/chapter task, adopt it and move to Scene outline. Check goals/place/conflict/turn/end. Keep undecided plans as candidates, not confirmed facts.
+
+4. In Prose select this chapter, save instructions, generate and inspect the complete opening/end, then explicitly adopt. Inspect actual saved prose and wait before changing chapters.
+
+5. Process post-chapter organization, memory and character/fact candidates. Save before reviewing quotations/revision scope and adopt only approved changes. Old reports may expire after edits.
+
+6. Export the chapter for reading and separately keep a full backup. Verify reopening before the next chapter. Multiworld, style, references, character-driven planning, nodes and local memory are optional tools, not mandatory setup for a first chapter.
+
 
 For novels, web fiction, and ongoing serials. The current engineering path is implemented; literary quality, cost, and long-term results still require author review.
 

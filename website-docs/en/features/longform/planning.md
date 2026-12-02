@@ -1,5 +1,59 @@
 # Longform: settings, characters, and story design
 
+## Confirming that edits were saved
+
+Fields using save acknowledgement in work details, characters, world settings and outlines retain your current input and show a saving indicator. Finish IME composition before switching away. If saving fails, keep the page and input, retry saving that field, and confirm the error clears. Inspect the newer record before resolving a concurrent-edit conflict. Malformed source fields retain their data and pause editing until recovery.
+
+Outline and detailed-outline candidates still require explicit author save or adoption. Formal fields, candidates and raw model responses remain separate. Check saving before reload and reopen the original work to confirm persistence; text appearing in an input is not proof of a completed write. See [PR #215](https://github.com/yuanbw2025/storyforge/pull/215).
+
+
+This page covers Inspiration and references, Worlds and settings, Story design, and Characters and relationships in the longform workbench.
+
+## Start with what drives the story
+
+In Story core (故事核心), specify the protagonist, goal, resistance, cost, and main plot. Settings serve the story; a background encyclopedia without character action can also lead generation to merely describe the setting.
+
+In Creative rules (创作规则), add viewpoint, style, tone, prohibitions, and consistency requirements. “Do not change the protagonist's identity” is more testable than “write better.”
+
+Source versions containing [PR #141](https://github.com/yuanbw2025/storyforge/pull/141) offer optional system-fiction elements. Open Story design → Creative rules → System-fiction elements (故事设计 → 创作规则 → 系统文元素) to enter the protagonist’s situation and goal, system mechanism, rewards and growth, limits and costs, and opposing forces and relationships. Select the genre in Work information. Enable the requirements, choose Save elements (保存元素), and check the acknowledgment. Fields may remain blank; disabling preserves their text. Planned rewards do not become acquired items, and your selected prompt template is preserved.
+
+
+## Start from an idea or existing material
+
+Short ideas suit Inspiration reverse-building (灵感反推); a novel manuscript suits Document import (文档导入); a reference work suits Project references and analysis (项目参考与分析). See [import and references](/en/guides/import).
+
+Check AI-proposed settings before adoption. Do not treat proprietary characters or plots from a reference work as your original setting.
+
+## Worlds and locations
+
+Maintain real or fictional rules, world origins, natural and cultural environments, power systems, and historical timelines as needed. The location library and maps express spatial relations; the story timeline records when plot events actually happen.
+
+For multiple worlds, define each world's scope and connecting passages. Misfiled records affect later retrieval; check the current world before editing.
+
+When multiple story-progress or crossing records have no name yet, retrieval distinguishes them by record identity instead of treating a shared category as a content conflict. Named records retain their existing conflict checks. Review the corresponding records before continuing generation when an actual duplicate or contradiction is reported.
+
+## Where to edit power systems
+
+In the longform workspace, open World and settings → World origin → Power system (世界与设定 → 世界起源 → 力量体系). Maintain the overview, structured rules, and level entries on one page. Structured rules include the system name, description, level list, and cultivation constraints. World settings in the world engine uses the same entry.
+
+The separate Power system navigation item has been removed; old links open the power tab within World origin. Existing overviews, structured rules, and record identities are preserved without automatically overwriting each other. Review inconsistencies before editing. For multiple worlds, select the current world before changing its rules.
+
+## Characters and relationships
+
+Manage protagonists, supporting characters, NPCs, and passersby by category. Record action-relevant motivations, personality, goals, weaknesses, history, and relationships. When completing a character with AI, check the selected fields and preserve established details.
+
+The relationship graph explains connections. After prose introduces a new relationship or knowledge change, review the relevant candidates; editing a profile alone does not update all history.
+
+## A practical preparation checklist
+
+- The chapter has a goal that can become action.
+- Key characters' goals conflict or constrain one another.
+- Required locations and rules are clear.
+- Creative rules do not contradict one another.
+- This round's AI candidates have been confirmed.
+
+Next: [Outlines, scene beats, and prose](/en/features/longform/writing).
+
 ## November 29: History overview, timeline and independent keyword drafts
 
 In Worlds and settings → Historical timeline, select the current world/partition. Overview is read-only; even a single multiworld partition is selected explicitly instead of carrying the previous work's selection. Overview, calendar, event final text/impact/creative intent and keyword long text support safe Markdown and source editing. Return to reading only after actual persistence; failures retain input (#698/#739/#803).
@@ -65,58 +119,3 @@ In Worlds and settings → Historical timeline (历史年表), check the event o
 ## November 13: saving, recovery and usage checks
 
 Review the actual volume/chapter candidates before adopting selected multi-volume outlines. Rejection or interruption returns to the existing candidate rather than starting another generation. Detailed-outline adoption keeps current author edits both immediately and after reload. Save character/worldview candidate edits before adoption; failed saves retain input, and concurrent confirmations of the same character name allow only one valid write. Sources: [#346](https://github.com/yuanbw2025/storyforge/pull/346), [#399](https://github.com/yuanbw2025/storyforge/pull/399), [#411](https://github.com/yuanbw2025/storyforge/pull/411).
-
-
-## Confirming that edits were saved
-
-Fields using save acknowledgement in work details, characters, world settings and outlines retain your current input and show a saving indicator. Finish IME composition before switching away. If saving fails, keep the page and input, retry saving that field, and confirm the error clears. Inspect the newer record before resolving a concurrent-edit conflict. Malformed source fields retain their data and pause editing until recovery.
-
-Outline and detailed-outline candidates still require explicit author save or adoption. Formal fields, candidates and raw model responses remain separate. Check saving before reload and reopen the original work to confirm persistence; text appearing in an input is not proof of a completed write. See [PR #215](https://github.com/yuanbw2025/storyforge/pull/215).
-
-
-This page covers Inspiration and references, Worlds and settings, Story design, and Characters and relationships in the longform workbench.
-
-## Start with what drives the story
-
-In Story core (故事核心), specify the protagonist, goal, resistance, cost, and main plot. Settings serve the story; a background encyclopedia without character action can also lead generation to merely describe the setting.
-
-In Creative rules (创作规则), add viewpoint, style, tone, prohibitions, and consistency requirements. “Do not change the protagonist's identity” is more testable than “write better.”
-
-Source versions containing [PR #141](https://github.com/yuanbw2025/storyforge/pull/141) offer optional system-fiction elements. Open Story design → Creative rules → System-fiction elements (故事设计 → 创作规则 → 系统文元素) to enter the protagonist’s situation and goal, system mechanism, rewards and growth, limits and costs, and opposing forces and relationships. Select the genre in Work information. Enable the requirements, choose Save elements (保存元素), and check the acknowledgment. Fields may remain blank; disabling preserves their text. Planned rewards do not become acquired items, and your selected prompt template is preserved.
-
-
-## Start from an idea or existing material
-
-Short ideas suit Inspiration reverse-building (灵感反推); a novel manuscript suits Document import (文档导入); a reference work suits Project references and analysis (项目参考与分析). See [import and references](/en/guides/import).
-
-Check AI-proposed settings before adoption. Do not treat proprietary characters or plots from a reference work as your original setting.
-
-## Worlds and locations
-
-Maintain real or fictional rules, world origins, natural and cultural environments, power systems, and historical timelines as needed. The location library and maps express spatial relations; the story timeline records when plot events actually happen.
-
-For multiple worlds, define each world's scope and connecting passages. Misfiled records affect later retrieval; check the current world before editing.
-
-When multiple story-progress or crossing records have no name yet, retrieval distinguishes them by record identity instead of treating a shared category as a content conflict. Named records retain their existing conflict checks. Review the corresponding records before continuing generation when an actual duplicate or contradiction is reported.
-
-## Where to edit power systems
-
-In the longform workspace, open World and settings → World origin → Power system (世界与设定 → 世界起源 → 力量体系). Maintain the overview, structured rules, and level entries on one page. Structured rules include the system name, description, level list, and cultivation constraints. World settings in the world engine uses the same entry.
-
-The separate Power system navigation item has been removed; old links open the power tab within World origin. Existing overviews, structured rules, and record identities are preserved without automatically overwriting each other. Review inconsistencies before editing. For multiple worlds, select the current world before changing its rules.
-
-## Characters and relationships
-
-Manage protagonists, supporting characters, NPCs, and passersby by category. Record action-relevant motivations, personality, goals, weaknesses, history, and relationships. When completing a character with AI, check the selected fields and preserve established details.
-
-The relationship graph explains connections. After prose introduces a new relationship or knowledge change, review the relevant candidates; editing a profile alone does not update all history.
-
-## A practical preparation checklist
-
-- The chapter has a goal that can become action.
-- Key characters' goals conflict or constrain one another.
-- Required locations and rules are clear.
-- Creative rules do not contradict one another.
-- This round's AI candidates have been confirmed.
-
-Next: [Outlines, scene beats, and prose](/en/features/longform/writing).
