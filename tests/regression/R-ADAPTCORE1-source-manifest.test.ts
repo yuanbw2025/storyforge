@@ -8,11 +8,13 @@ import {
   createAdaptation,
   inspectAdaptationFreshness,
   listActiveSourceUnits,
+  previewAdaptationSourceSelection,
   resyncAdaptationSource,
   saveAdaptationBriefDraft,
   saveAdaptationPlanDraft,
 } from '../../src/lib/adaptation/source-manifest'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
+import { generateWorkCode } from '../../src/lib/memory/identity'
 import { deleteWork } from '../../src/lib/workspace/lifecycle'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
 import type {
@@ -143,6 +145,30 @@ describe('ADAPT-CORE-1A · 来源冻结、stale 与生命周期', () => {
     expect(await db.works.count()).toBe(beforeWorks)
     expect(await db.adaptationProjects.count()).toBe(0)
     expect(await db.adaptationSourceUnits.count()).toBe(0)
+  })
+
+  it('checks the selected source and revocation in the creation transaction without switching the source Work', async () => {
+    const source = await sourceWorkspace()
+    const scope = source.scope
+    const selection = { mode: 'entire-work' as const }
+    const preview = await previewAdaptationSourceSelection({ sourceScope: scope, selection })
+    expect((await previewAdaptationSourceSelection({ sourceScope: scope, selection })).selectionHash).toBe(preview.selectionHash)
+    const request = { sourceScope: scope, sourceWorkId: scope.workId, title: '确认来源的剧本',
+      sourceSelection: selection, medium: 'screenplay' as const, targetSpec: screenplaySpec }
+    const targetWorkCode = generateWorkCode()
+    const opts = { expectedSourceHash: preview.selectionHash, targetWorkCode, keepSourceActive: true }
+    await expect(createAdaptation(request, { ...opts, expectedSourceHash: 'f'.repeat(64) })).rejects.toThrow('已选来源发生变化')
+    let checks = 0
+    await expect(createAdaptation(request, {
+      ...opts, assertCommitAuthority: async () => { if (++checks === 2) throw Error('author revoked this adaptation') },
+    })).rejects.toThrow('author revoked this adaptation')
+    expect(await db.works.count()).toBe(1)
+    expect(await db.adaptationProjects.count()).toBe(0)
+    expect(await db.adaptationSourceUnits.count()).toBe(0)
+    const created = await createAdaptation(request, opts)
+    expect(created.targetWork.code).toBe(targetWorkCode)
+    expect((await db.projects.get(scope.projectId))?.activeWorkId).toBe(scope.workId)
+    expect(await db.adaptationSourceUnits.where('workId').equals(created.targetWork.id!).count()).toBeGreaterThan(0)
   })
 
   it('非连续章节按规范章序重排而不暗中补入中间章节', async () => {

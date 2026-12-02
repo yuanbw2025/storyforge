@@ -3,7 +3,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
-import { generateWorkspaceUid } from '../memory/identity'
+import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
@@ -31,6 +31,15 @@ type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate
   path: string
   sourceHash?: string
 }
+type AdaptationConsent = {
+  medium: McpToolArguments['storyforge_adaptation_create']['target']['medium']
+  hash: string
+  labels: string[]
+  unitCount: number
+  writtenChapterCount?: number
+  title?: string
+  targetSpec?: object
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -49,6 +58,7 @@ interface PendingRequest {
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   shortNovel?: ShortNovelConsent
+  adaptation?: AdaptationConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -73,6 +83,7 @@ export interface McpApproval {
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
+  adaptation?: AdaptationConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -122,7 +133,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -146,6 +157,7 @@ export class McpApplication {
       } : undefined,
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       shortNovel,
+      adaptation,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -182,6 +194,21 @@ export class McpApplication {
         case 'storyforge_work_release_list': {
           const { listMcpWorkReleases } = await import('./product-exports')
           result = { state: 'available', result: await listMcpWorkReleases(owner!, command.args.beforeVersion) }
+          break
+        }
+        case 'storyforge_adaptation_source_options': {
+          const { listMcpAdaptationSourceOptions } = await import('./adaptation')
+          result = { state: 'available', result: await listMcpAdaptationSourceOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adaptation_source_preview': {
+          const { previewMcpAdaptationSource } = await import('./adaptation')
+          result = { state: 'available', result: await previewMcpAdaptationSource(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adaptation_get': {
+          const { readMcpAdaptation } = await import('./adaptation')
+          result = { state: 'available', result: await readMcpAdaptation(owner!, command.args.offset) }
           break
         }
         case 'storyforge_short_novel_release_preview': {
@@ -302,6 +329,12 @@ export class McpApplication {
       if (native) return { ...native, operationId: row.id }
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.name === 'storyforge_adaptation_create' && row.nativeAdaptationWorkCode) {
+      const { readMcpCreatedAdaptation } = await import('./adaptation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpCreatedAdaptation(owner, row.nativeAdaptationWorkCode).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.nativeRunId && (row.name === 'storyforge_short_novel_candidate_adopt' || row.name === 'storyforge_short_novel_candidate_reject')) {
       const { recoverMcpShortNovelDecision } = await import('./short-novel')
       const native = await recoverMcpShortNovelDecision(await readAuthorizedWorkspace(this.auth), { ...row, nativeRunId: row.nativeRunId })
@@ -459,6 +492,20 @@ export class McpApplication {
       const { release } = await authorizeMcpWorkExport(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, release.label + ' (v' + release.version + ')'].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_adaptation_create') {
+      const { checkMcpAdaptationCreation } = await import('./adaptation')
+      const { source, target } = await checkMcpAdaptationCreation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = source.sourceTitle
+      pending.adaptation = {
+        medium: target.medium, hash: source.sourceHash, title: command.args.title, targetSpec: target.targetSpec,
+        labels: source.units.map(unit => unit.label), unitCount: source.unitCount, writtenChapterCount: source.writtenChapterCount,
+      }
+    }
+    if (command.name === 'storyforge_adaptation_source_read') {
+      const { checkMcpAdaptationRead } = await import('./adaptation')
+      const { root, labels } = await checkMcpAdaptationRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adaptation = { medium: root.medium, hash: root.activeSourceManifestHash, labels, unitCount: labels.length }
+    }
     if (command.name === 'storyforge_short_novel_release_publish') {
       const { requireMcpShortNovelPublish } = await import('./short-novel')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -586,6 +633,7 @@ export class McpApplication {
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
       ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
+      ...(command.name === 'storyforge_adaptation_create' ? { nativeAdaptationWorkCode: generateWorkCode() } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
@@ -606,7 +654,7 @@ export class McpApplication {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
-        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash
+        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -696,6 +744,21 @@ export class McpApplication {
     if (command.name === 'storyforge_short_novel_candidate_adopt' || command.name === 'storyforge_short_novel_candidate_reject') {
       const { decideMcpShortNovelCandidate } = await import('./short-novel')
       return decideMcpShortNovelCandidate(owner, this.auth, command.args, command.name === 'storyforge_short_novel_candidate_adopt' ? 'adopt' : 'reject')
+    }
+    if (command.name === 'storyforge_adaptation_create') {
+      if (!row.nativeAdaptationWorkCode) throw mcpUnavailable()
+      const { createMcpAdaptation } = await import('./adaptation')
+      return { state: 'committed', result: await createMcpAdaptation(owner, this.auth, row.nativeAdaptationWorkCode, command.args) }
+    }
+    if (command.name === 'storyforge_adaptation_source_read') {
+      const { readMcpAdaptationSource } = await import('./adaptation')
+      const evidence = await readMcpAdaptationSource(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const { units, ...source } = evidence
+      const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { ...source, units: units.length,
+        attachment: await this.attachments.add(blob, 'adaptation-source-v' + evidence.manifestVersion + '.json', this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')

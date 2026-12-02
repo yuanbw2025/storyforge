@@ -3,6 +3,7 @@ import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
 import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
+import type { AdaptationSourceSelectionV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -25,6 +26,10 @@ type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
   | { setting: 'workspaceOpacity'; value: number | null }
+type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTargetSpecV1, 'format' | 'targetMinutesPerEpisode'>> & { episodeCount?: number })
+  | ({ medium: 'comic' } & Partial<Omit<ComicTargetSpecV1, 'format' | 'imageCapabilityRequirement'>>)
+  | ({ medium: 'motion-drama' } & Partial<Pick<MotionDramaTargetSpecV1, 'episodeCount' | 'targetSecondsPerEpisode' |
+    'aspectRatio' | 'narrativeMode' | 'audience' | 'artDirection'>>)
 
 export interface McpToolArguments {
   storyforge_library_list: { query?: string; kind?: LibraryKind; order?: 'recent' | 'title'; offset?: number }
@@ -65,6 +70,11 @@ export interface McpToolArguments {
   storyforge_short_novel_candidate_reject: RequestKey & { runId: number; candidateHash: string }
   storyforge_short_novel_release_publish: RequestKey & { previewHash: string; label?: string }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
+  storyforge_adaptation_source_options: { kind: 'chapters' | 'outline'; offset?: number }
+  storyforge_adaptation_source_preview: { selection: AdaptationSourceSelectionV1 }
+  storyforge_adaptation_create: RequestKey & { sourceHash: string; selection: AdaptationSourceSelectionV1; target: AdaptationTarget; title: string }
+  storyforge_adaptation_get: { offset?: number }
+  storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
   storyforge_product_catalog_list: Record<string, never>
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }

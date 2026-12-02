@@ -34,6 +34,26 @@ const atlasLayers = z.strictObject(Object.fromEntries([
 ].map(layer => [layer, z.boolean().optional()])))
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
 const shortNovelCandidate = { runId: id, candidateHash: hash }
+const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
+const adaptationSelection = z.discriminatedUnion('mode', [
+  z.strictObject({ mode: z.literal('entire-work') }),
+  z.strictObject({ mode: z.literal('chapters'), chapterIds: z.array(id).min(1).max(1_000) }),
+  z.strictObject({ mode: z.literal('chapter-range'), startChapterId: id, endChapterId: id }),
+  z.strictObject({ mode: z.literal('outline-subtree'), outlineNodeId: id }),
+])
+const adaptationTarget = z.discriminatedUnion('medium', [
+  z.strictObject({ medium: z.literal('screenplay'), format: z.enum(['film', 'series', 'short-drama']).optional(),
+    episodeCount: id.optional(), targetMinutesPerEpisode: z.number().positive().max(300).optional() }),
+  z.strictObject({ medium: z.literal('comic'), audience: z.string().max(1_000).optional(), readingDirection: z.enum(['ltr', 'rtl']).optional(),
+    chapterCount: z.number().int().min(1).max(500).optional(), targetPagesPerChapter: z.number().int().min(1).max(500).optional(),
+    pageSize: z.strictObject({ width: z.number().positive(), height: z.number().positive(), unit: z.enum(['px', 'mm']), bleed: z.number().min(0) }).optional(),
+    colorMode: z.enum(['color', 'grayscale', 'monochrome']).optional(), artStyleBrief: z.string().max(8_000).optional(),
+    renderCandidatesPerPanel: z.literal([2, 3, 4]).optional() }),
+  z.strictObject({ medium: z.literal('motion-drama'), episodeCount: z.number().int().min(1).max(200).optional(),
+    targetSecondsPerEpisode: z.number().int().min(15).max(600).optional(), aspectRatio: z.enum(['9:16', '16:9', '1:1']).optional(),
+    narrativeMode: z.enum(['animated-comic', 'illustrated-motion', 'hybrid']).optional(),
+    audience: z.string().max(1_000).optional(), artDirection: z.string().max(8_000).optional() }),
+])
 const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
@@ -53,7 +73,7 @@ const registry = Object.freeze({
   storyforge_library_list: tool(library, 'Find works and world drafts in this StoryForge library',
     'Read the native library’s titles and current state. Filter by title or type and continue with nextOffset.',
     { query: z.string().trim().max(500).optional(), kind: libraryKind.optional(), order: z.enum(['recent', 'title']).optional(),
-      offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional() }, { readOnlyHint: true }),
+      offset }, { readOnlyHint: true }),
   storyforge_library_open: tool(library, 'Open a selected library item in StoryForge',
     'Ask the author to open one native workbench or world. Use the exact identity and revision from library_list.',
     { requestKey, itemType: z.enum(['work', 'world']), itemId: id, expectedUpdatedAt: id, workspaceUid: z.string().min(1).max(128) }),
@@ -151,6 +171,22 @@ const registry = Object.freeze({
   storyforge_work_release_export: tool(workspace, 'Export a published StoryForge work',
     'After author approval, export the exact immutable work version using its native renderer or material bundle. Read the original bytes from the attachment.',
     { requestKey, ...release, format: releaseExportFormat }, { readOnlyHint: true }),
+  storyforge_adaptation_source_options: tool(workspace, 'Find eligible novel chapters and outline nodes for adaptation',
+    'Read StoryForge’s native source order in a granted novel. Continue with nextOffset.',
+    { kind: z.enum(['chapters', 'outline']), offset }, { readOnlyHint: true }),
+  storyforge_adaptation_source_preview: tool(workspace, 'Preview the exact adaptation source range',
+    'Read the selected source coverage and verification hash for an authorized novel before creating a screenplay, comic or motion-drama adaptation.',
+    { selection: adaptationSelection }, { readOnlyHint: true }),
+  storyforge_adaptation_create: tool(author, 'Freeze the selected novel source and create an adaptation',
+    'After author approval, create a separate screenplay, comic or motion-drama Work from the exact approved novel source. Omitted target settings use the native product defaults.',
+    { requestKey, sourceHash: hash, selection: adaptationSelection, target: adaptationTarget, title: z.string().trim().min(1).max(200) }),
+  storyforge_adaptation_get: tool(workspace, 'Read the authorized adaptation and its frozen source units',
+    'Read the native adaptation revision and current source manifest, or page through its source unit metadata.',
+    { offset }, { readOnlyHint: true }),
+  storyforge_adaptation_source_read: tool(workspace, 'Read exact source evidence for the authorized adaptation',
+    'Ask the author to disclose selected original source units, using the current exact manifest version and hash returned by adaptation_get.',
+    { requestKey, manifestVersion: id, manifestHash: hash, sourceUnitKeys: z.array(z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/)).min(1).max(64) },
+    { readOnlyHint: true }),
   storyforge_product_catalog_list: tool(workspace, 'List StoryForge product entry permissions',
     'Read the native product catalog, source policies, preview states and whether each product can be entered in this StoryForge installation.',
     {}, { readOnlyHint: true }),

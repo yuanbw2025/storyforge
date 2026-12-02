@@ -13,6 +13,7 @@ import { createWorkspace } from '../lib/workspace/create-workspace'
 import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
+import { defaultMotionTargetSpec } from '../lib/adaptation/target-defaults'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
 import { useDialog } from '../components/shared/Dialog'
@@ -29,7 +30,7 @@ const Settings=lazy(()=>import('../components/settings/SettingsPage'))
 const Data=lazy(()=>import('../components/data/DataManagementPanel'))
 const pages=MOTION_PAGES
 const descriptions=motionDescription
-export function defaultMotionTargetSpec(): MotionDramaTargetSpecV1 { return {format:'motion-drama',language:'zh-CN',episodeCount:12,targetSecondsPerEpisode:60,aspectRatio:'9:16',narrativeMode:'animated-comic',audience:'类型故事观众',rating:'PG-13',dialogueDensity:'balanced',artDirection:'稳定人物、清晰线条与克制的电影化光影',providerTargets:['seedance']} }
+export { defaultMotionTargetSpec } from '../lib/adaptation/target-defaults'
 export default function MotionMaterialsPage(){
  const main=useRef<HTMLElement>(null)
  const {pageId='library'}=useParams();const current=pages.some(([id])=>id===pageId)?pageId:'library'

@@ -21,6 +21,7 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import { countWords, htmlToPlainText } from '../utils/html'
 import { buildWorkRecord } from '../workspace/works'
 import { effectiveWorkKind } from '../workspace/work-kind'
+import { isWorkCode } from '../memory/identity'
 import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import {
   assertAdaptationBriefV1,
@@ -84,12 +85,15 @@ export interface AdaptationSourceOptionCatalogV1 {
 }
 
 export interface AdaptationSourceSelectionPreviewV1 {
+  selectionHash: string
   coverage: ResolvedSourceManifestV1['coverage']
   writtenChapterCount: number
   totalWordCount: number
   outlineOnlyUnitCount: number
   units: Array<Pick<AdaptationSourceUnit, 'sourceUnitKey' | 'sourceKind' | 'label' | 'order' | 'wordCount' | 'summary'>>
 }
+
+export class AdaptationSourceConflictError extends Error {}
 
 function bounded(value: string): string {
   return value.trim().slice(0, SOURCE_SUMMARY_LIMIT)
@@ -394,12 +398,23 @@ export async function previewAdaptationSourceSelection(input: {
     now: 0,
   })
   return {
+    selectionHash: await sourceSelectionHash(sourceWork, input.selection, resolved.units),
     coverage: resolved.coverage,
     writtenChapterCount: resolved.writtenChapterCount,
     totalWordCount: resolved.totalWordCount,
     outlineOnlyUnitCount: resolved.outlineOnlyUnitCount,
     units: resolved.units.map(({ sourceUnitKey, sourceKind, label, order, wordCount, summary }) => ({ sourceUnitKey, sourceKind, label, order, wordCount, summary })),
   }
+}
+
+/** Source confirmation belongs to the current novel and selected content,
+ * before the adaptation assigns its own stable source-unit identifiers. */
+function sourceSelectionHash(work: Work, selection: AdaptationSourceSelectionV1, units: AdaptationSourceUnit[]) {
+  return hashInsideTransaction({
+    version: 1, workCode: work.code, mode: selection.mode,
+    units: units.map(({ sourceKind, sourceChapterId, sourceOutlineNodeId, contentHash, order }) =>
+      ({ sourceKind, sourceChapterId, sourceOutlineNodeId, contentHash, order })),
+  })
 }
 
 function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<AdaptationProject, 'sourceSelectionMode' | 'sourceOutlineRootId' | 'sourceStartChapterId' | 'sourceEndChapterId'> {
@@ -411,12 +426,20 @@ function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<Adapt
   }
 }
 
-export async function createAdaptation(input: CreateAdaptationInput): Promise<{
+export async function createAdaptation(input: CreateAdaptationInput, options: {
+  expectedSourceHash?: string
+  targetWorkCode?: string
+  keepSourceActive?: boolean
+  assertCommitAuthority?: () => Promise<void>
+} = {}): Promise<{
   adaptation: AdaptationProject
   targetWork: Work
   scope: WorkspaceScope
   sourceStats: Pick<ResolvedSourceManifestV1, 'coverage' | 'writtenChapterCount' | 'totalWordCount' | 'outlineOnlyUnitCount'>
 }> {
+  input = structuredClone(input)
+  const { expectedSourceHash, targetWorkCode, keepSourceActive, assertCommitAuthority } = options
+  if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw Error('[adaptation] 目标 Work 编号无效')
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
   else assertMotionDramaTargetSpecV1(input.targetSpec)
@@ -438,6 +461,10 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
     ])
     if (!project || !world || !sourceWork || sourceWork.projectId !== project.id || sourceWork.worldId !== world.id) throw new Error('[adaptation] 来源 scope 无效')
     if (effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 改编来源必须是小说 Work')
+    if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
+    if (targetWorkCode !== undefined && await db.works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
+      throw new AdaptationSourceConflictError('[adaptation] 目标 Work 编号已被使用')
+    }
     const rows = await readSourceRows(sourceScope)
     const targetWorkRow = buildWorkRecord({
       projectId: project.id!,
@@ -454,6 +481,7 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       },
       now,
     })
+    if (targetWorkCode !== undefined) targetWorkRow.code = targetWorkCode
     const targetWorkId = await db.works.add(targetWorkRow) as number
     const targetScope = { projectId: project.id!, worldId: world.id!, workId: targetWorkId }
     const rootSeed = stampNewRecord(targetScope, 'adaptationProjects', {
@@ -489,6 +517,9 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       manifestVersion: 1,
       now,
     })
+    if (expectedSourceHash !== undefined && await sourceSelectionHash(sourceWork, input.sourceSelection, manifest.units) !== expectedSourceHash) {
+      throw new AdaptationSourceConflictError('[adaptation] 已选来源发生变化，请重新预览和确认')
+    }
     const root = { ...rootSeed, id: adaptationProjectId, sourceCoverage: manifest.coverage, activeSourceManifestHash: manifest.manifestHash } as AdaptationProject
     const targetWork = { ...targetWorkRow, id: targetWorkId }
     assertAdaptationProjectInvariant(root, targetWork, sourceWork)
@@ -513,11 +544,10 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       }, { owner: 'work' })
       await db.motionDramaProductions.add(production)
     }
-    await db.projects.update(project.id!, {
-      activeWorldId: world.id!,
-      activeWorkId: targetWork.id!,
-      updatedAt: now,
-    })
+    if (!keepSourceActive) {
+      await db.projects.update(project.id!, { activeWorldId: world.id!, activeWorkId: targetWork.id!, updatedAt: now })
+    }
+    if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
     return {
       adaptation: root,
       targetWork,

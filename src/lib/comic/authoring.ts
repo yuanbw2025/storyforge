@@ -3,9 +3,7 @@ import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
 import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
 import type { ComicTargetSpecV1, WorkspaceScope } from '../types'
-export function defaultComicTargetSpec():ComicTargetSpecV1 {
- return {format:'page-comic',audience:'青少年及以上',readingDirection:'ltr',chapterCount:1,targetPagesPerChapter:8,pageSize:{width:1200,height:1700,unit:'px',bleed:0},colorMode:'color',artStyleBrief:'清晰叙事、稳定人物设计，克制的色彩与光影',renderCandidatesPerPanel:3,imageCapabilityRequirement:{referenceImage:true,deterministicSeed:false,inpainting:false,commercialUseRequired:true,minimumWidth:512,minimumHeight:512}}
-}
+export { defaultComicTargetSpec } from '../adaptation/target-defaults'
 export async function requireComicAuthorRoot(input:WorkspaceScope) {
  const scope=await resolveScope({scope:input});const root=await db.adaptationProjects.where('workId').equals(scope.workId).first()
  if(!root?.id||root.medium!=='comic'||root.projectId!==scope.projectId||root.worldId!==scope.worldId)throw new Error('当前漫画作品不存在或不属于此工作区')

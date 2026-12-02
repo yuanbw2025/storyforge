@@ -47,6 +47,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
+  storyforge_adaptation_create: '冻结原作范围并创建改编作品',
+  storyforge_adaptation_source_read: '读取选定的改编原作材料',
   storyforge_short_novel_release_publish: '发布短篇的本机版本',
   storyforge_short_novel_candidate_generate: '生成短篇创作候选',
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
@@ -82,6 +84,7 @@ const SHORT_NOVEL_STAGES = {
   brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
   'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
 }
+const ADAPTATION_PRODUCTS = { screenplay: '剧本', comic: '漫画', 'motion-drama': '漫剧素材' }
 const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string }>> = {
   library: { zh: '本机作品与世界列表', en: 'Local library' },
   'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
@@ -218,6 +221,18 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{APPEARANCE_NAMES[approval.appearance.setting][zh ? 'zh' : 'en']}</p>
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
+    </div>}
+    {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
+      <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
+        {approval.adaptation.title && <> · {approval.adaptation.title}</>}</p>
+      <p>{approval.adaptation.unitCount} {zh ? '个来源单元' : 'source units'}
+        {approval.adaptation.writtenChapterCount !== undefined && <> · {approval.adaptation.writtenChapterCount} {zh ? '个有正文的章节' : 'chapters with text'}</>}</p>
+      <ul>{approval.adaptation.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>
+      <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.adaptation.hash}</code></p>
+      {approval.adaptation.targetSpec && <details>
+        <summary>{zh ? '查看实际改编设置' : 'View adaptation settings'}</summary>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.adaptation.targetSpec, null, 2)}</pre>
+      </details>}
     </div>}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}

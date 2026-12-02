@@ -482,6 +482,116 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   }
 })
 
+test('MCP creates screenplay, comic and motion adaptations from exact approved novel source ranges', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const data = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    async function create(name: string) {
+      return (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 5000 }, {
+        purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 石阶\n雾从石阶漫上来。\n\n第二章 河灯\n船人把灯举过头顶。',
+      })).scope
+    }
+    const source = await create('剧本漫画和漫剧的原作')
+    const other = await create('连接范围之外的小说')
+    const otherChapterId = (await db.chapters.where('projectId').equals(other.projectId).first())!.id
+    return { source, otherChapterId }
+  })
+  await page.goto('./home/settings?project=' + data.source.projectId)
+  const author = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  let screenplayId: number | undefined
+  let sourceChapterId = 0
+  const replacement = '作者保存的新段落在码头前停住。'
+  try {
+    const options = await invoke(author, 'adaptation_source_options', { kind: 'chapters' })
+    const chapters = options.result?.items as { id: number; title: string }[]
+    expect(chapters).toHaveLength(2)
+    sourceChapterId = chapters[0].id
+    const preview = (chapterId: number) => invoke(author, 'adaptation_source_preview', { selection: { mode: 'chapters', chapterIds: [chapterId] } })
+    expect((await preview(data.otherChapterId!)).state).toBe('not_available')
+    const selected = await preview(sourceChapterId)
+    expect(selected.result).toMatchObject({ writtenChapterCount: 1, coverage: 'full-text', sourceHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const selection = { mode: 'chapters', chapterIds: [sourceChapterId] }
+    const stale = await invoke(author, 'adaptation_create', {
+      requestKey: 'adaptation-stale-novel', title: '旧原文请求', target: { medium: 'screenplay' }, sourceHash: selected.result?.sourceHash, selection,
+    })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async ({ sourceChapterId, replacement }) => {
+      const url = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(url) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(sourceChapterId, { content: '<p>' + replacement + '</p>' })
+    }, { sourceChapterId, replacement })
+    await approve()
+    await waitForOperation(author, stale.operationId!, 'conflict')
+    const current = await preview(sourceChapterId)
+    expect(current.result?.sourceHash).not.toBe(selected.result?.sourceHash)
+
+    const cases = [
+      { title: '石阶剧集', target: { medium: 'screenplay', format: 'series', episodeCount: 2, targetMinutesPerEpisode: 30 },
+        settings: { format: 'series', episodeCount: 2, targetMinutesPerEpisode: 30 }, path: '/script/source' },
+      { title: '河灯漫画', target: { medium: 'comic', readingDirection: 'rtl', targetPagesPerChapter: 6 },
+        settings: { readingDirection: 'rtl', targetPagesPerChapter: 6 }, path: '/comic/source' },
+      { title: '雾港漫剧', target: { medium: 'motion-drama', episodeCount: 4, aspectRatio: '16:9' },
+        settings: { episodeCount: 4, aspectRatio: '16:9' }, path: '/motion/source' },
+    ]
+    for (const item of cases) {
+      const input = { requestKey: 'adaptation-exact-' + item.target.medium, title: item.title, target: item.target,
+        sourceHash: current.result?.sourceHash, selection }
+      const operation = await invoke(author, 'adaptation_create', input)
+      expect(operation.state).toBe('awaiting_author')
+      await expect(dialog.getByText(item.title, { exact: false })).toBeVisible()
+      await approve()
+      const result = await waitForOperation(author, operation.operationId!, 'committed')
+      expect(result.result).toMatchObject({
+        medium: item.target.medium, title: item.title, state: 'source-frozen', sourceWorkId: data.source.workId,
+        targetSpec: item.settings, manifestVersion: 1, path: item.path + '?work=' + result.result?.workId,
+      })
+      expect(await invoke(author, 'adaptation_create', input)).toMatchObject({ operationId: operation.operationId, state: 'committed' })
+      expect((await invoke(author, 'workspace_get')).result).toMatchObject({ work: { id: data.source.workId, kind: 'novel' } })
+      if (item.target.medium === 'screenplay') screenplayId = result.result?.workId as number
+    }
+    expect(screenplayId).toBeGreaterThan(0)
+  } finally {
+    await author.close()
+  }
+
+  await page.goto('./script/settings?work=' + screenplayId)
+  const reader = await connect(page, '授权读取当前工作区')
+  try {
+    const state = await invoke(reader, 'adaptation_get')
+    expect(state.result).toMatchObject({ workId: screenplayId, sourceWorkId: data.source.workId,
+      manifestVersion: 1, state: 'source-frozen' })
+    const units = state.result?.sourceUnits as { sourceUnitKey: string; sourceKind: string; label: string }[]
+    const chapterUnits = units.filter(unit => unit.sourceKind === 'chapter')
+    expect(chapterUnits).toHaveLength(1)
+    expect(chapterUnits[0].label).toContain('石阶')
+    const args = { manifestVersion: state.result?.manifestVersion, manifestHash: state.result?.manifestHash,
+      sourceUnitKeys: [chapterUnits[0].sourceUnitKey] }
+    const read = await invoke(reader, 'adaptation_source_read', { ...args, requestKey: 'adaptation-source-proof' })
+    expect(read.state).toBe('awaiting_author')
+    expect(read.result).toBeUndefined()
+    await approve()
+    const confirmed = await waitForOperation(reader, read.operationId!, 'completed')
+    const bytes = await readMcpAttachment(reader, confirmed.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString())).toMatchObject({ sourceManifestHash: args.manifestHash,
+      units: [{ sourceUnitKey: chapterUnits[0].sourceUnitKey, content: '章节：' + chapterUnits[0].label + '\n正文：\n' + replacement }] })
+
+    const changed = await invoke(reader, 'adaptation_source_read', { ...args, requestKey: 'adaptation-source-changed' })
+    await page.evaluate(async id => {
+      const url = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(url) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(id, { content: '<p>后续修订，已经与封存证据不同。</p>', updatedAt: Date.now() })
+    }, sourceChapterId)
+    await approve()
+    await waitForOperation(reader, changed.operationId!, 'conflict')
+  } finally { await reader.close() }
+})
+
 test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {

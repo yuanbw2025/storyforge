@@ -12,6 +12,7 @@ import { createWorkspace } from '../lib/workspace/create-workspace'
 import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
+import { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
 import { useDialog } from '../components/shared/Dialog'
@@ -26,7 +27,7 @@ const Settings=lazy(()=>import('../components/settings/SettingsPage'))
 const Data=lazy(()=>import('../components/data/DataManagementPanel'))
 const pages=[['library','我的剧本'],['source','原作与来源'],['brief','改编目标'],['structure','结构与节拍'],['scenes','场次目录'],['editor','剧本编辑'],['grounding','原作一致性'],['review','戏剧性审校'],['versions','版本与导出'],['settings','通用设置']] as const
 const descriptions:Record<string,string>={source:'选择原文范围，查看证据，确认事实与因果关系。',brief:'确定类型、时长、观众与改编取舍。',structure:'安排幕、集与节拍，让每次转折都有原因。',scenes:'确认场次卡，再进入逐场写作。',editor:'编排动作、角色、对白与转场，逐场保存和审定。',grounding:'对照原作，检查事实、来源与连续性。',review:'检查冲突、行动、对白与节奏，修订后重新审查。',versions:'完成作者审定，固定版本，导出 Fountain、FDX 或打印。'}
-export function defaultScreenplayTargetSpec():ScreenplayTargetSpecV1{return {format:'film',language:'zh-CN',episodeCount:null,targetMinutesPerEpisode:100,rating:'PG-13',dialogueDensity:'balanced',productionScale:'standard',preserveVoiceOver:false,titlePage:{creditLine:'小说改编',authorDisplayName:'作者',contactText:'',copyrightNotice:'',draftLabel:'第一稿'},exportDefaults:['fountain','fdx','pdf']}}
+export { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 export default function ScreenplayPage(){
  const main=useRef<HTMLElement>(null)
  const {pageId='library'}=useParams();const current=pages.some(([id])=>id===pageId)?pageId:'library'
