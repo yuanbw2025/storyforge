@@ -1,5 +1,13 @@
 # Versions, upgrades, and data compatibility
 
+## 2026-12-02 · Stable v4.0.12
+
+The latest stable release [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) was published at **2026-12-02 10:38:38 Beijing time**, pinned to source `b1fec6612a89024f98e651168248e5e108d8607d`. The [formal release acceptance](https://github.com/yuanbw2025/storyforge/actions/runs/46782756066) passed. Downloads include Windows x64, macOS Apple Silicon / Intel, Android and Arch x86_64 installers, plus four portable ZIPs and checksums.
+
+This release adds email-code sign-in, prompt-panel loading fixes, readable history and recovery guidance for old candidates, integrity checks for current candidates, a separate green-landscape theme copy and migration from the retired brush theme, Sonnet 4.5 retirement guidance, and security dependency fixes. Verifying a new email creates an account. Signed-in users can write offline; existing local works can be reopened from the sign-in page. Signing out does not delete works.
+
+Database v16 and complete-backup v20 remain unchanged. Overwrite upgrades and backup restoration from stable v4.0.11 were verified. Save edits and export a full backup first, retain the existing user directory, and do not uninstall or clear data. Android retains the permanent signing identity. macOS uses ad-hoc signing without Apple notarization. Automated acceptance does not replace manual testing on every device.
+
 ## December 1: Formal v4.0.11 and v4.0.10
 
 Latest stable [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) was published **November 30, 2026 at 19:48:48 UTC** (December 1 at 03:48 Beijing). Its tag fixes source `d9bc8d7c280f39a8d5b87170d8b5087afdac3909`; the independent [formal release run](https://github.com/yuanbw2025/storyforge/actions/runs/46477105082) succeeded. Database v16/full-backup v20 remain.

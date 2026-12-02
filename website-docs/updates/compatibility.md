@@ -1,5 +1,13 @@
 # 版本、升级与数据兼容
 
+## 2026-12-02 · 正式 v4.0.12
+
+最新稳定版 [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) 于 **2026-12-02 10:38:38（北京时间）** 公开，源码固定为 `b1fec6612a89024f98e651168248e5e108d8607d`；[正式发行验收](https://github.com/yuanbw2025/storyforge/actions/runs/46782756066)成功。提供 Windows x64、macOS Apple Silicon / Intel、Android、Arch x86_64 安装包及四平台便携 ZIP，校验信息随包提供。
+
+本版包含邮箱验证码登录、提示词面板加载修复、旧版候选原文查看与恢复提示、当前候选完整性校验、青绿副本主题及暖宣毛笔主题迁移、Sonnet 4.5 退役提醒和依赖安全修复。首次验证新邮箱自动建号；登录后可离线创作，已有本机作品可从登录页恢复进入，退出账号不删除作品。
+
+数据库仍为 v16，完整备份仍为 v20。已验证从正式 v4.0.11 覆盖升级与备份恢复。更新前保存编辑并导出完整备份，保留现有用户目录，不卸载清库。Android 沿用原永久签名；macOS 为 ad-hoc 签名、未经 Apple 公证。自动验收范围不替代全部设备的人工验收。
+
 ## 12月1日：正式 v4.0.11 与 v4.0.10
 
 最新稳定版 [v4.0.11](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11) 于 **2026-11-30 19:48:48 UTC**（北京时间12月1日03:48）公开，标签固定源码 `d9bc8d7c280f39a8d5b87170d8b5087afdac3909`；独立[正式发行](https://github.com/yuanbw2025/storyforge/actions/runs/46477105082)成功。数据库仍v16、完整备份仍v20。
