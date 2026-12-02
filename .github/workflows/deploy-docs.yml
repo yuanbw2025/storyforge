@@ -9,13 +9,13 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy-docs.yml"
-      - "scripts/deploy/verify-docs-ssh-host-key.mjs"
+      - "scripts/deploy/**"
 
   workflow_dispatch:
 
 concurrency:
   group: storyforge-docs-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -63,6 +63,9 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/identity"
           printf 'STORYFORGE_DOCS_SSH_DIR=%s\n' "$ssh_dir" >> "$GITHUB_ENV"
 
+      - name: Check protected docs publisher
+        run: python3 -m unittest discover -s scripts/deploy -p test_publish_protected_docs.py
+
       - name: Deploy to Tencent Cloud
         env:
           SSH_HOST: ${{ secrets.STORYFORGE_DOCS_HOST }}
@@ -74,10 +77,15 @@ jobs:
             -e "ssh -F /dev/null -i '$ssh_dir/identity' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$ssh_dir/known_hosts' -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -o VerifyHostKeyDNS=no" \
             -- website-docs/.vitepress/dist/ \
             "$SSH_USER@$SSH_HOST:/var/www/storyforge-docs/"
+          ssh -F /dev/null -i "$ssh_dir/identity" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null \
+            -o UpdateHostKeys=no -o VerifyHostKeyDNS=no \
+            "$SSH_USER@$SSH_HOST" "sudo -n python3 - '$GITHUB_SHA'" \
+            < scripts/deploy/publish-protected-docs.py
 
       - name: Verify deployment
         run: |
-          curl --fail --retry 5 --retry-delay 3 \
-            https://docs.storyforge-lab.com/ > /dev/null
-
-          echo "StoryForge 文档站部署成功"
+          # The knowledge base requires an account. An anonymous 200 would be a leak.
+          node scripts/deploy/verify-protected-docs.mjs
+          echo "StoryForge 文档站已通过现有账号网关发布"

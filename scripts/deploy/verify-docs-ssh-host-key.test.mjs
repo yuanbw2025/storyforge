@@ -58,7 +58,7 @@ function step(name) {
 
 test('the workflow binds an independently configured pin before any deployment', () => {
   assert.match(workflow, /STORYFORGE_DOCS_HOST_KEY_SHA256: \$\{\{ secrets\.STORYFORGE_DOCS_HOST_KEY_SHA256 \}\}/)
-  assert.match(workflow, /"scripts\/deploy\/verify-docs-ssh-host-key\.mjs"/)
+  assert.match(workflow, /"scripts\/deploy\/\*\*"/)
   assert.doesNotMatch(workflow, /continue-on-error/)
   const prepare = step('Prepare SSH')
   const scanAt = prepare.indexOf('ssh-keyscan')
@@ -115,13 +115,15 @@ test('the actual shell steps fail closed and pass strict SSH options to rsync wi
   mkdirSync(bin)
   writeFileSync(path.join(bin, 'ssh-keyscan'), '#!/bin/sh\ncat "$SYNTHETIC_KEYSCAN"\n', { mode: 0o700 })
   writeFileSync(path.join(bin, 'rsync'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$RSYNC_ARGUMENTS"\n', { mode: 0o700 })
+  writeFileSync(path.join(bin, 'ssh'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$SSH_ARGUMENTS"\ncat > /dev/null\n', { mode: 0o700 })
   const githubEnv = path.join(f.directory, 'github-env')
   const rsyncArgs = path.join(f.directory, 'rsync-args')
   const env = {
     PATH: bin + path.delimiter + process.env.PATH,
     RUNNER_TEMP: f.directory, GITHUB_ENV: githubEnv, SYNTHETIC_KEYSCAN: f.scan,
     SSH_HOST: host, SSH_USER: 'fixture', SSH_PRIVATE_KEY: 'synthetic-private-key-not-used-for-network',
-    RSYNC_ARGUMENTS: rsyncArgs, [pinVariable]: f.pinned.pin,
+    RSYNC_ARGUMENTS: rsyncArgs, SSH_ARGUMENTS: path.join(f.directory, 'ssh-args'),
+    GITHUB_SHA: 'a'.repeat(40), [pinVariable]: f.pinned.pin,
   }
   const prepare = step('Prepare SSH')
   const deploy = step('Deploy to Tencent Cloud')
@@ -152,5 +154,10 @@ test('the actual shell steps fail closed and pass strict SSH options to rsync wi
     'UpdateHostKeys=no', 'VerifyHostKeyDNS=no', "UserKnownHostsFile='" + sshDir + "/known_hosts'"]) {
     assert.ok(args.includes(option), option)
   }
+  const sshArgs = readFileSync(env.SSH_ARGUMENTS, 'utf8')
+  for (const option of ['BatchMode=yes', 'StrictHostKeyChecking=yes', 'GlobalKnownHostsFile=/dev/null', 'IdentitiesOnly=yes']) {
+    assert.ok(sshArgs.includes(option), option)
+  }
+  assert.ok(sshArgs.includes("sudo -n python3 - '" + env.GITHUB_SHA + "'"))
   assert.match(args, /fixture@docs-fixture\.example\.invalid:\/var\/www\/storyforge-docs\//)
 })
