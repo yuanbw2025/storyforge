@@ -20,6 +20,9 @@ const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outli
 const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'material-zip'])
 const productType = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg', 'text-open-world'])
 const libraryKind = z.enum(['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama', 'ttrpg', 'character-interaction', 'ai-town', 'avg'])
+const worldPackageUses = z.strictObject(Object.fromEntries(['world-remix', ...productType.options].map(use => [use, z.boolean()])))
+  .refine(uses => Object.values(uses).some(Boolean))
+const worldPackageLicense = z.enum(['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-NC-4.0', 'ALL-RIGHTS-RESERVED'])
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -64,6 +67,9 @@ const registry = Object.freeze({
     { requestKey }),
   storyforge_project_import_original: tool(imports, 'Import a source manuscript as a new long novel',
     'Ask the author to select a local TXT or Markdown file. StoryForge previews its native chapter split and creates a new long novel with the original text, after confirmation.',
+    { requestKey }),
+  storyforge_project_import_world_package: tool(imports, 'Import a licensed world package as a new editable world',
+    'Ask the author to select a native world sharing package. StoryForge checks its integrity and world-remix permission, then creates a separate draft with its original provenance after confirmation.',
     { requestKey }),
   storyforge_work_append_original: tool(author, 'Append a source manuscript to the authorized long novel',
     'Ask the author to choose a local TXT or Markdown file and confirm appending its original chapters as a new volume.',
@@ -166,6 +172,20 @@ const registry = Object.freeze({
   storyforge_world_release_publish: tool(author, 'Publish a sealed revision in the local world catalog',
     'Ask the author to publish the exact sealed revision as a local immutable WorldRelease through StoryForge’s version workflow.',
     { requestKey, ...revision, label: z.string().trim().min(1).optional() }),
+  storyforge_world_release_export_package: tool(workspace, 'Export an authored world sharing package',
+    'Ask the author to approve the attribution, license and permitted uses of the exact local release. StoryForge returns its native semantic package as an attachment.',
+    { requestKey, ...release, authorName: z.string().trim().min(1).max(500), attribution: z.string().trim().min(1).max(500).optional(),
+      license: worldPackageLicense, allowedUses: worldPackageUses,
+      contentWarnings: z.array(z.string().max(200)).max(12).optional() }, { readOnlyHint: true }),
+  storyforge_world_source_attach: tool(author, 'Store a licensed package as a read-only world source',
+    'Ask the author to select and confirm a native package for this world. StoryForge preserves the original package and its licensing declaration in the world’s source library.',
+    { requestKey }),
+  storyforge_world_source_list: tool(workspace, 'List verified package sources in the authorized world',
+    'Read native source receipt identities, attribution and allowed uses. Continue with nextAfterReceiptId.',
+    { afterReceiptId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_source_export: tool(workspace, 'Export an exact stored world source declaration',
+    'After author approval, export the original package of the chosen declaration. Its attribution, license and allowed uses stay part of the original file.',
+    { requestKey, declarationHash: hash }, { readOnlyHint: true }),
   storyforge_operation_get: tool(all, 'Read a StoryForge operation',
     'Read the actual operation state and any native workspace, run, candidate or attachment references permitted by this connection.',
     { operationId: opId }, { readOnlyHint: true }),

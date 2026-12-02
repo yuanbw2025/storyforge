@@ -1,3 +1,5 @@
+import type { CommunityWorldLicense, WorldPackageUse } from '../../src/lib/types/world-sharing'
+
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
 
 type RequestKey = { requestKey: string }
@@ -26,6 +28,7 @@ export interface McpToolArguments {
   }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_original: RequestKey
+  storyforge_project_import_world_package: RequestKey
   storyforge_work_append_original: RequestKey
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
@@ -61,6 +64,13 @@ export interface McpToolArguments {
   storyforge_world_revision_preview: Sections
   storyforge_world_revision_freeze: RequestKey & Sections & { revisionHash: string; label: string; parentRevisionId?: number }
   storyforge_world_release_publish: RequestKey & Revision & { label?: string }
+  storyforge_world_release_export_package: RequestKey & Release & {
+    authorName: string; attribution?: string; license: CommunityWorldLicense;
+    allowedUses: Record<WorldPackageUse, boolean>; contentWarnings?: string[]
+  }
+  storyforge_world_source_attach: RequestKey
+  storyforge_world_source_list: { afterReceiptId?: number }
+  storyforge_world_source_export: RequestKey & { declarationHash: string }
   storyforge_operation_get: { operationId: string }
   storyforge_operation_cancel: { operationId: string }
   storyforge_attachment_read: { attachmentId: string; offset: number; length: number }

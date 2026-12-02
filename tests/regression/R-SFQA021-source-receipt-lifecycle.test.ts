@@ -86,6 +86,21 @@ describe('SFQA021 F2 · registered receipt lifecycle foundation', () => {
 })
 
 describe('SFQA021 F2 · real wire/owner/binding round trips', () => {
+  it('rolls back a read-only attachment and editable import if the author revokes at commit', async () => {
+    const f = await fixture(3), target = await seedCurrentWorkspace('授权回收')
+    const editable = await createWorldPackage(f.release.id!, { ...f.pkg.manifest,
+      allowedUses: { ...f.pkg.manifest.allowedUses, 'world-remix': true } })
+    const counts = await Promise.all(PROJECT_TABLES.map(spec => spec.table.count()))
+    const authority = vi.fn().mockImplementationOnce(() => {}).mockImplementationOnce(() => { throw Error('author revoked') })
+    await expect(installWorldSourcePackageV1(target.scope, f.pkg, async () => authority())).rejects.toThrow('author revoked')
+    expect(authority).toHaveBeenCalledTimes(2)
+    expect(await Promise.all(PROJECT_TABLES.map(spec => spec.table.count()))).toEqual(counts)
+    authority.mockReset().mockImplementationOnce(() => {}).mockImplementationOnce(() => { throw Error('author revoked') })
+    await expect(importWorldPackage(editable, { assertCommitAuthority: authority })).rejects.toThrow('author revoked')
+    expect(authority).toHaveBeenCalledTimes(2)
+    expect(await Promise.all(PROJECT_TABLES.map(spec => spec.table.count()))).toEqual(counts)
+  })
+
   it.each([3, 4, 5] as const)('keeps v%i original wire and selected D through same-DB/fresh-DB restore', async version => {
     const f = await fixture(version), target = await seedCurrentWorkspace('原 wire 往返')
     const wire = JSON.stringify(f.pkg, null, 2) + '\n'

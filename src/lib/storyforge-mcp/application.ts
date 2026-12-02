@@ -5,6 +5,7 @@ import { resolveRequestConfig } from '../ai/client'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkspaceUid } from '../memory/identity'
+import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
 import {
@@ -14,19 +15,22 @@ import {
 import { McpAttachments } from './attachments'
 import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import type { PreparedMcpOriginal } from './original-import'
+import type { PreparedMcpWorldPackage } from './world-sharing'
 import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal
+type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage
+type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
 function requiresAuthorFile(name: RequestedCommand['name']) {
   return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
-    || name === 'storyforge_work_append_original'
+    || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
+    || name === 'storyforge_world_source_attach'
 }
 
 interface PendingRequest {
@@ -36,6 +40,7 @@ interface PendingRequest {
   target?: string
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMapModel>>
+  sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
 }
@@ -57,12 +62,17 @@ export interface McpApproval {
   metadata?: { title: string; description: string }
   production?: { action: string; expectedStateRevision: number }
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
-  file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'>
+  sharing?: PackageConsent
+  file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'backup') {
     const { data: _data, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'world-package') {
+    const { wire: _wire, ...preview } = file
     return preview
   }
   const { original: _original, ...preview } = file
@@ -108,7 +118,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -130,6 +140,7 @@ export class McpApplication {
         worldName: command.args.targetName ?? (target ? target + ' · 世界' : ''), publish: command.args.publish === true,
         sourcePreviewHash: command.args.sourcePreviewHash,
       } : undefined,
+      sharing,
       file: file && filePreview(file),
     })))
   }
@@ -216,6 +227,11 @@ export class McpApplication {
           result = { state: 'available', result: await searchMcpWorldRelease(owner!, this.auth, command.args) }
           break
         }
+        case 'storyforge_world_source_list': {
+          const { listMcpWorldSources } = await import('./world-sharing')
+          result = { state: 'available', result: await listMcpWorldSources(owner!, command.args.afterReceiptId) }
+          break
+        }
         case 'storyforge_world_revision_list': {
           const { listMcpWorldRevisions } = await import('./world-release')
           result = { state: 'available', result: await listMcpWorldRevisions(owner!, command.args.beforeRevision) }
@@ -263,6 +279,10 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpDerivedWorld(owner, row.nativeWorkspaceUid, row.nativeDerivedRelease === true).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    } else if (row.name === 'storyforge_project_import_world_package' && row.nativeWorkspaceUid && row.nativeSourceDeclarationHash && row.nativeSourceSha256) {
+      const { readMcpWorldPackageImport } = await import('./world-sharing')
+      const actual = await readMcpWorldPackageImport(row.nativeWorkspaceUid, row.nativeSourceDeclarationHash, row.nativeSourceSha256).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     } else if (row.nativeWorkspaceUid && row.name === 'storyforge_project_import_original' && row.nativeOriginalChapterCount && row.nativeSourceSha256) {
       const { readMcpOriginalImport } = await import('./original-import')
       const actual = await readMcpOriginalImport(row.nativeWorkspaceUid, row.nativeOriginalChapterCount, row.nativeSourceSha256).catch(() => undefined)
@@ -272,6 +292,15 @@ export class McpApplication {
       if (workspace) return { state: 'committed', operationId: row.id, result: {
         workspace, ...(row.nativeSourceSha256 ? { sourceSha256: row.nativeSourceSha256 } : {}), path: '/home/data?project=' + workspace.projectId,
       } }
+    }
+    if (row.name === 'storyforge_world_source_attach' && row.nativeSourceDeclarationHash && row.nativeSourceSha256) {
+      const { readMcpWorldSource } = await import('./world-sharing')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpWorldSource(owner, row.nativeSourceDeclarationHash).catch(() => undefined)
+      if (actual) {
+        const { wire: _wire, ...source } = actual
+        return { state: 'committed', operationId: row.id, result: { ...source, sourceSha256: row.nativeSourceSha256 } }
+      }
     }
     if (row.nativeProductionId) {
       const { readMcpProductionControl } = await import('./production')
@@ -411,6 +440,24 @@ export class McpApplication {
       const revision = await checkMcpWorldRevision(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
       pending.target = [pending.target, command.args.label ?? revision.label].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_world_release_export_package') {
+      const { checkMcpWorldPackageRelease } = await import('./world-sharing')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { release, attribution } = await checkMcpWorldPackageRelease(owner, this.auth, command.args)
+      const { authorName, license, allowedUses, contentWarnings, releaseHash } = command.args
+      pending.target = [release.identity.worldName, release.identity.releaseLabel].filter(Boolean).join(' / ')
+      pending.sharing = { authorName, attribution, license, allowedUses, contentWarnings: contentWarnings ?? [], releaseHash }
+    }
+    if (command.name === 'storyforge_world_source_attach') {
+      const { assertWorldDraft } = await import('./world-release')
+      assertWorldDraft(await readAuthorizedWorkspace(this.auth))
+    }
+    if (command.name === 'storyforge_world_source_export') {
+      const { readMcpWorldSource } = await import('./world-sharing')
+      const { declaration } = await readMcpWorldSource(await readAuthorizedWorkspace(this.auth), command.args.declarationHash)
+      pending.target = declaration.name
+      pending.sharing = declaration
+    }
     assertMcpAuthorization(this.auth)
     this.pending.set(row.id, pending)
     this.publishApprovals()
@@ -425,8 +472,11 @@ export class McpApplication {
     pending.fileSelection = selection
     pending.file = undefined
     this.publishApprovals()
-    const prepared = pending.command.name === 'storyforge_project_import_backup' ? await prepareMcpBackup(file)
-      : await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
+    const name = pending.command.name
+    const prepared = name === 'storyforge_project_import_backup' ? await prepareMcpBackup(file)
+      : name === 'storyforge_project_import_world_package' || name === 'storyforge_world_source_attach'
+        ? await (await import('./world-sharing')).prepareMcpWorldPackage(file, name === 'storyforge_project_import_world_package')
+        : await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
     assertMcpAuthorization(this.auth)
     if (this.pending.get(id) !== pending || pending.fileSelection !== selection) return
     pending.file = prepared
@@ -453,10 +503,11 @@ export class McpApplication {
     if (requiresAuthorFile(command.name) && !file) return
     this.executing.add(id)
     const identify = {
-      ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original'
+      ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
         || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
+      ...(file?.kind === 'world-package' ? { nativeSourceDeclarationHash: file.preview.declaration.declarationHash } : {}),
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
       ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
@@ -479,7 +530,7 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeSourceDeclarationHash
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -514,6 +565,11 @@ export class McpApplication {
       if (file?.kind !== 'original' || !row.nativeWorkspaceUid) throw mcpUnavailable()
       const { importMcpOriginal } = await import('./original-import')
       return { state: 'committed', result: await importMcpOriginal(this.auth, file, row.nativeWorkspaceUid) }
+    }
+    if (command.name === 'storyforge_project_import_world_package') {
+      if (file?.kind !== 'world-package' || !row.nativeWorkspaceUid) throw mcpUnavailable()
+      const { importMcpWorldPackage } = await import('./world-sharing')
+      return { state: 'committed', result: await importMcpWorldPackage(this.auth, file, row.nativeWorkspaceUid) }
     }
     if (command.name === 'storyforge_workspace_create') {
       const { createMcpWorkspace } = await import('./workspace')
@@ -585,6 +641,20 @@ export class McpApplication {
     if (command.name === 'storyforge_world_release_publish') {
       const { publishMcpWorldRevision } = await import('./world-release')
       return { state: 'committed', result: await publishMcpWorldRevision(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_source_attach') {
+      if (file?.kind !== 'world-package') throw mcpUnavailable()
+      const { attachMcpWorldSource } = await import('./world-sharing')
+      return { state: 'committed', result: await attachMcpWorldSource(owner, this.auth, file) }
+    }
+    if (command.name === 'storyforge_world_release_export_package' || command.name === 'storyforge_world_source_export') {
+      const api = await import('./world-sharing')
+      const { blob, filename, ...source } = command.name === 'storyforge_world_release_export_package'
+        ? await api.exportMcpWorldPackage(owner, this.auth, command.args)
+        : await api.exportMcpWorldSource(owner, this.auth, command.args.declarationHash)
+      return { state: 'completed', result: {
+        ...source, attachment: await this.attachments.add(blob, filename, this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_product_release_export') {
       const { exportMcpProductRelease } = await import('./production')

@@ -120,7 +120,8 @@ test('MCP imports a user-selected native backup once and recovers its real works
   try {
     const { tools } = await client.listTools()
     expect(tools.map(tool => tool.name)).toEqual([
-      'storyforge_project_import_backup', 'storyforge_project_import_original', 'storyforge_operation_get', 'storyforge_operation_cancel',
+      'storyforge_project_import_backup', 'storyforge_project_import_original', 'storyforge_project_import_world_package',
+      'storyforge_operation_get', 'storyforge_operation_cancel',
     ])
     const requestKey = 'mcp-import-fixture-1'
     const started = await invoke(client, 'project_import_backup', { requestKey })
@@ -513,6 +514,137 @@ test('MCP freezes and publishes the exact author-confirmed world snapshot', asyn
     expect((await invoke(client, 'world_release_list')).result?.releases).toHaveLength(1)
   } finally {
     await client.close()
+  }
+})
+
+test('MCP preserves the native world package declaration through sharing, read-only storage and editable import', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const author = await createFixture(page, 'world-engine', '鸢尾港原世界')
+  const target = await createFixture(page, 'world-engine', '来源收藏世界')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const pickPackage = (name: string, buffer: Buffer) => dialog.getByLabel('选择 MCP 世界分享包')
+    .setInputFiles({ name, mimeType: 'application/json', buffer })
+  async function readExport(client: Client, operation: ToolResponse) {
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const receipt = await waitForOperation(client, operation.operationId!, 'completed')
+    const file = receipt.result?.attachment as { id: string; size: number; sha256: string }
+    let offset: number | null = 0
+    const chunks: Buffer[] = []
+    while (offset !== null) {
+      const part = await invoke(client, 'attachment_read', { attachmentId: file.id, offset, length: 49_152 })
+      expect(part.state).toBe('available')
+      chunks.push(Buffer.from(part.result?.data as string, 'base64'))
+      offset = part.result?.nextOffset as number | null
+    }
+    const bytes = Buffer.concat(chunks)
+    expect(bytes).toHaveLength(file.size)
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(file.sha256)
+    return { bytes, receipt, file }
+  }
+
+  await page.goto('./home/settings?project=' + author.projectId)
+  const publisher = await connect(page, '授权操作当前工作区')
+  let licensed!: Awaited<ReturnType<typeof readExport>>
+  let restricted!: Awaited<ReturnType<typeof readExport>>
+  try {
+    const preview = await invoke(publisher, 'world_revision_preview')
+    const freeze = await invoke(publisher, 'world_revision_freeze', {
+      revisionHash: preview.result?.revisionHash, label: '鸢尾港设定', requestKey: 'world-wire-seal-123',
+    })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const sealed = await waitForOperation(publisher, freeze.operationId!, 'committed')
+    const publication = await invoke(publisher, 'world_release_publish', {
+      requestKey: 'world-wire-publish-123', revisionId: sealed.result?.revisionId, revisionHash: sealed.result?.revisionHash,
+    })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const published = await waitForOperation(publisher, publication.operationId!, 'committed')
+    const args = {
+      releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash,
+      authorName: '林岚', attribution: '鸢尾港设定 · 林岚', license: 'CC-BY-NC-4.0', contentWarnings: ['风暴'],
+      allowedUses: { 'world-remix': false, ttrpg: true, 'character-interaction': false, 'ai-town': false,
+        'text-adventure': false, avg: false, 'text-open-world': false },
+    }
+    const denied = await invoke(publisher, 'world_release_export_package', {
+      ...args, releaseHash: 'f'.repeat(64), requestKey: 'world-wire-wrong-hash',
+    })
+    expect(denied.state).toBe('conflict')
+    const first = await invoke(publisher, 'world_release_export_package', { ...args, requestKey: 'world-wire-restricted' })
+    expect(first).toMatchObject({ state: 'awaiting_author' })
+    expect(first.result).toBeUndefined()
+    await expect(dialog.getByText('鸢尾港设定 · 林岚', { exact: false })).toBeVisible()
+    await expect(dialog.getByText('复制并改编世界 · 不允许', { exact: true })).toBeVisible()
+    restricted = await readExport(publisher, first)
+    expect(JSON.parse(restricted.bytes.toString()).manifest.allowedUses).toEqual(args.allowedUses)
+    const allowedUses = { ...args.allowedUses, 'world-remix': true }
+    const second = await invoke(publisher, 'world_release_export_package', {
+      ...args, allowedUses, requestKey: 'world-wire-allowed',
+    })
+    licensed = await readExport(publisher, second)
+    expect(licensed.receipt.result).toMatchObject({ manifest: { releaseHash: args.releaseHash, allowedUses } })
+    expect(licensed.receipt.result?.packageDigest).not.toBe(restricted.receipt.result?.packageDigest)
+  } finally {
+    await publisher.close()
+  }
+
+  await page.goto('./home/settings?project=' + target.projectId)
+  const recipient = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(recipient, 'world_source_list')).result?.sources).toEqual([])
+    const attach = await invoke(recipient, 'world_source_attach', { requestKey: 'world-wire-read-only' })
+    await pickPackage('read-only.storyforge.json', restricted.bytes)
+    await expect(dialog.getByText('复制并改编世界 · 不允许', { exact: true })).toBeVisible()
+    expect((await invoke(recipient, 'world_source_list')).result?.sources).toEqual([])
+    await dialog.getByRole('button', { name: '确认保存', exact: true }).click()
+    const receipt = await waitForOperation(recipient, attach.operationId!, 'committed')
+    const declaration = receipt.result?.declaration as { declarationHash: string; packageDigest: string }
+    expect(declaration.packageDigest).toBe(restricted.receipt.result?.packageDigest)
+    expect((await invoke(recipient, 'world_source_list')).result?.sources).toMatchObject([{ declaration }])
+    expect((await invoke(recipient, 'world_release_list')).result?.releases).toEqual([])
+    expect((await invoke(recipient, 'world_revision_list')).result?.revisions).toEqual([])
+    const cached = await page.evaluate(async projectId => {
+      const url = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(url) as typeof import('../../src/lib/db/schema')
+      const release = await db.worldReleases.where('projectId').equals(projectId).first()
+      return { releaseId: release?.id, releaseHash: release?.contentHash }
+    }, target.projectId)
+    expect((await invoke(recipient, 'world_release_describe', cached)).state).toBe('not_available')
+    expect((await invoke(recipient, 'world_source_list', { afterReceiptId: receipt.result?.receiptId })).result?.sources).toEqual([])
+    const exported = await invoke(recipient, 'world_source_export', {
+      declarationHash: declaration.declarationHash, requestKey: 'world-wire-original',
+    })
+    const original = await readExport(recipient, exported)
+    expect(original.bytes.equals(restricted.bytes)).toBe(true)
+  } finally {
+    await recipient.close()
+  }
+
+  await page.goto('./home/settings')
+  const importer = await connect(page, '授权导入新工作区')
+  try {
+    const request = { requestKey: 'world-wire-import-editable' }
+    const queued = await invoke(importer, 'project_import_world_package', request)
+    await pickPackage('read-only.storyforge.json', restricted.bytes)
+    await expect(dialog.getByRole('alert')).toContainText('world-remix=false')
+    await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
+    await pickPackage('editable.storyforge.json', licensed.bytes)
+    await expect(dialog.getByText('复制并改编世界 · 允许', { exact: true })).toBeVisible()
+    const preflight = await invoke(importer, 'operation_get', { operationId: queued.operationId })
+    expect(preflight.result).toMatchObject({ sha256: licensed.file.sha256, declaration: { license: 'CC-BY-NC-4.0' } })
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const imported = await waitForOperation(importer, queued.operationId!, 'committed')
+    const workspace = imported.result?.workspace as { projectId: number; world: { code: string; name: string; identityKind: string } }
+    expect(workspace.world).toMatchObject({ name: '鸢尾港原世界', identityKind: 'world-draft' })
+    expect(workspace.projectId).not.toBe(author.projectId)
+    expect(workspace.projectId).not.toBe(target.projectId)
+    expect(imported.result).toMatchObject({ sourceSha256: licensed.file.sha256, declaration: {
+      packageDigest: licensed.receipt.result?.packageDigest, allowedUses: { 'world-remix': true },
+    } })
+    expect(await invoke(importer, 'project_import_world_package', request)).toMatchObject({ operationId: queued.operationId, state: 'committed' })
+    await page.goto('.' + imported.result?.path)
+    await expect(page.getByLabel('选择来源声明').locator('option').filter({ hasText: '林岚' })).toHaveCount(1)
+  } finally {
+    await importer.close()
   }
 })
 

@@ -638,7 +638,8 @@ export async function listWorldRevisions(scope: WorkspaceScope): Promise<WorldRe
 export async function readWorldRevisionPublicationCandidateV1(scope: WorkspaceScope, revisionId: number) {
   scope = await resolveScope({ scope })
   const revision = await db.worldRevisions.get(revisionId)
-  if (!revision || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId) return null
+  if (!revision || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId
+    || revision.publicationOrigin?.kind === 'reference-cache') return null
   const { version } = JSON.parse(revision.manifestJson) as { version?: unknown }
   if (version !== 3 && version !== 4) throw new Error('[release] 修订使用了未知的封存格式')
   return { label: revision.label, contentHash: revision.contentHash, formatVersion: version }
@@ -650,4 +651,37 @@ export async function listWorldReleases(scope: WorkspaceScope): Promise<WorldRel
   if (!world || world.projectId !== scope.projectId) throw new Error('[release] World 不属于当前工作区')
   const rows = await db.worldReleases.where('worldId').equals(scope.worldId).toArray()
   return rows.sort((left, right) => right.version - left.version)
+}
+
+async function checkWorldAuthorPublication(release: WorldRelease) {
+  const verified = await verifyWorldReleaseRecordV1(release)
+  const authority = await readWorldPublicationAuthorityV1(release, verified)
+  return authority.author ? { formatVersion: verified.version, contentHash: release.contentHash } : null
+}
+
+/** The author outlet only opens a release with its own verified sealed
+ * revision. Installed source packages are addressed by source declaration. */
+export async function readWorldAuthorPublicationV1(scope: WorkspaceScope, releaseId: number) {
+  const { projectId, worldId } = await resolveScope({ scope })
+  const release = await db.worldReleases.get(releaseId)
+  if (!release || release.projectId !== projectId || release.worldId !== worldId) return null
+  return checkWorldAuthorPublication(release)
+}
+
+export async function listWorldAuthorPublicationsV1(scope: WorkspaceScope, options: {
+  beforeVersion?: number
+  includeNarrativePreview?: boolean
+  limit: number
+}) {
+  const releases = await listWorldReleases(scope)
+  const world = await db.worlds.get(scope.worldId)
+  const rows: WorldRelease[] = []
+  for (const release of releases) {
+    if (release.version >= (options.beforeVersion ?? Infinity) || release.sourceWorldCode !== world?.code) continue
+    const publication = await checkWorldAuthorPublication(release)
+    if (!publication || (publication.formatVersion === 4 && !options.includeNarrativePreview)) continue
+    rows.push(release)
+    if (rows.length === options.limit) break
+  }
+  return rows
 }

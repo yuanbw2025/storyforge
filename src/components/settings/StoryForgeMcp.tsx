@@ -11,6 +11,7 @@ import {
   type McpWindowConnection,
 } from '../../lib/storyforge-mcp/channel'
 import type { Project } from '../../lib/types'
+import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 
 interface Connection {
   app: McpApplication
@@ -36,6 +37,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_update_metadata: '修改作品或世界资料',
   storyforge_project_import_backup: '导入完整项目备份',
   storyforge_project_import_original: '将原文导入为独立长篇',
+  storyforge_project_import_world_package: '导入可编辑的独立世界副本',
   storyforge_work_append_original: '将原文追加到当前长篇',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
@@ -53,11 +55,33 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
+  storyforge_world_release_export_package: '导出已发布世界的分享包',
+  storyforge_world_source_attach: '保存只读世界来源',
+  storyforge_world_source_export: '导出所选的原始世界来源包',
 }
 const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
+const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
+  'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
+  'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
+}
+
+function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<McpApproval['sharing']>; zh: boolean }) {
+  return <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+    <p>{zh ? '作者' : 'Author'} · {declaration.authorName}</p>
+    <p>{zh ? '署名说明' : 'Attribution'} · {declaration.attribution}</p>
+    <p>{zh ? '许可' : 'License'} · {declaration.license}</p>
+    <ul>{WORLD_PACKAGE_USES.map(use => <li key={use}>
+      {zh ? WORLD_USE_NAMES[use] : use} · {declaration.allowedUses[use] ? (zh ? '允许' : 'Allowed') : (zh ? '不允许' : 'Disallowed')}
+    </li>)}</ul>
+    {!!declaration.contentWarnings.length && <ul aria-label={zh ? '内容警告' : 'Content warnings'}>
+      {declaration.contentWarnings.map((warning, index) => <li key={index}>{warning}</li>)}
+    </ul>}
+    <p className="break-all">{zh ? '发布版本校验' : 'Release hash'} <code>{declaration.releaseHash}</code></p>
+  </div>
+}
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -69,8 +93,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
   const appending = approval.name === 'storyforge_work_append_original'
+  const attachingSource = approval.name === 'storyforge_world_source_attach'
+  const choosingWorldPackage = approval.name === 'storyforge_project_import_world_package' || attachingSource
   const importingOriginal = approval.name === 'storyforge_project_import_original' || appending
-  const importing = importingBackup || importingOriginal
+  const importing = importingBackup || importingOriginal || choosingWorldPackage
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
@@ -121,6 +147,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : (zh ? '复制已确认的语义内容并封存初始修订。' : 'Copy confirmed source content and seal its initial revision.')}</p>
       <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
     </div>}
+    {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
     {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}
@@ -128,13 +155,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {importing && <label className="mt-3 block text-sm">
       {importingBackup
         ? (zh ? '选择要导入的 StoryForge JSON 备份' : 'Choose the StoryForge JSON backup to import')
-        : (zh ? '选择要导入的 TXT 或 Markdown 原文' : 'Choose the TXT or Markdown manuscript')}
+        : choosingWorldPackage
+          ? (zh ? '选择 StoryForge 世界分享包' : 'Choose a StoryForge world package')
+          : (zh ? '选择要导入的 TXT 或 Markdown 原文' : 'Choose the TXT or Markdown manuscript')}
       <input
         aria-label={importingBackup
           ? (zh ? '选择 MCP 导入备份' : 'Choose MCP import backup')
-          : (zh ? '选择 MCP 导入原文' : 'Choose MCP import manuscript')}
+          : choosingWorldPackage
+            ? (zh ? '选择 MCP 世界分享包' : 'Choose MCP world package')
+            : (zh ? '选择 MCP 导入原文' : 'Choose MCP import manuscript')}
         className="mt-2 block w-full text-sm"
-        type="file" accept={importingBackup ? '.json,application/json' : '.txt,.md,text/plain,text/markdown'} disabled={reading}
+        type="file" accept={importingOriginal ? '.txt,.md,text/plain,text/markdown' : '.json,application/json'} disabled={reading}
         onChange={event => {
           const file = event.target.files?.[0]
           if (!file) return
@@ -153,6 +184,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
         <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
         {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      </> : approval.file.kind === 'world-package' ? <>
+        <p>{attachingSource
+          ? (zh ? '保存原始分享包和来源回执。' : 'Store the original package and its source receipt.')
+          : (zh ? '导入后将创建独立的可编辑世界。' : 'Import creates a separate editable world.')}</p>
+        <WorldPackageConsent declaration={approval.file.preview.declaration} zh={zh} />
       </> : <p>{zh
         ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
         : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
@@ -169,7 +205,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || (importing && !approval.file)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
-        {appending ? (zh ? '确认追加' : 'Confirm append') : importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+        {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
+          : importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
   </dialog>

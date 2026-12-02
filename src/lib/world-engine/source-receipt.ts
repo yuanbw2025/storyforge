@@ -135,12 +135,18 @@ export async function installCapturedWorldSourceInTransactionV1(scopeInput: Worl
     releaseUid: captured.frozenRelease.releaseUid, status: 'stored-unselected' as const }
 }
 
-export async function installWorldSourcePackageV1(scopeInput: WorldOwnerScope, input: unknown) {
+export async function installWorldSourcePackageV1(
+  scopeInput: WorldOwnerScope, input: unknown, assertCommitAuthority?: () => Promise<void>,
+) {
   const selectedOwner = captureOwner(scopeInput)
   const captured = await captureWorldSourceWireV1(input)
   const scope = await resolveWorldOwnerScopeLike(selectedOwner)
-  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts),
-    () => installCapturedWorldSourceInTransactionV1(scope, captured))
+  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts), async () => {
+    if (assertCommitAuthority) await assertCommitAuthority()
+    const result = await installCapturedWorldSourceInTransactionV1(scope, captured)
+    if (assertCommitAuthority) await assertCommitAuthority()
+    return result
+  })
 }
 
 export async function readWorldSourceReceiptV1(scopeInput: WorldOwnerScope, declarationHash: string) {
@@ -172,9 +178,12 @@ export async function copyWorldSourceReceiptV1(targetInput: WorldOwnerScope, sou
 
 /** Explicit variants, never releaseUid-only dedup or a merged permission set.
  * Existing R-only references remain unknown for a newly selected purpose. */
-export async function listWorldSourceReceiptsV1(scopeInput: WorldOwnerScope) {
+export async function listWorldSourceReceiptsV1(
+  scopeInput: WorldOwnerScope, page?: { afterReceiptId?: number; limit: number },
+) {
   const scope = await resolveWorldOwnerScopeLike(captureOwner(scopeInput))
-  const rows = await db.worldSourceReceipts.where('worldId').equals(scope.worldId).toArray()
+  const query = db.worldSourceReceipts.where('worldId').equals(scope.worldId)
+  const rows = await (page ? query.filter(row => row.id! > (page.afterReceiptId ?? 0)).limit(page.limit) : query).toArray()
   const choices = []
   for (const row of rows) {
     const evidence = await readWorldSourceReceiptV1(scope, row.declarationHash)
@@ -188,6 +197,14 @@ export async function listWorldSourceReceiptsV1(scopeInput: WorldOwnerScope) {
 /** Local original-wire export, not repackaging or a new redistribution grant. */
 export async function exportOriginalWorldSourceWireV1(scope: WorldOwnerScope, declarationHash: string): Promise<string> {
   return (await readWorldSourceReceiptV1(scope, declarationHash)).row.wireJson
+}
+
+export function worldSourceDownloadFilenameV1(declaration: Pick<WorldSourceReceiptV1, 'declarationHash'> & {
+  sourceWorldCode: string
+  sourceWorldVersion: number
+}) {
+  return 'storyforge-source-' + declaration.sourceWorldCode + '-v' + declaration.sourceWorldVersion
+    + '-' + declaration.declarationHash.slice(0, 12) + '.json'
 }
 
 export async function resolveWorldEditingSourceV1(scopeInput: WorldOwnerScope) {

@@ -3,8 +3,8 @@ import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESO
 import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
 import {
   createWorldRevision, previewWorldRevisionV3,
-  listWorldReleases, listWorldRevisions, publishWorldRevision,
-  readWorldRevisionPublicationCandidateV1, WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
+  listWorldAuthorPublicationsV1, listWorldRevisions, publishWorldRevision,
+  readWorldAuthorPublicationV1, readWorldRevisionPublicationCandidateV1, WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
 } from '../world-engine/releases'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -14,7 +14,7 @@ interface ReleaseInput {
   releaseHash: string
 }
 
-function assertWorldDraft(owner: WorkspaceOwnershipResolution) {
+export function assertWorldDraft(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'world-engine' || owner.world.identityKind !== 'world-draft') {
     throw mcpUnavailable()
   }
@@ -31,6 +31,9 @@ function ensureFrozenHash(actual: string | undefined, expected: string) {
 
 async function openMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
   assertWorldDraft(owner)
+  const publication = await readWorldAuthorPublicationV1(owner.scope, input.releaseId).catch(() => { throw mcpUnavailable() })
+  if (!publication || (publication.formatVersion === 4 && !auth.narrativePreview)) throw mcpUnavailable()
+  ensureFrozenHash(publication.contentHash, input.releaseHash)
   const exact = {
     localReleaseRecordId: input.releaseId,
     expectedProjectId: owner.scope.projectId,
@@ -58,8 +61,7 @@ async function openMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: Mc
 
 export async function listMcpWorldReleases(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, beforeVersion?: number) {
   assertWorldDraft(owner)
-  const rows = await listWorldReleases(owner.scope)
-  const visible = rows.filter(row => row.version < (beforeVersion ?? Infinity))
+  const visible = await listWorldAuthorPublicationsV1(owner.scope, { beforeVersion, includeNarrativePreview: auth.narrativePreview, limit: 31 })
   const page = visible.slice(0, 30)
   return {
     path: worldOutletPath(owner, auth),
@@ -124,7 +126,7 @@ function revisionMetadata(row: Awaited<ReturnType<typeof createWorldRevision>>) 
 export async function listMcpWorldRevisions(owner: WorkspaceOwnershipResolution, beforeRevision?: number) {
   assertWorldDraft(owner)
   const revisions = await listWorldRevisions(owner.scope)
-  const visible = revisions.filter(row => row.revision < (beforeRevision ?? Infinity))
+  const visible = revisions.filter(row => row.publicationOrigin?.kind !== 'reference-cache' && row.revision < (beforeRevision ?? Infinity))
   const page = visible.slice(0, 30)
   return {
     revisions: page.map(revisionMetadata),
