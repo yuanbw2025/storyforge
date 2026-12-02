@@ -1,5 +1,7 @@
 # 制作并验证第一个文字开放世界
 
+以下为2026年12月2日在实际本机开发版截取的界面，使用隔离的虚构演示工作区和内置作品。点击图片可查看大图；按图注找到对应按钮。作者方案、预检与内置作品游玩分别标明，连接域名已遮挡。
+
 本教程从有限范围的世界与目标开始，走完制作、检查、发布、玩家存档和发布后真人验收。文字开放世界目前为预览；“开放”不等于无限生成，也不等于 AI 可以绕过规则改玩家状态。
 
 只想先熟悉玩家界面，可在“文字开放世界”的玩家页选择“先试玩《盐脊：断流之夜》”，或“内置叙事游戏”。这些预先准备的作品不需要先配模型，进度独立保存；它们不等于自己的作品已经制作或验收完成。
@@ -24,6 +26,15 @@
 
 选择来源不会启动制作。旧版小说直接来源的记录可保留检查与追溯；不要用旧来源记录绕过当前封存世界要求发起新制作。
 
+[![在“版本与封存”先冻结修订、发布世界版本，再从右侧交给具体产品；这一步尚未制作游戏。](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+
+*图 1：在“版本与封存”先冻结修订、发布世界版本，再从右侧交给具体产品；这一步尚未制作游戏。*
+
+
+[![来源确认页核对版本和缺口；页底“继续到主 Agent 会谈”进入简报，不直接生产。](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+
+*图 2：来源确认页核对版本和缺口；页底“继续到主 Agent 会谈”进入简报，不直接生产。*
+
 ## 3. 逐项填写并确认 Brief
 
 进入主 Agent 会谈/Brief 页面。没有 Key 时也能人工填写、保存和确认简报；请求 Agent 建议是额外调用，建议合入表单后仍可修改。
@@ -44,6 +55,21 @@
 
 先“保存草稿”，重开确认还在，再完成“确认 Brief”。确认成功只进入待授权状态，**尚未创建新 Build，也没有自动开始整轮计费制作**。
 
+[![简报的核心体验区：填写主角、目标、冲突和开场任务，右下保存草稿。](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+
+*图 3：简报的核心体验区：填写主角、目标、冲突和开场任务，右下保存草稿。*
+
+
+[![“规模、媒资与完成条件”集中设置地区、地点、主线和结局；图中核心结局为2。](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+
+*图 4：“规模、媒资与完成条件”集中设置地区、地点、主线和结局；图中核心结局为2。*
+
+
+[![当前产品硬边界和作者确认位于简报末尾；确认后出现“核对模型与预算”，尚未开始制作。](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+
+*图 5：当前产品硬边界和作者确认位于简报末尾；确认后出现“核对模型与预算”，尚未开始制作。*
+
+
 ## 4. 核对模型、价格与预算，再授权开始
 
 1. 到“核对模型、凭证与生产预算”检查实际提供商、模型、任务绑定和可用配置。需要修改时走设置入口，返回后复核本次准备状态。
@@ -53,6 +79,10 @@
 5. 确认本次开始，使用页面的正式开始按钮。系统重新复验来源、简报、模型和预算后，才冻结并创建制作任务。
 
 缺来源、配置过期或预算不成立时，处理对应提示，再重新准备；不要直接修改数据库或多次点击开始。
+
+[![模型与预算预检页；连接域名已遮挡，图中凭证尚未齐备。先处理配置与报价提示，再确认预算。](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+
+*图 6：模型与预算预检页；连接域名已遮挡，图中凭证尚未齐备。先处理配置与报价提示，再确认预算。*
 
 ## 5. 按三条线审查当前制作
 
@@ -97,6 +127,25 @@
 6. **存档设置：** 保留当前进度，离开后选择同一存档继续，检查位置、任务与物品。删除/分支前看准目标；完整备份另行下载。
 
 模型服务失败时保留当前回合和任务，先查结果是否已提交。切换存档后迟到的响应不应被当作新存档结果；回原存档使用原恢复入口。
+
+[![从“先试玩《盐脊：断流之夜》”进入内置作品介绍，再点“安装并开始”。以下玩家图均来自这部现成展示作品。](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+
+*图 7：从“先试玩《盐脊：断流之夜》”进入内置作品介绍，再点“安装并开始”。以下玩家图均来自这部现成展示作品。*
+
+
+[![实际玩家场景：顶部固定发布版，左侧切换场景、地图、任务、角色；先阅读当前可执行行动。](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+
+*图 8：实际玩家场景：顶部固定发布版，左侧切换场景、地图、任务、角色；先阅读当前可执行行动。*
+
+
+[![点“地图”查看当前位置、相连地点和旅行操作，先检查条件与代价。](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+
+*图 9：点“地图”查看当前位置、相连地点和旅行操作，先检查条件与代价。*
+
+
+[![“更多”向下找到“存档、分支与设置”，填写“为当前进度命名”并保存。本图已真实保存“教程演示：出发前”。](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+
+*图 10：“更多”向下找到“存档、分支与设置”，填写“为当前进度命名”并保存。本图已真实保存“教程演示：出发前”。*
 
 ## 9. 发布后完成真人双结局验收
 

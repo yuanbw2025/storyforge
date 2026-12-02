@@ -1,5 +1,7 @@
 # Make and verify your first text open world
 
+Screenshots were captured in the actual local app on 2 December 2026, using an isolated fictional workspace and bundled games. The UI shown is Simplified Chinese; captions identify the controls. Click an image for full size. Author forms, preflight checks and bundled player sessions are labeled separately. Model endpoint information is redacted where shown.
+
 Start with a bounded world and objective, then complete production, checks, publication, player saves and post-release human acceptance. Text open world is currently a preview. “Open” does not mean unlimited generation or permission for AI to bypass rules and alter player state.
 
 To learn the player interface first, choose the supplied Salt Ridge showcase or **Built-in narrative games** on the text-open-world player page. These prepared games need no initial model setup and keep separate progress; playing them does not complete production or acceptance for your own work.
@@ -24,6 +26,15 @@ Open an independent longform or shortform novel, choose **Derive a world draft f
 
 Selecting a source does not start production. Historical direct-novel records remain available for inspection and provenance; they cannot bypass the current sealed-world requirement for new production.
 
+[![In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+
+*Figure 1: In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.*
+
+
+[![Review version and gaps on Source confirmation. Continue to lead-Agent consultation (继续到主 Agent 会谈) opens the brief, not production.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+
+*Figure 2: Review version and gaps on Source confirmation. Continue to lead-Agent consultation (继续到主 Agent 会谈) opens the brief, not production.*
+
 ## 3. Complete and confirm the Brief
 
 Open the lead-Agent consultation/Brief page. Without a key, you can still fill, save and confirm the brief manually. Requesting Agent advice is an additional call; suggestions merged into the form remain editable.
@@ -44,6 +55,21 @@ For first-release audio, choose not required or optional as currently offered. M
 
 **Save draft**, reopen to verify persistence, then **Confirm Brief**. Confirmation enters a waiting-for-authorization state: **it neither creates a new Build nor starts the entire paid production run**.
 
+[![The Brief core-experience area: fill protagonist, goal, conflict and opening task; save the draft through the footer.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+
+*Figure 3: The Brief core-experience area: fill protagonist, goal, conflict and opening task; save the draft through the footer.*
+
+
+[![Scale, media and completion (规模、媒资与完成条件) contains regions, locations, mainline and endings; the example has two endings.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+
+*Figure 4: Scale, media and completion (规模、媒资与完成条件) contains regions, locations, mainline and endings; the example has two endings.*
+
+
+[![Hard boundaries and author confirmations are at the end. A confirmed Brief exposes Review model and budget (核对模型与预算), without starting production.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+
+*Figure 5: Hard boundaries and author confirmations are at the end. A confirmed Brief exposes Review model and budget (核对模型与预算), without starting production.*
+
+
 ## 4. Review model, prices and budget, then start
 
 1. Under **Review model, credentials and production budget**, check the actual provider, model, task binding and usable configuration. After changing settings, return and recheck readiness.
@@ -53,6 +79,10 @@ For first-release audio, choose not required or optional as currently offered. M
 5. Explicitly authorize this start through the page’s start control. The system rechecks source, brief, model and budget before freezing and creating production tasks.
 
 Resolve missing sources, stale configuration or invalid budgets and prepare again. Do not edit the database or repeatedly click Start.
+
+[![Model/budget preflight, with endpoint domain redacted. Credentials are incomplete in this image: resolve configuration and pricing prompts before confirming budget.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+
+*Figure 6: Model/budget preflight, with endpoint domain redacted. Credentials are incomplete in this image: resolve configuration and pricing prompts before confirming budget.*
 
 ## 5. Review all three production lines
 
@@ -97,6 +127,25 @@ Draft edits do not alter published content, and old saves do not silently upgrad
 6. **Save settings:** preserve progress, leave, reopen the same save and verify location, quests and inventory. Check the target before deleting/branching; download complete backups separately.
 
 On service failure, preserve the current turn/task and inspect whether the outcome committed. After switching saves, a late response is not a result for the new save; return to the original save and recovery path.
+
+[![Open the bundled Salt Ridge showcase, then Install and start (安装并开始). The following player screenshots all belong to that existing showcase.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+
+*Figure 7: Open the bundled Salt Ridge showcase, then Install and start (安装并开始). The following player screenshots all belong to that existing showcase.*
+
+
+[![Actual player scene: the top identifies the pinned release; the left switches scene, map, quests and character. Read currently available actions first.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+
+*Figure 8: Actual player scene: the top identifies the pinned release; the left switches scene, map, quests and character. Read currently available actions first.*
+
+
+[![Choose Map (地图) to inspect current/connected locations and travel controls; check conditions and costs first.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+
+*Figure 9: Choose Map (地图) to inspect current/connected locations and travel controls; check conditions and costs first.*
+
+
+[![Under More (更多), scroll to Saves, branches and settings (存档、分支与设置), name the progress and save. This image contains the actual saved tutorial checkpoint.](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+
+*Figure 10: Under More (更多), scroll to Saves, branches and settings (存档、分支与设置), name the progress and save. This image contains the actual saved tutorial checkpoint.*
 
 ## 9. Complete human dual-ending acceptance after release
 
