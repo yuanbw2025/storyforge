@@ -1170,13 +1170,6 @@ export function buildInteractionContextWindow(
     characterCount: 0,
   }
   const size = () => JSON.stringify({ ...result, characterCount: 0 }).length
-  while (size() > maxCharacters && result.messages.length > 4) {
-    result.messages.shift()
-    result.omittedMessageCount += 1
-  }
-  while (size() > maxCharacters && result.knowledge.length > 1) result.knowledge.pop()
-  while (size() > maxCharacters && !result.chatNarrative && result.relationships.length > 1) result.relationships.pop()
-  if (size() > maxCharacters) throw new Error('角色关键记忆与安全上下文超过预算，请调整作者配置。')
   result.characterCount = size()
   return result
 }

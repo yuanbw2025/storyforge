@@ -5,7 +5,6 @@ import { resolveTextOpenWorldVendorServiceV1 } from './npc-runtime-catalog-produ
 import { db } from '../db/schema'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
 import { runConfiguredProductionTextV1, type ProviderBindingReceiptV1 } from '../product-production/capabilities'
-import { ProductProductionContextBudgetErrorV1 } from '../product-production/context'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseProductionModelJsonObjectV1 } from '../product-production/production-executor'
 import type { ProductProductionTaskExecutionResultV1, ProductProductionTaskExecutorV1 } from '../product-production/scheduler'
@@ -54,7 +53,6 @@ import { MAINLINE_RECOGNITION_CONTRACT_V1, buildTextOpenWorldMainlineRecognition
   parseTextOpenWorldMainlineRecognitionSelectionsV1, compileTextOpenWorldMainlineRecognitionV1 } from './mainline-recognition-production'
 
 const SKILL_ID = 'text-open-world.production.quest-finalize.v1'
-const MAX_CONTEXT_CHARS = 700_000
 const TRIGGERS = ['arrival', 'explore', 'talk', 'rest', 'quest-complete', 'time-batch', 'activity'] as const
 type TriggerKind = typeof TRIGGERS[number]
 type DirectorKind = TextOpenWorldDirectorDecksV1['randomEvents'][number]['kind']
@@ -762,7 +760,6 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   body.endingEligibilityDemands = buildEndingEligibilityDemands(body)
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('QuestFinalize Context超过硬上限')
   return context
 }
 
@@ -781,7 +778,6 @@ async function parseContext(value: string): Promise<TextOpenWorldQuestFinalizeIn
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
   return context
 }
 
@@ -3374,12 +3370,9 @@ function modelInput(contextText: string): string {
   return `以下是QuestFinalize输入合同：\n<quest-finalize-input>\n${contextText}\n</quest-finalize-input>`
 }
 
-function assertModelInputBudget(context: TextOpenWorldQuestFinalizeInputContextV1, text: string, budget: number | undefined): number {
+function assertModelInputBudget(context: TextOpenWorldQuestFinalizeInputContextV1, text: string, _budget: number | undefined): number {
   const prompt = prompts(context)
   const tokens = estimateTokens(`${prompt.system}\n${prompt.user}` + modelInput(text))
-  if (budget !== undefined && tokens > budget) {
-    throw new ProductProductionContextBudgetErrorV1(`[text-open-world-quest-finalize] 完整输入含提示词需要 ${tokens} tokens，超过本任务输入预算 ${budget}；未调用模型。`)
-  }
   return tokens
 }
 

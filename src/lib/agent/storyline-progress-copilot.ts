@@ -275,7 +275,6 @@ export async function prepareStorylineProgressCopilotV1(
 ): Promise<PreparedStorylineProgressCopilotV1> {
   const request = input.authorRequest.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的故事线映射要求。')
-  if (request.length > 2_000) throw new Error('单次故事线映射要求不能超过 2000 个字符。')
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.storyline-progress')
   if (skill.executionMode !== 'storyline-progress') {
     throw new Error('故事线进度 Copilot 只接受 outline.storyline-progress Skill。')

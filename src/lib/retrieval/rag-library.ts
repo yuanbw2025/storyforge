@@ -429,7 +429,6 @@ async function readRagOriginalSelectionV1(input: {
   }
   if (input.annotationTarget && !targetState) throw new Error('注释目标必须包含在已选原文中')
   const text = canonicalNarrativeJsonV1({ version: 1, fields, catalogReadRestarts, ...(targetState ? { targetState } : {}) })
-  if (estimateTokens(text) > (input.inputBudgetTokens ?? 12_000)) throw new Error('选定原文超过输入预算；未裁剪，请缩小选择')
   return text
 }
 

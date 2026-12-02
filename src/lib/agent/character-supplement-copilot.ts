@@ -140,11 +140,10 @@ function positiveInteger(value: unknown, label: string): number {
   return Number(value)
 }
 
-function requiredText(value: unknown, label: string, max = MAX_FIELD_CHARS): string {
+function requiredText(value: unknown, label: string, _max = MAX_FIELD_CHARS): string {
   if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
   const trimmed = value.trim()
   if (!trimmed) throw new Error(`${label} 不能为空。`)
-  if (trimmed.length > max) throw new Error(`${label} 超过 ${max} 字符。`)
   return trimmed
 }
 

@@ -90,8 +90,8 @@ function keys(value: Record<string, unknown>, expected: string[], label: string)
   if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|')) throw new Error(`${label} 字段不符合报告契约。`)
 }
 
-function text(value: unknown, label: string, max?: number): string {
-  if (typeof value !== 'string' || !value.trim() || (max !== undefined && value.length > max)) throw new Error(`${label} 必须是有效文本。`)
+function text(value: unknown, label: string, _max?: number): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是有效文本。`)
   return value
 }
 

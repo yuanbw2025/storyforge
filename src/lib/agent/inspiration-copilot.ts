@@ -154,7 +154,6 @@ async function readWorkspaceSnapshot(scopeInput: WorkspaceScopeLike): Promise<In
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
   if (request.length < 2) throw new Error('请至少输入 2 个字符的本轮反推要求。')
-  if (request.length > 1000) throw new Error('单次反推要求不能超过 1000 个字符。')
   return request
 }
 
@@ -428,17 +427,10 @@ export function createInspirationCopilotNode(
     },
     gate: output => {
       const issues: GenerationGateIssue[] = []
-      let serialized = ''
       try {
-        serialized = JSON.stringify(output)
+        JSON.stringify(output)
       } catch {
         issues.push({ code: 'inspiration-not-serializable', message: '候选无法序列化为 JSON。' })
-      }
-      if (serialized.length > MAX_INSPIRATION_RESULT_CHARS) {
-        issues.push({
-          code: 'inspiration-too-long',
-          message: `候选超过 ${MAX_INSPIRATION_RESULT_CHARS} 字符。`,
-        })
       }
       if (!hasInspirationCandidateMaterialV1(output, input.mode)) {
         issues.push({ code: 'inspiration-empty-shell', message: '候选没有可用的世界、故事或角色内容。' })

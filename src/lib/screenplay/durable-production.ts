@@ -551,7 +551,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
         content: [
           '上一次输出未通过严格协议。只修复协议，不改变创作意图；重新输出完整且唯一的 JSON 值。',
           `校验错误：${issue.slice(0, 1_000)}`,
-          `待修复输出：${raw.slice(0, 80_000)}`,
+          `待修复输出：${raw}`,
           input.stage === 'scene-draft'
             ? '逐块修复规则：删除没有对白的悬空 character；每个 dialogue 前补上正确角色的 character，或把本来就是动作描写的伪 dialogue 改为 action；character 与 dialogue 之间只能有 parenthetical；不得把角色姓名写进 dialogue 文本；重新检查完整 blocks 序列。'
             : '',

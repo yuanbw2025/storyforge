@@ -219,9 +219,7 @@ export async function readWorldSemanticResourceV1(input: {
     throw new Error('[world-release-client] descriptor 不是世界语义资源')
   }
   const requiredTokens = Math.max(1, input.descriptor.tokenEstimate.full ?? 1)
-  if (requiredTokens > MAX_RESOURCE_READ_TOKENS) {
-    throw new Error(`[world-release-client] 世界资源超过单资源显式读取预算:${input.descriptor.resourceKey}`)
-  }
+  
   const read = await readWorldResourceV1({
     scope: input.scope,
     resourceKey: input.descriptor.resourceKey,

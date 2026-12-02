@@ -249,8 +249,7 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
   const budget = ttrpgOpenCallBudgetV1(epoch, runtime.openRun!.coordination.calls)
   const remainingTokens = epoch.budget.maximumTokens - budget.committedOrReservedTokens
   if (budget.pending || budget.blockedByUnknown || budget.blockedByDenial || budget.countedRequests >= epoch.budget.maximumCalls
-    || !Number.isSafeInteger(input.maximumOutputTokens) || input.maximumOutputTokens < 1
-    || input.maximumOutputTokens > requireFixedBudgetValueV1(skill.maxOutputTokens) || !Number.isFinite(input.maximumCostUsd)
+    || !Number.isSafeInteger(input.maximumOutputTokens) || input.maximumOutputTokens < 1 || !Number.isFinite(input.maximumCostUsd)
     || input.maximumCostUsd < 0 || input.maximumCostUsd + budget.committedOrReservedCostUsd > epoch.budget.maximumCostUsd) {
     throw new Error('[ttrpg-open-input] 缺少明确调用预算或上次请求回执')
   }

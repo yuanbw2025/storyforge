@@ -3,7 +3,7 @@ import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { ContextSourceBudgetErrorV1, type AssembleContextInput } from '../registry/types'
+import { type AssembleContextInput } from '../registry/types'
 import { assertRecordInScope } from '../workspace/scope'
 import { readAcceptedBuildArtifacts } from '../product-production/artifact-store'
 import {
@@ -56,7 +56,6 @@ import type {
 
 const SKILL_ID = 'text-open-world.production.experience-design.v1'
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
-const MAX_CONTEXT_CHARS = 360_000
 const MAX_SELECTED_CLAIMS = 300
 const MAX_SELECTED_GAPS = 300
 
@@ -527,24 +526,7 @@ async function loadExperienceInput(input: {
     }
     return { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
   }
-  const maximumContextTokens = integer(input.maximumContextTokens ?? 100_000, 'maximumContextTokens', 1)
-  let context = await buildContext()
-  let contextJson = canonicalProductProductionJsonV2(context)
-  while (contextJson.length > MAX_CONTEXT_CHARS || estimateTokens(contextJson) > maximumContextTokens) {
-    if (selectedGaps.length) selectedGaps = selectedGaps.slice(0, -1)
-    else if (selectedClaims.length > 1) selectedClaims = selectedClaims.slice(0, -1)
-    else {
-      const requiredTokens = estimateTokens(contextJson)
-      throw new ContextSourceBudgetErrorV1(
-        '[text-open-world-experience-design] P2输入预算不足以完整交付作者Brief和最低来源证据',
-        'text-open-world.experience-input',
-        requiredTokens,
-        maximumContextTokens,
-      )
-    }
-    context = await buildContext()
-    contextJson = canonicalProductProductionJsonV2(context)
-  }
+  const context = await buildContext()
   if (brief.intent.protagonistRefs.length
     && context.protagonistCandidates.some(candidate => candidate.claimKeys.length === 0)) {
     fail('P1没有提供绑定作者所选主角来源单元的证据')

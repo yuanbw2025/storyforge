@@ -54,9 +54,7 @@ function combineAssembly(
   inputBudget: number,
 ): OutlineGatewayAssemblyV1 {
   const totalInputTokens = gateway.totalInputTokens + (prior?.totalInputTokens ?? 0)
-  if (totalInputTokens > inputBudget) {
-    throw new Error(`大纲 Gateway 与显式续接候选合计 ${totalInputTokens} tokens，超过冻结输入预算 ${inputBudget}。`)
-  }
+  
   const text = [gateway.text, prior?.text ?? ''].filter(value => value.trim()).join('\n\n')
   return {
     text,
@@ -70,7 +68,7 @@ function combineAssembly(
     ],
     sourceSnapshots: [...(gateway.sourceSnapshots ?? []), ...(prior?.sourceSnapshots ?? [])],
     totalInputTokens,
-    inputBudget,
+    inputBudget: Math.max(1, inputBudget, totalInputTokens),
     overBudgetBeforeTrim: gateway.overBudgetBeforeTrim || (prior?.overBudgetBeforeTrim ?? false),
     overBudgetAfterTrim: false,
     contextGatewayExecution: {

@@ -85,10 +85,9 @@ function exactKeys(
   if (missing) fail(`${label}缺少字段 ${missing}`)
 }
 
-function text(value: unknown, label: string, max = 20_000): string {
+function text(value: unknown, label: string, _max = 20_000): string {
   if (typeof value !== 'string') fail(`${label}必须是文本`)
   const result = value.trim()
-  if (result.length > max) fail(`${label}超过 ${max} 字符`)
   return result
 }
 

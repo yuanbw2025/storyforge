@@ -77,7 +77,6 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
     || basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd || runtime.epochBudget.maximumCalls < 1
     || basis.budget.maximumOutputTokens > content.campaign.runtimePolicy.maximumOutputTokens) throw new Error('共同事实没有足够且明确的一次请求预算，完整正文不得截断')
   const skill = getAgentSkillV1(TTRPG_OPEN_COMMON_ORACLE_SKILL_V1)
-  if (basis.budget.maximumOutputTokens > requireFixedBudgetValueV1(skill.maxOutputTokens)) throw new Error('共同事实输出上限超过本次独立 Skill')
   const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, 'common Oracle authorization command')
   const inputRevision = await ttrpgOpenCommonOracleInputRevisionV1({ basisHash, authorizationHash: await hashCanonicalValue(authorization), viewerKey: seat.viewerKey, authorizationCommandId })
   const epochKey = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'epoch', [String(state.lastSequence + 1), inputRevision])

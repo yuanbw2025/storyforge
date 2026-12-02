@@ -238,9 +238,7 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
     lines.push(`【已识别词条候选（${merged.codexCandidates.length} 条）】`)
     lines.push(merged.codexCandidates.slice(-30).map(candidate => candidate.name).join('、'))
   }
-  let txt = lines.join('\n')
-  if (txt.length > 1500) txt = txt.slice(0, 1500) + '...（截断）'
-  return txt
+  return lines.join('\n')
 }
 
 /** 把 AI 原始 JSON 规整成 UnifiedParseResult 的标准形状，缺项用空对象/空数组兜底。 */

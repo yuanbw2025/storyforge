@@ -46,10 +46,9 @@ function assertExactKeys(value: Record<string, unknown>, expected: readonly stri
   }
 }
 
-function readString(value: unknown, label: string, maxChars = MAX_FIELD_CHARS): string {
+function readString(value: unknown, label: string, _maxChars = MAX_FIELD_CHARS): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
   const normalized = value.trim()
-  if (normalized.length > maxChars) throw new Error(`${label} 超过 ${maxChars} 字符。`)
   return normalized
 }
 

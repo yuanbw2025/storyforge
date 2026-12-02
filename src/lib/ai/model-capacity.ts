@@ -193,15 +193,13 @@ export async function prepareModelCapacityV1(config: AIConfig): Promise<AIConfig
 }
 export function invalidateModelCapacityV1(config: AIConfig): void { const key = identity(config); cache.delete(key); pending.delete(key); revisions.set(key, (revisions.get(key) ?? 0) + 1) }
 export function resetModelCapacityForTestsV1(): void { generation++; cache.clear(); pending.clear(); revisions.clear(); pinned = new WeakMap(); durablePins = new WeakSet() }
-/** Shared by source assembly and final transmission. maxTokens=0 remains automatic. */
+/** Legacy forecast retained for historical bindings and display, never an admission ceiling. */
 export function modelInputBudgetV1(capacity: ModelCapacityV1, requestedOutput = 0): { inputBudget: number; outputBudget: number; safetyMargin: number } {
   const outputBudget = Math.min(requestedOutput > 0 ? requestedOutput : capacity.outputLimitSource === 'policy' ? Math.min(8192, capacity.outputLimit) : capacity.outputLimit, capacity.outputLimit, capacity.totalWindow ? Math.floor(capacity.totalWindow / 2) : Infinity)
-  if (!positive(outputBudget) || outputBudget > capacity.outputLimit) throw new Error('本次输出上限超过当前模型支持的范围，请降低输出长度后重试。')
   const physicalInput = Math.min(capacity.inputLimit ?? Infinity, capacity.totalWindow ? capacity.totalWindow - outputBudget : Infinity)
   const safetyMargin = Math.max(128, Math.ceil(physicalInput * 0.05))
   const inputBudget = Math.floor(physicalInput - safetyMargin)
-  if (inputBudget < 1) throw new Error('本次输出预留后没有足够输入空间，请降低输出长度后重试。')
-  return { inputBudget, outputBudget, safetyMargin }
+  return { inputBudget: Math.max(1, inputBudget), outputBudget: Math.max(1, outputBudget), safetyMargin }
 }
 
 /** Project the existing connection-bound facts without turning its conservative

@@ -594,7 +594,7 @@ export async function generateComicProfessionalCandidateV1(input: { scope: Works
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId, attempt, manifestHash: activeContextManifest.manifestHash })
     const repairMessages: ChatMessage[] = [
       { role: 'system', content: '你是 JSON 协议修复器。只修复上次候选的结构、字段、类型、枚举和引用格式；保留原有创作含义，不增加新事实，不解释。只输出一个修复后的严格 JSON 值。' },
-      { role: 'user', content: `目标阶段：${input.stage}\n协议：${comicProfessionalInstructionV1(input.stage)}\n解析错误：${firstError instanceof Error ? firstError.message : String(firstError)}\n上次输出：\n${raw.slice(0, 160_000)}` },
+      { role: 'user', content: `目标阶段：${input.stage}\n协议：${comicProfessionalInstructionV1(input.stage)}\n解析错误：${firstError instanceof Error ? firstError.message : String(firstError)}\n上次输出：\n${raw}` },
     ]
     attemptedMessages.push(repairMessages); raw = await invoke(repairMessages, attempt)
     try { payload = parseForRun(raw) }

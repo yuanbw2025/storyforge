@@ -115,9 +115,9 @@ export function parseWorldSuggestOutputStrictV1(output: string): SuggestedWorld[
     if (!SUGGESTED_TYPES.includes(row.type as WorldGroupType)) {
       throw new Error(`世界建议候选“${name}”的 type 不在允许闭集。`)
     }
-    if (description.length < 2 || description.length > 2_000) throw new Error(`世界建议候选“${name}”的描述必须为 2-2000 字符。`)
-    if (entryCondition.length < 2 || entryCondition.length > 1_000) throw new Error(`世界建议候选“${name}”的进入条件必须为 2-1000 字符。`)
-    if (powerRestriction.length < 2 || powerRestriction.length > 1_000) throw new Error(`世界建议候选“${name}”的能力限制必须为 2-1000 字符。`)
+    if (description.length < 2) throw new Error(`世界建议候选“${name}”的描述必须为 至少 2 字符。`)
+    if (entryCondition.length < 2) throw new Error(`世界建议候选“${name}”的进入条件必须为 至少 2 字符。`)
+    if (powerRestriction.length < 2) throw new Error(`世界建议候选“${name}”的能力限制必须为 至少 2 字符。`)
     if (!Number.isInteger(row.plannedChapterCount) || Number(row.plannedChapterCount) < 1 || Number(row.plannedChapterCount) > 10_000) {
       throw new Error(`世界建议候选“${name}”的预计章节数必须为 1-10000 的整数。`)
     }
@@ -209,8 +209,8 @@ export function parseWorldExpandOutputStrictV1(output: string): ExpandedWorldvie
   const result = {} as Record<(typeof WORLDVIEW_EXPAND_FIELDS_V1)[number], string>
   for (const field of WORLDVIEW_EXPAND_FIELDS_V1) {
     const value = source[field]
-    if (typeof value !== 'string' || value.trim().length < 2 || value.length > 30_000) {
-      throw new Error(`世界扩写候选 ${field} 必须是 2-30000 字符的非空文本。`)
+    if (typeof value !== 'string' || value.trim().length < 2) {
+      throw new Error(`世界扩写候选 ${field} 必须是 至少 2 字符的非空文本。`)
     }
     result[field] = value.trim()
   }

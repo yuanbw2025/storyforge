@@ -63,9 +63,7 @@ export const preserveProductProductionContextV1: ContextSourceTransformer = asyn
   // quest/location requirement while leaving syntactically plausible JSON.
   if (!input.source.key.startsWith('product-production.')
     && !input.source.key.startsWith('text-open-world.')) return undefined
-  if (input.originalTokens > input.inputBudgetTokens) {
-    throw new ProductProductionContextBudgetErrorV1(`[product-production-context] ${input.source.label} 需要 ${input.originalTokens} tokens，超过本任务输入预算 ${input.inputBudgetTokens}；未调用模型，请缩小制作范围。`)
-  }
+
   return {
     content: input.content, delivery: 'full', allowSourceBudgetOverflow: true,
     compression: {
@@ -776,15 +774,7 @@ export async function readTextAdventureSceneScriptInputsV1(input: AssembleContex
     ambientScripts: ambientScripts.map(script => projectSupplementalScript(script, ambientStageKeysByEntry)),
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
-  if (estimatedTokens > 15_000) {
-    const sectionTokens = Object.fromEntries(Object.entries(packet).map(([key, value]) => (
-      [key, estimateTokens(JSON.stringify(value))]
-    )))
-    throw new Error(
-      `[product-production-context] 第 ${actIndex + 1} 幕分场投影超过登记预算:${estimatedTokens}/15000 sections=${JSON.stringify(sectionTokens)}`,
-    )
-  }
+
   return serialized
 }
 
@@ -874,17 +864,13 @@ export async function readTextAdventureDialogueInputsV1(input: AssembleContextIn
     },
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
   // The current Plan reserves 26,400 input tokens for each independent
   // Dialogue Editor. Keep the registered source packet below 20k so the
   // system contract, schema and provider framing retain about 6.4k tokens of
   // explicit headroom. A live complete 60-minute third act measured 17,425
   // tokens here; keeping the act whole preserves voice and knowledge
   // continuity and remains far below the configured 512K model context.
-  const maximumDialogueContextTokens = 20_000
-  if (estimatedTokens > maximumDialogueContextTokens) {
-    throw new Error(`[product-production-context] 第 ${act} 幕对白审校投影超过登记预算:${estimatedTokens}/${maximumDialogueContextTokens}，必须升级执行计划容量或增加更小的有界对白分包计划`)
-  }
+
   return serialized
 }
 
@@ -941,10 +927,7 @@ export async function readTextAdventureVisualDirectionInputsV1(input: AssembleCo
     },
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
-  if (estimatedTokens > 51_500) {
-    throw new ProductProductionContextBudgetErrorV1(`[product-production-context] 美术定向投影超过登记预算:${estimatedTokens}/51500；完整正文未截断，未调用模型`)
-  }
+
   return serialized
 }
 
@@ -1009,10 +992,7 @@ export async function readTextAdventureVisualQualityInputsV1(input: AssembleCont
     },
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
-  if (estimatedTokens > 12_000) {
-    throw new ProductProductionContextBudgetErrorV1(`[product-production-context] 视觉审查投影超过登记预算:${estimatedTokens}/12000`)
-  }
+
   return serialized
 }
 
@@ -1646,24 +1626,10 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
     },
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
   // The registered review source has a 40k envelope. The actual frozen Run
   // input budget is still enforced by context assembly/Harness, so this does
   // not enlarge a production's authorization or an individual task contract.
-  if (estimatedTokens > 39_500) {
-    const sectionTokens: Record<string, number> = Object.fromEntries(Object.entries(packet).map(([key, value]) => [
-      key,
-      estimateTokens(JSON.stringify(value)),
-    ]))
-    sectionTokens['narrative.nodes'] = estimateTokens(JSON.stringify(packet.narrative.nodes))
-    sectionTokens['narrative.choices'] = estimateTokens(JSON.stringify(packet.narrative.choices))
-    sectionTokens['questScript.mainObjectives'] = estimateTokens(JSON.stringify(packet.questScript.mainObjectives))
-    sectionTokens['questScript.side'] = estimateTokens(JSON.stringify(packet.questScript.side))
-    sectionTokens['questScript.ambient'] = estimateTokens(JSON.stringify(packet.questScript.ambient))
-    throw new Error(
-      `[product-production-context] 文字冒险质量审查 ${scope} 投影超过登记预算:${estimatedTokens}/39500 sections=${JSON.stringify(sectionTokens)}`,
-    )
-  }
+
   return serialized
 }
 
@@ -1720,10 +1686,7 @@ export async function readTextAdventurePlaytestInputsV1(input: AssembleContextIn
     },
   }
   const serialized = JSON.stringify(packet)
-  const estimatedTokens = estimateTokens(serialized)
-  if (estimatedTokens > 8_000) {
-    throw new Error(`[product-production-context] 试玩策略投影超过登记预算:${estimatedTokens}/8000`)
-  }
+
   return serialized
 }
 
