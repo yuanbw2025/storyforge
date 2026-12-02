@@ -10674,12 +10674,43 @@
         },
         {
           "command": "Strict App/changed-test types; source/tool lint; resources; routing and changed-source checks",
-          "result": "14751rows,missing0,differences0;18changed paths0unreviewed. Source edits retain integration checks; resource-column and fixture edits select pure format checks without business replay. No real provider/browser/native/player or repeated build."
+          "result": "14751rows,missing0,differences0;22changed paths0unreviewed. Source edits retain integration checks; resource-column and fixture edits select pure format checks without business replay. No real provider/browser/native/player or repeated build."
         }
       ],
       "remaining": [
         "TTRPG UI and deeper registered context/diagnostics; AVG and character-interaction complete prompt closures; remaining media blueprints/defaults.",
         "Specialized AVG assembly Start timing and remaining product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
+    },
+    {
+      "id": "avg-planning-instructions-139",
+      "date": "2026-12-02",
+      "baseCommit": "7651ae3be",
+      "status": "visual-and-sound-methods-and-admission-language-integrated;remaining-AVG-surfaces-pending",
+      "scope": [
+        "74 new six-column rows;14825 total.83fixed literal sites,9original complete methods and native strict examples for visualV4/V5 art/character/environment/prop and sound planning;3executor diagnostics.",
+        "Frozen Brief locale reaches actual runner metadata, method and exact source/admission reconstruction. Historical reuse checks exact registered current-language variants only after original producer/source/permission proof; no invented matching, new output-language selector or history rewrite."
+      ],
+      "evidence": [
+        {
+          "command": "New resource/protocol and two English registered-runner/admission paths plus affected existing contracts",
+          "result": "7distinct cases pass:1pure full-method/message/example check,2English visual/sound paths,4existing registration/codec/history checks.9full old hashes,83messagehashes and4default labels preserved. Other columns rendering/tree checks only. Final fixture changes rerun only2wire+1history cases; no filtered cases counted."
+        },
+        {
+          "command": "Strict App/new-test types, targeted lint, six-column table/resources and continuous routing/source checks",
+          "result": "14825rows,missing0,differences0. Current source additions reviewed. Initial test rawUnicode expectation corrected to original canonical NFC codec; no storage rule changed. Old fixture at() replaced with equivalent ES2020index and missing releaseUid supplied from existing frozen SourcePlan; no invented identifier. Copy-only columns select pure formatting, not wire/history business. No actual provider/browser/native/player or repeated build."
+        }
+      ],
+      "remaining": [
+        "AVG UI/start timing, deeper context/defaults/diagnostics and remaining image/audio execution instructions; character-interaction prompt/review/repair closures.",
+        "Remaining product/client/player/help/media/counting/final integration; foreign ready:false."
       ],
       "delivery": {
         "localBranch": true,

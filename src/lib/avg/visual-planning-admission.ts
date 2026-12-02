@@ -27,7 +27,7 @@ export async function assertAvgVisualPlanningProducerAdmissionV4(input: {
   const same = (l: unknown, r: unknown) => canonicalProductProductionJsonV2(l) === canonicalProductProductionJsonV2(r)
   if (planning?.version!==4 || await hashProductProductionValueV2(brief) !== input.build.briefHash || task.outputArtifactKeys.length !== 1 || task.outputArtifactKeys[0] !== a.artifactKey
     || a.blobObjectId !== null || a.mimeType !== null || a.mediaKind !== null || a.metadataJson !== '{}' || task.maxAttempts !== 1) throw new Error('[avg-visual-plan] 技术方案不能借用媒资或其他输出写域')
-  const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, productProductionId: input.build.productionId,
+  const assembled = await assembleContext({ locale: brief.instructionLocale ?? 'zh-CN', projectId: input.scope.projectId, scope: input.scope, productProductionId: input.build.productionId,
     productBuildId: input.build.id, productProductionTaskKey: task.taskKey, productArtifactKeys: task.inputArtifactKeys,
     sourceKeys: [AVG_VISUAL_PLANNING_CONTEXT_V1], inputBudgetTokens: task.budgetReservation.inputTokens, sourceTransformer: preserveProductProductionContextV1 })
   if (assembled.overBudgetAfterTrim || assembled.segments.length !== 1 || !assembled.sourceEvidence?.length
@@ -45,7 +45,7 @@ export async function assertAvgVisualPlanningProducerAdmissionV4(input: {
     const evidence = await readAvgVisualProposalEvidenceV4(input.scope, { ...a, producerRunId: input.producerRunId })
     const role = AVG_VISUAL_PLANNING_ROLES_V1.find(r => r.skillId === task.skillId)!
     if (evidence.request.contextText !== assembled.text || evidence.request.sourceInputHash !== planning.scope.sourceInputHash
-      || evidence.request.systemPrompt !== avgVisualPlanningMethodV1(role.subjectKind) || evidence.request.maximumOutputTokens !== task.budgetReservation.outputTokens
+      || evidence.request.systemPrompt !== avgVisualPlanningMethodV1(role.subjectKind, brief.instructionLocale) || evidence.request.maximumOutputTokens !== task.budgetReservation.outputTokens
       || evidence.quality.scopeHash !== proposal.scopeHash) throw new Error('[avg-visual-plan] 模型请求的实际输入与当前冻结来源不一致')
     const runtimeHash = await hashAvgTaskRuntimeBindingV1({ planHash: input.build.planHash, task, capabilityBindings: [evidence.binding] })
     if (evidence.snapshot.contract.runtimeBindingHash !== runtimeHash) throw new Error('[avg-visual-plan] 实际模型输入路由与冻结 Harness 绑定不一致')

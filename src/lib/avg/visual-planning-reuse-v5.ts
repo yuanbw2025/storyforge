@@ -11,7 +11,7 @@ import { parseAvgVisualProposalReuseSourceV5,type AvgVisualProposalReuseSourceV5
 import { readAvgHistoricalVisualArtifactsV5 } from './author-artifacts'
 import { avgVisualRoleTargetV5,assertAvgVisualRoleProposalV5,isAvgVisualReuseTaskV5 } from './visual-role-proposal-v5'
 import { validateAvgVisualSemanticV4 } from './visual-role-proposal'
-import { AVG_VISUAL_PLANNING_ROLES_V5,avgVisualPlanningMethodV5 } from './visual-planning-roles-v5'
+import { AVG_VISUAL_PLANNING_ROLES_V5,isCurrentAvgVisualPlanningMethodV5 } from './visual-planning-roles-v5'
 import { parseProductionModelJsonObjectV1 } from '../product-production/model-json-object'
 import { hashAvgVisualExactTextV1 } from './visual-planning-evidence'
 import { avgRecord } from './protocol-validation'
@@ -58,7 +58,7 @@ async function readVisualReuseHistoryV5(input:VisualReuseHistoryInputV5,currentM
   if(!role)throw new Error('[avg-visual-reuse] V5 来源岗位无效')
   const skill=getAgentSkillV1(role.skillId),request=history.original.modelRequest
   if(currentMethod&&(!same(history.original.modelRun.contract.executionBindings,[{stepId:input.task.taskKey,...createAgentSkillExecutionBindingV1(skill)}])
-    ||request.systemPrompt!==avgVisualPlanningMethodV5(role.subjectKind)||request.promptVersion!==skill.promptVersion
+    ||!isCurrentAvgVisualPlanningMethodV5(request.systemPrompt,role.subjectKind)||request.promptVersion!==skill.promptVersion
     ||request.maximumOutputTokens!==role.outputTokens))throw new Error('[avg-visual-reuse] V5 原模型岗位方法已变化，不能自动复用')
   return history
 }

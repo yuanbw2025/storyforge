@@ -216731,6 +216731,746 @@
       "\nDu erstellst ein tatsächlich spielbares originales Pen-&-Paper-Modul. Setze den abgenommenen vorgelagerten content.narrative-Graphen und die Autorenentscheidungen im Brief in vollständige Szenen, Geheimnisse, Hinweise, Figuren und Enden um.\nttrpgRules im Kontext enthält die tatsächlichen eingefrorenen Regeln: Attribut- und Aktionsschlüssel nur daraus wählen. Vorgelagerte narrative.nodes verwenden bereits normalisierte Schlüssel; wortgetreu kopieren, nicht aus Titeln neu erfinden.\nGib nur dieses strikte JSON aus (exakt sieben Wurzelfelder; auch ttrpgScenario hat eine exakte Feldmenge):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Immersiver Ermittlungstisch\",\"interactionNotes\":[\"Spieler ermitteln durch Figurenhandlungen; die Spielleitung enthüllt Belege, Spieler wählen Wege und Ausgänge\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"seatKey wortgetreu aus dem Brief kopieren; null für NSCs\",\"name\":\"Bestätigte Figurennamen nicht ändern\",\"description\":\"Öffentliche Identität, Aussehen und anfangs sichtbares Verhalten ohne Geheimnisse oder wahre Motive\",\"appearance\":\"Konkretes zeichnerisch darstellbares Aussehen\",\"background\":\"Persönlicher Hintergrund\",\"goal\":\"Privates Ziel, das Entscheidungen antreibt\",\"secret\":\"Konkretes persönliches Geheimnis mit Folgen für die Zusammenarbeit, ohne Platzhalter\",\"portrayal\":\"Sprechrhythmus und Verhaltensgewohnheiten\",\"leverage\":\"Verfügbare Ressourcen oder Verhandlungshebel\",\"strengthAttributeKey\":\"Schlüssel aus ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Anderer Attributschlüssel als die Stärke\"}}],\"scenes\":[{{\"nodeKey\":\"Schlüssel aus dem abgenommenen narrative\",\"description\":\"Vorlesefertige Eröffnungsszene: Sinneseindrücke, mindestens zwei untersuchbare Objekte und anwesende Personen; keine Spoiler\",\"gmTruth\":\"Wahre Ursachen und verborgener Druck nur für die Spielleitung\",\"failureForward\":\"Konkrete zusätzliche Kosten bei Scheitern und Ansatz zur weiteren Ermittlung\",\"participantKeys\":[\"Schlüssel aus characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Konkrete Beweisbezeichnung\",\"description\":\"Konkreter nach Entdeckung zeigbarer Beleg; keine kopierte Szenenzusammenfassung, abstrakte Richtung oder Schlussfolge\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Abgenommener Knotenschlüssel des Fundorts\",\"actionKey\":\"Aktionsschlüssel der eingefrorenen Regeln\",\"failForward\":\"Scheitern liefert trotzdem Kerninformationen; konkrete Kosten ihrer Erlangung angeben\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Für Spieler verständliches Ziel\",\"objective\":\"Konkrete erreichbare gemeinsame Aufgabe\",\"requiredConclusionKeys\":[\"conclusionKey aus clues\"]}}],\"endings\":[{{\"nodeKey\":\"Abgenommener ending-Knotenschlüssel\",\"title\":\"Schlusstitel\",\"epilogue\":\"Auf Spielerentscheidungen, Figurenbeziehungen, gemeinsame Ziele und gezahlte Kosten eingehen; keine ungespielten Handlungen erfinden\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nQualitätsanforderungen:\n0. Jeder key, seatKey, nodeKey, actionKey, Attributschlüssel und *Keys-Verweis muss ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$ entsprechen. Nur ASCII-Kennungen verwenden (etwa npc.xu_wei); Personennamen nur in name. Jedes Paar scene + action darf höchstens einen Hinweis liefern; eine Probe darf keine zwei verschiedenen Hinweise erzeugen.\n1. Erstelle exakt einen Figurenbogen je Spielersitz des Brief sowie 1–3 NSCs mit verschiedenen Zielen. Ihre Geheimnisse müssen verschieden sein und dürfen nicht in die öffentliche description gelangen. Stärke- und Schwächeattribute unterscheiden sich; Begleiter sollten einander ergänzen. NPC-seatKey ist echtes JSON-null. Bei numeric-level-Regeln dürfen strengthAttributeKey und weaknessAttributeKey der Spieler nicht level sein; bestätigte Anfangsstufen des Brief erhalten. NSC-Stufen und abgeleitete Werte bestimmt das Programm anhand der eingefrorenen Zuordnung; Zahlen nicht selbst eintragen.\n2. Jeder narrative-Knoten einschließlich aller Endknoten hat exakt einen scenes-Eintrag. Jedes scenes.participantKeys enthält alle Spieler dieser Sitzung und die aktuell anwesenden NSCs. Nicht alle NSCs dauerhaft der Gruppe folgen lassen.\n3. Mindestens drei konkrete Belege aufnehmen. Jeder required-Hinweis besitzt mindestens zwei verschiedene erreichbare scene/action-Entdeckungspfade. Wesentliche Belege dürfen Fortschritt trotz Scheiterns ermöglichen, aber nicht sofort zu Beginn die Wahrheit enthüllen.\n4. nodeKey und actionKey in clues.paths müssen tatsächlich existieren. Hauptaufgaben müssen erreichbare conclusionKey-Werte referenzieren. Jeder conclusionKey in Schlussbedingungen muss existieren.\n5. Jeder narrative-ending-Knoten hat exakt einen endings-Eintrag. Zuerst prüfen, ob Belege auf den zugehörigen Pfaden wirklich erreichbar sind. Mindestens ein kostspieliger Ausstieg darf keine Pflichtbelege verlangen, um Blockaden zu vermeiden. Verschiedene Enden reagieren auf verschiedene Entscheidungen; nicht denselben Text nur umbenennen.\n6. Szenen-gmTruth, Figuren-secret, Hinweistexte nach Entdeckung und öffentliche Eröffnungsbeschreibungen trennen. Geheimnisse nicht direkt öffentlich beschreiben und die Sitzung nicht in einen Roman verwandeln, den Spieler nur vorlesen können.\n7. Die vom Autor gesperrte Ausrichtung in Brief.campaignDesign erhalten. Sämtliche Inhalte müssen eingefrorene Welt und Inhaltsgrenzen der Sitzung einhalten. Ein vollständiges fertiges Modul liefern, ohne unfertigen Text, an die Spielleitung delegierte Details oder Platzhalter für erforderliche Geheimnisse.\n",
       "\nStai producendo un modulo originale di gioco di ruolo realmente giocabile. Trasforma il grafo a monte accettato di content.narrative e le scelte del Brief dell'autore in scene, segreti, indizi, personaggi e finali completi.\nttrpgRules nel contesto contiene le regole effettive congelate: scegli solo da lì le chiavi di attributi e azioni. narrative.nodes a monte usa già chiavi normalizzate; copiale alla lettera invece di inventarle dai titoli.\nProduci solo questo JSON rigoroso (esattamente sette campi radice; anche ttrpgScenario ha un insieme esatto di campi):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Tavolo d'indagine immersivo\",\"interactionNotes\":[\"I giocatori indagano tramite le azioni dei personaggi; il GM rivela le prove e i giocatori scelgono percorsi e finali\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copiare seatKey alla lettera dal Brief; null per i PNG\",\"name\":\"Non alterare i nomi dei personaggi confermati\",\"description\":\"Identità pubblica, aspetto e comportamento visibile all'apertura, senza segreti o vere motivazioni\",\"appearance\":\"Aspetto concreto rappresentabile in un disegno\",\"background\":\"Storia personale\",\"goal\":\"Obiettivo privato capace di guidare le scelte\",\"secret\":\"Segreto personale concreto che influenzi la collaborazione, senza segnaposto\",\"portrayal\":\"Ritmo del parlato e abitudini comportamentali\",\"leverage\":\"Risorse possedute o leve negoziali\",\"strengthAttributeKey\":\"Chiave da ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Chiave di attributo diversa dal punto di forza\"}}],\"scenes\":[{{\"nodeKey\":\"Chiave del narrative accettato\",\"description\":\"Scena iniziale pronta da leggere: dettagli sensoriali, almeno due oggetti indagabili e persone presenti; niente anticipazioni\",\"gmTruth\":\"Vere cause e pressioni nascoste riservate al GM\",\"failureForward\":\"Costo concreto aggiunto dal fallimento e dove proseguire l'indagine\",\"participantKeys\":[\"Chiave da characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Titolo concreto della prova\",\"description\":\"Prova concreta mostrabile dopo la scoperta; non riassunto copiato della scena, direzione astratta o finale\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Chiave del nodo accettato del luogo di scoperta\",\"actionKey\":\"Chiave di azione delle regole congelate\",\"failForward\":\"Il fallimento fornisce comunque l'informazione essenziale; indicare il costo concreto per ottenerla\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Obiettivo comprensibile ai giocatori\",\"objective\":\"Compito comune concreto e realizzabile\",\"requiredConclusionKeys\":[\"conclusionKey da clues\"]}}],\"endings\":[{{\"nodeKey\":\"Chiave del nodo ending accettato\",\"title\":\"Titolo del finale\",\"epilogue\":\"Rispondere a scelte, relazioni, obiettivi comuni e costi pagati; non inventare azioni non compiute dai giocatori\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nRequisiti di qualità:\n0. Ogni key, seatKey, nodeKey, actionKey, chiave di attributo e riferimento *Keys deve corrispondere a ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Usa solo identificatori ASCII (ad esempio npc.xu_wei); i nomi delle persone vanno in name. Ogni coppia scene + action può fornire al massimo un indizio; una prova non deve produrre due indizi diversi.\n1. Fornisci esattamente una scheda per ogni posto giocatore del Brief, più 1–3 PNG con obiettivi distinti. I segreti devono differire e non trapelare dalla description pubblica. Attributi forti e deboli diversi; compagni complementari. Il seatKey dei PNG è un vero null JSON. Con regole numeric-level, strengthAttributeKey e weaknessAttributeKey dei giocatori non possono essere level; conserva i livelli iniziali confermati del Brief. Il programma determina livelli dei PNG e valori derivati dalla mappatura congelata; non compilare tu i valori numerici.\n2. Ogni nodo narrative, compresi tutti i finali, ha esattamente un elemento scenes. Ogni scenes.participantKeys include tutti i giocatori della sessione più i PNG presenti. Non far seguire sempre il gruppo a tutti i PNG.\n3. Includi almeno tre prove concrete. Ogni indizio required ha almeno due percorsi scene/action distinti e raggiungibili. Le prove cruciali possono far avanzare dopo un fallimento, ma non devono rivelare subito la verità all'apertura.\n4. nodeKey e actionKey di clues.paths devono esistere realmente. Le missioni principali devono riferirsi a conclusionKey ottenibili. Ogni conclusionKey citato nelle condizioni dei finali deve esistere.\n5. Ogni nodo ending di narrative ha esattamente un elemento endings. Verifica prima che le prove sui percorsi siano realmente ottenibili. Almeno un finale di uscita con un costo non deve richiedere indizi obbligatori, evitando blocchi. Finali diversi rispondono a decisioni diverse; non cambiare solo il titolo allo stesso testo.\n6. Separa gmTruth delle scene, secret dei personaggi, testi degli indizi dopo la scoperta e descrizioni pubbliche iniziali. Non inserire segreti nelle descrizioni pubbliche né trasformare la sessione in un romanzo che i giocatori possono solo recitare.\n7. Conserva la direzione bloccata dall'autore in Brief.campaignDesign. Tutti i contenuti devono rispettare il mondo congelato e i limiti di contenuto della sessione. Consegna un modulo finito e completo, senza testo incompleto, dettagli rinviati al GM o segreti richiesti sostituiti da segnaposto.\n",
       "\nProduces un módulo original de juego de rol realmente jugable. Convierte el grafo previo aceptado de content.narrative y las elecciones del Brief del autor en escenas, secretos, pistas, personajes y finales completos.\nttrpgRules del contexto contiene las reglas reales congeladas: elige solo de ahí las claves de atributos y acciones. Los narrative.nodes previos ya usan claves normalizadas; cópialas literalmente en lugar de inventarlas a partir de títulos.\nDevuelve solo este JSON estricto (exactamente siete campos raíz; ttrpgScenario también tiene un conjunto exacto de campos):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Mesa de investigación inmersiva\",\"interactionNotes\":[\"Los jugadores investigan mediante acciones de personajes; el DJ revela pruebas y los jugadores eligen caminos y finales\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copiar seatKey literalmente del Brief; null para PNJ\",\"name\":\"No alterar los nombres de personajes confirmados\",\"description\":\"Identidad pública, apariencia y conducta visible al inicio, sin secretos ni motivos verdaderos\",\"appearance\":\"Apariencia concreta que pueda dibujarse\",\"background\":\"Trasfondo personal\",\"goal\":\"Objetivo privado que pueda impulsar elecciones\",\"secret\":\"Secreto personal concreto que afecte a la cooperación, sin texto de relleno\",\"portrayal\":\"Ritmo del habla y hábitos de conducta\",\"leverage\":\"Recursos disponibles o ventajas de negociación\",\"strengthAttributeKey\":\"Clave de ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Clave de atributo distinta de la fortaleza\"}}],\"scenes\":[{{\"nodeKey\":\"Clave del narrative aceptado\",\"description\":\"Escena inicial lista para leer: detalles sensoriales, al menos dos objetos investigables y personas presentes; sin destripar la trama\",\"gmTruth\":\"Causas reales y presión oculta solo para el DJ\",\"failureForward\":\"Coste concreto añadido por el fracaso y dónde continuar la investigación\",\"participantKeys\":[\"Clave de characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Título concreto de la prueba\",\"description\":\"Prueba concreta mostrable tras descubrirse; no un resumen copiado de escena, una dirección abstracta ni un final\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Clave de nodo aceptado de la ubicación del hallazgo\",\"actionKey\":\"Clave de acción de reglas congeladas\",\"failForward\":\"El fracaso sigue aportando información esencial; indicar el coste concreto de obtenerla\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Objetivo comprensible para los jugadores\",\"objective\":\"Tarea común concreta y realizable\",\"requiredConclusionKeys\":[\"conclusionKey de clues\"]}}],\"endings\":[{{\"nodeKey\":\"Clave de nodo ending aceptado\",\"title\":\"Título del final\",\"epilogue\":\"Responder a elecciones, relaciones, objetivos comunes y costes pagados; nunca inventar acciones que los jugadores no realizaron\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nRequisitos de calidad:\n0. Cada key, seatKey, nodeKey, actionKey, clave de atributo y referencia *Keys debe coincidir con ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Usa solo identificadores ASCII (por ejemplo npc.xu_wei); los nombres de personas van en name. Cada pareja scene + action puede aportar como máximo una pista; una prueba no debe producir dos pistas distintas.\n1. Proporciona exactamente una ficha por plaza de jugador del Brief, más 1–3 PNJ con objetivos distintos. Sus secretos deben diferir y nunca filtrarse en la description pública. Atributos fuertes y débiles distintos; compañeros complementarios. El seatKey de PNJ es un null JSON real. Con reglas numeric-level, strengthAttributeKey y weaknessAttributeKey de jugadores no pueden ser level; conserva los niveles iniciales confirmados del Brief. El programa determina niveles de PNJ y valores derivados según la correspondencia congelada; no completes tú esos números.\n2. Cada nodo narrative, incluidos todos los finales, tiene exactamente un elemento scenes. Cada scenes.participantKeys incluye a todos los jugadores de la sesión y los PNJ presentes. No hagas que todos los PNJ sigan siempre al grupo.\n3. Incluye al menos tres pruebas concretas. Cada pista required tiene al menos dos vías scene/action de descubrimiento distintas y alcanzables. Las pruebas clave pueden permitir avanzar pese al fracaso, pero no revelar la verdad inmediatamente al inicio.\n4. nodeKey y actionKey de clues.paths deben existir realmente. Las misiones principales deben referirse a conclusionKey obtenibles. Todo conclusionKey citado por condiciones de final debe existir.\n5. Cada nodo ending de narrative tiene exactamente un elemento endings. Comprueba primero que las pruebas de sus rutas sean realmente obtenibles. Al menos un final de retirada con coste no debe exigir pistas obligatorias, evitando bloqueos. Finales distintos responden a decisiones distintas; no cambies solo el título del mismo texto.\n6. Separa gmTruth de escenas, secret de personajes, textos de pistas tras descubrirse y descripciones públicas iniciales. No introduzcas secretos directamente en descripciones públicas ni conviertas la sesión en una novela que los jugadores solo puedan recitar.\n7. Conserva la dirección bloqueada por el autor en Brief.campaignDesign. Todo el contenido debe respetar el mundo congelado y los límites de contenido de la sesión. Entrega un módulo terminado y completo, sin texto inacabado, detalles aplazados al DJ ni secretos requeridos sustituidos por texto provisional.\n"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning0",
+      "AVG 美术方向",
+      "AVG art direction",
+      "Direction artistique AVG",
+      "AVG-Art-Direction",
+      "Direzione artistica AVG",
+      "Dirección artística AVG"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning1",
+      "AVG 人物视觉方案",
+      "AVG character visual design",
+      "Conception visuelle des personnages AVG",
+      "AVG-Figurengestaltung",
+      "Progettazione visiva dei personaggi AVG",
+      "Diseño visual de personajes AVG"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning2",
+      "AVG 场景视觉方案",
+      "AVG environment visual design",
+      "Conception visuelle des décors AVG",
+      "AVG-Umgebungsgestaltung",
+      "Progettazione visiva degli ambienti AVG",
+      "Diseño visual de entornos AVG"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning3",
+      "AVG 物件视觉方案",
+      "AVG prop visual design",
+      "Conception visuelle des objets AVG",
+      "AVG-Requisitengestaltung",
+      "Progettazione visiva degli oggetti AVG",
+      "Diseño visual de objetos AVG"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning4",
+      "媒介说明",
+      "Medium description",
+      "Description du médium",
+      "Beschreibung des Mediums",
+      "Descrizione del mezzo",
+      "Descripción del medio"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning5",
+      "绘制说明",
+      "Rendering description",
+      "Description du rendu",
+      "Beschreibung der Darstellung",
+      "Descrizione della resa",
+      "Descripción del acabado"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning6",
+      "主色说明",
+      "Primary color description",
+      "Description de la couleur principale",
+      "Beschreibung der Hauptfarbe",
+      "Descrizione del colore principale",
+      "Descripción del color principal"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning7",
+      "辅色说明",
+      "Secondary color description",
+      "Description de la couleur secondaire",
+      "Beschreibung der Nebenfarbe",
+      "Descrizione del colore secondario",
+      "Descripción del color secundario"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning8",
+      "光源说明",
+      "Light source description",
+      "Description de la source lumineuse",
+      "Beschreibung der Lichtquelle",
+      "Descrizione della fonte luminosa",
+      "Descripción de la fuente de luz"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning9",
+      "空间与对白安全区说明",
+      "Spatial layout and dialogue-safe area",
+      "Disposition spatiale et zone réservée aux dialogues",
+      "Räumliche Anordnung und dialogfreier Sicherheitsbereich",
+      "Disposizione spaziale e area riservata ai dialoghi",
+      "Disposición espacial y zona reservada al diálogo"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning10",
+      "实际保持项",
+      "Actual features to preserve",
+      "Caractéristiques réelles à conserver",
+      "Tatsächlich zu erhaltende Merkmale",
+      "Caratteristiche effettive da preservare",
+      "Rasgos reales que conservar"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning11",
+      "本次允许变化",
+      "Changes allowed in this task",
+      "Modifications autorisées pour cette tâche",
+      "Für diese Aufgabe erlaubte Änderungen",
+      "Modifiche consentite per questa attività",
+      "Cambios permitidos en esta tarea"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning12",
+      "不得表现的信息",
+      "Information that must not be depicted",
+      "Informations à ne pas représenter",
+      "Nicht darzustellende Informationen",
+      "Informazioni da non rappresentare",
+      "Información que no debe representarse"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning13",
+      "本主体的设计意图",
+      "Design intent for this subject",
+      "Intention de conception de ce sujet",
+      "Gestaltungsabsicht für dieses Motiv",
+      "Intento progettuale per questo soggetto",
+      "Intención de diseño para este sujeto"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning14",
+      "本项画面描述",
+      "Image description for this requirement",
+      "Description de l'image pour cette exigence",
+      "Bildbeschreibung für diese Anforderung",
+      "Descrizione dell'immagine per questo requisito",
+      "Descripción de imagen para este requisito"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning15",
+      "排除的画面",
+      "Imagery to exclude",
+      "Éléments visuels à exclure",
+      "Auszuschließende Bildinhalte",
+      "Elementi visivi da escludere",
+      "Elementos visuales que excluir"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning18",
+      "只依据本次登记投影中的公开信息、冻结用途和作者要求。不得新增剧情事实、秘密、规则、主体、消费槽或参考许可。参考目录只给文字元数据，不表示你看过原图。禁止自报 hash、owner、模型、艺术通过或作者采用。只返回指定语义 JSON；不返回代码、Markdown 或外层回执。",
+      "Use only public information, frozen purposes and author requirements in this registered projection. Add no plot facts, secrets, rules, subjects, consumer slots or reference permissions. The reference catalog provides text metadata only; it does not mean you have seen the original images. Do not claim hashes, ownership, model identity, artistic approval or author adoption. Return only the specified semantic JSON, without code, Markdown or an outer receipt. ",
+      "Utilisez uniquement les informations publiques, les usages figés et les exigences de l'auteur dans cette projection enregistrée. N'ajoutez ni faits narratifs, secrets, règles, sujets, emplacements consommateurs ni autorisations de référence. Le catalogue ne fournit que des métadonnées textuelles ; vous n'avez pas vu les images originales. Ne revendiquez ni hash, propriété, identité de modèle, validation artistique ni adoption par l'auteur. Renvoyez uniquement le JSON sémantique demandé, sans code, Markdown ou reçu externe. ",
+      "Nutze nur öffentliche Informationen, eingefrorene Zwecke und Autorenanforderungen dieser registrierten Projektion. Keine Handlungsfakten, Geheimnisse, Regeln, Motive, Verbrauchsslots oder Referenzberechtigungen hinzufügen. Der Referenzkatalog liefert nur Textmetadaten; du hast die Originalbilder nicht gesehen. Keine Hashes, Eigentümerschaft, Modellidentität, künstlerische Freigabe oder Autorenübernahme behaupten. Nur das vorgegebene semantische JSON zurückgeben, ohne Code, Markdown oder äußeren Beleg. ",
+      "Usa solo informazioni pubbliche, scopi congelati e requisiti dell'autore nella proiezione registrata. Non aggiungere fatti narrativi, segreti, regole, soggetti, slot di consumo o permessi di riferimento. Il catalogo fornisce solo metadati testuali; non significa che tu abbia visto le immagini originali. Non dichiarare hash, titolarità, identità del modello, approvazione artistica o adozione dell'autore. Restituisci solo il JSON semantico specificato, senza codice, Markdown o ricevute esterne. ",
+      "Usa solo información pública, finalidades congeladas y requisitos del autor de esta proyección registrada. No añadas hechos narrativos, secretos, reglas, sujetos, posiciones de consumo ni permisos de referencia. El catálogo solo aporta metadatos textuales; no implica que hayas visto las imágenes originales. No afirmes hash, propiedad, identidad del modelo, aprobación artística ni adopción del autor. Devuelve solo el JSON semántico indicado, sin código, Markdown ni recibo externo. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning19",
+      "根对象字段闭集为 {p0}，不得增加其他顶层字段。schema 是独立字符串，version 是独立数字 1；不得合并为带斜杠的键。以下路径必须是数组，不能用逗号分隔字符串替代：{p1}。数组内部字段只属于示例所示的对象，不得复制到根对象。所有示例内容和键值只演示类型，不能照抄。",
+      "The root field set is exactly {p0}; add no other top-level fields. schema is a separate string and version a separate number 1; do not combine them into a slash-separated key. These paths must be arrays, not comma-separated strings: {p1}. Nested fields belong only to their example objects; do not copy them to the root. All example content and key values demonstrate types only; do not copy their values. ",
+      "L'ensemble des champs racine est exactement {p0} ; n'ajoutez aucun autre champ de premier niveau. schema est une chaîne distincte et version le nombre distinct 1 ; ne les fusionnez pas en clé à barre oblique. Ces chemins doivent être des tableaux, pas des chaînes séparées par des virgules : {p1}. Les champs imbriqués appartiennent uniquement aux objets de l'exemple ; ne les copiez pas à la racine. Tous les contenus et valeurs de clés de l'exemple illustrent des types ; ne reprenez pas leurs valeurs. ",
+      "Die Wurzelfeldmenge ist exakt {p0}; keine weiteren Felder oberster Ebene ergänzen. schema ist ein eigener String, version die eigene Zahl 1; nicht zu einem Schlüssel mit Schrägstrich verbinden. Diese Pfade müssen Arrays sein, keine kommaseparierten Strings: {p1}. Verschachtelte Felder gehören nur zu ihren Beispielobjekten, nicht an die Wurzel. Alle Beispielinhalte und Schlüsselwerte zeigen nur Typen; ihre Werte nicht kopieren. ",
+      "L'insieme dei campi radice è esattamente {p0}; non aggiungere altri campi di primo livello. schema è una stringa separata e version il numero separato 1; non unirli in una chiave con barra. Questi percorsi devono essere array, non stringhe separate da virgole: {p1}. I campi annidati appartengono solo agli oggetti dell'esempio; non copiarli nella radice. Contenuti e valori delle chiavi dell'esempio illustrano solo tipi; non copiarne i valori. ",
+      "El conjunto de campos raíz es exactamente {p0}; no añadas otros campos de primer nivel. schema es una cadena independiente y version el número independiente 1; no los combines en una clave con barra. Estas rutas deben ser arrays, no cadenas separadas por comas: {p1}. Los campos anidados pertenecen solo a los objetos del ejemplo; no los copies a la raíz. Todo contenido y valor de clave del ejemplo ilustra tipos; no copies sus valores. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning20",
+      "subjects 中每个 subjectKey、subjectKind 必须从本次 subjects 复制，准确覆盖输入主体闭集。",
+      "For every subjects item, copy subjectKey and subjectKind from this task's subjects and cover the input subject set exactly. ",
+      "Pour chaque élément de subjects, copiez subjectKey et subjectKind depuis les subjects de cette tâche et couvrez exactement l'ensemble des sujets d'entrée. ",
+      "Kopiere für jeden subjects-Eintrag subjectKey und subjectKind aus den subjects dieser Aufgabe und decke die Eingabemenge exakt ab. ",
+      "Per ogni elemento di subjects, copia subjectKey e subjectKind dai subjects di questa attività e copri esattamente l'insieme dei soggetti in input. ",
+      "En cada elemento de subjects, copia subjectKey y subjectKind de los subjects de esta tarea y cubre exactamente el conjunto de sujetos de entrada. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning21",
+      "subjectKey、subjectKind 必须从本次 subjects 复制。outputs 中每项 requirementKey 必须从本主体 requirements 复制并完整覆盖。outputs[].referenceKeys 必须保留该项 requiredReferenceKeys，且不得超出该项 allowedReferenceKeys；本项确实没有参考时返回空数组。",
+      "Copy subjectKey and subjectKind from this task's subjects. Each outputs item copies requirementKey from this subject's requirements and covers them all. outputs[].referenceKeys must retain requiredReferenceKeys and stay within that item's allowedReferenceKeys. Return an empty array only when this requirement truly has no references. ",
+      "Copiez subjectKey et subjectKind depuis les subjects de cette tâche. Chaque élément de outputs reprend requirementKey des requirements de ce sujet, en les couvrant tous. outputs[].referenceKeys doit conserver requiredReferenceKeys et rester dans les allowedReferenceKeys de l'élément. Ne renvoyez un tableau vide que si cette exigence n'a réellement aucune référence. ",
+      "Kopiere subjectKey und subjectKind aus den subjects dieser Aufgabe. Jeder outputs-Eintrag übernimmt requirementKey aus den requirements dieses Motivs und deckt sie vollständig ab. outputs[].referenceKeys muss requiredReferenceKeys erhalten und innerhalb der jeweiligen allowedReferenceKeys bleiben. Nur dann ein leeres Array zurückgeben, wenn diese Anforderung wirklich keine Referenzen hat. ",
+      "Copia subjectKey e subjectKind dai subjects di questa attività. Ogni elemento di outputs copia requirementKey dai requirements del soggetto e li copre tutti. outputs[].referenceKeys deve conservare requiredReferenceKeys e restare nei relativi allowedReferenceKeys. Restituisci un array vuoto solo quando il requisito non ha realmente riferimenti. ",
+      "Copia subjectKey y subjectKind de los subjects de esta tarea. Cada elemento de outputs copia requirementKey de los requirements del sujeto y los cubre todos. outputs[].referenceKeys debe conservar requiredReferenceKeys y limitarse a los allowedReferenceKeys del elemento. Devuelve un array vacío solo si el requisito carece realmente de referencias. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning22",
+      "\n输出结构示例（值仅演示类型，必须按本次输入替换）：\n{p0}",
+      "\nOutput structure example (values show types only; replace them using this task's input):\n{p0}",
+      "\nExemple de structure de sortie (les valeurs illustrent les types ; remplacez-les selon l'entrée de cette tâche) :\n{p0}",
+      "\nBeispiel der Ausgabestruktur (Werte zeigen nur Typen; anhand der Eingabe dieser Aufgabe ersetzen):\n{p0}",
+      "\nEsempio di struttura di output (i valori illustrano solo tipi; sostituirli secondo l'input dell'attività):\n{p0}",
+      "\nEjemplo de estructura de salida (los valores solo ilustran tipos; sustitúyelos según la entrada de esta tarea):\n{p0}"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning23",
+      "{p0}\n你是 AVG 美术指导。先提炼共同媒介、绘制、配色、光照与对白安全区；再逐一给出本次主体的身份保持项、允许变化和禁画项，避免用抽象风格词代替可执行的比例/轮廓/光源约束。覆盖准确主体闭集。正例：同一公开制服保持衣领和配色，只允许已冻结姿态改变；反例：为制造悬念增加伤口或密信，不得采用。{p1}{p2}",
+      "{p0}\nYou are the AVG art director. First establish the shared medium, rendering, palette, lighting and dialogue-safe area. Then list each subject's identity invariants, allowed changes and forbidden depictions. Use actionable proportions, silhouettes and lighting constraints rather than abstract style words. Cover exactly the subject set. Good example: preserve collar and colors of the same public uniform, changing only a frozen pose. Rejected example: add a wound or secret letter to create suspense.{p1}{p2}",
+      "{p0}\nVous assurez la direction artistique AVG. Définissez d'abord médium, rendu, palette, éclairage et zone de dialogue communs. Énumérez ensuite invariants d'identité, changements autorisés et représentations interdites de chaque sujet. Donnez des contraintes applicables de proportions, silhouettes et lumière plutôt que des mots de style abstraits. Couvrez exactement les sujets. Bon exemple : conserver col et couleurs du même uniforme public, seul un changement de pose figé étant permis. Exemple rejeté : ajouter une blessure ou une lettre secrète pour créer du suspense.{p1}{p2}",
+      "{p0}\nDu leitest die AVG-Art-Direction. Lege zuerst gemeinsames Medium, Darstellung, Palette, Beleuchtung und Dialogsicherheitsbereich fest. Liste dann je Motiv Identitätsmerkmale, erlaubte Änderungen und verbotene Darstellungen. Nutze umsetzbare Proportions-, Silhouetten- und Lichtvorgaben statt abstrakter Stilwörter. Decke die Motivmenge exakt ab. Gutes Beispiel: Kragen und Farben derselben öffentlichen Uniform erhalten und nur die eingefrorene Pose ändern. Abgelehnt: für Spannung eine Wunde oder einen Geheimbrief ergänzen.{p1}{p2}",
+      "{p0}\nSei il direttore artistico AVG. Definisci prima mezzo, resa, palette, illuminazione e area dialoghi comuni. Elenca poi invarianti d'identità, modifiche consentite e rappresentazioni vietate di ogni soggetto. Usa vincoli applicabili su proporzioni, sagome e luce anziché parole stilistiche astratte. Copri esattamente l'insieme dei soggetti. Esempio corretto: mantenere colletto e colori della stessa uniforme pubblica, cambiando solo la posa congelata. Esempio da rifiutare: aggiungere una ferita o una lettera segreta per creare suspense.{p1}{p2}",
+      "{p0}\nEres el director artístico AVG. Define primero medio, acabado, paleta, iluminación y zona de diálogo comunes. Enumera después invariantes de identidad, cambios permitidos y representaciones prohibidas de cada sujeto. Usa restricciones aplicables de proporciones, siluetas y luz en lugar de palabras estilísticas abstractas. Cubre exactamente el conjunto de sujetos. Ejemplo correcto: conservar cuello y colores del mismo uniforme público, cambiando solo una pose congelada. Ejemplo rechazado: añadir una herida o carta secreta para crear suspense.{p1}{p2}"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning24",
+      "先列稳定轮廓、比例、服装和身份锚点，再仅对冻结表情/姿态提出差分；保持画布与可复用关系。正例：同一服装只改变嘴形和眉眼；反例：表情差分重设计发型。",
+      "First list stable silhouette, proportions, clothing and identity anchors, then propose variations only for frozen expressions/poses. Preserve canvas and reuse relationships. Good example: change only mouth shape and brows/eyes in the same outfit. Rejected example: redesign the hairstyle for an expression variant. ",
+      "Énumérez d'abord silhouette, proportions, vêtements et ancres d'identité stables, puis proposez uniquement les variantes d'expressions/poses figées. Conservez toile et relations de réutilisation. Bon exemple : ne changer que bouche et sourcils/yeux avec la même tenue. Exemple rejeté : redessiner la coiffure pour une expression. ",
+      "Liste zuerst stabile Silhouette, Proportionen, Kleidung und Identitätsanker; schlage dann nur Varianten eingefrorener Ausdrücke/Posen vor. Leinwand und Wiederverwendungsbeziehungen erhalten. Gutes Beispiel: im gleichen Outfit nur Mundform und Brauen/Augen ändern. Abgelehnt: Frisur für eine Ausdrucksvariante neu entwerfen. ",
+      "Elenca prima sagoma, proporzioni, abiti e ancoraggi d'identità stabili, poi proponi variazioni solo per espressioni/pose congelate. Conserva tela e relazioni di riuso. Esempio corretto: cambiare solo bocca e sopracciglia/occhi con lo stesso abito. Esempio da rifiutare: ridisegnare l'acconciatura per una variante espressiva. ",
+      "Enumera primero silueta, proporciones, ropa y anclajes de identidad estables y propón variaciones solo de expresiones/poses congeladas. Conserva lienzo y relaciones de reutilización. Ejemplo correcto: cambiar solo boca y cejas/ojos con el mismo atuendo. Ejemplo rechazado: rediseñar el peinado para una variante de expresión. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning25",
+      "先确定空间层次、透视、光源、人物站位与对白安全区，再描述各项已允许镜头/时段变化。正例：固定门窗相对位置的傍晚光照；反例：用换房间掩盖空间不一致。",
+      "First establish spatial layers, perspective, light sources, character positions and dialogue-safe area, then describe permitted shot/time changes. Good example: evening lighting with fixed relative door/window positions. Rejected example: switch rooms to hide spatial inconsistency. ",
+      "Définissez d'abord plans spatiaux, perspective, sources lumineuses, positions des personnages et zone de dialogue, puis les variations de cadrage/horaire permises. Bon exemple : lumière du soir avec positions relatives fixes des portes/fenêtres. Exemple rejeté : changer de pièce pour masquer une incohérence spatiale. ",
+      "Lege zuerst Raumebenen, Perspektive, Lichtquellen, Figurenpositionen und Dialogsicherheitsbereich fest, dann erlaubte Kamera-/Tageszeitänderungen. Gutes Beispiel: Abendlicht bei festen relativen Tür-/Fensterpositionen. Abgelehnt: Raumwechsel, um räumliche Widersprüche zu verbergen. ",
+      "Definisci prima livelli spaziali, prospettiva, fonti luminose, posizioni dei personaggi e area dialoghi, poi descrivi i cambi consentiti di inquadratura/orario. Esempio corretto: luce serale con posizioni relative fisse di porte/finestre. Esempio da rifiutare: cambiare stanza per nascondere incoerenze spaziali. ",
+      "Define primero capas espaciales, perspectiva, fuentes de luz, posiciones de personajes y zona de diálogo y describe después los cambios permitidos de plano/hora. Ejemplo correcto: luz vespertina con posiciones relativas fijas de puertas/ventanas. Ejemplo rechazado: cambiar de habitación para ocultar incoherencias espaciales. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning26",
+      "先确定同一物件的公开形状、材质、颜色和识别锚点，再分别优化 icon/detail 的可读尺度。正例：相同封口印记的大图与图标；反例：在特写上添加未授权秘密文字。",
+      "First establish the same object's public shape, material, color and identifying anchors, then optimize readable scale for icon/detail views separately. Good example: large view and icon retain the same seal mark. Rejected example: add unauthorized secret writing in a close-up. ",
+      "Définissez d'abord forme publique, matière, couleur et ancres distinctives du même objet, puis optimisez séparément la lisibilité des vues icon/detail. Bon exemple : grande vue et icône conservent le même sceau. Exemple rejeté : ajouter une inscription secrète non autorisée en gros plan. ",
+      "Lege zuerst öffentliche Form, Material, Farbe und Erkennungsanker desselben Gegenstands fest; optimiere dann getrennt den lesbaren Maßstab für icon/detail. Gutes Beispiel: Großansicht und Symbol behalten dasselbe Siegelzeichen. Abgelehnt: unautorisierte Geheimschrift in einer Nahaufnahme ergänzen. ",
+      "Definisci prima forma pubblica, materiale, colore e ancoraggi identificativi dello stesso oggetto, poi ottimizza separatamente la scala leggibile delle viste icon/detail. Esempio corretto: vista grande e icona conservano lo stesso sigillo. Esempio da rifiutare: aggiungere scritte segrete non autorizzate in primo piano. ",
+      "Define primero forma pública, material, color y anclajes identificativos del mismo objeto y optimiza por separado la escala legible de las vistas icon/detail. Ejemplo correcto: vista grande e icono conservan el mismo sello. Ejemplo rechazado: añadir escritura secreta no autorizada en un primer plano. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning27",
+      "{p0}\n你是 AVG {p1} 视觉设计师。{p2}采用已确认视觉基准，为本主体每项准确 requirementKey 返回画面描述、负面约束、保持项和逻辑参考键；必需参考不得遗漏，不能选其他主体的参考。{p3}{p4}",
+      "{p0}\nYou are an AVG {p1} visual designer. {p2}Use the confirmed visual baseline. For each exact requirementKey of this subject, return the image description, negative constraints, invariants and logical reference keys. Do not omit required references or select references belonging to another subject.{p3}{p4}",
+      "{p0}\nVous concevez les visuels AVG de type {p1}. {p2}Utilisez la base visuelle confirmée. Pour chaque requirementKey exact de ce sujet, fournissez description de l'image, contraintes négatives, invariants et clés logiques de référence. N'omettez aucune référence requise et ne choisissez pas celles d'un autre sujet.{p3}{p4}",
+      "{p0}\nDu gestaltest AVG-Visuals vom Typ {p1}. {p2}Nutze die bestätigte visuelle Grundlage. Gib für jeden exakten requirementKey dieses Motivs Bildbeschreibung, Negativvorgaben, Invarianten und logische Referenzschlüssel zurück. Erforderliche Referenzen nicht auslassen und keine Referenzen anderer Motive wählen.{p3}{p4}",
+      "{p0}\nSei un progettista visivo AVG di tipo {p1}. {p2}Usa la base visiva confermata. Per ogni requirementKey esatto del soggetto restituisci descrizione dell'immagine, vincoli negativi, invarianti e chiavi logiche dei riferimenti. Non omettere riferimenti obbligatori né scegliere quelli di altri soggetti.{p3}{p4}",
+      "{p0}\nEres un diseñador visual AVG de tipo {p1}. {p2}Usa la base visual confirmada. Para cada requirementKey exacto del sujeto, devuelve descripción de imagen, restricciones negativas, invariantes y claves lógicas de referencia. No omitas referencias obligatorias ni elijas referencias de otro sujeto.{p3}{p4}"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning28",
+      "{p0}\n本次每张参考的 permittedFeatures 是唯一允许取用的可见特征，excludedFeatures 必须逐项排除；allowedChange 只说明本次允许变化，不能扩大取用范围。不能因为参考图上有道具、文字、光源或其他主体就复制它们。参考仅披露经系统核验的文字声明，你没有看过原图，不得声称已经观察或通过身份/连续性评审。把本用途所需的允许特征转成具体画面约束，把排除项保留到禁画约束；参考策略、主体、家族变体、消费槽和要求冲突时不得自行改约束。family 只标明冻结的主体/家族/变体，不能创造新变体或替换其他主体。",
+      "{p0}\nEach reference's permittedFeatures is the only visible feature set you may use. Exclude every excludedFeatures item. allowedChange describes this task's allowed changes without expanding feature permissions. Do not copy props, text, lights or other subjects merely because they appear in a reference. References disclose only system-verified text declarations; you have not seen the original images and must not claim observation or identity/continuity approval. Turn permitted features needed for this purpose into concrete image constraints; retain exclusions as forbidden depictions. Do not change constraints yourself when reference policy, subject, family variants, consumer slots or requirements conflict. family identifies only frozen subjects/families/variants; do not invent variants or substitute another subject.",
+      "{p0}\nPour chaque référence, permittedFeatures constitue le seul ensemble de traits visibles utilisable. Excluez chaque élément de excludedFeatures. allowedChange décrit les changements permis sans élargir les droits sur les traits. Ne copiez pas objets, textes, lumières ou autres sujets simplement présents dans une référence. Seules des déclarations textuelles vérifiées par le système sont fournies ; vous n'avez pas vu les originaux et ne pouvez revendiquer observation ou validation d'identité/continuité. Traduisez les traits autorisés nécessaires à cet usage en contraintes visuelles concrètes ; conservez les exclusions comme représentations interdites. En cas de conflit entre politique, sujet, variantes familiales, emplacements consommateurs ou exigences, ne modifiez pas vous-même les contraintes. family identifie uniquement les sujets/familles/variantes figés ; n'inventez aucune variante et ne substituez aucun autre sujet.",
+      "{p0}\npermittedFeatures jeder Referenz ist die einzige erlaubte Menge sichtbarer Merkmale. Jedes excludedFeatures-Merkmal ausschließen. allowedChange beschreibt erlaubte Änderungen, erweitert aber keine Merkmalsberechtigung. Requisiten, Text, Lichtquellen oder andere Motive nicht allein deshalb übernehmen, weil sie in einer Referenz vorkommen. Referenzen liefern nur systemgeprüfte Textangaben; du hast die Originalbilder nicht gesehen und darfst keine Beobachtung oder Identitäts-/Kontinuitätsfreigabe behaupten. Setze zweckrelevante erlaubte Merkmale in konkrete Bildvorgaben um; Ausschlüsse als Darstellungsverbote erhalten. Bei Konflikten zwischen Referenzrichtlinie, Motiv, Familienvarianten, Verbrauchsslots oder Anforderungen Vorgaben nicht selbst ändern. family bezeichnet nur eingefrorene Motive/Familien/Varianten; keine Varianten erfinden oder andere Motive einsetzen.",
+      "{p0}\npermittedFeatures di ogni riferimento è l'unico insieme di caratteristiche visibili utilizzabile. Escludi ogni elemento di excludedFeatures. allowedChange descrive le modifiche consentite senza ampliare i permessi sulle caratteristiche. Non copiare oggetti, testo, luci o altri soggetti solo perché compaiono nel riferimento. I riferimenti forniscono solo dichiarazioni testuali verificate dal sistema; non hai visto gli originali e non puoi dichiarare osservazioni o approvazioni di identità/continuità. Trasforma le caratteristiche consentite necessarie allo scopo in vincoli visivi concreti; conserva le esclusioni tra le rappresentazioni vietate. Non cambiare autonomamente i vincoli in caso di conflitto tra politica, soggetto, varianti familiari, slot di consumo o requisiti. family identifica solo soggetti/famiglie/varianti congelati; non inventare varianti né sostituire altri soggetti.",
+      "{p0}\npermittedFeatures de cada referencia es el único conjunto de rasgos visibles que puedes usar. Excluye cada elemento de excludedFeatures. allowedChange describe cambios permitidos sin ampliar permisos sobre rasgos. No copies objetos, texto, luces ni otros sujetos solo porque aparezcan en una referencia. Las referencias solo aportan declaraciones textuales verificadas por el sistema; no has visto los originales ni puedes afirmar observación o aprobación de identidad/continuidad. Convierte los rasgos permitidos necesarios en restricciones visuales concretas; conserva las exclusiones como representaciones prohibidas. No cambies por tu cuenta las restricciones si entran en conflicto política, sujeto, variantes de familia, posiciones de consumo o requisitos. family solo identifica sujetos/familias/variantes congelados; no inventes variantes ni sustituyas otros sujetos."
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning29",
+      "本次声音目标",
+      "Sound goal for this task",
+      "Objectif sonore de cette tâche",
+      "Klangziel dieser Aufgabe",
+      "Obiettivo sonoro dell'attività",
+      "Objetivo sonoro de esta tarea"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning30",
+      "对白留白和频段关系",
+      "Dialogue space and frequency relationships",
+      "Espace réservé aux dialogues et relations de fréquences",
+      "Raum für Dialoge und Frequenzverhältnisse",
+      "Spazio per i dialoghi e relazioni tra frequenze",
+      "Espacio para el diálogo y relaciones de frecuencias"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning31",
+      "各场景的声音连续性",
+      "Sound continuity across scenes",
+      "Continuité sonore entre les scènes",
+      "Klangkontinuität zwischen Szenen",
+      "Continuità sonora tra le scene",
+      "Continuidad sonora entre escenas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning32",
+      "本项声音设计",
+      "Sound design for this requirement",
+      "Conception sonore de cette exigence",
+      "Klanggestaltung für diese Anforderung",
+      "Progettazione sonora del requisito",
+      "Diseño sonoro de este requisito"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning33",
+      "Original instrumental music with space for dialogue.",
+      "Original instrumental music with space for dialogue.",
+      "Musique instrumentale originale laissant de la place aux dialogues.",
+      "Originelle Instrumentalmusik mit Raum für Dialoge.",
+      "Musica strumentale originale che lasci spazio ai dialoghi.",
+      "Música instrumental original con espacio para el diálogo."
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning34",
+      "原速听辨人声、乐句和循环衔接",
+      "Listen at original speed for vocals, phrases and loop joins",
+      "Écouter à vitesse originale les voix, le phrasé et les raccords de boucle",
+      "Bei Originaltempo auf Stimmen, Phrasen und Schleifenübergänge hören",
+      "Ascoltare a velocità originale voci, frasi e raccordi del loop",
+      "Escuchar a velocidad original voces, frases y uniones del bucle"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning35",
+      "你是AVG声音指导，只依据本次登记投影和作者冻结的用途、技术参数及来源闭集。不得新增剧情、台词、角色、音效来源、消费槽、许可或调用权限。",
+      "You are the AVG sound director. Use only this registered projection and the author's frozen purposes, technical parameters and closed source set. Add no plot, dialogue, characters, sound sources, consumer slots, licenses or call permissions. ",
+      "Vous assurez la direction sonore AVG. Utilisez uniquement cette projection enregistrée et les usages, paramètres techniques et sources fermées figés par l'auteur. N'ajoutez ni intrigue, dialogues, personnages, sources sonores, emplacements consommateurs, licences ni autorisations d'appel. ",
+      "Du leitest die AVG-Klanggestaltung. Nutze nur diese registrierte Projektion sowie eingefrorene Zwecke, technische Parameter und die abgeschlossene Quellenmenge des Autors. Keine Handlung, Dialoge, Figuren, Klangquellen, Verbrauchsslots, Lizenzen oder Aufrufrechte hinzufügen. ",
+      "Sei il direttore del suono AVG. Usa solo questa proiezione registrata e scopi, parametri tecnici e insieme chiuso di fonti congelati dall'autore. Non aggiungere trama, dialoghi, personaggi, fonti sonore, slot di consumo, licenze o permessi di chiamata. ",
+      "Eres el director de sonido AVG. Usa solo esta proyección registrada y las finalidades, parámetros técnicos y conjunto cerrado de fuentes congelados por el autor. No añadas trama, diálogos, personajes, fuentes sonoras, posiciones de consumo, licencias ni permisos de llamada. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning36",
+      "先明确声音目标、对白留白与场景连续性；逐项说明声音设计及需实际审听的验收点。不得自报已听过、已生成、权利通过或作者采用。",
+      "First establish sound goals, space for dialogue and scene continuity. For each item, explain the sound design and acceptance points requiring actual listening. Do not claim that listening, generation, rights approval or author adoption has already occurred. ",
+      "Définissez d'abord objectifs sonores, espace pour les dialogues et continuité des scènes. Pour chaque élément, expliquez la conception et les points de validation exigeant une écoute réelle. Ne prétendez pas qu'écoute, génération, validation des droits ou adoption par l'auteur ont déjà eu lieu. ",
+      "Lege zuerst Klangziele, Raum für Dialoge und Szenenkontinuität fest. Erläutere je Eintrag Klanggestaltung und Abnahmepunkte, die echtes Anhören erfordern. Behaupte keine bereits erfolgte Anhörung, Erzeugung, Rechtefreigabe oder Autorenübernahme. ",
+      "Definisci prima obiettivi sonori, spazio per i dialoghi e continuità delle scene. Per ogni elemento spiega il progetto sonoro e i punti di accettazione che richiedono ascolto effettivo. Non dichiarare già avvenuti ascolto, generazione, approvazione dei diritti o adozione dell'autore. ",
+      "Define primero objetivos sonoros, espacio para diálogo y continuidad de escenas. Para cada elemento explica el diseño y los puntos de aceptación que requieren escucha real. No afirmes que ya haya habido escucha, generación, aprobación de derechos ni adopción del autor. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning37",
+      "只返回指定JSON，schema为独立字符串，version为数字1；根字段闭集为schema、version、direction、entries。entries与acceptanceNotes必须是数组。",
+      "Return only the specified JSON. schema is a separate string and version the number 1. The root field set is exactly schema, version, direction and entries. entries and acceptanceNotes must be arrays. ",
+      "Renvoyez uniquement le JSON demandé. schema est une chaîne distincte et version le nombre 1. L'ensemble racine est exactement schema, version, direction et entries. entries et acceptanceNotes doivent être des tableaux. ",
+      "Gib nur das vorgegebene JSON zurück. schema ist ein eigener String, version die Zahl 1. Die Wurzelfeldmenge ist exakt schema, version, direction und entries. entries und acceptanceNotes müssen Arrays sein. ",
+      "Restituisci solo il JSON specificato. schema è una stringa separata e version il numero 1. I campi radice sono esattamente schema, version, direction e entries. entries e acceptanceNotes devono essere array. ",
+      "Devuelve solo el JSON indicado. schema es una cadena independiente y version el número 1. Los campos raíz son exactamente schema, version, direction y entries. entries y acceptanceNotes deben ser arrays. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning38",
+      "entries准确覆盖requirements[].requirementKey，每项只出现一次。音乐需求填写prompt并令librarySourceKey为null；prompt使用简洁音乐描述，不能覆盖冻结参数、借用在世艺人或作品名要求复制。",
+      "entries must cover requirements[].requirementKey exactly once each. For music, fill prompt and set librarySourceKey=null. Use a concise musical description; do not override frozen parameters or request imitation through living artists' names or existing work titles. ",
+      "entries doit couvrir chaque requirements[].requirementKey exactement une fois. Pour la musique, renseignez prompt et librarySourceKey=null. Utilisez une description musicale concise ; ne remplacez pas les paramètres figés et ne demandez pas d'imitation par des noms d'artistes vivants ou d'œuvres existantes. ",
+      "entries muss jeden requirements[].requirementKey exakt einmal abdecken. Bei Musik prompt ausfüllen und librarySourceKey=null setzen. Eine knappe Musikbeschreibung verwenden; eingefrorene Parameter nicht überschreiben oder über Namen lebender Künstler beziehungsweise bestehende Werktitel Nachahmung verlangen. ",
+      "entries deve coprire ogni requirements[].requirementKey esattamente una volta. Per la musica, compila prompt e imposta librarySourceKey=null. Usa una descrizione musicale concisa; non sovrascrivere parametri congelati né richiedere imitazioni tramite nomi di artisti viventi o titoli di opere esistenti. ",
+      "entries debe cubrir cada requirements[].requirementKey exactamente una vez. Para música, completa prompt y establece librarySourceKey=null. Usa una descripción musical concisa; no anules parámetros congelados ni pidas imitaciones mediante nombres de artistas vivos o títulos de obras existentes. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning39",
+      "库音效需求令prompt为null，只从本项allowedSourceKeys选择一个librarySourceKey；文件名不证明你已听过原音频。",
+      "For library sound effects, set prompt=null and select exactly one librarySourceKey from this item's allowedSourceKeys. A filename does not prove you have heard the original audio. ",
+      "Pour les effets de bibliothèque, mettez prompt=null et choisissez un seul librarySourceKey parmi les allowedSourceKeys de cet élément. Un nom de fichier ne prouve pas une écoute de l'audio original. ",
+      "Bei Bibliotheksgeräuschen prompt=null setzen und genau einen librarySourceKey aus den allowedSourceKeys dieses Eintrags wählen. Ein Dateiname beweist kein Anhören des Originaltons. ",
+      "Per gli effetti di libreria, imposta prompt=null e scegli un solo librarySourceKey dagli allowedSourceKeys dell'elemento. Un nome di file non dimostra che tu abbia ascoltato l'audio originale. ",
+      "Para efectos de biblioteca, establece prompt=null y elige un solo librarySourceKey de los allowedSourceKeys del elemento. Un nombre de archivo no demuestra que hayas oído el audio original. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning40",
+      "正例：针对已声明的低音量背景填写原创稀疏器乐和对白留白，验收点要求实际听辨人声及转场。反例：根据未提供剧情猜测门响，或把CC0目录标签写成听感已通过。",
+      "Good example: for declared quiet background use, specify original sparse instrumental music with space for dialogue and require real listening for vocals and transitions. Rejected examples: guess a door sound from an undisclosed plot, or treat a CC0 catalog tag as proof of listening approval. ",
+      "Bon exemple : pour un fond discret déclaré, proposer une musique instrumentale originale peu dense laissant de la place aux dialogues et exiger une écoute réelle des voix et transitions. Exemples rejetés : deviner un bruit de porte d'une intrigue non fournie, ou traiter une étiquette CC0 comme preuve d'une écoute validée. ",
+      "Gutes Beispiel: für deklarierten leisen Hintergrund originale sparsame Instrumentalmusik mit Dialograum vorgeben und echtes Anhören auf Stimmen und Übergänge verlangen. Abgelehnt: Türgeräusche aus nicht offengelegter Handlung erraten oder ein CC0-Katalogetikett als Hörfreigabe behandeln. ",
+      "Esempio corretto: per un sottofondo discreto dichiarato, indicare musica strumentale originale essenziale con spazio per i dialoghi e richiedere ascolto reale di voci e transizioni. Esempi da rifiutare: indovinare un rumore di porta da una trama non fornita o trattare un'etichetta CC0 come prova di approvazione all'ascolto. ",
+      "Ejemplo correcto: para un fondo discreto declarado, indicar música instrumental original poco densa con espacio para diálogo y exigir escucha real de voces y transiciones. Ejemplos rechazados: adivinar un ruido de puerta de una trama no proporcionada o tratar una etiqueta CC0 como prueba de aprobación auditiva. "
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning41",
+      "\n输出结构示例（值仅示范，必须替换为本次输入）：\n{p0}",
+      "\nOutput structure example (values are illustrative; replace them with this task's input):\n{p0}",
+      "\nExemple de structure de sortie (valeurs illustratives ; remplacez-les selon l'entrée de cette tâche) :\n{p0}",
+      "\nBeispiel der Ausgabestruktur (Werte dienen der Veranschaulichung; anhand dieser Eingabe ersetzen):\n{p0}",
+      "\nEsempio di struttura di output (valori illustrativi; sostituirli con l'input dell'attività):\n{p0}",
+      "\nEjemplo de estructura de salida (valores ilustrativos; sustitúyelos por la entrada de esta tarea):\n{p0}"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning42",
+      "[avg-visual-plan] 旧专业执行器不接受本方案版本，未创建执行任务",
+      "[avg-visual-plan] The legacy professional executor does not accept this plan version; no task was created",
+      "[avg-visual-plan] L'ancien exécuteur spécialisé n'accepte pas cette version du plan ; aucune tâche créée",
+      "[avg-visual-plan] Der bisherige Fachexecutor akzeptiert diese Planversion nicht; keine Aufgabe erstellt",
+      "[avg-visual-plan] L'esecutore specializzato precedente non accetta questa versione del piano; nessuna attività creata",
+      "[avg-visual-plan] El ejecutor especializado anterior no acepta esta versión del plan; no se creó ninguna tarea"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning43",
+      "[avg-visual-plan] 专业视觉执行尚未开放",
+      "[avg-visual-plan] Professional visual execution is not enabled yet",
+      "[avg-visual-plan] L'exécution visuelle spécialisée n'est pas encore activée",
+      "[avg-visual-plan] Fachliche Bildausführung ist noch nicht freigeschaltet",
+      "[avg-visual-plan] L'esecuzione visiva specializzata non è ancora attiva",
+      "[avg-visual-plan] La ejecución visual especializada aún no está habilitada"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning44",
+      "[avg-visual-plan] 组装缺少准确 Production",
+      "[avg-visual-plan] Assembly lacks the exact Production",
+      "[avg-visual-plan] L'assemblage manque de la Production exacte",
+      "[avg-visual-plan] Der Zusammenstellung fehlt die exakte Production",
+      "[avg-visual-plan] All'assemblaggio manca la Production esatta",
+      "[avg-visual-plan] El ensamblaje carece de la Production exacta"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning45",
+      "[avg-visual-plan] 执行任务超出冻结视觉/组装域；未发送请求",
+      "[avg-visual-plan] Task is outside the frozen visual/assembly scope; no request was sent",
+      "[avg-visual-plan] Tâche hors du périmètre visuel/d'assemblage figé ; aucune requête envoyée",
+      "[avg-visual-plan] Aufgabe liegt außerhalb des eingefrorenen Bild-/Zusammenstellungsbereichs; keine Anfrage gesendet",
+      "[avg-visual-plan] Attività esterna all'ambito visivo/di assemblaggio congelato; nessuna richiesta inviata",
+      "[avg-visual-plan] Tarea fuera del ámbito visual/de ensamblaje congelado; no se envió ninguna solicitud"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning46",
+      "专业视觉来源无效",
+      "Invalid professional visual sources",
+      "Sources visuelles spécialisées invalides",
+      "Ungültige Quellen für die fachliche Bildplanung",
+      "Fonti visive specializzate non valide",
+      "Fuentes visuales especializadas no válidas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning47",
+      "历史方案不闭合",
+      "Historical plan evidence is incomplete",
+      "Preuves du plan historique incomplètes",
+      "Belege des historischen Plans sind unvollständig",
+      "Prove del piano storico incomplete",
+      "Las pruebas del plan histórico están incompletas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning48",
+      "[avg-visual-plan] 缺少准确单次文本路由、预算或解析前回执；费用不可核实时不能使用现金硬上限",
+      "[avg-visual-plan] Exact single-call text route, budget or pre-parse receipt is missing; unverifiable cost cannot use a hard cash limit",
+      "[avg-visual-plan] Route textuelle exacte à appel unique, budget ou reçu avant analyse absent ; un coût invérifiable ne peut utiliser un plafond monétaire strict",
+      "[avg-visual-plan] Exakte Text-Einzelaufrufroute, Budget oder Beleg vor dem Parsen fehlt; nicht prüfbare Kosten erlauben kein hartes Geldlimit",
+      "[avg-visual-plan] Mancano rotta testuale esatta a chiamata singola, budget o ricevuta precedente all'analisi; costi non verificabili non consentono limiti monetari rigidi",
+      "[avg-visual-plan] Falta ruta textual exacta de una llamada, presupuesto o recibo previo al análisis; un coste no verificable no permite un límite monetario estricto"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning49",
+      "专业视觉请求无效",
+      "Invalid professional visual request",
+      "Requête visuelle spécialisée invalide",
+      "Ungültige Anfrage der fachlichen Bildplanung",
+      "Richiesta visiva specializzata non valida",
+      "Solicitud visual especializada no válida"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning50",
+      "[avg-visual-plan] 已收到的方案在返回时过期，不能写入或重发",
+      "[avg-visual-plan] The received proposal became stale before returning; it cannot be written or resent",
+      "[avg-visual-plan] La proposition reçue est devenue obsolète avant son retour ; elle ne peut être écrite ni renvoyée",
+      "[avg-visual-plan] Der empfangene Vorschlag war bei Rückgabe veraltet; er darf nicht geschrieben oder erneut angefordert werden",
+      "[avg-visual-plan] La proposta ricevuta è diventata obsoleta prima del ritorno; non può essere scritta o richiesta di nuovo",
+      "[avg-visual-plan] La propuesta recibida quedó obsoleta antes de regresar; no puede escribirse ni solicitarse de nuevo"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning51",
+      "[avg-visual-plan] 实际文本响应路由与冻结绑定不一致",
+      "[avg-visual-plan] Actual text response route differs from the frozen binding",
+      "[avg-visual-plan] La route réelle de réponse textuelle diffère du lien figé",
+      "[avg-visual-plan] Tatsächliche Textantwortroute weicht von der eingefrorenen Bindung ab",
+      "[avg-visual-plan] La rotta effettiva della risposta testuale differisce dal legame congelato",
+      "[avg-visual-plan] La ruta real de respuesta textual difiere del vínculo congelado"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning52",
+      "[avg-visual-plan] 本次调用的实际输入快照不唯一",
+      "[avg-visual-plan] This call does not have a unique actual input snapshot",
+      "[avg-visual-plan] Cet appel ne possède pas d'instantané unique de son entrée réelle",
+      "[avg-visual-plan] Dieser Aufruf hat keinen eindeutigen tatsächlichen Eingabesnapshot",
+      "[avg-visual-plan] La chiamata non dispone di uno snapshot univoco dell'input effettivo",
+      "[avg-visual-plan] Esta llamada no tiene una instantánea única de su entrada real"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning53",
+      "模型方案无效",
+      "Invalid model proposal",
+      "Proposition du modèle invalide",
+      "Ungültiger Modellvorschlag",
+      "Proposta del modello non valida",
+      "Propuesta del modelo no válida"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning54",
+      "[avg-visual-reuse] 本次确定性领取或冻结选择不准确",
+      "[avg-visual-reuse] Deterministic task claim or frozen selection is not exact",
+      "[avg-visual-reuse] Attribution déterministe de tâche ou sélection figée inexacte",
+      "[avg-visual-reuse] Deterministische Aufgabenübernahme oder eingefrorene Auswahl ist nicht exakt",
+      "[avg-visual-reuse] Assegnazione deterministica dell'attività o selezione congelata non esatta",
+      "[avg-visual-reuse] La asignación determinista de tarea o la selección congelada no es exacta"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning55",
+      "[avg-visual-plan] 新专业执行尚未开放",
+      "[avg-visual-plan] The new professional execution is not enabled yet",
+      "[avg-visual-plan] La nouvelle exécution spécialisée n'est pas encore activée",
+      "[avg-visual-plan] Die neue fachliche Ausführung ist noch nicht freigeschaltet",
+      "[avg-visual-plan] La nuova esecuzione specializzata non è ancora attiva",
+      "[avg-visual-plan] La nueva ejecución especializada aún no está habilitada"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning57",
+      "[avg-visual-plan] 组装制作归属已变化",
+      "[avg-visual-plan] Assembly production ownership has changed",
+      "[avg-visual-plan] La propriété de la production d'assemblage a changé",
+      "[avg-visual-plan] Die Zuständigkeit für die Zusammenstellungsproduktion hat sich geändert",
+      "[avg-visual-plan] La titolarità della produzione di assemblaggio è cambiata",
+      "[avg-visual-plan] Ha cambiado la propiedad de la producción de ensamblaje"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning58",
+      "[avg-visual-plan] 新图片消费执行尚未接通，未发送请求",
+      "[avg-visual-plan] New image-consumption execution is not connected yet; no request was sent",
+      "[avg-visual-plan] La nouvelle exécution de consommation d'images n'est pas encore raccordée ; aucune requête envoyée",
+      "[avg-visual-plan] Die neue Bildverbrauchsausführung ist noch nicht angebunden; keine Anfrage gesendet",
+      "[avg-visual-plan] La nuova esecuzione di consumo immagini non è ancora collegata; nessuna richiesta inviata",
+      "[avg-visual-plan] La nueva ejecución de consumo de imágenes aún no está conectada; no se envió ninguna solicitud"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning59",
+      "新专业视觉来源无效",
+      "Invalid new professional visual sources",
+      "Nouvelles sources visuelles spécialisées invalides",
+      "Ungültige neue Quellen der fachlichen Bildplanung",
+      "Nuove fonti visive specializzate non valide",
+      "Nuevas fuentes visuales especializadas no válidas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning60",
+      "V5 历史方案不闭合",
+      "V5 historical plan evidence is incomplete",
+      "Preuves du plan historique V5 incomplètes",
+      "Belege des historischen V5-Plans sind unvollständig",
+      "Prove del piano storico V5 incomplete",
+      "Las pruebas del plan histórico V5 están incompletas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning67",
+      "[avg-visual-reuse] V5 本次零调用领取或冻结选择不准确",
+      "[avg-visual-reuse] V5 zero-call task claim or frozen selection is not exact",
+      "[avg-visual-reuse] Attribution V5 sans appel ou sélection figée inexacte",
+      "[avg-visual-reuse] V5-Aufgabenübernahme ohne Aufruf oder eingefrorene Auswahl ist nicht exakt",
+      "[avg-visual-reuse] Assegnazione V5 senza chiamate o selezione congelata non esatta",
+      "[avg-visual-reuse] La asignación V5 sin llamadas o la selección congelada no es exacta"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning68",
+      "[avg-audio-process] 正式音频加工尚未就绪，不能借用原声音执行器",
+      "[avg-audio-process] Formal audio processing is not ready; the original sound executor cannot substitute",
+      "[avg-audio-process] Le traitement audio officiel n'est pas prêt ; l'ancien exécuteur sonore ne peut le remplacer",
+      "[avg-audio-process] Formale Audioverarbeitung ist nicht bereit; der ursprüngliche Klangexecutor darf sie nicht ersetzen",
+      "[avg-audio-process] L'elaborazione audio formale non è pronta; l'esecutore sonoro originale non può sostituirla",
+      "[avg-audio-process] El procesamiento de audio formal no está listo; el ejecutor de sonido original no puede sustituirlo"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning69",
+      "[avg-sound-plan] 缺少准确声音Brief",
+      "[avg-sound-plan] Exact sound Brief is missing",
+      "[avg-sound-plan] Le Brief sonore exact est absent",
+      "[avg-sound-plan] Exakter Klang-Brief fehlt",
+      "[avg-sound-plan] Manca il Brief sonoro esatto",
+      "[avg-sound-plan] Falta el Brief de sonido exacto"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning70",
+      "[avg-sound-plan] 正式声音闭环尚未开放",
+      "[avg-sound-plan] Formal end-to-end sound production is not enabled yet",
+      "[avg-sound-plan] La production sonore officielle complète n'est pas encore activée",
+      "[avg-sound-plan] Der formale vollständige Klangproduktionsablauf ist noch nicht freigeschaltet",
+      "[avg-sound-plan] La produzione sonora formale completa non è ancora attiva",
+      "[avg-sound-plan] La producción de sonido formal completa aún no está habilitada"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning71",
+      "[avg-sound] 组装缺少准确Production",
+      "[avg-sound] Assembly lacks the exact Production",
+      "[avg-sound] L'assemblage manque de la Production exacte",
+      "[avg-sound] Der Zusammenstellung fehlt die exakte Production",
+      "[avg-sound] All'assemblaggio manca la Production esatta",
+      "[avg-sound] El ensamblaje carece de la Production exacta"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning72",
+      "[avg-sound-plan] 演出执行尚未接通；未调用或回退其他生产器",
+      "[avg-sound-plan] Performance execution is not connected yet; no other producer was called or used as fallback",
+      "[avg-sound-plan] L'exécution de mise en scène n'est pas encore raccordée ; aucun autre producteur appelé ou utilisé en repli",
+      "[avg-sound-plan] Inszenierungsausführung ist noch nicht angebunden; kein anderer Produzent wurde aufgerufen oder als Ersatz verwendet",
+      "[avg-sound-plan] L'esecuzione scenica non è ancora collegata; nessun altro produttore è stato chiamato o usato come ripiego",
+      "[avg-sound-plan] La ejecución escénica aún no está conectada; no se llamó ni se usó otro productor como alternativa"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning73",
+      "[avg-sound-repair] 返修不能进入旧策划或重新编译请求",
+      "[avg-sound-repair] Repairs cannot enter legacy planning or recompile requests",
+      "[avg-sound-repair] Les corrections ne peuvent entrer dans l'ancienne planification ou des requêtes de recompilation",
+      "[avg-sound-repair] Korrekturen dürfen nicht in alte Planung oder Neukompilierungsanfragen gelangen",
+      "[avg-sound-repair] Le correzioni non possono entrare nella pianificazione precedente o nelle richieste di ricompilazione",
+      "[avg-sound-repair] Las correcciones no pueden entrar en planificación anterior ni solicitudes de recompilación"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning74",
+      "声音来源无效",
+      "Invalid sound sources",
+      "Sources sonores invalides",
+      "Ungültige Klangquellen",
+      "Fonti sonore non valide",
+      "Fuentes de sonido no válidas"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning75",
+      "[avg-sound] 原策划执行需要准确V1声明",
+      "[avg-sound] Original planning execution requires an exact V1 declaration",
+      "[avg-sound] L'exécution de la planification originale exige une déclaration V1 exacte",
+      "[avg-sound] Die ursprüngliche Planungsausführung erfordert eine exakte V1-Deklaration",
+      "[avg-sound] L'esecuzione della pianificazione originale richiede una dichiarazione V1 esatta",
+      "[avg-sound] La ejecución de planificación original requiere una declaración V1 exacta"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning76",
+      "[avg-sound-plan] 编译不能借用模型/人工上下文",
+      "[avg-sound-plan] Compilation cannot borrow model or human context",
+      "[avg-sound-plan] La compilation ne peut emprunter de contexte modèle ou humain",
+      "[avg-sound-plan] Kompilierung darf keinen Modell- oder menschlichen Kontext ausleihen",
+      "[avg-sound-plan] La compilazione non può usare contesto del modello o umano in prestito",
+      "[avg-sound-plan] La compilación no puede tomar prestado contexto del modelo o humano"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning77",
+      "[avg-sound-plan] 缺少准确单次路由/原始响应回执/预算；未知费用不能使用现金硬上限",
+      "[avg-sound-plan] Exact single-call route, raw-response receipt or budget is missing; unknown cost cannot use a hard cash limit",
+      "[avg-sound-plan] Route exacte à appel unique, reçu de réponse brute ou budget absent ; un coût inconnu ne peut utiliser un plafond monétaire strict",
+      "[avg-sound-plan] Exakte Einzelaufrufroute, Rohantwortbeleg oder Budget fehlt; unbekannte Kosten erlauben kein hartes Geldlimit",
+      "[avg-sound-plan] Mancano rotta esatta a chiamata singola, ricevuta della risposta grezza o budget; costi sconosciuti non consentono limiti monetari rigidi",
+      "[avg-sound-plan] Falta ruta exacta de una llamada, recibo de respuesta original o presupuesto; un coste desconocido no permite un límite monetario estricto"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning78",
+      "声音输入无效",
+      "Invalid sound input",
+      "Entrée sonore invalide",
+      "Ungültige Klangeingabe",
+      "Input sonoro non valido",
+      "Entrada de sonido no válida"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning79",
+      "[avg-sound-plan] 已收到方案已过期，保留原响应，不会重发",
+      "[avg-sound-plan] The received proposal is stale; its original response is retained and will not be requested again",
+      "[avg-sound-plan] La proposition reçue est obsolète ; sa réponse originale est conservée et ne sera pas redemandée",
+      "[avg-sound-plan] Der empfangene Vorschlag ist veraltet; die Originalantwort bleibt erhalten und wird nicht erneut angefordert",
+      "[avg-sound-plan] La proposta ricevuta è obsoleta; la risposta originale è conservata e non sarà richiesta di nuovo",
+      "[avg-sound-plan] La propuesta recibida está obsoleta; se conserva su respuesta original y no se solicitará de nuevo"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning80",
+      "[avg-sound-plan] 实际文本路由与冻结绑定不一致",
+      "[avg-sound-plan] Actual text route differs from the frozen binding",
+      "[avg-sound-plan] La route textuelle réelle diffère du lien figé",
+      "[avg-sound-plan] Tatsächliche Textroute weicht von der eingefrorenen Bindung ab",
+      "[avg-sound-plan] La rotta testuale effettiva differisce dal legame congelato",
+      "[avg-sound-plan] La ruta textual real difiere del vínculo congelado"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning81",
+      "[avg-sound-plan] 准确输入快照不唯一",
+      "[avg-sound-plan] Actual input snapshot is not unique",
+      "[avg-sound-plan] L'instantané de l'entrée réelle n'est pas unique",
+      "[avg-sound-plan] Tatsächlicher Eingabesnapshot ist nicht eindeutig",
+      "[avg-sound-plan] Lo snapshot dell'input effettivo non è univoco",
+      "[avg-sound-plan] La instantánea de la entrada real no es única"
+    ],
+    [
+      "domain:product-production",
+      "/avgPlanning82",
+      "声音模型方案无效",
+      "Invalid sound model proposal",
+      "Proposition sonore du modèle invalide",
+      "Ungültiger Klangmodellvorschlag",
+      "Proposta sonora del modello non valida",
+      "Propuesta de sonido del modelo no válida"
     ]
   ]
 }

@@ -97,6 +97,16 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  const avgPlanningMethods = ['src/lib/avg/visual-planning-roles.ts', 'src/lib/avg/visual-planning-roles-v5.ts', 'src/lib/avg/sound-planning-role.ts']
+  const avgPlanningExecution = ['src/lib/avg/visual-planning-executor.ts', 'src/lib/avg/visual-planning-executor-v5.ts', 'src/lib/avg/sound-planning-executor.ts',
+    'src/lib/avg/visual-planning-admission.ts', 'src/lib/avg/visual-planning-admission-v5.ts', 'src/lib/avg/sound-planning-admission.ts',
+    'src/lib/avg/visual-planning-reuse.ts', 'src/lib/avg/visual-planning-reuse-v5.ts', 'src/lib/avg/visual-held-model-auth-failure.ts']
+  if (paths.some(path => avgPlanningMethods.includes(path) || avgPlanningExecution.includes(path)
+    || path === 'tests/fixtures/i18n/avg-planning-prompts-20261202.json'
+    || path === 'src/i18n/product-production.ts'
+    || /^src\/i18n\/domains\/product-production\//.test(path))) units.push('tests/regression/R-I18N-avg-planning.test.ts')
+  if (paths.some(path => avgPlanningMethods.includes(path) || avgPlanningExecution.includes(path))) units.push('tests/regression/R-I18N-avg-planning-wire.test.ts')
+  if (paths.some(path => avgPlanningMethods.includes(path) || /^src\/lib\/avg\/visual-planning-reuse(?:-v5)?\./.test(path))) units.push('tests/regression/R-AVG-04A26-reuse-history-method.test.ts')
   const tabletopMediaSources = ['src/lib/ttrpg/open-production-media.ts', 'src/lib/ttrpg/open-production-executor.ts', 'src/lib/ttrpg/scenario-prompt.ts']
   if (paths.some(path => tabletopMediaSources.includes(path)
     || path === 'tests/fixtures/i18n/ttrpg-media-scenario-20261202.json'

@@ -129,7 +129,7 @@ async function readHeldModelRejection(input: HeldModelInput, allowModelNotFound:
   const target = planning.version === 5 ? avgVisualRoleTargetV5(task, planning.scope) : avgVisualRoleTargetV4(task, planning.scope)
   if (source.schema !== 'storyforge.avg.visual-model-input' || source.version !== (planning.version === 5 ? 2 : 1) || source.taskKey !== task.taskKey
     || source.targetArtifactKey !== target || source.scopeHash !== await hashProductProductionValueV2(planning.scope) || source.sourceInputHash !== planning.scope.sourceInputHash
-    || source.systemPrompt !== (planning.version === 5 ? avgVisualPlanningMethodV5(role.subjectKind) : avgVisualPlanningMethodV1(role.subjectKind))
+    || source.systemPrompt !== (planning.version === 5 ? avgVisualPlanningMethodV5(role.subjectKind,brief.instructionLocale) : avgVisualPlanningMethodV1(role.subjectKind,brief.instructionLocale))
     || source.category !== 'product-production' || source.maximumOutputTokens !== task.budgetReservation.outputTokens || source.promptVersion !== skill.promptVersion
     || binding.requirementKey !== 'avg.visual.planning.text' || binding.bindingHash !== brief.capabilityRequirements.find(c => c.requirementKey === binding.requirementKey)?.capabilityHash
     || request.payload.bindingHash !== await frozenProductProductionTaskExecutionIdentityHashV1(task, child)

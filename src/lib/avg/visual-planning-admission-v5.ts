@@ -24,7 +24,7 @@ export async function assertAvgVisualPlanningProducerAdmissionV5(input:Parameter
   const same=(l:unknown,r:unknown)=>canonicalProductProductionJsonV2(l)===canonicalProductProductionJsonV2(r)
   if(planning?.version!==5||await hashProductProductionValueV2(brief)!==input.build.briefHash||task.outputArtifactKeys.length!==1||task.outputArtifactKeys[0]!==a.artifactKey
     ||a.blobObjectId!==null||a.mimeType!==null||a.mediaKind!==null||a.metadataJson!=='{}'||task.maxAttempts!==1)throw new Error('[avg-visual-plan] 新方案不能借用媒资或其他输出写域')
-  const assembled=await assembleContext({projectId:input.scope.projectId,scope:input.scope,productProductionId:input.build.productionId,
+  const assembled=await assembleContext({ locale: brief.instructionLocale ?? 'zh-CN',projectId:input.scope.projectId,scope:input.scope,productProductionId:input.build.productionId,
     productBuildId:input.build.id,productProductionTaskKey:task.taskKey,productArtifactKeys:task.inputArtifactKeys,
     sourceKeys:[AVG_VISUAL_PLANNING_CONTEXT_V5],inputBudgetTokens:task.budgetReservation.inputTokens,sourceTransformer:preserveProductProductionContextV1})
   if(assembled.overBudgetAfterTrim||assembled.segments.length!==1||!same(assembled.included,[AVG_VISUAL_PLANNING_CONTEXT_V5])
@@ -42,7 +42,7 @@ export async function assertAvgVisualPlanningProducerAdmissionV5(input:Parameter
     const proposal=await assertAvgVisualRoleProposalV5(a.payloadJson,task,planning.scope),proof=await readAvgVisualProposalEvidenceV5(input.scope,{...a,producerRunId:input.producerRunId})
     const role=AVG_VISUAL_PLANNING_ROLES_V5.find(r=>r.skillId===task.skillId)!
     if(proof.request.contextText!==assembled.text||proof.request.sourceInputHash!==planning.scope.sourceInputHash
-      ||proof.request.systemPrompt!==avgVisualPlanningMethodV5(role.subjectKind)||proof.request.maximumOutputTokens!==task.budgetReservation.outputTokens
+      ||proof.request.systemPrompt!==avgVisualPlanningMethodV5(role.subjectKind, brief.instructionLocale)||proof.request.maximumOutputTokens!==task.budgetReservation.outputTokens
       ||proof.quality.scopeHash!==proposal.scopeHash||proof.snapshot.contract.runtimeBindingHash!==await hashAvgTaskRuntimeBindingV1({planHash:input.build.planHash,task,capabilityBindings:[proof.binding]})){
       throw new Error('[avg-visual-plan] 新模型实际输入、岗位或路由与冻结 Harness 不一致')
     }

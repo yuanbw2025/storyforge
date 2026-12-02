@@ -8,6 +8,21 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('AVG planning columns stay pure while execution changes retain shared English admission and reuse checks', () => {
+  for (const path of ['src/lib/avg/visual-planning-roles.ts', 'src/lib/avg/sound-planning-admission.ts', 'src/lib/avg/visual-planning-executor-v5.ts']) {
+    const selected = plan([path], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-avg-planning.test.ts'), path)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-avg-planning-wire.test.ts'), path)
+  }
+  assert.ok(plan(['src/lib/avg/visual-planning-reuse-v5.ts'], present).units.includes('tests/regression/R-AVG-04A26-reuse-history-method.test.ts'))
+  for (const path of ['src/i18n/domains/product-production/fr.json', 'tests/fixtures/i18n/avg-planning-prompts-20261202.json']) {
+    const selected = plan([path], present)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-avg-planning.test.ts'), path)
+    assert.ok(!selected.units.includes('tests/regression/R-I18N-avg-planning-wire.test.ts'), path)
+    assert.ok(!selected.units.includes('tests/regression/R-AVG-04A26-reuse-history-method.test.ts'), path)
+  }
+})
+
 test('tabletop media and scenario resources retain pure column checks and source-owned integration coverage', () => {
   for (const path of ['src/lib/ttrpg/open-production-media.ts', 'src/lib/ttrpg/open-production-executor.ts', 'src/lib/ttrpg/scenario-prompt.ts']) {
     const selected = plan([path], present)

@@ -37,7 +37,7 @@ export async function assertAvgSoundPlanningProducerAdmissionV1(input: {
   }
   if (!planning || await hashProductProductionValueV2(brief) !== input.build.briefHash || task.outputArtifactKeys.length !== 1 || task.outputArtifactKeys[0] !== a.artifactKey
     || a.blobObjectId !== null || a.mimeType !== null || a.mediaKind !== null || a.metadataJson !== '{}' || task.maxAttempts !== 1) throw new Error('[avg-sound-plan] 声音方案不能借用媒资/其他写域')
-  const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, productProductionId: input.build.productionId,
+  const assembled = await assembleContext({ locale: brief.instructionLocale ?? 'zh-CN', projectId: input.scope.projectId, scope: input.scope, productProductionId: input.build.productionId,
     productBuildId: input.build.id, productProductionTaskKey: task.taskKey, productArtifactKeys: task.inputArtifactKeys,
     sourceKeys: [AVG_SOUND_CONTEXT_V1], inputBudgetTokens: task.budgetReservation.inputTokens, sourceTransformer: preserveProductProductionContextV1 })
   if (assembled.overBudgetAfterTrim || assembled.segments.length !== 1 || !same(assembled.included, [AVG_SOUND_CONTEXT_V1])
@@ -48,7 +48,7 @@ export async function assertAvgSoundPlanningProducerAdmissionV1(input: {
     const proposal = await assertAvgSoundRoleProposalV1(a.payloadJson, task, planning.scope)
     const proof = await readAvgSoundProposalEvidenceV1(input.scope, { ...a, producerRunId: input.producerRunId })
     if (proof.request.contextText !== assembled.text || proof.request.sourceInputHash !== planning.scope.sourceInputHash
-      || proof.request.systemPrompt !== avgSoundPlanningMethodV1() || proof.request.maximumOutputTokens !== task.budgetReservation.outputTokens
+      || proof.request.systemPrompt !== avgSoundPlanningMethodV1(brief.instructionLocale) || proof.request.maximumOutputTokens !== task.budgetReservation.outputTokens
       || proof.quality.scopeHash !== proposal.scopeHash || proof.snapshot.contract.runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1({
         planHash: input.build.planHash, task, capabilityBindings: [proof.binding] })) throw new Error('[avg-sound-plan] 实际模型输入/路由与冻结Harness不一致')
     return

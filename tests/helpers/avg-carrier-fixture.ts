@@ -85,6 +85,7 @@ export async function seedBuild() {
   const revisionId = await db.worldRevisions.add({ ...s.scope, parentRevisionId: null, revision: 1,
     label: 'Source fixture', manifestJson: '{}', contentHash: HASH, createdAt: now, updatedAt: now }) as number
   const worldReleaseId = await db.worldReleases.add({ projectId: s.scope.projectId, worldId: s.scope.worldId,
+    releaseUid: sourcePlan.worldReference.releaseUid,
     revisionId, version: 1, label: 'Source fixture', manifestJson: '{}', contentHash: HASH,
     sourceWorldCode: 'WORLD-FIXTURE', createdAt: now }) as number
   const productionId = await db.productProductions.add({ ...s.scope,
