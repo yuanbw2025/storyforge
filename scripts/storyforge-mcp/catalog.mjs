@@ -16,6 +16,7 @@ const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
 const revision = { revisionId: id, revisionHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
+const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'material-zip'])
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -30,6 +31,9 @@ const registry = Object.freeze({
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),
+  storyforge_workspace_open: tool(author, 'Open a view of the authorized workspace',
+    'After author approval, navigate the connected StoryForge window to a native view and return its actual route.',
+    { requestKey, page: z.enum(['workbench', 'settings', 'versions', 'backups', 'map']) }),
   storyforge_workspace_create: tool(creation, 'Create a StoryForge workspace',
     'Ask the author to create an independent long novel, short novel or World Engine draft. Returns the real committed native workspace.',
     {
@@ -43,6 +47,21 @@ const registry = Object.freeze({
   storyforge_project_export_backup: tool(workspace, 'Export the authorized workspace backup',
     'Request the native full-project JSON, which can contain private work. The author confirms this disclosure in StoryForge. Read the resulting attachment in chunks.',
     { requestKey }, { readOnlyHint: true }),
+  storyforge_work_export_text: tool(workspace, 'Export the current novel manuscript',
+    'After author approval, use StoryForge’s native chapter order and renderer to export the authorized novel as Markdown or plain text.',
+    { requestKey, format: z.enum(['markdown', 'text']) }, { readOnlyHint: true }),
+  storyforge_work_chapter_list: tool(workspace, 'List chapters of the authorized novel',
+    'Read saved chapter metadata in StoryForge’s canonical outline order. Use its revision hash to request the exact chapter.',
+    { afterChapterId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_chapter_read: tool(workspace, 'Read the exact saved chapter',
+    'After author approval, read the chapter’s original HTML or its native Markdown or plain-text representation. The chapter revision must match.',
+    { requestKey, chapterId: id, expectedRevision: hash, format: z.enum(['html', 'markdown', 'text']) }, { readOnlyHint: true }),
+  storyforge_work_release_list: tool(workspace, 'List published versions of the authorized work',
+    'Find native published versions and available export formats for an authorized short novel, screenplay, comic or motion-drama work.',
+    { beforeVersion: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_release_export: tool(workspace, 'Export a published StoryForge work',
+    'After author approval, export the exact immutable work version using its native renderer or material bundle. Read the original bytes from the attachment.',
+    { requestKey, ...release, format: releaseExportFormat }, { readOnlyHint: true }),
   storyforge_world_map_get: tool(workspace, 'Read the authorized world map',
     'List map nodes in the authorized workspace or read a specific node, its revision, native source and pending candidate. Supports both long-form and independent world workspaces.',
     { worldNodeId: id.optional(), afterNodeId: id.optional() }, { readOnlyHint: true }),

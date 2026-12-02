@@ -2,9 +2,9 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
 import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
 import {
-  buildWorldReleaseManifest, createWorldRevision, hashWorldReleaseManifestV1,
+  createWorldRevision, previewWorldRevisionV3,
   listWorldReleases, listWorldRevisions, publishWorldRevision,
-  WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
+  readWorldRevisionPublicationCandidateV1, WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
 } from '../world-engine/releases'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -140,21 +140,17 @@ function releaseSelection(args: McpToolArguments['storyforge_world_revision_prev
 export async function previewMcpWorldRevision(owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_world_revision_preview']) {
   assertWorldDraft(owner)
   const { sections, selectedTables } = releaseSelection(args)
-  const manifest = await buildWorldReleaseManifest({ scope: owner.scope, selectedTables })
-  return {
-    revisionHash: await hashWorldReleaseManifestV1(manifest),
-    worldName: manifest.worldName, sections, capabilities: manifest.capabilityProfile,
-  }
+  return { ...await previewWorldRevisionV3({ scope: owner.scope, selectedTables }), sections }
 }
 
 export async function checkMcpWorldRevision(
   owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: McpToolArguments['storyforge_world_release_publish'],
 ) {
   assertWorldDraft(owner)
-  const revision = (await listWorldRevisions(owner.scope)).find(row => row.id === input.revisionId)
+  const revision = await readWorldRevisionPublicationCandidateV1(owner.scope, input.revisionId)
   if (!revision) throw mcpUnavailable()
   ensureFrozenHash(revision.contentHash, input.revisionHash)
-  if (!auth.narrativePreview && JSON.parse(revision.manifestJson).version === 4) throw mcpUnavailable()
+  if (!auth.narrativePreview && revision.formatVersion === 4) throw mcpUnavailable()
   return revision
 }
 

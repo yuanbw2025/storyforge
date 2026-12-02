@@ -13,8 +13,10 @@ import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
 const root = dirname(fileURLToPath(import.meta.url))
 // This identity, profile and origin are part of the data contract. Never randomize them.
 const origin = 'http://localhost:17831'
+const testProfile = process.env.STORYFORGE_TEST_USER_DATA
+const backgroundSmoke = Boolean(testProfile && process.env.STORYFORGE_TEST_BACKGROUND === '1')
 app.setName('StoryForge')
-app.setPath('userData', process.env.STORYFORGE_TEST_USER_DATA || join(app.getPath('appData'), 'StoryForge'))
+app.setPath('userData', testProfile || join(app.getPath('appData'), 'StoryForge'))
 app.setAppUserModelId('com.storyforge.client')
 /** @type {import('electron').BrowserWindow | undefined} */
 let window
@@ -32,15 +34,23 @@ else {
   app.on('child-process-gone', (_event, details) => {
     diagnostics.recordExit({ process: details.type, reason: details.reason, exitCode: details.exitCode })
   })
-  app.on('second-instance', () => { window?.restore(); window?.focus() })
+  app.on('second-instance', () => {
+    if (backgroundSmoke) return
+    window?.restore()
+    window?.focus()
+  })
   app.whenReady().then(async () => {
+    if (backgroundSmoke) app.dock?.hide()
     server = createPortableServer({ webRoot: join(root, '../../dist'),
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(17831, '127.0.0.1', resolve) })
     const mainWindow = new BrowserWindow({
       width: 1440, height: 960, minWidth: 800, minHeight: 600, show: false,
       autoHideMenuBar: true, title: 'StoryForge',
-      webPreferences: { preload: join(root, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true },
+      webPreferences: {
+        preload: join(root, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true,
+        webSecurity: true, backgroundThrottling: !backgroundSmoke,
+      },
     })
     window = mainWindow
     installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin })
@@ -72,7 +82,7 @@ else {
     })
     mainWindow.webContents.on('will-attach-webview', event => event.preventDefault())
     mainWindow.on('close', event => {
-      if (exitApproved) return
+      if (exitApproved || backgroundSmoke) return
       event.preventDefault()
       void dialog.showMessageBox(mainWindow, {
         type: 'question', buttons: ['继续使用', '退出'], defaultId: 0, cancelId: 0,
@@ -83,9 +93,14 @@ else {
     const autoUpdater = packageUpdater ? packageUpdater({ app, shell }) : updater.autoUpdater
     installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater, approveExit: () => { exitApproved = true } })
     mainWindow.on('unresponsive', () => diagnostics.record('NativeUnresponsive', { process: 'renderer', reason: 'unresponsive' }))
-    mainWindow.once('ready-to-show', () => mainWindow.show())
+    if (!backgroundSmoke) mainWindow.once('ready-to-show', () => mainWindow.show())
     await mainWindow.loadURL(origin + '/storyforge/')
   }).catch(() => {
+    if (backgroundSmoke) {
+      process.stderr.write('Could not start the isolated StoryForge background test.\n')
+      app.exit(1)
+      return
+    }
     dialog.showErrorBox('StoryForge 无法启动', '无法启动客户端本地服务。请检查端口 17831 是否被占用；为保留作品数据，客户端不会更换地址。')
     exitApproved = true
     app.quit()

@@ -368,6 +368,15 @@ export async function buildWorldReleaseManifest(input: {
   return buildWorldReleaseManifestInternal(input, strictSnapshot)
 }
 
+export async function previewWorldRevisionV3(input: { scope: WorkspaceScope; selectedTables?: string[] }) {
+  const manifest = await buildWorldReleaseManifest(input)
+  return {
+    revisionHash: await hashWorldReleaseManifestV1(manifest),
+    worldName: manifest.worldName,
+    capabilities: manifest.capabilityProfile,
+  }
+}
+
 /**
  * ARCH-01: capture a novel's confirmed semantic Canon for an explicit,
  * immutable derivation.  This never publishes the source's internal scope.
@@ -623,6 +632,16 @@ export async function listWorldRevisions(scope: WorkspaceScope): Promise<WorldRe
   if (!world || world.projectId !== scope.projectId) throw new Error('[release] World 不属于当前工作区')
   const rows = await db.worldRevisions.where('worldId').equals(scope.worldId).toArray()
   return rows.sort((left, right) => right.revision - left.revision)
+}
+
+/** Read the owner and format needed to authorize an explicit publication. */
+export async function readWorldRevisionPublicationCandidateV1(scope: WorkspaceScope, revisionId: number) {
+  scope = await resolveScope({ scope })
+  const revision = await db.worldRevisions.get(revisionId)
+  if (!revision || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId) return null
+  const { version } = JSON.parse(revision.manifestJson) as { version?: unknown }
+  if (version !== 3 && version !== 4) throw new Error('[release] 修订使用了未知的封存格式')
+  return { label: revision.label, contentHash: revision.contentHash, formatVersion: version }
 }
 
 export async function listWorldReleases(scope: WorkspaceScope): Promise<WorldRelease[]> {

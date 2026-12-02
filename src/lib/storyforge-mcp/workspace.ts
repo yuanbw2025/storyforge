@@ -1,8 +1,20 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createWorkspace } from '../workspace/create-workspace'
 import { workPath } from '../home/catalog'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertMcpAuthorization, type McpAuthorization } from './authorization'
 import { readMcpWorkspaceByUid } from './backup'
+import { worldMapMcpPath } from './world-map'
+
+export function mcpWorkspaceView(owner: WorkspaceOwnershipResolution, page: McpToolArguments['storyforge_workspace_open']['page']) {
+  switch (page) {
+    case 'workbench': return workPath(owner)
+    case 'versions': return workPath(owner, 'versions')
+    case 'settings': return '/home/settings?project=' + owner.scope.projectId
+    case 'backups': return '/home/data?project=' + owner.scope.projectId
+    case 'map': return worldMapMcpPath(owner)
+  }
+}
 
 export async function createMcpWorkspace(
   auth: McpAuthorization,

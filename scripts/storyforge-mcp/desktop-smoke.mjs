@@ -1,3 +1,4 @@
+/* global localStorage, navigator, window */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
@@ -44,8 +45,12 @@ await once(modelServer, 'listening')
 let app
 let client
 try {
-  app = await electron.launch({ executablePath, args: [], timeout: 60_000, env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile } })
+  app = await electron.launch({
+    executablePath, args: [], timeout: 60_000,
+    env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile, STORYFORGE_TEST_BACKGROUND: '1' },
+  })
   const page = await app.firstWindow()
+  assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   await signInTestAccount(page)
   const baseUrl = 'http://127.0.0.1:' + modelServer.address().port + '/v1'
   await page.addInitScript(({ baseUrl, model }) => {

@@ -7,9 +7,11 @@ type ExpectedRevision = { expectedRevision: string }
 type Release = { releaseId: number; releaseHash: string }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
+type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
 
 export interface McpToolArguments {
   storyforge_workspace_get: Record<string, never>
+  storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_create: RequestKey & {
     product: 'longform' | 'short-novel' | 'world-engine'
     title: string
@@ -18,6 +20,11 @@ export interface McpToolArguments {
   }
   storyforge_project_import_backup: RequestKey
   storyforge_project_export_backup: RequestKey
+  storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
+  storyforge_work_chapter_list: { afterChapterId?: number }
+  storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
+  storyforge_work_release_list: { beforeVersion?: number }
+  storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
   storyforge_world_map_generate: RequestKey & WorldNode & ExpectedRevision & { mode: 'voronoi' | 'atlas' }
   storyforge_world_map_adopt: RequestKey & Candidate

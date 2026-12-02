@@ -249,6 +249,69 @@ test('MCP freezes and publishes the exact author-confirmed world snapshot', asyn
   }
 })
 
+test('MCP exports the native text of the authorized manuscript after disclosure approval', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({
+      name: '熔炉的原生稿件', description: '', genres: [], status: 'drafting', targetWordCount: 30_000,
+    }, {
+      purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 风雨\n潮声翻过北堤。\n第二章 回信\n林中寄来一封信。',
+    })
+    return scope.projectId
+  })
+  const native = await page.evaluate(async id => {
+    const path = '/storyforge/src/lib/export/text-export.ts'
+    const { exportProjectMarkdown } = await import(path) as typeof import('../../src/lib/export/text-export')
+    return exportProjectMarkdown(id)
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const output = await invoke(client, 'work_export_text', { format: 'markdown', requestKey: 'export-native-manuscript-e2e' })
+    expect(output.state).toBe('awaiting_author')
+    expect(output.result).toBeUndefined()
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog.getByText('导出当前小说正文', { exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const exported = await waitForOperation(client, output.operationId!, 'completed')
+    const attachment = exported.result?.attachment as { id: string; size: number; sha256: string }
+    const part = await invoke(client, 'attachment_read', { attachmentId: attachment.id, offset: 0, length: attachment.size })
+    const manuscript = Buffer.from(part.result?.data as string, 'base64')
+    expect(manuscript.toString('utf8')).toBe(native)
+    expect(native.indexOf('潮声翻过北堤。')).toBeLessThan(native.indexOf('林中寄来一封信。'))
+    expect(createHash('sha256').update(manuscript).digest('hex')).toBe(attachment.sha256)
+    const listing = await invoke(client, 'work_chapter_list')
+    const chapters = listing.result?.chapters as { chapterId: number; title: string; expectedRevision: string }[]
+    expect(chapters).toHaveLength(2)
+    const [chapter] = chapters
+    expect(chapter.expectedRevision).toMatch(/^[0-9a-f]{64}$/)
+    const input = { chapterId: chapter.chapterId, expectedRevision: chapter.expectedRevision, format: 'html', requestKey: 'read-native-chapter-e2e' }
+    const stale = await invoke(client, 'work_chapter_read', { ...input, expectedRevision: '0'.repeat(64), requestKey: 'stale-native-chapter-e2e' })
+    expect(stale.state).toBe('conflict')
+    const chapterFile = await invoke(client, 'work_chapter_read', input)
+    expect(chapterFile.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const chapterRead = await waitForOperation(client, chapterFile.operationId!, 'completed')
+    const chapterAttachment = chapterRead.result?.attachment as { id: string; size: number }
+    const chapterPart = await invoke(client, 'attachment_read', { attachmentId: chapterAttachment.id, offset: 0, length: chapterAttachment.size })
+    const html = Buffer.from(chapterPart.result?.data as string, 'base64').toString('utf8')
+    expect(html).toContain('潮声翻过北堤。')
+    expect(html).not.toContain('林中寄来一封信。')
+    const open = await invoke(client, 'workspace_open', { page: 'backups', requestKey: 'open-native-backup-view-e2e' })
+    expect(open.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(page).toHaveURL(new RegExp('/home/data\\?project=' + projectId + '$'))
+    expect((await invoke(client, 'workspace_get')).result?.projectId).toBe(projectId)
+  } finally {
+    await client.close()
+  }
+})
+
 for (const purpose of ['independent-work', 'world-engine'] as const) {
   test('MCP uses native map candidate, adoption and PNG for ' + purpose, async ({ page }) => {
     test.setTimeout(150_000)

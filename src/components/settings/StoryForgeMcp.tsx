@@ -30,8 +30,12 @@ const McpContext = createContext<SettingsContext | null>(null)
 
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_create: '创建工作区',
+  storyforge_workspace_open: '打开工作区页面',
   storyforge_project_import_backup: '导入完整项目备份',
   storyforge_project_export_backup: '导出完整项目备份',
+  storyforge_work_export_text: '导出当前小说正文',
+  storyforge_work_chapter_read: '读取已保存的小说章节',
+  storyforge_work_release_export: '导出作品发布版本',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -41,6 +45,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_release_publish: '发布已封存的本机世界版本',
 }
 const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
+const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -80,6 +85,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.worldRevision.sections?.length && <p>{approval.worldRevision.sections.join(' · ')}</p>}
       <p>{zh ? '修订校验' : 'Revision hash'} <code>{approval.worldRevision.hash}</code></p>
     </div>}
+    {approval.format && <p className="mt-2 text-sm">{zh ? '导出格式' : 'Export format'} <strong>{approval.format}</strong></p>}
+    {approval.view && <p className="mt-2 text-sm">{zh ? VIEW_NAMES[approval.view] : approval.view}</p>}
     {approval.name === 'storyforge_project_export_backup' && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取完整备份，其中可能包括未公开的正文和项目资料。'
         : 'The connected client will be able to read the full backup, which may include private manuscripts and project data.'}
@@ -126,6 +133,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
 }
 
 export default function StoryForgeMcpProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate()
   const [active, setActive] = useState<Connection | null>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
   const [notice, setNotice] = useState('')
@@ -197,7 +205,9 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
         return
       }
       const controller = new AbortController()
-      const app = new McpApplication({ ...scope, expiresAt: connection.expiresAt, signal: controller.signal }, actor, setApprovals, setNotice)
+      const app = new McpApplication({
+        ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
+      }, actor, setApprovals, setNotice, navigate)
       const authorized = { app, window: connection, controller }
       current.current = authorized
       setActive(authorized)
