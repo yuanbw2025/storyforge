@@ -180,11 +180,8 @@ export function evidencedInputBudgetV1(input: { config: AIConfig; outputReservat
  * finite fallback remains readable in historical snapshots, not a model fact.
  * Automatic output uses the space left by the complete input at dispatch. */
 export function serviceInputBudgetV1(capacity: ModelCapacityV1, requestedOutput = 0): number | null {
-  if (capacity.confidence === 'fallback') return null
-  const reserved = requestedOutput > 0 ? Math.min(requestedOutput,
-    capacity.outputLimitSource === 'policy' ? requestedOutput : capacity.outputLimit) : 0
-  return Math.max(1, Math.floor(Math.min(capacity.inputLimit ?? Infinity,
-    capacity.totalWindow == null ? Infinity : capacity.totalWindow - reserved)))
+  void capacity; void requestedOutput
+  return null
 }
 
 export async function prepareModelCapacityV1(config: AIConfig): Promise<AIConfig> {

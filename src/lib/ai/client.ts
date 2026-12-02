@@ -4,8 +4,7 @@ import { assessCompleteRequestCapacityV2, type CompleteRequestMeasurementV2 } fr
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { sha256Text } from './chapter-memory/text-normalization'
 import { freezeNativeCodexAssessmentV2, serializeNativeCodexAssessmentV2, prepareNativeCodexRequestV2, type NativeCodexAssessmentContextV2, type NativePreparedRequestV2Handle } from './codex-transport'
-import { referenceServiceOutputLimit } from '../reference-analysis/request-capacity'
-import { inheritModelCapacityV1, prepareModelCapacityV1, freezeModelCapacityV1, serviceInputBudgetV1 } from './model-capacity'
+import { inheritModelCapacityV1, prepareModelCapacityV1, freezeModelCapacityV1 } from './model-capacity'
 import { assertGenerationAvailable } from '../showcase/policy'
 import { streamCodex, CODEX_BASE_URL, assertModelDispatchGuardV1, modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1, type CodexRequestRefV1 } from './codex-transport'
 import type { CodexTerminalFailureV1 } from './codex-terminal-failure'
@@ -29,8 +28,7 @@ export interface AICallMeta {
   /** 调用方显式要求保留的临时生成参数，不参与持久化。 */
   configOverrides?: Partial<AIConfig>
   /**
-   * 默认沿用既有生成链的自动裁剪；协议型调用可要求拒绝裁剪，
-   * 避免系统指令、用户目标或工具证据被静默移除后继续执行。
+   * 旧调用方的兼容字段；完整请求不再按软件容量预测裁剪或拦截。
    */
   contextOverflowPolicy?: 'trim' | 'reject'
   /** Durable callers account for each attempt themselves and forbid hidden transport resends. */
@@ -215,15 +213,10 @@ export function estimateChatRequestOptionsTokens(options?: ChatRequestOptions): 
  * 根据 provider 构造请求 URL 和 headers
  */
 function completeRequestContext(messages: ChatMessage[], config: AIConfig, reservedInputTokens = 0) {
-  const capacity = freezeModelCapacityV1(config)
+  void config
   const totalInputTokens = estimateTokens(JSON.stringify(messages)) + reservedInputTokens
-  try {
-    referenceServiceOutputLimit(config, messages, reservedInputTokens)
-  } catch (cause) {
-    throw Object.assign(new Error('当前模型服务的实际上下文窗口不足以容纳完整请求；已拒绝静默裁剪。'), { cause })
-  }
-  return { messages: messages.map(message => ({ ...message })), trimmed: false, protectedEnvelopePreserved: true, totalInputTokens,
-    inputBudget: serviceInputBudgetV1(capacity) ?? Math.max(1, totalInputTokens) }
+  return { messages: messages.map(message => ({ ...message })), trimmed: false,
+    protectedEnvelopePreserved: true, totalInputTokens, inputBudget: Math.max(1, totalInputTokens) }
 }
 
 function buildRequest(
@@ -234,10 +227,9 @@ function buildRequest(
   preparedOutputV2?: { tokens: number | null },
 ) {
   // 基础请求体：所有 provider 都需要的字段
-  const serviceOutput = preparedOutputV2 ? null : referenceServiceOutputLimit(config, messages, estimateChatRequestOptionsTokens(options))
-  const verifiedOutputLimit = freezeModelCapacityV1(config).outputLimitSource !== 'policy'
-  config = { ...config, maxTokens: preparedOutputV2 ? preparedOutputV2.tokens ?? 0
-    : verifiedOutputLimit ? serviceOutput ?? 0 : 0 }
+  // Omit output limits unless the author explicitly supplied one in a prepared
+  // request. Service descriptors and product forecasts never set wire limits.
+  config = { ...config, maxTokens: preparedOutputV2?.tokens ?? 0 }
   const body: Record<string, unknown> = {
     model: config.model,
     messages,
@@ -368,14 +360,8 @@ export async function chatWithImagesV1(
   if (config.provider === 'codex') throw new CodexRequestError('Codex 本机连接目前只支持文本；图片审查请选择支持图片的 API 提供商。')
   const imageTokenReserve = parsedImages.reduce((sum, image) => sum + (image.detail === 'high' ? 1_200 : 300), 0)
   const trimmed = completeRequestContext(messages, config, estimateChatRequestOptionsTokens(options) + imageTokenReserve)
-  if (trimmed.trimmed && meta?.contextOverflowPolicy === 'reject') {
-    throw new Error(
-      `当前模型上下文窗口不足以容纳完整多模态请求（${trimmed.totalInputTokens}/${trimmed.inputBudget} tokens）；已拒绝静默裁剪。`,
-    )
-  }
-  if (!trimmed.protectedEnvelopePreserved) {
-    throw new Error('当前模型上下文窗口无法容纳最低多模态审查保护块。')
-  }
+
+
   let userIndex = -1
   for (let index = trimmed.messages.length - 1; index >= 0; index--) {
     if (trimmed.messages[index].role === 'user') { userIndex = index; break }
@@ -435,17 +421,9 @@ export async function* streamChat(
   warnRouteFallback(resolved, meta)
   config = await prepareModelCapacityV1(resolved.config)
   const trimmed = completeRequestContext(messages, config)
-  if (trimmed.trimmed && meta?.contextOverflowPolicy === 'reject') {
-    throw new Error(
-      `当前模型上下文窗口不足以容纳完整请求（${trimmed.totalInputTokens}/${trimmed.inputBudget} tokens）；已拒绝静默裁剪。`,
-    )
-  }
-  if (trimmed.trimmed) {
-    console.warn(`[AI] request messages trimmed to fit context window: ${trimmed.totalInputTokens}/${trimmed.inputBudget} tokens`)
-  }
-  if (!trimmed.protectedEnvelopePreserved) {
-    throw new Error('当前模型上下文窗口无法容纳最低连续性保护块；请降低输出长度或改用更大上下文模型。')
-  }
+
+
+
   if (config.provider === 'codex') {
     yield* loggedCodex(trimmed.messages, config, resolved.taskKind, meta, signal, result)
     if (result) result.completion = signal?.aborted ? 'cancelled' : 'complete'
@@ -613,17 +591,9 @@ export async function chat(
   warnRouteFallback(resolved, meta)
   config = await prepareModelCapacityV1(resolved.config)
   const trimmed = completeRequestContext(messages, config, estimateChatRequestOptionsTokens(options))
-  if (trimmed.trimmed && meta?.contextOverflowPolicy === 'reject') {
-    throw new Error(
-      `当前模型上下文窗口不足以容纳完整请求（${trimmed.totalInputTokens}/${trimmed.inputBudget} tokens）；已拒绝静默裁剪。`,
-    )
-  }
-  if (trimmed.trimmed) {
-    console.warn(`[AI] request messages trimmed to fit context window: ${trimmed.totalInputTokens}/${trimmed.inputBudget} tokens`)
-  }
-  if (!trimmed.protectedEnvelopePreserved) {
-    throw new Error('当前模型上下文窗口无法容纳最低连续性保护块；请降低输出长度或改用更大上下文模型。')
-  }
+
+
+
   if (config.provider === 'codex') {
     if (options?.tools?.length) throw new CodexRequestError('Codex 连接不支持原生 tool_calls；请使用 StoryForge 文本 Agent 协议。')
     let text = ''
@@ -860,31 +830,16 @@ export function createAIRequestAssessorV2(context: FrozenRequestAssessmentContex
   return { assess(messages: readonly ChatMessage[], rawOptions: ChatRequestOptions,
     constraints: ExplicitAuthorConsumptionConstraintsV2 | null = null, stream = false): RequestAssessmentV2 {
     const options = plainOptionsV2(rawOptions)
-    const fact = state.capacity.outputTokens
-    const knownOutput = fact && fact.basis !== 'declared-model' && fact.expiresAt > state.now ? fact.tokens : null
     const explicit = constraints?.maxOutputTokens ?? null
     if (!(explicit === null || Number.isSafeInteger(explicit) && explicit > 0)) throw new Error('作者输出消费约束无效。')
     // A forecast or config default is never converted into the wire limit.
-    let output = knownOutput === null ? explicit : explicit === null ? knownOutput : Math.min(knownOutput, explicit)
-    let outputBasis: AIRequestEvidenceV2['wireOutputBasis'] = explicit !== null && output === explicit ? 'explicit-author-constraint'
-      : output !== null ? 'evidenced-output-limit' : 'provider-managed'
+    const output = explicit
+    const outputBasis: AIRequestEvidenceV2['wireOutputBasis'] = explicit !== null ? 'explicit-author-constraint' : 'provider-managed'
     if (state.native && options.tools?.length) throw new Error('本机 Codex 不支持原生 tool_calls。')
-    let wire = state.native
+    const wire = state.native
       ? serializeNativeCodexAssessmentV2(state.native, messages, options.jsonSchema?.schema, options.responseFormat)
       : buildRequest(state.resolution.config, messages, stream, options, { tokens: output }).body
-    let measured = state.meter(wire, messages, options)
-    const shared = state.capacity.contextTokens
-    if (!state.native && output !== null && measured.reliability === 'exact' && shared
-      && shared.basis !== 'declared-model' && shared.expiresAt > state.now) {
-      let remaining = shared.tokens - measured.tokens
-      while (remaining > 0 && output > remaining) {
-        output = remaining
-        outputBasis = 'evidenced-shared-window'
-        wire = buildRequest(state.resolution.config, messages, stream, options, { tokens: output }).body
-        measured = state.meter(wire, messages, options)
-        remaining = shared.tokens - measured.tokens
-      }
-    }
+    const measured = state.meter(wire, messages, options)
     const decision = assessCompleteRequestCapacityV2({ capacity: state.capacity, measurement: measured, wireOutputTokens: state.native ? null : output, now: state.now })
     const parameters = sentParametersV2(wire)
     const wireOutputTokens = typeof parameters.max_completion_tokens === 'number' ? parameters.max_completion_tokens
@@ -925,7 +880,6 @@ export async function prepareAIRequestV2(input: {
     || !Number.isSafeInteger(material.inputTokenForecast) || material.inputTokenForecast < 0
     || !/^[a-f0-9]{64}$/.test(allocationHash) || await hashCanonicalValue(materialBody) !== allocationHash) throw new Error('完整来源分配身份无效。')
   const assessed = createAIRequestAssessorV2(input.assessmentContext).assess(messages, options, input.explicitConstraints, input.stream)
-  if (assessed.decision === 'proved-overflow') throw new Error('已证完整请求超过服务容量，请先规划未完成范围。')
   const native = state.native ? await prepareNativeCodexRequestV2(state.native, messages, options.jsonSchema?.schema, options.responseFormat) : undefined
   if (native && native.wire !== assessed.wire) throw new Error('本机冻结请求字节发生变化。')
   const wireBodyHash = await sha256Text(assessed.wire)
