@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { inspectSourceMessage, validateSourceTranslation } from './translation-controls.mjs'
+
+const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
+
+test('keeps every dynamic slot occurrence separate from escaped literal braces and freezes inspected controls', () => {
+  const source = '第 {p0} 页，引用 {{p0}}，再次 {p0}，用户 {name}；{{{p1}}}'
+  const inspected = inspectSourceMessage(source)
+  assert.deepEqual(inspected.controls.slots, [['name', 1], ['p0', 2], ['p1', 1]])
+  assert.deepEqual(inspected.controls.escapedBraces, ['{{', '}}', '{{', '}}'])
+  assert.ok(Object.isFrozen(inspected.controls.slots[0]))
+  assert.throws(() => inspected.controls.slots.push(['extra', 1]), TypeError)
+  assert.equal(validateSourceTranslation(source, 'User {name}; page {p0}, literal {{p0}}, again {p0}; {{{p1}}}').valid, true)
+  fails(source, 'Page {p0}; literal {{p0}}; {name}; {{{p1}}}', 'MESSAGE_SLOTS_CHANGED')
+  fails('{{p0}}', '{p0}', 'MESSAGE_LITERAL_BRACES_CHANGED')
+  fails('{{text}}', '}}text{{', 'MESSAGE_LITERAL_BRACES_CHANGED')
+  assert.equal(inspectSourceMessage('Broken {p0').errors[0].code, 'MESSAGE_INVALID_BRACE')
+})
+
+test('retains existing Handlebars, expression and native format controls exactly', () => {
+  const source = '{{#if ready}}完成 {{work.title}}{{else}}等待{{/if}} ${item.id} %1$d files'
+  assert.equal(validateSourceTranslation(source, '{{#if ready}}Done {{work.title}}{{else}}Wait{{/if}} ${item.id} %1$d fichiers').valid, true)
+  fails(source, '{{#if done}}Done {{work.title}}{{else}}Wait{{/if}} ${item.id} %1$d files', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED')
+  fails(source, '{{#if ready}}Done {{title}}{{else}}Wait{{/if}} ${item.id} %1$d files', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED')
+  fails(source, '{{#if ready}}Done {{work.title}}{{else}}Wait{{/if}} ${item.name} %1$d files', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED')
+  fails(source, '{{#if ready}}Done {{work.title}}{{else}}Wait{{/if}} ${item.id} %s files', 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage('{{#if ready}}Unclosed').reviewRequired, true)
+  assert.equal(validateSourceTranslation({ name: '模板' }, { name: 'Template' }).valid, false)
+})
+
+test('preserves JSON keys, enums, numeric spellings and container types while permitting explicit natural text', () => {
+  const source = '返回 JSON: {"title":"标题","description":"说明","status":"ready","count":2,"ratio":1e3,"enabled":true,"value":null,"items":[{"text":"正文"}],"schema":{"type":"string","enum":["ready","done"],"default":"ready"}}'
+  const translated = 'Return JSON: {"description":"Details","title":"Title","status":"ready","count":2,"ratio":1e3,"enabled":true,"value":null,"items":[{"text":"Body"}],"schema":{"type":"string","enum":["ready","done"],"default":"ready"}}'
+  assert.equal(validateSourceTranslation(source, translated).valid, true)
+  for (const changed of [translated.replace('"title":', '"heading":'), translated.replace('"ready","done"', '"ready","finished"'), translated.replace('"ratio":1e3', '"ratio":1000'), translated.replace('"count":2', '"count":"2"'), translated.replace('"enabled":true', '"enabled":false'), translated.replace('"value":null', '"value":0'), translated.replace('"description":"Details"', '"description":""')]) fails(source, changed, 'MESSAGE_JSON_CONTROLS_CHANGED')
+  const escaped = '{{"title":"标题","nested":{{"count":2,"description":"说明"}}}}'
+  assert.equal(validateSourceTranslation(escaped, '{{"title":"Title","nested":{{"description":"Details","count":2}}}}').valid, true)
+  fails(escaped, '{{"title":"Title","nested":{{"description":"Details","count":3}}}}', 'MESSAGE_JSON_CONTROLS_CHANGED')
+  const unknown = validateSourceTranslation('{"custom":"内容"}', '{"custom":"Content"}')
+  assert.equal(unknown.reviewRequired, true)
+  assert.equal(unknown.valid, false)
+  assert.ok(unknown.reviews.some(issue => issue.code === 'JSON_STRING_ROLE_UNRESOLVED'))
+  assert.ok(inspectSourceMessage('{"title": ...}').reviewRequired)
+  assert.equal(validateSourceTranslation('`{"description":"说明","type":"object"}`', '`{"description":"Details","type":"object"}`').valid, true)
+  assert.equal(validateSourceTranslation('```json\n{"description":"说明","type":"object"}\n```', '```json\n{"description":"Details","type":"object"}\n```').valid, true)
+})
+
+test('keeps machine fields and paths in backticks but allows prose without a language-based exemption', () => {
+  const source = '字段 `sourceKey`，文件 `src/data.json`；提示 `please save the file`。'
+  assert.equal(validateSourceTranslation(source, 'Field `sourceKey`, file `src/data.json`; hint `veuillez sauvegarder le fichier`.').valid, true)
+  fails(source, 'Field `sourceName`, file `src/data.json`; hint `please save the file`.', 'MESSAGE_CODE_CONTROLS_CHANGED')
+  fails(source, 'Field `sourceKey`, file `src/donnees.json`; hint `please save the file`.', 'MESSAGE_CODE_CONTROLS_CHANGED')
+  const ambiguous = validateSourceTranslation('状态 `Ready`', 'Status `Prêt`')
+  assert.equal(ambiguous.errors.length, 0)
+  assert.equal(ambiguous.reviewRequired, true)
+  assert.equal(ambiguous.valid, false)
+  assert.equal(inspectSourceMessage('代码 ```js\nexecute()\n```').reviewRequired, true)
+  assert.equal(inspectSourceMessage('```\nstate.ready = true\n```').reviewRequired, true)
+  fails('枚举 `ready | done`；数字 `42`', 'Enum `ready | finished`; number `43`', 'MESSAGE_CODE_CONTROLS_CHANGED')
+  assert.equal(validateSourceTranslation('Hint `save / cancel`', 'Conseil `enregistrer / annuler`').valid, true)
+  assert.equal(inspectSourceMessage('Value `"ready"`').reviewRequired, true)
+})
+
+test('optional target locale rejects copied project Han and encoded Han while keeping the pure control API', () => {
+  const source = '请保存 {p0}，然后继续。'
+  assert.equal(validateSourceTranslation(source, source).valid, true)
+  assert.equal(validateSourceTranslation(source, source, { targetLocale: 'zh-CN' }).valid, true)
+  for (const targetLocale of ['en', 'fr', 'de', 'it', 'es']) {
+    const result = validateSourceTranslation(source, source, { targetLocale })
+    assert.equal(result.valid, false)
+    assert.ok(result.errors.some(issue => issue.code === 'MESSAGE_UNTRANSLATED_HAN'))
+  }
+  assert.equal(validateSourceTranslation(source, 'Enregistrez {p0}, puis continuez.', { targetLocale: 'fr' }).valid, true)
+  assert.equal(validateSourceTranslation('标题', '&#26631;&#39064;', { targetLocale: 'fr' }).valid, false)
+  assert.equal(validateSourceTranslation('标题', String.raw`\u6807\u9898`, { targetLocale: 'fr' }).valid, false)
+})
+
+test('allows source-bound Han machine JSON fields and values only inside their exact ranges', () => {
+  const source = '前文 {{"字段":2,"status":"完成","enum":["完成","失败"],"description":"说明"}} 后文'
+  const translated = 'Before {{"字段":2,"status":"完成","enum":["完成","失败"],"description":"Details"}} After'
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'fr' }).valid, true)
+  for (const leaked of [translated.replace('Before', '前文'), translated.replace('After', '后文'), translated.replace('Details', '说明'), translated.replace('After', '字段')]) {
+    const result = validateSourceTranslation(source, leaked, { targetLocale: 'fr' })
+    assert.equal(result.valid, false)
+    assert.ok(result.errors.some(issue => issue.code === 'MESSAGE_UNTRANSLATED_HAN'))
+  }
+  assert.equal(validateSourceTranslation('{"description":"说明"}', String.raw`{"description":"\u8bf4\u660e"}`, { targetLocale: 'fr' }).valid, false)
+})
+
+test('preserves proven template, URL and resource-path Han but keeps ambiguous literal-brace Han in review', () => {
+  const source = '打开 {{#if 用户}}资源{{/if}} https://example.invalid/路径 和 `./资料/说明.json`。'
+  const translated = 'Open {{#if 用户}}resource{{/if}} https://example.invalid/路径 and `./资料/说明.json`.'
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation(source, translated.replace('resource', '资源'), { targetLocale: 'en' }).valid, false)
+  const ambiguous = validateSourceTranslation('提示 {{保存}}', 'Hint {{保存}}', { targetLocale: 'en' })
+  assert.equal(ambiguous.valid, false)
+  assert.equal(ambiguous.reviewRequired, true)
+  assert.ok(ambiguous.reviews.some(issue => issue.code === 'MESSAGE_HAN_CONTROL_REQUIRES_REVIEW'))
+})
+
+test('preserves bare protocol identifiers, paths, assignments and state choices without freezing ordinary English prose', () => {
+  const source = 'goalKey 通常引用自己的 active/paused 目标；下述 followupGoal 可提出目标；trigger.kind=player-response、actionSequences 为空，此时 goalStatus=null、goalUpdates=[]、threadUpdates=[]、nextPossibilities=null；situationRequest 仅 player-followup 例外。'
+  const translated = 'Use situationRequest only for player-followup. Keep goalStatus=null, goalUpdates=[], threadUpdates=[], nextPossibilities=null; actionSequences is empty when trigger.kind=player-response. A followupGoal may propose a goal; goalKey references paused/active goals.'
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  for (const changed of [translated.replace('goalKey', 'goalName'), translated.replace('trigger.kind', 'trigger.type'), translated.replace('goalStatus=null', 'goalStatus=active'), translated.replace('goalUpdates=[]', 'goalUpdates=null'), translated.replace('player-followup', 'player-continuation')]) fails(source, changed, 'MESSAGE_BARE_CONTROLS_CHANGED')
+  assert.equal(validateSourceTranslation('Read-only descriptions explain ordinary English prose.', 'Les descriptions en lecture seule expliquent le texte courant.', { targetLocale: 'fr' }).valid, true)
+})
+
+test('defers explicit project Chinese-output requirements without changing their semantics or blocking language choices', () => {
+  for (const source of ['必须使用中文输出结果。', '一律用中文回答。', '只能返回中文。', '使用中文写作。']) assert.ok(inspectSourceMessage(source).reviews.some(issue => issue.code === 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW'))
+  assert.equal(inspectSourceMessage('选择界面语言：中文、English、Français。').reviewRequired, false)
+})
+
+test('recognizes collected dynamic field indexes without accepting unresolved JSON fragments', () => {
+  const source = 'acts[{p0}].key 必须有效；{p1}[{p2}].version 不支持。'
+  const translated = '{p1}[{p2}].version is unsupported; acts[{p0}].key must be valid.'
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  for (const changed of [translated.replace('acts[', 'scenes['), translated.replace('.version', '.revision'), translated.replace('acts[{p0}].key', 'acts[{p0}].key acts[{p0}].key')]) fails(source, changed, 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage('[{p0}]').reviewRequired, true)
+  assert.equal(inspectSourceMessage('items[{"unknown":"value"}]').reviewRequired, true)
+  assert.equal(inspectSourceMessage('items[{p0}, 2]').reviewRequired, true)
+})
+
+test('preserves complete Markdown href HTML href and URL targets while translating their human labels', () => {
+  const source = '阅读 [备份说明](/guides/backup-restore "说明标题")，<a href="/本机/说明">打开</a>；另见 https://example.invalid/guides/setup 和 (https://example.invalid/guide(foo)).'
+  const translated = 'Read [Backup guide](/guides/backup-restore "Guide title"), <a href="/本机/说明">open</a>; see https://example.invalid/guides/setup and (https://example.invalid/guide(foo)).'
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, translated).valid, true)
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  for (const changed of [translated.replace('/guides/backup-restore', '/guides/backup'), translated.replace('/本机/说明', '/local/help'), translated.replace('/guides/setup', '/guides/install'), translated.replace('guide(foo)', 'guide(bar)')]) fails(source, changed, 'MESSAGE_URL_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage('schema/version 无效').reviewRequired, true)
+  assert.equal(inspectSourceMessage('clock/filesystem probe').reviewRequired, true)
+})
+
+test('recognizes only trailing VitePress heading anchors and preserves their machine identity', () => {
+  for (const [source, translated] of [
+    ['## 样本统计显示未记录 {{#sample-statistics-not-recorded}}', '## Sample statistics unavailable {{#sample-statistics-not-recorded}}'],
+    ['## 客户端协议 {{#开发中的应用内反馈与使用统计}}', '## Client agreement {{#开发中的应用内反馈与使用统计}}'],
+    ['## 客户端协议 {#client-agreement}', '## Client agreement {#client-agreement}'],
+  ]) {
+    assert.equal(inspectSourceMessage(source).reviewRequired, false)
+    assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+    fails(source, translated.replace(/#(?:sample-statistics-not-recorded|开发中的应用内反馈与使用统计|client-agreement)/, '#changed'), 'MESSAGE_HEADING_ANCHOR_CONTROLS_CHANGED')
+  }
+  assert.equal(inspectSourceMessage('普通正文 {{#custom-anchor}}').reviewRequired, true)
+  assert.equal(inspectSourceMessage('## 标题 {{#if ready}}').reviewRequired, true)
+  assert.equal(inspectSourceMessage('## 标题 {{#custom-anchor}} 后文').reviewRequired, true)
+})

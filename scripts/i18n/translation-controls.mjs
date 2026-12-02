@@ -1,0 +1,352 @@
+import { messageParameters } from '../../src/i18n/message-contract.mjs'
+import { findHan } from './inventory.mjs'
+
+const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
+const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
+const fixedSubtrees = new Set(['enum', 'const', 'required', 'options'])
+const printf = /%(?:\d+\$)?[-#+ 0,(<]*(?:\d+)?(?:\.\d+)?(?:[tT][A-Za-z]|[bBhHsScCdoxXeEfgGaAn%])/g
+const freeze = value => {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value) }
+  return value
+}
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right)
+const pointer = key => String(key).replaceAll('~', '~0').replaceAll('/', '~1')
+const bag = values => [...values.reduce((result, value) => result.set(value, (result.get(value) ?? 0) + 1), new Map())].sort(([a], [b]) => a.localeCompare(b))
+
+function indexedFieldPaths(source) {
+  return [...source.matchAll(/(?<![\w$])(?:\{p\d+\}|[A-Za-z_$][\w$]*)(?:\.[A-Za-z_$][\w$]*|\[(?:\d+|\{p\d+\})\])+/g)]
+    .filter(match => /\[\{p\d+\}\]/.test(match[0]))
+    .map(match => ({ start: match.index, end: match.index + match[0].length, text: match[0] }))
+}
+
+function sourceLinks(source) {
+  const links = []
+  const add = (start, text) => { if (text) links.push({ start, end: start + text.length, text }) }
+  // These bounded Markdown targets contain no whitespace or nested brackets;
+  // link labels and optional human titles remain translatable.
+  for (const match of source.matchAll(/!?\[[^\]\r\n]*\]\(([^\s()]+)(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?\)/g)) add(match.index + match[0].indexOf('](') + 2, match[1])
+  for (const tag of source.matchAll(/<[A-Za-z][^>\r\n]*>/g)) for (const attribute of tag[0].matchAll(/\bhref\s*=\s*(["'])([^"'\r\n]*)\1/gi)) {
+    add(tag.index + attribute.index + attribute[0].indexOf(attribute[1]) + 1, attribute[2])
+  }
+  for (const match of source.matchAll(/\b(?:https?|file|content):\/\/[^\s<>"'`\u3000-\u303f\uff00-\uffef]+/gu)) {
+    if (links.some(link => match.index >= link.start && match.index < link.end)) continue
+    let text = match[0].replace(/[.,;:!?]+$/, '')
+    // An enclosing prose parenthesis is not part of a URL. Balanced URL-path
+    // parentheses remain exact machine content.
+    while (text.endsWith(')') && [...text].filter(char => char === ')').length > [...text].filter(char => char === '(').length) text = text.slice(0, -1)
+    add(match.index, text)
+  }
+  return links
+}
+
+function headingAnchors(source) {
+  return [...source.matchAll(/^ {0,3}#{1,6}[ \t]+[^\r\n]*?[ \t]+(\{#[^\s{}]+\}|\{\{#[^\s{}]+\}\})[ \t]*$/gm)]
+    .map(match => { const start = match.index + match[0].lastIndexOf(match[1]); return { start, end: start + match[1].length, text: match[1] } })
+}
+
+// JSON is parsed as data, never evaluated. Retain numeric spelling, object keys
+// and exact container shape while leaving explicit prose fields translatable.
+function jsonNode(text, start) {
+  let cursor = start
+  const white = () => { while (/\s/.test(text[cursor] ?? '') && cursor < text.length) cursor++ }
+  const string = () => {
+    const first = cursor++
+    while (cursor < text.length) {
+      if (text[cursor++] === '"') return { kind: 'string', value: JSON.parse(text.slice(first, cursor)), start: first, end: cursor }
+      if (text[cursor - 1] === '\\') cursor++
+    }
+    throw Error('Unclosed JSON string')
+  }
+  function read() {
+    white(); const first = cursor
+    if (text[cursor] === '"') return string()
+    if (text[cursor] === '{') {
+      cursor++; white(); const properties = []
+      if (text[cursor] !== '}') for (;;) {
+        if (text[cursor] !== '"') throw Error('Invalid JSON key')
+        const key = string(); white()
+        if (text[cursor++] !== ':') throw Error('Invalid JSON colon')
+        const value = read(); properties.push({ key: key.value, keyNode: key, value }); white()
+        if (text[cursor] !== ',') break
+        cursor++; white()
+      }
+      if (text[cursor++] !== '}') throw Error('Invalid JSON object')
+      return { kind: 'object', properties, start: first, end: cursor }
+    }
+    if (text[cursor] === '[') {
+      cursor++; white(); const elements = []
+      if (text[cursor] !== ']') for (;;) {
+        elements.push(read()); white()
+        if (text[cursor] !== ',') break
+        cursor++
+      }
+      if (text[cursor++] !== ']') throw Error('Invalid JSON array')
+      return { kind: 'array', elements, start: first, end: cursor }
+    }
+    const literal = text.slice(cursor).match(/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/)?.[0]
+    if (!literal) throw Error('Invalid JSON value')
+    cursor += literal.length
+    return { kind: 'scalar', value: literal, start: first, end: cursor }
+  }
+  const node = read()
+  JSON.parse(text.slice(start, node.end))
+  return node
+}
+
+function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
+  const views = [{ text: source, positions: null }]
+  // A source-table string can contain doubled literal braces. Try that form in
+  // addition to raw JSON, retaining original UTF-16 offsets for both views.
+  let decoded = ''; const positions = []
+  for (let i = 0; i < source.length;) {
+    const pair = source.slice(i, i + 2), width = pair === '{{' || pair === '}}' ? 2 : 1
+    decoded += source[i]; positions.push({ start: i, end: i + width }); i += width
+  }
+  if (decoded !== source) views.push({ text: decoded, positions })
+  const found = [], suspects = []
+  for (const view of views) for (let start = 0; start < view.text.length; start++) {
+    if (!['{', '['].includes(view.text[start])) continue
+    const rawStart = view.positions?.[start].start ?? start
+    if (indexes.some(index => rawStart >= index.start && rawStart < index.end)) continue
+    const next = view.text.slice(start + 1).trimStart()
+    if (view.text[start] === '{' && !/^["}]/.test(next)) continue
+    if (view.text[start] === '[' && !/^(?:["{[\]\d-]|true\b|false\b|null\b)/.test(next)) continue
+    try {
+      const node = jsonNode(view.text, start)
+      const rawStart = view.positions?.[start].start ?? start, rawEnd = view.positions?.[node.end - 1].end ?? node.end
+      const braces = []
+      const visit = item => {
+        if (item.kind === 'object' || item.kind === 'array') {
+          for (const index of [item.start, item.end - 1]) {
+            const location = view.positions?.[index] ?? { start: index, end: index + 1 }
+            for (let i = location.start; i < location.end; i++) braces.push(i)
+          }
+          if (item.kind === 'object') item.properties.forEach(property => visit(property.value))
+          else item.elements.forEach(visit)
+        }
+      }
+      visit(node); found.push({ start: rawStart, end: rawEnd, node, braces, positions: view.positions }); start = node.end - 1
+    } catch { suspects.push(view.positions?.[start].start ?? start) }
+  }
+  found.sort((a, b) => a.start - b.start || b.end - a.end)
+  const examples = found.filter((item, index) => !found.slice(0, index).some(parent => item.start >= parent.start && item.end <= parent.end))
+  for (const start of [...new Set(suspects)]) if (!examples.some(item => start >= item.start && start < item.end)) reviews.push({ code: 'JSON_EXAMPLE_UNPARSED', start })
+  return examples
+}
+
+function jsonStringRole(field, fixed, parent) {
+  if (fixed || machineFields.has(field) || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
+  return textFields.has(field) ? 'text' : 'review'
+}
+
+function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, parent = null) {
+  if (node.kind === 'object') {
+    const keys = node.properties.map(property => property.key)
+    if (new Set(keys).size !== keys.length) errors.push({ code: 'JSON_DUPLICATE_KEY', path })
+    return { kind: 'object', properties: node.properties.map(property => [property.key,
+      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, fixed || fixedSubtrees.has(property.key), node)]).sort(([a], [b]) => a.localeCompare(b)) }
+  }
+  if (node.kind === 'array') return { kind: 'array', elements: node.elements.map((item, index) => jsonShape(item, errors, reviews, path + '/' + index, field, fixed, parent)) }
+  if (node.kind === 'scalar') return { kind: 'scalar', value: node.value }
+  const role = jsonStringRole(field, fixed, parent)
+  if (role === 'machine') return { kind: 'string', role, value: node.value }
+  if (role === 'text') return { kind: 'string', role, blank: !node.value.trim() }
+  reviews.push({ code: 'JSON_STRING_ROLE_UNRESOLVED', path })
+  return { kind: 'string', role: 'review' }
+}
+
+function inlineCode(source, reviews, examples) {
+  const immutable = [], fences = []; let spans = 0
+  for (let i = 0; i < source.length;) {
+    if (source[i] !== '`' || source[i - 1] === '\\') { i++; continue }
+    const start = i
+    while (source[i] === '`') i++
+    const marker = source.slice(start, i)
+    const end = source.indexOf(marker, i)
+    if (end < 0) { reviews.push({ code: 'BACKTICK_UNCLOSED', start }); break }
+    const text = source.slice(i, end)
+    if (marker.length >= 3) {
+      const newline = text.indexOf('\n'), language = (newline < 0 ? text : text.slice(0, newline)).trim()
+      fences.push({ marker, language })
+      const contentStart = newline < 0 ? end : i + newline + 1
+      const parsedJson = examples.some(item => item.start >= contentStart && item.end <= end
+        && !source.slice(contentStart, item.start).trim() && !source.slice(item.end, end).trim())
+      if (!/^(?:json)?$/i.test(language) || !parsedJson) reviews.push({ code: 'CODE_FENCE_REQUIRES_REVIEW', start })
+    } else {
+      spans++
+      const value = text.trim()
+      // Inline JSON has the same prose/machine boundary as fenced JSON. Do not
+      // freeze its human values just because braces appear inside backticks.
+      const json = examples.some(item => item.start >= i && item.end <= end
+        && !source.slice(i, item.start).trim() && !source.slice(item.end, end).trim())
+      const machine = machineFields.has(value) || textFields.has(value)
+        || /(?:^[^\s]+[/\\][^\s]+$|[A-Za-z_$][\w$]*[.[(]|^[A-Z][A-Z\d_]+$|^[a-z]+[A-Z][A-Za-z\d]*$|^[\w$]+[-_][\w$-]+$|[{}=<>]|\B--[\w-]+|^[\w-]+(?:\s*\|\s*[\w-]+)+$|^-?\d+(?:\.\d+)?$|^(?:true|false|null)$)/.test(value)
+      if (!json && machine) immutable.push({ marker, text })
+      else if (!json && (/^[\p{Letter}\p{Number}_$]+$/u.test(value) || /^["'][\s\S]*["']$/.test(value))) reviews.push({ code: 'INLINE_CODE_ROLE_UNRESOLVED', start })
+    }
+    i = end + marker.length
+  }
+  return { immutable: bag(immutable.map(item => JSON.stringify(item))), spans, fences }
+}
+
+function bareMachineControls(source, reviews, links) {
+  const tokens = []
+  const codeRanges = [...source.matchAll(/(`+)[\s\S]*?\1/g)].map(match => [match.index, match.index + match[0].length])
+  for (const match of source.matchAll(/\b(?:[a-z]+(?:[A-Z][A-Za-z\d]*)+|[A-Za-z][A-Za-z\d]*_[A-Za-z\d_]+)\b/g)) tokens.push('identifier:' + match[0])
+  for (const match of source.matchAll(/\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])+/g)) {
+    if (!['e.g', 'i.e'].includes(match[0])) tokens.push('path:' + match[0])
+  }
+  const field = '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*|\\[\\d+\\])*'
+  const assignment = new RegExp('\\b(' + field + '(?:/' + field + ')*)\\s*=(?!=|>)\\s*(null|true|false|-?\\d+(?:\\.\\d+)?|\\[\\s*\\]|\\{\\s*\\}|[A-Za-z][\\w-]*)(?![\\w-])', 'g')
+  for (const match of source.matchAll(assignment)) for (const name of match[1].split('/')) tokens.push('assignment:' + name + '=' + match[2].replace(/\s/g, ''))
+  // These two hyphenated values are explicit choices in narrative-actions.ts;
+  // ordinary hyphenated English prose is not treated as an enum vocabulary.
+  for (const match of source.matchAll(/\b(?:player-response|player-followup|null)\b/g)) tokens.push('literal:' + match[0])
+  const states = new Set(['active', 'paused', 'fulfilled', 'abandoned', 'pending', 'running', 'completed', 'failed', 'cancelled', 'canceled', 'draft', 'ready', 'idle', 'error', 'done', 'accepted', 'rejected'])
+  for (const match of source.matchAll(/\b[a-z][a-z-]*(?:\/[a-z][a-z-]*)+\b/g)) {
+    const values = match[0].split('/')
+    if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
+    else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)
+      && !links.some(link => match.index >= link.start && match.index + match[0].length <= link.end)
+      && !/[./\\]/.test(source[match.index + match[0].length] ?? '')) reviews.push({ code: 'BARE_CHOICE_REQUIRES_REVIEW', start: match.index })
+  }
+  return bag(tokens)
+}
+
+/** Inventory controls for one string cell. Structured PromptSeed/plural cells
+ * remain governed by their existing contracts; this helper does not infer them.
+ * Unknown syntax/roles require review, and cannot produce an automatic pass.
+ */
+export function inspectSourceMessage(source) {
+  const controls = { slots: [], escapedBraces: [], templates: [], json: [], code: {}, printf: [], bare: [], indexedFields: [], links: [], headingAnchors: [] }
+  const errors = [], reviews = []
+  if (typeof source !== 'string' || !source.trim()) {
+    errors.push({ code: typeof source === 'string' ? 'MESSAGE_EMPTY' : 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' })
+    return freeze({ controls, errors, reviewRequired: true, reviews })
+  }
+  const indexes = indexedFieldPaths(source), links = sourceLinks(source), anchors = headingAnchors(source)
+  controls.indexedFields = bag(indexes.map(index => index.text)); controls.links = bag(links.map(link => link.text)); controls.headingAnchors = bag(anchors.map(anchor => anchor.text))
+  const examples = jsonExamples(source, reviews, indexes), jsonBraces = new Set(examples.flatMap(item => item.braces))
+  controls.json = examples.map(item => jsonShape(item.node, errors, reviews))
+  const expressions = [...source.matchAll(/\$\{[^{}]*\}/g)]
+  const expressionRanges = new Map(expressions.map(match => [match.index, match[0]]))
+  const slots = []
+  for (let i = 0; i < source.length;) {
+    const anchor = anchors.find(anchor => anchor.start === i)
+    if (anchor) { i = anchor.end; continue }
+    const expression = expressionRanges.get(i)
+    if (expression) { controls.templates.push(expression); i += expression.length; continue }
+    const pair = source.slice(i, i + 2)
+    if (pair === '{{' || pair === '}}') { controls.escapedBraces.push(pair); i += 2; continue }
+    if (jsonBraces.has(i)) { i++; continue }
+    if (source[i] === '{') {
+      const end = source.indexOf('}', i + 1), candidate = source.slice(i, end + 1)
+      try { const parameters = messageParameters(candidate); if (parameters.length !== 1) throw Error('Invalid slot'); slots.push(parameters[0]); i = end + 1 }
+      catch { errors.push({ code: 'MESSAGE_INVALID_BRACE', start: i }); i++ }
+    } else {
+      if (source[i] === '}') errors.push({ code: 'MESSAGE_INVALID_BRACE', start: i })
+      i++
+    }
+  }
+  controls.slots = bag(slots)
+  const blocks = []
+  for (const match of source.matchAll(/\{{2,}[^{}]*\}{2,}/g)) {
+    if (anchors.some(anchor => match.index >= anchor.start && match.index + match[0].length <= anchor.end)) continue
+    if (examples.some(item => match.index < item.end && match.index + match[0].length > item.start)) continue
+    // {{{pN}}} is an escaped pair surrounding a real collected-message slot.
+    if (/^\{\{\{p\d+\}\}\}$/.test(match[0])) continue
+    controls.templates.push(match[0])
+    const body = match[0].replace(/^\{+|\}+$/g, '').trim()
+    if (body.startsWith('#')) {
+      const name = body.match(/^#([A-Za-z_][\w-]*)\b/)?.[1]
+      if (name) blocks.push(name)
+      else reviews.push({ code: 'TEMPLATE_BLOCK_REQUIRES_REVIEW', start: match.index })
+    } else if (body.startsWith('/')) {
+      if (body.slice(1).trim() !== blocks.pop()) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED', start: match.index })
+    } else if (/^else\b/.test(body) && !blocks.length) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED', start: match.index })
+  }
+  if (blocks.length) reviews.push({ code: 'TEMPLATE_BLOCK_UNBALANCED' })
+  controls.printf = bag([...source.matchAll(printf)].map(match => match[0]))
+  controls.code = inlineCode(source, reviews, examples)
+  controls.bare = bareMachineControls(source, reviews, links)
+  // Source-only project instructions that require Chinese need semantic review;
+  // translating them cannot silently create a new output-language policy.
+  if (/(?:必须|一律|只能)[^。！？\n]{0,24}中文[^。！？\n]{0,12}(?:输出|回答|返回|写作|书写)|(?:必须|一律|只能)[^。！？\n]{0,12}(?:输出|回答|返回|写作|书写)[^。！？\n]{0,12}中文|(?:用|使用)中文(?:进行)?(?:输出|回答|返回|写作|书写)|(?:必须|一律|只能)(?:使用|用)?中文(?=[。！？\n，,；;]|$)/.test(source)) reviews.push({ code: 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW' })
+  return freeze({ controls, errors, reviewRequired: reviews.length > 0, reviews })
+}
+
+// Only project translation results reach this check. Exempt exact, source-bound
+// machine occurrences, never all matching source characters or all JSON text.
+function inspectTargetHan(source, translated, expected, actual, errors, reviews) {
+  const sourceExamples = jsonExamples(source, []), targetExamples = jsonExamples(translated, [])
+  const allowed = [], ambiguous = []
+  const permit = (example, node) => allowed.push([example.positions?.[node.start].start ?? node.start,
+    example.positions?.[node.end - 1].end ?? node.end])
+  for (const [index, example] of targetExamples.entries()) {
+    if (!sourceExamples[index] || !same(expected.controls.json[index], actual.controls.json[index])) continue
+    function visit(before, after, field = '', fixed = false, parent = null) {
+      if (before.kind === 'object' && after.kind === 'object') {
+        for (const property of after.properties) {
+          const original = before.properties.find(item => item.key === property.key)
+          if (!original) continue
+          permit(example, property.keyNode)
+          visit(original.value, property.value, property.key, fixed || fixedSubtrees.has(property.key), before)
+        }
+      } else if (before.kind === 'array' && after.kind === 'array') before.elements.forEach((item, i) => visit(item, after.elements[i], field, fixed, parent))
+      else if (before.kind === 'string' && after.kind === 'string' && before.value === after.value && jsonStringRole(field, fixed, parent) === 'machine') permit(example, after)
+    }
+    visit(sourceExamples[index].node, example.node)
+  }
+  const identifier = '[$_\\p{ID_Start}][$_\\p{ID_Continue}]*'
+  const fieldPath = new RegExp('^' + identifier + '(?:\\.' + identifier + '|\\[(?:\\d+|"[^"\\n]+"|\'[^\'\\n]+\')\\])+$', 'u')
+  const block = new RegExp('^#(?:if|unless|each|with)\\s+' + identifier + '(?:\\.' + identifier + ')*$', 'u')
+  const simpleExpression = new RegExp('^' + identifier + '(?:\\.' + identifier + ')*$', 'u')
+  for (const match of translated.matchAll(/\$\{[^{}]*\}|\{{2,}[^{}]*\}{2,}/g)) {
+    if (!expected.controls.templates.includes(match[0]) || targetExamples.some(item => match.index < item.end && match.index + match[0].length > item.start)) continue
+    const body = match[0].startsWith('${') ? match[0].slice(2, -1).trim() : match[0].replace(/^\{+|\}+$/g, '').trim()
+    const certain = match[0].startsWith('${') ? simpleExpression.test(body) : fieldPath.test(body) || block.test(body)
+    ;(certain ? allowed : ambiguous).push([match.index, match.index + match[0].length])
+  }
+  for (const [encoded] of actual.controls.code.immutable ?? []) {
+    const item = JSON.parse(encoded)
+    if (!(expected.controls.code.immutable ?? []).some(([value]) => value === encoded)) continue
+    const path = /^(?:\.{0,2}\/|[A-Za-z]:\\)[^\s]+$/.test(item.text)
+      || /^[^\s]+[/\\][^\s]+\.[A-Za-z0-9]{1,10}$/.test(item.text) || fieldPath.test(item.text)
+    const raw = item.marker + item.text + item.marker
+    for (let start = translated.indexOf(raw); start >= 0; start = translated.indexOf(raw, start + raw.length)) {
+      ;(path ? allowed : ambiguous).push([start, start + raw.length])
+    }
+  }
+  if (same(expected.controls.links, actual.controls.links)) for (const link of sourceLinks(translated)) allowed.push([link.start, link.end])
+  if (same(expected.controls.headingAnchors, actual.controls.headingAnchors)) for (const anchor of headingAnchors(translated)) allowed.push([anchor.start, anchor.end])
+  const lineStarts = [0]
+  for (let i = translated.indexOf('\n'); i >= 0; i = translated.indexOf('\n', i + 1)) lineStarts.push(i + 1)
+  for (const hit of findHan(translated)) for (const span of hit.spans) {
+    const start = lineStarts[hit.line - 1] + span.column - 1, end = start + span.length
+    if (allowed.some(([a, b]) => start >= a && end <= b)) continue
+    const issue = { code: 'MESSAGE_UNTRANSLATED_HAN', side: 'translation', start, end, form: span.form }
+    if (ambiguous.some(([a, b]) => start >= a && end <= b)) reviews.push({ ...issue, code: 'MESSAGE_HAN_CONTROL_REQUIRES_REVIEW' })
+    else errors.push(issue)
+  }
+}
+
+/** A result can pass only when exact known controls agree and neither side has
+ * unresolved syntax/ownership. Optional targetLocale additionally rejects Han
+ * leakage in project translations; this does not detect or constrain author input.
+ */
+export function validateSourceTranslation(source, translated, options = {}) {
+  const expected = inspectSourceMessage(source), actual = inspectSourceMessage(translated)
+  const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
+  const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
+  const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
+  for (const [field, code] of [['slots', 'MESSAGE_SLOTS_CHANGED'], ['escapedBraces', 'MESSAGE_LITERAL_BRACES_CHANGED'], ['templates', 'MESSAGE_TEMPLATE_CONTROLS_CHANGED'], ['json', 'MESSAGE_JSON_CONTROLS_CHANGED'], ['code', 'MESSAGE_CODE_CONTROLS_CHANGED'], ['printf', 'MESSAGE_FORMAT_CONTROLS_CHANGED'], ['bare', 'MESSAGE_BARE_CONTROLS_CHANGED'], ['indexedFields', 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED'], ['links', 'MESSAGE_URL_CONTROLS_CHANGED'], ['headingAnchors', 'MESSAGE_HEADING_ANCHOR_CONTROLS_CHANGED']]) {
+    if (!same(expected.controls[field], actual.controls[field])) errors.push({ code, control: field })
+  }
+  if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => key !== 'targetLocale')) errors.push({ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' })
+  else if (options.targetLocale !== undefined) {
+    if (!['zh-CN', 'en', 'fr', 'de', 'it', 'es'].includes(options.targetLocale)) errors.push({ code: 'MESSAGE_TARGET_LOCALE_INVALID' })
+    else if (options.targetLocale !== 'zh-CN' && typeof source === 'string' && typeof translated === 'string') inspectTargetHan(source, translated, expected, actual, errors, reviews)
+  }
+  const reviewRequired = expected.reviewRequired || actual.reviewRequired && (actual.reviews.length === 0 || actualReviews.length > 0) || reviews.length > 0
+  return freeze({ valid: errors.length === 0 && !reviewRequired, errors, reviewRequired, reviews })
+}

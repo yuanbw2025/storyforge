@@ -105,6 +105,8 @@ test('collects complete JSX and concatenated messages with ordered slots and una
   assert.equal(formatMessage('zh-CN',entity[1],entity[2],{p0:'3'}),'第 {3} 页')
   const immutable=collectCodeText('src/Identity.ts', 'const protocol = {id: "固定-" + name};')
   assert.equal(immutable.records.length,0)
+  const schema=collectCodeText('src/lib/db/schema.ts', 'const STORYFORGE_STORES_V1 = { works: "++id, projectId, status" };', { includeEnglish: true })
+  assert.equal(schema.records.length,0)
 })
 
 test('collects fixed English copy into its original column while keeping missing Chinese explicit', () => {
@@ -117,4 +119,153 @@ test('collects fixed English copy into its original column while keeping missing
   assert.ok(result.rows.every(row=>row[2]===null && row.slice(4).every(value=>value===null)))
   assert.ok(!result.rows.some(row=>row[3]==='artifactReady'||row[3].includes('flex gap')||row[3]==='E_NOT_FOUND'))
   assert.ok(!result.rows.some(row=>row[3].startsWith('image/')||row[3].includes(':conversation:')||row[3]==='free'))
+})
+
+test('keeps declaration-proven bilingual copy together and resolves translations by both columns', () => {
+  const source = `declare function ignored(zh: string, en: string): string;
+    const t = (zh: string, en: string) => locale === 'en' ? en : zh;
+    const values = [t('关闭', 'Close'), t('关闭', 'Off'), t('你好，' + name, 'Hello, ' + name)];
+    const p = (id: string, label: string) => ({ id, label }); p('页面', 'Page');`
+  const found = collectCodeText('src/Bilingual.ts', source, { includeEnglish: true })
+  const pairs = found.records.filter(row => row.kind === 'bilingual-call')
+  assert.deepEqual(pairs.map(row => row.sourceTranslations.en), ['Close', 'Off', 'Hello, {p0}'])
+  assert.equal(found.records.filter(row => row.text === '页面').length, 1)
+  const table = { rows: [
+    ['core', '/close', '关闭', 'Close', 'Fermer', 'Schließen', 'Chiudi', 'Cerrar'],
+    ['core', '/disable', '关闭', 'Disable', 'Désactiver', 'Deaktivieren', 'Disattiva', 'Desactivar'],
+  ] }
+  const result = collectRepositorySource({ table, files: [{ path: 'src/Bilingual.ts', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source, includeEnglish: true })
+  assert.deepEqual(result.indexed[0].occurrences[0].references, [['core', '/close']])
+  assert.ok(result.rows.some(row => row[2] === '关闭' && row[3] === 'Off'))
+  assert.ok(result.rows.some(row => row[2] === '你好，{p0}' && row[3] === 'Hello, {p0}'))
+  const empty = collectRepositorySource({ table: { rows: [] }, files: [{ path: 'src/Bilingual.ts', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source, includeEnglish: true })
+  assert.equal(empty.rows.filter(row => row[2] === '关闭').length, 2)
+})
+
+test('includes original English in all supported containers and preserves explicit foreign copies and machine identities', () => {
+  const sources = new Map([
+    ['website-docs/Bilingual.vue', `<template><button :class="{ 'is-active': active }">{{ t('保存', 'Save') }}</button><p lang="fr">Enregistrer maintenant</p></template><script setup lang="ts">const t = (zh: string, en: string) => lang.value === 'en' ? en : zh</script>`],
+    ['public/page.html', '<html lang="en"><head><meta name="description" content="Create your story"></head><body><button title="Save changes">Continue</button><div id="machine-identifier">Ready</div><p lang="de">Geschichte speichern</p></body></html>'],
+    ['scripts/service.py', 'raise RuntimeError("Service unavailable")\nresponse = {"code": "invalid-request", "message": "Try again later"}\n'],
+    ['scripts/headers.py', 'self.send_header("Reason", "Human readable text")\nraise RuntimeError("Human readable text")\n'],
+    ['android/app/src/main/java/Client.java', 'class Client { void start() { throw new IllegalArgumentException("Invalid client locale"); } }'],
+    ['src/metadata.json', '{"id":"machine-identifier","title":"Preview details","description":"Build your world"}'],
+    ['package.json', '{"name":"storyforge","scripts":{"build":"npm run compile"},"description":"A story creation tool"}'],
+    ['.github/ISSUE_TEMPLATE/feature.yml', 'name: Feature request\nbody:\n  - type: textarea\n    attributes:\n      label: Describe your idea\n'],
+    ['public/labels.css', '.close::after { content: "Close"; color: red; }'],
+    ['android/app/src/main/res/values/styles.xml', '<resources><style name="AppTheme"><item name="windowNoTitle">true</item><item name="android:background">@drawable/splash</item></style></resources>'],
+    ['scripts/distribution/app.desktop', 'Name=StoryForge\nComment=Create and explore stories\nComment[fr]=Créez des histoires\nExec=/opt/storyforge/start\n'],
+    ['README.original.md', '# Create stories\n\nBuild a world and tell your story.\n'],
+  ])
+  const result = collectRepositorySource({ table: { rows: [] }, files: [...sources].map(([path, text]) => ({ path, area: 'test', status: 'text-scanned', han: findHan(text) })), readFile: file => sources.get(file), includeEnglish: true })
+  const english = result.rows.map(row => row[3])
+  for (const text of ['Save', 'Create your story', 'Continue', 'Ready', 'Service unavailable', 'Try again later', 'Invalid client locale', 'Preview details', 'Build your world', 'Feature request', 'Describe your idea', 'Close', 'Create and explore stories', 'Build a world and tell your story.\n']) assert.ok(english.includes(text), text)
+  for (const text of ['Enregistrer maintenant', 'Geschichte speichern', 'Créez des histoires', 'machine-identifier', '/opt/storyforge/start', 'invalid-request']) assert.ok(!english.includes(text), text)
+  const pair = result.rows.find(row => row[2] === '保存')
+  assert.equal(pair[3], 'Save')
+  assert.equal(result.indexed[0].occurrences.filter(row => row.kind === 'bilingual-call').length, 1)
+  assert.ok(result.indexed[0].retainedTokens.some(row => row.contentLanguage === 'fr'))
+  assert.ok(result.indexed.every(row => !row.parseErrors))
+  assert.equal(result.indexed.find(row => row.path.endsWith('styles.xml')).occurrences.length, 0)
+  assert.equal(result.indexed.find(row => row.path === 'package.json').occurrences.length, 1)
+  assert.equal(result.indexed.find(row => row.path === 'scripts/headers.py').occurrences.length, 1)
+  assert.equal(sourceDisposition('website-docs/.vitepress/check-preview.mjs', 'text-scanned'), 'engineering-evidence-retained')
+})
+
+test('reuses inline bilingual object resources without collecting foreign variants as English originals', () => {
+  const texts = new Map([
+    ['src/BilingualObject.ts', `const messages = { zh: { title: '保存更改' }, en: { title: 'Save changes' }, fr: { title: 'Enregistrer les modifications' } };`],
+    ['public/messages.json', '{"zh-CN":{"title":"确认保存"},"en":{"title":"Confirm save"},"de":{"title":"Speichern bestätigen"}}'],
+  ])
+  const found = collectRepositorySource({ table: { rows: [] }, files: [...texts].map(([path, source]) => ({ path, area: 'test', status: 'text-scanned', han: findHan(source) })), readFile: path => texts.get(path), includeEnglish: true })
+  assert.deepEqual(found.rows.map(row => row.slice(2, 4)), [['保存更改', 'Save changes'], ['确认保存', 'Confirm save']])
+  assert.equal(found.rows[0][4], 'Enregistrer les modifications')
+  assert.equal(found.rows[1][5], 'Speichern bestätigen')
+  assert.ok(found.indexed.every(file => file.uncollectedHanSpans.length === 0))
+  assert.ok(found.indexed[0].retainedTokens.some(row => row.contentLanguage === 'fr'))
+})
+
+test('retains existing locale documents in both file and directory forms', () => {
+  const paths = [
+    'showcase/motion-drama/last-train-echo/locales/en.md',
+    'showcase/motion-drama/last-train-echo/locales/fr.md',
+    'showcase/motion-drama/last-train-echo/locales/de.md',
+    'showcase/motion-drama/last-train-echo/locales/it.md',
+    'showcase/motion-drama/last-train-echo/locales/es.md',
+    'public/guide/locales/fr/overview.md',
+    'public/guide/locales/es.fountain',
+  ]
+  for (const file of paths) assert.equal(sourceDisposition(file, 'text-scanned'), 'existing-foreign-document-retained')
+  const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: paths.map(path => ({ path, area: 'test', status: 'text-scanned', han: [] })),
+    readFile: () => { throw Error('Existing locale documents must not become new source originals') } })
+  assert.equal(result.rows.length, 0)
+  assert.equal(sourceDisposition('public/guide/locales/zh-CN.md', 'text-scanned'), 'project-source')
+  assert.equal(sourceDisposition('public/guide/locales/framed.md', 'text-scanned'), 'project-source')
+  assert.equal(sourceDisposition('src/i18n/locales/fr.json', 'text-scanned'), 'registered-language-resource')
+})
+
+test('retains only exact native evaluation patch witnesses while collecting profile copy', () => {
+  const schemas = new Map([
+    ['scripts/ttrpg-local-tts/native-voice-eval-profile.json', 'storyforge.ttrpg-native-voice-fixture-eval'],
+    ['scripts/ttrpg-local-tts/qwen-native-eval-profile.json', 'storyforge.ttrpg-qwen-native-fixture-eval'],
+    ['scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json', 'storyforge.ttrpg-qwen-native-fixture-eval'],
+  ])
+  const old = 'def generate():\n    return "旧代码见证"', next = 'def generate():\n    return "新代码见证"'
+  const profile = schema => JSON.stringify({ schema, description: '公开配置说明', fixture: '固定评测台词',
+    patches: [{ old: '非代码说明', edits: [{ old, new: next, note: '补丁用途说明' }] }] })
+  const collect = (path, source) => collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [{ path, area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  for (const [path, schema] of schemas) {
+    const result = collect(path, profile(schema))
+    assert.deepEqual(result.rows.map(row => row[2]), ['公开配置说明', '固定评测台词', '非代码说明', '补丁用途说明'])
+    assert.deepEqual(result.indexed[0].retainedTokens.filter(row => row.kind === 'engineering-source-patch-witness'), [
+      { pointer: '/patches/0/edits/0/old', kind: 'engineering-source-patch-witness', textHash: createHash('sha256').update(old).digest('hex') },
+      { pointer: '/patches/0/edits/0/new', kind: 'engineering-source-patch-witness', textHash: createHash('sha256').update(next).digest('hex') },
+    ])
+  }
+  for (const [path, schema] of [
+    ['scripts/ttrpg-local-tts/custom-profile.json', 'storyforge.ttrpg-qwen-native-fixture-eval'],
+    ['scripts/ttrpg-local-tts/qwen-native-eval-profile.json', 'unregistered-profile'],
+  ]) {
+    const result = collect(path, profile(schema))
+    assert.ok(result.rows.some(row => row[2] === old))
+    assert.ok(!result.indexed[0].retainedTokens.some(row => row.kind === 'engineering-source-patch-witness'))
+  }
+})
+
+test('retains bound Markdown parser names and exact package license metadata without exempting display names', () => {
+  const file = 'src/lib/editor/novel-markdown-codec.ts'
+  const source = `import type { MarkdownConfig } from '@lezer/markdown';
+    const novelPhysicalParagraphs: MarkdownConfig = { parseBlock: [{ name: 'NovelPhysicalParagraph', description: 'Rule display help' }] };
+    const display = { name: 'Visible parser display name' };`
+  const parsed = collectCodeText(file, source, { includeEnglish: true })
+  assert.deepEqual(parsed.records.map(row => row.text), ['Rule display help', 'Visible parser display name'])
+  const rule = parsed.retained.find(row => row.kind === 'markdown-parser-rule-identity')
+  assert.equal(source.slice(rule.start, rule.end), "'NovelPhysicalParagraph'")
+  for (const input of [source.replace('@lezer/markdown', 'unrelated-parser'), source.replace(': MarkdownConfig', ': OtherConfig')]) {
+    assert.ok(collectCodeText(file, input, { includeEnglish: true }).records.some(row => row.text === 'NovelPhysicalParagraph'))
+  }
+  const profile = JSON.stringify({ schema: 'storyforge.ttrpg-local-tts-runtime-profile', description: 'Readable profile description',
+    licenseMetadata: 'Top level display metadata', pythonPackages: [{ name: 'mdurl', licenseMetadata: 'License :: OSI Approved :: MIT License', description: 'Readable package description' }] })
+  const collect = path => collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [{ path, area: 'test', status: 'text-scanned', han: [] }], readFile: () => profile })
+  const result = collect('scripts/ttrpg-local-tts/runtime-profile.json')
+  assert.ok(!result.rows.some(row => row[3] === 'License :: OSI Approved :: MIT License'))
+  for (const copy of ['Readable profile description', 'Top level display metadata', 'Readable package description']) assert.ok(result.rows.some(row => row[3] === copy))
+  assert.equal(result.indexed[0].retainedTokens.filter(row => row.kind === 'package-license-metadata-identity').length, 1)
+  assert.ok(collect('scripts/ttrpg-local-tts/unrelated-profile.json').rows.some(row => row[3] === 'License :: OSI Approved :: MIT License'))
+})
+
+test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {
+  const source = `<template><p>😀 {{ "第 " + count + " 页" }}</p><button :title="&quot;页 &quot; + current" /></template>`
+  const result = collectRepositorySource({ table: { rows: [] }, files: [{ path: 'website-docs/Parameters.vue', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+  const rows = result.indexed[0].occurrences
+  const plain = rows.find(row => row.params?.includes('count'))
+  assert.equal(source.slice(plain.paramLocations[0].start, plain.paramLocations[0].end), 'count')
+  const encoded = rows.find(row => row.params?.includes('current'))
+  assert.equal(encoded.paramLocations[0].binding, 'requires-entity-parameter-mapping')
+  assert.equal(source.slice(encoded.paramLocations[0].start, encoded.paramLocations[0].end), '&quot;页 &quot; + current')
+  assert.ok(encoded.paramLocations[0].decodedRange.every(Number.isInteger))
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
 })

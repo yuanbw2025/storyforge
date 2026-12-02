@@ -234,6 +234,38 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     expect(() => parseFormalAIEntryRegistryV1(duplicate)).toThrow(/重复/)
   })
 
+  it('development translation stays limited to its exact script and contract without entering creative bindings', () => {
+    const full = JSON.parse(JSON.stringify(registry))
+    const entryId = 'development.i18n.source-translation'
+    expect(full.offlineDevelopment).toHaveLength(1)
+    expect(full.offlineDevelopment[0]).toMatchObject({ entryId, boundary: 'development-only', adoptAllowed: false,
+      caller: 'scripts/i18n/run-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs', transport: 'local-codex-subscription' })
+    expect(parseFormalAIEntryRegistryV1(full).entries).toEqual(FORMAL_AI_ENTRY_REGISTRY_V1.entries)
+    expect(() => assertFormalAIEntryCallV1({ formalEntryId: entryId, category: 'chapter.content' })).toThrow(/未登记正式/)
+    const legacy = structuredClone(full)
+    delete legacy.offlineDevelopment
+    expect(parseFormalAIEntryRegistryV1(legacy).entries).toEqual(FORMAL_AI_ENTRY_REGISTRY_V1.entries)
+    for (const patch of [{ entryId: 'development.other' }, { boundary: 'eval-only' }, { boundary: 'durable-run' },
+      { adoptAllowed: true }, { adoptionTargets: [] }, { adoptionTargets: ['works'] },
+      { caller: 'scripts/evaluate-reference-quality.mjs' }, { caller: 'src/lib/agent/formal-ai-entry.ts' },
+      { allowedCallers: ['scripts/i18n/run-source-translation.mjs'] }, { contract: 'scripts/other-contract.mjs' },
+      { transport: 'configured-chat-text-v1' }, { transport: 'configured-chat-audio-input-v1' }, { reason: '' }, { reason: 1 }]) {
+      const invalid = structuredClone(full)
+      Object.assign(invalid.offlineDevelopment[0], patch)
+      expect(() => parseFormalAIEntryRegistryV1(invalid)).toThrow(/OFFLINE_DEVELOPMENT/)
+    }
+    for (const declarations of [[], [full.offlineDevelopment[0], full.offlineDevelopment[0]], {}]) {
+      const invalid = { ...full, offlineDevelopment: declarations }
+      expect(() => parseFormalAIEntryRegistryV1(invalid)).toThrow(/OFFLINE_DEVELOPMENT/)
+    }
+    const collision = structuredClone(full)
+    collision.entries.push({ ...collision.entries[0], entryId })
+    expect(() => parseFormalAIEntryRegistryV1(collision)).toThrow(/OFFLINE_DEVELOPMENT_IDENTITY_COLLISION/)
+    const callerAlias = structuredClone(full)
+    callerAlias.entries[0].allowedCallers.push(full.offlineDevelopment[0].caller)
+    expect(() => parseFormalAIEntryRegistryV1(callerAlias)).toThrow(/OFFLINE_DEVELOPMENT_IDENTITY_COLLISION/)
+  })
+
   it('显式音频评测传输保持脚本、只读和零采纳边界，不进入正式创作执行器', () => {
     const full = JSON.parse(JSON.stringify(registry))
     const entry = { entryId: 'eval.avg.audio-input-test', boundary: 'eval-only', adoptAllowed: false,

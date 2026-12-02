@@ -8,8 +8,10 @@ import postcss from 'postcss'
 import { parseDocument, isMap, isSeq, isScalar } from 'yaml'
 import { decodeText, findHan, areaFor } from './inventory.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
-import { SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
+import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
 import { parseReviews } from './check-changed-source.mjs'
+import { collectNativeText } from './collect-native-text.mjs'
+import { createSourceCodeRoles } from './source-code-roles.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -24,8 +26,9 @@ const historicalEvidence = /(?:^|\/)(?:release-evidence|acceptance-receipt|origi
 const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|architecture|decisions)\/|product-planning\/|\.claude\/)/
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
+const englishSource = /\.(?:[cm]?[jt]sx?|java|py|json|css|ya?ml|md|html|vue|xml|svg|fountain|fdx|txt|desktop)$/i
 const sourceMap = /\.(?:map|lock)$/i
-const identityProperties = new Set(['id', 'key', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
+const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
 const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
 const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
@@ -37,7 +40,7 @@ function projectEnglish(text, purpose, kind) {
   const value = text.replace(/\{p\d+\}/g, '').trim()
   if (!/\p{Letter}/u.test(value) || technicalNames.has(value) || /^\d+[KkMmGg]$/.test(value)) return false
   if (/^[A-Z][A-Z\d]*_[A-Z\d_]+$/.test(value)) return false
-  if (/^[a-z]+(?:[A-Z][A-Za-z\d]*)+$/.test(value) || /^[\w$]+(?:[.:/][\w$.-]+)+$/.test(value)) return false
+  if (/^[a-z]+(?:[A-Z][A-Za-z\d]*)+$/.test(value) || /^[A-Za-z]\w*_[A-Za-z\d_]+$/.test(value) || /^[\w$]+(?:[.:/][\w$.-]+)+$/.test(value)) return false
   const pathValue = text.replace(/\{p\d+\}/g, '0').trim()
   if (!['jsx-text', 'jsx-message'].includes(kind) && /^[A-Za-z\d_$]+(?:\[\d*\]|[.:/][\w$./:-]*)+$/.test(pathValue)) return false
   if (/^[a-z\d]+(?:[-_][a-z\d]+)+$/.test(value) && !['jsx-text', 'jsx-message'].includes(kind)) return false
@@ -113,11 +116,67 @@ function messageFrame(parts, tree) {
   return { text: text.join(''), encodedText: encoded.join(''), params, paramLocations }
 }
 
+function bilingualHelperNames(tree) {
+  const result = []
+  for (const statement of tree.statements) {
+    const definitions = ts.isVariableStatement(statement) ? statement.declarationList.declarations
+      : ts.isFunctionDeclaration(statement) ? [statement] : []
+    for (const definition of definitions) {
+      const fn = ts.isVariableDeclaration(definition) ? definition.initializer : definition
+      if (!fn || !(ts.isArrowFunction(fn) || ts.isFunctionExpression(fn) || ts.isFunctionDeclaration(fn)) || !fn.body || fn.parameters.length !== 2) continue
+      const names = fn.parameters.map(parameter => parameter.name.getText(tree))
+      if (!/^(?:zh|chinese)$/i.test(names[0]) || !/^(?:en|english)$/i.test(names[1])) continue
+      const body = ts.isBlock(fn.body) ? fn.body.statements.find(ts.isReturnStatement)?.expression : fn.body
+      if (!body || !ts.isConditionalExpression(body)) continue
+      const branches = [body.whenTrue.getText(tree), body.whenFalse.getText(tree)].sort()
+      if (branches.join('\0') === [...names].sort().join('\0') && definition.name && ts.isIdentifier(definition.name)) result.push(definition.name.text)
+    }
+  }
+  return result
+}
+
+function inlineLocaleMessage(node, tree) {
+  const languages = new Map([['zh', 'zh-CN'], ['zh-CN', 'zh-CN'], ['en', 'en'], ['fr', 'fr'], ['de', 'de'], ['it', 'it'], ['es', 'es']])
+  const name = property => property.name?.getText(tree).replace(/^["']|["']$/g, '')
+  const path = []
+  for (let current = node; current?.parent; current = current.parent) {
+    const parent = current.parent
+    if (ts.isPropertyAssignment(parent) && parent.initializer === current) {
+      const object = parent.parent
+      if (ts.isObjectLiteralExpression(object) && languages.has(name(parent))
+        && object.properties.filter(property => ts.isPropertyAssignment(property) && languages.has(name(property))).length >= 2) {
+        const locale = languages.get(name(parent))
+        if (locale !== 'zh-CN') return { retain: 'existing-inline-language-resource', contentLanguage: locale }
+        const translated = {}
+        if (ts.isStringLiteralLike(node)) for (const property of object.properties) {
+          const language = languages.get(name(property))
+          if (!language || language === 'zh-CN' || !ts.isPropertyAssignment(property)) continue
+          let value = property.initializer
+          for (const field of [...path].reverse()) value = value && ts.isObjectLiteralExpression(value)
+            ? value.properties.find(property => ts.isPropertyAssignment(property) && name(property) === field)?.initializer : undefined
+          if (value && ts.isStringLiteralLike(value)) translated[language] = value.text
+        }
+        if (Object.keys(translated).length) return {
+          sourceTranslations: Object.fromEntries(Object.entries(translated).map(([locale, text]) => [locale, escape(text)])), sourceTranslationTexts: translated,
+        }
+        return undefined
+      }
+      path.push(name(parent))
+    } else if (ts.isArrayLiteralExpression(parent)) return undefined
+  }
+}
+
 /** Syntactic identities are retained; this never inspects user input at runtime. */
-function literalPurpose(node, tree) {
+function literalPurpose(node, tree, roles) {
   for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+    if (ts.isVariableDeclaration(ancestor) && ts.isIdentifier(ancestor.name)
+      && /^STORYFORGE_STORES_V\d+$/.test(ancestor.name.text)) return { retain: 'database-schema-identity' }
     if (ts.isJsxAttribute(ancestor) && ['className', 'class', 'style', 'data-testid', 'data-test-id'].includes(ancestor.name.getText(tree))) return { retain: 'style-or-test-identity' }
     if (ts.isCallExpression(ancestor) && styleCalls.has(ancestor.expression.getText(tree))) return { retain: 'style-or-test-identity' }
+    if (ts.isCallExpression(ancestor) && ts.isPropertyAccessExpression(ancestor.expression)
+      && ancestor.expression.name.text === 'stores' && ts.isCallExpression(ancestor.expression.expression)
+      && ts.isPropertyAccessExpression(ancestor.expression.expression.expression)
+      && ancestor.expression.expression.expression.name.text === 'version') return { retain: 'database-schema-identity' }
   }
   let value = node, parent = node.parent
   while (parent && (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent)
@@ -130,6 +189,16 @@ function literalPurpose(node, tree) {
   if (ts.isEnumMember(parent)) return displayLabel('enum-initializer')
   if (ts.isPropertyAssignment(parent) && parent.initializer === value) {
     const name = parent.name.getText(tree).replace(/^["']|["']$/g, '')
+    if (tree.fileName === 'src/lib/editor/novel-markdown-codec.ts' && name === 'name') {
+      const rule = parent.parent, rules = rule.parent, field = rules?.parent, object = field?.parent, declaration = object?.parent
+      if (ts.isArrayLiteralExpression(rules) && ts.isPropertyAssignment(field) && field.name.getText(tree) === 'parseBlock'
+        && ts.isVariableDeclaration(declaration) && declaration.initializer === object && declaration.name.getText(tree) === 'novelPhysicalParagraphs'
+        && declaration.type && ts.isTypeReferenceNode(declaration.type) && ts.isIdentifier(declaration.type.typeName)
+        && tree.statements.some(statement => ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === '@lezer/markdown'
+          && statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
+          && statement.importClause.namedBindings.elements.some(binding => (binding.propertyName ?? binding.name).text === 'MarkdownConfig'
+            && binding.name.text === declaration.type.typeName.text))) return { retain: 'markdown-parser-rule-identity' }
+    }
     if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
     if (displayProperties.has(name)) {
       const original = node.getText(tree)
@@ -154,6 +223,8 @@ function literalPurpose(node, tree) {
   const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined
   if (call) {
     const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.indexOf(value) ?? -1
+    const role = roles?.roleForArgument(call, argument)
+    if (role) return { retain: role }
     if (/^console\.(?:log|error|warn|debug|info|trace)$/.test(name)) return { retain: 'engineering-diagnostic' }
     if (ts.isPropertyAccessExpression(expression)) {
       const member = expression.name.text
@@ -180,11 +251,14 @@ export function sourceDisposition(file, status) {
     || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$|^public\/games\/[^/]+\/game\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
     || /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:__tests__|__fixtures__)\/|(?:^|\/)test_[^/]+\.py$|\/src\/(?:androidTest|test)\/)/.test(file)
-    || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)) return 'engineering-evidence-retained'
+    || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
+    || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
+    || /^scripts\/(?:i18n\/|quality\/|quality-evals\/|(?:check-|evaluate-|benchmark-|probe-|audit-|measure-)[^/]+\.[cm]?[jt]s$)/.test(file)) return 'engineering-evidence-retained'
   if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
-  if (/^README\.(?:ja|ko|pt)\.md$/.test(file)
-    || /(?:^|\/)locales\/(?:en|fr|de|it|es)\//.test(file)) return 'existing-foreign-document-retained'
+  if (/^README\.(?:en|fr|de|it|es|ja|ko|pt)\.md$/.test(file)
+    || /^website-docs\/en\//.test(file)
+    || /(?:^|\/)locales\/(?:en|fr|de|it|es)(?:\/|\.(?:md|html|txt|fountain|fdx)$)/.test(file)) return 'existing-foreign-document-retained'
   if (file.startsWith('src/i18n/') && file.endsWith('.json')
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
     || file === 'public/demo-assets/last-letter/locales.json') return 'registered-language-resource'
@@ -195,23 +269,31 @@ export function sourceDisposition(file, status) {
 }
 
 /** Source text is collected without evaluating an application module or rewriting a value. */
-export function collectCodeText(file, source, { includeEnglish = false } = {}) {
+export function collectCodeText(file, source, { includeEnglish = false, bilingualHelpers = [] } = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   const records = [], retained = [], comments = new Set(), literalRanges = []
   const jsx = jsxValues(tree), groupedText = new WeakSet()
+  const localBilingualHelpers = bilingualHelperNames(tree)
+  const bilingual = new Set([...bilingualHelpers, ...localBilingualHelpers])
+  const roles = createSourceCodeRoles(tree)
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind) {
-    if (findHan(node.getText(tree)).length) retained.push({ start: node.getStart(tree), end: node.end, kind })
+    if (findHan(node.getText(tree)).length || includeEnglish && kind === 'markdown-parser-rule-identity') retained.push({ start: node.getStart(tree), end: node.end, kind })
   }
   function add(node, text, kind, params = [], extra = {}) {
-    const purpose = literalPurpose(node, tree)
+    const existingLocale = inlineLocaleMessage(node, tree)
+    if (existingLocale?.retain) {
+      retained.push({ start: node.getStart(tree), end: node.end, kind: existingLocale.retain, contentLanguage: existingLocale.contentLanguage })
+      return false
+    }
+    const purpose = literalPurpose(node, tree, roles)
     const chinese = han.test(text)
-    if (!chinese && (!includeEnglish || !projectEnglish(text, purpose, kind))) return false
     if (purpose.retain) { retain(node, purpose.retain); return false }
+    if (!chinese && (!includeEnglish || !projectEnglish(text, purpose, kind))) return false
     const start = node.getStart(tree), end = node.end
     const line = tree.getLineAndCharacterOfPosition(start).line + 1
     records.push({ start, end, line, kind, text, params, binding: 'requires-review',
-      ...(!chinese ? { sourceLanguage: 'en' } : {}), ...purpose, ...extra })
+      ...(!chinese ? { sourceLanguage: 'en' } : {}), ...purpose, ...existingLocale, ...extra })
     return true
   }
   function jsxMessages(node) {
@@ -253,11 +335,25 @@ export function collectCodeText(file, source, { includeEnglish = false } = {}) {
     }
     if (ts.isIdentifier(node) && han.test(node.text)) retain(node, 'stable-identifier')
     if (ts.isRegularExpressionLiteral(node) && findHan(node.getText(tree)).length) { retain(node, 'matching-rule'); return }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && bilingual.has(node.expression.text)
+      && node.arguments.length === 2 && node.arguments.every(hasTextOperand)) {
+      const sourceParts = messageParts(node.arguments[0]), translatedParts = messageParts(node.arguments[1])
+      const original = messageFrame(sourceParts, tree), english = messageFrame(translatedParts, tree)
+      if (han.test(original.text) && JSON.stringify(original.params) === JSON.stringify(english.params)) {
+        for (const part of [...sourceParts, ...translatedParts]) if (part.literal) literalRanges.push([part.literal.getStart(tree), part.literal.end])
+        add(node, original.text, 'bilingual-call', original.params, { encodedText: original.encodedText,
+          sourceTranslations: { en: english.encodedText }, sourceTranslationTexts: { en: english.text },
+          purpose: 'project-existing-bilingual-message', binding: 'requires-bilingual-call-integration',
+          sourceAction: 'replace-bilingual-project-lookup', paramLocations: original.paramLocations })
+        for (const part of sourceParts) if (part.expression) visit(part.expression)
+        return
+      }
+    }
     if (ts.isJsxElement(node) || ts.isJsxFragment(node)) jsxMessages(node)
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken && hasTextOperand(node)) {
       const parts = messageParts(node), frame = messageFrame(parts, tree)
       for (const part of parts) if (part.literal) literalRanges.push([part.literal.getStart(tree), part.literal.end])
-      const purpose = literalPurpose(node, tree)
+      const purpose = literalPurpose(node, tree, roles)
       if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
       if (add(node, frame.text, 'concatenation', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })) {
         for (const part of parts) if (part.expression) visit(part.expression)
@@ -267,7 +363,7 @@ export function collectCodeText(file, source, { includeEnglish = false } = {}) {
     if (ts.isTemplateExpression(node)) {
       for (const literal of [node.head, ...node.templateSpans.map(span => span.literal)]) literalRanges.push([literal.getStart(tree), literal.end])
       const frame = messageFrame(messageParts(node), tree)
-      const purpose = literalPurpose(node, tree)
+      const purpose = literalPurpose(node, tree, roles)
       if (findHan(node.getText(tree)).length && purpose.retain) { retain(node, purpose.retain); return }
       add(node, frame.text, 'template', frame.params, { encodedText: frame.encodedText, paramLocations: frame.paramLocations })
       for (const span of node.templateSpans) visit(span.expression)
@@ -316,10 +412,10 @@ export function collectCodeText(file, source, { includeEnglish = false } = {}) {
       }
     }
   }
-  return { records, retained, parseErrors: tree.parseDiagnostics.length }
+  return { records, retained, parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
 }
 
-function cssText(source) {
+function cssText(source, { includeEnglish = false } = {}) {
   const records = [], retained = []
   let tree
   try { tree = postcss.parse(source) } catch { return { records, retained, parseErrors: 1 } }
@@ -330,27 +426,35 @@ function cssText(source) {
     retained.push({ start, end: start + node.selector.length, kind: 'selector-requires-locale-review' })
   } })
   tree.walkDecls(node => {
-    if (!findHan(node.value).length) return
-    if (node.prop !== 'content') { retained.push(token(node, 'style-value-requires-locale-review')); return }
+    const chinese = findHan(node.value).length > 0
+    if (!chinese && !includeEnglish) return
+    if (node.prop !== 'content') { if (chinese) retained.push(token(node, 'style-value-requires-locale-review')); return }
     const quoted = node.value.match(/^(["'])([\s\S]*)\1$/)
-    records.push({ ...token(node, 'css-content'), line: node.source.start.line, text: quoted ? quoted[2] : node.value,
+    const text = quoted ? quoted[2] : node.value
+    if (!chinese && (!quoted || !projectEnglish(text, { purpose: 'ui-text' }, 'jsx-text'))) return
+    records.push({ ...token(node, 'css-content'), line: node.source.start.line, text,
+      ...(!chinese ? { sourceLanguage: 'en' } : {}),
       params: [], binding: 'requires-syntax-review' })
   })
   return { records, retained, parseErrors: 0 }
 }
 
-function yamlText(source) {
+function yamlText(source, { includeEnglish = false } = {}) {
   const doc = parseDocument(source), records = [], retained = [], scalarRanges = []
-  function visit(node, key = false) {
-    if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value) }
-    else if (isSeq(node)) for (const child of node.items) visit(child)
+  function visit(node, key = false, field = '') {
+    if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value, false, pair.key?.value) }
+    else if (isSeq(node)) for (const child of node.items) visit(child, false, field)
     else if (isScalar(node) && node.range) {
       const [start, end] = node.range
       scalarRanges.push([start, end])
-      if (typeof node.value !== 'string' || !han.test(node.value)) return
-      if (key) retained.push({ start, end, kind: 'yaml-field-identity' })
+      if (typeof node.value !== 'string') return
+      const chinese = han.test(node.value)
+      if (!chinese && (!includeEnglish || !['name', 'title', 'description', 'label', 'placeholder', 'message', 'about', 'options'].includes(field)
+        || !projectEnglish(node.value, { purpose: 'project-fixed-metadata', context: 'label' }, 'yaml-value'))) return
+      if (key || identityProperties.has(field)) retained.push({ start, end, kind: 'yaml-field-identity' })
       else records.push({ start, end, line: source.slice(0, start).split('\n').length, kind: 'yaml-value',
-        text: node.value, params: [], binding: 'requires-owner-review' })
+        text: node.value, params: [], purpose: 'yaml-project-message', context: field,
+        ...(!chinese ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
     }
   }
   visit(doc.contents)
@@ -365,26 +469,68 @@ function yamlText(source) {
   return { records, retained, parseErrors: doc.errors.length }
 }
 
-function pythonText(source) {
+function containerEnglish(row) {
+  const purpose = ['error-message', 'diagnostic-message', 'cli-help-message'].includes(row.purpose)
+    ? { purpose: 'validation-or-error-message' }
+    : row.purpose === 'human-message-field' ? { purpose: 'project-fixed-metadata', context: 'label' } : { purpose: row.purpose }
+  return projectEnglish(row.text, purpose, row.purpose === 'markup-human-text' ? 'jsx-text' : row.kind)
+}
+
+function pythonText(source, { includeEnglish = false } = {}) {
   const result = JSON.parse(execFileSync('python3', [containerReader, '--python'], {
     input: JSON.stringify({ source }), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
   }))
-  result.records = result.records.filter(row => han.test(row.text))
-  result.retained = result.retained.filter(row => findHan(source.slice(row.start, row.end)).length)
+  result.records = result.records.filter(row => han.test(row.text) || includeEnglish && containerEnglish(row))
+    .map(row => ({ ...row, ...(!han.test(row.text) ? { sourceLanguage: 'en' } : {}) }))
+  result.retained = result.retained.filter(row => findHan(source.slice(row.start, row.end)).length || includeEnglish && /\p{Letter}/u.test(source.slice(row.start, row.end)))
   return result
 }
 
-function markupText(file, source) {
+function expressionText(file, source, options) {
+  // A Vue object expression is not a JavaScript statement block. Wrapping as
+  // an expression disambiguates it, then offsets are restored to the source.
+  const wrapped = collectCodeText(file, '(' + source + ')', options)
+  if (wrapped.parseErrors) return collectCodeText(file, source, options)
+  const shift = row => ({ ...row, start: row.start - 1, end: row.end - 1,
+    ...(row.paramLocations ? { paramLocations: row.paramLocations.map(shift) } : {}) })
+  return { ...wrapped, records: wrapped.records.map(shift), retained: wrapped.retained.map(shift) }
+}
+
+function markupText(file, source, { includeEnglish = false } = {}) {
   const result = JSON.parse(execFileSync('python3', [containerReader, '--markup'], {
     input: JSON.stringify({ source }), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
   }))
-  result.records = result.records.filter(row => han.test(row.text))
-  result.retained = result.retained.filter(row => findHan(source.slice(row.start, row.end)).length)
-  for (const segment of result.segments) {
-    if (!findHan(segment.text).length) continue
-    const parsed = segment.kind === 'json-script' ? jsonText(file + '.json', segment.text)
-      : segment.kind === 'style' ? cssText(segment.text)
-        : collectCodeText(file + (segment.lang === 'ts' ? '.ts' : '.js'), segment.text)
+  const retainedAttribute = /^(?:language-control|markup-structural|resource-identity|style-or-geometry)/
+  result.records = result.records.filter(row => {
+    if (row.contentLanguage && !['zh-CN', 'en'].includes(row.contentLanguage) || row.translate === 'no') {
+      result.retained.push({ ...row, kind: 'explicit-source-language-retained', binding: 'requires-existing-language-association' })
+      return false
+    }
+    if (row.attribute && retainedAttribute.test(row.attributePurpose)) {
+      result.retained.push({ ...row, kind: row.attributePurpose }); return false
+    }
+    if (row.tag === 'item' && row.tagPath?.includes('style')) {
+      result.retained.push({ ...row, kind: 'native-style-identity' }); return false
+    }
+    return han.test(row.text) || includeEnglish && (row.attribute
+      ? ['human-facing-attribute', 'document-metadata-message'].includes(row.attributePurpose) && projectEnglish(row.text, { purpose: 'ui-attribute', context: 'title' }, row.kind)
+      : containerEnglish(row))
+  }).map(row => ({ ...row, ...(!han.test(row.text) ? { sourceLanguage: 'en' } : {}) }))
+  result.retained = result.retained.filter(row => row.kind === 'explicit-source-language-retained' || findHan(source.slice(row.start, row.end)).length)
+  const helpers = []
+  // Vue setup declarations apply to template expressions even if the template
+  // precedes the script in the file. No project source is evaluated here.
+  const segments = [...result.segments].sort((a, b) => Number(b.kind === 'script') - Number(a.kind === 'script'))
+  const scriptTypescript = segments.some(segment => segment.kind === 'script' && /^(?:ts|typescript)$/.test(segment.lang))
+  for (const segment of segments) {
+    if (segment.contentLanguage && !['zh-CN', 'en'].includes(segment.contentLanguage)) {
+      result.retained.push({ start: segment.start, end: segment.end, kind: 'explicit-source-language-retained', contentLanguage: segment.contentLanguage }); continue
+    }
+    if (!includeEnglish && !findHan(segment.text).length) continue
+    const parsed = segment.kind === 'json-script' ? jsonText(file + '.json', segment.text, { includeEnglish })
+      : segment.kind === 'style' ? cssText(segment.text, { includeEnglish })
+        : (segment.kind === 'vue-expression' ? expressionText : collectCodeText)(file + (/^(?:ts|typescript)$/.test(segment.lang) || segment.kind === 'vue-expression' && scriptTypescript ? '.ts' : '.js'), segment.text, { includeEnglish, bilingualHelpers: helpers })
+    if (segment.kind === 'script') helpers.push(...(parsed.bilingualHelpers ?? []))
     result.parseErrors += parsed.parseErrors
     const lineOffset = source.slice(0, segment.start).split('\n').length - 1
     for (const [rows, target] of [[parsed.records, result.records], [parsed.retained ?? [], result.retained]]) {
@@ -392,6 +538,11 @@ function markupText(file, source) {
         ...(row.start !== undefined && !segment.encoded ? { start: segment.start + row.start, end: segment.start + row.end }
           : { start: segment.start, end: segment.end }),
         ...(segment.encoded && row.start !== undefined ? { decodedRange: [row.start, row.end] } : {}),
+        ...(row.paramLocations ? { paramLocations: row.paramLocations.map(parameter => ({ ...parameter,
+          start: segment.encoded ? segment.start : segment.start + parameter.start,
+          end: segment.encoded ? segment.end : segment.start + parameter.end,
+          ...(segment.encoded ? { decodedRange: [parameter.start, parameter.end], binding: 'requires-entity-parameter-mapping' } : {}),
+        })) } : {}),
         ...(row.line ? { line: lineOffset + row.line } : {}), segment: segment.kind })
     }
   }
@@ -399,33 +550,74 @@ function markupText(file, source) {
   return result
 }
 
-function jsonText(file, source) {
+function jsonText(file, source, { includeEnglish = false } = {}) {
   let value
   try { value = JSON.parse(source) } catch { return { records: [], parseErrors: 1 } }
   const records = [], retained = []
-  function visit(item, pointer) {
-    if (typeof item === 'string' && han.test(item)) {
-      records.push({ pointer, line: null, kind: 'json-value', text: item, params: [], binding: 'requires-owner-review' })
+  const locales = new Set(['zh-CN', 'zh', 'en', 'fr', 'de', 'it', 'es'])
+  const patchProfileSchema = {
+    'scripts/ttrpg-local-tts/native-voice-eval-profile.json': 'storyforge.ttrpg-native-voice-fixture-eval',
+    'scripts/ttrpg-local-tts/qwen-native-eval-profile.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
+    'scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
+  }[file]
+  function visit(item, pointer, field = '', contentLanguage, originalTranslations = {}) {
+    if (typeof item === 'string' && file === 'scripts/ttrpg-local-tts/runtime-profile.json'
+      && value.schema === 'storyforge.ttrpg-local-tts-runtime-profile' && /^\/pythonPackages\/\d+\/licenseMetadata$/.test(pointer)) {
+      retained.push({ pointer, kind: 'package-license-metadata-identity', textHash: sha(item) }); return
+    }
+    if (typeof item === 'string' && patchProfileSchema && value.schema === patchProfileSchema
+      && /^\/patches\/\d+\/edits\/\d+\/(?:old|new)$/.test(pointer)) {
+      retained.push({ pointer, kind: 'engineering-source-patch-witness', textHash: sha(item) }); return
+    }
+    if (file === 'src/lib/agent/ai-entry-registry.json' && typeof item === 'string' && field === 'reason') {
+      retained.push({ pointer, kind: 'engineering-entry-annotation' }); return
+    }
+    if (typeof item === 'string' && /(?:^|\/)package\.json$/.test(file)
+      && (pointer === '/name' || pointer.startsWith('/scripts/'))) {
+      retained.push({ pointer, kind: 'package-command-or-identity' }); return
+    }
+    if (contentLanguage && contentLanguage !== 'zh-CN' && contentLanguage !== 'en') {
+      retained.push({ pointer, kind: 'existing-inline-language-resource', contentLanguage }); return
+    }
+    if (typeof item === 'string' && (han.test(item) || includeEnglish && projectEnglish(item, { purpose: 'project-fixed-metadata', context: field }, 'json-value'))) {
+      if (identityProperties.has(field)) { retained.push({ pointer, kind: 'json-identity-value' }); return }
+      records.push({ pointer, line: null, kind: 'json-value', text: item, params: [],
+        ...(han.test(item) && Object.values(originalTranslations).some(value => typeof value === 'string') ? {
+          sourceTranslations: Object.fromEntries(Object.entries(originalTranslations).filter(([, value]) => typeof value === 'string').map(([locale, value]) => [locale, escape(value)])),
+          sourceTranslationTexts: Object.fromEntries(Object.entries(originalTranslations).filter(([, value]) => typeof value === 'string')),
+        } : {}),
+        ...(!han.test(item) ? { sourceLanguage: 'en' } : {}), context: field, binding: 'requires-owner-review' })
     } else if (typeof item === 'string' && findHan(item).length) {
       retained.push({ pointer, kind: 'encoded-json-value-requires-locale-review' })
-    } else if (Array.isArray(item)) item.forEach((child, i) => visit(child, pointer + '/' + i))
+    } else if (Array.isArray(item)) item.forEach((child, i) => visit(child, pointer + '/' + i, field, contentLanguage,
+      Object.fromEntries(Object.entries(originalTranslations).map(([locale, value]) => [locale, value?.[i]]))))
     else if (item && typeof item === 'object') for (const [key, child] of Object.entries(item)) {
       const next = pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')
       if (findHan(key).length) retained.push({ pointer: next, kind: 'json-identity-or-field-key' })
-      visit(child, next)
+      const languageTable = Object.keys(item).filter(key => locales.has(key)).length >= 2
+      const locale = languageTable && locales.has(key) ? key === 'zh' ? 'zh-CN' : key : contentLanguage
+      // In a bilingual inline table, the English counterpart belongs to the
+      // same source row; it is not a second original needing retranslation.
+      if (languageTable && key === 'en' && ('zh' in item || 'zh-CN' in item)) {
+        retained.push({ pointer: next, kind: 'existing-inline-language-resource', contentLanguage: 'en' }); continue
+      }
+      visit(child, next, key, locale, languageTable && locale === 'zh-CN'
+        ? Object.fromEntries(Object.entries(item).filter(([language]) => locales.has(language) && !['zh', 'zh-CN'].includes(language)))
+        : Object.fromEntries(Object.entries(originalTranslations).map(([language, value]) => [language, value?.[key]])))
     }
   }
   visit(value, '')
   return { records, retained, parseErrors: 0 }
 }
 
-function plainText(file, source) {
+function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
     // Complete paragraphs retain links, examples and prose context; no sentence fragments.
     const records = []; let cursor = 0
     for (const block of source.split(/(\r?\n\s*\r?\n)/)) {
-      if (han.test(block)) records.push({ start: cursor, end: cursor + block.length,
-        line: source.slice(0, cursor).split('\n').length, kind: 'text-block', text: block, params: [], binding: 'requires-owner-review' })
+      if (han.test(block) || includeEnglish && projectEnglish(block, { purpose: 'document-paragraph' }, 'text-block')) records.push({ start: cursor, end: cursor + block.length,
+        line: source.slice(0, cursor).split('\n').length, kind: 'text-block', text: block, params: [],
+        ...(!han.test(block) ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
       cursor += block.length
     }
     return { records, parseErrors: 0 }
@@ -434,10 +626,14 @@ function plainText(file, source) {
     const records = [], retained = []; let offset = 0
     for (const [index, line] of source.split('\n').entries()) {
       const match = line.match(/^([^#;=]+)=([\s\S]*)$/)
-      if (findHan(line).length) {
-        if (match && /^(?:Name|GenericName|Comment|Keywords)(?:\[[\w@-]+\])?$/.test(match[1]) && han.test(match[2])) {
+      if (findHan(line).length || includeEnglish && match && projectEnglish(match[2], { purpose: 'ui-text' }, 'jsx-text')) {
+        const locale = match?.[1].match(/\[([\w@-]+)\]$/)?.[1].replace('_', '-')
+        if (locale && !/^zh(?:-|$)|^en(?:-|$)/i.test(locale)) {
+          retained.push({ start: offset, end: offset + line.length, kind: 'explicit-source-language-retained', contentLanguage: locale })
+        } else if (match && /^(?:Name|GenericName|Comment|Keywords)(?:\[[\w@-]+\])?$/.test(match[1]) && (han.test(match[2]) || includeEnglish && projectEnglish(match[2], { purpose: 'ui-text' }, 'jsx-text'))) {
           records.push({ start: offset + match[1].length + 1, end: offset + line.length, line: index + 1,
             pointer: '/' + match[1], kind: 'desktop-localized-value', text: match[2], params: [],
+            ...(!han.test(match[2]) ? { sourceLanguage: 'en' } : {}),
             sourceAction: /\[/.test(match[1]) ? 'retain-explicit-locale-value' : 'localize-default-value', binding: 'requires-native-projection' })
         } else retained.push({ start: offset, end: offset + line.length, kind: /^\s*[#;]/.test(line) ? 'engineering-comment' : 'desktop-identity-requires-locale-review' })
       }
@@ -471,7 +667,7 @@ function messageText(row, locale = 'zh-CN') {
       }
     } else if (value && typeof value === 'object') for (const child of Object.values(value)) visit(child)
   }
-  visit(row[locale === 'en' ? 3 : 2]); return [...new Set(values)]
+  visit(row[LOCALES.indexOf(locale) + 2]); return [...new Set(values)]
 }
 
 function gitFiles() {
@@ -488,22 +684,39 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     known.get(id).push([row[0], row[1]])
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
+  const tableById = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   function register(file, record) {
-    const { text, encodedText, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
-    const matches = known.get(sourceLanguage + '\0' + text)
+    const { text, encodedText, sourceTranslations, sourceTranslationTexts, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
+    let matches = known.get(sourceLanguage + '\0' + text)
+    if (sourceTranslations?.en && matches) {
+      matches = matches.filter(reference => messageText(tableById.get(reference.join('\0')), 'en').includes(sourceTranslationTexts.en))
+      if (!matches.length) matches = undefined
+    }
     const encoded = encodedText ?? (record.kind === 'template'
       ? text.split(/(\{p\d+\})/).map(part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
     )
-    const key = '/source_' + sha(encoded).slice(0, 24)
+    const key = '/source_' + sha(encoded + (sourceTranslations?.en ? '\0' + sourceTranslations.en : '')).slice(0, 24)
     if (!matches) {
       const sourceColumn = sourceLanguage === 'en' ? 3 : 2
       const row = [pendingCatalog, key, null, null, null, null, null, null], old = previous.get(key)
       row[sourceColumn] = encoded
       if (old && old[sourceColumn] === encoded) row.splice(2, 6, ...old.slice(2))
+      for (const [locale, text] of Object.entries(sourceTranslations ?? {})) {
+        const column = LOCALES.indexOf(locale) + 2
+        if (column < 2) throw Error('Unknown inline translation language')
+        if (row[column] !== null && row[column] !== text) throw Error('Changed inline translation requires review: ' + file.path)
+        row[column] = text
+      }
       if (newRows.has(key) && newRows.get(key)[sourceColumn] !== encoded) throw new Error('Source key collision')
+      if (newRows.has(key)) for (let column = 2; column < 8; column++) {
+        const earlier = newRows.get(key)[column]
+        if (earlier !== null && row[column] !== null && earlier !== row[column]) throw Error('Conflicting inline translations require context review: ' + file.path)
+        if (row[column] === null) row[column] = earlier
+      }
       newRows.set(key, row)
     }
     const occurrence = { ...position, textHash: sha(text),
+      ...(sourceTranslations ? { sourceTranslationHashes: Object.fromEntries(Object.entries(sourceTranslations).map(([locale, value]) => [locale, sha(value)])) } : {}),
       references: matches ?? [[pendingCatalog, key]], reusedExistingTranslation: Boolean(matches) }
     file.occurrences.push(occurrence)
     return occurrence
@@ -534,7 +747,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       delete file.hanLines; delete file.hanSpans
       continue
     }
-    if (!entry.han?.length && !(includeEnglish && code.test(entry.path))) continue
+    if (!entry.han?.length && !(includeEnglish && englishSource.test(entry.path))) continue
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
@@ -555,12 +768,15 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       continue
     }
     const result = code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
-      : entry.path.endsWith('.json') ? jsonText(entry.path, source)
-        : entry.path.endsWith('.css') ? cssText(source)
-          : /\.ya?ml$/.test(entry.path) ? yamlText(source)
-            : entry.path.endsWith('.py') ? pythonText(source)
-              : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source) : plainText(entry.path, source)
+      : /\.java$/i.test(entry.path) ? collectNativeText(entry.path, source, { includeEnglish })
+        : entry.path.endsWith('.json') ? jsonText(entry.path, source, { includeEnglish })
+          : entry.path.endsWith('.css') ? cssText(source, { includeEnglish })
+            : /\.ya?ml$/.test(entry.path) ? yamlText(source, { includeEnglish })
+              : entry.path.endsWith('.py') ? pythonText(source, { includeEnglish })
+                : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source, { includeEnglish }) : plainText(entry.path, source, { includeEnglish })
     file.parseErrors = result.parseErrors
+    if (result.diagnostics?.length) file.diagnostics = result.diagnostics
+    if (result.unsupported?.length) file.unsupported = result.unsupported
     const covered = new Set(), ranges = []
     file.retainedTokens = result.retained ?? []
     for (const token of file.retainedTokens) if (token.start !== undefined) {
@@ -761,7 +977,7 @@ function main() {
     fs.writeFileSync(path.join(target, 'index.json'), JSON.stringify({ schema: 'storyforge-i18n-source-index.v1',
       head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
       sourceState: 'working-copy-content-hashes', inventoryBaseHead: inventory.head,
-      phase: 'collecting-not-yet-translating', table: 'i18n/translations.json',
+      phase: 'translating-unbound-source-table', table: 'i18n/translations.json',
       pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, areas: [...groups.keys()].sort(),
       offsetUnits: 'start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units',
       boundaries: ['Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.',

@@ -101,6 +101,7 @@ export function parseFormalAIEntryRegistryV1(
   const expectedRootKeys = ['bindingVersion', 'entries', 'scope', 'version']
   if ('limitedTransports' in root) expectedRootKeys.push('limitedTransports')
   if ('offlineEvaluations' in root) expectedRootKeys.push('offlineEvaluations')
+  if ('offlineDevelopment' in root) expectedRootKeys.push('offlineDevelopment')
   expectedRootKeys.sort()
   if (JSON.stringify(rootKeys) !== JSON.stringify(expectedRootKeys)) fail('registry 含未知或缺失字段')
   if (root.version !== 2 || root.bindingVersion !== 1 || root.scope !== 'formal-ai-execution-entry') {
@@ -199,9 +200,9 @@ export function parseFormalAIEntryRegistryV1(
   })
 
   if (transports.some((entry) => ids.has(entry.entryId))) fail('有限语音入口不得与正式入口重名')
+  const offlineIds = new Set<string>()
   if ('offlineEvaluations' in root) {
     if (!Array.isArray(root.offlineEvaluations)) fail('离线评测入口必须是数组')
-    const offlineIds = new Set<string>()
     const keys = ['adoptAllowed', 'boundary', 'caller', 'contract', 'entryId', 'reason', 'transport']
     for (const raw of root.offlineEvaluations) {
       const entry = asRecord(raw, '离线评测入口')
@@ -219,8 +220,27 @@ export function parseFormalAIEntryRegistryV1(
       offlineIds.add(id)
     }
   }
+  if ('offlineDevelopment' in root) {
+    if (!Array.isArray(root.offlineDevelopment) || root.offlineDevelopment.length !== 1) fail('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
+    const raw: unknown = root.offlineDevelopment[0]
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
+    const entry = raw as Record<string, unknown>
+    const keys = ['adoptAllowed', 'boundary', 'caller', 'contract', 'entryId', 'reason', 'transport']
+    if (JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(keys)
+      || entry.entryId !== 'development.i18n.source-translation'
+      || entry.boundary !== 'development-only' || entry.adoptAllowed !== false
+      || entry.caller !== 'scripts/i18n/run-source-translation.mjs'
+      || entry.contract !== 'scripts/i18n/translate-source-table.mjs'
+      || entry.transport !== 'local-codex-subscription') fail('OFFLINE_DEVELOPMENT_BOUNDARY_INVALID')
+    if (typeof entry.reason !== 'string' || !entry.reason.trim()) fail('OFFLINE_DEVELOPMENT_REASON_INVALID')
+    const caller = entry.caller
+    if (ids.has(entry.entryId) || offlineIds.has(entry.entryId)
+      || entries.some(binding => binding.allowedCallers.includes(caller))
+      || transports.some(transport => transport.entryId === entry.entryId || transport.allowedCallers.includes(caller))) fail('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
+  }
   // Transports cannot enter a frozen creative binding or acquire its write authority.
-  // Offline evaluations likewise have no binding in the creative executor.
+  // Offline evaluations and the single development translator likewise have no
+  // binding in the creative executor, including historical frozen registries.
   return { version: 2, bindingVersion: 1, scope: 'formal-ai-execution-entry', entries }
 }
 
