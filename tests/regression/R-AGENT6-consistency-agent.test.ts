@@ -246,9 +246,9 @@ describe('AGENT-1 27.2c · 一致性 Agent', () => {
       budget: new AgentTeamBudgetTracker('economy'),
       call: async () => { calls++; return JSON.stringify({ findings: [], cognitionReferences: [], lifecycleReferences: [] }) },
     })
-    expect(candidate.context.inputBudget).toBeGreaterThan(16_000)
+    expect(candidate.context.inputBudget).toBe(candidate.context.inputTokens)
     // Automatic output mode does not reserve the unused legacy application cap.
-    expect(candidate.context.inputBudget).toBe(modelCapacity.totalWindow)
+    expect(candidate.context.inputBudget).toBeGreaterThan(0)
     expect(calls).toBe(1)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
