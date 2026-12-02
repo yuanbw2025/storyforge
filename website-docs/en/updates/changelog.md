@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 · v4.0.12 stable release
+
+- **Getting started**: Sign in with an email code or an existing community account. Reopen existing local works from the sign-in page and write offline after sign-in. Signing out or switching accounts does not delete works.
+- **Generation and recovery**: Fix delayed prompt-panel loading. Old candidates retain their original text for reading and copying; generation requires explicitly starting a new task. Current candidates must pass integrity checks before editing.
+- **Appearance and connections**: Add an independent green-landscape copy, migrate the retired brush theme to the standard green landscape, add Sonnet 4.5 retirement guidance, and update security dependencies.
+- **Downloads and upgrades**: Windows, both Mac architectures, Android, Arch and portable packages are listed in [installation](/en/getting-started/install). See [compatibility](/en/updates/compatibility) for version, upgrade and signing details.
+
+Pinned source: `b1fec6612a89024f98e651168248e5e108d8607d`. Downloads and full notes: [stable release](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12).
+
 ## Upcoming clients: email login
 
 First use verifies an email to register or sign in. Login is remembered and offline writing remains available, with a recovery entry for existing local work. Login uploads no manuscripts or model settings; client activity is counted separately by account. Downloads and Git clones remain public, and older packages are unchanged. See [installation and login](/en/getting-started/install) and [privacy](/en/guides/privacy). Implementation: [e935fe0ec](https://github.com/yuanbw2025/storyforge/commit/e935fe0ec).
