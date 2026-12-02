@@ -62,7 +62,7 @@ describe('R-CM1 · 增量灵感工作区', () => {
   })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
 
-  it('对碎片去重并同时限制单条、总数与融合输入', () => {
+  it('对碎片去重并完整保留长文本、多条碎片及融合输入', () => {
     const first = createInspirationFragment({
       text: '  深海里的失忆守塔人  ',
       label: '开场',
@@ -71,7 +71,7 @@ describe('R-CM1 · 增量灵感工作区', () => {
     expect(first.text).toBe('深海里的失忆守塔人')
     expect(createInspirationFragment({
       text: '潮'.repeat(MAX_INSPIRATION_FRAGMENT_CHARS + 1),
-    })).toBeNull()
+    })!.text).toHaveLength(MAX_INSPIRATION_FRAGMENT_CHARS + 1)
 
     let fragments = upsertInspirationFragment([], first)
     fragments = upsertInspirationFragment(fragments, createInspirationFragment({
@@ -87,8 +87,8 @@ describe('R-CM1 · 增量灵感工作区', () => {
       })!)
     }
     expect(fragments).toHaveLength(MAX_INSPIRATION_FRAGMENTS)
-    expect(() => upsertInspirationFragment(fragments, createInspirationFragment({ text: '超出容量的新输入' })!))
-      .toThrow('上限')
+    fragments = upsertInspirationFragment(fragments, createInspirationFragment({ text: '完整保留的新输入' })!)
+    expect(fragments).toHaveLength(MAX_INSPIRATION_FRAGMENTS + 1)
     expect(fragments[0]).toEqual(first)
     expect(Math.max(...fragments.map(fragment => fragment.text.length)))
       .toBeLessThanOrEqual(MAX_INSPIRATION_FRAGMENT_CHARS)
@@ -97,11 +97,12 @@ describe('R-CM1 · 增量灵感工作区', () => {
       fragments,
       selectedIds: new Set(fragments.map(fragment => fragment.id)),
     })
-    expect(input.length).toBeLessThanOrEqual(MAX_INSPIRATION_FUSION_CHARS)
+    expect(input.length).toBeGreaterThan(MAX_INSPIRATION_FUSION_CHARS)
+    for (const fragment of fragments) expect(input).toContain(fragment.text)
     expect(input).toContain('本次参与融合的灵感碎片')
   })
 
-  it('持久化来源、父版本与参与碎片，并只保留最近版本', async () => {
+  it('持久化来源、父版本与参与碎片，保留全部历史版本', async () => {
     const projectId = await createProject()
     const store = useInspirationWorkspaceStore.getState()
     const fragment = await store.addFragment(projectId, {
@@ -135,7 +136,7 @@ describe('R-CM1 · 增量灵感工作区', () => {
       label: '规则',
       sourceKind: 'author',
     })
-    expect(storedVersions).toHaveLength(MAX_INSPIRATION_VERSIONS)
+    expect(storedVersions).toHaveLength(MAX_INSPIRATION_VERSIONS + 2)
     const retainedIds = new Set(storedVersions.map(version => version.id))
     expect(storedVersions[0].parentVersionId).toBeNull()
     expect(storedVersions.slice(1).every(version => (

@@ -219,7 +219,7 @@ function repairable(error: unknown): boolean {
   return /不是有效 JSON|字段不在允许闭集|必须是文本|无效|targetKey 不在|actionKey 不在|targetKey 必须|自身行动必须/u.test(error instanceof Error ? error.message : String(error))
 }
 function repairPrompt(original: ChatMessage[], output: string, issue: string): ChatMessage[] {
-  return [...original, { role: 'assistant', content: output.slice(0, 12_000) }, {
+  return [...original, { role: 'assistant', content: output }, {
     role: 'user',
     content: `上一次输出未通过协议校验：${issue.slice(0, 1_000)}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加结果或新事实。`,
   }]
@@ -250,7 +250,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1 }> {
   const objective = input.objective.trim()
-  if (!objective || objective.length > 4_000) fail('行动目标无效')
+  if (!objective) fail('行动目标无效')
   if (!input.runAI && !input.aiConfig) fail('缺少 AI 配置')
   const view = await loadTtrpgPlayerRuntimeViewV1(input)
   const skill = getAgentSkillV1('prose.ttrpg-player-intent')

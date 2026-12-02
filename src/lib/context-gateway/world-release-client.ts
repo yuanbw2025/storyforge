@@ -219,7 +219,7 @@ export async function readWorldSemanticResourceV1(input: {
     throw new Error('[world-release-client] descriptor 不是世界语义资源')
   }
   const requiredTokens = Math.max(1, input.descriptor.tokenEstimate.full ?? 1)
-  
+
   const read = await readWorldResourceV1({
     scope: input.scope,
     resourceKey: input.descriptor.resourceKey,

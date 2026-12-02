@@ -767,7 +767,7 @@ function storyArcCreativeParseOutcomeV1(
       assumptions: [],
     }
   }
-  
+
   if (mutation.stageEvents) {
     try {
       const candidates = parseStoryArcCandidateDraftForMutationV1(raw, snapshot, mutation)

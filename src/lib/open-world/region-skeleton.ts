@@ -33,7 +33,6 @@ import type {
 import { assertRecordInScope } from '../workspace/scope'
 
 const SKILL_ID = 'text-open-world.production.region-skeleton.v1'
-const MAX_CONTEXT_CHARS = 300_000
 const MAX_SELECTED_CLAIMS = 400
 const MAX_SELECTED_UNITS = 500
 const MAX_REGIONS = 20
@@ -420,7 +419,7 @@ async function loadRegionSkeletonInput(input: {
     storyNeeds,
   }
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('RegionSkeleton上下文超过硬上限')
+
   return context
 }
 
@@ -479,7 +478,7 @@ async function parseContext(value: string): Promise<TextOpenWorldRegionSkeletonI
   const { contextSelectionHash, ...body } = context
   if (!isSha256Hash(contextSelectionHash)
     || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

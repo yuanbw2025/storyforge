@@ -87,7 +87,7 @@ async function verify(raw: string, expected: TtrpgOpenVoiceResultIdentityV1) {
     p.list(n.segments,'native codec segments',(value,label) => {
       const row = p.record(value,['index','codecTokens','eosObserved'],label)
       const index = integer(row.index,'native segment index',segments.length-1)
-      const count = integer(row.codecTokens,'actual codec tokens',profile.maxCodecTokensPerSegment-1,1)
+      const count = integer(row.codecTokens,'actual codec tokens',profile.maxCodecTokensPerSegment-1,Number.MAX_SAFE_INTEGER)
       if (index !== tokensIndex++ || row.eosObserved !== true || segments[index].sampleCount !== count * profile.decodeUpsampleRate) invalid()
       tokens += count; return row
     },segments.length,segments.length)

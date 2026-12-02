@@ -48,7 +48,7 @@ export function parseTtrpgOpenCommonOracleRequestBasisV1(value: unknown) {
     modelIdentity: { provider: model.provider, model: p.text(model.model, 'common Oracle model name', 200) },
     // V1 bytes keep their original ceiling. V2 is structural only: live admission
     // still binds the actual frozen epoch, model, output and complete wire budget.
-    budget: { maximumInputTokens: p.integer(budget.maximumInputTokens, 'common Oracle input limit', 1, version === 1 ? 16000 : 1_000_000), maximumOutputTokens: p.integer(budget.maximumOutputTokens, 'common Oracle output limit', 1, 20000),
+    budget: { maximumInputTokens: p.integer(budget.maximumInputTokens, 'common Oracle input limit', 1, version === 1 ? 16000 : Number.MAX_SAFE_INTEGER), maximumOutputTokens: p.integer(budget.maximumOutputTokens, 'common Oracle output limit', 1, Number.MAX_SAFE_INTEGER),
       maximumCostUsd: p.number(budget.maximumCostUsd, 'common Oracle cost limit', 0, 1000), maximumCalls: p.literal(budget.maximumCalls, 1, 'common Oracle call limit'),
       maximumAiActions: p.literal(budget.maximumAiActions, 0, 'common Oracle action limit'), perFactHumanReviewRequired: p.literal(budget.perFactHumanReviewRequired, true, 'common Oracle human review') } }
 }

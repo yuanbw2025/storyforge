@@ -305,12 +305,10 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
  * 构建历史时间线 + 关键词上下文
  *
  * 从 DB 读取项目的历史事件和关键词，格式化为 AI 可用的上下文。
- * Token 预算控制：最多 2000 字（约上下文窗口的 10%）。
+ * 完整保留所选世界的历史、纪年和关键词。
  */
 export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
-  const MAX_CHARS = 2000
   const parts: string[] = []
-  let charCount = 0
   const project = await db.projects.get(projectId)
   const resolved = scope ?? await resolveScope({ projectId })
   const filterWorldScope = <T extends { worldGroupId?: number | null }>(rows: T[]): T[] => {
@@ -326,12 +324,12 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
   if (overview) {
     const block = `【历史总述】\n${overview}`
     parts.push(block)
-    charCount += block.length
+
   }
-  if (eraSystem && charCount < MAX_CHARS) {
+  if (eraSystem) {
     const block = `【纪年体系】\n${eraSystem}`
     parts.push(block)
-    charCount += block.length
+
   }
 
   // 2. 历史时间线事件（按年份排序，取关键事件）
@@ -342,10 +340,10 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
     const eventLines: string[] = ['【历史时间线】']
     for (const e of events) {
       const marker = e.isHistorical ? '📜史实' : '✨虚构'
-      const line = `- ${e.date}（${marker}）：${e.title}${e.description ? `——${e.description.slice(0, 80)}` : ''}`
-      if (charCount + line.length > MAX_CHARS) break
+      const line = `- ${e.date}（${marker}）：${e.title}${e.description ? `——${e.description}` : ''}`
+
       eventLines.push(line)
-      charCount += line.length
+
     }
     if (eventLines.length > 1) {
       parts.push(eventLines.join('\n'))
@@ -367,13 +365,13 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
     for (const [cat, kws] of byCategory) {
       const label = KEYWORD_CATEGORY_LABELS[cat] || cat
       const items = kws.map(k => {
-        const desc = k.description ? `（${k.description.slice(0, 40)}）` : ''
+        const desc = k.description ? `（${k.description}）` : ''
         return `${k.keyword}${desc}`
       }).join('、')
       const line = `· ${label}：${items}`
-      if (charCount + line.length > MAX_CHARS) break
+
       kwLines.push(line)
-      charCount += line.length
+
     }
     if (kwLines.length > 1) {
       parts.push(kwLines.join('\n'))

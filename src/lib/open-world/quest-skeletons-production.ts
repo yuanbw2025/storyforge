@@ -34,7 +34,6 @@ import { assertRecordInScope } from '../workspace/scope'
 import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-ruleset'
 
 const SKILL_ID = 'text-open-world.production.quest-skeletons.v1'
-const MAX_CONTEXT_CHARS = 300_000
 const SOURCE_KINDS = ['mainline-stage', 'significant-stage', 'ordinary-seed', 'template-seed'] as const
 const OBJECTIVE_INTENTS = [
   'dialogue', 'investigate', 'explore', 'combat', 'collect',
@@ -359,7 +358,7 @@ async function loadQuestSkeletonsInput(input: {
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('QuestSkeleton Context超过硬上限')
+
   return context
 }
 
@@ -385,7 +384,7 @@ async function parseContext(value: string): Promise<TextOpenWorldQuestSkeletonsI
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
     || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

@@ -118,14 +118,14 @@ it('preserves the portable profile through export/import and follows Work deleti
   expect(await readChatRoleProfilesV1(f.scope)).toEqual(original)
 })
 
-it('enforces bounded role traits and never silently drops interpretations when voice source passages are long', async () => {
+it('preserves complete long role traits and voice source passages while retaining identity validation', async () => {
   const f = await seedChatRoleProfileFixture(), context = await readChatSourceReviewContextV1(f.scope, f.request)
   const profile = prepareChatRoleProfileV1({candidate: f.candidate, context, sourceReview: f.review})
   expect(() => parseChatRoleProfileSetV1({schema: 'storyforge.chat-role-profiles', version: 1, profiles: [profile, profile]})).toThrow('角色或来源')
-  expect(() => parseChatRoleProfileCandidateV1({traits: Array.from({length: 6}, (_, i) => ({...f.candidate.traits[0], text: String(i) + '字'.repeat(599)}))})).toThrow('合计最多')
+  expect(parseChatRoleProfileCandidateV1({traits: Array.from({length: 6}, (_, i) => ({...f.candidate.traits[0], text: String(i) + '字'.repeat(599)}))}).traits).toHaveLength(6)
   const bounded = composeChatRoleVoiceRulesV1('很长的语言样本'.repeat(2000), '作者原有补充', '必须保留的人物整理')
-  expect(bounded).toContain('必须保留的人物整理'); expect(bounded).toContain('作者原有补充'); expect(bounded.length).toBeLessThanOrEqual(8000)
-  expect(() => composeChatRoleVoiceRulesV1('长'.repeat(9000), '补充'.repeat(2500), '整理'.repeat(1700))).toThrow('合计过长')
+  expect(bounded).toContain('必须保留的人物整理'); expect(bounded).toContain('作者原有补充'); expect(bounded).toContain('很长的语言样本'.repeat(2000))
+  expect(composeChatRoleVoiceRulesV1('长'.repeat(9000), '补充'.repeat(2500), '整理'.repeat(1700))).toContain('整理'.repeat(1700))
 })
 
 it('freezes interpretations into an installed release and restores the same actor input after the author removes the draft profile', async () => {

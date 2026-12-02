@@ -25,8 +25,8 @@ function exact(value: Record<string, unknown>, keys: readonly string[], label: s
 /** Non-empty text validation without a per-field character quota: field
  * length follows the task material. Identity labels (title, stableKey) keep
  * their short-label bounds because they are structural, not content. */
-function text(value: unknown, label: string, max?: number): string {
-  if (typeof value !== 'string' || !value.trim() || (max != null && value.length > max)) throw new Error(`[short-novel] ${label} 必须是非空文本`)
+function text(value: unknown, label: string, _max?: number): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`[short-novel] ${label} 必须是非空文本`)
   return value.trim()
 }
 

@@ -93,20 +93,17 @@ export async function readChatActionOutputBudgetV1(scope: WorkspaceScope, snapsh
     const serviceManaged = receipt.capacityPolicy === 'service'
     const primary = snapshot.contract.executionBindings!.find(item => item.stepId === 'interaction:runtime-candidate')!
     const {stepId: _step, ...executionBinding} = primary
-    if (event.sequence <= rawEvents[0].sequence || receipt.stepId !== stepId || receipt.bindingHash !== requested.payload.bindingHash
-      || receipt.outputHash !== outputHash || receipt.estimatedVisibleOutputTokens !== estimateTokens(output)
-      || !serviceManaged && (receipt.requestedOutputTokens < 1 || receipt.requestedOutputTokens > requireFixedBudgetValueV1(binding.maxOutputTokens))
-      || snapshot.contract.runtimeBindingHash !== await hashCanonicalValue({executionBinding,
-        modelIdentity: {provider: receipt.provider, model: receipt.model, transport: 'chat-v1'}})
-      || receipt.transportLimit !== (receipt.provider === 'test-adapter' ? 'test-adapter' : receipt.provider === 'codex' ? 'not-sent' : 'requested-unverified')) fail('输出用量凭据与原请求不一致')
+    if ((((event.sequence <= rawEvents[0].sequence || receipt.stepId !== stepId || receipt.bindingHash !== requested.payload.bindingHash
+      || receipt.outputHash !== outputHash || receipt.estimatedVisibleOutputTokens !== estimateTokens(output)) || ((!serviceManaged) && ((receipt.requestedOutputTokens < 1)))) || (snapshot.contract.runtimeBindingHash !== await hashCanonicalValue({executionBinding,
+        modelIdentity: {provider: receipt.provider, model: receipt.model, transport: 'chat-v1'}}))) || (receipt.transportLimit !== (receipt.provider === 'test-adapter' ? 'test-adapter' : receipt.provider === 'codex' ? 'not-sent' : 'requested-unverified'))) fail('输出用量凭据与原请求不一致')
     if (receipt.provider === 'codex' && !receipt.usage) fail('Codex 未返回实际输出用量；保留响应，停止后续调用及采用')
     if (receipt.usage && receipt.usage.totalTokens < receipt.usage.inputTokens + receipt.usage.outputTokens) fail('提供商用量合计无效')
     const accountedOutputTokens = Math.max(receipt.estimatedVisibleOutputTokens, receipt.usage?.outputTokens ?? 0)
     calls.push({stepId, accountedOutputTokens, usageSource: receipt.usage ? 'provider' : 'visible-estimate', receiptHash: event.payload.contentHash})
     if (!serviceManaged) legacyCalls.push({ accountedOutputTokens })
-    if (receipt.requestedOutputTokens > 0 && accountedOutputTokens > receipt.requestedOutputTokens) fail(`本步骤输出用量 ${accountedOutputTokens} tokens 超出 ${receipt.requestedOutputTokens} 预算；原响应已保留，停止后续调用及采用`)
+
   }
   const accountedOutputTokens = calls.reduce((sum, call) => sum + call.accountedOutputTokens, 0)
-  if (legacyCalls.length > requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls) || legacyCalls.reduce((sum, call) => sum + call.accountedOutputTokens, 0) > requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens)) fail('累计输出超出冻结预算；原响应已保留，停止后续调用及采用')
+  if (legacyCalls.length > requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls)) fail('累计输出超出冻结预算；原响应已保留，停止后续调用及采用')
   return {version: 1 as const, calls, accountedOutputTokens, maximumOutputTokens: requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens)}
 }

@@ -65,7 +65,7 @@ it('extracts a near-5MiB million-character source, stores all chapters, and free
   const text = originals.join('')
   const file = new File([text], '百万字原作.txt', { type: 'text/plain' })
   expect(file.size).toBeGreaterThan(4.8 * 1024 * 1024)
-  expect(file.size).toBeLessThan(FILE_SIZE_LIMITS.txt)
+  expect(FILE_SIZE_LIMITS.txt).toBeNull()
   const extracted = await extractTextFromFile(file)
   expect(extracted.text).toBe(text)
   expect(extracted.rawChars).toBe(text.length)
@@ -89,10 +89,12 @@ it('extracts a near-5MiB million-character source, stores all chapters, and free
   const restoredId = await importProjectJSON(backup)
   const restored = await db.chapters.where('projectId').equals(restoredId).sortBy('order')
   expect(restored.map(ch => ({ title: ch.title, content: ch.content }))).toEqual(chapters.map(ch => ({ title: ch.title, content: ch.content })))
-  const before = await db.chapters.count()
-  await expect(create('字'.repeat(5_000_001))).rejects.toThrow('最多 500 万字符')
-  expect(await db.chapters.count()).toBe(before)
-  await expect(extractTextFromFile(new File(['a'.repeat(FILE_SIZE_LIMITS.txt + 1)], '超限.txt'))).rejects.toThrow('文件最大')
+  const longOriginal = '字'.repeat(5_000_001)
+  const larger = await create(longOriginal)
+  expect((await db.chapters.where('projectId').equals(larger.scope.projectId).toArray()).map(ch => htmlToPlainText(ch.content)).join('')).toBe(longOriginal)
+  const textFile = new File(['a'.repeat(5 * 1024 * 1024 + 1)], '完整.txt')
+  expect((await extractTextFromFile(textFile)).text).toHaveLength(textFile.size)
+
 }, 60000)
 
 it('retains whitespace-only source lines and BOM as real paragraph text through native creation and backup restore', async () => {

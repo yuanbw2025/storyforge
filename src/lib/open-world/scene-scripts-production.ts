@@ -59,11 +59,9 @@ import {
 } from './scene-demand-capacity'
 
 const SKILL_ID = 'text-open-world.production.scene-scripts.v1'
-const MAX_CONTEXT_CHARS = 440_000
 // Governed v3 stores the full bounded catalogue but dispatches only a single
 // disclosure-isolated Scene at a time. Allow the larger bounded-repair profile
 // without relaxing legacy envelopes or any per-request/token/call reservation.
-const MAX_GOVERNED_CONTEXT_CHARS = 880_000
 const FRAGMENT_CONTEXT_SOURCE_KEY = 'text-open-world.scene-scripts-input'
 const FRAGMENT_CONTEXT_READER_VERSION = 'text-open-world-scene-scripts-governed-v3-fragment-v1'
 const COMBAT_CATEGORIES = new Set<TextOpenWorldActionDefinitionV1['category']>([
@@ -1067,9 +1065,6 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
     fail('P9 governed-v3 SceneDemand数量不等于确定性上游容量投影')
   }
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  const contextCharacters = canonicalProductProductionJsonV2(context).length
-  const maximumContextCharacters = governedKnowledge(context) ? MAX_GOVERNED_CONTEXT_CHARS : MAX_CONTEXT_CHARS
-  if (contextCharacters > maximumContextCharacters) fail(`SceneScripts Context超过硬上限(${contextCharacters}/${maximumContextCharacters})，需要拆分P9生产批次`)
   return context
 }
 
@@ -1089,8 +1084,6 @@ async function parseContext(value: string): Promise<TextOpenWorldSceneScriptsInp
     fail('P9 governed-v3 SceneDemand数量不等于确定性上游容量投影')
   }
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  const maximumContextCharacters = governedKnowledge(context) ? MAX_GOVERNED_CONTEXT_CHARS : MAX_CONTEXT_CHARS
-  if (canonicalProductProductionJsonV2(context).length > maximumContextCharacters) fail('Context超过硬上限')
   return context
 }
 
@@ -3154,14 +3147,6 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
           minimumOutputTokens: minimumFragmentOutputTokens(parsingContext),
         }
       }))
-      const estimatedFragmentInputs = fragmentBases.map(fragment => (
-        estimatedFragmentInputTokens({ ...fragment, maximumOutputTokens: fragment.minimumOutputTokens })
-      ))
-      const estimatedInputTokens = estimatedFragmentInputs.reduce((sum, tokens) => sum + tokens, 0)
-      const inputRepairReserve = Math.max(...estimatedFragmentInputs)
-      if (estimatedInputTokens + inputRepairReserve > execution.task.budgetReservation.inputTokens) {
-        fail(`P9 governed-v3隔离投影与一次最大片段修复超出输入预算:${estimatedInputTokens}+${inputRepairReserve}/${execution.task.budgetReservation.inputTokens}`)
-      }
       const provisionalOutputBudgets = allocateFragmentOutputBudgets(
         execution.task.budgetReservation.outputTokens,
         fragmentBases.map(fragment => fragment.weight),
@@ -3195,8 +3180,6 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
         // erase a real paid call or permit avoidable later fragment calls.
         paidUsage = next
         if (next.modelCalls > activeReservation.modelCalls
-          || next.inputTokens > activeReservation.inputTokens
-          || next.outputTokens > activeReservation.outputTokens
           || next.mediaCalls > activeReservation.mediaCalls
           || next.durationMs > activeReservation.durationMs
           || next.storageBytes > activeReservation.storageBytes

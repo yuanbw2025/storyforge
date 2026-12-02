@@ -297,7 +297,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
   if (!isObject(value) || value.schema !== 'storyforge.chat-runtime-source' || (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4 && value.version !== 5 && value.version !== 6)
     || Object.keys(value).sort().join(',') !== (value.version === 6 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,sourceUnits,version,worldReleaseHash' : value.version === 5 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,version,worldReleaseHash' : value.version === 3 || value.version === 4 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,projectionHash,schema,version,worldReleaseHash' : value.version === 2 ? 'backgroundSources,knowledge,playerRole,projectionHash,schema,version,worldReleaseHash' : 'knowledge,playerRole,projectionHash,schema,version,worldReleaseHash')
     || !isSha256Hash(value.projectionHash) || !isSha256Hash(value.worldReleaseHash)
-    || typeof value.playerRole !== 'string' || value.playerRole.length > 5000
+    || typeof value.playerRole !== 'string'
     || !Array.isArray(value.knowledge) || value.knowledge.length > 2000) throw new Error('角色资料运行投影无效')
   const background = new Map<string, NonNullable<FrozenChatSourceProjectionV1['backgroundSources']>[number]>()
   const authored = new Map<string, string>()
@@ -336,7 +336,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
   for (const seed of value.knowledge) {
     if (!isObject(seed) || typeof seed.key !== 'string' || !seed.key || seed.key.length > 160 || known.has(seed.key)
       || Object.keys(seed).sort().join(',') !== ((value.version === 4 || value.version === 5 || value.version === 6) && Object.prototype.hasOwnProperty.call(seed, 'discovery') ? 'audienceKeys,content,discovery,key,source' : 'audienceKeys,content,key,source')
-      || typeof seed.content !== 'string' || !seed.content || seed.content.length > 7900
+      || typeof seed.content !== 'string' || !seed.content
       || !Array.isArray(seed.audienceKeys) || !seed.audienceKeys.length && !(value.version === 6 && isObject(seed.source) && seed.source.unit) && !((value.version === 4 || value.version === 5 || value.version === 6) && seed.discovery)
       || seed.audienceKeys.some(key => typeof key !== 'string' || !allowed.has(key))
       || new Set(seed.audienceKeys).size !== seed.audienceKeys.length
@@ -345,7 +345,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
         ? 'pointer,purpose,resourceKey,sourceHash,textRange' : 'pointer,purpose,resourceKey,sourceHash')
       || !isSha256Hash(seed.source.sourceHash) || typeof seed.source.pointer !== 'string' || !seed.source.pointer.startsWith('/') || seed.source.pointer.length > 1000
       || !['identity', 'motivation', 'voice', 'knowledge'].includes(String(seed.source.purpose))) {
-      throw new Error('角色资料来源、可见性或容量无效；单项资料最多 7900 字符')
+      throw new Error('角色资料来源或可见性无效')
     }
     if (seed.source.unit !== undefined && (value.version !== 6 || !isObject(seed.source.unit) || Object.keys(seed.source.unit).sort().join(',') !== 'fragmentKey,unitKey'
       || typeof seed.source.unit.fragmentKey !== 'string' || !seed.source.unit.fragmentKey || seed.source.unit.fragmentKey.length > 1000
@@ -354,7 +354,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
       const rule = seed.discovery
       if (value.version !== 4 && value.version !== 5 && value.version !== 6 || seed.source.purpose !== 'knowledge' || !isObject(rule)
         || Object.keys(rule).sort().join(',') !== 'actorKeys,condition,prerequisiteKnowledgeKeys'
-        || typeof rule.condition !== 'string' || !rule.condition.trim() || rule.condition.length > 2000
+        || typeof rule.condition !== 'string' || !rule.condition.trim()
         || !Array.isArray(rule.actorKeys) || !rule.actorKeys.length || rule.actorKeys.length > 8
         || rule.actorKeys.some(key => typeof key !== 'string' || !participantKeys.includes(key) || (seed.audienceKeys as string[]).includes(key))
         || new Set(rule.actorKeys).size !== rule.actorKeys.length
@@ -382,10 +382,6 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
       const current = {start: Number(range.start), end: Number(range.end)}
       if (previous.some(r => current.start < r.end && current.end > r.start)) throw new Error('角色原文片段范围重复或重叠')
       ranges.set(groupKey, [...previous, current])
-    }
-    const subjectKey = seed.source.resourceKey === playerSourceKey ? 'player' : participantKeys[characterKeys.indexOf(String(seed.source.resourceKey))]
-    if (formatChatSourceKnowledge(seed as unknown as FrozenChatSourceProjectionV1['knowledge'][number], subjectKey, chatRelationSubjects(background.get(String(seed.source.resourceKey))?.relatedResourceKeys, [...participantKeys, ...(playerSourceKey ? ['player'] : [])], [...characterKeys, ...(playerSourceKey ? [playerSourceKey] : [])])).length > 8000) {
-      throw new Error('角色资料连同人物与字段归属超过运行知识容量，请缩小来源片段')
     }
     known.add(seed.key)
   }

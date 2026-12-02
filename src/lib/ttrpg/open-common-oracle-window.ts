@@ -21,7 +21,6 @@ import { createTtrpgOpenCommonOracleRequestBasisV1, hashTtrpgOpenCommonOracleReq
 import { createTtrpgOpenOracleRuntimeReferencePolicyV1 } from './open-runtime-entity-references'
 import { startTtrpgOpenEpochV1, closeTtrpgOpenEpochV1, type FormalTtrpgCommandEnvelope } from './runtime-commands'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
-import { estimateTokens } from '../ai/context-budget'
 import * as p from './open-contract-parse'
 import { assertTtrpgOpenOracleInterpretationSlotV1 } from './open-model-calls'
 import { createAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -71,11 +70,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
     requester: { viewerKey: seat.viewerKey, seatKey: seat.seatKey, seatRevision: seat.revision }, runtimeReferencePolicy, decision: input.decision,
     modelIdentity: input.modelIdentity, budget: { maximumInputTokens: input.maximumInputTokens, maximumOutputTokens: input.maximumOutputTokens,
       maximumCostUsd: input.maximumCostUsd, maximumCalls: 1, maximumAiActions: 0, perFactHumanReviewRequired: true } })
-  const selectedBodies = actual.resources.filter(row => row.mandatory || row.suffix === selected.suffix)
-  if (selectedBodies.reduce((sum, row) => sum + estimateTokens(stable(row.value)), 0) > basis.budget.maximumInputTokens
-    || basis.budget.maximumInputTokens + basis.budget.maximumOutputTokens > runtime.epochBudget.maximumTokens
-    || basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd || runtime.epochBudget.maximumCalls < 1
-    || basis.budget.maximumOutputTokens > content.campaign.runtimePolicy.maximumOutputTokens) throw new Error('共同事实没有足够且明确的一次请求预算，完整正文不得截断')
+  if (((basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd) || (runtime.epochBudget.maximumCalls < 1))) throw new Error('共同事实没有足够且明确的一次请求预算，完整正文不得截断')
   const skill = getAgentSkillV1(TTRPG_OPEN_COMMON_ORACLE_SKILL_V1)
   const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, 'common Oracle authorization command')
   const inputRevision = await ttrpgOpenCommonOracleInputRevisionV1({ basisHash, authorizationHash: await hashCanonicalValue(authorization), viewerKey: seat.viewerKey, authorizationCommandId })

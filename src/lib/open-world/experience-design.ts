@@ -457,7 +457,7 @@ async function loadExperienceInput(input: {
     curationPriority(right, protagonistUnitKeys) - curationPriority(left, protagonistUnitKeys)
     || left.claimKey.localeCompare(right.claimKey)
   ))
-  let selectedClaims = selectWithinChars({
+  const selectedClaims = selectWithinChars({
     items: sortedClaims,
     maximumItems: MAX_SELECTED_CLAIMS,
     maximumChars: 245_000,
@@ -467,7 +467,7 @@ async function loadExperienceInput(input: {
       - { blocking: 0, warning: 1, info: 2 }[right.severity])
     || left.gapKey.localeCompare(right.gapKey)
   ))
-  let selectedGaps = selectWithinChars({
+  const selectedGaps = selectWithinChars({
     items: sortedGaps,
     maximumItems: MAX_SELECTED_GAPS,
     maximumChars: 65_000,
@@ -629,12 +629,8 @@ async function compileGameBrief(input: {
   if (brief.unresolvedDecisionKeys.length) fail('GameBrief不能从含未决项的作者Brief生成')
   if (brief.intent.protagonistRefs.length > 1) fail('首版GameBrief只能拥有一个主角')
   const budget = brief.productionBudget
-  if (budget.maximumModelCalls < TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1.minimum
-    || budget.maximumModelCalls > config.aiBudget.production.maximumCalls
-    || budget.maximumInputTokens > config.aiBudget.production.maximumInputTokens
-    || budget.maximumOutputTokens > config.aiBudget.production.maximumOutputTokens
-    || budget.maximumCostUsd == null
-    || budget.maximumCostUsd > config.aiBudget.production.maximumEstimatedCostUsd) {
+  if (((budget.maximumModelCalls < TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1.minimum
+    || budget.maximumModelCalls > config.aiBudget.production.maximumCalls) || (budget.maximumCostUsd == null)) || (budget.maximumCostUsd > config.aiBudget.production.maximumEstimatedCostUsd)) {
     fail('作者生产预算不满足文字开放世界最低Run数或产品硬上限/价格要求')
   }
   if (authoredScale && !isTextOpenWorldCreatorEndingCountV1(brief.scale.targetEndingCount)) {

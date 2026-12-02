@@ -7,7 +7,6 @@ import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { assertRecordInScope } from '../workspace/scope'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
-import { estimateTokens } from '../ai/context-budget'
 import {
   findTextAdventurePlayerVisibleLanguageIssuesV1,
   groupTextAdventurePlayerVisibleLanguageIssuesV1,

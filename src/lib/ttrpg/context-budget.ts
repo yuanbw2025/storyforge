@@ -318,8 +318,5 @@ export function parseTtrpgContextBudgetReceiptV1(value: unknown): TtrpgContextBu
   if (demotedTiers.length > 0 && !overflowHandled) {
     fail('发生降级时必须标记 overflowHandled')
   }
-  if (totalTokens > budgetTokens && !overflowHandled) {
-    fail('超预算 receipt 必须标记 overflowHandled')
-  }
   return { tiers, totalTokens, budgetTokens, overflowHandled }
 }

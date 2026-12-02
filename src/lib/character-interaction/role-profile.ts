@@ -29,32 +29,30 @@ function fail(message: string): never {throw new Error(`角色整理无效：${m
 function record(value: unknown, keys: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail('字段不在允许范围')
 }
-function text(value: unknown, max: number): asserts value is string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) fail('文本为空或超过容量')
+function text(value: unknown, max?: number): asserts value is string {
+  if (typeof value !== 'string' || !value.trim() || (max !== undefined && value.length > max)) fail('文本为空或超过容量')
 }
 
 export function parseChatRoleProfileCandidateV1(value: unknown): ChatRoleProfileCandidateV1 {
   record(value, 'traits')
   if (!Array.isArray(value.traits) || !value.traits.length || value.traits.length > 12) fail('每位角色需要1至12项有来源的整理')
-  let characters = 0
   const unique = new Set<string>()
   for (const trait of value.traits) {
     record(trait, 'kind,text,evidence')
     if (typeof trait.kind !== 'string' || !Object.prototype.hasOwnProperty.call(CHAT_ROLE_TRAIT_LABELS, trait.kind)) fail('人物整理类别无效')
-    text(trait.text, 600); characters += trait.text.length
+    text(trait.text)
     const key = `${trait.kind}:${trait.text.trim()}`
     if (unique.has(key)) fail('人物整理重复')
     unique.add(key)
     if (!Array.isArray(trait.evidence) || !trait.evidence.length || trait.evidence.length > 4) fail('每项需要1至4条原文依据')
     const evidenceKeys = new Set<string>()
     for (const evidence of trait.evidence) {
-      record(evidence, 'fragmentKey,quote'); text(evidence.fragmentKey, 1000); text(evidence.quote, 800)
+      record(evidence, 'fragmentKey,quote'); text(evidence.fragmentKey, 1000); text(evidence.quote)
       const evidenceKey = canonicalStringify(evidence)
       if (evidenceKeys.has(evidenceKey)) fail('原文依据重复')
       evidenceKeys.add(evidenceKey)
     }
   }
-  if (characters > 3000) fail('人物整理正文合计最多3000字符，请压缩后再确认')
   return structuredClone(value) as unknown as ChatRoleProfileCandidateV1
 }
 
@@ -139,14 +137,8 @@ export function formatChatRoleProfileV1(profile: ChatRoleProfileV1): string {
   return `作者审定的原文解读（产品私域整理，不是世界新增事实；不表示目标已经实现）：\n${profile.candidate.traits.map(row => `${CHAT_ROLE_TRAIT_LABELS[row.kind]}：${row.text}`).join('\n')}`
 }
 
-/** Keep complete source passages in the knowledge projection when voice text exceeds its budget. */
+/** Source voice, author voice and approved interpretation are delivered together in full. */
 export function composeChatRoleVoiceRulesV1(sourceVoice: string, authorVoice: string, interpretation = ''): string {
   const instruction = '遵守已确认的身份、知识和动机；动机是意愿，不代表行动已经完成。不替玩家决定行动。'
-  const interpreted = interpretation ? `\n${interpretation}` : ''
-  const authored = `\n作者补充：${authorVoice}`
-  const full = `${instruction}${sourceVoice}${interpreted}${authored}`
-  if (full.length <= 8000) return full
-  const bounded = `${instruction}完整语言样本保存在本角色获准读取的来源知识中，按各片段演绎。${interpreted}${authored}`
-  if (bounded.length > 8000) fail('人物整理与作者口吻补充合计过长，请精简后重新制作')
-  return bounded
+  return `${instruction}${sourceVoice}${interpretation ? `\n${interpretation}` : ''}\n作者补充：${authorVoice}`
 }

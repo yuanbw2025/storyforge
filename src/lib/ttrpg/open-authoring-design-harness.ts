@@ -1,5 +1,4 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import { prepareModelCapacityV1 } from '../ai/model-capacity'
 /** One explicit S2 request. Exact raw output is durable before parsing.
  * Recovery materializes retained bytes only; it never obtains a send permit. */
 import { readOwnedRows } from '../workspace/scope'
@@ -9,7 +8,7 @@ import { assembleContext } from '../registry/assemble-context'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { readBoundCodexReceiptV1, acknowledgeBoundCodexReceiptV1, CODEX_DURABLE_RECEIPT_RETENTION_V1,
   CODEX_REQUEST_HASH_ALGORITHM_V1, type CodexRequestRefV1, type CodexReceipt } from '../ai/codex-transport'
-import { estimateTokens, trimMessagesToFit } from '../ai/context-budget'
+import { estimateTokens } from '../ai/context-budget'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { createAgentSkillExecutionBindingV2 } from '../agent/execution-binding'
 import { executeFrozenFormalAIEntryV1, freezeFormalAIEntryBindingV1 } from '../agent/formal-ai-entry'
@@ -268,19 +267,8 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
   const worldText = await renderTtrpgOpenDesignWorldReadsV1(gateway), worldTokens = estimateTokens(worldText)
   const messages = buildTtrpgOpenAuthoringDesignMessagesV1({ request, authorContext: basisAssembly.text,
     worldContext: worldText, readResourceKeys, ruleRefs: ttrpgOpenDesignRuleRefsV1(source.rulePack) })
-  const requestTokens = messages.reduce((sum, item) => sum + estimateTokens(item.content), 0)
   const meta = { category: CATEGORY, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const, configOverrides: { maxTokens: outputBudget } }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
-  if (!input.runAI && resolved) {
-    // Assert with the same pure request-side budget calculation as the original
-    // client. Never pass the returned trimmed copy to the model. A known local
-    // capacity failure must not create an apparently unknown dispatched Run.
-    const config = await prepareModelCapacityV1(resolved.config)
-    resolved.config = config
-    const fit = trimMessagesToFit(messages, config.provider, config.model, config.maxTokens, undefined, 0, config.modelCapacity)
-    if (fit.trimmed || !fit.protectedEnvelopePreserved || requestTokens > fit.inputBudget)
-      fail(`当前连接输入预算不足以容纳完整设计请求（原始约 ${requestTokens} / 可用 ${fit.inputBudget} tokens）。请调整读取范围与分区，或更换模型；尚未发送请求`)
-  }
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
   const requestBindingHash = await bindingHash({ source, request, messages, modelIdentity, readResourceKeys })

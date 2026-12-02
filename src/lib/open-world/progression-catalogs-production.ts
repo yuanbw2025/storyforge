@@ -29,7 +29,6 @@ import { assertRecordInScope } from '../workspace/scope'
 import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-ruleset'
 
 const SKILL_ID = 'text-open-world.production.progression-catalogs.v1'
-const MAX_CONTEXT_CHARS = 180_000
 const LEVEL_UNLOCKS = [2, 4, 7, 10, 14, 18] as const
 const ACTIVATIONS = ['active', 'passive'] as const
 const SKILL_KINDS = ['attack', 'status', 'resource', 'recovery'] as const
@@ -309,7 +308,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('ProgressionCatalog Context超过硬上限')
+
   return context
 }
 
@@ -330,7 +329,7 @@ async function parseContext(value: string): Promise<TextOpenWorldProgressionCata
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

@@ -52,14 +52,13 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
   if (receipt.schema !== 'storyforge.ttrpg-open-context-selection' || receipt.version !== 1
     || receiptHash !== await hashCanonicalValue(body) || receipt.consumer !== ttrpgOpenContextConsumerForPurposeV1(definition.purpose)
     || receipt.baseSequence !== baseline?.baseSequence || receipt.baseStateHash !== baseline?.stateHash
-    || !Number.isSafeInteger(receipt.budgetTokens) || receipt.budgetTokens < 1 || receipt.budgetTokens > 16000
+    || !Number.isSafeInteger(receipt.budgetTokens) || receipt.budgetTokens < 1
     || !binding || binding.version !== 2) throw new Error('[ttrpg-context] 情境回执、目的或冻结进度不一致')
   parseTtrpgContextBudgetReceiptV1(receipt.tokenBudget); parseTtrpgContextBudgetReceiptV1(receipt.resourceCountBudget)
   const selected = e.selector.selected.map(row => ({ resourceKey: row.resourceKey, sourceKey: row.sourceKey, contentHash: row.contentHash }))
   const expected = receipt.selected.map(({ resourceKey, sourceKey, contentHash }) => ({ resourceKey, sourceKey, contentHash }))
   const sort = (rows: typeof selected) => rows.sort((a, b) => a.resourceKey < b.resourceKey ? -1 : a.resourceKey > b.resourceKey ? 1 : 0)
-  if (canonicalStringify(sort(selected)) !== canonicalStringify(sort(expected)) || new Set(expected.map(row => row.resourceKey)).size !== expected.length
-    || e.preflight.contextPacket.tokenCount > receipt.budgetTokens) throw new Error('[ttrpg-context] 情境计划与真实读取或硬预算不一致')
+  if (canonicalStringify(sort(selected)) !== canonicalStringify(sort(expected)) || new Set(expected.map(row => row.resourceKey)).size !== expected.length) throw new Error('[ttrpg-context] 情境计划与真实读取或硬预算不一致')
   for (const row of receipt.selected) {
     const ref = e.preflight.artifacts.find(ref => ref.role === 'source-snapshot' && ref.sourceKey === row.sourceKey && ref.resourceKey === row.resourceKey)
     if (!ref) throw new Error('[ttrpg-context] 情境条目缺少真实读取工件')

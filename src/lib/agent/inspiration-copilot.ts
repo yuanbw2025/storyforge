@@ -24,7 +24,6 @@ import type {
 import { prepareGenerationNode } from '../generation/generation-node'
 import {
   latestInspirationVersion,
-  MAX_INSPIRATION_FRAGMENTS,
   MAX_INSPIRATION_RESULT_CHARS,
   parseInspirationFragments,
   parseInspirationVersions,
@@ -251,8 +250,7 @@ export async function prepareInspirationCopilot(input: {
   const selectedFragmentIds = [...new Set(input.selectedFragmentIds)]
   if (
     selectedFragmentIds.length === 0
-    || selectedFragmentIds.length > MAX_INSPIRATION_FRAGMENTS
-  ) throw new Error(`请选择 1-${MAX_INSPIRATION_FRAGMENTS} 条已保存的灵感碎片。`)
+  ) throw new Error(`请选择已保存的灵感碎片。`)
   const existingIds = new Set(fragments.map(fragment => fragment.id))
   if (selectedFragmentIds.some(id => !existingIds.has(id))) {
     throw new Error('所选灵感碎片已不存在或不属于当前项目。')

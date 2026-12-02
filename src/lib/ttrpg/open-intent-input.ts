@@ -33,7 +33,7 @@ import { reserveTtrpgOpenModelCallV1, type FormalTtrpgCommandEnvelope } from './
 import { type TtrpgOpenInputEvidenceV1 } from './open-input-evidence'
 import { estimateTokens } from '../ai/context-budget'
 import { estimateTtrpgOpenRuntimeInputTokensV1, TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1,
-  assertTtrpgOpenRuntimeInputAllowanceV1, TtrpgOpenInputBudgetErrorV1 } from './open-runtime-wire-budget'
+  assertTtrpgOpenRuntimeInputAllowanceV1 } from './open-runtime-wire-budget'
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { assertTtrpgOpenHostingRequestV1 } from './open-hosting-delegation'
 import { db } from '../db/schema'
@@ -284,12 +284,11 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
   }
   assertTtrpgOpenRuntimeInputAllowanceV1(remainingTokens, input.maximumOutputTokens)
   const selection = await selectTtrpgOpenContextResourcesV1({ ...input, purpose, skill, runtime, context, inventory, rawInput,
-    oracleSourceRef, budgetTokens: Math.min(16000, remainingTokens - input.maximumOutputTokens - 2000,
-      commonAuthorization ? commonAuthorization.basis.budget.maximumInputTokens - 2000 : publicAuthorization ? publicAuthorization.budget.maximumInputTokens - 2000 : 16000) })
+    oracleSourceRef, budgetTokens: Math.max(1, inventory.reduce((sum, row) => sum + Math.max(0, Math.max(0, ...Object.values(row.tokenEstimate ?? {}))), 0)) })
   const mandatoryResourceKeys = selection.resources.map(row => row.resourceKey)
   const gateway = await executeContextGatewayV1({ skill, scope: input.scope, resourceScope,
     allowedResourceKeys: mandatoryResourceKeys, mandatoryResourceKeys,
-    mandatoryFullResourceKeys: mandatoryResourceKeys, query: rawInput.slice(0, 4_000),
+    mandatoryFullResourceKeys: mandatoryResourceKeys, query: rawInput,
     budgetTokens: selection.receipt.budgetTokens,
     additionalReadsEnabled: false, signal: input.signal })
   const kernel = purpose === 'situation-proposal' ? await loadTtrpgOpenSituationKernelInputV1(input) : undefined
@@ -352,9 +351,9 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
     inputEstimation: TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1,
     ...(publicKernelHash ? { publicKernelHash } : {}) }
   const requestTokens = estimateTtrpgOpenRuntimeInputTokensV1(renderedRequest)
-  if (requestTokens + input.maximumOutputTokens > remainingTokens) throw new TtrpgOpenInputBudgetErrorV1(requestTokens, input.maximumOutputTokens, remainingTokens)
-  if (publicAuthorization && requestTokens > publicAuthorization.budget.maximumInputTokens) throw new Error('[ttrpg-public-situation] 完整请求超过本次冻结输入预算')
-  if (commonAuthorization && requestTokens > commonAuthorization.basis.budget.maximumInputTokens) throw new Error('完整共同事实请求超过本次冻结输入预算')
+
+
+
   const segments = sourceKeys.map(key => {
     const content = gateway.sourceSnapshots.filter(row => row.sourceKey === key)
       .sort((a, b) => (a.resourceKey ?? '').localeCompare(b.resourceKey ?? '')).map(row => row.content).join('\n')

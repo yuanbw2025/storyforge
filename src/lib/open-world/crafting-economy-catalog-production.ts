@@ -23,7 +23,6 @@ import { validateTextOpenWorldGameplayRulesetSkeletonV1 } from './gameplay-rules
 import { assertTextOpenWorldItemSourceClosureV1, hasTextOpenWorldExplicitItemSourcesV1, itemHasPlannedSourceV1 } from './item-source-production'
 
 const SKILL_ID = 'text-open-world.production.crafting-economy-catalog.v1'
-const MAX_CONTEXT_CHARS = 300_000
 const RECIPE_CATEGORIES = ['consumable', 'equipment', 'tool', 'material'] as const
 
 interface RecipeDemandV1 {
@@ -316,7 +315,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   }
   await validateUpstream(body)
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Crafting/Economy Context超过硬上限')
+
   return context
 }
 
@@ -331,7 +330,7 @@ async function parseContext(value: string): Promise<TextOpenWorldCraftingEconomy
   if (context.schema !== 'storyforge.text-open-world-crafting-economy-input' || context.version !== 1) fail('Context身份无效')
   const { contextSelectionHash, ...body } = context; await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
-  if (canonicalProductProductionJsonV2(context).length > MAX_CONTEXT_CHARS) fail('Context超过硬上限')
+
   return context
 }
 

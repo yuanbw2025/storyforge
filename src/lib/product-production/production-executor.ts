@@ -7038,8 +7038,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   const openingSchemaTokens = openingJsonSchema ? estimateChatRequestOptionsTokens({jsonSchema: openingJsonSchema}) : 0
   if (chatOpeningVersion?.scopedReview && !input.authorDraftJson) {
     const remaining = input.attemptBudgetReservation ?? input.task.budgetReservation
-    if (remaining.modelCalls < 1 || remaining.outputTokens < 1 || remaining.durationMs <= elapsed(startedAt)
-      || estimateTokens(input.contextText + system) + openingSchemaTokens > remaining.inputTokens) {
+    if (remaining.modelCalls < 1 || remaining.outputTokens < 1 || remaining.durationMs <= elapsed(startedAt)) {
       throw new ProductProductionDraftRejectedErrorV1('[chat-opening-review] 剩余调用、输入、输出或时间预算不足，未请求模型', zeroUsage(elapsed(startedAt)))
     }
   }
@@ -7047,21 +7046,11 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     try {
       const remaining = input.attemptBudgetReservation
       if (!remaining || remaining.modelCalls < 1 || remaining.outputTokens < 1
-        || remaining.durationMs <= elapsed(startedAt)
-        || estimateTokens(input.contextText + system) + openingSchemaTokens > remaining.inputTokens) {
+        || remaining.durationMs <= elapsed(startedAt)) {
         throw new Error('[chat-opening-repair] 剩余调用、输入、输出或时间预算不足，未请求模型')
       }
       if (input.attempt === 2) {
         openingRepair = await requireDeliveredChatOpeningRepairV1(input)
-        const minimumOutput = openingRepair.repair.version !== 1 ? JSON.stringify({
-          schema: 'storyforge.chat-opening-repair-patch', version: 1, rawResponseHash: openingRepair.repair.rawResponseHash,
-          recoverRootOption: openingRepair.repair.recoverRootOption, applyRepairs: openingRepair.repair.repairs.map(item => item.path), appendedOptions: [],
-          ...((openingRepair.repair.version === 4 || openingRepair.repair.version === 5) && openingRepair.repair.format === 'references' ? {version: 2,
-            replacementOptions: openingRepair.repair.invalidOptions.map(item => ({optionIndex: item.optionIndex, option: {optionKey: item.optionKey}}))} : {}),
-        }) : openingRepair.raw
-        if (estimateTokens(minimumOutput) > remaining.outputTokens) {
-          throw new Error('[chat-opening-repair] 剩余输出预算不足以返回修复结果，未请求模型')
-        }
         if (openingRepair.repair.version !== (chatOpeningVersion.completeSourceFacts ? 5 : chatOpeningVersion.optionRepair ? 4 : chatOpeningVersion.sourceReferences ? 3 : chatOpeningVersion.patchRepair ? 2 : 1)) throw new Error('[chat-opening-repair] 修复协议与冻结提示不一致')
         const expected = await planOpeningRepair(openingRepair.raw, openingRepair.repair.error)
         if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(openingRepair.repair)) {

@@ -54,7 +54,7 @@ function combineAssembly(
   inputBudget: number,
 ): OutlineGatewayAssemblyV1 {
   const totalInputTokens = gateway.totalInputTokens + (prior?.totalInputTokens ?? 0)
-  
+
   const text = [gateway.text, prior?.text ?? ''].filter(value => value.trim()).join('\n\n')
   return {
     text,

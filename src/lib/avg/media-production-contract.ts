@@ -103,9 +103,7 @@ export function parseAvgVisualProductionRequirementWithReferences<R>(value:unkno
     || itemVariantKey !== null && !['inventory', 'evidence'].includes(consumer.domain)) throw new Error('[avg-media] 消费触发拍或物件显示变体与用途不符')
   const invariants = texts(r.invariants, 'invariants'), forbiddenDepictions = texts(r.forbiddenDepictions, 'forbiddenDepictions')
   const prompt = avgText(r.prompt, 'prompt', 12_000), negativePrompt = avgText(r.negativePrompt, 'negativePrompt', 4000, true)
-  if (prompt.length + invariants.join('\n').length > 18_000 || negativePrompt.length + forbiddenDepictions.join('\n').length > 7000) {
-    throw new Error('[avg-media] 合成后的图像需求超过单请求文本上限')
-  }
+
   return {
     requirementKey: requirementKey(r.requirementKey), revision: avgNumber(r.revision, 'requirement.revision', 1, 1_000_000),
     assetKey: avgKey(r.assetKey, 'assetKey'), name: avgText(r.name, 'name', 200), altText: avgText(r.altText, 'altText', 1000),

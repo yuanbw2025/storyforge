@@ -282,7 +282,7 @@ export function normalizeContextAccessPolicyV1(
   if (policy.perKindMinimumTokens) {
     for (const [kind, tokens] of Object.entries(policy.perKindMinimumTokens)) {
       if (!KINDS.includes(kind as ContextResourceKind)
-        || !Number.isSafeInteger(tokens) || tokens! < 0 || tokens! > policy.maxRetrievedTokens) {
+        || !Number.isSafeInteger(tokens) || tokens! < 0) {
         fail('invalid-budget', `perKindMinimumTokens.${kind} 非法`)
       }
     }

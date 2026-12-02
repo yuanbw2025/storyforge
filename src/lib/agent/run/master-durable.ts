@@ -120,7 +120,6 @@ import {
   parseWorldviewFieldOutputBudgetV1,
   resolveWorldviewAgentFieldV1,
 } from '../worldview-field-copilot'
-import { MAX_INSPIRATION_FRAGMENTS } from '../../inspiration/workspace'
 import { parseCharacterRevisionTaskInputV1 } from '../character-revision-copilot'
 import {
   parseStoryArcMutationRequestV1,
@@ -331,7 +330,6 @@ function readOptionalInspirationFragmentIds(
   const ids = [...new Set(value.inspirationFragmentIds)]
   if (
     ids.length < 1
-    || ids.length > MAX_INSPIRATION_FRAGMENTS
     || ids.some(id => typeof id !== 'string' || !id.trim() || id.length > 120)
   ) {
     fail(label + '.inspirationFragmentIds 无效')

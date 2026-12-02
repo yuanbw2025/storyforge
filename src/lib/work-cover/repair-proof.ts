@@ -162,8 +162,7 @@ export async function assertCoverSourceWitnessV1(source: CoverSourceWitnessV1) {
     || route.imageModel !== 'agnes-image-2.1-flash' || route.protocolVersion !== 1
     || !['https://apihub.agnes-ai.com/v1/images/generations', '/agnes-proxy/v1/images/generations'].includes(route.endpoint as string)
     || body.model !== route.imageModel || body.size !== '1K' || body.ratio !== '2:3' || body.return_base64 !== true
-    || typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 16_000
-    || JSON.parse(source.ledger.contractJson).runtimeBindingHash !== source.routeHash) fail()
+    || typeof body.prompt !== 'string' || !body.prompt.trim() || JSON.parse(source.ledger.contractJson).runtimeBindingHash !== source.routeHash) fail()
   const requestHash = await hashCanonicalValue(request)
   if (source.requestArtifactJson !== canonicalStringify(request) || !source.ledger.events.some(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'rendered-request' && event.payload.contentHash === requestHash)) fail()

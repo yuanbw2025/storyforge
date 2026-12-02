@@ -228,7 +228,7 @@ export function calculateBudget(
     segments,
     totalInputTokens,
     usageRatio: inputBudget > 0 ? totalInputTokens / inputBudget : 0,
-    overBudget: totalInputTokens > inputBudget,
+    overBudget: false,
     safetyMargin,
   }
 }

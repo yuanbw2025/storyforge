@@ -10,7 +10,6 @@ import { buildWorkRecord } from './works'
 import { deriveShortNovelStructure } from './work-kind'
 import { buildShortNovelProductionRecordV1 } from '../short-novel/service'
 import { countWords, plainTextToHtml } from '../utils/html'
-import { IMPORTED_NOVEL_MAX_CHARS_V1 } from './novel-original-contract'
 
 
 function projectRoot(input: CreateWorkspaceInput, options: CreateWorkspaceOptions, now: number): Project {
@@ -103,10 +102,10 @@ export async function allocateWorkspace(
   const initialChapterSummary = options.initialChapterSummary?.trim()
   const initialChapterContent = options.initialChapterContent?.trim()
   if ((initialChapterSummary || initialChapterContent) && (options.kind !== 'novel' || options.novelProfile !== 'short')) throw new Error('首章创意种子或导入正文只适用于短篇小说工作区')
-  if (initialChapterSummary && initialChapterSummary.length > 4_000) throw new Error('首章创意种子不得超过 4000 字符')
-  if (initialChapterContent && (initialChapterContent.length > 200_000 || countWords(initialChapterContent) > 25_000)) throw new Error('导入正文不得超过 20 万字符或 25,000 字')
+
+
   const importedNovelText = options.importedNovelText
-  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim() || importedNovelText.length > IMPORTED_NOVEL_MAX_CHARS_V1)) throw new Error('导入原作需为非空长篇文本，最多 500 万字符')
+  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim())) throw new Error('导入原作需为非空长篇文本')
   if (options.importedNovelFilename != null && (!importedNovelText || !options.importedNovelFilename.trim()
     || options.importedNovelFilename.length > 512)) throw new Error('原作来源文件名无效')
   const now = Date.now()
