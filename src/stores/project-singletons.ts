@@ -19,15 +19,12 @@ import type {
   History,
 } from '../lib/types'
 import { createProjectSingletonStore } from './_factories'
+import { GEOGRAPHY_DEFAULTS } from '../lib/types/geography'
 
 export const useGeographyStore = createProjectSingletonStore<'geography', Geography>({
   table: 'geographies',
   key: 'geography',
-  defaults: {
-    overview: '',
-    locations: '[]',
-    worldMapData: '',
-  },
+  defaults: GEOGRAPHY_DEFAULTS,
 })
 
 export const useHistoryStore = createProjectSingletonStore<'history', History, true>({

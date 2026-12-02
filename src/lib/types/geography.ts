@@ -35,6 +35,13 @@ export interface Geography {
   updatedAt: number
 }
 
+/** Creation defaults only; absent legacy fields may be read without rewriting the stored record. */
+export const GEOGRAPHY_DEFAULTS = {
+  overview: '',
+  locations: '[]',
+  worldMapData: '',
+} as const
+
 // ── 多世界 / 世界树 ──────────────────────────────────
 
 /** 传送门/通道：连接两个世界 */

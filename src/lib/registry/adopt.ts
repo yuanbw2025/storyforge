@@ -728,6 +728,7 @@ async function adoptSingleton(
     updated = await persistRegisteredSingletonPatchV1(tableSpec, target, patch, result, owner, now => {
       const candidate = {
         ...defaultSingletonRow(input.target),
+        ...tableSpec.defaults,
         projectId: input.projectId,
         ...(tableSpec.worldScoped ? { [tableSpec.worldGroupField ?? 'worldGroupId']: input.worldGroupId ?? null } : {}),
         ...patch,

@@ -95,7 +95,9 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
     if (!readReady) return
     try {
       const nextOverview = geography ? geography.overview : ''
-      const nextLocations: unknown = geography ? JSON.parse(geography.locations) : []
+      // Older overview-only document imports did not initialize locations.
+      // Absence means no structured entries; malformed supplied bytes still block editing.
+      const nextLocations: unknown = geography?.locations === undefined ? [] : JSON.parse(geography.locations)
       if (typeof nextOverview !== 'string' || !Array.isArray(nextLocations)
         || nextLocations.some(value => !value || typeof value !== 'object' || typeof value.id !== 'string' || typeof value.name !== 'string')) {
         throw new Error('地理字段格式异常')
@@ -252,6 +254,10 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
           className="w-full h-32 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
       </div>
+
+      {overview.trim() && locations.length === 0 && <p className="mb-3 text-sm text-text-muted">
+        地理总述已载入，尚未建立地点条目。总述中的地名不会自动计入下方列表。
+      </p>}
 
       {/* 地点工具栏 */}
       <div className="mb-4 flex items-center justify-between flex-wrap gap-2">

@@ -244,15 +244,32 @@ describe('SFQA-122 · actual world editors', () => {
     expect(host.querySelector('textarea')?.value).toBe('')
   })
 
-  it('Geography corrupt JSON blocks Add without washing the original bytes into []', async () => {
+  it('overview-only legacy imports remain readable without rewriting missing locations', async () => {
     const made = await fixture()
     const before = (await db.geographies.toArray())[0]
-    await db.geographies.update(before.id!, { locations: '{broken' })
+    const { locations: _locations, ...legacy } = before
+    await db.geographies.put(legacy as typeof before)
+    await render('geography', made.project)
+    await settle(() => host.querySelector('textarea')?.value === 'A地理总述')
+    expect(host.textContent).not.toContain('地理内容无法读取')
+    expect(host.textContent).toContain('尚未建立地点条目')
+    expect((await db.geographies.get(before.id!))?.locations).toBeUndefined()
+    await click('添加地点')
+    await act(async () => { await flushPendingEditsV1() })
+    const saved = (await db.geographies.get(before.id!))!
+    expect(saved.overview).toBe('A地理总述')
+    expect(JSON.parse(saved.locations)).toHaveLength(1)
+  })
+
+  it.each(['{broken', '', 'null', '{}', null])('Geography corrupt locations %j block editing without washing original data into []', async locations => {
+    const made = await fixture()
+    const before = (await db.geographies.toArray())[0]
+    await db.geographies.update(before.id!, { locations: locations as unknown as string })
     await render('geography', made.project)
     await settle(() => host.textContent?.includes('地理内容无法读取') === true)
     const protection = host.querySelector<HTMLFieldSetElement>('[aria-label="地理读取保护"]')!
     expect(protection.disabled).toBe(true)
-    expect((await db.geographies.get(before.id!))?.locations).toBe('{broken')
+    expect((await db.geographies.get(before.id!))?.locations).toBe(locations)
     await db.geographies.update(before.id!, { locations: '[]', overview: '' })
     await click('重新读取地理')
     await settle(() => !protection.disabled)

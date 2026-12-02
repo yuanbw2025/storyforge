@@ -21,6 +21,7 @@ import type { DomainOwnershipSpec, TableSpec, WorkspaceMemoryClassificationV1 } 
 import { parseSystemFictionElementsV1 } from '../prose/system-fiction-contract'
 import { normalizeDetailedScenes } from '../types/detailed-outline'
 import { readLocationTagsV1 } from '../types/location'
+import { GEOGRAPHY_DEFAULTS } from '../types/geography'
 import { assertChapterContentV1 } from '../types/outline'
 import { assertPortableRuntimeMediaAccounting } from '../ttrpg/runtime-media-attempt-accounting'
 
@@ -833,7 +834,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     resourceIdentity: RESOURCE_IDENTITY('geography', 'worldview-field', '地理环境'),
     worldSemantic: { version: 1, area: 'foundation', resourceKind: 'geography', canonPolicy: 'authoritative-table' },
     domainOwner: WORLD_DOMAIN_OWNER,
-    exportable: true,
+    exportable: true, defaults: GEOGRAPHY_DEFAULTS,
     exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
 
   { table: db.histories, name: 'histories', owner: 'project', worldScoped: true,
