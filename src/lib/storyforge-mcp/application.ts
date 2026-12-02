@@ -1,4 +1,4 @@
-import { listMcpTools, parseMcpTool, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
@@ -24,6 +24,7 @@ import {
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
+type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -62,6 +63,7 @@ export interface McpApproval {
   metadata?: { title: string; description: string }
   production?: { action: string; expectedStateRevision: number }
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
+  atlas?: AtlasConsent
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
 }
@@ -140,6 +142,7 @@ export class McpApplication {
         worldName: command.args.targetName ?? (target ? target + ' · 世界' : ''), publish: command.args.publish === true,
         sourcePreviewHash: command.args.sourcePreviewHash,
       } : undefined,
+      atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       sharing,
       file: file && filePreview(file),
     })))
@@ -162,6 +165,11 @@ export class McpApplication {
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
         case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
+        case 'storyforge_world_map_atlas_describe': {
+          const { describeMcpAtlas } = await import('./atlas')
+          result = { state: 'available', result: await describeMcpAtlas(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_release_list': {
           const { listMcpWorkReleases } = await import('./product-exports')
           result = { state: 'available', result: await listMcpWorkReleases(owner!, command.args.beforeVersion) }
@@ -401,6 +409,10 @@ export class McpApplication {
       pending.mapPath = worldMapMcpPath(owner)
     }
     if (command.name === 'storyforge_world_map_generate') pending.model = await captureMapModel()
+    if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
+      const { checkMcpAtlasArtifact } = await import('./atlas')
+      await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+    }
     if (command.name === 'storyforge_world_release_read') {
       const { describeMcpWorldRelease } = await import('./world-release')
       const description = await describeMcpWorldRelease(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
@@ -693,6 +705,14 @@ export class McpApplication {
       return { state: 'completed', result: {
         packageHash: pkg.packageHash, files: pkg.files.length,
         attachment: await this.attachments.add(blob, owner.project.workspaceUid + '.storyforge.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
+      const { exportMcpAtlas } = await import('./atlas')
+      const { blob, filename, ...readback } = await exportMcpAtlas(owner, this.auth, command.name === 'storyforge_world_map_atlas_png'
+        ? { format: 'png', input: command.args } : { format: 'basemap-json', input: command.args })
+      return { state: 'completed', result: {
+        ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
     }
     const node = await readMcpMapNode(owner, command.args.worldNodeId)

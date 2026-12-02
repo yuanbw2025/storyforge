@@ -5,18 +5,14 @@ import {
 } from '../../lib/world-map/atlas/layers'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { generateMap, type MapGenConfig } from '../../lib/world-map/engine'
-import {
-  geometryFromMap,
-  parseAtlasReference,
-  type AtlasGeometry,
-} from '../../lib/world-map/atlas/geometry'
+import type { MapGenConfig } from '../../lib/world-map/engine'
+import { parseAtlasReference, type AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { inspectCityPlacement } from '../../lib/world-map/atlas/inspect'
 import { loadAtlasSymbols, type AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 import { resolveAtlasStyle, type AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
-import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
+import { drawLabels } from '../../lib/world-map/atlas/paint'
 import AtlasPaintControls from './AtlasPaintControls'
-import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
+import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../../lib/world-map/atlas/view-render'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { createAtlasPng } from '../../lib/world-map/png-export'
 
@@ -82,12 +78,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   }, [symbolStyle, usesSymbols])
   const result = useMemo(() => {
     try {
-      const geometry = reference
-        ? parseAtlasReference(reference)
-        : config.atlasDraft
-          ? parseAtlasReference(config.atlasDraft)
-          : geometryFromMap(generateMap(config))
-      return { geometry }
+      return { geometry: resolveAtlasViewGeometry(config, Boolean(reference)) }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
@@ -99,9 +90,10 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     setPainted(image ? { key: geometryKey, image, art } : undefined)
   }, [geometryKey])
   const terrain = useMemo(
-    () => (geometry ? painted && paintedState?.art?.version === 2
-      ? drawEnhancedAtlas(geometry, config.seed || 'atlas', painted, viewStyle, layers, sheet)
-      : drawTerrain(geometry, config.seed || 'atlas', sheet, layers, painted, viewStyle) : undefined),
+    () => geometry && renderAtlasViewTerrain({
+      geometry, seed: config.seed || 'atlas', style: viewStyle, layers, symbols: sheet,
+      artwork: painted && { image: painted, version: paintedState?.art?.version },
+    }),
     [geometry, config.seed, sheet, layers, viewStyle, painted, paintedState?.art],
   )
   const kmPerPixel =

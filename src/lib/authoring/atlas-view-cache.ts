@@ -9,6 +9,11 @@ const prefix = '/__storyforge_atlas_author_view__/'
 interface Entry { owner: string; art: AtlasPaintPackageV2; error?: string }
 const memory = new Map<string, Entry>()
 const queues = new Map<string, Promise<unknown>>()
+
+export function atlasViewOwnerKey(workspaceUid: string, worldNodeId: number) {
+  return workspaceUid + ':map:' + worldNodeId
+}
+
 function cacheKey(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {
   if (!owner || owner.length > 300) throw Error('地图视图缺少有效归属。')
   return prefix + encodeURIComponent(owner) + '/' + style + '/' + symbols
@@ -19,15 +24,17 @@ function serial<T>(key: string, task: () => Promise<T>): Promise<T> {
   void next.finally(() => { if (queues.get(key) === next) queues.delete(key) }).catch(() => undefined)
   return next
 }
-export async function readAtlasView(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle): Promise<Entry | undefined> {
+export async function readAtlasView(
+  owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle, options: { persistedOnly?: boolean } = {},
+): Promise<Entry | undefined> {
   const key = cacheKey(owner, style, symbols)
   await queues.get(key)?.catch(() => undefined)
-  if (memory.has(key)) return structuredClone(memory.get(key))
+  if (!options.persistedOnly && memory.has(key)) return structuredClone(memory.get(key))
   const value = await authorViewCache.get(key) as Entry | undefined
   if (!value) return undefined
   assertAtlasPaintPackageV2(value.art)
   if (value.owner !== owner || value.art.style !== style || value.art.symbols !== symbols) throw Error('本机增强图归属无效。')
-  memory.set(key, value)
+  if (!options.persistedOnly) memory.set(key, value)
   return structuredClone(value)
 }
 export function saveAtlasView(owner: string, art: AtlasPaintPackageV2): Promise<void> {

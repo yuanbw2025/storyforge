@@ -12,6 +12,7 @@ import {
 } from '../../lib/storyforge-mcp/channel'
 import type { Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
+import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
 
 interface Connection {
   app: McpApplication
@@ -52,6 +53,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
   storyforge_world_map_export_native: '导出已保存的世界地图',
+  storyforge_world_map_atlas_png: '导出所选画风和图层的地图 PNG',
+  storyforge_world_map_basemap_export: '导出已采纳的地图底图包',
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
@@ -66,6 +69,25 @@ const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停
 const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
   'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
   'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
+}
+const ATLAS_STYLES = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
+const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
+
+function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>; zh: boolean }) {
+  const changes = Object.entries(atlas.layers ?? {}) as [keyof AtlasLayers, boolean][]
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{zh ? ATLAS_STYLES[atlas.style] : atlas.style} · {zh ? ATLAS_SYMBOL_STYLES[atlas.symbols] : atlas.symbols}</p>
+    <p>{atlas.geometry === 'saved-reference'
+      ? (zh ? '使用已保存的参考地形' : 'Use the saved reference geometry')
+      : (zh ? '使用地图自动视图的地形' : 'Use the automatic atlas geometry')}</p>
+    {atlas.artHash
+      ? <p className="break-all">{zh ? '已采纳底图' : 'Adopted artwork'} <code>{atlas.artHash}</code></p>
+      : <p>{zh ? '程序原图' : 'Procedural original'}</p>}
+    {atlas.textScale != null && <p>{zh ? '地图文字大小' : 'Label size'} · {Math.round(atlas.textScale * 100)}%</p>}
+    {!!changes.length && <ul>{changes.map(([layer, shown]) => <li key={layer}>
+      {zh ? ATLAS_LAYER_LABELS[layer] : layer} · {shown ? (zh ? '显示' : 'Shown') : (zh ? '隐藏' : 'Hidden')}
+    </li>)}</ul>}
+  </div>
 }
 
 function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<McpApproval['sharing']>; zh: boolean }) {
@@ -148,6 +170,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
     </div>}
     {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
+    {approval.atlas && <AtlasConsent atlas={approval.atlas} zh={zh} />}
     {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}

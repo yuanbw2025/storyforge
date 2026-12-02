@@ -5,7 +5,7 @@ import { DEFAULT_ATLAS_LAYERS } from '../../lib/world-map/atlas/layers'
 import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
 import { atlasPaintGeometryHash, generateAtlasPaintPreview, readAtlasPaintFile, type AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
-import { ATLAS_PAINT_REVISION, atlasTerrainHash, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
+import { ATLAS_PAINT_REVISION, atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
 import { atlasImageConfig, atlasImageConnectionProblem, defaultAtlasImageConnection, readAtlasImageConnection,
   saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
 import { readAtlasView, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
@@ -140,7 +140,10 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     } catch { if (currentKey.current === capturedKey) setError('移除本机增强图失败，原图已保留，请重试。') }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
-  const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), '世界地图-增强底图.json')
+  const exportPackage = (art: AtlasPaintPreview) => {
+    const { blob, filename } = createAtlasPaintPackageDownload(art)
+    download(blob, filename)
+  }
   return <section aria-label="地图美术增强" className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
     <div className="flex flex-wrap items-center gap-3">
       <label>制作方式 <select aria-label="地图制作方式" value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {

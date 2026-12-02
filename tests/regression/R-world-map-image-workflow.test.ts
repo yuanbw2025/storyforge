@@ -99,6 +99,7 @@ describe('浏览器视图缓存不进入世界语义',()=>{
     fake.setFail(false);await store.saveAtlasView('workspace-b:map:2',art())
     expect((await store.readAtlasView('workspace-a:map:1','sketch','watercolor'))?.error).toMatch(/保存失败/)
     expect((await store.readAtlasView('workspace-a:map:1','sketch','watercolor'))?.art).toEqual(art())
+    expect(await store.readAtlasView('workspace-a:map:1','sketch','watercolor',{ persistedOnly: true })).toBeUndefined()
     expect(()=>assertAtlasPaintPackageV2({...art(),image:'data:image/svg+xml;base64,eA=='})).toThrow()
     expect(()=>assertAtlasPaintPackageV2({...art(),geometryHash:'wrong'})).toThrow()
     await store.removeAtlasView('workspace-a:map:1','sketch','watercolor')

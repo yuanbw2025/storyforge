@@ -1,4 +1,7 @@
 import type { CommunityWorldLicense, WorldPackageUse } from '../../src/lib/types/world-sharing'
+import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
+import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
+import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
 
@@ -6,6 +9,11 @@ type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
+type AtlasView = WorldNode & ExpectedRevision & {
+  style: AtlasViewStyle
+  symbols: AtlasSymbolStyle
+  geometry?: 'automatic' | 'saved-reference'
+}
 type Release = { releaseId: number; releaseHash: string }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
@@ -56,6 +64,9 @@ export interface McpToolArguments {
   storyforge_world_map_adopt: RequestKey & Candidate
   storyforge_world_map_reject: RequestKey & Candidate
   storyforge_world_map_export_native: RequestKey & WorldNode & ExpectedRevision & { format: 'png' | 'json' }
+  storyforge_world_map_atlas_describe: AtlasView
+  storyforge_world_map_atlas_png: RequestKey & AtlasView & { layers?: Partial<AtlasLayers>; textScale?: number; artHash?: string }
+  storyforge_world_map_basemap_export: RequestKey & AtlasView & { artHash: string }
   storyforge_world_release_list: { beforeVersion?: number }
   storyforge_world_release_describe: Release
   storyforge_world_release_search: Release & { query?: string; cursor?: string }

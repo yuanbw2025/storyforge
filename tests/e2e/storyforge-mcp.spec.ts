@@ -39,6 +39,23 @@ async function invoke(client: Client, name: string, args: Record<string, unknown
   return response.structuredContent as unknown as ToolResponse
 }
 
+interface McpTestAttachment { id: string; size: number; sha256: string; mimeType: string }
+
+async function readMcpAttachment(client: Client, file: McpTestAttachment) {
+  let offset: number | null = 0
+  const chunks: Buffer[] = []
+  while (offset !== null) {
+    const part = await invoke(client, 'attachment_read', { attachmentId: file.id, offset, length: 49_152 })
+    expect(part.state).toBe('available')
+    chunks.push(Buffer.from(part.result?.data as string, 'base64'))
+    offset = part.result?.nextOffset as number | null
+  }
+  const bytes = Buffer.concat(chunks)
+  expect(bytes).toHaveLength(file.size)
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(file.sha256)
+  return bytes
+}
+
 async function waitForOperation(client: Client, operationId: string, state: string) {
   let result: ToolResponse | undefined
   await expect.poll(async () => {
@@ -528,18 +545,8 @@ test('MCP preserves the native world package declaration through sharing, read-o
   async function readExport(client: Client, operation: ToolResponse) {
     await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     const receipt = await waitForOperation(client, operation.operationId!, 'completed')
-    const file = receipt.result?.attachment as { id: string; size: number; sha256: string }
-    let offset: number | null = 0
-    const chunks: Buffer[] = []
-    while (offset !== null) {
-      const part = await invoke(client, 'attachment_read', { attachmentId: file.id, offset, length: 49_152 })
-      expect(part.state).toBe('available')
-      chunks.push(Buffer.from(part.result?.data as string, 'base64'))
-      offset = part.result?.nextOffset as number | null
-    }
-    const bytes = Buffer.concat(chunks)
-    expect(bytes).toHaveLength(file.size)
-    expect(createHash('sha256').update(bytes).digest('hex')).toBe(file.sha256)
+    const file = receipt.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
     return { bytes, receipt, file }
   }
 
@@ -784,6 +791,112 @@ test('MCP updates native metadata using the exact work or world owner and reject
     } finally {
       await client.close()
     }
+  }
+})
+
+test('MCP renders requested atlas layers and exports only the exact valid local basemap', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '有原图和底图的世界')
+  const wrong = await createFixture(page, 'world-engine', '独立地图资料')
+  const native = await page.evaluate(async ({ projectId, worldNodeId }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+    const { useWorldNodeStore } = await load<typeof import('../../src/stores/world-node')>('/storyforge/src/stores/world-node.ts')
+    const { atlasTerrainHash } = await load<typeof import('../../src/lib/world-map/atlas/paint-package')>('/storyforge/src/lib/world-map/atlas/paint-package.ts')
+    const { atlasViewOwnerKey, saveAtlasView } = await load<typeof import('../../src/lib/authoring/atlas-view-cache')>('/storyforge/src/lib/authoring/atlas-view-cache.ts')
+    const geometry = {
+      version: 1 as const, width: 640, height: 360,
+      features: [
+        { kind: 'land', name: '雨屿', rank: 0, points: [[50, 140], [240, 40], [500, 72], [530, 270], [320, 300], [61, 232]] },
+        { kind: 'city', name: '渡风城', rank: 1, points: [[278, 173]] },
+        { kind: 'ridge', name: '霜崖', rank: 2, points: [[290, 89], [380, 100], [400, 129]] },
+        { kind: 'river', name: '葛河', rank: 1, points: [[290, 89], [278, 173], [320, 300]] },
+      ],
+    } as Parameters<typeof atlasTerrainHash>[0]
+    const reference = structuredClone(geometry)
+    reference.features[2].points[0] = [190, 89]
+    const seed = 'mcp-atlas-view-fixture'
+    await useWorldNodeStore.getState().updateNode(worldNodeId, {
+      mapConfigJSON: JSON.stringify({ seed, mapName: '雨屿', atlasDraft: geometry, atlasReference: reference }),
+    })
+    const owner = await resolveWorkspaceOwnership(projectId)
+    const ownerKey = atlasViewOwnerKey(owner.project.workspaceUid, worldNodeId)
+    const artCanvas = document.createElement('canvas')
+    artCanvas.width = geometry.width
+    artCanvas.height = geometry.height
+    const context = artCanvas.getContext('2d')!
+    context.fillStyle = '#805e49'
+    context.fillRect(0, 0, artCanvas.width, artCanvas.height)
+    const art = {
+      kind: 'storyforge.atlas-paint' as const, version: 2 as const,
+      geometryHash: await atlasTerrainHash(geometry, seed),
+      style: 'painted' as const, symbols: 'ink' as const, image: artCanvas.toDataURL('image/png'),
+      rendering: 'masked-v2' as const, source: { provider: 'fixture', model: 'local painted fixture', createdAt: 1, promptRevision: 'fixture' },
+    }
+    await saveAtlasView(ownerKey, art)
+    return { ownerKey, art }
+  }, { projectId: source.projectId, worldNodeId: source.worldNodeId })
+  await page.goto('./home/settings?project=' + source.projectId)
+  const client = await connect(page, '授权读取当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const view = await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })
+    const args = { worldNodeId: source.worldNodeId, style: 'painted', symbols: 'ink', expectedRevision: view.result?.revision }
+    expect((await invoke(client, 'world_map_atlas_describe', { ...args, worldNodeId: wrong.worldNodeId })).state).toBe('not_available')
+    const atlas = await invoke(client, 'world_map_atlas_describe', args)
+    const artHash = (atlas.result?.artwork as { artHash: string }).artHash
+    expect(atlas.result).toMatchObject({
+      terrainHash: native.art.geometryHash, hasSavedReference: true, revision: args.expectedRevision,
+      artwork: { state: 'adopted', artHash: expect.stringMatching(/^[a-f0-9]{64}$/) },
+    })
+    const reference = await invoke(client, 'world_map_atlas_describe', { ...args, geometry: 'saved-reference' })
+    expect(reference.result).toMatchObject({ geometry: 'saved-reference', artwork: { state: 'stale' } })
+    expect(reference.result?.terrainHash).not.toBe(native.art.geometryHash)
+    const wrongExport = await invoke(client, 'world_map_basemap_export', {
+      ...args, geometry: 'saved-reference', artHash, requestKey: 'old-map-art-exact',
+    })
+    expect(wrongExport.state).toBe('conflict')
+
+    const baseline = await invoke(client, 'world_map_atlas_png', {
+      ...args, style: 'illustrated', layers: { rivers: false }, textScale: 1.4, requestKey: 'selected-map-render',
+    })
+    expect(baseline).toMatchObject({ state: 'awaiting_author' })
+    await expect(dialog.getByText('河流 · 隐藏', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('程序原图', { exact: true })).toBeVisible()
+    await approve()
+    const procedural = await waitForOperation(client, baseline.operationId!, 'completed')
+    expect(procedural.result).toMatchObject({
+      style: 'illustrated', artHash: null, terrainHash: native.art.geometryHash, layers: { rivers: false },
+      textScale: 1.4, bundledSymbolsLoaded: true,
+    })
+    const png = await readMcpAttachment(client, procedural.result?.attachment as McpTestAttachment)
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+
+    const exported = await invoke(client, 'world_map_basemap_export', { ...args, artHash, requestKey: 'adopted-map-art' })
+    await approve()
+    const packageResult = await waitForOperation(client, exported.operationId!, 'completed')
+    const original = await readMcpAttachment(client, packageResult.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(original.toString())).toEqual(native.art)
+    const enhanced = await invoke(client, 'world_map_atlas_png', { ...args, artHash, requestKey: 'native-enhanced-map' })
+    await approve()
+    const rendered = await waitForOperation(client, enhanced.operationId!, 'completed')
+    expect(rendered.result).toMatchObject({ style: 'painted', artHash, terrainHash: native.art.geometryHash })
+    const enhancedPng = await readMcpAttachment(client, rendered.result?.attachment as McpTestAttachment)
+    expect(enhancedPng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+
+    const pending = await invoke(client, 'world_map_basemap_export', { ...args, artHash, requestKey: 'updated-map-art' })
+    await page.evaluate(async ({ ownerKey, art }) => {
+      const url = '/storyforge/src/lib/storage/author-view-cache.ts'
+      const { authorViewCache } = await import(url) as typeof import('../../src/lib/storage/author-view-cache')
+      const key = '/__storyforge_atlas_author_view__/' + encodeURIComponent(ownerKey) + '/' + art.style + '/' + art.symbols
+      await authorViewCache.put(key, { owner: ownerKey, art: { ...art, source: { ...art.source, createdAt: 2 } } })
+    }, native)
+    await approve()
+    await waitForOperation(client, pending.operationId!, 'conflict')
+  } finally {
+    await client.close()
   }
 })
 

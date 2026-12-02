@@ -23,6 +23,14 @@ const libraryKind = z.enum(['world', 'longform', 'short-novel', 'screenplay', 'c
 const worldPackageUses = z.strictObject(Object.fromEntries(['world-remix', ...productType.options].map(use => [use, z.boolean()])))
   .refine(uses => Object.values(uses).some(Boolean))
 const worldPackageLicense = z.enum(['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-NC-4.0', 'ALL-RIGHTS-RESERVED'])
+const atlasView = {
+  ...worldNode, expectedRevision: hash, style: z.enum(['sketch', 'illustrated', 'painted']),
+  symbols: z.enum(['watercolor', 'ink']), geometry: z.enum(['automatic', 'saved-reference']).optional(),
+}
+const atlasLayers = z.strictObject(Object.fromEntries([
+  'terrain', 'coastlines', 'rivers', 'roads', 'borders', 'provinces', 'stateLabels', 'burgIcons', 'burgLabels',
+  'scaleBar', 'vignette', 'mountains', 'forests', 'fortresses', 'walls', 'passages', 'rifts', 'waterBodies',
+].map(layer => [layer, z.boolean().optional()])))
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -147,6 +155,16 @@ const registry = Object.freeze({
   storyforge_world_map_export_native: tool(workspace, 'Export the saved native world map',
     'Export the saved map at the supplied revision with StoryForge’s native PNG renderer or read its exact saved configuration as JSON. Read the resulting attachment in chunks.',
     { requestKey, ...worldNode, expectedRevision: hash, format: z.enum(['png', 'json']) }, { readOnlyHint: true }),
+  storyforge_world_map_atlas_describe: tool(workspace, 'Check the saved atlas and its adopted artwork',
+    'Read the exact atlas terrain and the current local basemap state for the selected painting style and symbols.',
+    atlasView, { readOnlyHint: true }),
+  storyforge_world_map_atlas_png: tool(workspace, 'Render a styled atlas PNG from the saved map',
+    'After author approval, use StoryForge’s atlas renderer with the selected geometry, painting style, symbols and overlays. Supply the exact art hash to include an adopted basemap. Omitting it renders the procedural original.',
+    { requestKey, ...atlasView, layers: atlasLayers.optional(), textScale: z.number().min(1).max(1.8).optional(), artHash: hash.optional() },
+    { readOnlyHint: true }),
+  storyforge_world_map_basemap_export: tool(workspace, 'Export the atlas’s adopted basemap package',
+    'Ask the author to disclose the original native basemap JSON for the exact adopted artwork. A stale package is unavailable for this terrain.',
+    { requestKey, ...atlasView, artHash: hash }, { readOnlyHint: true }),
   storyforge_world_release_list: tool(workspace, 'List the world’s published versions',
     'List immutable published versions from the authorized independent world. Use a release ID and hash to browse resources.',
     { beforeVersion: id.optional() }, { readOnlyHint: true }),

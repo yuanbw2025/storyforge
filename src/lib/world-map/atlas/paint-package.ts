@@ -2,6 +2,7 @@ import { hashCanonicalValue } from '../../agent/run/hash'
 import type { AtlasGeometry } from './geometry'
 import type { AtlasViewStyle } from './view-style'
 import type { AtlasSymbolStyle } from './symbols'
+import type { AtlasPaintPreview } from './paint-preview'
 
 export const ATLAS_PAINT_REVISION = 'atlas-masked-20261119-v2'
 export interface AtlasPaintPackageV2 {
@@ -13,6 +14,13 @@ export interface AtlasPaintPackageV2 {
   image: string
   rendering: 'masked-v2'
   source: { provider: string; model: string; createdAt: number; promptRevision: string }
+}
+
+export function createAtlasPaintPackageDownload(pkg: AtlasPaintPreview) {
+  return {
+    filename: '世界地图-增强底图.json',
+    blob: new Blob([JSON.stringify(pkg)], { type: 'application/json' }),
+  }
 }
 /** Labels, routes and settlement edits are independent overlays. Only material geography
  * invalidates a painted surface. Cold-ridge classification currently follows the native renderer. */

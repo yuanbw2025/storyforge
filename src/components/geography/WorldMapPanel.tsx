@@ -19,6 +19,7 @@ import {
   type WorldMapConfigCandidateV1,
 } from '../../lib/agent/run/world-map-config-durable'
 import { resolveScopeLike } from '../../lib/workspace/scope'
+import { atlasViewOwnerKey } from '../../lib/authoring/atlas-view-cache'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import type { MapGenConfig } from '../../lib/world-map/engine'
 import { WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
@@ -389,7 +390,7 @@ export default function WorldMapPanel({ project }: Props) {
           }>
             {viewMode === 'atlas' && voronoiConfig
               ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference}
-                  ownerKey={project.workspaceUid && activeWorldId != null ? project.workspaceUid + ':map:' + activeWorldId : undefined}
+                  ownerKey={project.workspaceUid && activeWorldId != null ? atlasViewOwnerKey(project.workspaceUid, activeWorldId) : undefined}
                   navigation={<select aria-label="选择地图" value={activeWorldId ?? ''}
                     className="bg-bg-base border border-border rounded px-2 py-1 max-w-64"
                     onChange={event => useWorldNodeStore.getState().setActiveWorld(Number(event.target.value))}>
