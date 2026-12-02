@@ -28,7 +28,8 @@ export interface McpWindowMessage {
 
 export function canConnectStoryForgeMcp(): boolean {
   return Boolean(window.storyforgeClient?.mcp || (
-    import.meta.env.DEV && location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    (import.meta.env.DEV || import.meta.env.MODE === 'portable') && location.protocol === 'http:'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   ))
 }
 

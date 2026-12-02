@@ -22,6 +22,9 @@ def build(target):
         raise RuntimeError('Package staging already exists; use a fresh release directory.')
     if not (ROOT / 'dist/index.html').is_file():
         raise RuntimeError('Run npm run build first.')
+    mcp_runtime = ROOT / 'dist' / 'storyforge-mcp-runtime'
+    if not all((mcp_runtime / name).is_file() for name in ['browser-host.mjs', 'stdio.mjs']):
+        raise RuntimeError('Run npm run build:portable to bundle the local MCP runtime.')
     filename = f'node-v{NODE_VERSION}-{platform}.{extension}'
     base = f'https://nodejs.org/dist/v{NODE_VERSION}/'
     checks = urllib.request.urlopen(base + 'SHASUMS256.txt', timeout=60).read().decode()
@@ -30,7 +33,8 @@ def build(target):
     if hashlib.sha256(archive).hexdigest() != expected:
         raise RuntimeError('Node runtime checksum mismatch.')
     staging.mkdir(parents=True)
-    shutil.copytree(ROOT / 'dist', staging / 'web')
+    shutil.copytree(ROOT / 'dist', staging / 'web', ignore=shutil.ignore_patterns('storyforge-mcp-runtime'))
+    shutil.copytree(mcp_runtime, staging / 'scripts' / 'storyforge-mcp')
     (staging / 'runtime').mkdir()
     archive_root = f'node-v{NODE_VERSION}-{platform}'
     if extension == 'zip':

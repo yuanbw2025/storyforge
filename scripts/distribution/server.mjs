@@ -16,11 +16,14 @@ function finish(res, status, text) {
   res.end(text)
 }
 export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web'), proxies = providerProxies, requestProvider = httpsRequest, readDiagnostics = readLauncherFailure,
-  localTtsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..') } = {}) {
+  localTtsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), browserMcp } = {}) {
   const codexMiddleware = []
   const server = createServer((req, res) => {
-    void handle(req, res).catch(() => { if (!res.headersSent) finish(res, 500, 'Local service error.'); else res.destroy() })
+    const next = () => { void handle(req, res).catch(() => { if (!res.headersSent) finish(res, 500, 'Local service error.'); else res.destroy() }) }
+    if (mcpHandler) mcpHandler(req, res, next)
+    else next()
   })
+  const mcpHandler = browserMcp?.(server)
   // Reuse the governed, lazy Codex bridge; never create a second AI transport.
   localCodexPlugin().configureServer({ middlewares: { use: fn => codexMiddleware.push(fn) }, httpServer: server })
   // Desktop supplies its fixed, unpacked resource root. Python cannot execute
@@ -117,7 +120,9 @@ function isDirectEntrypoint() {
 }
 if (isDirectEntrypoint()) {
   monitorLauncherFailures()
-  const server = createPortableServer()
+  const { installStoryForgeBrowserMcp } = await import('../storyforge-mcp/browser-host.mjs')
+  const launch = { command: process.execPath, args: [fileURLToPath(new URL('../storyforge-mcp/stdio.mjs', import.meta.url))], env: {} }
+  const server = createPortableServer({ browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
   server.on('error', error => { recordLauncherFailure(error); console.error(error.code === 'EADDRINUSE' ? 'Port 1111 is already in use. Close the previous StoryForge window/service and try again. The port will not change, preserving browser storage.' : 'Unable to start the local service.'); process.exitCode = 1 })
   let endSession = () => {}
   server.listen(1111, '127.0.0.1', () => {

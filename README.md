@@ -240,7 +240,7 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 ### 从 Codex 或 IDE 连接 StoryForge
 
-在源码开发版或桌面安装版的 **设置 → StoryForge MCP** 中，为本机客户端授权。要创建工作区或导入备份，请从通用设置选择相应授权。要操作已有项目，请从该工作区的设置授权读取或操作。
+在源码开发版、桌面安装版或便携版的 **设置 → StoryForge MCP** 中，为本机客户端授权。要创建工作区或导入备份，请从通用设置选择相应授权。要操作已有项目，请从该工作区的设置授权读取或操作。
 
 - **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
 - **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。

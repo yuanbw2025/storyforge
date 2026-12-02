@@ -7,6 +7,9 @@ import { request, createServer } from 'node:http'
 import { createPortableServer } from './server.mjs'
 import { providerProxies } from './proxies.mjs'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 test('embedding the server tolerates packaged-app debug and post-update arguments', () => {
   for (const flag of ['--inspect=0', '--updated', '--force-run']) {
@@ -15,6 +18,47 @@ test('embedding the server tolerates packaged-app debug and post-update argument
     assert.equal(child.status, 0, child.stderr)
     assert.equal(child.stdout, '')
   }
+})
+
+test('portable MCP uses the packaged standalone Node entry and authorized browser endpoint', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'StoryForge portable 工程 '))
+  const runtime = join(root, 'scripts', 'storyforge-mcp')
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const builder = fileURLToPath(new URL('../storyforge-mcp/build-portable.mjs', import.meta.url))
+  const built = spawnSync(process.execPath, [builder, runtime], { encoding: 'utf8', timeout: 10_000 })
+  assert.equal(built.status, 0, built.stderr)
+  const launch = { command: process.execPath, args: [join(runtime, 'stdio.mjs')], env: {} }
+  const { installStoryForgeBrowserMcp } = await import(pathToFileURL(join(runtime, 'browser-host.mjs')).href)
+  const server = createPortableServer({ browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
+  t.after(() => { server.closeAllConnections(); server.close() })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const origin = 'http://127.0.0.1:' + server.address().port
+  const endpoint = origin + '/storyforge/__storyforge_mcp/v1'
+  const requestBrowser = (verb, body, token, sender = origin) => fetch(endpoint + '/browser/' + verb, {
+    method: 'POST', body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', Origin: sender, 'Sec-Fetch-Site': 'same-origin',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+  })
+  const denied = await requestBrowser('open', { scope: 'project-import' }, undefined, 'https://foreign.test')
+  assert.equal(denied.status, 403)
+  const response = await requestBrowser('open', { scope: 'project-import' })
+  assert.equal(response.status, 200)
+  const grant = await response.json()
+  assert.deepEqual(grant.launch, launch)
+  const client = new Client({ name: 'storyforge-portable-node', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StdioClientTransport({ ...launch, cwd: root, env: {
+    STORYFORGE_MCP_ENDPOINT: grant.endpoint, STORYFORGE_MCP_TOKEN: grant.accessToken,
+  } }))
+  const { tools } = await client.listTools()
+  assert.ok(tools.some(tool => tool.name === 'storyforge_project_import_original'))
+  const call = client.callTool({ name: 'storyforge_project_import_backup', arguments: { requestKey: 'portable-original-native' } })
+  const delivery = await (await requestBrowser('receive', {}, grant.browserToken)).json()
+  assert.equal(delivery.name, 'storyforge_project_import_backup')
+  const observed = { state: 'awaiting_author' }
+  const reply = await requestBrowser('reply', { deliveryId: delivery.deliveryId, result: observed }, grant.browserToken)
+  assert.equal(reply.status, 200)
+  assert.deepEqual((await call).structuredContent, observed)
 })
 
 function get(port, path, headers = {}, method = 'GET') {
