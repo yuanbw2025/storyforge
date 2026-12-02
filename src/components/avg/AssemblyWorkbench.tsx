@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { avgAudioProcessingExecutionReadyV1 } from '../../lib/avg/audio-production-brief'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { AvgPresentationCue, FrozenRuntimeMediaAssetV2, ProductMediaKind, WorkspaceScope } from '../../lib/types'
@@ -41,6 +42,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   scope:WorkspaceScope;productionId:number|null;page:string;onSource:()=>void;onPreviewStarted:(sessionId:number)=>void;
   onRegisterFlush?:(flush:(()=>Promise<void>)|null)=>void;soundLocalRepairEnabled?:boolean
 }) {
+  const { lang } = useTranslation()
   const [view,setView]=useState<View|null>(null),[model,setModel]=useState<AvgAuthorWorkspaceV1>(()=>createAvgAuthoringPresetV1())
   const [section,setSection]=useState<Section>(sectionForPage(page)),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false)
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[sceneKey,setSceneKey]=useState('')
@@ -387,7 +389,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         <ol><li>保存编辑草稿，核对冻结世界与场景/媒资清单。</li><li>准备制作方案并明确开始，逐项查看、确认候选。</li><li>执行组装，检查实际舞台；修订生成新 Build，旧预览和存档保留。</li></ol>
         <p>场景 {model.systemPlan.scenes.length} 个 · 媒资 {assets.length} 项 · {visualPlanning?`已保存 ${visualPlanning.scope.templates.length} 项专业视觉用途，模型与图片调用按明确开始后的实际记录计量；专业故事调用为 0。`:soundPlanning?`已保存 ${avgSoundProductionTemplates(soundPlanning).length} 项声音用途；模型与本机音乐按明确开始后的实际记录计量，专业故事调用为 0。`:model.mediaBatch||model.voiceProduction?`已配置 ${model.mediaBatch?.requirements.length??0} 项图片需求${model.voiceProduction?'及逐句配音需求':''}，生成须另行明确开始；专业故事调用为 0。`:'本流程模型/媒资生成调用为 0。'}</p>
         <div className="avg-actions"><button className="lf-action" disabled={!!visualPlanning||!!(model.soundProduction||model.soundLocalRepair)&&!avgSoundProductionExecutionReadyV1()||!readyForStage||!view.draft.editorJson||!view.draft.worldReleaseId||activeBuild||mediaPending||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision});await reload();setNotice('制作方案已准备，请核对后明确开始。')})}>{frozen?'准备新版本方案':'准备制作方案'}</button>
-          <button className="lf-action lf-action-primary" disabled={!visualStartReady||!soundStartReady||!readyForStage||details?.production.status!=='brief-ready'||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await startAvgAssemblyV1({scope,productionId:details!.production.id!,expectedBriefHash:details!.brief!.briefHash});await reload();setNotice('已明确开始，等待逐项作者确认。')})}>确认方案并开始组装</button>
+          <button className="lf-action lf-action-primary" disabled={!visualStartReady||!soundStartReady||!readyForStage||details?.production.status!=='brief-ready'||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await startAvgAssemblyV1({scope,productionId:details!.production.id!,expectedBriefHash:details!.brief!.briefHash,locale:lang});await reload();setNotice('已明确开始，等待逐项作者确认。')})}>确认方案并开始组装</button>
           {frozen&&<button className="lf-action" disabled={busy||jsonPending} onClick={()=>edit(next=>{next.basePreviewHash=build!.previewHash})}>以此预览开始修订</button>}
         </div>
         {(mediaBatch||visualPlanning||soundPlanning)&&<p>确认系统与全部脚本后，到素材分区执行本批方案和媒资任务；逐项观察、选用并配置演出后，再返回此页确认并生成预览。</p>}{details?.brief&&<details><summary>当前制作方案与投入边界</summary><pre>{JSON.stringify(JSON.parse(details.brief.briefJson),null,2)}</pre></details>}

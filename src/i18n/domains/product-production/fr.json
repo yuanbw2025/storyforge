@@ -1644,5 +1644,22 @@
   "avgPlanning79": "[avg-sound-plan] La proposition reçue est obsolète ; sa réponse originale est conservée et ne sera pas redemandée",
   "avgPlanning80": "[avg-sound-plan] La route textuelle réelle diffère du lien figé",
   "avgPlanning81": "[avg-sound-plan] L'instantané de l'entrée réelle n'est pas unique",
-  "avgPlanning82": "Proposition sonore du modèle invalide"
+  "avgPlanning82": "Proposition sonore du modèle invalide",
+  "avgStart0": "[avg] Le plan de production a changé ; vérifiez-le de nouveau",
+  "avgStart1": "[avg] Le nouvel espace de médias de référence n'est pas encore activé",
+  "avgStart2": "[avg-sound-repair] Les exigences de correction diffèrent du plan figé ; l'ancien démarrage sonore ne peut servir de repli",
+  "avgStart3": "[avg-sound] Ce plan n'inclut pas les exigences sonores enregistrées ; préparez un nouveau plan de production",
+  "avgStart4": "[avg-voice] Le brouillon contient un lot de voix ; préparez un plan de production correspondant",
+  "avgStart5": "[avg-voice-process] Les exigences de volume diffèrent du plan de production ; revérifiez le plan",
+  "avgStart6": "[avg-voice-process] Le traitement local du volume n'est pas encore activé",
+  "avgStart7": "[avg-voice] La production de voix n'est pas encore activée",
+  "avgStart8": "[avg-voice] Le brouillon ne contient pas le lot vocal figé exact",
+  "avgStart9": "[avg-voice-repair] Les exigences de correction de réplique sans requête ont changé ; un réenregistrement ordinaire ne peut démarrer",
+  "avgStart10": "[avg-voice] Le lot vocal, la voix, l'interprétation ou la route a changé ; revérifiez le plan de production",
+  "avgStart11": "[avg-media] Le brouillon contient un lot de médias à produire ; préparez un plan correspondant",
+  "avgStart12": "[avg-media] La production expérimentale d'images n'est pas activée",
+  "avgStart13": "[avg-media] Le lot de médias a changé ; revérifiez le plan de production",
+  "avgStart14": "[avg-process] Le brouillon de traitement diffère du plan figé ; vérifiez-le de nouveau",
+  "avgStart15": "[avg] Les listes de scènes, médias ou sources ont changé ; préparez un nouveau plan de production",
+  "avgStart16": "[avg] La base de révision de l'assemblage diffère de la filiation réelle du Build ; préparez un nouveau plan"
 }

@@ -1644,5 +1644,22 @@
   "avgPlanning79": "[avg-sound-plan] The received proposal is stale; its original response is retained and will not be requested again",
   "avgPlanning80": "[avg-sound-plan] Actual text route differs from the frozen binding",
   "avgPlanning81": "[avg-sound-plan] Actual input snapshot is not unique",
-  "avgPlanning82": "Invalid sound model proposal"
+  "avgPlanning82": "Invalid sound model proposal",
+  "avgStart0": "[avg] The production plan has changed; review it again",
+  "avgStart1": "[avg] The new reference-media workbench is not enabled yet",
+  "avgStart2": "[avg-sound-repair] Repair requirements differ from the frozen plan; the original sound start cannot be used as fallback",
+  "avgStart3": "[avg-sound] This plan does not include the saved sound requirements; prepare a new production plan",
+  "avgStart4": "[avg-voice] The draft includes a voice batch; prepare a matching production plan",
+  "avgStart5": "[avg-voice-process] Volume requirements differ from the production plan; review the plan again",
+  "avgStart6": "[avg-voice-process] Local volume processing is not enabled yet",
+  "avgStart7": "[avg-voice] Voice production is not enabled yet",
+  "avgStart8": "[avg-voice] The draft lacks the exact frozen voice batch",
+  "avgStart9": "[avg-voice-repair] Zero-request line-repair requirements have changed; an ordinary rerecording cannot be started",
+  "avgStart10": "[avg-voice] The voice batch, voice, performance or route has changed; review the production plan again",
+  "avgStart11": "[avg-media] The draft contains a pending media batch; prepare a matching production plan",
+  "avgStart12": "[avg-media] Experimental image production is not enabled",
+  "avgStart13": "[avg-media] The media batch has changed; review the production plan again",
+  "avgStart14": "[avg-process] The processing draft differs from the frozen plan; review it again",
+  "avgStart15": "[avg] Scene, media or source lists have changed; prepare a new production plan",
+  "avgStart16": "[avg] The assembly revision baseline differs from the actual Build lineage; prepare a new plan"
 }

@@ -8,6 +8,13 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('AVG Start captures the chosen locale only when its actual authorization path changes', () => {
+  for (const path of ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx', 'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts']) {
+    assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'), path)
+  }
+  assert.ok(!plan(['src/i18n/domains/product-production/fr.json'], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'))
+})
+
 test('AVG planning columns stay pure while execution changes retain shared English admission and reuse checks', () => {
   for (const path of ['src/lib/avg/visual-planning-roles.ts', 'src/lib/avg/sound-planning-admission.ts', 'src/lib/avg/visual-planning-executor-v5.ts']) {
     const selected = plan([path], present)

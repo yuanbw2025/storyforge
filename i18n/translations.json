@@ -217471,6 +217471,176 @@
       "Ungültiger Klangmodellvorschlag",
       "Proposta sonora del modello non valida",
       "Propuesta de sonido del modelo no válida"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart0",
+      "[avg] 制作方案已变化，请重新核对",
+      "[avg] The production plan has changed; review it again",
+      "[avg] Le plan de production a changé ; vérifiez-le de nouveau",
+      "[avg] Der Produktionsplan hat sich geändert; erneut prüfen",
+      "[avg] Il piano di produzione è cambiato; verificalo di nuovo",
+      "[avg] El plan de producción ha cambiado; revísalo de nuevo"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart1",
+      "[avg] 新版参考媒资工作台尚未开放",
+      "[avg] The new reference-media workbench is not enabled yet",
+      "[avg] Le nouvel espace de médias de référence n'est pas encore activé",
+      "[avg] Die neue Arbeitsfläche für Referenzmedien ist noch nicht freigeschaltet",
+      "[avg] Il nuovo ambiente per i materiali di riferimento non è ancora attivo",
+      "[avg] El nuevo espacio de materiales de referencia aún no está habilitado"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart2",
+      "[avg-sound-repair] 返修要求与冻结方案不一致，不能回退原声音开始",
+      "[avg-sound-repair] Repair requirements differ from the frozen plan; the original sound start cannot be used as fallback",
+      "[avg-sound-repair] Les exigences de correction diffèrent du plan figé ; l'ancien démarrage sonore ne peut servir de repli",
+      "[avg-sound-repair] Korrekturanforderungen weichen vom eingefrorenen Plan ab; kein Rückgriff auf den ursprünglichen Klangstart",
+      "[avg-sound-repair] I requisiti di correzione differiscono dal piano congelato; non si può ripiegare sull'avvio sonoro originale",
+      "[avg-sound-repair] Los requisitos de corrección difieren del plan congelado; no puede usarse el inicio de sonido original como alternativa"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart3",
+      "[avg-sound] 已保存声音需求尚未包含在本方案中，请重新准备制作方案",
+      "[avg-sound] This plan does not include the saved sound requirements; prepare a new production plan",
+      "[avg-sound] Ce plan n'inclut pas les exigences sonores enregistrées ; préparez un nouveau plan de production",
+      "[avg-sound] Dieser Plan enthält die gespeicherten Klanganforderungen nicht; neuen Produktionsplan vorbereiten",
+      "[avg-sound] Il piano non include i requisiti sonori salvati; prepara un nuovo piano di produzione",
+      "[avg-sound] Este plan no incluye los requisitos de sonido guardados; prepara un nuevo plan de producción"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart4",
+      "[avg-voice] 草稿已包含配音批次，请重新准备匹配的制作方案",
+      "[avg-voice] The draft includes a voice batch; prepare a matching production plan",
+      "[avg-voice] Le brouillon contient un lot de voix ; préparez un plan de production correspondant",
+      "[avg-voice] Der Entwurf enthält einen Sprachstapel; passenden Produktionsplan vorbereiten",
+      "[avg-voice] La bozza contiene un lotto vocale; prepara un piano di produzione corrispondente",
+      "[avg-voice] El borrador incluye un lote de voces; prepara un plan de producción correspondiente"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart5",
+      "[avg-voice-process] 音量要求与制作方案不一致，请重新核对方案",
+      "[avg-voice-process] Volume requirements differ from the production plan; review the plan again",
+      "[avg-voice-process] Les exigences de volume diffèrent du plan de production ; revérifiez le plan",
+      "[avg-voice-process] Lautstärkeanforderungen weichen vom Produktionsplan ab; Plan erneut prüfen",
+      "[avg-voice-process] I requisiti di volume differiscono dal piano di produzione; verifica di nuovo il piano",
+      "[avg-voice-process] Los requisitos de volumen difieren del plan de producción; revísalo de nuevo"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart6",
+      "[avg-voice-process] 本地音量加工尚未开放",
+      "[avg-voice-process] Local volume processing is not enabled yet",
+      "[avg-voice-process] Le traitement local du volume n'est pas encore activé",
+      "[avg-voice-process] Lokale Lautstärkeverarbeitung ist noch nicht freigeschaltet",
+      "[avg-voice-process] L'elaborazione locale del volume non è ancora attiva",
+      "[avg-voice-process] El procesamiento local de volumen aún no está habilitado"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart7",
+      "[avg-voice] 配音生产尚未开放",
+      "[avg-voice] Voice production is not enabled yet",
+      "[avg-voice] La production de voix n'est pas encore activée",
+      "[avg-voice] Sprachproduktion ist noch nicht freigeschaltet",
+      "[avg-voice] La produzione vocale non è ancora attiva",
+      "[avg-voice] La producción de voces aún no está habilitada"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart8",
+      "[avg-voice] 草稿缺少冻结的准确配音批次",
+      "[avg-voice] The draft lacks the exact frozen voice batch",
+      "[avg-voice] Le brouillon ne contient pas le lot vocal figé exact",
+      "[avg-voice] Dem Entwurf fehlt der exakte eingefrorene Sprachstapel",
+      "[avg-voice] Alla bozza manca il lotto vocale congelato esatto",
+      "[avg-voice] El borrador carece del lote exacto de voces congelado"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart9",
+      "[avg-voice-repair] 单句零请求返修要求已变化，不能按普通重录开始",
+      "[avg-voice-repair] Zero-request line-repair requirements have changed; an ordinary rerecording cannot be started",
+      "[avg-voice-repair] Les exigences de correction de réplique sans requête ont changé ; un réenregistrement ordinaire ne peut démarrer",
+      "[avg-voice-repair] Anforderungen der Zeilenkorrektur ohne Anfrage haben sich geändert; keine gewöhnliche Neuaufnahme starten",
+      "[avg-voice-repair] I requisiti di correzione della battuta senza richieste sono cambiati; non è possibile avviare una normale nuova registrazione",
+      "[avg-voice-repair] Han cambiado los requisitos de corrección de una línea sin solicitudes; no puede iniciarse una regrabación normal"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart10",
+      "[avg-voice] 配音批次、音色、演法或路由已变化，请重新核对制作方案",
+      "[avg-voice] The voice batch, voice, performance or route has changed; review the production plan again",
+      "[avg-voice] Le lot vocal, la voix, l'interprétation ou la route a changé ; revérifiez le plan de production",
+      "[avg-voice] Sprachstapel, Stimme, Darbietung oder Route hat sich geändert; Produktionsplan erneut prüfen",
+      "[avg-voice] Lotto vocale, voce, interpretazione o rotta cambiati; verifica di nuovo il piano di produzione",
+      "[avg-voice] Han cambiado el lote vocal, la voz, la interpretación o la ruta; revisa de nuevo el plan de producción"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart11",
+      "[avg-media] 草稿已包含待生成媒资批次，请重新准备匹配的制作方案",
+      "[avg-media] The draft contains a pending media batch; prepare a matching production plan",
+      "[avg-media] Le brouillon contient un lot de médias à produire ; préparez un plan correspondant",
+      "[avg-media] Der Entwurf enthält einen noch zu erzeugenden Medienstapel; passenden Produktionsplan vorbereiten",
+      "[avg-media] La bozza contiene un lotto multimediale da generare; prepara un piano corrispondente",
+      "[avg-media] El borrador contiene un lote multimedia pendiente de generar; prepara un plan correspondiente"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart12",
+      "[avg-media] 实验性图片生产尚未启用",
+      "[avg-media] Experimental image production is not enabled",
+      "[avg-media] La production expérimentale d'images n'est pas activée",
+      "[avg-media] Experimentelle Bildproduktion ist nicht aktiviert",
+      "[avg-media] La produzione sperimentale di immagini non è attiva",
+      "[avg-media] La producción experimental de imágenes no está habilitada"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart13",
+      "[avg-media] 媒资批次已变化，请重新核对制作方案",
+      "[avg-media] The media batch has changed; review the production plan again",
+      "[avg-media] Le lot de médias a changé ; revérifiez le plan de production",
+      "[avg-media] Der Medienstapel hat sich geändert; Produktionsplan erneut prüfen",
+      "[avg-media] Il lotto multimediale è cambiato; verifica di nuovo il piano di produzione",
+      "[avg-media] El lote multimedia ha cambiado; revisa de nuevo el plan de producción"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart14",
+      "[avg-process] 加工草稿与冻结方案不一致，请重新核对",
+      "[avg-process] The processing draft differs from the frozen plan; review it again",
+      "[avg-process] Le brouillon de traitement diffère du plan figé ; vérifiez-le de nouveau",
+      "[avg-process] Der Verarbeitungsentwurf weicht vom eingefrorenen Plan ab; erneut prüfen",
+      "[avg-process] La bozza di elaborazione differisce dal piano congelato; verificala di nuovo",
+      "[avg-process] El borrador de procesamiento difiere del plan congelado; revísalo de nuevo"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart15",
+      "[avg] 场景、媒资或来源清单已变化，请重新准备制作方案",
+      "[avg] Scene, media or source lists have changed; prepare a new production plan",
+      "[avg] Les listes de scènes, médias ou sources ont changé ; préparez un nouveau plan de production",
+      "[avg] Szenen-, Medien- oder Quellenlisten haben sich geändert; neuen Produktionsplan vorbereiten",
+      "[avg] Gli elenchi di scene, materiali o fonti sono cambiati; prepara un nuovo piano di produzione",
+      "[avg] Han cambiado las listas de escenas, materiales o fuentes; prepara un nuevo plan de producción"
+    ],
+    [
+      "domain:product-production",
+      "/avgStart16",
+      "[avg] 组装修订基线与实际 Build 谱系不一致，请重新准备方案",
+      "[avg] The assembly revision baseline differs from the actual Build lineage; prepare a new plan",
+      "[avg] La base de révision de l'assemblage diffère de la filiation réelle du Build ; préparez un nouveau plan",
+      "[avg] Die Revisionsbasis der Zusammenstellung weicht von der tatsächlichen Build-Abstammung ab; neuen Plan vorbereiten",
+      "[avg] La base di revisione dell'assemblaggio differisce dalla discendenza reale del Build; prepara un nuovo piano",
+      "[avg] La base de revisión del ensamblaje difiere del linaje real del Build; prepara un nuevo plan"
     ]
   ]
 }

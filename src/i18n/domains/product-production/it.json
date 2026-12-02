@@ -1644,5 +1644,22 @@
   "avgPlanning79": "[avg-sound-plan] La proposta ricevuta è obsoleta; la risposta originale è conservata e non sarà richiesta di nuovo",
   "avgPlanning80": "[avg-sound-plan] La rotta testuale effettiva differisce dal legame congelato",
   "avgPlanning81": "[avg-sound-plan] Lo snapshot dell'input effettivo non è univoco",
-  "avgPlanning82": "Proposta sonora del modello non valida"
+  "avgPlanning82": "Proposta sonora del modello non valida",
+  "avgStart0": "[avg] Il piano di produzione è cambiato; verificalo di nuovo",
+  "avgStart1": "[avg] Il nuovo ambiente per i materiali di riferimento non è ancora attivo",
+  "avgStart2": "[avg-sound-repair] I requisiti di correzione differiscono dal piano congelato; non si può ripiegare sull'avvio sonoro originale",
+  "avgStart3": "[avg-sound] Il piano non include i requisiti sonori salvati; prepara un nuovo piano di produzione",
+  "avgStart4": "[avg-voice] La bozza contiene un lotto vocale; prepara un piano di produzione corrispondente",
+  "avgStart5": "[avg-voice-process] I requisiti di volume differiscono dal piano di produzione; verifica di nuovo il piano",
+  "avgStart6": "[avg-voice-process] L'elaborazione locale del volume non è ancora attiva",
+  "avgStart7": "[avg-voice] La produzione vocale non è ancora attiva",
+  "avgStart8": "[avg-voice] Alla bozza manca il lotto vocale congelato esatto",
+  "avgStart9": "[avg-voice-repair] I requisiti di correzione della battuta senza richieste sono cambiati; non è possibile avviare una normale nuova registrazione",
+  "avgStart10": "[avg-voice] Lotto vocale, voce, interpretazione o rotta cambiati; verifica di nuovo il piano di produzione",
+  "avgStart11": "[avg-media] La bozza contiene un lotto multimediale da generare; prepara un piano corrispondente",
+  "avgStart12": "[avg-media] La produzione sperimentale di immagini non è attiva",
+  "avgStart13": "[avg-media] Il lotto multimediale è cambiato; verifica di nuovo il piano di produzione",
+  "avgStart14": "[avg-process] La bozza di elaborazione differisce dal piano congelato; verificala di nuovo",
+  "avgStart15": "[avg] Gli elenchi di scene, materiali o fonti sono cambiati; prepara un nuovo piano di produzione",
+  "avgStart16": "[avg] La base di revisione dell'assemblaggio differisce dalla discendenza reale del Build; prepara un nuovo piano"
 }

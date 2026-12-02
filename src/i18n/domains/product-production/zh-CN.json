@@ -1643,5 +1643,22 @@
   "avgPlanning79": "[avg-sound-plan] 已收到方案已过期，保留原响应，不会重发",
   "avgPlanning80": "[avg-sound-plan] 实际文本路由与冻结绑定不一致",
   "avgPlanning81": "[avg-sound-plan] 准确输入快照不唯一",
-  "avgPlanning82": "声音模型方案无效"
+  "avgPlanning82": "声音模型方案无效",
+  "avgStart0": "[avg] 制作方案已变化，请重新核对",
+  "avgStart1": "[avg] 新版参考媒资工作台尚未开放",
+  "avgStart2": "[avg-sound-repair] 返修要求与冻结方案不一致，不能回退原声音开始",
+  "avgStart3": "[avg-sound] 已保存声音需求尚未包含在本方案中，请重新准备制作方案",
+  "avgStart4": "[avg-voice] 草稿已包含配音批次，请重新准备匹配的制作方案",
+  "avgStart5": "[avg-voice-process] 音量要求与制作方案不一致，请重新核对方案",
+  "avgStart6": "[avg-voice-process] 本地音量加工尚未开放",
+  "avgStart7": "[avg-voice] 配音生产尚未开放",
+  "avgStart8": "[avg-voice] 草稿缺少冻结的准确配音批次",
+  "avgStart9": "[avg-voice-repair] 单句零请求返修要求已变化，不能按普通重录开始",
+  "avgStart10": "[avg-voice] 配音批次、音色、演法或路由已变化，请重新核对制作方案",
+  "avgStart11": "[avg-media] 草稿已包含待生成媒资批次，请重新准备匹配的制作方案",
+  "avgStart12": "[avg-media] 实验性图片生产尚未启用",
+  "avgStart13": "[avg-media] 媒资批次已变化，请重新核对制作方案",
+  "avgStart14": "[avg-process] 加工草稿与冻结方案不一致，请重新核对",
+  "avgStart15": "[avg] 场景、媒资或来源清单已变化，请重新准备制作方案",
+  "avgStart16": "[avg] 组装修订基线与实际 Build 谱系不一致，请重新准备方案"
 }

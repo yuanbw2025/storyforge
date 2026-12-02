@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { parseProductInstructionLocaleV1, productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { avgSoundProductionTemplates } from './sound-production-brief'
 import { db } from '../db/schema'
@@ -1018,17 +1020,19 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   return readProductProductionDetailsV1(input.scope,productionId,['avg'])
 }
 
-export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; expectedBriefHash: string }) {
+export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; productionId: number; expectedBriefHash: string; locale?: LangCode }) {
+  const locale = input.locale === undefined ? undefined : parseProductInstructionLocaleV1(input.locale)
   let details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   const brief = details.brief ? parseProductProductionBriefV3(details.brief.briefJson) : null
+  const pt = (key: ProductProductionKey) => productProductionText(locale ?? brief?.instructionLocale ?? 'zh-CN', key)
   const assembly = brief?.avgAssembly ?? brief?.avgVisualPlanning?.assembly ?? brief?.avgSoundPlanning?.assembly
-  if (!brief || !assembly || details.brief!.briefHash !== input.expectedBriefHash) throw new Error('[avg] 制作方案已变化，请重新核对')
-  if(brief.avgVisualPlanning?.version===5&&!avgVisualPlanningExecutionReadyV5())throw new Error('[avg] 新版参考媒资工作台尚未开放')
+  if (!brief || !assembly || details.brief!.briefHash !== input.expectedBriefHash) throw new Error(pt('avgStart0'))
+  if(brief.avgVisualPlanning?.version===5&&!avgVisualPlanningExecutionReadyV5())throw new Error(pt('avgStart1'))
   const draft=await readAvgDraftV1(input.scope)
   let workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   if ((workspace.soundLocalRepair || brief.avgSoundPlanning?.version === 2) && (brief.avgSoundPlanning?.version !== 2
-    || !sameSoundScope(workspace.soundLocalRepair ?? null, brief.avgSoundPlanning.repair))) throw new Error('[avg-sound-repair] 返修要求与冻结方案不一致，不能回退原声音开始')
-  if (workspace.soundProduction && !brief.avgSoundPlanning) throw new Error('[avg-sound] 已保存声音需求尚未包含在本方案中，请重新准备制作方案')
+    || !sameSoundScope(workspace.soundLocalRepair ?? null, brief.avgSoundPlanning.repair))) throw new Error(pt('avgStart2'))
+  if (workspace.soundProduction && !brief.avgSoundPlanning) throw new Error(pt('avgStart3'))
   if (brief.avgVisualPlanning) {
     if(details.build&&details.build.briefRevision!==details.brief!.revision)await assertAvgVisualPlanningRestartKnownV4(input.scope,details.build)
     const sources=await import('./visual-planning-scope-draft'),services=await import('./visual-planning-workspace')
@@ -1049,29 +1053,29 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
       1+Math.max(0,...details.buildHistory.map(b=>b.buildNumber)))
     }
   }
-  if (workspace.voiceProduction && assembly.version !== 3) throw new Error('[avg-voice] 草稿已包含配音批次，请重新准备匹配的制作方案')
+  if (workspace.voiceProduction && assembly.version !== 3) throw new Error(pt('avgStart4'))
   if (canonicalProductProductionJsonV2(workspace.voiceProcessing ?? null) !== canonicalProductProductionJsonV2(brief.avgAssembly?.version === 3 ? brief.avgAudioProcessing ?? null : null)) {
-    throw new Error('[avg-voice-process] 音量要求与制作方案不一致，请重新核对方案')
+    throw new Error(pt('avgStart5'))
   }
-  if (assembly.version === 3 && brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) throw new Error('[avg-voice-process] 本地音量加工尚未开放')
+  if (assembly.version === 3 && brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) throw new Error(pt('avgStart6'))
   if (assembly.version === 3) {
-    if (!avgVoiceProductionEnabledV3() || !avgMediaProductionEnabledV2()) throw new Error('[avg-voice] 配音生产尚未开放')
-    if (!workspace.voiceProduction) throw new Error('[avg-voice] 草稿缺少冻结的准确配音批次')
+    if (!avgVoiceProductionEnabledV3() || !avgMediaProductionEnabledV2()) throw new Error(pt('avgStart7'))
+    if (!workspace.voiceProduction) throw new Error(pt('avgStart8'))
     const draftVoice = await validateAvgVoiceDraftSourcesV1(workspace.voiceProduction, workspace)
     const storedVoice = await assertAvgStoredAssemblyBriefV3(assembly)
     if ((workspace.voiceLocalRepair || storedVoice.assembly.voice.recovery?.version === 2)
       && canonicalProductProductionJsonV2(workspace.voiceLocalRepair ?? null) !== canonicalProductProductionJsonV2(storedVoice.assembly.voice.recovery ?? null)) {
-      throw new Error('[avg-voice-repair] 单句零请求返修要求已变化，不能按普通重录开始')
+      throw new Error(pt('avgStart9'))
     }
-    if (await hashAvgVoiceDeclarationForRecoveryV1(draftVoice.voice) !== await hashAvgVoiceDeclarationForRecoveryV1(storedVoice.assembly.voice)) throw new Error('[avg-voice] 配音批次、音色、演法或路由已变化，请重新核对制作方案')
+    if (await hashAvgVoiceDeclarationForRecoveryV1(draftVoice.voice) !== await hashAvgVoiceDeclarationForRecoveryV1(storedVoice.assembly.voice)) throw new Error(pt('avgStart10'))
     await validateAvgVoiceRecoveryV1({ scope: input.scope, productionId: input.productionId, brief })
   }
   const image = readAvgOptionalImageDefinitionV3(brief)
-  if (workspace.mediaBatch && !image) throw new Error('[avg-media] 草稿已包含待生成媒资批次，请重新准备匹配的制作方案')
+  if (workspace.mediaBatch && !image) throw new Error(pt('avgStart11'))
   if (image) {
-    if(!avgMediaProductionEnabledV2())throw new Error('[avg-media] 实验性图片生产尚未启用')
-    if (canonicalProductProductionJsonV2(workspace.mediaBatch ?? null) !== canonicalProductProductionJsonV2(image.mediaBatch)) throw new Error('[avg-media] 媒资批次已变化，请重新核对制作方案')
-    if (canonicalProductProductionJsonV2(workspace.imageProcessing ?? null) !== canonicalProductProductionJsonV2(image.imageProcessing ?? null)) throw new Error('[avg-process] 加工草稿与冻结方案不一致，请重新核对')
+    if(!avgMediaProductionEnabledV2())throw new Error(pt('avgStart12'))
+    if (canonicalProductProductionJsonV2(workspace.mediaBatch ?? null) !== canonicalProductProductionJsonV2(image.mediaBatch)) throw new Error(pt('avgStart13'))
+    if (canonicalProductProductionJsonV2(workspace.imageProcessing ?? null) !== canonicalProductProductionJsonV2(image.imageProcessing ?? null)) throw new Error(pt('avgStart14'))
     await validateAvgVisualProductionBatchSourceV1(image.mediaBatch, workspace)
     assertAvgMediaConsumerDeclarationsV1(image.mediaBatch, workspace.systemPlan)
     await validateAvgImageRecoveryV1({scope:input.scope,productionId:input.productionId,brief})
@@ -1080,8 +1084,8 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
   const same=(a:string[],b:string[])=>canonicalProductProductionJsonV2([...a].sort())===canonicalProductProductionJsonV2([...b].sort())
   if(draft.productionId!==input.productionId||draft.worldReleaseId!==brief.source.worldReleaseId
     ||!same(assembly.sceneKeys,workspace.systemPlan.scenes.map(scene=>scene.key))
-    ||!same(assembly.mediaAssetKeys,[...new Set([...runtimeMediaKeys(workspace),...(brief.avgVisualPlanning?.scope.templates.filter(t=>t.parameters.consumer.domain!=='reference').map(t=>t.parameters.assetKey)??[]),...(brief.avgSoundPlanning?avgSoundProductionTemplates(brief.avgSoundPlanning).map(t=>t.assetKey):[])])])) throw new Error('[avg] 场景、媒资或来源清单已变化，请重新准备制作方案')
-  if (assembly.basePackageHash !== await expectedBaselinePackageHash(details)) throw new Error('[avg] 组装修订基线与实际 Build 谱系不一致，请重新准备方案')
+    ||!same(assembly.mediaAssetKeys,[...new Set([...runtimeMediaKeys(workspace),...(brief.avgVisualPlanning?.scope.templates.filter(t=>t.parameters.consumer.domain!=='reference').map(t=>t.parameters.assetKey)??[]),...(brief.avgSoundPlanning?avgSoundProductionTemplates(brief.avgSoundPlanning).map(t=>t.assetKey):[])])])) throw new Error(pt('avgStart15'))
+  if (assembly.basePackageHash !== await expectedBaselinePackageHash(details)) throw new Error(pt('avgStart16'))
   const imageProcessing = brief.avgVisualPlanning?.imageProcessing ?? image?.imageProcessing
   if (imageProcessing?.entries.some(entry => entry.recipe.version === 2 && entry.recipe.foreground.version === 4)) {
     await (await import('./image-foreground-sam2-v4')).assertAvgSam2ForegroundServiceReadyV4()
@@ -1096,11 +1100,15 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
   if(brief.avgVisualPlanning&&canonicalProductProductionJsonV2(workspace)!==canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))){
     await saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace)
   }
-  await authorizeProductProductionStartV1({ scope:input.scope,details })
+  await authorizeProductProductionStartV1({ scope:input.scope,details,locale })
   details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
+  const frozen = details.build && details.briefHistory.find(row => row.revision === details.build!.briefRevision
+    && row.briefHash === details.build!.briefHash && row.status === 'authorized')
+  if (!frozen) throw new Error(pt('instructionStartReceiptInvalid'))
+  const executionBrief = parseProductProductionBriefV3(frozen.briefJson)
   // Freezes the real shared Plan/root and waits for manual inputs; never runs a provider.
   await runProductProductionSchedulerCycleV1({ scope:input.scope,productionId:input.productionId,
-    ...execution, executor:createConfiguredProductProductionExecutorV1({ production:details.production,brief,...execution }) })
+    ...execution, executor:createConfiguredProductProductionExecutorV1({ production:details.production,brief:executionBrief,...execution }) })
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }
 

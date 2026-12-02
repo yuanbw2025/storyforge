@@ -1644,5 +1644,22 @@
   "avgPlanning79": "[avg-sound-plan] Der empfangene Vorschlag ist veraltet; die Originalantwort bleibt erhalten und wird nicht erneut angefordert",
   "avgPlanning80": "[avg-sound-plan] Tatsächliche Textroute weicht von der eingefrorenen Bindung ab",
   "avgPlanning81": "[avg-sound-plan] Tatsächlicher Eingabesnapshot ist nicht eindeutig",
-  "avgPlanning82": "Ungültiger Klangmodellvorschlag"
+  "avgPlanning82": "Ungültiger Klangmodellvorschlag",
+  "avgStart0": "[avg] Der Produktionsplan hat sich geändert; erneut prüfen",
+  "avgStart1": "[avg] Die neue Arbeitsfläche für Referenzmedien ist noch nicht freigeschaltet",
+  "avgStart2": "[avg-sound-repair] Korrekturanforderungen weichen vom eingefrorenen Plan ab; kein Rückgriff auf den ursprünglichen Klangstart",
+  "avgStart3": "[avg-sound] Dieser Plan enthält die gespeicherten Klanganforderungen nicht; neuen Produktionsplan vorbereiten",
+  "avgStart4": "[avg-voice] Der Entwurf enthält einen Sprachstapel; passenden Produktionsplan vorbereiten",
+  "avgStart5": "[avg-voice-process] Lautstärkeanforderungen weichen vom Produktionsplan ab; Plan erneut prüfen",
+  "avgStart6": "[avg-voice-process] Lokale Lautstärkeverarbeitung ist noch nicht freigeschaltet",
+  "avgStart7": "[avg-voice] Sprachproduktion ist noch nicht freigeschaltet",
+  "avgStart8": "[avg-voice] Dem Entwurf fehlt der exakte eingefrorene Sprachstapel",
+  "avgStart9": "[avg-voice-repair] Anforderungen der Zeilenkorrektur ohne Anfrage haben sich geändert; keine gewöhnliche Neuaufnahme starten",
+  "avgStart10": "[avg-voice] Sprachstapel, Stimme, Darbietung oder Route hat sich geändert; Produktionsplan erneut prüfen",
+  "avgStart11": "[avg-media] Der Entwurf enthält einen noch zu erzeugenden Medienstapel; passenden Produktionsplan vorbereiten",
+  "avgStart12": "[avg-media] Experimentelle Bildproduktion ist nicht aktiviert",
+  "avgStart13": "[avg-media] Der Medienstapel hat sich geändert; Produktionsplan erneut prüfen",
+  "avgStart14": "[avg-process] Der Verarbeitungsentwurf weicht vom eingefrorenen Plan ab; erneut prüfen",
+  "avgStart15": "[avg] Szenen-, Medien- oder Quellenlisten haben sich geändert; neuen Produktionsplan vorbereiten",
+  "avgStart16": "[avg] Die Revisionsbasis der Zusammenstellung weicht von der tatsächlichen Build-Abstammung ab; neuen Plan vorbereiten"
 }

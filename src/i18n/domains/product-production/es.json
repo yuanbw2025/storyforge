@@ -1644,5 +1644,22 @@
   "avgPlanning79": "[avg-sound-plan] La propuesta recibida está obsoleta; se conserva su respuesta original y no se solicitará de nuevo",
   "avgPlanning80": "[avg-sound-plan] La ruta textual real difiere del vínculo congelado",
   "avgPlanning81": "[avg-sound-plan] La instantánea de la entrada real no es única",
-  "avgPlanning82": "Propuesta de sonido del modelo no válida"
+  "avgPlanning82": "Propuesta de sonido del modelo no válida",
+  "avgStart0": "[avg] El plan de producción ha cambiado; revísalo de nuevo",
+  "avgStart1": "[avg] El nuevo espacio de materiales de referencia aún no está habilitado",
+  "avgStart2": "[avg-sound-repair] Los requisitos de corrección difieren del plan congelado; no puede usarse el inicio de sonido original como alternativa",
+  "avgStart3": "[avg-sound] Este plan no incluye los requisitos de sonido guardados; prepara un nuevo plan de producción",
+  "avgStart4": "[avg-voice] El borrador incluye un lote de voces; prepara un plan de producción correspondiente",
+  "avgStart5": "[avg-voice-process] Los requisitos de volumen difieren del plan de producción; revísalo de nuevo",
+  "avgStart6": "[avg-voice-process] El procesamiento local de volumen aún no está habilitado",
+  "avgStart7": "[avg-voice] La producción de voces aún no está habilitada",
+  "avgStart8": "[avg-voice] El borrador carece del lote exacto de voces congelado",
+  "avgStart9": "[avg-voice-repair] Han cambiado los requisitos de corrección de una línea sin solicitudes; no puede iniciarse una regrabación normal",
+  "avgStart10": "[avg-voice] Han cambiado el lote vocal, la voz, la interpretación o la ruta; revisa de nuevo el plan de producción",
+  "avgStart11": "[avg-media] El borrador contiene un lote multimedia pendiente de generar; prepara un plan correspondiente",
+  "avgStart12": "[avg-media] La producción experimental de imágenes no está habilitada",
+  "avgStart13": "[avg-media] El lote multimedia ha cambiado; revisa de nuevo el plan de producción",
+  "avgStart14": "[avg-process] El borrador de procesamiento difiere del plan congelado; revísalo de nuevo",
+  "avgStart15": "[avg] Han cambiado las listas de escenas, materiales o fuentes; prepara un nuevo plan de producción",
+  "avgStart16": "[avg] La base de revisión del ensamblaje difiere del linaje real del Build; prepara un nuevo plan"
 }

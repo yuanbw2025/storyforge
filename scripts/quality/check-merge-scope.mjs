@@ -97,6 +97,8 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx',
+    'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts'].includes(path))) units.push('tests/regression/R-I18N-avg-start.test.ts')
   const avgPlanningMethods = ['src/lib/avg/visual-planning-roles.ts', 'src/lib/avg/visual-planning-roles-v5.ts', 'src/lib/avg/sound-planning-role.ts']
   const avgPlanningExecution = ['src/lib/avg/visual-planning-executor.ts', 'src/lib/avg/visual-planning-executor-v5.ts', 'src/lib/avg/sound-planning-executor.ts',
     'src/lib/avg/visual-planning-admission.ts', 'src/lib/avg/visual-planning-admission-v5.ts', 'src/lib/avg/sound-planning-admission.ts',

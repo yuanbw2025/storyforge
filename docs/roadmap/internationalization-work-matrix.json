@@ -10719,6 +10719,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "avg-explicit-start-language-140",
+      "date": "2026-12-02",
+      "baseCommit": "98e97de60",
+      "status": "AVG-start-captures-global-language-and-authorized-executor-brief;other-surfaces-pending",
+      "scope": [
+        "17new master rows;14842 total. Workbench passes the one global locale; Start captures it before IO, retains original media/route/budget checks and uses the existing immutable language revision/authorization.",
+        "Executor receives the actual authorized Build-bound Brief from verified history, not the pre-start local snapshot. Author drafts/old records, owner/source authority, legacy omission and no-provider Start retained."
+      ],
+      "evidence": [
+        {
+          "command": "English explicit AVG Start, legacy compatibility and stale/invalid input checks",
+          "result": "3distinct cases pass;initial old-table-name test typo corrected to current avgAuthoringDrafts and only2failed cases repeated. Actual revision/Build/Plan/executor binding verified; original Brief and author draft unchanged;0provider requests. Other columns resource checks only."
+        },
+        {
+          "command": "Strict App/new-test types, targeted lint, master/resources, continuous routing and changed-source",
+          "result": "14842rows,missing0,differences0;17old Chinese messages exact. Copy-only language columns do not select Start business tests. No browser/native/player/repeated build."
+        }
+      ],
+      "remaining": [
+        "AVG remaining UI/context/defaults and media/audio/voice instructions; character-interaction generation/review/repair.",
+        "Remaining product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
