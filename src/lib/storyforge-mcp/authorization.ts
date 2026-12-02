@@ -2,6 +2,7 @@ import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { worldNarrativePreviewEnabled } from '../world-engine/narrative-preview'
 
 type AuthorizedWorkspace = {
   projectId: number
@@ -17,6 +18,7 @@ export interface McpAuthorization {
   accountSession: string
   expiresAt: number
   workspace?: AuthorizedWorkspace
+  narrativePreview?: boolean
   signal: AbortSignal
 }
 
@@ -52,7 +54,7 @@ export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   const account = readMcpAccount()
-  if (capability === 'project-import') {
+  if (capability === 'project-import' || capability === 'project-create') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }
   if (!projectId) throw mcpUnavailable()
@@ -62,9 +64,11 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
     workspaceUid: owner.project.workspaceUid,
     title: owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title,
   }
+  const narrativePreview = owner.project.workspacePurpose === 'world-engine' && worldNarrativePreviewEnabled()
   return {
-    capability, workspace,
-    scopeKey: [capability, account.id, workspace.workspaceUid, workspace.worldId, workspace.workId].join(':'),
+    capability, workspace, narrativePreview,
+    scopeKey: [capability, account.id, workspace.workspaceUid, workspace.worldId, workspace.workId,
+      ...(narrativePreview ? ['narrative-preview'] : [])].join(':'),
     accountSession: account.session,
   }
 }

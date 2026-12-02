@@ -3,7 +3,8 @@ import { z } from 'zod'
 const workspace = ['workspace-read', 'workspace-author']
 const author = ['workspace-author']
 const imports = ['project-import']
-const all = [...workspace, ...imports]
+const creation = ['project-create']
+const all = [...workspace, ...imports, ...creation]
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -12,6 +13,9 @@ const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
 const worldNode = { worldNodeId: id }
 const candidate = { ...worldNode, runId: id, candidateHash: hash }
+const release = { releaseId: id, releaseHash: hash }
+const revision = { revisionId: id, revisionHash: hash }
+const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -26,6 +30,13 @@ const registry = Object.freeze({
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),
+  storyforge_workspace_create: tool(creation, 'Create a StoryForge workspace',
+    'Ask the author to create an independent long novel, short novel or World Engine draft. Returns the real committed native workspace.',
+    {
+      requestKey, product: z.enum(['longform', 'short-novel', 'world-engine']), title: z.string().trim().min(1),
+      description: z.string().trim().optional(),
+      targetWordCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+    }),
   storyforge_project_import_backup: tool(imports, 'Import a full StoryForge JSON backup',
     'Ask the author to select a local backup inside StoryForge. The app previews it, confirms the import, and returns the workspace actually committed. Poll the returned operation.',
     { requestKey }),
@@ -47,6 +58,31 @@ const registry = Object.freeze({
   storyforge_world_map_export_native: tool(workspace, 'Export the saved native world map',
     'Export the saved map at the supplied revision with StoryForge’s native PNG renderer or read its exact saved configuration as JSON. Read the resulting attachment in chunks.',
     { requestKey, ...worldNode, expectedRevision: hash, format: z.enum(['png', 'json']) }, { readOnlyHint: true }),
+  storyforge_world_release_list: tool(workspace, 'List the world’s published versions',
+    'List immutable published versions from the authorized independent world. Use a release ID and hash to browse resources.',
+    { beforeVersion: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_release_describe: tool(workspace, 'Describe a frozen world release',
+    'Read the selected release’s identity, source manifest and capabilities through StoryForge’s registered world gateway.',
+    release, { readOnlyHint: true }),
+  storyforge_world_release_search: tool(workspace, 'Find resources in a frozen world release',
+    'Search or browse metadata in the selected immutable release using StoryForge’s native resource index. Continue with nextCursor.',
+    { ...release, query: z.string().trim().max(500).optional(), cursor: z.string().min(1).max(4096).optional() }, { readOnlyHint: true }),
+  storyforge_world_release_read: tool(workspace, 'Read a frozen world resource or original evidence',
+    'Ask the author to disclose the resource or one original evidence item from the selected immutable version. Read the exact native bytes via the resulting attachment.',
+    { requestKey, ...release, resourceKey: z.string().min(1).max(512), evidenceIndex: z.number().int().min(0).max(100_000).optional() },
+    { readOnlyHint: true }),
+  storyforge_world_revision_list: tool(workspace, 'List sealed revisions for the authorized world',
+    'Read revision IDs and hashes for the independently owned world draft.',
+    { beforeRevision: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_revision_preview: tool(workspace, 'Preview selected world sections for sealing',
+    'Calculate the current native v3 world manifest hash and available capabilities without committing a revision.',
+    { sections }, { readOnlyHint: true }),
+  storyforge_world_revision_freeze: tool(author, 'Seal a world draft into an immutable revision',
+    'Ask the author to seal the selected sections at the exact native manifest hash returned by the preview. New edits require a fresh preview.',
+    { requestKey, sections, revisionHash: hash, label: z.string().trim().min(1), parentRevisionId: id.optional() }),
+  storyforge_world_release_publish: tool(author, 'Publish a sealed revision in the local world catalog',
+    'Ask the author to publish the exact sealed revision as a local immutable WorldRelease through StoryForge’s version workflow.',
+    { requestKey, ...revision, label: z.string().trim().min(1).optional() }),
   storyforge_operation_get: tool(all, 'Read a StoryForge operation',
     'Read the actual operation state and any native workspace, run, candidate or attachment references permitted by this connection.',
     { operationId: opId }, { readOnlyHint: true }),

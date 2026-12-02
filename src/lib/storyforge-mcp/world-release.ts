@@ -1,0 +1,191 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
+import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
+import {
+  buildWorldReleaseManifest, createWorldRevision, hashWorldReleaseManifestV1,
+  listWorldReleases, listWorldRevisions, publishWorldRevision,
+  WORLD_RELEASE_SECTIONS, worldReleaseSectionTables, WorldReleaseConflictError,
+} from '../world-engine/releases'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+
+interface ReleaseInput {
+  releaseId: number
+  releaseHash: string
+}
+
+function assertWorldDraft(owner: WorkspaceOwnershipResolution) {
+  if (owner.project.workspacePurpose !== 'world-engine' || owner.world.identityKind !== 'world-draft') {
+    throw mcpUnavailable()
+  }
+}
+
+function worldOutletPath(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, releaseId?: number) {
+  return '/world/outlet?project=' + owner.scope.projectId + (releaseId ? '&release=' + releaseId : '')
+    + (auth.narrativePreview ? '&narrative-preview=1' : '')
+}
+
+function ensureFrozenHash(actual: string | undefined, expected: string) {
+  if (actual !== expected) throw new McpActionError('conflict', 'Select the exact published world release and its content hash.')
+}
+
+async function openMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
+  assertWorldDraft(owner)
+  const exact = {
+    localReleaseRecordId: input.releaseId,
+    expectedProjectId: owner.scope.projectId,
+    expectedWorldId: owner.scope.worldId,
+  }
+  const opened = auth.narrativePreview
+    ? await openWorldReleaseAuthorBrowserV1(exact).catch(() => { throw mcpUnavailable() })
+    : { version: 3 as const, opened: await openWorldReleaseV1(exact).catch(() => { throw mcpUnavailable() }) }
+  if (opened.version === 3) {
+    ensureFrozenHash(opened.opened.scope.worldReleaseHash, input.releaseHash)
+    return { ...opened.opened, provider: WORLD_RELEASE_RESOURCE_PROVIDER_V1, close: async () => {} }
+  }
+  const access = opened.access
+  const close = () => closeWorldQueryAccessV1(access)
+  try {
+    ensureFrozenHash(access.scope.worldReleaseHash, input.releaseHash)
+    const provider = await bindWorldQueryResourcesV1(access)
+    const description = await describeWorldQueryAccessV1(access)
+    return { scope: access.scope, provider, description: { ...description, capabilities: access.capabilities }, close }
+  } catch (error) {
+    await close()
+    throw error
+  }
+}
+
+export async function listMcpWorldReleases(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, beforeVersion?: number) {
+  assertWorldDraft(owner)
+  const rows = await listWorldReleases(owner.scope)
+  const visible = rows.filter(row => row.version < (beforeVersion ?? Infinity))
+  const page = visible.slice(0, 30)
+  return {
+    path: worldOutletPath(owner, auth),
+    releases: page.map(row => ({
+      releaseId: row.id, releaseHash: row.contentHash, releaseUid: row.releaseUid,
+      version: row.version, label: row.label, createdAt: row.createdAt,
+    })),
+    nextBeforeVersion: page.length < visible.length ? page[page.length - 1]?.version : null,
+  }
+}
+
+export async function describeMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
+  const release = await openMcpWorldRelease(owner, auth, input)
+  try {
+    return { ...release.description, path: worldOutletPath(owner, auth, input.releaseId) }
+  } finally { await release.close() }
+}
+
+export async function searchMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput & {
+  query?: string
+  cursor?: string
+}) {
+  const { scope, provider, close } = await openMcpWorldRelease(owner, auth, input)
+  try {
+    const options = { scope, cursor: input.cursor, limit: 20 }
+    const page = input.query ? await provider.searchMetadata({ ...options, query: input.query }) : await provider.listMetadata(options)
+    return {
+      nextCursor: page.nextCursor, scopeFingerprint: page.scopeFingerprint,
+      items: page.items.map(item => ({
+        key: item.resourceKey, kind: item.kind, title: item.title, summary: item.shortSummary,
+        contentHash: item.contentHash, evidenceCount: item.sourceRefs.length,
+      })),
+    }
+  } finally { await close() }
+}
+
+export async function readMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput & {
+  resourceKey: string
+  evidenceIndex?: number
+}) {
+  const { scope, provider, close } = await openMcpWorldRelease(owner, auth, input)
+  try {
+    const request = { scope, resourceKey: input.resourceKey, maxTokens: 100_000 }
+    const resource = await provider.read({ ...request, depth: 'full' }).catch(() => { throw mcpUnavailable() })
+    if (input.evidenceIndex === undefined) {
+      return { content: resource.content, contentHash: resource.contentHash, evidenceCount: resource.sourceRefs.length }
+    }
+    const sourceRef = resource.sourceRefs[input.evidenceIndex]
+    if (!sourceRef) throw mcpUnavailable()
+    const evidence = await provider.readOriginal({ ...request, sourceRef }).catch(() => { throw mcpUnavailable() })
+    return { content: evidence.content, contentHash: evidence.contentHash, evidenceIndex: input.evidenceIndex }
+  } finally { await close() }
+}
+
+function revisionMetadata(row: Awaited<ReturnType<typeof createWorldRevision>>) {
+  return {
+    revisionId: row.id, revision: row.revision, revisionHash: row.contentHash,
+    parentRevisionId: row.parentRevisionId, label: row.label, createdAt: row.createdAt,
+  }
+}
+
+export async function listMcpWorldRevisions(owner: WorkspaceOwnershipResolution, beforeRevision?: number) {
+  assertWorldDraft(owner)
+  const revisions = await listWorldRevisions(owner.scope)
+  const visible = revisions.filter(row => row.revision < (beforeRevision ?? Infinity))
+  const page = visible.slice(0, 30)
+  return {
+    revisions: page.map(revisionMetadata),
+    nextBeforeRevision: visible.length > page.length ? page[page.length - 1]?.revision : null,
+  }
+}
+
+function releaseSelection(args: McpToolArguments['storyforge_world_revision_preview']) {
+  const sections = args.sections ?? WORLD_RELEASE_SECTIONS.map(entry => entry.key)
+  return { sections, selectedTables: [...new Set(sections.flatMap(section => worldReleaseSectionTables(section)))] }
+}
+
+export async function previewMcpWorldRevision(owner: WorkspaceOwnershipResolution, args: McpToolArguments['storyforge_world_revision_preview']) {
+  assertWorldDraft(owner)
+  const { sections, selectedTables } = releaseSelection(args)
+  const manifest = await buildWorldReleaseManifest({ scope: owner.scope, selectedTables })
+  return {
+    revisionHash: await hashWorldReleaseManifestV1(manifest),
+    worldName: manifest.worldName, sections, capabilities: manifest.capabilityProfile,
+  }
+}
+
+export async function checkMcpWorldRevision(
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: McpToolArguments['storyforge_world_release_publish'],
+) {
+  assertWorldDraft(owner)
+  const revision = (await listWorldRevisions(owner.scope)).find(row => row.id === input.revisionId)
+  if (!revision) throw mcpUnavailable()
+  ensureFrozenHash(revision.contentHash, input.revisionHash)
+  if (!auth.narrativePreview && JSON.parse(revision.manifestJson).version === 4) throw mcpUnavailable()
+  return revision
+}
+
+export async function freezeMcpWorldRevision(
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: McpToolArguments['storyforge_world_revision_freeze'],
+) {
+  assertWorldDraft(owner)
+  const { selectedTables } = releaseSelection(input)
+  try {
+    const row = await createWorldRevision({
+      scope: owner.scope, label: input.label, selectedTables, parentRevisionId: input.parentRevisionId,
+      expectedContentHash: input.revisionHash, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+    })
+    return { ...revisionMetadata(row), path: '/world/versions?project=' + owner.scope.projectId }
+  } catch (error) {
+    if (error instanceof WorldReleaseConflictError) {
+      throw new McpActionError('conflict', 'The world draft changed. Preview it again before requesting a seal.')
+    }
+    throw error
+  }
+}
+
+export async function publishMcpWorldRevision(
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: McpToolArguments['storyforge_world_release_publish'],
+) {
+  await checkMcpWorldRevision(owner, auth, input)
+  const row = await publishWorldRevision(input.revisionId, input.label, {
+    expectedContentHash: input.revisionHash, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+  })
+  return {
+    releaseId: row.id, releaseHash: row.contentHash, releaseUid: row.releaseUid, version: row.version, label: row.label,
+    path: worldOutletPath(owner, auth, row.id),
+  }
+}

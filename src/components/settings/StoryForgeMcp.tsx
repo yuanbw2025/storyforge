@@ -29,13 +29,18 @@ interface SettingsContext {
 const McpContext = createContext<SettingsContext | null>(null)
 
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
+  storyforge_workspace_create: '创建工作区',
   storyforge_project_import_backup: '导入完整项目备份',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
   storyforge_world_map_export_native: '导出已保存的世界地图',
+  storyforge_world_release_read: '读取冻结世界的资源或原文',
+  storyforge_world_revision_freeze: '封存世界草稿',
+  storyforge_world_release_publish: '发布已封存的本机世界版本',
 }
+const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -56,6 +61,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   >
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
+    {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
+      {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
+      {approval.creation.description && <p>{approval.creation.description}</p>}
+    </div>}
     {approval.name === 'storyforge_world_map_generate' && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '应用会使用此工作区当前配置的模型和地图资料，可能产生模型费用。生成结果会保留为待采纳的候选。'
         : 'This uses the workspace’s configured model and map sources and may incur model charges. The output awaits adoption.'}
@@ -66,6 +76,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
     </p>}
+    {approval.worldRevision && <div className="mt-2 break-all text-sm">
+      {!!approval.worldRevision.sections?.length && <p>{approval.worldRevision.sections.join(' · ')}</p>}
+      <p>{zh ? '修订校验' : 'Revision hash'} <code>{approval.worldRevision.hash}</code></p>
+    </div>}
     {approval.name === 'storyforge_project_export_backup' && <p className="mt-2 text-sm text-text-secondary">
       {zh ? '确认后，已连接的客户端可以读取完整备份，其中可能包括未公开的正文和项目资料。'
         : 'The connected client will be able to read the full backup, which may include private manuscripts and project data.'}
@@ -233,7 +247,8 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
     <h3 className="font-semibold text-text-primary">StoryForge MCP</h3>
     {connection ? <>
       <p className="my-2 text-sm text-text-secondary">
-        {connection.app.auth.workspace?.title ?? (zh ? '导入新工作区' : 'Import a new workspace')}
+        {connection.app.auth.workspace?.title ?? (connection.app.auth.capability === 'project-create'
+          ? (zh ? '创建新工作区' : 'Create a workspace') : (zh ? '导入新工作区' : 'Import a new workspace'))}
         {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
       </p>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -244,8 +259,8 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
       </div>
       {copied && <p role="status" className="mt-2 text-sm">{copied}</p>}
     </> : <>
-      <p className="my-2 text-sm text-text-secondary">{zh ? '为本机客户端授权当前工作区，或允许它请求导入新项目。授权有效期为一小时。'
-        : 'Authorize a local client for this workspace, or allow it to request a new project import. Access lasts one hour.'}</p>
+      <p className="my-2 text-sm text-text-secondary">{zh ? '为本机客户端授权当前工作区，或允许它请求创建和导入项目。授权有效期为一小时。'
+        : 'Authorize a local client for this workspace, or allow it to request a project creation or import. Access lasts one hour.'}</p>
       <div className="flex flex-wrap gap-2 text-sm">
         {project?.id && <>
           <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-read', project.id) }}>
@@ -257,6 +272,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         </>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('project-import') }}>
           {zh ? '授权导入新工作区' : 'Authorize a new workspace import'}
+        </button>
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('project-create') }}>
+          {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
         </button>
       </div>
     </>}

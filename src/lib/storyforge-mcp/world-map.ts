@@ -51,7 +51,7 @@ export function nativeMapRun(snapshot: AgentRunSnapshotV1) {
 export async function readNativeMapCandidate(owner: WorkspaceOwnershipResolution, node: Node) {
   const { readPendingWorldMapConfigCandidateV1 } = await import('../agent/run/world-map-config-durable')
   return readPendingWorldMapConfigCandidateV1({
-    scope: owner.scope, worldGroupId: node.worldGroupId ?? null, worldNodeId: node.id,
+    scope: owner.scope, worldGroupId: node.worldGroupId ?? null, worldNodeId: node.id, repairCheckpoint: false,
   })
 }
 

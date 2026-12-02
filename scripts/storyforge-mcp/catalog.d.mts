@@ -1,12 +1,21 @@
-export type McpGrantScope = 'project-import' | 'workspace-read' | 'workspace-author'
+export type McpGrantScope = 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
 
 type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
+type Release = { releaseId: number; releaseHash: string }
+type Revision = { revisionId: number; revisionHash: string }
+type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 
 export interface McpToolArguments {
   storyforge_workspace_get: Record<string, never>
+  storyforge_workspace_create: RequestKey & {
+    product: 'longform' | 'short-novel' | 'world-engine'
+    title: string
+    description?: string
+    targetWordCount?: number
+  }
   storyforge_project_import_backup: RequestKey
   storyforge_project_export_backup: RequestKey
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
@@ -14,6 +23,14 @@ export interface McpToolArguments {
   storyforge_world_map_adopt: RequestKey & Candidate
   storyforge_world_map_reject: RequestKey & Candidate
   storyforge_world_map_export_native: RequestKey & WorldNode & ExpectedRevision & { format: 'png' | 'json' }
+  storyforge_world_release_list: { beforeVersion?: number }
+  storyforge_world_release_describe: Release
+  storyforge_world_release_search: Release & { query?: string; cursor?: string }
+  storyforge_world_release_read: RequestKey & Release & { resourceKey: string; evidenceIndex?: number }
+  storyforge_world_revision_list: { beforeRevision?: number }
+  storyforge_world_revision_preview: Sections
+  storyforge_world_revision_freeze: RequestKey & Sections & { revisionHash: string; label: string; parentRevisionId?: number }
+  storyforge_world_release_publish: RequestKey & Revision & { label?: string }
   storyforge_operation_get: { operationId: string }
   storyforge_operation_cancel: { operationId: string }
   storyforge_attachment_read: { attachmentId: string; offset: number; length: number }

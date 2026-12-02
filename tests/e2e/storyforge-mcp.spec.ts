@@ -114,6 +114,141 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP reads the immutable world outlet and its original evidence for the authorized world', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '授权的冻结世界')
+  const foreign = await createFixture(page, 'world-engine', '隔离的冻结世界')
+  const publish = (projectId: number) => page.evaluate(async id => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { resolveWorkspaceScope } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+    const { useLocationStore } = await load<typeof import('../../src/stores/location')>('/storyforge/src/stores/location.ts')
+    const { createWorldRevision, publishWorldRevision } = await load<typeof import('../../src/lib/world-engine/releases')>('/storyforge/src/lib/world-engine/releases.ts')
+    const scope = await resolveWorkspaceScope(id)
+    const locationId = await useLocationStore.getState().addLocation({
+      projectId: id, name: '潮灯总站', parentId: null, tags: '[]',
+      description: '旧航线封存原文。', significance: '潮汐航道', sortOrder: 0,
+    })
+    const revision = await createWorldRevision({ scope, label: '保留旧航线' })
+    const frozen = await publishWorldRevision(revision.id!)
+    await useLocationStore.getState().updateLocation(locationId, { description: '后续草稿另行编辑。' })
+    return { releaseId: frozen.id!, releaseHash: frozen.contentHash }
+  }, projectId)
+  const release = await publish(source.projectId)
+  const unrelated = await publish(foreign.projectId)
+  await page.goto('./home/settings?project=' + source.projectId)
+  const client = await connect(page, '授权读取当前工作区')
+  try {
+    const releases = await invoke(client, 'world_release_list')
+    expect(releases.result?.releases).toMatchObject([{ ...release, label: '保留旧航线' }])
+    expect((await invoke(client, 'world_release_describe', unrelated)).state).toBe('not_available')
+    expect((await invoke(client, 'world_release_describe', { ...release, releaseHash: '0'.repeat(64) })).state).toBe('conflict')
+    const description = await invoke(client, 'world_release_describe', release)
+    expect(description.result?.identity).toMatchObject({ releaseHash: release.releaseHash })
+    const search = await invoke(client, 'world_release_search', { ...release, query: '潮灯总站' })
+    const found = (search.result?.items as { key: string; title: string }[]).find(item => item.title === '潮灯总站')
+    expect(found).toBeDefined()
+    const reread = await invoke(client, 'world_release_read', {
+      ...release, resourceKey: found!.key, evidenceIndex: 0, requestKey: 'read-native-world-evidence',
+    })
+    expect(reread.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const outcome = await waitForOperation(client, reread.operationId!, 'completed')
+    const attachment = outcome.result?.attachment as { id: string; size: number; sha256: string }
+    const result = await invoke(client, 'attachment_read', { attachmentId: attachment.id, offset: 0, length: attachment.size })
+    const content = Buffer.from(result.result?.data as string, 'base64')
+    expect(content.toString('utf8')).toContain('旧航线封存原文。')
+    expect(content.toString('utf8')).not.toContain('后续草稿另行编辑。')
+    expect(createHash('sha256').update(content).digest('hex')).toBe(attachment.sha256)
+  } finally {
+    await client.close()
+  }
+})
+
+test('MCP creates a native short-fiction workspace from a fresh library after author confirmation', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const client = await connect(page, '授权创建新工作区')
+  try {
+    const args = { requestKey: 'create-short-fiction-1', product: 'short-novel', title: 'MCP 落日短篇', targetWordCount: 8000 }
+    const created = await invoke(client, 'workspace_create', args)
+    expect(created.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog.getByText(args.title, { exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const finalized = await waitForOperation(client, created.operationId!, 'committed')
+    const result = finalized.result?.workspace as { projectId: number; work: { id: number; title: string } }
+    expect(result.work.title).toBe(args.title)
+    expect(finalized.result?.path).toBe('/short/intent?project=' + result.projectId)
+    expect(await invoke(client, 'workspace_create', { ...args, title: '不可复用相同请求键' })).toMatchObject({ state: 'conflict' })
+    expect(await invoke(client, 'workspace_create', args)).toMatchObject({ state: 'committed', operationId: created.operationId })
+    const createdRows = await page.evaluate(async ({ projectId, work }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return {
+        projects: await db.projects.count(),
+        chapters: await db.chapters.where('projectId').equals(projectId).count(),
+        shortProduction: await db.shortNovelProductions.where('workId').equals(work.id).count(),
+      }
+    }, result)
+    expect(createdRows).toMatchObject({ projects: 1, shortProduction: 1 })
+    expect(createdRows.chapters).toBeGreaterThan(0)
+  } finally {
+    await client.close()
+  }
+})
+
+test('MCP freezes and publishes the exact author-confirmed world snapshot', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '要封存的作者世界')
+  await page.goto('./home/settings?project=' + source.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const sections = ['foundation']
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const preview = await invoke(client, 'world_revision_preview', { sections })
+    expect(preview.result?.revisionHash).toMatch(/^[0-9a-f]{64}$/)
+    const staleRequest = await invoke(client, 'world_revision_freeze', {
+      sections, revisionHash: preview.result?.revisionHash, label: '不再匹配的确认', requestKey: 'stale-world-seal-v1',
+    })
+    expect(staleRequest.state).toBe('awaiting_author')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/location.ts'
+      const { useLocationStore } = await import(path) as typeof import('../../src/stores/location')
+      await useLocationStore.getState().addLocation({
+        projectId: id, name: '新码头', parentId: null, tags: '[]', description: '作者确认前的新内容。', significance: '', sortOrder: 0,
+      })
+    }, source.projectId)
+    await approve()
+    await waitForOperation(client, staleRequest.operationId!, 'conflict')
+    const unchanged = await invoke(client, 'world_revision_list')
+    expect(unchanged.result?.revisions).toEqual([])
+
+    const newPreview = await invoke(client, 'world_revision_preview', { sections })
+    const freeze = await invoke(client, 'world_revision_freeze', {
+      sections, revisionHash: newPreview.result?.revisionHash, label: '作者确认的港口', requestKey: 'confirmed-world-seal-v1',
+    })
+    await expect(dialog.getByText('封存世界草稿', { exact: true })).toBeVisible()
+    await approve()
+    const frozen = await waitForOperation(client, freeze.operationId!, 'committed')
+    expect(frozen.result?.revisionHash).toBe(newPreview.result?.revisionHash)
+    const args = { revisionId: frozen.result?.revisionId, revisionHash: frozen.result?.revisionHash, requestKey: 'publish-author-world-v1' }
+    const publication = await invoke(client, 'world_release_publish', args)
+    expect(publication.state).toBe('awaiting_author')
+    expect((await invoke(client, 'world_release_list')).result?.releases).toEqual([])
+    await approve()
+    const published = await waitForOperation(client, publication.operationId!, 'committed')
+    expect(published.result).toMatchObject({ releaseHash: frozen.result?.revisionHash, label: '作者确认的港口', version: 1 })
+    expect(await invoke(client, 'world_release_publish', args)).toMatchObject({ operationId: publication.operationId, state: 'committed' })
+    expect((await invoke(client, 'world_release_list')).result?.releases).toHaveLength(1)
+  } finally {
+    await client.close()
+  }
+})
+
 for (const purpose of ['independent-work', 'world-engine'] as const) {
   test('MCP uses native map candidate, adoption and PNG for ' + purpose, async ({ page }) => {
     test.setTimeout(150_000)

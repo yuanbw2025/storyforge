@@ -22,7 +22,7 @@ export async function prepareMcpBackup(file: File) {
 
 export type PreparedMcpBackup = Awaited<ReturnType<typeof prepareMcpBackup>>
 
-export async function readImportedMcpWorkspace(workspaceUid: string) {
+export async function readMcpWorkspaceByUid(workspaceUid: string) {
   const stored = await db.projects.where('workspaceUid').equals(workspaceUid).first()
   if (!stored?.id) return undefined
   const owner = await resolveWorkspaceOwnership(stored.id)
@@ -36,7 +36,7 @@ export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMc
     destinationWorkspaceUid,
     finalizeInTransaction: async () => { assertMcpAuthorization(auth) },
   })
-  const workspace = await readImportedMcpWorkspace(destinationWorkspaceUid)
+  const workspace = await readMcpWorkspaceByUid(destinationWorkspaceUid)
   if (workspace?.projectId !== projectId) throw Error('Imported workspace readback could not be verified.')
   return workspace
 }

@@ -31,6 +31,8 @@ import type { NarrativeDomainCompilerV4, WorldReleaseCompiledV4 } from '../types
 import { WORLD_SEMANTIC_REGISTRY_V4 } from './semantic-registry-v4'
 import { canonicalNarrativeJsonV1 } from './narrative-json'
 
+export class WorldReleaseConflictError extends Error {}
+
 export const WORLD_RELEASE_SECTIONS: ReadonlyArray<{
   key: WorldReleaseSection
   label: string
@@ -409,11 +411,17 @@ export async function createWorldRevision(input: {
   /** Explicit source Work lineage for world-engine-owned draft authoring. */
   includeWorkSources?: boolean
   signal?: AbortSignal
+  /** A caller can bind a native author confirmation to a previewed v3 draft. */
+  expectedContentHash?: string
+  assertCommitAuthority?: () => void | Promise<void>
 }): Promise<WorldRevision> {
   input = { ...input, scope: { ...input.scope }, selectedTables: input.selectedTables && [...input.selectedTables] }
   if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new Error('[release] 未知封存格式')
   if (input.compilerVersion !== undefined && input.formatVersion !== 4) throw new Error('[release] 编译器版本只能用于明确的 v4 封存')
-  if (input.formatVersion === 4) return createNarrativeWorldRevisionV4(input)
+  if (input.formatVersion === 4) {
+    if (input.expectedContentHash !== undefined || input.assertCommitAuthority) throw new Error('[release] v4 封存需要自己的编译校验与确认')
+    return createNarrativeWorldRevisionV4(input)
+  }
   const scope = await resolveScope({ scope: input.scope })
   if (input.parentRevisionId != null) {
     const parent = await db.worldRevisions.get(input.parentRevisionId)
@@ -426,6 +434,9 @@ export async function createWorldRevision(input: {
   const manifest = await buildWorldReleaseManifest({ ...input, scope }, sourceSnapshot)
   const manifestJson = stableJson(manifest)
   const contentHash = await hashWorldReleaseManifestV1(manifest)
+  if (input.expectedContentHash !== undefined && input.expectedContentHash !== contentHash) {
+    throw new WorldReleaseConflictError('[release] 世界内容已变化，请重新预览并确认封存')
+  }
   return db.transaction('rw', scopeTransactionTables(
     ...PROJECT_TABLES.map(spec => spec.table),
   ), async () => {
@@ -441,7 +452,7 @@ export async function createWorldRevision(input: {
       currentScope,
     )
     if (strictSnapshotContentJson(strictSnapshot) !== sourceSnapshotJson) {
-      throw new Error('[release] 世界内容在修订冻结过程中发生变化，请重试')
+      throw new WorldReleaseConflictError('[release] 世界内容在修订冻结过程中发生变化，请重试')
     }
     const revisions = await db.worldRevisions.where('worldId').equals(currentScope.worldId).toArray()
     const ts = Date.now()
@@ -458,6 +469,7 @@ export async function createWorldRevision(input: {
       updatedAt: ts,
     }
     const id = await db.worldRevisions.add(row) as number
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     return { ...row, id }
   })
 }
@@ -524,16 +536,23 @@ async function commitNarrativeWorldRevisionV4(input: {
   })
 }
 
-export async function publishWorldRevision(revisionId: number, label?: string): Promise<WorldRelease> {
+export async function publishWorldRevision(revisionId: number, label?: string, options: {
+  expectedContentHash?: string
+  assertCommitAuthority?: () => void | Promise<void>
+} = {}): Promise<WorldRelease> {
+  const { expectedContentHash, assertCommitAuthority } = options
   const revision = await db.worldRevisions.get(revisionId)
   if (!revision) throw new Error('[release] 修订不存在')
+  if (expectedContentHash !== undefined && expectedContentHash !== revision.contentHash) {
+    throw new WorldReleaseConflictError('[release] 指定修订与已确认的内容校验不一致')
+  }
   const verified = await verifyWorldReleaseManifestV1({ manifest: revision.manifestJson, expectedContentHash: revision.contentHash })
   return db.transaction('rw', db.worldRevisions, db.worldReleases, db.worlds, db.projects, db.works, async () => {
     const currentRevision = await db.worldRevisions.get(revisionId)
     if (!currentRevision
       || currentRevision.manifestJson !== revision.manifestJson
       || currentRevision.contentHash !== revision.contentHash) {
-      throw new Error('[release] 修订在发布过程中发生变化')
+      throw new WorldReleaseConflictError('[release] 修订在发布过程中发生变化')
     }
     const world = await db.worlds.get(currentRevision.worldId)
     if (!world || world.projectId !== currentRevision.projectId) throw new Error('[release] 修订 World 不存在')
@@ -564,6 +583,7 @@ export async function publishWorldRevision(revisionId: number, label?: string): 
     const id = await db.worldReleases.add(row) as number
     const updatedAt = Date.now()
     await db.worlds.update(world.id!, { currentVersion: row.version, updatedAt })
+    if (assertCommitAuthority) await assertCommitAuthority()
     return { ...row, id }
   })
 }

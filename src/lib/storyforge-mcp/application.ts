@@ -11,7 +11,7 @@ import {
   readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
 import { McpAttachments } from './attachments'
-import { importMcpBackup, prepareMcpBackup, readImportedMcpWorkspace, type PreparedMcpBackup } from './backup'
+import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
@@ -19,6 +19,7 @@ import {
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 const APPROVAL_TIME_MS = 5 * 60 * 1000
+const MAX_PENDING_APPROVALS = 8
 
 interface PendingRequest {
   command: RequestedCommand
@@ -40,6 +41,8 @@ export interface McpApproval {
   model?: { model: string; provider: string; destination: string }
   mapMode?: 'voronoi' | 'atlas'
   candidate?: { runId: number; hash: string }
+  creation?: { product: string; description?: string; targetWordCount?: number }
+  worldRevision?: { hash: string; sections?: string[] }
   file?: Pick<PreparedMcpBackup, 'fileName' | 'byteSize' | 'digest' | 'preview'>
 }
 
@@ -86,6 +89,12 @@ export class McpApplication {
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
       candidate: 'candidateHash' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
+      creation: command.name === 'storyforge_workspace_create' ? {
+        product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
+      } : undefined,
+      worldRevision: 'revisionHash' in command.args ? {
+        hash: command.args.revisionHash, sections: 'sections' in command.args ? command.args.sections : undefined,
+      } : undefined,
       file: backup && { fileName: backup.fileName, byteSize: backup.byteSize, digest: backup.digest, preview: backup.preview },
     })))
   }
@@ -102,6 +111,31 @@ export class McpApplication {
         case 'storyforge_operation_cancel': result = await this.cancel(command.args.operationId); break
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
         case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
+        case 'storyforge_world_release_list': {
+          const { listMcpWorldReleases } = await import('./world-release')
+          result = { state: 'available', result: await listMcpWorldReleases(owner!, this.auth, command.args.beforeVersion) }
+          break
+        }
+        case 'storyforge_world_release_describe': {
+          const { describeMcpWorldRelease } = await import('./world-release')
+          result = { state: 'available', result: await describeMcpWorldRelease(owner!, this.auth, command.args) }
+          break
+        }
+        case 'storyforge_world_release_search': {
+          const { searchMcpWorldRelease } = await import('./world-release')
+          result = { state: 'available', result: await searchMcpWorldRelease(owner!, this.auth, command.args) }
+          break
+        }
+        case 'storyforge_world_revision_list': {
+          const { listMcpWorldRevisions } = await import('./world-release')
+          result = { state: 'available', result: await listMcpWorldRevisions(owner!, command.args.beforeRevision) }
+          break
+        }
+        case 'storyforge_world_revision_preview': {
+          const { previewMcpWorldRevision } = await import('./world-release')
+          result = { state: 'available', result: await previewMcpWorldRevision(owner!, command.args) }
+          break
+        }
         case 'storyforge_attachment_read': result = { state: 'available', result: await this.attachments.read(command.args) }; break
         default: result = await this.queue(command)
       }
@@ -134,7 +168,7 @@ export class McpApplication {
     }
     if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
     if (row.nativeWorkspaceUid) {
-      const workspace = await readImportedMcpWorkspace(row.nativeWorkspaceUid).catch(() => undefined)
+      const workspace = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
       if (workspace) return { state: 'committed', operationId: row.id, result: { workspace, path: '/home/data?project=' + workspace.projectId } }
     }
     if (row.nativeRunId && row.nativeNodeId) {
@@ -143,6 +177,12 @@ export class McpApplication {
       const node = await readMcpMapNode(owner, row.nativeNodeId)
       const run = await readAgentRunV1(owner.scope, row.nativeRunId).catch(() => undefined)
       const path = worldMapMcpPath(owner)
+      if (run?.projection.state === 'failed') {
+        return { state: 'failed', operationId: row.id, result: { ...nativeMapRun(run), path } }
+      }
+      if (run?.projection.state === 'cancelled') {
+        return { state: 'cancelled', operationId: row.id, result: { ...nativeMapRun(run), path } }
+      }
       if (run?.projection.state === 'completed' && run.projection.terminalReceiptHash) {
         return { state: 'committed', operationId: row.id, result: { ...nativeMapRun(run), path } }
       }
@@ -170,8 +210,15 @@ export class McpApplication {
     if (row.state !== 'awaiting_author' || this.pending.has(row.id) || row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
       return this.inspect(row)
     }
+    for (const [id, pending] of this.pending) {
+      if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) this.pending.delete(id)
+    }
+    if (this.pending.size >= MAX_PENDING_APPROVALS) {
+      throw new McpActionError('conflict', 'Review the pending requests in StoryForge before adding another.')
+    }
     const title = listMcpTools(this.auth.capability).find(tool => tool.name === command.name)!.title
     const pending: PendingRequest = { command, receipt: row, title, target: this.auth.workspace?.title }
+    if (command.name === 'storyforge_workspace_create') pending.target = command.args.title
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
@@ -180,6 +227,24 @@ export class McpApplication {
       pending.mapPath = worldMapMcpPath(owner)
     }
     if (command.name === 'storyforge_world_map_generate') pending.model = await captureMapModel()
+    if (command.name === 'storyforge_world_release_read') {
+      const { describeMcpWorldRelease } = await import('./world-release')
+      const description = await describeMcpWorldRelease(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      pending.target = [pending.target, description.identity.releaseLabel, command.args.resourceKey].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_world_revision_freeze') {
+      const { previewMcpWorldRevision } = await import('./world-release')
+      const preview = await previewMcpWorldRevision(await readAuthorizedWorkspace(this.auth), command.args)
+      if (preview.revisionHash !== command.args.revisionHash) {
+        throw new McpActionError('conflict', 'The world draft changed. Preview it again before requesting a seal.')
+      }
+      pending.target = [pending.target, command.args.label].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_world_release_publish') {
+      const { checkMcpWorldRevision } = await import('./world-release')
+      const revision = await checkMcpWorldRevision(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      pending.target = [pending.target, command.args.label ?? revision.label].filter(Boolean).join(' / ')
+    }
     assertMcpAuthorization(this.auth)
     this.pending.set(row.id, pending)
     this.publishApprovals()
@@ -221,7 +286,7 @@ export class McpApplication {
     if (command.name === 'storyforge_project_import_backup' && !backup) return
     this.executing.add(id)
     const identify = {
-      ...(backup ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
+      ...(backup || command.name === 'storyforge_workspace_create' ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
       ...('runId' in command.args ? { nativeRunId: command.args.runId } : {}),
     }
@@ -259,7 +324,28 @@ export class McpApplication {
         workspace, sourceSha256: backup!.digest, path: '/home/data?project=' + workspace.projectId,
       } }
     }
+    if (command.name === 'storyforge_workspace_create') {
+      const { createMcpWorkspace } = await import('./workspace')
+      return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
+    }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_world_revision_freeze') {
+      const { freezeMcpWorldRevision } = await import('./world-release')
+      return { state: 'committed', result: await freezeMcpWorldRevision(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_release_publish') {
+      const { publishMcpWorldRevision } = await import('./world-release')
+      return { state: 'committed', result: await publishMcpWorldRevision(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_release_read') {
+      const { readMcpWorldRelease } = await import('./world-release')
+      const { content, ...readback } = await readMcpWorldRelease(owner, this.auth, command.args)
+      assertMcpAuthorization(this.auth)
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: {
+        ...readback, attachment: await this.attachments.add(blob, 'world-release-' + command.args.releaseId + '.txt', this.auth.signal),
+      } }
+    }
     if (command.name === 'storyforge_project_export_backup') {
       const { exportProjectJSON } = await import('../export/json-export')
       const data = await exportProjectJSON(owner.scope.projectId)

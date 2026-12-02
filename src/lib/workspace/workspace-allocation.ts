@@ -99,6 +99,7 @@ export function workspaceCreationTransactionTablesV1() {
 export async function allocateWorkspace(
   input: CreateWorkspaceInput,
   options: CreateWorkspaceOptions,
+  assertCommitAuthority?: () => void | Promise<void>,
 ): Promise<CreatedWorkspace> {
   const initialChapterSummary = options.initialChapterSummary?.trim()
   const initialChapterContent = options.initialChapterContent?.trim()
@@ -169,6 +170,7 @@ export async function allocateWorkspace(
     const createdWork = { ...work, id: workId }
     const projectPatch = { activeWorldId: worldId, activeWorkId: workId }
     await db.projects.update(projectId, { ...projectPatch, updatedAt: now })
+    if (assertCommitAuthority) await assertCommitAuthority()
     return {
       project: { ...preparedProject, ...projectPatch, id: projectId, updatedAt: now },
       world: createdWorld,

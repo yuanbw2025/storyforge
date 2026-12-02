@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import { mkdtemp } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { _electron as electron, expect } from '@playwright/test'
+import { signInTestAccount } from '../desktop/account-smoke.mjs'
+
+const uncheckedExecutable = process.argv[2]
+if (!uncheckedExecutable) throw Error('Supply the packaged StoryForge executable for smoke testing.')
+const executablePath = resolve(uncheckedExecutable)
+const origin = 'http://localhost:17831/storyforge/'
+const model = 'storyforge-desktop-map-fixture'
+const profile = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-'))
+let mapName = ''
+let modelCalls = 0
+const modelServer = createServer((request, response) => {
+  const send = value => response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(value))
+  if (request.url === '/api/ps') return send({ models: [{ name: model, model, context_length: 64000 }] })
+  if (request.url === '/v1/models') return send({ data: [{ id: model }] })
+  if (request.url !== '/v1/chat/completions' || request.method !== 'POST') return response.writeHead(404).end()
+  request.resume()
+  request.on('end', () => {
+    modelCalls += 1
+    const content = JSON.stringify({
+      seed: 'storyforge-installed-map', mapName, pointCount: 5000, landRatio: 0.65,
+      continentCount: 1, stateCount: 2, burgDensity: 0.2, temperatureShift: 0,
+      precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
+      stateNames: ['东岬', '西岬'], burgNames: ['回风港', '海云城'], riverNames: ['潮河'],
+      spatialEntities: [], spatialRelations: [],
+    })
+    send({ choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } })
+  })
+})
+modelServer.listen(0, '127.0.0.1')
+await once(modelServer, 'listening')
+
+let app
+let client
+try {
+  app = await electron.launch({ executablePath, args: [], timeout: 60_000, env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile } })
+  const page = await app.firstWindow()
+  await signInTestAccount(page)
+  const baseUrl = 'http://127.0.0.1:' + modelServer.address().port + '/v1'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'mcp-installed-smoke')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+    Object.defineProperty(navigator.clipboard, 'writeText', { value: async text => { window.storyforgeMcpSmokeClipboard = text } })
+  }, { baseUrl, model })
+  const settings = id => origin + 'home/settings' + (id == null ? '' : '?project=' + id)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认', exact: true })
+  async function chooseGrant(button, projectId) {
+    await client?.close()
+    await page.goto(settings(projectId))
+    await page.getByRole('button', { name: button, exact: true }).click({ timeout: 30_000 })
+    await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
+    const config = await page.evaluate(() => JSON.parse(window.storyforgeMcpSmokeClipboard).mcpServers.storyforge)
+    assert.ok(config.args[0].includes('.app/Contents/Resources/'))
+    client = new Client({ name: 'storyforge-packaged-macos-smoke', version: '1.0' })
+    await client.connect(new StdioClientTransport({ ...config, cwd: profile, stderr: 'pipe' }))
+  }
+  function responseValue(reply) {
+    return reply.structuredContent ?? JSON.parse(reply.content[0].text)
+  }
+  const invoke = async (name, args = {}) => responseValue(await client.callTool({ name: 'storyforge_' + name, arguments: args }))
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  async function settled(id, expected) {
+    const deadline = Date.now() + 35_000
+    while (Date.now() < deadline) {
+      const result = await invoke('operation_get', { operationId: id })
+      if (result.state === expected) return result.result
+      if (['failed', 'conflict', 'not_available', 'needs_verification'].includes(result.state)) {
+        const notice = await page.getByRole('region', { name: 'StoryForge MCP', exact: true }).getByRole('status').last().textContent({ timeout: 1000 }).catch(() => '')
+        throw Error('Packaged operation returned ' + result.state + ' ' + (notice || result.message || ''))
+      }
+      await delay(250)
+    }
+    throw Error('Packaged operation did not finish.')
+  }
+  async function bytes(attachment) {
+    const chunks = []
+    let offset = 0
+    while (offset !== null) {
+      const { result } = await invoke('attachment_read', { attachmentId: attachment.id, offset, length: 49_152 })
+      chunks.push(Buffer.from(result.data, 'base64'))
+      offset = result.nextOffset
+    }
+    const body = Buffer.concat(chunks)
+    assert.equal(body.length, attachment.size)
+    assert.equal(createHash('sha256').update(body).digest('hex'), attachment.sha256)
+    return body
+  }
+  await chooseGrant('授权创建新工作区')
+  const cases = []
+  for (const product of ['longform', 'world-engine']) {
+    const title = product === 'longform' ? '安装版长篇地图' : '安装版独立世界地图'
+    const start = await invoke('workspace_create', { requestKey: 'desktop-create-' + product, product, title })
+    assert.equal(start.state, 'awaiting_author')
+    await approve()
+    const { workspace } = await settled(start.operationId, 'committed')
+    cases.push({ product, workspace, title })
+  }
+  let backup
+  for (const entry of cases) {
+    const { product, workspace } = entry
+    const mapPath = product === 'longform'
+      ? 'workspace/' + workspace.projectId + '?module=world-map'
+      : 'world/map?project=' + workspace.projectId + '&module=world-map'
+    await client.close()
+    await page.goto(origin + mapPath)
+    await expect(page.getByRole('button', { name: 'AI 生成地图', exact: true })).toBeVisible({ timeout: 30_000 })
+    await chooseGrant('授权操作当前工作区', workspace.projectId)
+    const { tools } = await client.listTools()
+    assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
+    const { result: { nodes } } = await invoke('world_map_get')
+    const [root] = nodes
+    mapName = root.name
+    const { result: current } = await invoke('world_map_get', { worldNodeId: root.id })
+    const generation = await invoke('world_map_generate', {
+      requestKey: 'desktop-generate-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: current.revision,
+    })
+    await approve()
+    const candidate = await settled(generation.operationId, 'candidate_ready')
+    const selection = await invoke('world_map_adopt', {
+      requestKey: 'desktop-adopt-' + product, worldNodeId: root.id, runId: candidate.runId, candidateHash: candidate.candidateHash,
+    })
+    await approve()
+    const adoption = await settled(selection.operationId, 'committed')
+    assert.ok(adoption.receiptHash)
+    const { result: saved } = await invoke('world_map_get', { worldNodeId: root.id })
+    const exported = await invoke('world_map_export_native', {
+      requestKey: 'desktop-export-' + product, worldNodeId: root.id, expectedRevision: saved.revision, format: 'png',
+    })
+    await approve()
+    const { attachment } = await settled(exported.operationId, 'completed')
+    const image = await bytes(attachment)
+    assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    if (product === 'longform') {
+      const request = await invoke('project_export_backup', { requestKey: 'desktop-full-project-backup' })
+      await approve()
+      const { attachment } = await settled(request.operationId, 'completed')
+      backup = await bytes(attachment)
+    }
+  }
+  assert.equal(modelCalls, 2)
+  await chooseGrant('授权导入新工作区')
+  const requestKey = 'desktop-import-native-full-backup'
+  const imported = await invoke('project_import_backup', { requestKey })
+  await dialog.getByLabel('选择 MCP 导入备份', { exact: true }).setInputFiles({
+    name: 'desktop-native-backup.json', mimeType: 'application/json', buffer: backup,
+  })
+  await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+  const committed = await settled(imported.operationId, 'committed')
+  assert.notEqual(committed.workspace.projectId, cases[0].workspace.projectId)
+  assert.equal(committed.workspace.work.title, cases[0].title)
+  assert.equal((await invoke('project_import_backup', { requestKey })).operationId, imported.operationId)
+  await chooseGrant('授权导入新工作区')
+  assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
+  console.log(JSON.stringify({ packagedApp: true, modelCalls, mapProducts: cases.map(entry => entry.product),
+    verifiedPng: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
+} finally {
+  await client?.close()
+  if (app) {
+    await app.evaluate(({ app }) => app.exit()).catch(() => {})
+    await app.close().catch(() => {})
+  }
+  modelServer.closeAllConnections()
+  modelServer.close()
+}

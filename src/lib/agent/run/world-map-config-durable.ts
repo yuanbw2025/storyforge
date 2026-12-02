@@ -550,6 +550,7 @@ export async function readPendingWorldMapConfigCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   worldNodeId: number
+  repairCheckpoint?: boolean
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
@@ -566,7 +567,11 @@ export async function readPendingWorldMapConfigCandidateV1(input: {
       const state = await latestState(input.scope, row.id)
       assertCandidateTarget(input.scope, input.worldGroupId, snapshot, state.candidate)
       if (state.candidate.worldNodeId !== input.worldNodeId) continue
-      snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, state.candidate)
+      if (input.repairCheckpoint === false) {
+        if (snapshot.projection.state === 'running') continue
+      } else {
+        snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, state.candidate)
+      }
       return { snapshot, candidate: state.candidate }
     } catch {
       // Damaged or out-of-scope historical runs remain auditable, not resumable.
