@@ -216411,6 +216411,326 @@
       "\n\nProjizierte Felder: source-facts verwendet confirmedFacts und ruleFactPolicy; rule-system verwendet settings, rulePack und companionPolicy; situation-layer verwendet settings, rulePack, authoring und media. authoring enthält kein factPolicy; tatsächliche Fakten stammen aus übernommenen vorgelagerten Inhalten. Autorenbestätigung und Berechtigungssemantik bleiben vollständig erhalten.",
       "\n\nCampi proiettati: source-facts usa confirmedFacts e ruleFactPolicy; rule-system usa settings, rulePack e companionPolicy; situation-layer usa settings, rulePack, authoring e media. authoring esclude factPolicy; i fatti reali provengono dai contenuti a monte adottati. Ogni semantica di conferma dell'autore e permessi resta intatta.",
       "\n\nCampos proyectados: source-facts usa confirmedFacts y ruleFactPolicy; rule-system usa settings, rulePack y companionPolicy; situation-layer usa settings, rulePack, authoring y media. authoring excluye factPolicy; los hechos reales proceden del contenido previo adoptado. Se conserva toda la semántica de confirmación del autor y permisos."
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia0",
+      "[ttrpg-open-media] 配音需要已定稿语音脚本与真实配音能力，不能用音乐或音效代替",
+      "[ttrpg-open-media] Voice acting requires a finalized voice script and actual voice capability; music or sound effects cannot substitute",
+      "[ttrpg-open-media] Les voix nécessitent un script finalisé et une véritable capacité vocale ; musique et effets sonores ne peuvent les remplacer",
+      "[ttrpg-open-media] Sprachausgabe erfordert ein fertiges Sprechskript und tatsächliche Sprachfähigkeit; Musik oder Geräusche ersetzen sie nicht",
+      "[ttrpg-open-media] Il doppiaggio richiede un copione vocale definitivo e una capacità vocale reale; musica o effetti sonori non possono sostituirlo",
+      "[ttrpg-open-media] Las voces requieren un guion definitivo y una capacidad vocal real; la música o los efectos sonoros no pueden sustituirlas"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia1",
+      "[ttrpg-open-media] 必需视觉槽位数量与已确认图片预算不一致，请先修订局势物料",
+      "[ttrpg-open-media] Required visual slots do not match the confirmed image budget; revise the situation materials first",
+      "[ttrpg-open-media] Les emplacements visuels requis ne correspondent pas au budget d'images confirmé ; révisez d'abord les supports de situation",
+      "[ttrpg-open-media] Erforderliche Bildslots stimmen nicht mit dem bestätigten Bildbudget überein; zuerst Situationsmaterial überarbeiten",
+      "[ttrpg-open-media] Gli slot visivi richiesti non corrispondono al budget immagini confermato; revisiona prima i materiali della situazione",
+      "[ttrpg-open-media] Las posiciones visuales requeridas no coinciden con el presupuesto de imágenes confirmado; revisa primero los materiales de situación"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia2",
+      "你负责开放跑团的已确认媒资规划。输出单个 JSON：{{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}。",
+      "You plan confirmed media for an open tabletop RPG. Output one JSON object: {{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}. ",
+      "Vous planifiez les médias confirmés d'un jeu de rôle ouvert. Produisez un seul objet JSON : {{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}. ",
+      "Du planst bestätigte Medien für ein offenes Pen-&-Paper-Rollenspiel. Gib ein einzelnes JSON-Objekt aus: {{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}. ",
+      "Pianifichi i materiali multimediali confermati di un gioco di ruolo aperto. Produci un solo oggetto JSON: {{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}. ",
+      "Planificas los materiales multimedia confirmados de un juego de rol abierto. Devuelve un solo objeto JSON: {{\"schema\":\"storyforge.product-media-requirements-artifact\",\"version\":2,\"visual\":[],\"audio\":[]}}. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia3",
+      "只读取登记产物，不能改变规则、剧情事实、角色身份、槽位或生成数量。每项 visual 必须精确包含 artifactKey、mediaKind、sceneTag、beatKey、prompt、altText、width、height、palette、characterAnchorRefs、hardConstraints。",
+      "Read only registered artifacts; do not change rules, plot facts, character identities, slots or generation counts. Each visual item must contain exactly artifactKey, mediaKind, sceneTag, beatKey, prompt, altText, width, height, palette, characterAnchorRefs and hardConstraints. ",
+      "Lisez uniquement les artefacts enregistrés ; ne modifiez ni règles, faits narratifs, identités, emplacements ni quantités à générer. Chaque élément visual doit contenir exactement artifactKey, mediaKind, sceneTag, beatKey, prompt, altText, width, height, palette, characterAnchorRefs et hardConstraints. ",
+      "Lies nur registrierte Artefakte; Regeln, Handlungsfakten, Figurenidentitäten, Slots und Erzeugungsanzahlen nicht ändern. Jeder visual-Eintrag muss exakt artifactKey, mediaKind, sceneTag, beatKey, prompt, altText, width, height, palette, characterAnchorRefs und hardConstraints enthalten. ",
+      "Leggi solo gli artefatti registrati; non cambiare regole, fatti narrativi, identità dei personaggi, slot o quantità da generare. Ogni elemento visual deve contenere esattamente artifactKey, mediaKind, sceneTag, beatKey, prompt, altText, width, height, palette, characterAnchorRefs e hardConstraints. ",
+      "Lee solo artefactos registrados; no cambies reglas, hechos narrativos, identidades de personajes, posiciones ni cantidades que generar. Cada elemento visual debe contener exactamente artifactKey, mediaKind, sceneTag, beatKey, prompt, altText, width, height, palette, characterAnchorRefs y hardConstraints. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia4",
+      "beatKey 固定为 open.entry.text；sceneTag 是冻结 slotKey。scene/map 对应 background/cg，角色肖像对应 character-pose，表情对应 character-expression，token/item-icon/handout 可用 ui。",
+      "beatKey is fixed to open.entry.text; sceneTag is the frozen slotKey. scene/map uses background/cg, portraits use character-pose, expressions use character-expression, and token/item-icon/handout may use ui. ",
+      "beatKey reste open.entry.text ; sceneTag est le slotKey figé. scene/map utilise background/cg, les portraits character-pose, les expressions character-expression, et token/item-icon/handout peut utiliser ui. ",
+      "beatKey bleibt open.entry.text; sceneTag ist der eingefrorene slotKey. scene/map verwendet background/cg, Porträts character-pose, Ausdrücke character-expression; token/item-icon/handout darf ui verwenden. ",
+      "beatKey è fisso a open.entry.text; sceneTag è lo slotKey congelato. scene/map usa background/cg, i ritratti character-pose, le espressioni character-expression; token/item-icon/handout può usare ui. ",
+      "beatKey permanece en open.entry.text; sceneTag es el slotKey congelado. scene/map usa background/cg, los retratos character-pose, las expresiones character-expression y token/item-icon/handout puede usar ui. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia5",
+      "角色图片必须用目标角色的真实 characterKey 和下方身份锚点；palette 为三个 #RRGGBB。hardConstraints 可填空数组，系统会按身份锚点生成完整约束。",
+      "Character images must use the target's actual characterKey and the identity anchors below. palette contains three #RRGGBB values. hardConstraints may be an empty array; the system derives complete constraints from the identity anchors. ",
+      "Les images de personnages doivent utiliser le vrai characterKey de la cible et les ancres d'identité ci-dessous. palette contient trois valeurs #RRGGBB. hardConstraints peut être un tableau vide ; le système dérive les contraintes complètes des ancres d'identité. ",
+      "Figurenbilder müssen den tatsächlichen characterKey der Zielfigur und die folgenden Identitätsanker verwenden. palette enthält drei #RRGGBB-Werte. hardConstraints darf leer sein; das System leitet vollständige Vorgaben aus den Identitätsankern ab. ",
+      "Le immagini dei personaggi devono usare il characterKey reale del soggetto e gli ancoraggi d'identità seguenti. palette contiene tre valori #RRGGBB. hardConstraints può essere un array vuoto; il sistema deriva i vincoli completi dagli ancoraggi d'identità. ",
+      "Las imágenes de personajes deben usar el characterKey real del objetivo y los anclajes de identidad siguientes. palette contiene tres valores #RRGGBB. hardConstraints puede ser un array vacío; el sistema deriva las restricciones completas de los anclajes de identidad. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia6",
+      "视觉槽位：{p0}。角色锚点：{p1}。风格：{p2}。",
+      "Visual slots: {p0}. Character anchors: {p1}. Style: {p2}. ",
+      "Emplacements visuels : {p0}. Ancres des personnages : {p1}. Style : {p2}. ",
+      "Bildslots: {p0}. Figurenanker: {p1}. Stil: {p2}. ",
+      "Slot visivi: {p0}. Ancoraggi dei personaggi: {p1}. Stile: {p2}. ",
+      "Posiciones visuales: {p0}. Anclajes de personajes: {p1}. Estilo: {p2}. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia7",
+      "audio 必须精确生成音乐 {p0}、音效 {p1} 项，artifactKey 按 media.audio.001 连续编号，sceneTag 为对应槽位，beatKey 为 open.entry.text；每项字段为 artifactKey、mediaKind（bgm/ambience/sfx）、sceneTag、beatKey、prompt、altText、durationMs（250到120000毫秒）。没有音频需求时 audio 必须为空。",
+      "audio must contain exactly {p0} music items and {p1} sound-effect items. Number artifactKey consecutively from media.audio.001; sceneTag identifies the corresponding slot and beatKey is open.entry.text. Each item contains artifactKey, mediaKind (bgm/ambience/sfx), sceneTag, beatKey, prompt, altText and durationMs (250–120000 milliseconds). Without audio requirements, audio must be empty. ",
+      "audio doit contenir exactement {p0} éléments musicaux et {p1} effets sonores. Numérotez artifactKey sans interruption depuis media.audio.001 ; sceneTag identifie l'emplacement et beatKey vaut open.entry.text. Chaque élément contient artifactKey, mediaKind (bgm/ambience/sfx), sceneTag, beatKey, prompt, altText et durationMs (250–120000 millisecondes). Sans besoin audio, audio doit être vide. ",
+      "audio muss exakt {p0} Musik- und {p1} Geräuscheinträge enthalten. artifactKey fortlaufend ab media.audio.001 nummerieren; sceneTag bezeichnet den zugehörigen Slot, beatKey ist open.entry.text. Jeder Eintrag enthält artifactKey, mediaKind (bgm/ambience/sfx), sceneTag, beatKey, prompt, altText und durationMs (250–120000 Millisekunden). Ohne Audiobedarf muss audio leer sein. ",
+      "audio deve contenere esattamente {p0} elementi musicali e {p1} effetti sonori. Numera artifactKey consecutivamente da media.audio.001; sceneTag identifica lo slot corrispondente e beatKey è open.entry.text. Ogni elemento contiene artifactKey, mediaKind (bgm/ambience/sfx), sceneTag, beatKey, prompt, altText e durationMs (250–120000 millisecondi). Senza requisiti audio, audio deve essere vuoto. ",
+      "audio debe contener exactamente {p0} elementos musicales y {p1} efectos sonoros. Numera artifactKey consecutivamente desde media.audio.001; sceneTag identifica la posición correspondiente y beatKey es open.entry.text. Cada elemento contiene artifactKey, mediaKind (bgm/ambience/sfx), sceneTag, beatKey, prompt, altText y durationMs (250–120000 milisegundos). Sin requisitos de audio, audio debe estar vacío. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia8",
+      "只能改编已确认开场或物料文字，不能透露未公开的主持秘密。返回规划 JSON，不声称已经产生图片或音频。",
+      "Adapt only confirmed opening or material text; do not reveal undisclosed GM secrets. Return planning JSON, without claiming images or audio have already been produced. ",
+      "Adaptez uniquement les textes d'ouverture ou de supports confirmés ; ne révélez pas de secrets du MJ non divulgués. Renvoyez un JSON de planification, sans prétendre que des images ou sons ont déjà été produits. ",
+      "Adaptiere nur bestätigte Eröffnungs- oder Materialtexte; keine unveröffentlichten Spielleitungsgeheimnisse offenlegen. Planungs-JSON zurückgeben, ohne bereits erzeugte Bilder oder Audiodateien zu behaupten. ",
+      "Adatta solo testi di apertura o materiali confermati; non rivelare segreti del GM non divulgati. Restituisci JSON di pianificazione, senza affermare che immagini o audio siano già stati prodotti. ",
+      "Adapta solo textos de apertura o materiales confirmados; no reveles secretos del DJ no divulgados. Devuelve JSON de planificación sin afirmar que ya se hayan producido imágenes o audio. "
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia9",
+      "[ttrpg-open-media] 素材规划必须覆盖全部明确的制作槽位",
+      "[ttrpg-open-media] Media planning must cover every explicitly required production slot",
+      "[ttrpg-open-media] La planification des médias doit couvrir tous les emplacements de production explicitement requis",
+      "[ttrpg-open-media] Die Medienplanung muss alle ausdrücklich erforderlichen Produktionsslots abdecken",
+      "[ttrpg-open-media] La pianificazione multimediale deve coprire tutti gli slot di produzione esplicitamente richiesti",
+      "[ttrpg-open-media] La planificación multimedia debe cubrir todas las posiciones de producción explícitamente requeridas"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia10",
+      "[ttrpg-open-media] 规划不能改变冻结槽位、角色、尺寸或开局引用",
+      "[ttrpg-open-media] Planning cannot change frozen slots, characters, dimensions or opening references",
+      "[ttrpg-open-media] La planification ne peut modifier emplacements figés, personnages, dimensions ou références d'ouverture",
+      "[ttrpg-open-media] Die Planung darf eingefrorene Slots, Figuren, Abmessungen oder Eröffnungsreferenzen nicht ändern",
+      "[ttrpg-open-media] La pianificazione non può cambiare slot congelati, personaggi, dimensioni o riferimenti d'apertura",
+      "[ttrpg-open-media] La planificación no puede cambiar posiciones congeladas, personajes, dimensiones ni referencias de apertura"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia11",
+      "[ttrpg-open-media] 音频不得引用虚构叙事节拍",
+      "[ttrpg-open-media] Audio must not reference invented narrative beats",
+      "[ttrpg-open-media] L'audio ne doit pas citer de temps narratifs inventés",
+      "[ttrpg-open-media] Audio darf keine erfundenen Erzählmomente referenzieren",
+      "[ttrpg-open-media] L'audio non deve citare passaggi narrativi inventati",
+      "[ttrpg-open-media] El audio no debe citar momentos narrativos inventados"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia12",
+      "[ttrpg-open-media] 素材缺失、槽位重复或类别不匹配",
+      "[ttrpg-open-media] Asset missing, slot duplicated or media kind mismatched",
+      "[ttrpg-open-media] Média absent, emplacement en double ou type incompatible",
+      "[ttrpg-open-media] Fehlendes Medium, doppelter Slot oder unpassender Medientyp",
+      "[ttrpg-open-media] Materiale mancante, slot duplicato o tipo non corrispondente",
+      "[ttrpg-open-media] Falta material, posición duplicada o tipo no coincidente"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia13",
+      "[ttrpg-open-media] 素材不能改变已冻结的槽位或角色身份",
+      "[ttrpg-open-media] Assets cannot change frozen slots or character identities",
+      "[ttrpg-open-media] Les médias ne peuvent modifier les emplacements ou identités de personnages figés",
+      "[ttrpg-open-media] Medien dürfen eingefrorene Slots oder Figurenidentitäten nicht ändern",
+      "[ttrpg-open-media] I materiali non possono cambiare slot o identità dei personaggi congelati",
+      "[ttrpg-open-media] Los materiales no pueden cambiar posiciones ni identidades de personajes congeladas"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia14",
+      "[ttrpg-open-media] 制作必需槽位仍缺少实际素材",
+      "[ttrpg-open-media] Required production slots still lack actual assets",
+      "[ttrpg-open-media] Des emplacements de production requis manquent encore de médias réels",
+      "[ttrpg-open-media] Erforderliche Produktionsslots haben noch keine tatsächlichen Medien",
+      "[ttrpg-open-media] Agli slot di produzione richiesti mancano ancora materiali reali",
+      "[ttrpg-open-media] Aún faltan materiales reales en posiciones de producción requeridas"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia15",
+      "[ttrpg-open-media] 物料引用没有当前采纳素材的真实文件证据",
+      "[ttrpg-open-media] Material references lack actual file evidence from currently adopted assets",
+      "[ttrpg-open-media] Les références des supports manquent de preuves de fichiers réels issus des médias actuellement adoptés",
+      "[ttrpg-open-media] Materialreferenzen fehlt der tatsächliche Dateibeleg aus aktuell übernommenen Medien",
+      "[ttrpg-open-media] Ai riferimenti dei materiali mancano prove di file reali provenienti dai materiali attualmente adottati",
+      "[ttrpg-open-media] Las referencias de materiales carecen de pruebas de archivos reales de los materiales adoptados actualmente"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia16",
+      "open 集成缺少当前 Build/Brief/作用域证据",
+      "Open integration lacks current Build/Brief/scope evidence",
+      "L'intégration ouverte manque de preuves du Build/Brief/périmètre actuel",
+      "Der offenen Integration fehlen aktuelle Build-/Brief-/Geltungsbereichsbelege",
+      "L'integrazione aperta manca delle prove correnti di Build/Brief/ambito",
+      "La integración abierta carece de pruebas actuales de Build/Brief/ámbito"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia17",
+      "open 集成缺少冻结 Brief row",
+      "Open integration lacks the frozen Brief row",
+      "L'intégration ouverte manque de l'enregistrement Brief figé",
+      "Der offenen Integration fehlt der eingefrorene Brief-Datensatz",
+      "All'integrazione aperta manca il record Brief congelato",
+      "La integración abierta carece del registro Brief congelado"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia18",
+      "open 集成需要当前 Build 已采纳的产物:{p0}",
+      "Open integration requires an artifact adopted by the current Build: {p0}",
+      "L'intégration ouverte exige un artefact adopté par le Build actuel : {p0}",
+      "Die offene Integration benötigt ein vom aktuellen Build übernommenes Artefakt: {p0}",
+      "L'integrazione aperta richiede un artefatto adottato dal Build corrente: {p0}",
+      "La integración abierta requiere un artefacto adoptado por el Build actual: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia19",
+      "open 采纳产物 hash 不一致:{p0}",
+      "Adopted open artifact hash mismatch: {p0}",
+      "Hash de l'artefact ouvert adopté incohérent : {p0}",
+      "Hash des übernommenen offenen Artefakts stimmt nicht überein: {p0}",
+      "Hash dell'artefatto aperto adottato non corrispondente: {p0}",
+      "El hash del artefacto abierto adoptado no coincide: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia20",
+      "open 媒资缺少当前 Build 采纳证据:{p0}",
+      "Open media lacks adoption evidence from the current Build: {p0}",
+      "Le média ouvert manque de preuves d'adoption du Build actuel : {p0}",
+      "Dem offenen Medium fehlt der Übernahmebeleg des aktuellen Builds: {p0}",
+      "Al materiale aperto mancano prove di adozione del Build corrente: {p0}",
+      "El material abierto carece de pruebas de adopción del Build actual: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia21",
+      "open 素材没有消费冻结需求:{p0}",
+      "Open asset did not consume its frozen requirements: {p0}",
+      "Le média ouvert n'a pas utilisé ses exigences figées : {p0}",
+      "Das offene Medium hat seine eingefrorenen Anforderungen nicht verwendet: {p0}",
+      "Il materiale aperto non ha utilizzato i requisiti congelati: {p0}",
+      "El material abierto no utilizó sus requisitos congelados: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia22",
+      "open 媒资文件/hash/作用域不一致:{p0}",
+      "Open media file/hash/scope mismatch: {p0}",
+      "Fichier/hash/périmètre du média ouvert incohérent : {p0}",
+      "Datei-/Hash-/Geltungsbereichsabweichung beim offenen Medium: {p0}",
+      "File/hash/ambito del materiale aperto non corrispondenti: {p0}",
+      "Archivo/hash/ámbito del material abierto no coincidente: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia23",
+      "open 素材实际图片与尺寸声明不一致:{p0}",
+      "Open asset image does not match its declared dimensions: {p0}",
+      "L'image du média ouvert ne correspond pas aux dimensions déclarées : {p0}",
+      "Das Bild des offenen Mediums entspricht nicht den angegebenen Abmessungen: {p0}",
+      "L'immagine del materiale aperto non corrisponde alle dimensioni dichiarate: {p0}",
+      "La imagen del material abierto no coincide con sus dimensiones declaradas: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia24",
+      "兼容开局输出必须是完整开放跑团",
+      "Compatible opening output must be a complete open tabletop RPG",
+      "La sortie d'ouverture compatible doit être un jeu de rôle ouvert complet",
+      "Eine kompatible Eröffnungsausgabe muss ein vollständiges offenes Pen-&-Paper-Rollenspiel sein",
+      "L'output di apertura compatibile deve essere un gioco di ruolo aperto completo",
+      "La salida de apertura compatible debe ser un juego de rol abierto completo"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia25",
+      "open QA 缺少协议 2 内容",
+      "Open QA lacks protocol 2 content",
+      "Le contrôle qualité ouvert manque de contenu de protocole 2",
+      "Der offenen Qualitätsprüfung fehlen Inhalte des Protokolls 2",
+      "Al controllo qualità aperto mancano contenuti del protocollo 2",
+      "El control de calidad abierto carece de contenido de protocolo 2"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia26",
+      "open QA 独立产物与 runtime 不一致:{p0}",
+      "Open QA standalone artifact does not match runtime: {p0}",
+      "L'artefact indépendant du contrôle qualité ouvert ne correspond pas au runtime : {p0}",
+      "Eigenständiges Artefakt der offenen Qualitätsprüfung stimmt nicht mit der Laufzeit überein: {p0}",
+      "L'artefatto autonomo del controllo qualità aperto non corrisponde al runtime: {p0}",
+      "El artefacto independiente del control de calidad abierto no coincide con el runtime: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia27",
+      "open QA package hash 不一致",
+      "Open QA package hash mismatch",
+      "Hash du paquet du contrôle qualité ouvert incohérent",
+      "Paket-Hash der offenen Qualitätsprüfung stimmt nicht überein",
+      "Hash del pacchetto del controllo qualità aperto non corrispondente",
+      "El hash del paquete del control de calidad abierto no coincide"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia28",
+      "open QA 硬门失败:{p0}",
+      "Open QA hard gates failed: {p0}",
+      "Échec des contrôles bloquants de qualité ouverte : {p0}",
+      "Harte Prüfschranken der offenen Qualitätsprüfung fehlgeschlagen: {p0}",
+      "Controlli vincolanti della qualità aperta falliti: {p0}",
+      "Fallaron los controles obligatorios de calidad abierta: {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia29",
+      "本报告只验证已采纳内容的结构与引用；真实模型、长局、人类游玩和商业验收需独立证据。",
+      "This report verifies only the structure and references of adopted content. Real-model, long-session, human-play and commercial acceptance require independent evidence.",
+      "Ce rapport vérifie uniquement la structure et les références du contenu adopté. L'acceptation sur modèle réel, sessions longues, jeu humain et usage commercial exige des preuves indépendantes.",
+      "Dieser Bericht prüft nur Struktur und Referenzen übernommener Inhalte. Für echte Modelle, lange Sitzungen, menschliches Spielen und kommerzielle Abnahme sind unabhängige Belege erforderlich.",
+      "Questo rapporto verifica solo struttura e riferimenti dei contenuti adottati. La validazione con modelli reali, sessioni lunghe, gioco umano e uso commerciale richiede prove indipendenti.",
+      "Este informe solo verifica la estructura y las referencias del contenido adoptado. La aceptación con modelos reales, sesiones largas, juego humano y uso comercial requiere pruebas independientes."
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgMedia30",
+      "开放模式产品入口仍为实验性；通过内容结构检查不改变入口开放状态。",
+      "The open-mode product entry remains experimental; passing content structure checks does not change its availability.",
+      "L'accès au produit en mode ouvert reste expérimental ; réussir les contrôles structurels ne modifie pas sa disponibilité.",
+      "Der Produkteinstieg im offenen Modus bleibt experimentell; bestandene Strukturprüfungen ändern seine Verfügbarkeit nicht.",
+      "L'accesso al prodotto in modalità aperta resta sperimentale; superare i controlli strutturali non ne cambia la disponibilità.",
+      "El acceso al producto en modo abierto sigue siendo experimental; superar controles estructurales no cambia su disponibilidad."
+    ],
+    [
+      "domain:product-production",
+      "/ttrpgScenario",
+      "\n你正在制作可真实游玩的原创跑团模组。必须把上游 content.narrative 的已验收图和 Brief 的作者选择落实为完整场景、秘密、线索、角色与结局。\n上下文 ttrpgRules 是实际冻结的规则：所有属性 key 和行动 key 只能从这里选择。上游 narrative.nodes 使用的是已规范化的 key，逐字复制它们，不要从标题重新发明。\n仅输出如下严格 JSON（最外层精确七字段；ttrpgScenario 也使用精确字段）：\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"沉浸式调查桌面\",\"interactionNotes\":[\"玩家用角色行动调查，KP按证据揭示，玩家选择去向与结局\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"逐字复制 Brief 中的 seatKey；NPC 为 null\",\"name\":\"已确认角色姓名不得改写\",\"description\":\"公开身份、外貌与开场可见行为，不包含秘密或真实动机\",\"appearance\":\"可绘制的具体外貌\",\"background\":\"个人背景\",\"goal\":\"可驱动选择的私人目标\",\"secret\":\"具体且会影响合作的个人秘密，不用占位句\",\"portrayal\":\"说话节奏与行为习惯\",\"leverage\":\"掌握的资源或谈判条件\",\"strengthAttributeKey\":\"ttrpgRules.attributes 中的 key\",\"weaknessAttributeKey\":\"不同于强项的属性 key\"}}],\"scenes\":[{{\"nodeKey\":\"已验收 narrative 中的 key\",\"description\":\"可直接读给玩家的开场场景：感官、至少两处可以调查的对象、当前人物；不剧透\",\"gmTruth\":\"仅 KP 可知的真实因果与隐藏压力\",\"failureForward\":\"失败时具体增加什么代价，又能从哪里继续调查\",\"participantKeys\":[\"characters 中的 key\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"具体证据名称\",\"description\":\"发现后可展示的具体证据；不能复制场景简介，不能是抽象方向或结局\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"发现地点的已验收节点 key\",\"actionKey\":\"冻结规则动作 key\",\"failForward\":\"失败仍提供核心信息，说明取得它的具体代价\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"玩家理解的目标\",\"objective\":\"具体可完成的共同任务\",\"requiredConclusionKeys\":[\"clues 中的 conclusionKey\"]}}],\"endings\":[{{\"nodeKey\":\"已验收 ending 节点 key\",\"title\":\"结局名称\",\"epilogue\":\"回应玩家选择、角色关系、共同目标及付出的代价，不替玩家编造没做过的行动\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\n质量要求：\n0. 所有 key、seatKey、nodeKey、actionKey、属性 key 与各类 *Keys 引用必须匹配 ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$，只用 ASCII 标识（例如 npc.xu_wei），中文姓名只放 name。同一个 scene + action 组合最多对应一条线索；不得让一项检定产生两条不同线索。\n1. Brief 的每一个玩家席位恰好一张角色卡，另有 1～3 名各具目标的 NPC。秘密必须不同；公开 description 不得泄露。角色强弱项不同，队友应当互补。NPC seatKey 是真正的 JSON null。numeric-level 规则下，玩家的 strengthAttributeKey 与 weaknessAttributeKey 不得选择 level，保持 Brief 已确认的初始等级；NPC 等级与派生值由程序按冻结映射确定，不自行填写数值。\n2. narrative 中每个节点恰好一个 scenes 项，包括所有结局节点；每个 scenes.participantKeys 包含本局所有玩家，再加当前在场的 NPC。不要让所有 NPC 永远跟着队伍。\n3. 至少三个具体证据。每条 required 线索至少两条不同的 scene/action 发现路径，路径必须可达；关键证据可以失败推进，但不能在开场直接公布真相。\n4. clues.paths 的 nodeKey 与 actionKey 都必须真实存在。核心任务必须对应可获得的 conclusionKey。所有结束条件引用的 conclusionKey 必须存在。\n5. 每个 narrative ending 节点恰好一个 endings 项。先检查路径上的证据是否真的可获得；至少一个带代价的退场结局不要求任何必需线索，防止死锁。不同结局回应不同抉择，不能只是同一句话换标题。\n6. 场景的 gmTruth、角色 secret、线索发现后的正文、公开开场必须分开。不要把秘密直接写进公开描述，也不要把整场故事写成玩家只能照读的小说。\n7. 保持 Brief.campaignDesign 的作者锁定方向；所有内容必须符合冻结世界与开团内容边界。输出完整成品，不能出现“待补充”“由KP决定”“秘密待揭示”等占位内容。\n",
+      "\nYou are producing an original tabletop RPG module that can actually be played. Turn the accepted upstream content.narrative graph and the author's Brief choices into complete scenes, secrets, clues, characters and endings.\nThe context's ttrpgRules contains the actual frozen rules: choose attribute keys and action keys only from it. Upstream narrative.nodes already uses normalized keys; copy them verbatim instead of inventing keys from titles.\nOutput only this strict JSON (exactly seven root fields; ttrpgScenario also has an exact field set):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Immersive investigation tabletop\",\"interactionNotes\":[\"Players investigate through character actions; the GM reveals evidence, while players choose their paths and endings\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copy seatKey verbatim from the Brief; null for NPCs\",\"name\":\"Do not alter confirmed character names\",\"description\":\"Public identity, appearance and opening-visible behavior, without secrets or true motives\",\"appearance\":\"Concrete drawable appearance\",\"background\":\"Personal background\",\"goal\":\"Private goal that can drive choices\",\"secret\":\"Specific personal secret affecting cooperation, without placeholder text\",\"portrayal\":\"Speech rhythm and behavioral habits\",\"leverage\":\"Resources held or bargaining leverage\",\"strengthAttributeKey\":\"Key from ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Attribute key different from the strength\"}}],\"scenes\":[{{\"nodeKey\":\"Key from the accepted narrative\",\"description\":\"Opening scene ready to read aloud: sensory detail, at least two investigable objects and people present; no spoilers\",\"gmTruth\":\"True causality and hidden pressure for the GM only\",\"failureForward\":\"Concrete added cost of failure and where the investigation can continue\",\"participantKeys\":[\"Key from characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Specific evidence title\",\"description\":\"Specific evidence displayable after discovery; not a copied scene summary, abstract direction or ending\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Accepted node key for the discovery location\",\"actionKey\":\"Frozen rule action key\",\"failForward\":\"Failure still yields core information; state the concrete cost of obtaining it\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Goal players can understand\",\"objective\":\"Concrete achievable shared task\",\"requiredConclusionKeys\":[\"conclusionKey from clues\"]}}],\"endings\":[{{\"nodeKey\":\"Accepted ending node key\",\"title\":\"Ending title\",\"epilogue\":\"Respond to player choices, character relationships, shared goals and costs paid; never invent actions the players did not take\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nQuality requirements:\n0. Every key, seatKey, nodeKey, actionKey, attribute key and *Keys reference must match ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Use ASCII identifiers only (for example npc.xu_wei); put human names only in name. Each scene + action pair may yield at most one clue; one check must not produce two different clues.\n1. Provide exactly one character sheet for every player seat in the Brief, plus 1–3 NPCs with distinct goals. Their secrets must differ and never leak through public description. Strength and weakness attributes differ; companions should complement one another. NPC seatKey is actual JSON null. Under numeric-level rules, player strengthAttributeKey and weaknessAttributeKey must not be level; preserve the Brief's confirmed initial levels. The program determines NPC levels and derived values from the frozen mapping; do not fill numeric values yourself.\n2. Every narrative node, including every ending node, has exactly one scenes item. Each scenes.participantKeys includes all players in this session plus the NPCs currently present. Do not make every NPC follow the party forever.\n3. Include at least three concrete pieces of evidence. Each required clue has at least two distinct, reachable scene/action discovery paths. Critical evidence can advance play despite failure, but must not reveal the truth immediately at the opening.\n4. Both nodeKey and actionKey in clues.paths must actually exist. Core quests must refer to obtainable conclusionKey values. Every conclusionKey referenced by ending conditions must exist.\n5. Every narrative ending node has exactly one endings item. First verify that evidence along its paths is actually obtainable. At least one costly exit ending must require no mandatory clues, preventing deadlock. Different endings respond to different decisions; do not merely change titles on the same text.\n6. Keep scene gmTruth, character secret, post-discovery clue text and public opening descriptions separate. Never put secrets straight into public descriptions or turn the whole session into a novel players can only recite.\n7. Preserve the author's locked direction in Brief.campaignDesign. All content must respect the frozen world and session content boundaries. Deliver a complete finished module, without unfinished text, deferring details to the GM or withholding required secrets behind placeholder wording.\n",
+      "\nVous produisez un module original de jeu de rôle réellement jouable. Transformez le graphe amont accepté de content.narrative et les choix du Brief de l'auteur en scènes, secrets, indices, personnages et fins complets.\nLe contexte ttrpgRules contient les règles réelles figées : choisissez uniquement parmi elles les clés d'attributs et d'actions. Les narrative.nodes amont utilisent déjà des clés normalisées ; copiez-les à l'identique au lieu d'en inventer à partir des titres.\nProduisez uniquement ce JSON strict (exactement sept champs racine ; ttrpgScenario a lui aussi un ensemble exact de champs) :\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Table d'enquête immersive\",\"interactionNotes\":[\"Les joueurs enquêtent par les actions de leurs personnages ; le MJ révèle les preuves et les joueurs choisissent leur parcours et leur fin\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copier seatKey à l'identique depuis le Brief ; null pour les PNJ\",\"name\":\"Ne pas modifier les noms de personnages confirmés\",\"description\":\"Identité publique, apparence et comportement visible à l'ouverture, sans secrets ni véritables motivations\",\"appearance\":\"Apparence concrète pouvant être illustrée\",\"background\":\"Passé personnel\",\"goal\":\"Objectif privé pouvant orienter les choix\",\"secret\":\"Secret personnel précis influençant la coopération, sans texte provisoire\",\"portrayal\":\"Rythme de parole et habitudes comportementales\",\"leverage\":\"Ressources détenues ou moyens de négociation\",\"strengthAttributeKey\":\"Clé de ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Clé d'attribut différente de celle du point fort\"}}],\"scenes\":[{{\"nodeKey\":\"Clé du narrative accepté\",\"description\":\"Scène d'ouverture prête à être lue : détails sensoriels, au moins deux objets à examiner et personnes présentes ; sans divulgâchage\",\"gmTruth\":\"Véritables causes et pressions cachées réservées au MJ\",\"failureForward\":\"Coût concret de l'échec et piste permettant de poursuivre l'enquête\",\"participantKeys\":[\"Clé de characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Titre précis de la preuve\",\"description\":\"Preuve concrète montrable après découverte ; ni résumé de scène copié, ni direction abstraite, ni fin\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Clé de nœud accepté du lieu de découverte\",\"actionKey\":\"Clé d'action des règles figées\",\"failForward\":\"L'échec fournit tout de même l'information essentielle ; préciser le coût concret de son obtention\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Objectif compréhensible par les joueurs\",\"objective\":\"Tâche commune concrète et réalisable\",\"requiredConclusionKeys\":[\"conclusionKey de clues\"]}}],\"endings\":[{{\"nodeKey\":\"Clé de nœud ending accepté\",\"title\":\"Titre de la fin\",\"epilogue\":\"Répondre aux choix, relations, objectifs communs et coûts payés ; ne jamais inventer d'actions non accomplies par les joueurs\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nExigences de qualité :\n0. Chaque key, seatKey, nodeKey, actionKey, clé d'attribut et référence *Keys doit respecter ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Utilisez uniquement des identifiants ASCII (par exemple npc.xu_wei) ; les noms de personnes vont dans name. Chaque paire scene + action produit au plus un indice ; un test ne doit pas produire deux indices distincts.\n1. Fournissez exactement une fiche par place de joueur du Brief, plus 1–3 PNJ aux objectifs distincts. Leurs secrets doivent différer et ne jamais apparaître dans la description publique. Attributs forts et faibles distincts ; compagnons complémentaires. seatKey d'un PNJ est le vrai null JSON. Avec les règles numeric-level, strengthAttributeKey et weaknessAttributeKey des joueurs ne peuvent être level ; conservez les niveaux initiaux confirmés du Brief. Le programme détermine niveaux des PNJ et valeurs dérivées selon la correspondance figée ; ne renseignez pas vous-même ces nombres.\n2. Chaque nœud narrative, y compris chaque fin, a exactement un élément scenes. Chaque scenes.participantKeys contient tous les joueurs de la session et les PNJ présents. Ne faites pas suivre indéfiniment le groupe par tous les PNJ.\n3. Incluez au moins trois preuves concrètes. Chaque indice required a au moins deux chemins scene/action distincts et accessibles. Les preuves critiques peuvent faire progresser malgré l'échec, sans révéler immédiatement la vérité à l'ouverture.\n4. nodeKey et actionKey de clues.paths doivent exister réellement. Les quêtes principales doivent viser des conclusionKey accessibles. Chaque conclusionKey cité par les conditions de fin doit exister.\n5. Chaque nœud ending de narrative a exactement un élément endings. Vérifiez d'abord que les preuves sur ses chemins sont réellement accessibles. Au moins une fin de retrait coûteux ne doit exiger aucun indice obligatoire, pour éviter le blocage. Des fins différentes répondent à des décisions différentes ; ne changez pas seulement le titre d'un même texte.\n6. Séparez gmTruth des scènes, secret des personnages, textes d'indices après découverte et descriptions publiques d'ouverture. N'insérez pas de secrets dans les descriptions publiques et ne transformez pas la session en roman que les joueurs ne font que réciter.\n7. Conservez l'orientation verrouillée par l'auteur dans Brief.campaignDesign. Tout le contenu doit respecter le monde figé et les limites de contenu de la session. Livrez un module terminé, sans texte inachevé, détails renvoyés au MJ ou secrets requis remplacés par des formulations provisoires.\n",
+      "\nDu erstellst ein tatsächlich spielbares originales Pen-&-Paper-Modul. Setze den abgenommenen vorgelagerten content.narrative-Graphen und die Autorenentscheidungen im Brief in vollständige Szenen, Geheimnisse, Hinweise, Figuren und Enden um.\nttrpgRules im Kontext enthält die tatsächlichen eingefrorenen Regeln: Attribut- und Aktionsschlüssel nur daraus wählen. Vorgelagerte narrative.nodes verwenden bereits normalisierte Schlüssel; wortgetreu kopieren, nicht aus Titeln neu erfinden.\nGib nur dieses strikte JSON aus (exakt sieben Wurzelfelder; auch ttrpgScenario hat eine exakte Feldmenge):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Immersiver Ermittlungstisch\",\"interactionNotes\":[\"Spieler ermitteln durch Figurenhandlungen; die Spielleitung enthüllt Belege, Spieler wählen Wege und Ausgänge\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"seatKey wortgetreu aus dem Brief kopieren; null für NSCs\",\"name\":\"Bestätigte Figurennamen nicht ändern\",\"description\":\"Öffentliche Identität, Aussehen und anfangs sichtbares Verhalten ohne Geheimnisse oder wahre Motive\",\"appearance\":\"Konkretes zeichnerisch darstellbares Aussehen\",\"background\":\"Persönlicher Hintergrund\",\"goal\":\"Privates Ziel, das Entscheidungen antreibt\",\"secret\":\"Konkretes persönliches Geheimnis mit Folgen für die Zusammenarbeit, ohne Platzhalter\",\"portrayal\":\"Sprechrhythmus und Verhaltensgewohnheiten\",\"leverage\":\"Verfügbare Ressourcen oder Verhandlungshebel\",\"strengthAttributeKey\":\"Schlüssel aus ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Anderer Attributschlüssel als die Stärke\"}}],\"scenes\":[{{\"nodeKey\":\"Schlüssel aus dem abgenommenen narrative\",\"description\":\"Vorlesefertige Eröffnungsszene: Sinneseindrücke, mindestens zwei untersuchbare Objekte und anwesende Personen; keine Spoiler\",\"gmTruth\":\"Wahre Ursachen und verborgener Druck nur für die Spielleitung\",\"failureForward\":\"Konkrete zusätzliche Kosten bei Scheitern und Ansatz zur weiteren Ermittlung\",\"participantKeys\":[\"Schlüssel aus characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Konkrete Beweisbezeichnung\",\"description\":\"Konkreter nach Entdeckung zeigbarer Beleg; keine kopierte Szenenzusammenfassung, abstrakte Richtung oder Schlussfolge\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Abgenommener Knotenschlüssel des Fundorts\",\"actionKey\":\"Aktionsschlüssel der eingefrorenen Regeln\",\"failForward\":\"Scheitern liefert trotzdem Kerninformationen; konkrete Kosten ihrer Erlangung angeben\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Für Spieler verständliches Ziel\",\"objective\":\"Konkrete erreichbare gemeinsame Aufgabe\",\"requiredConclusionKeys\":[\"conclusionKey aus clues\"]}}],\"endings\":[{{\"nodeKey\":\"Abgenommener ending-Knotenschlüssel\",\"title\":\"Schlusstitel\",\"epilogue\":\"Auf Spielerentscheidungen, Figurenbeziehungen, gemeinsame Ziele und gezahlte Kosten eingehen; keine ungespielten Handlungen erfinden\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nQualitätsanforderungen:\n0. Jeder key, seatKey, nodeKey, actionKey, Attributschlüssel und *Keys-Verweis muss ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$ entsprechen. Nur ASCII-Kennungen verwenden (etwa npc.xu_wei); Personennamen nur in name. Jedes Paar scene + action darf höchstens einen Hinweis liefern; eine Probe darf keine zwei verschiedenen Hinweise erzeugen.\n1. Erstelle exakt einen Figurenbogen je Spielersitz des Brief sowie 1–3 NSCs mit verschiedenen Zielen. Ihre Geheimnisse müssen verschieden sein und dürfen nicht in die öffentliche description gelangen. Stärke- und Schwächeattribute unterscheiden sich; Begleiter sollten einander ergänzen. NPC-seatKey ist echtes JSON-null. Bei numeric-level-Regeln dürfen strengthAttributeKey und weaknessAttributeKey der Spieler nicht level sein; bestätigte Anfangsstufen des Brief erhalten. NSC-Stufen und abgeleitete Werte bestimmt das Programm anhand der eingefrorenen Zuordnung; Zahlen nicht selbst eintragen.\n2. Jeder narrative-Knoten einschließlich aller Endknoten hat exakt einen scenes-Eintrag. Jedes scenes.participantKeys enthält alle Spieler dieser Sitzung und die aktuell anwesenden NSCs. Nicht alle NSCs dauerhaft der Gruppe folgen lassen.\n3. Mindestens drei konkrete Belege aufnehmen. Jeder required-Hinweis besitzt mindestens zwei verschiedene erreichbare scene/action-Entdeckungspfade. Wesentliche Belege dürfen Fortschritt trotz Scheiterns ermöglichen, aber nicht sofort zu Beginn die Wahrheit enthüllen.\n4. nodeKey und actionKey in clues.paths müssen tatsächlich existieren. Hauptaufgaben müssen erreichbare conclusionKey-Werte referenzieren. Jeder conclusionKey in Schlussbedingungen muss existieren.\n5. Jeder narrative-ending-Knoten hat exakt einen endings-Eintrag. Zuerst prüfen, ob Belege auf den zugehörigen Pfaden wirklich erreichbar sind. Mindestens ein kostspieliger Ausstieg darf keine Pflichtbelege verlangen, um Blockaden zu vermeiden. Verschiedene Enden reagieren auf verschiedene Entscheidungen; nicht denselben Text nur umbenennen.\n6. Szenen-gmTruth, Figuren-secret, Hinweistexte nach Entdeckung und öffentliche Eröffnungsbeschreibungen trennen. Geheimnisse nicht direkt öffentlich beschreiben und die Sitzung nicht in einen Roman verwandeln, den Spieler nur vorlesen können.\n7. Die vom Autor gesperrte Ausrichtung in Brief.campaignDesign erhalten. Sämtliche Inhalte müssen eingefrorene Welt und Inhaltsgrenzen der Sitzung einhalten. Ein vollständiges fertiges Modul liefern, ohne unfertigen Text, an die Spielleitung delegierte Details oder Platzhalter für erforderliche Geheimnisse.\n",
+      "\nStai producendo un modulo originale di gioco di ruolo realmente giocabile. Trasforma il grafo a monte accettato di content.narrative e le scelte del Brief dell'autore in scene, segreti, indizi, personaggi e finali completi.\nttrpgRules nel contesto contiene le regole effettive congelate: scegli solo da lì le chiavi di attributi e azioni. narrative.nodes a monte usa già chiavi normalizzate; copiale alla lettera invece di inventarle dai titoli.\nProduci solo questo JSON rigoroso (esattamente sette campi radice; anche ttrpgScenario ha un insieme esatto di campi):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Tavolo d'indagine immersivo\",\"interactionNotes\":[\"I giocatori indagano tramite le azioni dei personaggi; il GM rivela le prove e i giocatori scelgono percorsi e finali\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copiare seatKey alla lettera dal Brief; null per i PNG\",\"name\":\"Non alterare i nomi dei personaggi confermati\",\"description\":\"Identità pubblica, aspetto e comportamento visibile all'apertura, senza segreti o vere motivazioni\",\"appearance\":\"Aspetto concreto rappresentabile in un disegno\",\"background\":\"Storia personale\",\"goal\":\"Obiettivo privato capace di guidare le scelte\",\"secret\":\"Segreto personale concreto che influenzi la collaborazione, senza segnaposto\",\"portrayal\":\"Ritmo del parlato e abitudini comportamentali\",\"leverage\":\"Risorse possedute o leve negoziali\",\"strengthAttributeKey\":\"Chiave da ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Chiave di attributo diversa dal punto di forza\"}}],\"scenes\":[{{\"nodeKey\":\"Chiave del narrative accettato\",\"description\":\"Scena iniziale pronta da leggere: dettagli sensoriali, almeno due oggetti indagabili e persone presenti; niente anticipazioni\",\"gmTruth\":\"Vere cause e pressioni nascoste riservate al GM\",\"failureForward\":\"Costo concreto aggiunto dal fallimento e dove proseguire l'indagine\",\"participantKeys\":[\"Chiave da characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Titolo concreto della prova\",\"description\":\"Prova concreta mostrabile dopo la scoperta; non riassunto copiato della scena, direzione astratta o finale\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Chiave del nodo accettato del luogo di scoperta\",\"actionKey\":\"Chiave di azione delle regole congelate\",\"failForward\":\"Il fallimento fornisce comunque l'informazione essenziale; indicare il costo concreto per ottenerla\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Obiettivo comprensibile ai giocatori\",\"objective\":\"Compito comune concreto e realizzabile\",\"requiredConclusionKeys\":[\"conclusionKey da clues\"]}}],\"endings\":[{{\"nodeKey\":\"Chiave del nodo ending accettato\",\"title\":\"Titolo del finale\",\"epilogue\":\"Rispondere a scelte, relazioni, obiettivi comuni e costi pagati; non inventare azioni non compiute dai giocatori\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nRequisiti di qualità:\n0. Ogni key, seatKey, nodeKey, actionKey, chiave di attributo e riferimento *Keys deve corrispondere a ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Usa solo identificatori ASCII (ad esempio npc.xu_wei); i nomi delle persone vanno in name. Ogni coppia scene + action può fornire al massimo un indizio; una prova non deve produrre due indizi diversi.\n1. Fornisci esattamente una scheda per ogni posto giocatore del Brief, più 1–3 PNG con obiettivi distinti. I segreti devono differire e non trapelare dalla description pubblica. Attributi forti e deboli diversi; compagni complementari. Il seatKey dei PNG è un vero null JSON. Con regole numeric-level, strengthAttributeKey e weaknessAttributeKey dei giocatori non possono essere level; conserva i livelli iniziali confermati del Brief. Il programma determina livelli dei PNG e valori derivati dalla mappatura congelata; non compilare tu i valori numerici.\n2. Ogni nodo narrative, compresi tutti i finali, ha esattamente un elemento scenes. Ogni scenes.participantKeys include tutti i giocatori della sessione più i PNG presenti. Non far seguire sempre il gruppo a tutti i PNG.\n3. Includi almeno tre prove concrete. Ogni indizio required ha almeno due percorsi scene/action distinti e raggiungibili. Le prove cruciali possono far avanzare dopo un fallimento, ma non devono rivelare subito la verità all'apertura.\n4. nodeKey e actionKey di clues.paths devono esistere realmente. Le missioni principali devono riferirsi a conclusionKey ottenibili. Ogni conclusionKey citato nelle condizioni dei finali deve esistere.\n5. Ogni nodo ending di narrative ha esattamente un elemento endings. Verifica prima che le prove sui percorsi siano realmente ottenibili. Almeno un finale di uscita con un costo non deve richiedere indizi obbligatori, evitando blocchi. Finali diversi rispondono a decisioni diverse; non cambiare solo il titolo allo stesso testo.\n6. Separa gmTruth delle scene, secret dei personaggi, testi degli indizi dopo la scoperta e descrizioni pubbliche iniziali. Non inserire segreti nelle descrizioni pubbliche né trasformare la sessione in un romanzo che i giocatori possono solo recitare.\n7. Conserva la direzione bloccata dall'autore in Brief.campaignDesign. Tutti i contenuti devono rispettare il mondo congelato e i limiti di contenuto della sessione. Consegna un modulo finito e completo, senza testo incompleto, dettagli rinviati al GM o segreti richiesti sostituiti da segnaposto.\n",
+      "\nProduces un módulo original de juego de rol realmente jugable. Convierte el grafo previo aceptado de content.narrative y las elecciones del Brief del autor en escenas, secretos, pistas, personajes y finales completos.\nttrpgRules del contexto contiene las reglas reales congeladas: elige solo de ahí las claves de atributos y acciones. Los narrative.nodes previos ya usan claves normalizadas; cópialas literalmente en lugar de inventarlas a partir de títulos.\nDevuelve solo este JSON estricto (exactamente siete campos raíz; ttrpgScenario también tiene un conjunto exacto de campos):\n{{\"schema\":\"storyforge.product-module-artifact\",\"version\":1,\"productType\":\"ttrpg\",\"interfaceStyle\":\"Mesa de investigación inmersiva\",\"interactionNotes\":[\"Los jugadores investigan mediante acciones de personajes; el DJ revela pruebas y los jugadores eligen caminos y finales\"],\"presentationPolicy\":{{\"pacing\":\"balanced\",\"transitionMs\":400,\"backgroundStrategy\":\"none\"}},\"ttrpgScenario\":{{\"schema\":\"storyforge.ttrpg-authored-scenario\",\"version\":1,\"characters\":[{{\"key\":\"pc.author\",\"seatKey\":\"Copiar seatKey literalmente del Brief; null para PNJ\",\"name\":\"No alterar los nombres de personajes confirmados\",\"description\":\"Identidad pública, apariencia y conducta visible al inicio, sin secretos ni motivos verdaderos\",\"appearance\":\"Apariencia concreta que pueda dibujarse\",\"background\":\"Trasfondo personal\",\"goal\":\"Objetivo privado que pueda impulsar elecciones\",\"secret\":\"Secreto personal concreto que afecte a la cooperación, sin texto de relleno\",\"portrayal\":\"Ritmo del habla y hábitos de conducta\",\"leverage\":\"Recursos disponibles o ventajas de negociación\",\"strengthAttributeKey\":\"Clave de ttrpgRules.attributes\",\"weaknessAttributeKey\":\"Clave de atributo distinta de la fortaleza\"}}],\"scenes\":[{{\"nodeKey\":\"Clave del narrative aceptado\",\"description\":\"Escena inicial lista para leer: detalles sensoriales, al menos dos objetos investigables y personas presentes; sin destripar la trama\",\"gmTruth\":\"Causas reales y presión oculta solo para el DJ\",\"failureForward\":\"Coste concreto añadido por el fracaso y dónde continuar la investigación\",\"participantKeys\":[\"Clave de characters\"]}}],\"clues\":[{{\"key\":\"clue.unique\",\"title\":\"Título concreto de la prueba\",\"description\":\"Prueba concreta mostrable tras descubrirse; no un resumen copiado de escena, una dirección abstracta ni un final\",\"conclusionKey\":\"conclusion.unique\",\"required\":true,\"visibility\":\"discoverable\",\"paths\":[{{\"nodeKey\":\"Clave de nodo aceptado de la ubicación del hallazgo\",\"actionKey\":\"Clave de acción de reglas congeladas\",\"failForward\":\"El fracaso sigue aportando información esencial; indicar el coste concreto de obtenerla\"}}]}}],\"quests\":[{{\"key\":\"quest.unique\",\"title\":\"Objetivo comprensible para los jugadores\",\"objective\":\"Tarea común concreta y realizable\",\"requiredConclusionKeys\":[\"conclusionKey de clues\"]}}],\"endings\":[{{\"nodeKey\":\"Clave de nodo ending aceptado\",\"title\":\"Título del final\",\"epilogue\":\"Responder a elecciones, relaciones, objetivos comunes y costes pagados; nunca inventar acciones que los jugadores no realizaron\",\"requiredConclusionKeys\":[],\"forbiddenConclusionKeys\":[]}}]}}}}\nRequisitos de calidad:\n0. Cada key, seatKey, nodeKey, actionKey, clave de atributo y referencia *Keys debe coincidir con ^[A-Za-z0-9][A-Za-z0-9._:-]{{0,199}}$. Usa solo identificadores ASCII (por ejemplo npc.xu_wei); los nombres de personas van en name. Cada pareja scene + action puede aportar como máximo una pista; una prueba no debe producir dos pistas distintas.\n1. Proporciona exactamente una ficha por plaza de jugador del Brief, más 1–3 PNJ con objetivos distintos. Sus secretos deben diferir y nunca filtrarse en la description pública. Atributos fuertes y débiles distintos; compañeros complementarios. El seatKey de PNJ es un null JSON real. Con reglas numeric-level, strengthAttributeKey y weaknessAttributeKey de jugadores no pueden ser level; conserva los niveles iniciales confirmados del Brief. El programa determina niveles de PNJ y valores derivados según la correspondencia congelada; no completes tú esos números.\n2. Cada nodo narrative, incluidos todos los finales, tiene exactamente un elemento scenes. Cada scenes.participantKeys incluye a todos los jugadores de la sesión y los PNJ presentes. No hagas que todos los PNJ sigan siempre al grupo.\n3. Incluye al menos tres pruebas concretas. Cada pista required tiene al menos dos vías scene/action de descubrimiento distintas y alcanzables. Las pruebas clave pueden permitir avanzar pese al fracaso, pero no revelar la verdad inmediatamente al inicio.\n4. nodeKey y actionKey de clues.paths deben existir realmente. Las misiones principales deben referirse a conclusionKey obtenibles. Todo conclusionKey citado por condiciones de final debe existir.\n5. Cada nodo ending de narrative tiene exactamente un elemento endings. Comprueba primero que las pruebas de sus rutas sean realmente obtenibles. Al menos un final de retirada con coste no debe exigir pistas obligatorias, evitando bloqueos. Finales distintos responden a decisiones distintas; no cambies solo el título del mismo texto.\n6. Separa gmTruth de escenas, secret de personajes, textos de pistas tras descubrirse y descripciones públicas iniciales. No introduzcas secretos directamente en descripciones públicas ni conviertas la sesión en una novela que los jugadores solo puedan recitar.\n7. Conserva la dirección bloqueada por el autor en Brief.campaignDesign. Todo el contenido debe respetar el mundo congelado y los límites de contenido de la sesión. Entrega un módulo terminado y completo, sin texto inacabado, detalles aplazados al DJ ni secretos requeridos sustituidos por texto provisional.\n"
     ]
   ]
 }

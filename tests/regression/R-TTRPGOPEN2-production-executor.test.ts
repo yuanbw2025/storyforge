@@ -16,8 +16,9 @@ import { openProductionCompilerFixtureV1 } from '../helpers/open-ttrpg-productio
 describe('R-TTRPGOPEN2 current Build deterministic open integration', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
-  async function fixture(publishable = false, withMedia = false, withAudio = false) {
+  async function fixture(publishable = false, withMedia = false, withAudio = false, locale?: 'en') {
     const data = await openProductionCompilerFixtureV1(publishable), { brief } = data.input
+    if (locale) brief.instructionLocale = locale
     const mediaRequirement = { schema: 'storyforge.product-media-requirements-artifact', version: 2,
       visual: withMedia ? [{ artifactKey: 'media.visual.001', mediaKind: 'background', sceneTag: 'slot.harbor',
         beatKey: 'open.entry.text', prompt: '无人物的港口远景', altText: '港口', width: 640, height: 360,
@@ -49,7 +50,7 @@ describe('R-TTRPGOPEN2 current Build deterministic open integration', () => {
     expect(saved.ok).toBe(true)
     const current = (await db.productProductions.get(data.productionId))!
     const row = (await db.productProductionBriefs.where('[productionId+revision]')
-      .equals([data.productionId, current.currentBriefRevision]).first())!
+      .equals([data.productionId, current.currentBriefRevision!]).first())!
     const started = await executeProductProductionCommand({ scope: data.scope, productionId: data.productionId,
       command: { type: 'authorize-start', commandId: 'executor.start', expectedStateRevision: current.stateRevision,
         briefRevision: row.revision, briefHash: row.briefHash, authorizationNonce: 'author.executor.start' } })
@@ -84,6 +85,23 @@ describe('R-TTRPGOPEN2 current Build deterministic open integration', () => {
       runText: async () => { throw new Error('deterministic integration must not call a provider') } })
     return { ...data, artifacts, request, execute, put, plan, mediaRequirement }
   }
+  it('keeps English integration notices and reports native while preserving original campaign content', async () => {
+    const data = await fixture(true, false, false, 'en')
+    const integrated = await data.execute(data.request)
+    const pkg = parseProductRuntimePackageV1(integrated.artifacts.find(row => row.artifactKey === 'runtime.package')!.payload, { ttrpgProtocol: 2 })
+    expect(pkg.ttrpg!.campaign.title).toBe(data.situationLayer.metadata.title)
+    const inputArtifacts = await Promise.all(integrated.artifacts.map(row => data.put(row.artifactKey, row.payload)))
+    const checked = await data.execute({ ...data.request, inputArtifacts,
+      task: data.plan.tasks.find(task => task.taskKey === 'ttrpg.open.quality')! })
+    const warnings = (checked.artifacts[0].payload as { warnings: string[] }).warnings
+    expect(warnings).toHaveLength(2)
+    expect(warnings.join(' ')).not.toMatch(/\p{Script=Han}/u)
+    expect(warnings[0]).toContain('structure and references')
+    expect(checked.usage.modelCalls).toBe(0)
+    await db.productBuildArtifacts.update(data.artifacts[0].id!, { status: 'candidate' })
+    await expect(data.execute(data.request)).rejects.toThrow('adopted by the current Build')
+  })
+
   it('builds protocol 2 from actual accepted rows and rejects protocol 1 readers without fabricated endings', async () => {
     const { request, execute } = await fixture()
     const result = await execute(request), pkg = result.artifacts.find(row => row.artifactKey === 'runtime.package')!.payload

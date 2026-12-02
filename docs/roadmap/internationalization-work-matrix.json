@@ -10657,6 +10657,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "ttrpg-media-and-scenario-138",
+      "date": "2026-12-02",
+      "baseCommit": "1a3a0c5a5",
+      "status": "legacy-open-media-integration-and-closed-scenario-instructions-integrated;other-product-surfaces-pending",
+      "scope": [
+        "32 new six-column rows;14751 total. Full legacy open-media planning instructions, media guards, integration errors/report notes and the complete closed-scenario system with29native JSON example leaves.",
+        "Captured Brief locale flows to media guards and deterministic integration/quality. Original authored content, keys, exact schema trees, source/slot/authority/budgets preserved; prompt counts keep scalar spelling. Legacy exports and Chinese bytes retained."
+      ],
+      "evidence": [
+        {
+          "command": "Full media/scenario prompt preservation and existing/open English integration checks",
+          "result": "12 distinct cases pass;no filtered cases counted. Two pre-edit complete prompt hashes and31messagehashes unchanged. Other columns pure rendering/schema/parameters/original-text checks only. One English integration/report/error case preserves original campaign title and0model calls. Existing media lifecycle, authority and backup cases retained."
+        },
+        {
+          "command": "Strict App/changed-test types; source/tool lint; resources; routing and changed-source checks",
+          "result": "14751rows,missing0,differences0;18changed paths0unreviewed. Source edits retain integration checks; resource-column and fixture edits select pure format checks without business replay. No real provider/browser/native/player or repeated build."
+        }
+      ],
+      "remaining": [
+        "TTRPG UI and deeper registered context/diagnostics; AVG and character-interaction complete prompt closures; remaining media blueprints/defaults.",
+        "Specialized AVG assembly Start timing and remaining product/client/player/help/media/counting/final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

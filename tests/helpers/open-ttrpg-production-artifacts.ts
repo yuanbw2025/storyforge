@@ -1,6 +1,6 @@
 import { openProductionFixtureV1 } from './open-ttrpg-production'
 import { openCampaignFixture, openPublicationCampaignFixture } from './ttrpg-open-content'
-import { TTRPG_OPEN_LAYER_METADATA_KEYS_V1 } from '../../src/lib/ttrpg/open-production-artifacts'
+import { TTRPG_OPEN_LAYER_METADATA_KEYS_V1, type TtrpgOpenSituationLayerArtifactV1 } from '../../src/lib/ttrpg/open-production-artifacts'
 import { resolveProductSourceReadBoundaryV1 } from '../../src/lib/product/source-contracts'
 import { listWorldSemanticResourceDescriptorsV1 } from '../../src/lib/context-gateway/world-release-client'
 import type { ProductProductionBriefV3, WorkspaceScope } from '../../src/lib/types'
@@ -15,7 +15,7 @@ export async function openProductionCompilerFixtureV1(publishable = false, basis
     const mechanical = projectTtrpgRulePackMechanicalCoreV1(open.rulePack)
     for (const template of campaign.characterTemplates) template.characterSheet = createCompleteTtrpgCharacterSheetV2({ template,rulePack: mechanical })
     campaign.gmMode = open.settings.wizard.gmMode
-    campaign.runtimePolicy = structuredClone(open.settings.openAuthoring.runtimePolicy)
+    campaign.runtimePolicy = structuredClone(open.settings.openAuthoring.runtimePolicy!)
     const boundary = await resolveProductSourceReadBoundaryV1(open.sourcePlan)
     const descriptor = (await listWorldSemanticResourceDescriptorsV1(boundary.sourceScope)).find(row =>
       boundary.allowedResourceKeys.includes(row.resourceKey) && row.worldSemantic?.resourceKind === 'location')!
@@ -39,7 +39,7 @@ export async function openProductionCompilerFixtureV1(publishable = false, basis
     const { factPolicy: _facts, ...authoring } = structuredClone(open.settings.openAuthoring)
     authoring.situationTemplates = structuredClone(campaign.situationTemplates)
     const situationLayer = { schema: 'storyforge.ttrpg-open-situation-layer', version: 1, authoring,
-      metadata: Object.fromEntries(TTRPG_OPEN_LAYER_METADATA_KEYS_V1.map(key => [key, structuredClone(campaign[key])])) }
+      metadata: Object.fromEntries(TTRPG_OPEN_LAYER_METADATA_KEYS_V1.map(key => [key, structuredClone(campaign[key])])) as TtrpgOpenSituationLayerArtifactV1['metadata'] }
     Object.assign(situationLayer, remapFixtureRefs(situationLayer))
     const wrap = async (payload: unknown) => ({ payload, contentHash: await hashProductProductionValueV2(payload) })
     const input = { brief, briefHash: await hashProductProductionValueV2(brief), campaignKey: 'campaign.author-open',

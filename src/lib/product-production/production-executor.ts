@@ -48,7 +48,7 @@ import { ttrpgOpenProductionMediaPromptV1, assertTtrpgOpenProductionMediaRequire
 import { parseTtrpgOpenSourceFactsArtifactV1, parseTtrpgOpenRuleSystemArtifactV1,
   parseTtrpgOpenSituationLayerArtifactV1 } from '../ttrpg/open-production-artifacts'
 import { normalizeTtrpgOpenSourceFactsForReviewV1, normalizeTtrpgOpenRuleSystemForReviewV1 } from '../ttrpg/open-production-review'
-import { TTRPG_SCENARIO_PROMPT_V1 } from '../ttrpg/scenario-prompt'
+import { ttrpgScenarioPromptV1 } from '../ttrpg/scenario-prompt'
 import { parseTtrpgAuthoredScenarioV1, type TtrpgAuthoredScenarioV1 } from '../ttrpg/scenario-authoring'
 import {estimateChatRequestOptionsTokens, type ChatResult, type ChatRequestOptions} from '../ai/client'
 import { prepareProductProductionLocalRequestV1, completeProductProductionLocalRequestV1,
@@ -5700,7 +5700,7 @@ export function productProductionTaskSystemV1(
       ? pt('executor544')
       : '')
   }
-  if (taskKey === 'content.product-module' && brief.intent.productType === 'ttrpg') return `${common}\n${TTRPG_SCENARIO_PROMPT_V1}`
+  if (taskKey === 'content.product-module' && brief.intent.productType === 'ttrpg') return `${common}\n${ttrpgScenarioPromptV1(locale)}`
   if (taskKey === 'content.product-module' && adventure) return pt('executor545', { p0: common }) +
     pt('executor546') +
     pt('executor547', { p0: JSON.stringify(adventure.character.statLabels), p1: JSON.stringify(adventure.character.skillLabels) }) +
@@ -7625,7 +7625,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       acceptedNarrative,
     );
     const openContext = openMediaContext(input, options.brief)
-    if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...mediaRequirements })
+    if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...mediaRequirements }, options.brief.instructionLocale)
     payload = mediaRequirements; kind = 'asset-manifest'
     quality = { planKeysVerified: true }
   } else if (input.task.taskKey === 'content.adventure-side-quests'
@@ -8538,7 +8538,7 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
   )
   await verifyDesignedChatRequirementsV1(input, options.brief)
   const openContext = openMediaContext(input, options.brief)
-  if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...requirements })
+  if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...requirements }, options.brief.instructionLocale)
   let visualStyleContract = ''
   if (cast) {
     const visualBible = parseTextAdventureVisualBibleArtifactV1({
@@ -8829,7 +8829,7 @@ async function executeAudioTask(input: ProductProductionTaskExecutionInputV1, op
   const requirements = parseProductMediaRequirementsArtifactV2(artifactPayload(input, 'media.requirements'), options.brief,
     openMediaContext(input, options.brief)?.characterAnchors ?? [], null, 'frozen')
   const openContext = openMediaContext(input, options.brief)
-  if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...requirements })
+  if (openContext) assertTtrpgOpenProductionMediaRequirementsV1({ context: openContext, ...requirements }, options.brief.instructionLocale)
   const byKey = new Map(requirements.audio.map(item => [item.artifactKey, item]))
   const artifacts: ProductProductionTaskArtifactV1[] = []
   let storageBytes = 0
@@ -11156,7 +11156,7 @@ export function createConfiguredProductProductionExecutorV1(input: {
         }
         const payload = parseProductMediaRequirementsArtifactV2({ schema: 'storyforge.product-media-requirements-artifact',
           version: 2, visual: [], audio: [] }, brief, context.characterAnchors, null)
-        assertTtrpgOpenProductionMediaRequirementsV1({ context, ...payload })
+        assertTtrpgOpenProductionMediaRequirementsV1({ context, ...payload }, options.brief.instructionLocale)
         return { artifacts: [{ artifactKey: 'media.requirements', kind: 'asset-manifest', payload,
           quality: { planKeysVerified: true }, rights: { origin: 'deterministic-empty-media-plan', containsThirdPartyMedia: false } }],
           passedGateIds: [...request.task.acceptanceGateIds], usage: zeroUsage(elapsed(started)) }

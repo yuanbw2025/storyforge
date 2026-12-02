@@ -97,6 +97,13 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  const tabletopMediaSources = ['src/lib/ttrpg/open-production-media.ts', 'src/lib/ttrpg/open-production-executor.ts', 'src/lib/ttrpg/scenario-prompt.ts']
+  if (paths.some(path => tabletopMediaSources.includes(path)
+    || path === 'tests/fixtures/i18n/ttrpg-media-scenario-20261202.json'
+    || path === 'tests/helpers/i18n-ttrpg-media.ts'
+    || path === 'src/i18n/product-production.ts'
+    || /^src\/i18n\/domains\/product-production\//.test(path))) units.push('tests/regression/R-I18N-ttrpg-media.test.ts')
+  if (paths.some(path => tabletopMediaSources.includes(path))) units.push('tests/regression/R-TTRPGOPEN2-production-executor.test.ts')
   if (paths.some(path => path === 'src/lib/ttrpg/open-production-prompts.ts'
     || path === 'tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json'
     || path === 'src/i18n/product-production.ts'
