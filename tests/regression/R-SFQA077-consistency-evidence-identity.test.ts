@@ -353,7 +353,7 @@ describe('077 · 一致性引文必须属于声明的原来源', () => {
     expect(await db.temporalFacts.get(id)).toEqual(original)
   })
 
-  it('keeps a clipped Canon source out of the eligible citation catalog', async () => {
+  it('keeps a complete large Canon source eligible despite old window hints', async () => {
     const config = await finiteServiceConfigFixtureV1(16_000)
     const f = await seedConsistencyProject()
     const id = await addConfirmedCanon(f.scope, '巨型资料', '原始章程。' + '条例'.repeat(6000))
@@ -363,16 +363,16 @@ describe('077 · 一致性引文必须属于声明的原来源', () => {
     await expect(runDurableConsistencyAuditV1(runInput(f, async messages => {
       calls++
       expect(messages[1].content).toContain('原始章程。')
-      expect(messages[1].content).not.toContain('原始章程。' + '条例'.repeat(6000))
+      expect(messages[1].content).toContain('原始章程。' + '条例'.repeat(6000))
       return raw
-    }, { provider: config.provider, model: config.model, modelConfig: config }))).rejects.toThrow('引文、证据无效')
+    }, { provider: config.provider, model: config.model, modelConfig: config }))).resolves.toBeTruthy()
     expect(calls).toBe(1)
     const artifacts = await db.agentRunArtifacts.toArray()
     const request = JSON.parse(artifacts.find(row => row.artifactKind === 'rendered-request')!.content!)
-    expect(request.citationIndex.sources).not.toContainEqual(expect.objectContaining({ sourceType: 'canon', sourceId: id }))
+    expect(request.citationIndex.sources).toContainEqual(expect.objectContaining({ sourceType: 'canon', sourceId: id }))
     expect(JSON.parse(artifacts.find(row => row.artifactKind === 'raw-response')!.content!).raw).toBe(raw)
     expect(await db.temporalFacts.get(id)).toEqual(original)
-    expect(await readLatestConsistencyAgentRun({ projectId: f.scope.projectId, chapterId: f.targetChapterId })).toBeNull()
+    expect(await readLatestConsistencyAgentRun({ projectId: f.scope.projectId, chapterId: f.targetChapterId })).toBeTruthy()
   })
 
   it('never signs an earlier checkpoint without the citation index and preserves its exact paid response', async () => {

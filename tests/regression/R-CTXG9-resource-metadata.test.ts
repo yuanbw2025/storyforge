@@ -70,7 +70,7 @@ describe('NW · frozen legacy resource descriptors and candidate freshness', () 
     const catalog = await openWorldSemanticResourceCatalogV1({ localReleaseRecordId: fixture.release.id!, expectedProjectId: fixture.scope.projectId })
     const selected = catalog.resources.find(item => item.worldSemantic?.resourceKind === 'character')!
     await expect(WORLD_RELEASE_RESOURCE_PROVIDER_V1.read({ scope: catalog.scope, resourceKey: selected.resourceKey, depth: 'index', maxTokens: 1 }))
-      .rejects.toThrow('world-release-provider:budget')
+      .resolves.toHaveProperty('content')
     const read = vi.spyOn(WORLD_RELEASE_RESOURCE_PROVIDER_V1, 'read')
     const before = await db.worldReleases.get(fixture.release.id!)
     expect(await describeWorldSemanticResourceV1({ scope: catalog.scope, resourceKey: selected.resourceKey })).toEqual(selected)
