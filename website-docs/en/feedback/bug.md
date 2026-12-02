@@ -4,6 +4,17 @@ description: Submit a StoryForge bug report
 ---
 # Bug report
 
+## Provide reproducible information, not only “it does not work”
+
+1. Search first. Add to an existing issue only when symptom, version and trigger match; explain differences when the cause is uncertain.
+2. Name the entry and symptom: “Saving fails after adopting longform chapter two.” Supply version, OS, run method and module. For model problems name service type/model, never the key.
+3. List actions in click order and separate expected from actual behavior. Do not present a guessed cause as fact.
+4. Redact accounts, credentials and private manuscript text from screenshots/logs. Do not upload the only backup.
+5. Review and submit the form, then retain the issue URL. For timeout/unknown outcomes inspect the original issue/receipt before retrying the same draft.
+
+This webpage creates a **public GitHub issue**; in-app Problems and suggestions go to the maintainer’s private inbox. A local Agent can check duplicates, redact and submit through official feedback, then return the issue number/link without a separate group report.
+
+
 ## November 27 follow-up: My feedback network state
 
 The Check progress button and offline notice in My feedback now update as connectivity changes. Offline mode retains existing records without sending check requests; reconnection resumes the existing bounded catch-up policy. Read state, reminder deduplication, stopping follow-up and retention periods remain unchanged. Check the network when the offline notice appears rather than submitting the same bug repeatedly. Based on #691.

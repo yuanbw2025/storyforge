@@ -5,6 +5,19 @@ lastVerified: 2026-12-02
 ---
 # Epilogue AI town
 
+## Make separate decisions during town production
+
+Use an observable life goal, such as “rebuild trust after a flood,” rather than “make the town lively.” The source remains a sealed world; daily events and relationship changes belong to the town’s own run.
+
+1. Create a town, verify its world version and save direction in the workbench. Define timespan, life theme and tensions to observe.
+2. Inspect resident identity, relationships and knowledge. Check which places and activities are actually available. Not every person in the source world must become a resident.
+3. Use direction pages such as **Endings and life** to specify intended continuity and boundaries. Review gaps in plan discussion, confirm the production plan and explicitly start.
+4. Review actual residents, scenes, rules and candidates after production. Resolve missing requirements in checks/playtest, publish, then start from the selected product version.
+5. Observe a life cycle and inspect evidence for events, relationships and state. Pause and continue the original save. On service failure, inspect the original event state before repeating a cycle with an unknown outcome.
+
+Changing direction does not rewrite old releases or saves. Private town evolution does not automatically become shared-world Canon; revise and reseal the world explicitly if needed.
+
+
 ## Build and observe a town life cycle
 
 1. Create in AI town library, select a sealed world and state player identity/goal in Ending and life. Start with a few residents and one cycle.

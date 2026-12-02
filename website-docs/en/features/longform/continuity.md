@@ -1,5 +1,16 @@
 # Longform: continuity, post-chapter review, and revision
 
+## Practice: revise chapter one and safely continue chapter two
+
+1. Retain a complete backup or recoverable version and identify the changed fact: “Move custody of the key from An to Lin.”
+2. Edit chapter one and verify saving. Editing an unadopted candidate does not change formal prose.
+3. Under **Revision impact → Chapter revision and impact checks**, inspect related chapter-two outline/detail, state, items, facts, foreshadowing and summaries.
+4. Correct content that truly depends on custody of the key; preserve unrelated material. Reassess stale reports or evidence rather than relying on an old clean result.
+5. Before generating chapter two, check that current sources include revised prose and confirmed records. Try a small continuation and inspect it before proceeding.
+
+Not every dependency needs regeneration. Make accurate manual corrections where appropriate and review model suggestions. See the [state/items/timeline/cultivation walkthrough](/en/guides/longform-tools) for individual tools.
+
+
 ## When a continuity report cannot locate a quote uniquely
 
 Check a report against the cited chapter prose. A quote occurring more than once, including overlapping repetitions, cannot establish a unique evidence span. Use a longer verbatim sentence containing a name, number or surrounding context; if it remains ambiguous, do not adopt that issue conclusion. [PR #246](https://github.com/yuanbw2025/storyforge/pull/246) strengthens this evidence check and binds source-reading capabilities to the original scope, policy and resource identity. It does not automatically edit prose or establish acceptance of literary quality.

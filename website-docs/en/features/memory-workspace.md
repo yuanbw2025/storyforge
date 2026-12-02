@@ -1,5 +1,22 @@
 # Local memory workspace
 
+## A safe external-edit example
+
+To ask a local Agent to revise a chapter, first export a complete backup, run “Check memory and local files” and confirm that project content has been written to the chosen folder. Ask the Agent to edit **only the relevant work’s chapter Markdown**. Preserve filenames, workspace identity, manifests and recovery evidence; do not bulk-edit `.storyforge`, run ledgers or hashes.
+
+Check again in the app after editing. Inspect the difference and target work, review the candidate and impact plan, then adopt the change and reopen the prose. If both the app and disk changed the chapter, preserve both drafts and explicitly reconcile or choose between them. A newer file timestamp is not permission to overwrite.
+
+| Result | Next step |
+| --- | --- |
+| Project-only change | Review and confirm writing to disk |
+| Disk-only change | Review candidate and impact plan, then adopt |
+| Both sides changed | Preserve both and explicitly reconcile or choose |
+| Missing or damaged file | Inspect the original folder and recovery evidence first |
+| Folder permission missing | Reauthorize the original folder, then recheck |
+
+Inspection is not synchronization. **Read back the intended content in both the app and the disk file** to confirm completion.
+
+
 ## Identify the changed side before synchronizing
 
 1. Export a full backup, then bind the current work’s local folder. Grant access only to the correct directory instead of overwriting with another work.

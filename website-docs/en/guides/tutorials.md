@@ -1,5 +1,11 @@
 # Operating tutorials: start with your task
 
+
+- [Home, task center, covers and appearance](/en/guides/workspace)
+- [Companion, discussion, voice input and reading](/en/guides/assistant)
+- [State, inventory, timeline, cultivation and research](/en/guides/longform-tools)
+
+
 Choose an outcome and follow its linked guide. The paths below are learning sequences, not automatic execution buttons. Preview products, experimental media and the hidden community marketplace do not become available merely because documentation exists.
 
 ## Understand six distinct states
@@ -58,7 +64,7 @@ Independent longform, short fiction and adaptations use their own entry flows. T
 - [Examples without API calls](/en/guides/examples)
 - [Themes, fonts and opacity](/en/getting-started/quick-start)
 - [Install, develop and publish plugins](/en/workshop/)
-- [Group bot](/en/guides/qqbot)
+- [Group bot history (discontinued)](/en/guides/qqbot)
 - [Troubleshooting and bug reports](/en/guides/troubleshooting)
 - [Privacy and local data](/en/guides/privacy)
 

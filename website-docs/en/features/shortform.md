@@ -5,6 +5,22 @@ lastVerified: 2026-12-02
 ---
 # Short fiction
 
+## Example inputs and stage completion checks
+
+Try a bounded premise: **“Floodwater is about to engulf an old platform; a daughter who has broken promises for years must decide whether to stay before the last train.”** Specify readers, emotional aim, length and exclusions such as “Do not resolve the conflict with a sudden misunderstanding reveal.”
+
+| Stage | Supply | Verify before continuing |
+| --- | --- | --- |
+| Creative intent | Premise, audience, target length, requirements and exclusions | Formal intent matches your choices |
+| Story design | Goal, cost, turning points and changed ending state | The protagonist chooses and prior events cause the ending |
+| Chapter cards | Each chapter’s goal, conflict, change and length | Distinct functions and continuity, not repetition |
+| Prose | Selected chapter and local requirements | Reviewed/adopted text can be reopened |
+| Whole-story review | Evidence-based problems and protected content | Report matches current prose and revision scope |
+| Publish | Completion checks, version and export format | Download belongs to the selected release and opens |
+
+Diagnose before regenerating: missing motivation belongs in story design; repeated chapters in chapter cards; one awkward sentence in local revision. Do not restart the entire story for every problem. After upstream edits, inspect stale downstream dependencies before continuing.
+
+
 ## From a new work to the first export
 
 1. Create under Short fiction → Library, entering a one-line story, audience, length and boundaries; no world is required.
@@ -19,7 +35,7 @@ lastVerified: 2026-12-02
 
 6. In Release resolve missing chapters, pending candidates and serious issues. Freeze and export Markdown/TXT/JSON, checking opening, ending and chapter order in the file. Continue editing draft does not rewrite an older release.
 
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+After each step, check the actual saved result and distinguish candidates, formal content and release versions.
 
 
 ## Preparation

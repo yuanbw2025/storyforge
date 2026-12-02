@@ -1,5 +1,25 @@
 # Foreshadowing, facts, knowledge, and states
 
+## Walkthrough: maintain one foreshadowing thread
+
+Open **Longform workbench → Foreshadowing board**. Create the relevant outline chapters first so chapter selectors have valid targets.
+
+1. Add a thread with a name, type and description. For example, “The witness’s red umbrella”: seen in chapter one, its owner identified in chapter three, and false testimony revealed in chapter six.
+2. Select a planting chapter, one or more echo chapters and a payoff chapter. Record what must remain unrevealed in notes.
+3. Wait for saved feedback before generating, continuing or revising a target chapter. Assigning a thread does not change existing prose; explicitly edit the manuscript when needed.
+4. Read the actual prose before marking the thread planted, echoed or resolved. Board and list views show the same records.
+5. Review AI suggestions individually, select those to keep and confirm them. Repair invalid chapter references against current chapters rather than deleting prose to remove a warning.
+
+## Walkthrough: confirm facts and character knowledge
+
+1. Save a prose chapter and run “Extract facts” from its tools. For “Lin handed the key to An,” check subject, action or property, value, evidence and effective time.
+2. Open **Facts and knowledge → Fact library**, inspect evidence under pending candidates, then use the confirmation icon to create confirmed Canon. Reject incorrect items instead of confirming everything to clear the queue.
+3. Separate objective events from a character’s beliefs. “An thought the key was lost” does not prove it was lost, nor that every character knows about the handover.
+4. Check the confirmed list. After changing the source prose, inspect exceptions awaiting review and reassess the evidence. Invalidated evidence is not a reliable current fact.
+
+**Done means:** the actual prose contains the thread, its chapter assignments and status agree, and confirmed facts have supporting evidence. Check quantities, dynamic state and cultivation history through the [post-chapter tools](/en/guides/longform-tools).
+
+
 ## Foreshadowing in writing
 
 Maintain content, status, and chapter links so later tasks can see what needs setup, response, or payoff. Planning a payoff does not mean the prose has delivered it; verify the status after actually writing it.

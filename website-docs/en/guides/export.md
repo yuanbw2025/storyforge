@@ -1,5 +1,22 @@
 # Export, delivery, and sharing
 
+## Choose the entry and file for your delivery goal
+
+| Goal | Operation | Check after export |
+| --- | --- | --- |
+| Share longform prose for reading | Longform → Versions and export → Markdown or TXT | Volume/chapter order, beginning/end, paragraphs and formatting |
+| Restore the whole workspace | Home → Data and backups → choose workspace → full project JSON | Download exists; import creates a separate copy |
+| Share a finished short story | Complete checks, publish, then export the selected version | Version, prose, review and delivery manifest |
+| Use screenplay software | Publish an immutable screenplay version, then Fountain / FDX / PDF print | Scenes, characters, dialogue and pagination |
+| Deliver a comic | Choose storyboard or visual edition and its supported format | Page order, missing art, lettering and fonts |
+| Make video externally | Copy per-shot prompts and organize references from the tool-adaptation pack | Slots, asset revisions, duration and start/end states |
+| Share/play interactive work | Select a checked version in that product’s release page | Whether an experience package or standalone export is actually supported; check saves separately |
+
+Check the work and version selectors before clicking a format. If disabled, inspect missing requirements or unpublished status. Renaming an extension cannot turn a backup into a game. Open a copy in another reader or supported target tool before delivery.
+
+Do not publish your only backup. Reading files, release JSON, world packages, workspace packages and complete project JSON serve different purposes. Keep a [complete backup](/en/guides/backup-restore) for recovery.
+
+
 ## Recommended delivery sequence
 
 1. Check the selected work and version.

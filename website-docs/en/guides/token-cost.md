@@ -1,5 +1,14 @@
 # Costs, tokens, and saving money
 
+## Inspect an actual usage record
+
+Open **Longform → General settings → Usage statistics** (the page is titled “Consumption statistics”). Choose the current project or all records, then locate the recent task by time. Check task type, input/output tokens, model and recorded cost. If absent, check the filter and whether the operation actually invoked a model. Reading candidates, copying text or restoring an existing response does not itself create a duplicate call.
+
+The USD/CNY exchange rate changes display conversion, not provider billing. Missing prices or precise usage cannot establish that a request was free. Preserve time, model and run evidence before comparing the provider bill. “Clear usage records” is irreversible and neither refunds nor cancels remote requests.
+
+Reduce the task to a paragraph, chapter or shot and review upstream output before producing downstream material. After stopping, timing out or an unknown outcome, inspect the original task before creating a separately chargeable request.
+
+
 ## Which operations may cost money?
 
 | Operation | Model cost |

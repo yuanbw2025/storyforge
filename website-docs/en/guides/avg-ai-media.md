@@ -1,5 +1,20 @@
 # AVG: produce images and voice and bind them to staging
 
+## Route failures to the right control
+
+| Symptom | Check and action |
+| --- | --- |
+| Generation absent or experiment closed | Preserve existing output; do not bypass feature controls |
+| Imported image absent in playtest | Bind compatible media to a stage cue and dialogue timing, then build a new preview |
+| Actor control disabled | Check both cast and character-art assets; a background is not an actor binding |
+| Inconsistent appearance | Inspect character/costume references, adopted revisions and shot requirements |
+| Voice no longer matches a line | Check line text and adopted track; editing dialogue does not regenerate audio |
+| Service failure or unknown result | Retain request/candidate, inspect service and original run before a new request |
+| Old audio plays but cannot be adopted/released | Read-only playback differs from current production admission |
+
+Audition names, pauses, emotion and sentence endings, not just the first second. Inspect image subjects, props, text and completeness beyond thumbnails. Track which asset and preview passed, then recheck related lines/shots after revision.
+
+
 First prepare the draft, source and rules in [your first AVG](/en/guides/avg-first-game). This is an additional media workflow, not a second story-production system. Visible requirements, files or buttons do not establish that calling, adoption or release is enabled. Follow current experimental notices without bypassing flags.
 
 ## Prepare three things

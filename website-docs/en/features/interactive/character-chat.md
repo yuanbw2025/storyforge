@@ -5,6 +5,18 @@ lastVerified: 2026-12-02
 ---
 # Character chat
 
+## From production tabs to a conversation you can resume
+
+1. Under **Interaction goal**, specify an experience such as “Discuss a disappearance with the lighthouse keeper; build trust before approaching the secret.” Choose a frozen world and the player’s role. Source material is not automatically player knowledge.
+2. Under **Cast and scenes**, choose speakers, opening location and relationships. Under **Memory and boundaries**, specify memory expectations and topic limits. Character secrets are not public background by default.
+3. Resolve gaps in **Plan discussion**, review **Confirm production plan**, then explicitly start. Character snapshots, scene/rules and media pages show produced output rather than initial wishes.
+4. Check identity, opening and media in **Checks and playtest**, then freeze a version under releases. Verify version and session when starting dialogue.
+5. Ask one clear opening question and inspect the character’s knowledge and relationship. Review formed content under **Relationships and memory**, and retrieve sessions or branches under **Sessions and branches**.
+6. Close and reopen the same session to verify messages and relationships. Use supported branch/new-session controls for alternatives rather than treating one edited save as universal history.
+
+Confirm generated visual candidates before using them. Missing images do not prove text history was lost. Preserve records on model failure, session expiry or source changes, then follow the allowed recovery path.
+
+
 ## From character source to resumable conversation
 
 1. Create in Character chat library, choose a sealed world and set interaction goal, characters/scene and memory/boundaries. Define what the character may know.

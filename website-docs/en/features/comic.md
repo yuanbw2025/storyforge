@@ -5,6 +5,25 @@ lastVerified: 2026-12-02
 ---
 # Novel to comic
 
+## What to do in each comic tab
+
+| Tabs | Operation and result to inspect |
+| --- | --- |
+| Source/goal, source facts, causality | Select passages, reading direction and length; check evidence and motives |
+| Adaptation brief and decisions | Confirm what to retain, remove, merge, reorder or add, with reasons |
+| Comic script and pagination | Express drawable action/dialogue intent, then assign page goals, panel count, text budget and page-turn reveals |
+| Panel layout | Specify framing, subject states, reading order and event changes; inspect spatial continuity |
+| Dialogue and lettering | Edit dialogue, narration, balloons and sound effects in text layers instead of solving text overflow through image prompts |
+| Visual design and subject references | Fix character, clothing, location and prop features with provenance and allowed uses |
+| Panel art and candidates | Generate/upload for specific panels and inspect identity, props and composition before selecting |
+| Quality review and reading preview | Check missing art, covered text, reading order and continuity; read the whole sequence in its intended direction |
+| Version history | Choose storyboard or visual edition and the formats supported by that version |
+
+Start with one short scene: “A character spots a red umbrella → runs to the exit → finds nobody beneath it.” Assign distinct visual functions before adding pages. A **storyboard edition is not proof that every panel image is finished**.
+
+For wrong appearance inspect visual references; for wrong order inspect layout; for overflowing dialogue shorten text or change layout. After replacing art, reread that page and adjacent pages to check lettering and continuity.
+
+
 ## From source to readable comic pages
 
 1. Create an adaptation in the comic library; freeze source scope and specify reading direction, length and adaptation constraints. Verify extracted text before script planning.
@@ -21,7 +40,7 @@ lastVerified: 2026-12-02
 
 7. Export the version’s PNG/WebP/CBZ/PDF options and inspect page order/text/images. Recover the original task/candidate on failure; do not clear browser data to remove images still referenced by the work.
 
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+After each step, check the actual saved result and distinguish candidates, formal content and release versions.
 
 
 ## After a task fails or the page reloads

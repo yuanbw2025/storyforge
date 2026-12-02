@@ -1,5 +1,24 @@
 # Import existing fiction and references
 
+## Choose between two import routes first
+
+### Bring in your own prose without AI extraction
+
+1. Open **Longform → Document import**, choose a file or paste text and wait for local extraction. Check the beginning/end, headings and chapter split. A beginning-only preview does not mean the original was truncated.
+2. Choose “Import original prose as a new longform work,” review chapter and character counts, then confirm. This route does not invoke AI to extract settings or invent chapters at arbitrary character intervals.
+3. To extend an existing longform work, check its identity and possible duplicates before confirming “Append new volumes and prose.” Existing content remains; manually repeating import can create copies.
+4. Open the result from the longform library, check first/last chapters and paragraph whitespace, export a full backup and retain the source file separately.
+
+### Extract characters/settings or analyze a reference with AI
+
+1. Complete text extraction and range checks, configure a working model, then select the appropriate analysis purpose.
+2. Review automatic or manual chunking and track per-block progress. Do not start parallel parses of the same book.
+3. In candidate review, inspect character identity, chapter ownership, encyclopedia categories and matching names, then explicitly confirm your selection. Inferences are not automatically settings for your work.
+4. Distinguish unprocessed blocks, known failures and unknown outcomes. Resume the original run through allowed actions. Originals remain in their sessions and are not included in backup JSON; download them separately.
+
+Inspect scanned PDFs, complex tables and multi-column extraction manually. Repeated model calls do not substitute for OCR when usable text is absent.
+
+
 ## Confirming and recovering import parsing
 
 Document parsing first creates a recoverable candidate. Review its target work, original file and content before adopting it. Reloading/opening failed tasks restores the original attempt rather than automatically making another paid send. Replaced files or changed sources require another check. Reference parsing does not automatically merge existing characters; source reference text remains private and local. See [reference analysis](/en/features/longform/references), based on [#307](https://github.com/yuanbw2025/storyforge/pull/307) and [#386](https://github.com/yuanbw2025/storyforge/pull/386).

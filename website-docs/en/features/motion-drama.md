@@ -5,6 +5,21 @@ lastVerified: 2026-12-02
 ---
 # Motion-comic materials and preproduction
 
+## Complete one episode before attempting an entire season
+
+Test one episode first: “On a stormy night, an estranged daughter finds an umbrella left by her father at an old platform.” Define theme, cast and visual/audio language in series settings, then opening, turn, hook and handoff state in episode planning.
+
+1. **Novel source:** choose a premise, local novel or imported prose, then verify scope and frozen version. Old assets do not automatically become references to revised source text.
+2. **Series / episode planning:** confirm the series bible and current episode’s goal. Decide the actual unanswered question rather than writing only “make the ending engaging.”
+3. **Asset library:** maintain revisions and references for characters, costumes, locations, props, voices and sound. Wet versus dry clothing should be intentional, not a random shot-to-shot change.
+4. **Episode beats / script:** establish action, conflict, turn and hook before scene action, dialogue, narration, sound and duration. Review and confirm candidates.
+5. **Shots / reference frames:** define shot purpose, composition, performance, transition and duration, then starting, key and ending frames. Check positions and props across adjacent shots.
+6. **Image / motion prompts:** image prompts describe frames and static constraints; motion prompts specify starting action, change, camera movement and ending state. Do not duplicate the same paragraph in both.
+7. **Quality review / tool pack:** check completeness, continuity, rights and target-tool constraints. Organize each shot’s input slots, references and copyable prompts, verify revisions and export.
+
+The deliverable is a **preproduction pack**. Test one shot in an external video tool before batching. Exporting does not mean the app has generated, edited and mixed the whole video. After local clothing, dialogue or shot changes, recheck affected frames and prompt revisions while preserving old delivery packs.
+
+
 ## Turn a novel or idea into shot execution packages
 
 1. Create in Motion drama from an idea or novel source. Verify frozen text, platform, episode count/duration and audience. A page-comic project is not a substitute for this source setup.
@@ -19,7 +34,7 @@ lastVerified: 2026-12-02
 
 6. Resolve blockers and preserve a version in Quality and delivery. This product stops before external video generation; generate/edit/finish video externally. Recheck affected shots/packages after upstream revisions.
 
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+After each step, check the actual saved result and distinguish candidates, formal content and release versions.
 
 
 ## After a task fails or the page reloads

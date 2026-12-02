@@ -1,5 +1,18 @@
 # Sealing, production, release, and saves
 
+## Follow one example through its versions
+
+To turn a “Lighthouse Town” novel into an AVG:
+
+1. Keep the novel’s settings/prose in the original work. Explicitly derive a world, review its draft and seal world v1.
+2. Choose v1 inside AVG, configure player, goal, rules and media direction, then explicitly start production.
+3. Review/adopt candidates, playtest and save a product version through its supported release entry.
+4. Player choices and progress belong to a save for that product version.
+5. A later world v2 does not rewrite the released AVG or player choices. Explicitly revise the product and check its new version.
+
+When content appears unchanged, identify which object you edited: original work, world draft/version, product draft/release or save. See the [world engine](/en/features/world-engine) and [first AVG tutorial](/en/guides/avg-first-game).
+
+
 ## How the three stages connect
 
 | Stage | Your action | Result |

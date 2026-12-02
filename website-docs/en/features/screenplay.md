@@ -5,6 +5,19 @@ lastVerified: 2026-12-02
 ---
 # Novel to screenplay
 
+## Page-by-page: from source prose to a screenplay file
+
+1. **Original and source:** choose your novel or a permitted file, inspect the chapter/passage range and freeze it. Explicitly select three chapters if that is the scope.
+2. **Adaptation goal:** specify medium, audience, length and protected elements: “A 15-minute short film focused on the station farewell; keep the daughter’s choice to stay.” Record reasons for merging characters, cutting subplots or adding scenes under adaptation decisions.
+3. **Structure and beats:** check opening, pressure, turns and ending. Translate interior monologue into playable action, dialogue or an intentional voice-over choice instead of pasting prose into action blocks.
+4. **Scene directory:** review location, time, cast and change in scene planning, then select a scene from the draft directory for the screenplay editor. Check one scene before producing the rest.
+5. **Editor:** save edited action/dialogue before generating, reviewing or changing status. Preserve unsaved drafts rather than switching away to dismiss warnings.
+6. **Source consistency / dramatic review:** separately check faithfulness and whether the adaptation works as drama. Fix the actual scenes; source correctness does not establish pacing or performance quality.
+7. **Versions and export:** resolve blockers, publish an immutable version, select it and export Fountain, FDX or PDF print. Export requires a release; inspect print pagination separately.
+
+Completion means the file opens in the intended reader/editor with correct scene order, character names and dialogue. Later revisions preserve old releases; do not edit source snapshots to hide adaptation discrepancies.
+
+
 ## Complete an adaptation scene by scene
 
 1. In Screenplay → My screenplays → New adaptation select a novel or paste/upload source. Inspect extraction/chapter range, enter format/episode count/duration and Freeze source and create screenplay.
@@ -19,7 +32,7 @@ lastVerified: 2026-12-02
 
 6. Expand Versions and export, resolve blockers and Publish immutable version. Export Fountain/FDX or print and verify dialogue in a reader. Use a full backup for recovery; print output is not an editable project.
 
-At each step inspect the actual result and save state. Candidates, formal content, releases and player saves remain distinct; recovery and experimental limits are documented below.
+After each step, check the actual saved result and distinguish candidates, formal content and release versions.
 
 
 ## Create and freeze the source

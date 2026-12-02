@@ -5,6 +5,8 @@ lastVerified: 2026-12-02
 ---
 # Step-by-step longform
 
+For individual panels see the [post-chapter tools walkthrough](/en/guides/longform-tools): state, item history, timeline, cultivation, research and retrieval. [Assistant and voice](/en/guides/assistant) covers discussion, execution, recognition and reading.
+
 ## Finish a first chapter before expanding the novel
 
 1. In the longform library choose New longform, enter a title and Create and enter workbench. Fill synopsis/genre/target length and wait for local saving; a world-engine world is not a prerequisite.

@@ -1,12 +1,17 @@
 ---
 title: StoryForge QQ bot guide
-description: Project Q&A, update notifications, text-to-image commands, queues and privacy
-lastVerified: 2026-10-12
+description: Historical instructions for the discontinued QQ group bot
+lastVerified: 2026-12-02
 ---
 
 # StoryForge QQ bot guide
 
-The QQ group bot **故事熔炉bot** provides **StoryForge project Q&A, update notifications and text-to-image generation**. This guide applies to groups where a maintainer has added and configured the bot. Its running features were checked on **October 12, 2026**.
+::: warning Discontinued — historical instructions only
+The QQ group bot was removed on November 28, 2026. It no longer provides Q&A, image generation or update pushes. Do not follow the old commands or wait for its queue. Use [official feedback](/en/feedback/) and [changelog](/en/updates/changelog). The October 12 instructions below remain as history.
+:::
+
+
+Historically, the discontinued QQ group bot **故事熔炉bot** provided **StoryForge project Q&A, update notifications and text-to-image generation**. This guide applies to groups where a maintainer has added and configured the bot. Its running features were checked on **October 12, 2026**.
 
 The bot runs independently. Group members do not need to provide a model API key, and the bot cannot read or operate works saved in your StoryForge app. For models inside the app, see [model and API configuration](/en/getting-started/model-config).
 

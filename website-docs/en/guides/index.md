@@ -1,5 +1,11 @@
 # Usage guides
 
+
+- [Home, task center, covers and appearance](/en/guides/workspace)
+- [Companion, discussion, voice input and reading](/en/guides/assistant)
+- [State, inventory, timeline, cultivation and research](/en/guides/longform-tools)
+
+
 Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
 
 
@@ -7,7 +13,7 @@ Find the task you want to complete:
 
 | Task | Read |
 | --- | --- |
-| Ask questions, check updates and generate images in QQ groups | [StoryForge QQ bot guide](/en/guides/qqbot) |
+| Consult old commands for the discontinued group bot | [Historical bot guide](/en/guides/qqbot) |
 | Install plugins, develop with AI and share features | [Plugin Workshop](/en/workshop/) |
 | Connect your model | [Models and APIs](/en/getting-started/model-config) |
 | Import fiction, references, or backups | [Import and references](/en/guides/import) |
