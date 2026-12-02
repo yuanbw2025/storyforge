@@ -1,0 +1,60 @@
+import { createServer } from 'node:http'
+import { createStoryForgeMcpBroker } from '../storyforge-mcp/broker.mjs'
+import { browserOperation, createStoryForgeMcpHttpHandler, DESKTOP_MCP_PATH } from '../storyforge-mcp/http.mjs'
+
+export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) {
+  const broker = createStoryForgeMcpBroker()
+  const owner = window.webContents
+  const launch = { command: process.execPath, args: [stdio], env: { ELECTRON_RUN_AS_NODE: '1' } }
+  const handle = createStoryForgeMcpHttpHandler({ broker, path: DESKTOP_MCP_PATH })
+  const server = createServer((request, response) => handle(request, response, () => {
+    response.writeHead(404).end()
+  }))
+  let listening
+  let closed = false
+
+  function endpoint() {
+    if (closed) throw new Error('StoryForge window has closed.')
+    return listening ??= new Promise((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(0, '127.0.0.1', () => {
+        server.removeListener('error', reject)
+        resolve('http://127.0.0.1:' + server.address().port + DESKTOP_MCP_PATH)
+      })
+    }).catch(error => {
+      listening = undefined
+      throw error
+    })
+  }
+
+  function assertWindow(event) {
+    const frame = event.senderFrame
+    if (!frame || event.sender !== owner || frame !== owner.mainFrame
+      || !frame.url.startsWith(origin + '/storyforge/')) throw new Error('Invalid StoryForge MCP caller.')
+  }
+
+  ipcMain.handle('storyforge-mcp:window', async (event, message) => {
+    assertWindow(event)
+    const clientEndpoint = await endpoint()
+    assertWindow(event)
+    return browserOperation({
+      broker, owner, operation: message.operation, browserToken: message.browserToken,
+      input: message.input, endpoint: clientEndpoint, launch,
+    })
+  })
+  owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
+    if (mainFrame && !inPlace) broker.revokeOwner(owner)
+  })
+  owner.on('render-process-gone', () => broker.revokeOwner(owner))
+
+  function close() {
+    if (closed) return
+    closed = true
+    ipcMain.removeHandler('storyforge-mcp:window')
+    broker.close()
+    server.close()
+    server.closeAllConnections()
+  }
+  window.once('closed', close)
+  return close
+}

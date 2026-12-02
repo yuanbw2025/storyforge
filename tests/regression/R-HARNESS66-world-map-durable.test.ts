@@ -120,6 +120,20 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
 
+  it('提交时撤销外部授权会回滚正式地图写入', async () => {
+    const fixture = await seed()
+    const generated = await generate(fixture)
+    const revoke = vi.fn(() => { throw Error('authorization revoked') })
+    await expect(adoptWorldMapConfigCandidateV1({
+      scope: fixture.scope,
+      worldGroupId: fixture.worldGroupId,
+      runId: generated.snapshot.run.id,
+      assertCommitAuthority: revoke,
+    })).rejects.toThrow('authorization revoked')
+    expect(revoke).toHaveBeenCalledOnce()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
   it('三注册表与 Skill 闭合，四个登记来源进入模型而候选确认前零正式写入', async () => {
     expect(CONTEXT_SOURCE_BY_KEY.get('geography')).toMatchObject({ scope: 'world', ownerFrom: 'world' })
     expect(FIELD_BY_TARGET.get('worldNodes')?.map(field => field.field)).toContain('mapConfigJSON')

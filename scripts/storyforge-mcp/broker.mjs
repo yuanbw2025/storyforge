@@ -1,0 +1,145 @@
+import { randomBytes } from 'node:crypto'
+
+export const MCP_GRANT_SCOPES = Object.freeze(['project-import', 'workspace-read', 'workspace-author'])
+export const MCP_GRANT_DURATION_MS = 60 * 60 * 1000
+const POLL_WAIT_MS = 15_000
+const PRESENCE_MS = 45_000
+const MAX_SESSIONS = 16
+const MAX_PENDING_CALLS = 16
+const newToken = () => randomBytes(32).toString('base64url')
+const unavailable = () => ({ state: 'application_unavailable', message: 'The authorized StoryForge window is unavailable.' })
+
+export class McpHostError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
+
+/**
+ * The broker carries messages. Workspace identity, approvals, native results
+ * and all persistent operation state belong to the authenticated application.
+ */
+export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
+  const sessions = new Map()
+  const access = new Map()
+
+  function end(session) {
+    sessions.delete(session.browserToken)
+    access.delete(session.accessToken)
+    session.poll?.(null)
+    for (const call of session.calls.values()) call.finish(unavailable())
+  }
+
+  function prune() {
+    for (const session of sessions.values()) {
+      if (session.expiresAt <= now() || session.lastSeen + PRESENCE_MS < now()) end(session)
+    }
+  }
+
+  function browser(token, owner) {
+    prune()
+    const session = sessions.get(token)
+    if (!session || session.owner !== owner) throw new McpHostError(403, 'StoryForge window authorization is unavailable.')
+    session.lastSeen = now()
+    return session
+  }
+
+  function client(token) {
+    prune()
+    const session = access.get(token)
+    if (!session) throw new McpHostError(403, 'StoryForge connection is unavailable. Check authorization in StoryForge.')
+    return session
+  }
+
+  function claim(session) {
+    for (const call of session.calls.values()) {
+      if (call.claimed) continue
+      call.claimed = true
+      return call.request
+    }
+    return null
+  }
+
+  return {
+    open(owner, scope) {
+      prune()
+      if (!MCP_GRANT_SCOPES.includes(scope)) throw new McpHostError(400, 'Invalid authorization scope.')
+      if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
+      const session = {
+        owner,
+        scope,
+        browserToken: newToken(),
+        accessToken: newToken(),
+        expiresAt: now() + MCP_GRANT_DURATION_MS,
+        lastSeen: now(),
+        calls: new Map(),
+        poll: null,
+      }
+      sessions.set(session.browserToken, session)
+      access.set(session.accessToken, session)
+      const { browserToken, accessToken, expiresAt } = session
+      return { browserToken, accessToken, expiresAt }
+    },
+    receive(token, owner, signal) {
+      const session = browser(token, owner)
+      const ready = claim(session)
+      if (ready || signal?.aborted) return ready
+      if (session.poll) throw new McpHostError(409, 'This StoryForge window already has a receiver.')
+      return new Promise(resolve => {
+        const finish = value => {
+          clearTimeout(timer)
+          signal?.removeEventListener('abort', abort)
+          session.poll = null
+          resolve(value)
+        }
+        const abort = () => finish(null)
+        const timer = setTimeout(abort, POLL_WAIT_MS)
+        session.poll = finish
+        signal?.addEventListener('abort', abort, { once: true })
+      })
+    },
+    reply(token, owner, { deliveryId, result }) {
+      const call = browser(token, owner).calls.get(deliveryId)
+      if (!call?.claimed) return false
+      call.finish(result)
+      return true
+    },
+    revoke(token, owner) {
+      end(browser(token, owner))
+    },
+    revokeOwner(owner) {
+      for (const session of sessions.values()) {
+        if (session.owner === owner) end(session)
+      }
+    },
+    close() {
+      for (const session of sessions.values()) end(session)
+    },
+    getScope(token) {
+      return client(token).scope
+    },
+    invoke(token, name, args, signal) {
+      const session = client(token)
+      if (signal?.aborted) return unavailable()
+      if (session.calls.size >= MAX_PENDING_CALLS) throw new McpHostError(429, 'Too many pending StoryForge requests.')
+      const deliveryId = newToken()
+      return new Promise(resolve => {
+        const finish = result => {
+          clearTimeout(timer)
+          signal?.removeEventListener('abort', abort)
+          session.calls.delete(deliveryId)
+          resolve(result)
+        }
+        const abort = () => finish({
+          state: 'delivery_unverified',
+          message: 'The window did not return a result. Query its operation, or retry only with the original request key.',
+        })
+        const timer = setTimeout(abort, 25_000)
+        session.calls.set(deliveryId, { request: { deliveryId, name, args }, claimed: false, finish })
+        if (session.poll) session.poll(claim(session))
+        signal?.addEventListener('abort', abort, { once: true })
+      })
+    },
+  }
+}

@@ -1,0 +1,265 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useTranslation } from '../../i18n'
+import { subscribeClientAccount } from '../../lib/account/client-account'
+import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
+import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
+import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
+import {
+  mcpStdioConfiguration, openMcpWindow, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
+  type McpWindowConnection,
+} from '../../lib/storyforge-mcp/channel'
+import type { Project } from '../../lib/types'
+
+interface Connection {
+  app: McpApplication
+  window: McpWindowConnection
+  controller: AbortController
+}
+
+interface SettingsContext {
+  connection: Connection | null
+  notice: string
+  busy: boolean
+  open: (scope: McpGrantScope, projectId?: number) => Promise<void>
+  disconnect: () => void
+}
+
+const McpContext = createContext<SettingsContext | null>(null)
+
+const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
+  storyforge_project_import_backup: '导入完整项目备份',
+  storyforge_project_export_backup: '导出完整项目备份',
+  storyforge_world_map_generate: '生成世界地图候选',
+  storyforge_world_map_adopt: '采纳世界地图候选',
+  storyforge_world_map_reject: '拒绝世界地图候选',
+  storyforge_world_map_export_native: '导出已保存的世界地图',
+}
+
+function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [error, setError] = useState('')
+  const [reading, setReading] = useState(false)
+  const navigate = useNavigate()
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+  useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
+  const importing = approval.name === 'storyforge_project_import_backup'
+  const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
+  const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
+  return <dialog
+    ref={dialog}
+    onCancel={event => { event.preventDefault(); withdraw() }}
+    aria-label={zh ? 'StoryForge MCP 操作确认' : 'StoryForge MCP approval'}
+    className="w-[min(92vw,36rem)] rounded-xl border border-border bg-bg-surface p-6 text-text-primary shadow-xl backdrop:bg-black/50"
+  >
+    <h2 className="text-lg font-semibold">{title}</h2>
+    {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
+    {approval.name === 'storyforge_world_map_generate' && <p className="mt-2 text-sm text-text-secondary">
+      {zh ? '应用会使用此工作区当前配置的模型和地图资料，可能产生模型费用。生成结果会保留为待采纳的候选。'
+        : 'This uses the workspace’s configured model and map sources and may incur model charges. The output awaits adoption.'}
+    </p>}
+    {approval.model && <p className="mt-2 break-words text-sm">
+      {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}
+    </p>}
+    {approval.candidate && <p className="mt-2 break-all text-sm">
+      {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
+    </p>}
+    {approval.name === 'storyforge_project_export_backup' && <p className="mt-2 text-sm text-text-secondary">
+      {zh ? '确认后，已连接的客户端可以读取完整备份，其中可能包括未公开的正文和项目资料。'
+        : 'The connected client will be able to read the full backup, which may include private manuscripts and project data.'}
+    </p>}
+    {importing && <label className="mt-3 block text-sm">
+      {zh ? '选择要导入的 StoryForge JSON 备份' : 'Choose the StoryForge JSON backup to import'}
+      <input
+        aria-label={zh ? '选择 MCP 导入备份' : 'Choose MCP import backup'}
+        className="mt-2 block w-full text-sm"
+        type="file" accept=".json,application/json" disabled={reading}
+        onChange={event => {
+          const file = event.target.files?.[0]
+          if (!file) return
+          setReading(true)
+          setError('')
+          void app.selectBackup(approval.operationId, file)
+            .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
+            .finally(() => setReading(false))
+        }}
+      />
+    </label>}
+    {approval.file && <div className="mt-3 space-y-1 break-words text-sm">
+      <p><strong>{approval.file.fileName}</strong> · {approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
+      {approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
+      <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
+      {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      <details><summary>SHA-256</summary><code className="break-all">{approval.file.digest}</code></details>
+    </div>}
+    {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验备份…' : 'Validating backup…'}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
+    <div className="mt-5 flex flex-wrap gap-2">
+      <button type="button" className="lf-action" autoFocus onClick={withdraw}>{zh ? '拒绝请求' : 'Decline request'}</button>
+      {approval.mapPath && <button type="button" className="lf-action" onClick={() => {
+        dialog.current?.close()
+        onReview()
+        navigate(approval.mapPath!)
+      }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || (importing && !approval.file)}
+        onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
+        {importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+      </button>
+    </div>
+  </dialog>
+}
+
+export default function StoryForgeMcpProvider({ children }: { children: ReactNode }) {
+  const [active, setActive] = useState<Connection | null>(null)
+  const [approvals, setApprovals] = useState<McpApproval[]>([])
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [ready, setReady] = useState(false)
+  const current = useRef<Connection>(null)
+  const authorWindow = useRef<McpAuthorWindow>(null)
+  const opening = useRef(false)
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+
+  function close() {
+    const connection = current.current
+    if (!connection) return
+    current.current = null
+    connection.controller.abort()
+    connection.app.dispose()
+    setActive(null)
+    void revokeMcpWindow(connection.window.browserToken).catch(() => {})
+  }
+
+  useEffect(() => {
+    const actor = new McpAuthorWindow()
+    authorWindow.current = actor
+    void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
+    const unsubscribe = subscribeClientAccount(() => {
+      const connection = current.current
+      if (connection && connection.app.auth.accountSession !== readMcpAccount().session) close()
+    })
+    window.addEventListener('pagehide', close)
+    return () => {
+      close()
+      actor.close()
+      unsubscribe()
+      authorWindow.current = null
+      window.removeEventListener('pagehide', close)
+    }
+  }, [])
+
+  async function receive(connection: Connection) {
+    const signal = connection.controller.signal
+    const token = connection.window.browserToken
+    try {
+      while (!signal.aborted) {
+        const request = await receiveMcpDelivery(token, signal)
+        if (!request || signal.aborted) continue
+        const result = await connection.app.dispatch(request.name, request.args)
+        if (!signal.aborted) await replyToMcpDelivery(token, request.deliveryId, result)
+      }
+    } catch {
+      if (current.current !== connection) return
+      close()
+      setNotice(zh ? '连接已断开。可以在设置中重新授权。' : 'The connection ended. Authorize again in Settings.')
+    }
+  }
+
+  async function open(capability: McpGrantScope, projectId?: number) {
+    const actor = authorWindow.current
+    if (!actor || opening.current || current.current) return
+    opening.current = true
+    setBusy(true)
+    setNotice('')
+    try {
+      const scope = await prepareMcpGrant(capability, projectId)
+      const connection = await openMcpWindow(capability)
+      if (scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
+        void revokeMcpWindow(connection.browserToken).catch(() => {})
+        return
+      }
+      const controller = new AbortController()
+      const app = new McpApplication({ ...scope, expiresAt: connection.expiresAt, signal: controller.signal }, actor, setApprovals, setNotice)
+      const authorized = { app, window: connection, controller }
+      current.current = authorized
+      setActive(authorized)
+      void receive(authorized)
+    } catch {
+      setNotice(zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.')
+    } finally {
+      opening.current = false
+      setBusy(false)
+    }
+  }
+
+  const approval = approvals[0]
+  const visibleApproval = approval && reviewing !== approval.operationId
+  return <McpContext.Provider value={{ connection: active, notice, busy, open, disconnect: close }}>
+    {ready ? children : <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
+    {active && visibleApproval && <AuthorApproval key={approval.operationId} approval={approval} app={active.app}
+      onReview={() => setReviewing(approval.operationId)} />}
+    {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
+      onClick={() => setReviewing(null)}>{zh ? '查看 MCP 请求' : 'View MCP request'}</button>}
+  </McpContext.Provider>
+}
+
+export function StoryForgeMcpSettings({ project }: { project?: Project | null }) {
+  const context = useContext(McpContext)
+  const [copied, setCopied] = useState('')
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+  if (!context) return null
+  const { connection, notice, busy } = context
+  const copy = async (format: 'codex' | 'vscode' | 'json') => {
+    if (!connection) return
+    const { command, args, env } = mcpStdioConfiguration(connection.window)
+    const lines = ['[mcp_servers.storyforge]', 'command = ' + JSON.stringify(command), 'args = ' + JSON.stringify(args), '', '[mcp_servers.storyforge.env]']
+    for (const [name, value] of Object.entries(env)) lines.push(name + ' = ' + JSON.stringify(value))
+    try {
+      const config = format === 'vscode'
+        ? { servers: { storyforge: { type: 'stdio', command, args, env } } }
+        : { mcpServers: { storyforge: { command, args, env } } }
+      await navigator.clipboard.writeText(format === 'codex' ? lines.join('\n') : JSON.stringify(config, null, 2))
+      setCopied(zh ? '已复制。请粘贴到客户端的用户配置。' : 'Copied. Paste into your client’s user configuration.')
+    } catch {
+      setCopied(zh ? '无法写入剪贴板。请允许浏览器访问剪贴板。' : 'Clipboard access is unavailable. Allow clipboard access in the browser.')
+    }
+  }
+  return <section className="mb-4 rounded-xl border border-border bg-bg-surface p-4" aria-label="StoryForge MCP">
+    <h3 className="font-semibold text-text-primary">StoryForge MCP</h3>
+    {connection ? <>
+      <p className="my-2 text-sm text-text-secondary">
+        {connection.app.auth.workspace?.title ?? (zh ? '导入新工作区' : 'Import a new workspace')}
+        {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
+      </p>
+      <div className="flex flex-wrap gap-2 text-sm">
+        <button type="button" className="lf-action" onClick={() => { void copy('codex') }}>{zh ? '复制 Codex 配置' : 'Copy Codex config'}</button>
+        <button type="button" className="lf-action" onClick={() => { void copy('vscode') }}>{zh ? '复制 VS Code 配置' : 'Copy VS Code config'}</button>
+        <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{zh ? '复制 MCP JSON' : 'Copy MCP JSON'}</button>
+        <button type="button" className="lf-action" onClick={() => { setCopied(''); context.disconnect() }}>{zh ? '撤销连接' : 'Revoke connection'}</button>
+      </div>
+      {copied && <p role="status" className="mt-2 text-sm">{copied}</p>}
+    </> : <>
+      <p className="my-2 text-sm text-text-secondary">{zh ? '为本机客户端授权当前工作区，或允许它请求导入新项目。授权有效期为一小时。'
+        : 'Authorize a local client for this workspace, or allow it to request a new project import. Access lasts one hour.'}</p>
+      <div className="flex flex-wrap gap-2 text-sm">
+        {project?.id && <>
+          <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-read', project.id) }}>
+            {zh ? '授权读取当前工作区' : 'Authorize workspace reads'}
+          </button>
+          <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-author', project.id) }}>
+            {zh ? '授权操作当前工作区' : 'Authorize workspace actions'}
+          </button>
+        </>}
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('project-import') }}>
+          {zh ? '授权导入新工作区' : 'Authorize a new workspace import'}
+        </button>
+      </div>
+    </>}
+    {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}
+  </section>
+}

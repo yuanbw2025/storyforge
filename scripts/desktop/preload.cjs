@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('storyforgeClient', Object.freeze({
+  mcp: message => ipcRenderer.invoke('storyforge-mcp:window', message),
   http: Object.freeze({
     getCapabilities: () => ipcRenderer.invoke('client-http:capabilities'),
     open: /** @param {unknown} options */ options => ipcRenderer.invoke('client-http:open', options),

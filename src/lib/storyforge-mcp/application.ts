@@ -1,0 +1,336 @@
+import { listMcpTools, parseMcpTool, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { resolveRequestConfig } from '../ai/client'
+import { createProjectJSONBlob } from '../export/json-file'
+import { generateWorkspaceUid } from '../memory/identity'
+import { indicateMapChanged } from '../world-map/update-events'
+import type { McpAuthorWindow } from './author-window'
+import {
+  assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, mcpUnavailable,
+  readAuthorizedWorkspace, type McpAuthorization,
+} from './authorization'
+import { McpAttachments } from './attachments'
+import { importMcpBackup, prepareMcpBackup, readImportedMcpWorkspace, type PreparedMcpBackup } from './backup'
+import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
+import {
+  ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
+} from './world-map'
+
+type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
+const APPROVAL_TIME_MS = 5 * 60 * 1000
+
+interface PendingRequest {
+  command: RequestedCommand
+  receipt: McpReceipt
+  title: string
+  target?: string
+  mapPath?: string
+  model?: Awaited<ReturnType<typeof captureMapModel>>
+  backup?: PreparedMcpBackup
+  fileSelection?: symbol
+}
+
+export interface McpApproval {
+  operationId: string
+  name: RequestedCommand['name']
+  title: string
+  target?: string
+  mapPath?: string
+  model?: { model: string; provider: string; destination: string }
+  mapMode?: 'voronoi' | 'atlas'
+  candidate?: { runId: number; hash: string }
+  file?: Pick<PreparedMcpBackup, 'fileName' | 'byteSize' | 'digest' | 'preview'>
+}
+
+function issue(error: unknown): McpResult {
+  return error instanceof McpActionError
+    ? { state: error.state, message: error.message }
+    : { state: 'failed', message: 'The native StoryForge action failed. Review the application for details.' }
+}
+
+async function captureMapModel() {
+  const requested = useAIConfigStore.getState().config
+  const { config } = resolveRequestConfig(requested, { category: 'geography.world-map' })
+  let destination: string = config.provider
+  try { destination = new URL(config.baseUrl).origin } catch { /* The native provider may have no HTTP endpoint. */ }
+  return {
+    model: config.model, provider: config.provider, destination,
+    hash: await hashCanonicalValue({
+      provider: config.provider, model: config.model, baseUrl: config.baseUrl, apiKey: config.apiKey,
+    }),
+  }
+}
+
+export class McpApplication {
+  private readonly pending = new Map<string, PendingRequest>()
+  private readonly executing = new Set<string>()
+  private readonly attachments = new McpAttachments()
+
+  constructor(
+    readonly auth: McpAuthorization,
+    private readonly window: McpAuthorWindow,
+    private readonly onApprovals: (approvals: McpApproval[]) => void,
+    private readonly onFailure: (message: string) => void,
+  ) {}
+
+  dispose() {
+    this.pending.clear()
+    this.attachments.clear()
+    this.publishApprovals()
+  }
+
+  private publishApprovals() {
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, backup }) => ({
+      operationId: receipt.id, name: command.name, title, target, mapPath,
+      model: model && { model: model.model, provider: model.provider, destination: model.destination },
+      mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
+      candidate: 'candidateHash' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
+      file: backup && { fileName: backup.fileName, byteSize: backup.byteSize, digest: backup.digest, preview: backup.preview },
+    })))
+  }
+
+  async dispatch(name: string, args: unknown): Promise<McpResult> {
+    try {
+      assertMcpAuthorization(this.auth)
+      const command = parseMcpTool(this.auth.capability, name, args)
+      if (!command.ok) return { state: command.state, message: command.message }
+      const owner = this.auth.workspace ? await readAuthorizedWorkspace(this.auth) : undefined
+      let result: McpResult
+      switch (command.name) {
+        case 'storyforge_operation_get': result = await this.getOperation(command.args.operationId); break
+        case 'storyforge_operation_cancel': result = await this.cancel(command.args.operationId); break
+        case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
+        case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
+        case 'storyforge_attachment_read': result = { state: 'available', result: await this.attachments.read(command.args) }; break
+        default: result = await this.queue(command)
+      }
+      assertMcpAuthorization(this.auth)
+      return result
+    } catch (error) {
+      return issue(error)
+    }
+  }
+
+  private async getOperation(id: string): Promise<McpResult> {
+    const row = await readMcpReceipt(this.auth.scopeKey, id)
+    if (!row) throw mcpUnavailable()
+    return this.inspect(row)
+  }
+
+  private async inspect(row: McpReceipt): Promise<McpResult> {
+    const result = mcpReceiptResult(row)
+    if (row.state === 'awaiting_author') {
+      const backup = this.pending.get(row.id)?.backup
+      if (backup) result.result = { ...backup.preview, sha256: backup.digest, size: backup.byteSize }
+      if (row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
+        return { ...result, state: 'cancelled', message: 'The author confirmation has expired.' }
+      }
+      return result
+    }
+    const attachment = (result.result as { attachment?: { id: string } } | undefined)?.attachment
+    if (attachment && !this.attachments.has(attachment.id)) {
+      return { state: 'not_available', operationId: row.id, message: 'The attachment is no longer available to this connection.' }
+    }
+    if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    if (row.nativeWorkspaceUid) {
+      const workspace = await readImportedMcpWorkspace(row.nativeWorkspaceUid).catch(() => undefined)
+      if (workspace) return { state: 'committed', operationId: row.id, result: { workspace, path: '/home/data?project=' + workspace.projectId } }
+    }
+    if (row.nativeRunId && row.nativeNodeId) {
+      const { readAgentRunV1 } = await import('../agent/run/event-store')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const node = await readMcpMapNode(owner, row.nativeNodeId)
+      const run = await readAgentRunV1(owner.scope, row.nativeRunId).catch(() => undefined)
+      const path = worldMapMcpPath(owner)
+      if (run?.projection.state === 'completed' && run.projection.terminalReceiptHash) {
+        return { state: 'committed', operationId: row.id, result: { ...nativeMapRun(run), path } }
+      }
+      if (row.name === 'storyforge_world_map_generate') {
+        const candidate = await readNativeMapCandidate(owner, node)
+        if (candidate?.snapshot.run.id === row.nativeRunId) {
+          return { state: 'candidate_ready', operationId: row.id, result: {
+            ...nativeMapRun(candidate.snapshot), candidateHash: candidate.candidate.candidateHash, nodeId: node.id, path,
+          } }
+        }
+      }
+    }
+    return { state: 'needs_verification', operationId: row.id, message: 'Check the native StoryForge result before attempting this action again.' }
+  }
+
+  private async queue(command: RequestedCommand): Promise<McpResult> {
+    const inputHash = await hashCanonicalValue(command.args)
+    const row = await getOrStartMcpReceipt({
+      scopeKey: this.auth.scopeKey, name: command.name, requestKey: command.args.requestKey,
+      inputHash,
+    })
+    if (row.inputHash !== inputHash) {
+      return { state: 'conflict', message: 'This request key is already bound to different input.' }
+    }
+    if (row.state !== 'awaiting_author' || this.pending.has(row.id) || row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
+      return this.inspect(row)
+    }
+    const title = listMcpTools(this.auth.capability).find(tool => tool.name === command.name)!.title
+    const pending: PendingRequest = { command, receipt: row, title, target: this.auth.workspace?.title }
+    if ('worldNodeId' in command.args) {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const node = await readMcpMapNode(owner, command.args.worldNodeId)
+      if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
+      pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
+      pending.mapPath = worldMapMcpPath(owner)
+    }
+    if (command.name === 'storyforge_world_map_generate') pending.model = await captureMapModel()
+    assertMcpAuthorization(this.auth)
+    this.pending.set(row.id, pending)
+    this.publishApprovals()
+    return { state: 'awaiting_author', operationId: row.id }
+  }
+
+  async selectBackup(id: string, file: File) {
+    assertMcpAuthorization(this.auth)
+    const pending = this.pending.get(id)
+    if (pending?.command.name !== 'storyforge_project_import_backup') throw mcpUnavailable()
+    const selection = Symbol()
+    pending.fileSelection = selection
+    pending.backup = undefined
+    this.publishApprovals()
+    const backup = await prepareMcpBackup(file)
+    assertMcpAuthorization(this.auth)
+    if (this.pending.get(id) !== pending || pending.fileSelection !== selection) return
+    pending.backup = backup
+    this.publishApprovals()
+  }
+
+  async cancel(id: string): Promise<McpResult> {
+    assertMcpAuthorization(this.auth)
+    const row = await updateMcpReceipt({
+      id, scopeKey: this.auth.scopeKey, expectedState: 'awaiting_author', patch: { state: 'cancelled' },
+    })
+    if (!row) return this.getOperation(id)
+    this.pending.delete(id)
+    this.publishApprovals()
+    return mcpReceiptResult(row)
+  }
+
+  async approve(id: string): Promise<void> {
+    assertMcpAuthorization(this.auth)
+    const pending = this.pending.get(id)
+    if (!pending || this.executing.has(id)) return
+    const { command, backup } = pending
+    if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
+    if (command.name === 'storyforge_project_import_backup' && !backup) return
+    this.executing.add(id)
+    const identify = {
+      ...(backup ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
+      ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
+      ...('runId' in command.args ? { nativeRunId: command.args.runId } : {}),
+    }
+    const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
+      updateMcpReceipt({ id, scopeKey: this.auth.scopeKey, expectedState: 'running', patch })
+    try {
+      const started = await updateMcpReceipt({
+        id, scopeKey: this.auth.scopeKey, expectedState: 'awaiting_author',
+        patch: { state: 'running', ...identify, ...(backup ? { result: { sourceSha256: backup.digest } } : {}) },
+      })
+      this.pending.delete(id)
+      this.publishApprovals()
+      if (!started) return
+      const { state, result, message } = await this.window.withSavedAuthorState(() => this.execute(pending, started))
+      await update({ state, result, message })
+    } catch (error) {
+      const row = await readMcpReceipt(this.auth.scopeKey, id)
+      const direct = issue(error)
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid) && !(error instanceof McpActionError)
+      await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+        state: direct.state, message: direct.message,
+      })
+      if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))
+    } finally {
+      this.executing.delete(id)
+    }
+  }
+
+  private async execute(pending: PendingRequest, row: McpReceipt): Promise<McpResult> {
+    assertMcpAuthorization(this.auth)
+    const { command, backup } = pending
+    if (command.name === 'storyforge_project_import_backup') {
+      const workspace = await importMcpBackup(this.auth, backup!, row.nativeWorkspaceUid!)
+      return { state: 'committed', result: {
+        workspace, sourceSha256: backup!.digest, path: '/home/data?project=' + workspace.projectId,
+      } }
+    }
+    const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_project_export_backup') {
+      const { exportProjectJSON } = await import('../export/json-export')
+      const data = await exportProjectJSON(owner.scope.projectId)
+      assertMcpAuthorization(this.auth)
+      return { state: 'completed', result: {
+        attachment: await this.attachments.add(createProjectJSONBlob(data), owner.project.workspaceUid + '.json', this.auth.signal),
+      } }
+    }
+    const node = await readMcpMapNode(owner, command.args.worldNodeId)
+    const path = worldMapMcpPath(owner)
+    if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
+    if (command.name === 'storyforge_world_map_export_native') {
+      if (!node.mapConfigJSON) throw mcpUnavailable()
+      const config = node.mapConfigJSON
+      const output = command.args.format === 'png'
+        ? await (await import('../world-map/png-export')).createSavedMapPng(JSON.parse(config))
+        : { blob: new Blob([config], { type: 'application/json' }), filename: 'world-map-' + node.id + '.json' }
+      await ensureMapRevision(await readMcpMapNode(owner, node.id), command.args.expectedRevision)
+      assertMcpAuthorization(this.auth)
+      return { state: 'completed', result: {
+        attachment: await this.attachments.add(output.blob, output.filename, this.auth.signal), path, revision: command.args.expectedRevision,
+      } }
+    }
+    const run = await import('../agent/run/world-map-config-durable')
+    const target = { scope: owner.scope, worldGroupId: node.worldGroupId ?? null, worldNodeId: node.id }
+    const current = await readNativeMapCandidate(owner, node)
+    if (command.name === 'storyforge_world_map_generate') {
+      if (current) throw new McpActionError('conflict', 'Resolve the existing map candidate in StoryForge first.')
+      const recoverable = await run.readRecoverableWorldMapConfigRunV1(target)
+      if (recoverable) throw new McpActionError('conflict', 'Review the existing map run in StoryForge before starting another.')
+      const assertModelConfirmed = async () => {
+        if (pending.model?.hash !== (await captureMapModel()).hash) {
+          throw new McpActionError('conflict', 'The model connection changed. Request a new author confirmation.')
+        }
+        await assertWorkspaceCommitAuthority(this.auth)
+      }
+      await assertModelConfirmed()
+      const generated = await run.generateWorldMapConfigCandidateV1({
+        ...target, atlasDraft: command.args.mode === 'atlas', aiConfig: useAIConfigStore.getState().config,
+        onDurableBoundary: async (boundary, snapshot) => {
+          if (boundary !== 'model.requested') return
+          await updateMcpReceipt({
+            id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId: snapshot.run.id },
+          })
+          await assertModelConfirmed()
+        },
+      })
+      indicateMapChanged(owner.scope.projectId)
+      return { state: 'candidate_ready', result: {
+        ...nativeMapRun(generated.snapshot), nodeId: node.id, path,
+        candidateHash: generated.candidate.candidateHash,
+        contextManifestHash: generated.candidate.contextManifestHash,
+        mapConfigHash: generated.candidate.mapConfigHash,
+      } }
+    }
+    const { runId, candidateHash } = command.args
+    if (current?.snapshot.run.id !== runId || current.candidate.candidateHash !== candidateHash) {
+      throw new McpActionError('conflict', 'The specified candidate is no longer pending for this world node.')
+    }
+    assertMcpAuthorization(this.auth)
+    if (command.name === 'storyforge_world_map_reject') {
+      const snapshot = await run.rejectWorldMapConfigCandidateV1({ ...target, runId })
+      indicateMapChanged(owner.scope.projectId)
+      return { state: 'cancelled', result: { ...nativeMapRun(snapshot), path, candidateHash } }
+    }
+    const adopted = await run.adoptWorldMapConfigCandidateV1({
+      ...target, runId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(this.auth),
+    })
+    indicateMapChanged(owner.scope.projectId)
+    return { state: 'committed', result: {
+      ...nativeMapRun(adopted.snapshot), path, candidateHash, receiptHash: adopted.receiptHash,
+    } }
+  }
+}

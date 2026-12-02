@@ -18,6 +18,7 @@ import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
 import AtlasPaintControls from './AtlasPaintControls'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
+import { createAtlasPng } from '../../lib/world-map/png-export'
 
 interface Props {
   config: MapGenConfig
@@ -213,23 +214,17 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
   const exportMap = () => {
     if (!terrain || !geometry) return
-    const out = document.createElement('canvas')
-    out.width = terrain.width
-    out.height = terrain.height
-    const c = out.getContext('2d')!
-    c.drawImage(terrain, 0, 0)
-    c.scale(out.width / geometry.width, out.height / geometry.height)
-    drawLabels(c, geometry, 1, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
-      style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
-    out.toBlob((blob) => {
-      if (!blob) return
+    void createAtlasPng({
+      terrain, geometry, style: viewStyle, layers, kmPerPixel, textScale, sheet,
+      mapName: config.mapName, symbols: viewStyle === 'painted' && !painted ? undefined : sheet,
+    }).then(({ blob, filename }) => {
       const url = URL.createObjectURL(blob),
         a = document.createElement('a')
       a.href = url
-      a.download = (config.mapName || '世界') + '-' + ({ sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }[viewStyle]) + '.png'
+      a.download = filename
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    })
+    }).catch(() => setError('无法导出地图 PNG。'))
   }
   const panel = (
     <div

@@ -626,6 +626,8 @@ export interface AdoptInput {
   } | {
     /** HARNESS-66: exact CAS for one FIELD_REGISTRY-governed record field. */
     kind: 'record-field-value-hash'
+    /** Called within the native write transaction before it may commit. */
+    assertCommitAuthority?: () => void | Promise<void>
     field: string
     expectedHash: string
   } | {

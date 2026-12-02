@@ -1,0 +1,79 @@
+import { z } from 'zod'
+
+const workspace = ['workspace-read', 'workspace-author']
+const author = ['workspace-author']
+const imports = ['project-import']
+const all = [...workspace, ...imports]
+const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
+const hash = z.string().regex(/^[a-f0-9]{64}$/)
+const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
+const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
+const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
+const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const worldNode = { worldNodeId: id }
+const candidate = { ...worldNode, runId: id, candidateHash: hash }
+
+function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
+  const schema = z.strictObject(fields)
+  return {
+    scopes, title, description, schema,
+    inputSchema: z.toJSONSchema(schema, { target: 'draft-2020-12' }),
+    annotations: { readOnlyHint, destructiveHint, idempotentHint, openWorldHint: false },
+  }
+}
+
+const registry = Object.freeze({
+  storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
+    'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
+    {}, { readOnlyHint: true }),
+  storyforge_project_import_backup: tool(imports, 'Import a full StoryForge JSON backup',
+    'Ask the author to select a local backup inside StoryForge. The app previews it, confirms the import, and returns the workspace actually committed. Poll the returned operation.',
+    { requestKey }),
+  storyforge_project_export_backup: tool(workspace, 'Export the authorized workspace backup',
+    'Request the native full-project JSON, which can contain private work. The author confirms this disclosure in StoryForge. Read the resulting attachment in chunks.',
+    { requestKey }, { readOnlyHint: true }),
+  storyforge_world_map_get: tool(workspace, 'Read the authorized world map',
+    'List map nodes in the authorized workspace or read a specific node, its revision, native source and pending candidate. Supports both long-form and independent world workspaces.',
+    { worldNodeId: id.optional(), afterNodeId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_map_generate: tool(author, 'Generate a native world map candidate',
+    'Ask the author to allow the registered StoryForge map run using its configured model and world sources. Generation returns a candidate and never adopts it automatically.',
+    { requestKey, ...worldNode, expectedRevision: hash, mode: z.enum(['voronoi', 'atlas']) }),
+  storyforge_world_map_adopt: tool(author, 'Adopt a world map candidate',
+    'Ask the author to adopt this exact current-world candidate. Supply the run and candidate hash from world map readback. StoryForge checks source freshness and writes through adoption.',
+    { requestKey, ...candidate }, { destructiveHint: true }),
+  storyforge_world_map_reject: tool(author, 'Reject a world map candidate',
+    'Ask the author to reject this exact pending candidate using the native world map run.',
+    { requestKey, ...candidate }, { destructiveHint: true }),
+  storyforge_world_map_export_native: tool(workspace, 'Export the saved native world map',
+    'Export the saved map at the supplied revision with StoryForge’s native PNG renderer or read its exact saved configuration as JSON. Read the resulting attachment in chunks.',
+    { requestKey, ...worldNode, expectedRevision: hash, format: z.enum(['png', 'json']) }, { readOnlyHint: true }),
+  storyforge_operation_get: tool(all, 'Read a StoryForge operation',
+    'Read the actual operation state and any native workspace, run, candidate or attachment references permitted by this connection.',
+    { operationId: opId }, { readOnlyHint: true }),
+  storyforge_operation_cancel: tool(all, 'Cancel a pending StoryForge operation',
+    'Withdraw a pending author request. Returns the actual operation state when work or a commit has already started.',
+    { operationId: opId }),
+  storyforge_attachment_read: tool(workspace, 'Read bytes from a StoryForge attachment',
+    'Read base64 bytes from an attachment issued to this connection. Follow nextOffset and verify the complete file against the reported SHA-256.',
+    { attachmentId, offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), length: z.number().int().min(1).max(49_152) },
+    { readOnlyHint: true }),
+})
+
+export function listMcpTools(scope) {
+  return Object.entries(registry).flatMap(([name, tool]) => {
+    if (!tool.scopes.includes(scope)) return []
+    const { title, description, inputSchema, annotations } = tool
+    return [{ name, title, description, inputSchema, annotations }]
+  })
+}
+
+export function parseMcpTool(scope, name, input) {
+  if (!Object.hasOwn(registry, name) || !registry[name].scopes.includes(scope)) {
+    return { ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' }
+  }
+  const parsed = registry[name].schema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, state: 'invalid_input', message: 'Arguments do not match the published tool schema.' }
+  }
+  return { ok: true, name, args: parsed.data }
+}

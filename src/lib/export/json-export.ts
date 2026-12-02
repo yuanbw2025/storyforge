@@ -666,6 +666,8 @@ export async function downloadJSON(data: ProjectExportData, filename: string): P
 
 /** 导入当前格式项目 JSON，返回新项目 ID。 */
 export interface ProjectImportOptionsV1 {
+  /** Internal destination identity reserved before an externally requested import. */
+  destinationWorkspaceUid?: string
   /** Prepared deterministic DB work only. Runs in the existing registry import
    * transaction after FK remapping; no model, network or external side effect. */
   finalizeInTransaction?: (projectId: number) => Promise<void>
@@ -673,7 +675,10 @@ export interface ProjectImportOptionsV1 {
 export async function importProjectJSON(data: unknown, options: ProjectImportOptionsV1 = {}): Promise<number> {
   // Caller-owned objects cannot change after asynchronous trust checks begin.
   data = structuredClone(data)
-  const capturedOptions = { finalizeInTransaction: options.finalizeInTransaction }
+  const capturedOptions = {
+    destinationWorkspaceUid: options.destinationWorkspaceUid,
+    finalizeInTransaction: options.finalizeInTransaction,
+  }
   // 预检必须发生在事务外、写库前；失败时保证项目表也不会出现半导入根记录。
   assertTrustedProjectBackup(data)
   // 严格导入、全表拓扑重映射与二进制校验只在作者实际选择导入时需要；按需加载可

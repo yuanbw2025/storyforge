@@ -21,6 +21,7 @@ import {
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import type { MapGenConfig } from '../../lib/world-map/engine'
+import { WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
 import WorldTreeSidebar from './WorldTreeSidebar'
 
 // Voronoi 地图引擎组件懒加载
@@ -56,6 +57,7 @@ export default function WorldMapPanel({ project }: Props) {
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [refreshCount, setRefreshCount] = useState(0)
   const modelInFlightNodeId = useRef<number | null>(null)
 
   // 多世界模式下世界树按世界组隔离；单世界传 null 走原逻辑
@@ -79,6 +81,17 @@ export default function WorldMapPanel({ project }: Props) {
     })
     return () => { cancelled = true }
   }, [project.id, scopedGroupId, ensureRootWorld, loadNodes])
+
+  useEffect(() => {
+    if (!scope) return
+    const refresh = (event: Event) => {
+      if ((event as CustomEvent<{ projectId: number }>).detail?.projectId !== scope.projectId) return
+      void loadNodes(scope, scopedGroupId).then(() => setRefreshCount(count => count + 1))
+        .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
+    }
+    window.addEventListener(WORLD_MAP_CHANGED, refresh)
+    return () => window.removeEventListener(WORLD_MAP_CHANGED, refresh)
+  }, [scope, scopedGroupId, loadNodes])
 
   useEffect(() => {
     setCandidate(null)
@@ -115,7 +128,7 @@ export default function WorldMapPanel({ project }: Props) {
       }
     })()
     return () => { cancelled = true }
-  }, [activeWorldId, scope, scopedGroupId])
+  }, [activeWorldId, scope, scopedGroupId, refreshCount])
 
   // ── AI 生成地图 ─────────────────────────────────────────
   const handleGenerate = async () => {

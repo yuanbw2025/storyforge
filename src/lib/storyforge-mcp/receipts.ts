@@ -1,0 +1,91 @@
+import Dexie, { type Table } from 'dexie'
+
+const RETENTION_MS = 24 * 60 * 60 * 1000
+
+export type McpState = 'available' | 'not_available' | 'invalid_input' | 'conflict' |
+  'awaiting_author' | 'running' | 'candidate_ready' | 'committed' | 'completed' |
+  'cancelled' | 'failed' | 'needs_verification' | 'application_unavailable'
+
+export interface McpResult {
+  state: McpState
+  message?: string
+  operationId?: string
+  result?: object
+}
+
+export interface McpReceipt {
+  id: string
+  scopeKey: string
+  name: string
+  requestKey: string
+  inputHash: string
+  state: McpState
+  createdAt: number
+  updatedAt: number
+  expiresAt: number
+  build: string
+  result?: object
+  message?: string
+  nativeWorkspaceUid?: string
+  nativeRunId?: number
+  nativeNodeId?: number
+}
+
+// These are local operation records. They contain no credentials, backup
+// contents or model prompts and are outside the project database and backup.
+const journal = new Dexie('storyforge-external-mcp')
+journal.version(1).stores({
+  receipts: 'id, &[scopeKey+name+requestKey], expiresAt',
+})
+const receipts: Table<McpReceipt, string> = journal.table('receipts')
+
+type NewReceipt = Pick<McpReceipt, 'scopeKey' | 'name' | 'requestKey' | 'inputHash'>
+
+export async function getOrStartMcpReceipt(input: NewReceipt): Promise<McpReceipt> {
+  return journal.transaction('rw', receipts, async () => {
+    const now = Date.now()
+    await receipts.where('expiresAt').belowOrEqual(now).delete()
+    const existing = await receipts.where('[scopeKey+name+requestKey]')
+      .equals([input.scopeKey, input.name, input.requestKey]).first()
+    if (existing) return existing
+    const row: McpReceipt = {
+      ...input, id: 'op_' + crypto.randomUUID(), state: 'awaiting_author',
+      createdAt: now, updatedAt: now, expiresAt: now + RETENTION_MS,
+      build: typeof __STORYFORGE_BUILD_SHA__ === 'undefined' ? 'local' : __STORYFORGE_BUILD_SHA__,
+    }
+    await receipts.add(row)
+    return row
+  })
+}
+
+export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpReceipt | undefined> {
+  const row = await receipts.get(id)
+  return row?.scopeKey === scopeKey && row.expiresAt > Date.now() ? row : undefined
+}
+
+type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeRunId' | 'nativeNodeId'>>
+
+export async function updateMcpReceipt(input: {
+  id: string
+  scopeKey: string
+  expectedState: McpState
+  patch: ReceiptUpdate
+}): Promise<McpReceipt | undefined> {
+  return journal.transaction('rw', receipts, async () => {
+    const row = await readMcpReceipt(input.scopeKey, input.id)
+    if (!row || row.state !== input.expectedState) return
+    const now = Date.now()
+    const next = { ...row, ...input.patch, updatedAt: now, expiresAt: now + RETENTION_MS }
+    await receipts.put(next)
+    return next
+  })
+}
+
+export function mcpReceiptResult(row: McpReceipt): McpResult {
+  return {
+    state: row.state,
+    operationId: row.id,
+    ...(row.message ? { message: row.message } : {}),
+    ...(row.result ? { result: row.result } : {}),
+  }
+}

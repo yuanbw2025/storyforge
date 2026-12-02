@@ -9,6 +9,7 @@ export interface ClientUpdateState {
 export interface ClientBridge {
   diagnosticContext?(value: { enabled: boolean; trail: import('../diagnostics/diagnostic-context').DiagnosticStep[] }): Promise<void>
   http?: import('./android-fetch').NativeHttp
+  mcp?(message: import('../storyforge-mcp/channel').McpWindowMessage): Promise<unknown>
   diagnostics?(): Promise<unknown[]>
   telemetryAllowed?(): Promise<boolean>
   getState(): Promise<ClientUpdateState>

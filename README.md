@@ -238,6 +238,18 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 [最新发行与下载](https://github.com/yuanbw2025/storyforge/releases/latest)提供当前便携包；[全部历史版本](https://github.com/yuanbw2025/storyforge/releases)保留旧发行。**Source code ZIP 仍是源码，需要上述命令；请与便携 ZIP 区分。**
 
+### 从 Codex 或 IDE 连接 StoryForge
+
+在源码开发版或桌面安装版的 **设置 → StoryForge MCP** 中，为本机客户端授权。需要导入备份时，从通用设置选择 **授权导入新工作区**。需要操作已有项目时，从该工作区的设置授权读取或操作。
+
+- **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
+- **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。
+- **其他 MCP 客户端** 使用 **复制 MCP JSON**，按该客户端的用户配置格式登记 stdio 命令。
+
+配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
+
+导入完整备份时，在 StoryForge 里选择原始 JSON，核对文件和预检结果后确认。地图生成、采纳和原件导出也在应用里确认。客户端用返回的操作 ID 查询状态，用附件引用分段读取原件与校验摘要。
+
 ### 第一次接入 AI
 
 1. 点击首页右上角 **“模型与本地设置”**，或在长篇工作区左侧进入 **“设置”**。

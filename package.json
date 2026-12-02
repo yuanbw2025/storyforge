@@ -99,6 +99,7 @@
     "@lezer/markdown": "1.8.1",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/ext-tasks": "0.2.2",
+    "@modelcontextprotocol/server": "2.3.1",
     "@noble/hashes": "2.4.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tiptap/core": "3.31.0",
@@ -130,6 +131,7 @@
     "turndown": "^7.2.0",
     "tus-js-client": "^4.3.1",
     "yaml": "^2.4.5",
+    "zod": "4.5.4",
     "zustand": "^5.0.3"
   },
   "devDependencies": {

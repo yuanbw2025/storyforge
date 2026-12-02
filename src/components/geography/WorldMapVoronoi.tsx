@@ -7,6 +7,7 @@ import { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { Loader2, RefreshCw, Download, Info, Settings2, Map } from 'lucide-react'
 import { generateMap, renderMap, STYLE_PRESET_LABELS } from '../../lib/world-map/engine'
 import { BIOMES } from '../../lib/world-map/engine/climate'
+import { createVoronoiPng, DEFAULT_VORONOI_MAP_LAYERS } from '../../lib/world-map/png-export'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
 } from '../../lib/world-map/engine'
@@ -67,9 +68,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
   // ── 渲染配置（不影响生成，只影响画面） ──
   const [stylePreset, setStylePreset] = useState<MapStylePreset>(config?.stylePreset || 'topographic')
   const [layers, setLayers] = useState<LayerVisibility>({
-    terrain: true, coastlines: true, rivers: true, borders: true,
-    provinces: false, roads: true, stateLabels: true, burgIcons: true,
-    burgLabels: true, scaleBar: true, vignette: true,
+    ...DEFAULT_VORONOI_MAP_LAYERS,
   })
 
   const stylePresetRef = useRef(stylePreset)
@@ -298,21 +297,17 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     if (!mapData || exporting) return
     setExporting(true)
     requestAnimationFrame(() => setTimeout(() => {
-      try {
-        const exportCanvas = document.createElement('canvas')
-        renderMap(exportCanvas, mapData, {
-          scale: 5, kmPerPixel: kmPerPixelRef.current,
+      void createVoronoiPng(mapData, {
+          kmPerPixel: kmPerPixelRef.current,
           stylePreset: stylePresetRef.current, layers: layersRef.current,
-        })
-        exportCanvas.toBlob((blob) => {
-          if (!blob) { setExporting(false); return }
+        }).then(({ blob, filename }) => {
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `${mapData.name || 'map'}_${mapData.width * 5}x${mapData.height * 5}.png`
-          a.click(); URL.revokeObjectURL(url); setExporting(false)
-        }, 'image/png')
-      } catch { setExporting(false) }
+          a.download = filename
+          a.click()
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }).catch(() => setError('无法导出地图 PNG。')).finally(() => setExporting(false))
     }, 50))
   }, [mapData, exporting])
 

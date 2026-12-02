@@ -5,6 +5,7 @@ import { localCodexPlugin } from './scripts/local-codex/bridge.mjs'
 import { localTtsPlugin } from './scripts/ttrpg-local-tts/product-bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
+import { storyForgeMcpPlugin } from './scripts/storyforge-mcp/vite-plugin.mjs'
 
 function resolveBuildSha(): string {
   const envSha = process.env.STORYFORGE_ANDROID_SOURCE_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
@@ -189,6 +190,7 @@ export default defineConfig(({ mode }) => {
   plugins: [
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
+    ...(!showcase ? [storyForgeMcpPlugin()] : []),
     ...(showcase ? [{
       name: 'storyforge-showcase-html',
       transformIndexHtml: {

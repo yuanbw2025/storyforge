@@ -8,6 +8,7 @@ import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
+import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // This identity, profile and origin are part of the data contract. Never randomize them.
@@ -18,6 +19,7 @@ app.setAppUserModelId('com.storyforge.client')
 /** @type {import('electron').BrowserWindow | undefined} */
 let window
 let server
+let closeMcp
 let exitApproved = false
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
@@ -43,6 +45,9 @@ else {
     window = mainWindow
     installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin })
     installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
+    closeMcp = installDesktopStoryForgeMcp({
+      window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
+    })
     ipcMain.handle('client-diagnostics:read', event => {
       if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
       return diagnostics.read()
@@ -86,5 +91,5 @@ else {
     app.quit()
   })
   app.on('window-all-closed', () => app.quit())
-  app.on('will-quit', () => { diagnostics.cleanExit(); server?.close(); server?.closeAllConnections() })
+  app.on('will-quit', () => { diagnostics.cleanExit(); closeMcp?.(); server?.close(); server?.closeAllConnections() })
 }

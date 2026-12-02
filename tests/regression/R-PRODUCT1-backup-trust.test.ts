@@ -4,6 +4,7 @@ import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { inspectProjectBackup } from '../../src/lib/export/backup-trust'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
+import { generateWorkspaceUid } from '../../src/lib/memory/identity'
 
 describe('PRODUCT-1 · 备份可信预检', () => {
   beforeEach(async () => {
@@ -12,6 +13,26 @@ describe('PRODUCT-1 · 备份可信预检', () => {
   })
 
   afterEach(() => db.close())
+
+  it('外部导入保留可查证的新工作区身份，提交时撤销则整套回滚', async () => {
+    const { scope } = await createWorkspace({
+      name: '外部导入原始工作区', genres: ['fantasy'], status: 'drafting', description: '', targetWordCount: 1000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const backup = await exportProjectJSON(scope.projectId)
+    const destinationWorkspaceUid = generateWorkspaceUid()
+    const count = await db.projects.count()
+    await expect(importProjectJSON(backup, {
+      destinationWorkspaceUid,
+      finalizeInTransaction: async () => { throw Error('authorization revoked') },
+    })).rejects.toThrow('authorization revoked')
+    expect(await db.projects.count()).toBe(count)
+    expect(await db.projects.where('workspaceUid').equals(destinationWorkspaceUid).first()).toBeUndefined()
+    const projectId = await importProjectJSON(backup, { destinationWorkspaceUid })
+    expect(projectId).not.toBe(scope.projectId)
+    expect(await db.projects.where('workspaceUid').equals(destinationWorkspaceUid).first()).toMatchObject({ id: projectId })
+    await expect(importProjectJSON(backup, { destinationWorkspaceUid })).rejects.toThrow('已被使用')
+    expect(await db.projects.count()).toBe(count + 1)
+  })
 
   it('当前导出包含注册表登记的完整表集合，并给出可恢复摘要', async () => {
     const created = await createWorkspace({

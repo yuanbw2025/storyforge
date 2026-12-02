@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { createStoryForgeMcpBroker } from './broker.mjs'
+import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
+
+test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {
+  const broker = createStoryForgeMcpBroker()
+  const handler = createStoryForgeMcpHttpHandler({ broker, path: SOURCE_MCP_PATH,
+    browserLaunch: { command: process.execPath, args: [], env: {} },
+  })
+  const server = createServer((req, res) => handler(req, res, () => res.writeHead(404).end()))
+  t.after(() => { broker.close(); server.closeAllConnections(); server.close() })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const origin = 'http://127.0.0.1:' + server.address().port
+  const endpoint = origin + SOURCE_MCP_PATH
+  const post = (peer, operation, body, headers = {}) => fetch(endpoint + '/' + peer + '/' + operation, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+  })
+  const browser = { Origin: origin, 'Sec-Fetch-Site': 'same-origin' }
+  const foreign = await post('browser', 'open', { scope: 'workspace-author' }, { ...browser, Origin: 'https://foreign.test' })
+  assert.equal(foreign.status, 403)
+  const unauthenticated = await post('client', 'scope', {})
+  assert.equal(unauthenticated.status, 403)
+  const opener = await post('browser', 'open', { scope: 'workspace-author' }, browser)
+  assert.equal(opener.status, 200)
+  const grant = await opener.json()
+  const authorizeBrowser = { ...browser, Authorization: 'Bearer ' + grant.browserToken }
+  const asBrowser = await post('client', 'scope', {}, { Authorization: 'Bearer ' + grant.browserToken })
+  assert.equal(asBrowser.status, 403)
+  const asAgent = await post('browser', 'receive', {}, { ...browser, Authorization: 'Bearer ' + grant.accessToken })
+  assert.equal(asAgent.status, 403)
+  const webAgentToken = await post('client', 'scope', {}, { ...browser, Authorization: 'Bearer ' + grant.accessToken })
+  assert.equal(webAgentToken.status, 403)
+
+  const client = new Client({ name: 'storyforge-test-sdk', version: '1.0.0' })
+  t.after(() => client.close())
+  const transport = new StdioClientTransport({
+    command: process.execPath, args: [fileURLToPath(new URL('./stdio.mjs', import.meta.url))],
+    env: { STORYFORGE_MCP_ENDPOINT: endpoint, STORYFORGE_MCP_TOKEN: grant.accessToken },
+    stderr: 'pipe',
+  })
+  await client.connect(transport)
+  const first = await client.listTools({ cursor: undefined })
+  const second = first.nextCursor ? await client.listTools({ cursor: first.nextCursor }) : { tools: [] }
+  const tools = [...first.tools, ...second.tools]
+  assert.ok(tools.some(tool => tool.name === 'storyforge_workspace_get'))
+  assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
+  assert.ok(!tools.some(tool => tool.name === 'storyforge_project_import_backup'))
+  const resultPromise = client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
+  const receiver = await post('browser', 'receive', {}, authorizeBrowser)
+  const delivered = await receiver.json()
+  assert.equal(delivered.name, 'storyforge_workspace_get')
+  const observed = { state: 'available', result: { projectId: 72 } }
+  await post('browser', 'reply', { deliveryId: delivered.deliveryId, result: observed }, authorizeBrowser)
+  const result = await resultPromise
+  assert.deepEqual(result.structuredContent, observed)
+  await post('browser', 'revoke', {}, authorizeBrowser)
+  const revoked = await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
+  assert.equal(revoked.structuredContent.state, 'application_unavailable')
+})
+
+test('expired sessions and unrelated window owners cannot receive a pending operation', async () => {
+  let now = 1234
+  const broker = createStoryForgeMcpBroker({ now: () => now })
+  const grant = broker.open('author-origin', 'project-import')
+  const call = broker.invoke(grant.accessToken, 'storyforge_project_import_backup', { requestKey: 'import-once' })
+  assert.throws(() => broker.receive(grant.browserToken, 'another-origin'), { status: 403 })
+  const owned = await broker.receive(grant.browserToken, 'author-origin')
+  assert.equal(owned.name, 'storyforge_project_import_backup')
+  now = grant.expiresAt
+  assert.throws(() => broker.getScope(grant.accessToken), { status: 403 })
+  assert.equal((await call).state, 'application_unavailable')
+})

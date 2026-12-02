@@ -610,6 +610,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   runId: number
+  assertCommitAuthority?: () => void | Promise<void>
   onDurableBoundary?: (boundary: WorldMapConfigBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -682,6 +683,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
           kind: 'record-field-value-hash',
           field: 'mapConfigJSON',
           expectedHash: candidate.originalConfigHash,
+          assertCommitAuthority: input.assertCommitAuthority,
         },
       })
       if (!result.written.some(row => row.id === candidate.worldNodeId && row.fields.includes('mapConfigJSON'))) {
