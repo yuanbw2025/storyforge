@@ -335,7 +335,7 @@ describe('R-CF20260702-10 · route storage and client boundary', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('旧手填窗口不控制发送；实际服务小窗口拒绝裁剪，刷新后大窗口可发送完整输入', async () => {
+  it('旧手填与发现窗口都不限制发送，刷新前后完整输入不变', async () => {
     const { useAIConfigStore } = await import('../../src/stores/ai-config')
     const { invalidateModelCapacityV1 } = await import('../../src/lib/ai/model-capacity')
     const config: AIConfig = {
@@ -356,11 +356,11 @@ describe('R-CF20260702-10 · route storage and client boundary', () => {
     vi.stubGlobal('fetch', fetchMock)
     const { chat } = await import('../../src/lib/ai/client')
     const meta = { category: 'chapter.content', configOverrides: { maxTokens: 16000 }, contextOverflowPolicy: 'reject' as const }
-    await expect(chat(messages, config, meta)).rejects.toThrow('上下文窗口不足')
-    expect(sends).toBe(0)
+    await expect(chat(messages, config, meta)).resolves.toBe('ok')
+    expect(sends).toBe(1)
     window = 100000; invalidateModelCapacityV1(config)
     await expect(chat(messages, { ...config, contextWindow: 100 }, meta)).resolves.toBe('ok')
-    expect(sends).toBe(1)
+    expect(sends).toBe(2)
   })
 
   it('routes through an inactive session-only preset without leaking its Key to localStorage', async () => {

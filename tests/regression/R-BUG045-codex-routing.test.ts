@@ -154,8 +154,8 @@ describe('045 actual routed extraction request', () => {
     const fixture = await seed(agnes, { ...gemini, maxTokens: 512 }), wire = transport()
     const generated = await generateCodexExtractionCandidateV1(fixture)
     const binding = generated.candidate.plan.requestBinding!
-    expect(wire.posts[0].body.max_tokens).toBe(8192)
-    expect(binding.settings.parameters.max_tokens).toBe(8192)
+    expect(wire.posts[0].body).not.toHaveProperty('max_tokens')
+    expect(binding.settings.parameters).not.toHaveProperty('max_tokens')
     expect(binding.settings.modelCapacity?.model).toBe(gemini.model)
     expect(binding.outputBudgetTokens).toBe(4000)
     expect(generated.snapshot.contract.budget.maxInputTokens).toBe(binding.inputBudgetTokens)

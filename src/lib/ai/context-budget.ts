@@ -1,4 +1,4 @@
-import type { CapacityFactV2, ModelCapacityFactsV2 } from '../types/agent-run'
+import type { ModelCapacityFactsV2 } from '../types/agent-run'
 import { getModelCapacityV1, modelInputBudgetV1, type ModelCapacityV1 } from './model-capacity'
 /**
  * 上下文窗口预算管理
@@ -12,10 +12,6 @@ import { getModelCapacityV1, modelInputBudgetV1, type ModelCapacityV1 } from './
 
 import type { AIConfig, AIProvider, ChatMessage } from '../types'
 import { normalizeProviderModel } from '../types/ai'
-import {
-  CONTINUITY_CORE_END,
-  CONTINUITY_CORE_START,
-} from './chapter-memory/continuity-envelope'
 
 // ── 模型上下文窗口预设 ──────────────────────────────
 
@@ -285,84 +281,14 @@ export function trimMessagesToFit(
   reservedInputTokens = 0,
   capacity?: ModelCapacityV1,
 ): TrimmedMessagesResult {
-  // Legacy hand-entered values are accepted for source compatibility, but never govern dispatch.
-  void contextWindowOverride
-  const decision = capacity ?? getModelCapacityV1({ provider, model, baseUrl: '', apiKey: '', temperature: 0, maxTokens: maxOutput ?? 0 })
-  const { inputBudget } = modelInputBudgetV1(decision, maxOutput)
+  // Preserve the old call shape for saved callers. New requests always retain
+  // the complete messages; token estimates are observations, not admission caps.
+  void provider; void model; void maxOutput; void contextWindowOverride; void capacity
   const copy = messages.map(message => ({ ...message }))
-  const reserved = Number.isFinite(reservedInputTokens)
-    ? Math.max(0, Math.floor(reservedInputTokens))
-    : 0
-  const envelopeTokens = copy.length * 6 + 3
-  let messageTokens = copy.reduce((sum, message) => sum + estimateTokens(message.content), 0) + envelopeTokens
-  let trimmed = false
-
-  let guard = 0
-  while (messageTokens + reserved > inputBudget && guard++ < copy.length * 3) {
-    const index = copy.findIndex(message =>
-      message.role !== 'system' && message.content !== '（此段因上下文窗口限制已裁剪）')
-    if (index < 0) break
-    const tokens = estimateTokens(copy[index].content)
-    const overflow = messageTokens + reserved - inputBudget
-    if (tokens <= overflow + 128) {
-      copy[index].content = '（此段因上下文窗口限制已裁剪）'
-    } else {
-      const keepTokens = Math.max(64, tokens - overflow - 128)
-      copy[index].content = trimTextToApproxTokensPreservingContinuity(copy[index].content, keepTokens)
-    }
-    messageTokens = copy.reduce((sum, message) => sum + estimateTokens(message.content), 0) + envelopeTokens
-    trimmed = true
-  }
-
-  const total = messageTokens + reserved
-  const protectedBlocks = messages.flatMap(message => extractContinuityBlocks(message.content))
-  const protectedEnvelopePreserved = total <= inputBudget && protectedBlocks.every(block =>
-    copy.some(message => message.content.includes(block))
-  )
-  return { messages: copy, trimmed, totalInputTokens: total, inputBudget, protectedEnvelopePreserved }
-}
-
-function extractContinuityBlocks(text: string): string[] {
-  const blocks: string[] = []
-  let searchFrom = 0
-  while (searchFrom < text.length) {
-    const start = text.indexOf(CONTINUITY_CORE_START, searchFrom)
-    if (start < 0) break
-    const end = text.indexOf(CONTINUITY_CORE_END, start)
-    if (end < 0) break
-    const block = text.slice(start, end + CONTINUITY_CORE_END.length)
-    blocks.push(block)
-    searchFrom = end + CONTINUITY_CORE_END.length
-  }
-  return blocks
-}
-
-function trimTextToApproxTokensPreservingContinuity(text: string, keepTokens: number): string {
-  const blocks = extractContinuityBlocks(text)
-  if (!blocks.length) return trimTextToApproxTokens(text, keepTokens)
-  const protectedBlock = blocks[blocks.length - 1]
-  const protectedTokens = estimateTokens(protectedBlock)
-  if (protectedTokens > keepTokens) {
-    // 调用方会通过 protectedEnvelopePreserved=false 明确拒绝该物理窗口。
-    return trimTextToApproxTokens(protectedBlock, keepTokens)
-  }
-  const prefix = text.slice(0, text.lastIndexOf(protectedBlock))
-  const remainingTokens = Math.max(0, keepTokens - protectedTokens - 16)
-  const keptPrefix = remainingTokens > 0 ? trimTextToApproxTokens(prefix, remainingTokens) : ''
-  return [keptPrefix, protectedBlock].filter(Boolean).join('\n')
-}
-
-function trimTextToApproxTokens(text: string, keepTokens: number): string {
-  if (estimateTokens(text) <= keepTokens) return text
-  let lo = 0
-  let hi = text.length
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2)
-    const candidate = text.slice(text.length - mid)
-    if (estimateTokens(candidate) <= keepTokens) lo = mid
-    else hi = mid - 1
-  }
-  return `（前文因上下文窗口限制已裁剪）\n${text.slice(text.length - lo)}`
+  const reserved = Number.isFinite(reservedInputTokens) ? Math.max(0, Math.floor(reservedInputTokens)) : 0
+  const total = copy.reduce((sum, message) => sum + estimateTokens(message.content), 0) + copy.length * 6 + 3 + reserved
+  return { messages: copy, trimmed: false, totalInputTokens: total,
+    inputBudget: Math.max(1, total), protectedEnvelopePreserved: true }
 }
 
 /** 格式化 token 数为人类可读 */
@@ -397,7 +323,7 @@ export interface CompleteRequestMeasurementV2 {
 }
 export interface RequestCapacityDecisionV2 {
   decision: 'fit' | 'proved-overflow' | 'uncertain'
-  reason: 'unknown-capacity' | 'estimated-input' | 'input-limit' | 'shared-window' | 'within-evidenced-limits'
+  reason: 'unknown-capacity' | 'estimated-input' | 'input-limit' | 'shared-window' | 'within-evidenced-limits' | 'provider-managed'
 }
 export function assessCompleteRequestCapacityV2(input: {
   capacity: ModelCapacityFactsV2
@@ -411,14 +337,6 @@ export function assessCompleteRequestCapacityV2(input: {
     || !(wireOutputTokens === null || Number.isSafeInteger(wireOutputTokens) && wireOutputTokens > 0)) {
     throw new Error('完整请求计量无效。')
   }
-  const current = (fact: CapacityFactV2) => fact && fact.basis !== 'declared-model'
-    && fact.verifiedAt <= now && fact.expiresAt > now ? fact.tokens : null
-  const independent = current(input.capacity.inputTokens), shared = current(input.capacity.contextTokens)
-  if (independent === null && shared === null) return { decision: 'uncertain', reason: 'unknown-capacity' }
-  if (measurement.reliability !== 'exact') return { decision: 'uncertain', reason: 'estimated-input' }
-  if (independent !== null && measurement.tokens > independent) return { decision: 'proved-overflow', reason: 'input-limit' }
-  if (shared !== null && measurement.tokens + (wireOutputTokens ?? 0) > shared) return { decision: 'proved-overflow', reason: 'shared-window' }
-  // An omitted output parameter does not establish a total-window reserve.
-  if (shared !== null && wireOutputTokens === null) return { decision: 'uncertain', reason: 'unknown-capacity' }
-  return { decision: 'fit', reason: 'within-evidenced-limits' }
+  void now
+  return { decision: 'uncertain', reason: 'provider-managed' }
 }
