@@ -4266,7 +4266,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgOpenEntityInput']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenEntityInput'],
       allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-10-17',
+    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN12-entity-input', 'R-TTRPGOPEN12-entity-harness'],
   },
   {
@@ -4316,7 +4316,7 @@ export const AGENT_SKILLS = [
       providerSourceKeys: ['ttrpgOpenBriefInput', 'ttrpgOpenPartyMemory', 'ttrpgOpenCommonIdentities'], allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-17',
+    lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN9-common-identity-context', 'R-TTRPGOPEN8-brief-harness'],
   },
   {
@@ -4328,7 +4328,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['ttrpgOpenGmOracleInput', 'ttrpgOpenGmContext']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenGmOracleInput', 'ttrpgOpenGmContext'],
       allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-10-17',
+    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN4-oracle-input', 'R-TTRPGOPEN4-oracle-interpret', 'R-TTRPGOPEN13-oracle-runtime-model'],
   },
   {
@@ -4343,7 +4343,7 @@ export const AGENT_SKILLS = [
     } },
     contextCompression: compressionPolicy(['ttrpgOpenCommonOracleInput']),
     contextGateway: { ...TEXT_OPEN_WORLD_RUNTIME_G6_GATEWAY_POLICY, providerSourceKeys: ['ttrpgOpenCommonOracleInput'], allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
-    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-10-17',
+    maxOutputTokens: 4000, writeTargets: [], lastVerifiedAt: '2026-12-02',
     regressionTests: ['R-TTRPGOPEN14-common-oracle-source', 'R-TTRPGOPEN14-common-oracle-request', 'R-TTRPGOPEN14-common-oracle-window', 'R-TTRPGOPEN14-common-oracle-input', 'R-TTRPGOPEN14-common-oracle-model', 'R-TTRPGOPEN14-common-oracle-recovery', 'R-TTRPGOPEN14-common-oracle-lifecycle', 'R-TTRPGOPEN14-common-oracle-archive', 'R-TTRPGOPEN14-common-oracle-desk', 'R-TTRPGOPEN14-common-oracle-ui'],
   },
   {
@@ -6100,7 +6100,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['product-production.avg-task-inputs']),
     maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: [], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-BASE02-task-context', 'R-AVG-BASE02-voice-harness'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-BASE02-task-context', 'R-AVG-BASE02-voice-harness'],
   },
   {
     version: 1, id: 'avg.compiled-image-request.v1', agentId: 'avg-image-operator', defaultForAgent: true,
@@ -6110,7 +6110,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]), maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: [], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-04A5-professional-roles', 'R-AVG-04A5-visual-planning-harness'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-04A5-professional-roles', 'R-AVG-04A5-visual-planning-harness'],
   },
   {
     version: 1, id: 'avg.sound-plan.v1', agentId: 'avg-sound-director', defaultForAgent: true,
@@ -6140,7 +6140,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]), maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-04A5-professional-roles'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-04A5-professional-roles'],
   },
   {
     version: 1, id: 'avg.character-assets.v1', agentId: 'avg-character-designer', defaultForAgent: true,
@@ -6150,7 +6150,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-04A5-professional-roles'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-04A5-professional-roles'],
   },
   {
     version: 1, id: 'avg.environment-assets.v1', agentId: 'avg-environment-designer', defaultForAgent: true,
@@ -6160,7 +6160,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-04A5-professional-roles'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-04A5-professional-roles'],
   },
   {
     version: 1, id: 'avg.prop-assets.v1', agentId: 'avg-prop-designer', defaultForAgent: true,
@@ -6170,7 +6170,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]),
     contextCompression: compressionPolicy([AVG_VISUAL_PLANNING_CONTEXT_V1]), maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-17', regressionTests: ['R-AVG-04A5-professional-roles'],
+    lastVerifiedAt: '2026-12-02', regressionTests: ['R-AVG-04A5-professional-roles'],
   },
   {
     version: 1, id: 'avg.compiled-image-request.v2', agentId: 'avg-image-operator', defaultForAgent: false,

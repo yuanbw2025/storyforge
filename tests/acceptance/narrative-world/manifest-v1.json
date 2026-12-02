@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261202-release412-ws-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261202-release412-ws-v2.json",
+        "sha256": "61b0d1939898afa29d35fd31a64fc8b27d5685a313756f0ea0da007f24b4ba4c",
+        "note": "Preserve ws-patch receipt before same-day verified Skill freshness metadata renewal. Recheck all deterministic observations without changing corpus, gaps or thresholds."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-v1.json",
         "sha256": "387f8b45b3cb20654ba27b5ec7ba55862bd77e775cdc8f783ea71199fb4eb096",

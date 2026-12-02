@@ -50,6 +50,16 @@
       "expiresOn": "2026-11-25",
       "owner": "yuanbw2025",
       "reason": "Maintainer approved on 2026-11-18 for release preparation: dev-only trusted repository glob patterns; runtime audit clean; upstream has no fixed version. Reassess before expiry."
+    },
+    {
+      "advisoryId": "GHSA-25mm-r35j-6hgm",
+      "packageName": "tar",
+      "lockPath": "node_modules/tar",
+      "version": "7.5.22",
+      "severity": "high",
+      "expiresOn": "2026-12-02",
+      "owner": "yuanbw2025",
+      "reason": "User authorized proceeding with the explained temporary release exception on 2026-12-02. v4.0.12 only: build-time dependency, no runtime inclusion. Current consumers use async extraction or file-based archive APIs; no sync-stream UnpackSync calls. Production audit clear. Tar 8 removes stream APIs required by node-gyp. Expires at 2026-12-03 08:00 Asia/Shanghai; reassess upstream compatibility before expiry."
     }
   ]
 }
