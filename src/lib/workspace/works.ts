@@ -113,12 +113,15 @@ export async function createWorldWork(projectId: number, input: CreateWorkInput)
   return { ...row, id }
 }
 
-export async function switchActiveWork(projectId: number, workId: number): Promise<WorkspaceScope> {
+export async function switchActiveWork(
+  projectId: number, workId: number, assertCommitAuthority?: (project: Project, work: Work) => void | Promise<void>,
+): Promise<WorkspaceScope> {
   return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
     const [project, work] = await Promise.all([db.projects.get(projectId), db.works.get(workId)])
     if (!project || !work || work.projectId !== projectId) throw new Error('[works] Work 不属于当前工作区')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== projectId) throw new Error('[works] Work 的 World 根无效')
+    if (assertCommitAuthority) await assertCommitAuthority(project, work)
     await db.projects.update(projectId, { activeWorldId: world.id!, activeWorkId: work.id!, updatedAt: Date.now() })
     return { projectId, worldId: world.id!, workId: work.id! }
   })

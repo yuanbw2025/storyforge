@@ -29,6 +29,7 @@ interface SettingsContext {
 const McpContext = createContext<SettingsContext | null>(null)
 
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
+  storyforge_library_open: '打开选定的作品或世界',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
@@ -296,8 +297,10 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
     <h3 className="font-semibold text-text-primary">StoryForge MCP</h3>
     {connection ? <>
       <p className="my-2 text-sm text-text-secondary">
-        {connection.app.auth.workspace?.title ?? (connection.app.auth.capability === 'project-create'
-          ? (zh ? '创建新工作区' : 'Create a workspace') : (zh ? '导入新工作区' : 'Import a new workspace'))}
+        {connection.app.auth.workspace?.title ?? (connection.app.auth.capability === 'library'
+          ? (zh ? '本机作品与世界列表' : 'Local library')
+          : connection.app.auth.capability === 'project-create'
+            ? (zh ? '创建新工作区' : 'Create a workspace') : (zh ? '导入新工作区' : 'Import a new workspace'))}
         {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
       </p>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -308,9 +311,12 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
       </div>
       {copied && <p role="status" className="mt-2 text-sm">{copied}</p>}
     </> : <>
-      <p className="my-2 text-sm text-text-secondary">{zh ? '为本机客户端授权当前工作区，或允许它请求创建和导入项目。授权有效期为一小时。'
-        : 'Authorize a local client for this workspace, or allow it to request a project creation or import. Access lasts one hour.'}</p>
+      <p className="my-2 text-sm text-text-secondary">{zh ? '选择本机客户端的授权范围。授权有效期为一小时。'
+        : 'Choose the local client’s scope. Access lasts one hour.'}</p>
       <div className="flex flex-wrap gap-2 text-sm">
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('library') }}>
+          {zh ? '授权浏览本机作品列表' : 'Authorize local library access'}
+        </button>
         {project?.id && <>
           <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('workspace-read', project.id) }}>
             {zh ? '授权读取当前工作区' : 'Authorize workspace reads'}

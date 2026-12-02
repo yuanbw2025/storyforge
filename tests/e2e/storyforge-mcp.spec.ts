@@ -65,6 +65,52 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
   }, { purpose, title })
 }
 
+test('MCP library grants find native works and can open a selected work only after author approval', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const original = await createFixture(page, 'independent-work', '东港作品')
+  await createFixture(page, 'world-engine', '东港世界')
+  const secondary = await page.evaluate(async projectId => {
+    const url = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorldWork } = await import(url) as typeof import('../../src/lib/workspace/works')
+    return createWorldWork(projectId, { title: '东港续作', kind: 'novel', novelProfile: 'long' })
+  }, original.projectId)
+  const client = await connect(page, '授权浏览本机作品列表')
+  try {
+    expect((await client.listTools()).tools.map(tool => tool.name)).toEqual([
+      'storyforge_library_list', 'storyforge_library_open', 'storyforge_operation_get', 'storyforge_operation_cancel',
+    ])
+    const found = await invoke(client, 'library_list', { query: '东港', order: 'title' })
+    const items = found.result?.items as {
+      itemType: string; itemId: number; workspaceUid: string; title: string; updatedAt: number; path: string
+    }[]
+    expect(items.map(item => item.title).sort()).toEqual(['东港世界', '东港作品', '东港续作'].sort())
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    const item = items.find(candidate => candidate.title === '东港续作')!
+    const args = { itemType: item.itemType, itemId: item.itemId, workspaceUid: item.workspaceUid, expectedUpdatedAt: item.updatedAt }
+    const conflict = await invoke(client, 'library_open', { ...args, expectedUpdatedAt: 1, requestKey: 'open-stale-library-item' })
+    expect(conflict.state).toBe('conflict')
+    const request = await invoke(client, 'library_open', { ...args, requestKey: 'open-native-library-item' })
+    expect(request.state).toBe('awaiting_author')
+    await expect(page).toHaveURL(/\/home\/settings$/)
+    const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(approval.getByText('东港续作', { exact: true })).toBeVisible()
+    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const opened = await waitForOperation(client, request.operationId!, 'completed')
+    expect(opened.result).toMatchObject({ item })
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + item.path)
+    const activeWorkId = await page.evaluate(async projectId => {
+      const url = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(url) as typeof import('../../src/lib/db/schema')
+      return (await db.projects.get(projectId))?.activeWorkId
+    }, original.projectId)
+    expect(activeWorkId).toBe(secondary.id)
+    expect((await invoke(client, 'work_chapter_list')).state).toBe('not_available')
+  } finally {
+    await client.close()
+  }
+})
+
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

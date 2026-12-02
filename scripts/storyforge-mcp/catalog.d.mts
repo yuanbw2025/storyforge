@@ -1,4 +1,4 @@
-export type McpGrantScope = 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author'
 
 type RequestKey = { requestKey: string }
 type WorldNode = { worldNodeId: number }
@@ -9,8 +9,11 @@ type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
 type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
+type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama' | 'ttrpg' | 'character-interaction' | 'ai-town' | 'avg'
 
 export interface McpToolArguments {
+  storyforge_library_list: { query?: string; kind?: LibraryKind; order?: 'recent' | 'title'; offset?: number }
+  storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string; expectedUpdatedAt: number }
   storyforge_workspace_get: Record<string, never>
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }

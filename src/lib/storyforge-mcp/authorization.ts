@@ -54,7 +54,7 @@ export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   const account = readMcpAccount()
-  if (capability === 'project-import' || capability === 'project-create') {
+  if (capability === 'project-import' || capability === 'project-create' || capability === 'library') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }
   if (!projectId) throw mcpUnavailable()

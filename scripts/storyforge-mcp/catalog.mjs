@@ -4,7 +4,8 @@ const workspace = ['workspace-read', 'workspace-author']
 const author = ['workspace-author']
 const imports = ['project-import']
 const creation = ['project-create']
-const all = [...workspace, ...imports, ...creation]
+const library = ['library']
+const all = [...workspace, ...imports, ...creation, ...library]
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -18,6 +19,7 @@ const revision = { revisionId: id, revisionHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
 const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'material-zip'])
 const productType = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg', 'text-open-world'])
+const libraryKind = z.enum(['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama', 'ttrpg', 'character-interaction', 'ai-town', 'avg'])
 
 function tool(scopes, title, description, fields, { readOnlyHint = false, destructiveHint = false, idempotentHint = true } = {}) {
   const schema = z.strictObject(fields)
@@ -29,6 +31,13 @@ function tool(scopes, title, description, fields, { readOnlyHint = false, destru
 }
 
 const registry = Object.freeze({
+  storyforge_library_list: tool(library, 'Find works and world drafts in this StoryForge library',
+    'Read the native library’s titles and current state. Filter by title or type and continue with nextOffset.',
+    { query: z.string().trim().max(500).optional(), kind: libraryKind.optional(), order: z.enum(['recent', 'title']).optional(),
+      offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional() }, { readOnlyHint: true }),
+  storyforge_library_open: tool(library, 'Open a selected library item in StoryForge',
+    'Ask the author to open one native workbench or world. Use the exact identity and revision from library_list.',
+    { requestKey, itemType: z.enum(['work', 'world']), itemId: id, expectedUpdatedAt: id, workspaceUid: z.string().min(1).max(128) }),
   storyforge_workspace_get: tool(workspace, 'Read the authorized StoryForge workspace',
     'Read the real workspace, active work and world within this connection. The connection never follows another workspace automatically.',
     {}, { readOnlyHint: true }),

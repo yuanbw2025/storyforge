@@ -138,6 +138,11 @@ export class McpApplication {
       switch (command.name) {
         case 'storyforge_operation_get': result = await this.getOperation(command.args.operationId); break
         case 'storyforge_operation_cancel': result = await this.cancel(command.args.operationId); break
+        case 'storyforge_library_list': {
+          const { listMcpLibrary } = await import('./library')
+          result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
         case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
         case 'storyforge_work_release_list': {
@@ -310,6 +315,11 @@ export class McpApplication {
     }
     const title = listMcpTools(this.auth.capability).find(tool => tool.name === command.name)!.title
     const pending: PendingRequest = { command, receipt: row, title, target: this.auth.workspace?.title }
+    if (command.name === 'storyforge_library_open') {
+      const { checkMcpLibraryItem } = await import('./library')
+      const { item } = await checkMcpLibraryItem(command.args)
+      pending.target = item.title
+    }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
       mcpWorkspaceView(await readAuthorizedWorkspace(this.auth), command.args.page)
@@ -450,6 +460,15 @@ export class McpApplication {
     }
   }
 
+  private async navigateToNativeView(path: string) {
+    assertMcpAuthorization(this.auth)
+    await this.navigate(path)
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
+    if (location.pathname + location.search !== basePath + path) {
+      throw new McpActionError('conflict', 'The connected window did not open the requested application view.')
+    }
+  }
+
   private async execute(pending: PendingRequest, row: McpReceipt): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
@@ -469,6 +488,12 @@ export class McpApplication {
       const { createMcpWorkspace } = await import('./workspace')
       return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
     }
+    if (command.name === 'storyforge_library_open') {
+      const { openMcpLibraryItem } = await import('./library')
+      const item = await openMcpLibraryItem(this.auth, command.args)
+      await this.navigateToNativeView(item.path)
+      return { state: 'completed', result: { item } }
+    }
     const owner = await readAuthorizedWorkspace(this.auth)
     if (command.name === 'storyforge_work_world_derive') {
       if (!row.nativeWorkspaceUid) throw mcpUnavailable()
@@ -478,12 +503,7 @@ export class McpApplication {
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
       const path = mcpWorkspaceView(owner, command.args.page)
-      assertMcpAuthorization(this.auth)
-      await this.navigate(path)
-      const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
-      if (location.pathname + location.search !== basePath + path) {
-        throw new McpActionError('conflict', 'The connected window did not open the requested application view.')
-      }
+      await this.navigateToNativeView(path)
       return { state: 'completed', result: { path, projectId: owner.scope.projectId } }
     }
     if (command.name === 'storyforge_workspace_update_metadata') {
