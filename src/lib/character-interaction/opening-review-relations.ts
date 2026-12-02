@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import type {ChatNarrativeProductionSourceV1, ChatSituationCandidatesV1} from './narrative-production'
 import {chatOpeningProofReviewPromptV1, chatOpeningProofReviewSchemaV1} from './opening-review-proof-citations'
 
@@ -62,9 +64,9 @@ export function chatOpeningRelationalReviewSchemaV1(source: ChatNarrativeProduct
   return {...schema, name: 'chat_opening_review_relations_v1'}
 }
 
-export function chatOpeningRelationalReviewPromptV1(): string {
-  return chatOpeningProofReviewPromptV1().replace(
-    'viable-agency：按下述 agency 规则核验第一步，不把玩家协助当作唯一出路。',
-    'viable-agency：先按 participants 核对执行者和对话对象，玩家能做的事不能算角色自主行动，角色无缘由向自己询问也不成立。再按 agency 规则核验第一步，不把玩家协助当作唯一出路。',
-  ) + `\n顶层必须且只能是 {"options":{...}}；不要回显输入的 schema、version、buildNumber，也不要添加 summary。`
+export function chatOpeningRelationalReviewPromptV1(locale: LangCode = 'zh-CN'): string {
+  return chatOpeningProofReviewPromptV1(locale).replace(
+    productProductionText(locale, 'chatAdvancedInstruction24'),
+    productProductionText(locale, 'chatAdvancedInstruction25'),
+  ) + productProductionText(locale, 'chatAdvancedInstruction26')
 }

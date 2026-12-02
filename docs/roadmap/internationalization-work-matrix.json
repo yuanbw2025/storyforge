@@ -10781,6 +10781,41 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "chat-advanced-opening-instructions-142",
+      "date": "2026-12-02",
+      "baseCommit": "fe5bed13d",
+      "status": "advanced-opening-policies-and-actual-frozen-locale-path-integrated;other-chat-surfaces-pending",
+      "scope": [
+        "39 new master rows;14894 total. Complete reference V1/V2/V3, continuation/background, scoped/independent/compact, reference/keyed/proof/relational/perspective instructions and all human examples and text composition markers.",
+        "18 actual advanced calls use frozen Brief locale; schema title localized. Original default bytes and all source/knowledge/actor/repair/author authority retained;28non-prompt function bodies unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "R-I18N-chat-advanced-prompts.test.ts",
+          "result": "1pure composition case passes:18whole pre-edit Chinese hashes;five native columns; exact JSON machine trees; every historical replacement verified. Initial two accidental inherited-property text edits failed syntax checks and were restored before passing, no baseline rewritten."
+        },
+        {
+          "command": "R-I18N-chat-opening-wire.test.ts",
+          "result": "1English actual scheduler path,2synthetic model outputs, stops at original author selection gate. Frozen locale/author originals/world/publish boundary retained;0external requests. Other languages do not repeat this path."
+        },
+        {
+          "command": "Strict App/new-test types;source/tool lint;master/resources;source and routing",
+          "result": "Pass;14894rows,missing0,differences0. Copy-only resource columns select composition, not English wire; no browser/native/player/build/provider calls."
+        }
+      ],
+      "remaining": [
+        "Character-chat UI/runtime prompts/source wrappers/diagnostics and other full-project product/client/player/help/media/counting/final integration.",
+        "Foreign ready:false; no full-project completion or release claim."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

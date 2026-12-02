@@ -97,9 +97,19 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  const chatAdvancedInstructionSources = ['opening-reference-prompt', 'opening-option-repair', 'opening-continuation',
+    'opening-perspectives', 'opening-review-relations', 'opening-review-proof-citations', 'opening-review-keyed',
+    'opening-review-references'].map(name => `src/lib/character-interaction/${name}.ts`)
+  if (paths.some(path => chatAdvancedInstructionSources.includes(path)
+    || path === 'src/lib/product-production/production-executor.ts'
+    || path === 'tests/fixtures/i18n/chat-advanced-prompts-20261202.json'
+    || path === 'src/i18n/product-production.ts'
+    || /^src\/i18n\/domains\/product-production\//.test(path))) units.push('tests/regression/R-I18N-chat-advanced-prompts.test.ts')
   const chatInstructionSources = ['narrative-production', 'situation-production-review', 'opening-agency',
     'opening-development', 'opening-repair', 'opening-repair-patch', 'visual-design']
     .map(name => `src/lib/character-interaction/${name}.ts`)
+  if (paths.some(path => chatAdvancedInstructionSources.includes(path) || chatInstructionSources.includes(path)
+    || path === 'src/lib/product-production/production-executor.ts')) units.push('tests/regression/R-I18N-chat-opening-wire.test.ts')
   if (paths.some(path => chatInstructionSources.includes(path)
     || path === 'src/lib/product-production/production-executor.ts'
     || path === 'tests/fixtures/i18n/chat-production-prompts-20261202.json'

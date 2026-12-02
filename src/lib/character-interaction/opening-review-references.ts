@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import type {AssembleContextInput} from '../registry/types'
 import {readProductProductionArtifactInputs} from '../product-production/context'
 import {canonicalProductProductionJsonV2, hashProductProductionValueV2} from '../product-production/hash'
@@ -85,13 +87,10 @@ function referenceIndex(references: Reference[]): Omit<Reference, 'quote'>[] {
   return references.map(({refId, target, optionKey, pointer, start, end}) => ({refId, target, optionKey, pointer, start, end}))
 }
 
-export function chatOpeningReviewReferencePromptV1(): string {
-  const semantics = chatOpeningBackgroundReviewPromptV3().split('\n按给定 JSON Schema')[0]
-    .replace('使用准确 JSON Pointer 与连续原文摘录', '使用 references 中对应方向及每项事实的 refId')
-  return semantics + `\n输出 options 数组，每项包含 optionKey、agency、development、checks；每个候选和五项检查各出现一次。检查包含 check、passed、reason、evidence。
-evidence 每项只填写 {"refId":"references 中的原样编号"}。目录由系统从完整来源和当前候选生成，pointer 与 start/end 标明原文路径及 UTF-16 摘录范围；完整原文仍在 artifacts 中；不可自行填写 target、pointer、quote 或编造编号，不能引用其它候选。目录不提供判断，不新增事实或权限；只选择实际支持本项判断的引用。系统还原原文后仍执行原有角色、知情、首步和发展依据检查。
-viable-agency/open-development 的 evidence 须分别选中其 direction 和每项 basisFact 的引用。adaptive 必须使用不同于 agency 的已有方向；同一方向换措辞不算另一个办法。不要为避免结构错误改判语义；依据不成立时保留 null 和不通过。不得替候选补写背景或改变来源。
-下附 JSON Schema 仅定义输出格式，须返回完整 JSON，不返回 Markdown 围栏、解释或额外字段。`
+export function chatOpeningReviewReferencePromptV1(locale: LangCode = 'zh-CN'): string {
+  const semantics = chatOpeningBackgroundReviewPromptV3(locale).split(productProductionText(locale, 'chatAdvancedInstruction33'))[0]
+    .replace(productProductionText(locale, 'chatAdvancedInstruction34'), productProductionText(locale, 'chatAdvancedInstruction35'))
+  return semantics + productProductionText(locale, 'chatAdvancedInstruction36')
 }
 
 export function parseChatOpeningReferenceReviewV1(value: unknown, source: ChatNarrativeProductionSourceV1, candidates: ChatSituationCandidatesV1): ChatOpeningReviewDraftV1 {
