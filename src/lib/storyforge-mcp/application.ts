@@ -2,6 +2,7 @@ import { listMcpTools, parseMcpTool, type ParsedMcpTool } from '../../../scripts
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
+import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkspaceUid } from '../memory/identity'
 import { indicateMapChanged } from '../world-map/update-events'
@@ -22,6 +23,11 @@ type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
+
+function requiresAuthorFile(name: RequestedCommand['name']) {
+  return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
+    || name === 'storyforge_work_append_original'
+}
 
 interface PendingRequest {
   command: RequestedCommand
@@ -112,7 +118,7 @@ export class McpApplication {
       } : undefined,
       worldRevision: 'revisionHash' in command.args ? {
         hash: command.args.revisionHash, sections: 'sections' in command.args ? command.args.sections : undefined,
-      } : undefined,
+      } : command.name === 'storyforge_short_novel_release_publish' ? { hash: command.args.previewHash } : undefined,
       format: 'format' in command.args ? command.args.format : undefined,
       view: command.name === 'storyforge_workspace_open' ? command.args.page : undefined,
       search: command.name === 'storyforge_workspace_search' ? { query: command.args.query, kind: command.args.kind } : undefined,
@@ -148,6 +154,11 @@ export class McpApplication {
         case 'storyforge_work_release_list': {
           const { listMcpWorkReleases } = await import('./product-exports')
           result = { state: 'available', result: await listMcpWorkReleases(owner!, command.args.beforeVersion) }
+          break
+        }
+        case 'storyforge_short_novel_release_preview': {
+          const { previewMcpShortNovelRelease } = await import('./short-novel')
+          result = { state: 'available', result: await previewMcpShortNovelRelease(owner!) }
           break
         }
         case 'storyforge_work_chapter_list': {
@@ -268,6 +279,12 @@ export class McpApplication {
       const actual = await readMcpProductionControl(owner, row.nativeProductionId, row.id)
       if (actual) return actual
     }
+    if (row.nativeVolumeUid && row.nativeOriginalChapterCount && row.nativeSourceSha256) {
+      const { readMcpOriginalAppend } = await import('./original-import')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpOriginalAppend(owner, row.nativeVolumeUid, row.nativeOriginalChapterCount, row.nativeSourceSha256)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.nativeRunId && row.nativeNodeId) {
       const { readAgentRunV1 } = await import('../agent/run/event-store')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -331,6 +348,12 @@ export class McpApplication {
       pending.target = owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title
     }
     if (command.name === 'storyforge_workspace_create') pending.target = command.args.title
+    if (command.name === 'storyforge_work_append_original') {
+      const { assertMcpOriginalAppendOwner } = await import('./original-import')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      assertMcpOriginalAppendOwner(owner)
+      pending.target = owner.work.title
+    }
     if (command.name === 'storyforge_work_world_derive') {
       const { checkMcpNovelWorldPreview } = await import('./derivation')
       const { preview } = await checkMcpNovelWorldPreview(await readAuthorizedWorkspace(this.auth), this.auth, command.args.sourcePreviewHash)
@@ -358,6 +381,12 @@ export class McpApplication {
       const { authorizeMcpWorkExport } = await import('./product-exports')
       const { release } = await authorizeMcpWorkExport(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, release.label + ' (v' + release.version + ')'].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_short_novel_release_publish') {
+      const { requireMcpShortNovelPublish } = await import('./short-novel')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      await requireMcpShortNovelPublish(owner, command.args)
+      pending.target = [owner.work.title, command.args.label].filter(Boolean).join(' / ')
     }
     if (command.name === 'storyforge_product_release_export') {
       const { checkMcpProductRelease } = await import('./production')
@@ -391,9 +420,7 @@ export class McpApplication {
   async selectImportFile(id: string, file: File) {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
-    if (pending?.command.name !== 'storyforge_project_import_backup' && pending?.command.name !== 'storyforge_project_import_original') {
-      throw mcpUnavailable()
-    }
+    if (!pending || !requiresAuthorFile(pending.command.name)) throw mcpUnavailable()
     const selection = Symbol()
     pending.fileSelection = selection
     pending.file = undefined
@@ -423,13 +450,15 @@ export class McpApplication {
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
-    if ((command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original') && !file) return
+    if (requiresAuthorFile(command.name) && !file) return
     this.executing.add(id)
     const identify = {
-      ...(file || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
+      ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original'
+        || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
+      ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
@@ -450,7 +479,9 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId) && !(error instanceof McpActionError)
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
+        || command.name === 'storyforge_short_novel_release_publish')
+        && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
@@ -495,10 +526,19 @@ export class McpApplication {
       return { state: 'completed', result: { item } }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (command.name === 'storyforge_work_append_original') {
+      if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()
+      const { appendMcpOriginal } = await import('./original-import')
+      return { state: 'committed', result: await appendMcpOriginal(this.auth, owner, file, row.nativeVolumeUid) }
+    }
     if (command.name === 'storyforge_work_world_derive') {
       if (!row.nativeWorkspaceUid) throw mcpUnavailable()
       const { deriveMcpNovelWorld } = await import('./derivation')
       return { state: 'committed', result: await deriveMcpNovelWorld(this.auth, owner, row.nativeWorkspaceUid, command.args) }
+    }
+    if (command.name === 'storyforge_short_novel_release_publish') {
+      const { publishMcpShortNovel } = await import('./short-novel')
+      return { state: 'committed', result: await publishMcpShortNovel(owner, this.auth, command.args) }
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')

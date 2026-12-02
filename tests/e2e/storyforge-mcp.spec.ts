@@ -160,7 +160,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
-test('MCP turns an author-selected source manuscript into a native novel and exports its workspace package', async ({ page }) => {
+test('MCP creates and appends author-selected manuscripts and exports the native workspace package', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
   let client = await connect(page, '授权导入新工作区')
@@ -198,7 +198,26 @@ test('MCP turns an author-selected source manuscript into a native novel and exp
 
     await client.close()
     await page.goto('./home/settings?project=' + stored.projectId)
-    client = await connect(page, '授权读取当前工作区')
+    client = await connect(page, '授权操作当前工作区')
+    const appendArgs = { requestKey: 'append-author-original-source' }
+    const append = await invoke(client, 'work_append_original', appendArgs)
+    expect(append.state).toBe('awaiting_author')
+    const appendSource = Buffer.from('第三章 渡口\n原稿的结局停在渡口。')
+    await dialog.getByLabel('选择 MCP 导入原文').setInputFiles({
+      name: '追加原作.txt', mimeType: 'text/plain', buffer: appendSource,
+    })
+    await expect(dialog.getByText('追加原作.txt', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toHaveLength(2)
+    await dialog.getByRole('button', { name: '确认追加', exact: true }).click()
+    const appended = await waitForOperation(client, append.operationId!, 'committed')
+    expect(appended.result).toMatchObject({
+      chapterCount: 1, sourceSha256: createHash('sha256').update(appendSource).digest('hex'),
+      volume: { title: '导入原作：追加原作.txt', uid: expect.stringMatching(/^res:v1:outline-node:/) },
+    })
+    expect(await invoke(client, 'work_append_original', appendArgs)).toMatchObject({ state: 'committed', operationId: append.operationId })
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toMatchObject([
+      { chapterId: chapters[0].id }, { chapterId: chapters[1].id }, { title: '第三章 渡口' },
+    ])
     const exportRequest = await invoke(client, 'project_export_workspace_package', { requestKey: 'export-original-workspace-package' })
     expect(exportRequest).toMatchObject({ state: 'awaiting_author' })
     expect(exportRequest.result).toBeUndefined()
@@ -218,6 +237,7 @@ test('MCP turns an author-selected source manuscript into a native novel and exp
     expect(pkg).toMatchObject({ format: 'storyforge-workspace-package', version: 1, workspaceUid: stored.workspaceUid, packageHash: exported.result?.packageHash })
     const capsule = pkg.files.find(file => file.relativePath === '.storyforge/recovery/project.json')
     expect(capsule?.text).toContain('灰色堤岸亮起一盏灯。')
+    expect(capsule?.text).toContain('原稿的结局停在渡口。')
   } finally {
     await client.close()
   }
@@ -341,7 +361,7 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
 test('MCP creates a native short-fiction workspace from a fresh library after author confirmation', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
-  const client = await connect(page, '授权创建新工作区')
+  let client = await connect(page, '授权创建新工作区')
   try {
     const args = { requestKey: 'create-short-fiction-1', product: 'short-novel', title: 'MCP 落日短篇', targetWordCount: 8000 }
     const created = await invoke(client, 'workspace_create', args)
@@ -366,6 +386,18 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
     }, result)
     expect(createdRows).toMatchObject({ projects: 1, shortProduction: 1 })
     expect(createdRows.chapters).toBeGreaterThan(0)
+    await client.close()
+    await page.goto('./home/settings?project=' + result.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const readiness = await invoke(client, 'short_novel_release_preview')
+    expect(readiness.result).toMatchObject({
+      ready: false, phase: 'intent', blockers: expect.arrayContaining(['创作 Brief 尚未确认']),
+      previewHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+    })
+    expect((await invoke(client, 'short_novel_release_publish', {
+      requestKey: 'reject-unreviewed-short-novel', previewHash: readiness.result?.previewHash,
+    })).state).toBe('conflict')
+    expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([])
   } finally {
     await client.close()
   }

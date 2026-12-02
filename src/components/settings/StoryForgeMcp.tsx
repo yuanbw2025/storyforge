@@ -36,12 +36,14 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_update_metadata: '修改作品或世界资料',
   storyforge_project_import_backup: '导入完整项目备份',
   storyforge_project_import_original: '将原文导入为独立长篇',
+  storyforge_work_append_original: '将原文追加到当前长篇',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
+  storyforge_short_novel_release_publish: '发布短篇的本机版本',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -66,7 +68,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const zh = lang === 'zh-CN'
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
-  const importingOriginal = approval.name === 'storyforge_project_import_original'
+  const appending = approval.name === 'storyforge_work_append_original'
+  const importingOriginal = approval.name === 'storyforge_project_import_original' || appending
   const importing = importingBackup || importingOriginal
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
@@ -151,8 +154,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
         {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
       </> : <p>{zh
-        ? `将创建独立长篇并写入 ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
-        : `Creates a new long novel with ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
+        ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
+        : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
       <details><summary>SHA-256</summary><code className="break-all">{approval.file.digest}</code></details>
     </div>}
     {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验文件…' : 'Validating file…'}</p>}
@@ -166,7 +169,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || (importing && !approval.file)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
-        {importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
+        {appending ? (zh ? '确认追加' : 'Confirm append') : importing ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>
   </dialog>

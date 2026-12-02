@@ -38,23 +38,32 @@ export async function writeOriginalNovelChaptersV1(input: {
   return chunks.length
 }
 
-export async function appendOriginalNovelToWorkV1(input: { scope: WorkspaceScope; text: string; filename: string }) {
+export async function appendOriginalNovelToWorkV1(
+  input: { scope: WorkspaceScope; text: string; filename: string },
+  options: { volumeUid?: string; assertCommitAuthority?: () => Promise<void> } = {},
+) {
   input = { ...input, scope: { ...input.scope } }
+  const { volumeUid, assertCommitAuthority } = options
   if (!input.filename.trim() || input.filename.length > 512) throw new Error('原作来源文件名无效')
   const scope = await resolveScopeLike(input.scope)
   return db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters), async () => {
     const project = await db.projects.get(scope.projectId), work = await db.works.get(scope.workId)
     if (project?.workspacePurpose !== 'independent-work' || project.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId
       || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('目标不是当前独立长篇作品；未导入正文。')
+    if (assertCommitAuthority) await assertCommitAuthority()
     const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+    if (volumeUid && nodes.some(node => node.ragDocumentId === volumeUid)) throw new Error('该导入卷的稳定身份已存在。')
     const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
     const now = Date.now()
     const parentId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {
       projectId: scope.projectId, parentId: null, type: 'volume', title: `导入原作：${input.filename}`,
+      ...(volumeUid ? { ragDocumentId: volumeUid } : {}),
       summary: '', order: nodes.filter(row => row.parentId == null).reduce((max, row) => Math.max(max, row.order), -1) + 1,
       createdAt: now, updatedAt: now,
     }, { owner: 'work' })) as number
-    return writeOriginalNovelChaptersV1({ ...input, scope, now, parentId,
+    const count = await writeOriginalNovelChaptersV1({ ...input, scope, now, parentId,
       chapterOrder: chapters.reduce((max, row) => Math.max(max, row.order), -1) + 1 })
+    if (assertCommitAuthority) await assertCommitAuthority()
+    return count
   })
 }

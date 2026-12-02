@@ -26,6 +26,7 @@ export interface McpToolArguments {
   }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_original: RequestKey
+  storyforge_work_append_original: RequestKey
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
@@ -36,6 +37,8 @@ export interface McpToolArguments {
   storyforge_work_world_preview: Record<string, never>
   storyforge_work_world_derive: RequestKey & { sourcePreviewHash: string; targetName?: string; publish?: boolean }
   storyforge_work_release_list: { beforeVersion?: number }
+  storyforge_short_novel_release_preview: Record<string, never>
+  storyforge_short_novel_release_publish: RequestKey & { previewHash: string; label?: string }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
   storyforge_product_catalog_list: Record<string, never>
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }

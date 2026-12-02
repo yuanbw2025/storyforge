@@ -1,10 +1,14 @@
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { prepareOriginalNovelImportV1 } from '../import/novel-original-import'
-import type { Chapter } from '../types'
+import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
+import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
+import type { Chapter, OutlineNode } from '../types'
 import { createWorkspace } from '../workspace/create-workspace'
 import { IMPORTED_NOVEL_MAX_CHARS_V1 } from '../workspace/novel-original-contract'
-import { readOwnedRows } from '../workspace/scope'
-import { assertMcpAuthorization, type McpAuthorization } from './authorization'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, mcpUnavailable, type McpAuthorization } from './authorization'
 import { readMcpWorkspaceByUid } from './backup'
 
 export async function prepareMcpOriginal(file: File, signal: AbortSignal) {
@@ -45,5 +49,44 @@ export async function importMcpOriginal(auth: McpAuthorization, file: PreparedMc
   }, () => assertMcpAuthorization(auth))
   const actual = await readMcpOriginalImport(workspaceUid, original.chapterCount, file.digest)
   if (actual?.workspace.projectId !== scope.projectId) throw new Error('The original manuscript import could not be verified.')
+  return actual
+}
+
+export function assertMcpOriginalAppendOwner(owner: WorkspaceOwnershipResolution) {
+  if (owner.project.workspacePurpose !== 'independent-work' || owner.work.kind !== 'novel' || owner.work.novelProfile !== 'long') {
+    throw mcpUnavailable()
+  }
+}
+
+export async function readMcpOriginalAppend(
+  owner: WorkspaceOwnershipResolution, volumeUid: string, chapterCount: number, sourceSha256: string,
+) {
+  assertMcpOriginalAppendOwner(owner)
+  const { scope } = owner
+  const [nodes, chapters] = await db.transaction('r', scopeTransactionTables(db.outlineNodes, db.chapters), () => Promise.all([
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+  ]))
+  const volume = nodes.find(node => node.type === 'volume' && node.ragDocumentId === volumeUid)
+  if (!volume?.id) return undefined
+  const chapterNodes = new Set(nodes.filter(node => node.parentId === volume.id && node.type === 'chapter').map(node => node.id))
+  if (chapterNodes.size !== chapterCount || chapters.filter(chapter => chapterNodes.has(chapter.outlineNodeId)).length !== chapterCount) {
+    return undefined
+  }
+  return {
+    chapterCount, sourceSha256, volume: { id: volume.id, title: volume.title, uid: volumeUid }, path: workPath(owner, 'chapters-list'),
+  }
+}
+
+export async function appendMcpOriginal(
+  auth: McpAuthorization, owner: WorkspaceOwnershipResolution, file: PreparedMcpOriginal, volumeUid: string,
+) {
+  assertMcpOriginalAppendOwner(owner)
+  const { original } = file
+  const count = await appendOriginalNovelToWorkV1({ scope: owner.scope, text: original.text, filename: original.filename }, {
+    volumeUid, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+  })
+  const actual = await readMcpOriginalAppend(owner, volumeUid, original.chapterCount, file.digest)
+  if (!actual || count !== original.chapterCount) throw new Error('The native appended manuscript could not be verified.')
   return actual
 }

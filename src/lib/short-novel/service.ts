@@ -48,6 +48,8 @@ export interface ShortNovelCompletionReportV1 {
   manuscriptHash: string
 }
 
+export class ShortNovelPublicationConflictError extends Error {}
+
 async function readShortNovelSourceGuardV1(scope: WorkspaceScope): Promise<string> {
   const [work, outlines, chapters] = await Promise.all([
     db.works.get(scope.workId),
@@ -106,12 +108,16 @@ async function createSkeletonIfMissing(scope: WorkspaceScope, work: Work, now: n
   }
 }
 
-export async function ensureShortNovelProductionV1(scope: WorkspaceScope): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function readShortNovelProductionV1(scope: WorkspaceScope): Promise<(ShortNovelProductionV1 & { id: number }) | null> {
   const existing = await db.shortNovelProductions.where('workId').equals(scope.workId).first()
-  if (existing?.id) {
-    if (existing.projectId !== scope.projectId || existing.worldId !== scope.worldId) throw new Error('[short-novel] 生产根 owner 与当前 Work 不一致')
-    return existing as ShortNovelProductionV1 & { id: number }
-  }
+  if (!existing?.id) return null
+  if (existing.projectId !== scope.projectId || existing.worldId !== scope.worldId) throw new Error('[short-novel] 生产根 owner 与当前 Work 不一致')
+  return { ...existing, id: existing.id }
+}
+
+export async function ensureShortNovelProductionV1(scope: WorkspaceScope): Promise<ShortNovelProductionV1 & { id: number }> {
+  const existing = await readShortNovelProductionV1(scope)
+  if (existing) return existing
   return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters), async () => {
     const work = await db.works.get(scope.workId)
     assertShortWork(work, scope)
@@ -320,12 +326,15 @@ export async function resolveShortNovelReviewIssueV1(input: { scope: WorkspaceSc
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, patch: { latestReview, phase } })
 }
 
-export async function inspectShortNovelCompletionV1(scope: WorkspaceScope): Promise<ShortNovelCompletionReportV1> {
+export async function inspectShortNovelCompletionV1(
+  scope: WorkspaceScope, options: { existingOnly?: boolean } = {},
+): Promise<ShortNovelCompletionReportV1> {
   const [production, snapshot, runs] = await Promise.all([
-    ensureShortNovelProductionV1(scope),
+    options.existingOnly ? readShortNovelProductionV1(scope) : ensureShortNovelProductionV1(scope),
     buildShortNovelManuscriptSnapshotV1(scope),
     readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }),
   ])
+  if (!production) throw new Error('[short-novel] 当前作品缺少短篇生产记录')
   const blockers: string[] = []
   const warnings: string[] = []
   const wordCount = snapshot.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0)
@@ -348,14 +357,25 @@ export async function inspectShortNovelCompletionV1(scope: WorkspaceScope): Prom
   return { ready: blockers.length === 0, wordCount, blockers, warnings, manuscriptHash: snapshot.manuscriptHash }
 }
 
-export async function publishShortNovelReleaseV1(input: { scope: WorkspaceScope; expectedRevision: number; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+export async function publishShortNovelReleaseV1(input: {
+  scope: WorkspaceScope
+  expectedRevision: number
+  label?: string
+  expectedManuscriptHash?: string
+  expectedWorkUpdatedAt?: number
+  assertCommitAuthority?: () => Promise<void>
+}): Promise<CreationReleaseV1 & { id: number }> {
   const [production, snapshot, report, sourceGuard] = await Promise.all([
     ensureShortNovelProductionV1(input.scope),
     buildShortNovelManuscriptSnapshotV1(input.scope),
     inspectShortNovelCompletionV1(input.scope),
     readShortNovelSourceGuardV1(input.scope),
   ])
-  if (production.revision !== input.expectedRevision) throw new Error('[short-novel] 生产状态已变化，请刷新后发布')
+  if (production.revision !== input.expectedRevision
+    || (input.expectedManuscriptHash !== undefined && snapshot.manuscriptHash !== input.expectedManuscriptHash)
+    || (input.expectedWorkUpdatedAt !== undefined && snapshot.work.updatedAt !== input.expectedWorkUpdatedAt)) {
+    throw new ShortNovelPublicationConflictError('[short-novel] 生产状态或手稿已变化，请刷新后发布')
+  }
   if (!report.ready || !production.brief || !production.storyDesign || !production.latestReview || !production.reviewedManuscriptHash) throw new Error(`[short-novel] 尚未达到发布条件：${report.blockers.join('；')}`)
   const priorReleases = (await db.creationReleases.where('workId').equals(input.scope.workId).toArray())
     .filter(row => row.productKind === 'short-novel')
@@ -374,14 +394,19 @@ export async function publishShortNovelReleaseV1(input: { scope: WorkspaceScope;
   const contentHash = await hashCanonicalValue(manifest)
   return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.creationReleases, db.chapters, db.outlineNodes), async () => {
     const current = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-    if (!current?.id || current.revision !== input.expectedRevision) throw new Error('[short-novel] 发布期间生产状态发生变化')
-    if (await readShortNovelSourceGuardV1(input.scope) !== sourceGuard) throw new Error('[short-novel] 发布期间手稿发生变化')
+    if (!current?.id || current.revision !== input.expectedRevision) throw new ShortNovelPublicationConflictError('[short-novel] 发布期间生产状态发生变化')
+    if (await readShortNovelSourceGuardV1(input.scope) !== sourceGuard
+      || (input.expectedWorkUpdatedAt !== undefined && (await db.works.get(input.scope.workId))?.updatedAt !== input.expectedWorkUpdatedAt)) {
+      throw new ShortNovelPublicationConflictError('[short-novel] 发布期间手稿发生变化')
+    }
     const currentLatest = await db.creationReleases.where('[workId+productKind+version]').equals([input.scope.workId, 'short-novel', version]).first()
-    if (currentLatest) throw new Error('[short-novel] 发布版本发生并发冲突')
+    if (currentLatest) throw new ShortNovelPublicationConflictError('[short-novel] 发布版本发生并发冲突')
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     const row: CreationReleaseV1 = { projectId: input.scope.projectId, worldId: input.scope.worldId, workId: input.scope.workId, productKind: 'short-novel', version, label: input.label?.trim() || `${snapshot.work.title} v${version}`, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt: now }
     const id = await db.creationReleases.add(row) as number
     await db.shortNovelProductions.update(current.id, { currentReleaseId: id, phase: 'complete', revision: current.revision + 1, updatedAt: now })
     await db.works.update(input.scope.workId, { status: 'completed', currentWordCount: report.wordCount, updatedAt: now })
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     return { ...row, id }
   })
 }
