@@ -19,7 +19,8 @@ test('explicit language start retains frozen source authority without rerunning 
 
 test('generic production instructions retain the shared English wire and legacy language-rule checks', () => {
   for (const path of ['tests/fixtures/i18n/text-adventure-prompts-20261202.json',
-    'tests/fixtures/i18n/text-adventure-execution-prompts-20261202.json']) {
+    'tests/fixtures/i18n/text-adventure-execution-prompts-20261202.json',
+    'tests/fixtures/i18n/text-adventure-retry-instructions-20261202.json']) {
     const selected = plan([path], present)
     assert.ok(selected.units.includes('tests/regression/R-I18N-text-adventure-prompts.test.ts'))
     assert.ok(!selected.units.includes('tests/regression/R-I18N-product-executor.test.ts'))

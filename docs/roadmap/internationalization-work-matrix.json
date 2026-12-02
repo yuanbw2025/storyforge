@@ -10595,6 +10595,37 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-retry-instructions-136",
+      "date": "2026-12-02",
+      "baseCommit": "41aa88772",
+      "status": "dedicated-text-adventure-retry-instructions-extracted;specialized-media-and-product-closures-pending",
+      "scope": [
+        "102 new master rows;14681 total. Complete scene volume/identity/baseline patch, ending consequences, beat kinds, frozen graph, dialogue ordinals, review ownership/reference/authority/shape/bounds, supplemental and quest-script repair, location and ending-partition instructions.",
+        "One captured task locale reaches all dedicated retry formatters; system act scopes/anchors translated. Native instructions omit Chinese-only output wording. Original diagnostic predicates, keys, schemas, patch authority, raw content and bounds retained."
+      ],
+      "evidence": [
+        {
+          "command": "New message/English formatter check and 22 directly affected existing retry checks",
+          "result": "23 distinct cases pass;110 filtered not run. All101 pre-edit message SHA-256 values unchanged in Chinese. English actual TaskSystem includes native retry output, act scope and bounded patch anchors; schema tree unchanged and original baseline object preserved. Other locales resource checks only; no business/model replay."
+        },
+        {
+          "command": "Strict App/changed-test types; source/tool lint; six-column resources; routing and changed-source checks",
+          "result": "14681 rows,missing0,differences0;13 source paths0unreviewed. Fixture changes select the prompt check without unrelated transport execution. No actual provider/browser/native/player or repeated build."
+        }
+      ],
+      "remaining": [
+        "Specialized AVG/TTRPG/character-interaction prompts, registered context/media blueprints/defaults and finite diagnostics; specialized AVG assembly Start timing.",
+        "Remaining product/client/player/help/media/counting and final integration; foreign ready:false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "mergedToMain": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {

@@ -103,7 +103,8 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => ['tests/fixtures/i18n/text-adventure-prompts-20261202.json',
     'tests/fixtures/i18n/text-adventure-execution-prompts-20261202.json',
-    'tests/fixtures/i18n/text-adventure-language-retry-20261202.json'].includes(path))) {
+    'tests/fixtures/i18n/text-adventure-language-retry-20261202.json',
+    'tests/fixtures/i18n/text-adventure-retry-instructions-20261202.json'].includes(path))) {
     units.push('tests/regression/R-I18N-text-adventure-prompts.test.ts')
   }
   if (paths.some(path => /^src\/i18n\/(?:product-production\.|registered-context\.|domains\/(?:product-production|registered-context)\/)/.test(path)

@@ -3783,7 +3783,9 @@ type TextAdventureSceneVolumeRetryV1 = {
 export function textAdventureSceneVolumeRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)) return ''
   const repairs = new Map<string, TextAdventureSceneVolumeRetryV1>()
   const dialogueRepairs = new Map<string, TextAdventureSceneVolumeRetryV1>()
@@ -3834,24 +3836,30 @@ export function textAdventureSceneVolumeRetryDirectiveV1(
       }
     }
   }
-  const rows = [...repairs.values()].slice(0, 8)
-  const dialogueRows = [...dialogueRepairs.values()].slice(0, 3)
+  const localizeScope = (row: TextAdventureSceneVolumeRetryV1): TextAdventureSceneVolumeRetryV1 => {
+    const act = /^第 ([1-3]) 幕$/.exec(row.scope)
+    return act ? { ...row, scope: pt('executorRetryAct', { p0: act[1] }) } : row
+  }
+  const rows = [...repairs.values()].slice(0, 8).map(localizeScope)
+  const dialogueRows = [...dialogueRepairs.values()].slice(0, 3).map(localizeScope)
   if (rows.length === 0 && dialogueRows.length === 0) return ''
   return (rows.length > 0
-    ? `本次重试另有一份由严格分场字数验收器生成、且 targetTaskKey 与当前任务精确相等的正文补足清单=${JSON.stringify(rows)}。` +
-      '逐项扩写对应幕、scene 或 ending 的 summary+beats.text：acceptanceFloor 是不可低于的硬门，本次必须至少达到 retryTarget，预留计数误差余量。'
+    ? pt('executor318', { p0: JSON.stringify(rows) }) +
+      pt('executor319')
     : '') +
     (dialogueRows.length > 0
-      ? `本次重试另有一份由严格分场对白验收器生成、且 targetTaskKey 与当前任务精确相等的对白补足清单=${JSON.stringify(dialogueRows)}。` +
-        '逐项让对应幕的 kind=dialogue beat 数量至少达到 retryTarget；每个新增对白都必须使用本场已登记的非玩家 speakerKey，包含角色对当前冲突的有效表达或回应，不能用 narration、空文本、自言自语或拆句凑数。'
+      ? pt('executor320', { p0: JSON.stringify(dialogueRows) }) +
+        pt('executor321')
       : '') +
-    '新增内容必须推进冲突、人物行动、有效对白、可行动信息、选择铺垫或结局回响；不得复制句子、堆砌环境形容、改写稳定 key、删减其他场景，且整个分包仍须遵守原上限。'
+    pt('executor322')
 }
 
 export function textAdventureSceneIdentityRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)) return ''
   let sceneIdentityRejected = false
   const coverageFailures: Array<{ actual: string[]; missing: string[] }> = []
@@ -3888,33 +3896,35 @@ export function textAdventureSceneIdentityRetryDirectiveV1(
     if (sceneIdentityRejected) break
   }
   if (!sceneIdentityRejected) return ''
-  return '上一候选被确定性场景身份门拒绝：scenes 出现重复 key、越出本幕或没有完整覆盖冻结分包。' +
+  return pt('executor324') +
     (coverageFailures.length > 0
-      ? `同任务的确定性覆盖失败证据=${JSON.stringify(coverageFailures)}。必须在填写正文前先逐项建立 missing 中每个 sceneKey 的完整 scene 对象；不得因前面场景已经形成完整段落而提前提交。`
+      ? pt('executor325', { p0: JSON.stringify(coverageFailures) })
       : '') +
-    '本次必须从空的 scenes 数组开始，严格按冻结槽位逐个 sceneKey 只建立一个对象，再把已验收底稿中该 key 的正文复制进去并完成点名返修；禁止在数组末尾追加同 key 的修订副本。' +
-    '冻结槽位之外的 sceneKey 一律不得输出，也不得用自造新场景替换或补位；某段新增文字只能作为合法冻结场景的 beat。' +
-    '提交前按 scenes.map(scene=>scene.sceneKey) 检查：长度必须等于 Set 后长度，并与冻结槽位数组逐项完全相等。'
+    pt('executor326') +
+    pt('executor327') +
+    pt('executor328')
 }
 
 export function textAdventureRepairBaselineDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
-  const sceneRepair = textAdventureSceneRepairPatchPlanV1(taskKey, contextText)
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
+  const sceneRepair = textAdventureSceneRepairPatchPlanV1(taskKey, contextText, locale)
   if (sceneRepair) {
-    return `本次是分场质量返修，不得重新提交完整分场工件。已验收底稿 contentHash=${sceneRepair.contentHash} 将由规则层保管并在模型返回后确定性合并。` +
-      `blockingIssues 使用从 0 开始的索引；本次必须且只能覆盖 ${JSON.stringify(sceneRepair.issues.map(issue => issue.index))}。` +
-      `每项问题的合法定位锚点=${JSON.stringify(sceneRepair.issues.map(issue => ({
+    return pt('executor329', { p0: sceneRepair.contentHash }) +
+      pt('executor330', { p0: JSON.stringify(sceneRepair.issues.map(issue => issue.index)) }) +
+      pt('executor331', { p0: JSON.stringify(sceneRepair.issues.map(issue => ({
         issueIndex: issue.index,
         anchors: issue.anchorDescriptions,
-      })))}。` +
-      '只输出必要字段补丁；未列入 patches 的字段会逐字保留，禁止复述、概括、删减或重排底稿。' +
-      '每个 patch.issueIndexes 必须列出该字段实际修复的问题索引；所有问题索引至少被一个合法 patch 覆盖。' +
-      'scene 锚点允许修订该 scene 的 title/summary 或其 beats；ending 锚点允许修订该 ending 的 title/summary 或其 beats；beat 与 choice 锚点只允许修订自身。' +
-      'speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是简体中文字符串。' +
-      '输出字段必须精确为：{"schema":"storyforge.text-adventure-scene-repair-patch-artifact","version":1,"patches":[{"issueIndexes":[0],"targetKind":"beat|scene|choice|ending","targetKey":"beat.some-key","field":"text|speakerKey|title|summary|description|unavailableReason","value":"修订后的完整字段值"}]}。' +
-      '禁止输出 baselineArtifact、完整 scenes/choices/endings、未变化字段、JSON Patch 路径或任何解释。'
+      }))) }) +
+      pt('executor332') +
+      pt('executor333') +
+      pt('executor334') +
+      pt('executor335') +
+      pt('executor336') +
+      pt('executor337')
   }
   for (const segment of contextText.split(/\n\s*\n/g)) {
     let payload: unknown
@@ -3937,10 +3947,10 @@ export function textAdventureRepairBaselineDirectiveV1(
       || !/^[a-f0-9]{64}$/.test(baseline.contentHash)
       || !baseline.payload || typeof baseline.payload !== 'object'
       || Array.isArray(baseline.payload)) continue
-    return `本次返修存在已验收完整底稿 baselineArtifact（artifactKey=${taskKey}，contentHash=${baseline.contentHash}）。` +
-      '它是当前任务唯一正文底稿：必须复制完整结构与所有未命中问题的内容，只修改 blockingIssues 或同任务 lastTaskFailures 明确要求的字段，最后输出完整工件。' +
-      '最终响应只能输出 baselineArtifact.payload 对应的业务工件本体；严禁把 baselineArtifact、artifactKey、artifactVersion、contentHash、controlEpoch、payload、scores 或任何 Harness 信封字段包在响应外层。' +
-      '禁止只输出被点名的 scene、choice、beat、objective 或局部补丁，禁止用更短的概述替换原正文。'
+    return pt('executor338', { p0: taskKey, p1: baseline.contentHash }) +
+      pt('executor339') +
+      pt('executor340') +
+      pt('executor341')
   }
   return ''
 }
@@ -4020,7 +4030,9 @@ function textAdventureSceneRepairTargetsV1(
 function textAdventureSceneRepairPatchPlanV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): TextAdventureSceneRepairPatchPlanV1 | null {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)) return null
   for (const segment of contextText.split(/\n\s*\n/g)) {
     let payload: unknown
@@ -4108,13 +4120,13 @@ function textAdventureSceneRepairPatchPlanV1(
       for (const targetKey of explicitTargets) {
         const target = targets.get(targetKey)!
         if (target.kind === 'scene') {
-          anchorDescriptions.add(`${targetKey} 及其 beats`)
+          anchorDescriptions.add(pt('executor344', { p0: targetKey }))
           for (const candidate of targets.values()) {
             if ((candidate.kind === 'scene' || candidate.kind === 'beat')
               && candidate.sceneKey === targetKey) allowedTargetKeys.add(candidate.key)
           }
         } else if (target.kind === 'ending') {
-          anchorDescriptions.add(`${targetKey} 及其 beats`)
+          anchorDescriptions.add(pt('executor344', { p0: targetKey }))
           for (const candidate of targets.values()) {
             if ((candidate.kind === 'ending' || candidate.kind === 'beat')
               && candidate.endingKey === targetKey) allowedTargetKeys.add(candidate.key)
@@ -4134,7 +4146,7 @@ function textAdventureSceneRepairPatchPlanV1(
         const sceneKey = typeof sceneRecord.sceneKey === 'string' ? sceneRecord.sceneKey : null
         if (!sceneKey) continue
         if (match[2] == null) {
-          anchorDescriptions.add(`${sceneKey} 及其 beats`)
+          anchorDescriptions.add(pt('executor344', { p0: sceneKey }))
           for (const candidate of targets.values()) {
             if ((candidate.kind === 'scene' || candidate.kind === 'beat')
               && candidate.sceneKey === sceneKey) allowedTargetKeys.add(candidate.key)
@@ -4155,7 +4167,7 @@ function textAdventureSceneRepairPatchPlanV1(
         // bounded target set is safer than allowing a full-artifact rewrite;
         // every changed field remains explicit and independently auditable.
         for (const targetKey of allTargetKeys) allowedTargetKeys.add(targetKey)
-        anchorDescriptions.add(`${taskKey} 内已登记 scene/beat/choice/ending`)
+        anchorDescriptions.add(pt('executor347', { p0: taskKey }))
       }
       return { index, allowedTargetKeys, anchorDescriptions: [...anchorDescriptions] }
     })
@@ -4338,7 +4350,9 @@ function textAdventureSceneEndingConsequenceRetryDirectiveV1(
     title: string
     requiredConsequences: readonly string[]
   }[],
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)
     || endingContracts.length === 0) return ''
   const contractByKey = new Map(endingContracts.map(contract => [contract.endingKey, contract]))
@@ -4384,9 +4398,9 @@ function textAdventureSceneEndingConsequenceRetryDirectiveV1(
     }]
   })
   if (repairs.length === 0) return ''
-  return `本次重试另有一份由确定性分场验收器生成、且已与当前冻结结局合同逐值闭合的强制结局后果返修清单=${JSON.stringify(repairs)}。` +
-    '逐 endingKey 打开对应 ending.beats：systemBeatsMustExist 中每一句都必须成为一个独立的 kind=system、speakerKey=null 的 beat，text 逐字只复制该句；若完全相等的 system beat 已存在就保持，缺失则新增，不得合并、改写、缩写、移到 summary、其他 ending 或角色对白。' +
-    '同时保持该 ending 原有自然叙事、正式 NPC 对白和全部未列入清单的冻结后果；提交前逐项核对清单中的每一句都只属于指定 ending。'
+  return pt('executor358', { p0: JSON.stringify(repairs) }) +
+    pt('executor359') +
+    pt('executor360')
 }
 
 type TextAdventureSceneBeatKindRetryV1 = {
@@ -4401,7 +4415,9 @@ const TEXT_ADVENTURE_SCENE_BEAT_KINDS_V1 = [
 function textAdventureSceneBeatKindRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)) return ''
   const failedPaths = new Set<string>()
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -4435,15 +4451,17 @@ function textAdventureSceneBeatKindRetryDirectiveV1(
     .slice(0, 16)
     .map(path => ({ path, allowedKinds: TEXT_ADVENTURE_SCENE_BEAT_KINDS_V1 }))
   if (repairs.length === 0) return ''
-  return `本次重试另有一份由严格分场解析器生成、且 targetTaskKey 与当前任务精确相等的强制 beat.kind 返修清单=${JSON.stringify(repairs)}。` +
-    '逐项打开清单中的 JSON 字段路径，只把该 path 的 kind 改为 allowedKinds 中与原叙事功能相符的一项；合法值必须逐字使用 narration、dialogue、action、system 之一。' +
-    '不得改写该 beat 的 text 来掩盖协议错误，不得猜测或翻译机器枚举，不得改动清单外正文，也不得新增第五种 kind；提交后仍由同一个严格 parser 完整验收。'
+  return pt('executor361', { p0: JSON.stringify(repairs) }) +
+    pt('executor362') +
+    pt('executor363')
 }
 
 function textAdventureQualityReviewOwnershipRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const scope = textAdventureQualityReviewScopeFromTaskKeyV1(taskKey)
   if (!scope) return ''
   let rejectedByCoverage = false
@@ -4517,7 +4535,7 @@ function textAdventureQualityReviewOwnershipRetryDirectiveV1(
     ...ownership.sideQuestKeys,
     ...ownership.ambientEventKeys,
     ...ownership.supplementalStageKeys,
-  ][0] ?? '从上述 owning 数组逐字复制的完整 key'
+  ][0] ?? pt('executor364')
   const narrativeOwners = [...new Set([
     ...ownership.sceneKeys, ...ownership.endingKeys, ...ownership.choiceKeys,
   ])]
@@ -4551,29 +4569,31 @@ function textAdventureQualityReviewOwnershipRetryDirectiveV1(
       ...ownership.ambientEventKeys, ...ownership.supplementalStageKeys,
     ])],
   }
-  return `上一候选已被确定性批次 ownership 门拒绝；本次重试的唯一合法 owning stable-key 闭集=${JSON.stringify(ownership)}。` +
-    `本次 artifactKey→合法 owningKey 的精确映射=${JSON.stringify(legalOwningKeysByArtifact)}。每条 issue 必须先选 artifactKey，再只从该 artifactKey 对应数组逐字复制 owningKey；数组为空或没有能准确定位该问题的 key 时必须删除该 issue，绝不能拿 artifactKey 自身充当 owningKey。` +
+  return pt('executor365', { p0: JSON.stringify(ownership) }) +
+    pt('executor366', { p0: JSON.stringify(legalOwningKeysByArtifact) }) +
     (rejectedOwningPrefixes.size > 0
-      ? `你上次在 owningKey 等号右侧错误填写了这些值=${JSON.stringify([...rejectedOwningPrefixes])}；它们是 artifactKey 或批次外身份，本次严禁再次填写。`
+      ? pt('executor367', { p0: JSON.stringify([...rejectedOwningPrefixes]) })
       : '') +
     (rejectedOutOfScopeTargets.size > 0
-      ? `你上次把这些批次外 stable key 当成返修目标=${JSON.stringify([...rejectedOutOfScopeTargets])}；这些 key 不属于本批 owning 闭集，严禁出现在任何 issue.detail 或 issue.recommendation 中，也不得把它们偷换给闭集内的其他 key。`
+      ? pt('executor368', { p0: JSON.stringify([...rejectedOutOfScopeTargets]) })
       : '') +
-    `artifactKey 与 owningKey 是两个不同字段：artifactKey 填 content.* 工件类别；owningKey 必须填该工件内部的具体内容实体。合法格式示例="[owningKey=${concreteOwningExample}] 该具体实体的可核查问题……"。` +
-    '除非某个补充任务的冻结 key 本身如此命名，否则 owningKey 等号右侧不得填写 content.*、quality.*、media.*、runtime.* 等工件类别。' +
-    'beat.* 只是正文列中的局部行号，不在 owning 闭集中，也严禁填进 owningKey；若问题落在某个 beat，必须用该 beat 所属且归本批的 sceneKey 作为 owningKey，并在后文补充 beatKey 作为定位信息。' +
-    '每个 issue.detail 必须以“[owningKey=完整稳定键]”开头，其中完整稳定键必须逐字复制自闭集中一个归本批拥有的数组；detail 和 recommendation 合并后也不得引用任何批次外 owning key。' +
-    '如果无法为一条结论填写这个前缀，说明它没有可路由证据，必须整条删除；若所有 issue 都因此删除，则不得保留依赖这些无效 issue 的低分，相关分数至少为 3。' +
-    '只要 key 不在对应 owning 数组中，即使它出现在 globalStorySpine、arcPlan、dialoguePass 或其他只读投影里，也不得写入 issue。' +
-    'boundaryNodeKeys 仅可作为本批 choice/decision 的衔接证据，不得单独成为返修目标；当 endingKeys 为空时，ending.* 只能与本批自有 choice/decision 同时出现，且 recommendation 只能修改该自有 choice/decision，绝不能修改 ending。' +
-    '如果问题只能指向边界或批次外 key，必须删除该 issue，不得把它偷换给不相关的本批 key。' +
-    '提交前逐 issue 重读闭集并自查；本指令不会自动过滤输出，新候选仍由原确定性 coverage 校验器完整验收。'
+    pt('executor369', { p0: concreteOwningExample }) +
+    pt('executor370') +
+    pt('executor371') +
+    pt('executor372') +
+    pt('executor373') +
+    pt('executor374') +
+    pt('executor375') +
+    pt('executor376') +
+    pt('executor377')
 }
 
 export function textAdventureSceneChoiceGraphRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.scene-script\.act-[1-3]\.part-[1-2]$/.test(taskKey)) return ''
   let rejectedFrozenGraph = false
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -4597,13 +4617,15 @@ export function textAdventureSceneChoiceGraphRetryDirectiveV1(
     })
   }
   if (!rejectedFrozenGraph) return ''
-  return '上一候选被确定性冻结图门拒绝。本次先从原系统指令的“本 Run 的冻结槽位”逐项复制全部 choices：每个 choiceKey、sourceNodeKey、targetNodeKey、order 必须与槽位完全相同，禁止根据返修建议改动、交换或重新推断。当前任务只可修订 choice.text、choice.description 与 unavailableReason；反馈中的 recommendation 只是文案意图参考，即使提到 effectsJson、flag、目标节点或路径，也不得输出 effectsJson、effects、flag 等额外字段，不得改变冻结边。提交前逐项比较这四个机器字段后再输出。'
+  return pt('executor378')
 }
 
 export function textAdventureDialogueOrdinalRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!/^content\.dialogue-pass\.act-[1-3]$/.test(taskKey)) return ''
   let packet: JsonRecord | null = null
   let rejectedChoiceOrdinal = false
@@ -4644,21 +4666,23 @@ export function textAdventureDialogueOrdinalRetryDirectiveV1(
   const choiceOrdinals = ordinals(act.choices, 'choiceOrdinal')
   const beatOrdinals = ordinals(act.dialogueBeats, 'beatOrdinal')
   return (rejectedChoiceOrdinal || rejectedBeatOrdinal
-    ? '上一候选被确定性对白差量身份门拒绝。'
-    : '为避免把 stable key、数组下标或样例数字误当差量序号，系统已冻结本幕序号闭集。') +
-    '本次输出仍必须是完整 JSON，但差量数组只能引用输入中已经冻结的从 1 开始序号；严禁输出 choiceKey、beatKey、数组下标 0 或猜测序号。' +
-    `choiceReviews[].choiceOrdinal 合法闭集=${JSON.stringify(choiceOrdinals)}；若某项无法逐字对应这个闭集就删除该 review，不得新增选择。` +
-    `beatReviews[].beatOrdinal 合法闭集=${JSON.stringify(beatOrdinals)}；若某项无法逐字对应这个闭集就删除该 review，不得新增对白。` +
-    'reviewedCharacterCount、reviewedBeatCount、reviewedChoiceCount 仍逐字复制 reviewContract；合法序号闭集只约束需要修订的差量项，不要求为无需修改的条目输出 keep review。' +
+    ? pt('executor379')
+    : pt('executor380')) +
+    pt('executor381') +
+    pt('executor382', { p0: JSON.stringify(choiceOrdinals) }) +
+    pt('executor383', { p0: JSON.stringify(beatOrdinals) }) +
+    pt('executor384') +
     (rejectedCrossSpeakerCopy
-      ? '上一候选把一名角色的整段台词复制给了另一 speakerKey。逐项对照 dialogueBeats[].speakerOrdinal 和 speakerKey；每条 revisedText 只能润色同一 beat 的原意与角色声音，严禁逐字或实质包含另一 speaker 的整段台词。无法安全改写的项必须从 beatReviews 删除并保留冻结原文。'
+      ? pt('executor385')
       : '')
 }
 
 export function textAdventureQualityReviewBoundsRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (textAdventureQualityReviewScopeFromTaskKeyV1(taskKey) == null) return ''
   let scoreRejected = false
   let issueLimitRejected = false
@@ -4679,19 +4703,21 @@ export function textAdventureQualityReviewBoundsRetryDirectiveV1(
     }
   }
   if (!scoreRejected && !issueLimitRejected) return ''
-  return '上一候选越过了定量评审合同。' +
+  return pt('executor386') +
     (scoreRejected
-      ? 'scores 中每个值必须是不带小数、百分号或文字的 JSON 整数 1、2、3、4 或 5；严禁输出 0、6、null 或字符串。'
+      ? pt('executor387')
       : '') +
     (issueLimitRejected
-      ? 'issues 必须为 0–20 条；若证据超过 20 条，优先保留影响可玩闭环的 blocking 问题，再按同一 owningKey 合并重复问题，绝不得输出第 21 条。'
+      ? pt('executor388')
       : '')
 }
 
 export function textAdventureQuestBundleContractRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (taskKey !== 'content.adventure-side-quests'
     && taskKey !== 'content.adventure-ambient-events') return ''
   let fieldShapeRejected = false
@@ -4727,30 +4753,32 @@ export function textAdventureQuestBundleContractRetryDirectiveV1(
     }
   }
   if (!fieldShapeRejected && !actionKindRejected && minimumEntryCount == null) return ''
-  return '上一候选已被确定性补充任务合同门拒绝；本次必须重新输出完整 JSON，不得局部补丁或解释。' +
+  return pt('executor389') +
     (fieldShapeRejected
-      ? '根对象必须且只能含 schema、version、bundleKind、entries 四个字段，严禁根级 key 或 locations；' +
+      ? pt('executor390') +
         (rejectedRootExtras.size > 0
-          ? `上一候选的根级额外字段=${JSON.stringify([...rejectedRootExtras])}，必须全部删除；`
+          ? pt('executor391', { p0: JSON.stringify([...rejectedRootExtras]) })
           : '') +
         (missingRootFields.size > 0
-          ? `上一候选缺少的根级字段=${JSON.stringify([...missingRootFields])}，必须全部补齐；`
+          ? pt('executor392', { p0: JSON.stringify([...missingRootFields]) })
           : '') +
-        '每个 entry 必须且只能含 key、title、description、hook、stages、rewardExperience、rewardCurrency；每个 stage 必须且只能含 key、title、objective、locationOrdinal、actionKind、abilityKey、difficulty、successText、costlySuccessText、failureText、timeCostMinutes。'
+        pt('executor393')
       : '') +
     (actionKindRejected
-      ? '逐项检查每个 stages[].actionKind，它必须逐字是 inspect、attempt、use、quest-action 四者之一；exploration、investigate、talk、move 等近义词均非法，必须按该阶段的实际动作改成四个登记值之一。'
+      ? pt('executor394')
       : '') +
     (minimumEntryCount == null
       ? ''
-      : `上一候选条目不足。entries 必须恰好包含 ${minimumEntryCount} 个完整对象；先一次性建立 ${minimumEntryCount} 个互不重复的 entry 骨架并逐项核对 key，再填写每个 entry 的全部阶段，严禁只提交前两条、用摘要代替后续条目或删除条目来减少工作量。`) +
-    '修复后仍由同一严格 parser 验收；不得删除条目或阶段来回避错误。'
+      : pt('executor395', { p0: minimumEntryCount, p1: minimumEntryCount })) +
+    pt('executor396')
 }
 
 export function textAdventureQualityReviewReferenceRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const scope = textAdventureQualityReviewScopeFromTaskKeyV1(taskKey)
   if (!scope) return ''
   let rejectedByReferenceGate = false
@@ -4876,20 +4904,22 @@ export function textAdventureQualityReviewReferenceRetryDirectiveV1(
     decisions,
     objectives,
   }
-  return `上一候选已被确定性冻结引用门拒绝；本次重试的唯一合法冻结引用映射=${JSON.stringify(referenceMap)}。` +
-    'stable key 是不可改写的机器身份：必须从 owningKeys 对应数组逐字复制，包括所有前导零和完整层级；不得把 option.006.3 缩写成 option.6.3，不得把 decision.005 改写为 decision.5、decision.5.1 或 decision.5.2，也不得给 objective/alternative/ending 拼接自造的 effect/序号后缀。' +
-    '英文机器前缀不能当普通概念单独书写：不得出现裸词 choice、decision、scene、ending、option、objective 或 alternative；表达概念时必须写中文“选择、决策、场景、结局、选项、目标、方案”，引用身份时必须逐字写完整登记 key。' +
-    '每个 issue 在 detail 与 recommendation 中出现的每一个 scene/ending/choice/decision/option/objective/alternative key 都必须先在上述映射中精确找到；找不到就删除该引用及依赖它的结论，绝不能近似修正、猜测或补号。' +
-    '若需要引用具体 beat，必须从 readOnlyBeatKeysByNode 中对应 nodeKey 的 beatKeys 逐字复制；严禁把场景 key、字段名和序号拼成 scene.001.beat.005 一类不存在的伪 key。beatKey 只是只读证据，不得作为 owningKey；owningKey 仍使用该 beat 所属的 sceneKey。' +
-    '凡在 issue 中声称 choice 的 sourceNodeKey/targetNodeKey、decision.sceneKey、decision 拥有的 optionKey、objective.sceneKeys，或 objective 拥有的 alternativeKey，都必须与该映射逐字相等；不得拼接、派生、翻译或猜测 key。alternative 自身不拥有 sceneKey。' +
-    '若上一问题依赖错误绑定或未登记 key，必须根据真实映射重新判断；无法由真实证据成立时删除该 issue，不得只替换 key 后保留原结论。' +
-    '提交后仍由原冻结身份校验器复核，本指令不改写、补齐或过滤模型输出。'
+  return pt('executor397', { p0: JSON.stringify(referenceMap) }) +
+    pt('executor398') +
+    pt('executor399') +
+    pt('executor400') +
+    pt('executor401') +
+    pt('executor402') +
+    pt('executor403') +
+    pt('executor404')
 }
 
 function textAdventureQualityReviewShapeRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const scope = textAdventureQualityReviewScopeFromTaskKeyV1(taskKey)
   if (!scope) return ''
   const failures: string[] = []
@@ -4916,15 +4946,17 @@ function textAdventureQualityReviewShapeRetryDirectiveV1(
     }
   }
   if (failures.length === 0) return ''
-  return `上一候选的 issue 对象字段集合被严格 parser 拒绝=${JSON.stringify(failures)}。` +
-    '本次输出前逐条检查 issues：每个对象必须恰好且同时包含 severity、artifactKey、detail、recommendation 四个字段，四个都不得省略；尤其 recommendation 即使与 detail 接近也必须给出。' +
-    '不得使用 fieldPath、ownerArtifactKey、evidence、reason 等替代字段，不得输出只有三字段的 issue。'
+  return pt('executor405', { p0: JSON.stringify(failures) }) +
+    pt('executor406') +
+    pt('executor407')
 }
 
 function textAdventureQualityReviewAuthorityRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   const scope = textAdventureQualityReviewScopeFromTaskKeyV1(taskKey)
   if (!scope) return ''
   let rejectedByAuthorityGate = false
@@ -4984,14 +5016,14 @@ function textAdventureQualityReviewAuthorityRetryDirectiveV1(
       return objectiveKey && sceneKeys.length > 0 && locationOrdinal != null
         ? [{ objectiveKey, sceneKeys, locationOrdinal, alternativeKeys }] : []
     })
-  return `上一候选已被确定性字段权威门拒绝；本次重试的主线目标权威映射=${JSON.stringify({
+  return pt('executor408', { p0: JSON.stringify({
     scope,
     objectives: objectiveAuthority,
-  })}。` +
-    'sceneKeys 与 locationOrdinal 只属于父 objective；alternative 只拥有 key、actionKind、targetCharacterKey、cost、success/failure consequence 与 persistentEffectKeys，绝不拥有 sceneKey 或 locationOrdinal。' +
-    'questScript.mainObjectives[].sceneKey 属于目标脚本包装层，不属于其嵌套 alternatives。' +
-    '不得在 detail 或 recommendation 中写 alternative.some-key.sceneKey、alternative.some-key.locationOrdinal、alternatives[n].sceneKey 或 alternatives[n].locationOrdinal。' +
-    '若上一问题只能依赖这些不存在的字段成立，必须重新检查真实投影并删除该 issue；不得把同一结论换一种字段路径继续输出。原字段权威校验器仍会完整复核。'
+  }) }) +
+    pt('executor409') +
+    pt('executor410') +
+    pt('executor411') +
+    pt('executor412')
 }
 
 type TextAdventureQuestScriptIdentityPlanV1 = {
@@ -5026,7 +5058,9 @@ export function textAdventureQuestScriptCountRetryDirectiveV1(
   taskKey: string,
   contextText: string,
   identityPlan?: TextAdventureQuestScriptIdentityPlanV1,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!isTextAdventureQuestScriptModelTask(taskKey) || !identityPlan) return ''
   let rejectedCount: { received: number; expected: number } | null = null
   const rejectedAlternativeCounts: Array<{
@@ -5094,16 +5128,18 @@ export function textAdventureQuestScriptCountRetryDirectiveV1(
     ...(rejectedAlternativeCounts.length > 0 ? { alternatives: rejectedAlternativeCounts } : {}),
     ...(rejectedObjectiveShapes.length > 0 ? { objectiveShapes: rejectedObjectiveShapes } : {}),
   }
-  return `上一候选被确定性计数门拒绝=${JSON.stringify(rejectedEvidence)}；本次 mainObjectiveScripts 必须按顺序逐项建立并完整填写以下精确槽位=${JSON.stringify(identityPlan.mainObjectiveScripts)}。` +
-    `先生成长度恰好为 ${identityPlan.mainObjectiveScripts.length} 的对象骨架，逐项复制 objectiveKey、sceneKey，并为每个目标先生成长度恰好等于其 alternativeKeys.length 的 alternatives 骨架，逐项复制 alternativeKeys→alternativeKey，然后才填写 resolution 与三档文本。` +
-    'mainObjectiveScripts 中每个目标对象必须且只能含 objectiveKey、sceneKey、alternatives 三个字段；冻结身份清单里的 alternativeKeys 只是告诉你需要展开哪些 alternatives[]，严禁把 alternativeKeys 当作输出字段，也不得省略 alternatives。' +
-    '禁止只修复或只返回上次缺失的那一项；每次候选都必须重新提交上述完整数组。提交前必须实际计算 mainObjectiveScripts.length，并逐项核对 identity 顺序，不得按 stageKey、标题、难度或路线含义二次筛选。'
+  return pt('executor413', { p0: JSON.stringify(rejectedEvidence), p1: JSON.stringify(identityPlan.mainObjectiveScripts) }) +
+    pt('executor414', { p0: identityPlan.mainObjectiveScripts.length }) +
+    pt('executor415') +
+    pt('executor416')
 }
 
 export function textAdventureQuestScriptResolutionRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!isTextAdventureQuestScriptModelTask(taskKey)) return ''
   let rejectedResolutionShape = false
   let rejectedCheckBinding = false
@@ -5131,19 +5167,21 @@ export function textAdventureQuestScriptResolutionRetryDirectiveV1(
     })
   }
   if (!rejectedResolutionShape && !rejectedCheckBinding && !rejectedAlternativeShape) return ''
-  return '上一候选被确定性 resolution 门拒绝。本次逐项检查每个 mainObjectiveScripts[].alternatives[]：resolution 对象必须且只能含 mode、abilityKey、difficulty、costlySuccessFloor 四个字段；timeCostMinutes、successText、costlySuccessText、failureForwardText 必须是 alternative 对象中与 resolution 同级的四个字段。不得把任何同级字段嵌进 resolution，也不得把 resolution 的四个字段提升到 alternative。' +
+  return pt('executor417') +
     (rejectedAlternativeShape
-      ? '每个 alternative 对象必须且只能含 alternativeKey、resolution、timeCostMinutes、successText、costlySuccessText、failureForwardText、resourceCosts、recipientCharacterKey 八个字段；这里的失败字段名必须逐字为 failureForwardText，严禁沿用上游任务计划字段 failureForwardConsequence，也不得同时输出两个名称。'
+      ? pt('executor418')
       : '') +
     (rejectedCheckBinding
-      ? '凡 mode="check" 的 resolution，abilityKey 必须逐字复制系统提示列出的一个已登记能力 key，difficulty 必须是 2–30 的整数，costlySuccessFloor 必须是 1–29 且严格小于 difficulty；这三个字段都禁止为 null。只有 mode="automatic" 才允许后三个字段全部为 null。'
-      : 'automatic 仍须保留后三个 null 字段。')
+      ? pt('executor419')
+      : pt('executor420'))
 }
 
 export function textAdventureQuestScriptRootRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!isTextAdventureQuestScriptModelTask(taskKey)) return ''
   let rejectedRootIdentity = false
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -5163,13 +5201,15 @@ export function textAdventureQuestScriptRootRetryDirectiveV1(
     })
   }
   if (!rejectedRootIdentity) return ''
-  return '上一候选被任务脚本根身份门拒绝。根对象的 schema 必须逐字等于 "storyforge.text-adventure-quest-script-artifact"，version 必须是不带引号的 JSON 整数 3；严禁输出旧版本 1/2、字符串 "3"、省略任一字段或沿用上游 quest-plan/quest-bundle 的 schema。根对象仍必须且只能含 schema、version、mainObjectiveScripts、sideQuestScripts、ambientEventScripts 五个字段。'
+  return pt('executor423')
 }
 
 export function textAdventureQuestScriptOutcomeRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!isTextAdventureQuestScriptModelTask(taskKey)) return ''
   const rejectedOutcomes: Array<{ path: string; objectiveTitle: string }> = []
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -5191,16 +5231,18 @@ export function textAdventureQuestScriptOutcomeRetryDirectiveV1(
     }
   }
   if (rejectedOutcomes.length === 0) return ''
-  return `上一候选的任务结算文本被确定性语义锚点门拒绝=${JSON.stringify(rejectedOutcomes)}。` +
-    '对每个被点名 path，回到输入 main quest plan 中同一 objective 与 alternative：successText 和 costlySuccessText 必须明确落实 alternative.successConsequence，failureForwardText 必须明确落实 alternative.failureForwardConsequence。' +
-    '为消除目标漂移，三档文本都必须自然地逐字包含该 objective.title 的完整中文短语，再写玩家当下看见的具体结果；不得只写泛化动作、气氛、人物态度或另一个阶段的后果。' +
-    '每次仍须返回本 Run 的完整脚本数组，不能只返回被点名字段；未点名文本也要逐项用同一规则复核。'
+  return pt('executor424', { p0: JSON.stringify(rejectedOutcomes) }) +
+    pt('executor425') +
+    pt('executor426') +
+    pt('executor427')
 }
 
 export function textAdventureQuestScriptLocationRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (!isTextAdventureQuestScriptModelTask(taskKey)) return ''
   const rejectedLocations: Array<{ path: string; expectedLocation: string; conflictingLocation: string }> = []
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -5224,16 +5266,18 @@ export function textAdventureQuestScriptLocationRetryDirectiveV1(
     }
   }
   if (rejectedLocations.length === 0) return ''
-  return `上一候选的任务结算发生地被确定性门拒绝=${JSON.stringify(rejectedLocations)}。` +
-    '对每个被点名 path，行动、发现、交付与可见后果必须全部发生在 expectedLocation；必须逐字写出 expectedLocation，并从该字段删除 conflictingLocation 及其他登记地点标题。' +
-    '如果上游后果涉及另一个地点，只能写成尚未执行的后续线索或远方影响，不能把当前结算动作搬过去；同时逐项复核同一 objective 的其余三档文本，保证都服从冻结 sceneKey/locationOrdinal。' +
-    '每次仍须返回本 Run 的完整脚本数组，不得只输出被点名字段。'
+  return pt('executor428', { p0: JSON.stringify(rejectedLocations) }) +
+    pt('executor429') +
+    pt('executor430') +
+    pt('executor431')
 }
 
 export function textAdventureArchitectureLocationRetryDirectiveV1(
   taskKey: string,
   contextText: string,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (taskKey !== 'content.adventure-architecture') return ''
   let rejectedLocationShape = false
   for (const segment of contextText.split(/\n\s*\n/g)) {
@@ -5257,7 +5301,7 @@ export function textAdventureArchitectureLocationRetryDirectiveV1(
     })
   }
   if (!rejectedLocationShape) return ''
-  return '上一候选被确定性地点字段门拒绝。本次必须先为 regions[].areas[].locations[] 的每一项建立完整骨架：每个 location 对象必须且只能含 title、description、tags 三个字段。tags 必须是 1–12 个不重复的非空字符串数组，即使该地点只有一个通用分类也不得省略 tags。先逐项确认 Object.keys(location).sort() 等于 ["description","tags","title"]，再提交完整根对象；不得只返回上次失败的单个地点。'
+  return pt('executor432')
 }
 
 export interface TextAdventureEndingRoutePromptDecisionV1 {
@@ -5280,7 +5324,10 @@ export function textAdventureEndingRoutePartitionRetryDirectiveV1(input: {
   contextText: string
   endingCount: number
   decisions: readonly TextAdventureEndingRoutePromptDecisionV1[]
+  locale?: LangCode
 }): string {
+  const locale = input.locale ?? 'zh-CN'
+  const pt = (key: ProductProductionKey, params?: MessageParams) => productionInstructionTextV1(locale, key, params)
   if (input.taskKey !== 'content.ending-route-plan' || input.endingCount < 2) return ''
   const rejectedSelections = [...input.contextText.matchAll(
     /结局路线没有形成互斥且完备的状态分区:选择=([^\s]+)\s+匹配=/gu,
@@ -5315,14 +5362,14 @@ export function textAdventureEndingRoutePartitionRetryDirectiveV1(input: {
     decision.options[1].persistentEffectKey,
   ])
   requiredEffectBranches.push(selectedDecisions.map(decision => decision.options[0].persistentEffectKey))
-  return `上一候选已经由穷举器证明存在遗漏组合；不得再次自行推导布尔形状。本次冻结 D 顺序=${JSON.stringify(selectedDecisions.map(decision => ({
+  return pt('executor433', { p0: JSON.stringify(selectedDecisions.map(decision => ({
     decisionKey: decision.key,
     sceneKey: decision.sceneKey,
     A: decision.options[0],
     B: decision.options[1],
-  })))}。` +
-    `三个 route.requiredEffectKeys（或本次 ${input.endingCount} 个路线）必须不重不漏、各使用一次以下冻结分支数组=${JSON.stringify(requiredEffectBranches)}；只能依据结局语义决定哪一个 endingKey 配哪一个数组，数组内部 key 不得增删、交换成其他决定或拼出新形状。` +
-    '提交前把所有 routes 的 requiredEffectKeys 排序后与这份冻结分支数组逐项比对；只要少一项、多一项或复用一项就停止并重排，禁止提交。'
+  }))) }) +
+    pt('executor434', { p0: input.endingCount, p1: JSON.stringify(requiredEffectBranches) }) +
+    pt('executor435')
 }
 
 export function productProductionTaskSystemV1(
@@ -5362,61 +5409,61 @@ export function productProductionTaskSystemV1(
     taskKey, contextText, locale,
   )
   const sceneVolumeRetryDirective = textAdventureSceneVolumeRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const sceneIdentityRetryDirective = textAdventureSceneIdentityRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const repairBaselineDirective = textAdventureRepairBaselineDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const sceneEndingConsequenceRetryDirective = textAdventureSceneEndingConsequenceRetryDirectiveV1(
-    taskKey, contextText, textAdventureSceneEndingContracts,
+    taskKey, contextText, textAdventureSceneEndingContracts, locale,
   )
   const sceneBeatKindRetryDirective = textAdventureSceneBeatKindRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const sceneChoiceGraphRetryDirective = textAdventureSceneChoiceGraphRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const dialogueOrdinalRetryDirective = textAdventureDialogueOrdinalRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const qualityReviewOwnershipRetryDirective = textAdventureQualityReviewOwnershipRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const questBundleContractRetryDirective = textAdventureQuestBundleContractRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const qualityReviewReferenceRetryDirective = textAdventureQualityReviewReferenceRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const qualityReviewAuthorityRetryDirective = textAdventureQualityReviewAuthorityRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const qualityReviewShapeRetryDirective = textAdventureQualityReviewShapeRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const qualityReviewBoundsRetryDirective = textAdventureQualityReviewBoundsRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const questScriptCountRetryDirective = textAdventureQuestScriptCountRetryDirectiveV1(
-    taskKey, contextText, textAdventureQuestScriptIdentityPlan,
+    taskKey, contextText, textAdventureQuestScriptIdentityPlan, locale,
   )
   const questScriptResolutionRetryDirective = textAdventureQuestScriptResolutionRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const questScriptRootRetryDirective = textAdventureQuestScriptRootRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const questScriptOutcomeRetryDirective = textAdventureQuestScriptOutcomeRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const questScriptLocationRetryDirective = textAdventureQuestScriptLocationRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const architectureLocationRetryDirective = textAdventureArchitectureLocationRetryDirectiveV1(
-    taskKey, contextText,
+    taskKey, contextText, locale,
   )
   const common = (qualityReviewTask
     ? pt('executor436', { p0: taskKey }) +
@@ -5572,6 +5619,7 @@ export function productProductionTaskSystemV1(
       contextText,
       endingCount,
       decisions: textAdventureEndingRouteDecisions,
+      locale,
     })
     return pt('executor503', { p0: common }) +
       pt('executor504') +

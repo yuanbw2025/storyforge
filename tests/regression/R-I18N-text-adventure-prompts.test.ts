@@ -3,8 +3,9 @@ import { expect, it } from 'vitest'
 import legacy from '../fixtures/i18n/text-adventure-prompts-20261202.json'
 import executionLegacy from '../fixtures/i18n/text-adventure-execution-prompts-20261202.json'
 import retryLegacy from '../fixtures/i18n/text-adventure-language-retry-20261202.json'
+import repairLegacy from '../fixtures/i18n/text-adventure-retry-instructions-20261202.json'
 import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
-import { productProductionTaskSystemV1, planTextAdventureMainQuestIdentityV1 } from '../../src/lib/product-production/production-executor'
+import { productProductionTaskSystemV1, planTextAdventureMainQuestIdentityV1, textAdventureRepairBaselineDirectiveV1, textAdventureSceneVolumeRetryDirectiveV1 } from '../../src/lib/product-production/production-executor'
 import { PRODUCT_PRODUCTION_MESSAGES, productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
 
 const brief = parseProductProductionBriefV3(legacy.brief)
@@ -134,4 +135,48 @@ it('keeps the exact legacy language repair but never applies its Latin-word rule
   expect(render('en')).not.toContain(expected)
   expect(render('en')).not.toContain('把所列拉丁词改写')
   expect(render(undefined, 'content.scene-script.act-2.part-1')).not.toContain(expected)
+})
+
+
+it('preserves the original repair instructions and routes English through the same bounded field protocol', () => {
+  for (const [id, hash] of Object.entries(repairLegacy.messageHashes)) {
+    const key = ('executor' + id) as ProductProductionKey
+    const source = PRODUCT_PRODUCTION_MESSAGES['zh-CN'][key]
+    if (typeof source !== 'string') throw new Error('A complete repair instruction must be a string')
+    const params = Object.fromEntries([...source.matchAll(/\{p\d+\}/g)].map(([token]) => [token.slice(1, -1), token]))
+    const original = productProductionText('zh-CN', key, params)
+    expect(createHash('sha256').update(original).digest('hex'), key).toBe(hash)
+    const native = productProductionText('en', key, params)
+    expect(native, key).not.toMatch(/\p{Script=Han}/u)
+    schemas(original).forEach((protocol, index) => compareProtocol(protocol, schemas(native)[index]))
+  }
+  const task = 'content.scene-script.act-1.part-1'
+  const feedback = (extra: object) => JSON.stringify({ schema: 'storyforge.text-adventure-repair-feedback',
+    version: 1, targetTaskKey: task, ...extra })
+  const volume = feedback({ lastTaskFailures: [{ taskKey: task,
+    detail: '[text-adventure-scene-script] 第 1 幕有效对白不足:3/4' }] })
+  const directive = textAdventureSceneVolumeRetryDirectiveV1(task, volume, 'en')
+  expect(directive).toContain('"scope":"Act 1","received":3,"acceptanceFloor":4,"retryTarget":5')
+  expect(directive).not.toMatch(/\p{Script=Han}/u)
+  const rendered = productProductionTaskSystemV1(task, { ...brief, instructionLocale: 'en' }, 2,
+    legacy.locations, legacy.cast, 'Ari', legacy.setups, legacy.scenes,
+    undefined, undefined, [], [], [], [], volume)
+  expect(rendered).toContain(directive)
+  const originalText = 'Original e\u0301 {p0} 作者原文'
+  const baseline = { scenes: [{ sceneKey: 'scene.001', title: originalText,
+    beats: [{ beatKey: 'beat.001', text: originalText }] }], choices: [], endings: [] }
+  const baselineSnapshot = structuredClone(baseline)
+  const patch = textAdventureRepairBaselineDirectiveV1(task, feedback({
+    baselineArtifact: { artifactKey: task, contentHash: 'a'.repeat(64), payload: baseline },
+    blockingIssues: [{ repairTaskKeys: [task], detail: 'scene.001', recommendation: 'Repair this scene.' }],
+    lastTaskFailures: [],
+  }), 'en')
+  expect(patch).toContain('scene.001 and its beats')
+  expect(patch).toContain('"issueIndexes":[0]')
+  expect(patch).toContain('storyforge.text-adventure-scene-repair-patch-artifact')
+  expect(patch).not.toMatch(/\p{Script=Han}/u)
+  expect(baseline).toEqual(baselineSnapshot)
+  expect(textAdventureRepairBaselineDirectiveV1('content.scene-script.act-2.part-1', feedback({
+    baselineArtifact: { artifactKey: task, contentHash: 'a'.repeat(64), payload: baseline },
+  }), 'en')).toBe('')
 })

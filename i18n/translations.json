@@ -215011,6 +215011,1026 @@
       "Prüfe danach alle spielersichtbaren Felder erneut auf versehentlich unlokalisierte Prosa. Bewahre erlaubte kurze Akronyme. Übersetze niemals Maschinenschlüssel, schema, kind oder Feldnamen.",
       "Dopo le correzioni ricontrolla tutti i campi visibili per frammenti non localizzati. Conserva gli acronimi brevi consentiti. Non tradurre chiavi macchina, schema, kind o nomi dei campi.",
       "Tras corregir, revisa todos los campos visibles para detectar fragmentos sin localizar. Conserva los acrónimos breves permitidos. No traduzcas claves de máquina, schema, kind ni nombres de campos."
+    ],
+    [
+      "domain:product-production",
+      "/executor318",
+      "本次重试另有一份由严格分场字数验收器生成、且 targetTaskKey 与当前任务精确相等的正文补足清单={p0}。",
+      "This retry includes a prose expansion list from the strict scene-length validator, with targetTaskKey exactly matching this task: {p0}. ",
+      "Cette nouvelle tentative inclut une liste de développements du texte issue du validateur strict de longueur des scènes, dont targetTaskKey correspond exactement à cette tâche : {p0}. ",
+      "Dieser Versuch enthält eine Liste zur Texterweiterung aus der strengen Szenenlängenprüfung; targetTaskKey stimmt exakt mit dieser Aufgabe überein: {p0}. ",
+      "Questo tentativo include un elenco di ampliamenti dal validatore rigoroso della lunghezza delle scene, con targetTaskKey identico a quello dell'attività: {p0}. ",
+      "Este intento incluye una lista de ampliaciones del validador estricto de extensión de escenas, con targetTaskKey idéntico al de esta tarea: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor319",
+      "逐项扩写对应幕、scene 或 ending 的 summary+beats.text：acceptanceFloor 是不可低于的硬门，本次必须至少达到 retryTarget，预留计数误差余量。",
+      "Expand summary+beats.text for each listed act, scene or ending. acceptanceFloor is a hard minimum; reach at least retryTarget this time, allowing a margin for counting differences. ",
+      "Développez summary+beats.text de chaque acte, scene ou ending indiqué. acceptanceFloor est un minimum impératif ; atteignez au moins retryTarget, avec une marge pour les écarts de comptage. ",
+      "Erweitere summary+beats.text jedes aufgeführten Akts, jeder scene oder jedes ending. acceptanceFloor ist die feste Untergrenze; erreiche mindestens retryTarget mit Spielraum für Zählabweichungen. ",
+      "Amplia summary+beats.text di ogni atto, scene o ending indicato. acceptanceFloor è un minimo tassativo; raggiungi almeno retryTarget, lasciando un margine per differenze di conteggio. ",
+      "Amplía summary+beats.text de cada acto, scene o ending indicado. acceptanceFloor es un mínimo obligatorio; alcanza al menos retryTarget y deja margen para diferencias de recuento. "
+    ],
+    [
+      "domain:product-production",
+      "/executor320",
+      "本次重试另有一份由严格分场对白验收器生成、且 targetTaskKey 与当前任务精确相等的对白补足清单={p0}。",
+      "This retry includes a dialogue expansion list from the strict scene-dialogue validator, with targetTaskKey exactly matching this task: {p0}. ",
+      "Cette tentative inclut une liste de dialogues à ajouter issue du validateur strict des dialogues de scène, dont targetTaskKey correspond exactement à cette tâche : {p0}. ",
+      "Dieser Versuch enthält eine Liste zur Dialogerweiterung aus der strengen Szenendialogprüfung; targetTaskKey stimmt exakt mit dieser Aufgabe überein: {p0}. ",
+      "Questo tentativo include un elenco di dialoghi da aggiungere dal validatore rigoroso dei dialoghi di scena, con targetTaskKey identico a quello dell'attività: {p0}. ",
+      "Este intento incluye una lista de diálogos que añadir del validador estricto de diálogos de escena, con targetTaskKey idéntico al de esta tarea: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor321",
+      "逐项让对应幕的 kind=dialogue beat 数量至少达到 retryTarget；每个新增对白都必须使用本场已登记的非玩家 speakerKey，包含角色对当前冲突的有效表达或回应，不能用 narration、空文本、自言自语或拆句凑数。",
+      "For each listed act, provide at least retryTarget beats with kind=dialogue. Each added line must use a registered non-player speakerKey for that scene and express or answer the current conflict meaningfully. Do not pad the count with narration, empty text, self-talk or split sentences. ",
+      "Pour chaque acte indiqué, fournissez au moins retryTarget beats de kind=dialogue. Chaque ajout doit utiliser un speakerKey non joueur enregistré dans la scène et exprimer une réaction pertinente au conflit actuel. Ne gonflez pas le compte avec narration, texte vide, monologue ou phrases découpées. ",
+      "Erzeuge je aufgeführtem Akt mindestens retryTarget beats mit kind=dialogue. Jede neue Äußerung muss einen für diese Szene registrierten Nichtspieler-speakerKey verwenden und sinnvoll auf den aktuellen Konflikt eingehen. Keine Auffüllung durch narration, leeren Text, Selbstgespräche oder Satzzerlegung. ",
+      "Per ogni atto indicato, inserisci almeno retryTarget beat con kind=dialogue. Ogni nuova battuta deve usare uno speakerKey non giocante registrato nella scena ed esprimere o rispondere al conflitto attuale in modo significativo. Non gonfiare il conteggio con narration, testo vuoto, soliloqui o frasi suddivise. ",
+      "En cada acto indicado, incluye al menos retryTarget beats con kind=dialogue. Cada intervención añadida debe usar un speakerKey no jugador registrado en esa escena y expresar o responder al conflicto actual de forma significativa. No infles el recuento con narration, texto vacío, soliloquios o frases divididas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor322",
+      "新增内容必须推进冲突、人物行动、有效对白、可行动信息、选择铺垫或结局回响；不得复制句子、堆砌环境形容、改写稳定 key、删减其他场景，且整个分包仍须遵守原上限。",
+      "Additions must advance conflict, character action, meaningful dialogue, actionable information, choice setup or ending consequences. Do not copy sentences, pile up environmental adjectives, change stable keys or remove other scenes. The entire package must still respect its original upper limits. ",
+      "Les ajouts doivent faire progresser conflit, actions, dialogues utiles, informations exploitables, préparation des choix ou conséquences finales. Ne copiez pas de phrases, n'accumulez pas d'adjectifs de décor, ne modifiez pas les clés stables et ne supprimez pas d'autres scènes. Le lot entier reste soumis aux plafonds initiaux. ",
+      "Ergänzungen müssen Konflikt, Figurenhandlungen, sinnvolle Dialoge, nutzbare Hinweise, Entscheidungsvorbereitung oder Schlussfolgen voranbringen. Keine Satzkopien, Adjektivhäufungen, Änderungen stabiler Schlüssel oder Streichungen anderer Szenen. Das gesamte Paket muss die ursprünglichen Obergrenzen einhalten. ",
+      "Le aggiunte devono sviluppare conflitto, azioni dei personaggi, dialoghi significativi, informazioni utilizzabili, preparazione delle scelte o conseguenze finali. Non copiare frasi, accumulare aggettivi ambientali, cambiare chiavi stabili o eliminare altre scene. L'intero pacchetto deve rispettare i limiti massimi originali. ",
+      "Las adiciones deben desarrollar conflicto, acciones, diálogo significativo, información utilizable, preparación de elecciones o consecuencias finales. No copies frases, acumules adjetivos ambientales, cambies claves estables ni elimines otras escenas. El paquete completo debe respetar los límites máximos originales. "
+    ],
+    [
+      "domain:product-production",
+      "/executor324",
+      "上一候选被确定性场景身份门拒绝：scenes 出现重复 key、越出本幕或没有完整覆盖冻结分包。",
+      "The previous candidate failed the deterministic scene-identity gate: scenes contained duplicate keys, scenes outside this act or incomplete coverage of the frozen package. ",
+      "Le candidat précédent a échoué au contrôle déterministe d'identité des scènes : scenes contenait des clés en double, des scènes hors de cet acte ou une couverture incomplète du lot figé. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Szenenidentitätsprüfung: scenes enthielt doppelte Schlüssel, Szenen außerhalb dieses Akts oder deckte das eingefrorene Paket nicht vollständig ab. ",
+      "Il candidato precedente non ha superato il controllo deterministico dell'identità delle scene: scenes conteneva chiavi duplicate, scene esterne all'atto o una copertura incompleta del pacchetto congelato. ",
+      "El candidato anterior falló el control determinista de identidad de escenas: scenes contenía claves duplicadas, escenas ajenas al acto o una cobertura incompleta del paquete congelado. "
+    ],
+    [
+      "domain:product-production",
+      "/executor325",
+      "同任务的确定性覆盖失败证据={p0}。必须在填写正文前先逐项建立 missing 中每个 sceneKey 的完整 scene 对象；不得因前面场景已经形成完整段落而提前提交。",
+      "Deterministic coverage failure evidence for this same task: {p0}. Before writing prose, create a complete scene object for every sceneKey in missing. Do not submit early because earlier scenes already form complete paragraphs. ",
+      "Preuves déterministes d'un défaut de couverture pour cette même tâche : {p0}. Avant de rédiger, créez un objet scene complet pour chaque sceneKey de missing. Ne soumettez pas trop tôt sous prétexte que les premières scènes forment déjà des paragraphes complets. ",
+      "Deterministische Belege für fehlende Abdeckung dieser Aufgabe: {p0}. Lege vor dem Schreiben für jeden sceneKey in missing ein vollständiges scene-Objekt an. Reiche nicht vorzeitig ein, nur weil frühere Szenen bereits vollständige Absätze bilden. ",
+      "Prove deterministiche di copertura incompleta per questa attività: {p0}. Prima di scrivere il testo, crea un oggetto scene completo per ogni sceneKey in missing. Non inviare in anticipo solo perché le prime scene formano già paragrafi completi. ",
+      "Pruebas deterministas de cobertura incompleta para esta tarea: {p0}. Antes de redactar, crea un objeto scene completo para cada sceneKey de missing. No entregues antes de tiempo porque las escenas iniciales ya formen párrafos completos. "
+    ],
+    [
+      "domain:product-production",
+      "/executor326",
+      "本次必须从空的 scenes 数组开始，严格按冻结槽位逐个 sceneKey 只建立一个对象，再把已验收底稿中该 key 的正文复制进去并完成点名返修；禁止在数组末尾追加同 key 的修订副本。",
+      "Start with an empty scenes array. Following the frozen slots exactly, create one object per sceneKey, copy that key's accepted baseline prose into it, then make the named repairs. Never append a revised copy with the same key. ",
+      "Partez d'un tableau scenes vide. Suivez exactement les emplacements figés, créez un seul objet par sceneKey, copiez-y le texte accepté de cette clé, puis effectuez les corrections demandées. N'ajoutez jamais une copie révisée portant la même clé. ",
+      "Beginne mit einem leeren scenes-Array. Erstelle exakt nach den eingefrorenen Slots ein Objekt je sceneKey, kopiere dessen abgenommenen Ausgangstext hinein und führe die benannten Korrekturen aus. Hänge niemals eine überarbeitete Kopie mit gleichem Schlüssel an. ",
+      "Parti da un array scenes vuoto. Segui esattamente gli slot congelati, crea un solo oggetto per sceneKey, copiavi il testo di base accettato per quella chiave e applica le correzioni richieste. Non aggiungere in coda una copia revisionata con la stessa chiave. ",
+      "Parte de un array scenes vacío. Sigue exactamente las posiciones congeladas, crea un objeto por sceneKey, copia el texto base aceptado de esa clave y aplica las correcciones indicadas. Nunca añadas al final una copia revisada con la misma clave. "
+    ],
+    [
+      "domain:product-production",
+      "/executor327",
+      "冻结槽位之外的 sceneKey 一律不得输出，也不得用自造新场景替换或补位；某段新增文字只能作为合法冻结场景的 beat。",
+      "Do not output any sceneKey outside the frozen slots, or invent scenes to replace or fill them. Any new prose must be a beat within a valid frozen scene. ",
+      "Ne produisez aucun sceneKey hors des emplacements figés et n'inventez pas de scène pour les remplacer ou les compléter. Tout nouveau texte doit être un beat d'une scène figée valide. ",
+      "Gib keinen sceneKey außerhalb der eingefrorenen Slots aus und erfinde keine Ersatz- oder Füllszenen. Neuer Text darf nur als beat einer gültigen eingefrorenen Szene erscheinen. ",
+      "Non produrre sceneKey esterni agli slot congelati e non inventare scene per sostituirli o completarli. Ogni nuovo testo deve essere un beat di una scena congelata valida. ",
+      "No incluyas sceneKey fuera de las posiciones congeladas ni inventes escenas para sustituirlas o completarlas. Todo texto nuevo debe ser un beat de una escena congelada válida. "
+    ],
+    [
+      "domain:product-production",
+      "/executor328",
+      "提交前按 scenes.map(scene=>scene.sceneKey) 检查：长度必须等于 Set 后长度，并与冻结槽位数组逐项完全相等。",
+      "Before submitting, check scenes.map(scene=>scene.sceneKey): its length must equal the length after Set deduplication, and every item must match the frozen slot array in order. ",
+      "Avant soumission, vérifiez scenes.map(scene=>scene.sceneKey) : sa longueur doit être égale à celle obtenue après dédoublonnage par Set, et chaque élément doit correspondre dans l'ordre au tableau des emplacements figés. ",
+      "Prüfe vor der Abgabe scenes.map(scene=>scene.sceneKey): Die Länge muss nach Set-Deduplizierung gleich bleiben, und alle Einträge müssen dem eingefrorenen Slot-Array in Reihenfolge exakt entsprechen. ",
+      "Prima dell'invio, verifica scenes.map(scene=>scene.sceneKey): la lunghezza deve coincidere con quella ottenuta dopo la deduplicazione tramite Set e ogni elemento deve corrispondere, nell'ordine, all'array degli slot congelati. ",
+      "Antes de entregar, comprueba scenes.map(scene=>scene.sceneKey): su longitud debe coincidir con la obtenida tras deduplicar mediante Set y cada elemento debe coincidir en orden con el array de posiciones congeladas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor329",
+      "本次是分场质量返修，不得重新提交完整分场工件。已验收底稿 contentHash={p0} 将由规则层保管并在模型返回后确定性合并。",
+      "This is a scene-quality repair; do not resubmit a complete scene artifact. The rules layer retains the accepted baseline with contentHash={p0} and merges the response deterministically. ",
+      "Il s'agit d'une correction de qualité des scènes ; ne renvoyez pas l'artefact complet. La couche de règles conserve la base acceptée de contentHash={p0} et fusionne la réponse de façon déterministe. ",
+      "Dies ist eine Szenenqualitätskorrektur; reiche kein vollständiges Szenenartefakt erneut ein. Die Regelschicht verwahrt die abgenommene Basis mit contentHash={p0} und führt die Antwort deterministisch zusammen. ",
+      "Questa è una correzione di qualità delle scene; non reinviare l'artefatto completo. Il livello delle regole conserva la base accettata con contentHash={p0} e unisce la risposta in modo deterministico. ",
+      "Esta es una corrección de calidad de escenas; no vuelvas a enviar el artefacto completo. La capa de reglas conserva la base aceptada con contentHash={p0} y combina la respuesta de forma determinista. "
+    ],
+    [
+      "domain:product-production",
+      "/executor330",
+      "blockingIssues 使用从 0 开始的索引；本次必须且只能覆盖 {p0}。",
+      "blockingIssues uses zero-based indexes. Cover exactly these indexes: {p0}. ",
+      "blockingIssues utilise des indices à partir de zéro. Couvrez exactement ces indices : {p0}. ",
+      "blockingIssues verwendet nullbasierte Indizes. Decke exakt diese Indizes ab: {p0}. ",
+      "blockingIssues usa indici a partire da zero. Copri esattamente questi indici: {p0}. ",
+      "blockingIssues usa índices desde cero. Cubre exactamente estos índices: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor331",
+      "每项问题的合法定位锚点={p0}。",
+      "Allowed locating anchors for each issue: {p0}. ",
+      "Ancres de localisation autorisées pour chaque problème : {p0}. ",
+      "Zulässige Lokalisierungsanker je Problem: {p0}. ",
+      "Ancoraggi di individuazione consentiti per ogni problema: {p0}. ",
+      "Anclajes de localización permitidos para cada problema: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor332",
+      "只输出必要字段补丁；未列入 patches 的字段会逐字保留，禁止复述、概括、删减或重排底稿。",
+      "Output only necessary field patches. Fields absent from patches are preserved verbatim; do not restate, summarize, shorten or reorder the baseline. ",
+      "Ne produisez que les correctifs de champs nécessaires. Les champs absents de patches sont conservés à l'identique ; ne reformulez, résumez, raccourcissez ni réordonnez la base. ",
+      "Gib nur notwendige Feldkorrekturen aus. Nicht in patches enthaltene Felder bleiben wortgetreu erhalten; die Basis weder wiedergeben, zusammenfassen, kürzen noch umordnen. ",
+      "Produci solo le patch dei campi necessarie. I campi assenti da patches sono conservati alla lettera; non ripetere, riassumere, accorciare o riordinare la base. ",
+      "Devuelve solo los parches de campos necesarios. Los campos ausentes de patches se conservan literalmente; no repitas, resumas, recortes ni reordenes la base. "
+    ],
+    [
+      "domain:product-production",
+      "/executor333",
+      "每个 patch.issueIndexes 必须列出该字段实际修复的问题索引；所有问题索引至少被一个合法 patch 覆盖。",
+      "Each patch.issueIndexes must list the issue indexes that field actually fixes. Every issue index must be covered by at least one valid patch. ",
+      "Chaque patch.issueIndexes doit énumérer les indices des problèmes réellement corrigés par ce champ. Chaque indice doit être couvert par au moins un correctif valide. ",
+      "Jedes patch.issueIndexes muss die durch dieses Feld tatsächlich behobenen Problemindizes aufführen. Jeder Problemindex muss von mindestens einer gültigen Korrektur abgedeckt sein. ",
+      "Ogni patch.issueIndexes deve elencare gli indici dei problemi effettivamente risolti da quel campo. Ogni indice deve essere coperto da almeno una patch valida. ",
+      "Cada patch.issueIndexes debe enumerar los índices de los problemas que realmente corrige ese campo. Cada índice debe estar cubierto por al menos un parche válido. "
+    ],
+    [
+      "domain:product-production",
+      "/executor334",
+      "scene 锚点允许修订该 scene 的 title/summary 或其 beats；ending 锚点允许修订该 ending 的 title/summary 或其 beats；beat 与 choice 锚点只允许修订自身。",
+      "A scene anchor permits changes to that scene's title/summary or beats; an ending anchor permits changes to that ending's title/summary or beats. beat and choice anchors permit changes only to themselves. ",
+      "Une ancre scene autorise la modification de title/summary ou des beats de cette scène ; une ancre ending autorise celle de title/summary ou des beats de cette fin. Les ancres beat et choice ne permettent de modifier qu'elles-mêmes. ",
+      "Ein scene-Anker erlaubt Änderungen an title/summary oder beats dieser Szene; ein ending-Anker an title/summary oder beats dieses Endes. beat- und choice-Anker erlauben nur Änderungen am jeweiligen Objekt selbst. ",
+      "Un ancoraggio scene consente modifiche a title/summary o ai beats della relativa scena; un ancoraggio ending consente modifiche a title/summary o ai beats del relativo finale. Gli ancoraggi beat e choice consentono modifiche solo a sé stessi. ",
+      "Un anclaje scene permite modificar title/summary o beats de esa escena; un anclaje ending permite modificar title/summary o beats de ese final. Los anclajes beat y choice solo permiten modificarse a sí mismos. "
+    ],
+    [
+      "domain:product-production",
+      "/executor335",
+      "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是简体中文字符串。",
+      "speakerKey may only correct dialogue attribution and must be a valid stable character key or null. Every other value must be a string. ",
+      "speakerKey ne sert qu'à corriger l'attribution des dialogues et doit être une clé stable de personnage valide ou null. Toute autre value doit être une chaîne. ",
+      "speakerKey darf nur die Dialogzuordnung korrigieren und muss ein gültiger stabiler Figurenschlüssel oder null sein. Jeder andere value muss ein String sein. ",
+      "speakerKey può solo correggere l'attribuzione del dialogo e deve essere una chiave stabile di personaggio valida o null. Ogni altro value deve essere una stringa. ",
+      "speakerKey solo puede corregir la atribución del diálogo y debe ser una clave estable de personaje válida o null. Cualquier otro value debe ser una cadena. "
+    ],
+    [
+      "domain:product-production",
+      "/executor336",
+      "输出字段必须精确为：{{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"修订后的完整字段值\"}}]}}。",
+      "Output exactly these fields: {{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"Complete revised field value\"}}]}}. ",
+      "Produisez exactement ces champs : {{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"Valeur complète du champ révisé\"}}]}}. ",
+      "Gib exakt diese Felder aus: {{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"Vollständiger überarbeiteter Feldwert\"}}]}}. ",
+      "Produci esattamente questi campi: {{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"Valore completo del campo revisionato\"}}]}}. ",
+      "Devuelve exactamente estos campos: {{\"schema\":\"storyforge.text-adventure-scene-repair-patch-artifact\",\"version\":1,\"patches\":[{{\"issueIndexes\":[0],\"targetKind\":\"beat|scene|choice|ending\",\"targetKey\":\"beat.some-key\",\"field\":\"text|speakerKey|title|summary|description|unavailableReason\",\"value\":\"Valor completo del campo revisado\"}}]}}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor337",
+      "禁止输出 baselineArtifact、完整 scenes/choices/endings、未变化字段、JSON Patch 路径或任何解释。",
+      "Do not output baselineArtifact, complete scenes/choices/endings, unchanged fields, JSON Patch paths or explanations. ",
+      "Ne produisez ni baselineArtifact, ni scenes/choices/endings complets, ni champs inchangés, ni chemins JSON Patch, ni explications. ",
+      "Gib weder baselineArtifact, vollständige scenes/choices/endings, unveränderte Felder, JSON-Patch-Pfade noch Erklärungen aus. ",
+      "Non produrre baselineArtifact, scenes/choices/endings completi, campi invariati, percorsi JSON Patch o spiegazioni. ",
+      "No incluyas baselineArtifact, scenes/choices/endings completos, campos sin cambios, rutas JSON Patch ni explicaciones. "
+    ],
+    [
+      "domain:product-production",
+      "/executor338",
+      "本次返修存在已验收完整底稿 baselineArtifact（artifactKey={p0}，contentHash={p1}）。",
+      "This repair has an accepted complete baselineArtifact (artifactKey={p0}, contentHash={p1}). ",
+      "Cette correction dispose d'un baselineArtifact complet et accepté (artifactKey={p0}, contentHash={p1}). ",
+      "Für diese Korrektur liegt ein vollständig abgenommenes baselineArtifact vor (artifactKey={p0}, contentHash={p1}). ",
+      "Questa correzione dispone di un baselineArtifact completo e accettato (artifactKey={p0}, contentHash={p1}). ",
+      "Esta corrección dispone de un baselineArtifact completo y aceptado (artifactKey={p0}, contentHash={p1}). "
+    ],
+    [
+      "domain:product-production",
+      "/executor339",
+      "它是当前任务唯一正文底稿：必须复制完整结构与所有未命中问题的内容，只修改 blockingIssues 或同任务 lastTaskFailures 明确要求的字段，最后输出完整工件。",
+      "It is this task's only prose baseline. Copy its complete structure and all content unaffected by issues, change only fields explicitly named by blockingIssues or this task's lastTaskFailures, then output the complete artifact. ",
+      "C'est l'unique base de texte de cette tâche. Copiez sa structure complète et tout contenu non concerné, ne modifiez que les champs explicitement visés par blockingIssues ou lastTaskFailures de cette tâche, puis produisez l'artefact complet. ",
+      "Dies ist die einzige Textbasis dieser Aufgabe. Kopiere ihre vollständige Struktur und alle nicht betroffenen Inhalte, ändere nur durch blockingIssues oder lastTaskFailures dieser Aufgabe ausdrücklich benannte Felder und gib das vollständige Artefakt aus. ",
+      "È l'unica base testuale dell'attività. Copia la struttura completa e ogni contenuto non interessato, modifica solo i campi esplicitamente indicati da blockingIssues o da lastTaskFailures della stessa attività, quindi produci l'artefatto completo. ",
+      "Es la única base textual de esta tarea. Copia su estructura completa y todo contenido no afectado, modifica solo los campos señalados explícitamente por blockingIssues o lastTaskFailures de esta tarea y devuelve el artefacto completo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor340",
+      "最终响应只能输出 baselineArtifact.payload 对应的业务工件本体；严禁把 baselineArtifact、artifactKey、artifactVersion、contentHash、controlEpoch、payload、scores 或任何 Harness 信封字段包在响应外层。",
+      "The final response must contain only the business artifact represented by baselineArtifact.payload. Never wrap it in baselineArtifact, artifactKey, artifactVersion, contentHash, controlEpoch, payload, scores or any Harness envelope fields. ",
+      "La réponse finale ne doit contenir que l'artefact métier représenté par baselineArtifact.payload. Ne l'enveloppez jamais dans baselineArtifact, artifactKey, artifactVersion, contentHash, controlEpoch, payload, scores ou d'autres champs d'enveloppe Harness. ",
+      "Die endgültige Antwort darf nur das in baselineArtifact.payload enthaltene Fachartefakt ausgeben. Keine äußere Hülle aus baselineArtifact, artifactKey, artifactVersion, contentHash, controlEpoch, payload, scores oder anderen Harness-Hüllfeldern. ",
+      "La risposta finale deve contenere solo l'artefatto applicativo rappresentato da baselineArtifact.payload. Non racchiuderlo in baselineArtifact, artifactKey, artifactVersion, contentHash, controlEpoch, payload, scores o altri campi dell'involucro Harness. ",
+      "La respuesta final debe contener solo el artefacto de negocio representado por baselineArtifact.payload. No lo envuelvas en baselineArtifact, artifactKey, artifactVersion, contentHash, controlEpoch, payload, scores ni otros campos del envoltorio Harness. "
+    ],
+    [
+      "domain:product-production",
+      "/executor341",
+      "禁止只输出被点名的 scene、choice、beat、objective 或局部补丁，禁止用更短的概述替换原正文。",
+      "Do not return only named scene, choice, beat or objective objects or partial patches, and do not replace the original prose with a shorter summary. ",
+      "Ne renvoyez pas uniquement les objets scene, choice, beat ou objective visés, ni des correctifs partiels, et ne remplacez pas le texte original par un résumé plus court. ",
+      "Gib nicht nur benannte scene-, choice-, beat- oder objective-Objekte oder Teilkorrekturen zurück und ersetze den ursprünglichen Text nicht durch eine kürzere Zusammenfassung. ",
+      "Non restituire solo gli oggetti scene, choice, beat o objective indicati o patch parziali e non sostituire il testo originale con un riassunto più breve. ",
+      "No devuelvas solo los objetos scene, choice, beat u objective indicados ni parches parciales, ni sustituyas el texto original por un resumen más corto. "
+    ],
+    [
+      "domain:product-production",
+      "/executor344",
+      "{p0} 及其 beats",
+      "{p0} and its beats",
+      "{p0} et ses beats",
+      "{p0} und seine beats",
+      "{p0} e i suoi beats",
+      "{p0} y sus beats"
+    ],
+    [
+      "domain:product-production",
+      "/executor347",
+      "{p0} 内已登记 scene/beat/choice/ending",
+      "Registered scene/beat/choice/ending within {p0}",
+      "scene/beat/choice/ending enregistrés dans {p0}",
+      "Registrierte scene/beat/choice/ending innerhalb von {p0}",
+      "scene/beat/choice/ending registrati in {p0}",
+      "scene/beat/choice/ending registrados dentro de {p0}"
+    ],
+    [
+      "domain:product-production",
+      "/executor358",
+      "本次重试另有一份由确定性分场验收器生成、且已与当前冻结结局合同逐值闭合的强制结局后果返修清单={p0}。",
+      "This retry includes a mandatory ending-consequence repair list from the deterministic scene validator, matched value by value against the current frozen ending contract: {p0}. ",
+      "Cette tentative inclut une liste obligatoire de corrections des conséquences finales issue du validateur déterministe des scènes, vérifiée valeur par valeur avec le contrat de fin figé actuel : {p0}. ",
+      "Dieser Versuch enthält eine verbindliche Liste zur Korrektur von Schlussfolgen aus der deterministischen Szenenprüfung, wertgenau mit dem aktuell eingefrorenen Schlussvertrag abgeglichen: {p0}. ",
+      "Questo tentativo include un elenco obbligatorio di correzioni delle conseguenze finali dal validatore deterministico delle scene, verificato valore per valore rispetto al contratto finale congelato attuale: {p0}. ",
+      "Este intento incluye una lista obligatoria de correcciones de consecuencias finales del validador determinista de escenas, cotejada valor por valor con el contrato de final congelado actual: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor359",
+      "逐 endingKey 打开对应 ending.beats：systemBeatsMustExist 中每一句都必须成为一个独立的 kind=system、speakerKey=null 的 beat，text 逐字只复制该句；若完全相等的 system beat 已存在就保持，缺失则新增，不得合并、改写、缩写、移到 summary、其他 ending 或角色对白。",
+      "For each endingKey, open its ending.beats. Each sentence in systemBeatsMustExist must be a separate beat with kind=system and speakerKey=null; copy only that exact sentence into text. Keep an identical existing system beat or add it if missing. Do not combine, rephrase, shorten or move it to summary, another ending or character dialogue. ",
+      "Pour chaque endingKey, ouvrez ending.beats. Chaque phrase de systemBeatsMustExist doit former un beat distinct avec kind=system et speakerKey=null ; copiez uniquement cette phrase exacte dans text. Conservez tout system beat identique ou ajoutez-le s'il manque. Ne fusionnez, reformulez, raccourcissez ni déplacez ce texte vers summary, une autre fin ou un dialogue. ",
+      "Öffne zu jedem endingKey dessen ending.beats. Jeder Satz in systemBeatsMustExist muss ein eigener beat mit kind=system und speakerKey=null sein; kopiere nur diesen Satz wortgetreu in text. Behalte einen identischen vorhandenen system beat bei oder ergänze ihn bei Fehlen. Nicht zusammenführen, umformulieren, kürzen oder in summary, ein anderes Ende oder Figurendialog verschieben. ",
+      "Per ogni endingKey, apri ending.beats. Ogni frase di systemBeatsMustExist deve essere un beat separato con kind=system e speakerKey=null; copia solo quella frase esatta in text. Mantieni un system beat identico già presente o aggiungilo se manca. Non unire, riformulare, abbreviare né spostare in summary, in un altro finale o nel dialogo dei personaggi. ",
+      "Para cada endingKey, abre ending.beats. Cada frase de systemBeatsMustExist debe formar un beat independiente con kind=system y speakerKey=null; copia únicamente esa frase literal en text. Conserva un system beat idéntico existente o añádelo si falta. No combines, reformules, abrevies ni traslades el texto a summary, a otro final o al diálogo de personajes. "
+    ],
+    [
+      "domain:product-production",
+      "/executor360",
+      "同时保持该 ending 原有自然叙事、正式 NPC 对白和全部未列入清单的冻结后果；提交前逐项核对清单中的每一句都只属于指定 ending。",
+      "Preserve that ending's existing narrative, established NPC dialogue and every frozen consequence not listed. Before submitting, verify that each listed sentence belongs only to its designated ending. ",
+      "Conservez la narration existante, les dialogues établis des PNJ et toutes les conséquences figées non citées de cette fin. Avant soumission, vérifiez que chaque phrase indiquée appartient uniquement à la fin désignée. ",
+      "Bewahre die bestehende Erzählung, festgelegte NSC-Dialoge und alle nicht aufgeführten eingefrorenen Folgen dieses Endes. Prüfe vor der Abgabe, dass jeder aufgeführte Satz nur zum angegebenen Ende gehört. ",
+      "Conserva la narrazione esistente, i dialoghi stabiliti dei PNG e tutte le conseguenze congelate non elencate di quel finale. Prima dell'invio, verifica che ogni frase elencata appartenga solo al finale designato. ",
+      "Conserva la narración existente, los diálogos establecidos de PNJ y todas las consecuencias congeladas no enumeradas de ese final. Antes de entregar, verifica que cada frase indicada pertenezca solo al final designado. "
+    ],
+    [
+      "domain:product-production",
+      "/executor361",
+      "本次重试另有一份由严格分场解析器生成、且 targetTaskKey 与当前任务精确相等的强制 beat.kind 返修清单={p0}。",
+      "This retry includes a mandatory beat.kind repair list from the strict scene parser, with targetTaskKey exactly matching this task: {p0}. ",
+      "Cette tentative inclut une liste obligatoire de corrections de beat.kind issue du parseur strict des scènes, dont targetTaskKey correspond exactement à cette tâche : {p0}. ",
+      "Dieser Versuch enthält eine verbindliche beat.kind-Korrekturliste aus dem strengen Szenenparser; targetTaskKey stimmt exakt mit dieser Aufgabe überein: {p0}. ",
+      "Questo tentativo include un elenco obbligatorio di correzioni di beat.kind dal parser rigoroso delle scene, con targetTaskKey identico a quello dell'attività: {p0}. ",
+      "Este intento incluye una lista obligatoria de correcciones de beat.kind del analizador estricto de escenas, con targetTaskKey idéntico al de esta tarea: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor362",
+      "逐项打开清单中的 JSON 字段路径，只把该 path 的 kind 改为 allowedKinds 中与原叙事功能相符的一项；合法值必须逐字使用 narration、dialogue、action、system 之一。",
+      "Open each listed JSON field path and change only that path's kind to the allowedKinds value matching its original narrative function. Use exactly one of narration, dialogue, action or system. ",
+      "Ouvrez chaque chemin JSON indiqué et ne modifiez que son kind, en choisissant dans allowedKinds la valeur correspondant à sa fonction narrative initiale. Utilisez exactement narration, dialogue, action ou system. ",
+      "Öffne jeden aufgeführten JSON-Feldpfad und ändere nur dessen kind auf den zur ursprünglichen Erzählfunktion passenden Wert aus allowedKinds. Verwende exakt narration, dialogue, action oder system. ",
+      "Apri ogni percorso JSON indicato e modifica solo il relativo kind con il valore di allowedKinds coerente con la funzione narrativa originale. Usa esattamente narration, dialogue, action o system. ",
+      "Abre cada ruta JSON indicada y cambia solo su kind al valor de allowedKinds que corresponda a su función narrativa original. Usa exactamente narration, dialogue, action o system. "
+    ],
+    [
+      "domain:product-production",
+      "/executor363",
+      "不得改写该 beat 的 text 来掩盖协议错误，不得猜测或翻译机器枚举，不得改动清单外正文，也不得新增第五种 kind；提交后仍由同一个严格 parser 完整验收。",
+      "Do not change the beat's text to conceal a protocol error, guess or translate machine enums, alter unlisted prose or add a fifth kind. The same strict parser will validate the complete submission. ",
+      "Ne modifiez pas le text du beat pour masquer une erreur de protocole, ne devinez ni ne traduisez les énumérations machine, ne touchez pas au texte non cité et n'ajoutez pas de cinquième kind. Le même parseur strict vérifiera l'ensemble. ",
+      "Ändere den text des beats nicht, um Protokollfehler zu verbergen. Maschinen-Enums weder erraten noch übersetzen, nicht aufgeführten Text nicht ändern und keinen fünften kind hinzufügen. Derselbe strenge Parser prüft die vollständige Abgabe. ",
+      "Non cambiare il text del beat per nascondere un errore di protocollo, non indovinare o tradurre le enumerazioni macchina, non alterare il testo non elencato e non aggiungere un quinto kind. Lo stesso parser rigoroso verificherà l'intero invio. ",
+      "No cambies el text del beat para ocultar un error de protocolo, no adivines ni traduzcas enumeraciones de máquina, no alteres texto no indicado ni añadas un quinto kind. El mismo analizador estricto validará la entrega completa. "
+    ],
+    [
+      "domain:product-production",
+      "/executor364",
+      "从上述 owning 数组逐字复制的完整 key",
+      "full key copied verbatim from the owning arrays above",
+      "clé complète copiée à l'identique depuis les tableaux owning ci-dessus",
+      "vollständiger, wortgetreu aus den obigen owning-Arrays kopierter Schlüssel",
+      "chiave completa copiata alla lettera dagli array owning precedenti",
+      "clave completa copiada literalmente de los arrays owning anteriores"
+    ],
+    [
+      "domain:product-production",
+      "/executor365",
+      "上一候选已被确定性批次 ownership 门拒绝；本次重试的唯一合法 owning stable-key 闭集={p0}。",
+      "The previous candidate failed the deterministic batch ownership gate. The only valid closed set of owning stable keys for this retry is {p0}. ",
+      "Le candidat précédent a échoué au contrôle déterministe de propriété du lot. Le seul ensemble fermé de clés stables owning autorisé pour cette tentative est {p0}. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Batch-Zuständigkeitsprüfung. Die einzige gültige abgeschlossene Menge stabiler owning-Schlüssel für diesen Versuch ist {p0}. ",
+      "Il candidato precedente non ha superato il controllo deterministico di titolarità del lotto. L'unico insieme chiuso valido di chiavi stabili owning per questo tentativo è {p0}. ",
+      "El candidato anterior falló el control determinista de propiedad del lote. El único conjunto cerrado válido de claves estables owning para este intento es {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor366",
+      "本次 artifactKey→合法 owningKey 的精确映射={p0}。每条 issue 必须先选 artifactKey，再只从该 artifactKey 对应数组逐字复制 owningKey；数组为空或没有能准确定位该问题的 key 时必须删除该 issue，绝不能拿 artifactKey 自身充当 owningKey。",
+      "Exact artifactKey-to-owningKey mapping: {p0}. For each issue, select artifactKey first, then copy owningKey verbatim only from that artifactKey's array. If it is empty or contains no key that accurately locates the issue, delete the issue. Never use artifactKey itself as owningKey. ",
+      "Correspondance exacte artifactKey vers owningKey : {p0}. Pour chaque issue, choisissez d'abord artifactKey, puis copiez owningKey à l'identique uniquement depuis son tableau. S'il est vide ou ne contient aucune clé localisant précisément le problème, supprimez l'issue. N'utilisez jamais artifactKey lui-même comme owningKey. ",
+      "Exakte Zuordnung von artifactKey zu owningKey: {p0}. Wähle für jedes issue zuerst artifactKey und kopiere owningKey nur wortgetreu aus dessen Array. Ist es leer oder enthält keinen genau passenden Schlüssel, lösche das issue. artifactKey selbst darf niemals owningKey sein. ",
+      "Mappatura esatta da artifactKey a owningKey: {p0}. Per ogni issue, scegli prima artifactKey, poi copia owningKey alla lettera solo dal relativo array. Se è vuoto o non contiene una chiave che individui precisamente il problema, elimina l'issue. Non usare mai artifactKey stesso come owningKey. ",
+      "Correspondencia exacta de artifactKey a owningKey: {p0}. En cada issue, elige primero artifactKey y copia owningKey literalmente solo de su array. Si está vacío o no contiene una clave que localice el problema con precisión, elimina el issue. Nunca uses el propio artifactKey como owningKey. "
+    ],
+    [
+      "domain:product-production",
+      "/executor367",
+      "你上次在 owningKey 等号右侧错误填写了这些值={p0}；它们是 artifactKey 或批次外身份，本次严禁再次填写。",
+      "These values were incorrectly placed after owningKey= in the previous response: {p0}. They are artifact keys or identities outside this batch; do not use them again. ",
+      "Ces valeurs ont été placées à tort après owningKey= dans la réponse précédente : {p0}. Ce sont des clés d'artefact ou des identités hors lot ; ne les réutilisez pas. ",
+      "Diese Werte standen in der vorigen Antwort fälschlich hinter owningKey=: {p0}. Es sind Artefaktschlüssel oder Identitäten außerhalb dieses Batches; verwende sie nicht erneut. ",
+      "Questi valori erano erroneamente inseriti dopo owningKey= nella risposta precedente: {p0}. Sono chiavi di artefatto o identità esterne al lotto; non riutilizzarli. ",
+      "Estos valores aparecieron erróneamente tras owningKey= en la respuesta anterior: {p0}. Son claves de artefacto o identidades externas al lote; no los reutilices. "
+    ],
+    [
+      "domain:product-production",
+      "/executor368",
+      "你上次把这些批次外 stable key 当成返修目标={p0}；这些 key 不属于本批 owning 闭集，严禁出现在任何 issue.detail 或 issue.recommendation 中，也不得把它们偷换给闭集内的其他 key。",
+      "These out-of-batch stable keys were incorrectly used as repair targets: {p0}. They are outside this batch's closed owning set; they must not appear in any issue.detail or issue.recommendation, or be substituted for unrelated keys inside the set. ",
+      "Ces clés stables hors lot ont été utilisées à tort comme cibles de correction : {p0}. Elles sont hors de l'ensemble owning fermé du lot ; elles ne doivent apparaître dans aucun issue.detail ou issue.recommendation, ni être remplacées par des clés sans rapport de cet ensemble. ",
+      "Diese stabilen Schlüssel außerhalb des Batches wurden fälschlich als Korrekturziele verwendet: {p0}. Sie gehören nicht zur abgeschlossenen owning-Menge; sie dürfen weder in issue.detail oder issue.recommendation erscheinen noch durch unpassende Schlüssel innerhalb der Menge ersetzt werden. ",
+      "Queste chiavi stabili esterne al lotto sono state usate erroneamente come obiettivi di correzione: {p0}. Non appartengono all'insieme owning chiuso; non devono comparire in issue.detail o issue.recommendation né essere sostituite con chiavi non pertinenti dell'insieme. ",
+      "Estas claves estables externas al lote se usaron erróneamente como objetivos de corrección: {p0}. Están fuera del conjunto owning cerrado; no deben aparecer en issue.detail ni issue.recommendation ni sustituirse por claves no relacionadas del conjunto. "
+    ],
+    [
+      "domain:product-production",
+      "/executor369",
+      "artifactKey 与 owningKey 是两个不同字段：artifactKey 填 content.* 工件类别；owningKey 必须填该工件内部的具体内容实体。合法格式示例=\"[owningKey={p0}] 该具体实体的可核查问题……\"。",
+      "artifactKey and owningKey are different fields: artifactKey names a content.* artifact category; owningKey identifies a concrete content entity inside it. Valid example: \"[owningKey={p0}] A verifiable issue with this specific entity...\". ",
+      "artifactKey et owningKey sont distincts : artifactKey désigne une catégorie d'artefact content.* ; owningKey identifie une entité de contenu précise à l'intérieur. Exemple valide : \"[owningKey={p0}] Un problème vérifiable concernant cette entité précise...\". ",
+      "artifactKey und owningKey sind verschiedene Felder: artifactKey benennt eine content.*-Artefaktkategorie, owningKey eine konkrete Inhaltsentität darin. Gültiges Beispiel: \"[owningKey={p0}] Ein nachprüfbares Problem dieser konkreten Entität...\". ",
+      "artifactKey e owningKey sono campi diversi: artifactKey indica una categoria di artefatto content.*; owningKey identifica una specifica entità di contenuto al suo interno. Esempio valido: \"[owningKey={p0}] Un problema verificabile di questa specifica entità...\". ",
+      "artifactKey y owningKey son campos distintos: artifactKey indica una categoría de artefacto content.*; owningKey identifica una entidad concreta de su contenido. Ejemplo válido: \"[owningKey={p0}] Un problema verificable de esta entidad concreta...\". "
+    ],
+    [
+      "domain:product-production",
+      "/executor370",
+      "除非某个补充任务的冻结 key 本身如此命名，否则 owningKey 等号右侧不得填写 content.*、quality.*、media.*、runtime.* 等工件类别。",
+      "Do not put content.*, quality.*, media.* or runtime.* artifact categories after owningKey= unless a supplemental task's frozen key is actually named that way. ",
+      "Ne placez pas de catégories d'artefact content.*, quality.*, media.* ou runtime.* après owningKey=, sauf si la clé figée d'une tâche supplémentaire porte réellement ce nom. ",
+      "Verwende hinter owningKey= keine Artefaktkategorien content.*, quality.*, media.* oder runtime.*, außer der eingefrorene Schlüssel einer Zusatzaufgabe heißt tatsächlich so. ",
+      "Non inserire categorie di artefatto content.*, quality.*, media.* o runtime.* dopo owningKey=, salvo che una chiave congelata di attività supplementare abbia effettivamente quel nome. ",
+      "No coloques categorías de artefacto content.*, quality.*, media.* o runtime.* tras owningKey=, salvo que la clave congelada de una tarea complementaria tenga realmente ese nombre. "
+    ],
+    [
+      "domain:product-production",
+      "/executor371",
+      "beat.* 只是正文列中的局部行号，不在 owning 闭集中，也严禁填进 owningKey；若问题落在某个 beat，必须用该 beat 所属且归本批的 sceneKey 作为 owningKey，并在后文补充 beatKey 作为定位信息。",
+      "beat.* is only a local prose-row identity, outside the closed owning set, and must never be owningKey. For a beat issue, use its containing sceneKey owned by this batch as owningKey, then add beatKey in the following prose as a locator. ",
+      "beat.* est une identité locale de ligne de texte, hors de l'ensemble owning fermé, et ne doit jamais servir d'owningKey. Pour un problème de beat, utilisez le sceneKey de sa scène appartenant au lot comme owningKey, puis ajoutez beatKey dans le texte suivant pour le localiser. ",
+      "beat.* ist nur eine lokale Textzeilenidentität außerhalb der abgeschlossenen owning-Menge und darf nie owningKey sein. Verwende für ein beat-Problem den zu diesem Batch gehörenden übergeordneten sceneKey als owningKey und ergänze beatKey danach als Fundstelle. ",
+      "beat.* è solo un'identità locale di riga testuale, esterna all'insieme owning chiuso, e non può mai essere owningKey. Per un problema di beat, usa come owningKey il sceneKey della scena contenente appartenente al lotto, poi aggiungi beatKey nel testo seguente per individuarlo. ",
+      "beat.* es solo una identidad local de fila textual, externa al conjunto owning cerrado, y nunca debe ser owningKey. Para un problema de beat, usa el sceneKey de su escena perteneciente al lote como owningKey y añade beatKey en el texto posterior como localizador. "
+    ],
+    [
+      "domain:product-production",
+      "/executor372",
+      "每个 issue.detail 必须以“[owningKey=完整稳定键]”开头，其中完整稳定键必须逐字复制自闭集中一个归本批拥有的数组；detail 和 recommendation 合并后也不得引用任何批次外 owning key。",
+      "Every issue.detail must begin with \"[owningKey=full-stable-key]\", copying the full stable key verbatim from an owning array for this batch. detail and recommendation together must not reference any out-of-batch owning key. ",
+      "Chaque issue.detail doit commencer par \"[owningKey=full-stable-key]\", en copiant la clé stable complète à l'identique depuis un tableau owning de ce lot. L'ensemble detail et recommendation ne doit citer aucune clé owning hors lot. ",
+      "Jedes issue.detail muss mit \"[owningKey=full-stable-key]\" beginnen; kopiere den vollständigen stabilen Schlüssel wortgetreu aus einem owning-Array dieses Batches. detail und recommendation dürfen gemeinsam keinen owning-Schlüssel außerhalb des Batches referenzieren. ",
+      "Ogni issue.detail deve iniziare con \"[owningKey=full-stable-key]\", copiando la chiave stabile completa alla lettera da un array owning del lotto. detail e recommendation insieme non devono citare chiavi owning esterne al lotto. ",
+      "Cada issue.detail debe comenzar por \"[owningKey=full-stable-key]\", copiando literalmente la clave estable completa de un array owning de este lote. detail y recommendation en conjunto no deben citar claves owning externas al lote. "
+    ],
+    [
+      "domain:product-production",
+      "/executor373",
+      "如果无法为一条结论填写这个前缀，说明它没有可路由证据，必须整条删除；若所有 issue 都因此删除，则不得保留依赖这些无效 issue 的低分，相关分数至少为 3。",
+      "If a conclusion cannot have this prefix, it lacks routable evidence and must be deleted in full. If all issues are deleted this way, remove any low scores dependent on them; the relevant scores must be at least 3. ",
+      "Si une conclusion ne peut recevoir ce préfixe, elle manque de preuves permettant son routage et doit être entièrement supprimée. Si toutes les issues sont ainsi supprimées, retirez les notes basses qui en dépendent ; les notes concernées doivent être au moins de 3. ",
+      "Lässt sich einer Aussage dieser Präfix nicht zuordnen, fehlen zuordenbare Belege; lösche sie vollständig. Entfallen dadurch alle issues, dürfen davon abhängige niedrige Bewertungen nicht bestehen bleiben; die betreffenden Werte müssen mindestens 3 sein. ",
+      "Se una conclusione non può avere questo prefisso, manca di prove instradabili e va eliminata interamente. Se tutte le issue vengono eliminate così, rimuovi i punteggi bassi che dipendono da esse; i punteggi interessati devono essere almeno 3. ",
+      "Si una conclusión no puede llevar este prefijo, carece de pruebas que permitan dirigirla y debe eliminarse por completo. Si así se eliminan todos los issues, elimina las puntuaciones bajas dependientes de ellos; las puntuaciones afectadas deben ser al menos 3. "
+    ],
+    [
+      "domain:product-production",
+      "/executor374",
+      "只要 key 不在对应 owning 数组中，即使它出现在 globalStorySpine、arcPlan、dialoguePass 或其他只读投影里，也不得写入 issue。",
+      "A key absent from the corresponding owning array must not appear in an issue, even if present in globalStorySpine, arcPlan, dialoguePass or another read-only projection. ",
+      "Une clé absente du tableau owning correspondant ne doit figurer dans aucune issue, même si elle apparaît dans globalStorySpine, arcPlan, dialoguePass ou une autre projection en lecture seule. ",
+      "Ein Schlüssel, der im passenden owning-Array fehlt, darf in keinem issue stehen, auch wenn er in globalStorySpine, arcPlan, dialoguePass oder einer anderen schreibgeschützten Projektion vorkommt. ",
+      "Una chiave assente dal relativo array owning non deve comparire in un'issue, anche se presente in globalStorySpine, arcPlan, dialoguePass o in un'altra proiezione di sola lettura. ",
+      "Una clave ausente del array owning correspondiente no debe aparecer en un issue, aunque figure en globalStorySpine, arcPlan, dialoguePass u otra proyección de solo lectura. "
+    ],
+    [
+      "domain:product-production",
+      "/executor375",
+      "boundaryNodeKeys 仅可作为本批 choice/decision 的衔接证据，不得单独成为返修目标；当 endingKeys 为空时，ending.* 只能与本批自有 choice/decision 同时出现，且 recommendation 只能修改该自有 choice/decision，绝不能修改 ending。",
+      "boundaryNodeKeys may only support the connections of this batch's own choice/decision, never be independent repair targets. When endingKeys is empty, ending.* may appear only alongside an owned choice/decision; recommendation may change only that choice/decision, never the ending. ",
+      "boundaryNodeKeys peut uniquement étayer les raccords des choice/decision appartenant au lot, jamais constituer une cible autonome de correction. Si endingKeys est vide, ending.* ne peut apparaître qu'avec un choice/decision du lot ; recommendation ne peut modifier que ce choice/decision, jamais la fin. ",
+      "boundaryNodeKeys dürfen nur Verknüpfungen eigener choice/decision dieses Batches belegen, niemals eigenständige Korrekturziele sein. Bei leerem endingKeys darf ending.* nur zusammen mit eigener choice/decision erscheinen; recommendation darf nur diese choice/decision ändern, niemals das Ende. ",
+      "boundaryNodeKeys può solo supportare i collegamenti dei choice/decision del lotto, mai essere un obiettivo di correzione autonomo. Quando endingKeys è vuoto, ending.* può apparire solo insieme a un choice/decision del lotto; recommendation può modificare solo quel choice/decision, mai il finale. ",
+      "boundaryNodeKeys solo puede justificar conexiones de choice/decision propios del lote, nunca ser un objetivo independiente de corrección. Si endingKeys está vacío, ending.* solo puede aparecer junto a un choice/decision propio; recommendation solo puede modificar ese choice/decision, nunca el final. "
+    ],
+    [
+      "domain:product-production",
+      "/executor376",
+      "如果问题只能指向边界或批次外 key，必须删除该 issue，不得把它偷换给不相关的本批 key。",
+      "If an issue points only to a boundary or out-of-batch key, delete it; do not reassign it to an unrelated key owned by this batch. ",
+      "Si un problème ne vise qu'une clé frontière ou hors lot, supprimez-le ; ne le réattribuez pas à une clé sans rapport appartenant au lot. ",
+      "Betrifft ein Problem nur einen Grenzschlüssel oder batchfremden Schlüssel, lösche es; ordne es keinem unpassenden eigenen Schlüssel zu. ",
+      "Se un problema riguarda solo una chiave di confine o esterna al lotto, eliminalo; non riassegnarlo a una chiave non pertinente del lotto. ",
+      "Si un problema apunta solo a una clave de límite o externa al lote, elimínalo; no lo reasignes a una clave no relacionada del lote. "
+    ],
+    [
+      "domain:product-production",
+      "/executor377",
+      "提交前逐 issue 重读闭集并自查；本指令不会自动过滤输出，新候选仍由原确定性 coverage 校验器完整验收。",
+      "Before submitting, reread the closed set for each issue and check it. This instruction does not filter output automatically; the original deterministic coverage validator still checks every new candidate in full. ",
+      "Avant soumission, relisez l'ensemble fermé pour chaque issue et vérifiez-le. Cette instruction ne filtre pas automatiquement la sortie ; le validateur déterministe de couverture initial vérifie toujours entièrement chaque nouveau candidat. ",
+      "Lies vor der Abgabe für jedes issue die abgeschlossene Menge erneut und prüfe es. Diese Anweisung filtert die Ausgabe nicht automatisch; der ursprüngliche deterministische Abdeckungsprüfer prüft jeden neuen Kandidaten vollständig. ",
+      "Prima dell'invio, rileggi l'insieme chiuso per ogni issue e verificala. Questa istruzione non filtra automaticamente l'output; il validatore deterministico originale della copertura verifica ancora ogni nuovo candidato integralmente. ",
+      "Antes de entregar, relee el conjunto cerrado para cada issue y compruébalo. Esta instrucción no filtra automáticamente la salida; el validador determinista original de cobertura sigue comprobando cada candidato nuevo por completo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor378",
+      "上一候选被确定性冻结图门拒绝。本次先从原系统指令的“本 Run 的冻结槽位”逐项复制全部 choices：每个 choiceKey、sourceNodeKey、targetNodeKey、order 必须与槽位完全相同，禁止根据返修建议改动、交换或重新推断。当前任务只可修订 choice.text、choice.description 与 unavailableReason；反馈中的 recommendation 只是文案意图参考，即使提到 effectsJson、flag、目标节点或路径，也不得输出 effectsJson、effects、flag 等额外字段，不得改变冻结边。提交前逐项比较这四个机器字段后再输出。",
+      "The previous candidate failed the deterministic frozen-graph gate. First copy all choices from this Run's frozen slots in the original system instructions: choiceKey, sourceNodeKey, targetNodeKey and order must match exactly. Do not change, swap or infer them from repair suggestions. This task may revise only choice.text, choice.description and unavailableReason. A recommendation expresses wording intent only: even if it mentions effectsJson, flags, destination nodes or paths, do not output additional fields such as effectsJson, effects or flag, or alter frozen edges. Compare all four machine fields before submitting. ",
+      "Le candidat précédent a échoué au contrôle déterministe du graphe figé. Copiez d'abord tous les choices depuis les emplacements figés du Run dans les instructions système initiales : choiceKey, sourceNodeKey, targetNodeKey et order doivent être identiques. Ne les modifiez, échangez ni déduisez des suggestions de correction. Cette tâche ne peut réviser que choice.text, choice.description et unavailableReason. Une recommendation n'exprime qu'une intention rédactionnelle : même si elle cite effectsJson, flags, destinations ou chemins, n'ajoutez aucun champ tel que effectsJson, effects ou flag et ne modifiez aucune arête figée. Comparez les quatre champs machine avant soumission. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Prüfung des eingefrorenen Graphen. Kopiere zuerst alle choices aus den eingefrorenen Slots dieses Runs in den ursprünglichen Systemanweisungen: choiceKey, sourceNodeKey, targetNodeKey und order müssen exakt stimmen. Nicht anhand von Korrekturvorschlägen ändern, vertauschen oder neu ableiten. Diese Aufgabe darf nur choice.text, choice.description und unavailableReason überarbeiten. recommendation beschreibt nur die gewünschte Formulierung; auch bei Erwähnung von effectsJson, Flags, Zielknoten oder Pfaden keine zusätzlichen Felder wie effectsJson, effects oder flag ausgeben und keine eingefrorenen Kanten ändern. Vergleiche vor der Abgabe alle vier Maschinenfelder. ",
+      "Il candidato precedente non ha superato il controllo deterministico del grafo congelato. Copia prima tutti i choices dagli slot congelati di questo Run nelle istruzioni di sistema originali: choiceKey, sourceNodeKey, targetNodeKey e order devono coincidere esattamente. Non modificarli, scambiarli o dedurli dai suggerimenti di correzione. L'attività può revisionare solo choice.text, choice.description e unavailableReason. Una recommendation indica solo un intento redazionale: anche se cita effectsJson, flag, nodi di destinazione o percorsi, non aggiungere campi come effectsJson, effects o flag e non alterare gli archi congelati. Confronta tutti e quattro i campi macchina prima dell'invio. ",
+      "El candidato anterior falló el control determinista del grafo congelado. Primero copia todos los choices de las posiciones congeladas de este Run en las instrucciones de sistema originales: choiceKey, sourceNodeKey, targetNodeKey y order deben coincidir exactamente. No los modifiques, intercambies ni deduzcas de sugerencias de corrección. Esta tarea solo puede revisar choice.text, choice.description y unavailableReason. Una recommendation solo expresa intención de redacción: aunque mencione effectsJson, flags, nodos de destino o rutas, no añadas campos como effectsJson, effects o flag ni alteres aristas congeladas. Compara los cuatro campos de máquina antes de entregar. "
+    ],
+    [
+      "domain:product-production",
+      "/executor379",
+      "上一候选被确定性对白差量身份门拒绝。",
+      "The previous candidate failed the deterministic dialogue-delta identity gate. ",
+      "Le candidat précédent a échoué au contrôle déterministe d'identité des modifications de dialogue. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Identitätsprüfung der Dialogänderungen. ",
+      "Il candidato precedente non ha superato il controllo deterministico dell'identità delle modifiche ai dialoghi. ",
+      "El candidato anterior falló el control determinista de identidad de los cambios de diálogo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor380",
+      "为避免把 stable key、数组下标或样例数字误当差量序号，系统已冻结本幕序号闭集。",
+      "The system has frozen this act's ordinal set to prevent stable keys, array indexes or sample numbers from being mistaken for delta ordinals. ",
+      "Le système a figé l'ensemble des numéros de cet acte pour éviter de confondre clés stables, indices de tableau ou nombres d'exemple avec les numéros des modifications. ",
+      "Das System hat die Ordnungsnummernmenge dieses Akts eingefroren, damit stabile Schlüssel, Array-Indizes oder Beispielzahlen nicht als Änderungsnummern verwendet werden. ",
+      "Il sistema ha congelato l'insieme degli ordinali dell'atto per evitare di confondere chiavi stabili, indici di array o numeri d'esempio con gli ordinali delle modifiche. ",
+      "El sistema ha congelado el conjunto de ordinales del acto para evitar que claves estables, índices de arrays o números de ejemplo se confundan con ordinales de cambios. "
+    ],
+    [
+      "domain:product-production",
+      "/executor381",
+      "本次输出仍必须是完整 JSON，但差量数组只能引用输入中已经冻结的从 1 开始序号；严禁输出 choiceKey、beatKey、数组下标 0 或猜测序号。",
+      "Still output complete JSON, but delta arrays may reference only the frozen one-based ordinals in the input. Never output choiceKey, beatKey, array index 0 or guessed ordinals. ",
+      "Produisez toujours un JSON complet, mais les tableaux de modifications ne peuvent citer que les numéros figés de l'entrée, à partir de 1. Ne produisez jamais choiceKey, beatKey, l'indice de tableau 0 ou des numéros devinés. ",
+      "Gib weiterhin vollständiges JSON aus, aber Änderungsarrays dürfen nur die eingefrorenen, bei 1 beginnenden Eingabenummern referenzieren. Niemals choiceKey, beatKey, Array-Index 0 oder erratene Nummern ausgeben. ",
+      "Produci comunque un JSON completo, ma gli array delle modifiche possono citare solo gli ordinali congelati nell'input, a partire da 1. Non produrre mai choiceKey, beatKey, l'indice di array 0 o ordinali indovinati. ",
+      "Devuelve un JSON completo, pero los arrays de cambios solo pueden citar los ordinales congelados de la entrada, desde 1. Nunca incluyas choiceKey, beatKey, el índice 0 de array ni ordinales adivinados. "
+    ],
+    [
+      "domain:product-production",
+      "/executor382",
+      "choiceReviews[].choiceOrdinal 合法闭集={p0}；若某项无法逐字对应这个闭集就删除该 review，不得新增选择。",
+      "Allowed closed set for choiceReviews[].choiceOrdinal: {p0}. Delete any review that cannot match it exactly; do not add choices. ",
+      "Ensemble fermé autorisé pour choiceReviews[].choiceOrdinal : {p0}. Supprimez tout review ne pouvant y correspondre exactement ; n'ajoutez pas de choix. ",
+      "Zulässige abgeschlossene Menge für choiceReviews[].choiceOrdinal: {p0}. Lösche jedes review ohne exakte Entsprechung; keine choices hinzufügen. ",
+      "Insieme chiuso consentito per choiceReviews[].choiceOrdinal: {p0}. Elimina ogni review che non vi corrisponda esattamente; non aggiungere scelte. ",
+      "Conjunto cerrado permitido para choiceReviews[].choiceOrdinal: {p0}. Elimina todo review que no coincida exactamente; no añadas elecciones. "
+    ],
+    [
+      "domain:product-production",
+      "/executor383",
+      "beatReviews[].beatOrdinal 合法闭集={p0}；若某项无法逐字对应这个闭集就删除该 review，不得新增对白。",
+      "Allowed closed set for beatReviews[].beatOrdinal: {p0}. Delete any review that cannot match it exactly; do not add dialogue beats. ",
+      "Ensemble fermé autorisé pour beatReviews[].beatOrdinal : {p0}. Supprimez tout review ne pouvant y correspondre exactement ; n'ajoutez pas de beats de dialogue. ",
+      "Zulässige abgeschlossene Menge für beatReviews[].beatOrdinal: {p0}. Lösche jedes review ohne exakte Entsprechung; keine Dialog-beats hinzufügen. ",
+      "Insieme chiuso consentito per beatReviews[].beatOrdinal: {p0}. Elimina ogni review che non vi corrisponda esattamente; non aggiungere beat di dialogo. ",
+      "Conjunto cerrado permitido para beatReviews[].beatOrdinal: {p0}. Elimina todo review que no coincida exactamente; no añadas beats de diálogo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor384",
+      "reviewedCharacterCount、reviewedBeatCount、reviewedChoiceCount 仍逐字复制 reviewContract；合法序号闭集只约束需要修订的差量项，不要求为无需修改的条目输出 keep review。",
+      "Copy reviewedCharacterCount, reviewedBeatCount and reviewedChoiceCount exactly from reviewContract. The closed ordinal set constrains only deltas requiring revision; do not output keep reviews for unchanged items. ",
+      "Copiez reviewedCharacterCount, reviewedBeatCount et reviewedChoiceCount exactement depuis reviewContract. L'ensemble fermé des numéros ne contraint que les modifications nécessaires ; ne produisez pas de reviews keep pour les éléments inchangés. ",
+      "Kopiere reviewedCharacterCount, reviewedBeatCount und reviewedChoiceCount exakt aus reviewContract. Die abgeschlossene Nummernmenge gilt nur für nötige Änderungen; keine keep-reviews für unveränderte Einträge ausgeben. ",
+      "Copia reviewedCharacterCount, reviewedBeatCount e reviewedChoiceCount esattamente da reviewContract. L'insieme chiuso degli ordinali vincola solo le modifiche necessarie; non produrre review keep per elementi invariati. ",
+      "Copia reviewedCharacterCount, reviewedBeatCount y reviewedChoiceCount exactamente de reviewContract. El conjunto cerrado de ordinales limita solo los cambios necesarios; no incluyas reviews keep de elementos sin cambios. "
+    ],
+    [
+      "domain:product-production",
+      "/executor385",
+      "上一候选把一名角色的整段台词复制给了另一 speakerKey。逐项对照 dialogueBeats[].speakerOrdinal 和 speakerKey；每条 revisedText 只能润色同一 beat 的原意与角色声音，严禁逐字或实质包含另一 speaker 的整段台词。无法安全改写的项必须从 beatReviews 删除并保留冻结原文。",
+      "The previous candidate copied one character's entire line to a different speakerKey. Check dialogueBeats[].speakerOrdinal and speakerKey item by item. Each revisedText may polish only the meaning and character voice of that same beat; it must not reproduce or substantially contain another speaker's whole line. Remove any item that cannot be safely revised from beatReviews and preserve its frozen original. ",
+      "Le candidat précédent a copié la réplique entière d'un personnage vers un autre speakerKey. Vérifiez dialogueBeats[].speakerOrdinal et speakerKey élément par élément. Chaque revisedText ne peut améliorer que le sens et la voix du même beat ; il ne doit ni reproduire ni contenir substantiellement la réplique entière d'un autre locuteur. Retirez de beatReviews tout élément impossible à réviser sans risque et conservez son original figé. ",
+      "Der vorige Kandidat kopierte eine vollständige Figurenäußerung zu einem anderen speakerKey. Prüfe dialogueBeats[].speakerOrdinal und speakerKey einzeln. Jedes revisedText darf nur Sinn und Figurenstimme desselben beats verbessern; es darf die vollständige Äußerung eines anderen Sprechers weder wörtlich noch weitgehend übernehmen. Entferne nicht sicher überarbeitbare Einträge aus beatReviews und erhalte ihren eingefrorenen Originaltext. ",
+      "Il candidato precedente ha copiato l'intera battuta di un personaggio su un altro speakerKey. Controlla dialogueBeats[].speakerOrdinal e speakerKey uno per uno. Ogni revisedText può rifinire solo il significato e la voce del medesimo beat; non deve riprodurre né contenere sostanzialmente l'intera battuta di un altro parlante. Rimuovi da beatReviews gli elementi non revisionabili in sicurezza e conserva l'originale congelato. ",
+      "El candidato anterior copió una intervención completa de un personaje a otro speakerKey. Comprueba dialogueBeats[].speakerOrdinal y speakerKey uno por uno. Cada revisedText solo puede pulir el sentido y la voz del mismo beat; no debe reproducir ni contener sustancialmente una intervención completa de otro hablante. Elimina de beatReviews los elementos que no puedan revisarse con seguridad y conserva su original congelado. "
+    ],
+    [
+      "domain:product-production",
+      "/executor386",
+      "上一候选越过了定量评审合同。",
+      "The previous candidate violated the quantitative review contract. ",
+      "Le candidat précédent a enfreint le contrat quantitatif de revue. ",
+      "Der vorige Kandidat verletzte den quantitativen Prüfvertrag. ",
+      "Il candidato precedente ha violato il contratto quantitativo di revisione. ",
+      "El candidato anterior incumplió el contrato cuantitativo de revisión. "
+    ],
+    [
+      "domain:product-production",
+      "/executor387",
+      "scores 中每个值必须是不带小数、百分号或文字的 JSON 整数 1、2、3、4 或 5；严禁输出 0、6、null 或字符串。",
+      "Every value in scores must be a JSON integer 1, 2, 3, 4 or 5, without decimals, percent signs or words. Do not output 0, 6, null or strings. ",
+      "Chaque valeur de scores doit être un entier JSON 1, 2, 3, 4 ou 5, sans décimales, pourcentages ni texte. Ne produisez pas 0, 6, null ou des chaînes. ",
+      "Jeder Wert in scores muss eine JSON-Ganzzahl 1, 2, 3, 4 oder 5 ohne Dezimalstellen, Prozentzeichen oder Wörter sein. Keine 0, 6, null oder Strings ausgeben. ",
+      "Ogni valore di scores deve essere un intero JSON 1, 2, 3, 4 o 5, senza decimali, percentuali o parole. Non produrre 0, 6, null o stringhe. ",
+      "Cada valor de scores debe ser un entero JSON 1, 2, 3, 4 o 5, sin decimales, porcentajes ni palabras. No incluyas 0, 6, null ni cadenas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor388",
+      "issues 必须为 0–20 条；若证据超过 20 条，优先保留影响可玩闭环的 blocking 问题，再按同一 owningKey 合并重复问题，绝不得输出第 21 条。",
+      "issues must contain 0–20 items. If evidence exceeds 20, prioritize blocking issues affecting a complete playable flow, then merge duplicates under the same owningKey. Never output a 21st item. ",
+      "issues doit contenir 0–20 éléments. Au-delà de 20 preuves, privilégiez les problèmes blocking affectant un parcours jouable complet, puis fusionnez les doublons du même owningKey. Ne produisez jamais de 21e élément. ",
+      "issues muss 0–20 Einträge enthalten. Bei mehr als 20 Belegen haben blocking-Probleme Vorrang, die einen vollständigen spielbaren Ablauf beeinträchtigen; fasse danach Duplikate je owningKey zusammen. Niemals einen 21. Eintrag ausgeben. ",
+      "issues deve contenere 0–20 elementi. Se le prove superano 20, privilegia i problemi blocking che compromettono un percorso giocabile completo, poi unisci i duplicati con lo stesso owningKey. Non produrre mai un 21º elemento. ",
+      "issues debe contener 0–20 elementos. Si hay más de 20 pruebas, prioriza problemas blocking que afecten a un recorrido jugable completo y fusiona los duplicados del mismo owningKey. Nunca incluyas un elemento 21. "
+    ],
+    [
+      "domain:product-production",
+      "/executor389",
+      "上一候选已被确定性补充任务合同门拒绝；本次必须重新输出完整 JSON，不得局部补丁或解释。",
+      "The previous candidate failed the deterministic supplemental-quest contract gate. Resubmit complete JSON, without partial patches or explanations. ",
+      "Le candidat précédent a échoué au contrôle déterministe du contrat des quêtes supplémentaires. Renvoyez un JSON complet, sans correctifs partiels ni explications. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Vertragsprüfung für Zusatzaufgaben. Reiche vollständiges JSON ohne Teilkorrekturen oder Erklärungen erneut ein. ",
+      "Il candidato precedente non ha superato il controllo deterministico del contratto delle missioni supplementari. Reinvia un JSON completo, senza patch parziali o spiegazioni. ",
+      "El candidato anterior falló el control determinista del contrato de misiones complementarias. Vuelve a enviar un JSON completo, sin parches parciales ni explicaciones. "
+    ],
+    [
+      "domain:product-production",
+      "/executor390",
+      "根对象必须且只能含 schema、version、bundleKind、entries 四个字段，严禁根级 key 或 locations；",
+      "The root object must contain exactly schema, version, bundleKind and entries. Root-level key or locations is forbidden. ",
+      "L'objet racine doit contenir exactement schema, version, bundleKind et entries. Les champs key ou locations à la racine sont interdits. ",
+      "Das Wurzelobjekt muss exakt schema, version, bundleKind und entries enthalten. key oder locations auf Wurzelebene sind verboten. ",
+      "L'oggetto radice deve contenere esattamente schema, version, bundleKind e entries. key o locations a livello radice sono vietati. ",
+      "El objeto raíz debe contener exactamente schema, version, bundleKind y entries. Se prohíben key o locations en la raíz. "
+    ],
+    [
+      "domain:product-production",
+      "/executor391",
+      "上一候选的根级额外字段={p0}，必须全部删除；",
+      "Remove all extra root fields from the previous candidate: {p0}. ",
+      "Supprimez tous les champs racine superflus du candidat précédent : {p0}. ",
+      "Entferne alle zusätzlichen Wurzelfelder des vorigen Kandidaten: {p0}. ",
+      "Rimuovi tutti i campi radice aggiuntivi del candidato precedente: {p0}. ",
+      "Elimina todos los campos raíz adicionales del candidato anterior: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor392",
+      "上一候选缺少的根级字段={p0}，必须全部补齐；",
+      "Supply all root fields missing from the previous candidate: {p0}. ",
+      "Ajoutez tous les champs racine manquants du candidat précédent : {p0}. ",
+      "Ergänze alle fehlenden Wurzelfelder des vorigen Kandidaten: {p0}. ",
+      "Aggiungi tutti i campi radice mancanti del candidato precedente: {p0}. ",
+      "Añade todos los campos raíz ausentes del candidato anterior: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor393",
+      "每个 entry 必须且只能含 key、title、description、hook、stages、rewardExperience、rewardCurrency；每个 stage 必须且只能含 key、title、objective、locationOrdinal、actionKind、abilityKey、difficulty、successText、costlySuccessText、failureText、timeCostMinutes。",
+      "Each entry must contain exactly key, title, description, hook, stages, rewardExperience and rewardCurrency. Each stage must contain exactly key, title, objective, locationOrdinal, actionKind, abilityKey, difficulty, successText, costlySuccessText, failureText and timeCostMinutes. ",
+      "Chaque entry doit contenir exactement key, title, description, hook, stages, rewardExperience et rewardCurrency. Chaque stage doit contenir exactement key, title, objective, locationOrdinal, actionKind, abilityKey, difficulty, successText, costlySuccessText, failureText et timeCostMinutes. ",
+      "Jeder entry muss exakt key, title, description, hook, stages, rewardExperience und rewardCurrency enthalten. Jeder stage muss exakt key, title, objective, locationOrdinal, actionKind, abilityKey, difficulty, successText, costlySuccessText, failureText und timeCostMinutes enthalten. ",
+      "Ogni entry deve contenere esattamente key, title, description, hook, stages, rewardExperience e rewardCurrency. Ogni stage deve contenere esattamente key, title, objective, locationOrdinal, actionKind, abilityKey, difficulty, successText, costlySuccessText, failureText e timeCostMinutes. ",
+      "Cada entry debe contener exactamente key, title, description, hook, stages, rewardExperience y rewardCurrency. Cada stage debe contener exactamente key, title, objective, locationOrdinal, actionKind, abilityKey, difficulty, successText, costlySuccessText, failureText y timeCostMinutes. "
+    ],
+    [
+      "domain:product-production",
+      "/executor394",
+      "逐项检查每个 stages[].actionKind，它必须逐字是 inspect、attempt、use、quest-action 四者之一；exploration、investigate、talk、move 等近义词均非法，必须按该阶段的实际动作改成四个登记值之一。",
+      "Check every stages[].actionKind: it must be exactly inspect, attempt, use or quest-action. Synonyms such as exploration, investigate, talk or move are invalid; choose one of the four registered values according to the stage's actual action. ",
+      "Vérifiez chaque stages[].actionKind : il doit être exactement inspect, attempt, use ou quest-action. Les synonymes tels que exploration, investigate, talk ou move sont invalides ; choisissez l'une des quatre valeurs enregistrées selon l'action réelle de l'étape. ",
+      "Prüfe jedes stages[].actionKind: Es muss exakt inspect, attempt, use oder quest-action sein. Synonyme wie exploration, investigate, talk oder move sind ungültig; wähle anhand der tatsächlichen Handlung einen der vier registrierten Werte. ",
+      "Controlla ogni stages[].actionKind: deve essere esattamente inspect, attempt, use o quest-action. Sinonimi come exploration, investigate, talk o move non sono validi; scegli uno dei quattro valori registrati in base all'azione effettiva della fase. ",
+      "Comprueba cada stages[].actionKind: debe ser exactamente inspect, attempt, use o quest-action. Sinónimos como exploration, investigate, talk o move no son válidos; elige uno de los cuatro valores registrados según la acción real de la etapa. "
+    ],
+    [
+      "domain:product-production",
+      "/executor395",
+      "上一候选条目不足。entries 必须恰好包含 {p0} 个完整对象；先一次性建立 {p1} 个互不重复的 entry 骨架并逐项核对 key，再填写每个 entry 的全部阶段，严禁只提交前两条、用摘要代替后续条目或删除条目来减少工作量。",
+      "The previous candidate had too few entries. entries must contain exactly {p0} complete objects. First create {p1} distinct entry skeletons at once and verify their keys, then fill every entry's stages. Do not submit only the first two, summarize later entries or delete entries to reduce the work. ",
+      "Le candidat précédent contenait trop peu d'entrées. entries doit contenir exactement {p0} objets complets. Créez d'abord d'un coup {p1} structures entry distinctes et vérifiez leurs clés, puis remplissez toutes leurs étapes. Ne soumettez pas seulement les deux premières, ne résumez pas les suivantes et ne supprimez pas d'entrées pour réduire le travail. ",
+      "Der vorige Kandidat enthielt zu wenige Einträge. entries muss exakt {p0} vollständige Objekte enthalten. Lege zuerst alle {p1} unterschiedlichen entry-Grundgerüste an und prüfe ihre Schlüssel, danach sämtliche stages jedes Eintrags. Nicht nur die ersten zwei abgeben, spätere Einträge zusammenfassen oder zur Arbeitsersparnis löschen. ",
+      "Il candidato precedente aveva troppo poche voci. entries deve contenere esattamente {p0} oggetti completi. Crea prima insieme {p1} strutture entry distinte e verificane le chiavi, poi compila tutte le fasi di ogni voce. Non inviare solo le prime due, riassumere le successive o eliminare voci per ridurre il lavoro. ",
+      "El candidato anterior tenía pocas entradas. entries debe contener exactamente {p0} objetos completos. Primero crea de una vez {p1} estructuras entry distintas y verifica sus claves; después completa todas las etapas de cada entrada. No entregues solo las dos primeras, resumas las posteriores ni elimines entradas para reducir el trabajo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor396",
+      "修复后仍由同一严格 parser 验收；不得删除条目或阶段来回避错误。",
+      "The same strict parser still validates the repair. Do not delete entries or stages to evade errors. ",
+      "Le même parseur strict vérifie toujours la correction. Ne supprimez pas d'entrées ou d'étapes pour contourner les erreurs. ",
+      "Derselbe strenge Parser prüft weiterhin die Korrektur. Keine Einträge oder Stufen löschen, um Fehler zu umgehen. ",
+      "Lo stesso parser rigoroso verifica la correzione. Non eliminare voci o fasi per aggirare gli errori. ",
+      "El mismo analizador estricto sigue validando la corrección. No elimines entradas ni etapas para eludir errores. "
+    ],
+    [
+      "domain:product-production",
+      "/executor397",
+      "上一候选已被确定性冻结引用门拒绝；本次重试的唯一合法冻结引用映射={p0}。",
+      "The previous candidate failed the deterministic frozen-reference gate. The only valid frozen reference mapping for this retry is {p0}. ",
+      "Le candidat précédent a échoué au contrôle déterministe des références figées. La seule correspondance de références figées autorisée pour cette tentative est {p0}. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Prüfung eingefrorener Referenzen. Die einzige gültige eingefrorene Referenzzuordnung für diesen Versuch ist {p0}. ",
+      "Il candidato precedente non ha superato il controllo deterministico dei riferimenti congelati. L'unica mappatura valida dei riferimenti congelati per questo tentativo è {p0}. ",
+      "El candidato anterior falló el control determinista de referencias congeladas. La única correspondencia válida de referencias congeladas para este intento es {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor398",
+      "stable key 是不可改写的机器身份：必须从 owningKeys 对应数组逐字复制，包括所有前导零和完整层级；不得把 option.006.3 缩写成 option.6.3，不得把 decision.005 改写为 decision.5、decision.5.1 或 decision.5.2，也不得给 objective/alternative/ending 拼接自造的 effect/序号后缀。",
+      "A stable key is an immutable machine identity. Copy it verbatim from the corresponding owningKeys array, preserving all leading zeros and hierarchy. Never shorten option.006.3 to option.6.3, change decision.005 to decision.5, decision.5.1 or decision.5.2, or append invented effect/ordinal suffixes to objective/alternative/ending. ",
+      "Une clé stable est une identité machine immuable. Copiez-la à l'identique depuis le tableau owningKeys correspondant, avec tous les zéros initiaux et la hiérarchie complète. Ne raccourcissez pas option.006.3 en option.6.3, ne transformez pas decision.005 en decision.5, decision.5.1 ou decision.5.2 et n'ajoutez pas de suffixes effect/numéro inventés à objective/alternative/ending. ",
+      "Ein stabiler Schlüssel ist eine unveränderliche Maschinenidentität. Kopiere ihn wortgetreu aus dem passenden owningKeys-Array, einschließlich führender Nullen und vollständiger Hierarchie. option.006.3 nicht zu option.6.3 kürzen, decision.005 nicht zu decision.5, decision.5.1 oder decision.5.2 ändern und keine erfundenen effect-/Nummernsuffixe an objective/alternative/ending anhängen. ",
+      "Una chiave stabile è un'identità macchina immutabile. Copiala alla lettera dal relativo array owningKeys, mantenendo zeri iniziali e gerarchia completa. Non abbreviare option.006.3 in option.6.3, cambiare decision.005 in decision.5, decision.5.1 o decision.5.2, né aggiungere suffissi effect/ordinali inventati a objective/alternative/ending. ",
+      "Una clave estable es una identidad de máquina inmutable. Cópiala literalmente del array owningKeys correspondiente, con todos los ceros iniciales y la jerarquía completa. No abrevies option.006.3 como option.6.3, cambies decision.005 por decision.5, decision.5.1 o decision.5.2 ni añadas sufijos effect/ordinales inventados a objective/alternative/ending. "
+    ],
+    [
+      "domain:product-production",
+      "/executor399",
+      "英文机器前缀不能当普通概念单独书写：不得出现裸词 choice、decision、scene、ending、option、objective 或 alternative；表达概念时必须写中文“选择、决策、场景、结局、选项、目标、方案”，引用身份时必须逐字写完整登记 key。",
+      "Distinguish ordinary concepts from machine references. When identifying a specific choice, decision, scene, ending, option, objective or alternative, copy its complete registered key verbatim; a generic concept word cannot substitute for that identity. ",
+      "Distinguez les concepts ordinaires des références machine. Pour identifier un choix, une décision, une scène, une fin, une option, un objectif ou une alternative précis, copiez sa clé enregistrée complète à l'identique ; un terme générique ne peut remplacer cette identité. ",
+      "Unterscheide allgemeine Begriffe von Maschinenreferenzen. Kopiere beim Bezug auf eine konkrete Auswahl, Entscheidung, Szene, ein Ende, eine Option, ein Ziel oder eine Alternative den vollständigen registrierten Schlüssel wortgetreu; ein allgemeiner Begriff ersetzt diese Identität nicht. ",
+      "Distingui i concetti comuni dai riferimenti macchina. Per identificare una scelta, decisione, scena, finale, opzione, obiettivo o alternativa specifici, copia alla lettera la chiave registrata completa; un termine generico non può sostituire tale identità. ",
+      "Distingue los conceptos comunes de las referencias de máquina. Para identificar una elección, decisión, escena, final, opción, objetivo o alternativa concretos, copia literalmente su clave registrada completa; un término genérico no sustituye esa identidad. "
+    ],
+    [
+      "domain:product-production",
+      "/executor400",
+      "每个 issue 在 detail 与 recommendation 中出现的每一个 scene/ending/choice/decision/option/objective/alternative key 都必须先在上述映射中精确找到；找不到就删除该引用及依赖它的结论，绝不能近似修正、猜测或补号。",
+      "Every scene/ending/choice/decision/option/objective/alternative key in each issue's detail and recommendation must first be found exactly in this mapping. If absent, delete the reference and any conclusion depending on it. Do not approximate, guess or fill in numbers. ",
+      "Chaque clé scene/ending/choice/decision/option/objective/alternative présente dans detail et recommendation d'une issue doit d'abord être retrouvée exactement dans cette correspondance. Sinon, supprimez la référence et toute conclusion qui en dépend. N'approximez, ne devinez et ne complétez pas les numéros. ",
+      "Jeder scene/ending/choice/decision/option/objective/alternative-Schlüssel in detail und recommendation eines issues muss exakt in dieser Zuordnung vorkommen. Fehlt er, entferne die Referenz und davon abhängige Aussagen. Keine Annäherungen, Vermutungen oder ergänzten Nummern. ",
+      "Ogni chiave scene/ending/choice/decision/option/objective/alternative presente in detail e recommendation di un'issue deve prima essere trovata esattamente nella mappatura. Se manca, elimina il riferimento e ogni conclusione dipendente. Non approssimare, indovinare o completare numeri. ",
+      "Cada clave scene/ending/choice/decision/option/objective/alternative de detail y recommendation de un issue debe encontrarse exactamente en esta correspondencia. Si falta, elimina la referencia y toda conclusión dependiente. No aproximes, adivines ni completes números. "
+    ],
+    [
+      "domain:product-production",
+      "/executor401",
+      "若需要引用具体 beat，必须从 readOnlyBeatKeysByNode 中对应 nodeKey 的 beatKeys 逐字复制；严禁把场景 key、字段名和序号拼成 scene.001.beat.005 一类不存在的伪 key。beatKey 只是只读证据，不得作为 owningKey；owningKey 仍使用该 beat 所属的 sceneKey。",
+      "For a specific beat, copy beatKeys verbatim from readOnlyBeatKeysByNode for its nodeKey. Never concatenate scene keys, field names and ordinals into nonexistent keys such as scene.001.beat.005. beatKey is read-only evidence, never owningKey; use the beat's containing sceneKey as owningKey. ",
+      "Pour un beat précis, copiez beatKeys à l'identique depuis readOnlyBeatKeysByNode pour son nodeKey. N'assemblez jamais clés de scène, noms de champ et numéros en clés inexistantes telles que scene.001.beat.005. beatKey est une preuve en lecture seule, jamais owningKey ; utilisez le sceneKey de sa scène comme owningKey. ",
+      "Kopiere für einen konkreten beat die beatKeys wortgetreu aus readOnlyBeatKeysByNode seines nodeKey. Erzeuge durch Verketten von Szenenschlüsseln, Feldnamen und Nummern keine nicht existierenden Schlüssel wie scene.001.beat.005. beatKey ist nur schreibgeschützter Beleg, nie owningKey; verwende den übergeordneten sceneKey als owningKey. ",
+      "Per un beat specifico, copia beatKeys alla lettera da readOnlyBeatKeysByNode del relativo nodeKey. Non concatenare chiavi di scena, nomi di campo e ordinali in chiavi inesistenti come scene.001.beat.005. beatKey è una prova di sola lettura, mai owningKey; usa come owningKey il sceneKey della scena contenente. ",
+      "Para un beat concreto, copia beatKeys literalmente de readOnlyBeatKeysByNode de su nodeKey. Nunca unas claves de escena, nombres de campos y ordinales para inventar claves como scene.001.beat.005. beatKey es prueba de solo lectura, nunca owningKey; usa el sceneKey de su escena como owningKey. "
+    ],
+    [
+      "domain:product-production",
+      "/executor402",
+      "凡在 issue 中声称 choice 的 sourceNodeKey/targetNodeKey、decision.sceneKey、decision 拥有的 optionKey、objective.sceneKeys，或 objective 拥有的 alternativeKey，都必须与该映射逐字相等；不得拼接、派生、翻译或猜测 key。alternative 自身不拥有 sceneKey。",
+      "Any issue claim about a choice's sourceNodeKey/targetNodeKey, decision.sceneKey, a decision's optionKey, objective.sceneKeys or an objective's alternativeKey must match this mapping verbatim. Do not concatenate, derive, translate or guess keys. An alternative does not own sceneKey. ",
+      "Toute affirmation d'une issue sur sourceNodeKey/targetNodeKey d'un choice, decision.sceneKey, l'optionKey d'une décision, objective.sceneKeys ou l'alternativeKey d'un objectif doit correspondre à cette table à l'identique. N'assemblez, ne dérivez, ne traduisez ni ne devinez les clés. Une alternative ne possède pas sceneKey. ",
+      "Jede Aussage eines issues über sourceNodeKey/targetNodeKey einer choice, decision.sceneKey, den optionKey einer Entscheidung, objective.sceneKeys oder den alternativeKey eines Ziels muss dieser Zuordnung wortgetreu entsprechen. Schlüssel weder verketten, ableiten, übersetzen noch erraten. Eine alternative besitzt keinen sceneKey. ",
+      "Ogni affermazione di un'issue su sourceNodeKey/targetNodeKey di un choice, decision.sceneKey, l'optionKey di una decisione, objective.sceneKeys o l'alternativeKey di un obiettivo deve corrispondere alla mappatura alla lettera. Non concatenare, derivare, tradurre o indovinare chiavi. Un'alternative non possiede sceneKey. ",
+      "Toda afirmación de un issue sobre sourceNodeKey/targetNodeKey de un choice, decision.sceneKey, el optionKey de una decisión, objective.sceneKeys o el alternativeKey de un objetivo debe coincidir literalmente con esta correspondencia. No unas, derives, traduzcas ni adivines claves. Una alternative no posee sceneKey. "
+    ],
+    [
+      "domain:product-production",
+      "/executor403",
+      "若上一问题依赖错误绑定或未登记 key，必须根据真实映射重新判断；无法由真实证据成立时删除该 issue，不得只替换 key 后保留原结论。",
+      "If a previous issue relied on a wrong binding or unregistered key, reassess it using the real mapping. Delete it if real evidence cannot support it; do not simply replace the key and retain the conclusion. ",
+      "Si une issue précédente reposait sur un lien erroné ou une clé non enregistrée, réévaluez-la avec la vraie correspondance. Supprimez-la si les preuves réelles ne l'étayent pas ; ne conservez pas la conclusion en remplaçant seulement la clé. ",
+      "Beruhte ein voriges issue auf falscher Zuordnung oder unregistriertem Schlüssel, bewerte es anhand der tatsächlichen Zuordnung neu. Lösche es ohne tragfähige reale Belege; nicht bloß den Schlüssel ersetzen und die Aussage beibehalten. ",
+      "Se un'issue precedente si basava su un legame errato o una chiave non registrata, rivalutala usando la mappatura reale. Eliminala se le prove reali non la sostengono; non limitarti a sostituire la chiave mantenendo la conclusione. ",
+      "Si un issue anterior se basaba en un vínculo erróneo o una clave no registrada, reevalúalo con la correspondencia real. Elimínalo si las pruebas reales no lo sustentan; no sustituyas solo la clave conservando la conclusión. "
+    ],
+    [
+      "domain:product-production",
+      "/executor404",
+      "提交后仍由原冻结身份校验器复核，本指令不改写、补齐或过滤模型输出。",
+      "The original frozen-identity validator still checks the submission. This instruction does not rewrite, complete or filter model output. ",
+      "Le validateur initial des identités figées vérifie toujours la soumission. Cette instruction ne réécrit, ne complète ni ne filtre la sortie du modèle. ",
+      "Der ursprüngliche Prüfer eingefrorener Identitäten prüft weiterhin die Abgabe. Diese Anweisung schreibt Modellausgaben weder um, ergänzt noch filtert sie. ",
+      "Il validatore originale delle identità congelate verifica ancora l'invio. Questa istruzione non riscrive, completa o filtra l'output del modello. ",
+      "El validador original de identidades congeladas sigue comprobando la entrega. Esta instrucción no reescribe, completa ni filtra la salida del modelo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor405",
+      "上一候选的 issue 对象字段集合被严格 parser 拒绝={p0}。",
+      "The strict parser rejected the previous candidate's issue field set: {p0}. ",
+      "Le parseur strict a rejeté l'ensemble de champs des issues du candidat précédent : {p0}. ",
+      "Der strenge Parser lehnte die issue-Feldmenge des vorigen Kandidaten ab: {p0}. ",
+      "Il parser rigoroso ha rifiutato l'insieme di campi delle issue del candidato precedente: {p0}. ",
+      "El analizador estricto rechazó el conjunto de campos de los issues del candidato anterior: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor406",
+      "本次输出前逐条检查 issues：每个对象必须恰好且同时包含 severity、artifactKey、detail、recommendation 四个字段，四个都不得省略；尤其 recommendation 即使与 detail 接近也必须给出。",
+      "Before output, check every issues object: it must contain exactly severity, artifactKey, detail and recommendation, with none omitted. In particular, supply recommendation even when it resembles detail. ",
+      "Avant de produire la sortie, vérifiez chaque objet de issues : il doit contenir exactement severity, artifactKey, detail et recommendation, sans omission. Fournissez notamment recommendation même si elle ressemble à detail. ",
+      "Prüfe vor der Ausgabe jedes Objekt in issues: Es muss exakt severity, artifactKey, detail und recommendation enthalten, ohne Auslassung. Insbesondere recommendation auch dann angeben, wenn es detail ähnelt. ",
+      "Prima dell'output, controlla ogni oggetto di issues: deve contenere esattamente severity, artifactKey, detail e recommendation, senza omissioni. Fornisci recommendation anche quando somiglia a detail. ",
+      "Antes de generar la salida, comprueba cada objeto de issues: debe contener exactamente severity, artifactKey, detail y recommendation, sin omisiones. Incluye recommendation incluso cuando se parezca a detail. "
+    ],
+    [
+      "domain:product-production",
+      "/executor407",
+      "不得使用 fieldPath、ownerArtifactKey、evidence、reason 等替代字段，不得输出只有三字段的 issue。",
+      "Do not substitute fields such as fieldPath, ownerArtifactKey, evidence or reason, or output an issue with only three fields. ",
+      "Ne substituez pas de champs tels que fieldPath, ownerArtifactKey, evidence ou reason et ne produisez pas d'issue à trois champs seulement. ",
+      "Keine Ersatzfelder wie fieldPath, ownerArtifactKey, evidence oder reason verwenden und kein issue mit nur drei Feldern ausgeben. ",
+      "Non usare campi sostitutivi come fieldPath, ownerArtifactKey, evidence o reason e non produrre un'issue con soli tre campi. ",
+      "No sustituyas campos por fieldPath, ownerArtifactKey, evidence o reason ni incluyas un issue con solo tres campos. "
+    ],
+    [
+      "domain:product-production",
+      "/executor408",
+      "上一候选已被确定性字段权威门拒绝；本次重试的主线目标权威映射={p0}。",
+      "The previous candidate failed the deterministic field-authority gate. The authoritative main-objective mapping for this retry is {p0}. ",
+      "Le candidat précédent a échoué au contrôle déterministe d'autorité des champs. La correspondance faisant autorité pour les objectifs principaux de cette tentative est {p0}. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Feldzuständigkeitsprüfung. Die maßgebliche Hauptzielzuordnung für diesen Versuch ist {p0}. ",
+      "Il candidato precedente non ha superato il controllo deterministico dell'autorità dei campi. La mappatura autorevole degli obiettivi principali per questo tentativo è {p0}. ",
+      "El candidato anterior falló el control determinista de autoridad de campos. La correspondencia autorizada de objetivos principales para este intento es {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor409",
+      "sceneKeys 与 locationOrdinal 只属于父 objective；alternative 只拥有 key、actionKind、targetCharacterKey、cost、success/failure consequence 与 persistentEffectKeys，绝不拥有 sceneKey 或 locationOrdinal。",
+      "sceneKeys and locationOrdinal belong only to the parent objective. An alternative owns only key, actionKind, targetCharacterKey, cost, success/failure consequence and persistentEffectKeys, never sceneKey or locationOrdinal. ",
+      "sceneKeys et locationOrdinal appartiennent uniquement à l'objective parent. Une alternative ne possède que key, actionKind, targetCharacterKey, cost, les conséquences de réussite/échec et persistentEffectKeys, jamais sceneKey ou locationOrdinal. ",
+      "sceneKeys und locationOrdinal gehören nur zum übergeordneten objective. Eine alternative besitzt nur key, actionKind, targetCharacterKey, cost, Erfolgs-/Misserfolgsfolgen und persistentEffectKeys, niemals sceneKey oder locationOrdinal. ",
+      "sceneKeys e locationOrdinal appartengono solo all'objective padre. Un'alternative possiede solo key, actionKind, targetCharacterKey, cost, conseguenze di successo/fallimento e persistentEffectKeys, mai sceneKey o locationOrdinal. ",
+      "sceneKeys y locationOrdinal pertenecen solo al objective padre. Una alternative solo posee key, actionKind, targetCharacterKey, cost, consecuencias de éxito/fracaso y persistentEffectKeys, nunca sceneKey ni locationOrdinal. "
+    ],
+    [
+      "domain:product-production",
+      "/executor410",
+      "questScript.mainObjectives[].sceneKey 属于目标脚本包装层，不属于其嵌套 alternatives。",
+      "questScript.mainObjectives[].sceneKey belongs to the objective-script wrapper, not its nested alternatives. ",
+      "questScript.mainObjectives[].sceneKey appartient à l'enveloppe du script d'objectif, et non à ses alternatives imbriquées. ",
+      "questScript.mainObjectives[].sceneKey gehört zur Zielskripthülle, nicht zu deren verschachtelten alternatives. ",
+      "questScript.mainObjectives[].sceneKey appartiene all'involucro dello script dell'obiettivo, non alle alternatives annidate. ",
+      "questScript.mainObjectives[].sceneKey pertenece al envoltorio del guion del objetivo, no a sus alternatives anidadas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor411",
+      "不得在 detail 或 recommendation 中写 alternative.some-key.sceneKey、alternative.some-key.locationOrdinal、alternatives[n].sceneKey 或 alternatives[n].locationOrdinal。",
+      "Do not write alternative.some-key.sceneKey, alternative.some-key.locationOrdinal, alternatives[n].sceneKey or alternatives[n].locationOrdinal in detail or recommendation. ",
+      "N'écrivez pas alternative.some-key.sceneKey, alternative.some-key.locationOrdinal, alternatives[n].sceneKey ou alternatives[n].locationOrdinal dans detail ou recommendation. ",
+      "Schreibe weder alternative.some-key.sceneKey, alternative.some-key.locationOrdinal, alternatives[n].sceneKey noch alternatives[n].locationOrdinal in detail oder recommendation. ",
+      "Non scrivere alternative.some-key.sceneKey, alternative.some-key.locationOrdinal, alternatives[n].sceneKey o alternatives[n].locationOrdinal in detail o recommendation. ",
+      "No escribas alternative.some-key.sceneKey, alternative.some-key.locationOrdinal, alternatives[n].sceneKey ni alternatives[n].locationOrdinal en detail o recommendation. "
+    ],
+    [
+      "domain:product-production",
+      "/executor412",
+      "若上一问题只能依赖这些不存在的字段成立，必须重新检查真实投影并删除该 issue；不得把同一结论换一种字段路径继续输出。原字段权威校验器仍会完整复核。",
+      "If a previous issue depends entirely on these nonexistent fields, recheck the actual projection and delete it. Do not reissue the same conclusion under another field path. The original field-authority validator still checks everything. ",
+      "Si une issue précédente dépend entièrement de ces champs inexistants, revérifiez la projection réelle et supprimez-la. Ne reproduisez pas la même conclusion sous un autre chemin de champ. Le validateur initial d'autorité des champs vérifie toujours l'ensemble. ",
+      "Hängt ein voriges issue nur von diesen nicht existierenden Feldern ab, prüfe die tatsächliche Projektion erneut und lösche es. Dieselbe Aussage nicht unter anderem Feldpfad erneut ausgeben. Der ursprüngliche Feldzuständigkeitsprüfer prüft weiterhin alles. ",
+      "Se un'issue precedente dipende interamente da questi campi inesistenti, ricontrolla la proiezione reale ed eliminala. Non riproporre la stessa conclusione con un altro percorso di campo. Il validatore originale dell'autorità dei campi verifica ancora tutto. ",
+      "Si un issue anterior depende por completo de estos campos inexistentes, revisa la proyección real y elimínalo. No repitas la misma conclusión con otra ruta de campo. El validador original de autoridad de campos sigue comprobándolo todo. "
+    ],
+    [
+      "domain:product-production",
+      "/executor413",
+      "上一候选被确定性计数门拒绝={p0}；本次 mainObjectiveScripts 必须按顺序逐项建立并完整填写以下精确槽位={p1}。",
+      "The previous candidate failed the deterministic count gate: {p0}. Build and fully fill mainObjectiveScripts in order using exactly these slots: {p1}. ",
+      "Le candidat précédent a échoué au contrôle déterministe de comptage : {p0}. Construisez et remplissez entièrement mainObjectiveScripts dans l'ordre avec exactement ces emplacements : {p1}. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Anzahlprüfung: {p0}. Erstelle und fülle mainObjectiveScripts in Reihenfolge vollständig mit exakt diesen Slots: {p1}. ",
+      "Il candidato precedente non ha superato il controllo deterministico del conteggio: {p0}. Crea e compila integralmente mainObjectiveScripts nell'ordine usando esattamente questi slot: {p1}. ",
+      "El candidato anterior falló el control determinista de recuento: {p0}. Crea y completa mainObjectiveScripts en orden usando exactamente estas posiciones: {p1}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor414",
+      "先生成长度恰好为 {p0} 的对象骨架，逐项复制 objectiveKey、sceneKey，并为每个目标先生成长度恰好等于其 alternativeKeys.length 的 alternatives 骨架，逐项复制 alternativeKeys→alternativeKey，然后才填写 resolution 与三档文本。",
+      "First create exactly {p0} object skeletons, copying objectiveKey and sceneKey item by item. For each objective, first create an alternatives skeleton of exactly alternativeKeys.length items and copy alternativeKeys to alternativeKey in order. Only then fill resolution and all three outcome texts. ",
+      "Créez d'abord exactement {p0} structures d'objet, en copiant objectiveKey et sceneKey élément par élément. Pour chaque objectif, créez d'abord une structure alternatives d'exactement alternativeKeys.length éléments et copiez alternativeKeys vers alternativeKey dans l'ordre. Remplissez ensuite seulement resolution et les trois textes de résultat. ",
+      "Erstelle zuerst exakt {p0} Objektgrundgerüste und kopiere objectiveKey sowie sceneKey einzeln. Lege je Ziel zuerst ein alternatives-Grundgerüst mit exakt alternativeKeys.length Einträgen an und kopiere alternativeKeys in Reihenfolge nach alternativeKey. Fülle erst danach resolution und alle drei Ergebnistexte. ",
+      "Crea prima esattamente {p0} strutture di oggetto, copiando objectiveKey e sceneKey uno per uno. Per ogni obiettivo, crea prima una struttura alternatives di esattamente alternativeKeys.length elementi e copia alternativeKeys in alternativeKey nell'ordine. Solo dopo compila resolution e i tre testi degli esiti. ",
+      "Primero crea exactamente {p0} estructuras de objeto, copiando objectiveKey y sceneKey uno por uno. Para cada objetivo, crea primero una estructura alternatives de exactamente alternativeKeys.length elementos y copia alternativeKeys en alternativeKey en orden. Solo después completa resolution y los tres textos de resultado. "
+    ],
+    [
+      "domain:product-production",
+      "/executor415",
+      "mainObjectiveScripts 中每个目标对象必须且只能含 objectiveKey、sceneKey、alternatives 三个字段；冻结身份清单里的 alternativeKeys 只是告诉你需要展开哪些 alternatives[]，严禁把 alternativeKeys 当作输出字段，也不得省略 alternatives。",
+      "Each objective object in mainObjectiveScripts must contain exactly objectiveKey, sceneKey and alternatives. alternativeKeys in the frozen identity list only specifies which alternatives[] to expand; never output alternativeKeys as a field or omit alternatives. ",
+      "Chaque objet objectif de mainObjectiveScripts doit contenir exactement objectiveKey, sceneKey et alternatives. alternativeKeys dans la liste d'identités figées indique seulement quels alternatives[] développer ; ne produisez jamais le champ alternativeKeys et n'omettez pas alternatives. ",
+      "Jedes Zielobjekt in mainObjectiveScripts muss exakt objectiveKey, sceneKey und alternatives enthalten. alternativeKeys in der eingefrorenen Identitätsliste gibt nur die zu erzeugenden alternatives[] an; alternativeKeys niemals als Feld ausgeben und alternatives nicht auslassen. ",
+      "Ogni oggetto obiettivo di mainObjectiveScripts deve contenere esattamente objectiveKey, sceneKey e alternatives. alternativeKeys nell'elenco delle identità congelate indica solo quali alternatives[] espandere; non produrre alternativeKeys come campo né omettere alternatives. ",
+      "Cada objeto objetivo de mainObjectiveScripts debe contener exactamente objectiveKey, sceneKey y alternatives. alternativeKeys de la lista de identidades congeladas solo indica qué alternatives[] desarrollar; nunca incluyas alternativeKeys como campo ni omitas alternatives. "
+    ],
+    [
+      "domain:product-production",
+      "/executor416",
+      "禁止只修复或只返回上次缺失的那一项；每次候选都必须重新提交上述完整数组。提交前必须实际计算 mainObjectiveScripts.length，并逐项核对 identity 顺序，不得按 stageKey、标题、难度或路线含义二次筛选。",
+      "Do not fix or return only the previously missing item. Every candidate must resubmit the complete array above. Before submitting, actually calculate mainObjectiveScripts.length and check identity order item by item; do not filter again by stageKey, title, difficulty or route meaning. ",
+      "Ne corrigez ou ne renvoyez pas seulement l'élément précédemment manquant. Chaque candidat doit soumettre de nouveau tout le tableau ci-dessus. Avant soumission, calculez réellement mainObjectiveScripts.length et vérifiez l'ordre des identités élément par élément ; ne refiltrez pas par stageKey, titre, difficulté ou sens des routes. ",
+      "Korrigiere oder liefere nicht nur den zuvor fehlenden Eintrag. Jeder Kandidat muss das gesamte obige Array erneut abgeben. Berechne vor der Abgabe tatsächlich mainObjectiveScripts.length und prüfe die Identitätsreihenfolge einzeln; nicht erneut nach stageKey, Titel, Schwierigkeit oder Routenbedeutung filtern. ",
+      "Non correggere o restituire solo l'elemento mancante in precedenza. Ogni candidato deve reinviare l'intero array indicato. Prima dell'invio, calcola effettivamente mainObjectiveScripts.length e verifica l'ordine delle identità uno per uno; non filtrare di nuovo per stageKey, titolo, difficoltà o significato del percorso. ",
+      "No corrijas ni devuelvas solo el elemento que faltaba. Cada candidato debe volver a enviar todo el array anterior. Antes de entregar, calcula realmente mainObjectiveScripts.length y comprueba el orden de identidades uno por uno; no vuelvas a filtrar por stageKey, título, dificultad ni sentido de la ruta. "
+    ],
+    [
+      "domain:product-production",
+      "/executor417",
+      "上一候选被确定性 resolution 门拒绝。本次逐项检查每个 mainObjectiveScripts[].alternatives[]：resolution 对象必须且只能含 mode、abilityKey、difficulty、costlySuccessFloor 四个字段；timeCostMinutes、successText、costlySuccessText、failureForwardText 必须是 alternative 对象中与 resolution 同级的四个字段。不得把任何同级字段嵌进 resolution，也不得把 resolution 的四个字段提升到 alternative。",
+      "The previous candidate failed the deterministic resolution gate. Check every mainObjectiveScripts[].alternatives[]: resolution must contain exactly mode, abilityKey, difficulty and costlySuccessFloor. timeCostMinutes, successText, costlySuccessText and failureForwardText must be siblings of resolution in the alternative object. Do not nest these sibling fields in resolution or move its four fields up into alternative. ",
+      "Le candidat précédent a échoué au contrôle déterministe de resolution. Vérifiez chaque mainObjectiveScripts[].alternatives[] : resolution doit contenir exactement mode, abilityKey, difficulty et costlySuccessFloor. timeCostMinutes, successText, costlySuccessText et failureForwardText doivent être au même niveau que resolution dans alternative. Ne les imbriquez pas dans resolution et ne remontez pas ses quatre champs dans alternative. ",
+      "Der vorige Kandidat scheiterte an der deterministischen resolution-Prüfung. Prüfe jedes mainObjectiveScripts[].alternatives[]: resolution muss exakt mode, abilityKey, difficulty und costlySuccessFloor enthalten. timeCostMinutes, successText, costlySuccessText und failureForwardText müssen im alternative-Objekt auf derselben Ebene wie resolution stehen. Diese Felder weder in resolution verschachteln noch dessen vier Felder nach alternative hochziehen. ",
+      "Il candidato precedente non ha superato il controllo deterministico di resolution. Controlla ogni mainObjectiveScripts[].alternatives[]: resolution deve contenere esattamente mode, abilityKey, difficulty e costlySuccessFloor. timeCostMinutes, successText, costlySuccessText e failureForwardText devono essere allo stesso livello di resolution nell'oggetto alternative. Non annidarli in resolution né spostare i suoi quattro campi in alternative. ",
+      "El candidato anterior falló el control determinista de resolution. Comprueba cada mainObjectiveScripts[].alternatives[]: resolution debe contener exactamente mode, abilityKey, difficulty y costlySuccessFloor. timeCostMinutes, successText, costlySuccessText y failureForwardText deben estar al mismo nivel que resolution en alternative. No los anides en resolution ni traslades sus cuatro campos a alternative. "
+    ],
+    [
+      "domain:product-production",
+      "/executor418",
+      "每个 alternative 对象必须且只能含 alternativeKey、resolution、timeCostMinutes、successText、costlySuccessText、failureForwardText、resourceCosts、recipientCharacterKey 八个字段；这里的失败字段名必须逐字为 failureForwardText，严禁沿用上游任务计划字段 failureForwardConsequence，也不得同时输出两个名称。",
+      "Each alternative must contain exactly eight fields: alternativeKey, resolution, timeCostMinutes, successText, costlySuccessText, failureForwardText, resourceCosts and recipientCharacterKey. The failure field must be named exactly failureForwardText, never the upstream quest-plan field failureForwardConsequence; do not output both names. ",
+      "Chaque alternative doit contenir exactement huit champs : alternativeKey, resolution, timeCostMinutes, successText, costlySuccessText, failureForwardText, resourceCosts et recipientCharacterKey. Le champ d'échec doit s'appeler exactement failureForwardText, jamais failureForwardConsequence du plan de quête amont ; ne produisez pas les deux noms. ",
+      "Jede alternative muss exakt acht Felder enthalten: alternativeKey, resolution, timeCostMinutes, successText, costlySuccessText, failureForwardText, resourceCosts und recipientCharacterKey. Das Misserfolgsfeld muss exakt failureForwardText heißen, niemals wie im vorgelagerten Aufgabenplan failureForwardConsequence; nicht beide Namen ausgeben. ",
+      "Ogni alternative deve contenere esattamente otto campi: alternativeKey, resolution, timeCostMinutes, successText, costlySuccessText, failureForwardText, resourceCosts e recipientCharacterKey. Il campo di fallimento deve chiamarsi esattamente failureForwardText, mai failureForwardConsequence del piano a monte; non produrre entrambi i nomi. ",
+      "Cada alternative debe contener exactamente ocho campos: alternativeKey, resolution, timeCostMinutes, successText, costlySuccessText, failureForwardText, resourceCosts y recipientCharacterKey. El campo de fracaso debe llamarse exactamente failureForwardText, nunca failureForwardConsequence del plan previo; no incluyas ambos nombres. "
+    ],
+    [
+      "domain:product-production",
+      "/executor419",
+      "凡 mode=\"check\" 的 resolution，abilityKey 必须逐字复制系统提示列出的一个已登记能力 key，difficulty 必须是 2–30 的整数，costlySuccessFloor 必须是 1–29 且严格小于 difficulty；这三个字段都禁止为 null。只有 mode=\"automatic\" 才允许后三个字段全部为 null。",
+      "When mode=\"check\", abilityKey must exactly copy a registered ability key listed in the system prompt, difficulty must be an integer 2–30, and costlySuccessFloor must be 1–29 and strictly less than difficulty. None of these three fields may be null. Only mode=\"automatic\" permits all three to be null. ",
+      "Si mode=\"check\", abilityKey doit reprendre exactement une clé de capacité enregistrée de l'instruction système, difficulty doit être un entier 2–30 et costlySuccessFloor doit être 1–29, strictement inférieur à difficulty. Aucun de ces trois champs ne peut être null. Seul mode=\"automatic\" autorise les trois à être null. ",
+      "Bei mode=\"check\" muss abilityKey exakt einen registrierten Fähigkeitsschlüssel aus der Systemanweisung übernehmen, difficulty eine Ganzzahl 2–30 und costlySuccessFloor 1–29 sowie strikt kleiner als difficulty sein. Keines dieser drei Felder darf null sein. Nur mode=\"automatic\" erlaubt null für alle drei. ",
+      "Con mode=\"check\", abilityKey deve copiare esattamente una chiave di abilità registrata nell'istruzione di sistema, difficulty deve essere un intero 2–30 e costlySuccessFloor deve essere 1–29 e strettamente minore di difficulty. Nessuno dei tre campi può essere null. Solo mode=\"automatic\" consente null per tutti e tre. ",
+      "Con mode=\"check\", abilityKey debe copiar exactamente una clave de habilidad registrada en la instrucción de sistema, difficulty debe ser un entero 2–30 y costlySuccessFloor debe ser 1–29 y estrictamente menor que difficulty. Ninguno de los tres campos puede ser null. Solo mode=\"automatic\" permite null en los tres. "
+    ],
+    [
+      "domain:product-production",
+      "/executor420",
+      "automatic 仍须保留后三个 null 字段。",
+      "automatic must still include all three null fields. ",
+      "automatic doit tout de même inclure les trois champs null. ",
+      "automatic muss trotzdem alle drei null-Felder enthalten. ",
+      "automatic deve comunque includere tutti e tre i campi null. ",
+      "automatic debe incluir igualmente los tres campos null. "
+    ],
+    [
+      "domain:product-production",
+      "/executor423",
+      "上一候选被任务脚本根身份门拒绝。根对象的 schema 必须逐字等于 \"storyforge.text-adventure-quest-script-artifact\"，version 必须是不带引号的 JSON 整数 3；严禁输出旧版本 1/2、字符串 \"3\"、省略任一字段或沿用上游 quest-plan/quest-bundle 的 schema。根对象仍必须且只能含 schema、version、mainObjectiveScripts、sideQuestScripts、ambientEventScripts 五个字段。",
+      "The previous candidate failed the quest-script root-identity gate. Root schema must exactly equal \"storyforge.text-adventure-quest-script-artifact\" and version must be the unquoted JSON integer 3. Never output old version 1/2, string \"3\", omit either field or reuse the upstream quest-plan/quest-bundle schema. The root must still contain exactly schema, version, mainObjectiveScripts, sideQuestScripts and ambientEventScripts. ",
+      "Le candidat précédent a échoué au contrôle d'identité racine du script de quête. schema doit être exactement \"storyforge.text-adventure-quest-script-artifact\" et version l'entier JSON 3 sans guillemets. N'utilisez jamais les anciennes versions 1/2, la chaîne \"3\", n'omettez aucun de ces champs et ne réutilisez pas le schema amont quest-plan/quest-bundle. La racine doit toujours contenir exactement schema, version, mainObjectiveScripts, sideQuestScripts et ambientEventScripts. ",
+      "Der vorige Kandidat scheiterte an der Wurzelidentitätsprüfung des Aufgabenskripts. schema muss exakt \"storyforge.text-adventure-quest-script-artifact\" sein, version die JSON-Ganzzahl 3 ohne Anführungszeichen. Keine Altversion 1/2, String \"3\", Auslassung eines Felds oder Übernahme des vorgelagerten quest-plan-/quest-bundle-schema. Die Wurzel muss weiterhin exakt schema, version, mainObjectiveScripts, sideQuestScripts und ambientEventScripts enthalten. ",
+      "Il candidato precedente non ha superato il controllo dell'identità radice dello script delle missioni. schema deve essere esattamente \"storyforge.text-adventure-quest-script-artifact\" e version l'intero JSON 3 senza virgolette. Non usare vecchie versioni 1/2, la stringa \"3\", omettere uno dei due campi o riusare lo schema quest-plan/quest-bundle a monte. La radice deve contenere esattamente schema, version, mainObjectiveScripts, sideQuestScripts e ambientEventScripts. ",
+      "El candidato anterior falló el control de identidad raíz del guion de misiones. schema debe ser exactamente \"storyforge.text-adventure-quest-script-artifact\" y version el entero JSON 3 sin comillas. No uses versiones antiguas 1/2, la cadena \"3\", omitas ninguno de los campos ni reutilices el schema quest-plan/quest-bundle previo. La raíz debe contener exactamente schema, version, mainObjectiveScripts, sideQuestScripts y ambientEventScripts. "
+    ],
+    [
+      "domain:product-production",
+      "/executor424",
+      "上一候选的任务结算文本被确定性语义锚点门拒绝={p0}。",
+      "The previous candidate's quest-outcome text failed the deterministic semantic-anchor gate: {p0}. ",
+      "Le texte de résultat des quêtes du candidat précédent a échoué au contrôle déterministe des ancres sémantiques : {p0}. ",
+      "Der Aufgabenergebnistext des vorigen Kandidaten scheiterte an der deterministischen Prüfung semantischer Anker: {p0}. ",
+      "Il testo degli esiti delle missioni del candidato precedente non ha superato il controllo deterministico degli ancoraggi semantici: {p0}. ",
+      "El texto de resultados de misiones del candidato anterior falló el control determinista de anclajes semánticos: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor425",
+      "对每个被点名 path，回到输入 main quest plan 中同一 objective 与 alternative：successText 和 costlySuccessText 必须明确落实 alternative.successConsequence，failureForwardText 必须明确落实 alternative.failureForwardConsequence。",
+      "For every named path, return to the same objective and alternative in the input main quest plan. successText and costlySuccessText must explicitly realize alternative.successConsequence; failureForwardText must explicitly realize alternative.failureForwardConsequence. ",
+      "Pour chaque path nommé, revenez aux mêmes objective et alternative du plan principal fourni. successText et costlySuccessText doivent concrétiser explicitement alternative.successConsequence ; failureForwardText doit concrétiser alternative.failureForwardConsequence. ",
+      "Gehe für jeden benannten path zu demselben objective und derselben alternative im eingegebenen Hauptaufgabenplan zurück. successText und costlySuccessText müssen alternative.successConsequence ausdrücklich umsetzen, failureForwardText entsprechend alternative.failureForwardConsequence. ",
+      "Per ogni path indicato, torna allo stesso objective e alla stessa alternative del piano principale in input. successText e costlySuccessText devono concretizzare esplicitamente alternative.successConsequence; failureForwardText deve concretizzare alternative.failureForwardConsequence. ",
+      "Para cada path indicado, vuelve al mismo objective y alternative del plan principal de entrada. successText y costlySuccessText deben materializar explícitamente alternative.successConsequence; failureForwardText debe materializar alternative.failureForwardConsequence. "
+    ],
+    [
+      "domain:product-production",
+      "/executor426",
+      "为消除目标漂移，三档文本都必须自然地逐字包含该 objective.title 的完整中文短语，再写玩家当下看见的具体结果；不得只写泛化动作、气氛、人物态度或另一个阶段的后果。",
+      "To prevent objective drift, all three outcome texts must naturally include the complete objective.title verbatim, then describe the concrete result the player sees now. Generic actions, atmosphere, attitudes or consequences from another stage are insufficient. ",
+      "Pour éviter toute dérive d'objectif, les trois textes de résultat doivent intégrer naturellement objective.title complet à l'identique, puis décrire le résultat concret visible immédiatement par le joueur. Actions génériques, ambiance, attitudes ou conséquences d'une autre étape ne suffisent pas. ",
+      "Um Zielabweichungen zu vermeiden, müssen alle drei Ergebnistexte den vollständigen objective.title natürlich und wortgetreu enthalten und danach das jetzt sichtbare konkrete Ergebnis beschreiben. Allgemeine Handlungen, Atmosphäre, Haltungen oder Folgen einer anderen Stufe genügen nicht. ",
+      "Per evitare deviazioni dall'obiettivo, tutti e tre i testi degli esiti devono includere naturalmente l'intero objective.title alla lettera, poi descrivere il risultato concreto visibile ora al giocatore. Azioni generiche, atmosfera, atteggiamenti o conseguenze di un'altra fase non bastano. ",
+      "Para evitar desviaciones del objetivo, los tres textos de resultado deben incluir naturalmente el objective.title completo de forma literal y describir después el resultado concreto que ve ahora el jugador. No bastan acciones genéricas, ambiente, actitudes ni consecuencias de otra etapa. "
+    ],
+    [
+      "domain:product-production",
+      "/executor427",
+      "每次仍须返回本 Run 的完整脚本数组，不能只返回被点名字段；未点名文本也要逐项用同一规则复核。",
+      "Return this Run's complete script array every time, not only named fields. Recheck all unnamed texts with the same rule. ",
+      "Renvoyez à chaque fois tout le tableau de scripts de ce Run, pas seulement les champs nommés. Revérifiez tous les textes non nommés avec la même règle. ",
+      "Gib jedes Mal das vollständige Skriptarray dieses Runs zurück, nicht nur benannte Felder. Prüfe auch alle nicht benannten Texte nach derselben Regel. ",
+      "Restituisci ogni volta l'intero array di script del Run, non solo i campi indicati. Ricontrolla tutti i testi non indicati con la stessa regola. ",
+      "Devuelve siempre todo el array de guiones de este Run, no solo los campos señalados. Revisa todos los textos no señalados con la misma regla. "
+    ],
+    [
+      "domain:product-production",
+      "/executor428",
+      "上一候选的任务结算发生地被确定性门拒绝={p0}。",
+      "The previous candidate's quest-outcome location failed the deterministic gate: {p0}. ",
+      "Le lieu des résultats de quête du candidat précédent a échoué au contrôle déterministe : {p0}. ",
+      "Der Ort des Aufgabenergebnisses im vorigen Kandidaten scheiterte an der deterministischen Prüfung: {p0}. ",
+      "Il luogo degli esiti delle missioni del candidato precedente non ha superato il controllo deterministico: {p0}. ",
+      "La ubicación de los resultados de misiones del candidato anterior falló el control determinista: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor429",
+      "对每个被点名 path，行动、发现、交付与可见后果必须全部发生在 expectedLocation；必须逐字写出 expectedLocation，并从该字段删除 conflictingLocation 及其他登记地点标题。",
+      "For every named path, all actions, discoveries, deliveries and visible consequences must occur at expectedLocation. Include expectedLocation verbatim and remove conflictingLocation and other registered location titles from that field. ",
+      "Pour chaque path nommé, toutes les actions, découvertes, remises et conséquences visibles doivent avoir lieu à expectedLocation. Incluez expectedLocation à l'identique et retirez conflictingLocation ainsi que les titres des autres lieux enregistrés de ce champ. ",
+      "Für jeden benannten path müssen sämtliche Handlungen, Entdeckungen, Übergaben und sichtbaren Folgen an expectedLocation stattfinden. Nenne expectedLocation wortgetreu und entferne conflictingLocation sowie andere registrierte Ortstitel aus diesem Feld. ",
+      "Per ogni path indicato, azioni, scoperte, consegne e conseguenze visibili devono avvenire tutte a expectedLocation. Includi expectedLocation alla lettera e rimuovi dal campo conflictingLocation e i titoli di altri luoghi registrati. ",
+      "Para cada path indicado, todas las acciones, descubrimientos, entregas y consecuencias visibles deben ocurrir en expectedLocation. Incluye expectedLocation literalmente y elimina del campo conflictingLocation y los títulos de otras ubicaciones registradas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor430",
+      "如果上游后果涉及另一个地点，只能写成尚未执行的后续线索或远方影响，不能把当前结算动作搬过去；同时逐项复核同一 objective 的其余三档文本，保证都服从冻结 sceneKey/locationOrdinal。",
+      "If an upstream consequence concerns another location, describe it only as an unexecuted follow-up lead or a distant effect; do not move the current outcome action there. Recheck the same objective's other outcome texts to ensure they all obey the frozen sceneKey/locationOrdinal. ",
+      "Si une conséquence amont concerne un autre lieu, présentez-la uniquement comme une piste ultérieure non encore suivie ou un effet lointain ; n'y déplacez pas l'action actuelle du résultat. Revérifiez les autres textes du même objectif pour qu'ils respectent tous les sceneKey/locationOrdinal figés. ",
+      "Betrifft eine vorgelagerte Folge einen anderen Ort, beschreibe sie nur als noch nicht verfolgten Folgehinweis oder Fernwirkung; verlege die aktuelle Ergebnishandlung nicht dorthin. Prüfe die übrigen Ergebnistexte desselben Ziels auf Einhaltung der eingefrorenen sceneKey/locationOrdinal. ",
+      "Se una conseguenza a monte riguarda un altro luogo, descrivila solo come indizio successivo non ancora seguito o effetto lontano; non spostarvi l'azione dell'esito attuale. Ricontrolla gli altri testi dello stesso obiettivo affinché rispettino tutti sceneKey/locationOrdinal congelati. ",
+      "Si una consecuencia previa afecta a otro lugar, descríbela solo como pista posterior aún no ejecutada o efecto distante; no traslades allí la acción del resultado actual. Revisa los demás textos del mismo objetivo para que respeten sceneKey/locationOrdinal congelados. "
+    ],
+    [
+      "domain:product-production",
+      "/executor431",
+      "每次仍须返回本 Run 的完整脚本数组，不得只输出被点名字段。",
+      "Return this Run's complete script array every time, never only the named fields. ",
+      "Renvoyez à chaque fois tout le tableau de scripts de ce Run, jamais seulement les champs nommés. ",
+      "Gib jedes Mal das vollständige Skriptarray dieses Runs zurück, niemals nur benannte Felder. ",
+      "Restituisci ogni volta l'intero array di script del Run, mai solo i campi indicati. ",
+      "Devuelve siempre todo el array de guiones de este Run, nunca solo los campos señalados. "
+    ],
+    [
+      "domain:product-production",
+      "/executor432",
+      "上一候选被确定性地点字段门拒绝。本次必须先为 regions[].areas[].locations[] 的每一项建立完整骨架：每个 location 对象必须且只能含 title、description、tags 三个字段。tags 必须是 1–12 个不重复的非空字符串数组，即使该地点只有一个通用分类也不得省略 tags。先逐项确认 Object.keys(location).sort() 等于 [\"description\",\"tags\",\"title\"]，再提交完整根对象；不得只返回上次失败的单个地点。",
+      "The previous candidate failed the deterministic location-field gate. First create a complete skeleton for every item in regions[].areas[].locations[]. Each location must contain exactly title, description and tags. tags must be an array of 1–12 distinct nonempty strings; do not omit it even for a location with just one general category. Verify Object.keys(location).sort() equals [\"description\",\"tags\",\"title\"] for every item, then submit the complete root object, not just the previously failed location. ",
+      "Le candidat précédent a échoué au contrôle déterministe des champs de lieu. Créez d'abord une structure complète pour chaque élément de regions[].areas[].locations[]. Chaque location doit contenir exactement title, description et tags. tags doit être un tableau de 1–12 chaînes distinctes non vides ; ne l'omettez pas même pour un lieu à catégorie unique. Vérifiez pour chaque élément que Object.keys(location).sort() vaut [\"description\",\"tags\",\"title\"], puis soumettez l'objet racine complet, pas seulement le lieu précédemment rejeté. ",
+      "Der vorige Kandidat scheiterte an der deterministischen Ortsfeldprüfung. Erstelle zuerst für jeden Eintrag in regions[].areas[].locations[] ein vollständiges Grundgerüst. Jede location muss exakt title, description und tags enthalten. tags muss ein Array aus 1–12 verschiedenen nicht leeren Strings sein; auch bei nur einer allgemeinen Kategorie nicht auslassen. Prüfe für jeden Eintrag Object.keys(location).sort() auf [\"description\",\"tags\",\"title\"] und reiche dann das vollständige Wurzelobjekt ein, nicht nur den zuvor fehlerhaften Ort. ",
+      "Il candidato precedente non ha superato il controllo deterministico dei campi del luogo. Crea prima una struttura completa per ogni elemento di regions[].areas[].locations[]. Ogni location deve contenere esattamente title, description e tags. tags deve essere un array di 1–12 stringhe distinte non vuote; non ometterlo nemmeno per un luogo con una sola categoria generica. Verifica per ogni elemento che Object.keys(location).sort() sia [\"description\",\"tags\",\"title\"], poi invia l'intero oggetto radice, non solo il luogo rifiutato in precedenza. ",
+      "El candidato anterior falló el control determinista de campos de ubicación. Primero crea una estructura completa para cada elemento de regions[].areas[].locations[]. Cada location debe contener exactamente title, description y tags. tags debe ser un array de 1–12 cadenas distintas no vacías; no lo omitas aunque el lugar tenga una sola categoría general. Verifica que Object.keys(location).sort() sea [\"description\",\"tags\",\"title\"] en cada elemento y entrega el objeto raíz completo, no solo la ubicación que falló. "
+    ],
+    [
+      "domain:product-production",
+      "/executor433",
+      "上一候选已经由穷举器证明存在遗漏组合；不得再次自行推导布尔形状。本次冻结 D 顺序={p0}。",
+      "The exhaustive checker proved that the previous candidate omitted combinations. Do not derive the Boolean structure again. Frozen D order for this retry: {p0}. ",
+      "Le vérificateur exhaustif a prouvé que le candidat précédent omettait des combinaisons. Ne redéduisez pas la structure booléenne. Ordre D figé pour cette tentative : {p0}. ",
+      "Die vollständige Prüfung bewies fehlende Kombinationen im vorigen Kandidaten. Leite die boolesche Struktur nicht erneut her. Eingefrorene D-Reihenfolge für diesen Versuch: {p0}. ",
+      "Il verificatore esaustivo ha dimostrato che il candidato precedente ometteva combinazioni. Non dedurre nuovamente la struttura booleana. Ordine D congelato per questo tentativo: {p0}. ",
+      "El verificador exhaustivo demostró que el candidato anterior omitía combinaciones. No vuelvas a deducir la estructura booleana. Orden D congelado para este intento: {p0}. "
+    ],
+    [
+      "domain:product-production",
+      "/executor434",
+      "三个 route.requiredEffectKeys（或本次 {p0} 个路线）必须不重不漏、各使用一次以下冻结分支数组={p1}；只能依据结局语义决定哪一个 endingKey 配哪一个数组，数组内部 key 不得增删、交换成其他决定或拼出新形状。",
+      "The three route.requiredEffectKeys arrays (or {p0} routes in this Run) must each use one of these frozen branch arrays exactly once, with no omissions or duplicates: {p1}. Only decide which endingKey receives each array according to ending meaning; do not add or remove keys inside an array, substitute other decisions or construct new shapes. ",
+      "Les trois tableaux route.requiredEffectKeys (ou les {p0} routes de ce Run) doivent utiliser chacun un de ces tableaux de branches figés, exactement une fois, sans omission ni doublon : {p1}. Décidez seulement quel endingKey reçoit chaque tableau selon le sens de la fin ; n'ajoutez ni ne supprimez de clés internes, ne substituez pas d'autres décisions et ne créez pas de nouvelles formes. ",
+      "Die drei route.requiredEffectKeys-Arrays (beziehungsweise {p0} Routen dieses Runs) müssen diese eingefrorenen Zweigarrays jeweils exakt einmal ohne Auslassungen oder Duplikate verwenden: {p1}. Entscheide nur anhand der Schlussbedeutung, welcher endingKey welches Array erhält; keine internen Schlüssel ergänzen oder löschen, andere Entscheidungen einsetzen oder neue Formen bilden. ",
+      "I tre array route.requiredEffectKeys (o i {p0} percorsi di questo Run) devono usare ciascuno uno di questi array di rami congelati esattamente una volta, senza omissioni o duplicati: {p1}. Decidi solo quale endingKey riceve ciascun array in base al significato del finale; non aggiungere o rimuovere chiavi interne, sostituire altre decisioni o creare nuove forme. ",
+      "Los tres arrays route.requiredEffectKeys (o las {p0} rutas de este Run) deben usar cada uno de estos arrays de ramas congeladas exactamente una vez, sin omisiones ni duplicados: {p1}. Solo decide qué endingKey recibe cada array según el sentido del final; no añadas ni elimines claves internas, sustituyas otras decisiones ni construyas formas nuevas. "
+    ],
+    [
+      "domain:product-production",
+      "/executor435",
+      "提交前把所有 routes 的 requiredEffectKeys 排序后与这份冻结分支数组逐项比对；只要少一项、多一项或复用一项就停止并重排，禁止提交。",
+      "Before submitting, sort every route's requiredEffectKeys and compare them item by item with these frozen branch arrays. If one is missing, extra or reused, stop and rearrange; do not submit. ",
+      "Avant soumission, triez les requiredEffectKeys de chaque route et comparez-les élément par élément à ces tableaux de branches figés. Au moindre élément manquant, supplémentaire ou réutilisé, arrêtez-vous et réorganisez ; ne soumettez pas. ",
+      "Sortiere vor der Abgabe die requiredEffectKeys aller routes und vergleiche sie einzeln mit den eingefrorenen Zweigarrays. Fehlt ein Eintrag, ist einer zusätzlich oder wiederverwendet, halte an und ordne neu; nicht abgeben. ",
+      "Prima dell'invio, ordina i requiredEffectKeys di ogni route e confrontali uno per uno con questi array di rami congelati. Se un elemento manca, è in più o è riutilizzato, fermati e riordina; non inviare. ",
+      "Antes de entregar, ordena los requiredEffectKeys de todas las routes y compáralos uno por uno con estos arrays de ramas congeladas. Si falta un elemento, sobra o se reutiliza, detente y reorganiza; no entregues. "
+    ],
+    [
+      "domain:product-production",
+      "/executorRetryAct",
+      "第 {p0} 幕",
+      "Act {p0}",
+      "Acte {p0}",
+      "Akt {p0}",
+      "Atto {p0}",
+      "Acto {p0}"
     ]
   ]
 }
