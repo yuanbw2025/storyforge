@@ -76,7 +76,7 @@ it('imports the exact long source with a discovered custom-model context window'
   expect(post.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
 })
 
-it('rejects an oversized source before dispatch when the configured window is small', async () => {
+it('sends the exact oversized source once even with a small configured window', async () => {
   const f = await fixture(
     'project',
     undefined,
@@ -84,11 +84,14 @@ it('rejects an oversized source before dispatch when the configured window is sm
     '原文必须完整交付，不可截断。'.repeat(3000),
   )
   useAIConfigStore.getState().setConfig({ model: 'isolated-custom-model', contextWindow: 32_768 })
-  const post = vi.fn()
+  const post = vi.fn(async (_url: unknown, init?: RequestInit) => {
+    expect(JSON.parse(String(init?.body)).messages.some((m: {content: string}) => m.content.includes('原文必须完整交付，不可截断。'.repeat(3000)))).toBe(true)
+    return reply(raw)
+  })
   vi.stubGlobal('fetch', post)
-  await expect(createDocumentImportChunkCandidateV1(f.input)).rejects.toThrow(/完整(?:交付|请求)/)
-  expect(post).not.toHaveBeenCalled()
-  expect(await db.agentRuns.count()).toBe(0)
+  await createDocumentImportChunkCandidateV1(f.input)
+  expect(post).toHaveBeenCalledOnce()
+  expect(await db.agentRuns.count()).toBe(1)
 })
 
 it('022 F2 persists a formal candidate plus exact raw answer and measured usage across reopen, without canonical writes', async () => {
@@ -499,19 +502,21 @@ it.each(['project', 'reference'] as const)('022 freezes the original %s parse ta
 })
 
 
-it('031-F rejects a new complete frame before claiming even when its source fits alone, retaining original source identity', async () => {
+it('031-F sends the whole long template while retaining original source identity', async () => {
   const f = await fixture('reference'), promptState = usePromptStore.getState()
   useAIConfigStore.getState().setConfig({ provider: 'deepseek', model: 'no-official-capacity-fixture' })
   const active = promptState.getActive('import.parse-chunk')
-  const post = vi.fn(); vi.stubGlobal('fetch', post)
+  const post = vi.fn(async () => reply(raw)); vi.stubGlobal('fetch', post)
   try {
     usePromptStore.setState({ loaded: true, templates: [{ ...active, scope: 'user', isActive: true, systemPrompt: '动态完整框架'.repeat(4000) }] })
     const original = await db.importSessions.get(f.input.sessionId)
-    await expect(createDocumentImportChunkCandidateV1(f.input)).rejects.toThrow('完整请求')
-    expect(post).not.toHaveBeenCalled()
-    expect(await db.agentRuns.count()).toBe(0)
-    expect(await db.importSessions.get(f.input.sessionId)).toEqual(original)
-    expect((await db.importSessions.get(f.input.sessionId))?.chunks[0].durableParse).toBeUndefined()
+    await createDocumentImportChunkCandidateV1(f.input)
+    expect(post).toHaveBeenCalledOnce()
+    expect(await db.agentRuns.count()).toBe(1)
+    const current = await db.importSessions.get(f.input.sessionId)
+    expect(current?.fileHash).toBe(original?.fileHash)
+    expect(current?.chunks[0].sourceTextHash).toBe(original?.chunks[0].sourceTextHash)
+    expect(current?.chunks[0].durableParse).toBeDefined()
   } finally { usePromptStore.setState(promptState) }
 })
 
@@ -536,7 +541,7 @@ it('031 cancelling the preparation handoff while a lazy read is pending never re
   let release!: (value: string) => void, entered!: () => void
   const reading = new Promise<void>(resolve => { entered = resolve })
   registerChunkTextReaderV1(f.input.sessionId, async () => { entered(); return new Promise(resolve => { release = resolve }) })
-  const post = vi.fn(); vi.stubGlobal('fetch', post)
+  const post = vi.fn(async () => reply(raw)); vi.stubGlobal('fetch', post)
   const running = runSession({ ...f.input, signal: controller.signal })
   await reading; controller.abort(); release(source); await running
   expect(post).not.toHaveBeenCalled(); expect(await db.agentRuns.count()).toBe(0)

@@ -71,33 +71,34 @@ describe('B21a · 文档分块输入预算跟随真实容量，而非固定 100k
     expect(post.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
   }, 20_000)
 
-  it('预算推导：已证实大容量按容量，未知/保守容量不低于原 100k 参考', () => {
+  it('已知和未知容量都不再生成应用输入配额', () => {
     const evidenced = documentParseChunkInputBudgetV1({ provider: 'deepseek', model: 'deepseek-v4-flash',
       baseUrl: 'https://api.deepseek.com/v1', apiKey: 'isolated-only', maxTokens: 8_000, temperature: 0 }, 16_384)
-    expect(evidenced).toBeGreaterThan(100_000)
+    expect(evidenced).toBe(0)
     const unknown = documentParseChunkInputBudgetV1({ provider: 'custom', model: 'unknown-conservative-model',
       baseUrl: 'https://isolated.invalid/v1', apiKey: 'isolated-only', contextWindow: 262_144,
       maxTokens: 8_000, temperature: 0 }, 16_384)
-    expect(unknown).toBeGreaterThanOrEqual(100_000)
+    expect(unknown).toBe(0)
   })
 
-  it('超出模型真实容量的整块：派发前确定性拒绝，零 POST、零 Run', async () => {
+  it('旧容量不足的整块仍完整发送一次并生成候选', async () => {
     const unit = '北境有山川城池，原文必须逐字交付。'
     const documentText = unit.repeat(Math.ceil(80_000 / unit.length))
     const f = await fixture(documentText)
     // 独立模型名：容量按路由缓存，不能复用上一条的 262k 发现结果。
     useAIConfigStore.getState().setConfig({ model: 'isolated-b21a-small', contextWindow: 96_000 })
-    const post = vi.fn(async (url: unknown, _init?: RequestInit) => {
+    const post = vi.fn(async (url: unknown, init?: RequestInit) => {
       if (String(url).endsWith('/api/v1/models')) {
         return new Response(JSON.stringify({ models: [{ key: 'isolated-b21a-small', type: 'llm',
           loaded_instances: [{ config: { context_length: 96_000 } }] }] }))
       }
+      expect(JSON.parse(String(init?.body)).messages.some((m: {content: string}) => m.content.includes(documentText))).toBe(true)
       return reply()
     })
     vi.stubGlobal('fetch', post)
-    await expect(createDocumentImportChunkCandidateV1(f.input)).rejects.toThrow(/完整请求超出|完整交付/)
-    // 仅允许容量探测，不允许任何模型 POST。
-    expect(post.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0)
-    expect(await db.agentRuns.count()).toBe(0)
+    expect((await createDocumentImportChunkCandidateV1(f.input)).result.worldview?.summary).toBe('北境')
+    // 容量描述不改变完整来源，只有一次模型 POST。
+    expect(post.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+    expect(await db.agentRuns.count()).toBe(1)
   }, 20_000)
 })

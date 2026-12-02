@@ -107,8 +107,8 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
     expect(buildAgentProtocolSystemPrompt(ALL_READ_TOOL_NAMES)).toContain('不可信数据')
   })
 
-  it('协议型客户端在物理窗口不足时拒绝静默裁掉目标或工具证据', async () => {
-    const fetchMock = vi.fn()
+  it('协议型客户端保留完整目标，由服务端处理窗口', async () => {
+    const fetchMock = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({ choices: [{ message: { content: '完整响应' }, finish_reason: 'stop' }] }))
     vi.stubGlobal('fetch', fetchMock)
     const config = await finiteServiceConfigFixtureV1(256, 64)
 
@@ -123,8 +123,9 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
         projectId: 1,
         contextOverflowPolicy: 'reject',
       },
-    )).rejects.toThrow('拒绝静默裁剪')
-    expect(fetchMock).not.toHaveBeenCalled()
+    )).resolves.toBe('完整响应')
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).messages[1].content).toBe(`【用户目标】\n${'检查项目。'.repeat(500)}`)
   })
 
   it('真实客户端锁定只读分类和项目归属，只允许标准消耗统计增长', async () => {

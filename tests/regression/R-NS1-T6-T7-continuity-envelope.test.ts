@@ -72,7 +72,8 @@ describe('NS-1 T6/T7 · minimum continuity envelope and template contract', () =
     const result = trimMessagesToFit(messages, 'custom', '8k-test', 2048, undefined, 0, capacity)
     const finalUser = result.messages.at(-1)?.content ?? ''
 
-    expect(result.trimmed).toBe(true)
+    expect(result.trimmed).toBe(false)
+    expect(result.messages).toEqual(messages)
     expect(result.protectedEnvelopePreserved).toBe(true)
     expect(finalUser).toContain(CONTINUITY_CORE_START)
     expect(finalUser).toContain(CONTINUITY_CORE_END)
@@ -119,7 +120,7 @@ describe('NS-1 T6/T7 · minimum continuity envelope and template contract', () =
     expect(finalUser).toContain('三短一长')
   })
 
-  it('reports an unsupported physical window instead of claiming the envelope survived', () => {
+  it('preserves the entire envelope even with tiny legacy window hints', () => {
     const messages = buildChapterContentPrompt(
       '当前章',
       '极小窗口测试',
@@ -137,7 +138,8 @@ describe('NS-1 T6/T7 · minimum continuity envelope and template contract', () =
       },
     )
     const result = trimMessagesToFit(messages, 'custom', 'tiny', 800, 1800)
-    expect(result.protectedEnvelopePreserved).toBe(false)
+    expect(result.protectedEnvelopePreserved).toBe(true)
+    expect(result.messages).toEqual(messages)
   })
 
   it('allows a user template to explicitly turn continuity injection off', () => {
@@ -167,7 +169,7 @@ describe('NS-1 T6/T7 · minimum continuity envelope and template contract', () =
     expect(messages.at(-1)?.content).not.toContain('不应出现的 handoff')
   })
 
-  it('keeps protected assembleContext sources while trimming optional layers', async () => {
+  it('keeps all selected assembleContext sources including optional layers', async () => {
     await db.delete()
     await db.open()
     const projectId = (await seedCurrentWorkspace('Continuity envelope')).scope.projectId
@@ -186,8 +188,8 @@ describe('NS-1 T6/T7 · minimum continuity envelope and template contract', () =
       },
       sourceKeys: ['chapterContinuityHandoff', 'previousChapterEnding', 'recentChapterSummaries'],
     })
-    expect(result.included).toEqual(['chapterContinuityHandoff', 'previousChapterEnding'])
-    expect(result.trimmed).toContain('recentChapterSummaries')
+    expect(result.included).toEqual(['chapterContinuityHandoff', 'previousChapterEnding', 'recentChapterSummaries'])
+    expect(result.trimmed).toEqual([])
     expect(result.text).toContain('必须保留的 handoff')
     expect(result.text).toContain('必须保留的真实 tail')
     expect(result.overBudgetAfterTrim).toBe(false)

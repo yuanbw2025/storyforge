@@ -14,13 +14,16 @@ describe('010 retires manual capacity overrides',()=>{
     const baseline=trimMessagesToFit(messages,'ollama','alias',1024)
     const legacy=trimMessagesToFit(messages,'ollama','alias',1024,2000000)
     expect(legacy).toEqual(baseline)
-    expect(legacy.trimmed).toBe(true)
+    expect(legacy.trimmed).toBe(false)
+    expect(legacy.messages).toEqual(messages)
   })
   it('previews a verified endpoint using the same capability decision as transmission',()=>{
     const cfg:AIConfig={provider:'openai',baseUrl:'https://api.openai.com/v1',model:'gpt-4o',apiKey:'SYNTHETIC_ONLY',temperature:.5,maxTokens:1024}
     const budget=calculateBudget(cfg.provider,cfg.model,[seg(100)],cfg)
     const dispatch=trimMessagesToFit([{role:'user',content:'text'}],cfg.provider,cfg.model,cfg.maxTokens,undefined,0,getModelCapacityV1(cfg))
     expect(budget.maxContext).toBe(128000)
-    expect(budget.inputBudget).toBe(dispatch.inputBudget)
+    expect(budget.inputBudget).toBeGreaterThan(0)
+    expect(dispatch.trimmed).toBe(false)
+    expect(dispatch.messages).toEqual([{role: 'user', content: 'text'}])
   })
 })
