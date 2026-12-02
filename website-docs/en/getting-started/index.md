@@ -14,4 +14,4 @@ For your first small project:
 
 Already familiar with the project? Go to [product guides](/en/features/) or the [latest changes](/en/updates/changelog).
 
-These documents describe the current main branch. Tagged releases and live deployments may differ; check [capabilities and versions](/en/features/current-capabilities).
+After your first cycle, use [Home and task center](/en/guides/workspace) to find works, candidates and unfinished tasks, then choose your next tool from [current capabilities](/en/features/current-capabilities).

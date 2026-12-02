@@ -20,7 +20,7 @@ cd storyforge-plugin-dev
 npm ci
 ```
 
-This is a development branch, not an immutable release. Record `git rev-parse HEAD` and match the host, SDK and reference kit. Do not mix types and implementations from different versions.
+This checkout is main; workshop capability remains a development preview. Record `git rev-parse HEAD` and match the host, SDK and reference kit. Do not mix types and implementations from different versions.
 
 ## 2 Create independent source
 

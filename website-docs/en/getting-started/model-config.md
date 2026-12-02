@@ -1,5 +1,25 @@
 # Models and APIs
 
+## Connect one text service, then route tasks
+
+1. Open model configuration in **General settings**. Choose a provider you can access, or first ensure your local compatible service is running.
+2. Check **API key, Base URL and model ID**. Use an API base, not a console webpage or `/models`/`/chat/completions` endpoint. Use an ID your account actually supports.
+3. Save a preset and test the connection. After loading models, verify the current address/model; a failed model-list request does not prove every service operation is unavailable.
+4. Under **Task model routing**, bind saved presets to creation, extraction, analysis, review or Agent roles. Unbound tasks generally use the global model; missing/deleted cloud presets may also fall back. Check the actual connection before running. Codex login/connection failure stops instead of falling back to a paid API.
+5. Try a small non-private sample in the intended task. Inspect output, actual model and usage before long work. Connection testing does not establish structured-output, image or speech support.
+
+| Setting | Supply/check |
+| --- | --- |
+| Base URL | Provider API base or the local service’s actual listening address |
+| Model | An accessible exact ID; a preserved old value may be retired |
+| Task preset | The saved connection for that task, not merely its display name |
+| Context input profile | Controls task preparation, not the provider’s real window |
+| Output | New requests use service capacity; the old `maxTokens` slider is removed |
+| Image/speech/embedding | Configure their own entries; text access does not grant them |
+
+Inspect actual errors and the original task after authentication, permission, balance, rate-limit or unknown-outcome failures. Increasing numbers, cycling services or repeatedly generating is not diagnosis. Keep keys only in settings.
+
+
 ## Custom relay connections in the desktop client
 
 After configuring a custom model service, check the original endpoint and parameters separately for model lists, streaming chat and embeddings. Mainline desktop clients now provide a restricted HTTP connection path for CORS-blocked requests in these three categories. Web clients follow browser connection restrictions. Authentication failures, cancellation and rejected redirects retain their actual results. Correct the configuration based on the error before explicitly retrying. New Doubao configurations also have an updated default model and official retirement notices; authors continue to review existing configurations. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301).
@@ -12,7 +32,7 @@ Credentials follow the saved provider-configuration identity. Recheck the select
 
 1. Open “Models and local settings” (模型与本地设置) at the top right of Home, or “General settings” (通用设置) within a product.
 2. Select a provider. For API services, enter the API key, base URL, and model supported by your account; for local Codex, follow the subscription steps below.
-3. Check automatically discovered capacity and output settings rather than copying another model's parameters unchanged.
+3. Check automatically discovered capacity and current task settings; the old output-limit slider is removed.
 4. Test the connection, then run a small generation task.
 5. Inspect the actual model, output, and usage before starting long production tasks.
 
@@ -46,7 +66,7 @@ Local services without authentication and cloud providers have different key req
 
 A manually entered model ID outside the list is preserved across loading, saving, and list refreshes. A blank ID remains incomplete instead of silently becoming a preset. After applying a provider preset, check the exact model and task routing. Confirmed retired official model IDs display a notice; private endpoints do not automatically inherit official lifecycle judgments.
 
-For official Poe, a positive output limit is sent with the request; zero uses the service default. Actual output remains subject to service and context limits. Official Poe/Gemini streaming requests ask for usage, but missing usage remains unknown rather than zero. Check configuration after authentication, permission, or 400/404 failures instead of repeatedly resending. Source: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
+Older Poe requests sent a positive output limit or used service defaults for zero. Current new requests no longer use that old setting; service capacity applies, while historical runs retain their frozen parameters. Official Poe/Gemini streaming requests ask for usage, but missing usage remains unknown rather than zero. Check configuration after authentication, permission, or 400/404 failures instead of repeatedly resending. Source: [PR #217](https://github.com/yuanbw2025/storyforge/pull/217).
 
 ## Task models and media models
 
