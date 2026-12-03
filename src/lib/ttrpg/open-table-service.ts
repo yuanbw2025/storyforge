@@ -244,8 +244,8 @@ async function operationCommand(input: TtrpgOpenTableInputV1 & { operationKey: s
 export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 'scope' | 'sessionId'> & { viewerKey?: string }) {
   const f = await sourceForTable(input), run = f.runtime.openRun, auth = f.runtime.authorization
   const seats = f.seats.filter(s => s.role === 'player').map(s => ({ seatKey: s.seatKey, viewerKey: s.viewerKey, actorKey: s.actorKey!, controller: s.controller,
-    name: f.content.campaign.characterTemplates.find(t => t.characterKey === s.actorKey)?.name ?? '冒险者', claimed: s.assignmentState === 'claimed' }))
-  const hostSeats = f.seats.filter(s => s.role === 'gm' && ['human','hybrid'].includes(s.controller)).map(s => ({ seatKey: s.seatKey,viewerKey: s.viewerKey,claimed: s.assignmentState === 'claimed' }))
+    name: f.content.campaign.characterTemplates.find(t => t.characterKey === s.actorKey)?.name ?? '冒险者', claimed: s.assignmentState === 'claimed', revision: s.revision }))
+  const hostSeats = f.seats.filter(s => s.role === 'gm' && ['human','hybrid'].includes(s.controller)).map(s => ({ seatKey: s.seatKey,viewerKey: s.viewerKey,claimed: s.assignmentState === 'claimed', revision: s.revision }))
   const continuation = run?.releaseContinuation
   const continuationOpening = continuation?.plan.childSessionKey === f.runtime.sessionKey && !continuation?.confirmedRef ? { worldTurn: continuation.plan.worldTurn, interruptedCount: continuation.plan.interrupted.length, unknownCount: continuation.plan.unknownCalls.length } : null
   const bootstrap = { continuationOpening, hostSeats, sequence: f.state.lastSequence, title: f.content.campaign.title, pitch: f.content.campaign.pitch, seats, sessionZeroComplete: Boolean(auth), started: Boolean(run && auth),
@@ -579,12 +579,55 @@ export async function discloseTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTabl
   return { eventSequence: event.sequence,reviewHash: input.reviewHash }
 }
 
-export async function consentTtrpgOpenHostSeatV1(input: TtrpgOpenTableInputV1) {
-  const f = await sourceForTable(input), seat = f.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'gm' && ['human','hybrid'].includes(s.controller))
-  if (!seat || f.runtime.authorization) throw new Error('只能在开团前确认自己的真人主持席位')
-  return configureTtrpgSessionParticipantV2({ sessionId: input.sessionId,seatKey: seat.seatKey,expectedRevision: seat.revision,
-    commandId: `open.host.consent.${crypto.randomUUID()}`,requestedByViewerKey: seat.viewerKey,assignmentState: 'claimed',
-    consent: { safetyBoundariesAccepted: true,aiIdentityDisclosed: true,aiAdviceAllowed: false } })
+type TableSeatRole = 'player' | 'host'
+type TableSeatConsentInput = TtrpgOpenTableInputV1 & { role: TableSeatRole }
+type SeatConsentAuthority = TableHeadAuthority & { submissionKey: string; seatRevision: number }
+const seatConsentUnavailable = {
+  host: '只能在开团前确认自己的真人主持席位',
+  player: '只能在开团前确认自己的真人角色',
+}
+
+function humanSeatForConsent(f: Awaited<ReturnType<typeof sourceForTable>>, { viewerKey, role }: TableSeatConsentInput) {
+  const seat = f.seats.find(row => row.viewerKey === viewerKey && row.role === (role === 'host' ? 'gm' : 'player') && ['human', 'hybrid'].includes(row.controller))
+  if (!seat) throw new Error(seatConsentUnavailable[role])
+  return seat
+}
+export async function readTtrpgOpenTableSeatConsentV1(input: TableSeatConsentInput) {
+  const f = await sourceForTable(input), seat = humanSeatForConsent(f, input)
+  if (f.runtime.authorization) throw new TtrpgOpenReadConflictV1('开团确认已完成，不能重新认领席位')
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('查看席位期间开团进度已变化')
+  const { premise, consentChecklist, lines, veils, pauseSignal } = f.content.campaign.sessionZero
+  return { head, seatRevision: seat.revision, agreement: { premise, consentChecklist, lines, veils, pauseSignal } }
+}
+async function consentHumanTableSeat(input: TableSeatConsentInput & { aiAdviceAllowed: boolean }, authority?: SeatConsentAuthority) {
+  const f = await sourceForTable(input), seat = humanSeatForConsent(f, input)
+  if (f.runtime.authorization) {
+    if (authority) throw new TtrpgOpenReadConflictV1('开团确认已完成，不能重新认领席位')
+    throw new Error(seatConsentUnavailable[input.role])
+  }
+  let commandId: string
+  if (authority) {
+    const command = await envelope(input.sessionId, 'seat-consent')
+    verifyTableCommandHead(command, authority)
+    if (seat.revision !== authority.seatRevision) throw new TtrpgOpenReadConflictV1('本人席位已更新，请重新核对')
+    commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-seat-consent', [seat.viewerKey, authority.submissionKey])
+  } else {
+    commandId = input.role === 'host' ? `open.host.consent.${crypto.randomUUID()}` : `open.consent.${crypto.randomUUID()}`
+  }
+  return configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
+    commandId, requestedByViewerKey: seat.viewerKey, assignmentState: 'claimed',
+    consent: { safetyBoundariesAccepted: true, aiIdentityDisclosed: true, aiAdviceAllowed: input.aiAdviceAllowed } },
+  authority && { expectedSequence: authority.expectedHead.sequence, assertCurrent: authority.assertCurrent })
+}
+export async function readTtrpgOpenTableSeatConsentReceiptV1(input: TableSeatConsentInput & { submissionKey: string }) {
+  const f = await sourceForTable(input), seat = humanSeatForConsent(f, input)
+  const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-seat-consent', [seat.viewerKey, input.submissionKey])
+  if (seat.lastCommandId !== commandId || seat.assignmentState !== 'claimed' || !seat.consent.safetyBoundariesAccepted || !seat.consent.aiIdentityDisclosed) return undefined
+  return { seatKey: seat.seatKey, revision: seat.revision, claimed: true, aiAdviceAllowed: seat.consent.aiAdviceAllowed }
+}
+export async function consentTtrpgOpenHostSeatV1(input: TtrpgOpenTableInputV1, authority?: SeatConsentAuthority) {
+  return consentHumanTableSeat({ ...input, role: 'host', aiAdviceAllowed: false }, authority)
 }
 export async function confirmTtrpgOpenHostRiskV1(input: RiskDecisionInput, authority?: TableHeadAuthority) {
   const f = await humanGmTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
@@ -597,12 +640,8 @@ export async function confirmTtrpgOpenHostRiskV1(input: RiskDecisionInput, autho
 }
 
 /** Each human accepts their own role; AI seats retain the frozen controller and own machine identity. */
-export async function consentTtrpgOpenTableSeatV1(input: TtrpgOpenTableInputV1 & { aiAdviceAllowed: boolean }) {
-  const f = await sourceForTable(input), seat = f.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'player' && ['human', 'hybrid'].includes(s.controller))
-  if (!seat || f.runtime.authorization) throw new Error('只能在开团前确认自己的真人角色')
-  return configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
-    commandId: `open.consent.${crypto.randomUUID()}`, requestedByViewerKey: seat.viewerKey, assignmentState: 'claimed',
-    consent: { safetyBoundariesAccepted: true, aiIdentityDisclosed: true, aiAdviceAllowed: input.aiAdviceAllowed } })
+export async function consentTtrpgOpenTableSeatV1(input: TtrpgOpenTableInputV1 & { aiAdviceAllowed: boolean }, authority?: SeatConsentAuthority) {
+  return consentHumanTableSeat({ ...input, role: 'player' }, authority)
 }
 export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acceptedItemKeys: string[] }) {
   const f = await humanDesk(input)

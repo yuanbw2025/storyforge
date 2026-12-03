@@ -1256,6 +1256,12 @@ export class McpApplication {
       const native = await recoverMcpTtrpgSafety(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_seat_claim'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgSeatClaim } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
@@ -2149,6 +2155,12 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_ttrpg_open_seat_claim') {
+      const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2355,7 +2367,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
-        || command.name === 'storyforge_ttrpg_open_safety_change'
+        || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3495,6 +3507,15 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role, viewerKey } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await changeMcpTtrpgSafety(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_seat_claim') {
+      const { claimMcpTtrpgSeat } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await claimMcpTtrpgSeat(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

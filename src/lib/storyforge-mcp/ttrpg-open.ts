@@ -3,6 +3,7 @@ import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
   changeTtrpgOpenTableSafetyV1, confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1, readTtrpgOpenTableSafetyReceiptV1,
+  consentTtrpgOpenHostSeatV1, consentTtrpgOpenTableSeatV1, readTtrpgOpenTableSeatConsentV1, readTtrpgOpenTableSeatConsentReceiptV1,
   finishTtrpgOpenTableWindowV1, readTtrpgOpenTableWindowV1,
   previewTtrpgOpenTableMessageV1, readTtrpgOpenHostTableV1, readTtrpgOpenTableConversationV1,
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
@@ -19,6 +20,7 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAut
 
 type Owner = WorkspaceOwnershipResolution
 type TableRead = McpToolArguments['storyforge_ttrpg_open_table_read']
+type SeatClaim = McpToolArguments['storyforge_ttrpg_open_seat_claim']
 type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
@@ -39,7 +41,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -50,6 +52,8 @@ export type TtrpgOpenReview = {
   listeners?: string[]
   unknownCalls?: number
   safetyStatus?: Safety['status']
+  agreement?: Awaited<ReturnType<typeof readTtrpgOpenTableSeatConsentV1>>['agreement']
+  aiAdviceAllowed?: boolean
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -66,11 +70,11 @@ export async function listMcpTtrpgOpenSeats(owner: Owner, sessionId: number) {
   const table = await nativeRead(() => readTtrpgOpenTableV1({ scope: owner.scope, sessionId }))
   const head = await readProductRuntimeStateVersion(sessionId)
   if (table.sequence !== head.sequence) throw changed()
-  const seats = table.seats.map(({ seatKey, viewerKey, actorKey, controller, name, claimed }) => ({
-    role: 'player' as const, seatKey, viewerKey, actorKey, name, claimed, human: ['human', 'hybrid'].includes(controller),
+  const seats = table.seats.map(({ seatKey, viewerKey, actorKey, controller, name, claimed, revision }) => ({
+    role: 'player' as const, seatKey, viewerKey, actorKey, name, claimed, revision, human: ['human', 'hybrid'].includes(controller),
   }))
-  const hostSeats = table.hostSeats.map(({ seatKey, viewerKey, claimed }) => ({
-    role: 'host' as const, seatKey, viewerKey, name: seatKey, claimed, human: true,
+  const hostSeats = table.hostSeats.map(({ seatKey, viewerKey, claimed, revision }) => ({
+    role: 'host' as const, seatKey, viewerKey, name: seatKey, claimed, revision, human: true,
   }))
   return { sessionId, title: table.title, seats: [...seats, ...hostSeats], started: table.started, sessionZeroComplete: table.sessionZeroComplete,
     safetyStatus: table.safetyStatus, baseSequence: head.sequence, baseStateHash: head.stateHash }
@@ -95,6 +99,45 @@ function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId
     if (!readTtrpgOpenPreviewEnabledV1() || session.id !== sessionId || session.projectId !== owner.scope.projectId ||
       session.worldId !== owner.scope.worldId || session.workId !== owner.scope.workId || session.kind !== 'ttrpg') throw mcpUnavailable()
   }
+}
+
+export async function previewMcpTtrpgSeatClaim(owner: Owner, input: SeatClaim) {
+  if (input.role === 'host' && input.aiAdviceAllowed) throw new McpActionError('invalid_input', 'AI advice can only be enabled for a player seat.')
+  const lobby = await listMcpTtrpgOpenSeats(owner, input.sessionId)
+  const seat = lobby.seats.find(item => item.viewerKey === input.viewerKey && item.role === input.role && item.human)
+  if (!seat) throw mcpUnavailable()
+  const nativeInput = { scope: owner.scope, sessionId: input.sessionId, viewerKey: seat.viewerKey, role: seat.role }
+  const prepared = await nativeRead(() => readTtrpgOpenTableSeatConsentV1(nativeInput))
+  if (seat.revision !== input.seatRevision || prepared.seatRevision !== input.seatRevision ||
+    prepared.head.sequence !== input.baseSequence || prepared.head.stateHash !== input.baseStateHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'claim-seat', agreement: prepared.agreement, aiAdviceAllowed: input.aiAdviceAllowed }
+  return { nativeInput, review }
+}
+
+export async function recoverMcpTtrpgSeatClaim(owner: Owner, sessionId: number, seat: SeatIdentity, submissionKey: string) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === seat.viewerKey && item.role === seat.role && item.human && item.claimed)) return undefined
+  const result = await nativeRead(() => readTtrpgOpenTableSeatConsentReceiptV1({ scope: owner.scope, sessionId, ...seat, submissionKey }))
+  return result && { sessionId, ...result }
+}
+
+export async function claimMcpTtrpgSeat(owner: Owner, auth: McpAuthorization, input: SeatClaim, submissionKey: string, approved: TtrpgOpenReview) {
+  const { nativeInput, review } = await previewMcpTtrpgSeatClaim(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const authority = { submissionKey, seatRevision: input.seatRevision,
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId) }
+  const saved = await (input.role === 'player'
+    ? consentTtrpgOpenTableSeatV1({ ...nativeInput, aiAdviceAllowed: input.aiAdviceAllowed }, authority)
+    : consentTtrpgOpenHostSeatV1(nativeInput, authority)).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgSeatClaim(await readAuthorizedWorkspace(auth), input.sessionId, input, submissionKey)
+  if (!result || result.revision !== saved.revision || result.seatKey !== saved.seatKey || result.aiAdviceAllowed !== input.aiAdviceAllowed) {
+    throw Error('The original tabletop seat consent could not be verified.')
+  }
+  return result
 }
 
 export async function readMcpTtrpgOpenTable(owner: Owner, input: TableRead) {

@@ -390,6 +390,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }
+  storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }
   storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
   storyforge_ttrpg_open_discussion_send: McpToolArguments['storyforge_ttrpg_open_table_read'] & { message: TtrpgOpenTableMessageRequestV1 }
   storyforge_ttrpg_open_manual_catalog: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'>

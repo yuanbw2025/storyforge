@@ -4592,6 +4592,72 @@ test('MCP confirms a character reply model, then discloses and adopts the origin
   } finally { await client.close() }
 })
 
+test('MCP records independent human tabletop seat consent against the original agreement', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/open-ttrpg-session.ts'
+    const { seedOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER } = await import(path) as typeof import('../helpers/open-ttrpg-session')
+    const table = await seedOpenTtrpgSessionV1('开团约定', runtime => { runtime.ttrpg!.campaign.gmMode = 'human' })
+    return { scope: table.scope, sessionId: table.sessionId, player: OPEN_HUMAN_VIEWER, host: 'viewer.gm', agreement: table.campaign.sessionZero }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const lobby = () => invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+  const seatArgs = async (role: 'player' | 'host', viewerKey: string) => {
+    const current = await lobby()
+    expect(current.state).toBe('available')
+    const seats = current.result?.seats as { role: string; viewerKey: string; revision: number }[]
+    return { sessionId: fixture.sessionId, role, viewerKey, baseSequence: current.result?.baseSequence,
+      baseStateHash: current.result?.baseStateHash, seatRevision: seats.find(seat => seat.viewerKey === viewerKey && seat.role === role)!.revision }
+  }
+  try {
+    const starting = await lobby()
+    expect(starting.result).toMatchObject({ started: false, sessionZeroComplete: false, seats: expect.arrayContaining([
+      expect.objectContaining({ viewerKey: fixture.player, claimed: false }), expect.objectContaining({ viewerKey: fixture.host, claimed: false }),
+    ]) })
+    const host = await seatArgs('host', fixture.host)
+    expect((await invoke(client, 'ttrpg_open_seat_claim', { ...host, viewerKey: fixture.player, aiAdviceAllowed: false,
+      requestKey: 'reject-player-posing-as-host-for-seat-consent' })).state).toBe('not_available')
+    expect((await invoke(client, 'ttrpg_open_seat_claim', { ...host, aiAdviceAllowed: true,
+      requestKey: 'host-has-no-player-ai-advice-consent' })).state).toBe('invalid_input')
+    const player = await seatArgs('player', fixture.player)
+    const stale = await invoke(client, 'ttrpg_open_seat_claim', { ...player, aiAdviceAllowed: true, requestKey: 'stale-player-seat-consent' })
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.agreement.premise)
+    await expect(dialog).toContainText(fixture.agreement.pauseSignal)
+    await page.evaluate(async input => {
+      const path = '/storyforge/src/lib/ttrpg/open-table-service.ts'
+      const { consentTtrpgOpenTableSeatV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-table-service')
+      await consentTtrpgOpenTableSeatV1({ ...input, aiAdviceAllowed: false })
+    }, { scope: fixture.scope, sessionId: fixture.sessionId, viewerKey: fixture.player })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const fresh = await seatArgs('player', fixture.player)
+    expect(fresh.seatRevision).toBe(player.seatRevision + 1)
+    const claim = await invoke(client, 'ttrpg_open_seat_claim', { ...fresh, aiAdviceAllowed: true, requestKey: 'claim-my-player-seat' })
+    expect(claim.state, JSON.stringify(claim)).toBe('awaiting_author')
+    await expect(dialog).toContainText('允许 AI 根据本人的角色资料提供建议')
+    await approve()
+    const claimed = await waitForOperation(client, claim.operationId!, 'committed')
+    expect(claimed.result).toMatchObject({ claimed: true, seatKey: 'seat.hero', aiAdviceAllowed: true, revision: fresh.seatRevision + 1 })
+    await simulateMcpReplyLoss(page, claim.operationId!)
+    expect((await waitForOperation(client, claim.operationId!, 'committed')).result).toEqual(claimed.result)
+    expect((await lobby()).result?.seats).toEqual(expect.arrayContaining([expect.objectContaining({ viewerKey: fixture.host, claimed: false })]))
+    const claimHost = await invoke(client, 'ttrpg_open_seat_claim', { ...host, aiAdviceAllowed: false, requestKey: 'claim-my-host-seat' })
+    expect(claimHost.state, JSON.stringify(claimHost)).toBe('awaiting_author')
+    await expect(dialog).toContainText('真人主持席')
+    await approve()
+    expect((await waitForOperation(client, claimHost.operationId!, 'committed')).result).toMatchObject({ claimed: true, aiAdviceAllowed: false })
+    expect((await lobby()).result).toMatchObject({ started: false, sessionZeroComplete: false, seats: expect.arrayContaining([
+      expect.objectContaining({ viewerKey: fixture.player, claimed: true }), expect.objectContaining({ viewerKey: fixture.host, claimed: true }),
+    ]) })
+  } finally { await client.close() }
+})
+
 test('MCP discloses an open tabletop projection and discussion only for the approved native seat', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
