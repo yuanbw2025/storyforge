@@ -92,6 +92,10 @@ const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-b
   'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
 const screenplayKeys = z.array(z.string().min(1).max(180)).min(1).max(200).optional()
 const screenplayCandidate = { runId: id, candidateHash: hash }
+const motionDramaStage = z.enum(['series-bible', 'asset-bible', 'episode-outline', 'episode-script',
+  'shot-design', 'image-prompts', 'video-prompts', 'quality-review'])
+const motionEpisode = z.number().int().min(1).max(200)
+const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
@@ -317,6 +321,35 @@ const registry = Object.freeze({
     'Accept, reject or submit an author-reviewed JSON edit of the exact screenplay candidate via the original native stage. Downstream replacement requires explicit author consent.',
     { requestKey, ...screenplayCandidate, decision: z.enum(['adopt', 'reject']), authorPayload: z.string().min(1).max(700_000).optional(),
       allowReplaceDownstream: z.boolean().optional(), recoverOperationId: opId.optional() }, { destructiveHint: true }),
+  storyforge_motion_status: tool(workspace, 'Read the native motion-drama production status',
+    'Read the saved production revision, episode, frozen source, material and shot identities, compiled provider packs and native task status.',
+    {}, { readOnlyHint: true }),
+  storyforge_motion_episode_set: tool(author, 'Select the native motion-drama episode',
+    'After author approval, change the active episode on the exact native production revision. Existing episode materials stay in their own episode.',
+    { requestKey, episodeNumber: motionEpisode, productionRevision: id }),
+  storyforge_motion_generate: tool(author, 'Generate a native motion-drama stage candidate',
+    'Ask the author to approve the exact episode, complete frozen novel source, saved production revision, prompt version and configured model. The native stage may repair an invalid format once.',
+    { requestKey, stage: motionDramaStage, episodeNumber: motionEpisode, adaptationRevision: id, productionRevision: id, manifestHash: hash,
+      authorInstruction: productionText.optional() }),
+  storyforge_motion_task_get: tool(workspace, 'Read one motion-drama task',
+    'Inspect the actual run prefix, pending native candidate, response references, and available stop or recovery states without any model send.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_motion_candidate_read: tool(workspace, 'Read the selected native motion-drama candidate',
+    'Ask the author to disclose the exact validated stage candidate or the frozen edited payload from its original native run.',
+    { requestKey, ...screenplayCandidate }, { readOnlyHint: true }),
+  storyforge_motion_response_read: tool(workspace, 'Read the original motion-drama model reply',
+    'After author approval, return exact received bytes attached to the selected motion-drama attempt, including an invalid answer retained as evidence.',
+    { requestKey, runId: id, expectedLastSequence: id, attempt: id }, { readOnlyHint: true }),
+  storyforge_motion_candidate_decide: tool(author, 'Accept or reject a native motion-drama candidate',
+    'Approve the exact original or author-edited candidate, or reject it. Recover only the original frozen author intent.',
+    { requestKey, ...screenplayCandidate, decision: z.enum(['adopt', 'reject']), authorPayload: z.string().min(1).max(700_000).optional(),
+      recoverOperationId: opId.optional() }, { destructiveHint: true }),
+  storyforge_motion_prompt_pack_compile: tool(author, 'Compile the exact native provider prompt pack',
+    'After author approval, compile the selected episode’s current retained prompt IR to a provider-specific native pack. Compilation does not submit a video or image generation request.',
+    { requestKey, episodeNumber: motionEpisode, productionRevision: id, provider: motionProvider }),
+  storyforge_motion_prompt_pack_read: tool(workspace, 'Read a verified native motion-drama provider pack',
+    'After author approval, return the exact saved prompt pack bytes with the selected provider, episode and content hash.',
+    { requestKey, packId: id, contentHash: hash }, { readOnlyHint: true }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
     'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
     {}, { readOnlyHint: true }),

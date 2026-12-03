@@ -1,0 +1,278 @@
+import Dexie from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
+import { useBackupStore } from '../../stores/backup'
+import { hashCanonicalValue } from '../agent/run/hash'
+import { db } from '../db/schema'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import { parseMotionDramaCandidatePayloadV1 } from '../motion-drama/contracts'
+import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1, listMotionMaterialTasks,
+  previewMotionDramaGenerationV1, readMotionDramaTaskV1, rejectMotionDramaProfessionalCandidateV1,
+} from '../motion-drama/durable-production'
+import { compileMotionDramaPromptPackV1, verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
+import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1 } from '../motion-drama/service'
+import type { MotionDramaTargetSpecV1 } from '../types'
+import { MOTION_DRAMA_PROVIDER_TARGETS_V1 } from '../types/motion-drama'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope } from '../workspace/scope'
+import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+
+type Owner = WorkspaceOwnershipResolution
+type Generate = McpToolArguments['storyforge_motion_generate']
+type Episode = McpToolArguments['storyforge_motion_episode_set']
+type Candidate = Pick<McpToolArguments['storyforge_motion_candidate_read'], 'runId' | 'candidateHash'>
+type Decide = McpToolArguments['storyforge_motion_candidate_decide']
+type Response = McpToolArguments['storyforge_motion_response_read']
+type Compile = McpToolArguments['storyforge_motion_prompt_pack_compile']
+type Pack = Pick<McpToolArguments['storyforge_motion_prompt_pack_read'], 'packId' | 'contentHash'>
+
+async function motionRoot(owner: Owner) {
+  if ((await readMcpAdaptationRoot(owner)).medium !== 'motion-drama') throw mcpUnavailable()
+  return requireMotionDramaRootsV1(owner.scope)
+}
+
+function publicTask(task: Awaited<ReturnType<typeof listMotionMaterialTasks>>[number]) {
+  const { diagnostics, ...metadata } = task
+  return { ...metadata, hasDiagnostics: diagnostics.length > 0 }
+}
+
+export async function readMcpMotionStatus(owner: Owner) {
+  await motionRoot(owner)
+  const [studio, source, tasks] = await Promise.all([
+    loadMotionDramaStudioV1(owner.scope), readMcpAdaptation(owner), listMotionMaterialTasks(owner.scope),
+  ])
+  if ((await motionRoot(owner)).production.revision !== studio.production.revision || source.revision !== studio.adaptation.revision) {
+    throw new McpActionError('conflict', 'The motion-drama production changed while reading its saved state.')
+  }
+  return { ...source, productionId: studio.production.id, productionRevision: studio.production.revision,
+    episodeNumber: studio.production.currentEpisodeNumber, phase: studio.production.phase, sourceFreshness: studio.sourceFreshness.status,
+    episodeCount: (studio.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount, providerTargets: MOTION_DRAMA_PROVIDER_TARGETS_V1,
+    episodes: studio.episodes.map(row => ({ key: row.stableKey, title: row.title, episodeNumber: row.episodeNumber })),
+    assets: studio.assets.map(row => ({ key: row.stableKey, label: row.label, kind: row.kind })),
+    shots: studio.shots.map(row => ({ key: row.stableKey, episodeNumber: row.episodeNumber, sceneKey: row.sceneKey, order: row.order, revision: row.revision,
+      hasImagePrompt: !!row.imagePrompt.trim(), hasVideoPrompt: !!row.videoPrompt.trim() })),
+    packs: studio.promptPacks.map(row => ({ packId: row.id, episodeNumber: row.episodeNumber, provider: row.provider,
+      version: row.version, contentHash: row.contentHash, maturity: row.maturity })),
+    tasks: tasks.slice(0, 40).map(publicTask),
+  }
+}
+
+export async function prepareMcpMotionEpisode(owner: Owner, args: Episode) {
+  const roots = await motionRoot(owner)
+  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', 'Read the current motion-drama production revision.')
+  if (args.episodeNumber > (roots.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount) {
+    throw new McpActionError('invalid_input', 'The selected episode is outside the native series.')
+  }
+  return roots
+}
+
+export async function recoverMcpMotionEpisode(owner: Owner, operationId: string) {
+  const roots = await motionRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const selected = proof?.receipt.motionDramaEpisode
+  return proof && selected?.productionId === roots.production.id ? { ...selected, snapshotId: proof.snapshotId,
+    postStateHash: proof.receipt.postStateHash } : undefined
+}
+
+export async function setMcpMotionEpisode(owner: Owner, auth: McpAuthorization, args: Episode, operationId: string) {
+  await prepareMcpMotionEpisode(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫剧切换当前集前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await setCurrentMotionDramaEpisodeV1({ scope: owner.scope, episodeNumber: args.episodeNumber, expectedRevision: args.productionRevision,
+    recordSelection: async production => {
+      if (production.currentEpisodeNumber !== args.episodeNumber || production.revision !== args.productionRevision + 1) {
+        throw Error('The selected motion-drama episode was not saved.')
+      }
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+        operationId, changedRecords: 1, changeCount: 1, postStateHash: await Dexie.waitFor(hashCanonicalValue(production)),
+        motionDramaEpisode: { productionId: production.id, episodeNumber: production.currentEpisodeNumber, revision: production.revision },
+      })
+    },
+  })
+  const result = await recoverMcpMotionEpisode(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The selected native episode could not be verified.')
+  return result
+}
+
+export async function prepareMcpMotionGeneration(owner: Owner, input: Generate) {
+  const roots = await motionRoot(owner)
+  const verify = (actual: typeof roots) => {
+    if (actual.adaptation.revision !== input.adaptationRevision || actual.adaptation.activeSourceManifestHash !== input.manifestHash
+      || actual.production.revision !== input.productionRevision || actual.production.currentEpisodeNumber !== input.episodeNumber) {
+      throw new McpActionError('conflict', 'Read the current motion-drama revision, frozen source and active episode before generating.')
+    }
+  }
+  verify(roots)
+  const native = await previewMotionDramaGenerationV1(owner.scope, input.stage, input.episodeNumber)
+    .catch(() => { throw new McpActionError('conflict', 'The complete frozen novel or native stage prerequisites are unavailable.') })
+  verify(native)
+  const reviewHash = await hashCanonicalValue({ input, promptVersionHash: native.promptVersionHash, sourceUnitKeys: native.sourceUnitKeys })
+  return { reviewHash, sourceCount: native.sourceUnitKeys.length, promptVersionHash: native.promptVersionHash }
+}
+
+async function nativeMotionTask(owner: Owner, runId: number) {
+  const roots = await motionRoot(owner)
+  const detail = await readMotionDramaTaskV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+  if (!detail.task.stage || (detail.candidate && detail.candidate.adaptationProjectId !== roots.adaptation.id)) throw mcpUnavailable()
+  return {
+    ...detail, metadata: { ...publicTask(detail.task), runId, receiptHash: detail.snapshot.projection.terminalReceiptHash ?? null,
+      candidate: detail.candidate ? { candidateHash: detail.candidate.candidateHash, episodeNumber: detail.candidate.episodeNumber,
+        contextManifestHash: detail.candidate.contextManifestHash, manifestHash: detail.candidate.sourceManifestHash,
+        productionRevision: detail.candidate.productionRevision, promptVersionHash: detail.candidate.promptVersionHash } : null,
+    },
+  }
+}
+
+export async function readMcpMotionTask(owner: Owner, runId: number) {
+  return (await nativeMotionTask(owner, runId)).metadata
+}
+
+export async function generateMcpMotion(
+  owner: Owner, auth: McpAuthorization, input: Generate, expectedReview: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>,
+) {
+  const active = await listMotionMaterialTasks(owner.scope)
+  if (active.some(task => task.resuming || (!task.stoppedWaiting && ['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(task.status)))) {
+    throw new McpActionError('conflict', 'Complete the existing native motion-drama task before sending another model request.')
+  }
+  const assertMayDispatch = async () => {
+    const actual = await prepareMcpMotionGeneration(await readAuthorizedWorkspace(auth), input)
+    if (actual.reviewHash !== expectedReview) throw new McpActionError('conflict', 'The selected episode, prompt or saved source changed after review.')
+    await assertMcpModelUnchanged(model)
+  }
+  await assertMayDispatch()
+  const result = await generateMotionDramaCandidateV1({ scope: owner.scope, stage: input.stage, episodeNumber: input.episodeNumber,
+    authorInstruction: input.authorInstruction, aiConfig: useAIConfigStore.getState().config, signal: auth.signal,
+    onTaskCreated: ({ runId }) => onRunPrepared(runId), assertMayDispatch,
+  })
+  return readMcpMotionTask(owner, result.snapshot.run.id)
+}
+
+export async function recoverMcpMotionGeneration(owner: Owner, runId: number) {
+  const result = await readMcpMotionTask(owner, runId)
+  if (result.candidate && result.status === 'awaiting_confirmation') return { state: 'candidate_ready' as const, result }
+  if (result.status === 'failed') return { state: 'failed' as const, result }
+  if (result.status === 'cancelled') return { state: 'cancelled' as const, result }
+  return { state: 'needs_verification' as const, result }
+}
+
+export async function requireMcpMotionCandidate(owner: Owner, args: Candidate) {
+  const detail = await nativeMotionTask(owner, args.runId)
+  const candidate = detail.candidate
+  if (!candidate) throw mcpUnavailable()
+  if (candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the native motion-drama candidate identity.')
+  return { ...detail, candidate }
+}
+
+export async function readMcpMotionResponse(owner: Owner, args: Response) {
+  const { task, snapshot } = await nativeMotionTask(owner, args.runId)
+  if (task.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native run sequence before requesting its answer.')
+  const stepId = 'motion-drama:' + task.stage
+  const ref = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.artifactKind === 'raw-response' && event.payload.stepId === stepId && event.payload.attempt === args.attempt)
+  if (ref.length !== 1 || ref[0].type !== 'evidence.artifact.recorded') throw mcpUnavailable()
+  const body = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: ref[0].payload.contentHash })
+  const value: unknown = JSON.parse(body)
+  if (!value || typeof value !== 'object' || !('raw' in value) || typeof value.raw !== 'string') throw mcpUnavailable()
+  const outputHash = await hashCanonicalValue({ raw: value.raw })
+  const event = snapshot.events.find(row => row.type === 'model.responded' && row.payload.stepId === stepId && row.payload.attempt === args.attempt)
+  if (event?.type === 'model.responded' && event.payload.outputHash !== outputHash) throw mcpUnavailable()
+  return { content: value.raw, outputHash, runId: args.runId, attempt: args.attempt, stage: task.stage, lastSequence: task.lastSequence }
+}
+
+export async function previewMcpMotionDecision(owner: Owner, input: Decide) {
+  const current = await requireMcpMotionCandidate(owner, input)
+  if (input.decision === 'reject' && (input.authorPayload !== undefined || input.recoverOperationId)) {
+    throw new McpActionError('invalid_input', 'Reject a candidate without replacing its draft or resuming an adoption.')
+  }
+  if (input.recoverOperationId !== undefined) {
+    if (current.decisionOperationId !== input.recoverOperationId) throw mcpUnavailable()
+    if (input.authorPayload !== undefined) throw new McpActionError('invalid_input', 'Use the original frozen edited payload for recovery.')
+  } else if (!current.task.controlVerified || current.task.stoppedWaiting || current.task.status !== 'awaiting_confirmation' || current.task.candidateState === 'intent') {
+    throw new McpActionError('conflict', 'The selected native candidate has advanced or requires recovery.')
+  }
+  if (input.decision === 'adopt' && !input.recoverOperationId) {
+    const roots = await motionRoot(owner)
+    if (roots.production.revision !== current.candidate.productionRevision || roots.adaptation.revision !== current.candidate.adaptationRevision) {
+      throw new McpActionError('conflict', 'The source or production changed since the selected candidate was generated.')
+    }
+  }
+  let payload: unknown = current.authorPayload ?? current.candidate.payload
+  if (input.authorPayload !== undefined) {
+    try { payload = parseMotionDramaCandidatePayloadV1(current.candidate.stage, JSON.parse(input.authorPayload)) }
+    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the native motion-drama stage contract.') }
+  }
+  return { current, payload }
+}
+
+export async function recoverMcpMotionDecision(owner: Owner, runId: number, operationId: string) {
+  const detail = await nativeMotionTask(owner, runId)
+  if (detail.metadata.status === 'completed' && detail.metadata.receiptHash && detail.decisionOperationId === operationId) {
+    return { state: 'committed' as const, result: detail.metadata }
+  }
+  if (detail.metadata.status === 'cancelled' && detail.snapshot.events.some(event => event.type === 'run.cancelled'
+    && event.payload.reason === 'author-rejected-motion-drama:' + operationId)) return { state: 'cancelled' as const, result: detail.metadata }
+  return undefined
+}
+
+export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args: Decide, id: string) {
+  const reviewed = await previewMcpMotionDecision(owner, args)
+  const operationId = args.recoverOperationId ?? id
+  const authority = { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+  if (args.decision === 'adopt') await adoptMotionDramaProfessionalCandidateV1({
+    scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload, authority,
+  })
+  else await rejectMotionDramaProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
+  const result = await recoverMcpMotionDecision(owner, args.runId, operationId)
+  if (!result) throw Error('The original native motion-drama candidate decision could not be verified.')
+  return result
+}
+
+export async function prepareMcpMotionPack(owner: Owner, args: Compile) {
+  const roots = await prepareMcpMotionEpisode(owner, args)
+  const studio = await loadMotionDramaStudioV1(owner.scope)
+  const shots = studio.shots.filter(shot => shot.episodeNumber === args.episodeNumber)
+  if (roots.production.revision !== studio.production.revision || !shots.length || shots.some(shot => !shot.videoPrompt.trim())) {
+    throw new McpActionError('conflict', 'Confirm the episode’s image and video prompts before compiling a native pack.')
+  }
+  return { shots: shots.map(shot => shot.stableKey), manifestHash: roots.adaptation.activeSourceManifestHash }
+}
+
+export async function readMcpMotionPack(owner: Owner, args: Pack) {
+  const roots = await motionRoot(owner)
+  const pack = await db.motionDramaPromptPacks.get(args.packId)
+  if (!pack || pack.adaptationProjectId !== roots.adaptation.id
+    || !await assertRecordInScope(owner.scope, 'motionDramaPromptPacks', pack, { owner: 'work' })) throw mcpUnavailable()
+  if (pack.contentHash !== args.contentHash) throw new McpActionError('conflict', 'Read the current native provider pack identity.')
+  const manifest = await verifyMotionDramaPromptPackV1(pack)
+  const { contentHash, provider, version, episodeNumber, maturity, sourceRevision } = pack
+  return { content: pack.manifestJson, metadata: { packId: args.packId, contentHash, provider, version, episodeNumber, maturity,
+    sourceRevision, shots: manifest.shots.length } }
+}
+
+export async function recoverMcpMotionPack(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const pack = proof?.receipt.motionDramaPack
+  if (!proof || !pack) return undefined
+  const result = await readMcpMotionPack(owner, pack)
+  return { ...result.metadata, snapshotId: proof.snapshotId }
+}
+
+export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization, args: Compile, operationId: string) {
+  await prepareMcpMotionPack(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编译漫剧制作包前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await compileMotionDramaPromptPackV1({ scope: owner.scope, episodeNumber: args.episodeNumber, provider: args.provider,
+    expectedProductionRevision: args.productionRevision,
+    recordPack: pack => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 1, changeCount: 1, postStateHash: pack.contentHash,
+      motionDramaPack: { packId: pack.id, episodeNumber: pack.episodeNumber, contentHash: pack.contentHash },
+    }),
+  })
+  const result = await recoverMcpMotionPack(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The native compiled motion-drama pack could not be verified.')
+  return result
+}

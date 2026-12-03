@@ -293,7 +293,8 @@ function assertProviderBudget(provider: MotionDramaProviderTargetV1, profile: Mo
   if (limits.maxAudios !== null && audios > limits.maxAudios) throw new Error(`[motion-drama-pack] 镜头 ${shot.shotNumber} 需要 ${audios} 个音频槽位，超过 ${provider} 当前 ${limits.maxAudios} 音频上限；请拆镜或合并声音设计`)
 }
 
-export async function compileMotionDramaPromptPackV1(input: { scope: WorkspaceScope; episodeNumber: number; provider: MotionDramaProviderTargetV1; providerProfileId?: string; expectedProductionRevision: number }): Promise<MotionDramaPromptPackV1 & { id: number }> {
+export async function compileMotionDramaPromptPackV1(input: { scope: WorkspaceScope; episodeNumber: number; provider: MotionDramaProviderTargetV1; providerProfileId?: string; expectedProductionRevision: number;
+  recordPack?: (pack: MotionDramaPromptPackV1 & { id: number }) => Promise<void> }): Promise<MotionDramaPromptPackV1 & { id: number }> {
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   if (roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama-pack] 生产内容已变化，请刷新')
   const [subjects, versions, shots, references] = await Promise.all([
@@ -420,7 +421,7 @@ export async function compileMotionDramaPromptPackV1(input: { scope: WorkspaceSc
   assertMotionDramaPromptPackManifest(manifest)
   const manifestJson = canonicalStringify(manifest)
   const contentHash = await hashCanonicalValue(manifest)
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptPacks, db.motionDramaProductions), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptPacks, db.motionDramaProductions, ...(input.recordPack ? [db.snapshots] : [])), async () => {
     const production = await db.motionDramaProductions.get(roots.production.id)
     if (!production || production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama-pack] 编译 CAS 失败：生产内容已变化')
     const existing = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.episodeNumber === input.episodeNumber && row.provider === input.provider).toArray()
@@ -428,7 +429,9 @@ export async function compileMotionDramaPromptPackV1(input: { scope: WorkspaceSc
     const row: MotionDramaPromptPackV1 = stampNewRecord(roots.scope, 'motionDramaPromptPacks', { projectId: roots.scope.projectId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, episodeNumber: input.episodeNumber, provider: input.provider, version, maturity: maturity.maturity, sourceManifestVersion: roots.adaptation.activeSourceManifestVersion, sourceRevision: production.revision, promptVersions, manifestJson, contentHash, createdAt }, { owner: 'work' })
     const id = await db.motionDramaPromptPacks.add(row) as number
     await db.motionDramaProductions.update(production.id!, { phase: 'review', revision: production.revision + 1, updatedAt: createdAt })
-    return { ...row, id }
+    const pack = { ...row, id }
+    await input.recordPack?.(pack)
+    return pack
   })
 }
 

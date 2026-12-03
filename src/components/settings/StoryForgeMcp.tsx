@@ -75,6 +75,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
+  storyforge_motion_episode_set: '选择漫剧制作集',
+  storyforge_motion_generate: '启动选定的漫剧制作阶段',
+  storyforge_motion_candidate_read: '披露漫剧制作候选',
+  storyforge_motion_response_read: '披露漫剧制作的模型原答',
+  storyforge_motion_candidate_decide: '处理选定的漫剧制作候选',
+  storyforge_motion_prompt_pack_compile: '编译选定工具的漫剧制作包',
+  storyforge_motion_prompt_pack_read: '披露选定的漫剧制作包',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
@@ -305,6 +312,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
+  const productionReview = approval.screenplay ?? approval.motion
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
     ref={dialog}
@@ -345,23 +353,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
     </div>}
-    {approval.screenplay && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.screenplay.stage}</p>
+    {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}
+        {productionReview.provider && <> · {productionReview.provider}</>}</p>
+      {productionReview.sourceCount !== undefined && <p>{zh ? '冻结来源单元数' : 'Frozen source units'} · {productionReview.sourceCount}</p>}
+      {productionReview.promptVersionHash && <p className="break-all">{zh ? '提示词版本校验值' : 'Prompt version hash'} · {productionReview.promptVersionHash}</p>}
       {approval.model && <p>{zh ? '所列模型将读取下面的冻结来源，可能产生费用。格式有误时，原生流程最多尝试修复一次。'
         : 'The listed model receives the frozen source below and may incur charges. The native workflow may make one format repair attempt.'}</p>}
-      {approval.screenplay.instruction && <p>{approval.screenplay.instruction}</p>}
-      {approval.screenplay.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {approval.screenplay.manifestHash}</p>}
-      {!!approval.screenplay.sourceUnits?.length && <ul>{approval.screenplay.sourceUnits.map(unit =>
+      {productionReview.instruction && <p>{productionReview.instruction}</p>}
+      {productionReview.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {productionReview.manifestHash}</p>}
+      {!!productionReview.sourceUnits?.length && <ul>{productionReview.sourceUnits.map(unit =>
         <li key={unit.key}>{unit.label} · {unit.key}</li>)}</ul>}
-      {!!approval.screenplay.targets?.length && <p>{zh ? '目标场景或问题' : 'Target scenes or issues'} · {approval.screenplay.targets.join('，')}</p>}
-      {approval.screenplay.publication && <div>
-        <p>{approval.screenplay.publication.label} · v{approval.screenplay.publication.version} · {approval.screenplay.publication.sceneCount} {zh ? '场' : 'scenes'}</p>
-        {!!approval.screenplay.publication.warnings.length && <ul>{approval.screenplay.publication.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
+      {!!productionReview.targets?.length && <p>{zh ? '目标场景或问题' : 'Target scenes or issues'} · {productionReview.targets.join('，')}</p>}
+      {productionReview.publication && <div>
+        <p>{productionReview.publication.label} · v{productionReview.publication.version} · {productionReview.publication.sceneCount} {zh ? '场' : 'scenes'}</p>
+        {!!productionReview.publication.warnings.length && <ul>{productionReview.publication.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
       </div>}
-      {approval.screenplay.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
-      {approval.screenplay.decision && <p>{approval.screenplay.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
-      {approval.screenplay.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
-      {approval.screenplay.draft && <pre className="whitespace-pre-wrap">{approval.screenplay.draft}</pre>}
+      {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
+      {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
+      {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
+      {productionReview.draft && <pre className="whitespace-pre-wrap">{productionReview.draft}</pre>}
     </div>}
     {approval.model && <p className="mt-2 break-words text-sm">
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}

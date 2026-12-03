@@ -4,6 +4,7 @@ import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { AgentRunRecord, AgentEvent, AgentConversation, AIConfig, ChatMessage, MotionDramaPromptStageV1, WorkspaceScope } from '../types'
+import type { AgentRunEventPayloadByTypeV1, AgentRunEventTypeV1 } from '../types/agent-run'
 import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
@@ -54,6 +55,7 @@ interface MotionDramaProfessionalIntentV1 {
   candidate: MotionDramaProfessionalCandidateV1
   authorPayload: MotionDramaCandidatePayloadV1
   authorPayloadHash: string
+  operationId?: string
   intentHash: string
 }
 
@@ -67,6 +69,8 @@ const STAGES: Record<MotionDramaPromptStageV1, { skillId: string; role: string; 
   'video-prompts': { skillId: 'motion-drama.video-prompts', role: '视频运动提示词设计师', category: 'motion-drama.video-prompts' },
   'quality-review': { skillId: 'motion-drama.quality-review', role: '总导演与连续性主管', category: 'motion-drama.quality-review' },
 }
+
+export const motionDramaStageModelCategoryV1 = (stage: MotionDramaPromptStageV1) => STAGES[stage].category
 
 function stepId(stage: MotionDramaPromptStageV1): string { return `motion-drama:${stage}` }
 
@@ -341,7 +345,15 @@ async function prerequisites(scope: WorkspaceScope, stage: MotionDramaPromptStag
   return { ...roots, sourceUnitKeys: units.map(row => row.sourceUnitKey) }
 }
 
-export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; episodeNumber: number; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void>; signal?: AbortSignal }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
+export async function previewMotionDramaGenerationV1(scope: WorkspaceScope, stage: MotionDramaPromptStageV1, episodeNumber: number) {
+  const result = await prerequisites(scope, stage, episodeNumber)
+  if (result.production.currentEpisodeNumber !== episodeNumber) throw new Error('[motion-drama-run] 当前集已变化，请刷新')
+  const prompt = await resolveMotionDramaPromptV1(scope, stage, episodeNumber)
+  return { ...result, promptVersionHash: prompt.contentHash }
+}
+
+export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; episodeNumber: number; authorInstruction?: string; aiConfig?: AIConfig; runAI?: (messages: ChatMessage[]) => Promise<string>; onTaskCreated?: (task: Readonly<{ runId: number; generation: number; lastSequence: number }>) => void | Promise<void>; signal?: AbortSignal;
+  assertMayDispatch?: () => Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
   const callbackReceiver = input
   const runAI = input.runAI
   const onTaskCreated = input.onTaskCreated
@@ -354,6 +366,7 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
     aiConfig: input.aiConfig, projectId: roots.scope.projectId, category: 'motion-drama.professional',
     outputReservation: requireFixedBudgetValueV1(skill.maxOutputTokens) * 2,
   })
+  await input.assertMayDispatch?.()
   let snapshot = await createAgentRunV1({ scope: roots.scope, worldGroupId: null, contract: contract(roots.scope, input.stage, inputBudgetTokens) })
   let phase = 'preparation'
   let responseObserved = false
@@ -368,11 +381,13 @@ export async function generateMotionDramaCandidateV1(input: { scope: WorkspaceSc
   const resolvedPrompt = await resolveMotionDramaPromptV1(roots.scope, input.stage, input.episodeNumber)
   const baseMessages = messagesFor(input.stage, resolvedPrompt.definition.profession, resolvedPrompt.instruction, assembled.text, roots.adaptation.targetSpec, input.episodeNumber, input.authorInstruction ?? '')
   const runModel = async (messages: ChatMessage[], attempt: number) => {
+    await input.assertMayDispatch?.()
     phase = 'request'; responseObserved = false
     const prepared = await recordCreationModelRequestV1({ scope: roots.scope, snapshot, stepId: step, attempt,
       contextManifestHash: contextManifest.manifestHash, messages })
     snapshot = prepared.snapshot
     snapshot = await authorizeMotionModelRequest(roots.scope, snapshot, input.stage, attempt, contextManifest.manifestHash, roots.adaptation, roots.production)
+    await input.assertMayDispatch?.()
     const result: ChatResult = {}
     let output: string
     try { output = await (runAI ? runAI.call(callbackReceiver, messages) : chat(messages, input.aiConfig!, { category: config.category, projectId: roots.scope.projectId, configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, input.signal, result)) }
@@ -464,6 +479,7 @@ interface MotionDramaTaskDetailV1 {
   snapshot: AgentRunSnapshotV1
   candidate?: MotionDramaProfessionalCandidateV1
   authorPayload?: MotionDramaCandidatePayloadV1
+  decisionOperationId?: string
 }
 
 async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, channelEvents: readonly AgentEvent[], verifyCandidate = true): Promise<MotionDramaTaskDetailV1> {
@@ -504,7 +520,10 @@ async function inspectTask(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
       if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[motion-drama-task] 运行证据已推进，请刷新后查看候选')
       if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId || candidate.stage !== stage) throw new Error('[motion-drama-task] 候选越过当前 Work 或岗位')
       detail.candidate = candidate
-      if (state.intent) detail.authorPayload = state.intent.authorPayload
+      if (state.intent) {
+        detail.authorPayload = state.intent.authorPayload
+        detail.decisionOperationId = state.intent.operationId
+      }
       task.candidateState = state.intent ? 'intent' : 'available'
       task.resuming = Boolean(state.intent) && ['running', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)
       const step = snapshot.projection.steps[`motion-drama:${stage}`]
@@ -588,13 +607,16 @@ async function candidateFresh(scope: WorkspaceScope, candidate: MotionDramaProfe
   if (roots.adaptation.id !== candidate.adaptationProjectId || roots.adaptation.revision !== candidate.adaptationRevision || roots.production.revision !== candidate.productionRevision || roots.production.currentEpisodeNumber !== candidate.episodeNumber || roots.adaptation.activeSourceManifestVersion !== candidate.sourceManifestVersion || roots.adaptation.activeSourceManifestHash !== candidate.sourceManifestHash || (await inspectAdaptationFreshness(roots.adaptation.id)).status !== 'unchanged') throw new Error('[motion-drama-run] 来源、生产内容或当前集已变化，候选 stale')
 }
 
-export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; authorPayload?: unknown }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1; receiptHash: string }> {
+export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; authorPayload?: unknown;
+  authority?: { operationId: string; assertCommitAuthority: () => Promise<void> } }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1; receiptHash: string }> {
   const scope = { ...input.scope }; const runId = input.runId
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId); const candidate = state.candidate; const step = stepId(candidate.stage); let intent = state.intent
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) throw new Error('[motion-drama-run] 候选越过当前 Work')
   const current = await readAgentRunV1(scope, runId)
   if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[motion-drama-run] 运行前缀已变化，请刷新后核验原采纳')
   if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[step]?.candidateHash !== candidate.candidateHash) throw new Error('[motion-drama-run] 原候选与当前任务岗位或步骤不一致')
+  if (input.authority && intent && intent.operationId !== input.authority.operationId) throw new Error('[motion-drama-run] 只能恢复原作者确认绑定的操作')
+  await input.authority?.assertCommitAuthority()
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   // A nonportable imported intent is evidence, never fresh write authority.
   // This preflight does not make the existing domain/receipt crash window atomic.
@@ -604,7 +626,8 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
   if (snapshot.projection.state === 'awaiting_confirmation' && !intent) {
     await candidateFresh(scope, candidate)
     const authorPayload = parseMotionDramaCandidatePayloadV1(candidate.stage, input.authorPayload ?? candidate.payload) as MotionDramaCandidatePayloadV1
-    const body = { version: 1 as const, kind: 'motion-drama-professional-intent' as const, candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
+    const body = { version: 1 as const, kind: 'motion-drama-professional-intent' as const, candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload),
+      ...(input.authority ? { operationId: input.authority.operationId } : {}) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
     const saved = await createAgentRunCheckpointV1({ scope: scope, runId: snapshot.run.id, resumePayload: intent }); snapshot = saved.snapshot
     snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: candidate.candidateHash, decision: 'adopt' })
@@ -618,7 +641,8 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
   let adoptionHash = snapshot.projection.steps[step]?.adoptionHash
   if (!adoptionHash) {
     const roots = await requireMotionDramaRootsV1(scope)
-    if (roots.production.revision === candidate.productionRevision) await adoptMotionDramaCandidateV1({ scope: scope, stage: candidate.stage, payload: intent.authorPayload, expectedAdaptationRevision: candidate.adaptationRevision, expectedProductionRevision: candidate.productionRevision, episodeNumber: candidate.episodeNumber })
+    if (roots.production.revision === candidate.productionRevision) await adoptMotionDramaCandidateV1({ scope: scope, stage: candidate.stage, payload: intent.authorPayload, expectedAdaptationRevision: candidate.adaptationRevision, expectedProductionRevision: candidate.productionRevision, episodeNumber: candidate.episodeNumber,
+      assertCommitAuthority: input.authority?.assertCommitAuthority })
     else if (!await formalAlreadyApplied(candidate, intent.authorPayload)) throw new Error('[motion-drama-run] 采纳恢复发现并发修改，无法判定正式写入')
     const stateHash = await hashCanonicalValue(await postState(candidate.stage, candidate)); adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, stateHash })
     snapshot = await append(scope, snapshot, 'adoption.committed', { stepId: step, candidateHash: candidate.candidateHash, adoptionHash })
@@ -650,10 +674,30 @@ export async function readPendingMotionDramaCandidateV1(scope: WorkspaceScope): 
   return null
 }
 
-export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceScope, runId: number): Promise<void> {
+export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceScope, runId: number, authority?: {
+  operationId: string; candidateHash: string; assertCommitAuthority: () => Promise<void>
+}): Promise<void> {
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId)
   if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 候选不在等待确认状态')
   const step = stepId(state.candidate.stage)
+  if (authority) {
+    await withAgentRunMutationLockV1(runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents), async () => {
+      const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      if (state.candidate.candidateHash !== authority.candidateHash || current.projection.lastSequence !== snapshot.projection.lastSequence
+        || current.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 当前候选已变化')
+      await authority.assertCommitAuthority()
+      const record = async <T extends AgentRunEventTypeV1>(from: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
+        const event = parseAgentRunEventV1({ version: 1, runId, sequence: from.projection.lastSequence + 1, generation: from.projection.generation,
+          projectId: scope.projectId, worldGroupId: from.run.worldGroupId ?? null, contractHash: from.projection.contractHash,
+          type, createdAt: Date.now(), payload })
+        return appendAgentRunEventWithSettlementInTransactionV1({ scope, snapshot: from, event, workspaceDirty: true })
+      }
+      const confirmed = await record(current, 'confirmation.recorded', { stepId: step, candidateHash: authority.candidateHash, decision: 'reject' })
+      await record(confirmed, 'run.cancelled', { reason: 'author-rejected-motion-drama:' + authority.operationId })
+      await authority.assertCommitAuthority()
+    }))
+    return
+  }
   snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: state.candidate.candidateHash, decision: 'reject' })
   await append(scope, snapshot, 'run.cancelled', { reason: `author-rejected-motion-drama-${state.candidate.stage}` })
 }

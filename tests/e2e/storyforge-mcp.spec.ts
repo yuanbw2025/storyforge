@@ -1310,6 +1310,167 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
   } finally { await client.close() }
 })
 
+test('MCP runs native motion-drama preproduction and returns all three provider packs', async ({ page }) => {
+  test.setTimeout(240_000)
+  const baseUrl = 'https://motion-mcp.invalid/v1'
+  const model = 'motion-mcp-test'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'motion-mcp-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let modelBody: unknown
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('封闭站台')
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(modelBody) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } } })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const adaptationPath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targetPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const [{ createWorkspace }, { createAdaptation }, { defaultMotionTargetSpec }] = await Promise.all([
+      import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(adaptationPath) as Promise<typeof import('../../src/lib/adaptation/source-manifest')>,
+      import(targetPath) as Promise<typeof import('../../src/lib/adaptation/target-defaults')>,
+    ])
+    const { scope } = await createWorkspace({ name: '旧票小说', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 旧车票\n午夜，林岚在封闭站台拾起妹妹的车票。检票钳自行合拢，三年未亮的车灯照向隧道。' })
+    const made = await createAdaptation({ sourceScope: scope, sourceWorkId: scope.workId, title: '旧票漫剧', medium: 'motion-drama',
+      targetSpec: { ...defaultMotionTargetSpec(), episodeCount: 2, targetSecondsPerEpisode: 20, providerTargets: ['seedance', 'runway', 'ltx'] },
+      sourceSelection: { mode: 'entire-work' } })
+    return { projectId: made.scope.projectId, workId: made.scope.workId }
+  })
+  await page.goto('./home/settings?project=' + seeded.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => {
+    const response = await invoke(client, 'motion_status')
+    expect(response.state).toBe('available')
+    return response.result!
+  }
+  try {
+    const initial = await status()
+    expect(initial).toMatchObject({ episodeNumber: 1, episodeCount: 2, workId: seeded.workId, sourceFreshness: 'unchanged', packs: [] })
+    const unit = (initial.sourceUnits as { sourceUnitKey: string; sourceKind: string }[]).find(row => row.sourceKind === 'chapter')!.sourceUnitKey
+    expect((await invoke(client, 'motion_episode_set', { requestKey: 'motion-unavailable-episode', episodeNumber: 3,
+      productionRevision: initial.productionRevision })).state).toBe('invalid_input')
+    for (const episodeNumber of [2, 1]) {
+      const switching = await invoke(client, 'motion_episode_set', { requestKey: 'motion-select-episode-' + episodeNumber, episodeNumber,
+        productionRevision: (await status()).productionRevision })
+      expect(switching.state).toBe('awaiting_author')
+      await approve()
+      const chosen = await waitForOperation(client, switching.operationId!, 'committed')
+      await simulateMcpReplyLoss(page, switching.operationId!)
+      expect((await waitForOperation(client, switching.operationId!, 'committed')).result).toEqual(chosen.result)
+      expect((await status()).episodeNumber).toBe(episodeNumber)
+    }
+    const run = async (stage: string, payload: unknown) => {
+      modelBody = payload
+      const before = await status()
+      const callsBefore = calls
+      const name = 'motion-mcp-' + stage
+      const start = await invoke(client, 'motion_generate', { stage, requestKey: name + '-generate', episodeNumber: 1,
+        adaptationRevision: before.revision, productionRevision: before.productionRevision, manifestHash: before.manifestHash })
+      expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+      expect(calls).toBe(callsBefore)
+      await approve()
+      const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+      const { runId, lastSequence } = generated.result!
+      const candidate = generated.result?.candidate as { candidateHash: string }
+      const ref = { runId, candidateHash: candidate.candidateHash }
+      expect((await invoke(client, 'motion_task_get', { runId })).result).toMatchObject({ stage, status: 'awaiting_confirmation',
+        candidate: { episodeNumber: 1, manifestHash: initial.manifestHash } })
+      if (stage === 'series-bible') {
+        await simulateMcpReplyLoss(page, start.operationId!)
+        expect((await waitForOperation(client, start.operationId!, 'candidate_ready')).result).toEqual(generated.result)
+        const response = await invoke(client, 'motion_response_read', { runId, attempt: 1, requestKey: name + '-response', expectedLastSequence: lastSequence })
+        expect(response.state).toBe('awaiting_author')
+        await approve()
+        const received = await waitForOperation(client, response.operationId!, 'completed')
+        expect((await readMcpAttachment(client, received.result?.attachment as McpTestAttachment)).toString()).toBe(JSON.stringify(payload))
+        const disclose = await invoke(client, 'motion_candidate_read', { ...ref, requestKey: name + '-candidate' })
+        expect(disclose.state).toBe('awaiting_author')
+        await approve()
+        const disclosed = await waitForOperation(client, disclose.operationId!, 'completed')
+        expect(JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString()).candidate.payload).toEqual(payload)
+      }
+      const deciding = await invoke(client, 'motion_candidate_decide', { ...ref, requestKey: name + '-adopt', decision: 'adopt' })
+      expect(deciding.state, JSON.stringify(deciding)).toBe('awaiting_author')
+      await approve()
+      const adopted = await waitForOperation(client, deciding.operationId!, 'committed')
+      expect(adopted.result).toMatchObject({ stage, status: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      await simulateMcpReplyLoss(page, deciding.operationId!)
+      expect((await waitForOperation(client, deciding.operationId!, 'committed')).result).toEqual(adopted.result)
+      expect(calls).toBe(callsBefore + 1)
+    }
+    await run('series-bible', {
+      version: 1, titlePromise: '每张旧车票都有未完成的告别。', logline: '夜班检票员等来一班从未到站的列车。', coreTheme: '学习告别。',
+      emotionalPromise: '克制与悬疑。', audiencePromise: '每集保持一个不可逆选择。', storyEngine: '车票触发站台的回声。',
+      worldRules: ['回声只在末班车前出现。'], seasonArc: '从追索妹妹到承认失去。', protagonistArc: '从控制到承担。',
+      relationshipArcs: ['姐妹误解逐层反转。'], episodeArchitecture: '异常、压力、选择。', hookPatterns: ['物件异常'],
+      visualLanguage: ['冷蓝现实与琥珀回声'], soundLanguage: ['检票声触发能力'], continuityRules: ['右手持钳。'], productionConstraints: ['单镜十秒。'],
+    })
+    await run('asset-bible', [{ stableKey: 'character.linlan', kind: 'character', label: '林岚', identity: '成年夜班检票员。',
+      appearance: '黑色短发，左眉旧伤。', palette: ['冷蓝'], materials: ['湿呢料'], continuityLocks: ['左眉旧伤', '右手持钳'],
+      prohibitedChanges: ['左右翻转'], basePrompt: '林岚，黑色短发，左眉旧伤，二维材质。', negativePrompt: '换脸，换装。',
+      referenceBrief: '正侧面比例和持钳姿态。', sourceUnitKeys: [unit] }])
+    await run('episode-outline', { stableKey: 'episode.1', episodeNumber: 1, title: '妹妹的车票', logline: '车票召回妹妹的声音。',
+      synopsis: '异常检票钳唤醒封闭的旧站。', openingHook: '检票钳自行合拢。',
+      beats: [{ stableKey: 'episode.1.beat.1', order: 0, function: 'hook', visibleAction: '检票钳咬穿车票。', conflict: '林岚不肯松手。',
+        turn: '车票露出妹妹姓名。', targetSeconds: 10, sourceUnitKeys: [unit] },
+      { stableKey: 'episode.1.beat.2', order: 1, function: 'cliffhanger', visibleAction: '车灯照亮隧道。', conflict: '列车来不及刹车。',
+        turn: '妹妹隔窗出现。', targetSeconds: 10, sourceUnitKeys: [unit] }],
+      endHook: '妹妹隔窗抬眼。', continuityIn: [], continuityOut: ['列车进站。'], sourceUnitKeys: [unit] })
+    await run('episode-script', [{ stableKey: 'episode.1.scene.1', episodeNumber: 1, sceneNumber: 1, order: 0, heading: '内景·封闭站台·午夜',
+      location: '废弃站台', timeOfDay: '午夜', dramaticPurpose: '让旧票召回妹妹。', entryState: '林岚独自巡检。', exitState: '列车进站。',
+      visibleAction: '检票钳合拢，林岚抬头。', dialogue: [], narration: '', soundCues: [], emotionalTurn: '冷静转为恐惧。',
+      estimatedSeconds: 20, characterKeys: ['character.linlan'], sourceUnitKeys: [unit] }])
+    const shotBase = { episodeNumber: 1, sceneKey: 'episode.1.scene.1', narrativeFunction: '异常逐渐逼近', targetSeconds: 10,
+      cameraAngle: 'eye-level', cameraMovement: 'dolly', performance: '先注视手，再抬眼。', lighting: '冷蓝顶灯配琥珀逆光。',
+      narration: '', soundPlan: [], subjectKeys: ['character.linlan'], sourceUnitKeys: [unit], imagePrompt: '', negativeImagePrompt: '',
+      firstFramePrompt: '', keyFramePrompt: '', lastFramePrompt: '', videoPrompt: '', negativeVideoPrompt: '' }
+    await run('shot-design', [
+      { ...shotBase, stableKey: 'episode.1.shot.1', shotNumber: 1, order: 0, shotSize: 'close-up', composition: '车票在前景。', visibleAction: '检票钳咬穿车票。', transitionIn: 'cut', transitionOut: 'match-cut', dialogue: '' },
+      { ...shotBase, stableKey: 'episode.1.shot.2', shotNumber: 2, order: 1, shotSize: 'medium', composition: '人物在左侧。', visibleAction: '车灯照亮隧道。', transitionIn: 'match-cut', transitionOut: 'cut', dialogue: '' },
+    ])
+    const shots = async () => (await status()).shots as { key: string; revision: number }[]
+    await run('image-prompts', (await shots()).map(({ key, revision }) => ({ shotKey: key, expectedRevision: revision,
+      imagePrompt: '旧车站，冷蓝顶灯与琥珀逆光，二维漫剧。', negativeImagePrompt: '画面文字，水印。',
+      firstFramePrompt: '旧车票平稳停在手中。', keyFramePrompt: '检票钳接近车票。', lastFramePrompt: '检票钳停在咬合位置。' })))
+    await run('video-prompts', (await shots()).map(({ key, revision }) => ({ shotKey: key, expectedRevision: revision,
+      videoPrompt: '从稳定姿势开始，检票钳逐渐闭合，镜头缓缓推进并平稳停下。', negativeVideoPrompt: '抽搐，穿模，瞬移，循环。' })))
+    for (const provider of ['seedance', 'runway', 'ltx']) {
+      const compiling = await invoke(client, 'motion_prompt_pack_compile', { requestKey: 'motion-compile-' + provider,
+        provider, episodeNumber: 1, productionRevision: (await status()).productionRevision })
+      expect(compiling.state).toBe('awaiting_author')
+      await approve()
+      const compiled = await waitForOperation(client, compiling.operationId!, 'committed')
+      expect(compiled.result).toMatchObject({ provider, episodeNumber: 1, shots: 2 })
+      await simulateMcpReplyLoss(page, compiling.operationId!)
+      expect((await waitForOperation(client, compiling.operationId!, 'committed')).result).toEqual(compiled.result)
+      const read = await invoke(client, 'motion_prompt_pack_read', { requestKey: 'motion-read-' + provider,
+        packId: compiled.result?.packId, contentHash: compiled.result?.contentHash })
+      await approve()
+      const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+      const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+      expect(JSON.parse(bytes.toString())).toMatchObject({ schema: 'storyforge.motion-drama-prompt-pack', provider })
+    }
+    await run('quality-review', [])
+    expect(await status()).toMatchObject({ phase: 'release-ready', shots: [
+      expect.objectContaining({ hasImagePrompt: true, hasVideoPrompt: true }),
+      expect.objectContaining({ hasImagePrompt: true, hasVideoPrompt: true }),
+    ] })
+    expect(calls).toBe(8)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {

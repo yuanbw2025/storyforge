@@ -12,6 +12,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   screenplayStart?: { adaptationId: number; revision: number; manifestHash: string }
   screenplaySceneStatus?: { sceneId: number; revision: number; status: 'reviewed' | 'locked' | 'draft' }
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
+  motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
+  motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
 }
 
 /** 项目快照 — 自动/手动备份 */

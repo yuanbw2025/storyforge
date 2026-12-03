@@ -121,16 +121,19 @@ function allSourceKeys(stage: MotionDramaPromptStageV1, payload: MotionDramaCand
   return [...new Set((payload as Array<{ sourceUnitKeys: string[] }>).flatMap(row => row.sourceUnitKeys))]
 }
 
-export async function setCurrentMotionDramaEpisodeV1(input: { scope: WorkspaceScope; episodeNumber: number; expectedRevision?: number }): Promise<void> {
+export async function setCurrentMotionDramaEpisodeV1(input: { scope: WorkspaceScope; episodeNumber: number; expectedRevision?: number;
+  recordSelection?: (production: MotionDramaProductionV1 & { id: number }) => Promise<void> }): Promise<void> {
   const { episodeNumber, expectedRevision } = input
   const scope = { ...input.scope }
   if (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 200) throw new Error('[motion-drama] 集号非法')
-  await db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions), async () => {
+  await db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions, ...(input.recordSelection ? [db.snapshots] : [])), async () => {
     const roots = await requireMotionDramaRootsV1(scope)
     const targetSpec = roots.adaptation.targetSpec as import('../types').MotionDramaTargetSpecV1
     if (episodeNumber > targetSpec.episodeCount) throw new Error('[motion-drama] 集号超过目标总集数')
     if (expectedRevision != null && roots.production.revision !== expectedRevision) throw new Error('[motion-drama] 生产根已变化，请刷新')
-    await db.motionDramaProductions.update(roots.production.id, { currentEpisodeNumber: episodeNumber, revision: roots.production.revision + 1, updatedAt: Date.now() })
+    const changes = { currentEpisodeNumber: episodeNumber, revision: roots.production.revision + 1, updatedAt: Date.now() }
+    if (await db.motionDramaProductions.update(roots.production.id, changes) !== 1) throw new Error('[motion-drama] 生产根已消失')
+    await input.recordSelection?.({ ...roots.production, ...changes })
   })
 }
 
@@ -153,7 +156,8 @@ async function clearEpisodeDownstream(adaptationId: number, episodeNumber: numbe
 }
 
 /** The only formal author-confirmed write boundary for all eight AI stages. */
-export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number }): Promise<void> {
+export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number;
+  assertCommitAuthority?: () => Promise<void> }): Promise<void> {
   const parsed = parseMotionDramaCandidatePayloadV1(input.stage, input.payload) as MotionDramaCandidatePayloadV1
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   if (roots.adaptation.sourceCoverage !== 'full-text') throw new Error('[motion-drama] 请先完成小说正文并显式同步完整来源，不能从一句话或空大纲直接跳过小说')
@@ -251,6 +255,7 @@ export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope
       if (issues.length) await db.motionDramaReviewIssues.bulkAdd(issues.map(candidate => stampNewRecord(scope, 'motionDramaReviewIssues', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), status: 'open' as const, reviewedRevision: production.revision, createdAt: now, updatedAt: now }, { owner: 'work' })))
     }
     await db.motionDramaProductions.update(production.id!, { phase: nextPhase(input.stage, input.stage === 'quality-review' ? parsed as MotionDramaReviewIssueCandidateV1[] : []), revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.()
   })
 }
 
