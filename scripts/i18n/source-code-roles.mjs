@@ -9,6 +9,7 @@ const namespacedAttributes = new Set(['getAttributeNS', 'hasAttributeNS', 'setAt
 const events = new Set(['addEventListener', 'removeEventListener', 'on', 'once', 'off',
   'addListener', 'removeListener', 'removeAllListeners', 'emit'])
 const globalEvents = new Set(['addEventListener', 'removeEventListener'])
+const matchingMethods = new Set(['indexOf', 'lastIndexOf', 'includes', 'startsWith', 'endsWith', 'match', 'matchAll', 'search', 'split', 'replace', 'replaceAll'])
 
 /** @param {ts.Node | undefined} node */
 function unwrapped(node) {
@@ -70,7 +71,8 @@ export function createSourceCodeRoles(tree) {
   /** @param {ts.Node} node */
   function findCandidates(node) {
     const fn = callable(node)
-    if (fn?.parameters.some(parameter => !parameter.dotDotDotToken && ts.isIdentifier(parameter.name) && parameter.name.text === 'code')) {
+    if (fn && (fn.parameters.some(parameter => !parameter.dotDotDotToken && ts.isIdentifier(parameter.name) && parameter.name.text === 'code')
+      || /\.(?:indexOf|lastIndexOf|includes|startsWith|endsWith|match|matchAll|search|split|replace|replaceAll)\s*\(/.test(fn.body?.getText(tree) ?? ''))) {
       if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isVariableDeclaration(node))
         && node.name && ts.isIdentifier(node.name)) candidates.add(node.name.text)
     }
@@ -128,6 +130,36 @@ export function createSourceCodeRoles(tree) {
     return binding
   }
 
+  const matchingParameters = new Map()
+  /** A local helper may only use this parameter as a matching operand or its
+   * length. A returned/displayed/interpolated parameter invalidates the proof.
+   * @param {ts.Node} declaration @param {number} index */
+  function matchingParameter(declaration, index) {
+    const fn = callable(declaration), parameter = fn?.parameters[index]
+    if (!fn?.body || !parameter || parameter.dotDotDotToken || !ts.isIdentifier(parameter.name)) return false
+    if (matchingParameters.has(parameter)) return matchingParameters.get(parameter)
+    const { checker } = bind(), symbol = checker.getSymbolAtLocation(parameter.name)
+    let matching = false, invalid = !symbol
+    /** @param {ts.Node} node */
+    function visit(node) {
+      if (ts.isIdentifier(node) && checker.getSymbolAtLocation(node) === symbol) {
+        /** @type {ts.Node} */
+        let value = node
+        while (value.parent && unwrapped(value.parent) === node) value = value.parent
+        const parent = value.parent
+        if (parent && ts.isPropertyAccessExpression(parent) && parent.expression === value && parent.name.text === 'length') { /* exact matching-length bookkeeping */ }
+        else if (parent && ts.isCallExpression(parent) && validArgument(parent, 0) && parent.arguments[0] === value
+          && ts.isPropertyAccessExpression(parent.expression) && matchingMethods.has(parent.expression.name.text)) matching = true
+        else invalid = true
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(fn.body)
+    const result = matching && !invalid
+    matchingParameters.set(parameter, result)
+    return result
+  }
+
   return {
     /**
      * Return a retained-token kind only when this exact argument has a proven role.
@@ -155,6 +187,7 @@ export function createSourceCodeRoles(tree) {
       if (implementations.length !== 1 || declarations.some(declaration => !callable(declaration)
         && !(ts.isFunctionDeclaration(declaration) && !declaration.body))) return
       if (codeParameter(implementations[0], argumentIndex)) return 'local-code-identity'
+      if (matchingParameter(implementations[0], argumentIndex)) return 'local-matching-rule'
     },
   }
 }

@@ -298,6 +298,23 @@ test('retains RegExp template rules and their parameter spans while collecting o
   assert.deepEqual(rules.map(row => source.slice(row.paramLocations[0].start, row.paramLocations[0].end)), ['name', 'alias'])
 })
 
+test('retains font families, stable step identities, source boundaries and original font licenses', () => {
+  const source = `
+    const style = { stateLabelFont: '"STSong", "Noto Serif SC", serif', fontFamily: '微软雅黑', label: 'Font family' };
+    const task = { stepId: 'screenplay-professional:causal-graph', title: 'Causal graph' };
+    function block(source: string, from: string, to: string) { return source.slice(source.indexOf(from), source.indexOf(to)); }
+    block(text, 'export const OPEN_FACT_PREDICATES', 'export interface End');
+    p.literal(value, 'original-wire-value', 'Explicit common archive decision');
+  `
+  const result = collectCodeText('src/Roles.ts', source, { includeEnglish: true })
+  assert.deepEqual(result.records.map(row => row.text), ['Font family', 'Causal graph', 'Explicit common archive decision'])
+  assert.equal(result.retained.filter(row => row.kind === 'font-family-identity').length, 2)
+  assert.equal(result.retained.filter(row => row.kind === 'local-matching-rule').length, 2)
+  assert.equal(sourceDisposition('src/assets/fonts/lxgw-wenkai-tc-regular-OFL.txt', 'text-scanned'), 'third-party-license-retained')
+  assert.equal(sourceDisposition('LICENSE.md', 'text-scanned'), 'project-source')
+  assert.equal(sourceDisposition('package-lock.json', 'text-scanned'), 'generated-or-lock-retained')
+})
+
 test('retains absolute UTF16 parameter locations in Vue expressions and marks encoded ranges explicitly', () => {
   const source = `<template><p>😀 {{ "第 " + count + " 页" }}</p><button :title="&quot;页 &quot; + current" /></template>`
   const result = collectRepositorySource({ table: { rows: [] }, files: [{ path: 'website-docs/Parameters.vue', area: 'test', status: 'text-scanned', han: findHan(source) }], readFile: () => source })

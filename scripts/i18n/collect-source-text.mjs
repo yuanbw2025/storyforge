@@ -27,8 +27,8 @@ const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|archi
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
 const englishSource = /\.(?:[cm]?[jt]sx?|java|py|json|css|ya?ml|md|html|vue|xml|svg|fountain|fdx|txt|desktop)$/i
-const sourceMap = /\.(?:map|lock)$/i
-const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
+const sourceMap = /(?:\.(?:map|lock)|(?:^|\/)(?:package-lock|npm-shrinkwrap)\.json)$/i
+const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName', 'stepId'])
 const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
 const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
@@ -200,6 +200,7 @@ function literalPurpose(node, tree, roles) {
             && binding.name.text === declaration.type.typeName.text))) return { retain: 'markdown-parser-rule-identity' }
     }
     if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
+    if (['fontFamily', 'font-family', 'stateLabelFont', 'burgLabelFont'].includes(name)) return { retain: 'font-family-identity' }
     if (displayProperties.has(name)) {
       const original = node.getText(tree)
       if (!findHan(original).length && !/\s/.test(original.replace(/^['"`]|['"`]$/g, ''))) return { retain: 'protocol-identity-value' }
@@ -248,7 +249,7 @@ export function sourceDisposition(file, status) {
   if (protectedPaths.test(file)) return 'private-configuration-retained'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
-  if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt') return 'third-party-license-retained'
+  if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
   if (authoredWork.test(file) && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file)
     || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$|^public\/games\/[^/]+\/game\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
@@ -280,7 +281,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const roles = createSourceCodeRoles(tree)
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && kind === 'markdown-parser-rule-identity') retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)

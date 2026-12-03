@@ -23,6 +23,32 @@ function argumentsIn(source) {
   return result
 }
 
+test('local matching-only parameters retain source boundaries without hiding displayed labels', () => {
+  const found = argumentsIn(`
+    import { foreign } from './never-read-or-executed';
+    function block(source: string, from: string, to: string, message: string) {
+      const start = source.indexOf(from), end = source.indexOf(to, start + from.length);
+      if (start < 0) throw new Error(message);
+      return source.slice(start, end);
+    }
+    block(text, 'export const OPEN_FACT_PREDICATES', 'export interface End', 'The boundary is missing');
+    function visible(source: string, label: string) { return source.includes(label) ? label : 'Unknown' }
+    visible(text, 'A human label');
+    function page(block: (text: string) => string) { block('A shadowed human message') }
+    foreign(text, 'An imported human message');
+    let changed = (source: string, anchor: string) => source.indexOf(anchor);
+    changed = (source: string, message: string) => message;
+    changed(text, 'A reassigned human message');
+    function wrapped(source: string, marker: string) { return source.indexOf((marker as string)) }
+    wrapped(text, 'An exact matching marker');
+  `)
+  assert.deepEqual(found.filter(item => item.role).map(item => [item.text, item.role]), [
+    ['export const OPEN_FACT_PREDICATES', 'local-matching-rule'], ['export interface End', 'local-matching-rule'],
+    ['An exact matching marker', 'local-matching-rule'],
+  ])
+  assert.ok(found.filter(item => /human|missing/.test(item.text)).every(item => item.role === undefined))
+})
+
 test('local function and arrow code parameters preserve identities at their exact positions', () => {
   const found = argumentsIn(`
     function fail(code: string, message: string) { throw new Error(message) }
