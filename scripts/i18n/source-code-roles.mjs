@@ -68,8 +68,17 @@ function validArgument(call, argumentIndex) {
  */
 export function createSourceCodeRoles(tree) {
   const candidates = new Set()
+  const regexOperands = new Set()
   /** @param {ts.Node} node */
   function findCandidates(node) {
+    if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && ts.isIdentifier(node.expression)
+      && node.expression.text === 'RegExp' && node.arguments?.[0]) {
+      const names = value => {
+        if (ts.isIdentifier(value)) regexOperands.add(value.text)
+        ts.forEachChild(value, names)
+      }
+      names(node.arguments[0])
+    }
     const fn = callable(node)
     if (fn && (fn.parameters.some(parameter => !parameter.dotDotDotToken && ts.isIdentifier(parameter.name) && parameter.name.text === 'code')
       || /\.(?:indexOf|lastIndexOf|includes|startsWith|endsWith|match|matchAll|search|split|replace|replaceAll)\s*\(|\bRegExp\s*\(/.test(fn.body?.getText(tree) ?? ''))) {
@@ -130,7 +139,28 @@ export function createSourceCodeRoles(tree) {
     return binding
   }
 
-  const matchingParameters = new Map()
+  /** A transparent string expression may only reach the first argument of the
+   * unshadowed standard constructor. Calls/transforms and condition tests are
+   * deliberately excluded. @param {ts.Node} value */
+  function regexOperand(value) {
+    const { checker } = bind()
+    for (;;) {
+      const parent = value.parent
+      if (parent && unwrapped(parent) === value) value = parent
+      else if (parent && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.PlusToken
+        && (parent.left === value || parent.right === value)) value = parent
+      else if (parent && ts.isTemplateSpan(parent) && parent.expression === value) value = parent.parent
+      else if (parent && ts.isConditionalExpression(parent) && (parent.whenTrue === value || parent.whenFalse === value)) value = parent
+      else break
+    }
+    const call = value.parent
+    if (!call || !(ts.isCallExpression(call) || ts.isNewExpression(call)) || !validArgument(call, 0)
+      || call.arguments?.[0] !== value) return false
+    const callee = unwrapped(call.expression)
+    return Boolean(callee && ts.isIdentifier(callee) && callee.text === 'RegExp' && !checker.getSymbolAtLocation(callee))
+  }
+
+  const matchingParameters = new Map(), matchingInitializers = new Map()
   /** A local helper may only use this parameter as a matching operand, its
    * length, or a transparent pattern expression passed to the global RegExp.
    * A returned/displayed parameter invalidates the proof.
@@ -141,22 +171,6 @@ export function createSourceCodeRoles(tree) {
     if (matchingParameters.has(parameter)) return matchingParameters.get(parameter)
     const { checker } = bind(), symbol = checker.getSymbolAtLocation(parameter.name)
     let matching = false, invalid = !symbol
-    /** @param {ts.Node} value */
-    function regexOperand(value) {
-      for (;;) {
-        const parent = value.parent
-        if (parent && unwrapped(parent) === value) value = parent
-        else if (parent && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.PlusToken
-          && (parent.left === value || parent.right === value)) value = parent
-        else if (parent && ts.isTemplateSpan(parent) && parent.expression === value) value = parent.parent
-        else break
-      }
-      const call = value.parent
-      if (!call || !(ts.isCallExpression(call) || ts.isNewExpression(call)) || !validArgument(call, 0)
-        || call.arguments?.[0] !== value) return false
-      const callee = unwrapped(call.expression)
-      return Boolean(callee && ts.isIdentifier(callee) && callee.text === 'RegExp' && !checker.getSymbolAtLocation(callee))
-    }
     /** @param {ts.Node} node */
     function visit(node) {
       if (ts.isIdentifier(node) && checker.getSymbolAtLocation(node) === symbol) {
@@ -179,6 +193,34 @@ export function createSourceCodeRoles(tree) {
   }
 
   return {
+    /** A function-local constant is a matcher fragment only if every reference
+     * has that proven role. Never classify by its variable name or language.
+     * @param {ts.Node} node */
+    roleForInitializer(node) {
+      const declaration = node.parent
+      if (!ts.isStringLiteralLike(node) || !declaration || !ts.isVariableDeclaration(declaration)
+        || declaration.initializer !== node || !ts.isIdentifier(declaration.name)
+        || !regexOperands.has(declaration.name.text) || !ts.isVariableDeclarationList(declaration.parent)
+        || !(declaration.parent.flags & ts.NodeFlags.Const)) return
+      if (matchingInitializers.has(declaration)) return matchingInitializers.get(declaration)
+      let scope = declaration.parent
+      while (scope && !ts.isSourceFile(scope) && !ts.isFunctionLike(scope)) scope = scope.parent
+      if (!scope || ts.isSourceFile(scope) || !scope.body) return
+      const { checker, mutated } = bind(), symbol = checker.getSymbolAtLocation(declaration.name)
+      let matching = false, invalid = !symbol || mutated.has(symbol)
+      const visit = value => {
+        if (value === declaration.name) return
+        if (ts.isIdentifier(value) && checker.getSymbolAtLocation(value) === symbol) {
+          if (regexOperand(value)) matching = true
+          else invalid = true
+        }
+        ts.forEachChild(value, visit)
+      }
+      visit(scope.body)
+      const result = matching && !invalid ? 'local-matching-rule' : undefined
+      matchingInitializers.set(declaration, result)
+      return result
+    },
     /**
      * Return a retained-token kind only when this exact argument has a proven role.
      * @param {Call} call @param {number} argumentIndex

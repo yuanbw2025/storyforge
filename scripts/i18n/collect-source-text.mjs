@@ -214,6 +214,8 @@ function literalPurpose(node, tree, roles) {
     || ts.isSatisfiesExpression(parent) || ts.isNonNullExpression(parent))) { value = parent; parent = parent.parent }
   if (parent && ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) { value = parent; parent = parent.parent }
   if (!parent) return { purpose: 'project-fixed-text' }
+  const initializerRole = roles?.roleForInitializer(node)
+  if (initializerRole) return { retain: initializerRole }
   if (ts.isBinaryExpression(parent) && comparisons.has(parent.operatorToken.kind)) return { retain: 'comparison-identity' }
   if (ts.isCaseClause(parent) && parent.expression === value) return { retain: 'enum-or-case-identity' }
   const displayLabel = context => ({ purpose: 'protocol-display-label', context, sourceAction: 'retain-machine-value', binding: 'requires-display-mapping' })

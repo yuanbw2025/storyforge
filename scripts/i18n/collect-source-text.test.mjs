@@ -374,6 +374,29 @@ test('retains RegExp template rules and their parameter spans while collecting o
   assert.deepEqual(rules.map(row => source.slice(row.paramLocations[0].start, row.paramLocations[0].end)), ['name', 'alias'])
 })
 
+test('local constant matcher fragments require exclusive lexical use in an unshadowed RegExp', () => {
+  const source = `
+    const global = '模块文字'; new RegExp(global);
+    function rules(flag: boolean) {
+      const leading = '开头规则', declaration = '声明规则';
+      new RegExp(leading + (flag ? declaration : \`(?:\${declaration})?\`));
+      const visible = '显示规则'; new RegExp(visible); return visible;
+    }
+    function logging() { const text = '日志规则'; console.log(text); return new RegExp(text) }
+    function transformed() { const text = '转换规则'; return new RegExp(transform(text)) }
+    function mutable() { let text = '可变规则'; return new RegExp(text) }
+    function shadowed() { const RegExp = (value: string) => value; const text = '遮蔽规则'; return RegExp(text) }
+    function lexical() {
+      const token = '匹配规则'; new RegExp(token);
+      { const token = '另一显示文字'; display(token) }
+    }
+  `
+  const result = collectCodeText('src/Fragments.ts', source, { includeEnglish: true })
+  assert.deepEqual(result.records.map(row => row.text), ['模块文字', '显示规则', '日志规则', '转换规则', '可变规则', '遮蔽规则', '另一显示文字'])
+  assert.deepEqual(result.retained.filter(row => row.kind === 'local-matching-rule')
+    .map(row => source.slice(row.start, row.end)), ["'开头规则'", "'声明规则'", "'匹配规则'"])
+})
+
 test('retains font families, stable step identities, source boundaries and original font licenses', () => {
   const source = `
     const style = { stateLabelFont: '"STSong", "Noto Serif SC", serif', fontFamily: '微软雅黑', label: 'Font family' };

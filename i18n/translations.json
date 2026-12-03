@@ -632484,26 +632484,6 @@
     ],
     [
       "domain:project-source",
-      "/source_b27ddf69dde2c2b62679f245",
-      "(?:^|[。！？\\n，,；;])\\s*(?:请\\s*)?(?:(?:本轮|本章|正文|这章|章节)\\s*(?:请\\s*)?)?",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
-      "/source_b5b67b27a81c01fba6bb354f",
-      "(?:(?:字数|篇幅|目标字数|目标篇幅|目标|长度)(?:\\s|[:：]|请|为|是|要求|控制在|约|大约){{0,6}}|(?:只写|续写|写|生成)(?:\\s|约|大约|大概|一段|一章|正文|本章|总计|一共){{0,6}})",
-      null,
-      null,
-      null,
-      null,
-      null
-    ],
-    [
-      "domain:project-source",
       "/source_3ecfe8d3d738542557bbadc7",
       "正文篇幅目标的提示范围超出安全整数范围。",
       "The suggested range for the target prose length exceeds the safe integer range.",
