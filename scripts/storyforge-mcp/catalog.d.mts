@@ -511,6 +511,10 @@ export interface McpToolArguments {
   storyforge_town_player_checkpoint_list: CheckpointList
   storyforge_town_player_checkpoint_save: CheckpointSave
   storyforge_town_player_fork: RuntimeSaveBranch & { title: string }
+  storyforge_town_player_save_delete_preview: { sessionId: number }
+  storyforge_town_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
+  storyforge_town_player_media_list: { sessionId: number }
+  storyforge_town_player_media_read: RequestKey & { sessionId: number; assetKey: string; assetHash: string; runtimeSourceHash: string }
   storyforge_town_player_send: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; text: string }
   storyforge_town_player_conversation_integrate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number; replySequence?: number }
   storyforge_town_player_reply_generate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number }
@@ -518,6 +522,12 @@ export interface McpToolArguments {
   storyforge_town_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
   storyforge_town_player_reply_decide: McpToolArguments['storyforge_town_player_reply_read'] & { decision: 'adopt' | 'discard' }
   storyforge_town_player_reply_end: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
+  storyforge_town_player_director_generate: RequestKey & RuntimeSaveHead & { sessionId: number }
+  storyforge_town_player_director_get: { sessionId: number; runId: number }
+  storyforge_town_player_director_candidate_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_town_player_director_response_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_town_player_director_decide: McpToolArguments['storyforge_town_player_director_candidate_read'] & { decision: 'adopt' | 'discard' }
+  storyforge_town_player_director_end: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
   storyforge_town_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; action:
     { type: 'enter' } | { type: 'move'; locationKey: string } |
     { type: 'act'; kind: 'talk' | 'help' | 'work' | 'gift' | 'cook' | 'care' | 'observe'; residentKey?: string; note?: string } |

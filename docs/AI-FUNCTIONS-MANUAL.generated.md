@@ -432,8 +432,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 37 个 category。
-未分类调用: 0 个。动态 category 调用: 37 个。
+共 36 个 category。
+未分类调用: 0 个。动态 category 调用: 38 个。
 
 | category | 触发文件 |
 |---|---|
@@ -467,7 +467,6 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `relation.extract` | `src/lib/agent/run/character-relationship-durable.ts:299` |
 | `review.outline-workshop` | `src/lib/outline/workshop.ts:457` |
 | `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:131` |
-| `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:302` |
 | `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:135` |
 | `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:311` |
 | `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:690` |
@@ -498,6 +497,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/story-arc-copilot.ts:1694 · chat`
 - `src/lib/agent/story-core-copilot.ts:616 · chat`
 - `src/lib/agent/worldview-field-copilot.ts:1043 · chat`
+- `src/lib/ai-town/director-harness.ts:315 · chat`
 - `src/lib/character-interaction/harness.ts:944 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
 - `src/lib/character-interaction/situation-harness.ts:190 · chat`
@@ -621,4 +621,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `8346e77d7`
+生成时间基准:commit `4216d2fe7`

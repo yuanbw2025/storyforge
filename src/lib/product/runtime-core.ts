@@ -10,7 +10,7 @@ export {
 export { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
 import { assertProductOwnedRuntimeInvariantsV1 } from './runtime-product-adapters'
 /** Product-neutral session, event-log, checkpoint and projection infrastructure. */
-import Dexie from "dexie";
+import Dexie, { type Transaction } from "dexie";
 import { createProductRuntimeHeadParsingV1 } from "./runtime-head-parsing";
 import { assertProductReleaseUnchanged } from "./releases";
 import { cascadeRegisteredReferences } from "../workspace/lifecycle";
@@ -1404,8 +1404,10 @@ export async function createPreviewProductRuntimeSession(
 export async function readSessionEvents(
   session: ProductRuntimeSession,
   throughSequence = Number.MAX_SAFE_INTEGER,
+  transaction?: Transaction,
 ): Promise<ProductRuntimeEvent[]> {
-  const events = await db.productRuntimeEvents
+  const table = transaction ? transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name) : db.productRuntimeEvents;
+  const events = await table
     .where("sessionId")
     .equals(session.id!)
     .toArray();
@@ -1430,8 +1432,10 @@ interface ProductRuntimeHeadV1 {
 
 export async function readLatestSessionEventSequenceV1(
   sessionId: number,
+  transaction?: Transaction,
 ): Promise<number> {
-  const latest = await db.productRuntimeEvents
+  const events = transaction ? transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name) : db.productRuntimeEvents;
+  const latest = await events
     .where("[sessionId+sequence]")
     .between([sessionId, Dexie.minKey], [sessionId, Dexie.maxKey])
     .last();
@@ -2117,18 +2121,31 @@ export async function branchTtrpgOpenRuntimeSessionV1(
 
 export async function deleteProductRuntimeSession(
   sessionId: number,
+  authority?: {
+    verify: (current: ProductRuntimeSession, children: ProductRuntimeSession[], transaction: Transaction) => Promise<void>;
+    record: (detachedSessionIds: number[], transaction: Transaction) => Promise<void>;
+  },
 ): Promise<void> {
+  const tables = transactionTablesForReferenceCascade("productRuntimeSessions");
   await db.transaction(
     "rw",
-    transactionTablesForReferenceCascade("productRuntimeSessions"),
-    async () => {
+    authority ? scopeTransactionTables(...tables, db.snapshots) : tables,
+    // Branch proofs and author receipts hash bytes asynchronously. Keep the
+    // same transaction alive and bind every registered write to it.
+    transaction => Dexie.waitFor((async () => {
+      const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
       // Preserve child ids before the registered parentSessionId setNull runs;
       // parentThroughSequence is the companion provenance field and must be
       // cleared in the same lifecycle operation.
-      const children = await db.productRuntimeSessions
+      const children = await sessions
         .where("parentSessionId")
         .equals(sessionId)
         .toArray();
+      if (authority) {
+        const current = await sessions.get(sessionId);
+        if (!current) throw new Error('原产品存档不存在，删除已停止');
+        await authority.verify(current, children, transaction);
+      }
       // A nullable parent locator cannot be the only branch admission evidence.
       // Materialize old native AVG branches from the real parent/event prefix
       // before the registry clears that locator. A mismatch aborts deletion.
@@ -2137,11 +2154,11 @@ export async function deleteProductRuntimeSession(
         const initial = parseProductRuntimeState(child.initialStateJson);
         if (!initial.avgRules && !initial.avgReading) continue;
         if (await verifyProductOwnedBranchOriginV1({ ...child, initialState: initial })) continue;
-        const parent = await db.productRuntimeSessions.get(sessionId);
+        const parent = await sessions.get(sessionId);
         if (!parent || ['projectId', 'worldId', 'workId', 'worldGroupId', 'kind', 'runtimeSourceHash', 'productBuildId', 'productReleaseId']
           .some(key => (parent[key as keyof ProductRuntimeSession] ?? null) !== (child[key as keyof ProductRuntimeSession] ?? null)))
           throw new Error('[avg-branch-origin] 父会话来源或作用域不一致，保留存档');
-        const events = await readSessionEvents(parent);
+        const events = await readSessionEvents(parent, undefined, transaction);
         const through = child.parentThroughSequence;
         const latest = events.reduce((max, event) => Math.max(max, event.sequence), 0);
         if (through == null || !Number.isSafeInteger(through) || through < 0 || through > latest)
@@ -2151,26 +2168,30 @@ export async function deleteProductRuntimeSession(
         expected.lastSequence = 0;
         if (stableJson(expected) !== stableJson(initial)) throw new Error('[avg-branch-origin] 父事件无法重建分支初态，保留存档');
         const canon = await createProductOwnedBranchOriginV1({ parent, state: initial, events, throughSequence: through });
-        await db.productRuntimeSessions.update(child.id!, { canonSnapshotJson: stableJson(canon) });
+        await sessions.update(child.id!, { canonSnapshotJson: stableJson(canon) });
       }
       // PROJECT_TABLES is authoritative for runtime-owned extensions such as the
       // unified Harness ledger. Cascading the registered references keeps this
       // lifecycle complete without a second hand-written run/event table list.
-      await cascadeRegisteredReferences("productRuntimeSessions", sessionId);
-      await db.productRuntimeEvents.where("sessionId").equals(sessionId).delete();
-      await db.productRuntimeCheckpoints
-        .where("sessionId")
-        .equals(sessionId)
-        .delete();
+      await cascadeRegisteredReferences("productRuntimeSessions", sessionId, transaction);
       for (const child of children) {
         if (child.id != null) {
-          await db.productRuntimeSessions.update(child.id, {
+          await sessions.update(child.id, {
             parentSessionId: null,
             parentThroughSequence: null,
           });
         }
       }
-      await db.productRuntimeSessions.delete(sessionId);
-    },
+      await sessions.delete(sessionId);
+      if (authority) {
+        if (await sessions.get(sessionId)) throw new Error('原产品存档删除未持久化');
+        const detachedSessionIds = children.flatMap(child => child.id == null ? [] : [child.id]);
+        const detached = await sessions.bulkGet(detachedSessionIds);
+        if (detached.some(child => !child || child.parentSessionId != null || child.parentThroughSequence != null)) {
+          throw new Error('原存档的独立分支未完整解除父级关联');
+        }
+        await authority.record(detachedSessionIds, transaction);
+      }
+    })()),
   );
 }

@@ -5,6 +5,7 @@
  * touch World-owned rows, while deleting a World requires explicit confirmation
  * before removing its Works and all dependent content.
  */
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { transactionTablesFor, cascadeDeleteProject } from '../registry/lifecycle'
@@ -44,9 +45,9 @@ async function keysReferencingField(
 export async function cascadeRegisteredReferences(
   sourceTableName: string,
   sourceId: number,
-  visited = new Set<string>(),
+  transaction?: Transaction,
 ): Promise<void> {
-  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, visited)
+  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, new Set(), undefined, transaction)
 }
 
 type ReferenceAffectedRow = {
@@ -75,6 +76,7 @@ export async function previewRegisteredReferenceCascade(sourceTableName: string,
 
 async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId: number, visited: Set<string>,
   preview?: (change: ReferenceAffectedRow) => void,
+  transaction?: Transaction,
 ): Promise<void> {
   const visitKey = `${sourceTableName}:${sourceId}`
   if (visited.has(visitKey)) return
@@ -89,8 +91,8 @@ async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId:
       preview({ table, key: row.id as number, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: [] })
     }
   } else {
-    if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId)
-    await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId })
+    if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId, transaction)
+    await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId }, transaction)
   }
   for (const ref of source.refs ?? []) {
     if (ref.kind !== 'simple' || ref.onDelete === 'keep') continue
@@ -98,7 +100,8 @@ async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId:
     if (!target) throw new Error(`[workspace-lifecycle] 无效引用 ${sourceTableName} -> ${ref.target}`)
     const targetSpec = REGISTRY_BY_NAME.get(target.tableName)
     if (!targetSpec) throw new Error(`[workspace-lifecycle] 引用目标未登记 ${target.tableName}`)
-    const keys = await keysReferencingField(targetSpec.table, target.field, sourceId)
+    const table = transaction ? transaction.table(targetSpec.name) : targetSpec.table
+    const keys = await keysReferencingField(table, target.field, sourceId)
     for (const key of keys) {
       if (preview) {
         const row = await targetSpec.table.get(key)
@@ -110,10 +113,10 @@ async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId:
         continue
       }
       if (ref.onDelete === 'setNull') {
-        await targetSpec.table.update(key, { [target.field]: null })
+        await table.update(key, { [target.field]: null })
       } else {
-        await walkRegisteredReferenceRemoval(target.tableName, key, visited)
-        await targetSpec.table.delete(key)
+        await walkRegisteredReferenceRemoval(target.tableName, key, visited, undefined, transaction)
+        await table.delete(key)
       }
     }
   }

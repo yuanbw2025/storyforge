@@ -6553,14 +6553,24 @@ test('MCP enables native multi-world mode and manages its groups and connections
 })
 
 test('MCP applies real AI town actions, public archives and independent checkpoint branches', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(155_000)
   await openHome(page)
   const fixture = await page.evaluate(async () => {
     const fixturePath = '/storyforge/tests/helpers/current-ai-town-runtime.ts'
     const { seedCurrentAiTownRuntimeV1 } = await import(fixturePath) as typeof import('../helpers/current-ai-town-runtime')
-    const own = await seedCurrentAiTownRuntimeV1()
+    const canvas = document.createElement('canvas')
+    canvas.width = 3
+    canvas.height = 2
+    const paint = canvas.getContext('2d')!
+    paint.fillStyle = '#f18251'
+    paint.fillRect(0, 0, canvas.width, canvas.height)
+    const png = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('Cannot create the native PNG fixture')), 'image/png'))
+    const data = await png.arrayBuffer()
+    const own = await seedCurrentAiTownRuntimeV1({ data, width: canvas.width, height: canvas.height })
     const foreign = await seedCurrentAiTownRuntimeV1()
-    return { projectId: own.scope.projectId, sessionId: own.session.id!, foreignSessionId: foreign.session.id! }
+    return { projectId: own.scope.projectId, sessionId: own.session.id!, foreignSessionId: foreign.session.id!,
+      mediaHash: own.mediaHash, png: [...new Uint8Array(data)] }
   })
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -6581,6 +6591,23 @@ test('MCP applies real AI town actions, public archives and independent checkpoi
     expect(initial.state, JSON.stringify(initial)).toBe('available')
     expect(initial.result).toMatchObject({ day: 1, slot: 'morning', scene: null, player: { locationKey: 'town.location.1' }, residents: [{ residentKey: 'town.resident.1' }] })
     expect(JSON.stringify(initial.result)).not.toContain('只有居民')
+    expect((await invoke(client, 'town_player_media_list', { sessionId: fixture.foreignSessionId })).state).toBe('not_available')
+    const media = await invoke(client, 'town_player_media_list', { sessionId: fixture.sessionId })
+    expect(media.state, JSON.stringify(media)).toBe('available')
+    expect(media.result?.assets).toMatchObject([{ assetKey: 'town.media.fixture.background', assetHash: fixture.mediaHash,
+      name: '小镇原生背景', kind: 'background', mimeType: 'image/png', byteSize: fixture.png.length }])
+    const mediaInput = { sessionId: fixture.sessionId, assetKey: 'town.media.fixture.background', assetHash: fixture.mediaHash,
+      runtimeSourceHash: media.result?.runtimeSourceHash }
+    expect((await invoke(client, 'town_player_media_read', { ...mediaInput, assetHash: '0'.repeat(64),
+      requestKey: 'reject-unbound-town-media-hash' })).state).toBe('conflict')
+    const mediaReview = await invoke(client, 'town_player_media_read', { ...mediaInput, requestKey: 'disclose-original-town-media' })
+    expect(mediaReview.state, JSON.stringify(mediaReview)).toBe('awaiting_author')
+    await expect(dialog).toContainText('小镇原生背景')
+    await approve()
+    const mediaDisclosed = await waitForOperation(client, mediaReview.operationId!, 'completed')
+    const mediaFile = mediaDisclosed.result?.attachment as McpTestAttachment
+    expect(mediaDisclosed.result?.assetHash).toBe(fixture.mediaHash)
+    expect(await readMcpAttachment(client, mediaFile)).toEqual(Buffer.from(fixture.png))
     const entered = await act(initial, { type: 'enter' }, 'enter-exact-native-town')
     expect(entered.result).toMatchObject({ eventType: 'interaction.scene.started', scene: { key: 'town.arrival' } })
     expect((await request(initial, { type: 'move', locationKey: 'town.location.2' }, 'block-stale-town-head')).state).toBe('conflict')
@@ -6679,6 +6706,46 @@ test('MCP applies real AI town actions, public archives and independent checkpoi
       return (await readProductRuntimeState(sessionId)).town?.residents['town.resident.2'].residencyStatus
     }, fixture.sessionId)
     expect(departure).toBe('departed')
+    expect((await invoke(client, 'town_player_save_delete_preview', { sessionId: fixture.foreignSessionId })).state).toBe('not_available')
+    const beforeRemoval = await invoke(client, 'town_player_save_delete_preview', { sessionId: fixture.sessionId })
+    expect(beforeRemoval.result).toMatchObject({ childCount: 1, baseSequence: accepted.result?.baseSequence })
+    const remove = (requestKey: string, expectedRevision = beforeRemoval.result?.expectedRevision) =>
+      invoke(client, 'town_player_save_delete', { sessionId: fixture.sessionId, expectedRevision, requestKey })
+    expect((await remove('reject-other-town-save-head', '0'.repeat(64))).state).toBe('conflict')
+    const interrupted = await remove('interrupt-town-save-removal-receipt')
+    expect(interrupted.state, JSON.stringify(interrupted)).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const refuse = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted the town save removal receipt')
+      }
+      db.snapshots.hook('updating', refuse)
+      ;(window as Window & { clearTownFault?: () => void }).clearTownFault = () => db.snapshots.hook('updating').unsubscribe(refuse)
+    })
+    const nativeBranch = () => invoke(client, 'product_runtime_get', { sessionId: branch.result?.sessionId })
+    try {
+      await approve()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+      expect((await view()).result?.baseStateHash).toBe(accepted.result?.baseStateHash)
+      expect((await nativeBranch()).result).toMatchObject({ parentSessionId: fixture.sessionId })
+    } finally { await page.evaluate(() => (window as Window & { clearTownFault?: () => void }).clearTownFault?.()) }
+    const removal = await remove('remove-exact-town-save-preserve-independent-branch')
+    expect(removal.state, JSON.stringify(removal)).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ sessionId: fixture.sessionId, detachedSessionIds: [branch.result?.sessionId], snapshotId: expect.any(Number) })
+    expect((await view()).state).toBe('not_available')
+    expect((await nativeBranch()).result).toMatchObject({ parentSessionId: null })
+    expect(await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productRuntimeSessions.get(sessionId))?.parentThroughSequence
+    }, Number(branch.result?.sessionId))).toBeNull()
+    expect((await invoke(client, 'town_player_media_list', { sessionId: branch.result?.sessionId })).result).toMatchObject({
+      runtimeSourceHash: media.result?.runtimeSourceHash, assets: media.result?.assets })
+    await simulateMcpReplyLoss(page, removal.operationId!)
+    expect((await waitForOperation(client, removal.operationId!, 'committed')).result).toEqual(removed.result)
   } finally { await client.close() }
 })
 
@@ -6801,6 +6868,142 @@ test('MCP governs a nearby AI town resident’s native reply and exact shared co
     await approve()
     await waitForOperation(client, end.operationId!, 'cancelled')
     expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
+test('MCP uses the native AI town director, preserving replies and separate major-change decisions', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://native-town-director.invalid/v1', model = 'town-director-original-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'town-director-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-ai-town-runtime.ts'
+    const { seedCurrentAiTownRuntimeV1 } = await import(path) as typeof import('../helpers/current-ai-town-runtime')
+    const seeded = await seedCurrentAiTownRuntimeV1()
+    return { projectId: seeded.scope.projectId, sessionId: seeded.session.id! }
+  })
+  let calls = 0
+  const eventSummary = '林舟把第一壶茶放到门口，留给准备出发的人。'
+  const majorTitle = '陆遥请求远行'
+  const majorSummary = '陆遥打算去履行与旧友约定的远航。'
+  const raw = [
+    JSON.stringify({ kind: 'ai-town-director', decision: 'event', seedKey: 'town.event.1', majorChange: null, summary: eventSummary,
+      rationale: '清晨可触发的普通生活事件。' }, null, 2) + '\n',
+    JSON.stringify({ kind: 'ai-town-director', decision: 'major-change', seedKey: null,
+      majorChange: { kind: 'permanent-departure', title: majorTitle, residentKeys: ['town.resident.2'] }, summary: majorSummary,
+      rationale: '已经达到可提出重大变化的游戏日。' }),
+  ]
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    const context = JSON.stringify(request.messages)
+    expect(context).toContain('后日谈 AI 小镇导演运行上下文')
+    expect(context).not.toContain('只有居民 1 知道的旧事')
+    const index = calls++
+    if (index === 2) return route.abort('failed')
+    return route.fulfill({ json: { choices: [{ message: { content: raw[index] }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 160, completion_tokens: 75, total_tokens: 235 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'town_player_view', { sessionId: fixture.sessionId })
+  const head = (view: ToolResponse) => ({ sessionId: fixture.sessionId, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash })
+  const request = async (requestKey: string) => invoke(client, 'town_player_director_generate', { ...head(await view()), requestKey })
+  const generate = async (requestKey: string) => {
+    const pending = await request(requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'candidate_ready')
+  }
+  const run = (result: ToolResponse) => ({ sessionId: fixture.sessionId, runId: result.result?.runId,
+    expectedLastSequence: result.result?.lastSequence })
+  const candidate = (result: ToolResponse) => ({ ...run(result), candidateHash: result.result?.candidateHash })
+  try {
+    const initial = await view()
+    const proposed = await generate('native-town-director-event-candidate')
+    expect(proposed.result).toMatchObject({ kind: 'ai-town-director-event-candidate', current: true, eventSequence: null })
+    expect((await view()).result?.baseStateHash).toBe(initial.result?.baseStateHash)
+    expect((await request('refuse-parallel-director-for-current-town')).state).toBe('conflict')
+    const rawRequest = await invoke(client, 'town_player_director_response_read', { ...run(proposed), responseHash: (proposed.result?.responses as string[])[0],
+      requestKey: 'disclose-original-town-director-answer' })
+    expect(rawRequest.state).toBe('awaiting_author')
+    await approve()
+    const response = (await waitForOperation(client, rawRequest.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, response)).toString('utf8')).toBe(raw[0])
+    const candidateRead = await invoke(client, 'town_player_director_candidate_read', { ...candidate(proposed), requestKey: 'disclose-exact-native-director-candidate' })
+    expect(candidateRead.state).toBe('awaiting_author')
+    await approve()
+    const candidateFile = (await waitForOperation(client, candidateRead.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, candidateFile)).toString('utf8'))).toMatchObject({ seedKey: 'town.event.1', summary: eventSummary })
+    const decide = (value: ToolResponse, requestKey: string) => invoke(client, 'town_player_director_decide', { ...candidate(value), decision: 'adopt', requestKey })
+    const firstAdoption = await decide(proposed, 'interrupt-final-native-town-director-receipt')
+    expect(firstAdoption.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(eventSummary)
+    await page.evaluate(async runId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const refuse = (_key: unknown, event: import('../../src/lib/types/agent-run').AgentRunEventRecord) => {
+        if (event.runId === runId && event.type === 'verification.accepted') throw Error('MCP QA interrupted town director receipt')
+      }
+      db.agentRunEvents.hook('creating', refuse)
+      ;(window as Window & { clearTownDirectorFault?: () => void }).clearTownDirectorFault = () => db.agentRunEvents.hook('creating').unsubscribe(refuse)
+    }, proposed.result?.runId)
+    const getRun = (result: ToolResponse) => invoke(client, 'town_player_director_get', { sessionId: fixture.sessionId, runId: result.result?.runId })
+    try {
+      await approve()
+      await waitForOperation(client, firstAdoption.operationId!, 'needs_verification')
+    } finally { await page.evaluate(() => (window as Window & { clearTownDirectorFault?: () => void }).clearTownDirectorFault?.()) }
+    const partiallyWritten = await getRun(proposed)
+    expect(partiallyWritten.result).toMatchObject({ eventType: 'town.event.resolved', receiptHash: null })
+    const retry = await decide(partiallyWritten, 'finish-original-town-director-adoption-without-replay')
+    expect(retry.state).toBe('awaiting_author')
+    await approve()
+    const resolved = await waitForOperation(client, retry.operationId!, 'committed')
+    expect(resolved.result).toMatchObject({ eventSequence: partiallyWritten.result?.eventSequence, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await view()).result?.baseSequence).toBe(resolved.result?.eventSequence)
+    expect(calls).toBe(1)
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/ai-town/runtime-api.ts'
+      const { readProductRuntimeStateVersion, runAiTownOfflineBatchV1 } = await import(path) as typeof import('../../src/lib/ai-town/runtime-api')
+      for (const suffix of [1, 2, 3]) {
+        const { sequence, stateHash } = await readProductRuntimeStateVersion(sessionId)
+        await runAiTownOfflineBatchV1({ sessionId, baseSequence: sequence, baseStateHash: stateHash, days: 2, commandId: `test.town.director.major.${suffix}` })
+      }
+    }, fixture.sessionId)
+    const major = await generate('native-town-director-major-candidate')
+    expect(major.result).toMatchObject({ kind: 'ai-town-director-major-change-candidate', runState: 'awaiting_confirmation' })
+    expect((await view()).result?.pendingMajorChanges).toEqual([])
+    const majorDecision = await decide(major, 'submit-native-town-director-major-proposal')
+    expect(majorDecision.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(majorSummary)
+    await approve()
+    expect((await waitForOperation(client, majorDecision.operationId!, 'committed')).result?.eventType).toBe('town.major-change.proposed')
+    const current = await view()
+    const [pendingMajor] = current.result?.pendingMajorChanges as Array<{ candidateKey: string; title: string }>
+    expect(pendingMajor.title).toBe(majorTitle)
+    const finalDecision = await invoke(client, 'town_player_action', { ...head(current), action: { type: 'major-change', candidateKey: pendingMajor.candidateKey,
+      decision: 'rejected' }, requestKey: 'reject-major-change-after-separate-author-proposal' })
+    expect(finalDecision.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, finalDecision.operationId!, 'committed')).result).toMatchObject({ eventType: 'town.major-change.rejected', pendingMajorChanges: [] })
+    const unknown = await request('keep-native-director-unknown-outcome')
+    expect(unknown.state).toBe('awaiting_author')
+    await approve()
+    const paused = await waitForOperation(client, unknown.operationId!, 'needs_verification')
+    expect(paused.result).toMatchObject({ runState: 'paused', responses: [] })
+    expect((await request('suppress-implicit-resend-after-native-director-loss')).state).toBe('conflict')
+    const end = await invoke(client, 'town_player_director_end', { ...run(paused), requestKey: 'end-original-unknown-town-director-run' })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, end.operationId!, 'cancelled')
+    expect(calls).toBe(3)
   } finally { await client.close() }
 })
 

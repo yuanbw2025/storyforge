@@ -409,6 +409,7 @@ export async function proposeAiTownMajorChangeV1(
     summary: string
     residentKeys: string[]
   },
+  assertCommitAuthority?: AiTownCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const candidateKey = input.candidateKey.trim()
   return appendAiTownCommand({
@@ -436,5 +437,5 @@ export async function proposeAiTownMajorChangeV1(
         requiresAuthorConfirmation: true,
       }
     },
-  })
+  }, assertCommitAuthority)
 }

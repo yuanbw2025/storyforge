@@ -1,4 +1,6 @@
 import { AI_TOWN_DAY_SLOTS, type AiTownRuntimeContentV1, type ProductRuntimePackageV1 } from '../../src/lib/types'
+import { db } from '../../src/lib/db/schema'
+import { putMediaBlobObject, sha256MediaData } from '../../src/lib/product-production/media-blob-store'
 import { seedCurrentProductBuild } from './current-product-build'
 import { currentProductSelection, loadCurrentProductWorldSourceCatalogV1, seedCurrentProductWorld } from './current-product-world'
 
@@ -106,7 +108,7 @@ export function currentAiTownContentV1(): AiTownRuntimeContentV1 {
   }
 }
 
-export async function seedCurrentAiTownRuntimeV1() {
+export async function seedCurrentAiTownRuntimeV1(media?: { data: ArrayBuffer; width: number; height: number }) {
   const owned = await seedCurrentProductWorld('AI-TOWN-1')
   const catalog = await loadCurrentProductWorldSourceCatalogV1({
     scope: owned.scope,
@@ -114,6 +116,8 @@ export async function seedCurrentAiTownRuntimeV1() {
     productType: 'ai-town',
   })
   const town = currentAiTownContentV1()
+  const assetKey = 'town.media.fixture.background', artifactKey = 'town.media.original.001'
+  const mediaHash = media ? await sha256MediaData(media.data) : undefined
   const profiles = town.residents.map((resident, index) => ({
     participantKey: `participant.${index + 1}`,
     characterKey: resident.sourceCharacterResourceKey,
@@ -128,7 +132,7 @@ export async function seedCurrentAiTownRuntimeV1() {
     schema: 'storyforge.product-runtime-package', version: 1, productType: 'ai-town',
     definition: {
       productKey: 'ai-town.runtime.fixture', title: town.title, description: town.premise,
-      enabledCapabilities: ['narrative', 'interaction', 'town'], rulesetVersion: 1, initialVariables: {},
+      enabledCapabilities: ['narrative', 'interaction', 'town', ...(media ? ['presentation' as const] : [])], rulesetVersion: 1, initialVariables: {},
     },
     sourceWorld: {
       contentHash: owned.release.contentHash,
@@ -159,14 +163,23 @@ export async function seedCurrentAiTownRuntimeV1() {
       }],
     },
     town,
+    ...(media && mediaHash ? { presentation: { version: 1, cues: [], assets: [{ assetKey, version: 1, kind: 'background', name: '小镇原生背景',
+      mimeType: 'image/png', byteSize: media.data.byteLength, width: media.width, height: media.height, durationMs: null,
+      contentHash: mediaHash, blobContentHash: mediaHash, source: 'author-original', license: 'author-owned', altText: '小镇广场',
+      characterTag: '', sceneTag: 'town-location-001' }] } } : {}),
+  }
+  const build = await seedCurrentProductBuild({ scope: owned.scope, worldRelease: owned.release as typeof owned.release & { id: number },
+    runtimePackage, title: town.title, mediaBindings: mediaHash ? [{ assetKey, artifactKey, blobContentHash: mediaHash }] : undefined })
+  if (media && mediaHash) {
+    const blob = await putMediaBlobObject({ scope: owned.scope, data: media.data, mimeType: 'image/png', expectedContentHash: mediaHash })
+    const now = Date.now()
+    await db.productBuildArtifacts.add({ ...owned.scope, buildId: build.buildId, artifactKey, requirementKey: null, version: 1,
+      kind: 'image', mediaKind: 'background', status: 'accepted', producerRunId: null, producerReceiptHash: null, controlEpoch: 0, inputHash: 'a'.repeat(64),
+      contentHash: mediaHash, payloadJson: '{}', metadataJson: '{}', qualityJson: '{}', rightsJson: '{}', blobObjectId: blob.id!,
+      mimeType: 'image/png', byteSize: media.data.byteLength, parentArtifactHash: null, carriedFrom: null, createdAt: now, updatedAt: now })
   }
   return {
     ...owned,
-    ...(await seedCurrentProductBuild({
-      scope: owned.scope,
-      worldRelease: owned.release as typeof owned.release & { id: number },
-      runtimePackage,
-      title: town.title,
-    })),
+    ...build, mediaHash,
   }
 }

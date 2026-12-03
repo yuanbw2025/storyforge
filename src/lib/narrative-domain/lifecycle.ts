@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { replaceNarrativeDomainReferenceV1 } from './references'
 import { narrativeFail } from './json'
@@ -23,22 +24,25 @@ export async function previewNarrativeReferenceRemovalV1(input: Omit<ReferenceRe
 /** Called inside the existing registered deletion/merge transaction. The
  * evidence and old UID stay present after deletion. Reviewed identities cannot
  * use automatic merge without an explicit identity-alias receipt. */
-export async function remapNarrativeDomainReferencesV1(input: ReferenceRemapInput): Promise<number> {
+export async function remapNarrativeDomainReferencesV1(input: ReferenceRemapInput, transaction?: Transaction): Promise<number> {
   return visitNarrativeReferenceRemap(input, async ({ table, row, patch }) => {
     // Preserve receipt and raw evidence for audit. Projection rechecks FK
     // existence and the portable content hash, so neither stays effective.
-    await REGISTRY_BY_NAME.get(table)!.table.update(row.id as number, { ...patch, updatedAt: Date.now() })
-  })
+    const records = transaction ? transaction.table(table) : REGISTRY_BY_NAME.get(table)!.table
+    await records.update(row.id as number, { ...patch, updatedAt: Date.now() })
+  }, transaction)
 }
 
-async function visitNarrativeReferenceRemap(input: ReferenceRemapInput, visit: (change: NarrativeReferenceRemovalV1) => void | Promise<void>): Promise<number> {
+async function visitNarrativeReferenceRemap(input: ReferenceRemapInput, visit: (change: NarrativeReferenceRemovalV1) => void | Promise<void>,
+  transaction?: Transaction): Promise<number> {
   const holders = PROJECT_TABLES.filter(spec => spec.refs?.some(ref =>
     ref.kind === 'narrative-source-refs-v1' && ref.targetTables.includes(input.table)))
   if (!holders.length) return 0
   const source = REGISTRY_BY_NAME.get(input.table)!
-  const from = await source.table.get(input.fromId) as Record<string, unknown> | undefined
+  const sources = transaction ? transaction.table(source.name) : source.table
+  const from = await sources.get(input.fromId) as Record<string, unknown> | undefined
   if (!from) return 0
-  const to = input.toId === undefined ? undefined : await source.table.get(input.toId) as Record<string, unknown> | undefined
+  const to = input.toId === undefined ? undefined : await sources.get(input.toId) as Record<string, unknown> | undefined
   if (input.toId !== undefined && (!to || to.projectId !== from.projectId)) {
     narrativeFail('scope', '合并目标不存在或不属于当前项目')
   }
@@ -57,7 +61,8 @@ async function visitNarrativeReferenceRemap(input: ReferenceRemapInput, visit: (
   const identity = source.resourceIdentity!.field
   let touched = 0
   for (const holder of holders) {
-    const rows = await holder.table.where('projectId').equals(from.projectId as number).toArray() as Record<string, unknown>[]
+    const records = transaction ? transaction.table(holder.name) : holder.table
+    const rows = await records.where('projectId').equals(from.projectId as number).toArray() as Record<string, unknown>[]
     for (const row of rows) {
       const patch: Record<string, unknown> = {}
       for (const ref of holder.refs ?? []) {

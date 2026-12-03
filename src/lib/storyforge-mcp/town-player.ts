@@ -21,7 +21,7 @@ type Checkpoint = McpToolArguments['storyforge_town_player_checkpoint_save']
 type Branch = McpToolArguments['storyforge_town_player_fork']
 type Head = Pick<Action, 'baseSequence' | 'baseStateHash' | 'sessionId'>
 export type TownPlayerConsent = { title: string; day: number; slot: string; baseSequence: number; action: string;
-  target?: string; note?: string; detail?: string; days?: number; digestCount?: number; messageCount?: number }
+  target?: string; note?: string; detail?: string; days?: number; digestCount?: number; messageCount?: number; branchCount?: number }
 
 const moved = () => new McpActionError('conflict', 'This AI town save advanced. Read its current player screen first.')
 

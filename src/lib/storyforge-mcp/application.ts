@@ -989,9 +989,24 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpTownCheckpoints(owner!, command.args) }
           break
         }
+        case 'storyforge_town_player_save_delete_preview': {
+          const { getMcpTownSaveRemoval } = await import('./town-save-data')
+          result = { state: 'available', result: (await getMcpTownSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_town_player_media_list': {
+          const { listMcpTownMedia } = await import('./town-save-data')
+          result = { state: 'available', result: await listMcpTownMedia(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_town_player_reply_get': {
           const { getMcpTownReply } = await import('./town-conversation')
           result = await getMcpTownReply(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_town_player_director_get': {
+          const { getMcpTownDirector } = await import('./town-director')
+          result = await getMcpTownDirector(owner!, command.args.sessionId, command.args.runId)
           break
         }
         case 'storyforge_chat_player_view': {
@@ -1590,6 +1605,11 @@ export class McpApplication {
         ? await recoverMcpTownCheckpoint(owner, row.nativeRuntimeSessionId, row.id) : await recoverMcpTownFork(owner, row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_town_player_save_delete') {
+      const { recoverMcpTownSaveRemoval } = await import('./town-save-data')
+      const native = await recoverMcpTownSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.nativeRuntimeSessionId && (row.name === 'storyforge_town_player_send' || row.name === 'storyforge_town_player_conversation_integrate')) {
       const { recoverMcpTownSend, recoverMcpTownIntegration } = await import('./town-conversation')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -1603,6 +1623,13 @@ export class McpApplication {
       const native = await getMcpTownReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
       const expected = row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled'
       return { ...native, ...(row.name !== 'storyforge_town_player_reply_generate' && native.state !== expected ? { state: 'needs_verification' as const } : {}), operationId: row.id }
+    }
+    if (row.nativeRunId && row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_town_player_director_generate' || row.name === 'storyforge_town_player_director_decide' || row.name === 'storyforge_town_player_director_end')) {
+      const { getMcpTownDirector } = await import('./town-director')
+      const native = await getMcpTownDirector(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      const expected = row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled'
+      return { ...native, ...(row.name !== 'storyforge_town_player_director_generate' && native.state !== expected ? { state: 'needs_verification' as const } : {}), operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_send') {
       const { recoverMcpChatSend } = await import('./chat-player')
@@ -2842,6 +2869,12 @@ export class McpApplication {
       pending.townPlayer = command.name === 'storyforge_town_player_checkpoint_save'
         ? (await checkMcpTownCheckpoint(owner, command.args)).review : (await checkMcpTownFork(owner, command.args)).review
     }
+    if (command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_player_media_read') {
+      const { previewMcpTownSaveRemoval, previewMcpTownMedia } = await import('./town-save-data')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.townPlayer = command.name === 'storyforge_town_player_save_delete'
+        ? (await previewMcpTownSaveRemoval(owner, command.args)).review : (await previewMcpTownMedia(owner, command.args)).review
+    }
     if (command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate' ||
       command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_read' ||
       command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end') {
@@ -2854,6 +2887,18 @@ export class McpApplication {
         pending.model = await captureMcpModel(native.TOWN_REPLY_MODEL_CATEGORY, owner.scope.projectId)
       } else if (command.name === 'storyforge_town_player_reply_end') pending.townPlayer = await native.previewMcpTownReplyEnd(owner, command.args)
       else pending.townPlayer = (await native.readMcpTownReplyCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_candidate_read' ||
+      command.name === 'storyforge_town_player_director_response_read' || command.name === 'storyforge_town_player_director_decide' ||
+      command.name === 'storyforge_town_player_director_end') {
+      const native = await import('./town-director')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_town_player_director_generate') {
+        pending.townPlayer = (await native.previewMcpTownDirector(owner, command.args)).review
+        pending.model = await captureMcpModel(native.TOWN_DIRECTOR_MODEL_CATEGORY, owner.scope.projectId)
+      } else if (command.name === 'storyforge_town_player_director_response_read') pending.townPlayer = (await native.readMcpTownDirectorResponse(owner, command.args)).review
+      else if (command.name === 'storyforge_town_player_director_end') pending.townPlayer = await native.previewMcpTownDirectorEnd(owner, command.args)
+      else pending.townPlayer = (await native.readMcpTownDirectorCandidate(owner, command.args)).review
     }
     if (command.name === 'storyforge_chat_player_history' || command.name === 'storyforge_chat_player_send') {
       const { readMcpChatHistory, checkMcpChatSend } = await import('./chat-player')
@@ -3111,6 +3156,7 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
+        || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
         || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
@@ -3120,6 +3166,8 @@ export class McpApplication {
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
+      ...(command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
+        ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_director_end' ? 'discard' as const : command.args.decision } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -3182,6 +3230,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_cultivation_progress_generate'
         || command.name === 'storyforge_town_player_reply_generate'
+        || command.name === 'storyforge_town_player_director_generate'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
@@ -3246,7 +3295,9 @@ export class McpApplication {
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
-        || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork')
+        || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
+        || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
+        || command.name === 'storyforge_town_player_save_delete')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
@@ -4536,6 +4587,16 @@ export class McpApplication {
       const { forkMcpTownSave } = await import('./town-player')
       return { state: 'committed', result: await forkMcpTownSave(owner, this.auth, command.args, row.id) }
     }
+    if (command.name === 'storyforge_town_player_save_delete') {
+      const { removeMcpTownSave } = await import('./town-save-data')
+      return { state: 'committed', result: await removeMcpTownSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_media_read') {
+      const { blob, asset, filename } = await (await import('./town-save-data')).readMcpTownMedia(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+    }
     if (command.name === 'storyforge_town_player_send') {
       const { sendMcpTownMessage } = await import('./town-conversation')
       return { state: 'committed', result: await sendMcpTownMessage(owner, this.auth, command.args, row.id) }
@@ -4561,6 +4622,29 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_town_player_reply_end') {
       return (await import('./town-conversation')).endMcpTownReply(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_player_director_generate') {
+      const { generateMcpTownDirector } = await import('./town-director')
+      return generateMcpTownDirector(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_town_player_director_candidate_read' || command.name === 'storyforge_town_player_director_response_read') {
+      const native = await import('./town-director')
+      const original = command.name === 'storyforge_town_player_director_response_read'
+      const content = command.name === 'storyforge_town_player_director_response_read' ? (await native.readMcpTownDirectorResponse(owner, command.args)).original
+        : JSON.stringify((await native.readMcpTownDirectorCandidate(owner, command.args)).candidate)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: original ? 'text/plain;charset=utf-8' : 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId,
+        attachment: await this.attachments.add(blob, original ? 'storyforge-town-director-response.txt' : 'storyforge-town-director-candidate.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_town_player_director_decide') {
+      return (await import('./town-director')).decideMcpTownDirector(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_player_director_end') {
+      return (await import('./town-director')).endMcpTownDirector(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_chat_player_history') {
       const { view, messages, nextBeforeSequence } = await (await import('./chat-player')).readMcpChatHistory(owner, command.args)

@@ -1,4 +1,6 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
+import type { Work } from '../types'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from './project-tables'
 import type { ArrayRef, DomainOwnerKind, ScopedScalarRef, TableSpec } from './types'
 
@@ -25,7 +27,7 @@ export function includeReferenceOwnerTables(names: Set<string>): void {
 
 type ReferenceOwner = { kind: DomainOwnerKind; id: number }
 
-async function referenceOwner(spec: TableSpec, row: Record<string, unknown>, visited = new Set<string>()): Promise<ReferenceOwner | null> {
+async function referenceOwner(spec: TableSpec, row: Record<string, unknown>, visited: Set<string>, transaction?: Transaction): Promise<ReferenceOwner | null> {
   const locator = spec.domainOwner?.locator
   if (!locator) return null
   if (locator.kind === 'parent') {
@@ -35,8 +37,9 @@ async function referenceOwner(spec: TableSpec, row: Record<string, unknown>, vis
     const parentSpec = REGISTRY_BY_NAME.get(locator.table)
     const parentId = row[locator.field]
     if (!parentSpec || typeof parentId !== 'number') return null
-    const parent = await parentSpec.table.get(parentId) as Record<string, unknown> | undefined
-    return parent && parent.projectId === row.projectId ? referenceOwner(parentSpec, parent, visited) : null
+    const parents = transaction ? transaction.table(parentSpec.name) : parentSpec.table
+    const parent = await parents.get(parentId) as Record<string, unknown> | undefined
+    return parent && parent.projectId === row.projectId ? referenceOwner(parentSpec, parent, visited, transaction) : null
   }
   if (locator.kind === 'workspace') return typeof row.projectId === 'number' ? { kind: 'workspace', id: row.projectId } : null
   let kind: DomainOwnerKind, id: unknown
@@ -53,16 +56,18 @@ async function referenceOwner(spec: TableSpec, row: Record<string, unknown>, vis
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? { kind, id } : null
 }
 
-async function sameReferenceOwner(source: ReferenceOwner, holder: ReferenceOwner | null, projectId: number, allowParentWorld = false): Promise<boolean> {
+async function sameReferenceOwner(source: ReferenceOwner, holder: ReferenceOwner | null, projectId: number,
+  allowParentWorld: boolean, transaction?: Transaction): Promise<boolean> {
   if (!holder) return false
   if (source.kind === 'workspace') return source.id === projectId
   if (source.kind === holder.kind) return source.id === holder.id
+  const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
   if (source.kind === 'world' && holder.kind === 'work') {
-    const work = await db.works.get(holder.id)
+    const work = await works.get(holder.id)
     return work?.projectId === projectId && work.worldId === source.id
   }
   if (allowParentWorld && source.kind === 'work' && holder.kind === 'world') {
-    const work = await db.works.get(source.id)
+    const work = await works.get(source.id)
     return work?.projectId === projectId && work.worldId === holder.id
   }
   return false
@@ -70,38 +75,42 @@ async function sameReferenceOwner(source: ReferenceOwner, holder: ReferenceOwner
 
 /** Inside the caller's native rw transaction. Never change other owners or
  * normalize retained members, author text or an unrelated JSON string. */
-export async function clearRegisteredArrayReferences(sourceTableName: string, sourceId: number): Promise<void> {
+export async function clearRegisteredArrayReferences(sourceTableName: string, sourceId: number, transaction?: Transaction): Promise<void> {
   await visitRegisteredArrayReferenceRemovalV1(sourceTableName, sourceId, async ({ table, key, row, patch }) => {
-    await REGISTRY_BY_NAME.get(table)!.table.update(key, { ...patch,
+    const records = transaction ? transaction.table(table) : REGISTRY_BY_NAME.get(table)!.table
+    await records.update(key, { ...patch,
       updatedAt: Math.max(Date.now(), typeof row.updatedAt === 'number' && Number.isFinite(row.updatedAt) ? row.updatedAt + 1 : 0),
     })
-  })
+  }, transaction)
 }
 
 export async function visitRegisteredArrayReferenceRemovalV1(sourceTableName: string, sourceId: number,
   visit: (change: { table: string; key: number; row: Record<string, unknown>; patch: Record<string, unknown> }) => void | Promise<void>,
+  transaction?: Transaction,
 ): Promise<void> {
   const incoming = registeredArrayReferencesTo(sourceTableName)
   if (!incoming.length) return
   const sourceSpec = REGISTRY_BY_NAME.get(sourceTableName)!
-  const source = await sourceSpec.table.get(sourceId) as Record<string, unknown> | undefined
+  const sources = transaction ? transaction.table(sourceSpec.name) : sourceSpec.table
+  const source = await sources.get(sourceId) as Record<string, unknown> | undefined
   if (!source || typeof source.projectId !== 'number') return
-  const sourceOwner = await referenceOwner(sourceSpec, source)
+  const sourceOwner = await referenceOwner(sourceSpec, source, new Set(), transaction)
   // Parent roots may already be removed during a whole-owner deletion. Its
   // remaining children are deleted by that lifecycle, not assigned a new owner.
   if (!sourceOwner) return
   for (const holder of new Set(incoming.map(item => item.holder))) {
     const refs = incoming.filter(item => item.holder === holder).map(item => item.ref)
-    const rows = holder.table.schema.idxByName.projectId
-      ? holder.table.where('projectId').equals(source.projectId)
-      : holder.table.filter(row => row.projectId === source.projectId)
+    const records = transaction ? transaction.table(holder.name) : holder.table
+    const rows = records.schema.idxByName.projectId
+      ? records.where('projectId').equals(source.projectId)
+      : records.filter(row => row.projectId === source.projectId)
     for (const key of await rows.primaryKeys()) {
-      const row = await holder.table.get(key) as Record<string, unknown> | undefined
+      const row = await records.get(key) as Record<string, unknown> | undefined
       if (!row) continue
-      const owner = await referenceOwner(holder, row)
+      const owner = await referenceOwner(holder, row, new Set(), transaction)
       const patch: Record<string, unknown> = {}
       for (const ref of refs) {
-        if (!await sameReferenceOwner(sourceOwner, owner, source.projectId, ref.scope === 'same-owner-or-parent-world')) continue
+        if (!await sameReferenceOwner(sourceOwner, owner, source.projectId, ref.scope === 'same-owner-or-parent-world', transaction)) continue
         const current = row[ref.field]
         if (current == null) continue
         if (ref.kind === 'scoped-scalar') {
