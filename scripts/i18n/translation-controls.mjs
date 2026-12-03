@@ -5,6 +5,14 @@ import ts from 'typescript'
 const textFields = new Set(['title', 'description', 'label', 'text', 'content', 'message', 'summary', 'instruction', 'prompt', 'systemPrompt', 'userPromptTemplate', 'note', 'placeholder', 'helpText'])
 const machineFields = new Set(['id', 'key', 'type', 'kind', 'status', 'mode', 'action', 'format', 'path', 'url', 'uri', 'href', 'src', 'mime', 'role', 'method', 'operation', 'event', 'code', 'locale', 'language', 'field', 'sourceKey', 'moduleKey', 'assetId', '$id', '$ref', '$schema'])
 const fixedSubtrees = new Set(['enum', 'const', 'required', 'options'])
+// Registered narrative wire values, not localized display labels. These closed
+// sets match the trigger/thread types and action/discovery parsers.
+const narrativeChoiceSets = [
+  ['scene-start', 'player-response', 'continue', 'return', 'player-seed'],
+  ['open', 'blocked', 'paused', 'resolved', 'abandoned', 'transformed'],
+  ['speak', 'attempt', 'complete', 'pause'],
+  ['discovered', 'not-discovered', 'inconclusive'],
+].map(values => new Set(values))
 // Exact historical identities in guides/qqbot.md. The service is discontinued;
 // translating these tokens would invent different accounts/commands. Preserve
 // only source-bound code spans, never surrounding prose or example arguments.
@@ -283,6 +291,7 @@ function bareMachineControls(source, reviews, links) {
     // so they still require their own role review rather than a prefix waiver.
     if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
     else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
+    else if (narrativeChoiceSets.some(choices => values.every(value => choices.has(value)))) values.forEach(value => tokens.push('narrative-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)
       && !links.some(link => match.index >= link.start && match.index + match[0].length <= link.end)
       && !/[./\\]/.test(source[match.index + match[0].length] ?? '')) reviews.push({ code: 'BARE_CHOICE_REQUIRES_REVIEW', start: match.index })

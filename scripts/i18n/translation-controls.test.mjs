@@ -328,6 +328,26 @@ test('keeps the exact schema/version envelope field pair without exempting arbit
   }
 })
 
+test('retains narrative wire choices from their actual types and parsers without exempting unrelated slash prose', () => {
+  const types = readFileSync(new URL('../../src/lib/types/chat-narrative.ts', import.meta.url), 'utf8')
+  assert.ok(types.includes("CHAT_NARRATIVE_TRIGGERS_V1 = ['scene-start', 'player-response', 'continue', 'return', 'player-seed']"))
+  assert.ok(types.includes("CHAT_THREAD_STATUSES_V1 = ['open', 'blocked', 'paused', 'resolved', 'abandoned', 'transformed']"))
+  assert.ok(readFileSync(new URL('../../src/lib/character-interaction/narrative-actions.ts', import.meta.url), 'utf8').includes("choice(row.kind, ['speak', 'attempt', 'complete', 'pause'])"))
+  assert.ok(readFileSync(new URL('../../src/lib/character-interaction/narrative-discovery.ts', import.meta.url), 'utf8').includes("['discovered', 'not-discovered', 'inconclusive'].includes(String(candidate.result))"))
+  for (const group of ['continue/return', 'player-response/continue/return', 'scene-start/player-seed',
+    'open/blocked', 'open/blocked/paused/resolved/abandoned', 'paused/resolved/abandoned/transformed',
+    'speak/complete', 'attempt/pause', 'speak/pause', 'not-discovered/inconclusive', 'discovered/not-discovered/inconclusive']) {
+    const source = '保持 ' + group + '；不改写已发生的事实。', target = 'Keep ' + group + '; do not rewrite established facts.'
+    assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true, group)
+    for (const value of [target.replace(group, group.split('/')[0]), target.replace(group, group + '/' + group.split('/')[0]), target.replace(group, 'other/unknown')]) {
+      assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false, value)
+    }
+  }
+  for (const group of ['continue/open', 'speak/blocked', 'not-discovered/absent', 'work/world', 'provider/model', 'schema/version/product']) {
+    assert.ok(inspectSourceMessage(group).reviews.some(issue => issue.code === 'BARE_CHOICE_REQUIRES_REVIEW'), group)
+  }
+})
+
 test('defers explicit project Chinese-output requirements without changing their semantics or blocking language choices', () => {
   for (const source of ['必须使用中文输出结果。', '一律用中文回答。', '只能返回中文。', '使用中文写作。']) assert.ok(inspectSourceMessage(source).reviews.some(issue => issue.code === 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW'))
   assert.equal(inspectSourceMessage('选择界面语言：中文、English、Français。').reviewRequired, false)
