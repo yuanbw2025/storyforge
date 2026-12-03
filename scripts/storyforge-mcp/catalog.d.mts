@@ -13,6 +13,7 @@ type WorldNode = { worldNodeId: number }
 type Candidate = WorldNode & { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
+type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasView = WorldNode & ExpectedRevision & {
   style: AtlasViewStyle
   symbols: AtlasSymbolStyle
@@ -63,6 +64,12 @@ export interface McpToolArguments {
   storyforge_document_reference_list: { afterReferenceId?: number }
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
+  storyforge_project_snapshot_list: { beforeSnapshotId?: number }
+  storyforge_project_snapshot_get: { snapshotId: number }
+  storyforge_project_snapshot_create: RequestKey & { label: string }
+  storyforge_project_snapshot_restore: RequestKey & SnapshotIdentity
+  storyforge_project_snapshot_export: RequestKey & SnapshotIdentity
+  storyforge_project_snapshot_delete: RequestKey & SnapshotIdentity
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }

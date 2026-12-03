@@ -1268,6 +1268,91 @@ test('MCP saves reviewed chapter formatting and exact registered text replacemen
   } finally { await client.close() }
 })
 
+test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '快照原作', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 潮汐\n最早的船灯停在北岸。' })).scope
+  })
+  const foreign = await createFixture(page, 'independent-work', '外部快照工作区')
+  await page.goto('./home/settings?project=' + scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const initial = await invoke(client, 'project_snapshot_list')
+    expect(initial.result).toMatchObject({ snapshots: [] })
+    const args = { label: '北岸原稿', requestKey: 'create-native-snapshot' }
+    const create = await invoke(client, 'project_snapshot_create', args)
+    expect(create.state).toBe('awaiting_author')
+    await expect(dialog.getByText(args.label, { exact: true })).toBeVisible()
+    await approve()
+    const created = await waitForOperation(client, create.operationId!, 'committed')
+    expect(created.result).toMatchObject({ label: args.label, type: 'manual', sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, create.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: create.operationId })).toMatchObject({ state: 'committed', result: created.result })
+    expect((await invoke(client, 'project_snapshot_list')).result).toMatchObject({ snapshots: [{ label: args.label }] })
+    const identity = { snapshotId: created.result?.snapshotId, sourceSha256: created.result?.sourceSha256 }
+    expect((await invoke(client, 'project_snapshot_get', { snapshotId: identity.snapshotId })).result).toEqual(created.result)
+
+    const exportRequest = await invoke(client, 'project_snapshot_export', { ...identity, requestKey: 'export-native-snapshot' })
+    expect(exportRequest.result).toBeUndefined()
+    await approve()
+    const exported = await waitForOperation(client, exportRequest.operationId!, 'completed')
+    const saved = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
+    expect(saved.toString()).toContain('最早的船灯停在北岸。')
+    expect(createHash('sha256').update(saved).digest('hex')).toBe(identity.sourceSha256)
+    await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/stores/chapter.ts'
+      const [{ db }, { useChapterStore }] = await Promise.all([import(dbPath), import(storePath)]) as
+        [typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/chapter')]
+      const chapter = await db.chapters.where('projectId').equals(projectId).first()
+      await useChapterStore.getState().updateChapter(chapter!.id!, { content: '<p>作者后来把灯移到南岸。</p>' })
+    }, scope.projectId)
+    expect((await invoke(client, 'project_snapshot_restore', { ...identity, sourceSha256: '0'.repeat(64),
+      requestKey: 'restore-wrong-snapshot-digest' })).state).toBe('conflict')
+    const restoreArgs = { ...identity, requestKey: 'restore-native-snapshot-copy' }
+    const requested = await invoke(client, 'project_snapshot_restore', restoreArgs)
+    await expect(dialog.getByText('将使用该快照创建独立的工作区副本。', { exact: true })).toBeVisible()
+    await approve()
+    const restored = await waitForOperation(client, requested.operationId!, 'committed')
+    const nativeWorkspace = restored.result?.workspace as { projectId: number; work: { id: number }; world: { id: number } }
+    expect(nativeWorkspace.projectId).not.toBe(scope.projectId)
+    expect(nativeWorkspace.work.id).not.toBe(scope.workId)
+    expect(nativeWorkspace.world.id).not.toBe(scope.worldId)
+    expect(restored.result).toMatchObject(identity)
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect(await invoke(client, 'project_snapshot_restore', restoreArgs)).toMatchObject({
+      operationId: requested.operationId, state: 'committed', result: restored.result,
+    })
+
+    await client.close()
+    await page.goto('./home/settings?project=' + foreign.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'project_snapshot_get', { snapshotId: identity.snapshotId })).state).toBe('not_available')
+    expect((await invoke(client, 'project_snapshot_restore', { ...identity, requestKey: 'restore-foreign-snapshot' })).state).toBe('not_available')
+    await client.close()
+    await page.goto('./home/settings?project=' + scope.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const removal = await invoke(client, 'project_snapshot_delete', { ...identity, requestKey: 'delete-native-snapshot' })
+    expect(removal.state).toBe('awaiting_author')
+    expect((await invoke(client, 'project_snapshot_get', { snapshotId: identity.snapshotId })).state).toBe('available')
+    await approve()
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ ...identity, removed: true })
+    const chapterText = await page.evaluate(async ids => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return Promise.all(ids.map(async id => (await db.chapters.where('projectId').equals(id).first())?.content))
+    }, [scope.projectId, nativeWorkspace.projectId])
+    expect(chapterText).toEqual([expect.stringContaining('作者后来把灯移到南岸。'), expect.stringContaining('最早的船灯停在北岸。')])
+  } finally { await client.close() }
+})
+
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

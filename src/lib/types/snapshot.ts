@@ -20,5 +20,6 @@ export interface Snapshot {
   /** 数据大小（字节） */
   size: number
   createdAt: number
+  creationOperationId?: string
   authorEditReceipt?: SnapshotAuthorEditReceiptV1
 }

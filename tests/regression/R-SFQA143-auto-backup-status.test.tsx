@@ -11,6 +11,7 @@ import App from '../../src/App'
 import AutoBackupStatusNotice from '../../src/components/system/AutoBackupStatusNotice'
 import * as projectExport from '../../src/lib/export/json-export'
 import { registerPendingDraftFlusherV1 } from '../../src/lib/authoring/pending-edit-coordinator'
+import { generateWorkspaceUid } from '../../src/lib/memory/identity'
 
 // Keep the actual App boundary, timer, exporter and IndexedDB writer. The
 // product body is unrelated to the shared backup notice under test.
@@ -55,6 +56,28 @@ afterEach(async () => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   db.close()
+})
+
+it('guards the exact snapshot at the atomic boundaries of create, restore and delete', async () => {
+  const { project } = await seedCurrentWorkspace('受保护的版本历史')
+  const store = useBackupStore.getState()
+  const projectId = project.id!
+  const assertCommitAuthority = async () => { throw new Error('revoked before commit') }
+  await expect(store.createSnapshot(projectId, '拒绝提交', 'manual', project.workspaceUid, { assertCommitAuthority }))
+    .rejects.toThrow('revoked before commit')
+  expect(await db.snapshots.count()).toBe(0)
+
+  const id = await store.createSnapshot(projectId, '保持原件', 'manual', project.workspaceUid)
+  const source = (await db.snapshots.get(id))!
+  const destinationWorkspaceUid = generateWorkspaceUid()
+  await expect(store.restoreSnapshot(id, { source, destinationWorkspaceUid, assertCommitAuthority })).rejects.toThrow('revoked before commit')
+  expect(await db.projects.where('workspaceUid').equals(destinationWorkspaceUid).first()).toBeUndefined()
+  expect(await db.snapshots.get(id)).toEqual(source)
+  await expect(store.deleteSnapshot(id, { source, assertCommitAuthority })).rejects.toThrow('revoked before commit')
+  expect(await db.snapshots.get(id)).toEqual(source)
+  await expect(store.deleteSnapshot(id, { source: { ...source, label: '旧确认' }, assertCommitAuthority: async () => {} }))
+    .rejects.toThrow('原快照已经变化')
+  expect(await db.snapshots.get(id)).toEqual(source)
 })
 
 it('143 the actual shared author surface retains a quota failure past a toast lifetime', async () => {

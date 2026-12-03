@@ -1,0 +1,84 @@
+import { readBackupOwner, useBackupStore } from '../../stores/backup'
+import { db } from '../db/schema'
+import type { Snapshot } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { hashMcpFile } from './attachments'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { readMcpWorkspaceByUid } from './backup'
+
+type Owner = WorkspaceOwnershipResolution
+type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
+
+function describeSnapshot(snapshot: Snapshot) {
+  return { snapshotId: snapshot.id, label: snapshot.label, type: snapshot.type,
+    size: snapshot.size, createdAt: snapshot.createdAt }
+}
+
+async function assertBackupOwner(owner: Owner) {
+  const current = await readBackupOwner(owner.scope.projectId).catch(() => { throw mcpUnavailable() })
+  if (current.workspaceUid !== owner.project.workspaceUid) throw mcpUnavailable()
+}
+
+export async function listMcpSnapshots(owner: Owner, beforeSnapshotId?: number) {
+  await assertBackupOwner(owner)
+  const rows = await db.snapshots.where('projectId').equals(owner.scope.projectId).reverse()
+    .filter(snapshot => beforeSnapshotId === undefined || (snapshot.id ?? 0) < beforeSnapshotId).limit(26).toArray()
+  await assertBackupOwner(owner)
+  return { snapshots: rows.slice(0, 25).map(describeSnapshot), nextBeforeSnapshotId: rows.length > 25 ? rows[24].id : null }
+}
+
+async function inspectSnapshot(owner: Owner, source: Snapshot, signal: AbortSignal) {
+  const blob = new Blob([source.data], { type: 'application/json' })
+  const sourceSha256 = await hashMcpFile(blob, signal)
+  await assertBackupOwner(owner)
+  return { source, blob, detail: { ...describeSnapshot(source), size: blob.size, sourceSha256 } }
+}
+
+export async function readMcpSnapshot(owner: Owner, snapshotId: number, signal: AbortSignal) {
+  const source = await db.snapshots.get(snapshotId)
+  if (!source || source.projectId !== owner.scope.projectId) throw mcpUnavailable()
+  return inspectSnapshot(owner, source, signal)
+}
+
+export async function requireMcpSnapshot(owner: Owner, input: SnapshotIdentity, signal: AbortSignal) {
+  const snapshot = await readMcpSnapshot(owner, input.snapshotId, signal)
+  if (snapshot.detail.sourceSha256 !== input.sourceSha256) {
+    throw new McpActionError('conflict', 'The saved snapshot does not match the requested digest.')
+  }
+  return snapshot
+}
+
+export async function readMcpCreatedSnapshot(owner: Owner, operationId: string, signal: AbortSignal) {
+  const source = await db.snapshots.where('projectId').equals(owner.scope.projectId)
+    .filter(row => row.type === 'manual' && row.creationOperationId === operationId).first()
+  if (!source?.id) return undefined
+  return (await inspectSnapshot(owner, source, signal)).detail
+}
+
+export async function createMcpSnapshot(owner: Owner, auth: McpAuthorization, operationId: string, label: string) {
+  assertMcpAuthorization(auth)
+  const id = await useBackupStore.getState().createSnapshot(owner.scope.projectId, label, 'manual', owner.project.workspaceUid,
+    { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const actual = await readMcpCreatedSnapshot(owner, operationId, auth.signal)
+  if (actual?.snapshotId !== id) throw Error('The native snapshot could not be verified.')
+  return actual
+}
+
+export async function restoreMcpSnapshot(owner: Owner, auth: McpAuthorization, input: SnapshotIdentity, destinationWorkspaceUid: string) {
+  const { source } = await requireMcpSnapshot(owner, input, auth.signal)
+  assertMcpAuthorization(auth)
+  const projectId = await useBackupStore.getState().restoreSnapshot(input.snapshotId, {
+    source, destinationWorkspaceUid, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+  })
+  const actual = await readMcpWorkspaceByUid(destinationWorkspaceUid)
+  if (actual?.projectId !== projectId) throw Error('The restored workspace could not be verified.')
+  return { snapshotId: input.snapshotId, sourceSha256: input.sourceSha256, workspace: actual, path: '/home/data?project=' + projectId }
+}
+
+export async function deleteMcpSnapshot(owner: Owner, auth: McpAuthorization, input: SnapshotIdentity) {
+  const { source } = await requireMcpSnapshot(owner, input, auth.signal)
+  assertMcpAuthorization(auth)
+  await useBackupStore.getState().deleteSnapshot(input.snapshotId, { source, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  if (await db.snapshots.get(input.snapshotId)) throw Error('The snapshot deletion could not be verified.')
+  return { snapshotId: input.snapshotId, sourceSha256: input.sourceSha256, removed: true }
+}

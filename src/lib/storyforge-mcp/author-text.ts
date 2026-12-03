@@ -57,7 +57,7 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
   const receipt = await commitAuthorTextChangesV1({
     scope: owner.scope, worldGroupId: null, changes: [change],
     createSnapshot: (projectId, label, type) => useBackupStore.getState().createSnapshot(
-      projectId, label, type, owner.project.workspaceUid, () => assertWorkspaceCommitAuthority(auth)),
+      projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
     label: '「' + chapter.title + '」正文替换前',
     authorization: { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) },
   })
@@ -120,7 +120,7 @@ export async function applyMcpTextReplacement(owner: Owner, auth: McpAuthorizati
   const { preview } = await checkMcpTextReplacement(owner, input)
   assertMcpAuthorization(auth)
   const receipt = await commitTextReplacementV1(preview, (projectId, label, type) => useBackupStore.getState().createSnapshot(
-    projectId, label, type, owner.project.workspaceUid, () => assertWorkspaceCommitAuthority(auth)),
+    projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
     { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await readMcpCommittedTextEdit(owner, operationId)
   if (!actual || actual.snapshotId !== receipt.snapshotId) throw Error('The committed replacement could not be verified.')

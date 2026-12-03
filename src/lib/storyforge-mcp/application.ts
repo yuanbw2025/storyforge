@@ -62,6 +62,13 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
 }
+type SnapshotConsent = {
+  label: string
+  type?: 'auto' | 'manual'
+  size?: number
+  createdAt?: number
+  sourceSha256?: string
+}
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -84,6 +91,7 @@ interface PendingRequest {
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
+  snapshot?: SnapshotConsent
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -111,6 +119,7 @@ export interface McpApproval {
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   authorText?: AuthorTextConsent
+  snapshot?: SnapshotConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -164,7 +173,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, adaptation, document, authorText, snapshot, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -191,6 +200,7 @@ export class McpApplication {
       adaptation,
       document,
       authorText,
+      snapshot,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -262,6 +272,16 @@ export class McpApplication {
         case 'storyforge_work_text_replace_targets': {
           const { listMcpTextReplacementTargets } = await import('./author-text')
           result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
+          break
+        }
+        case 'storyforge_project_snapshot_list': {
+          const { listMcpSnapshots } = await import('./snapshots')
+          result = { state: 'available', result: await listMcpSnapshots(owner!, command.args.beforeSnapshotId) }
+          break
+        }
+        case 'storyforge_project_snapshot_get': {
+          const { readMcpSnapshot } = await import('./snapshots')
+          result = { state: 'available', result: (await readMcpSnapshot(owner!, command.args.snapshotId, this.auth.signal)).detail }
           break
         }
         case 'storyforge_document_import_list': {
@@ -388,6 +408,12 @@ export class McpApplication {
       const actual = await readMcpCommittedTextEdit(owner, row.id).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_project_snapshot_create') {
+      const { readMcpCreatedSnapshot } = await import('./snapshots')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpCreatedSnapshot(owner, row.id, this.auth.signal).catch(() => undefined)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_document_import_prepare' && row.nativeSourceSha256) {
       const { readMcpPreparedDocument } = await import('./document-import')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -439,6 +465,11 @@ export class McpApplication {
       const { readMcpOriginalImport } = await import('./original-import')
       const actual = await readMcpOriginalImport(row.nativeWorkspaceUid, row.nativeOriginalChapterCount, row.nativeSourceSha256).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    } else if (row.name === 'storyforge_project_snapshot_restore' && row.nativeWorkspaceUid && row.nativeSnapshotId && row.nativeSourceSha256) {
+      const workspace = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
+      if (workspace) return { state: 'committed', operationId: row.id, result: {
+        workspace, snapshotId: row.nativeSnapshotId, sourceSha256: row.nativeSourceSha256, path: '/home/data?project=' + workspace.projectId,
+      } }
     } else if (row.nativeWorkspaceUid) {
       const workspace = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
       if (workspace) return { state: 'committed', operationId: row.id, result: {
@@ -550,6 +581,13 @@ export class McpApplication {
       const { detail, change, unchanged } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
       pending.authorText = unchanged ? { unchanged } : { changes: describeMcpTextChanges([change]) }
+    }
+    if (command.name === 'storyforge_project_snapshot_create') pending.snapshot = { label: command.args.label }
+    if (command.name === 'storyforge_project_snapshot_export' || command.name === 'storyforge_project_snapshot_restore'
+      || command.name === 'storyforge_project_snapshot_delete') {
+      const { requireMcpSnapshot } = await import('./snapshots')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.snapshot = (await requireMcpSnapshot(owner, command.args, this.auth.signal)).detail
     }
     if (command.name === 'storyforge_work_text_replace_preview' || command.name === 'storyforge_work_text_replace_apply') {
       const api = await import('./author-text')
@@ -772,8 +810,12 @@ export class McpApplication {
     const identify = {
       ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
         || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
+        || command.name === 'storyforge_project_snapshot_restore'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
+      ...(command.name === 'storyforge_project_snapshot_restore' ? {
+        nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
+      } : {}),
       ...(file?.kind === 'world-package' ? { nativeSourceDeclarationHash: file.preview.declaration.declarationHash } : {}),
       ...(file?.kind === 'atlas-reference' ? { nativeLayoutHash: file.preview.referenceHash } : {}),
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
@@ -807,7 +849,8 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
-        || command.name === 'storyforge_work_text_replace_apply'
+        || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
+        || command.name === 'storyforge_project_snapshot_delete'
         || command.name === 'storyforge_short_novel_release_publish')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
@@ -886,6 +929,27 @@ export class McpApplication {
     if (command.name === 'storyforge_work_text_replace_apply') {
       const { applyMcpTextReplacement } = await import('./author-text')
       return { state: 'committed', result: await applyMcpTextReplacement(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_project_snapshot_create') {
+      const { createMcpSnapshot } = await import('./snapshots')
+      return { state: 'committed', result: await createMcpSnapshot(owner, this.auth, row.id, command.args.label) }
+    }
+    if (command.name === 'storyforge_project_snapshot_restore') {
+      if (!row.nativeWorkspaceUid) throw mcpUnavailable()
+      const { restoreMcpSnapshot } = await import('./snapshots')
+      return { state: 'committed', result: await restoreMcpSnapshot(owner, this.auth, command.args, row.nativeWorkspaceUid) }
+    }
+    if (command.name === 'storyforge_project_snapshot_export') {
+      const { requireMcpSnapshot } = await import('./snapshots')
+      const { blob, detail } = await requireMcpSnapshot(owner, command.args, this.auth.signal)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...detail,
+        attachment: await this.attachments.add(blob, 'storyforge-snapshot-' + detail.snapshotId + '.json', this.auth.signal, detail.sourceSha256),
+      } }
+    }
+    if (command.name === 'storyforge_project_snapshot_delete') {
+      const { deleteMcpSnapshot } = await import('./snapshots')
+      return { state: 'committed', result: await deleteMcpSnapshot(owner, this.auth, command.args) }
     }
     if (command.name === 'storyforge_document_import_prepare') {
       if (file?.kind !== 'document') throw mcpUnavailable()

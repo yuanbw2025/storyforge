@@ -51,6 +51,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_original_export: '向连接的客户端导出原件',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
+  storyforge_project_snapshot_create: '在版本历史创建手动快照',
+  storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
+  storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
+  storyforge_project_snapshot_delete: '永久删除指定备份快照',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -296,6 +300,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </details>}
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
+    {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
+      <p><strong>{approval.snapshot.label}</strong></p>
+      {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
+        {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? '自动' : '手动') : approval.snapshot.type}</>}
+        {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} {zh ? '字节' : 'bytes'}</>}</p>}
+      {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
+      {approval.name === 'storyforge_project_snapshot_restore' && <p>{zh ? '将使用该快照创建独立的工作区副本。' : 'StoryForge will restore this snapshot into a separate workspace.'}</p>}
+      {approval.name === 'storyforge_project_snapshot_delete' && <p>{zh ? '所选快照会永久移出版本历史。' : 'The selected snapshot will be removed permanently from history.'}</p>}
+    </div>}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
