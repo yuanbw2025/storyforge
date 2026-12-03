@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ClientAccountError, clientAccountRequired, clientLoginNonce, observeClientUse, readClientAccount,
-  saveClientAccount, sendClientCode, signOutClient, verifyClientCode } from '../../src/lib/account/client-account'
+  saveClientAccount, sendClientCode, signOutClient, verifyClientCode, readClientLoginAttempt, saveClientLoginAttempt } from '../../src/lib/account/client-account'
 vi.mock('../../src/lib/feedback/client-support', () => ({ clientMetadata: () => ({ build: '4.0.11', platform: 'Linux', distribution: 'desktop' }) }))
 const uid = '36c67826-fcbb-43c7-9ad1-3b52ab709aa3'
 const session = { token: 'a'.repeat(43), userId: uid, email: 'reader@example.test', verifiedAt: 1 }
-beforeEach(() => { localStorage.clear(); vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://accounts.example.test'); vi.stubEnv('VITE_STORYFORGE_ACCOUNT_TEST_BYPASS', '0') })
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://accounts.example.test'); vi.stubEnv('VITE_STORYFORGE_ACCOUNT_TEST_BYPASS', '0') })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 describe('client email identity boundary', () => {
   it('requires login by default and cannot carry a DEV test bypass into production', () => {
@@ -17,7 +17,7 @@ describe('client email identity boundary', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ ...session, access_token: 'not-a-client-credential' })))
     vi.stubGlobal('fetch', fetcher)
     const nonce = clientLoginNonce(); expect(nonce).toMatch(/^[A-Za-z0-9_-]{43}$/)
-    expect(await sendClientCode(' reader@example.test ', nonce)).toBe(60)
+    expect(await sendClientCode(' reader@example.test ', nonce)).toEqual({ cooldownSeconds: 60, expiresInSeconds: 600 })
     const result = await verifyClientCode('12345678', nonce)
     expect(result.userId).toBe(uid)
     expect(readClientAccount()?.email).toBe('reader@example.test')
@@ -69,4 +69,24 @@ describe('client email identity boundary', () => {
     vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL','http://unsafe.test')
     await expect(sendClientCode(session.email, clientLoginNonce())).rejects.toMatchObject({kind:'unavailable'})
   })
+})
+
+it('restores only an unexpired same-service email request, never the emailed code', async () => {
+  const attempt = { email: session.email, nonce: clientLoginNonce(), expiresAt: Date.now() + 86400_000, cooldownUntil: Date.now() + 60_000 }
+  saveClientLoginAttempt(attempt)
+  expect(readClientLoginAttempt()).toEqual(attempt)
+  expect(Object.keys(JSON.parse(sessionStorage.getItem('storyforge-client-email-attempt-v1:https://accounts.example.test')!)).sort()).toEqual(['cooldownUntil', 'email', 'expiresAt', 'nonce'])
+  vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://other.example.test')
+  expect(readClientLoginAttempt()).toBeNull()
+  vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://accounts.example.test')
+  saveClientLoginAttempt({ ...attempt, expiresAt: Date.now() - 1 })
+  expect(readClientLoginAttempt()).toBeNull()
+  saveClientLoginAttempt(attempt)
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(session))))
+  await verifyClientCode('12345678', attempt.nonce)
+  expect(readClientLoginAttempt()).toBeNull()
+})
+it('uses the server email window and caps invalid durations', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ accepted: true, cooldownSeconds: 60, expiresInSeconds: 86400 }))))
+  expect(await sendClientCode(session.email, clientLoginNonce())).toEqual({ cooldownSeconds: 60, expiresInSeconds: 86400 })
 })
