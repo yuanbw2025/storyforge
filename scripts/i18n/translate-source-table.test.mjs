@@ -92,7 +92,20 @@ test('finite cell, batch and source budgets make omitted work explicit without s
     { maxCellsPerBatch: 5, maxSourceCharactersPerBatch: 100, maxBatches: 1 })
   assert.equal(bounded.plan.tasks.length, 5)
   assert.ok(bounded.plan.tasks.every(task => task.source === short), 'unselected later batches must not block a finite run')
-  assert.throws(() => prepareSourceTranslationPlan(table, { maxSourceCharactersPerBatch: 2 }), /Source message exceeds/)
+  const oversized = prepareSourceTranslationPlan(table, { maxSourceCharactersPerBatch: 2 })
+  assert.equal(oversized.plan.tasks.length, 0)
+  assert.equal(oversized.plan.coverage.remainingCells, 8)
+  assert.equal(oversized.plan.coverage.deferredCells, 8)
+  assert.ok(oversized.plan.deferred.every(entry => entry.codes.includes('SOURCE_MESSAGE_EXCEEDS_BATCH_BUDGET')))
+  validateSourceTranslationPlan(oversized.plan)
+  const mixed = prepareSourceTranslationPlan({ ...table, rows: [row('en', long), row('en', short)] },
+    { maxSourceCharactersPerBatch: 100 })
+  assert.equal(mixed.plan.tasks.length, 5)
+  assert.ok(mixed.plan.tasks.every(task => task.source === short))
+  assert.deepEqual(mixed.plan.deferred.map(entry => [entry.sourceHash, entry.targetLocales.length, entry.codes]),
+    [[sha(long), 5, ['SOURCE_MESSAGE_EXCEEDS_BATCH_BUDGET']]])
+  assert.equal(mixed.plan.coverage.remainingCells, 5)
+  validateSourceTranslationPlan(mixed.plan)
   for (const options of [{ maxCells: 0 }, { maxBatches: -1 }, { maxCellsPerBatch: Infinity }, { maxSourceCharactersPerBatch: 2000001 }, { unknown: 1 }]) assert.throws(() => prepareSourceTranslationPlan(table, options), /Invalid/)
 })
 

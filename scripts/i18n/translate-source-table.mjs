@@ -138,6 +138,10 @@ export function prepareSourceTranslationPlan(table, options = {}) {
       deferred.push({ key, sourceLocale, sourceHash, targetLocales, codes: [...new Set([...inspection.errors, ...inspection.reviews].map(issue => issue.code))].sort() })
       continue
     }
+    if (source.length > limits.maxSourceCharactersPerBatch) {
+      deferred.push({ key, sourceLocale, sourceHash, targetLocales, codes: ['SOURCE_MESSAGE_EXCEEDS_BATCH_BUDGET'] })
+      continue
+    }
     const hashes = policy.denied.size ? sourceTranslationTextHashes(source) : []
     const protectedLocales = targetLocales.filter(locale => hashes.some(hash => policy.denied.has(locale + '\0' + hash)))
     if (protectedLocales.length) deferred.push({ key, sourceLocale, sourceHash, targetLocales: protectedLocales, codes: ['PRIOR_RESULT_NOT_REPLAYED'] })
@@ -165,7 +169,6 @@ export function prepareSourceTranslationPlan(table, options = {}) {
     if (current.length + group.length > limits.maxCellsPerBatch || characters + groupCharacters > limits.maxSourceCharactersPerBatch) flush()
     if (limits.maxBatches !== null && batches.length >= limits.maxBatches) break
     for (const task of group) {
-      if (task.source.length > limits.maxSourceCharactersPerBatch) fail('Source message exceeds maxSourceCharactersPerBatch: ' + task.key)
       if (current.length >= limits.maxCellsPerBatch || characters + task.source.length > limits.maxSourceCharactersPerBatch) {
         flush()
         if (limits.maxBatches !== null && batches.length >= limits.maxBatches) break groups

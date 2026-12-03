@@ -4,6 +4,19 @@ import { inspectSourceMessage, validateSourceTranslation } from './translation-c
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
 
+test('keeps mixed hexadecimal code fingerprints exact without treating ordinary words as identifiers', () => {
+  for (const hash of ['ce10e774', 'a06d83ba', '4dd8a4a1c9b6ef49924520c65cff5fb652f123c5', 'ab12'.repeat(16)]) {
+    const source = '固定提交 `' + hash + '` 的原始记录。'
+    const target = 'Original record for pinned commit `' + hash + '`.'
+    assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+    fails(source, target.replace(hash, hash.slice(0, -1) + (hash.endsWith('0') ? '1' : '0')), 'MESSAGE_CODE_CONTROLS_CHANGED')
+    assert.equal(validateSourceTranslation(source, target + '原文', { targetLocale: 'en' }).valid, false)
+  }
+  for (const word of ['Ready', 'Plan', 'defaced', 'abc123', 'abc123g', 'a1'.repeat(33), '提交号']) {
+    assert.ok(inspectSourceMessage('说明 `' + word + '`').reviews.some(issue => issue.code === 'INLINE_CODE_ROLE_UNRESOLVED'), word)
+  }
+})
+
 test('preserves only the exact documented account code identity while rejecting copied surrounding Han', () => {
   const source = '请选择 `@故事熔炉bot`，复制名字不会触发。'
   const translated = 'Select `@故事熔炉bot`; copying the name does not trigger it.'
@@ -140,6 +153,12 @@ test('treats a percentage followed by the as prose while retaining standalone ti
   assert.deepEqual(inspectSourceMessage('12% th').controls.printf, [['% th', 1]])
   assert.deepEqual(inspectSourceMessage('12% tH').controls.printf, [['% tH', 1]])
   fails('时间 12% tH', 'Time 12% th', 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+  assert.deepEqual(inspectSourceMessage('Points at 16%, 40% and 72%; coverage 10%–90%, then select.').controls.printf, [])
+  assert.equal(validateSourceTranslation('Points at 16%, 40% and 72%; coverage 10%–90%, then select.', 'Points à 16 %, 40 % et 72 % ; couverture de 10 % à 90 %, puis sélectionner.', { targetLocale: 'fr' }).valid, true)
+  for (const format of ['12%, th', '12%, d', '%,d', '%40%', '%1$,.2f']) {
+    assert.equal(inspectSourceMessage(format).controls.printf.length, 1, format)
+    fails(format, format.replace('%', ''), 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+  }
 })
 
 test('reviewed download basenames translate their stems while preserving extension, slots and flat-file boundaries', () => {

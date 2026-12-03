@@ -1,8 +1,8 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "2e89dcabe067e15af310a9ad5ad3ed3b240631f2",
+  "head": "d1c91b258a79d36c4445bbac9a6649274d7a26f5",
   "sourceState": "working-copy-content-hashes",
-  "inventoryBaseHead": "557412c08da5547399cee9ebbea387ca255641c9",
+  "inventoryBaseHead": "d1c91b258a79d36c4445bbac9a6649274d7a26f5",
   "phase": "translating-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",

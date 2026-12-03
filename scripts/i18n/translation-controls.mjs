@@ -7,16 +7,22 @@ const fixedSubtrees = new Set(['enum', 'const', 'required', 'options'])
 // External account identity documented by guides/qqbot.md. Renaming this token
 // would invent a different account; only its exact source-bound code span is kept.
 const serviceIdentities = new Set(['@故事熔炉bot'])
+// A mixed hexadecimal fingerprint in code formatting has an exact identity;
+// require both a digit and a hex letter so ordinary code-styled words still
+// require a role decision rather than becoming immutable by capitalization.
+const hexFingerprint = /^(?=[a-fA-F\d]{7,64}$)(?=.*[a-fA-F])(?=.*\d)[a-fA-F\d]+$/
 const printf = /%(?:\d+\$)?[-#+ 0,(<]*(?:\d+)?(?:\.\d+)?(?:[tT][A-Za-z]|[bBhHsScCdoxXeEfgGaAn%])/g
 
 function printfControls(source) {
   return bag([...source.matchAll(printf)].filter(match => {
-    // In prose, "12% of" / "12% der" is a quantity followed by a word,
-    // not a space-flagged octal/decimal formatter. Keep actual standalone,
-    // positional, width and precision directives under the exact-token gate.
+    // In prose, "12% of", "90%, then" and "16%, 40%" are percentage
+    // quantities, not format directives. Standalone, positional, width and
+    // precision directives remain under the exact-token gate.
     const quantity = /(?:\d|\{[A-Za-z_]\w*\})[ \t]*$/.test(source.slice(0, match.index))
     const wordTail = /^(?:\p{Letter}|['’]\p{Letter})/u.test(source.slice(match.index + match[0].length))
-    return !(quantity && wordTail && /^%[ \t]+(?:[A-Za-z]|[tT][A-Za-z])$/.test(match[0]))
+    const proseWord = wordTail && /^%[, \t]+(?:[A-Za-z]|[tT][A-Za-z])$/.test(match[0])
+    const nextPercentage = /^%,[ \t]+\d+%$/.test(match[0])
+    return !(quantity && (proseWord || nextPercentage))
   }).map(match => match[0]))
 }
 const freeze = value => {
@@ -193,7 +199,7 @@ function inlineCode(source, reviews, examples) {
       // freeze its human values just because braces appear inside backticks.
       const json = examples.some(item => item.start >= i && item.end <= end
         && !source.slice(i, item.start).trim() && !source.slice(item.end, end).trim())
-      const machine = machineFields.has(value) || textFields.has(value) || serviceIdentities.has(value)
+      const machine = machineFields.has(value) || textFields.has(value) || serviceIdentities.has(value) || hexFingerprint.test(value)
         || /(?:^[^\s]+[/\\][^\s]+$|[A-Za-z_$][\w$]*[.[(]|^[A-Z][A-Z\d_]+$|^[a-z]+[A-Z][A-Za-z\d]*$|^[\w$]+[-_][\w$-]+$|[{}=<>]|\B--[\w-]+|^[\w-]+(?:\s*\|\s*[\w-]+)+$|^-?\d+(?:\.\d+)?$|^(?:true|false|null)$)/.test(value)
       if (!json && machine) immutable.push({ marker, text })
       else if (!json && (/^[\p{Letter}\p{Number}_$]+$/u.test(value) || /^["'][\s\S]*["']$/.test(value))) reviews.push({ code: 'INLINE_CODE_ROLE_UNRESOLVED', start })
