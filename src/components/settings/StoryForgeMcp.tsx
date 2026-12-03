@@ -266,6 +266,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adventure_player_fork: '建立独立的文字冒险时间线',
   storyforge_adventure_player_save_delete: '快照备份后删除所选文字冒险存档',
   storyforge_adventure_player_media_read: '披露当前可见的文字冒险冻结媒资',
+  storyforge_adventure_player_model_start: '运行文字冒险的原生行动理解或结果叙述',
+  storyforge_adventure_player_model_candidate_read: '披露文字冒险模型候选',
+  storyforge_adventure_player_model_response_read: '披露文字冒险模型原答',
+  storyforge_adventure_player_model_decide: '确认采纳或放弃本次文字冒险模型候选',
+  storyforge_adventure_player_model_cancel: '结束待核对的文字冒险模型运行',
   storyforge_town_authoring_read: '披露小镇当前定向设置',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
@@ -1095,6 +1100,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.adventurePlayer.entryCount != null && <p>{zh ? '日志条数' : 'Journal entries'} {approval.adventurePlayer.entryCount}</p>}
       {approval.adventurePlayer.detail && <p>{approval.adventurePlayer.detail}</p>}
       {approval.adventurePlayer.branchCount != null && <p>{zh ? '保留独立分支' : 'Independent branches kept'} {approval.adventurePlayer.branchCount}</p>}
+      {approval.adventurePlayer.modelTask === 'intent' && <p>{zh ? '根据玩家的输入解释行动' : 'Interpret the player’s input as an action'}</p>}
+      {approval.adventurePlayer.modelTask === 'narration' && <p>{zh ? '叙述最近一次已完成的原生行动' : 'Narrate the last settled native action'}</p>}
+      {approval.adventurePlayer.modelDecision === 'adopt' && <p>{zh ? '采纳候选' : 'Adopt candidate'}</p>}
+      {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>

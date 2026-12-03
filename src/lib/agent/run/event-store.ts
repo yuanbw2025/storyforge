@@ -1,5 +1,5 @@
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AcceptedAgentRunContract,
@@ -90,7 +90,7 @@ export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
   payload: AgentRunEventPayloadByTypeV1[T]
   expectedLastSequence?: number
   now?: number
-  assertCommitAuthority?: () => Promise<void>
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }
 
 const RESERVED_EVENT_TYPES = new Set<AgentRunEventTypeV1>([
@@ -1049,7 +1049,7 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
           db.worlds,
           db.works,
         ),
-    async () => {
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (
         input.productRuntimeSessionId != null
@@ -1075,12 +1075,10 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
         payload: input.payload,
       })
       const append = () => appendAgentRunEventWithSettlementInTransactionV1({ snapshot, event, scope: input.scope, workspaceDirty: true })
-      if (!input.assertCommitAuthority) return append()
-      await Dexie.waitFor(input.assertCommitAuthority())
-      return Dexie.Promise.resolve(append()).then(async updated => {
-        await Dexie.waitFor(input.assertCommitAuthority!())
-        return updated
-      })
+      const assertCommit = input.assertCommitAuthority
+      if (!assertCommit) return append()
+      return Dexie.waitFor(assertCommit(transaction)).then(() => Dexie.Promise.resolve(append()))
+        .then(updated => Dexie.waitFor(assertCommit(transaction)).then(() => updated))
     },
   ))
 }
@@ -1094,11 +1092,12 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
   payload: AgentRunEventPayloadByTypeV1['runtime.candidate.adopted']
   expectedLastSequence?: number
   now?: number
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     instanceAgentRunScopeTransactionTablesV1(db.agentRuns, db.agentRunEvents),
-    async () => {
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.run.productRuntimeSessionId == null || snapshot.run.workId != null) {
         fail('runtime_owner', 'runtime.candidate.adopted 只允许写入 Instance-owned 运行')
@@ -1119,7 +1118,11 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
         createdAt: input.now ?? Date.now(),
         payload: input.payload,
       })
-      return appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
+      const append = () => appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
+      const assertCommit = input.assertCommitAuthority
+      if (!assertCommit) return append()
+      return Dexie.waitFor(assertCommit(transaction)).then(() => Dexie.Promise.resolve(append()))
+        .then(updated => Dexie.waitFor(assertCommit(transaction)).then(() => updated))
     },
   ))
 }

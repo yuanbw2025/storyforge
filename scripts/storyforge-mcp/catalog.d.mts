@@ -520,6 +520,13 @@ export interface McpToolArguments {
   storyforge_adventure_player_fork: RuntimeSaveBranch & { title: string }
   storyforge_adventure_player_save_delete_preview: { sessionId: number }
   storyforge_adventure_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
+  storyforge_adventure_player_model_start: RequestKey & RuntimeSaveHead & { sessionId: number; task: { type: 'intent'; text: string } | { type: 'narration' } }
+  storyforge_adventure_player_model_list: { sessionId: number; beforeRunId?: number }
+  storyforge_adventure_player_model_get: { sessionId: number; runId: number }
+  storyforge_adventure_player_model_candidate_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_adventure_player_model_response_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; responseHash: string }
+  storyforge_adventure_player_model_decide: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string; decision: 'adopt' | 'discard' }
+  storyforge_adventure_player_model_cancel: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

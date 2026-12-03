@@ -1021,6 +1021,16 @@ export class McpApplication {
           result = { state: 'available', result: (await getMcpAdventureSaveRemoval(owner!, command.args.sessionId)).summary }
           break
         }
+        case 'storyforge_adventure_player_model_list': {
+          const { listMcpAdventureModels } = await import('./adventure-model')
+          result = { state: 'available', result: await listMcpAdventureModels(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_player_model_get': {
+          const { getMcpAdventureModel } = await import('./adventure-model')
+          result = await getMcpAdventureModel(owner!, command.args)
+          break
+        }
         case 'storyforge_town_authoring_get': {
           const { readMcpTownDraft } = await import('./town-authoring')
           result = { state: 'available', result: (await readMcpTownDraft(owner!)).summary }
@@ -1666,6 +1676,15 @@ export class McpApplication {
       const { recoverMcpAdventureSaveRemoval } = await import('./adventure-save-data')
       const native = await recoverMcpAdventureSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_adventure_player_model_start' || row.name === 'storyforge_adventure_player_model_decide' ||
+        row.name === 'storyforge_adventure_player_model_cancel')) {
+      const { getMcpAdventureModel } = await import('./adventure-model')
+      const native = await getMcpAdventureModel(await readAuthorizedWorkspace(this.auth), { sessionId: row.nativeRuntimeSessionId, runId: row.nativeRunId })
+      if (row.name === 'storyforge_adventure_player_model_start') return { ...native, operationId: row.id }
+      const expected = row.nativeAdventureDecision === 'adopt' ? 'committed' : 'cancelled'
+      return { ...native, state: native.state === expected ? expected : 'needs_verification', operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_town_player_action') {
       const { recoverMcpTownAction } = await import('./town-player')
@@ -2997,6 +3016,23 @@ export class McpApplication {
         case 'storyforge_adventure_player_media_read': pending.adventurePlayer = (await native.previewMcpAdventureMedia(owner, command.args)).review; break
       }
     }
+    if (command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_candidate_read' ||
+      command.name === 'storyforge_adventure_player_model_response_read' || command.name === 'storyforge_adventure_player_model_decide' ||
+      command.name === 'storyforge_adventure_player_model_cancel') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./adventure-model')
+      if (command.name === 'storyforge_adventure_player_model_start') {
+        const { review, category } = await native.previewMcpAdventureModelStart(owner, command.args)
+        pending.adventurePlayer = review
+        pending.model = await captureMcpModel(category, owner.scope.projectId)
+      } else if (command.name === 'storyforge_adventure_player_model_response_read') {
+        pending.adventurePlayer = (await native.readMcpAdventureModelResponse(owner, command.args)).review
+      } else if (command.name === 'storyforge_adventure_player_model_cancel') {
+        pending.adventurePlayer = await native.previewMcpAdventureModelCancel(owner, command.args)
+      } else {
+        pending.adventurePlayer = (await native.readMcpAdventureModelCandidate(owner, command.args)).review
+      }
+    }
     if (command.name === 'storyforge_town_authoring_read' || command.name === 'storyforge_town_authoring_save') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const { previewMcpTownDraftSave, readMcpTownDraft } = await import('./town-authoring')
@@ -3336,6 +3372,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork'
+        || command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_decide'
+        || command.name === 'storyforge_adventure_player_model_cancel'
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
         || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
@@ -3347,6 +3385,7 @@ export class McpApplication {
         || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
         || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_adventure_player_model_decide' ? { nativeAdventureDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
       ...(command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
@@ -3415,6 +3454,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_cultivation_progress_generate'
         || command.name === 'storyforge_town_player_reply_generate'
         || command.name === 'storyforge_town_player_director_generate'
+        || command.name === 'storyforge_adventure_player_model_start'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
@@ -4882,6 +4922,31 @@ export class McpApplication {
       const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
         `storyforge-adventure-journal-${command.args.sessionId}.json`, this.auth.signal)
       return { state: 'completed', result: { throughSequence, nextBeforeCommandId, attachment } }
+    }
+    if (command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_candidate_read' ||
+      command.name === 'storyforge_adventure_player_model_response_read' || command.name === 'storyforge_adventure_player_model_decide' ||
+      command.name === 'storyforge_adventure_player_model_cancel') {
+      const native = await import('./adventure-model')
+      switch (command.name) {
+        case 'storyforge_adventure_player_model_start': return native.startMcpAdventureModel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+          if (!saved) throw mcpUnavailable()
+        })
+        case 'storyforge_adventure_player_model_decide': return native.decideMcpAdventureModel(owner, this.auth, command.args)
+        case 'storyforge_adventure_player_model_cancel': return native.cancelMcpAdventureModel(owner, this.auth, command.args)
+        case 'storyforge_adventure_player_model_candidate_read': {
+          const { candidate } = await native.readMcpAdventureModelCandidate(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          return { state: 'completed', result: candidate }
+        }
+        case 'storyforge_adventure_player_model_response_read': {
+          const { text } = await native.readMcpAdventureModelResponse(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
+            `storyforge-adventure-model-${command.args.runId}.txt`, this.auth.signal)
+          return { state: 'completed', result: { runId: command.args.runId, responseHash: command.args.responseHash, attachment } }
+        }
+      }
     }
     if (command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair' ||
       command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete' ||

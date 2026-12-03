@@ -14,6 +14,19 @@ export function adventureNarrativeActionCommandId(
   return adventureNarrativeActionCommandIdV1(sessionId, choiceKey);
 }
 
+export async function readAdventureCommandThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
+  if (event.type === 'adventure.action.committed') return event.sequence;
+  const [next, final] = await db.productRuntimeEvents.where('[sessionId+sequence]')
+    .between([event.sessionId, event.sequence + 1], [event.sessionId, event.sequence + 2], true, true).toArray();
+  if (next?.sequence === event.sequence + 1) {
+    if (event.type === 'adventure.skill-point.allocated' && next.type === 'adventure.narrative.synced') return next.sequence;
+    if (event.type === 'narrative.choice.committed' && next.type === 'narrative.node.entered' && parseEventPayload(next).causeSequence === event.sequence) {
+      return final?.type === 'narrative.ending.reached' && parseEventPayload(final).enteredSequence === next.sequence ? final.sequence : next.sequence;
+    }
+  }
+  throw new Error('[adventure] 找不到原生行动的完整事件边界。');
+}
+
 function adventureNarrativeChoiceCommandId(
   sessionId: number,
   choiceKey: string,

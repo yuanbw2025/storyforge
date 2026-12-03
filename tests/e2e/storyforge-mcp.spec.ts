@@ -6832,6 +6832,143 @@ test('MCP reads the player map and frozen media, repairs a checkpoint and preser
   } finally { await client.close() }
 })
 
+test('MCP uses the native text adventure Harness for approved free-form actions and narration', async ({ page }) => {
+  test.setTimeout(145_000)
+  const baseUrl = 'https://native-adventure-model.invalid/v1', model = 'native-adventure-reply-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'adventure-fixture-only', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const worldPath = '/storyforge/tests/helpers/current-product-world.ts', buildPath = '/storyforge/tests/helpers/current-product-build.ts'
+    const adventurePath = '/storyforge/tests/helpers/text-adventure-v2-foundation.ts'
+    const { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } = await import(worldPath) as typeof import('../helpers/current-product-world')
+    const { seedCurrentProductBuild } = await import(buildPath) as typeof import('../helpers/current-product-build')
+    const { createTextAdventureFoundationRuntimePackageV2 } = await import(adventurePath) as typeof import('../helpers/text-adventure-v2-foundation')
+    const createSave = async (title: string) => {
+      const { scope, release } = await seedCurrentProductWorld(title)
+      const worldRelease = { ...release, id: release.id! }
+      const sourceCatalog = await loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: release.id!, productType: 'text-adventure' })
+      const native = await seedCurrentProductBuild({ scope, worldRelease, title,
+        runtimePackage: createTextAdventureFoundationRuntimePackageV2({ worldRelease, sourceCatalog }) })
+      return { projectId: scope.projectId, sessionId: native.session.id! }
+    }
+    return { own: await createSave('灰潮自由输入'), foreign: await createSave('另一位作者的灰潮存档') }
+  })
+  const intentRaw = '  ' + JSON.stringify({ kind: 'adventure-intent', actionKey: 'action.equip.cloak', rationale: '在出发前穿好守灯披风。', requiresConfirmation: true }) + '\n'
+  const invalidRaw = '错误的原答 e\u0301\r\n'
+  let calls = 0, evidence = 0
+  let narrationRaw: string
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model, stream: false })
+    const turn = calls++
+    if (turn === 3) return route.abort('connectionreset')
+    const content = turn === 0 ? intentRaw : turn === 1
+      ? (narrationRaw = JSON.stringify({ kind: 'adventure-result', narrative: '披风压住衣领，耳畔的风声低了。', evidenceEventSequences: [evidence] }))
+      : invalidRaw
+    if (turn === 0) expect(JSON.stringify(request.messages)).toContain('我想穿上守灯披风')
+    if (turn === 1) expect(JSON.stringify(request.messages)).toContain('action.equip.cloak')
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 280, completion_tokens: 56, total_tokens: 336 } } })
+  })
+  const { sessionId, projectId } = fixture.own
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'adventure_player_view', { sessionId })
+  const get = (runId: unknown) => invoke(client, 'adventure_player_model_get', { sessionId, runId })
+  const head = (value: ToolResponse) => ({ sessionId, baseSequence: value.result?.baseSequence, baseStateHash: value.result?.baseStateHash })
+  const run = (value: ToolResponse) => ({ sessionId, runId: value.result?.runId, expectedLastSequence: value.result?.lastSequence })
+  const candidate = (value: ToolResponse) => ({ ...run(value), candidateHash: value.result?.candidateHash })
+  const confirm = async (tool: string, input: Record<string, unknown>, state: string, label?: string) => {
+    const pending = await invoke(client, tool, input)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    if (label) await expect(dialog).toContainText(label)
+    await approve()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const raw = async (value: ToolResponse, requestKey: string) => {
+    const responseHash = (value.result?.responseHashes as string[])[0]
+    const result = await confirm('adventure_player_model_response_read', { ...run(value), responseHash, requestKey }, 'completed')
+    return (await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8')
+  }
+  try {
+    const initial = await view()
+    expect((await invoke(client, 'adventure_player_model_list', { sessionId: fixture.foreign.sessionId })).state).toBe('not_available')
+    expect((await invoke(client, 'adventure_player_model_start', { ...head(initial), task: { type: 'narration' },
+      requestKey: 'reject-adventure-narration-when-no-action-exists' })).state).toBe('conflict')
+    const pending = await invoke(client, 'adventure_player_model_start', { ...head(initial), task: { type: 'intent', text: '我想穿上守灯披风' },
+      requestKey: 'generate-native-adventure-intent' })
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('我想穿上守灯披风')
+    await expect(dialog).toContainText(model)
+    expect(calls).toBe(0)
+    await approve()
+    const intent = await waitForOperation(client, pending.operationId!, 'candidate_ready')
+    expect(intent.result).toMatchObject({ task: 'intent', status: 'awaiting_confirmation', baseSequence: initial.result?.baseSequence,
+      candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/), responseHashes: [expect.any(String)] })
+    expect((await view()).result).toEqual(initial.result)
+    expect(await raw(intent, 'disclose-original-native-adventure-intent-response')).toBe(intentRaw)
+    const parsed = await confirm('adventure_player_model_candidate_read', { ...candidate(intent), requestKey: 'disclose-exact-native-adventure-intent' }, 'completed', '在出发前穿好守灯披风。')
+    expect(parsed.result).toMatchObject({ kind: 'adventure-intent-candidate', actionKey: 'action.equip.cloak' })
+    expect((await invoke(client, 'adventure_player_model_decide', { ...candidate(intent), candidateHash: '0'.repeat(64), decision: 'adopt',
+      requestKey: 'reject-wrong-adventure-candidate-hash' })).state).toBe('conflict')
+    await page.evaluate(async runId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_id: unknown, event: { runId: number; type: string }) => {
+        if (event.runId === runId && event.type === 'runtime.candidate.adopted') throw Error('MCP QA interrupted native adventure adoption after the rule action')
+      }
+      db.agentRunEvents.hook('creating', fail)
+      ;(window as Window & { undoAdventureAdoptionFault?: () => void }).undoAdventureAdoptionFault = () => db.agentRunEvents.hook('creating').unsubscribe(fail)
+    }, Number(intent.result?.runId))
+    let interruptedHead: ToolResponse | undefined
+    try {
+      await confirm('adventure_player_model_decide', { ...candidate(intent), decision: 'adopt', requestKey: 'interrupt-adventure-receipt-after-native-action' },
+        'needs_verification', '采纳候选')
+      interruptedHead = await view()
+      expect(interruptedHead.result).toMatchObject({
+        inventory: expect.arrayContaining([expect.objectContaining({ itemKey: 'item.storm-cloak', state: 'equipped' })]) })
+      expect(Number(interruptedHead.result?.baseSequence)).toBeGreaterThan(Number(initial.result?.baseSequence))
+      expect((await invoke(client, 'adventure_player_model_decide', { ...candidate(intent), decision: 'discard',
+        requestKey: 'reject-discard-when-the-original-action-is-already-settled' })).state).toBe('conflict')
+    } finally { await page.evaluate(() => (window as Window & { undoAdventureAdoptionFault?: () => void }).undoAdventureAdoptionFault?.()) }
+    const equipped = await confirm('adventure_player_model_decide', { ...candidate(intent), decision: 'adopt', requestKey: 'adopt-exact-native-adventure-intent' }, 'committed', '采纳候选')
+    expect(equipped.result).toMatchObject({ receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), resultingSequence: expect.any(Number) })
+    evidence = Number(equipped.result?.resultingSequence)
+    expect(evidence).toBe(interruptedHead?.result?.baseSequence)
+    const equippedSave = await view()
+    expect(equippedSave.result).toEqual(interruptedHead?.result)
+    expect(equippedSave.result).toMatchObject({ baseSequence: evidence,
+      inventory: expect.arrayContaining([expect.objectContaining({ itemKey: 'item.storm-cloak', state: 'equipped' })]) })
+    await simulateMcpReplyLoss(page, equipped.operationId!)
+    expect((await waitForOperation(client, equipped.operationId!, 'committed')).result).toEqual(equipped.result)
+    const story = await confirm('adventure_player_model_start', { ...head(equippedSave), task: { type: 'narration' },
+      requestKey: 'generate-exact-result-narration-from-native-action' }, 'candidate_ready')
+    expect(await raw(story, 'disclose-original-native-adventure-narration')).toBe(narrationRaw!)
+    const storyDecision = await confirm('adventure_player_model_decide', { ...candidate(story), decision: 'adopt', requestKey: 'adopt-read-only-native-adventure-narration' },
+      'committed', '披风压住衣领，耳畔的风声低了。')
+    expect(storyDecision.result).toMatchObject({ task: 'narration', resultingSequence: evidence, receiptHash: expect.any(String) })
+    expect((await view()).result).toEqual(equippedSave.result)
+    const startAgain = (requestKey: string) => ({ ...head(equippedSave), task: { type: 'intent', text: '听一听门外的风。' }, requestKey })
+    const invalid = await confirm('adventure_player_model_start', startAgain('return-invalid-native-adventure-intent-answer'), 'failed')
+    expect(invalid.result?.candidateHash).toBeNull()
+    expect(await raw(invalid, 'disclose-invalid-original-adventure-answer')).toBe(invalidRaw)
+    const unknown = await confirm('adventure_player_model_start', startAgain('interrupt-native-adventure-model-transport'), 'needs_verification')
+    expect(unknown.result).toMatchObject({ status: 'paused', candidateHash: null, responseHashes: [] })
+    expect((await invoke(client, 'adventure_player_model_start', startAgain('reject-hidden-repeat-of-unresolved-adventure-model-run'))).state).toBe('conflict')
+    expect(calls).toBe(4)
+    await confirm('adventure_player_model_cancel', { ...run(unknown), requestKey: 'end-unresolved-native-adventure-run' }, 'cancelled')
+    expect((await get(unknown.result?.runId)).state).toBe('cancelled')
+    const listed = await invoke(client, 'adventure_player_model_list', { sessionId })
+    expect((listed.result?.runs as Record<string, unknown>[]).map(row => row.status)).toEqual(['cancelled', 'failed', 'completed', 'completed'])
+    expect((await view()).result).toEqual(equippedSave.result)
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

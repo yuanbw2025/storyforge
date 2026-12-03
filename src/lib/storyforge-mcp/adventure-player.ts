@@ -4,12 +4,12 @@ import { adventurePlayableManifestV1, assertAdventurePlayerSessionV1, saveAutoma
   selectAdventurePlayerActionsV1, selectAdventurePlayerChoicesV1 } from '../adventure/player-runtime'
 import { adventureEffectiveAbilityValue } from '../adventure/runtime'
 import { adventureNarrativeActionCommandId, adventureSkillAllocationValues, allocateAdventureSkillPoint, commitAdventureAction,
-  commitAdventureNarrativeChoice, type AdventureCommitAuthorityV1 } from '../adventure/runtime-commands'
+  commitAdventureNarrativeChoice, readAdventureCommandThroughSequenceV1, type AdventureCommitAuthorityV1 } from '../adventure/runtime-commands'
 import { db } from '../db/schema'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { hashProductRuntimeStateV1, parseEventPayload, readProductRuntimeState, readSessionEvents } from '../product/runtime-core'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
-import type { AdventureProductRuntimePackageV1, ProductRuntimeEvent, ProductRuntimeSession, ProductRuntimeState } from '../types'
+import type { AdventureProductRuntimePackageV1, ProductRuntimeSession, ProductRuntimeState } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
@@ -28,6 +28,8 @@ export interface AdventurePlayerConsent {
   continuingChoice?: boolean
   detail?: string
   branchCount?: number
+  modelTask?: 'intent' | 'narration'
+  modelDecision?: 'adopt' | 'discard'
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native adventure save and choose an available action at that revision.')
@@ -140,22 +142,11 @@ export function sameAdventureOwnerAndSource(session: ProductRuntimeSession, expe
     (session.worldGroupId ?? null) === (expected.worldGroupId ?? null)
 }
 
-async function nativeAdventureCommandTail(event: ProductRuntimeEvent): Promise<number> {
-  if (event.type === 'adventure.action.committed') return event.sequence
-  const followups = await db.productRuntimeEvents.where('[sessionId+sequence]').between([event.sessionId, event.sequence + 1],
-    [event.sessionId, event.sequence + 2], true, true).toArray()
-  const [next, final] = followups
-  if (next?.sequence !== event.sequence + 1) throw mcpUnavailable()
-  if (event.type === 'adventure.skill-point.allocated' && next.type === 'adventure.narrative.synced') return next.sequence
-  if (event.type !== 'narrative.choice.committed' || next.type !== 'narrative.node.entered' || parseEventPayload(next).causeSequence !== event.sequence) throw mcpUnavailable()
-  return final?.type === 'narrative.ending.reached' && parseEventPayload(final).enteredSequence === next.sequence ? final.sequence : next.sequence
-}
-
 export async function recoverMcpAdventureAction(owner: Owner, sessionId: number, operationId: string) {
   const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([sessionId, operationId]).first()
   if (!event || event.projectId !== owner.scope.projectId ||
     !['adventure.action.committed', 'adventure.skill-point.allocated', 'narrative.choice.committed'].includes(event.type)) return undefined
-  const through = await nativeAdventureCommandTail(event)
+  const through = await readAdventureCommandThroughSequenceV1(event).catch(() => { throw mcpUnavailable() })
   const native = await readAdventurePlayer(owner, sessionId, through)
   if (native.summary.baseSequence !== through) throw changed()
   const data = parseEventPayload(event)

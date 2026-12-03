@@ -476,7 +476,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ### 动态 category 调用
 
-- `src/lib/adventure/harness.ts:427 · chat`
+- `src/lib/adventure/harness.ts:476 · chat`
 - `src/lib/agent/character-lifecycle-copilot.ts:448 · chat`
 - `src/lib/agent/context-compression.ts:379 · chat`
 - `src/lib/agent/inspiration-copilot.ts:389 · chat`
@@ -621,4 +621,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `e0d6f17fc`
+生成时间基准:commit `c187ff3db`
