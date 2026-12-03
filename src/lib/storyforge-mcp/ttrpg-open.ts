@@ -9,7 +9,7 @@ import {
   previewTtrpgOpenManualActionV1, proposeTtrpgOpenManualActionV1, readTtrpgOpenManualActionCatalogV1, readTtrpgOpenManualSubmissionV1,
   previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
-  readTtrpgOpenManualResumeV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1,
+  readTtrpgOpenManualResumeV1, readTtrpgOpenTableStartV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1, startTtrpgOpenTableV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -21,6 +21,7 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAut
 type Owner = WorkspaceOwnershipResolution
 type TableRead = McpToolArguments['storyforge_ttrpg_open_table_read']
 type SeatClaim = McpToolArguments['storyforge_ttrpg_open_seat_claim']
+type TableStart = McpToolArguments['storyforge_ttrpg_open_start']
 type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
@@ -41,7 +42,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -54,6 +55,9 @@ export type TtrpgOpenReview = {
   safetyStatus?: Safety['status']
   agreement?: Awaited<ReturnType<typeof readTtrpgOpenTableSeatConsentV1>>['agreement']
   aiAdviceAllowed?: boolean
+  pendingOpenings?: number
+  openingResume?: boolean
+  humanSeatRevisions?: Awaited<ReturnType<typeof readTtrpgOpenTableStartV1>>['humanSeatRevisions']
 }
 
 async function nativeRead<T>(read: () => Promise<T>) {
@@ -77,7 +81,7 @@ export async function listMcpTtrpgOpenSeats(owner: Owner, sessionId: number) {
     role: 'host' as const, seatKey, viewerKey, name: seatKey, claimed, revision, human: true,
   }))
   return { sessionId, title: table.title, seats: [...seats, ...hostSeats], started: table.started, sessionZeroComplete: table.sessionZeroComplete,
-    safetyStatus: table.safetyStatus, baseSequence: head.sequence, baseStateHash: head.stateHash }
+    safetyStatus: table.safetyStatus, requiredItemKeys: table.requiredItemKeys, baseSequence: head.sequence, baseStateHash: head.stateHash }
 }
 
 async function readSeat(owner: Owner, input: TableRead) {
@@ -137,6 +141,40 @@ export async function claimMcpTtrpgSeat(owner: Owner, auth: McpAuthorization, in
   if (!result || result.revision !== saved.revision || result.seatKey !== saved.seatKey || result.aiAdviceAllowed !== input.aiAdviceAllowed) {
     throw Error('The original tabletop seat consent could not be verified.')
   }
+  return result
+}
+
+export async function previewMcpTtrpgTableStart(owner: Owner, input: TableStart) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const native = await nativeRead(() => readTtrpgOpenTableStartV1(nativeInput))
+  if (!native.canContinue) throw mcpUnavailable()
+  if (native.head.sequence !== input.baseSequence || native.head.stateHash !== input.baseStateHash || native.complete || !native.allHumansReady) throw changed()
+  if (canonicalStringify([...native.requiredItemKeys].sort()) !== canonicalStringify([...input.acceptedItemKeys].sort()))
+    throw new McpActionError('invalid_input', 'Confirm every item from the frozen tabletop agreement.')
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'start', agreement: native.agreement, pendingOpenings: native.result.pendingOpenings,
+    openingResume: native.result.sessionZeroSequence !== null, humanSeatRevisions: native.humanSeatRevisions }
+  return { nativeInput, review, humanSeatRevisions: native.humanSeatRevisions }
+}
+
+export async function recoverMcpTtrpgTableStart(owner: Owner, sessionId: number, seat: SeatIdentity, proof: { submissionKey: string; baseSequence: number }) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === seat.viewerKey && item.role === seat.role && item.human && item.claimed)) throw mcpUnavailable()
+  const native = await nativeRead(() => readTtrpgOpenTableStartV1({ scope: owner.scope, sessionId, viewerKey: seat.viewerKey, proof }))
+  if (!native.matchesSubmission) return undefined
+  return { state: native.complete ? 'committed' as const : 'needs_verification' as const, result: { sessionId, ...native.result } }
+}
+
+export async function startMcpTtrpgTable(owner: Owner, auth: McpAuthorization, input: TableStart, submissionKey: string, approved: TtrpgOpenReview) {
+  const { nativeInput, review, humanSeatRevisions } = await previewMcpTtrpgTableStart(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  await startTtrpgOpenTableV1({ ...nativeInput, acceptedItemKeys: input.acceptedItemKeys }, { submissionKey, humanSeatRevisions,
+    expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId) }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgTableStart(await readAuthorizedWorkspace(auth), input.sessionId, input, { submissionKey, baseSequence: input.baseSequence })
+  if (!result) throw Error('The original tabletop opening could not be verified.')
   return result
 }
 

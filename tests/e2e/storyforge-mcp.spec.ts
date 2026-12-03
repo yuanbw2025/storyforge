@@ -4647,6 +4647,12 @@ test('MCP records independent human tabletop seat consent against the original a
     await simulateMcpReplyLoss(page, claim.operationId!)
     expect((await waitForOperation(client, claim.operationId!, 'committed')).result).toEqual(claimed.result)
     expect((await lobby()).result?.seats).toEqual(expect.arrayContaining([expect.objectContaining({ viewerKey: fixture.host, claimed: false })]))
+    const openingArgs = async (role: 'player' | 'host', viewerKey: string) => {
+      const current = await lobby()
+      return { sessionId: fixture.sessionId, role, viewerKey, baseSequence: current.result?.baseSequence,
+        baseStateHash: current.result?.baseStateHash, acceptedItemKeys: current.result?.requiredItemKeys }
+    }
+    expect((await invoke(client, 'ttrpg_open_start', { ...await openingArgs('player', fixture.player), requestKey: 'refuse-incomplete-native-seating' })).state).toBe('conflict')
     const claimHost = await invoke(client, 'ttrpg_open_seat_claim', { ...host, aiAdviceAllowed: false, requestKey: 'claim-my-host-seat' })
     expect(claimHost.state, JSON.stringify(claimHost)).toBe('awaiting_author')
     await expect(dialog).toContainText('真人主持席')
@@ -4655,6 +4661,39 @@ test('MCP records independent human tabletop seat consent against the original a
     expect((await lobby()).result).toMatchObject({ started: false, sessionZeroComplete: false, seats: expect.arrayContaining([
       expect.objectContaining({ viewerKey: fixture.player, claimed: true }), expect.objectContaining({ viewerKey: fixture.host, claimed: true }),
     ]) })
+    const ready = await openingArgs('host', fixture.host)
+    expect((await invoke(client, 'ttrpg_open_start', { ...ready, acceptedItemKeys: ['unknown-agreement'], requestKey: 'refuse-wrong-opening-agreement' })).state).toBe('invalid_input')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const original = db.productRuntimeEvents.add.bind(db.productRuntimeEvents)
+      db.productRuntimeEvents.add = async row => {
+        if (row.type === 'ttrpg.open.run.started') {
+          db.productRuntimeEvents.add = original
+          throw Error('fixture interrupted between Session Zero and the native start')
+        }
+        return original(row)
+      }
+    })
+    const first = await invoke(client, 'ttrpg_open_start', { ...ready, requestKey: 'start-reviewed-tabletop-agreement' })
+    expect(first.state, JSON.stringify(first)).toBe('awaiting_author')
+    await expect(dialog).toContainText('全体真人已分别确认')
+    await approve()
+    const partial = await waitForOperation(client, first.operationId!, 'needs_verification')
+    expect(partial.result).toMatchObject({ sessionZeroSequence: expect.any(Number), started: false, startSequence: null })
+    expect((await lobby()).result).toMatchObject({ started: false, sessionZeroComplete: true })
+    expect((await invoke(client, 'ttrpg_open_start', { ...await openingArgs('player', fixture.player), requestKey: 'refuse-player-replacing-original-host-opening' })).state).toBe('not_available')
+    const again = await invoke(client, 'ttrpg_open_start', { ...await openingArgs('host', fixture.host), requestKey: 'resume-with-original-session-zero' })
+    expect(again.state, JSON.stringify(again)).toBe('awaiting_author')
+    await approve()
+    const opened = await waitForOperation(client, again.operationId!, 'committed')
+    expect(opened.result).toMatchObject({ sessionZeroSequence: partial.result?.sessionZeroSequence, started: true,
+      startSequence: Number(partial.result?.sessionZeroSequence) + 1, pendingOpenings: 0, openingSequences: expect.arrayContaining([expect.any(Number)]) })
+    await simulateMcpReplyLoss(page, again.operationId!)
+    expect((await waitForOperation(client, again.operationId!, 'committed')).result).toEqual(opened.result)
+    expect((await waitForOperation(client, first.operationId!, 'committed')).result).toEqual(opened.result)
+    expect((await lobby()).result).toMatchObject({ started: true, sessionZeroComplete: true })
+    expect((await invoke(client, 'ttrpg_open_start', { ...await openingArgs('host', fixture.host), requestKey: 'decline-already-open-tabletop' })).state).toBe('conflict')
   } finally { await client.close() }
 })
 

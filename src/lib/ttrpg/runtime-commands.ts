@@ -803,6 +803,7 @@ export async function consultTtrpgOracleV1(input: FormalTtrpgCommandEnvelope & {
 /** New authority is explicit; the scripted Session Zero API retains its original payload. */
 export async function completeTtrpgOpenSessionZeroV1(input: FormalTtrpgCommandEnvelope & {
   acceptedItemKeys: string[]; selectedCharacterKeys: string[]; viewerKey: string;
+  expectedHumanSeatRevisions?: Array<{ seatKey: string; revision: number }>;
 }): Promise<ProductRuntimeEvent> {
   const acceptedItemKeys = input.acceptedItemKeys.map(item => openKey(item, "acceptedItemKey")).sort();
   const selectedCharacterKeys = input.selectedCharacterKeys.map(item => openKey(item, "selectedCharacterKey"));
@@ -810,6 +811,11 @@ export async function completeTtrpgOpenSessionZeroV1(input: FormalTtrpgCommandEn
   return appendFormalTtrpgCommand({ ...input, type: "ttrpg.session-zero.completed",
     intent: { acceptedItemKeys, selectedCharacterKeys, viewerKey },
     build: async ({ state, sequence, ttrpgContent, participants }) => {
+      if (input.expectedHumanSeatRevisions) {
+        const actual = participants.filter(seat => seat.controller === 'human' || seat.controller === 'hybrid')
+          .map(({ seatKey, revision }) => ({ seatKey, revision })).sort((left, right) => left.seatKey.localeCompare(right.seatKey));
+        if (stableJson(actual) !== stableJson(input.expectedHumanSeatRevisions)) throw new Error('[ttrpg] 真人席位确认已变化。');
+      }
       const content = requireTtrpgOpenContent(ttrpgContent);
       const runtime = parseTtrpgRuntimeStateV2(state.ttrpg);
       if (!runtime || runtime.product.sessionZero.completed || runtime.authorization !== null) {

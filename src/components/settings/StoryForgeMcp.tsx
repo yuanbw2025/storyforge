@@ -197,6 +197,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
+  storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
   storyforge_ttrpg_open_discussion_read: '核对本人实际席位并披露可见讨论',
   storyforge_ttrpg_open_discussion_send: '核对本人实际席位、受众和讨论消息',
   storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
@@ -790,6 +791,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.ttrpgOpen.part === 'discussion' ? (zh ? '此席位可见的讨论消息' : 'Discussion visible to this seat')
         : approval.ttrpgOpen.part === 'table' ? (zh ? '此席位可见的桌面' : 'Table visible to this seat')
           : approval.ttrpgOpen.part === 'claim-seat' ? (zh ? '本人认领席位并确认安全约定及 AI 身份' : 'Claim your seat and confirm the safety agreement and AI identity')
+            : approval.ttrpgOpen.part === 'start' ? (approval.ttrpgOpen.openingResume
+              ? (zh ? '继续已确认的开局' : 'Continue the confirmed opening')
+              : (zh ? '全体真人已分别确认，确认开局约定并开始冒险' : 'Every human seat has consented. Confirm the agreement and start the adventure'))
           : approval.ttrpgOpen.part === 'host-narration' ? (zh ? '记入主持叙述' : 'Record human host narration')
             : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
@@ -810,10 +814,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {!!approval.ttrpgOpen.agreement.lines.length && <p>{zh ? '排除内容' : 'Excluded topics'} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
         {!!approval.ttrpgOpen.agreement.veils.length && <p>{zh ? '淡出处理' : 'Fade to black'} · {approval.ttrpgOpen.agreement.veils.join('、')}</p>}
         <p>{zh ? '暂停信号' : 'Pause signal'} · {approval.ttrpgOpen.agreement.pauseSignal}</p>
-        {approval.ttrpgOpen.role === 'player' && <p>{approval.ttrpgOpen.aiAdviceAllowed
+        {approval.ttrpgOpen.part === 'claim-seat' && approval.ttrpgOpen.role === 'player' && <p>{approval.ttrpgOpen.aiAdviceAllowed
           ? (zh ? '允许 AI 根据本人的角色资料提供建议' : 'Allow AI advice using this player’s character materials')
           : (zh ? '关闭基于本人角色资料的 AI 建议' : 'Keep AI advice based on this player’s materials disabled')}</p>}
       </div>}
+      {!!approval.ttrpgOpen.pendingOpenings && <p>{zh ? '待启用的原生开局局势' : 'Pending native opening situations'} · {approval.ttrpgOpen.pendingOpenings}</p>}
       {!!approval.ttrpgOpen.listeners?.length && <p>{zh ? '听众' : 'Audience'} · {approval.ttrpgOpen.listeners.join('、')}</p>}
       {!!approval.ttrpgOpen.unknownCalls && <p>{zh ? '仍保留的结果未知调用' : 'Calls retained with unknown outcomes'} · {approval.ttrpgOpen.unknownCalls}</p>}
       {approval.ttrpgOpen.action && <div>

@@ -1262,6 +1262,13 @@ export class McpApplication {
       const native = await recoverMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgStartBaseSequence !== undefined && row.name === 'storyforge_ttrpg_open_start'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgTableStart } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgTableStart(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer,
+        { submissionKey: row.id, baseSequence: row.nativeTtrpgStartBaseSequence })
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
@@ -2161,6 +2168,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_start') {
+      const { previewMcpTtrpgTableStart } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgTableStart(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2367,7 +2380,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
-        || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim'
+        || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3516,6 +3529,15 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role, viewerKey } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await claimMcpTtrpgSeat(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_start') {
+      const { startMcpTtrpgTable } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgStartBaseSequence: baseSequence } })
+      if (!saved) throw mcpUnavailable()
+      return startMcpTtrpgTable(owner, this.auth, command.args, row.id, pending.ttrpgOpen)
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

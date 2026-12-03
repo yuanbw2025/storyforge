@@ -643,28 +643,106 @@ export async function confirmTtrpgOpenHostRiskV1(input: RiskDecisionInput, autho
 export async function consentTtrpgOpenTableSeatV1(input: TtrpgOpenTableInputV1 & { aiAdviceAllowed: boolean }, authority?: SeatConsentAuthority) {
   return consentHumanTableSeat({ ...input, role: 'player' }, authority)
 }
-export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acceptedItemKeys: string[] }) {
+type TableOpeningAuthority = TableHeadAuthority & { submissionKey: string; humanSeatRevisions: Array<{ seatKey: string; revision: number }> }
+function openingHumanSeats(f: TableSource) {
+  return f.seats.filter(seat => seat.controller === 'human' || seat.controller === 'hybrid').sort((left, right) => left.seatKey.localeCompare(right.seatKey))
+}
+function openingSeatRevisions(f: TableSource) {
+  return openingHumanSeats(f).map(({ seatKey, revision }) => ({ seatKey, revision }))
+}
+function openingSeatsReady(f: TableSource) {
+  return openingHumanSeats(f).every(seat => seat.assignmentState === 'claimed' && seat.consent.safetyBoundariesAccepted && seat.consent.aiIdentityDisclosed)
+}
+async function openingSituations(f: TableSource) {
+  const run = f.runtime.openRun
+  if (run?.releaseContinuation) return []
+  const represented = representedOpeningSituations(f)
+  return Promise.all(f.content.campaign.openingSituationKeys.map(async templateKey => {
+    const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table.opening', [templateKey])
+    const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([f.session.id!, commandId]).first()
+    return { templateKey, commandId, event, pending: !event && !represented.has(templateKey) }
+  }))
+}
+function representedOpeningSituations(f: TableSource) {
+  const situations = f.runtime.openRun?.situations
+  return new Set([...(situations?.active ?? []), ...(situations?.queued ?? []), ...(situations?.history ?? []).map(row => row.instance)].map(row => row.templateKey))
+}
+export async function readTtrpgOpenTableStartV1(input: TtrpgOpenTableInputV1 & { proof?: { submissionKey: string; baseSequence: number } }) {
   const f = await humanDesk(input)
+  const { premise, consentChecklist, lines, veils, pauseSignal } = f.content.campaign.sessionZero
+  const zeroSequence = f.runtime.product.sessionZero.completedAtSequence
+  const [openings, startEvent] = await Promise.all([
+    openingSituations(f),
+    f.runtime.openRun ? db.productRuntimeEvents.where('sessionId').equals(input.sessionId).filter(row => row.type === 'ttrpg.open.run.started').first() : undefined,
+  ])
+  const pendingOpenings = openings.filter(item => item.pending).length
+  const started = Boolean(f.runtime.openRun && f.runtime.authorization)
+  const complete = started && pendingOpenings === 0
+  let matchesSubmission = false
+  if (input.proof) {
+    const { submissionKey, baseSequence } = input.proof
+    const [zero, zeroCommandId, startCommandId] = await Promise.all([
+      zeroSequence === null ? undefined : db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, zeroSequence]).first(),
+      ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-zero', [f.seat.viewerKey, submissionKey]),
+      ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-start', [f.seat.viewerKey, submissionKey]),
+    ])
+    matchesSubmission = Boolean(zero?.type === 'ttrpg.session-zero.completed' && zero.commandId === zeroCommandId || startEvent?.commandId === startCommandId ||
+      openings.some(({ event }) => event && event.sequence > baseSequence && event.type === 'ttrpg.situation.changed' &&
+        (JSON.parse(event.payloadJson) as { intent?: { viewerKey?: string } }).intent?.viewerKey === f.seat.viewerKey))
+  }
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取开团状态期间进度已变化')
+  return { head, humanSeatRevisions: openingSeatRevisions(f), allHumansReady: openingSeatsReady(f), complete, matchesSubmission,
+    canContinue: !f.runtime.authorization || f.runtime.authorization.viewerKey === input.viewerKey || pendingOpenings === 0,
+    requiredItemKeys: [...f.runtime.product.sessionZero.requiredItemKeys], agreement: { premise, consentChecklist, lines, veils, pauseSignal },
+    result: { started, sessionZeroSequence: zeroSequence, startSequence: startEvent?.sequence ?? null, pendingOpenings,
+      openingSequences: openings.flatMap(item => item.event ? [item.event.sequence] : []) } }
+}
+export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acceptedItemKeys: string[] }, authority?: TableOpeningAuthority) {
+  const f = await humanDesk(input)
+  let sequence = f.state.lastSequence
+  if (authority) {
+    verifyTableCommandHead(await envelope(input.sessionId, 'opening'), authority)
+    if (f.runtime.authorization && f.runtime.authorization.viewerKey !== input.viewerKey && (await openingSituations(f)).some(item => item.pending))
+      throw new TtrpgOpenReadConflictV1('原开局须由完成 Session Zero 的本人继续')
+  }
+  const commandFor = async (label: 'zero' | 'start' | 'opening', commandId?: string) => {
+    const base = await envelope(input.sessionId, label)
+    if (!authority) return { ...base, ...(commandId && { commandId }) }
+    if (base.baseSequence !== sequence) throw new TtrpgOpenReadConflictV1('准备开团时存档有新的进度')
+    return { ...base, assertCurrentCommit: authority.assertCurrent,
+      commandId: commandId ?? await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, `table-${label}`, [f.seat.viewerKey, authority.submissionKey]) }
+  }
   if (!f.runtime.authorization) {
-    if (f.seats.some(s => ['human','hybrid'].includes(s.controller) && (s.assignmentState !== 'claimed' || !s.consent.safetyBoundariesAccepted || !s.consent.aiIdentityDisclosed))) throw new Error('请等待其他真人分别确认自己的角色')
+    if (!openingSeatsReady(f)) throw new Error('请等待其他真人分别确认自己的角色')
+    if (authority && stableProductRuntimeJsonV1(openingSeatRevisions(f)) !== stableProductRuntimeJsonV1(authority.humanSeatRevisions))
+      throw new TtrpgOpenReadConflictV1('真人席位确认已变化')
     // AI seats accept no human character decision; their machine consent is limited to the frozen policy.
-    for (const seat of f.seats.filter(s => s.controller === 'ai')) await configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey,
-      expectedRevision: seat.revision, commandId: `open.ai-seat.${seat.seatKey}.${seat.revision}`, requestedByViewerKey: seat.viewerKey,
-      assignmentState: 'assigned', consent: { aiIdentityDisclosed: true, aiAdviceAllowed: true } })
-    await completeTtrpgOpenSessionZeroV1({ ...await envelope(input.sessionId, 'zero'), viewerKey: input.viewerKey,
-      acceptedItemKeys: input.acceptedItemKeys, selectedCharacterKeys: f.runtime.openRun?.releaseContinuation?.plan.selectedActorKeys ?? f.seats.filter(s => s.role === 'player' && s.controller !== 'vacant').map(s => s.actorKey!) })
+    for (const seat of f.seats.filter(s => s.controller === 'ai')) {
+      if (authority && seat.assignmentState === 'assigned' && seat.consent.aiIdentityDisclosed && seat.consent.aiAdviceAllowed) continue
+      await configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey,
+        expectedRevision: seat.revision, commandId: `open.ai-seat.${seat.seatKey}.${seat.revision}`, requestedByViewerKey: seat.viewerKey,
+        assignmentState: 'assigned', consent: { aiIdentityDisclosed: true, aiAdviceAllowed: true } },
+      authority && { expectedSequence: sequence, assertCurrent: authority.assertCurrent })
+    }
+    const zero = await completeTtrpgOpenSessionZeroV1({ ...await commandFor('zero'), viewerKey: input.viewerKey,
+      acceptedItemKeys: input.acceptedItemKeys, selectedCharacterKeys: f.runtime.openRun?.releaseContinuation?.plan.selectedActorKeys ?? f.seats.filter(s => s.role === 'player' && s.controller !== 'vacant').map(s => s.actorKey!),
+      ...(authority && { expectedHumanSeatRevisions: authority.humanSeatRevisions }) })
+    sequence = zero.sequence
   }
   const latest = await humanDesk(input)
-  if (!latest.runtime.openRun) await startTtrpgOpenRunV1({ ...await envelope(input.sessionId, 'start'), viewerKey: input.viewerKey })
+  if (!latest.runtime.openRun) {
+    const started = await startTtrpgOpenRunV1({ ...await commandFor('start'), viewerKey: input.viewerKey })
+    sequence = started.sequence
+  }
   const after = await humanDesk(input)
-  if (after.runtime.openRun?.releaseContinuation) return
   // Opening admission is a real, deduplicated event; reloading this reader never starts it.
-  for (const templateKey of after.content.campaign.openingSituationKeys) {
-    const commandId = await ttrpgOpenScopedKeyV1(after.runtime.sessionKey, 'table.opening', [templateKey])
-    if (await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()) continue
+  for (const { templateKey, commandId, pending } of await openingSituations(after)) {
+    if (!pending) continue
     const current = await humanDesk(input)
-    if ([...current.runtime.openRun!.situations.active, ...current.runtime.openRun!.situations.queued, ...(current.runtime.openRun!.situations.history ?? []).map(h => h.instance)].some(s => s.templateKey === templateKey)) continue
-    await changeTtrpgSituationV1({ ...await envelope(input.sessionId, 'opening'), commandId, viewerKey: input.viewerKey, templateKey, activationReason: 'opening', mode: 'auto' })
+    if (representedOpeningSituations(current).has(templateKey) || await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()) continue
+    const opened = await changeTtrpgSituationV1({ ...await commandFor('opening', commandId), viewerKey: input.viewerKey, templateKey, activationReason: 'opening', mode: 'auto' })
+    sequence = opened.sequence
   }
 }
 export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }) {
