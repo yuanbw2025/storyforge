@@ -74,6 +74,8 @@ const locationChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('move'), locationId: id, parentId: id.nullable() }),
   z.strictObject({ type: z.literal('remove'), locationId: id }),
 ])
+const locationRun = { runId: id, expectedLastSequence: id }
+const locationCandidate = { ...locationRun, candidateHash: hash }
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -316,6 +318,28 @@ const registry = Object.freeze({
   storyforge_location_write: tool(author, 'Apply an author-reviewed important location edit',
     'Add, edit, move or remove one location in the authorized World. Removing a location uses the native subtree and reference cleanup. Review the exact selection and preserve a native snapshot first.',
     { requestKey, expectedRevision: hash, change: locationChange }, { destructiveHint: true }),
+  storyforge_location_extraction_status: tool(workspace, 'Read native location extraction state',
+    'Read the exact Work run, evidence references and candidate identity. Omit runId to discover the saved source and a pending or recoverable run.',
+    { runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_location_extraction_generate: tool(author, 'Extract location candidates from the saved manuscript',
+    'Show the native chapter and model request count, saved source and approved model. Preserve the native candidate and bytes of the original reply.',
+    { requestKey, sourceHash: hash }),
+  storyforge_location_extraction_resume: tool(author, 'Resume an exact safe location extraction checkpoint',
+    'Confirm the unchanged source and selected model. A request whose result is uncertain is never sent again.',
+    { requestKey, ...locationRun, sourceHash: hash }),
+  storyforge_location_extraction_candidate_read: tool(workspace, 'Disclose the exact native location candidate',
+    'Author approves the disclosure of native indexed location candidates, with their description, role and tags.',
+    { requestKey, ...locationCandidate }, { readOnlyHint: true }),
+  storyforge_location_extraction_response_read: tool(workspace, 'Disclose an original native location extraction reply',
+    'Author approves disclosure of the original model text from the selected run and response artifact.',
+    { requestKey, ...locationRun, responseHash: hash }, { readOnlyHint: true }),
+  storyforge_location_extraction_decide: tool(author, 'Adopt selected native locations or reject the candidate',
+    'Author reviews the exact candidate rows. Adoption requires selected zero-based indices and verifies the saved original location records and native receipt.',
+    { requestKey, ...locationCandidate, decision: z.enum(['adopt', 'reject']),
+      selectedIndexes: z.array(z.number().int().min(0).max(199)).min(1).max(200).optional() }, { destructiveHint: true }),
+  storyforge_location_extraction_end: tool(author, 'End an unfinished native location extraction',
+    'End the saved verified run after author approval. A ready candidate is rejected through the separate decision tool.',
+    { requestKey, ...locationRun }),
   storyforge_fact_list: tool(workspace, 'List the native fact ledger for this Work',
     'Read status, identity and exact revisions for facts. Each item can be separately disclosed or reviewed by the author.',
     { status: z.enum(['candidate', 'confirmed', 'rejected', 'superseded', 'stale', 'source-missing', 'invalid-range']).optional(), afterFactId: id.optional() }, { readOnlyHint: true }),

@@ -22,6 +22,8 @@ type LocationChange = { type: 'add'; parentId: number | null; fields: Partial<Lo
   | { type: 'edit'; locationId: number; fields: Partial<LocationFields> }
   | { type: 'move'; locationId: number; parentId: number | null }
   | { type: 'remove'; locationId: number }
+type LocationRun = { runId: number; expectedLastSequence: number }
+type LocationCandidate = LocationRun & { candidateHash: string }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -132,6 +134,13 @@ export interface McpToolArguments {
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }
+  storyforge_location_extraction_status: { runId?: number }
+  storyforge_location_extraction_generate: RequestKey & { sourceHash: string }
+  storyforge_location_extraction_resume: RequestKey & LocationRun & { sourceHash: string }
+  storyforge_location_extraction_candidate_read: RequestKey & LocationCandidate
+  storyforge_location_extraction_response_read: RequestKey & LocationRun & { responseHash: string }
+  storyforge_location_extraction_decide: RequestKey & LocationCandidate & { decision: 'adopt' | 'reject'; selectedIndexes?: number[] }
+  storyforge_location_extraction_end: RequestKey & LocationRun
   storyforge_fact_list: { status?: TemporalFact['status']; afterFactId?: number }
   storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
   storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }

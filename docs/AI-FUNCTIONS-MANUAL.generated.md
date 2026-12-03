@@ -458,7 +458,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:231` |
 | `geography.world-map` | `src/lib/agent/run/world-map-config-durable.ts:458` |
 | `inventory.extract` | `src/lib/agent/run/inventory-extraction-durable.ts:946` |
-| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:619` |
+| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:653` |
 | `node.creation` | `src/lib/node-authoring/executor.ts:408` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:200`<br/>`src/lib/outline/generation-node.ts:61` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:667` |
@@ -620,4 +620,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `19c584767`
+生成时间基准:commit `ecbe4d2a0`

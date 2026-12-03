@@ -122,6 +122,7 @@ type FactConsent = {
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
 }
 type LocationConsent = import('./locations').LocationReview
+type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
   lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean;
@@ -165,6 +166,7 @@ interface PendingRequest {
   prose?: ProseConsent
   fact?: FactConsent
   location?: LocationConsent
+  locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
   proseApprovalHash?: string
@@ -218,6 +220,7 @@ export interface McpApproval {
   prose?: ProseConsent
   fact?: FactConsent
   location?: LocationConsent
+  locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
@@ -313,7 +316,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -354,6 +357,7 @@ export class McpApplication {
       prose,
       fact,
       location,
+      locationExtraction,
       screenplay,
       comic,
       motion,
@@ -473,6 +477,11 @@ export class McpApplication {
         case 'storyforge_location_list': {
           const { listMcpLocations } = await import('./locations')
           result = { state: 'available', result: await listMcpLocations(owner!, command.args.afterLocationId) }
+          break
+        }
+        case 'storyforge_location_extraction_status': {
+          const { getMcpLocationExtraction } = await import('./location-extraction')
+          result = { state: 'available', result: await getMcpLocationExtraction(owner!, command.args.runId) }
           break
         }
         case 'storyforge_fact_list': {
@@ -717,6 +726,13 @@ export class McpApplication {
       const { recoverMcpScreenplayGeneration } = await import('./screenplay')
       const native = await recoverMcpScreenplayGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_location_extraction_generate' || row.name === 'storyforge_location_extraction_resume'
+      || row.name === 'storyforge_location_extraction_decide' || row.name === 'storyforge_location_extraction_end')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpLocationExtraction } = await import('./location-extraction')
+      const result = await recoverMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_location_write') {
       const { recoverMcpLocationChange } = await import('./locations')
@@ -1269,6 +1285,29 @@ export class McpApplication {
       const { review, approvalHash } = await previewMcpLocationChange(await readAuthorizedWorkspace(this.auth), command.args)
       pending.location = review
       pending.locationApprovalHash = approvalHash
+    }
+    if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
+      const { previewMcpLocationExtraction } = await import('./location-extraction')
+      pending.locationExtraction = await previewMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.model = await captureMcpModel('location.extract')
+    }
+    if (command.name === 'storyforge_location_extraction_candidate_read') {
+      const { readMcpExtractedLocations } = await import('./location-extraction')
+      const { rows } = await readMcpExtractedLocations(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.locationExtraction = { action: 'read-candidate', runId: command.args.runId, rows }
+    }
+    if (command.name === 'storyforge_location_extraction_response_read') {
+      const { readMcpLocationResponse } = await import('./location-extraction')
+      const response = await readMcpLocationResponse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.locationExtraction = { action: 'read-response', runId: command.args.runId, callIndex: response.callIndex }
+    }
+    if (command.name === 'storyforge_location_extraction_decide') {
+      const { previewMcpLocationDecision } = await import('./location-extraction')
+      pending.locationExtraction = await previewMcpLocationDecision(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_location_extraction_end') {
+      const { previewMcpLocationEnd } = await import('./location-extraction')
+      pending.locationExtraction = await previewMcpLocationEnd(await readAuthorizedWorkspace(this.auth), command.args)
     }
     if (command.name === 'storyforge_fact_read' || command.name === 'storyforge_fact_decide') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -2054,6 +2093,34 @@ export class McpApplication {
       const { writeMcpLocation } = await import('./locations')
       if (!pending.locationApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await writeMcpLocation(owner, this.auth, command.args, row.id, pending.locationApprovalHash) }
+    }
+    if (command.name === 'storyforge_location_extraction_generate' || command.name === 'storyforge_location_extraction_resume') {
+      const { runMcpLocationExtraction } = await import('./location-extraction')
+      const result = await runMcpLocationExtraction(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_location_extraction_candidate_read') {
+      const { readMcpExtractedLocations } = await import('./location-extraction')
+      const { candidate, rows } = await readMcpExtractedLocations(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify({ candidateHash: candidate.candidateHash, locations: rows })], { type: 'application/json' })
+      return { state: 'completed', result: { runId: command.args.runId, count: rows.length, candidateHash: candidate.candidateHash,
+        attachment: await this.attachments.add(blob, 'storyforge-location-candidates-' + command.args.runId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_location_extraction_response_read') {
+      const { readMcpLocationResponse } = await import('./location-extraction')
+      const { raw, callIndex } = await readMcpLocationResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { runId: command.args.runId, callIndex, responseHash: command.args.responseHash,
+        attachment: await this.attachments.add(blob, 'storyforge-location-response-' + command.args.runId + '.txt', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_location_extraction_decide' || command.name === 'storyforge_location_extraction_end') {
+      const { decideMcpLocationExtraction } = await import('./location-extraction')
+      return decideMcpLocationExtraction(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_fact_read') {
       const { readMcpFact } = await import('./facts')

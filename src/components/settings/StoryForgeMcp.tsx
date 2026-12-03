@@ -69,6 +69,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
+  storyforge_location_extraction_generate: '从已保存正文提取地点候选',
+  storyforge_location_extraction_resume: '继续原地点提取任务',
+  storyforge_location_extraction_candidate_read: '披露地点提取候选',
+  storyforge_location_extraction_response_read: '披露地点提取模型原答',
+  storyforge_location_extraction_decide: '审核选中的地点提取候选',
+  storyforge_location_extraction_end: '结束原地点提取任务',
   storyforge_work_chapter_after_candidate_adopt: '核对并采纳选定的章后整理条目',
   storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
@@ -343,6 +349,32 @@ function LocationChangeReview({ location, zh }: { location: NonNullable<McpAppro
   </div>
 }
 
+const LOCATION_EXTRACTION_ACTIONS = {
+  generate: ['从正文提取地点', 'Extract locations from manuscript'], resume: ['继续原检查点', 'Resume the original checkpoint'],
+  'read-candidate': ['披露地点候选', 'Disclose location candidates'], 'read-response': ['披露模型原答', 'Disclose the original model reply'],
+  adopt: ['采纳选中的地点', 'Adopt the selected locations'], reject: ['拒绝本次地点候选', 'Reject these location candidates'],
+  end: ['结束本次提取', 'End this extraction'],
+} as const
+
+function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
+    {extraction.source && <div>
+      <p>{zh ? '已保存章节' : 'Saved chapters'} · {extraction.source.chapterCount} · {zh ? '模型请求' : 'Model requests'} · {extraction.source.callCount}</p>
+      <p>{zh ? '所列模型会接收已保存的正文和地点上下文，可能产生费用。生成结果待作者采纳。'
+        : 'The listed model receives saved manuscript and location context and may incur charges. Candidates await adoption.'}</p>
+    </div>}
+    {extraction.callIndex !== undefined && <p>{zh ? '原始请求' : 'Original request'} · {extraction.callIndex + 1}</p>}
+    {extraction.recoveringAdoption && <p>{zh ? '继续原作者确认的采纳，只校验或保存已选地点。'
+      : 'Continue the original author-approved adoption and verify or save the selected locations.'}</p>}
+    {extraction.rows?.map(row => <div key={row.index}>
+      <p className="font-medium">{row.name} {row.tags.join(' · ')}</p>
+      {row.description && <p className="whitespace-pre-wrap">{row.description}</p>}
+      {row.significance && <p className="whitespace-pre-wrap">{row.significance}</p>}
+    </div>)}
+  </div>
+}
+
 function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApproval['detailedScene']>; zh: boolean }) {
   const actions = { add: ['新增场景', 'Add scene'], edit: ['编辑场景', 'Edit scene'], remove: ['删除场景', 'Remove scene'] } as const
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -431,6 +463,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
+    {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}
     {approval.fact && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{approval.fact.subject} · {approval.fact.predicate} · {approval.fact.value}</p>
       {approval.fact.quote && <blockquote className="whitespace-pre-wrap">{approval.fact.quote}</blockquote>}

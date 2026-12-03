@@ -3251,6 +3251,114 @@ test('MCP edits longform and independent World locations through the native tree
   } finally { await world.close() }
 })
 
+test('MCP extracts exact location candidates from the saved manuscript and preserves unknown model outcomes', async ({ page }) => {
+  test.setTimeout(140_000)
+  const baseUrl = 'https://location-mcp.invalid/v1'
+  const model = 'location-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'location-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const supplied = [
+    { name: '潮门钟楼', tags: ['城市'], description: '潮湿的钟楼。', significance: '钟声退潮。' },
+    { name: '裂星花园', tags: ['秘境'], description: '藏在塔影下。', significance: '第二条道路。' },
+  ]
+  const raw = '\n' + JSON.stringify(supplied, null, 2) + '\n'
+  let error = false
+  let dispatches = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    dispatches++
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    expect(JSON.stringify(route.request().postDataJSON())).toContain('阿澜从旧港走向潮门钟楼')
+    if (error) return route.fulfill({ status: 400, json: { error: { message: 'Isolated provider did not accept the request.' } } })
+    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }] } })
+  })
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const chapter = '阿澜从旧港走向潮门钟楼。她在钟楼顶层看见裂星花园，并与守钟人立下誓约。钟声落下时，全城潮水同时退去，露出了隐藏多年的古老台阶。'
+    return (await createWorkspace({ name: '钟楼地点提取', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 钟楼夜行\n' + chapter })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const state = () => invoke(client, 'location_extraction_status')
+    const source = async () => ((await state()).result?.source as { sourceHash: string }).sourceHash
+    const run = async (requestKey: string) => {
+      const request = await invoke(client, 'location_extraction_generate', { requestKey, sourceHash: await source() })
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await expect(dialog.getByText(/已保存章节 · 1 · 模型请求 · 1/)).toBeVisible()
+      return request.operationId!
+    }
+    const generating = await run('extraction-native-generate')
+    expect(dispatches).toBe(0)
+    await approve()
+    const produced = await waitForOperation(client, generating, 'candidate_ready')
+    expect(dispatches).toBe(1)
+    expect(produced.result).toMatchObject({ count: 2, runState: 'awaiting_confirmation', originalResponses: [{ responseHash: expect.stringMatching(/^[a-f0-9]{64}$/) }] })
+    await simulateMcpReplyLoss(page, generating)
+    expect((await waitForOperation(client, generating, 'candidate_ready')).result).toEqual(produced.result)
+    const reference = { runId: produced.result?.runId, expectedLastSequence: produced.result?.lastSequence, candidateHash: produced.result?.candidateHash }
+    expect((await invoke(client, 'location_list')).result?.locations).toEqual([])
+    const read = await invoke(client, 'location_extraction_candidate_read', { requestKey: 'extraction-native-read', ...reference })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const disclosing = await waitForOperation(client, read.operationId!, 'completed')
+    const candidate = JSON.parse((await readMcpAttachment(client, disclosing.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(candidate.locations).toEqual(supplied.map((row, index) => ({ index, ...row })))
+    const [{ responseHash }] = produced.result?.originalResponses as { responseHash: string }[]
+    const original = await invoke(client, 'location_extraction_response_read', { requestKey: 'extraction-native-original',
+      runId: reference.runId, expectedLastSequence: reference.expectedLastSequence, responseHash })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    expect((await invoke(client, 'location_extraction_decide', { requestKey: 'extraction-invalid-index', ...reference,
+      decision: 'adopt', selectedIndexes: [2] })).state).toBe('invalid_input')
+    const adopt = await invoke(client, 'location_extraction_decide', { requestKey: 'extraction-native-adopt', ...reference,
+      decision: 'adopt', selectedIndexes: [1] })
+    expect(adopt.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/裂星花园/)).toBeVisible()
+    await approve()
+    const saved = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ selectedIndexes: [1], locationIds: [expect.any(Number)], receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(saved.result)
+    expect((await invoke(client, 'location_list')).result?.locations).toEqual([expect.objectContaining({ name: supplied[1].name })])
+    const second = await run('extraction-second-generate')
+    await approve()
+    const another = await waitForOperation(client, second, 'candidate_ready')
+    expect(another.result).toMatchObject({ count: 1 })
+    const reject = await invoke(client, 'location_extraction_decide', { requestKey: 'extraction-native-reject', decision: 'reject',
+      runId: another.result?.runId, expectedLastSequence: another.result?.lastSequence, candidateHash: another.result?.candidateHash })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    error = true
+    const failing = await run('extraction-model-unknown')
+    await approve()
+    const problem = await waitForOperation(client, failing, 'needs_verification')
+    const detail = await state()
+    const abandoned = detail.result?.run as { runId: number; lastSequence: number }
+    expect(problem.result).toMatchObject({ runId: abandoned.runId, runState: 'paused' })
+    expect(detail.result?.recoverable).toMatchObject({ safeToResume: false })
+    expect((await invoke(client, 'location_extraction_resume', { requestKey: 'extraction-no-second-send',
+      runId: abandoned.runId, expectedLastSequence: abandoned.lastSequence, sourceHash: await source() })).state).toBe('conflict')
+    const end = await invoke(client, 'location_extraction_end', { requestKey: 'extraction-end-original',
+      runId: abandoned.runId, expectedLastSequence: abandoned.lastSequence })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, end.operationId!, 'cancelled')
+    expect(dispatches).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
