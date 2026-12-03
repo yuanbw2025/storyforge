@@ -428,6 +428,7 @@ async function appendFormalTtrpgCommand(
       ttrpgContent: TtrpgRuntimeContentV2 | import("../types").TtrpgRuntimeContentV1;
     }) => Promise<void>;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const baseStateHash = input.baseStateHash.trim();
@@ -538,6 +539,7 @@ async function appendFormalTtrpgCommand(
       db.ttrpgSessionParticipants,
       db.productReleases,
       db.productBuilds,
+      ...(assertCommitAuthority ? [db.projects] : []),
       ...(previewBuilt.agentEvidence ? [db.agentRuns, db.agentRunEvents, db.agentRunArtifacts] : previewBuilt.commonOracleArchiveWitness ? [db.agentRuns] : []),
       ...(input.type === 'ttrpg.memory.recorded' ? runtimeInstanceTablesV1() : []),
       ...(previewBuilt.audioMediaWitness ? [db.productMediaAssets, db.productMediaBlobs, db.mediaBlobObjects] : []),
@@ -546,6 +548,7 @@ async function appendFormalTtrpgCommand(
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session) throw new Error("[ttrpg] 正式 TTRPG 实例不存在。");
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       const currentSource = frozen.source.kind === "release"
         ? session.productReleaseId == null
           ? null
@@ -675,6 +678,7 @@ async function appendFormalTtrpgCommand(
         runtimeHeadStateJson: preparedStateJson,
         runtimeHeadStateHash: preparedStateHash,
       });
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       return event;
     },
   );
@@ -6440,7 +6444,7 @@ export async function applyTtrpgOpenAudioCueV1(input: FormalTtrpgCommandEnvelope
 /** Human-only, zero-world-time discussion; the source policy never allows mechanical effects. */
 export async function postTtrpgOpenTableMessageV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; submissionKey: string; request: TtrpgOpenTableMessageRequestV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey,'discussion viewer'),submissionKey = openKey(input.submissionKey,'discussion submission'),request = parseTtrpgOpenTableMessageRequestV1(input.request);
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg);
   if (!runtime?.openRun || !runtime.authorization) throw new Error('讨论需要已开始的 open 冒险');
@@ -6456,7 +6460,7 @@ export async function postTtrpgOpenTableMessageV1(input: FormalTtrpgCommandEnvel
         messageKey: await ttrpgOpenScopedKeyV1(current.sessionKey,'table-message',[viewerKey,submissionKey]),sourceRef: { sessionKey: current.sessionKey,sequence: context.sequence } });
       return { actorKey: seat.actorKey,targetKey: null,payload: { message } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** Human-authored notes only. Formal AI candidates will use a separately registered adoption path. */

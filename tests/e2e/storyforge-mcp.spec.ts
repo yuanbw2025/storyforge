@@ -4620,7 +4620,7 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
     }, fixture.player)
     await approve()
     await waitForOperation(client, pending.operationId!, 'conflict')
-    const current = await catalog()
+    let current = await catalog()
     const read = async (tool: string, role: 'player' | 'host', viewerKey: string, requestKey: string) => {
       const pending = await invoke(client, tool, { ...head(current), role, viewerKey, requestKey })
       expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
@@ -4637,6 +4637,27 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
     expect(hostMessages.messages).toMatchObject([{ text: '只有主持和提问者能看到的字条。' }, { text: '所有人都能查看的一条桌面问题。' }])
     const playerMessages = await read('ttrpg_open_discussion_read', 'player', fixture.other.viewerKey, 'player-native-discussion')
     expect(playerMessages.messages).toMatchObject([{ text: '所有人都能查看的一条桌面问题。' }])
+    const message = { kind: 'rules-answer', questionKey: hostMessages.messages[0].key, text: '这条规则按原约定执行。\n字条仍只留在两个席位。' }
+    const denied = await invoke(client, 'ttrpg_open_discussion_send', { ...head(current), role: 'player', viewerKey: fixture.other.viewerKey, message,
+      requestKey: 'deny-player-role-rules-answer' })
+    expect(denied.state).toBe('not_available')
+    const answer = await invoke(client, 'ttrpg_open_discussion_send', { ...head(current), role: 'host', viewerKey: fixture.host.viewerKey, message,
+      requestKey: 'native-host-rules-answer' })
+    expect(answer.state, JSON.stringify(answer)).toBe('awaiting_author')
+    await expect(dialog).toContainText('仅提问者与主持可见')
+    await expect(dialog).toContainText(hostMessages.messages[0].text)
+    await approve()
+    const saved = await waitForOperation(client, answer.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ ...message, audience: 'host-private', messageKey: expect.any(String) })
+    await simulateMcpReplyLoss(page, answer.operationId!)
+    expect((await waitForOperation(client, answer.operationId!, 'committed')).result).toEqual(saved.result)
+    current = await catalog()
+    const originatorMessages = await read('ttrpg_open_discussion_read', 'player', fixture.player.viewerKey, 'original-player-still-sees-private-answer')
+    expect(originatorMessages.messages[2]).toMatchObject({ text: message.text, key: saved.result?.messageKey })
+    const otherAfterAnswer = await read('ttrpg_open_discussion_read', 'player', fixture.other.viewerKey, 'other-player-cannot-see-private-answer')
+    expect(otherAfterAnswer.messages).toEqual(playerMessages.messages)
+    const hostAfterAnswer = await read('ttrpg_open_table_read', 'host', fixture.host.viewerKey, 'discussion-does-not-advance-fiction')
+    expect(hostAfterAnswer.host.worldTurn).toBe(0)
   } finally { await client.close() }
   await page.goto('./home/settings?project=' + foreign.projectId)
   const outsider = await connect(page, '授权操作当前工作区')

@@ -1201,6 +1201,12 @@ export class McpApplication {
       const native = await getMcpChatReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
       if (native.state === (row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled')) return { ...native, operationId: row.id }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgOpenMessage(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
@@ -2103,6 +2109,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_discussion_send') {
+      const { previewMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgOpenMessage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2246,7 +2258,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
-        || command.name === 'storyforge_chat_player_reply_decide'
+        || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -3304,6 +3316,15 @@ export class McpApplication {
         baseSequence: review.baseSequence, ...(review.part === 'discussion' && 'earlierCursor' in projection
           && { count: review.count, earlierCursor: projection.earlierCursor }),
         attachment: await this.attachments.add(blob, `storyforge-ttrpg-${review.part}-${review.role}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_discussion_send') {
+      const { sendMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await sendMcpTtrpgOpenMessage(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

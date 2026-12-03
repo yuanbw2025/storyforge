@@ -11,6 +11,7 @@ import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
+import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -389,6 +390,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
+  storyforge_ttrpg_open_discussion_send: McpToolArguments['storyforge_ttrpg_open_table_read'] & { message: TtrpgOpenTableMessageRequestV1 }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

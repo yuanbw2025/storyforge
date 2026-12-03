@@ -18,7 +18,7 @@ import { projectTtrpgOpenContextInspectionV1 } from './open-context-inspection'
 import { createTtrpgOpenHostingDelegationV1 } from './open-hosting-delegation'
 import { resumeTtrpgOpenHostingV1, type TtrpgOpenHostingInputV1 } from './open-hosting-coordinator'
 import { delegateTtrpgOpenHostingV1, stopTtrpgOpenHostingV1, disposeTtrpgOpenIntentV1 } from './runtime-commands'
-import { parseTtrpgOpenTableMessageRequestV1,type TtrpgOpenTableMessageRequestV1 } from './open-table-conversation'
+import { createTtrpgOpenTableMessageV1, parseTtrpgOpenTableMessageRequestV1,type TtrpgOpenTableMessageRequestV1 } from './open-table-conversation'
 import { postTtrpgOpenTableMessageV1 } from './runtime-commands'
 import { ttrpgOpenTurnCycleMatchesV1 } from './open-turn-settlement'
 import { buildTtrpgOpenManualCatalogV1 } from './open-manual-catalog'
@@ -44,7 +44,7 @@ import { ttrpgOpenSituationEffectWorkV1 } from './open-situation-cycle'
 /** Player desk adapter: real scoped APIs, sanitized read model and durable candidates. */
 import { rejectTtrpgOpenIntentCandidateV1 } from './open-intent-disposition'
 import { db } from '../db/schema'
-import type { WorkspaceScope, AIConfig } from '../types'
+import type { WorkspaceScope, AIConfig, ProductRuntimeSession } from '../types'
 import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import { assertInstanceBinding } from '../product/runtime-instances'
@@ -720,12 +720,36 @@ export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInpu
     authorName: m.authorActorKey ? f.state.entities[m.authorActorKey]?.name ?? '原玩家' : '主持',canReply: host && m.kind === 'rules-question',
   })),earlierCursor: start > 0 ? page[0].messageKey : null };
 }
-export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { submissionKey: string; request: TtrpgOpenTableMessageRequestV1 }) {
+export async function previewTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { request: TtrpgOpenTableMessageRequestV1 }) {
+  const f = await humanDesk(input), run = f.runtime.openRun, authorization = f.runtime.authorization
+  if (!run || !authorization) throw new Error('讨论需要已经开始的冒险')
+  const message = createTtrpgOpenTableMessageV1({ authorization, viewerKey: input.viewerKey, request: input.request,
+    messages: run.tableMessages ?? [], messageKey: await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-message', [input.viewerKey, crypto.randomUUID()]),
+    sourceRef: { sessionKey: f.runtime.sessionKey, sequence: f.state.lastSequence + 1 } })
+  const question = message.questionKey && run.tableMessages?.find(item => item.messageKey === message.questionKey)
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('讨论读取期间状态已变化，请重新读取')
+  return { head, message, question: question ? { text: question.text, key: question.messageKey } : null }
+}
+export async function readTtrpgOpenTableMessageReceiptV1(input: TtrpgOpenTableInputV1 & { submissionKey: string }) {
+  const f = await humanDesk(input)
+  const key = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-message', [input.viewerKey, input.submissionKey])
+  const message = f.runtime.openRun?.tableMessages?.find(item => item.messageKey === key && item.authorViewerKey === input.viewerKey &&
+    item.recipientViewerKeys.includes(input.viewerKey) && item.sourceRef.sessionKey === f.runtime.sessionKey)
+  if (!message) return undefined
+  return { messageKey: key, eventSequence: message.sourceRef.sequence, kind: message.kind, text: message.text,
+    audience: message.audience, questionKey: message.questionKey }
+}
+export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { submissionKey: string; request: TtrpgOpenTableMessageRequestV1 },
+  authority?: { expectedHead: { sequence: number; stateHash: string }; assertCurrent: (session: ProductRuntimeSession) => Promise<void> }) {
   const f = await humanDesk(input),request = parseTtrpgOpenTableMessageRequestV1(input.request);
   if (!f.runtime.openRun || !f.runtime.authorization) throw new Error('讨论需要已经开始的冒险');
   const version = await readProductRuntimeStateVersion(input.sessionId);
   if (version.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('发送前进度已变化，请重新读取');
-  const event = await postTtrpgOpenTableMessageV1({ ...input,request,commandId: 'table-message',baseSequence: version.sequence,baseStateHash: version.stateHash });
+  if (authority && (authority.expectedHead.sequence !== version.sequence || authority.expectedHead.stateHash !== version.stateHash))
+    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+  const event = await postTtrpgOpenTableMessageV1({ ...input,request,commandId: 'table-message',baseSequence: version.sequence,baseStateHash: version.stateHash },
+    authority?.assertCurrent);
   const after = await humanDesk(input),message = after.runtime.openRun?.tableMessages?.find(m => m.sourceRef.sessionKey === after.runtime.sessionKey && m.sourceRef.sequence === event.sequence);
   if (!message?.recipientViewerKeys.includes(input.viewerKey)) throw new Error('讨论回执尚未读取，请读取进度后重试原提交');
   return { messageKey: message.messageKey };
