@@ -38,6 +38,7 @@ import {
   isLegacyOversizedTextAdventureQualityReviewPlanV1,
   isRepairRetryableFailedProductBuildV1,
   isTextAdventureBuildLifetimeBudgetExhaustedV1,
+  type ProductBriefCommitV1,
   type ProductProductionCommandReceiptV1,
 } from './commands'
 import {
@@ -1095,6 +1096,7 @@ export async function createProductProductionWithBriefV1(input: {
   worldReleaseId: number
   title: string
   brief: ProductProductionBriefV3
+  authoringCommit?: { productionKey: string; commandId: string; assertCommitAuthority: () => Promise<void>; briefCommit: ProductBriefCommitV1 }
 }): Promise<number> {
   const title = input.title.trim()
   if (!title) throw new Error('[product-production-service] 游戏标题不能为空')
@@ -1105,12 +1107,14 @@ export async function createProductProductionWithBriefV1(input: {
     worldReleaseId: input.worldReleaseId, expectedProjectId: input.scope.projectId, expectedWorldId: input.scope.worldId,
     purpose: input.brief.intent.productType, proof: input.brief.source.sourcePurpose,
   })
-  const productionKey = `productprod.${Date.now().toString(36)}.${crypto.randomUUID().slice(0, 8)}`
+  const authority = input.authoringCommit
+  const productionKey = authority?.productionKey ?? `productprod.${Date.now().toString(36)}.${crypto.randomUUID().slice(0, 8)}`
   const created = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope,
+    assertCommitAuthority: authority?.assertCommitAuthority,
     command: {
-      type: 'create-intent', commandId: commandId('intent'), productionKey,
+      type: 'create-intent', commandId: authority ? productionKey + '.intent' : commandId('intent'), productionKey,
       productType: input.brief.intent.productType,
       worldReleaseId: input.worldReleaseId, userText: title,
     },
@@ -1118,8 +1122,10 @@ export async function createProductProductionWithBriefV1(input: {
   const saved = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope, productionId: created.productionId,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    briefCommit: authority?.briefCommit,
     command: {
-      type: 'save-brief-revision', commandId: commandId('brief'), expectedStateRevision: 0,
+      type: 'save-brief-revision', commandId: authority?.commandId ?? commandId('brief'), expectedStateRevision: 0,
       parentRevision: null, brief: input.brief,
     },
   })

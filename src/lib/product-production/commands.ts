@@ -34,7 +34,7 @@ import {
 import { canReviseTextContentBuildV1, createTextContentRevisionPlanV1 } from './text-content-revision'
 import type { prepareTtrpgOpenContentRevisionV1 } from '../ttrpg/open-production-content-revision'
 import type { prepareProductProductionLocalNoDispatchBookingV1 } from './local-no-dispatch-booking'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { readTtrpgProductSourcePlanV1, verifyTtrpgOpenProductionSourcePlanV1 } from '../ttrpg/production-source-plan'
 import { db } from '../db/schema'
 import { assertTextOpenWorldCreatorBriefLifecycleV1 } from '../open-world/creator-brief-lifecycle'
@@ -3236,9 +3236,15 @@ async function assertProductProductionCommandEntryV1(
   assertCurrentProductEntryV1(productCatalogIdForProductionV1(productType))
 }
 
+export interface ProductBriefCommitV1 {
+  tables: readonly Table[]
+  finalize: (productionId: number, transaction: Transaction) => Promise<void>
+}
+
 async function executeTransaction(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
   assertCommitAuthority?: () => Promise<void>
+  briefCommit?: ProductBriefCommitV1
   preparedChatConsultationWitness?: string
   preparedLocalNoDispatchBooking?: Awaited<ReturnType<typeof prepareProductProductionLocalNoDispatchBookingV1>> | null
   preparedTtrpgContentRevision?: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionV1>> | null
@@ -3297,13 +3303,14 @@ async function executeTransaction(input: {
       || command.type === 'authorize-start' && input.preparedSourcePlan?.productType === 'avg' ? [db.avgDraftMedia] : []),
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts,
     ...(input.preparedSourcePurposeWitness ? worldSourcePurposeTransactionTablesV1() : []),
+    ...(input.briefCommit?.tables ?? []),
     ...(command.type === 'authorize-text-open-world-creator-start'
       // Creator source adapters expose only opaque transaction capabilities;
       // the command layer never learns physical WorldRelease/novel table names.
       ? textOpenWorldCreatorProductionSourceTransactionTablesV1(command.sourceLocator)
       : []),
   )
-  return db.transaction('rw', transactionTables, async () => {
+  return db.transaction('rw', transactionTables, async transaction => {
     if (input.assertCommitAuthority) await input.assertCommitAuthority()
     let production: ProductProductionRecordV1 & { id: number }
     if (command.type === 'create-intent' || command.type === 'create-text-open-world-intent') {
@@ -3480,6 +3487,7 @@ async function executeTransaction(input: {
       const resultJson = safeJson(applied.result)
       if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, { status: 'succeeded', resultJson, completedAt: now })
+      if (input.briefCommit) await Dexie.waitFor(input.briefCommit.finalize(production.id, transaction))
       return {
         ok: true, commandId: command.commandId, commandType: command.type, productionId: production.id,
         stateRevision: applied.production.stateRevision, result: applied.result, errorCode: null, replayed: false,
@@ -3511,6 +3519,8 @@ export async function executeProductProductionCommand(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
   /** Optional owner and author-connection check using the current transaction. */
   assertCommitAuthority?: () => Promise<void>
+  /** Attach a saved authoring draft to the Brief in the native save transaction. */
+  briefCommit?: ProductBriefCommitV1
   scope: WorkspaceScope
   productionId?: number
   command: ProductProductionCommandV1 | unknown
@@ -4003,6 +4013,7 @@ export async function executeProductProductionCommand(input: {
   const request = {
     saltRidgeInstall: input.saltRidgeInstall,
     assertCommitAuthority: input.assertCommitAuthority,
+    briefCommit: command.type === 'save-brief-revision' ? input.briefCommit : undefined,
     preparedChatConsultationWitness,
     preparedLocalNoDispatchBooking,
     preparedTtrpgContentRevision,

@@ -1614,6 +1614,11 @@ export class McpApplication {
         ? await recoverMcpTownCheckpoint(owner, row.nativeRuntimeSessionId, row.id) : await recoverMcpTownFork(owner, row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_town_authoring_brief_prepare') {
+      const { recoverMcpTownBrief } = await import('./town-authoring')
+      const native = await recoverMcpTownBrief(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_town_authoring_save' || row.name === 'storyforge_town_authoring_world_select' ||
       row.name === 'storyforge_town_authoring_source_save') {
       const { recoverMcpTownDraftChange } = await import('./town-authoring')
@@ -2913,6 +2918,13 @@ export class McpApplication {
         pending.townAuthoring = (await native.readMcpTownSourceChoices(owner, command.args)).current.review
       }
     }
+    if (command.name === 'storyforge_town_authoring_brief_preview' || command.name === 'storyforge_town_authoring_brief_prepare') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpTownBrief } = await import('./town-authoring')
+      const native = await previewMcpTownBrief(owner, command.args)
+      pending.target = native.current.summary.title
+      pending.productBrief = native.review
+    }
     if (command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_player_media_read') {
       const { previewMcpTownSaveRemoval, previewMcpTownMedia } = await import('./town-save-data')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3342,7 +3354,8 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
-        || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save')
+        || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
+        || command.name === 'storyforge_town_authoring_brief_prepare')
         && !(error instanceof McpActionError)
       await update(needVerification ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
@@ -4646,6 +4659,20 @@ export class McpApplication {
     if (command.name === 'storyforge_town_authoring_source_save') {
       const { saveMcpTownSourceSelection } = await import('./town-authoring')
       return { state: 'committed', result: await saveMcpTownSourceSelection(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_brief_preview') {
+      const { previewMcpTownBrief } = await import('./town-authoring')
+      const approvedBriefHash = pending.productBrief?.previewHash
+      if (!approvedBriefHash) throw mcpUnavailable()
+      const { current, brief, briefHash } = await previewMcpTownBrief(owner, { ...command.args, briefHash: approvedBriefHash })
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(brief)], { type: 'application/json' }),
+        `storyforge-town-brief-${current.summary.draftId}.json`, this.auth.signal)
+      return { state: 'completed', result: { briefHash, sourceWorldHash: current.worldReleaseHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_brief_prepare') {
+      const { prepareMcpTownBrief } = await import('./town-authoring')
+      return { state: 'committed', result: await prepareMcpTownBrief(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_town_player_action') {
       const { applyMcpTownAction } = await import('./town-player')

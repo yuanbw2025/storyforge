@@ -6552,8 +6552,8 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
-test('MCP creates and saves the original AI town authoring workspace with durable approval', async ({ page }) => {
-  test.setTimeout(175_000)
+test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
+  test.setTimeout(200_000)
   await openHome(page)
   const original = await page.evaluate(async () => {
     const path = '/storyforge/tests/helpers/current-product-world.ts'
@@ -6706,6 +6706,59 @@ test('MCP creates and saves the original AI town authoring workspace with durabl
     await simulateMcpReplyLoss(page, saveResources.operationId!)
     expect((await waitForOperation(client, saveResources.operationId!, 'committed')).result).toEqual(selected.result)
     expect((await read(await get(), 'read-native-saved-town-source-selection')).selection).toEqual(selection)
+
+    const previewRequest = await invoke(client, 'town_authoring_brief_preview', { expectedRevision: selected.result?.expectedRevision,
+      requestKey: 'review-original-town-brief-from-saved-settings' })
+    expect(previewRequest.state, JSON.stringify(previewRequest)).toBe('awaiting_author')
+    await expect(dialog).toContainText(original.label)
+    await approve()
+    const preview = await waitForOperation(client, previewRequest.operationId!, 'completed')
+    const briefBytes = await readMcpAttachment(client, preview.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(briefBytes.toString('utf8'))).toMatchObject({ intent: { productType: 'ai-town', openingSituation: settings.openingSituation },
+      source: { worldContentHash: original.releaseHash }, aiTown: { town: { title: '跨桥车站', residentTarget: 5 },
+        clock: { actionsPerDay: 4 }, autonomy: { offlineEnabled: false } } })
+    const prepare = (requestKey: string, briefHash = preview.result?.briefHash) => invoke(client, 'town_authoring_brief_prepare', {
+      expectedRevision: selected.result?.expectedRevision, requestKey, briefHash,
+    })
+    const inspectNativeBrief = () => page.evaluate(async workId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return {
+        briefs: (await db.productProductionBriefs.where('workId').equals(workId).toArray()).map(row => ({
+          productionId: row.productionId, briefJson: row.briefJson, briefHash: row.briefHash, planHash: row.sourcePlanHash, confirmedBrief: row.confirmedBriefJson,
+        })),
+        productions: (await db.productProductions.where('workId').equals(workId).toArray()).map(row => row.id),
+        builds: await db.productBuilds.where('workId').equals(workId).count(),
+      }
+    }, owner.work.id)
+    expect(await inspectNativeBrief()).toEqual({ briefs: [], productions: [], builds: 0 })
+    expect((await prepare('reject-a-different-town-brief-digest', 'f'.repeat(64))).state).toBe('conflict')
+    const brokenBrief = await prepare('interrupt-native-town-brief-and-draft-receipt')
+    expect(brokenBrief.state).toBe('awaiting_author')
+    await installFault('receipt')
+    let draftProductionIds: (number | undefined)[] = []
+    try {
+      await approve()
+      await waitForOperation(client, brokenBrief.operationId!, 'needs_verification')
+      const native = await inspectNativeBrief()
+      expect(native).toMatchObject({ briefs: [], builds: 0 })
+      expect(native.productions).toHaveLength(1)
+      draftProductionIds = native.productions
+      expect((await get()).result).toMatchObject({ productionId: null, preparedRevision: null, revision: 3 })
+    } finally { await clearFault() }
+    const prepareBrief = await prepare('commit-reviewed-town-brief-and-native-source-plan')
+    expect(prepareBrief.state).toBe('awaiting_author')
+    await approve()
+    const prepared = await waitForOperation(client, prepareBrief.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ revision: 4, preparedRevision: 4, briefRevision: 1, productionId: draftProductionIds[0],
+      briefHash: preview.result?.briefHash, sourceWorldHash: original.releaseHash,
+      sourcePlanHash: expect.stringMatching(/^[a-f0-9]{64}$/), nativeCommandId: prepareBrief.operationId })
+    const native = await inspectNativeBrief()
+    expect(native).toMatchObject({ productions: draftProductionIds, builds: 0, briefs: [{ briefHash: prepared.result?.briefHash,
+      planHash: prepared.result?.sourcePlanHash, confirmedBrief: '{}' }] })
+    expect(JSON.parse(native.briefs[0].briefJson)).toEqual(JSON.parse(briefBytes.toString('utf8')))
+    await simulateMcpReplyLoss(page, prepareBrief.operationId!)
+    expect((await waitForOperation(client, prepareBrief.operationId!, 'committed')).result).toEqual(prepared.result)
   } finally { await client.close() }
 })
 

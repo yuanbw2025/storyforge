@@ -14,6 +14,8 @@ import {
 import { updateWorkTitle } from "../workspace/works";
 import { selectWorldReferenceForProductPurposeV1 } from "../world-engine/reference-cache";
 import type { WorldSourcePurposeProofV1 } from "../world-engine/source-purpose-contract";
+import type { ProductBriefCommitV1 } from "../product-production/commands";
+import type { ProductProductionBriefV3 } from "../types/product-production";
 import type { Work, WorkspaceScope } from "../types";
 import {
   defaultAiTownSettings,
@@ -264,27 +266,12 @@ export async function saveAiTownSourceSelection(
   );
 }
 
-export function prepareAiTownBrief(scope: WorkspaceScope, revision: number): Promise<number>;
-export function prepareAiTownBrief(
-  scope: WorkspaceScope,
-  revision: number,
-  options: { includeSavedDraft: true },
-): Promise<{ productionId: number; draft: AiTownAuthoringDraftV1 }>;
-export async function prepareAiTownBrief(
-  scope: WorkspaceScope,
-  revision: number,
-  options?: { includeSavedDraft: true },
-) {
-  const includeSavedDraft = options?.includeSavedDraft === true;
+export async function previewAiTownBriefV1(scope: WorkspaceScope, revision: number) {
+  assertCurrentProductEntryV1('upper.ai-town')
   const {
     consultProductProductionStartV1,
     compileProductProductionBriefV3,
-    createProductProductionWithBriefV1,
-    readProductProductionDetailsV1,
   } = await import("../product-production/service");
-  const { executeProductProductionCommand } = await import(
-    "../product-production/commands"
-  );
   const row = await readAiTownDraft(scope);
   if (row.revision !== revision) throw new Error("方案已变化，请刷新");
   if (!row.worldReleaseId) throw new Error("开始制作，需要一个世界引擎");
@@ -320,8 +307,54 @@ export async function prepareAiTownBrief(
     sourceSelection: selection,
   });
   const brief = row.sourcePurpose ? { ...compiled, source: { ...compiled.source, sourcePurpose: row.sourcePurpose } } : compiled
-  if ((await readAiTownDraft(scope)).revision !== revision)
+  if ((await readAiTownDraft(scope)).revision !== revision || (await db.works.get(scope.workId))?.title !== work.title)
     throw new Error("编译期间方案已变化，请重新生成");
+  return { row, title: work.title, brief, worldReleaseId: row.worldReleaseId };
+}
+
+interface AiTownBriefCommitAuthorityV1 {
+  draft: AiTownDraftCommitAuthorityV1;
+  commandId: string;
+  assertMayPrepare: () => Promise<void>;
+  assertBrief: (brief: ProductProductionBriefV3) => Promise<void>;
+}
+
+export function prepareAiTownBrief(scope: WorkspaceScope, revision: number): Promise<number>;
+export function prepareAiTownBrief(
+  scope: WorkspaceScope,
+  revision: number,
+  options: { includeSavedDraft: true; authority?: AiTownBriefCommitAuthorityV1 },
+): Promise<{ productionId: number; draft: AiTownAuthoringDraftV1 }>;
+export async function prepareAiTownBrief(
+  scope: WorkspaceScope,
+  revision: number,
+  options?: { includeSavedDraft: true; authority?: AiTownBriefCommitAuthorityV1 },
+) {
+  const includeSavedDraft = options?.includeSavedDraft === true;
+  const authority = options?.authority;
+  const { row, title, brief, worldReleaseId } = await previewAiTownBriefV1(scope, revision);
+  if (authority) await authority.assertBrief(brief);
+  const { createProductProductionWithBriefV1, readProductProductionDetailsV1 } = await import("../product-production/service");
+  const { executeProductProductionCommand } = await import("../product-production/commands");
+  let savedDraft: AiTownAuthoringDraftV1 | undefined;
+  const attach = async (productionId: number, transaction: Transaction, draftAuthority?: AiTownDraftCommitAuthorityV1) => {
+    const latest = await readAiTownDraft(scope, transaction);
+    if (latest.revision !== revision)
+      throw new Error("方案已变化，已编译版本保留在制作记录中，请重新核对");
+    const next: AiTownAuthoringDraftV1 = {
+      ...latest,
+      productionId,
+      preparedRevision: revision + 1,
+      revision: revision + 1,
+      updatedAt: Date.now(),
+    };
+    await commitAiTownDraftRevisionV1(scope, next, transaction, draftAuthority);
+    savedDraft = next;
+  };
+  const briefCommit: ProductBriefCommitV1 | undefined = authority && {
+    tables: [db.aiTownAuthoringDrafts, ...authority.draft.tables],
+    finalize: (productionId, transaction) => attach(productionId, transaction, authority.draft),
+  };
   let id = row.productionId;
   const prior = id
     ? await readProductProductionDetailsV1(scope, id, ["ai-town"])
@@ -329,14 +362,16 @@ export async function prepareAiTownBrief(
   if (
     prior &&
     !prior.build &&
-    prior.brief?.sourceWorldReleaseId === row.worldReleaseId
+    prior.brief?.sourceWorldReleaseId === worldReleaseId
   ) {
     const receipt = await executeProductProductionCommand({
       scope,
       productionId: id!,
+      assertCommitAuthority: authority?.assertMayPrepare,
+      briefCommit,
       command: {
         type: "save-brief-revision",
-        commandId: crypto.randomUUID(),
+        commandId: authority?.commandId ?? crypto.randomUUID(),
         expectedStateRevision: prior.production.stateRevision,
         parentRevision: prior.production.currentBriefRevision,
         brief,
@@ -347,29 +382,19 @@ export async function prepareAiTownBrief(
   } else {
     id = await createProductProductionWithBriefV1({
       scope,
-      worldReleaseId: row.worldReleaseId,
-      title: work.title,
+      worldReleaseId,
+      title,
       brief,
+      authoringCommit: authority && briefCommit ? {
+        productionKey: `productprod.town.draft.${row.id}.${revision}`,
+        commandId: authority.commandId,
+        assertCommitAuthority: authority.assertMayPrepare,
+        briefCommit,
+      } : undefined,
     });
   }
-  const savedDraft = await db.transaction(
-    "rw",
-    scopeTransactionTables(db.aiTownAuthoringDrafts),
-    async () => {
-      const latest = await readAiTownDraft(scope);
-      if (latest.revision !== revision)
-        throw new Error("方案已变化，已编译版本保留在制作记录中，请重新核对");
-      const next: AiTownAuthoringDraftV1 = {
-        ...latest,
-        productionId: id!,
-        preparedRevision: revision + 1,
-        revision: revision + 1,
-        updatedAt: Date.now(),
-      };
-      await db.aiTownAuthoringDrafts.put(next);
-      return next;
-    },
-  );
+  if (!authority) await db.transaction("rw", scopeTransactionTables(db.aiTownAuthoringDrafts), transaction => attach(id!, transaction));
+  if (!savedDraft) throw Error("小镇 Brief 未关联到当前方案");
   return includeSavedDraft ? { productionId: id!, draft: savedDraft } : id!;
 }
 

@@ -264,6 +264,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
   storyforge_town_authoring_source_save: '核对起点并保存本小镇的资料选择',
+  storyforge_town_authoring_brief_preview: '披露小镇原生 Brief 预览',
+  storyforge_town_authoring_brief_prepare: '核对并保存小镇制作 Brief',
   storyforge_town_player_save_delete: '核对小镇原存档和分支后删除',
   storyforge_town_player_media_read: '向客户端披露小镇冻结媒资原件',
   storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',

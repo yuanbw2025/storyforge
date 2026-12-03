@@ -3,11 +3,12 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { parseAiTownSettings, settingsFromAiTownDraft, type AiTownAuthoringDraftV1, type AiTownAuthoringSettingsV1 } from '../ai-town/authoring-contract'
-import { checkAiTownSourceSelectionV1, createAiTownDraft, readAiTownDraft, saveAiTownDraft, saveAiTownSourceSelection,
+import { checkAiTownSourceSelectionV1, createAiTownDraft, prepareAiTownBrief, previewAiTownBriefV1, readAiTownDraft, saveAiTownDraft, saveAiTownSourceSelection,
   selectAiTownWorld, type AiTownDraftCommitAuthorityV1 } from '../ai-town/authoring-service'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
+import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorldSourcePurposeCasV1, freezeWorldSourcePurposeV1, prepareWorldSourcePurposeCasV1, readWorldSourcePurposeDeclarationV1,
@@ -21,6 +22,7 @@ type Read = McpToolArguments['storyforge_town_authoring_read']
 type Save = McpToolArguments['storyforge_town_authoring_save']
 type SelectWorld = McpToolArguments['storyforge_town_authoring_world_select']
 type SelectResources = McpToolArguments['storyforge_town_authoring_source_save']
+type PrepareBrief = McpToolArguments['storyforge_town_authoring_brief_prepare']
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['townDraftChange']>
 
 export interface TownAuthoringConsent {
@@ -194,4 +196,48 @@ export async function saveMcpTownSourceSelection(owner: Owner, auth: McpAuthoriz
   const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 1, source)
   await saveAiTownSourceSelection(owner.scope, current.draft.revision, input.suggestionKey, input.selection, authority)
   return readCommittedMcpTownDraft(auth, operationId, snapshotId)
+}
+
+export async function previewMcpTownBrief(owner: Owner, input: Read & { briefHash?: string }) {
+  const current = await requireMcpTownSource(owner, input)
+  const native = await previewAiTownBriefV1(owner.scope, current.draft.revision).catch(() => {
+    throw new McpActionError('conflict', 'The selected town setup and frozen source cannot be compiled into a native Brief.')
+  })
+  const { brief } = native
+  if (native.title !== current.summary.title || brief.source.worldContentHash !== current.worldReleaseHash) throw changed()
+  const briefHash = await hashProductProductionValueV2(brief)
+  if (input.briefHash && input.briefHash !== briefHash) throw changed()
+  const source = await db.worldReleases.get(current.worldReleaseId)
+  if (source?.contentHash !== current.worldReleaseHash) throw changed()
+  const origin = current.draft.sourcePurpose?.origin
+  const declaration = origin?.kind === 'declared' ? readWorldSourcePurposeDeclarationV1(origin) : undefined
+  return { current, brief, briefHash, review: { source: source.label, releaseHash: source.contentHash, productType: 'ai-town' as const,
+    license: declaration?.license, authorName: declaration?.authorName, attribution: declaration?.attribution,
+    contentWarnings: declaration?.contentWarnings, brief, previewHash: briefHash } }
+}
+
+export async function recoverMcpTownBrief(owner: Owner, operationId: string) {
+  const saved = await recoverMcpTownDraftChange(owner, operationId)
+  if (!saved?.productionId || saved.preparedRevision !== saved.revision) return undefined
+  const { recoverMcpProductionBrief } = await import('./production')
+  const receipt = await recoverMcpProductionBrief(owner, operationId, saved.productionId)
+  if (!receipt || receipt.state !== 'committed' || receipt.result.sourceWorldHash !== saved.worldReleaseHash) return undefined
+  const { briefRevision, briefHash, sourcePlanHash, sourceWorldHash, nativeCommandId } = receipt.result
+  return { ...saved, briefRevision, briefHash, sourcePlanHash, sourceWorldHash, nativeCommandId }
+}
+
+export async function prepareMcpTownBrief(owner: Owner, auth: McpAuthorization, input: PrepareBrief, operationId: string) {
+  const { current } = await previewMcpTownBrief(owner, input)
+  const source = await prepareWorldSourcePurposeCasV1({ worldReleaseId: current.worldReleaseId, expectedProjectId: owner.scope.projectId,
+    expectedWorldId: owner.scope.worldId, purpose: 'ai-town', proof: current.draft.sourcePurpose })
+  const { snapshotId, authority } = await prepareMcpTownDraftCommit(owner, auth, current.summary, operationId, 2, source)
+  await prepareAiTownBrief(owner.scope, current.draft.revision, { includeSavedDraft: true, authority: {
+    draft: authority, commandId: operationId, assertMayPrepare: () => assertWorkspaceCommitAuthority(auth),
+    assertBrief: async brief => { if (await hashProductProductionValueV2(brief) !== input.briefHash) throw changed() },
+  } })
+  const actual = await recoverMcpTownBrief(await readAuthorizedWorkspace(auth), operationId)
+  if (actual?.snapshotId !== snapshotId || actual.briefHash !== input.briefHash) {
+    throw Error('The native Town Brief and SourcePlan receipt could not be verified.')
+  }
+  return actual
 }

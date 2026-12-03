@@ -514,6 +514,8 @@ export interface McpToolArguments {
   storyforge_town_authoring_sources: McpToolArguments['storyforge_town_authoring_read']
   storyforge_town_authoring_source_save: RequestKey & { expectedRevision: string; suggestionKey: string;
     selection: import('../../src/lib/types/product-production').ProductProductionSourceSelectionV1 }
+  storyforge_town_authoring_brief_preview: McpToolArguments['storyforge_town_authoring_read']
+  storyforge_town_authoring_brief_prepare: McpToolArguments['storyforge_town_authoring_read'] & { briefHash: string }
   storyforge_town_player_view: { sessionId: number }
   storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
   storyforge_town_player_checkpoint_list: CheckpointList
