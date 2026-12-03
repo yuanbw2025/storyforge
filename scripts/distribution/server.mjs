@@ -1,12 +1,13 @@
 import { createServer } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { createReadStream, realpathSync } from 'node:fs'
-import { stat, realpath } from 'node:fs/promises'
+import { stat, realpath, readFile } from 'node:fs/promises'
 import { resolve, dirname, sep, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawn } from 'node:child_process'
 import { providerProxies } from './proxies.mjs'
 import { localCodexPlugin } from '../local-codex/bridge.mjs'
+import { createAccountMiddleware, wrapAccountEntry, PREFIX as ACCOUNT_PREFIX } from '../local-account/bridge.mjs'
 import { readLauncherFailure, recordLauncherFailure, beginLauncherSession, monitorLauncherFailures } from './diagnostics.mjs'
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.woff': 'font/woff', '.pdf': 'application/pdf', '.mp4': 'video/mp4' }
@@ -16,8 +17,9 @@ function finish(res, status, text) {
   res.end(text)
 }
 export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web'), proxies = providerProxies, requestProvider = httpsRequest, readDiagnostics = readLauncherFailure,
-  localTtsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..') } = {}) {
+  localTtsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), accountOptions = {} } = {}) {
   const codexMiddleware = []
+  const localAccount = createAccountMiddleware(accountOptions)
   const server = createServer((req, res) => {
     void handle(req, res).catch(() => { if (!res.headersSent) finish(res, 500, 'Local service error.'); else res.destroy() })
   })
@@ -58,6 +60,7 @@ export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(i
     try { url = new URL(req.url, `http://${req.headers.host}`) } catch { return finish(res, 400, 'Invalid URL.') }
     if (!LOOPBACK.has(req.socket.remoteAddress) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return finish(res, 403, 'Localhost only.')
     if ((req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) || ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) return finish(res, 403, 'Same-origin only.')
+    if (url.pathname.startsWith(ACCOUNT_PREFIX + '/')) return localAccount(req, res, () => finish(res, 404, 'Not found.'))
     if (url.pathname === '/storyforge/local-diagnostics/launcher') {
       if (req.method !== 'GET') return finish(res, 405, 'Method not allowed.')
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
@@ -101,6 +104,12 @@ export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(i
       file = resolve(root, 'index.html'); info = await stat(file)
     }
     if (!(await realpath(file)).startsWith((await realpath(root)) + sep)) return finish(res, 403, 'Invalid path.')
+    if (file === resolve(root, 'index.html')) {
+      const html = wrapAccountEntry(await readFile(file, 'utf8'))
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Length': Buffer.byteLength(html), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+      res.end(req.method === 'HEAD' ? undefined : html)
+      return
+    }
     res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'application/octet-stream', 'Content-Length': info.size, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' })
     if (req.method === 'HEAD') { res.end(); return }
     const stream = createReadStream(file); stream.on('error', () => res.destroy()); stream.pipe(res)

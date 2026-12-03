@@ -15,6 +15,9 @@ export const clientAccountRequired = () => !IS_MODEL_DISABLED_BUILD
   && !(import.meta.env.DEV && import.meta.env.VITE_STORYFORGE_ACCOUNT_TEST_BYPASS === '1')
 
 export interface ClientAccount { token: string; userId: string; email: string; verifiedAt: number }
+declare global {
+  interface Window { __storyforgeLocalAccount?: { ready: Promise<void>; flush: () => Promise<void> } }
+}
 const CHANGE = 'storyforge-client-account-changed'
 export const LOGIN = 'storyforge-client-account-login'
 export const LOGOUT = 'storyforge-client-account-logout'
@@ -89,12 +92,16 @@ export async function verifyClientCode(code: string, nonce: string) {
     || typeof data.email !== 'string' || !data.email.includes('@') || data.email.length > 254) throw new ClientAccountError('unavailable')
   const account = { token: data.token, userId: data.userId, email: data.email, verifiedAt: Date.now() }
   try { saveClientAccount(account) } catch { void request('logout', {}, account.token).catch(() => {}); throw new ClientAccountError('storage') }
+  // The local runtime shares only account identity across source/desktop origins.
+  // Wait for its atomic write before the user closes this login window.
+  await window.__storyforgeLocalAccount?.flush()
   return account
 }
 export async function signOutClient() {
   const previous = readClientAccount()
   saveClientAccount(null)
   window.dispatchEvent(new Event(LOGOUT))
+  await window.__storyforgeLocalAccount?.flush()
   if (previous) await request('logout', {}, previous.token).catch(() => {})
 }
 

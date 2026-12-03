@@ -78,6 +78,7 @@ export default function ClientAccountGate({ children }: { children: ReactNode })
   const [localWork, setLocalWork] = useState(false)
   const account = useAccount(), { lang } = useTranslation(), zh = lang === 'zh-CN'
   const required = clientAccountRequired()
+  useEffect(() => { if (account && !entered) setEntered(true) }, [account, entered])
   useEffect(() => {
     if (!required) return
     let active = true

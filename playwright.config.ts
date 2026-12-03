@@ -36,7 +36,7 @@ export default defineConfig({
   webServer: {
     // Existing product tests exercise authoring with an isolated account fixture.
     // client-account.spec runs separately with this explicitly disabled.
-    env: { VITE_STORYFORGE_ACCOUNT_TEST_BYPASS: process.env.PLAYWRIGHT_ACCOUNT_REQUIRED === '1' ? '0' : '1' },
+    env: { VITE_STORYFORGE_ACCOUNT_TEST_BYPASS: process.env.PLAYWRIGHT_ACCOUNT_REQUIRED === '1' ? '0' : '1', STORYFORGE_LOCAL_ACCOUNT_DISABLED: '1' },
     command: productionPreview
       ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
       : frozenWorkspace
