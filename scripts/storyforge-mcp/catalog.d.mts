@@ -9,6 +9,7 @@ import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-o
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
+import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -57,6 +58,12 @@ type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
   | { kind: 'connect'; sourceNodeId: string; sourcePortId: string; targetNodeId: string; targetPortId: string }
   | { kind: 'disconnect'; edgeId: string }
   | { kind: 'viewport'; position: NodePosition; zoom: number }
+type HistoryKind = 'event' | 'keyword'
+type CommonHistoryField = 'era' | 'description' | 'conceptNote' | 'consultPrompt' | 'stormPrompt' | 'relatedChapterIds' | 'customTimeRange' | 'location'
+type HistoryEventFields = Pick<HistoricalTimelineEvent, CommonHistoryField | 'title' | 'year' | 'date' | 'impact' | 'source' | 'isHistorical'>
+type HistoryKeywordFields = Pick<HistoricalKeyword, CommonHistoryField | 'keyword' | 'category'>
+type HistoryFields = { kind: 'event'; fields: HistoryEventFields } | { kind: 'keyword'; fields: HistoryKeywordFields }
+type HistoryFieldChanges = { kind: 'event'; fields: Partial<HistoryEventFields> } | { kind: 'keyword'; fields: Partial<HistoryKeywordFields> }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -212,6 +219,11 @@ export interface McpToolArguments {
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }
   storyforge_node_candidate_revise: McpToolArguments['storyforge_node_candidate_read'] & { draft?: string; variantIndex?: number }
   storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_history_list: { kind: HistoryKind; afterItemId?: number }
+  storyforge_history_read: RequestKey & ExpectedRevision & { kind: HistoryKind; itemId: number }
+  storyforge_history_create: RequestKey & ExpectedRevision & { worldGroupId?: number; entry: HistoryFields }
+  storyforge_history_edit: RequestKey & ExpectedRevision & { itemId: number; entry: HistoryFieldChanges }
+  storyforge_history_remove: McpToolArguments['storyforge_history_read']
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

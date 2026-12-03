@@ -4196,6 +4196,87 @@ test('MCP saves the native node canvas and discloses the original scoped node ru
   } finally { await client.close() }
 })
 
+test('MCP edits original history records in a longform World and an independent World', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const work = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { scope } = await createWorkspace({ name: '未纪年的港口', description: '', genres: ['fantasy'], status: 'drafting', targetWordCount: 40_000 },
+      { kind: 'novel', novelProfile: 'long', purpose: 'independent-work', importedNovelText: '第一章 灯塔口\n\n这一日，港口点亮了第一盏灯。' })
+    const chapter = await db.chapters.where('projectId').equals(scope.projectId).first()
+    return { ...scope, chapterId: chapter?.id }
+  })
+  const world = await createFixture(page, 'world-engine', '另一部世界史')
+  const foreignItem = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/historical.ts'
+    const { useHistoricalStore } = await import(path) as typeof import('../../src/stores/historical')
+    return useHistoricalStore.getState().addEvent({ projectId, title: '隔离世界的洪水', era: 'custom', date: '冬至前夕', year: null, description: '', isHistorical: false }, projectId)
+  }, world.projectId)
+  await page.goto('./home/settings?project=' + work.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    expect((await invoke(client, 'history_read', { kind: 'event', itemId: foreignItem, expectedRevision: '0'.repeat(64), requestKey: 'private-world-history' })).state).toBe('not_available')
+    const roster = await invoke(client, 'history_list', { kind: 'event' })
+    expect(roster.result?.items).toEqual([])
+    expect(work.chapterId).toEqual(expect.any(Number))
+    const description = ' 没有原点的海潮换了方向。\n  第二日才有人记下来。 '
+    const entry = { kind: 'event', fields: { era: '远潮时代', date: '第一次潮灯熄灭之前', year: null,
+      title: '潮灯换代', description, isHistorical: false, relatedChapterIds: [work.chapterId] } }
+    const request = await invoke(client, 'history_create', { entry, expectedRevision: roster.result?.expectedRevision, requestKey: 'native-historical-record' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('灯塔口')
+    await approve()
+    const added = await waitForOperation(client, request.operationId!, 'committed')
+    const ref = { itemId: added.result?.itemId, expectedRevision: added.result?.expectedRevision }
+    expect((await invoke(client, 'history_list', { kind: 'event' })).result?.items).toMatchObject([{ itemId: ref.itemId, year: null, date: entry.fields.date }])
+    const changing = await invoke(client, 'history_edit', { ...ref, requestKey: 'year-zero-history-original', entry: { kind: 'event', fields: { year: 0 } } })
+    expect(changing.state).toBe('awaiting_author')
+    await approve()
+    const changed = await waitForOperation(client, changing.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, changing.operationId!)
+    expect((await waitForOperation(client, changing.operationId!, 'committed')).result).toEqual(changed.result)
+    const read = await invoke(client, 'history_read', { kind: 'event', itemId: ref.itemId, expectedRevision: changed.result?.expectedRevision, requestKey: 'history-exact-full-original' })
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ ...entry.fields, year: 0, worldId: work.worldId, projectId: work.projectId, description })
+    expect(original.workId).toBeUndefined()
+    const removing = await invoke(client, 'history_remove', { kind: 'event', itemId: ref.itemId, expectedRevision: added.result?.expectedRevision, requestKey: 'history-stale-original-delete' })
+    expect(removing.state).toBe('conflict')
+    const remove = await invoke(client, 'history_remove', { kind: 'event', itemId: ref.itemId, expectedRevision: changed.result?.expectedRevision, requestKey: 'history-actual-native-delete' })
+    expect(remove.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result?.action).toBe('remove')
+    expect((await invoke(client, 'history_list', { kind: 'event' })).result?.items).toEqual([])
+  } finally { await client.close() }
+  await page.goto('./home/settings?project=' + world.projectId)
+  const independent = await connect(page, '授权操作当前工作区')
+  try {
+    const eventItems = await invoke(independent, 'history_list', { kind: 'event' })
+    expect(eventItems.result?.items).toMatchObject([{ itemId: foreignItem, name: '隔离世界的洪水' }])
+    const keywords = await invoke(independent, 'history_list', { kind: 'keyword' })
+    const fields = { keyword: '石头潮钟', category: 'technology', era: '第一纪年', description: '一块坏掉的石头钟，专门记录落潮。' }
+    const adding = await invoke(independent, 'history_create', { entry: { kind: 'keyword', fields }, expectedRevision: keywords.result?.expectedRevision, requestKey: 'standalone-world-history-keyword' })
+    expect(adding.state).toBe('awaiting_author')
+    await approve()
+    const saved = await waitForOperation(independent, adding.operationId!, 'committed')
+    const editing = await invoke(independent, 'history_edit', { itemId: saved.result?.itemId, expectedRevision: saved.result?.expectedRevision,
+      entry: { kind: 'keyword', fields: { category: 'culture', customTimeRange: '接近潮汐表的末页' } }, requestKey: 'standalone-history-keyword-edit' })
+    expect(editing.state).toBe('awaiting_author')
+    await approve()
+    const changed = await waitForOperation(independent, editing.operationId!, 'committed')
+    const reading = await invoke(independent, 'history_read', { kind: 'keyword', itemId: saved.result?.itemId, expectedRevision: changed.result?.expectedRevision, requestKey: 'standalone-history-keyword-original' })
+    await approve()
+    const selected = await waitForOperation(independent, reading.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(independent, selected.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ ...fields, category: 'culture', customTimeRange: '接近潮汐表的末页', projectId: world.projectId })
+  } finally { await independent.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

@@ -103,6 +103,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_candidate_read: '披露单个节点候选',
   storyforge_node_candidate_revise: '核对并保存节点候选修订',
   storyforge_node_candidate_decide: '采纳或拒绝节点候选',
+  storyforge_history_read: '披露选定历史条目',
+  storyforge_history_create: '核对并新建历史条目',
+  storyforge_history_edit: '核对并保存历史条目',
+  storyforge_history_remove: '核对并删除历史条目',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -571,6 +575,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.nodeFlow.affected && <div>
         <p>{zh ? '将随节点图变更的原生记录' : 'Native records affected by this removal'} · {approval.nodeFlow.affected.length}</p>
         <ul>{approval.nodeFlow.affected.map(item => <li key={`${item.table}:${item.id}`}>
+          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+        </li>)}</ul>
+      </div>}
+    </div>}
+    {approval.history && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.history.label}</p>
+      <p>{approval.history.kind === 'event' ? (zh ? '历史事件' : 'History event') : (zh ? '历史关键词' : 'History keyword')}
+        {approval.history.group && ' · ' + approval.history.group}</p>
+      {approval.history.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.history.before, null, 2)}</pre></div>}
+      {approval.history.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.history.after, null, 2)}</pre></div>}
+      {!!approval.history.chapters?.length && <ul>{approval.history.chapters.map(chapter =>
+        <li key={chapter.id}>#{chapter.id} · {chapter.title}</li>)}</ul>}
+      {approval.history.affected && <div><p>{zh ? '将随历史条目变更的原生记录' : 'Native records affected by this removal'} · {approval.history.affected.length}</p>
+        <ul>{approval.history.affected.map(item => <li key={`${item.table}:${item.id}`}>
           {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}

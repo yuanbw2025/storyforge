@@ -128,6 +128,7 @@ type LocationConsent = import('./locations').LocationReview
 type CharacterConsent = import('./characters').CharacterReview
 type StoryArcConsent = import('./story-arcs').StoryArcReview
 type NodeFlowConsent = import('./node-flows').NodeFlowReview
+type HistoryConsent = import('./history').HistoryReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
@@ -179,6 +180,8 @@ interface PendingRequest {
   nodeFlow?: NodeFlowConsent
   nodeFlowApprovalHash?: string
   nodeRunModels?: import('./node-runs').NodeModelApproval[]
+  history?: HistoryConsent
+  historyApprovalHash?: string
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
@@ -236,6 +239,7 @@ export interface McpApproval {
   character?: CharacterConsent
   storyArc?: StoryArcConsent
   nodeFlow?: NodeFlowConsent
+  history?: HistoryConsent
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   comic?: AdaptationActionConsent
@@ -332,7 +336,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, storyArc, nodeFlow, history, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -376,6 +380,7 @@ export class McpApplication {
       character,
       storyArc,
       nodeFlow,
+      history,
       locationExtraction,
       screenplay,
       comic,
@@ -561,6 +566,11 @@ export class McpApplication {
         case 'storyforge_node_candidate_get': {
           const { getMcpNodeCandidate } = await import('./node-candidates')
           result = { state: 'available', result: (await getMcpNodeCandidate(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_history_list': {
+          const { listMcpHistory } = await import('./history')
+          result = { state: 'available', result: await listMcpHistory(owner!, command.args.kind, command.args.afterItemId) }
           break
         }
         case 'storyforge_location_extraction_status': {
@@ -847,6 +857,11 @@ export class McpApplication {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
       const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_history_create' || row.name === 'storyforge_history_edit' || row.name === 'storyforge_history_remove') {
+      const { recoverMcpHistoryChange } = await import('./history')
+      const result = await recoverMcpHistoryChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_location_write') {
       const { recoverMcpLocationChange } = await import('./locations')
@@ -1533,6 +1548,17 @@ export class McpApplication {
       pending.nodeFlow = review
       pending.nodeFlowApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_history_read') {
+      const { readMcpHistory } = await import('./history')
+      const item = await readMcpHistory(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.history = { kind: command.args.kind, action: 'read', label: 'title' in item ? item.title : item.keyword }
+    }
+    if (command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove') {
+      const { previewMcpHistoryChange } = await import('./history')
+      const { review, approvalHash } = await previewMcpHistoryChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.history = review
+      pending.historyApprovalHash = approvalHash
+    }
     if (command.name === 'storyforge_story_arc_generate') {
       const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
       const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -2156,6 +2182,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
+        || command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
@@ -2514,6 +2541,20 @@ export class McpApplication {
       const { applyMcpNodeCandidateChange } = await import('./node-candidates')
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       return applyMcpNodeCandidateChange(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash)
+    }
+    if (command.name === 'storyforge_history_read') {
+      const { readMcpHistory } = await import('./history')
+      const item = await readMcpHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(item)], { type: 'application/json' })
+      return { state: 'completed', result: { kind: command.args.kind, itemId: item.id, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(blob, `storyforge-history-${command.args.kind}-${item.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_history_create' || command.name === 'storyforge_history_edit' || command.name === 'storyforge_history_remove') {
+      const { applyMcpHistoryChange } = await import('./history')
+      if (!pending.historyApprovalHash) throw mcpUnavailable()
+      const result = await applyMcpHistoryChange(owner, this.auth, command.args, row.id, pending.historyApprovalHash)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_story_arc_generate') {
       const { generateMcpStoryArc } = await import('./story-arc-generation')

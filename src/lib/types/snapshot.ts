@@ -20,6 +20,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
     canonReceipt?: AuthoringCandidate['canonReceipt'] }
+  historyChange?: { kind: 'event' | 'keyword'; itemId: number; action: 'create' | 'edit' | 'remove';
+    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

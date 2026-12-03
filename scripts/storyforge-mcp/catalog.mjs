@@ -130,6 +130,25 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
 ])
 const nativeNodeRunPart = z.enum(['inputs', 'results', 'plan', 'graph'])
 const nativeNodeCandidate = { flowId: id, runId: id, nodeId: nativeNodeKey, expectedRevision: hash }
+const historyItem = z.enum(['event', 'keyword'])
+const historyText = z.string().max(100_000)
+const historyCommon = { era: z.string().min(1).max(300), description: historyText,
+  conceptNote: historyText.optional(), consultPrompt: historyText.optional(), stormPrompt: historyText.optional(),
+  relatedChapterIds: z.array(id).max(1_000).refine(ids => ids.length === new Set(ids).size).optional(),
+  customTimeRange: z.string().max(600).optional(), location: z.string().max(600).optional() }
+const historyEventFields = z.strictObject({ ...historyCommon, title: z.string().min(1).max(400),
+  year: z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER).nullable(), date: z.string().max(600),
+  impact: historyText.optional(), source: historyText.optional(), isHistorical: z.boolean() })
+const historyKeywordFields = z.strictObject({ ...historyCommon, keyword: z.string().min(1).max(400),
+  category: z.enum(['technology', 'institution', 'culture', 'economy', 'architecture']) })
+const historyAdd = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('event'), fields: historyEventFields }),
+  z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields }),
+])
+const historyEdit = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('event'), fields: historyEventFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ kind: z.literal('keyword'), fields: historyKeywordFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -507,6 +526,21 @@ const registry = Object.freeze({
   storyforge_node_candidate_decide: tool(author, 'Adopt or reject a native field node candidate',
     'Review the exact candidate and owner. Adoption reuses the registered field producer’s original author decision and writes the same records used by the field editor.',
     { requestKey, ...nativeNodeCandidate, candidateHash: hash, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
+  storyforge_history_list: tool(workspace, 'List native World history events or keywords',
+    'Read the original editable World history, including actual date notation, optional year and per-record revision. Query event and keyword records by their native type.',
+    { kind: historyItem, afterItemId: id.optional() }, { readOnlyHint: true }),
+  storyforge_history_read: tool(workspace, 'Disclose the original World history record',
+    'Read one saved event or keyword and its original evidence fields after author approval.',
+    { requestKey, kind: historyItem, itemId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_history_create: tool(author, 'Create an author-owned World history record',
+    'Review a historical event or keyword in the authorized World and optional partition. A null event year represents a non-numeric date.',
+    { requestKey, expectedRevision: hash, worldGroupId: id.optional(), entry: historyAdd }, { destructiveHint: false }),
+  storyforge_history_edit: tool(author, 'Save author fields on an original World history record',
+    'Review changes to the exact event or keyword. Any changed chapter links must belong to the authorized Work. New model outputs use separate native workflows.',
+    { requestKey, itemId: id, expectedRevision: hash, entry: historyEdit }, { destructiveHint: true }),
+  storyforge_history_remove: tool(author, 'Remove a World history record with its reviewed references',
+    'Review the actual World history record and the affected references before native deletion.',
+    { requestKey, kind: historyItem, itemId: id, expectedRevision: hash }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),
@@ -1023,6 +1057,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_character_', mapProducts],
   ['storyforge_story_arc_', mapProducts],
   ['storyforge_node_', mapProducts],
+  ['storyforge_history_', mapProducts],
   ['storyforge_work_chapter_', novelProducts],
   ['storyforge_work_export_text', novelProducts],
   ['storyforge_work_world_', novelProducts],
