@@ -4,6 +4,7 @@ import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } fro
 import { useNavigate } from 'react-router'
 import { ClipboardList, RotateCcw } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
+import { publishChapterReconciliationReviewV1 } from '../../stores/chapter-reconciliation'
 import ChapterAuthorNotes from './ChapterAuthorNotes'
 import { useOutlineStore } from '../../stores/outline'
 import { useStateCardStore } from '../../stores/state-card'
@@ -90,7 +91,6 @@ import { buildEditorEntityReferences } from '../../lib/editor/entity-reference'
 import type {
   AgentSkillExecutionBindingV2,
   ChatMessage,
-  Chapter,
   ChapterStatus,
   Project,
   StateDiffItem,
@@ -2815,22 +2815,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })
     // Publish only the metadata this transaction changed; preserve any
     // concurrently staged or saved body and any later outline revision.
-    const updateCachedChapter = (cached: Chapter) => cached.id === chapter.id
-      && cached.projectId === scope.projectId && 'workId' in cached && cached.workId === scope.workId
-      && cached.updatedAt <= saved.chapter.updatedAt
-      ? { ...cached, planReconciliation: saved.chapter.planReconciliation, updatedAt: saved.chapter.updatedAt }
-      : cached
-    useChapterStore.setState(state => ({
-      chapters: state.chapters.map(updateCachedChapter),
-      currentChapter: state.currentChapter ? updateCachedChapter(state.currentChapter) : null,
-    }))
-    useOutlineStore.setState(state => {
-      const owner = state.loadedScope
-      if (owner?.projectId !== scope.projectId || owner.worldId !== scope.worldId || owner.workId !== scope.workId) return state
-      return { nodes: state.nodes.map(node => node.id === saved.outline.id && node.updatedAt <= saved.outline.updatedAt
-        ? { ...node, summary: saved.outline.summary, updatedAt: saved.outline.updatedAt }
-        : node) }
-    })
+    publishChapterReconciliationReviewV1(scope, saved)
   }
 
   const handleForeshadowReconciliation = async (item: { section: string; index: number; text: string }) => {

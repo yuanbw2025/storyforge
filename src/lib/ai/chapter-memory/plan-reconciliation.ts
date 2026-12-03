@@ -75,10 +75,11 @@ export async function isPlanReconciliationCurrent(
   return reconciliation.planSourceHash === plan.planSourceHash
 }
 
-const reconciliationSections = [
+export const CHAPTER_RECONCILIATION_SECTIONS_V1 = [
   'completedGoals', 'unfinishedGoals', 'deviations', 'newConstraints', 'nextChapterImpacts',
   'foreshadowingRevealed', 'delayedPlot',
 ] as const
+export type ChapterReconciliationSectionV1 = typeof CHAPTER_RECONCILIATION_SECTIONS_V1[number]
 
 function hasLegacyOutlineClaim(report: ChapterPlanReconciliation): boolean {
   return !report.outlineSync && (report.reviewStatus === 'applied-outline'
@@ -116,15 +117,22 @@ export async function saveChapterPlanReconciliationReview(input: {
   expected: ChapterPlanReconciliation
   outline: Pick<OutlineNode, 'id' | 'summary' | 'updatedAt'>
   actions: NonNullable<ChapterPlanReconciliation['actions']>
+  authority?: {
+    assertCommitAuthority: () => Promise<void>
+    record: (result: { chapter: Chapter; outline: OutlineNode; outlineChanged: boolean }) => Promise<void>
+  }
 }): Promise<{ chapter: Chapter; outline: OutlineNode }> {
-  const { scope, expected, outline, actions } = structuredClone(input)
+  const { authority, ...request } = input
+  const { scope, expected, outline, actions } = structuredClone(request)
   if (!outline.id) throw new Error('原章纲已不存在，对账未保存。')
   return db.transaction('rw', scopeTransactionTables(
     ...adoptionTransactionTablesV1('outlineNodes', { summary: '' }),
     ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }),
     db.detailedOutlines,
+    ...(authority ? [db.snapshots] : []),
   ), async () => {
     await resolveScopeLike(scope)
+    if (authority) await Dexie.Promise.resolve(authority.assertCommitAuthority())
     const [chapter, target] = await Promise.all([db.chapters.get(expected.chapterId), db.outlineNodes.get(outline.id!)])
     if (!chapter?.planReconciliation || !target || target.type !== 'chapter' || chapter.outlineNodeId !== target.id
       || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })
@@ -152,7 +160,7 @@ export async function saveChapterPlanReconciliationReview(input: {
     let hasApply = false
     let hasAccept = false
     for (const [key, { action, indices }] of Object.entries(actions)) {
-      const section = reconciliationSections.find(section => key === `${section}:${action}`)
+      const section = CHAPTER_RECONCILIATION_SECTIONS_V1.find(section => key === `${section}:${action}`)
       if (!section || !['apply', 'confirm', 'dismiss', 'foreshadow'].includes(action)) throw new Error('对账操作无效。')
       hasApply ||= action === 'apply'
       hasAccept ||= action === 'confirm' || action === 'foreshadow'
@@ -179,8 +187,8 @@ export async function saveChapterPlanReconciliationReview(input: {
       // Append only the new governed text, preserving the author's existing
       // summary bytes instead of normalizing the whole prior manuscript.
       const summary = target.summary ? `[基于对账更新]\n${additionsText}` : additionsText
-      const result = await adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
-        recordId: target.id!, data: { summary }, mode: 'append' })
+      const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
+        recordId: target.id!, data: { summary }, mode: 'append' }))
       assertReviewFieldWritten(result, target.id!, 'summary')
       const saved = await db.outlineNodes.get(target.id!)
       if (!saved) throw new Error('章纲已删除，对账未保存。')
@@ -190,11 +198,12 @@ export async function saveChapterPlanReconciliationReview(input: {
     const planReconciliation: ChapterPlanReconciliation = { ...current, actions, reviewedAt,
       reviewStatus: hasApply ? 'applied-outline' : hasAccept ? 'confirmed-constraint' : 'dismissed',
       outlineSync: { appliedItemKeys: [...applied], planSourceHash } }
-    const result = await adopt({ projectId: scope.projectId, scope, target: 'chapters',
-      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' })
+    const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'chapters',
+      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' }))
     assertReviewFieldWritten(result, chapter.id!, 'planReconciliation')
     const savedChapter = await db.chapters.get(chapter.id!)
     if (!savedChapter) throw new Error('章节已删除，对账未保存。')
+    if (authority) await Dexie.Promise.resolve(authority.record({ chapter: savedChapter, outline: savedOutline, outlineChanged: additions.length > 0 }))
     return { chapter: savedChapter, outline: savedOutline }
   })
 }

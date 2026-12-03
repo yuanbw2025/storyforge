@@ -107,6 +107,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_patch_decide: '核对并决定后续章纲修订候选',
   storyforge_work_impact_rebuild_start: '核对并重建受影响的检索块与摘要',
   storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
+  storyforge_work_memory_read: '披露原生章节记忆和证据',
+  storyforge_work_memory_review: '核对并保存所选计划正文对账决定',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_character_read: '披露选定的角色主档',
@@ -813,6 +815,23 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.impactRebuild.chapterRetrieval && <p>{zh ? '重建选中章节的检索块。' : 'Rebuild retrieval chunks for the selected chapter.'}</p>}
       {approval.impactRebuild.bookSummaries && <p>{zh ? '重建当前作品的章、卷和全书摘要树。' : 'Rebuild chapter, volume and full-book summaries for this work.'}</p>}
       {approval.impactRebuild.resume && <p>{zh ? '沿用原检查点及原输入。' : 'Continue from the original checkpoint and inputs.'}</p>}
+    </div>}
+    {approval.chapterMemory && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.chapterMemory.title}</p>
+      {approval.chapterMemory.selections ? <>
+        {approval.chapterMemory.selections.some(row => row.action === 'apply') && <div>
+          <p>{zh ? '当前章纲摘要' : 'Current outline summary'}</p>
+          <p className="whitespace-pre-wrap">{approval.chapterMemory.outlineSummary}</p>
+        </div>}
+        <ul className="space-y-2">{approval.chapterMemory.selections.map(row => <li key={`${row.section}:${row.index}`}>
+          <p>{{ apply: zh ? '同步到章纲' : 'Sync to outline', confirm: zh ? '接受' : 'Accept', dismiss: zh ? '排除' : 'Dismiss' }[row.action]}</p>
+          <p className="whitespace-pre-wrap">{row.text}</p>
+        </li>)}</ul>
+      </> : <ul>
+        {approval.chapterMemory.hasSummary && <li>{zh ? '章节摘要' : 'Chapter summary'}</li>}
+        {approval.chapterMemory.hasHandoff && <li>{zh ? '连续性交接记忆' : 'Continuity handoff'}</li>}
+        {approval.chapterMemory.hasReconciliation && <li>{zh ? '计划正文对账' : 'Plan-to-manuscript reconciliation'}</li>}
+      </ul>}
     </div>}
     {approval.stateCard && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.stateCard.entity && <p className="font-medium">{approval.stateCard.entity}</p>}

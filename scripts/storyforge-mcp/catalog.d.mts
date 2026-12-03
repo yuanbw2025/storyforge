@@ -331,6 +331,11 @@ export interface McpToolArguments {
   storyforge_work_impact_rebuild_start: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_rebuild_status: { chapterId: number; runId: number }
   storyforge_work_impact_rebuild_resume: RequestKey & McpToolArguments['storyforge_work_impact_rebuild_status'] & { expectedLastSequence: number }
+  storyforge_work_memory_status: { chapterId: number }
+  storyforge_work_memory_read: RequestKey & { chapterId: number; expectedRevision: string }
+  storyforge_work_memory_review: McpToolArguments['storyforge_work_memory_read'] & { selections: Array<{
+    section: 'completedGoals' | 'unfinishedGoals' | 'deviations' | 'newConstraints' | 'nextChapterImpacts' | 'foreshadowingRevealed' | 'delayedPlot';
+    index: number; action: 'confirm' | 'apply' | 'dismiss' }> }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }

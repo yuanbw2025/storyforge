@@ -5791,6 +5791,96 @@ test('MCP resumes the native impact rebuild from the exact local checkpoint afte
   } finally { await removeFault(); await client.close() }
 })
 
+test('MCP discloses native chapter memory and saves selected reconciliation without changing other decisions', async ({ page }) => {
+  test.setTimeout(120_000)
+  const summary = '守桥人收起锡哨，并约定天黑前通知河工。'
+  const quote = '守桥人把锡哨装进口袋。'
+  const followup = '河工仍未收到消息。'
+  const planText = '  保留作者原章纲。e\u0301  \n'
+  await openHome(page)
+  const fixture = await page.evaluate(async ({ quote, summary, followup, planText }) => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const memoryPath = '/storyforge/src/lib/ai/chapter-memory/run-chapter-memory.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { runChapterMemoryTask } = await import(memoryPath) as typeof import('../../src/lib/ai/chapter-memory/run-chapter-memory')
+    const { scope } = await createWorkspace({ name: '潮沟哨声', description: '', genres: [], status: 'drafting', targetWordCount: 12000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: `第一章 锡哨\n${quote}他约定天黑前通知河工。\n\n第二章 石阶\n河工守在桥的另一侧。` })
+    const [chapter, next] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    await db.outlineNodes.update(chapter.outlineNodeId, { summary: planText })
+    const item = (text: string) => ({ text, evidenceQuotes: [{ quote }] })
+    const raw = JSON.stringify({ summary, handoff: { finalScene: { activeCharacters: ['守桥人'], lastAction: '作出通知约定' },
+      stateChanges: ['守桥人带着锡哨'], knowledgeChanges: [], commitments: ['天黑前通知河工'], openLoops: ['何时通知'],
+      evidenceQuotes: [{ quote }] }, planReconciliation: { completedGoals: [item('守桥人已经收起锡哨。')], unfinishedGoals: [item(followup)],
+      deviations: [], newConstraints: [], nextChapterImpacts: [] } })
+    if ((await runChapterMemoryTask({ projectId: scope.projectId, chapterId: chapter.id!, chapterTitle: chapter.title,
+      chapterContent: chapter.content, call: async () => raw })).status !== 'written') throw Error('Native fixture memory could not be written.')
+    return { projectId: scope.projectId, chapter, nextId: next.id! }
+  }, { quote, summary, followup, planText })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const chapterId = fixture.chapter.id!
+  const status = (id = chapterId) => invoke(client, 'work_memory_status', { chapterId: id })
+  const record = (expectedRevision: unknown, requestKey: string, selections: object[]) => invoke(client, 'work_memory_review', {
+    chapterId, expectedRevision, requestKey, selections,
+  })
+  const read = async (expectedRevision: unknown, requestKey: string) => {
+    const requested = await invoke(client, 'work_memory_read', { chapterId, expectedRevision, requestKey })
+    expect(requested.state).toBe('awaiting_author')
+    await approve()
+    const file = (await waitForOperation(client, requested.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const original = JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    return original
+  }
+  try {
+    expect((await status(fixture.nextId)).result).toMatchObject({ handoffState: 'missing', reviewState: 'missing' })
+    const initial = await status()
+    expect(initial.result).toMatchObject({ summaryState: 'verified', handoffState: 'verified', reviewState: 'pending', reviewCurrent: true })
+    expect(JSON.stringify(initial.result)).not.toContain(quote)
+    const original = await read(initial.result?.expectedRevision, 'disclose-original-stored-chapter-memory')
+    expect(original).toMatchObject({ summary, continuityHandoff: { commitments: ['天黑前通知河工'], evidenceQuotes: [expect.objectContaining({ quote })] },
+      planReconciliation: { unfinishedGoals: [{ text: followup, evidenceQuotes: [expect.objectContaining({ quote })] }] } })
+    const accept = { section: 'completedGoals', index: 0, action: 'confirm' }
+    expect((await record(initial.result?.expectedRevision, 'refuse-duplicate-native-memory-row', [accept, accept])).state).toBe('invalid_input')
+    const acceptPending = await record(initial.result?.expectedRevision, 'author-accepts-first-reconciliation-row', [accept])
+    expect(acceptPending.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, acceptPending.operationId!, 'committed')).result).toMatchObject({ outlineChanged: false, reviewStatus: 'confirmed-constraint' })
+    const syncedPending = await record((await status()).result?.expectedRevision, 'author-syncs-only-the-selected-next-row', [
+      { section: 'unfinishedGoals', index: 0, action: 'apply' },
+    ])
+    expect(syncedPending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(followup)
+    await approve()
+    const synced = await waitForOperation(client, syncedPending.operationId!, 'committed')
+    expect(synced.result).toMatchObject({ outlineChanged: true, reviewStatus: 'applied-outline', reviewedReportHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const after = await status()
+    expect(after.result).toMatchObject({ reviewCurrent: true, downstreamCurrent: false })
+    const written = await read(after.result?.expectedRevision, 'disclose-saved-reconciliation-and-other-decisions')
+    expect(written.planReconciliation).toMatchObject({ actions: {
+      'completedGoals:confirm': { action: 'confirm', indices: [0] }, 'unfinishedGoals:apply': { action: 'apply', indices: [0] },
+    }, outlineSync: { appliedItemKeys: ['unfinishedGoals:0'] } })
+    const saved = await page.evaluate(async ({ chapterId, outlineNodeId }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const chapter = await db.chapters.get(chapterId)
+      const outline = await db.outlineNodes.get(outlineNodeId)
+      await db.chapters.update(chapterId, { content: '<p>作者已经重写了锡哨的段落。</p>' })
+      return { content: chapter?.content, outline: outline?.summary }
+    }, { chapterId, outlineNodeId: fixture.chapter.outlineNodeId })
+    expect(saved).toEqual({ content: fixture.chapter.content, outline: `${planText}\n\n[基于对账更新]\n[待完成] ${followup}` })
+    expect((await status()).result).toMatchObject({ summaryState: 'stale', handoffState: 'stale', reviewCurrent: false })
+    expect((await record(after.result?.expectedRevision, 'conflict-after-author-rewrites-body', [accept])).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, syncedPending.operationId!)
+    expect((await waitForOperation(client, syncedPending.operationId!, 'committed')).result).toEqual(synced.result)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
