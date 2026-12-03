@@ -41,7 +41,7 @@ type AtlasView = WorldNode & ExpectedRevision & {
 type Release = { releaseId: number; releaseHash: string }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
-type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'material-zip'
+type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'pdf' | 'material-zip'
 type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
 type StudioProduct = Exclude<ProductType, 'text-open-world'>
 type SelectedProductSource = Release & { productType: StudioProduct; sourceDeclarationHash?: string }
@@ -260,6 +260,7 @@ export interface McpToolArguments {
   storyforge_operation_get: { operationId: string }
   storyforge_operation_cancel: { operationId: string }
   storyforge_attachment_read: { attachmentId: string; offset: number; length: number }
+  storyforge_attachment_release: { attachmentId: string }
 }
 export type ParsedMcpTool = {
   [Name in keyof McpToolArguments]: { ok: true; name: Name; args: McpToolArguments[Name] }

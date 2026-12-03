@@ -18,7 +18,7 @@ const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
 const revision = { revisionId: id, revisionHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
-const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'material-zip'])
+const releaseExportFormat = z.enum(['json', 'markdown', 'text', 'fountain', 'fdx', 'print-html', 'png-zip', 'webp-zip', 'cbz', 'pdf', 'material-zip'])
 const productType = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg', 'text-open-world'])
 const studioProduct = z.enum(['ttrpg', 'character-interaction', 'ai-town', 'text-adventure', 'avg'])
 const selectedProductSource = { ...release, productType: studioProduct, sourceDeclarationHash: hash.optional() }
@@ -681,9 +681,12 @@ const registry = Object.freeze({
     'Withdraw a pending author request. Returns the actual operation state when work or a commit has already started.',
     { operationId: opId }),
   storyforge_attachment_read: tool(workspace, 'Read bytes from a StoryForge attachment',
-    'Read base64 bytes from an attachment issued to this connection. Follow nextOffset and verify the complete file against the reported SHA-256.',
+    'Read base64 bytes from an attachment issued to this connection. Follow nextOffset and verify the complete file against the reported SHA-256. Use storyforge_attachment_release after saving any file you no longer need in this connection.',
     { attachmentId, offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), length: z.number().int().min(1).max(49_152) },
     { readOnlyHint: true }),
+  storyforge_attachment_release: tool(workspace, 'Release a downloaded attachment reference',
+    'Free the temporary reference belonging to this connection. The original StoryForge file and project data remain available through their native operations.',
+    { attachmentId }, { destructiveHint: false }),
 })
 
 /** @param {string} scope */

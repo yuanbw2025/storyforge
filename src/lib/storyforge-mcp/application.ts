@@ -600,6 +600,7 @@ export class McpApplication {
           break
         }
         case 'storyforge_attachment_read': result = { state: 'available', result: await this.attachments.read(command.args) }; break
+        case 'storyforge_attachment_release': result = { state: 'completed', result: this.attachments.release(command.args.attachmentId) }; break
         default: result = await this.queue(command)
       }
       if (owner) await readAuthorizedWorkspace(this.auth)
@@ -1842,7 +1843,7 @@ export class McpApplication {
       const { readMcpComicMedia } = await import('./comic-media')
       const { metadata, blob, fileName } = await readMcpComicMedia(owner, command.args)
       await readAuthorizedWorkspace(this.auth)
-      return { state: 'completed', result: { ...metadata, attachment: await this.attachments.add(blob, fileName, this.auth.signal) } }
+      return { state: 'completed', result: { ...metadata, attachment: await this.attachments.add(blob, fileName, this.auth.signal, metadata.contentHash) } }
     }
     if (command.name === 'storyforge_comic_media_select') {
       const { selectMcpComicMedia } = await import('./comic-media')

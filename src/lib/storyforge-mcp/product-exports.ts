@@ -6,7 +6,7 @@ import { McpActionError, mcpUnavailable } from './authorization'
 const FORMATS = {
   'short-novel': ['json', 'markdown', 'text'],
   screenplay: ['fountain', 'fdx', 'print-html'],
-  comic: ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'print-html'],
+  comic: ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'pdf', 'print-html'],
   'motion-drama': ['json', 'material-zip'],
 } as const
 
@@ -97,6 +97,7 @@ async function renderComicExport(scope: WorkspaceScope, id: number, format: Prod
   if (format === 'markdown') return productFile(renderers.renderComicStoryboardTextV1(selected.book), 'text/markdown', 'md')
   const book = { ...selected.book, mode: selected.mode }
   if (format === 'print-html') return productFile(await renderers.renderComicPrintHtmlV1(book), 'text/html', 'html')
+  if (format === 'pdf') return { blob: await renderers.renderComicPdfV1(book), extension: 'pdf' }
   if (format !== 'png-zip' && format !== 'webp-zip' && format !== 'cbz') throw mcpUnavailable()
   return { blob: await renderers.renderComicArchiveV1({ ...book, format }), extension: format === 'cbz' ? 'cbz' : 'zip' }
 }

@@ -27,7 +27,7 @@ export class McpAttachments {
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
     }
-    if (this.files.size >= 8) throw Error('已有 8 个可读取的附件，请等待附件过期。')
+    if (this.files.size >= 8) throw Error('已有 8 个可读取的附件。读取并保存后，可释放不用的附件引用。')
     const sha256 = await hashMcpFile(blob, signal)
     if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
       throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
@@ -46,6 +46,12 @@ export class McpAttachments {
   has(id: string) {
     const entry = this.files.get(id)
     return Boolean(entry && entry.info.expiresAt > Date.now())
+  }
+
+  release(id: string) {
+    if (!this.has(id)) throw mcpUnavailable()
+    this.files.delete(id)
+    return { attachmentId: id, released: true }
   }
 
   async read(input: { attachmentId: string; offset: number; length: number }) {

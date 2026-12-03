@@ -1407,7 +1407,11 @@ test('MCP confirms native comic stage candidates and preserves the original mode
         expect(original.state).toBe('awaiting_author')
         await approveButton.click()
         const received = await waitForOperation(client, original.operationId!, 'completed')
-        expect((await readMcpAttachment(client, received.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(JSON.stringify(payload))
+        const rawAttachment = received.result?.attachment as McpTestAttachment
+        expect((await readMcpAttachment(client, rawAttachment)).toString('utf8')).toBe(JSON.stringify(payload))
+        expect(await invoke(client, 'attachment_release', { attachmentId: rawAttachment.id }))
+          .toMatchObject({ state: 'completed', result: { attachmentId: rawAttachment.id, released: true } })
+        expect((await invoke(client, 'attachment_read', { attachmentId: rawAttachment.id, offset: 0, length: 8 })).state).toBe('not_available')
       }
       const decide = await invoke(client, 'comic_candidate_decide', { ...ref, requestKey: requestKey + '-decide', decision,
         ...(edited === undefined ? {} : { authorPayload: JSON.stringify(edited) }) })
@@ -1541,7 +1545,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     await simulateMcpReplyLoss(page, publish.operationId!)
     expect((await waitForOperation(client, publish.operationId!, 'committed')).result).toEqual(release.result)
     const { default: JSZip } = await import('jszip')
-    for (const format of ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'print-html']) {
+    for (const format of ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'print-html', 'pdf']) {
       const file = await invoke(client, 'work_release_export', { requestKey: 'comic-export-' + format, format,
         releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash })
       expect(file.state, JSON.stringify(file)).toBe('awaiting_author')
@@ -1553,6 +1557,27 @@ test('MCP confirms native comic stage candidates and preserves the original mode
         expect(manifest).toMatchObject({ schema: 'storyforge.comic-release', tier: 'visual',
           pages: [{ stableKey: 'page_1', panels: [{ stableKey: 'panel_1', visualPrompt: '在旧车站放下车票，转动手腕。' }] }],
           assets: [{ mimeType: 'image/png', contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) }] })
+      } else if (format === 'pdf') {
+        expect(bytes.subarray(0, 8).toString('ascii')).toBe('%PDF-1.4')
+        const rendered = await page.evaluate(async encoded => {
+          const module = '/storyforge/node_modules/pdfjs-dist/build/pdf.mjs'
+          const worker = '/storyforge/node_modules/pdfjs-dist/build/pdf.worker.mjs'
+          const pdfjs = await import(module) as typeof import('pdfjs-dist')
+          pdfjs.GlobalWorkerOptions.workerSrc = new URL(worker, location.href).href
+          const data = Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
+          const parsed = await pdfjs.getDocument({ data }).promise
+          try {
+            const first = await parsed.getPage(1)
+            const viewport = first.getViewport({ scale: 0.1 })
+            const canvas = document.createElement('canvas')
+            canvas.width = viewport.width
+            canvas.height = Math.ceil(viewport.height)
+            const canvasContext = canvas.getContext('2d')!
+            await first.render({ canvasContext, viewport }).promise
+            return { count: parsed.numPages, view: first.view, center: Array.from(canvasContext.getImageData(45, 64, 1, 1).data) }
+          } finally { await parsed.destroy() }
+        }, bytes.toString('base64'))
+        expect(rendered).toEqual({ count: 1, view: [0, 0, 900, 1275], center: [45, 79, 110, 255] })
       } else if (format === 'print-html') expect(bytes.toString('utf8')).toContain('data:image/png;base64,')
       else if (format === 'markdown') expect(bytes.toString('utf8')).toContain('她放下车票')
       else {
