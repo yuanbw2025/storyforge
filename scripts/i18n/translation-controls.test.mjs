@@ -200,6 +200,12 @@ test('preserves proven template, URL and resource-path Han but keeps ambiguous l
 
 test('treats a percentage followed by the as prose while retaining standalone time formatters', () => {
   assert.equal(validateSourceTranslation('0% 显露背景，100% 是实色。', 'At 0% the background shows; at 100% the backing is solid.', { targetLocale: 'en' }).valid, true)
+  for (const space of ['\u00a0', '\u202f']) {
+    assert.equal(validateSourceTranslation('80% 工作', `80${space}% der Arbeit`, { targetLocale: 'de' }).valid, true)
+    assert.equal(validateSourceTranslation('80% 工作', `80${space}% du travail`, { targetLocale: 'fr' }).valid, true)
+    assert.deepEqual(inspectSourceMessage(`12${space}% th`).controls.printf, [['% th', 1]])
+    fails(`12${space}% th`, `12${space}% tH`, 'MESSAGE_FORMAT_CONTROLS_CHANGED')
+  }
   assert.deepEqual(inspectSourceMessage('12% th').controls.printf, [['% th', 1]])
   assert.deepEqual(inspectSourceMessage('12% tH').controls.printf, [['% tH', 1]])
   fails('时间 12% tH', 'Time 12% th', 'MESSAGE_FORMAT_CONTROLS_CHANGED')

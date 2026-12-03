@@ -24,7 +24,7 @@ function printfControls(source) {
     // In prose, "12% of", "90%, then" and "16%, 40%" are percentage
     // quantities, not format directives. Standalone, positional, width and
     // precision directives remain under the exact-token gate.
-    const quantity = /(?:\d|\{[A-Za-z_]\w*\})[ \t]*$/.test(source.slice(0, match.index))
+    const quantity = /(?:\d|\{[A-Za-z_]\w*\})[ \t\u00a0\u202f]*$/.test(source.slice(0, match.index))
     const wordTail = /^(?:\p{Letter}|['’]\p{Letter})/u.test(source.slice(match.index + match[0].length))
     const proseWord = wordTail && /^%[, \t]+(?:[A-Za-z]|[tT][A-Za-z])$/.test(match[0])
     const nextPercentage = /^%,[ \t]+\d+%$/.test(match[0])
