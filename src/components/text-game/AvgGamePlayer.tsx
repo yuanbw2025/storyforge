@@ -17,7 +17,8 @@ import { avgOnceAudioReceiptV1, selectAvgOnceAudioTargetV1 } from '../../lib/avg
 import { avgCueTimeline } from '../../lib/avg/cue-timeline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, BriefcaseBusiness, ChevronRight, Eye, EyeOff, FastForward, Gauge, GitBranch, History, ImageOff, Maximize2, Play, Plus, RotateCcw, Save, Settings2, SkipForward, Trash2, Volume2, VolumeX, X } from 'lucide-react'
-import type { FrozenNarrativeChoice, Project, WorkspaceScope, ProductMediaResolverV1 } from '../../lib/types'
+import type { Project, WorkspaceScope, ProductMediaResolverV1 } from '../../lib/types'
+import { projectAvgPlaybackV1 } from '../../lib/avg/player-projection'
 import { useAvgGamePlayerStore } from '../../stores/avg-game-player'
 import { applyAvgCue } from '../../lib/avg/runtime'
 import { currentPlayerReleases } from '../../lib/text-game/player-library'
@@ -142,13 +143,8 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
   const inventory = projectAvgInventoryV1(store.runtimeState)
   const narrative = store.runtimeState.narrative
   const presentation = store.runtimeState.presentation
-  const node = narrative?.nodes.find(item => item.key === narrative.currentNodeKey)
-  const beats = useMemo(() => (narrative?.beats ?? []).filter(beat => beat.nodeKey === narrative?.currentNodeKey).sort((a, b) => a.order - b.order), [narrative])
-  const reachedBeatKey = presentation?.currentNodeKey === narrative?.currentNodeKey ? presentation?.currentBeatKey : null
-  const reachedIndex = reachedBeatKey ? beats.findIndex(beat => beat.beatKey === reachedBeatKey) : -1
-  const currentBeat = beats[reachedIndex + 1] ?? null
+  const { currentNode: node, currentBeat, choices } = useMemo(() => projectAvgPlaybackV1(narrative, presentation), [narrative, presentation])
   const hasCurrentBeat = currentBeat !== null
-  const choices = [...new Set(narrative?.visibleChoiceKeys ?? [])].map(key => narrative?.choices?.find(item => item.choiceKey === key)).filter((item): item is FrozenNarrativeChoice => !!item)
   const stage = presentation?.stage
   const currentCues = presentation?.cues.filter(cue => cue.beatKey === currentBeat?.beatKey) ?? []
   const beatIdentity = `${store.selectedSessionId}:${narrative?.lastEnteredNodeSequence}:${currentBeat?.beatKey ?? ''}`

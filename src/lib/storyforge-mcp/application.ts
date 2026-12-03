@@ -111,6 +111,7 @@ type ProductStartConsent = {
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
+type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -142,6 +143,7 @@ interface PendingRequest {
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
+  avgAction?: AvgActionConsent
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -177,6 +179,7 @@ export interface McpApproval {
   productStart?: ProductStartConsent
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
+  avgAction?: AvgActionConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   sharing?: PackageConsent
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -247,7 +250,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model && { model: model.model, provider: model.provider, destination: model.destination },
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -281,6 +284,7 @@ export class McpApplication {
       productStart,
       productPublish,
       productRuntime,
+      avgAction,
       appearance,
       sharing,
       file: file && filePreview(file),
@@ -442,6 +446,11 @@ export class McpApplication {
         case 'storyforge_product_runtime_get': {
           const { readMcpRuntime } = await import('./runtime')
           result = { state: 'available', result: await readMcpRuntime(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_avg_player_view': {
+          const { readMcpAvgPlayback } = await import('./avg-player')
+          result = { state: 'available', result: await readMcpAvgPlayback(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_product_production_list': {
@@ -636,6 +645,11 @@ export class McpApplication {
     if (row.name === 'storyforge_product_runtime_create') {
       const { recoverMcpRuntimeCreation } = await import('./runtime')
       const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
+      const { recoverMcpAvgAction } = await import('./avg-player')
+      const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
@@ -1018,6 +1032,12 @@ export class McpApplication {
       pending.productRuntime = { productType: release.productType, releaseLabel: release.label, releaseHash: release.contentHash,
         runtimeSourceHash, worldGroupId: command.args.worldGroupId }
     }
+    if (command.name === 'storyforge_avg_player_action') {
+      const { checkMcpAvgAction } = await import('./avg-player')
+      const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.avgAction = { text, scene: view.scene?.title, baseSequence: view.baseSequence, action: command.args.action.type }
+    }
     if (command.name === 'storyforge_product_production_control') {
       const { checkMcpProductionRevision } = await import('./production')
       const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -1152,6 +1172,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(command.name === 'storyforge_product_production_run' ? { nativeBuildId: command.args.buildId } : {}),
+      ...(command.name === 'storyforge_avg_player_action' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
         ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
@@ -1177,7 +1198,7 @@ export class McpApplication {
       const row = await readMcpReceipt(this.auth.scopeKey, id)
       const direct = issue(error)
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid
-        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId
+        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
@@ -1556,6 +1577,10 @@ export class McpApplication {
     if (command.name === 'storyforge_product_runtime_create') {
       const { createMcpRuntime } = await import('./runtime')
       return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_player_action') {
+      const { applyMcpAvgAction } = await import('./avg-player')
+      return { state: 'committed', result: await applyMcpAvgAction(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_product_production_control') {
       const { controlMcpProduction } = await import('./production')

@@ -140,6 +140,9 @@ export interface McpToolArguments {
   storyforge_product_runtime_list: { beforeSessionId?: number }
   storyforge_product_runtime_get: { sessionId: number }
   storyforge_product_runtime_create: RequestKey & Release & { title: string; worldGroupId?: number }
+  storyforge_avg_player_view: { sessionId: number }
+  storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
+    action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {

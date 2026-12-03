@@ -1741,7 +1741,7 @@ async function commitNarrativeChoiceWithState(input: {
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
-}): Promise<NarrativeChoiceCommitResultV1> {
+}, assertCommitAuthority?: () => Promise<void>): Promise<NarrativeChoiceCommitResultV1> {
   input = { ...input };
   const commandId = normalizeCommandId(input.commandId);
   const choiceKey = input.choiceKey.trim();
@@ -1782,8 +1782,10 @@ async function commitNarrativeChoiceWithState(input: {
   return db.transaction(
     "rw",
     [db.productRuntimeSessions, db.productRuntimeEvents,
+      ...(assertCommitAuthority ? [db.projects] : []),
       ...(frozen ? [db.productReleases, db.productBuilds, db.productProductions, db.productProductionBriefs] : [])],
     async () => {
+      if (assertCommitAuthority) await assertCommitAuthority();
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session) throw new Error("产品运行会话不存在。");
       const prior = await db.productRuntimeEvents
@@ -1919,6 +1921,7 @@ async function commitNarrativeChoiceWithState(input: {
       await db.productRuntimeSessions.update(input.sessionId, {
         updatedAt: lastEvent.createdAt,
       });
+      if (assertCommitAuthority) await assertCommitAuthority();
       return { event, state: projected, appendedEvents };
     },
   );
@@ -1930,8 +1933,8 @@ export async function commitNarrativeChoiceWithStateV1(input: {
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
-}): Promise<NarrativeChoiceCommitResultV1> {
-  return commitNarrativeChoiceWithState(input);
+}, assertCommitAuthority?: () => Promise<void>): Promise<NarrativeChoiceCommitResultV1> {
+  return commitNarrativeChoiceWithState(input, assertCommitAuthority);
 }
 
 export async function commitNarrativeChoice(input: {

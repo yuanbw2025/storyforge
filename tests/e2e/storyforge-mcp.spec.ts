@@ -881,6 +881,40 @@ test('MCP publishes the verified native product Build and exports its real relea
       state: 'committed', operationId: create.operationId, result: instance.result,
     })
     expect((await invoke(client, 'product_runtime_list')).result?.sessions).toMatchObject([{ sessionId: instance.result?.sessionId, source: { releaseId } }])
+    const sessionId = instance.result?.sessionId
+    const firstScreen = (await invoke(client, 'avg_player_view', { sessionId })).result!
+    expect(firstScreen).toMatchObject({ runtimeSourceHash: publishArgs.expectedPackageHash, beat: { key: 'beat.opening', canAdvance: true }, choices: [] })
+    const beat = (firstScreen.beat as { key: string; text: string }).key
+    const head = { sessionId, baseSequence: firstScreen.baseSequence, baseStateHash: firstScreen.baseStateHash }
+    expect(await invoke(client, 'avg_player_action', { ...head, action: { type: 'reach-beat', beatKey: 'hidden.beat' }, requestKey: 'skip-avg-beat-forbidden' }))
+      .toMatchObject({ state: 'conflict' })
+    const advance = await invoke(client, 'avg_player_action', { ...head, action: { type: 'reach-beat', beatKey: beat }, requestKey: 'advance-native-avg-beat' })
+    expect(advance.state).toBe('awaiting_author')
+    expect((await invoke(client, 'avg_player_view', { sessionId })).result?.baseSequence).toBe(head.baseSequence)
+    await approve()
+    const advanced = await waitForOperation(client, advance.operationId!, 'committed')
+    expect(advanced.result).toMatchObject({ eventType: 'presentation.beat.reached', beat: null, choices: expect.any(Array) })
+    const visible = ((advanced.result?.choices ?? []) as Array<{ key: string; available: boolean }>).find(choice => choice.available)
+    expect(visible?.key).toEqual(expect.any(String))
+    const choice = { type: 'choose', choiceKey: visible!.key }
+    expect(await invoke(client, 'avg_player_action', { ...head, action: choice, requestKey: 'stale-avg-choice-head' })).toMatchObject({ state: 'conflict' })
+    const select = await invoke(client, 'avg_player_action', {
+      sessionId, baseStateHash: advanced.result?.baseStateHash, baseSequence: advanced.result?.baseSequence, action: choice, requestKey: 'choose-native-avg-branch',
+    })
+    await approve()
+    const selected = await waitForOperation(client, select.operationId!, 'committed')
+    expect(selected.result).toMatchObject({ eventType: 'narrative.choice.committed', runtimeSourceHash: publishArgs.expectedPackageHash })
+    expect(selected.result?.scene).not.toEqual(firstScreen.scene)
+    await simulateMcpReplyLoss(page, select.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: select.operationId })).toMatchObject({
+      state: 'committed', result: { eventSequence: selected.result?.eventSequence, scene: selected.result?.scene },
+    })
+    const checkpoint = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productRuntimeCheckpoints.where('sessionId').equals(id).last()
+    }, sessionId as number)
+    expect(checkpoint?.name).toMatch(/^自动 · /)
   } finally {
     await client.close()
   }
