@@ -296,6 +296,9 @@ export function importSourceTranslationResults(table, plan, result, options = {}
       || review.role === 'preview-document-description'
       && review.sourceEvidence.purpose === 'localized-static-preview-document-description'
       && review.sourceEvidence.path === 'ui-preview/src/workspaces.tsx'
+      || review.role === 'documented-service-identities'
+      && review.sourceEvidence.purpose === 'documented-discontinued-service-identities'
+      && review.sourceEvidence.path === 'website-docs/guides/qqbot.md'
     if (!task || reviewedRoles.has(task.id) || review.sourceHash !== task.sourceHash
       || typeof translation !== 'string' || review.translationHash !== sha(translation)
       || !reviewedRole

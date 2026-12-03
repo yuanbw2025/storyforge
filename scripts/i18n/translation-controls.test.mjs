@@ -277,6 +277,25 @@ test('reviewed illustrative project folders translate only the example leaf and 
   }
 })
 
+test('reviewed historical service identities retain only the exact quoted account and search literals', () => {
+  const guide = readFileSync(new URL('../../website-docs/guides/qqbot.md', import.meta.url), 'utf8')
+  assert.ok(guide.includes('已停用的历史功能'))
+  const source = guide.split('\n').find(line => line.startsWith('在 QQ 输入框输入 '))
+  assert.ok(source)
+  for (const [targetLocale, open, close] of [['en', '“', '”'], ['fr', '«', '»'], ['de', '„', '“'], ['it', '«', '»'], ['es', '«', '»']]) {
+    const target = `Type \`@\`, select **${open}故事熔炉bot${close}**; search ${open}故事${close} or ${open}熔炉${close}, then enter a question.`
+    const options = { targetLocale, sourceRole: 'documented-service-identities' }
+    assert.equal(validateSourceTranslation(source, target, { targetLocale }).valid, false)
+    assert.equal(validateSourceTranslation(source, target, options).valid, true)
+    for (const changed of [target.replace('故事熔炉bot', 'StoryForgebot'), target.replace(open + '故事' + close, open + '故事集' + close),
+      target.replace(open + '熔炉' + close, ''), target + ' ' + open + '故事' + close, target + ' 请输入问题', source]) {
+      assert.equal(validateSourceTranslation(source, changed, options).valid, false)
+    }
+  }
+  assert.equal(validateSourceTranslation('按钮“故事”', 'Button “故事”', { targetLocale: 'en', sourceRole: 'documented-service-identities' }).valid, false)
+  assert.equal(validateSourceTranslation(null, 'Text', { targetLocale: 'en', sourceRole: 'documented-service-identities' }).valid, false)
+})
+
 test('reviewed baseline command examples translate placeholders while preserving executable tokens and other code', () => {
   const guide = readFileSync(new URL('../../docs/ENGINEERING-QUALITY-STANDARD.md', import.meta.url), 'utf8')
   const command = guide.match(/`npm run check:engineering -- --capture-baseline [^`\r\n]+`/)?.[0]

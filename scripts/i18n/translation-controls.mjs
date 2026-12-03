@@ -366,9 +366,9 @@ export function inspectSourceMessage(source) {
 
 // Only project translation results reach this check. Exempt exact, source-bound
 // machine occurrences, never all matching source characters or all JSON text.
-function inspectTargetHan(source, translated, expected, actual, errors, reviews) {
+function inspectTargetHan(source, translated, expected, actual, errors, reviews, reviewedIdentityRanges = []) {
   const sourceExamples = jsonExamples(source, []), targetExamples = jsonExamples(translated, [])
-  const allowed = [], ambiguous = []
+  const allowed = [...reviewedIdentityRanges], ambiguous = []
   const permit = (example, node) => allowed.push([example.positions?.[node.start].start ?? node.start,
     example.positions?.[node.end - 1].end ?? node.end])
   for (const [index, example] of targetExamples.entries()) {
@@ -455,6 +455,31 @@ function reviewedExampleViews(source, translated, role) {
   return null
 }
 
+function reviewedServiceIdentityRanges(source, translated) {
+  if (typeof source !== 'string' || typeof translated !== 'string') return null
+  const pairs = [['“', '”'], ['"', '"'], ['«', '»'], ['„', '“'], ['‘', '’'], ["'", "'"]]
+  const quoted = (value, token) => {
+    const ranges = new Map()
+    for (const [open, close] of pairs) {
+      // Both delimiters and tokens are closed literals from the historical
+      // account instructions, never caller-supplied regular expressions.
+      const pattern = new RegExp(open + '[ \\t\\u00a0\\u202f]*' + token + '[ \\t\\u00a0\\u202f]*' + close, 'gu')
+      for (const match of value.matchAll(pattern)) {
+        const start = match.index + match[0].indexOf(token)
+        ranges.set(start, [start, start + token.length])
+      }
+    }
+    return [...ranges.values()]
+  }
+  const ranges = []
+  for (const token of ['故事熔炉bot', '故事', '熔炉']) {
+    const before = quoted(source, token), after = quoted(translated, token)
+    if (before.length !== 1 || after.length !== 1) return null
+    ranges.push(after[0])
+  }
+  return ranges
+}
+
 /** A result can pass only when exact known controls agree and neither side has
  * unresolved syntax/ownership. Optional targetLocale additionally rejects Han
  * leakage in project translations; this does not detect or constrain author input.
@@ -464,9 +489,13 @@ export function validateSourceTranslation(source, translated, options = {}) {
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
-  let filename = false, exampleViews
+  let filename = false, exampleViews, reviewedIdentityRanges = []
   if (options?.sourceRole !== undefined) {
-    if (['example-project-directory', 'engineering-baseline-command-example', 'preview-document-description'].includes(options.sourceRole)) {
+    if (options.sourceRole === 'documented-service-identities') {
+      const ranges = reviewedServiceIdentityRanges(source, translated)
+      if (ranges) reviewedIdentityRanges = ranges
+      else errors.push({ code: 'MESSAGE_REVIEWED_SERVICE_IDENTITIES_CHANGED' })
+    } else if (['example-project-directory', 'engineering-baseline-command-example', 'preview-document-description'].includes(options.sourceRole)) {
       exampleViews = reviewedExampleViews(source, translated, options.sourceRole)
       if (!exampleViews) errors.push({ code: 'MESSAGE_REVIEWED_EXAMPLE_CHANGED' })
     } else if (['download-filename', 'preview-filename', 'import-filename'].includes(options.sourceRole)) {
@@ -494,7 +523,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => !['targetLocale', 'sourceRole'].includes(key))) errors.push({ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' })
   else if (options.targetLocale !== undefined) {
     if (!['zh-CN', 'en', 'fr', 'de', 'it', 'es'].includes(options.targetLocale)) errors.push({ code: 'MESSAGE_TARGET_LOCALE_INVALID' })
-    else if (options.targetLocale !== 'zh-CN' && typeof source === 'string' && typeof translated === 'string') inspectTargetHan(source, translated, expected, actual, errors, reviews)
+    else if (options.targetLocale !== 'zh-CN' && typeof source === 'string' && typeof translated === 'string') inspectTargetHan(source, translated, expected, actual, errors, reviews, reviewedIdentityRanges)
   }
   const reviewRequired = expected.reviewRequired || actual.reviewRequired && (actual.reviews.length === 0 || actualReviews.length > 0) || reviews.length > 0
   return freeze({ valid: errors.length === 0 && !reviewRequired, errors, reviewRequired, reviews })
