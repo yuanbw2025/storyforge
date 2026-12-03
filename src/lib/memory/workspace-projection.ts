@@ -43,7 +43,7 @@ import type {
   WorkspaceSyncReceiptV1,
   World,
 } from '../types'
-import type { WorkspacePackageRestoreReceiptV1 } from '../types/memory-engineering'
+import type { WorkspacePackageRestoreIdentityV1, WorkspacePackageRestorePendingV1, WorkspacePackageRestoreReceiptV1 } from '../types/memory-engineering'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { resolveWorkspaceOwnership } from '../workspace/ownership'
 import {
@@ -1902,25 +1902,65 @@ type RestoredWorkspaceV1 = { projectId: number; report: WorkspaceSelfCheckReport
 interface WorkspacePackageCommitV1 {
   operationId: string
   sourceSha256: string
+  recoverOperationId?: string
   assertCommitAuthority: () => void
+}
+
+const PACKAGE_RECOVERY_PATH = '.storyforge/recovery/project.json'
+
+function readWorkspaceRecoveryBindingV1(projectId: number) {
+  return db.workspaceDocuments.where('[projectId+relativePath]').equals([projectId, PACKAGE_RECOVERY_PATH]).first()
+}
+
+export async function readPendingWorkspacePackageRestoreV1(workspaceUid: string, identity: WorkspacePackageRestoreIdentityV1) {
+  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
+  if (project?.id == null) return undefined
+  const binding = await readWorkspaceRecoveryBindingV1(project.id)
+  const pending = binding?.restorePending
+  if (binding?.workspaceUid !== workspaceUid || !pending || binding.restoreReceipt
+    || pending.operationId !== identity.operationId || pending.packageHash !== identity.packageHash
+    || pending.sourceSha256 !== identity.sourceSha256) return undefined
+  return { projectId: project.id, pending }
 }
 
 async function restoreWorkspaceFromSourceV1(
   root: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
   options?: { packageHash: string; workspaceUid: string; authority?: WorkspacePackageCommitV1 },
 ): Promise<RestoredWorkspaceV1> {
-  const startedAt = Date.now()
   const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(root, options?.workspaceUid)
-  if (await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
+  const authority = options?.authority
+  const identity = options && authority ? {
+    operationId: authority.recoverOperationId ?? authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
+  } : undefined
+  const resumed = authority?.recoverOperationId && identity ? await readPendingWorkspacePackageRestoreV1(workspaceUid, identity) : undefined
+  if (authority?.recoverOperationId && !resumed) throw new Error('[memory-workspace] 未找到与所选工作区包完全一致的待核对恢复')
+  if (!resumed && await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
     throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
   }
+  const startedAt = resumed?.pending.startedAt ?? Date.now()
+  const pending: WorkspacePackageRestorePendingV1 | undefined = identity && { ...identity, startedAt }
   const originalProject = backup.project as Project
+  const projectTimestamps = { name: originalProject.name, createdAt: originalProject.createdAt, updatedAt: originalProject.updatedAt }
+  const manifestById = new Map(manifest.documents.map(entry => [entry.documentId, entry]))
+  const buildBinding = (projectId: number, binding: PortableWorkspaceBindingV1, recordId: number): WorkspaceDocumentBindingV1 => {
+    const entry = manifestById.get(binding.documentId)
+    if (!entry || entry.relativePath !== binding.relativePath || entry.canonicalHash !== binding.canonicalHash) {
+      throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
+    }
+    return {
+      projectId, workspaceUid, documentId: binding.documentId, documentKind: binding.documentKind, tableName: binding.tableName, recordId,
+      ...(binding.worldCode ? { worldCode: binding.worldCode } : {}),
+      ...(binding.workCode ? { workCode: binding.workCode } : {}),
+      relativePath: binding.relativePath, codec: entry.codec, editPolicy: entry.editPolicy, schemaVersion: binding.schemaVersion,
+      baselineCanonicalHash: binding.canonicalHash, databaseCanonicalHash: binding.canonicalHash, fileCanonicalHash: binding.canonicalHash,
+      lastSyncRevision: manifest.revision, createdAt: startedAt, updatedAt: startedAt,
+    }
+  }
+  const recovery = portableBindings.find(binding => binding.relativePath === PACKAGE_RECOVERY_PATH
+    && binding.documentKind === 'recovery-capsule' && binding.tableName === '__recovery__')
+  if (pending && !recovery) throw new Error('[memory-workspace] 未找到原生恢复胶囊绑定')
   const finalizeRestore = async (projectId: number): Promise<RestoredWorkspaceV1> => {
-    await db.projects.update(projectId, {
-      name: originalProject.name,
-      createdAt: originalProject.createdAt,
-      updatedAt: originalProject.updatedAt,
-    })
+    if (!pending) await db.projects.update(projectId, projectTimestamps)
     await resolveWorkspaceOwnership(projectId)
     const [worlds, works] = await Promise.all([
       db.worlds.where('projectId').equals(projectId).toArray(),
@@ -1928,41 +1968,26 @@ async function restoreWorkspaceFromSourceV1(
     ])
     const worldsByCode = new Map(worlds.map(world => [world.code, world]))
     const worksByCode = new Map(works.map(work => [work.code!, work]))
-    const manifestById = new Map(manifest.documents.map(entry => [entry.documentId, entry]))
-    const now = Date.now()
     const restoredBindings: WorkspaceDocumentBindingV1[] = []
     for (const binding of portableBindings) {
-      const manifestEntry = manifestById.get(binding.documentId)
-      if (!manifestEntry
-        || manifestEntry.relativePath !== binding.relativePath
-        || manifestEntry.canonicalHash !== binding.canonicalHash) {
-        throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
-      }
       const recordId = await restoredRecordIdForBindingV1({
         projectId, root, binding, worldsByCode, worksByCode,
       })
-      restoredBindings.push({
-        projectId,
-        workspaceUid,
-        documentId: binding.documentId,
-        documentKind: binding.documentKind,
-        tableName: binding.tableName,
-        recordId,
-        ...(binding.worldCode ? { worldCode: binding.worldCode } : {}),
-        ...(binding.workCode ? { workCode: binding.workCode } : {}),
-        relativePath: binding.relativePath,
-        codec: manifestEntry.codec,
-        editPolicy: manifestEntry.editPolicy,
-        schemaVersion: binding.schemaVersion,
-        baselineCanonicalHash: binding.canonicalHash,
-        databaseCanonicalHash: binding.canonicalHash,
-        fileCanonicalHash: binding.canonicalHash,
-        lastSyncRevision: manifest.revision,
-        createdAt: now,
-        updatedAt: now,
-      })
+      restoredBindings.push(buildBinding(projectId, binding, recordId))
     }
-    await db.workspaceDocuments.bulkAdd(restoredBindings)
+    if (!pending) await db.workspaceDocuments.bulkAdd(restoredBindings)
+    else await db.transaction('rw', db.workspaceDocuments, async () => {
+      const staged = await readWorkspaceRecoveryBindingV1(projectId)
+      assertSameRestoreValueV1(pending, staged?.restorePending, '待恢复核对身份')
+      const remaining = new Map(restoredBindings.map(binding => [binding.relativePath, binding]))
+      const existing = await db.workspaceDocuments.where('projectId').equals(projectId).toArray()
+      for (const { id: _id, restorePending: _pending, ...binding } of existing) {
+        assertSameRestoreValueV1(remaining.get(binding.relativePath), binding, '恢复绑定原件')
+        remaining.delete(binding.relativePath)
+      }
+      if (remaining.size) await db.workspaceDocuments.bulkAdd([...remaining.values()])
+      authority?.assertCommitAuthority()
+    })
     const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
     const divergent = report.plan.items.filter(item => item.changeKind !== 'clean')
     if (report.summary.clean !== restoredBindings.length || divergent.length) {
@@ -2049,37 +2074,39 @@ async function restoreWorkspaceFromSourceV1(
     }
     return { projectId, report, reboundHarnessRunCount: 0 }
   }
-  const authority = options?.authority
-  let projectId: number | null = null
+  let projectId = resumed?.projectId ?? null
   try {
-    projectId = await importProjectJSON(backup, {
-      finalizeInTransaction: authority ? async id => {
+    projectId ??= await importProjectJSON(backup, {
+      finalizeInTransaction: authority && pending && recovery ? async id => {
         if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) {
           throw new Error('[memory-workspace] 恢复期间出现相同工作区身份，未创建项目')
         }
+        authority.assertCommitAuthority()
+        await db.projects.update(id, projectTimestamps)
+        await db.workspaceDocuments.add({ ...buildBinding(id, recovery, id), restorePending: pending })
         authority.assertCommitAuthority()
       } : undefined,
     })
     authority?.assertCommitAuthority()
     const actual = await finalizeRestore(projectId)
-    if (options && authority) {
+    if (authority && pending && identity) {
       const id = projectId
       await db.transaction('rw', db.projects, db.workspaceDocuments, async () => {
         if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 工作区身份已改变')
-        const recoveryBinding = await db.workspaceDocuments.where('[projectId+relativePath]')
-          .equals([id, '.storyforge/recovery/project.json']).first()
+        const recoveryBinding = await readWorkspaceRecoveryBindingV1(id)
         if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 未找到本次恢复后的原生绑定')
+        assertSameRestoreValueV1(pending, recoveryBinding.restorePending, '最终恢复核对身份')
         const restoreReceipt: WorkspacePackageRestoreReceiptV1 = {
-          operationId: authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
+          ...identity, ...(resumed ? { completionOperationId: authority.operationId } : {}),
           planHash: actual.report.plan.planHash, cleanDocuments: actual.report.summary.clean, reboundHarnessRunCount: actual.reboundHarnessRunCount,
         }
-        if (await db.workspaceDocuments.update(recoveryBinding.id, { restoreReceipt }) !== 1) throw new Error('[memory-workspace] 恢复凭据未写入')
+        if (await db.workspaceDocuments.update(recoveryBinding.id, { restorePending: undefined, restoreReceipt }) !== 1) throw new Error('[memory-workspace] 恢复凭据未写入')
         authority.assertCommitAuthority()
       })
     }
     return actual
   } catch (error) {
-    if (projectId != null) await cascadeDeleteProject(projectId)
+    if (projectId != null && !resumed) await cascadeDeleteProject(projectId)
     throw error
   }
 }

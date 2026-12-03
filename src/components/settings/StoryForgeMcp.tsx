@@ -421,7 +421,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'workspace-package' ? <>
         <p>{approval.file.preview.fileCount.toLocaleString()} {zh ? '个文件' : 'files'} · {approval.file.preview.recordCount.toLocaleString()} {zh ? '份绑定文档' : 'bound documents'}</p>
         <p className="break-all">{zh ? '工作区身份' : 'Workspace identity'} · <code>{approval.file.preview.workspaceUid}</code></p>
-        {approval.file.preview.alreadyExists && <p role="alert">{zh ? '此工作区已存在。可在工作区列表打开原作品。' : 'This workspace already exists. Open it from the workspace list.'}</p>}
+        {approval.file.preview.resuming
+          ? <p>{zh ? '续验上次导入的这个工作区。应用将核对原始文件及现有数据。'
+            : 'Verify the interrupted restore against the original file and the existing workspace.'}</p>
+          : approval.file.preview.alreadyExists && <p role="alert">{zh ? '此工作区已存在。可在工作区列表打开原作品。' : 'This workspace already exists. Open it from the workspace list.'}</p>}
       </> : approval.file.kind === 'world-package' ? <>
         <p>{attachingSource
           ? (zh ? '保存原始分享包和来源回执。' : 'Store the original package and its source receipt.')
@@ -465,7 +468,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate(approval.shortNovel!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
-        (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists)}
+        (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}

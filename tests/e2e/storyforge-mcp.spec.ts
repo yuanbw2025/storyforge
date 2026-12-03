@@ -330,6 +330,42 @@ test('MCP restores the verified portable workspace package only for its missing 
     expect(await invoke(client, 'project_import_workspace_package', { requestKey })).toMatchObject({
       operationId: requested.operationId, state: 'committed', result: committed.result,
     })
+
+    await page.evaluate(async ({ projectId, originalOperationId, packageHash, sourceSha256 }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.transaction('rw', db.workspaceDocuments, async () => {
+        const bindings = await db.workspaceDocuments.where('projectId').equals(projectId).toArray()
+        const recovery = bindings.find(item => item.documentKind === 'recovery-capsule')
+        const chapter = bindings.find(item => item.tableName === 'chapters')
+        if (!recovery?.id || !recovery.restoreReceipt || !chapter?.id) throw new Error('Expected the native bindings from the first restore.')
+        await db.workspaceDocuments.update(recovery.id, {
+          restoreReceipt: undefined,
+          restorePending: { operationId: originalOperationId, packageHash, sourceSha256, startedAt: recovery.createdAt },
+        })
+        await db.workspaceDocuments.delete(chapter.id)
+      })
+    }, { projectId: restored.projectId, originalOperationId: requested.operationId!, packageHash: native.package.packageHash, sourceSha256: digest })
+    expect(await invoke(client, 'operation_get', { operationId: requested.operationId })).toMatchObject({
+      state: 'needs_verification', result: { recoverOperationId: requested.operationId, sourceSha256: digest },
+    })
+    const recovery = await invoke(client, 'project_import_workspace_package', { recoverOperationId: requested.operationId, requestKey: 'resume-interrupted-native-restore' })
+    expect(recovery).toMatchObject({ state: 'awaiting_author' })
+    await input.setInputFiles({ ...file, buffer: Buffer.concat([file.buffer, Buffer.from(' ')]) })
+    await expect(dialog.getByRole('alert')).toContainText('does not match the exact interrupted restore')
+    await expect(approve).toBeDisabled()
+    await input.setInputFiles(file)
+    await expect(dialog.getByText('续验上次导入的这个工作区。', { exact: false })).toBeVisible()
+    await approve.click()
+    const verified = await waitForOperation(client, recovery.operationId!, 'committed')
+    expect(verified.result).toMatchObject({ workspace: { projectId: restored.projectId, workspaceUid: native.workspaceUid }, sourceSha256: digest })
+    await simulateMcpReplyLoss(page, recovery.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: recovery.operationId })).toMatchObject({
+      state: 'committed', operationId: recovery.operationId, result: verified.result,
+    })
+    expect(await invoke(client, 'operation_get', { operationId: requested.operationId })).toMatchObject({
+      state: 'committed', operationId: requested.operationId, result: verified.result,
+    })
   } finally { await client.close() }
 })
 

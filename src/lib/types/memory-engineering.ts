@@ -73,16 +73,26 @@ export interface WorkspaceDocumentBindingV1 extends WorkspaceDocumentHashTripleV
   fileLastModified?: number
   lastSyncRevision: number
   lastSyncRunId?: number
+  /** Exact original local package while its imported documents await verification. */
+  restorePending?: WorkspacePackageRestorePendingV1
   /** Local receipt on the recovery binding, written only when the restore verifies. */
   restoreReceipt?: WorkspacePackageRestoreReceiptV1
   createdAt: number
   updatedAt: number
 }
 
-export interface WorkspacePackageRestoreReceiptV1 {
+export interface WorkspacePackageRestoreIdentityV1 {
   operationId: string
   sourceSha256: string
   packageHash: string
+}
+
+export interface WorkspacePackageRestorePendingV1 extends WorkspacePackageRestoreIdentityV1 {
+  startedAt: number
+}
+
+export interface WorkspacePackageRestoreReceiptV1 extends WorkspacePackageRestoreIdentityV1 {
+  completionOperationId?: string
   planHash: string
   cleanDocuments: number
   reboundHarnessRunCount: number

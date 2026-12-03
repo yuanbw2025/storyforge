@@ -709,7 +709,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   { table: db.workspaceDocuments, name: 'workspaceDocuments', owner: 'project', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,
-    note: 'MEMORY-1 文件文档绑定与三方基线；恢复绑定可保存本机工作区包凭据，不复制领域正文' },
+    note: 'MEMORY-1 文件文档绑定与三方基线；恢复绑定可保存本机待核对身份和最终凭据，不复制领域正文' },
 
   { table: db.worldRevisions, name: 'worldRevisions', owner: 'project', exportable: true, exportIdField: true,
     portableData: { kind: 'world-revision-origin' },

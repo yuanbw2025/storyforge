@@ -585,10 +585,13 @@ export class McpApplication {
     }
     if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
-        const { readMcpWorkspacePackageImport } = await import('./workspace-package')
+        const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
         const actual = await readMcpWorkspacePackageImport(row.nativeWorkspaceUid, row.nativeWorkspacePackageHash,
           row.nativeSourceSha256, row.id).catch(() => undefined)
         if (actual) return { state: 'committed', operationId: row.id, result: actual }
+        const staged = await readMcpPendingWorkspacePackage(row.nativeWorkspaceUid, row.nativeWorkspacePackageHash,
+          row.nativeSourceSha256, row.id).catch(() => undefined)
+        if (staged) return { state: 'needs_verification', operationId: row.id, result: staged }
       }
     } else if (row.nativeWorkspaceUid && row.name === 'storyforge_work_world_derive') {
       const { readMcpDerivedWorld } = await import('./derivation')
@@ -1000,7 +1003,8 @@ export class McpApplication {
         prepared = await prepareMcpBackup(file)
         break
       case 'storyforge_project_import_workspace_package':
-        prepared = await (await import('./workspace-package')).prepareMcpWorkspacePackage(file, this.auth.signal)
+        if (pending.command.name !== 'storyforge_project_import_workspace_package') throw mcpUnavailable()
+        prepared = await (await import('./workspace-package')).prepareMcpWorkspacePackage(file, this.auth.signal, pending.command.args.recoverOperationId)
         break
       case 'storyforge_project_import_world_package':
       case 'storyforge_world_source_attach':
