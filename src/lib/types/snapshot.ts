@@ -1,3 +1,5 @@
+import type { CharacterRoleWeight } from './character'
+
 export interface SnapshotAuthorEditReceiptV1 {
   operationId: string
   worldId: number
@@ -7,6 +9,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   postStateHash: string
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
+  characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

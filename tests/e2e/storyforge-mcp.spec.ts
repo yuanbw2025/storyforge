@@ -3544,6 +3544,72 @@ test('MCP generates native story core candidates with original replies and exact
   } finally { await client.close() }
 })
 
+test('MCP saves original character records and rejects outdated or foreign character changes', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const current = await createFixture(page, 'independent-work', '北岸作者世界')
+  const foreign = await createFixture(page, 'world-engine', '彼岸世界')
+  const locations = await page.evaluate(async ({ here, elsewhere }) => {
+    const path = '/storyforge/src/stores/location.ts'
+    const { useLocationStore } = await import(path) as typeof import('../../src/stores/location')
+    const defaults = { tags: '[]', description: '', significance: '', parentId: null, sortOrder: 0 }
+    const mine = await useLocationStore.getState().addLocation({ ...defaults, projectId: here, name: '北岸灯塔' })
+    const other = await useLocationStore.getState().addLocation({ ...defaults, projectId: elsewhere, name: '外部灯塔' })
+    return { mine, other }
+  }, { here: current.projectId, elsewhere: foreign.projectId })
+  await page.goto('./home/settings?project=' + current.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const status = async () => (await invoke(client, 'character_list')).result as { expectedRevision: string;
+      characters: { characterId: number; expectedRevision: string; roleWeight: string }[] }
+    const args = { expectedRevision: (await status()).expectedRevision, name: '守潮人',
+      axes: { roleWeight: 'npc', moralAxis: 'good', orderAxis: 'lawful' } }
+    expect((await invoke(client, 'character_create', { ...args, requestKey: 'character-foreign-location', fields: { importantLocationId: locations.other } })).state).toBe('not_available')
+    const biography = '  每天换灯芯。\n潮落时守门。  '
+    const adding = await invoke(client, 'character_create', { ...args, requestKey: 'character-create-exact',
+      fields: { importantLocationId: locations.mine, background: biography, identity: '灯塔看守' } })
+    expect(adding.state, JSON.stringify(adding)).toBe('awaiting_author')
+    await expect(dialog.getByText(/北岸灯塔/)).toBeVisible()
+    expect((await status()).characters).toEqual([])
+    await approve()
+    const created = await waitForOperation(client, adding.operationId!, 'committed')
+    const [identity] = (await status()).characters
+    expect(created.result).toMatchObject({ characterId: identity.characterId, expectedRevision: identity.expectedRevision, action: 'create' })
+    expect(identity.roleWeight).toBe('npc')
+    await simulateMcpReplyLoss(page, adding.operationId!)
+    expect((await waitForOperation(client, adding.operationId!, 'committed')).result).toEqual(created.result)
+    const ref = { characterId: identity.characterId, expectedRevision: identity.expectedRevision }
+    expect((await invoke(client, 'character_update', { ...ref, requestKey: 'character-bypass-lifecycle', fields: { narrativeStatus: 'retired' } })).state).toBe('invalid_input')
+    const modify = await invoke(client, 'character_update', { ...ref, requestKey: 'character-stale-author', fields: { identity: '潜伏在灯塔的船工' } })
+    expect(modify.state).toBe('awaiting_author')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(id, { appearance: '戴着一顶褪色的船帽。' })
+    }, identity.characterId)
+    await approve()
+    await waitForOperation(client, modify.operationId!, 'conflict')
+    const [{ expectedRevision }] = (await status()).characters
+    const editing = await invoke(client, 'character_update', { ...ref, expectedRevision, requestKey: 'character-update-exact',
+      fields: { roleWeight: 'main', identity: '夜班灯塔看守', importantLocationId: null } })
+    expect(editing.state).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, editing.operationId!, 'committed')
+    expect(edited.result?.path).toContain('module=characters-main')
+    await simulateMcpReplyLoss(page, editing.operationId!)
+    expect((await waitForOperation(client, editing.operationId!, 'committed')).result).toEqual(edited.result)
+    const showing = await invoke(client, 'character_read', { ...ref, expectedRevision: edited.result?.expectedRevision, requestKey: 'character-original-read' })
+    expect(showing.state).toBe('awaiting_author')
+    await approve()
+    const original = await waitForOperation(client, showing.operationId!, 'completed')
+    const record = JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(record).toMatchObject({ id: identity.characterId, projectId: current.projectId, roleWeight: 'main', moralAxis: 'good',
+      orderAxis: 'lawful', identity: '夜班灯塔看守', importantLocationId: null, background: biography, appearance: '戴着一顶褪色的船帽。' })
+  } finally { await client.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

@@ -79,6 +79,10 @@ const locationChange = z.discriminatedUnion('type', [
 ])
 const locationRun = { runId: id, expectedLastSequence: id }
 const locationCandidate = { ...locationRun, candidateHash: hash }
+const characterFields = z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,79}$/),
+  z.union([z.string().max(100_000), z.boolean(), id, z.null()])).refine(fields => Object.keys(fields).length > 0 && Object.keys(fields).length <= 45)
+const characterAxes = z.strictObject({ roleWeight: z.enum(['main', 'secondary', 'npc', 'extra']),
+  moralAxis: z.enum(['good', 'neutral', 'evil']), orderAxis: z.enum(['lawful', 'neutral', 'chaotic']) })
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -343,6 +347,18 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
     'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
     { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
+  storyforge_character_list: tool(workspace, 'List native characters in the authorized World',
+    'Read saved character identities, role, axes and revision. Discover the native author-editable fields. Use nextAfterCharacterId for the next page.',
+    { afterCharacterId: id.optional() }, { readOnlyHint: true }),
+  storyforge_character_read: tool(workspace, 'Disclose one native character record',
+    'After author approval, return the original character record and its exact saved revision.',
+    { requestKey, characterId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_character_create: tool(author, 'Create a native character in the authorized World',
+    'Review the named character, role, two axes and supplied fields in StoryForge. Preserve a native snapshot and return the saved character identity.',
+    { requestKey, expectedRevision: hash, name: z.string().trim().min(1).max(300), axes: characterAxes, fields: characterFields.optional() }),
+  storyforge_character_update: tool(author, 'Edit author-controlled fields on one native character',
+    'Review the exact old and proposed fields. Confirm the original character revision and verify the native saved record. Lifecycle status uses a separate authoring action.',
+    { requestKey, characterId: id, expectedRevision: hash, fields: characterFields }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),
@@ -856,6 +872,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_text_replace_', ['independent.longform']],
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
+  ['storyforge_character_', mapProducts],
   ['storyforge_work_chapter_', novelProducts],
   ['storyforge_work_export_text', novelProducts],
   ['storyforge_work_world_', novelProducts],

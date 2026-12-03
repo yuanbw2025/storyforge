@@ -76,6 +76,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_location_read: '披露选定地点主档',
   storyforge_location_write: '核对并保存地点主档变更',
+  storyforge_character_read: '披露选定的角色主档',
+  storyforge_character_create: '核对并新建角色',
+  storyforge_character_update: '核对并保存角色主档',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -487,6 +490,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
+    </div>}
+    {approval.character && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.character.label}</p>
+      {approval.character.before && <div><p>{zh ? '已保存字段' : 'Saved fields'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.before, null, 2)}</pre></div>}
+      {approval.character.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
+      {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
+        <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.locationExtraction && <LocationExtractionReview extraction={approval.locationExtraction} zh={zh} />}

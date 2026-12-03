@@ -27,6 +27,8 @@ type LocationChange = { type: 'add'; parentId: number | null; fields: Partial<Lo
   | { type: 'remove'; locationId: number }
 type LocationRun = { runId: number; expectedLastSequence: number }
 type LocationCandidate = LocationRun & { candidateHash: string }
+type CharacterFields = Record<string, string | number | boolean | null>
+type CharacterAxes = Pick<import('../../src/lib/types/character').Character, 'roleWeight' | 'moralAxis' | 'orderAxis'>
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -145,6 +147,10 @@ export interface McpToolArguments {
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
     | { type: 'remove'; sceneId: string } }
+  storyforge_character_list: { afterCharacterId?: number }
+  storyforge_character_read: RequestKey & ExpectedRevision & { characterId: number }
+  storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
+  storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
   storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }

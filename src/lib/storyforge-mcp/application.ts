@@ -125,6 +125,7 @@ type FactConsent = {
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
 }
 type LocationConsent = import('./locations').LocationReview
+type CharacterConsent = import('./characters').CharacterReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
@@ -169,6 +170,8 @@ interface PendingRequest {
   prose?: ProseConsent
   fact?: FactConsent
   location?: LocationConsent
+  character?: CharacterConsent
+  characterApprovalHash?: string
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
@@ -223,6 +226,7 @@ export interface McpApproval {
   prose?: ProseConsent
   fact?: FactConsent
   location?: LocationConsent
+  character?: CharacterConsent
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   comic?: AdaptationActionConsent
@@ -319,7 +323,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, location, character, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -360,6 +364,7 @@ export class McpApplication {
       prose,
       fact,
       location,
+      character,
       locationExtraction,
       screenplay,
       comic,
@@ -495,6 +500,11 @@ export class McpApplication {
         case 'storyforge_location_list': {
           const { listMcpLocations } = await import('./locations')
           result = { state: 'available', result: await listMcpLocations(owner!, command.args.afterLocationId) }
+          break
+        }
+        case 'storyforge_character_list': {
+          const { listMcpCharacters } = await import('./characters')
+          result = { state: 'available', result: await listMcpCharacters(owner!, command.args.afterCharacterId) }
           break
         }
         case 'storyforge_location_extraction_status': {
@@ -751,6 +761,11 @@ export class McpApplication {
       const { recoverMcpLocationExtraction } = await import('./location-extraction')
       const result = await recoverMcpLocationExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_character_create' || row.name === 'storyforge_character_update') {
+      const { recoverMcpCharacterChange } = await import('./characters')
+      const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_location_write') {
       const { recoverMcpLocationChange } = await import('./locations')
@@ -1339,6 +1354,17 @@ export class McpApplication {
         decision: command.args.decision, draft: JSON.stringify(reviewed.payload, null, 2), replaceDownstream: reviewed.replaceDownstream,
         recovery: command.args.recoverOperationId !== undefined,
       }
+    }
+    if (command.name === 'storyforge_character_read') {
+      const { readMcpCharacter } = await import('./characters')
+      const character = await readMcpCharacter(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = { label: character.name, before: { roleWeight: character.roleWeight, moralAxis: character.moralAxis, orderAxis: character.orderAxis } }
+    }
+    if (command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update') {
+      const { previewMcpCharacterChange } = await import('./characters')
+      const { review, approvalHash } = await previewMcpCharacterChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.character = review
+      pending.characterApprovalHash = approvalHash
     }
     if (command.name === 'storyforge_location_read') {
       const { readMcpLocation } = await import('./locations')
@@ -1933,6 +1959,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_scene_outline_write'
         || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_location_write'
+        || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
@@ -2193,6 +2220,20 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_character_read') {
+      const { readMcpCharacter } = await import('./characters')
+      const row = await readMcpCharacter(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(row)], { type: 'application/json' })
+      return { state: 'completed', result: { characterId: row.id, expectedRevision: command.args.expectedRevision,
+        attachment: await this.attachments.add(blob, 'storyforge-character-' + row.id + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update') {
+      const { writeMcpCharacter } = await import('./characters')
+      if (!pending.characterApprovalHash) throw mcpUnavailable()
+      const result = await writeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_location_read') {
       const { readMcpLocation } = await import('./locations')
