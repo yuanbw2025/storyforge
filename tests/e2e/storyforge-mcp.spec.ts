@@ -3166,6 +3166,91 @@ test('MCP requires a separate author decision for native constitution conflicts'
   } finally { await client.close() }
 })
 
+test('MCP edits longform and independent World locations through the native tree and reference lifecycle', async ({ page }) => {
+  test.setTimeout(130_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '《北岸》')
+  const standalone = await createFixture(page, 'world-engine', '星岛')
+  await page.goto('./home/settings?project=' + longform.projectId)
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = async (client: Client) => {
+    const response = await invoke(client, 'location_list')
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    return response.result as { expectedRevision: string; locations: { locationId: number; name: string; parentId: number | null }[] }
+  }
+  async function write(client: Client, requestKey: string, change: object) {
+    const response = await invoke(client, 'location_write', { requestKey, expectedRevision: (await list(client)).expectedRevision, change })
+    expect(response.state, JSON.stringify(response)).toBe('awaiting_author')
+    return response.operationId!
+  }
+  const settle = async (client: Client, operationId: string) => {
+    await approve()
+    return (await waitForOperation(client, operationId, 'committed')).result as { locationId: number; expectedRevision: string }
+  }
+  const long = await connect(page, '授权操作当前工作区')
+  let port: number
+  try {
+    const add = await write(long, 'places-longform-add', { type: 'add', parentId: null,
+      fields: { name: '北岸港', tags: ['港口', '海湾'], description: '码头上有三盏灯。' } })
+    expect((await list(long)).locations).toEqual([])
+    const result = await settle(long, add)
+    port = result.locationId
+    expect((await list(long)).expectedRevision).toBe(result.expectedRevision)
+    const reveal = await invoke(long, 'location_read', { requestKey: 'places-longform-read', locationId: port, expectedRevision: result.expectedRevision })
+    expect(reveal.state).toBe('awaiting_author')
+    await approve()
+    const completed = await waitForOperation(long, reveal.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(long, completed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ id: port, projectId: longform.projectId, name: '北岸港', tags: '["港口","海湾"]', description: '码头上有三盏灯。' })
+    expect((await invoke(long, 'location_write', { requestKey: 'places-invalid-tags', expectedRevision: result.expectedRevision,
+      change: { type: 'edit', locationId: port, fields: { tags: ['港口', '港口'] } } })).state).toBe('invalid_input')
+  } finally { await long.close() }
+
+  await page.goto('./home/settings?project=' + standalone.projectId)
+  const world = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await list(world)).locations).toEqual([])
+    expect((await invoke(world, 'location_read', { requestKey: 'places-foreign-read', locationId: port,
+      expectedRevision: (await list(world)).expectedRevision })).state).toBe('not_available')
+    const root = await settle(world, await write(world, 'places-standalone-root', { type: 'add', parentId: null, fields: { name: '星岛群' } }))
+    const child = await settle(world, await write(world, 'places-standalone-child', { type: 'add', parentId: root.locationId, fields: { name: '灯塔' } }))
+    expect((await invoke(world, 'location_write', { requestKey: 'places-reject-cycle', expectedRevision: child.expectedRevision,
+      change: { type: 'move', locationId: root.locationId, parentId: child.locationId } })).state).toBe('conflict')
+    const editing = await write(world, 'places-standalone-edit', { type: 'edit', locationId: child.locationId, fields: { name: '长明灯塔' } })
+    await settle(world, editing)
+    const moved = await write(world, 'places-standalone-move', { type: 'move', locationId: child.locationId, parentId: null })
+    const movedResult = await settle(world, moved)
+    await simulateMcpReplyLoss(page, moved)
+    expect((await waitForOperation(world, moved, 'committed')).result).toEqual(movedResult)
+    expect((await list(world)).locations).toContainEqual(expect.objectContaining({ locationId: child.locationId, name: '长明灯塔', parentId: null }))
+    await settle(world, await write(world, 'places-standalone-restore-parent', { type: 'move', locationId: child.locationId, parentId: root.locationId }))
+    const stale = await write(world, 'places-stale-delete-refs', { type: 'remove', locationId: root.locationId })
+    const characterId = await page.evaluate(async ({ projectId, locationId }) => {
+      const storePath = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(storePath) as typeof import('../../src/stores/character')
+      return useCharacterStore.getState().addCharacter({ projectId, name: '守灯人', roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+        isCrossWorld: false, background: '', relationships: '', homeWorldGroupId: null,
+        location: '保留原有作者地点描述', importantLocationId: locationId })
+    }, { projectId: standalone.projectId, locationId: child.locationId })
+    await approve()
+    await waitForOperation(world, stale, 'conflict')
+    const remove = await write(world, 'places-approved-delete-refs', { type: 'remove', locationId: root.locationId })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog.getByText(/守灯人/)).toBeVisible()
+    await expect(dialog.getByText(/长明灯塔/)).toBeVisible()
+    await approve()
+    const removed = await waitForOperation(world, remove, 'committed')
+    expect(removed.result).toMatchObject({ locationId: root.locationId, removedLocationIds: [root.locationId, child.locationId] })
+    expect((await list(world)).locations).toEqual([])
+    const preserved = await page.evaluate(async id => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return db.characters.get(id)
+    }, characterId)
+    expect(preserved).toMatchObject({ name: '守灯人', location: '保留原有作者地点描述', importantLocationId: null })
+  } finally { await world.close() }
+})
+
 test('MCP verifies native backup snapshots and restores the chosen revision as a separate workspace', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

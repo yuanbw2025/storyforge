@@ -67,6 +67,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_fact_read: '披露选定事实和来源证据',
   storyforge_fact_decide: '核对并处理选定的事实',
+  storyforge_location_read: '披露选定地点主档',
+  storyforge_location_write: '核对并保存地点主档变更',
   storyforge_work_chapter_after_candidate_adopt: '核对并采纳选定的章后整理条目',
   storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
@@ -313,6 +315,34 @@ function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpApproval
   </div>
 }
 
+const LOCATION_REVIEW_ACTIONS = {
+  read: ['披露地点', 'Disclose location'], add: ['新增地点', 'Add location'], edit: ['编辑地点', 'Edit location'],
+  move: ['移动地点', 'Move location'], remove: ['删除地点子树', 'Remove location subtree'],
+} as const
+const LOCATION_REVIEW_FIELDS = {
+  name: ['名称', 'Name'], tags: ['标签', 'Tags'], description: ['描述', 'Description'], significance: ['剧情作用', 'Story significance'],
+} as const
+
+function LocationChangeReview({ location, zh }: { location: NonNullable<McpApproval['location']>; zh: boolean }) {
+  const lang = zh ? 0 : 1
+  const fields = (values: NonNullable<typeof location.before> | NonNullable<typeof location.after>) =>
+    Object.entries(LOCATION_REVIEW_FIELDS).map(([key, labels]) => {
+      const value: unknown = Reflect.get(values, key)
+      return typeof value === 'string' && <div key={key}><dt>{labels[lang]}</dt><dd className="whitespace-pre-wrap">{value || '—'}</dd></div>
+    })
+  return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    <p className="font-medium">{LOCATION_REVIEW_ACTIONS[location.action][lang]} · {location.name}</p>
+    {(location.parent || location.root) && <p>{zh ? '目标上级' : 'Destination parent'} · {location.parent ?? (zh ? '根层级' : 'Root')}</p>}
+    {location.before && <dl>{fields(location.before)}</dl>}
+    {location.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p><dl>{fields(location.after)}</dl></div>}
+    {!!location.removedLocations?.length && <div><p>{zh ? '以下地点将被删除。' : 'These locations will be removed.'}</p>
+      <ul>{location.removedLocations.map(row => <li key={row.id}>#{row.id} · {row.name}</li>)}</ul></div>}
+    {!!location.links?.length && <div><p>{zh ? '原生生命周期会清理地点引用。' : 'The native lifecycle clears these location links.'}</p>
+      <ul>{location.links.map(link => <li key={link.table + ':' + link.recordId}>{link.table === 'characters'
+        ? (zh ? '角色' : 'Character') : (zh ? '词条' : 'Codex entry')} · #{link.recordId} · {link.name}</li>)}</ul></div>}
+  </div>
+}
+
 function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApproval['detailedScene']>; zh: boolean }) {
   const actions = { add: ['新增场景', 'Add scene'], edit: ['编辑场景', 'Edit scene'], remove: ['删除场景', 'Remove scene'] } as const
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -400,6 +430,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
     </div>}
+    {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.fact && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{approval.fact.subject} · {approval.fact.predicate} · {approval.fact.value}</p>
       {approval.fact.quote && <blockquote className="whitespace-pre-wrap">{approval.fact.quote}</blockquote>}

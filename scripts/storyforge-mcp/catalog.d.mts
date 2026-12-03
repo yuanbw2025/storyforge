@@ -17,6 +17,11 @@ type Candidate = WorldNode & { runId: number; candidateHash: string }
 type WorldviewField = { field: string; worldGroupId?: number }
 type WorldviewCandidate = { runId: number; candidateHash: string }
 type ExpectedRevision = { expectedRevision: string }
+type LocationFields = { name: string; tags: string[]; description: string; significance: string }
+type LocationChange = { type: 'add'; parentId: number | null; fields: Partial<LocationFields> & Pick<LocationFields, 'name'> }
+  | { type: 'edit'; locationId: number; fields: Partial<LocationFields> }
+  | { type: 'move'; locationId: number; parentId: number | null }
+  | { type: 'remove'; locationId: number }
 type SceneFields = {
   title: string; summary: string; characterIds: number[]; location: string; conflict: string
   pace: 'slow' | 'medium' | 'fast' | 'climax'; estimatedWords: number; notes: string
@@ -124,6 +129,9 @@ export interface McpToolArguments {
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }
     | { type: 'remove'; sceneId: string } }
+  storyforge_location_list: { afterLocationId?: number }
+  storyforge_location_read: RequestKey & ExpectedRevision & { locationId: number }
+  storyforge_location_write: RequestKey & ExpectedRevision & { change: LocationChange }
   storyforge_fact_list: { status?: TemporalFact['status']; afterFactId?: number }
   storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
   storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }

@@ -64,6 +64,16 @@ const shortNovelCandidate = { runId: id, candidateHash: hash }
 const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
 const worldviewCandidate = { runId: id, candidateHash: hash }
 const worldviewRun = { runId: id, expectedLastSequence: id }
+const locationFields = z.strictObject({
+  name: z.string().trim().min(1).max(300), tags: z.array(z.string().min(1).max(24)).max(100),
+  description: z.string().max(50_000), significance: z.string().max(50_000),
+})
+const locationChange = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('add'), parentId: id.nullable(), fields: locationFields.partial().required({ name: true }) }),
+  z.strictObject({ type: z.literal('edit'), locationId: id, fields: locationFields.partial().refine(fields => Object.keys(fields).length > 0) }),
+  z.strictObject({ type: z.literal('move'), locationId: id, parentId: id.nullable() }),
+  z.strictObject({ type: z.literal('remove'), locationId: id }),
+])
 const outlineTitle = z.string().trim().min(1).max(300)
 const outlineSummary = z.string().max(50_000)
 const outlineChange = z.discriminatedUnion('type', [
@@ -297,6 +307,15 @@ const registry = Object.freeze({
   storyforge_work_scene_outline_write: tool(author, 'Apply an author-reviewed change to the native scene outline',
     'Ask the author to approve an exact scene addition, field edit or removal. Preserve the scene’s identity and verify the chapter revision, linked roles and native snapshot.',
     { requestKey, nodeId: id, expectedRevision: hash, change: sceneChange }, { destructiveHint: true }),
+  storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
+    'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
+    { afterLocationId: id.optional() }, { readOnlyHint: true }),
+  storyforge_location_read: tool(workspace, 'Disclose one native important location',
+    'After author approval, reveal the exact stored record, including the original description and tags.',
+    { requestKey, locationId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_location_write: tool(author, 'Apply an author-reviewed important location edit',
+    'Add, edit, move or remove one location in the authorized World. Removing a location uses the native subtree and reference cleanup. Review the exact selection and preserve a native snapshot first.',
+    { requestKey, expectedRevision: hash, change: locationChange }, { destructiveHint: true }),
   storyforge_fact_list: tool(workspace, 'List the native fact ledger for this Work',
     'Read status, identity and exact revisions for facts. Each item can be separately disclosed or reviewed by the author.',
     { status: z.enum(['candidate', 'confirmed', 'rejected', 'superseded', 'stale', 'source-missing', 'invalid-range']).optional(), afterFactId: id.optional() }, { readOnlyHint: true }),
