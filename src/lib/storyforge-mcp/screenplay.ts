@@ -13,7 +13,8 @@ import {
   rejectScreenplayProfessionalCandidateWithAuthorityV1,
 } from '../screenplay/durable-production'
 import { inspectScreenplayCompletionV1, listScreenplayProductionV1, startScreenplayProductionV1 } from '../screenplay/production'
-import { listScreenplayScenes } from '../screenplay/service'
+import { listScreenplayReleasesV1, previewScreenplayReleaseV1, publishScreenplayReleaseV1, readScreenplayReleaseManifestV1 } from '../screenplay/release'
+import { listScreenplayScenes, updateScreenplayScene } from '../screenplay/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -23,6 +24,10 @@ import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_screenplay_generate']
 type Start = McpToolArguments['storyforge_screenplay_start']
+type SceneRevision = Pick<McpToolArguments['storyforge_screenplay_scene_read'], 'sceneId' | 'revision'>
+type SceneStatus = McpToolArguments['storyforge_screenplay_scene_status']
+type ReleasePreview = McpToolArguments['storyforge_screenplay_release_preview']
+type Publish = McpToolArguments['storyforge_screenplay_release_publish']
 type CandidateReference = Pick<McpToolArguments['storyforge_screenplay_candidate_read'], 'runId' | 'candidateHash'>
 type Decide = McpToolArguments['storyforge_screenplay_candidate_decide']
 
@@ -89,6 +94,95 @@ export async function startMcpScreenplay(owner: Owner, auth: McpAuthorization, a
   const result = await recoverMcpScreenplayStart(owner, operationId)
   if (!result || result.snapshotId !== snapshotId) throw Error('The native screenplay start could not be verified.')
   return result
+}
+
+export async function requireMcpScreenplayScene(owner: Owner, args: SceneRevision) {
+  await screenplayRoot(owner)
+  const scene = (await listScreenplayScenes(owner.scope)).find(row => row.id === args.sceneId)
+  if (!scene) throw mcpUnavailable()
+  if (scene.revision !== args.revision) throw new McpActionError('conflict', 'Read the current screenplay scene revision before continuing.')
+  return scene
+}
+
+export async function previewMcpScreenplaySceneStatus(owner: Owner, args: SceneStatus) {
+  const scene = await requireMcpScreenplayScene(owner, args)
+  if (scene.status === args.status || (scene.status === 'locked' && args.status !== 'draft')) {
+    throw new McpActionError('conflict', 'Choose a different allowed native scene status. The locked scene may only be unlocked.')
+  }
+  return scene
+}
+
+export async function recoverMcpScreenplaySceneStatus(owner: Owner, operationId: string) {
+  await screenplayRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const scene = proof?.receipt.screenplaySceneStatus
+  return proof && scene ? { scene, postStateHash: proof.receipt.postStateHash, snapshotId: proof.snapshotId } : undefined
+}
+
+export async function updateMcpScreenplaySceneStatus(owner: Owner, auth: McpAuthorization, args: SceneStatus, operationId: string) {
+  await previewMcpScreenplaySceneStatus(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本场景状态修改前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await updateScreenplayScene({ scope: owner.scope, sceneId: args.sceneId, expectedRevision: args.revision, patch: { status: args.status },
+    recordUpdate: actual => {
+      if (actual.id !== args.sceneId || actual.status !== args.status || actual.revision !== args.revision + 1) {
+        throw Error('The confirmed screenplay scene status did not persist.')
+      }
+      return Dexie.waitFor(hashCanonicalValue(actual)).then(postStateHash => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+        operationId, changedRecords: 1, changeCount: 1, postStateHash,
+        screenplaySceneStatus: { sceneId: args.sceneId, revision: actual.revision, status: args.status },
+      }))
+    },
+  })
+  const stored = await recoverMcpScreenplaySceneStatus(owner, operationId)
+  if (!stored || stored.snapshotId !== snapshotId) throw Error('The native screenplay scene update could not be verified.')
+  return stored
+}
+
+export async function previewMcpScreenplayRelease(owner: Owner, args: ReleasePreview) {
+  const root = await screenplayRoot(owner)
+  if (root.revision !== args.adaptationRevision || root.status === 'complete') {
+    throw new McpActionError('conflict', 'Read the current unpublished screenplay revision before continuing.')
+  }
+  if (!(await inspectScreenplayCompletionV1(owner.scope)).ready || (await listScreenplayTasksV1(owner.scope)).length) {
+    throw new McpActionError('conflict', 'The screenplay has unfinished reviews, scene work or native tasks.')
+  }
+  return previewScreenplayReleaseV1({ scope: owner.scope, expectedAdaptationRevision: root.revision, label: args.label })
+}
+
+export async function checkMcpScreenplayRelease(owner: Owner, args: Publish) {
+  const draft = await previewMcpScreenplayRelease(owner, args)
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current screenplay release preview.')
+  return draft
+}
+
+export async function recoverMcpScreenplayRelease(owner: Owner, operationId: string) {
+  await screenplayRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const published = proof?.receipt.screenplayRelease
+  if (!proof || !published) return undefined
+  const row = (await listScreenplayReleasesV1(owner.scope)).find(item => item.id === published.releaseId)
+  if (!row || row.contentHash !== published.releaseHash || proof.receipt.postStateHash !== published.releaseHash) return undefined
+  const manifest = await readScreenplayReleaseManifestV1(owner.scope, published.releaseId)
+  return { ...published, snapshotId: proof.snapshotId, version: row.version, label: row.label, sourceRevision: row.sourceRevision,
+    sourceManifestHash: manifest.adaptation.sourceManifestHash, sceneCount: manifest.scenes.length,
+  }
+}
+
+export async function publishMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
+  await checkMcpScreenplayRelease(owner, args)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '发布剧本前', 'manual', owner.project.workspaceUid,
+    { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await publishScreenplayReleaseV1({ scope: owner.scope, expectedAdaptationRevision: args.adaptationRevision, label: args.label,
+    expectedPreviewHash: args.previewHash,
+    recordRelease: released => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+      operationId, changedRecords: 1, changeCount: 1, postStateHash: released.contentHash,
+      screenplayRelease: { releaseId: released.id, releaseHash: released.contentHash, previewHash: args.previewHash },
+    }),
+  })
+  const published = await recoverMcpScreenplayRelease(owner, operationId)
+  if (!published || published.snapshotId !== snapshotId) throw Error('The native screenplay publication could not be verified.')
+  return published
 }
 
 export async function prepareMcpScreenplayGeneration(owner: Owner, input: Generate) {

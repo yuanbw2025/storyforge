@@ -10,6 +10,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   detailedOutlineDecision?: { outlineNodeId: number; runId: number; candidateHash: string; action: 'adopt' | 'reject'; receiptHash: string | null }
   detailedOutlineRevision?: { outlineNodeId: number; runId: number; previousCandidateHash: string; candidateHash: string }
   screenplayStart?: { adaptationId: number; revision: number; manifestHash: string }
+  screenplaySceneStatus?: { sceneId: number; revision: number; status: 'reviewed' | 'locked' | 'draft' }
+  screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }
 
 /** 项目快照 — 自动/手动备份 */

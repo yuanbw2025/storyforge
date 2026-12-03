@@ -70,6 +70,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_response_read: '披露场景细纲模型原答',
   storyforge_screenplay_generate: '启动选定的剧本制作阶段',
   storyforge_screenplay_start: '确认剧本规划并开始逐场制作',
+  storyforge_screenplay_scene_read: '披露已保存的剧本场次',
+  storyforge_screenplay_scene_status: '确认剧本场次状态改动',
+  storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
@@ -351,6 +354,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.screenplay.sourceUnits?.length && <ul>{approval.screenplay.sourceUnits.map(unit =>
         <li key={unit.key}>{unit.label} · {unit.key}</li>)}</ul>}
       {!!approval.screenplay.targets?.length && <p>{zh ? '目标场景或问题' : 'Target scenes or issues'} · {approval.screenplay.targets.join('，')}</p>}
+      {approval.screenplay.publication && <div>
+        <p>{approval.screenplay.publication.label} · v{approval.screenplay.publication.version} · {approval.screenplay.publication.sceneCount} {zh ? '场' : 'scenes'}</p>
+        {!!approval.screenplay.publication.warnings.length && <ul>{approval.screenplay.publication.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
+      </div>}
       {approval.screenplay.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {approval.screenplay.decision && <p>{approval.screenplay.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {approval.screenplay.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}

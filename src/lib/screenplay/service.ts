@@ -96,9 +96,11 @@ export async function updateScreenplayScene(input: {
   sceneId: number
   expectedRevision: number
   patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber' | 'intExt' | 'location' | 'timeOfDay' | 'summary' | 'estimatedSeconds' | 'sourceUnitIds' | 'blocks' | 'status'>>
+  recordUpdate?: (scene: ScreenplayScene) => Promise<void>
 }): Promise<ScreenplayScene> {
   const { scope, adaptation } = await requireScreenplay(input.scope, true)
-  return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings,
+    ...(input.recordUpdate ? [db.snapshots] : [])), async () => {
     await requireScreenplay(input.scope, true)
     const scene = await db.screenplayScenes.get(input.sceneId)
     if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new Error('[screenplay] 场景不存在或越界')
@@ -122,6 +124,7 @@ export async function updateScreenplayScene(input: {
     const collisions = await db.screenplayScenes.where('[adaptationProjectId+episodeNumber+sceneNumber]').equals([adaptation.id!, next.episodeNumber, next.sceneNumber]).toArray()
     if (collisions.some(row => row.id !== scene.id)) throw new Error('[screenplay] 同集场景号重复')
     await db.screenplayScenes.put(next)
+    await input.recordUpdate?.(next)
     return next
   })
 }

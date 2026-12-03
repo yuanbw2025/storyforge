@@ -1127,7 +1127,7 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   } finally { await reader.close() }
 })
 
-test('MCP uses the original screenplay pipeline from frozen source through two reviews and a targeted rewrite', async ({ page }) => {
+test('MCP uses the original screenplay pipeline from frozen source through two reviews and native publication', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://screenplay-mcp.invalid/v1'
   const model = 'screenplay-mcp-test'
@@ -1259,15 +1259,54 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
     expect(checked.issues).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'issue.boarding', status: 'resolved' })]))
     expect(checked.scenes).toEqual([expect.objectContaining({ key: scene.key, revision: scene.revision + 1,
       groundingReviewRevision: scene.revision + 1, dramaturgyReviewRevision: scene.revision + 1 })])
-    const currentRows = await page.evaluate(async workId => {
+    const { sceneId, revision } = (checked.scenes as { sceneId: number; revision: number }[])[0]
+    const stored = { sceneId, revision }
+    const readScene = await invoke(client, 'screenplay_scene_read', { ...stored, requestKey: 'screenplay-native-ast' })
+    expect(readScene.state).toBe('awaiting_author')
+    await approve()
+    const sceneFile = await waitForOperation(client, readScene.operationId!, 'completed')
+    const nativeScene = JSON.parse((await readMcpAttachment(client, sceneFile.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(nativeScene.blocks[0]).toMatchObject({ text: revisedLine })
+    expect((await invoke(client, 'screenplay_release_preview', { adaptationRevision: checked.revision })).state).toBe('conflict')
+    expect((await invoke(client, 'screenplay_scene_status', { sceneId: stored.sceneId, revision: stored.revision - 1,
+      status: 'reviewed', requestKey: 'screenplay-outdated-scene-approval' })).state).toBe('conflict')
+    const reviewed = await invoke(client, 'screenplay_scene_status', { ...stored, status: 'reviewed', requestKey: 'screenplay-mark-reviewed' })
+    expect(reviewed.state).toBe('awaiting_author')
+    await approve()
+    const reviewedStatus = await waitForOperation(client, reviewed.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, reviewed.operationId!)
+    expect((await waitForOperation(client, reviewed.operationId!, 'committed')).result).toEqual(reviewedStatus.result)
+    const ready = await status()
+    expect(ready.completion).toMatchObject({ ready: true, blockers: [], totalEstimatedSeconds: 120 })
+    const releaseInput = { adaptationRevision: ready.revision, label: '试读发行稿' }
+    const draft = await invoke(client, 'screenplay_release_preview', releaseInput)
+    expect(draft).toMatchObject({ state: 'available', result: { version: 1, sceneCount: 1, sourceManifestHash: initial.manifestHash } })
+    expect((await invoke(client, 'screenplay_release_publish', { ...releaseInput, previewHash: '0'.repeat(64),
+      requestKey: 'screenplay-wrong-publication-hash' })).state).toBe('conflict')
+    const publish = await invoke(client, 'screenplay_release_publish', { ...releaseInput, previewHash: draft.result?.previewHash, requestKey: 'screenplay-publish-reviewed' })
+    expect(publish.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/试读发行稿/)).toBeVisible()
+    await approve()
+    const released = await waitForOperation(client, publish.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, publish.operationId!)
+    expect((await waitForOperation(client, publish.operationId!, 'committed')).result).toEqual(released.result)
+    expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([expect.objectContaining({ label: '试读发行稿', releaseHash: released.result?.releaseHash })])
+    for (const format of ['fountain', 'fdx', 'print-html']) {
+      const file = await invoke(client, 'work_release_export', {
+        requestKey: 'screenplay-native-export-' + format, releaseId: released.result?.releaseId, releaseHash: released.result?.releaseHash, format,
+      })
+      expect(file.state).toBe('awaiting_author')
+      await approve()
+      const exported = await waitForOperation(client, file.operationId!, 'completed')
+      const bytes = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
+      expect(bytes.toString('utf8')).toContain(revisedLine)
+    }
+    const sourceFacts = await page.evaluate(async workId => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
-      const current = await db.screenplayScenes.where('workId').equals(workId).first()
-      const facts = await db.adaptationSourceFacts.where('workId').equals(workId).toArray()
-      return { current, facts }
+      return db.adaptationSourceFacts.where('workId').equals(workId).toArray()
     }, seeded.workId)
-    expect(currentRows.current?.blocks[0]).toMatchObject({ text: revisedLine })
-    expect(currentRows.facts).toEqual(expect.arrayContaining([expect.objectContaining({ statement: '风雨夜，林岚赶到旧车站。' })]))
+    expect(sourceFacts).toEqual(expect.arrayContaining([expect.objectContaining({ statement: '风雨夜，林岚赶到旧车站。' })]))
   } finally { await client.close() }
 })
 

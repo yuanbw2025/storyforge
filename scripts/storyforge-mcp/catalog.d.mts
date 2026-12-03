@@ -120,6 +120,10 @@ export interface McpToolArguments {
   storyforge_work_scene_outline_response_read: RequestKey & { nodeId: number; runId: number; expectedLastSequence: number }
   storyforge_screenplay_status: Record<string, never>
   storyforge_screenplay_start: RequestKey & { adaptationRevision: number; manifestHash: string }
+  storyforge_screenplay_scene_read: RequestKey & { sceneId: number; revision: number }
+  storyforge_screenplay_scene_status: McpToolArguments['storyforge_screenplay_scene_read'] & { status: 'reviewed' | 'locked' | 'draft' }
+  storyforge_screenplay_release_preview: { adaptationRevision: number; label?: string }
+  storyforge_screenplay_release_publish: RequestKey & McpToolArguments['storyforge_screenplay_release_preview'] & { previewHash: string }
   storyforge_screenplay_generate: RequestKey & { stage: ScreenplayStage; adaptationRevision: number; manifestHash: string;
     sourceUnitKeys?: string[]; targetSceneKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string }
   storyforge_screenplay_candidate_get: { runId: number }

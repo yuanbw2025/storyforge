@@ -23,7 +23,9 @@ function freezeBlock(block: ScreenplayBlock): ScreenplayFrozenBlockV1 {
   return structuredClone(portable)
 }
 
-export async function publishScreenplayReleaseV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+type ScreenplayReleaseRequestV1 = { scope: WorkspaceScope; expectedAdaptationRevision: number; label?: string }
+
+async function prepareScreenplayReleaseV1(input: ScreenplayReleaseRequestV1) {
   const scope = await resolveScope({ scope: input.scope })
   const [root, work, report] = await Promise.all([
     db.adaptationProjects.where('workId').equals(scope.workId).first(),
@@ -82,17 +84,41 @@ export async function publishScreenplayReleaseV1(input: { scope: WorkspaceScope;
     scenes: scenes.map(row => [row.stableKey, row.revision]),
     issues: reviewIssues.map(row => [row.stableKey, row.status, row.updatedAt]),
   })
+  const version = (latest?.version ?? 0) + 1
+  const label = input.label?.trim() || `${work.title} v${version}`
+  const previewHash = await hashCanonicalValue({ version, label, parentReleaseId: latest?.id ?? null, draftGuard,
+    manifest: { ...manifest, createdAt: 0, verification: { ...manifest.verification, reviewedAt: 0 } } })
+  return { scope, root, work, key, latest, manifest, manifestJson, contentHash, draftGuard, version, label, previewHash, createdAt }
+}
+
+export async function previewScreenplayReleaseV1(input: ScreenplayReleaseRequestV1) {
+  const prepared = await prepareScreenplayReleaseV1(input)
+  return { previewHash: prepared.previewHash, version: prepared.version, label: prepared.label,
+    sourceManifestHash: prepared.root.activeSourceManifestHash, sceneCount: prepared.manifest.scenes.length,
+    warnings: prepared.manifest.verification.warnings,
+  }
+}
+
+export async function publishScreenplayReleaseV1(input: ScreenplayReleaseRequestV1 & {
+  expectedPreviewHash?: string
+  recordRelease?: (release: CreationReleaseV1 & { id: number }) => Promise<void>
+}): Promise<CreationReleaseV1 & { id: number }> {
+  const { scope, root, work, key, latest, manifest, manifestJson, contentHash, draftGuard, version, label, previewHash, createdAt } =
+    await prepareScreenplayReleaseV1(input)
+  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new Error('[screenplay-release] 作者确认的发布预览已变化')
   return db.transaction('rw', scopeTransactionTables(
     db.adaptationProjects, db.works, db.agentRuns, db.creationReleases, db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues,
+    ...(input.recordRelease ? [db.snapshots] : []),
   ), async () => {
     const pending = await db.agentRuns.where('workId').equals(scope.workId).filter(run => !['completed','cancelled','failed'].includes(run.status) && (run.contractJson ?? '').includes('screenplay-professional:')).count()
     if(pending)throw new Error('仍有未处理的剧本任务，发布已停止')
-    const [currentRoot, currentBeats, currentCards, currentScenes, currentIssues] = await Promise.all([
+    const [currentRoot, currentBeats, currentCards, currentScenes, currentIssues, currentWork] = await Promise.all([
       db.adaptationProjects.get(root.id!),
       db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'),
       db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'),
       db.screenplayScenes.where('adaptationProjectId').equals(root.id!).sortBy('order'),
       db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('createdAt'),
+      db.works.get(scope.workId),
     ])
     if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash) throw new Error('[screenplay-release] 发布 CAS 失败：改编根已变化')
     const currentGuard = canonicalStringify({
@@ -100,17 +126,20 @@ export async function publishScreenplayReleaseV1(input: { scope: WorkspaceScope;
       beats: currentBeats.map(row => [row.stableKey, row.revision]), cards: currentCards.map(row => [row.stableKey, row.revision]),
       scenes: currentScenes.map(row => [row.stableKey, row.revision]), issues: currentIssues.map(row => [row.stableKey, row.status, row.updatedAt]),
     })
-    if (currentGuard !== draftGuard) throw new Error('[screenplay-release] 发布 CAS 失败：剧本产物已变化')
-    const version = (latest?.version ?? 0) + 1
+    if (currentGuard !== draftGuard || !currentWork || canonicalStringify(manifest.work) !== canonicalStringify({
+      code: currentWork.code, title: currentWork.title, description: currentWork.description, genres: currentWork.genres,
+    })) throw new Error('[screenplay-release] 发布 CAS 失败：剧本产物已变化')
     const row: CreationReleaseV1 = {
       projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productKind: 'screenplay', version,
-      label: input.label?.trim() || `${work.title} v${version}`, parentReleaseId: latest?.id ?? null,
+      label, parentReleaseId: latest?.id ?? null,
       sourceRevision: root.revision, manifestJson, contentHash, createdAt,
     }
     const id = await db.creationReleases.add(row) as number
     await db.adaptationProjects.update(root.id!, { status: 'complete', revision: root.revision + 1, updatedAt: createdAt })
     await db.works.update(work.id!, { status: 'completed', updatedAt: createdAt })
-    return { ...row, id }
+    const released = { ...row, id }
+    await input.recordRelease?.(released)
+    return released
   })
 }
 

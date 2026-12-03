@@ -116,7 +116,8 @@ type ProductRuntimeConsent = { productType: string; releaseLabel: string; releas
 type AvgActionConsent = { scene?: string; text: string; baseSequence: number; action: 'reach-beat' | 'choose' }
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 type ScreenplayConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
-  targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean }
+  targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
+  publication?: { label: string; version: number; sceneCount: number; warnings: string[] } }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
 const MAX_PENDING_APPROVALS = 8
 
@@ -412,6 +413,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpScreenplayCandidate(owner!, command.args.runId) }
           break
         }
+        case 'storyforge_screenplay_release_preview': {
+          const { previewMcpScreenplayRelease } = await import('./screenplay')
+          result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_text_replace_targets': {
           const { listMcpTextReplacementTargets } = await import('./author-text')
           result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
@@ -657,6 +663,12 @@ export class McpApplication {
     if (row.name === 'storyforge_screenplay_start') {
       const { recoverMcpScreenplayStart } = await import('./screenplay')
       const result = await recoverMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_screenplay_scene_status' || row.name === 'storyforge_screenplay_release_publish') {
+      const api = await import('./screenplay')
+      const recover = row.name === 'storyforge_screenplay_scene_status' ? api.recoverMcpScreenplaySceneStatus : api.recoverMcpScreenplayRelease
+      const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_project_snapshot_create') {
@@ -1005,6 +1017,22 @@ export class McpApplication {
       const { prepareMcpScreenplayStart } = await import('./screenplay')
       const approved = await prepareMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), command.args)
       pending.screenplay = { stage: 'start-production', manifestHash: approved.root.activeSourceManifestHash, targets: approved.targets }
+    }
+    if (command.name === 'storyforge_screenplay_scene_read' || command.name === 'storyforge_screenplay_scene_status') {
+      const api = await import('./screenplay')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const scene = command.name === 'storyforge_screenplay_scene_status'
+        ? await api.previewMcpScreenplaySceneStatus(owner, command.args)
+        : await api.requireMcpScreenplayScene(owner, command.args)
+      pending.target = [pending.target, scene.location].filter(Boolean).join(' / ')
+      pending.screenplay = { stage: command.name === 'storyforge_screenplay_scene_status' ? command.args.status : 'read-scene',
+        targets: [scene.stableKey + ' / ' + scene.revision],
+      }
+    }
+    if (command.name === 'storyforge_screenplay_release_publish') {
+      const { checkMcpScreenplayRelease } = await import('./screenplay')
+      const draft = await checkMcpScreenplayRelease(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = { stage: 'publish', manifestHash: draft.sourceManifestHash, publication: draft }
     }
     if (command.name === 'storyforge_screenplay_candidate_read') {
       const { requireMcpScreenplayCandidate } = await import('./screenplay')
@@ -1363,6 +1391,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
         || command.name === 'storyforge_screenplay_start'
+        || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
@@ -1537,6 +1566,23 @@ export class McpApplication {
     if (command.name === 'storyforge_screenplay_start') {
       const { startMcpScreenplay } = await import('./screenplay')
       return { state: 'committed', result: await startMcpScreenplay(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_screenplay_scene_read') {
+      const { requireMcpScreenplayScene } = await import('./screenplay')
+      const scene = await requireMcpScreenplayScene(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(scene)], { type: 'application/json' })
+      return { state: 'completed', result: { sceneId: scene.id, revision: scene.revision,
+        attachment: await this.attachments.add(blob, 'storyforge-screenplay-scene-' + scene.id + '.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_screenplay_scene_status') {
+      const { updateMcpScreenplaySceneStatus } = await import('./screenplay')
+      return { state: 'committed', result: await updateMcpScreenplaySceneStatus(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_screenplay_release_publish') {
+      const { publishMcpScreenplay } = await import('./screenplay')
+      return { state: 'committed', result: await publishMcpScreenplay(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_screenplay_candidate_read') {
       const { discloseMcpScreenplayCandidate } = await import('./screenplay')
