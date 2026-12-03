@@ -126,6 +126,13 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
   const found = [], suspects = []
   for (const view of views) for (let start = 0; start < view.text.length; start++) {
     if (!['{', '['].includes(view.text[start])) continue
+    // A Markdown-escaped opening bracket is displayed text, not the start
+    // of a JSON array. Even runs of slashes do not escape that bracket.
+    if (view.text[start] === '[') {
+      let slashes = 0
+      for (let i = start - 1; i >= 0 && view.text[i] === '\\'; i--) slashes++
+      if (slashes % 2 === 1) continue
+    }
     const rawStart = view.positions?.[start].start ?? start
     if (indexes.some(index => rawStart >= index.start && rawStart < index.end)) continue
     const next = view.text.slice(start + 1).trimStart()

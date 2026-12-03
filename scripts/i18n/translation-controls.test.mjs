@@ -17,6 +17,17 @@ test('keeps mixed hexadecimal code fingerprints exact without treating ordinary 
   }
 })
 
+test('distinguishes escaped Markdown numeric labels from real and unresolved JSON arrays', () => {
+  const source = '- \\[十、创作区\\](#十创作区)'
+  const target = '- \\[10. Writing area\\](#十创作区)'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  fails(source, target.replace('#十创作区', '#writing'), 'MESSAGE_URL_CONTROLS_CHANGED')
+  assert.equal(inspectSourceMessage(String.raw`\[17. Label\]`).reviewRequired, false)
+  assert.ok(inspectSourceMessage(String.raw`\\[17. Label]`).reviews.some(issue => issue.code === 'JSON_EXAMPLE_UNPARSED'))
+  assert.ok(inspectSourceMessage('[17. Label]').reviews.some(issue => issue.code === 'JSON_EXAMPLE_UNPARSED'))
+  fails('[17]', '[18]', 'MESSAGE_JSON_CONTROLS_CHANGED')
+})
+
 test('preserves only the exact documented account code identity while rejecting copied surrounding Han', () => {
   const source = '请选择 `@故事熔炉bot`，复制名字不会触发。'
   const translated = 'Select `@故事熔炉bot`; copying the name does not trigger it.'
