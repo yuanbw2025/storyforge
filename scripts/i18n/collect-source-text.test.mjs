@@ -6,6 +6,21 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('retains standalone empty Markdown anchors while still collecting visible text and accessible labels', () => {
+  const source = ['<span id="保留锚点"></span>', '', '<a name="旧锚点"></a>', '',
+    '<span id="内容锚点">可见内容</span>', '', '<span id="说明锚点" title="可见提示"></span>'].join('\n')
+  const collect = (file, text) => collectRepositorySource({ table: { rows: [] },
+    files: [{ path: file, area: 'public-knowledge-base', status: 'text-scanned', han: findHan(text) }], readFile: () => text })
+  const result = collect('website-docs/anchors.md', source)
+  assert.equal(result.rows.length, 2)
+  assert.ok(result.rows.some(row => row[2].includes('可见内容')))
+  assert.ok(result.rows.some(row => row[2].includes('可见提示')))
+  assert.equal(result.indexed[0].retainedTokens.filter(row => row.kind === 'html-anchor-identity').length, 2)
+  assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+  assert.equal(collect('website-docs/anchors.txt', source).rows.length, 4)
+  assert.equal(collect('website-docs/example.md', ['```html', '<span id="示例锚点"></span>', '```'].join('\n')).rows.length, 1)
+})
+
 test('collects complete templates, nested fallback text and JSX while retaining owner and protocol boundaries', () => {
   const source = '// 工程注释\nconst value = `第 ${count} 页：${name ?? "未知"}`;\nconst view = <p title="标题">保存</p>;\ntype Status = "已完成";'
   const found = collectCodeText('src/Test.tsx', source)

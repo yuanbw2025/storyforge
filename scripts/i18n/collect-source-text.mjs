@@ -685,14 +685,18 @@ function* markdownBlocks(source) {
 function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
     // Complete paragraphs retain links, examples and prose context; no sentence fragments.
-    const records = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
+    const records = [], retained = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
     for (const { start, end } of blocks) {
       const block = source.slice(start, end)
+      const anchor = file.endsWith('.md') && block.trim().match(/^<(span|a)\s+(id|name)\s*=\s*(["'])[^"'\r\n]*\3\s*>\s*<\/\1\s*>$/i)
+      if (anchor && (anchor[1].toLowerCase() === 'a' || anchor[2].toLowerCase() === 'id')) {
+        retained.push({ start, end, kind: 'html-anchor-identity' }); continue
+      }
       if (han.test(block) || includeEnglish && projectEnglish(block, { purpose: 'document-paragraph' }, 'text-block')) records.push({ start, end,
         line: source.slice(0, start).split('\n').length, kind: 'text-block', text: block, params: [],
         ...(!han.test(block) ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
     }
-    return { records, parseErrors: 0 }
+    return { records, retained, parseErrors: 0 }
   }
   if (file.endsWith('.desktop')) {
     const records = [], retained = []; let offset = 0

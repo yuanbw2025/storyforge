@@ -72,7 +72,7 @@ export function createSourceCodeRoles(tree) {
   function findCandidates(node) {
     const fn = callable(node)
     if (fn && (fn.parameters.some(parameter => !parameter.dotDotDotToken && ts.isIdentifier(parameter.name) && parameter.name.text === 'code')
-      || /\.(?:indexOf|lastIndexOf|includes|startsWith|endsWith|match|matchAll|search|split|replace|replaceAll)\s*\(/.test(fn.body?.getText(tree) ?? ''))) {
+      || /\.(?:indexOf|lastIndexOf|includes|startsWith|endsWith|match|matchAll|search|split|replace|replaceAll)\s*\(|\bRegExp\s*\(/.test(fn.body?.getText(tree) ?? ''))) {
       if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isVariableDeclaration(node))
         && node.name && ts.isIdentifier(node.name)) candidates.add(node.name.text)
     }
@@ -131,8 +131,9 @@ export function createSourceCodeRoles(tree) {
   }
 
   const matchingParameters = new Map()
-  /** A local helper may only use this parameter as a matching operand or its
-   * length. A returned/displayed/interpolated parameter invalidates the proof.
+  /** A local helper may only use this parameter as a matching operand, its
+   * length, or a transparent pattern expression passed to the global RegExp.
+   * A returned/displayed parameter invalidates the proof.
    * @param {ts.Node} declaration @param {number} index */
   function matchingParameter(declaration, index) {
     const fn = callable(declaration), parameter = fn?.parameters[index]
@@ -140,6 +141,22 @@ export function createSourceCodeRoles(tree) {
     if (matchingParameters.has(parameter)) return matchingParameters.get(parameter)
     const { checker } = bind(), symbol = checker.getSymbolAtLocation(parameter.name)
     let matching = false, invalid = !symbol
+    /** @param {ts.Node} value */
+    function regexOperand(value) {
+      for (;;) {
+        const parent = value.parent
+        if (parent && unwrapped(parent) === value) value = parent
+        else if (parent && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.PlusToken
+          && (parent.left === value || parent.right === value)) value = parent
+        else if (parent && ts.isTemplateSpan(parent) && parent.expression === value) value = parent.parent
+        else break
+      }
+      const call = value.parent
+      if (!call || !(ts.isCallExpression(call) || ts.isNewExpression(call)) || !validArgument(call, 0)
+        || call.arguments?.[0] !== value) return false
+      const callee = unwrapped(call.expression)
+      return Boolean(callee && ts.isIdentifier(callee) && callee.text === 'RegExp' && !checker.getSymbolAtLocation(callee))
+    }
     /** @param {ts.Node} node */
     function visit(node) {
       if (ts.isIdentifier(node) && checker.getSymbolAtLocation(node) === symbol) {
@@ -150,6 +167,7 @@ export function createSourceCodeRoles(tree) {
         if (parent && ts.isPropertyAccessExpression(parent) && parent.expression === value && parent.name.text === 'length') { /* exact matching-length bookkeeping */ }
         else if (parent && ts.isCallExpression(parent) && validArgument(parent, 0) && parent.arguments[0] === value
           && ts.isPropertyAccessExpression(parent.expression) && matchingMethods.has(parent.expression.name.text)) matching = true
+        else if (regexOperand(value)) matching = true
         else invalid = true
       }
       ts.forEachChild(node, visit)

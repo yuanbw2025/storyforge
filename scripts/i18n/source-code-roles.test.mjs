@@ -148,3 +148,22 @@ test('a local function named like a global event API remains human text', () => 
   `)
   assert.ok(found.every(item => item.role === undefined))
 })
+
+test('local regex factories retain only transparent pattern operands of an unshadowed RegExp', () => {
+  const found = argumentsIn(`
+    const expression = (body: string) => new RegExp('^' + body + '$', 'g');
+    expression('不得超过\\\\s*(\\\\d+)字');
+    function wrapped(body: string) { return RegExp(\`^(?:\${body})$\`) }
+    wrapped('匹配规则');
+    function visible(body: string) { new RegExp(body); return body }
+    visible('Displayed human pattern');
+    function logged(body: string) { console.log(body); return new RegExp(body) }
+    logged('Logged human pattern');
+    function local(body: string) { const RegExp = (message: string) => message; return RegExp(body) }
+    local('Shadowed human pattern');
+    function indirect(body: string) { return new RegExp(transform(body)) }
+    indirect('Transformed human pattern');
+  `)
+  assert.deepEqual(found.filter(item => item.role).map(item => item.text), ['不得超过\\s*(\\d+)字', '匹配规则'])
+  assert.ok(found.filter(item => /human/.test(item.text)).every(item => item.role === undefined))
+})
